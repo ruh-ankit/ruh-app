@@ -29,7 +29,7 @@ function showSignIn(msg = '') {
     ${logo()}${langBar()}
     <h1>${t('signIn')}</h1>
     <input id="u" autocomplete="username" placeholder="${t('username')}" value="${esc(LS.get('ruh.lastUser') || '')}">
-    <input id="p" type="password" autocomplete="current-password" placeholder="${t('password')}">
+    <div class="pw"><input id="p" type="password" autocomplete="current-password" placeholder="${t('password')}"><button type="button" id="eye" class="eye" aria-label="show">👁</button></div>
     <label class="keep"><input id="k" type="checkbox" checked> ${t('keepSignedIn')}</label>
     <div class="msg">${esc(msg)}</div>
     <button id="go" class="btn-main big">${t('signIn')}</button>
@@ -45,6 +45,7 @@ function showSignIn(msg = '') {
     LS.set('ruh.lastUser', u); LS.set('ruh.device', 'staff');
     home();
   };
+  $('#eye').onclick = () => { const p = $('#p'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('#eye').textContent = show ? '🙈' : '👁'; };
   $('#go').onclick = go; $('#p').onkeydown = (e) => { if (e.key === 'Enter') go(); };
   $('#team').onclick = () => { LS.set('ruh.device', 'team'); showTiles(); };
 }
