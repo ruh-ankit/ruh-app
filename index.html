@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6B1E2E">
+  <title>Ruh</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./ruh-logo.png">
+  <link rel="apple-touch-icon" href="./ruh-logo.png">
+  <link rel="stylesheet" href="./src/styles/ruh.css">
+  <!-- all app files asked for at once, not one after another (decision 93) -->
+  <link rel="modulepreload" href="./src/auth.js">
+  <link rel="modulepreload" href="./src/config.js">
+  <link rel="modulepreload" href="./src/i18n/index.js">
+  <link rel="modulepreload" href="./src/pack.js">
+  <link rel="modulepreload" href="./src/po/change_screen.js">
+  <link rel="modulepreload" href="./src/po/grn_screen.js">
+  <link rel="modulepreload" href="./src/po/new_screen.js">
+  <link rel="modulepreload" href="./src/po/po_doc.js">
+  <link rel="modulepreload" href="./src/po/screens.js">
+  <link rel="modulepreload" href="./src/production/data.js">
+  <link rel="modulepreload" href="./src/production/engine.js">
+  <link rel="modulepreload" href="./src/production/live_karigar.js">
+  <link rel="modulepreload" href="./src/production/live_slip.js">
+  <link rel="modulepreload" href="./src/production/screens.js">
+  <link rel="modulepreload" href="./src/production/sheets.js">
+  <link rel="modulepreload" href="./src/production/slip_screen.js">
+</head>
+<body>
+  <!-- Loading screen: Ruh logo until saved data is shown (no blank screens after the first visit). -->
+  <div id="boot" style="min-height:100vh;display:grid;place-items:center"><img src="./ruh-logo.png" alt="Ruh" style="height:90px"></div>
+  <div id="app"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

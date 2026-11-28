@@ -1,0 +1,135 @@
+// Ruh PWA entry. Step 4: one sign-in for every app.
+// Screens: Sign in (username + password) · Team phone (name tiles → PIN pad) · Home.
+// Order on open: show the saved person at once, then check with the server quietly.
+import { t, setLang, lang } from './i18n/index.js';
+import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './auth.js';
+import { openProduction } from './production/screens.js';
+import { openPO } from './po/screens.js';
+
+const $ = (s) => document.querySelector(s);
+const app = $('#app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
+setLang(LS.get('ruh.lang') || 'en');
+
+const logo = (h = 64) => `<img src="./ruh-logo.png" alt="Ruh" style="height:${h}px">`;
+const langBar = () => `<div class="langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) =>
+  `<button class="chip ${lang() === k ? 'on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>`;
+function errText(j) {
+  if (j.code === 'wrong') return (kind() === 'pin' || j.pin ? t('e_wrongPin') : t('e_wrong')) + (j.left ? ` ${j.left} ${t('e_left')}` : '');
+  return t('e_' + (j.code || 'server'));
+}
+function wireLang(again) {
+  app.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { setLang(b.dataset.lang); LS.set('ruh.lang', b.dataset.lang); again(); });
+}
+
+// ---------- Sign in ----------
+function showSignIn(msg = '') {
+  app.innerHTML = `<div class="card login">
+    ${logo()}${langBar()}
+    <h1>${t('signIn')}</h1>
+    <input id="u" autocomplete="username" placeholder="${t('username')}" value="${esc(LS.get('ruh.lastUser') || '')}">
+    <input id="p" type="password" autocomplete="current-password" placeholder="${t('password')}">
+    <label class="keep"><input id="k" type="checkbox" checked> ${t('keepSignedIn')}</label>
+    <div class="msg">${esc(msg)}</div>
+    <button id="go" class="btn-main big">${t('signIn')}</button>
+    <button id="team" class="big">${t('teamPhone')}</button>
+  </div>`;
+  wireLang(() => showSignIn());
+  const go = async () => {
+    const u = $('#u').value.trim(), p = $('#p').value;
+    if (!u || !p) return showMsg(t('e_empty'));
+    $('#go').disabled = true;
+    const j = await signIn(u, p, $('#k').checked);
+    if (!j.ok) { $('#go').disabled = false; $('#p').value = ''; return showMsg(errText(j)); }
+    LS.set('ruh.lastUser', u); LS.set('ruh.device', 'staff');
+    home();
+  };
+  $('#go').onclick = go; $('#p').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  $('#team').onclick = () => { LS.set('ruh.device', 'team'); showTiles(); };
+}
+const showMsg = (m) => { const el = $('.msg'); if (el) el.textContent = m; };
+
+// ---------- Team phone: name tiles → PIN ----------
+async function showTiles(msg = '') {
+  const cached = JSON.parse(LS.get('ruh.tiles') || '[]');   // names show at once; the list updates quietly
+  const draw = (list) => {
+    app.innerHTML = `<div class="card login wide">${logo(48)}${langBar()}
+      <div class="tiles">${list.map((x) => `<button class="tile" data-u="${esc(x.username)}">
+        <span class="face">${esc((x.name || '?').slice(0, 1))}</span><b>${esc(x.name)}</b><small>${esc(x.job || '')}</small></button>`).join('')}</div>
+      <div class="msg">${esc(msg)}</div>
+      <button id="back" class="big">${t('back')}</button></div>`;
+    wireLang(() => showTiles());
+    app.querySelectorAll('.tile').forEach((b) => b.onclick = () => showPin(list.find((x) => x.username === b.dataset.u)));
+    $('#back').onclick = () => { LS.set('ruh.device', 'staff'); showSignIn(); };
+  };
+  draw(cached);
+  const j = await tiles();
+  if (j.ok) { LS.set('ruh.tiles', JSON.stringify(j.tiles)); if (JSON.stringify(j.tiles) !== JSON.stringify(cached)) draw(j.tiles); }
+}
+function showPin(person, msg = '') {
+  let pin = '';
+  app.innerHTML = `<div class="card login">${logo(40)}
+    <h2>${esc(person.name)}</h2><div class="label">${t('typePin')}</div>
+    <div class="dots">${'<i></i>'.repeat(4)}</div><div class="msg">${esc(msg)}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map((d) => `<button data-d="${d}">${d}</button>`).join('')}</div>
+    <button id="back" class="big">${t('back')}</button></div>`;
+  const dots = () => app.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
+  const send = async () => {
+    if (pin.length !== 4) return;
+    const j = await pinIn(person.username, pin);
+    if (j.ok) return home();
+    showPin(person, errText({ ...j, pin: true }));
+  };
+  app.querySelectorAll('.pad button').forEach((b) => b.onclick = () => {
+    const d = b.dataset.d;
+    if (d === '⌫') pin = pin.slice(0, -1); else if (d === '✓') return send(); else if (pin.length < 4) pin += d;
+    dots(); if (pin.length === 4) send();
+  });
+  $('#back').onclick = () => showTiles();
+}
+
+// ---------- Home (each app module plugs in here in step 5) ----------
+function drawHome(me) {
+  app.innerHTML = `<header class="top">${logo(30)}<span class="serif">${esc(me.name || '')}</span>
+      <span class="label">${esc(me.level || '')}</span><button id="out">${t('signOut')}</button></header>
+    <main class="card" data-home style="margin:16px"><h2>${t('hello')}, ${esc(me.name || '')}</h2>
+      ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}
+      ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
+      ${me.apps && (me.apps.Production || me.apps['Purchase Order']) ? '' : `<p>${t('notYet')}</p>`}</main>`;
+  const back = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me);   // newest copy of the person
+  const pb = $('#a-prod'); if (pb) pb.onclick = () => openProduction(app, back, me);
+  const ob = $('#a-po'); if (ob) ob.onclick = () => openPO(app, back);
+  if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
+  $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };
+}
+async function home() {
+  const saved = JSON.parse(LS.get('ruh.me') || 'null');
+  if (saved) drawHome(saved);
+  try {
+    const me = await rpc('ruh_me');
+    if (!me) { signOut(); return showSignIn(t('e_nouser')); }
+    if (me.language && !LS.get('ruh.lang')) setLang({ Hindi: 'hi', Bengali: 'bn' }[me.language] || 'en');
+    const same = saved && JSON.stringify(saved) === JSON.stringify(me);
+    LS.set('ruh.me', JSON.stringify(me));
+    // redraw only if something changed AND the person is still on Home (never pull them out of an app they already opened)
+    if (!saved || (!same && app.querySelector('[data-home]'))) drawHome(me);
+  } catch (e) {
+    if (String(e.message) === 'signed-out') return LS.get('ruh.device') === 'team' ? showTiles() : showSignIn();
+    if (!saved) showSignIn(t('e_server'));
+  }
+}
+
+// A PIN sign-in on the team phone locks itself after 10 minutes with no use.
+['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => { if (kind() === 'pin') token(); }, { passive: true }));
+setInterval(async () => { if (kind() === 'pin' && !(await token())) showTiles(); }, 30000);
+
+document.getElementById('boot')?.remove();
+(async () => {
+  if (await token()) home();
+  else if (LS.get('ruh.device') === 'team') showTiles();
+  else showSignIn();
+})();
+
+// Keep the app files on the phone (web/sw.js). Not on file:// or old browsers; never blocks the first screen.
+try { if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); } catch { }

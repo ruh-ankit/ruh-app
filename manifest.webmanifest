@@ -1,0 +1,11 @@
+{
+  "name": "Ruh",
+  "short_name": "Ruh",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#6B1E2E",
+  "icons": [
+    { "src": "./ruh-logo.png", "sizes": "228x260", "type": "image/png" }
+  ]
+}
