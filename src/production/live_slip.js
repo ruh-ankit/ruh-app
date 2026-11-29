@@ -164,7 +164,7 @@ function pxSampleSlipOnly_(u, p, rows) {
 function passPath_(SI, stage, upto, type) {
   upto = s_(upto) ? canonStage_(upto) : '';
   if (!upto || upto === stage) return [];
-  if (type !== 'R') fail_('"Came back after" is only for Got back.');
+  if (type !== 'R') fail_('"Came back after" is only for Receive.');
   if (!SI[upto] || ENG.modeOf(SI, stage) === 'P' || ENG.modeOf(SI, upto) !== 'S') fail_('"Came back after" works only from Stitch onwards (pieces).');
   var o1 = num_(SI[stage].order), o2 = num_(SI[upto].order);
   if (o2 <= o1) fail_(upto + ' comes before ' + stage + '.');
@@ -473,7 +473,7 @@ function slipCore_(u, p) {
     if (type === 'I' && !r.old) { lsBlock_('Colour', colour); if (part) lsBlock_('Part', part); }
     var key = nameKey_(colour) + '|' + nameKey_(part), x = byKey[key];
     if (r.old) { // old goods: given before the app, coming back now
-      if (type !== 'R') fail_('Old goods can only be entered on Got back.');
+      if (type !== 'R') fail_('Old goods can only be entered on Receive.');
       if (!canOld_(u)) fail_('Only a Manager or above can enter old goods.');
       if (!part && mode === 'P') fail_('At ' + stage + ', please choose the part of the old goods (' + colour + ').');
       if (part && mode !== 'P') fail_('At ' + stage + ', old goods are counted as ' + (mode === 'A' ? 'full sets' : 'pieces') + ', not parts (' + colour + ').');
