@@ -11,7 +11,7 @@ import { fn } from '../auth.js';
 const W = {
   en: { give: 'Give', back: 'Take back', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
     date: 'Date', lot: 'Lot', sample: 'Sample', ready: 'ready', has: 'has', check: 'Check', save: 'Save',
-    goes: 'Goes to', newLot: 'New lot', whichLot: 'Add the new pieces to which lot?', lotSize: 'Lot size (pcs)', warn: 'Please check', none: 'Nothing to give or take back here.',
+    goes: 'Goes to', newLot: 'New lot', whichLot: 'Add the new pieces to which lot?', lotSize: 'Lot size (pcs)', warn: 'Please check', none: 'Nothing to give or take back here.', otherDesigns: 'Other designs (new lot)', otherKg: 'Others (nothing with them here)', nothingHere: 'Nobody has goods at this stage.', stageFirst: 'Pick the stage first.',
     back2: 'Back', addDesign: '+ Design', sampleNote: 'Sample lines do not touch lots.', ok: 'All right.', title: 'Give / Take back',
     poLot: 'PO lot (pcs)', expLot: 'Expected lot (pcs)', why: 'Why different?', saveAnyway: 'Save anyway', saving: 'Saving…', saved: 'Saved', print: 'Print / PDF', newSlip: 'New slip', giveSlip: 'Give slip', backSlip: 'Take back slip',
     by: 'Entered by', qtyH: 'Qty', partH: 'Part', colourH: 'Colour', lotH: 'Lot', designH: 'Design', test: 'TEST — practice slip, not real', err: 'Could not save. Please try again.',
@@ -19,7 +19,7 @@ const W = {
     problem: 'Problem?', holdQty: 'Pcs with problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
   hi: { give: 'देना', back: 'वापस लेना', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
     date: 'तारीख', lot: 'लॉट', sample: 'सैंपल', ready: 'तैयार', has: 'के पास', check: 'जाँचें', save: 'सेव',
-    goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या वापस लेने को कुछ नहीं।',
+    goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या वापस लेने को कुछ नहीं।', otherDesigns: 'बाकी डिज़ाइन (नया लॉट)', otherKg: 'बाकी (इनके पास यहाँ कुछ नहीं)', nothingHere: 'इस स्टेज पर किसी के पास माल नहीं।', stageFirst: 'पहले स्टेज चुनें।',
     back2: 'वापस', addDesign: '+ डिज़ाइन', sampleNote: 'सैंपल लाइन लॉट को नहीं छूती।', ok: 'सब ठीक।', title: 'देना / वापस लेना',
     poLot: 'PO लॉट (पीस)', expLot: 'असली लॉट (पीस)', why: 'अलग क्यों?', saveAnyway: 'फिर भी सेव करें', saving: 'सेव हो रहा है…', saved: 'सेव हो गया', print: 'प्रिंट / PDF', newSlip: 'नई स्लिप', giveSlip: 'देने की स्लिप', backSlip: 'वापसी की स्लिप',
     by: 'किसने भरा', qtyH: 'मात्रा', partH: 'पार्ट', colourH: 'रंग', lotH: 'लॉट', designH: 'डिज़ाइन', test: 'टेस्ट — अभ्यास की स्लिप, असली नहीं', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
@@ -27,7 +27,7 @@ const W = {
     problem: 'खराबी?', holdQty: 'खराब पीस', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
   bn: { give: 'দেওয়া', back: 'ফেরত নেওয়া', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
     date: 'তারিখ', lot: 'লট', sample: 'স্যাম্পল', ready: 'তৈরি', has: 'এর কাছে', check: 'যাচাই', save: 'সেভ',
-    goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা ফেরত নেওয়ার কিছু নেই।',
+    goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা ফেরত নেওয়ার কিছু নেই।', otherDesigns: 'অন্য ডিজাইন (নতুন লট)', otherKg: 'অন্যরা (এখানে কিছু নেই)', nothingHere: 'এই স্টেজে কারও কাছে মাল নেই।', stageFirst: 'আগে স্টেজ বাছুন।',
     back2: 'ফিরে যান', addDesign: '+ ডিজাইন', sampleNote: 'স্যাম্পল লাইন লটে যায় না।', ok: 'সব ঠিক।', title: 'দেওয়া / ফেরত নেওয়া',
     poLot: 'PO লট (পিস)', expLot: 'আসল লট (পিস)', why: 'আলাদা কেন?', saveAnyway: 'তবুও সেভ করুন', saving: 'সেভ হচ্ছে…', saved: 'সেভ হয়েছে', print: 'প্রিন্ট / PDF', newSlip: 'নতুন স্লিপ', giveSlip: 'দেওয়ার স্লিপ', backSlip: 'ফেরতের স্লিপ',
     by: 'কে লিখেছে', qtyH: 'পরিমাণ', partH: 'পার্ট', colourH: 'রং', lotH: 'লট', designH: 'ডিজাইন', test: 'টেস্ট — অনুশীলনের স্লিপ, আসল নয়', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
@@ -52,6 +52,38 @@ export function slipRows(d, design, stage, type, karigar, today) {
     have: Math.round(u.chunks.reduce((a, c) => a + (type === 'I' ? c.ready : ENG.kPend(c.K, karigar)), 0) * 1000) / 1000 }))
     .filter((r) => type === 'I' || r.have > 0);
 }
+
+
+/** Which designs (and karigars) make sense on this slip, worked out once per stage / type / karigar.
+ *  Take back: only designs this karigar still holds at this stage; only karigars holding something here.
+ *  Give: designs with goods ready for this stage first; every other design after them (a new lot can start anywhere). */
+let _cand = { key: '', designs: [], kgs: [] };
+function candidates(d, stage, type, karigar, today) {
+  const key = [stage, type, karigar, today, (d.ver || '')].join('|');
+  if (_cand.key === key) return _cand;
+  const out = { key, designs: [], kgs: [] };
+  if (stage) {
+    const all = computeAll(d, today), SI = {};
+    (d.stages || []).forEach((s) => { SI[s.stage] = { name: s.stage, order: Number(s.sort) || 0, mode: s.mode || 'Part-wise' }; });
+    const st = Object.keys(SI).find((s) => s.toLowerCase() === String(stage).toLowerCase()) || stage;
+    const byD = {};
+    all.filter((b) => !['Completed', 'Force Closed', 'Cancelled'].includes(b.job.status)).forEach((b) => {
+      const k = ENG.nameKey(b.job.design); (byD[k] = byD[k] || { name: b.job.design, lots: [] }).lots.push(b); });
+    const kg = new Set();
+    Object.values(byD).forEach((g) => {
+      const units = ENG.slipUnits(g.lots, st, type, SI);
+      if (type === 'I') { if (units.some((u) => u.chunks.some((c) => c.ready > 0))) out.designs.push(g.name); return; }
+      units.forEach((u) => u.chunks.forEach((c) => Object.keys(c.K || {}).forEach((n) => { if (ENG.kPend(c.K, n) > 0) kg.add(n); })));
+      if (karigar ? units.some((u) => u.chunks.some((c) => ENG.kPend(c.K, karigar) > 0)) : units.length) out.designs.push(g.name);
+    });
+    out.kgs = [...kg].sort();
+    out.designs.sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+  }
+  return (_cand = out);
+}
+const cleanList = (a) => (a || []).filter((x) => /[0-9A-Za-z]/.test(x) && !/^['\-–]/.test(x));
+const optG = (first, rest, v, head2) => `<option value="">${L('pick')}</option>` + first.map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')
+  + (rest.length ? `<optgroup label="${esc(head2)}">${rest.map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</optgroup>` : '');
 
 const UOMS = ['PCS', 'MTR', 'SETS'];
 /** Give: new pieces of a colour that has no open lot here yet (live Give screen "new lot" rows): pick the colour, the usual parts
@@ -145,10 +177,17 @@ function draw() {
     body = `<button class="btn-main big" data-t="I" style="width:100%;height:72px">${L('give')}</button>
             <button class="big" data-t="R" style="width:100%;height:72px">${L('back')}</button>`;
   } else {
+    const C = candidates(data, S.stage, S.type, S.karigar, S.date);
+    const allD = cleanList(names['Design']), haveD = new Set(C.designs.map((x) => ENG.nameKey(x)));
+    const designOpts = (v) => !S.stage ? opt([], v)
+      : S.type === 'R' ? opt(C.designs.includes(v) || !v ? C.designs : C.designs.concat(v), v)
+      : optG(C.designs, allD.filter((x) => !haveD.has(ENG.nameKey(x))), v, L('otherDesigns'));
+    const kgList = cleanList(names['Karigar / Unit']), kgOpts = S.type === 'R' && S.stage
+      ? optG(C.kgs, kgList.filter((x) => !C.kgs.includes(x)), S.karigar, L('otherKg')) : opt(kgList, S.karigar);
     const blocks = S.designs.map((x, i) => {
       const rows = slipRows(data, x.design, S.stage, S.type, S.karigar, S.date);
       return `<div class="card" style="display:grid;gap:8px">
-        <label class="label">${L('design')}</label><select data-dz="${i}">${opt(names['Design'], x.design)}</select>
+        <label class="label">${L('design')}</label><select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
         <div class="langs" style="justify-content:flex-start"><button class="chip ${x.sample ? '' : 'on'}" data-sm="${i}|0">${L('lot')}</button>
           <button class="chip ${x.sample ? 'on' : ''}" data-sm="${i}|1">${L('sample')}</button></div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
@@ -162,7 +201,7 @@ function draw() {
     const res = S.res;
     body = `<div class="label">${S.type === 'I' ? L('give') : L('back')}</div>
       <label class="label">${L('stage')}</label><select id="st">${opt(stages, S.stage)}</select>
-      <label class="label">${L('karigar')}</label><select id="kg">${opt(names['Karigar / Unit'], S.karigar)}</select>
+      <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
         <span><label class="label">${L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}"></span>
         <span><label class="label">${L('stype')}</label><select id="sty">${opt(names['Slip Type'], S.slipType)}</select></span>

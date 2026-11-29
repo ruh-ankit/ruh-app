@@ -49,6 +49,12 @@ export function shareLot(lines, i) {
   lines.forEach((l, j) => { if (j !== i && k(l) === k(lines[i]) && k(l) !== '|') l.lotPcs = v; });
   return lines;
 }
+/** pick lists instead of typing (Common Points: staff pick from lists, type only numbers) */
+function pickOpts(vals, v, label) {
+  const a = [...new Set((vals || []).map((x) => String(x ?? '').trim()).filter((x) => /[0-9A-Za-z]/.test(x) && !/^['\-–]/.test(x)))];
+  if (v && !a.includes(v)) a.unshift(v);
+  return `<option value="">${esc(label)}…</option>` + a.map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+}
 function list(id, vals) { return `<datalist id="${id}">${(vals || []).slice(0, 2000).map((v) => `<option value="${esc(v)}">`).join('')}</datalist>`; }
 function draw() {
   const f = data.form || {}, sups = data.suppliers || [];
@@ -71,14 +77,13 @@ function draw() {
         <span><label class="label">${L('exp')}</label><input id="ne" type="date" min="${esc(S.poDate)}" value="${esc(S.exp)}"></span></div>
       ${(f.orderBy || []).length ? `<label class="label">${L('orderBy')}</label><select id="no"><option value="">—</option>${f.orderBy.map((n) => `<option ${S.orderBy === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
       <div class="langs" style="justify-content:flex-start"><button class="chip ${S.lot ? 'on' : ''}" id="nl">${L('lot')}</button></div>
-      ${list('dl-d', f.designs)}${list('dl-c', f.colours)}${list('dl-i', f.items)}
       ${S.lines.map((l, i) => `<div class="card" style="display:grid;gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center"><b>${L('line')} ${i + 1}</b>
           <span><button class="chip" data-cp="${i}">${L('copy')}</button>${S.lines.length > 1 ? ` <button class="chip" data-rm="${i}">${L('del')}</button>` : ''}</span></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <input list="dl-d" placeholder="${L('design')}" data-f="design" data-i="${i}" autocapitalize="characters" value="${esc(l.design)}">
-          <input list="dl-c" placeholder="${L('colour')}" data-f="colour" data-i="${i}" autocapitalize="characters" value="${esc(l.colour)}"></div>
-        <input list="dl-i" placeholder="${L('item')}" data-f="item" data-i="${i}" autocapitalize="characters" value="${esc(l.item)}">
+          <select data-f="design" data-i="${i}">${pickOpts(f.designs, l.design, L('design'))}</select>
+          <select data-f="colour" data-i="${i}">${pickOpts(f.colours, l.colour, L('colour'))}</select></div>
+        <select data-f="item" data-i="${i}">${pickOpts(f.items, l.item, L('item'))}</select>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
           <input inputmode="decimal" placeholder="${L('qty')}" data-n="qty" data-i="${i}" value="${esc(l.qty)}">
           <select data-f="uom" data-i="${i}">${(f.uoms || ['PCS', 'MTR', 'SETS']).map((u) => `<option ${l.uom === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>

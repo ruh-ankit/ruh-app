@@ -62,7 +62,8 @@ export function findCards(d, q = '', cat = '') {
   const live = (d.cards || []).filter((c) => !c.arch && (!cat || c.cat === cat) && hit(c));
   const old = q ? (d.cards || []).filter((c) => c.arch && hit(c)) : [];
   const exact = (c) => (q && String(c.d).toLowerCase() === q ? 0 : 1);   // the typed design no. first
-  live.sort((a, b) => exact(a) - exact(b) || String(b.d).localeCompare(String(a.d), undefined, { numeric: true }));   // newest designs first
+  const rich = (c) => (c.photo ? 0 : 2) + (c.cur != null || c.name ? 0 : 1);   // cards with a photo, then with a price / name, then empty ones
+  live.sort((a, b) => exact(a) - exact(b) || rich(a) - rich(b) || String(b.d).localeCompare(String(a.d), undefined, { numeric: true }));   // newest designs first
   return { live, old };
 }
 export function categories(d) {
