@@ -1,4 +1,4 @@
-// Production engine — copied WORD FOR WORD from the live Production Tracker Code.gs (version v2026-11-27 23:15 IST, lines 829-1127).
+// Production engine — copied WORD FOR WORD from the live Production Tracker Code.gs (version v2026-11-29 01:45 IST, lines 986-1282).
 // The same file runs on the phone (web/) and on the server (supabase/functions/production), so every number matches the live app.
 // Do not edit by hand: re-copy it from the live Code.gs when the live engine changes (docs/DECISIONS.md #33).
 export const ENG = (function () {
@@ -28,7 +28,7 @@ export const ENG = (function () {
     var colMap = {}, lineMap = {};
     cols.forEach(function (c) { colMap[c.id] = c; });
     lines.forEach(function (l) { lineMap[l.id] = l; });
-    var pieceStages = sortStages(SI, (job.stages || []).filter(function (s) { return modeOf(SI, s) !== 'P'; }));
+    var pieceStages = sortStages(SI, (job.stages || []).filter(function (s) { return modeOf(SI, s) !== 'P' && !(SI[s] && (SI[s].off || SI[s].active === false) && !moves.some(function (m) { return m.stage === s && Number(m.qty) > 0; })); }));   // 28 Nov 2026: switched-off stages (Finishing / QC / Packing) do not keep a lot open
     var assembleStage = '';
     pieceStages.forEach(function (s) { if (!assembleStage && modeOf(SI, s) === 'A') assembleStage = s; });
 

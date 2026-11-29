@@ -5,6 +5,7 @@ import { t, setLang, lang } from './i18n/index.js';
 import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './auth.js';
 import { openProduction } from './production/screens.js';
 import { openPO } from './po/screens.js';
+import { openPriceList } from './pricelist/screens.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -97,10 +98,12 @@ function drawHome(me) {
     <main class="card" data-home style="margin:16px"><h2>${t('hello')}, ${esc(me.name || '')}</h2>
       ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}
       ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
-      ${me.apps && (me.apps.Production || me.apps['Purchase Order']) ? '' : `<p>${t('notYet')}</p>`}</main>`;
+      ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
+      ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List']) ? '' : `<p>${t('notYet')}</p>`}</main>`;
   const back = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me);   // newest copy of the person
   const pb = $('#a-prod'); if (pb) pb.onclick = () => openProduction(app, back, me);
   const ob = $('#a-po'); if (ob) ob.onclick = () => openPO(app, back);
+  const lb = $('#a-pl'); if (lb) lb.onclick = () => openPriceList(app, back);
   if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };
 }

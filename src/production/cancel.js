@@ -1,0 +1,114 @@
+// Production — cancel an entry (live cancelMovement) and correction requests (live requestFix_ / decideApproval).
+// Design tab → open a lot → its entries, each with "Cancel". The Super Admin's cancel is done at once; anyone else's goes to the
+// Super Admin as a request (shown in the Quality tab under "Requests"). People type only a number (blank = all); the reason is picked.
+// The server (Edge Function production, do=cancel / do=decide) runs the live code again; in the pilot it writes only TEST rows.
+import { fn } from '../auth.js';
+import { lang } from '../i18n/index.js';
+
+const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
+const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
+const W = {
+  en: { entries: 'Entries', give: 'Given', back: 'Back', cancel: 'Cancel', howMany: 'How many to cancel? (blank = all)', why: 'Why?', words: 'A few words',
+    save: 'Save', saveAsk: 'Send to Super Admin', close: 'Back', pick: 'Pick the reason', write: 'Write a few words', sent: 'Sent to the Super Admin.', done: 'Cancelled.',
+    reqs: 'Requests', noReqs: 'No request waiting.', approve: 'Approve', reject: 'Reject', mine: 'My requests', st: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' },
+    cancelled: 'cancelled', err: 'Could not save. Please try again.',
+    why_: { 'Wrong entry': 'Wrong entry', 'Entered twice': 'Entered twice', 'Wrong karigar': 'Wrong karigar', 'Wrong quantity': 'Wrong quantity', Other: 'Other',
+      'Not a mistake': 'Not a mistake', 'Ask again with details': 'Ask again with details' } },
+  hi: { entries: 'एंट्री', give: 'दिया', back: 'वापस', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
+    save: 'सेव', saveAsk: 'सुपर एडमिन को भेजें', close: 'वापस', pick: 'कारण चुनें', write: 'थोड़ा लिखें', sent: 'सुपर एडमिन को भेज दिया।', done: 'रद्द हो गया।',
+    reqs: 'अनुरोध', noReqs: 'कोई अनुरोध बाकी नहीं।', approve: 'मंज़ूर', reject: 'नामंज़ूर', mine: 'मेरे अनुरोध', st: { Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' },
+    cancelled: 'रद्द', err: 'सेव नहीं हुआ। फिर से कोशिश करें।',
+    why_: { 'Wrong entry': 'गलत एंट्री', 'Entered twice': 'दो बार एंट्री', 'Wrong karigar': 'गलत कारीगर', 'Wrong quantity': 'गलत गिनती', Other: 'और कुछ',
+      'Not a mistake': 'गलती नहीं है', 'Ask again with details': 'पूरी बात के साथ फिर पूछें' } },
+  bn: { entries: 'এন্ট্রি', give: 'দেওয়া', back: 'ফেরত', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
+    save: 'সেভ', saveAsk: 'সুপার অ্যাডমিনকে পাঠান', close: 'ফিরে যান', pick: 'কারণ বাছুন', write: 'একটু লিখুন', sent: 'সুপার অ্যাডমিনকে পাঠানো হয়েছে।', done: 'বাতিল হয়েছে।',
+    reqs: 'অনুরোধ', noReqs: 'কোনো অনুরোধ বাকি নেই।', approve: 'মঞ্জুর', reject: 'নামঞ্জুর', mine: 'আমার অনুরোধ', st: { Pending: 'বাকি', Approved: 'মঞ্জুর', Rejected: 'নামঞ্জুর' },
+    cancelled: 'বাতিল', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
+    why_: { 'Wrong entry': 'ভুল এন্ট্রি', 'Entered twice': 'দুবার এন্ট্রি', 'Wrong karigar': 'ভুল কারিগর', 'Wrong quantity': 'ভুল সংখ্যা', Other: 'অন্য কিছু',
+      'Not a mistake': 'ভুল নয়', 'Ask again with details': 'বিস্তারিত দিয়ে আবার বলুন' } },
+};
+const L = (k) => (W[lang()] || W.en)[k] ?? W.en[k];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const dm = (d) => (d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '');
+const r3 = (n) => Math.round(n * 1000) / 1000;
+
+// one form open at a time: { id (move or request), kind: 'cancel'|'reject', qty, why, note, busy, msg }; done = last message per lot
+let F = { id: '', kind: '', qty: '', why: '', note: '', busy: false, msg: '' }, done = { id: '', msg: '' };
+const reset = () => { F = { id: '', kind: '', qty: '', why: '', note: '', busy: false, msg: '' }; };
+
+/** Entries of one lot (bundle b from data.js), newest first; fully cancelled ones are shown greyed, without a button. */
+export function entriesHtml(b, isSA) {
+  const col = {}, line = {};
+  b.cols.forEach((c) => { col[c.id] = c.name; });
+  b.lines.forEach((l) => { line[l.id] = l; });
+  const list = b.moves.slice().sort((a, c) => String(c.date).localeCompare(String(a.date)) || String(c.doc).localeCompare(String(a.doc)));
+  if (!list.length) return '';
+  const R = L('why_');
+  return `<div style="margin-top:6px"><b>${L('entries')}</b>${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}
+    ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = m.qty <= 0;
+      return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
+        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(m.stage)} · ${esc(m.k)}<br>
+          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(ln.part) : ''} · <b>${r3(m.qty)} ${esc(u)}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
+          ${gone || F.id === m.id ? '' : `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>`}</div>
+        ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
+          <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>
+          <b>${L('why')}</b>
+          <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${WHY.map((w) => `<button class="chip mvw ${F.why === w ? 'on' : ''}" data-w="${esc(w)}" style="height:44px">${esc(R[w])}</button>`).join('')}</div>
+          ${F.why === 'Other' ? `<input id="mvn" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}
+          ${F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}
+          <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
+            <button class="btn-main mvs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${isSA ? L('save') + ' – ' + L('cancel') : L('saveAsk')}</button></div></div>` : ''}
+      </div>`; }).join('')}</div>`;
+}
+
+/** Requests: the Super Admin's waiting list (Approve / Reject with a reason), or a person's own requests with their answer. */
+export function requestsHtml(d, isSA) {
+  const list = (d && d.reqs) || [];
+  if (!isSA) {
+    if (!list.length) return '';
+    const S = L('st');
+    return `<div class="card"><b>${L('mine')}</b>${list.slice().reverse().slice(0, 5).map((r) => `<div style="border-top:1px solid var(--sand);padding:6px 0">
+      <small>${dm(r.at)} · ${esc(r.text)}</small><br><b style="color:${r.status === 'Rejected' ? 'var(--red)' : r.status === 'Approved' ? '#2E7D32' : 'inherit'}">${esc(S[r.status] || r.status)}</b>${r.note ? ' · ' + esc(r.note) : ''}</div>`).join('')}</div>`;
+  }
+  if (!list.length) return `<p>${L('noReqs')}</p>`;
+  const R = L('why_');
+  return list.map((r) => `<div class="card" data-rq="${esc(r.id)}"><small>${dm(r.at)} · ${esc(r.by)}</small><br><b>${esc(r.text)}</b>
+    ${F.id === r.id && F.kind === 'reject' ? `<div style="display:grid;gap:8px;margin-top:8px"><b>${L('why')}</b>
+        <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${NO_WHY.map((w) => `<button class="chip mvw ${F.why === w ? 'on' : ''}" data-w="${esc(w)}" style="height:44px">${esc(R[w])}</button>`).join('')}</div>
+        ${F.why === 'Other' ? `<input id="mvn" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}
+        ${F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}
+        <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
+          <button class="btn-main rqs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${L('save')} – ${L('reject')}</button></div></div>`
+    : `${F.id === r.id && F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}<div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-main rqa" style="flex:1;height:52px;background:#2E7D32;border-color:#2E7D32" ${F.busy ? 'disabled' : ''}>${L('approve')}</button>
+        <button class="rqr" style="flex:1;height:52px;color:var(--red);border-color:var(--red)">${L('reject')}</button></div>`}</div>`).join('');
+}
+
+/** Buttons of both lists. redraw() draws the screen again; reload() asks the server for fresh data. */
+export function bindCancel(root, redraw, reload) {
+  const mv = (b) => b.closest('[data-mv]').dataset.mv, rq = (b) => b.closest('[data-rq]').dataset.rq;
+  root.querySelectorAll('.mvc').forEach((b) => b.onclick = () => { reset(); F.id = mv(b); F.kind = 'cancel'; done = { id: '', msg: '' }; redraw(); });
+  root.querySelectorAll('.mvw').forEach((b) => b.onclick = () => { F.why = b.dataset.w; F.msg = ''; redraw(); });
+  root.querySelectorAll('.mvb').forEach((b) => b.onclick = () => { reset(); redraw(); });
+  const q = root.querySelector('#mvq'); if (q) q.oninput = () => { F.qty = q.value.replace(/[^0-9.]/g, ''); };
+  const n = root.querySelector('#mvn'); if (n) n.oninput = () => { F.note = n.value; };
+  const need = () => { if (!F.why) { F.msg = L('pick'); redraw(); return false; } if (F.why === 'Other' && !F.note.trim()) { F.msg = L('write'); redraw(); return false; } return true; };
+  root.querySelectorAll('.mvs').forEach((b) => b.onclick = () => { if (need()) send('cancel', { moveId: F.id, qty: F.qty, why: F.why, note: F.note }, redraw, reload); });
+  root.querySelectorAll('.rqa').forEach((b) => b.onclick = () => { reset(); F.id = rq(b); send('decide', { id: F.id, approve: true }, redraw, reload); });
+  root.querySelectorAll('.rqr').forEach((b) => b.onclick = () => { reset(); F.id = rq(b); F.kind = 'reject'; redraw(); });
+  root.querySelectorAll('.rqs').forEach((b) => b.onclick = () => { if (need()) send('decide', { id: F.id, approve: false, why: F.why, note: F.note }, redraw, reload); });
+}
+
+async function send(what, body, redraw, reload) {
+  F.busy = true; F.msg = ''; redraw();
+  try {
+    const r = await fn('production', what, body);
+    if (r && r.ok) {
+      const id = F.id; reset();
+      if (what === 'cancel') done = { id, msg: r.fixRequested ? L('sent') : L('done') };
+      await reload(); return;
+    }
+    F.busy = false; F.msg = (r && r.msg) || L('err');
+  } catch { F.busy = false; F.msg = L('err'); }
+  redraw();
+}

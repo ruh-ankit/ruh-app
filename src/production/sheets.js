@@ -90,6 +90,8 @@ export function liveRunner(d, o = {}) {
   const settings = o.settings || {};
   const env = {
     ENG, MEMO_: {}, STAGEKEY_: null,
+    // live memoReset_ keeps unchanged settings tabs in a server cache; here there is no cache, so it only empties MEMO_
+    cfgVer_: () => 'c', BASE_: {}, DIRTY_: {}, CFGAT_: {}, sheet_: () => null,
     readTable_: (name) => {
       if (name === 'Settings') return { name, head: ['Key', 'Value'], rows: Object.keys(settings).map((k) => ({ Key: k, Value: settings[k] })) };
       return table(name);
@@ -156,7 +158,8 @@ export function karigarCards(d, today) {
     const rows = (d[FROM[name]] || []).map((r, i) => { const x = { _r: i + 2 }; head.forEach((h) => { const v = r[H[h]]; x[h] = v === null || v === undefined ? '' : v; }); return x; });
     return (memo[name] = { name, head, rows });
   };
-  const L = liveKarigar({ ENG, STAGEKEY_: null, readTable_: table, todayStr_: () => today || ist().toISOString().slice(0, 10),
+  const L = liveKarigar({ ENG, STAGEKEY_: null, tmSheet_: () => ({ getLastRow: () => 1 }),   // QC Checks tab not on the server yet: no QC numbers
+    readTable_: table, todayStr_: () => today || ist().toISOString().slice(0, 10),
     tzDate_: (dt) => ist(dt).toISOString().slice(0, 10), stamp_: () => '', kgRates_: () => () => 0, kgPaid_: () => ({}) });
   return L.kgBuild_({ rates: false });
 }

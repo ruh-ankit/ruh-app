@@ -118,3 +118,17 @@ export function stageCountsParts(d, stage) {
   const r = (d.stages || []).find((x) => String(x.stage || '').toLowerCase() === String(stage || '').toLowerCase());
   return !r || String(r.mode || 'Part-wise').toLowerCase() !== 'pieces';
 }
+
+/** Pieces finished per month (live monthlyOutput_, word for word): goods taken back (R, whole pieces, no part line) at the
+ *  last pieces stage of each job card, by the month of the entry date; the last 6 months that have any. */
+export function monthlyOutput(d) {
+  const o = toObjects(d), SI = o.st.SI, last = {}, out = {};
+  o.jobs.forEach((j) => { const st = ENG.sortStages(SI, j.stages).filter((x) => ENG.modeOf(SI, x) !== 'P'); if (st.length) last[j.no] = st[st.length - 1]; });
+  o.moves.forEach((m) => {
+    if (m.type !== 'R' || m.lid || !m.qty || last[m.job] !== m.stage) return;
+    const mon = (m.date || '').slice(0, 7); if (!mon) return;
+    out[mon] = r3((out[mon] || 0) + m.qty);
+  });
+  const res = {}; Object.keys(out).sort().slice(-6).forEach((k) => { res[k] = out[k]; });
+  return res;
+}
