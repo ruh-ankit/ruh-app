@@ -100,11 +100,16 @@ function drawHome(me) {
       ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
       ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
       ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List']) ? '' : `<p>${t('notYet')}</p>`}</main>`;
-  const back = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me);   // newest copy of the person
-  const pb = $('#a-prod'); if (pb) pb.onclick = () => openProduction(app, back, me);
-  const ob = $('#a-po'); if (ob) ob.onclick = () => openPO(app, back);
-  const lb = $('#a-pl'); if (lb) lb.onclick = () => openPriceList(app, back);
-  if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
+  // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
+  // and the phone's Back button returns to Home.
+  const back = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
+  const go = (h, f) => () => { if (location.hash !== '#' + h) history.pushState(null, '', '#' + h); f(); };
+  const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
+  const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
+  const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
+  const want = { '#production': pb, '#po': ob, '#pricelist': lb }[location.hash];
+  if (want) want.click();
+  else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };
 }
 async function home() {
@@ -123,6 +128,9 @@ async function home() {
     if (!saved) showSignIn(t('e_server'));
   }
 }
+
+// Phone Back button: from an app back to Home (signed in only)
+addEventListener('popstate', () => { const me = JSON.parse(LS.get('ruh.me') || 'null'); if (me && !location.hash && !app.querySelector('[data-home]')) drawHome(me); });
 
 // A PIN sign-in on the team phone locks itself after 10 minutes with no use.
 ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => { if (kind() === 'pin') token(); }, { passive: true }));
