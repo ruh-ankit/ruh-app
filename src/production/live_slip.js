@@ -164,8 +164,8 @@ function pxSampleSlipOnly_(u, p, rows) {
 function passPath_(SI, stage, upto, type) {
   upto = s_(upto) ? canonStage_(upto) : '';
   if (!upto || upto === stage) return [];
-  if (type !== 'R') fail_('"Came back after" is only for Receive.');
-  if (!SI[upto] || ENG.modeOf(SI, stage) === 'P' || ENG.modeOf(SI, upto) !== 'S') fail_('"Came back after" works only from Stitch onwards (pieces).');
+  if (type !== 'R') fail_('"Received after" is only for Receive.');
+  if (!SI[upto] || ENG.modeOf(SI, stage) === 'P' || ENG.modeOf(SI, upto) !== 'S') fail_('"Received after" works only from Stitch onwards (pieces).');
   var o1 = num_(SI[stage].order), o2 = num_(SI[upto].order);
   if (o2 <= o1) fail_(upto + ' comes before ' + stage + '.');
   if (SI[upto].active === false) fail_(upto + ' is switched off. Goods back from ' + stage + ' are finished goods.');
@@ -404,7 +404,7 @@ function moveCore_(u, p) {
           var prev = prevStage_(SI, b, l, stage);
           if (prev) {
             var back = b.moves.filter(function (m) { return m.qty > 0 && m.type === 'R' && m.stage === prev && m.cid === cid && (m.lid || '') === (lid || ''); }).map(function (m) { return m.date; }).sort();
-            if (back.length && date < back[0]) warns.push(label + ': issue date ' + fmtD_(date) + ' is before it first came back from ' + prev + ' (' + fmtD_(back[0]) + ').');
+            if (back.length && date < back[0]) warns.push(label + ': issue date ' + fmtD_(date) + ' is before it was first received from ' + prev + ' (' + fmtD_(back[0]) + ').');
           }
         }
         var tg = type === 'I' && s_(r.toGive) !== '' ? checkQty_(r.toGive, uom, 'quantity to give of ' + label) : 0;
@@ -494,7 +494,7 @@ function slipCore_(u, p) {
     seen[key] = 1;
     if (!part && mode === 'P') fail_('At ' + stage + ', please enter part-wise quantities (' + colour + ').');
     if (part && mode === 'S') fail_('At ' + stage + ', goods are counted as pieces, not part-wise (' + colour + ' ' + part + ').');
-    if (part && mode === 'A' && type === 'R') fail_('At ' + stage + ', count the finished pieces that came back, not parts (' + colour + ').');
+    if (part && mode === 'A' && type === 'R') fail_('At ' + stage + ', count the finished pieces received, not parts (' + colour + ').');
     var uom = part ? (x ? x.uom : (canonUom_(r.uom) || 'PCS')) : 'PCS';
     if (['PCS', 'MTR', 'SETS'].indexOf(uom) < 0) fail_('Unit must be PCS, MTR or SETS (' + colour + ' ' + part + ').');
     var label = (part || (mode === 'A' ? 'full sets' : 'pieces')) + ' (' + colour + ')';
@@ -670,7 +670,7 @@ function slipCore_(u, p) {
       memoReset_();
       var T4 = loadAll_(), b4 = bundleFor_(T4, no); ensureStage_(T4, b4, st2, SI, karigar);
       memoReset_();
-      var gi = moveCore_(u, { type: 'I', job: no, stage: st2, karigar: karigar, date: date, slip: '', remark: 'Same karigar — came back after ' + path[path.length - 1], confirm: true, _doc: doc,
+      var gi = moveCore_(u, { type: 'I', job: no, stage: st2, karigar: karigar, date: date, slip: '', remark: 'Same karigar — received after ' + path[path.length - 1], confirm: true, _doc: doc,
         rows: pcs.map(function (a) { return { cid: a.cid, lid: '', qty: String(a.qty) }; }) });
       if (!gi.ok) fail_(gi.msg || 'Could not save ' + st2 + ' on ' + no + '.');
       memoReset_();
@@ -681,7 +681,7 @@ function slipCore_(u, p) {
     });
     jobs.push(no); status = r.status;
   });
-  if (path.length) log_(u.u, 'Came back after ' + path[path.length - 1], jobs.join(', '), design + ' · ' + karigar + ' · ' + [stage].concat(path).join(' > '));
+  if (path.length) log_(u.u, 'Received after ' + path[path.length - 1], jobs.join(', '), design + ' · ' + karigar + ' · ' + [stage].concat(path).join(' > '));
   return { ok: true, doc: doc, jobs: jobs, newLot: newLot, ver: ver_(), status: jobs.length === 1 ? status : '' };
 }
 function slipMulti_(u, p) {
