@@ -10,6 +10,8 @@ import { lang } from '../i18n/index.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { find, key } from './find.js';
 import { setTitle } from '../title.js';
+import { pickPhoto, cropPhoto, stampDesign, lightbox } from './photo.js';
+import { setPhotos } from './po_doc.js';
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
@@ -19,6 +21,8 @@ const W = {
     colours: 'colours', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK – you can use it in this PO',
     made: 'Design made', use: 'Use', asNew: '(new)', none: 'Nothing found', pickColour: 'Pick the colour first',
+    camera: '📷 Camera', gallery: '🖼 Gallery', photoSaved: 'Photo saved', photoWait: 'Photo waits for Super Admin OK', extra: '＋ Extra line (this colour only)', extraTag: 'extra',
+    lotTotal: 'Lot total', pcs: 'PCS', review: 'Review & Create PO', create: 'Create PO', edit: 'Change', check: 'Please check the details.', copyNew: 'Copy as new', blank: 'Start blank',
     save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
     err: 'Could not save. Please try again.', signin: 'Please sign in again.', test: 'TEST — practice only. The live app is still the real one.' },
   hi: { title: 'नया PO', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
@@ -28,6 +32,8 @@ const W = {
     colours: 'रंग', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी – इस PO में इस्तेमाल कर सकते हैं',
     made: 'डिज़ाइन बन गया', use: 'यह लें', asNew: '(नया)', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें',
+    camera: '📷 कैमरा', gallery: '🖼 गैलरी', photoSaved: 'फोटो सेव हो गई', photoWait: 'फोटो सुपर एडमिन की मंज़ूरी के लिए', extra: '＋ अलग लाइन (सिर्फ़ इस रंग में)', extraTag: 'अलग',
+    lotTotal: 'कुल लॉट', pcs: 'पीस', review: 'देखें और PO बनाएँ', create: 'PO बनाएँ', edit: 'बदलें', check: 'एक बार सब जाँच लें।', copyNew: 'नया बनाओ (कॉपी)', blank: 'खाली से शुरू',
     save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
     err: 'सेव नहीं हुआ। फिर कोशिश करें।', signin: 'फिर से साइन इन करें।', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।' },
   bn: { title: 'নতুন PO', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
@@ -37,6 +43,8 @@ const W = {
     colours: 'রং', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি – এই PO-তে ব্যবহার করা যাবে',
     made: 'ডিজাইন তৈরি', use: 'এটা নিন', asNew: '(নতুন)', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন',
+    camera: '📷 ক্যামেরা', gallery: '🖼 গ্যালারি', photoSaved: 'ছবি সেভ হয়েছে', photoWait: 'ছবি সুপার অ্যাডমিনের অনুমতির জন্য', extra: '＋ আলাদা লাইন (শুধু এই রঙে)', extraTag: 'আলাদা',
+    lotTotal: 'মোট লট', pcs: 'পিস', review: 'দেখে PO বানান', create: 'PO বানান', edit: 'বদলান', check: 'একবার সব দেখে নিন।', copyNew: 'নতুন (কপি)', blank: 'খালি থেকে শুরু',
     save: 'PO সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', saved: 'PO সেভ হয়েছে', print: 'প্রিন্ট / PDF', another: 'আরেকটা PO',
     err: 'সেভ হয়নি। আবার চেষ্টা করুন।', signin: 'আবার সাইন ইন করুন।', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।' },
 };
@@ -51,8 +59,14 @@ const design = () => ({ design: '', open: true, nd: null, colours: [colour()] })
 const fresh = () => ({ supplier: '', isNew: false, ns: { name: '', code: '', start: '400' }, next: '', poDate: todayIST(), exp: '', orderBy: '',
   designs: [design()], saving: false, err: '', saved: null, focus: '' });
 
-let S = null, root = null, data = null, onBack = null, onSaved = null, DES = [];
-const LSK = 'ruh.po.designs';
+let S = null, root = null, data = null, onBack = null, onSaved = null, DES = [], PH = {};
+const LSK = 'ruh.po.designs', LSP = 'ruh.po.photos';
+/** photo of a design (colour photo first), then the design list photo */
+export function photoOf(d, c, ph = PH, des = DES) {
+  if (!d) return '';
+  const k = key(d) && String(d).toUpperCase(), x = des.find((z) => z.d === d) || {};
+  return (c && ph[k + '|' + String(c).toUpperCase()]) || ph[k] || x.img || '';
+}
 
 /** the body the server expects (live submitPO payload): one line per design + colour + item */
 export function poPayload(st) {
@@ -65,10 +79,19 @@ export function poPayload(st) {
 /** "Repeat for another colour": same items (qty, unit, rate, note) and lot pieces, colour left to pick */
 export function repeatColour(d, ci) {
   const c = d.colours[ci];
-  d.colours.splice(ci + 1, 0, { colour: '', lotPcs: c.lotPcs, open: true, items: c.items.map((x) => ({ ...x })) });
+  const items = c.items.filter((x) => !x.extra).map((x) => ({ ...x, base: Number(x.qty) > 0 ? Number(x.qty) : 0 }));
+  d.colours.splice(ci + 1, 0, { colour: '', lotPcs: c.lotPcs, basePcs: Number(c.lotPcs) > 0 ? Number(c.lotPcs) : 0, open: true, items: items.length ? items : [item()] });
   c.open = false;
   return ci + 1;
 }
+/** live scaleCard: after "Repeat for another colour", changing the lot pieces scales every copied quantity */
+export function scaleColour(c) {
+  const t = Number(c.basePcs), n = Number(c.lotPcs);
+  if (!(t > 0) || !(n > 0)) return false;
+  c.items.forEach((x) => { if (x.base > 0) x.qty = String(Math.round(x.base * n / t * 100) / 100); });
+  return true;
+}
+const lotSum = (cs) => cs.reduce((s, c) => s + (Number(c.lotPcs) || 0), 0);
 /** totals: quantity per unit and amount */
 export function sums(items) {
   const q = {}; let a = 0;
@@ -131,14 +154,17 @@ const CSS = `<style>.ts{position:relative}.tsl{position:absolute;z-index:20;left
   border-radius:10px;padding:10px;display:grid;gap:8px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
   .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}</style>`;
 
+const photoRow = (src, at, small) => `<div style="display:flex;gap:8px;align-items:center">${src ? `<img src="${esc(src)}" alt="" data-lb="${esc(at)}" style="width:${small ? 48 : 72}px;height:${small ? 60 : 90}px;object-fit:cover;border-radius:6px;cursor:zoom-in">` : ''}
+  <button class="chip" data-cam="${at}">${L('camera')}</button><button class="chip" data-gal="${at}">${L('gallery')}</button></div>`;
 function colourHtml(d, di, c, ci) {
   if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(c.colour || '—')}</b>
     <span>${c.items.length} ${L('items')} · <span class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</span> ▸</span></div></div>`;
   return `<div class="cblk"><div class="hd"><span class="label">${L('colour')}</span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     ${box(`c:${di}:${ci}`, L('colour'))}
+    ${d.design && c.colour ? photoRow(photoOf(d.design, c.colour), `${di}:${ci}`, true) : ''}
     <label class="label">${L('lotPcs')}</label><input inputmode="numeric" placeholder="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}">
-    ${c.items.map((it, ii) => `<div class="it">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}
+    ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
         <input inputmode="decimal" placeholder="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
         <select data-u="${di}:${ci}:${ii}">${uoms().map((u) => `<option ${it.uom === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>
@@ -147,7 +173,8 @@ function colourHtml(d, di, c, ci) {
         ${c.items.length > 1 ? `<button class="chip" data-xi="${di}:${ci}:${ii}">${L('del')}</button>` : ''}</div></div>`).join('')}
     <div class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="big" data-ai="${di}:${ci}">${L('addItem')}</button>
-      <button class="big" data-rc="${di}:${ci}">${L('repeat')}</button></div></div>`;
+      <button class="big" data-rc="${di}:${ci}">${L('repeat')}</button></div>
+    <button class="chip" data-ae="${di}:${ci}" style="justify-self:start">${L('extra')}</button></div>`;
 }
 function newDesignHtml(d, di) {
   const n = d.nd;
@@ -161,13 +188,15 @@ function newDesignHtml(d, di) {
 }
 function designHtml(d, di) {
   const info = DES.find((x) => x.d === d.design) || {};
-  const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: info.img }) : ''}<b style="font-size:20px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
-    <span>${d.colours.length} ${L('colours')} · <span class="tot" data-tot="d:${di}">${totTxt(allItems(d))}</span> ${d.open ? '▾' : '▸'}</span></div>`;
+  const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<b style="font-size:20px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
+    <span><b data-lsum="${di}">${lotSum(d.colours) ? lotSum(d.colours).toLocaleString('en-IN') + ' ' + L('pcs') + ' · ' : ''}</b>${d.colours.length} ${L('colours')} · <span class="tot" data-tot="d:${di}">${totTxt(allItems(d))}</span> ${d.open ? '▾' : '▸'}</span></div>`;
   if (!d.open) return `<div class="card blk">${head}</div>`;
   return `<div class="card blk" style="display:grid;gap:8px">${head}
     ${box(`d:${di}`, L('design'), true)}
     ${d.made ? `<small style="color:var(--green)">✓ ${L('made')} ${esc(d.design)}${d.made === 'Waiting' ? ' – ' + L('waitOk') : ''}</small>` : ''}
     ${d.nd ? newDesignHtml(d, di) : ''}
+    ${d.design && !d.nd ? photoRow(photoOf(d.design), `${di}`) : ''}
+    ${d.photoMsg ? `<small style="color:var(--green)">✓ ${esc(d.photoMsg)}</small>` : ''}
     ${d.colours.map((c, ci) => colourHtml(d, di, c, ci)).join('')}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="big" data-ac="${di}">${L('addColour')}</button>
       ${S.designs.length > 1 ? `<button class="big" data-xd="${di}">${L('delDesign')}</button>` : ''}</div></div>`;
@@ -181,7 +210,7 @@ function draw() {
   if (S.saved) {
     body = `<div style="color:var(--green);font-weight:600;font-size:18px">✓ ${L('saved')}: ${esc(S.saved.poNo)}</div>
       <style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${poDocHtml(data, S.saved.poNo) || ''}</div>
-      <button id="np" class="btn-main big noprint" style="width:100%">${L('print')}</button><button id="nn" class="big noprint" style="width:100%">${L('another')}</button>`;
+      <button id="np" class="btn-main big noprint" style="width:100%">${L('print')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
     body = `<label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
       ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}">
@@ -194,20 +223,34 @@ function draw() {
       ${(f.orderBy || []).length ? `<label class="label">${L('orderBy')}</label><select id="no"><option value="">—</option>${f.orderBy.map((n) => `<option ${S.orderBy === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
       ${S.designs.map(designHtml).join('')}
       <button id="ad" class="big" style="width:100%">${L('addDesign')}</button>
-      <div class="card"><b>${L('poTotal')}:</b> <span class="tot" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</span></div>
+      <div class="card"><b>${L('lotTotal')}:</b> <b data-lsum="po">${lotSum(S.designs.flatMap((d) => d.colours)).toLocaleString('en-IN')} ${L('pcs')}</b><br>
+        <b>${L('poTotal')}:</b> <span class="tot" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</span></div>
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
-      <button id="nv" class="btn-main big" style="width:100%" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button>`;
+      ${S.review ? reviewHtml() : `<button id="nr" class="btn-main big" style="width:100%">${L('review')}</button>`}`;
   }
   root.innerHTML = `${CSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="nb">${L('back')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${data.test ? `<div class="testband noprint">${L('test')}</div>` : ''}${body}</main>`;
   bind();
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }
 }
+/** live "Review & Create PO": every line once more before it is made */
+function reviewHtml() {
+  const rows = poPayload(S).lines.filter((l) => l.design || l.item || l.qty);
+  return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
+    <div>${esc(S.isNew ? S.ns.name : S.supplier)} · ${esc(S.next || '')} · ${esc(S.poDate)}${S.exp ? ' → ' + esc(S.exp) : ''}</div>
+    <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(l.colour)}</td>
+      <td>${esc(l.item)}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(l.uom)}</td>${data.rates ? `<td style="text-align:right">₹${esc(l.rate)}</td>` : ''}</tr>`).join('')}</table>
+    <div class="tot">${totTxt(S.designs.flatMap(allItems))}</div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:6px"><button class="big" id="rb">${L('edit')}</button>
+      <button id="nv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('create')}</button></div></div>`;
+}
 function updTotals() {
   root.querySelectorAll('[data-tot]').forEach((e) => {
     const [t, a, b] = e.dataset.tot.split(':'), d = S.designs[Number(a)];
     e.textContent = totTxt(t === 'po' ? S.designs.flatMap(allItems) : t === 'd' ? allItems(d) : d.colours[Number(b)].items);
   });
+  root.querySelectorAll('[data-lsum]').forEach((e) => { const v = e.dataset.lsum === 'po' ? lotSum(S.designs.flatMap((d) => d.colours)) : lotSum(S.designs[Number(e.dataset.lsum)].colours);
+    e.textContent = e.dataset.lsum === 'po' ? v.toLocaleString('en-IN') + ' ' + L('pcs') : v ? v.toLocaleString('en-IN') + ' ' + L('pcs') + ' · ' : ''; });
 }
 function showList(inp) {
   const k = inp.dataset.ts, l = root.querySelector(`[data-tsl="${k}"]`);
@@ -244,7 +287,17 @@ function bind() {
   all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); S.designs[a].colours[b].items[c][e.dataset.n] = e.value; updTotals(); });
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
-  all('[data-lot]', (e) => e.oninput = () => { e.value = e.value.replace(/\D/g, ''); const [a, b] = ix(e.dataset.lot); S.designs[a].colours[b].lotPcs = e.value; });
+  all('[data-lot]', (e) => e.oninput = () => { e.value = e.value.replace(/\D/g, ''); const [a, b] = ix(e.dataset.lot), c = S.designs[a].colours[b]; c.lotPcs = e.value;
+    if (scaleColour(c)) c.items.forEach((x, ii) => { const q = root.querySelector(`[data-n="qty"][data-k="${a}:${b}:${ii}"]`); if (q) q.value = x.qty; });
+    updTotals(); });
+  all('[data-ae]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ae), its = S.designs[a].colours[c].items;
+    its.push({ ...item(its[its.length - 1].uom), extra: true }); S.focus = `i:${a}:${c}:${its.length - 1}`; draw(); });
+  all('[data-lb]', (e) => e.onclick = () => lightbox(e.src));
+  all('[data-cam],[data-gal]', (b) => b.onclick = () => takePhoto(b.dataset.cam || b.dataset.gal, !!b.dataset.cam));
+  on('#nr', 'onclick', () => { S.review = true; S.err = ''; draw(); const r = root.querySelector('#rv'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); });
+  on('#rb', 'onclick', () => { S.review = false; draw(); });
+  on('#nc', 'onclick', () => { const old = S; S = fresh(); Object.assign(S, { supplier: old.supplier, isNew: false, next: '', orderBy: old.orderBy,
+    designs: old.designs.map((d) => ({ ...d, open: true, nd: null, made: '', photoMsg: '', colours: d.colours.map((c) => ({ ...c, items: c.items.map((x) => ({ ...x })) })) })) }); draw(); nextNo(); });
   all('[data-ai]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ai), its = S.designs[a].colours[c].items;
     its.push(item(its[its.length - 1].uom)); S.focus = `i:${a}:${c}:${its.length - 1}`; draw(); });
   all('[data-rc]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.rc); const n = repeatColour(S.designs[a], c); S.focus = `c:${a}:${n}`; draw(); });
@@ -265,6 +318,22 @@ function bind() {
   on('#np', 'onclick', () => window.print());
   on('#nn', 'onclick', () => { S = fresh(); draw(); });
   if (S.focusQty) { const e = root.querySelector(`[data-n="qty"][data-k="${S.focusQty}"]`); S.focusQty = ''; if (e) e.focus(); }
+}
+
+// ---- photos: camera / gallery → crop + rotate → logo + design no. stamp → saved (one per design or colour) --------------
+async function takePhoto(at, camera) {
+  const [di, ci] = at.split(':').map(Number), d = S.designs[di], c = ci >= 0 && !Number.isNaN(ci) ? d.colours[ci] : null;
+  if (!d || !d.design) return;
+  const raw = await pickPhoto(camera); if (!raw) return;
+  const cut = await cropPhoto(raw); if (!cut) return;
+  const pic = await stampDesign(cut, d.design, c ? c.colour : '');
+  try {
+    const r = await rpc('ruh_po_photo_set', { p: { design: d.design, colour: c ? c.colour : '', photo: pic } });
+    if (r && r.ok) { if (r.status === 'Active') { PH[r.design + (r.colour ? '|' + r.colour : '')] = pic; try { localStorage.setItem(LSP, JSON.stringify(PH)); } catch { /* full */ } setPhotos(PH); }
+      d.photoMsg = r.status === 'Active' ? L('photoSaved') : L('photoWait'); }
+    else d.photoMsg = (r && r.msg) || L('err');
+  } catch (e) { d.photoMsg = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
+  draw();
 }
 
 // ---- new design inside the PO ------------------------------------------------------------------------------
@@ -309,7 +378,7 @@ async function save() {
   try {
     const r = await rpc('ruh_po_new', { p: poPayload(S) });
     S.saving = false;
-    if (r.ok) { S.saved = r; if (onSaved) { const d = await onSaved().catch(() => null); if (d) data = d; } draw(); return; }
+    if (r.ok) { S.saved = r; S.review = false; if (onSaved) { const d = await onSaved().catch(() => null); if (d) data = d; } draw(); return; }
     S.err = r.msg || L('err');
   } catch (e) { S.saving = false; S.err = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
   draw();
@@ -317,6 +386,9 @@ async function save() {
 export function openNewPO(el, d, goBack, saved) {
   root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = 'sup';
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }
+  try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }
+  setPhotos(PH);
+  rpc('ruh_po_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; setPhotos(PH); try { localStorage.setItem(LSP, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
   draw();
   // the design list with photos: saved copy shows at once, fresh copy quietly after
   rpc('ruh_po_designs').then((x) => { if (Array.isArray(x)) { DES = x; try { localStorage.setItem(LSK, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});

@@ -9,6 +9,10 @@ export const PO_TERMS = [
   "Goods must match the approved design, colour and quality. Rejected goods will be returned at the supplier's cost.",
   'Delivery is expected on or before the Expected Delivery date mentioned above.',
 ];
+let PHOTOS = {};
+/** photos taken in the server app ({ "5031": url, "5031|RED": url }); used when a PO line has no photo of its own */
+export function setPhotos(m) { PHOTOS = m || {}; }
+const photoFor = (l) => l.img || PHOTOS[String(l.design).toUpperCase() + '|' + String(l.colour).toUpperCase()] || PHOTOS[String(l.design).toUpperCase()] || '';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dmy = (d) => { if (!d) return '-'; const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return String(d).slice(8, 10) + '-' + m[Number(String(d).slice(5, 7)) - 1] + '-' + String(d).slice(0, 4); };
@@ -51,7 +55,7 @@ export function poDocHtml(d, po) {
   const supTxt = [info.address, info.gstin ? 'GSTIN: ' + info.gstin : '', [info.contact, info.phone].filter(Boolean).join(' · ')].filter(Boolean)
     .map((s) => `<div class="pd-s">${esc(s)}</div>`).join('');
   const m0 = (n) => (rates ? money(n) : '');
-  const img = (l, w, ht) => (l.img ? `<img src="${esc(l.img)}" alt="" style="width:${w}px;height:${ht}px;object-fit:cover;border-radius:4px">` : '');
+  const img = (l, w, ht) => (photoFor(l) ? `<img src="${esc(photoFor(l))}" alt="" style="width:${w}px;height:${ht}px;object-fit:cover;border-radius:4px">` : '');
   const all = {}; let amt = 0, body = '', tot = '';
   const add = (m, u, q) => { u = String(u || '').trim() || '-'; m[u] = (m[u] || 0) + q; };
   const isLot = rows.some((l) => Number(l.lotPcs) > 0);
