@@ -6,6 +6,8 @@ import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './auth.js';
 import { openProduction } from './production/screens.js';
 import { openPO } from './po/screens.js';
 import { openPriceList } from './pricelist/screens.js';
+import { openProductionNew } from '../apps/production/index.js';
+import { setTitle } from './title.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -34,7 +36,6 @@ function showSignIn(msg = '') {
     <label class="keep"><input id="k" type="checkbox" checked> ${t('keepSignedIn')}</label>
     <div class="msg">${esc(msg)}</div>
     <button id="go" class="btn-main big">${t('signIn')}</button>
-    <button id="team" class="big">${t('teamPhone')}</button>
   </div>`;
   wireLang(() => showSignIn());
   const go = async () => {
@@ -48,7 +49,6 @@ function showSignIn(msg = '') {
   };
   $('#eye').onclick = () => { const p = $('#p'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('#eye').textContent = show ? '🙈' : '👁'; };
   $('#go').onclick = go; $('#p').onkeydown = (e) => { if (e.key === 'Enter') go(); };
-  $('#team').onclick = () => { LS.set('ruh.device', 'team'); showTiles(); };
 }
 const showMsg = (m) => { const el = $('.msg'); if (el) el.textContent = m; };
 
@@ -93,12 +93,14 @@ function showPin(person, msg = '') {
 
 // ---------- Home (each app module plugs in here in step 5) ----------
 function drawHome(me) {
+  setTitle();
   app.innerHTML = `<header class="top">${logo(30)}<span class="serif">${esc(me.name || '')}</span>
       <span class="label">${esc(me.level || '')}</span><button id="out">${t('signOut')}</button></header>
     <main class="card" data-home style="margin:16px"><h2>${t('hello')}, ${esc(me.name || '')}</h2>
       ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}
       ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
       ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
+      ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" class="big" style="width:100%;margin-top:10px">${t('app_production')} · NEW (being built)</button>` : ''}
       ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List']) ? '' : `<p>${t('notYet')}</p>`}</main>`;
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
@@ -107,7 +109,8 @@ function drawHome(me) {
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
-  const want = { '#production': pb, '#po': ob, '#pricelist': lb }[location.hash];
+  const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
+  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb }[location.hash];
   if (want) want.click();
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };
@@ -139,8 +142,7 @@ setInterval(async () => { if (kind() === 'pin' && !(await token())) showTiles();
 document.getElementById('boot')?.remove();
 (async () => {
   if (await token()) home();
-  else if (LS.get('ruh.device') === 'team') showTiles();
-  else showSignIn();
+  else { LS.set('ruh.device', 'staff'); showSignIn(); }   // team phone (name tiles + PIN) removed 29 Nov (Production rulebook)
 })();
 
 // Keep the app files on the phone (web/sw.js). Not on file:// or old browsers; never blocks the first screen.

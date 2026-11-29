@@ -1,0 +1,49 @@
+/* Ruh shared design for the fresh apps (docs/DESIGN.md). Tokens come from web/src/styles/ruh.css (:root). */
+.rh { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--card); border-bottom: 1px solid var(--sand); }
+.rh-logo { display: flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; height: 40px; }
+.rh-logo img { height: 30px; }
+.rh-logo span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.rh-tabs { display: flex; gap: 4px; flex: 1; overflow: hidden; }
+.rh-tab { border-radius: 18px; height: 34px; padding: 0 12px; white-space: nowrap; }
+.rh-tab.on { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+.rh-when { display: grid; text-align: right; line-height: 1.1; font-size: 12px; }
+.rh-when small { color: #777; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.dot.off { background: var(--amber); }
+.rh-me { width: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--ivory); color: var(--maroon); font-weight: 700; }
+.rh-menu { position: fixed; right: 8px; top: 52px; z-index: 6; background: #fff; border: 1px solid var(--sand); border-radius: 10px; padding: 8px; display: grid; gap: 6px; min-width: 200px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.rh-item { text-align: left; height: 44px; }
+.rh-item.on { background: var(--maroon); color: #fff; }
+.rh-who { display: grid; } .rh-who small { color: var(--gold); }
+.rh-langs { display: flex; gap: 4px; flex-wrap: wrap; }
+.rh-view { padding: 12px; max-width: 980px; margin: 0 auto; display: grid; gap: 12px; }
+.muted { color: #777; }
+.red { color: var(--red); } .amber { color: var(--amber); } .green { color: var(--green); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.kpi { background: #fff; border: 1px solid var(--sand); border-radius: 10px; padding: 10px; display: grid; gap: 2px; text-align: left; height: auto; }
+.kpi b { font: 600 26px var(--serif); } .kpi.red b { color: var(--red); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.picks { display: grid; gap: 8px; }
+.pick { height: auto; min-height: 52px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 12px; }
+.pick span { display: grid; flex: 1; } .pick small { color: #777; }
+.pick em { font-style: normal; font-weight: 700; } .pick.red em { color: var(--red); }
+.pick-q { margin-bottom: 8px; }
+.cdot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--sand); }
+.num { text-align: right; font-size: 18px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.list { display: grid; gap: 6px; }
+.line { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #fff; border: 1px solid var(--sand); border-radius: 8px; }
+.line.late { border-left: 4px solid var(--red); }
+.tilegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ktile { height: auto; display: grid; gap: 2px; padding: 10px; text-align: left; position: relative; }
+.ktile b { font-size: 15px; } .ktile .reddot { position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+#rh-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 20px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
+#rh-toast.on { opacity: 1; } #rh-toast.bad { background: var(--red); }
+.rh-sheet { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: grid; align-items: end; z-index: 8; }
+.rh-sheet .card { margin: 12px; display: grid; gap: 12px; }
+.rh-paper { position: fixed; inset: 0; overflow: auto; background: var(--ivory); z-index: 7; padding: 12px; display: grid; gap: 12px; align-content: start; }
+.paper { background: #fff; padding: 16px; border: 1px solid var(--sand); max-width: 800px; width: 100%; margin: 0 auto; }
+.paper-head { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--sand); padding-bottom: 8px; margin-bottom: 8px; }
+.paper-head img { height: 48px; } .paper-head div { display: grid; }
+@media print { body.papering > *:not(.rh-paper) { display: none !important; } .rh-paper { position: static; padding: 0; } .paper { border: 0; } }
+@media (max-width: 760px) { .rh-when { display: none; } .rh-view { padding: 10px; } }

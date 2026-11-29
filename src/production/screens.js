@@ -10,6 +10,7 @@ import { karigarCards } from './sheets.js';
 import { qualityList, qualityHtml, bindQuality } from './quality.js';
 import { entriesHtml, requestsHtml, bindCancel } from './cancel.js';
 import { closeHtml, bindClose } from './close.js';
+import { setTitle } from '../title.js';
 
 const W = {
   en: { made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Quality', kg: { lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
@@ -62,6 +63,7 @@ function designCards(q) {
 }
 function draw() {
   if (!root) return;
+  setTitle('Production', { due: 'Due list', des: 'Designs', kar: 'Karigars', qc: 'Quality' }[state.tab]);
   // Common Points §7 (27 Nov 23:15): a refresh never disturbs what a person is typing
   const f = document.activeElement && document.activeElement.id === 'pq' ? document.activeElement.selectionStart : null;
   const rows = build(), q = state.q.trim().toLowerCase();

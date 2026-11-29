@@ -1,7 +1,7 @@
 // Ruh app files kept on the phone (decision 93): the app opens from the phone at once, even on slow 4G,
 // and the newest files are fetched quietly in the background for the next open. Server data is NEVER cached here
 // (the screens keep their own saved data); only files of this site.
-const CACHE = 'ruh-app-v11';
+const CACHE = 'ruh-app-v13';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ruh-app-') && k !== CACHE).map((k) => caches.delete(k))))

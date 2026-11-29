@@ -15,6 +15,7 @@ import { openGrn } from './grn_screen.js';
 import { openNewPO } from './new_screen.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { openEdit, openCancel } from './change_screen.js';
+import { setTitle } from '../title.js';
 
 const W = {
   en: { delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', test: 'TEST — practice only. The live app is still the real one.', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', search: 'Search PO, design, colour, item', home: 'Home',
@@ -130,6 +131,7 @@ function lineHtml(l, today, extra = '') {
 }
 function draw() {
   if (!root) return;
+  setTitle('PO', state.doc ? 'Print PO' : { pend: 'Pending', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive' }[state.tab]);
   if (state.doc && state.d) {
     root.innerHTML = docView();
     root.querySelector('#db').onclick = () => { state.doc = ''; draw(); };

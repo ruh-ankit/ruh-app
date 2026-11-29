@@ -6,6 +6,7 @@
 // Archived designs show only when a search finds them ("Found in other lists", live getDashboard). Adding / editing comes later.
 import { rpc } from '../auth.js';
 import { lang } from '../i18n/index.js';
+import { setTitle } from '../title.js';
 
 const W = {
   en: { title: 'Price List', list: 'Price list', stock: 'Stock', search: 'Search design no., name, category', all: 'All', home: 'Home', back: 'Back',
@@ -124,6 +125,7 @@ function detailView() {
 }
 function draw() {
   const d = state.d;
+  setTitle('Price List', state.open ? 'Design' : state.tab === 'stock' ? 'Stock' : '');
   if (!d) { root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="h">${L('home')}</button></header>
     <main class="card" style="margin:16px">${esc(state.msg || L('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; return; }
   const tabs = [['list', L('list')]].concat(d.stock ? [['stock', L('stock')]] : []);

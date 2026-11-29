@@ -3,6 +3,7 @@
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
 import { rpc } from '../auth.js';
 import { lang } from '../i18n/index.js';
+import { setTitle } from '../title.js';
 
 const W = {
   en: { title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
@@ -70,6 +71,7 @@ function grnSlip(r) {
     <div style="margin-top:12px;display:flex;justify-content:space-between"><small>${L('by')}: ${esc(r.by)}</small><small>Ruh</small></div></div>`;
 }
 function draw() {
+  setTitle('PO', 'Receive goods');
   let body;
   if (S.saved) {
     const r = S.saved;

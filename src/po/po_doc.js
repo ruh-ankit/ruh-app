@@ -1,3 +1,5 @@
+// Purchase Order document (live buildPOHtml_). Since 29 Nov 2026 23:50 (Ankit): no lot size / lot pieces on the vendor's PO —
+// lot pieces stay inside the app (Production's Expected lot).
 // Purchase Order document (live buildPOHtml_): Ruh logo, company, supplier, lines with photo, lot / main-item totals,
 // amount in words (Indian style), terms and signature lines. Built on the phone from the PO data the server already sent,
 // so it opens at once; Print / PDF uses the phone's own print. Rates and amounts only when the server sent them (rates tick).
@@ -50,38 +52,33 @@ export function poDocHtml(d, po) {
     .map((s) => `<div class="pd-s">${esc(s)}</div>`).join('');
   const m0 = (n) => (rates ? money(n) : '');
   const img = (l, w, ht) => (l.img ? `<img src="${esc(l.img)}" alt="" style="width:${w}px;height:${ht}px;object-fit:cover;border-radius:4px">` : '');
-  const all = {}; let amt = 0, body = '', lotTxt = '', lotNote = '', tot = '';
+  const all = {}; let amt = 0, body = '', tot = '';
   const add = (m, u, q) => { u = String(u || '').trim() || '-'; m[u] = (m[u] || 0) + q; };
   const isLot = rows.some((l) => Number(l.lotPcs) > 0);
   if (isLot) {
     const groups = [], gi = {};
     rows.forEach((l) => { const k = String(l.design).toUpperCase() + '|' + String(l.colour).toUpperCase();
       if (!(k in gi)) { gi[k] = groups.length; groups.push({ rows: [], lot: 0 }); } const g = groups[gi[k]]; g.rows.push(l); g.lot = Math.max(g.lot, Number(l.lotPcs) || 0); });
-    let n = 0, lotSum = 0;
+    let n = 0;
     groups.forEach((g) => {
-      lotSum += g.lot;
       const gAmt = g.rows.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
       body += `<tbody class="pd-g"><tr class="pd-gh"><td class="pd-pic" rowspan="${g.rows.length + 1}">${g.rows.map((l) => img(l, 96, 120)).find(Boolean) || '<div class="pd-nopic">No photo</div>'}</td>
-        <td colspan="5"><b class="pd-gt">${esc(g.rows[0].design)} · ${esc(g.rows[0].colour)}</b> Lot <b>${q3(g.lot)} PCS</b> · ${g.rows.length} part${g.rows.length > 1 ? 's' : ''}</td>
+        <td colspan="5"><b class="pd-gt">${esc(g.rows[0].design)} · ${esc(g.rows[0].colour)}</b> ${g.rows.length} item${g.rows.length > 1 ? 's' : ''}</td>
         <td class="r">${rates && gAmt ? '₹ ' + money(gAmt) : ''}</td></tr>`;
       g.rows.forEach((l) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
         body += `<tr><td class="c">${++n}</td><td><b>${esc(l.item)}</b></td><td>${esc(l.remark || '')}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(l.uom || '')}</td>
           <td class="r">${rates ? m0(l.rate) + ' / ' + m0(a) : ''}</td></tr>`; });
       body += '</tbody>';
     });
-    lotTxt = q3(lotSum) + ' PCS'; lotNote = groups.map((g) => esc(g.rows[0].colour) + ' ' + q3(g.lot)).join(' · ');
-    tot = `<tr class="pd-t"><td colspan="4" class="r">LOT TOTAL</td><td colspan="3" class="r">${lotTxt}</td></tr>
-      <tr class="pd-t"><td colspan="4" class="r">ALL PARTS</td><td colspan="3" class="r">${qtyTxt(all)}</td></tr>`;
+    tot = `<tr class="pd-t"><td colspan="4" class="r">TOTAL</td><td colspan="3" class="r">${qtyTxt(all)}</td></tr>`;
   } else {
-    const mi = mainIndexes(rows), lotU = {}, other = {}, lotItems = [];
+    const mi = mainIndexes(rows);
     body = rows.map((l, i) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
-      if (mi.includes(i)) { add(lotU, l.uom, q); if (!lotItems.includes(l.item)) lotItems.push(l.item); } else add(other, l.uom, q);
       return `<tr><td class="c">${i + 1}</td><td class="c">${img(l, 72, 90)}</td><td>${esc(l.design)}</td><td>${esc(l.colour)}</td>
         <td><b>${esc(l.item)}</b>${mi.includes(i) ? ' <b style="color:#a07a3c">(Main)</b>' : ''}</td><td>${esc(l.remark || '')}</td>
         <td class="r"><b>${q3(q)}</b></td><td>${esc(l.uom || '')}</td><td class="r">${m0(l.rate)}</td><td class="r">${m0(a)}</td></tr>`; }).join('');
-    if (mi.length) { lotTxt = qtyTxt(lotU); lotNote = lotItems.map(esc).join(', '); }
     const tr = (lb, q) => `<tr class="pd-t"><td colspan="6" class="r">${lb}</td><td colspan="2" class="r">${q}</td><td></td><td></td></tr>`;
-    tot = !mi.length ? tr('TOTAL', qtyTxt(all)) : tr('LOT TOTAL', lotTxt) + (Object.keys(other).length ? tr('OTHER ITEMS', qtyTxt(other)) : '');
+    tot = tr('TOTAL', qtyTxt(all));
   }
   return `<div class="po-doc">
     <table class="pd-head"><tr><td style="width:70px"><img src="./ruh-logo.png" alt="Ruh" style="width:60px;height:60px;object-fit:contain"></td>
@@ -91,9 +88,8 @@ export function poDocHtml(d, po) {
     <div class="pd-bar"></div>
     <table class="pd-meta"><tr><td class="k">Supplier</td><td class="v">${esc(h.sup)}${supTxt}</td><td class="k">Expected Delivery</td><td class="v">${dmy(h.exp)}</td></tr>
       <tr><td class="k">PO No.</td><td class="v">${esc(po)}</td><td class="k">Created By</td><td class="v">${esc(h.by || '')}</td></tr>
-      <tr><td class="k">Lot Qty</td><td class="v">${lotTxt ? lotTxt + (lotNote ? ` <span style="font-weight:normal;color:#777">(${lotNote})</span>` : '') : '-'}</td>
-        ${h.orderBy ? `<td class="k">Order By</td><td class="v">${esc(h.orderBy)}</td>` : '<td></td><td></td>'}</tr></table>
-    <table class="pd-items">${isLot ? '<thead><tr><th>Photo</th><th class="c">#</th><th>Part / Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">' + (rates ? 'Rate / Amount' : '') + '</th></tr></thead>'
+      ${h.orderBy ? `<tr><td class="k">Order By</td><td class="v">${esc(h.orderBy)}</td><td></td><td></td></tr>` : ''}</table>
+    <table class="pd-items">${isLot ? '<thead><tr><th>Photo</th><th class="c">#</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">' + (rates ? 'Rate / Amount' : '') + '</th></tr></thead>'
       : `<tr><th class="c">#</th><th>Image</th><th>Design No</th><th>Colour</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr>`}
       ${body}<tbody>${tot}${rates ? `<tr class="pd-t"><td colspan="${isLot ? 4 : 6}" class="r">TOTAL AMOUNT</td><td colspan="${isLot ? 3 : 4}" class="r">₹ ${money(amt)}</td></tr>` : ''}</tbody></table>
     ${rates ? `<div class="pd-words"><span>Amount in words:</span> ${esc(amountInWords(amt))}</div>` : ''}

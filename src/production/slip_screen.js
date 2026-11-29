@@ -7,6 +7,7 @@ import { ENG } from './engine.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang } from '../i18n/index.js';
 import { fn } from '../auth.js';
+import { setTitle } from '../title.js';
 
 const W = {
   en: { give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -170,6 +171,7 @@ function slipView(r) {
 
 function draw() {
   draftPut();
+  setTitle('Production', S.type === 'I' ? 'Give' : S.type === 'R' ? 'Receive' : 'Give / Receive');
   const names = pickNames(data);
   const stages = (data.stages || []).filter((s) => s.active !== false).sort((a, b) => (a.sort || 0) - (b.sort || 0)).map((s) => s.stage);
   let body = '';

@@ -1,0 +1,25 @@
+// Production words in English / Hindi / Bengali. "Receive" everywhere for goods coming back (Ankit, 29 Nov 22:10).
+import { addWords } from '../../shared/words.js';
+addWords({
+  en: { p_title: 'Production', p_home: 'Home', p_give: 'Give / Receive', p_designs: 'Designs', p_karigars: 'Karigars', p_jobs: 'Jobs', p_fabric: 'Fabric',
+    p_approvals: 'Approvals & updates', p_problems: 'Problems & red flags', p_quality: 'Quality on hold', p_report: 'Report a problem', p_checklist: 'My checklist',
+    p_todaySlips: "Today's slips", p_closeDay: 'Close day', p_kpi: 'KPI', p_qc: 'QC check', p_archive: 'Archive',
+    p_hello: 'Hello, {name}', p_lateLots: 'Late lots', p_dueToday: 'Due back today', p_withKarigars: 'Pieces with karigars', p_openLots: 'Open lots',
+    p_lateHint: 'Red = more than 12 days with the karigar', p_noLate: 'No late lots. All good.', p_days: '{n} days', p_lots: '{n} lots',
+    p_out: 'Still out', p_late: 'Late', p_hasWork: 'Has work', p_free: 'Free', p_lot: 'Lot', p_stage: 'Stage', p_colour: 'Colour', p_given: 'Given', p_since: 'Last give',
+    p_karigarCard: 'Karigar card', p_noWork: 'Nothing with this karigar now.', p_dueBack: 'Due back' },
+  hi: { p_title: 'प्रोडक्शन', p_home: 'होम', p_give: 'दें / प्राप्त करें', p_designs: 'डिज़ाइन', p_karigars: 'कारीगर', p_jobs: 'जॉब', p_fabric: 'कपड़ा',
+    p_approvals: 'मंज़ूरी और अपडेट', p_problems: 'समस्याएँ और लाल निशान', p_quality: 'क्वालिटी होल्ड', p_report: 'समस्या बताएँ', p_checklist: 'मेरी चेकलिस्ट',
+    p_todaySlips: 'आज की पर्चियाँ', p_closeDay: 'दिन बंद करें', p_kpi: 'KPI', p_qc: 'QC जाँच', p_archive: 'आर्काइव',
+    p_hello: 'नमस्ते, {name}', p_lateLots: 'देर वाले लॉट', p_dueToday: 'आज वापस आना है', p_withKarigars: 'कारीगरों के पास पीस', p_openLots: 'खुले लॉट',
+    p_lateHint: 'लाल = कारीगर के पास 12 दिन से ज़्यादा', p_noLate: 'कोई लॉट देर में नहीं। सब ठीक।', p_days: '{n} दिन', p_lots: '{n} लॉट',
+    p_out: 'अभी बाहर', p_late: 'देर', p_hasWork: 'काम है', p_free: 'खाली', p_lot: 'लॉट', p_stage: 'स्टेज', p_colour: 'रंग', p_given: 'दिया', p_since: 'आख़िरी बार दिया',
+    p_karigarCard: 'कारीगर कार्ड', p_noWork: 'अभी इस कारीगर के पास कुछ नहीं।', p_dueBack: 'वापसी की तारीख़' },
+  bn: { p_title: 'প্রোডাকশন', p_home: 'হোম', p_give: 'দিন / গ্রহণ', p_designs: 'ডিজাইন', p_karigars: 'কারিগর', p_jobs: 'জব', p_fabric: 'কাপড়',
+    p_approvals: 'অনুমোদন ও আপডেট', p_problems: 'সমস্যা ও লাল চিহ্ন', p_quality: 'কোয়ালিটি হোল্ড', p_report: 'সমস্যা জানান', p_checklist: 'আমার চেকলিস্ট',
+    p_todaySlips: 'আজকের স্লিপ', p_closeDay: 'দিন বন্ধ', p_kpi: 'KPI', p_qc: 'QC পরীক্ষা', p_archive: 'আর্কাইভ',
+    p_hello: 'নমস্কার, {name}', p_lateLots: 'দেরি হওয়া লট', p_dueToday: 'আজ ফেরত আসার কথা', p_withKarigars: 'কারিগরদের কাছে পিস', p_openLots: 'খোলা লট',
+    p_lateHint: 'লাল = কারিগরের কাছে ১২ দিনের বেশি', p_noLate: 'কোনো লট দেরিতে নেই। সব ঠিক।', p_days: '{n} দিন', p_lots: '{n} লট',
+    p_out: 'এখনও বাইরে', p_late: 'দেরি', p_hasWork: 'কাজ আছে', p_free: 'ফাঁকা', p_lot: 'লট', p_stage: 'স্টেজ', p_colour: 'রং', p_given: 'দেওয়া', p_since: 'শেষ দেওয়া',
+    p_karigarCard: 'কারিগর কার্ড', p_noWork: 'এখন এই কারিগরের কাছে কিছু নেই।', p_dueBack: 'ফেরতের তারিখ' },
+});

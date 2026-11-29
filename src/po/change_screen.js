@@ -5,6 +5,7 @@
 // During the pilot everything goes to the server's TEST rows.
 import { rpc } from '../auth.js';
 import { lang } from '../i18n/index.js';
+import { setTitle } from '../title.js';
 
 const W = {
   en: { edit: 'Edit PO', cancel: 'Cancel item', back: 'Back', poDate: 'PO date', exp: 'Expected', orderBy: 'Order by', qty: 'Qty', rate: 'Rate', lot: 'Lot pcs',
@@ -75,6 +76,7 @@ export function openEdit(el, d, po, back, saved) {
   S.draw(el);
 }
 function drawEdit(el, d, po, lines, sa, back) {
+  setTitle('PO', 'Change PO');
   const f = S.form, fm = d.form || {}, p = editPayload(d, po, f);
   el.innerHTML = head(L('edit') + ' · ' + esc(po)) + `<main style="padding:12px;max-width:720px;margin:0 auto;display:grid;gap:10px">
     ${d.test ? `<div class="testband">${L('test')}</div>` : ''}
@@ -116,6 +118,7 @@ export function openCancel(el, d, lineId, back, saved) {
   S.draw(el);
 }
 function drawCancel(el, d, line, back) {
+  setTitle('PO', 'Cancel');
   const f = S.form, ready = f.why >= 0 && (f.all || Number(f.qty) > 0);
   el.innerHTML = head(L('cancel')) + `<main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">
     ${d.test ? `<div class="testband">${L('test')}</div>` : ''}

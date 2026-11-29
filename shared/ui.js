@@ -1,0 +1,109 @@
+// Ruh shared screen blocks for every fresh app: header with the Ruh logo, tabs (+ More ▾ when there is no room), TEST band,
+// own address per screen (refresh and the phone's Back keep the person where they were), pick lists, number boxes,
+// a small message, "Sure?" sheet and print / PDF with the logo.
+import { esc, $, $$, todayIST } from './core.js';
+import { t, lang, setLang, LANGS, dayMonth } from './words.js';
+
+export const LOGO = './ruh-logo.png';
+const phone = () => matchMedia('(max-width: 760px)').matches;
+
+/** Address of a screen: #<app>/<tab>[/<item>]. */
+export const route = () => location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+export function go(app, tab, item, replace) {
+  const h = '#' + [app, tab, item].filter((x) => x !== undefined && x !== '').map(encodeURIComponent).join('/');
+  if (location.hash === h) return;
+  replace ? history.replaceState(null, '', h) : history.pushState(null, '', h);
+}
+
+/**
+ * Draws the frame of an app and returns {view, setLive, draw}.
+ * opts: {root, app:'production', title, me, tabs:[{id, label, show?}], tab, onTab(id), onHome(), onSignOut(), test}
+ * Phones: at most 4 tabs in the bar, the rest under More ▾. Same tabs on phone and computer (no duplicates).
+ */
+export function shell(o) {
+  const tabs = o.tabs.filter((x) => x.show !== false);
+  const fit = phone() ? 4 : 7;
+  const main = tabs.length > fit ? tabs.slice(0, fit - 1) : tabs, extra = tabs.length > fit ? tabs.slice(fit - 1) : [];
+  const ini = (o.me && o.me.name ? o.me.name : '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  o.root.innerHTML = `<header class="rh">
+      <button class="rh-logo" data-home aria-label="${esc(t('home'))}"><img src="${LOGO}" alt="Ruh"><span>${esc(o.title)}</span></button>
+      <nav class="rh-tabs">${main.map((x) => `<button class="rh-tab${x.id === o.tab ? ' on' : ''}" data-tab="${x.id}">${esc(x.label)}</button>`).join('')}
+        ${extra.length ? `<button class="rh-tab${extra.some((x) => x.id === o.tab) ? ' on' : ''}" data-more>${esc(t('more'))} ▾</button>` : ''}</nav>
+      <span class="rh-when"><b>${esc(dayMonth(todayIST()))}</b><small><i class="dot" data-live></i> <span data-livet>${esc(t('live'))}</span></small></span>
+      <button class="rh-me" data-me aria-label="${esc(o.me ? o.me.name : '')}">${esc(ini)}</button>
+    </header>
+    <div class="rh-menu" data-menu hidden></div>
+    ${o.test ? `<div class="testband">${esc(t('test'))}</div>` : ''}
+    <main class="rh-view" data-view></main>`;
+  const menu = $('[data-menu]', o.root);
+  const openMenu = (html) => { menu.innerHTML = html; menu.hidden = false; };
+  o.root.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) { if (!e.target.closest('[data-menu]')) menu.hidden = true; return; }
+    if (b.dataset.tab) { menu.hidden = true; o.onTab(b.dataset.tab); return; }
+    if (b.hasAttribute('data-home')) { menu.hidden = true; o.onHome(); return; }
+    if (b.hasAttribute('data-more')) { menu.hidden ? openMenu(extra.map((x) => `<button class="rh-item${x.id === o.tab ? ' on' : ''}" data-tab="${x.id}">${esc(x.label)}</button>`).join('')) : (menu.hidden = true); return; }
+    if (b.hasAttribute('data-me')) {
+      menu.hidden ? openMenu(`<div class="rh-who"><b>${esc(o.me && o.me.name)}</b><small>${esc(o.me && o.me.level)}</small></div>
+        <div class="rh-langs">${LANGS.map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-setlang="${k}">${n}</button>`).join('')}</div>
+        <button class="rh-item" data-out>${esc(t('signOut'))}</button>`) : (menu.hidden = true);
+      return;
+    }
+    if (b.dataset.setlang) { setLang(b.dataset.setlang); menu.hidden = true; o.onLang && o.onLang(); return; }
+    if (b.hasAttribute('data-out')) { menu.hidden = true; o.onSignOut(); }
+  });
+  return {
+    view: $('[data-view]', o.root),
+    setLive(ok) { const d = $('[data-live]', o.root), x = $('[data-livet]', o.root); if (d) d.classList.toggle('off', !ok); if (x) x.textContent = ok ? t('live') : t('offline'); },
+  };
+}
+
+/** Big-button pick list with search (no typing of names). items: [{value, label, sub?, dot?, badge?, red?}] */
+export function pickList(el, items, onPick, { search = items.length > 8, placeholder } = {}) {
+  const draw = (q) => {
+    const k = (q || '').toLowerCase().trim();
+    const list = k ? items.filter((x) => (x.label + ' ' + (x.sub || '')).toLowerCase().includes(k)) : items;
+    $('[data-list]', el).innerHTML = list.length ? list.map((x, i) => `<button class="pick${x.red ? ' red' : ''}" data-i="${items.indexOf(x)}">
+        ${x.dot ? `<i class="cdot" style="background:${esc(x.dot)}"></i>` : ''}<span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>
+        ${x.badge !== undefined ? `<em>${esc(x.badge)}</em>` : ''}</button>`).join('') : `<p class="muted">${esc(t('none'))}</p>`;
+  };
+  el.innerHTML = `${search ? `<input class="pick-q" type="search" placeholder="${esc(placeholder || t('search'))}">` : ''}<div class="picks" data-list></div>`;
+  draw('');
+  const q = $('.pick-q', el); if (q) q.oninput = () => draw(q.value);
+  el.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) onPick(items[+b.dataset.i]); };
+}
+
+/** Number box: only numbers can be typed (phone shows the number pad). */
+export const numBox = (name, value = '', { decimals = true, max } = {}) =>
+  `<input class="num" name="${esc(name)}" inputmode="${decimals ? 'decimal' : 'numeric'}" pattern="[0-9.]*" autocomplete="off" value="${esc(value)}"${max !== undefined ? ` data-max="${max}"` : ''}>`;
+export function wireNumbers(root) {
+  root.addEventListener('input', (e) => {
+    const i = e.target; if (!i.classList || !i.classList.contains('num')) return;
+    const dec = i.inputMode === 'decimal';
+    let v = i.value.replace(dec ? /[^0-9.]/g : /[^0-9]/g, ''); if (dec) v = v.replace(/(\..*)\./g, '$1');
+    if (v !== i.value) i.value = v;
+  });
+}
+
+/** A short message at the bottom for 3 seconds. */
+export function toast(msg, bad) {
+  let el = $('#rh-toast'); if (!el) { el = document.createElement('div'); el.id = 'rh-toast'; document.body.appendChild(el); }
+  el.textContent = msg; el.className = bad ? 'bad on' : 'on'; clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 3000);
+}
+/** "Sure?" sheet with two big buttons. Resolves true / false. */
+export function sure(text) {
+  return new Promise((res) => {
+    const el = document.createElement('div'); el.className = 'rh-sheet';
+    el.innerHTML = `<div class="card"><p>${esc(text || t('sure'))}</p><div class="row2"><button class="big" data-n>${esc(t('no'))}</button><button class="big btn-main" data-y>${esc(t('yes'))}</button></div></div>`;
+    document.body.appendChild(el);
+    el.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; el.remove(); res(b.hasAttribute('data-y')); };
+  });
+}
+/** Print / save as PDF: the page shows only this paper, with the Ruh logo on top. */
+export function printPaper(title, bodyHtml) {
+  const el = document.createElement('div'); el.className = 'rh-paper';
+  el.innerHTML = `<div class="paper"><div class="paper-head"><img src="${LOGO}" alt="Ruh"><div><b>${esc(title)}</b><small>${esc(dayMonth(todayIST()))}</small></div></div>${bodyHtml}</div>
+    <div class="row2 noprint"><button class="big" data-x>${esc(t('close'))}</button><button class="big btn-main" data-p>${esc(t('print'))}</button></div>`;
+  document.body.appendChild(el); document.body.classList.add('papering');
+  el.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-p')) print(); else { el.remove(); document.body.classList.remove('papering'); } };
+}
+export { $, $$ };
