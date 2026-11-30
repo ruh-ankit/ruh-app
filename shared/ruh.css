@@ -116,22 +116,27 @@ main { max-width: 1080px; }
 .photo, img.photo { border-radius: 14px; object-fit: cover; background: var(--gold-soft); display: block; }
 .thumb { width: 40px; height: 50px; border-radius: 10px; object-fit: cover; background: var(--gold-soft); }
 
-/* sign in (L1, 1 Dec): cream page, one white card in the middle, full logo with room, labels, maroon tick, one button */
+/* sign in (L1 v2, 1 Dec): warm cream page, one white card with a gold hairline, full logo with room, labels, maroon tick,
+   ONE maroon button, quiet language switch, small footer */
 .login { max-width: 400px; margin: 48px auto; display: grid; gap: 14px; text-align: center; justify-items: center; }
 .card.login { padding: 32px 28px 28px; }
 .login.wide { max-width: 640px; }
 .login > input, .login > .big, .login > .pw { width: 100%; }
-.signin { min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 32px 16px; }
-.signin .login { width: 100%; margin: 0; gap: 16px; text-align: left; justify-items: stretch; box-shadow: 0 1px 2px rgba(60, 30, 20, .05), 0 18px 48px rgba(60, 30, 20, .09); }
-.login-logo { display: block; height: 84px; width: auto; margin: 0 auto 10px; }
+.signin { min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 22px; padding: 40px 16px;
+  background: radial-gradient(1200px 600px at 50% -10%, #FFFDF9 0%, rgba(255, 253, 249, 0) 70%), radial-gradient(900px 500px at 50% 120%, #F3EADB 0%, rgba(243, 234, 219, 0) 70%), var(--ivory); }
+.signin .login { width: 100%; max-width: 420px; margin: 0; gap: 18px; text-align: left; justify-items: stretch; padding: 40px 36px 32px; border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(60, 30, 20, .05), 0 24px 60px rgba(60, 30, 20, .10); position: relative; overflow: hidden; }
+.signin .login::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, rgba(176, 141, 87, 0), #B08D57, rgba(176, 141, 87, 0)); }
+.login-logo { display: block; height: 92px; width: auto; margin: 0 auto 6px; }
 .fld { display: grid; gap: 6px; }
-.fld > span, .fld > label { font-size: 13px; font-weight: 500; color: var(--ink); }
-.signin #go { width: 100%; margin-top: 4px; min-height: 48px; }
-.langs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.fld > span, .fld > label { font-size: 13px; font-weight: 500; color: #5B514B; }
+.signin input { min-height: 48px; border-radius: 12px; background: #FDFBF8; }
+.signin input:focus { background: #fff; }
+.signin #go { width: 100%; margin-top: 6px; min-height: 50px; font-size: 15px; border-radius: 14px; }
+.langs { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
 .langs button { min-height: 36px; padding: 0 12px; font-size: 13px; color: var(--mute); font-weight: 500; white-space: nowrap; }
 .langs button.on { color: var(--maroon); font-weight: 600; }
-.langs button.chip.on { color: #fff; }
-.login-foot { font-size: 12px; color: var(--mute); }
+.login-foot { font-size: 12px; color: #A99D92; }
 .keep { display: flex; gap: 10px; align-items: center; justify-self: start; cursor: pointer; font-size: 14px; color: var(--ink); min-height: 32px; }
 .keep input { -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; min-height: 20px; padding: 0; margin: 0; border: 1.5px solid #CFC4B6; border-radius: 6px;
   background: #fff center / 14px 14px no-repeat; cursor: pointer; }
@@ -143,43 +148,61 @@ main { max-width: 1080px; }
 .signin .msg:empty { display: none; }
 .pw { position: relative; width: 100%; }
 .pw input { padding-right: 56px; }
-.pw .eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 20px; color: var(--mute); display: grid; place-items: center; }
+.pw .eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--mute); display: grid; place-items: center; }
 .pw .eye:active { transform: translateY(-50%) scale(.96); }
-@media (max-width: 760px) { .card.login { padding: 28px 20px 22px; } .login-logo { height: 76px; } }
+@media (max-width: 760px) { .card.login { padding: 28px 20px 22px; } .signin .login { padding: 32px 22px 26px; } .login-logo { height: 80px; } }
 
-/* home = app launcher (L1, 1 Dec): logo left, name + Sign out right; centred grid of equal tiles */
-.hm-top { padding-left: max(20px, calc((100% - 1100px) / 2)); padding-right: max(20px, calc((100% - 1100px) / 2)); min-height: 60px; }
-.hm-top img { height: 32px; }
-.hm-who { display: grid; text-align: right; line-height: 1.2; }
+/* home = app launcher (L1 v2, 1 Dec, Ankit 02:41): tiles straight on the cream page, greeting band, Today strip, 3 quiet groups */
+.hm-top { padding-left: max(20px, calc((100% - 1100px) / 2)); padding-right: max(20px, calc((100% - 1100px) / 2)); min-height: 64px;
+  border-bottom: 1px solid rgba(176, 141, 87, .35); background: rgba(250, 246, 240, .94); }
+.hm-logo { padding: 0; min-height: 44px; background: none !important; display: flex; align-items: center; }
+.hm-logo img { height: 34px; }
+.hm-top .rh-right { gap: 10px; }
+.hm-flag { position: relative; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; color: var(--mute); display: grid; place-items: center; }
+.hm-flag:hover { color: var(--maroon); }
+.hm-flag i { position: absolute; top: 2px; right: 0; font-style: normal; font-size: 10px; font-weight: 600; min-width: 17px; height: 17px; line-height: 17px; border-radius: 9px; background: var(--maroon); color: #fff; padding: 0 4px; }
+.hm-me { display: flex; align-items: center; gap: 10px; }
+.hm-av { width: 36px; height: 36px; border-radius: 50%; background: #F4E9EC; color: var(--maroon); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.hm-who { display: grid; line-height: 1.2; }
 .hm-who b { font-size: 14px; font-weight: 600; } .hm-who small { font-size: 12px; color: var(--mute); }
-.hm-out { min-height: 38px; padding: 0 14px; font-size: 13px; color: var(--maroon); box-shadow: inset 0 0 0 1px var(--sand); }
-main.hm { max-width: 1100px; margin: 0 auto; padding: 28px 20px 96px; display: grid; gap: 28px; }
-.hm-hi { font-size: 22px; font-weight: 600; }
-.hm-grp { display: grid; gap: 12px; }
-.hm-lbl { font-size: 13px; font-weight: 500; color: var(--mute); }
-.hm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 640px) { .hm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
-@media (min-width: 1000px) { .hm-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.hm-tile { min-height: 116px; height: auto; padding: 18px 12px 16px; border-radius: var(--r); background: #fff; box-shadow: var(--shadow); color: var(--ink);
-  display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center; white-space: normal; }
-.hm-tile:hover { background: #fff; box-shadow: 0 1px 2px rgba(60, 30, 20, .05), 0 14px 36px rgba(60, 30, 20, .11); }
-.hm-tile:hover .hm-nm { color: var(--maroon); }
-.hm-tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.hm-ic { width: 48px; height: 48px; border-radius: 50%; background: var(--gold-soft); color: var(--maroon); display: grid; place-items: center; }
-.hm-nm { font-size: 14px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.hm-out { min-height: 38px; padding: 0 12px; font-size: 13px; color: var(--mute); display: inline-flex; align-items: center; gap: 6px; }
+.hm-out:hover { color: var(--maroon); }
+main.hm { max-width: 1100px; margin: 0 auto; padding: 36px 20px 110px; display: grid; gap: 34px; }
+main.hm > * { min-width: 0; }
+.hm-band { display: grid; gap: 6px; }
+.hm-date { font-size: 13px; color: var(--gold); font-weight: 500; }
+.hm-hi { font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.hm-lbl { font-size: 13px; font-weight: 500; color: var(--mute); margin: 0 0 12px; }
+.hm-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.hm-sum { min-height: 92px; height: auto; padding: 16px 18px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); color: var(--ink);
+  display: grid; align-content: center; justify-items: start; gap: 4px; text-align: left; white-space: normal; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
+.hm-sum b { font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.hm-sum span { font-size: 13px; color: var(--mute); }
+.hm-sum.rose { background: #F8EEF0; box-shadow: none; } .hm-sum.rose b { color: var(--maroon); }
+.hm-sum.gold { background: #F6EFE2; box-shadow: none; } .hm-sum.gold b { color: #7A5A1A; }
+.hm-sum:hover { background-color: #fff; transform: translateY(-2px); box-shadow: 0 14px 30px rgba(60, 30, 20, .10); }
+.hm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.hm-tile { position: relative; min-height: 132px; height: auto; padding: 18px 18px 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); color: var(--ink);
+  display: grid; justify-items: start; align-content: start; gap: 4px; text-align: left; white-space: normal;
+  transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
+.hm-tile:hover { background: #fff; transform: translateY(-3px); box-shadow: inset 3px 0 0 var(--maroon), 0 16px 34px rgba(60, 30, 20, .11); }
+.hm-tile:focus-visible, .hm-sum:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hm-ic { width: 44px; height: 44px; border-radius: 12px; background: #F4E9EC; color: var(--maroon); display: grid; place-items: center; margin-bottom: 12px; }
+.hm-nm { font-size: 16px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.hm-ln { font-size: 13px; color: var(--mute); line-height: 1.35; }
+.hm-badge { position: absolute; top: 16px; right: 16px; font-style: normal; min-width: 24px; height: 24px; padding: 0 8px; border-radius: 12px; background: var(--maroon); color: #fff;
+  font-size: 12px; font-weight: 600; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
 .hm-none { color: var(--mute); margin: 0; }
-.hm-more { display: grid; gap: 12px; }
-.hm-more > summary { list-style: none; cursor: pointer; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
-  border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--mute); box-shadow: inset 0 0 0 1px var(--sand); }
-.hm-more > summary::-webkit-details-marker { display: none; }
-.hm-more > summary::after { content: '›'; font-size: 16px; transition: transform .15s var(--ease); }
-.hm-more[open] > summary::after { transform: rotate(90deg); }
-.hm-more[open] > summary { color: var(--maroon); }
-.hm-more .hm-tile { min-height: 96px; box-shadow: none; background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 1px var(--sand); }
+@media (max-width: 900px) { .hm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  main.hm { padding: 20px 14px 96px; gap: 22px; } .hm-hi { font-size: 20px; }
-  .hm-tile { min-height: 108px; padding: 16px 8px 14px; } .hm-ic { width: 44px; height: 44px; }
-  .hm-who small { display: none; } .hm-top { min-height: 56px; }
+  main.hm { padding: 24px 16px 110px; gap: 26px; } .hm-hi { font-size: 24px; }
+  .hm-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 8px; gap: 12px; }
+  .hm-strip::-webkit-scrollbar { display: none; }
+  .hm-sum { flex: 0 0 46%; scroll-snap-align: start; min-height: 84px; } .hm-sum b { font-size: 22px; }
+  .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hm-tile { min-height: 124px; padding: 14px 14px 14px; } .hm-ic { width: 40px; height: 40px; margin-bottom: 10px; } .hm-nm { font-size: 15px; }
+  .hm-badge { top: 12px; right: 12px; }
+  .hm-who, .hm-out span { display: none; } .hm-top { min-height: 58px; }
 }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; width: 100%; }
 .tile { height: auto; padding: 18px 8px; display: grid; gap: 6px; justify-items: center; background: #fff; border-radius: var(--r); box-shadow: var(--shadow); color: var(--ink); }
@@ -367,11 +390,16 @@ main.hm { max-width: 1100px; margin: 0 auto; padding: 28px 20px 96px; display: g
 /* 1 Dec 02:50 (T2, Ankit's look rules) ------------------------------------------------------------------------------------------ */
 /* the floating ⚑ never covers the last list rows or chips: pages leave room under the content */
 body:has(.rp-btn.rp-float) main { padding-bottom: 72px; }
-/* Home: a calm grid of cards (cream, maroon text), not a wall of identical maroon bars; the first app is the one main action */
-main[data-home] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
-main[data-home] > h2, main[data-home] > :not(button) { grid-column: 1 / -1; }
-main[data-home] > button { width: auto !important; margin: 0 !important; min-height: 64px; border-radius: 14px; background: #fff; color: var(--maroon);
-  box-shadow: var(--shadow); font-weight: 600; text-align: left; padding: 0 16px; }
-main[data-home] > button.btn-main:first-of-type { grid-column: 1 / -1; background: var(--maroon); color: #fff; }
-main[data-home] > button:hover { background: var(--gold-soft); }
-@media (min-width: 900px) { main[data-home] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 980px; margin: 16px auto !important; } }
+/* app header (clean.js topBar): logo button goes Home; apps-grid button next to the bell (L1, Ankit 02:36) */
+.rh-home { padding: 0; min-height: 40px; background: none !important; display: flex; align-items: center; }
+.rh-grid { min-width: 38px; min-height: 38px; padding: 0; border-radius: 50%; color: var(--mute); display: grid; place-items: center; }
+.rh-grid:hover { color: var(--maroon); }
+.rh-ttl { cursor: pointer; }
+header.top > img[alt="Ruh"] { cursor: pointer; }
+/* Report a problem: a small flag in the header (never floating over content) */
+.rp-btn.rp-hdr { width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; background: transparent; color: var(--mute); display: inline-grid; place-items: center; }
+.rp-btn.rp-hdr:hover { color: var(--maroon); background: var(--gold-soft); }
+.hm-req { width: 100%; min-height: 52px; margin-top: -18px; padding: 10px 18px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--sand);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); text-align: left; flex-wrap: wrap; }
+.hm-req > span:first-child { font-weight: 600; } .hm-req-n { color: var(--mute); font-size: 13px; } .hm-req-n b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.hm-req:hover { background: #fff; box-shadow: inset 3px 0 0 var(--maroon), inset 0 0 0 1px var(--sand); }

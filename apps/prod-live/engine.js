@@ -84,10 +84,12 @@ export const ENG = (function () {
       if (uu !== 'PCS' && uu !== 'SETS') { if (q0 > 0) f0 = l0 / q0; }
       else if (q0 > 0) { var m0 = Math.round(q0 / l0); if (m0 >= 2 && Math.abs(q0 - m0 * l0) < 0.001) f0 = 1 / m0; }
       var so = unit(keyOf(o.stage, o.cid, ''), o.stage, o.cid, '', 'PCS'); so._pp = so._pp || {};
-      Object.keys(o.K).forEach(function (k) { var v = r(o.K[k].I * f0); if (!so._pp[k] || v > so._pp[k]) so._pp[k] = v; });
+      // T1 03:10: only whole pieces (20.5 m of a 2 m part = 10 pieces, not 10.25)
+      Object.keys(o.K).forEach(function (k) { var v = Math.floor(o.K[k].I * f0 + 1e-9); if (!so._pp[k] || v > so._pp[k]) so._pp[k] = v; });
     });
     // a "Pieces" give and the parts of the same pieces are one give, not two: per karigar the bigger of the two counts (T1 02:35, JC/26-27/0141)
-    order.forEach(function (key) { var so = U[key]; if (!so._pp) return; Object.keys(so._pp).forEach(function (k) { var v = so._pp[k], b = kar(so, k); if (v > b.I) { so.I = r(so.I + v - b.I); b.I = r(v); } }); delete so._pp; });
+    // Ip = full pieces given ("Pieces" lines only): the Give screen's full-pieces row counts these; parts have their own rows (T1 03:10)
+    order.forEach(function (key) { var so = U[key]; so.Ip = so.I; if (!so._pp) return; Object.keys(so._pp).forEach(function (k) { var v = so._pp[k], b = kar(so, k); if (v > b.I) { so.I = r(so.I + v - b.I); b.I = r(v); } }); delete so._pp; });
     order.forEach(function (key) {
       var o = U[key];
       // Parts given at the assembling stage (Stitch) are used up in the finished sets: they are never "pending" themselves.
@@ -123,7 +125,7 @@ export const ENG = (function () {
       o.exI = r(Math.max(0, o.I - o.avail));
       o.exR = r(Math.max(0, -o.P));
       o.pend = o.closed ? 0 : r(Math.max(0, o.P));
-      o.toIssue = o.closed ? 0 : r(Math.max(0, o.avail - o.I));
+      o.toIssue = o.closed ? 0 : r(Math.max(0, o.avail - (!o.lid && o.Ip !== undefined ? o.Ip : o.I)));
       // Planned for this stage (lot / part qty) vs given so far: the rest is still due to the karigars of this stage,
       // even when part of it is not back from the earlier stage yet (given in parts is normal).
       if (o.need === undefined) o.need = 0;
@@ -288,7 +290,7 @@ export const ENG = (function () {
             sready = po ? Math.max(0, po.G) : n(c.lot); sext = true;
           }
           add(ck + '|', { ck: ck, pk: '', colour: c.name, part: '', fabric: '', uom: 'PCS', sets: true },
-            { no: b.job.no, date: b.job.date, cid: c.id, lid: '', ready: r(sready), ext: sext, K: so ? so.K : {}, I: so ? so.I : 0, G: so ? so.G : 0 });
+            { no: b.job.no, date: b.job.date, cid: c.id, lid: '', ready: r(sready), ext: sext, K: so ? so.K : {}, I: so ? so.I : 0, Ip: so ? (so.Ip !== undefined ? so.Ip : so.I) : 0, G: so ? so.G : 0 });
         }
       });
     });

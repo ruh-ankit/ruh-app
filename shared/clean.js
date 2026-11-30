@@ -63,8 +63,11 @@ const W = { en: { live: 'Live', off: 'Offline', apps: 'All apps', bell: 'Waiting
 const w = (k) => (W[lang()] || W.en)[k];
 /** header for every app: logo + app name, then Live dot + bell (n waiting, opens bellAttr) + name menu (All apps, languages).
  *  No "Home" link: Home is in the sidebar / bottom bar. homeId keeps the app's own id for "All apps". */
-export const topBar = (o) => `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${esc(o.title)}</span>
+// L1 (Ankit 02:36): the Ruh logo goes Home, and a small apps-grid button next to the bell opens Home (= the app switcher with every
+// app the person has, Master Links included). Both press the app's own "All apps" item, so each app closes itself the usual way.
+export const topBar = (o) => `<header class="top"><button class="rh-home" data-gohome="${esc(o.homeId || 'oh')}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"></button><span class="ttl rh-ttl" data-gohome="${esc(o.homeId || 'oh')}">${esc(o.title)}</span>
   <span class="rh-right"><span class="rh-live"><i class="dot${o.live === false ? ' off' : ''}"></i>${w(o.live === false ? 'off' : 'live')}</span>
+  <button class="rh-grid" data-gohome="${esc(o.homeId || 'oh')}" title="${w('apps')}" aria-label="${w('apps')}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
   ${o.bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
   ${menu('rh-me', [{ html: `<span><b>${esc(o.me || '')}</b></span>` }, { label: w('apps'), attr: `id="${esc(o.homeId || 'oh')}"` },
     { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],
@@ -101,3 +104,10 @@ export function tidyCaps(root) {
 /** fewer words (common points §5, 30 Nov 2026 15:35): help and explanations live ONLY behind "? How to do this" — closed until
  *  tapped, so screens show just headings, numbers and buttons. text = one or more short lines (already escaped by the caller). */
 export const howTo = (...lines) => { const l = lines.filter(Boolean); return l.length ? `<details class="howto noprint"><summary>? ${w('how')}</summary><div class="help">${l.join('<br>')}</div></details>` : ''; };
+
+// one listener for every app header: [data-gohome] presses that app's own "All apps" item (main.js draws Home)
+try { document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-gohome]'); if (!b) return;
+  const h = document.getElementById(b.dataset.gohome); if (h && h !== b) { e.preventDefault(); h.click(); } }); } catch { }
+// any other screen header with the Ruh logo (sub-screens with their own header): the logo still goes Home
+try { document.addEventListener('click', (e) => { const i = e.target.closest && e.target.closest('header.top > img[alt="Ruh"]'); if (!i || i.closest('[data-home]')) return;
+  location.assign(location.pathname); }); } catch { }

@@ -322,8 +322,9 @@ function draw() {
 }
 
 /** Opens Ruh home (Master Links) inside el; goHome goes back to the app list. */
-export function openMasterLinks(el, goHome) {
+export function openMasterLinks(el, goHome, tab) {
   root = el; onHome = goHome;
+  if (tab) { const [t, sub] = String(tab).split(':'); S.tab = t; if (sub) S.sub = sub; S.rej = null; S.all = false; }   // Ruh home → straight to Approvals / My requests
   draw();
   live && live.stop();
   const typing = () => { const a = document.activeElement; return !!(a && root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };

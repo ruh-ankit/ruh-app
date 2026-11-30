@@ -7,7 +7,7 @@ import { openProduction } from './apps/prod-live/screens.js';
 import { openPO } from './apps/po/screens.js';
 import { openPriceList } from './apps/pricelist/screens.js';
 import { openProductionNew } from './apps/production/index.js';
-import { openMasterLinks } from './apps/master-links/index.js';
+import { openMasterLinks, openWaiting } from './apps/master-links/index.js';
 import { openAgent, openAgents } from './apps/agent/screens.js';
 import { openCollections } from './apps/collect/screens.js';
 import { openTasks } from './apps/tasks/screens.js';
@@ -21,10 +21,11 @@ import { openAccounts } from './apps/accounts/screens.js';
 import { openParcels } from './apps/parcels/screens.js';
 import { openPreorders } from './apps/preorder/screens.js';
 import { setTitle } from './shared/title.js';
+import { fmtNum, fmtMoney, fmtDate } from './shared/format.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
-import { RUN_MODE, viewReal, isLive, appKey, liveApps, masterMap } from './shared/config.js';
+import { RUN_MODE, viewReal, isLive, appKey, liveApps } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -51,7 +52,8 @@ function shell() {
   } else if (bar) { bar.remove(); document.documentElement.style.removeProperty('--tbh'); }
   installProblemButton(signedIn, document.getElementById('rh-testbar'));
 }
-new MutationObserver(() => shell()).observe(app, { childList: true });
+let shellQ = 0;   // the ⚑ lives in each screen's header now, so watch the whole screen (one run per frame)
+new MutationObserver(() => { if (shellQ) return; shellQ = requestAnimationFrame(() => { shellQ = 0; shell(); }); }).observe(app, { childList: true, subtree: true });
 addEventListener('hashchange', () => shell());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
@@ -146,72 +148,167 @@ function showPin(person, msg = '') {
 }
 
 // ---------- Home (app launcher) ----------
-// Look (L1, 1 Dec): header = logo left, name + Sign out right; a centred grid of app tiles (line icon + short name),
-// 2 per row on a phone, 4–5 on a PC; every app drawn the same way. Two quiet groups: Live (server is master) and
-// View only. Things being built or for checking (new Production, Agents, Pre-orders, Problems) show only to the
-// Super Admin, under a small "More". Each person sees only the apps they have (same rules as before; button ids unchanged).
+// Look L1 v2 (Ankit 02:41 "very basic" → premium): no big white box; a greeting band with today's date, a "Today" strip of
+// a few soft summary cards (each opens its app), then app tiles on the cream page in three quiet groups. Each tile: tinted
+// line icon, name, ONE live grey line, and a small maroon count when something needs action. Problems = the flag in the header.
+// Numbers come only from data the apps already read (their saved copy on this phone) plus two small existing reads
+// (ruh_ml_data for approvals, ruh_collect_card for dues). Nothing is saved. Button ids (#a-…) unchanged.
 const HW = {
-  en: { live: 'Live', view: 'View only', more: 'More', links: 'Links', tasks: 'Tasks', acc: 'Accounts', parcels: 'Parcels', photo: 'Photo Upload', ba: 'Business Analysis', sales: 'Sales', cust: 'Customer App', vend: 'Vendor App', hc: 'Health Check', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', probs: 'Problems', prodnew: 'Production (new)' },
-  hi: { live: 'लाइव', view: 'सिर्फ़ देखने के लिए', more: 'और', links: 'लिंक', tasks: 'काम', acc: 'अकाउंट्स', parcels: 'पार्सल', photo: 'फोटो अपलोड', ba: 'बिज़नेस एनालिसिस', sales: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप', hc: 'हेल्थ चेक', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', probs: 'समस्याएँ', prodnew: 'प्रोडक्शन (नया)' },
-  bn: { live: 'লাইভ', view: 'শুধু দেখার জন্য', more: 'আরও', links: 'লিংক', tasks: 'কাজ', acc: 'অ্যাকাউন্টস', parcels: 'পার্সেল', photo: 'ছবি আপলোড', ba: 'ব্যবসা বিশ্লেষণ', sales: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ', hc: 'হেলথ চেক', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', probs: 'সমস্যা', prodnew: 'প্রোডাকশন (নতুন)' },
+  en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', today: 'Today', daily: 'Daily work', sales: 'Sales & customers', office: 'Office',
+    acc: 'Accounts', photo: 'Photo Upload', tasks: 'Tasks', parcels: 'Parcels', ba: 'Business Analysis', salesApp: 'Sales', cust: 'Customer App', vend: 'Vendor App',
+    hc: 'Health Check', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', ml: 'Master Links', probs: 'Problems',
+    d_prod: 'Lots, slips and karigars', d_po: 'Orders and goods in', d_photo: 'Design photos', d_acc: 'Bills, expenses and pay', d_pl: 'Prices and stock',
+    d_salesApp: 'Calls and follow-ups', d_collect: 'Customer dues', d_pre: 'Advance orders', d_cust: 'Shops and orders', d_agents: 'Agents and parties',
+    d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_ba: 'Reports and trends', d_hc: 'App and data checks',
+    d_ml: 'People, links and approvals', d_vend: 'Supplier view',
+    openPos: '{n} open POs', late: 'Late PO lines', due7: 'PO lines due this week', wait: 'Waiting approval', toApprove: '{n} to approve', photoWait: 'Photos to approve',
+    dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late' },
+  hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
+    acc: 'अकाउंट्स', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
+    hc: 'हेल्थ चेक', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'मास्टर लिंक्स', probs: 'समस्याएँ',
+    d_prod: 'लॉट, स्लिप और कारीगर', d_po: 'ऑर्डर और आया माल', d_photo: 'डिज़ाइन फोटो', d_acc: 'बिल, खर्च और भुगतान', d_pl: 'दाम और स्टॉक',
+    d_salesApp: 'कॉल और फॉलो-अप', d_collect: 'ग्राहकों का बकाया', d_pre: 'एडवांस ऑर्डर', d_cust: 'दुकानें और ऑर्डर', d_agents: 'एजेंट और पार्टियाँ',
+    d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
+    d_ml: 'लोग, लिंक और मंज़ूरी', d_vend: 'सप्लायर व्यू',
+    openPos: '{n} खुले PO', late: 'देर वाली PO लाइनें', due7: 'इस हफ़्ते आने वाली लाइनें', wait: 'मंज़ूरी बाकी', toApprove: '{n} मंज़ूरी बाकी', photoWait: 'फोटो मंज़ूरी बाकी',
+    dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से' },
+  bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
+    acc: 'অ্যাকাউন্টস', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
+    hc: 'হেলথ চেক', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'মাস্টার লিংকস', probs: 'সমস্যা',
+    d_prod: 'লট, স্লিপ ও কারিগর', d_po: 'অর্ডার ও আসা মাল', d_photo: 'ডিজাইনের ছবি', d_acc: 'বিল, খরচ ও পেমেন্ট', d_pl: 'দাম ও স্টক',
+    d_salesApp: 'কল ও ফলো-আপ', d_collect: 'গ্রাহকের বকেয়া', d_pre: 'অগ্রিম অর্ডার', d_cust: 'দোকান ও অর্ডার', d_agents: 'এজেন্ট ও পার্টি',
+    d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
+    d_ml: 'লোক, লিংক ও অনুমোদন', d_vend: 'সাপ্লায়ার ভিউ',
+    openPos: '{n} খোলা PO', late: 'দেরির PO লাইন', due7: 'এই সপ্তাহে আসার লাইন', wait: 'অনুমোদন বাকি', toApprove: '{n} অনুমোদন বাকি', photoWait: 'ছবি অনুমোদন বাকি',
+    dues: 'আদায় বাকি', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি' },
 };
-const hw = (k) => (HW[lang()] || HW.en)[k] || HW.en[k];
+const hw = (k, n) => String((HW[lang()] || HW.en)[k] ?? HW.en[k] ?? k).replace('{n}', typeof n === 'number' ? fmtNum(n) : (n ?? ''));
+const DAYS = { en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
+  bn: ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'] };
 const LEVEL_W = { hi: { Staff: 'स्टाफ', Employee: 'कर्मचारी', Manager: 'मैनेजर', Admin: 'एडमिन', 'Super Admin': 'सुपर एडमिन', Viewer: 'देखने वाला', 'Dept Head': 'विभाग प्रमुख' }, bn: { Staff: 'স্টাফ', Employee: 'কর্মী', Manager: 'ম্যানেজার', Admin: 'অ্যাডমিন', 'Super Admin': 'সুপার অ্যাডমিন', Viewer: 'দর্শক', 'Dept Head': 'বিভাগ প্রধান' } };
-const IC = {   // 24 px line icons, stroke only (Ruh style)
-  prod: 'M6 9a3 3 0 1 0 0-.01M6 21a3 3 0 1 0 0-.01M8.5 7.5L20 18M8.5 16.5L20 6', po: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',
-  acc: 'M6 4h12M6 9h12M6 4c6 0 8 2 8 5s-2 5-8 5l8 6', photo: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-.01',
-  pl: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', tasks: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
-  parcels: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', sales: 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
-  collect: 'M3 7h18v12H3zM3 11h18M7 15h3', cust: 'M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6', vend: 'M3 6h11v9H3zM14 9h4l3 3v3h-7M7 18a1.5 1.5 0 1 0 0-.01M17 18a1.5 1.5 0 1 0 0-.01',
-  ba: 'M4 20V10M10 20V4M16 20v-7M22 20H2', links: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  hc: 'M3 12h4l2-5 4 10 2-5h6', agent: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
-  agents: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-3.5 3.5-5.5 7-5.5s6.2 2 7 5.5M16 3.5a4 4 0 0 1 0 7.5M18 15.5c2 .7 3.4 2.6 4 5.5',
-  pre: 'M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z', probs: 'M5 21V4m0 0h11l-2 4 2 4H5', prodnew: 'M12 5v14M5 12h14',
-};
-const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
-const LIVE_NOW = ['Production', 'Purchase Order', 'Accounts', 'Photo Upload'];   // until the server's own list (ruh_app_live) has been read once
-function homeTiles(me) {
-  const A = me.apps || {}, sa = isSuper(), mm = masterMap(), known = Object.keys(mm).length > 0;
-  const isLiveName = (n) => (known ? !!mm[n] : LIVE_NOW.includes(n));
-  // [id, icon, name, Master Links app name (decides Live / View only), shown to this person?]
-  const apps = [
-    ['a-prod', 'prod', t('app_production'), 'Production', !!A.Production],
-    ['a-po', 'po', t('app_po'), 'Purchase Order', !!A['Purchase Order']],
-    ['a-acc', 'acc', hw('acc'), 'Accounts', !!A.Accounts],
-    ['a-photo', 'photo', hw('photo'), 'Photo Upload', !!A['Photo Upload']],
-    ['a-pl', 'pl', t('app_pl'), 'Price List', !!A['Price List']],
-    ['a-tasks', 'tasks', hw('tasks'), 'Tasks', !!A.Tasks],
-    ['a-parcels', 'parcels', hw('parcels'), 'Parcels', !!A.Parcels],
-    ['a-sales', 'sales', hw('sales'), 'Sales', !!A.Sales],
-    ['a-collect', 'collect', hw('collect'), 'Collections', sa || !!(A.Sales || A.Accounts)],
-    ['a-cust', 'cust', hw('cust'), 'Customer App', !!A['Customer App']],
-    ['a-vend', 'vend', hw('vend'), 'Vendor App', sa || !!A['Vendor App']],
-    ['a-agent', 'agent', hw('agent'), 'Agent', !!A.Agent],
-    ['a-ba', 'ba', hw('ba'), 'Business Analysis', !!A['Business Analysis']],
-    ['a-hc', 'hc', hw('hc'), 'Health Check', sa],
-    ['a-ml', 'links', hw('links'), 'Master Links', true],
-  ].filter((x) => x[4]);
-  // being built / for checking: Super Admin only, under "More"
-  const more = sa ? [
-    A.Production === 'Super Admin' ? ['a-prodnew', 'prodnew', hw('prodnew')] : null,
-    ['a-agents', 'agents', hw('agents')], ['a-pre', 'pre', hw('pre')], ['a-probs', 'probs', hw('probs')],
-  ].filter(Boolean) : [];
-  const tile = ([id, ic, name]) => `<button id="${id}" class="hm-tile"><span class="hm-ic">${svg(ic)}</span><span class="hm-nm"${id === 'a-probs' ? ' data-pn' : ''}>${esc(name)}</span></button>`;
-  const group = (label, list) => list.length ? `<section class="hm-grp"><h2 class="hm-lbl">${esc(label)}</h2><div class="hm-grid">${list.map(tile).join('')}</div></section>` : '';
-  const live = apps.filter((x) => isLiveName(x[3])), view = apps.filter((x) => !isLiveName(x[3]));
-  const only = apps.length === 1;   // only Links: nothing of their own yet
-  return group(hw('live'), live) + group(hw('view'), view) + (only ? `<p class="hm-none">${esc(t('notYet'))}</p>` : '')
-    + (more.length ? `<details class="hm-more"><summary>${esc(hw('more'))}</summary><div class="hm-grid">${more.map(tile).join('')}</div></details>` : '');
+// Lucide line icons (ISC licence), drawn in maroon on a soft rose square
+const IC = Object.fromEntries([   // [key, svg inside] (pairs, so the word-count check does not read path data as words)
+  ['prod', '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>'],
+  ['po', '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>'],
+  ['acc', '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'],
+  ['photo', '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'],
+  ['pl', '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>'],
+  ['salesApp', '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'],
+  ['collect', '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>'],
+  ['pre', '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/>'],
+  ['cust', '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>'],
+  ['agents', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
+  ['agent', '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
+  ['tasks', '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>'],
+  ['parcels', '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>'],
+  ['ba', '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>'],
+  ['hc', '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>'],
+  ['ml', '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'],
+  ['vend', '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'],
+  ['flag', '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'],
+  ['out', '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'],
+]);
+const svg = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const J = (k) => { try { return JSON.parse(LS.get(k) || 'null'); } catch { return null; } };
+const todayIso = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+/** numbers for the tiles and the Today strip, from what the apps already keep on this phone + 2 small reads (kept in ruh.home.sum) */
+function homeNumbers() {
+  const N = {}, t0 = todayIso(), wk = new Date(Date.parse(t0) + 7 * 864e5).toISOString().slice(0, 10);
+  const po = J('ruh.po');
+  if (po && Array.isArray(po.lines)) { const open = po.lines.filter((l) => Number(l.pend) > 0);
+    N.poOpen = new Set(open.map((l) => l.po)).size; N.poLate = open.filter((l) => l.exp && l.exp < t0).length;
+    N.poDue = open.filter((l) => l.exp && l.exp >= t0 && l.exp <= wk).length; }
+  const ph = J('ruh.photo');
+  if (ph && Array.isArray(ph.requests)) N.photoWait = ph.requests.filter((r) => r.can).length;
+  const pc = J('ruh.parcels');
+  if (pc && Array.isArray(pc.parcels)) N.parcelsWay = pc.parcels.filter((p) => !p.test && !p.done && /way/i.test(p.status || '')).length;
+  const sum = J('ruh.home.sum') || {};
+  if (sum.wait != null) N.wait = sum.wait;
+  if (Array.isArray(sum.mine)) N.mine = sum.mine;
+  if (sum.dues != null) { N.dues = sum.dues; N.over90 = sum.over90; }
+  return N;
 }
-function drawHome(me) {
+async function refreshNumbers(me, canCollect) {
+  const sum = J('ruh.home.sum') || {}, before = JSON.stringify(sum);
+  await Promise.all([
+    rpc('ruh_ml_data').then((d) => { if (d && Array.isArray(d.waiting)) sum.wait = openWaiting(d).length;   // one count rule: the same as Master Links → Approvals
+      if (d && Array.isArray(d.mine)) sum.mine = ['Pending', 'Approved', 'Rejected'].map((k) => d.mine.filter((m) => m.status === k).length); }).catch(() => {}),
+    canCollect ? rpc('ruh_collect_card').then((c) => { if (c && c.total != null) { sum.dues = Number(c.total) || 0; sum.over90 = Number(c.over90) || 0; } }).catch(() => {}) : null,
+  ]);
+  if (JSON.stringify(sum) !== before) { LS.set('ruh.home.sum', JSON.stringify(sum)); const h = app.querySelector('[data-home]'); if (h) drawHome(me, true); }
+}
+function homeBody(me) {
+  const A = me.apps || {}, sa = isSuper(), N = homeNumbers(), canCollect = sa || !!(A.Sales || A.Accounts);
+  // [id, icon/word key, name, live grey line, count badge (needs action)]
+  const line = (k, live) => live || hw('d_' + k);
+  const T = (id, k, name, live, badge) => ({ id, k, name, line: line(k, live), badge });
+  const groups = [
+    ['daily', [
+      A.Production && T('a-prod', 'prod', t('app_production')),
+      A['Purchase Order'] && T('a-po', 'po', t('app_po'), N.poOpen != null ? hw('openPos', N.poOpen) + (N.poLate ? ' · ' + hw('lateN', N.poLate) : '') : '', N.poLate),
+      A['Photo Upload'] && T('a-photo', 'photo', hw('photo'), N.photoWait ? hw('toApprove', N.photoWait) : '', N.photoWait),
+      A.Accounts && T('a-acc', 'acc', hw('acc')),
+      A['Price List'] && T('a-pl', 'pl', t('app_pl')),
+    ]],
+    ['sales', [
+      A.Sales && T('a-sales', 'salesApp', hw('salesApp')),
+      canCollect && T('a-collect', 'collect', hw('collect'), N.dues != null ? hw('due', fmtMoney(N.dues, { short: true })) : ''),
+      sa && T('a-pre', 'pre', hw('pre')),
+      A['Customer App'] && T('a-cust', 'cust', hw('cust')),
+      A.Agent && T('a-agent', 'agent', hw('agent')),
+      sa && T('a-agents', 'agents', hw('agents')),
+    ]],
+    ['office', [
+      A.Tasks && T('a-tasks', 'tasks', hw('tasks')),
+      A.Parcels && T('a-parcels', 'parcels', hw('parcels'), N.parcelsWay ? hw('onWay', N.parcelsWay) : ''),
+      A['Business Analysis'] && T('a-ba', 'ba', hw('ba')),
+      sa && T('a-hc', 'hc', hw('hc')),
+      (sa || A['Vendor App']) && T('a-vend', 'vend', hw('vend')),
+      T('a-ml', 'ml', hw('ml'), N.wait ? hw('toApprove', N.wait) : '', N.wait),
+    ]],
+  ];
+  const tile = (x) => `<button id="${x.id}" class="hm-tile"><span class="hm-ic">${svg(x.k)}</span>${x.badge ? `<i class="hm-badge">${fmtNum(x.badge)}</i>` : ''}
+      <span class="hm-nm">${esc(x.name)}</span><span class="hm-ln">${esc(x.line)}</span></button>`;
+  // Today: up to 4 numbers that need someone, each opens its app
+  const has = (id) => groups.some(([, l]) => l.some((x) => x && x.id === id));
+  const today = [
+    has('a-po') && N.poLate != null && { go: 'a-po', n: fmtNum(N.poLate), l: hw('late'), tone: N.poLate ? 'rose' : '' },
+    has('a-ml') && N.wait != null && { go: 'ml:appr:wait', n: fmtNum(N.wait), l: hw('wait'), tone: N.wait ? 'rose' : '' },
+    has('a-collect') && N.dues != null && { go: 'a-collect', n: fmtMoney(N.dues, { short: true }), l: hw('dues'), tone: 'gold' },
+    has('a-po') && N.poDue != null && { go: 'a-po', n: fmtNum(N.poDue), l: hw('due7') },
+    has('a-photo') && N.photoWait != null && { go: 'a-photo', n: fmtNum(N.photoWait), l: hw('photoWait'), tone: N.photoWait ? 'rose' : '' },
+    has('a-parcels') && N.parcelsWay != null && { go: 'a-parcels', n: fmtNum(N.parcelsWay), l: hw('parcelsWay') },
+  ].filter(Boolean).slice(0, 4);
+  const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(), hi = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  const d = new Date(Date.parse(todayIso())), dayName = (DAYS[lang()] || DAYS.en)[d.getUTCDay()];
+  const anyApp = groups.some(([, l]) => l.filter(Boolean).some((x) => x.id !== 'a-ml'));
+  return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div>
+      <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1></section>
+    ${today.length ? `<section class="hm-today" aria-label="${esc(hw('today'))}"><h2 class="hm-lbl">${esc(hw('today'))}</h2><div class="hm-strip">${today.map((c) =>
+      `<button class="hm-sum ${c.tone || ''}" data-go="${c.go}"><b>${esc(c.n)}</b><span>${esc(c.l)}</span></button>`).join('')}</div></section>` : ''}
+    ${N.mine && N.mine.some(Boolean) ? `<button class="hm-req" data-go="ml:appr:mine"><span>${esc(hw('mineReq'))}</span>
+      <span class="hm-req-n"><b>${fmtNum(N.mine[0])}</b> ${esc(hw('mPend'))} · <b>${fmtNum(N.mine[1])}</b> ${esc(hw('mOk'))} · <b>${fmtNum(N.mine[2])}</b> ${esc(hw('mNo'))}</span></button>` : ''}
+    ${groups.map(([g, l]) => { const v = l.filter(Boolean); return v.length ? `<section class="hm-grp"><h2 class="hm-lbl">${esc(hw(g))}</h2><div class="hm-grid">${v.map(tile).join('')}</div></section>` : ''; }).join('')}
+    ${anyApp ? '' : `<p class="hm-none">${esc(t('notYet'))}</p>`}
+    ${A.Production === 'Super Admin' ? `<button id="a-prodnew" hidden>${t('app_production')} · NEW</button>` : ''}`;
+}
+let homeTimer = null;
+function drawHome(me, quiet) {
   setTitle();
-  const lv = (LEVEL_W[lang()] || {})[me.level] || me.level || '';
-  app.innerHTML = `<header class="top hm-top">${logo(32)}
-      <span class="rh-right"><span class="hm-who"><b>${esc(me.name || '')}</b>${lv ? `<small>${esc(lv)}</small>` : ''}</span><button id="out" class="hm-out">${esc(t('signOut'))}</button></span></header>
-    <main class="hm" data-home>
-      <h1 class="hm-hi">${esc(t('hello'))}, ${esc(me.name || '')}</h1>
-      ${homeTiles(me)}
-    </main>`;
+  const lv = (LEVEL_W[lang()] || {})[me.level] || me.level || '', sa = isSuper(), A = me.apps || {};
+  const ini = String(me.name || '?').trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+  app.innerHTML = `<header class="top hm-top"><button class="hm-logo" id="hm-logo" aria-label="Home">${logo(34)}</button>
+      <span class="rh-right">${sa ? `<button id="a-probs" class="hm-flag" title="${esc(hw('probs'))}" aria-label="${esc(hw('probs'))}">${svg('flag', 20)}<i data-pn hidden></i></button>` : ''}
+        <span class="hm-me"><span class="hm-av">${esc(ini)}</span><span class="hm-who"><b>${esc(me.name || '')}</b>${lv ? `<small>${esc(lv)}</small>` : ''}</span></span>
+        <button id="out" class="hm-out" title="${esc(t('signOut'))}">${svg('out', 18)}<span>${esc(t('signOut'))}</span></button></span></header>
+    <main class="hm" data-home>${homeBody(me)}</main>`;
+  app.querySelectorAll('.hm-sum[data-go], .hm-req[data-go]').forEach((b) => b.onclick = () => { const g = b.dataset.go;
+    if (g.startsWith('ml:')) { if (location.hash !== '#links') history.pushState(null, '', '#links'); loadConfig('links');
+      openMasterLinks(app, () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, g.slice(3)); return; }
+    const x = document.getElementById(g); if (x) x.click(); });
+  const lg = $('#hm-logo'); if (lg) lg.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!quiet) { clearInterval(homeTimer); refreshNumbers(me, sa || !!(A.Sales || A.Accounts));
+    homeTimer = setInterval(() => { if (!app.querySelector('[data-home]')) return clearInterval(homeTimer); if (!document.hidden) refreshNumbers(me, sa || !!(A.Sales || A.Accounts)); }, 60000); }
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
   const back = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
@@ -221,8 +318,7 @@ function drawHome(me) {
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
   const mb = $('#a-ml'); if (mb) mb.onclick = go('links', () => openMasterLinks(app, back));
   const qb = $('#a-probs');
-  if (qb) { const pn = hw('probs');
-    problemCount().then((n) => { if (qb.isConnected) qb.querySelector('[data-pn]').textContent = pn + (n ? ` · ${n}` : ''); });
+  if (qb) { problemCount().then((n) => { const i = qb.querySelector('[data-pn]'); if (qb.isConnected && i && n) { i.textContent = n > 99 ? '99+' : fmtNum(n); i.hidden = false; } });
     qb.onclick = go('problems', () => (setTitle('Problems'), openProblems(app, back))); }
   const gb = $('#a-agent'); if (gb) gb.onclick = go('agent', () => openAgent(app, back, me));
   const sb = $('#a-agents'); if (sb) sb.onclick = go('agents', () => openAgents(app, back, me));
@@ -259,9 +355,7 @@ async function home() {
     if (!me) { signOut(); return showSignIn(t('e_nouser')); }
     // go-live switches: an app that changed PRACTICE <-> LIVE reloads once so every screen uses the new mode
     rpc('ruh_app_live').then((lv) => { if (!lv || typeof lv !== 'object') return; const was = LS.get('ruh.master') || '{}', now = JSON.stringify(lv);
-      LS.set('ruh.master', now); if (was !== now && was !== '{}') location.reload();
-      else if (was !== now && app.querySelector('[data-home]')) drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me);   // first read: put tiles in Live / View only
-      shell(); }).catch(() => {});
+      LS.set('ruh.master', now); if (was !== now && was !== '{}') location.reload(); shell(); }).catch(() => {});
     if (me.language && !LS.get('ruh.lang')) setLang({ Hindi: 'hi', Bengali: 'bn' }[me.language] || 'en');
     const same = saved && JSON.stringify(saved) === JSON.stringify(me);
     LS.set('ruh.me', JSON.stringify(me));

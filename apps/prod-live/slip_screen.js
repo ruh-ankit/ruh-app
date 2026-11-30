@@ -13,7 +13,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
 
 const W = {
-  en: { lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
+  en: { lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
     date: 'Date', lot: 'Lot', sample: 'Sample', ready: 'ready', has: 'has', check: 'Check', save: 'Save',
     goes: 'Goes to', newLot: 'New lot', whichLot: 'Add the new pieces to which lot?', lotSize: 'Lot size (pcs)', warn: 'Please check', none: 'Nothing to give or receive here.', otherDesigns: 'Other designs (new lot)', otherKg: 'Others (nothing with them here)', nothingHere: 'Nobody has goods at this stage.', stageFirst: 'Pick the stage first.',
     back2: 'Back', addDesign: '+ Design', sampleNote: 'Sample lines do not touch lots.', ok: 'All right.', title: 'Give / Receive',
@@ -21,7 +21,7 @@ const W = {
     by: 'Entered by', qtyH: 'Qty', partH: 'Part', colourH: 'Colour', lotH: 'Lot', designH: 'Design', err: 'Could not save. Please try again.',
     signin: 'Please sign in again.', stage2: 'Stage', karigar2: 'Karigar',
     problem: 'Problem?', holdQty: 'Pcs with problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
-  hi: { lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
+  hi: { lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
     date: 'तारीख', lot: 'लॉट', sample: 'सैंपल', ready: 'तैयार', has: 'के पास', check: 'जाँचें', save: 'सेव',
     goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या प्राप्त करने को कुछ नहीं।', otherDesigns: 'बाकी डिज़ाइन (नया लॉट)', otherKg: 'बाकी (इनके पास यहाँ कुछ नहीं)', nothingHere: 'इस स्टेज पर किसी के पास माल नहीं।', stageFirst: 'पहले स्टेज चुनें।',
     back2: 'वापस', addDesign: '+ डिज़ाइन', sampleNote: 'सैंपल लाइन लॉट को नहीं छूती।', ok: 'सब ठीक।', title: 'देना / प्राप्त करें',
@@ -29,7 +29,7 @@ const W = {
     by: 'किसने भरा', qtyH: 'मात्रा', partH: 'पार्ट', colourH: 'रंग', lotH: 'लॉट', designH: 'डिज़ाइन', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
     signin: 'फिर से साइन इन करें।', stage2: 'स्टेज', karigar2: 'कारीगर',
     problem: 'खराबी?', holdQty: 'खराब पीस', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
-  bn: { lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
+  bn: { lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
     date: 'তারিখ', lot: 'লট', sample: 'স্যাম্পল', ready: 'তৈরি', has: 'এর কাছে', check: 'যাচাই', save: 'সেভ',
     goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা গ্রহণের কিছু নেই।', otherDesigns: 'অন্য ডিজাইন (নতুন লট)', otherKg: 'অন্যরা (এখানে কিছু নেই)', nothingHere: 'এই স্টেজে কারও কাছে মাল নেই।', stageFirst: 'আগে স্টেজ বাছুন।',
     back2: 'ফিরে যান', addDesign: '+ ডিজাইন', sampleNote: 'স্যাম্পল লাইন লটে যায় না।', ok: 'সব ঠিক।', title: 'দেওয়া / গ্রহণ',
@@ -63,7 +63,7 @@ export function slipRows(d, design, stage, type, karigar, today) {
     return { colour: u.colour, part: u.part, uom: u.uom, sets: !!u.sets,
       have: r3(u.chunks.reduce((a, c) => a + (type === 'I' ? c.ready : ENG.kPend(c.K, karigar)), 0)),
       lots: [...new Set(ch.map((c) => c.no))], lot: r3([...new Set(ch.map((c) => c.no + '|' + c.cid))].reduce((a, k) => a + (lotOf[k] || 0), 0)),
-      given: r3(ch.reduce((a, c) => a + (c.I || 0), 0)) };
+      given: r3(ch.reduce((a, c) => a + ((!c.lid && c.Ip !== undefined ? c.Ip : c.I) || 0), 0)) };   // full-pieces row: full pieces only (T1 03:10)
   }).filter((r) => type === 'I' || r.have > 0);
 }
 
@@ -131,6 +131,8 @@ const FLAGS = { en: ['Extra cutting', 'Rework', 'Changed by Ankit', 'Other'], hi
 const shortLot = (no) => String(no || '').split('/').pop();
 const lotsText = (a) => a.slice(0, 3).map(shortLot).join(', ') + (a.length > 3 ? ` +${a.length - 3}` : '');
 const onlyHas = (n, u) => L('onlyHas').replace('{n}', u ? fmtQty(n, u) : String(n)).replace('{k}', fmtName(S.karigar || ''));
+const minusIn = () => S.designs.some((x) => Object.values(x.qty || {}).some((v) => /-/.test(String(v))) || Object.values(x.hold || {}).some((h) => /-/.test(String((h || {}).qty || '')))
+  || (x.nw || []).some((n) => (n.rows || []).some((r) => /-/.test(String(r.qty || '')))));
 const overReceive = () => S.type === 'R' ? S.designs.flatMap((x) => x.sample ? [] : Object.keys(x.qty).filter((k) => Number(x.qty[k]) > ((x.tg || {})[k] ?? Infinity)).map((k) => x.tg[k])) : [];
 const balOf = (have, v) => r3(Math.max(0, have - (Number(v) || 0)));
 /** one colour / part line: numbers of the lot, the box, balance; on Give a reason when more than "to give"; at Stitch receive the sizes */
@@ -321,7 +323,7 @@ function draw() {
   root.querySelectorAll('[data-dz]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.dz] = { ...S.designs[+e.dataset.dz], design: e.value, qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
   root.querySelectorAll('[data-sm]').forEach((b) => b.onclick = () => { const [i, v] = b.dataset.sm.split('|'); S.designs[+i].sample = v === '1'; S.res = null; draw(); });
   root.querySelectorAll('[data-q]').forEach((e) => e.oninput = () => { const [i, ...k] = e.dataset.q.split('|');
-    e.value = e.value.replace(/[^0-9.]/g, ''); const x = S.designs[+i], key = k.join('|'); x.qty[key] = e.value; S.res = null; S.ask = null; draftPut();
+    noNeg(e); e.value = e.value.replace(/[^0-9.-]/g, ''); const x = S.designs[+i], key = k.join('|'); x.qty[key] = e.value; S.res = null; S.ask = null; draftPut();
     const ak = root.querySelector('#askc'); if (ak) ak.remove();   // T1: an old "Save anyway" must never save changed numbers
     const tg = (x.tg || {})[key] || 0, bl = root.querySelector(`[data-bl="${CSS.escape(e.dataset.q)}"]`); if (bl) bl.textContent = `${S.type === 'I' ? L('bal') : L('stillOut')} ${balOf(tg, e.value)}`;
     const ho = root.querySelector(`[data-ho="${CSS.escape(e.dataset.q)}"]`); if (ho) ho.style.display = Number(e.value) > 0 ? '' : 'none';
@@ -330,7 +332,7 @@ function draw() {
   // the "Problem?" button shows / hides in place (a redraw here would swallow the tap on Check / Save)
   const hk = (e, a) => { const [i, ...k] = e.dataset[a].split('|'); const x = S.designs[+i]; x.hold = x.hold || {}; return [x.hold, k.join('|')]; };
   root.querySelectorAll('[data-ho]').forEach((b) => b.onclick = () => { const [H, k] = hk(b, 'ho'); H[k] = { qty: '', itype: '', what: '' }; draw(); });
-  root.querySelectorAll('[data-hq]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9.]/g, ''); const [H, k] = hk(e, 'hq'); H[k].qty = e.value; S.res = null; });
+  root.querySelectorAll('[data-hq]').forEach((e) => e.oninput = () => { noNeg(e); e.value = e.value.replace(/[^0-9.-]/g, ''); const [H, k] = hk(e, 'hq'); H[k].qty = e.value; S.res = null; });
   root.querySelectorAll('[data-hi]').forEach((e) => e.onchange = () => { const [H, k] = hk(e, 'hi'); H[k].itype = e.value; S.res = null; });
   root.querySelectorAll('[data-hw]').forEach((e) => e.oninput = () => { const [H, k] = hk(e, 'hw'); H[k].what = e.value; S.res = null; });
   const nk = (e, a) => e.dataset[a].split('|').map(Number);
@@ -342,8 +344,8 @@ function draw() {
     S.res = null; draw(); });
   root.querySelectorAll('[data-np]').forEach((e) => e.onchange = () => { if (!e.value) return; const [i, j] = nk(e, 'np'); S.designs[i].nw[j].rows.push({ part: e.value, uom: 'PCS', qty: '' }); S.res = null; draw(); });
   root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
-  root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); e.value = e.value.replace(/[^0-9.]/g, ''); S.designs[i].nw[j].rows[k].qty = e.value; S.res = null; draftPut(); });
-  on('#ck', 'onclick', () => { S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
+  root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); e.value = e.value.replace(/[^0-9.-]/g, ''); S.designs[i].nw[j].rows[k].qty = e.value; S.res = null; draftPut(); });
+  on('#ck', 'onclick', () => { if (minusIn()) { S.err = L('noNeg'); draw(); return; } S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
     if (o.length) { S.err = onlyHas(o[0], ''); S.res = null; } draw(); }); // H8 00:45: no 'All right' summary under an over-receive
   on('#sv', 'onclick', () => save(false));
   const lotIn = (attr, field) => root.querySelectorAll(`[data-${attr}]`).forEach((e) => {
@@ -363,6 +365,7 @@ function draw() {
 async function save(confirm) {
   if (S.saving) return;
   // Receive never more than the karigar has (rulebook "No double saves"; the database refuses it too) — say it now, not after Save
+  if (minusIn()) { S.err = L('noNeg'); draw(); return; }
   const over = overReceive();
   if (over.length) { S.err = onlyHas(over[0], ''); draw(); return; }
   if (S.type === 'I' && S.designs.some((x) => !x.sample && Object.keys(x.qty).some((k) => Number(x.qty[k]) > ((x.tg || {})[k] ?? Infinity) && !(x.flag || {})[k]))) { S.err = L('pickWhy'); draw(); return; }
@@ -391,6 +394,13 @@ export function newRows(x) {
   return out;
 }
 /** the slip as the live saveSlip expects it (the same body for the check and for the save) */
+/** T1 03:10: a minus sign is never dropped silently — it stays in the box with "Cannot be minus." under it; Check / Save refuse it */
+function noNeg(e) {
+  const neg = /-/.test(e.value), n = e.nextElementSibling, has = n && n.classList && n.classList.contains('negw');
+  if (neg && !has) { const m = document.createElement('small'); m.className = 'negw'; m.style.cssText = 'display:block;color:var(--red)'; m.textContent = L('noNeg'); e.insertAdjacentElement('afterend', m); }
+  if (!neg && has) n.remove();
+  return neg;
+}
 export function payload(state) {
   const designs = state.designs.filter((x) => x.design).map((x) => ({ design: x.design, sample: x.sample, lot: x.lot, colLots: x.colLots,
     rows: Object.keys(x.qty).filter((k) => x.qty[k] !== '').map((k) => { const [colour, part] = k.split('|'), h = (x.hold || {})[k];

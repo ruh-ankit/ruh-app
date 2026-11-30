@@ -72,11 +72,16 @@ function sheet() {
 export function installProblemButton(signedIn, home) {
   let b = document.getElementById('rp-btn');
   if (!b) { b = document.createElement('button'); b.id = 'rp-btn'; b.className = 'rp-btn noprint'; b.onclick = sheet; }
-  // it sits in the red TEST bar (never over a tab or a save button); without the bar it floats bottom-left
-  const want = home || document.body; if (b.parentElement !== want) want.appendChild(b);
-  b.classList.toggle('rp-float', !home);
-  b.textContent = '⚑ ' + L('btn'); b.setAttribute('aria-label', L('title'));
-  b.hidden = !signedIn();
+  // never over content (Ankit 02:56 / 02:58): in the red TEST bar when there is one, else a small flag in the screen's own header;
+  // only a screen with no header at all keeps the small floating button
+  const hdr = !home && (document.querySelector('#app header.top .rh-right') || document.querySelector('#app header.top'));
+  const want = home || hdr || document.body;
+  if (b.parentElement !== want) { const me = hdr && hdr.querySelector(':scope > .rmenu, :scope > .hm-me'); if (me) want.insertBefore(b, me); else want.appendChild(b); }
+  b.classList.toggle('rp-float', !home && !hdr); b.classList.toggle('rp-hdr', !!hdr);
+  const mode = hdr ? 'h' + lang() : 'b' + lang();
+  if (b.dataset.mode !== mode) { b.dataset.mode = mode; b.innerHTML = hdr ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>' : '⚑ ' + esc(L('btn'));
+    b.setAttribute('aria-label', L('title')); b.title = L('title'); }
+  const hid = !signedIn(); if (b.hidden !== hid) b.hidden = hid;
 }
 
 // ---------- Super Admin: Problems list ----------
