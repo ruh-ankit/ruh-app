@@ -236,10 +236,13 @@ document.getElementById('boot')?.remove();
 // a new version on open and whenever it comes back to the front, and when a new version takes over it reloads once by itself —
 // unless something is being typed, then a small "Updated · tap to refresh" bar waits for the tap.
 try { if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  const had = !!navigator.serviceWorker.controller; let typed = false, done = false;
-  addEventListener('input', () => { typed = true; }, true);
+  const had = !!navigator.serviceWorker.controller; let done = false;
+  // T4 03:31: a deploy closed an open Problem box. Reload by itself ONLY on Home with nothing open and nothing typed;
+  // anywhere else show the pill and wait until the person is back on Home (checked every 5 s).
+  const idle = () => !!app.querySelector('[data-home]') && !document.querySelector('dialog[open],.sheet,.rp-box,.rp-sheet,input:focus,textarea:focus,select:focus');
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || done) return; done = true;
-    if (!typed) { location.reload(); return; }
+    if (idle()) { location.reload(); return; }
+    const wait = setInterval(() => { if (idle()) { clearInterval(wait); location.reload(); } }, 5000);
     const b = document.createElement('button'); b.className = 'rh-moved'; b.textContent = '↻ ' + ({ hi: 'नया वर्ज़न · छूकर खोलें', bn: 'নতুন ভার্সন · ছুঁয়ে খুলুন' }[document.documentElement.lang] || 'Updated · tap to refresh');
     b.style.cssText = 'position:fixed;top:auto;right:auto;display:inline-flex;align-items:center;left:50%;transform:translateX(-50%);bottom:84px;z-index:99;width:auto;max-width:92vw;min-height:44px;height:44px;padding:0 20px;border-radius:22px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18)'; /* small pill, never a full-screen oval (T1, 1 Dec) */ b.onclick = () => location.reload(); document.body.appendChild(b); });
   addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
