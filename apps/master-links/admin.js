@@ -134,7 +134,7 @@ export function wireAdmin(root, redraw) {
     try {
       const r = await save(fn, args, btn);
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-      toast(L('saved')); S.form = null; await loadAdmin(); redraw();
+      toast(L('saved')); S.form = null; await loadAdmin(); redraw();   // Setup saves stay TEST (links, departments, KPI)
     } catch (e) { toast(String(e.message || e), true); }
   };
   const kindOf = { sheet: 'link', depts: 'dept', kpi: 'role' };

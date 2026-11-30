@@ -5,7 +5,7 @@
 // One read call (public.ruh_ml_data): only what this person may see. Saved data first, then every 20 s "anything new?".
 // Parallel run: every decision / change made here is a TEST row (schema masterlinks); the Google Master Links stays the real one.
 import { rpc } from '../../shared/auth.js';
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as w } from '../../shared/words.js';
 import { topBar, wireMenus, menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
 import { card, grid, rows, icon, navHtml, wireDash } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
@@ -231,7 +231,7 @@ async function decide(id, decision, note, btn) {
   try {
     const r = await save('ruh_ml_decide', { p_id: id, p_decision: decision, p_note: note || null }, btn);
     if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-    toast(L('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
+    toast(r.real ? w('saved') : L('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
   } catch (e) { toast(String(e.message || e), true); }
 }
 /** opens a server app from the home: back to the Ruh app list (main.js), then the same tap as its Home button */

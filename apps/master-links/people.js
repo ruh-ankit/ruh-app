@@ -3,7 +3,7 @@
 // Ask for own password, Switch off / on, Archive / Restore. Parallel run: every change is a TEST copy on the server
 // (masterlinks.test_*); the Google Master Links stays the real one. Passwords and PINs are never shown — only Reset.
 import { rpc } from '../../shared/auth.js';
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as w } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
@@ -150,7 +150,7 @@ export function wirePeople(root, isSuper, redraw) {
     try {
       const r = await save('ruh_ml_person_save', { p: readForm(root, P.edit === '+') }, sv);
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-      toast(L('saved')); P.edit = null; await loadPeople(); redraw();
+      toast(r.real ? w('saved') : L('saved')); P.edit = null; await loadPeople(); redraw();
     } catch (e) { toast(String(e.message || e), true); }
   };
   root.querySelectorAll('[data-pact]').forEach((b) => b.onclick = async () => {
@@ -159,7 +159,7 @@ export function wirePeople(root, isSuper, redraw) {
     try {
       const r = await save('ruh_ml_person_act', { p_u: b.dataset.u, p_act: act });
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-      toast(L('saved')); await loadPeople(); redraw();
+      toast(r.real ? w('saved') : L('saved')); await loadPeople(); redraw();
     } catch (e) { toast(String(e.message || e), true); }
   });
 }

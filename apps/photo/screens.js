@@ -46,12 +46,25 @@ const L = pick(W);
 export function openPhotos(root, goHome, me) {
   const S = { d: LS.json('ruh.photo'), tab: 'todo', who: 'mine', q: '', w: null };
   // REAL saves (switch on at the server): the stamped photo goes to Storage 'photos/<design>/<design>_<FG|PR|AI>_..jpg' first
-  const body = async (o, w) => { if (!D().me.real) return o;
+  const body = async (o, w) => {
     if (!w.path) { const code = o.kind === 'Production' ? 'PR' : /^AI/.test(o.kind) ? 'AI' : 'FG', d = String(o.design).toUpperCase();
       const t = new Date(), ts = `${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}-${String(t.getHours()).padStart(2, '0')}${String(t.getMinutes()).padStart(2, '0')}${String(t.getSeconds()).padStart(2, '0')}`;
       const up = await putFile('photos', `${d}/${safeName(`${d}_${code}${o.colour ? '_' + o.colour : ''}_${ts}.jpg`)}`, dataUrlBlob(o.photo));
-      if (!up.ok) return null; w.path = up.path; }
+      if (!up.ok) throw new Error(up.msg || 'Upload failed'); w.path = up.path; }
     const { photo, ...rest } = o; return { ...rest, path: w.path }; };
+  // one save: upload first when real saves are on; if the server says "upload first" (switch turned on since this screen loaded),
+  // upload and send the same save again once. An upload error is shown with its reason.
+  const send = async (o, w, b) => {
+    let real = !!D().me.real;
+    for (let i = 0; i < 2; i++) {
+      let p = o;
+      if (real) { try { p = await body(o, w); } catch (e) { toast(`${L('upFail')} (${String((e && e.message) || e)})`, true); return null; } }
+      const r = await save('ruh_photo_save', { p }, b);
+      if (r && r.upload && !real) { real = true; if (S.d && S.d.me) S.d.me.real = true; continue; }
+      if (r && r.nopath && real) { real = false; if (S.d && S.d.me) S.d.me.real = false; continue; }
+      return r;
+    }
+    return null; };
   const D = () => S.d || { me: {}, todo: [], photos: [], requests: [], colours: {}, stages: [], secret: [] };
   const isSecret = (d) => (D().secret || []).includes(String(d));
   const secretChip = (d) => isSecret(d) ? statusChip(L('secret'), '') : '';
@@ -179,9 +192,7 @@ export function openPhotos(root, goHome, me) {
     const held = (w) => w.busy;
     on('[data-wsave]', async (b) => {
       const w = S.w; if (held(w)) return; w.busy = true;
-      const p = await body({ kind: w.kind, design: w.d, colour: w.c || '', stage: w.stage || '', photo: w.photo, thumb: w.thumb, hash: w.hash, force: !!w.same, force_new: !!w.nod }, w).catch(() => null);
-      if (!p) { w.busy = false; toast(L('upFail'), true); return; }
-      const r = await save('ruh_photo_save', { p }, b).finally(() => { w.busy = false; });
+      const r = await send({ kind: w.kind, design: w.d, colour: w.c || '', stage: w.stage || '', photo: w.photo, thumb: w.thumb, hash: w.hash, force: !!w.same, force_new: !!w.nod }, w, b).finally(() => { w.busy = false; }); if (!r) return;
       if (warned(w, r)) return;
       if (await after(r)) { S.w = null; S.tab = 'photos'; S.who = 'mine'; draw(); }
     });
@@ -201,10 +212,8 @@ export function openPhotos(root, goHome, me) {
     on('[data-ec]', (b) => { S.w.c = b.dataset.ec; restamp(); });
     const ed = root.querySelector('#ed'); if (ed) ed.onchange = () => { const v = ed.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); if (v) { S.w.d = v; S.w.c = ''; S.w.nod = ''; restamp(); } };
     on('[data-esave]', async (b) => { const w = S.w, x = w.from; if (held(w)) return; w.busy = true;
-      const p = await body({ kind: w.kind, design: w.d, colour: w.kind === 'Finish Goods' ? w.c : '', stage: w.stage, photo: w.photo, thumb: w.thumb, hash: w.hash,
-        force: !!w.same, force_new: !!w.nod, edit: x.test ? x.id : '', edit_real: x.test ? '' : x.id }, w).catch(() => null);
-      if (!p) { w.busy = false; toast(L('upFail'), true); return; }
-      const r = await save('ruh_photo_save', { p }, b).finally(() => { w.busy = false; });
+      const r = await send({ kind: w.kind, design: w.d, colour: w.kind === 'Finish Goods' ? w.c : '', stage: w.stage, photo: w.photo, thumb: w.thumb, hash: w.hash,
+        force: !!w.same, force_new: !!w.nod, edit: x.test ? x.id : '', edit_real: x.test ? '' : x.id }, w, b).finally(() => { w.busy = false; }); if (!r) return;
       if (warned(w, r)) return;
       if (await after(r)) { S.w = null; draw(); } });
     on('[data-up]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.up, do: 'up' } }, b)); draw(); });
@@ -216,9 +225,8 @@ export function openPhotos(root, goHome, me) {
     on('[data-aiup]', async () => { const raw = await pickPhoto(false); if (!raw) return; const cut = await cropPhoto(raw); if (!cut) return;
       const th = await thumbAndHash(cut); S.ai.photo = await stampDesign(cut, S.ai.d, S.ai.c); S.ai.thumb = th.thumb; S.ai.hash = th.hash; S.ai.path = ''; draw(); });
     on('[data-aisave]', async (b) => { const a = S.ai;
-      const p = await body({ kind: a.kind, design: a.d, colour: a.kind === 'AI Clean' ? a.c : '', photo: a.photo, thumb: a.thumb, hash: a.hash, force: true }, a).catch(() => null);
-      if (!p) { toast(L('upFail'), true); return; }
-      const r = await save('ruh_photo_save', { p }, b);
+      if (a.busy) return; a.busy = true;
+      const r = await send({ kind: a.kind, design: a.d, colour: a.kind === 'AI Clean' ? a.c : '', photo: a.photo, thumb: a.thumb, hash: a.hash, force: true }, a, b).finally(() => { a.busy = false; }); if (!r) return;
       if (await after(r)) { S.ai = null; S.tab = 'photos'; draw(); } });
     const full = async (id) => { const x = D().photos.find((p) => String(p.id) === id) || D().requests.find((p) => String(p.id) === id) || {};
       if (x.url) return { src: x.url, name: `${x.d}${x.c ? '_' + x.c : ''}.jpg` };

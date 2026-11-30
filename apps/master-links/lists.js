@@ -2,7 +2,7 @@
 // date, first 30 uses), Edit (rename with preview), Active / Inactive, Archive (only when never used), Merge (preview, then merge),
 // Undo, look-alikes. Parallel run: every change is a TEST row (masterlinks.test_lists) — the apps' real names are not changed.
 import { rpc } from '../../shared/auth.js';
-import { pick } from '../../shared/words.js';
+import { pick, t as w } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
 import { save } from '../../shared/save.js';
 import { toast } from '../../shared/ui.js';
@@ -111,7 +111,7 @@ export function wireLists(root, redraw) {
     try {
       const r = await save('ruh_ml_list_set', { p: args }, btn);
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-      toast(L('saved')); S.screen = null; await loadLists(); redraw();
+      toast(r.real ? w('saved') : L('saved')); S.screen = null; await loadLists(); redraw();
     } catch (e) { toast(String(e.message || e), true); }
   };
   root.querySelectorAll('[data-lset]').forEach((b) => b.onclick = () => { const n = find(b.dataset.k); send({ kind: n.kind, v: n.v, a: b.dataset.lset }, b); });
