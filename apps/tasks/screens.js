@@ -54,6 +54,7 @@ const W = {
     soon: 'আসছে', wday: 'দিন', dom: 'মাসের তারিখ', prev: 'আগে', next: 'পরে', wk: ['সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি', 'রবি'] },
 };
 const L = pick(W);
+const nDays = (n) => `${fmtNum(n)} ${Number(n) === 1 && L('days') === 'days' ? 'day' : L('days')}`;   // "1 day" (Hindi / Bengali use one word)
 // Look (Ruh Look Spec 1 Dec 2026, L6): screen only. Page head = title + the one main button (top-right on PC, sticky bottom on phone),
 // one compact row of choices, list = name + one grey line + one chip, light skeleton while loading, empty = one short line.
 const LOOK = `main.lk{max-width:1100px!important;padding:16px!important}
@@ -112,7 +113,7 @@ export function openTasks(root, goHome, me) {
   const taskRow = (t) => listCard({ attr: ` data-open="${esc(t.id)}"`,
     title: `${tile(t.status === 'Done' ? 'check' : t.late ? 'alert' : t.pri === 'Urgent' ? 'flag' : t.status === 'Working' ? 'clock' : 'list', t.status === 'Done' ? 'green' : t.late || t.pri === 'Urgent' ? 'red' : '')}<button class="lc-t" data-open="${esc(t.id)}">${esc(t.title)}</button>`,
     // one chip: late (red) › urgent (red) › status
-    status: t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${fmtNum(t.late)} ${L('days')}`, 'red') : t.pri === 'Urgent' && t.status !== 'Done' ? statusChip(L('urgent'), 'red')
+    status: t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${nDays(t.late)}`, 'red') : t.pri === 'Urgent' && t.status !== 'Done' ? statusChip(L('urgent'), 'red')
       : statusChip(stName(t.status), t.status === 'Done' ? 'green' : t.status === 'Working' ? 'amber' : ''),
     sub: dots(esc(person(t.to)), t.due ? esc(fmtDate(t.due)) : '', t.check.length ? `${icon('check', 12)} ${t.check.filter((c) => c.d).length}/${t.check.length}` : '',
       t.private ? esc(L('priv')) : '', t.app && t.app !== 'Tasks' ? esc(t.app) : '', t.test ? esc(L('test')) : '') });
@@ -180,16 +181,17 @@ export function openTasks(root, goHome, me) {
     const t = D().tasks.find((x) => x.id === S.open); if (!t) { S.open = ''; return listFor(); }
     const can = !viewer() && t.status !== 'Done';
     const next = t.status === 'Working' ? 'Done' : 'Working';
-    const chip = t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${fmtNum(t.late)} ${L('days')}`, 'red') : statusChip(stName(t.status), t.status === 'Done' ? 'green' : t.status === 'Working' ? 'amber' : '');
+    const chip = t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${nDays(t.late)}`, 'red') : statusChip(stName(t.status), t.status === 'Done' ? 'green' : t.status === 'Working' ? 'amber' : '');
     return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button>
       <div class="lk-h"><div><h2>${esc(t.title)}</h2><small>${esc(dots(person(t.to), t.due ? fmtDate(t.due) : '', t.pri === 'Urgent' ? L('urgent') : '', t.test ? L('test') : ''))}</small></div>
         <span style="display:flex;align-items:center;gap:6px;flex:none">${chip}${can ? menu('tm', [t.can_edit ? { label: L('edit'), attr: 'data-edit' } : null, t.status !== 'To Do' ? { label: L('todo'), attr: 'data-move="To Do"' } : null]) : ''}
-          ${D().me.sa && t.status === 'Done' ? menu('tm', [{ label: L('working'), attr: 'data-move="Working"' }]) : ''}</span></div>
-      <section class="card">${t.notes ? `<p style="margin:0">${esc(t.notes)}</p>` : ''}
+          ${D().me.sa && t.status === 'Done' ? menu('tm', [{ label: L('working'), attr: 'data-move="Working"' }]) : ''}
+          ${can ? `<button class="btn-main" data-move="${next}">${esc(next === 'Done' ? L('finish') : L('start'))}</button>` : ''}</span></div>
+      ${t.notes || (t.help || []).length || t.check.length ? `<section class="card">${t.notes ? `<p style="margin:0">${esc(t.notes)}</p>` : ''}
       ${(t.help || []).map((h) => `<div class="lk-row">${tile('users')}<span>${esc(person(h.to) + ' ' + L('asked'))}<br><small>${esc(h.msg || '')}</small></span>
         ${!viewer() && (String(h.by).toLowerCase() === String(D().me.username).toLowerCase() || D().me.sa) ? `<button data-hclose="${esc(h.id)}">${esc(L('closeHelp'))}</button>` : ''}</div>`).join('')}
       ${t.check.length ? `<div>${t.check.map((c, i) => `<button class="lk-row" data-tick="${i}" ${can ? '' : 'disabled'}><i class="lk-box${c.d ? ' on' : ''}">${c.d ? icon('check', 14) : ''}</i><span${c.d ? ' class="muted"' : ''}>${esc(c.t)}</span></button>`).join('')}</div>` : ''}
-      ${can ? `<div class="lk-foot"><button class="btn-main big" data-move="${next}">${esc(next === 'Done' ? L('finish') : L('start'))}</button></div>` : ''}</section>
+</section>` : ''}
       ${viewer() ? '' : `<section class="card">${hd('edit', L('note'))}<textarea id="tn" maxlength="500" rows="2"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip" data-note>${esc(L('send'))}</button>${!t.can_edit ? `<button data-fix>${esc(L('fix'))}</button>` : ''}</div>
         ${(t.help || []).length || t.status === 'Done' ? '' : `<details data-k="help"><summary class="label">${esc(L('needHelp'))}</summary><div style="display:grid;gap:8px;padding-top:8px"><select id="th"><option value="">—</option>${ppl()}</select>
@@ -238,7 +240,7 @@ export function openTasks(root, goHome, me) {
     const d = D();
     const row = (l) => listCard({ title: `${tile('user', l.status === 'Approved' ? 'green' : l.status === 'Rejected' ? 'red' : '')}<b>${esc(person(l.u))}</b>`, status: l.cancel_ask && l.status === 'Approved' ? statusChip(L('cancelAsked'), 'amber')
         : statusChip(L(lvName[l.status] || '') || l.status, l.status === 'Approved' ? 'green' : l.status === 'Rejected' ? 'red' : 'amber'),
-      sub: dots(l.from === l.to ? esc(fmtDate(l.from)) : `${esc(fmtDate(l.from))} – ${esc(fmtDate(l.to))}`, `${fmtNum(l.days)} ${esc(L('days'))}`, esc(l.reason || ''), l.test ? esc(L('test')) : ''),
+      sub: dots(l.from === l.to ? esc(fmtDate(l.from)) : `${esc(fmtDate(l.from))} – ${esc(fmtDate(l.to))}`, esc(nDays(l.days)), esc(l.reason || ''), l.test ? esc(L('test')) : ''),
       main: l.can_decide ? `<button class="btn-main" data-lok="${esc(l.id)}">${esc(L('approve'))}</button>` : l.mine && l.status === 'Waiting' ? `<button data-lwd="${esc(l.id)}">${esc(L('withdraw'))}</button>`
         : l.mine && l.status === 'Approved' && l.to >= d.today && !l.cancel_ask && !d.me.sa ? `<button data-lask2="${esc(l.id)}">${esc(L('askCancel'))}</button>` : '',
       menu: menu('l' + l.id, [l.can_decide ? { label: L('reject'), attr: `data-lno="${esc(l.id)}"`, bad: true } : null, d.me.sa && l.status === 'Approved' ? { label: L('cancel'), attr: `data-lcan="${esc(l.id)}"`, bad: true } : null]) });
