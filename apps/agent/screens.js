@@ -9,7 +9,7 @@ import { lang, pick } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
-import { printPaper } from '../../shared/ui.js';
+import { printPaper, LOGO } from '../../shared/ui.js';
 
 const W = {
   en: { dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
@@ -22,7 +22,7 @@ const W = {
     pendingK: 'Pending', note: 'Note', debit: 'Debit', credit: 'Credit', bal: 'Balance', days: 'days', ordered: 'Ordered', got: 'Received',
     prepared: 'Prepared for {a} on {d}', viewAs: 'View as', confirm: 'Confirm', remove: 'Remove', suggested: 'To confirm', confirmed: 'Confirmed',
     ledgerOk: 'Ledger', money: 'Show vendor payments', log: 'Views and downloads', add: 'Add party', draft: 'Draft', active: 'Active',
-    test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party' },
+    test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party', mine: 'My account', groups: 'Groups', ownDue: 'Clear dues – {a}, {d} days', ownIdle: 'No order in {d} days', ownDown: 'Business down {x}%', ownRet: '{x}% returned' },
   hi: { dues: 'वसूली बाकी', o90: '90 दिन से ऊपर', broken: 'वादा टूटा', hold: 'रुका है', collected: 'इस महीने आया', title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
     todo: 'यह करें', score: 'स्कोर', parties: 'पार्टियाँ', updated: 'अपडेट', none: 'कुछ नहीं', back: 'वापस',
     collect: '{p} से वसूली – {a}, {d} दिन से बाकी', call: '{p} को फ़ोन – {d} दिन से ऑर्डर नहीं', push: '{p} पर ज़ोर – {x}% कम',
@@ -33,7 +33,7 @@ const W = {
     pendingK: 'बाकी', note: 'नोट', debit: 'नाम', credit: 'जमा', bal: 'बाकी', days: 'दिन', ordered: 'ऑर्डर', got: 'आया',
     prepared: '{a} के लिए, {d}', viewAs: 'उनकी नज़र से देखें', confirm: 'पक्का करें', remove: 'हटाएँ', suggested: 'पक्का करना है', confirmed: 'पक्का',
     ledgerOk: 'खाता', money: 'वेंडर भुगतान दिखाएँ', log: 'देखा और डाउनलोड', add: 'पार्टी जोड़ें', draft: 'ड्राफ़्ट', active: 'चालू',
-    test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं' },
+    test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं', mine: 'मेरा खाता', groups: 'ग्रुप', ownDue: 'बकाया चुकाएँ – {a}, {d} दिन', ownIdle: '{d} दिन से ऑर्डर नहीं', ownDown: 'कारोबार {x}% कम', ownRet: '{x}% वापस' },
   bn: { dues: 'আদায় বাকি', o90: '৯০ দিনের বেশি', broken: 'কথা রাখেনি', hold: 'আটকে', collected: 'এই মাসে এসেছে', title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
     todo: 'এটা করুন', score: 'স্কোর', parties: 'পার্টি', updated: 'আপডেট', none: 'কিছু নেই', back: 'ফিরে যান',
     collect: '{p} থেকে আদায় – {a}, {d} দিন বাকি', call: '{p} কে ফোন – {d} দিন অর্ডার নেই', push: '{p} তে জোর – {x}% কম',
@@ -44,7 +44,7 @@ const W = {
     pendingK: 'বাকি', note: 'নোট', debit: 'ডেবিট', credit: 'ক্রেডিট', bal: 'বাকি', days: 'দিন', ordered: 'অর্ডার', got: 'এসেছে',
     prepared: '{a} এর জন্য, {d}', viewAs: 'ওঁর চোখে দেখুন', confirm: 'পাকা করুন', remove: 'সরান', suggested: 'পাকা করতে হবে', confirmed: 'পাকা',
     ledgerOk: 'খাতা', money: 'ভেন্ডর পেমেন্ট দেখান', log: 'দেখা ও ডাউনলোড', add: 'পার্টি যোগ', draft: 'খসড়া', active: 'চালু',
-    test: 'টেস্ট', unmatched: 'মেলেনি', shop: 'এক দোকান', accounts: 'খাতা', together: 'মোট (১২ মাস)', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', pcs: 'পিস', noLedger: 'এই পার্টির খাতা খোলা নেই' },
+    test: 'টেস্ট', unmatched: 'মেলেনি', shop: 'এক দোকান', accounts: 'খাতা', together: 'মোট (১২ মাস)', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', pcs: 'পিস', noLedger: 'এই পার্টির খাতা খোলা নেই', mine: 'আমার খাতা', groups: 'গ্রুপ', ownDue: 'বকেয়া মেটান – {a}, {d} দিন', ownIdle: '{d} দিন অর্ডার নেই', ownDown: 'ব্যবসা {x}% কম', ownRet: '{x}% ফেরত' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -69,7 +69,8 @@ function trendSvg(tr) {
 
 function homeHtml(h) {
   const cards = h.cards.map((c) => `<div class="stat"><span>${esc(L(c.k))}</span><b>${c.k === 'ly' && !c.v ? '—' : val(c.v)}</b><i>${pct(c.pct)}</i></div>`).join('');   // no data a year ago: a dash, not ₹0
-  const todo = h.todo.length ? h.todo.map((x) => `<div class="ag-todo">→ ${esc(fill(L(x.k), { p: fmtName(x.p), a: fmtMoney(x.amt, { short: true }), d: x.days, x: Math.abs(x.pct || 0), n: fmtNum(x.amt) }))}</div>`).join('')
+  const own = { collect: 'ownDue', call: 'ownIdle', push: 'ownDown', returns: 'ownRet' };   // Arath: nudges about his own account
+  const todo = h.todo.length ? h.todo.map((x) => `<div class="ag-todo">→ ${esc(fill(L(h.arath && own[x.k] || x.k), { p: fmtName(x.p), a: fmtMoney(x.amt, { short: true }), d: x.days, x: Math.abs(x.pct || 0), n: fmtNum(x.amt) }))}</div>`).join('')
     : `<div class="muted">${esc(L('none'))}</div>`;
   const parties = h.parties.map((p) => listCard({ attr: ` data-party="${esc(p.party_key)}"`,
     title: `<button class="lc-t" data-party="${esc(p.party_key)}">${esc(fmtName(p.party_name))}</button>`,
@@ -86,8 +87,8 @@ function homeHtml(h) {
       <div class="ag-score s-${esc(h.score)}" title="${esc(L('score'))}"><small>${esc(L('score'))}</small>${esc(h.score)}</div></div>
     <div class="stats ag-cards">${cards}</div>
     <section class="card"><h3>${esc(L('todo'))}</h3>${todo}</section>
-    ${duesHtml(h)}
-    <h3>${esc(L('parties'))} · ${fmtNum(h.parties.length)}</h3>${parties || `<div class="card muted">${esc(L('none'))}</div>`}`;
+    ${h.arath ? '' : duesHtml(h)}
+    ${h.arath ? '' : `<h3>${esc(L('parties'))} · ${fmtNum(h.parties.length)}</h3>`}${parties || `<div class="card muted">${esc(L('none'))}</div>`}`;
 }
 
 /** collections for this agent's own parties (customer side): amount × age order, broken promises red, hold chip (not live) */
@@ -113,11 +114,12 @@ function partyHtml(p) {
       <div class="tbl"><table><tbody>${rows || `<tr><td>${esc(L('none'))}</td></tr>`}</tbody></table></div></section>`;
 }
 
-function ledgerTable(g) {
-  if (g.side === 'Customer') return `<table class="ag-led"><thead><tr><th></th><th></th><th class="n">${esc(L('debit'))}</th><th class="n">${esc(L('credit'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead><tbody>
+// foot: a <tfoot> row (Ruh logo + "Prepared for"), which the browser repeats at the bottom of every printed page
+function ledgerTable(g, foot = '') {
+  if (g.side === 'Customer') return `<table class="ag-led"><thead><tr><th></th><th></th><th class="n">${esc(L('debit'))}</th><th class="n">${esc(L('credit'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead>${foot}<tbody>
     ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ Bill: L('bill'), Payment: L('pay'), Return: L('ret') }[r.kind])} ${esc(r.no)}${r.od > 0 ? ` <span class="bad">${fmtNum(r.od)} ${esc(L('days'))}</span>` : ''}</td>
       <td class="n">${r.dr ? fmtMoney(r.dr) : ''}</td><td class="n">${r.cr ? fmtMoney(r.cr) : ''}</td><td class="n">${fmtMoney(r.bal)}</td></tr>`).join('')}</tbody></table>`;
-  return `<table class="ag-led"><thead><tr><th></th><th></th><th></th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('got'))}</th>${g.money ? `<th class="n">₹</th>` : ''}</tr></thead><tbody>
+  return `<table class="ag-led"><thead><tr><th></th><th></th><th></th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('got'))}</th>${g.money ? `<th class="n">₹</th>` : ''}</tr></thead>${foot}<tbody>
     ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ PO: L('po'), Received: L('rec'), Cancel: L('cancel'), Payment: L('pay'), Note: L('note') }[r.kind])} ${esc(r.no)}</td><td>${esc(r.design || '')}</td>
       <td class="n">${r.qin ? fmtNum(r.qin) : ''}</td><td class="n">${r.qout ? fmtNum(r.qout) : ''}</td>${g.money ? `<td class="n">${r.amt ? fmtMoney(r.amt) : ''}</td>` : ''}</tr>`).join('')}
     <tr><td></td><td><b>${esc(L('pendingK'))}</b></td><td></td><td></td><td class="n"><b>${fmtNum(g.pending)}</b></td>${g.money ? '<td></td>' : ''}</tr></tbody></table>`;
@@ -133,7 +135,7 @@ function ledgerHtml(g) {
 function draw() {
   const h = S.h;
   let body = !h ? `<div class="card">…</div>` : S.ledger ? ledgerHtml(S.ledger) : S.p ? partyHtml(S.p) : homeHtml(h);
-  root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L('title'), me: S.me, homeId: 'agh' }) +
+  root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L(h && h.arath ? 'mine' : 'title'), me: S.me, homeId: 'agh' }) +
     `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`;
   setTitle('Agent', S.ledger ? 'Ledger' : S.p ? 'Party' : 'Home');
   wireMenus(root, draw);
@@ -145,8 +147,8 @@ function draw() {
     const f = root.querySelector('#lf'), t = root.querySelector('#lt');
     const g = await rpc('ruh_agent_ledger', { p_party: S.party, p_from: f ? f.value : null, p_to: t ? t.value : null, p_pdf: !!pdf, p_agent: S.as || null });
     S.ledger = g; draw();
-    if (pdf) printPaper(`${L('ledger')} · ${fmtName(g.party)}`, `<div class="muted">${esc(fmtDate(g.from))} – ${esc(fmtDate(g.to))}</div>${ledgerTable(g)}
-      <div class="paper-foot">${esc(fill(L('prepared'), { a: g.agent, d: fmtDate(today()) }))}</div>`);
+    if (pdf) printPaper(`${L('ledger')} · ${fmtName(g.party)}`, `<div class="muted">${esc(fmtDate(g.from))} – ${esc(fmtDate(g.to))}</div>${ledgerTable(g,
+      `<tfoot class="ag-pf"><tr><td colspan="6" class="muted"><img src="${LOGO}" alt="Ruh" style="height:16px;vertical-align:middle"> ${esc(fill(L('prepared'), { a: g.agent, d: fmtDate(today()) }))}</td></tr></tfoot>`)}`);
   };
   on('[data-ledger]', () => led(false));
   on('[data-lshow]', () => led(false));
@@ -169,7 +171,7 @@ export function openAgent(el, goHome, me, agentId) {
 // ---------- Super Admin: Agents ----------
 export async function openAgents(el, goHome, me) {
   root = el; onHome = goHome;
-  let d = LS.get('ruh.agents'), open = '', um = null;
+  let d = LS.get('ruh.agents'), open = '', um = null, gr = null;
   const draw2 = () => {
     const list = d ? d.agents : [];
     const a = list.find((x) => x.id === open);
@@ -189,6 +191,7 @@ export async function openAgents(el, goHome, me) {
           x.year ? `${L('ty')} ${x.side === 'Customer' ? fmtMoney(x.year.v, { short: true }) : fmtNum(x.year.v)}` : '', x.score ? `${L('score')} ${x.score}` : '') })).join('')
       + (um && um.length ? `<details class="card"><summary><b>${esc(L('unmatched'))} · ${fmtNum(um.length)}</b></summary><div class="tbl"><table><tbody>${um.map((u) =>
           `<tr><td>${fmtNum(u.row)}</td><td>${esc(u.agent)}</td><td>${esc(u.party)}</td><td>${esc(u.city || '')}</td><td>${esc(u.portal || '')}</td></tr>`).join('')}</tbody></table></div></details>` : '')
+      + (gr && gr.length ? `<section class="card"><h3>${esc(L('groups'))}</h3>${gr.map((g) => `<div class="lc-2">${esc(g.name)} · <span class="muted">${esc(L(g.side === 'Customer' ? 'cust' : 'vend'))} · ${fmtNum(g.parties)} ${esc(L('parties'))}</span></div>`).join('')}</section>` : '')
       + `<section class="card"><h3>${esc(L('log'))}</h3>${d.log.length ? `<div class="tbl"><table><tbody>${d.log.slice(0, 50).map((v) =>
           `<tr><td>${esc(fmtDate(String(v.at).slice(0, 10)))} ${esc(fmtTime(v.at))}</td><td>${esc(v.agent)}</td><td>${esc(fmtName(v.party))}</td><td>${esc(v.what === 'pdf' ? 'PDF' : L('ledger'))}${v.super ? ' · ' + esc(L('viewAs')) : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted">${esc(L('none'))}</div>`}</section>`;
     root.innerHTML = topBar({ title: L('agents'), me: me && me.name, homeId: 'agh' }) +
@@ -204,6 +207,7 @@ export async function openAgents(el, goHome, me) {
     root.querySelectorAll('[data-lt]').forEach((c) => c.onchange = async () => { await save('ruh_agent_set', { p: { do: 'ledger', id: c.dataset.lt, on: c.checked } }); load2(); });
     const m = root.querySelector('[data-money]'); if (m) m.onchange = async () => { await save('ruh_agent_set', { p: { do: 'money', id: open, on: m.checked } }); load2(); };
   };
-  const load2 = async () => { try { [d, um] = await Promise.all([rpc('ruh_agents'), rpc('ruh_agent_unmatched')]); LS.set('ruh.agents', d); } catch { } draw2(); };
+  const load2 = async () => { try { [d, um] = await Promise.all([rpc('ruh_agents'), rpc('ruh_agent_unmatched')]); LS.set('ruh.agents', d); } catch { }
+    try { gr = await rpc('ruh_agent_groups'); } catch { /* groups are extra */ } draw2(); };
   draw2(); load2();
 }
