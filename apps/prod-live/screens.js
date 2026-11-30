@@ -59,7 +59,7 @@ let jmemo = { d: null, list: [] };
 const jobList = () => { if (jmemo.d !== state.d) jmemo = { d: state.d, list: bundles().map(jobSummary) }; return jmemo.list; };
 function jobsTab(q) {
   return jobsHtml(jobList(), { ...state.jf, q, open: state.open.startsWith('J|') ? state.open.slice(2) : '',
-    view: (no) => { const b = bundleOf(no); return b ? jobCardHtml(b) + entriesHtml(b, isSA()) + closeHtml(b, isSA(), state.d.level !== 'Viewer') : ''; } }, (d) => phImg(d, '', 36));
+    view: (no) => { const b = bundleOf(no); return b ? jobCardHtml(b) + entriesHtml(b, isSA()) + closeHtml(b, isSA(), state.d.level !== 'Viewer', isMgr()) : ''; } }, (d) => phImg(d, '', 36));
 }
 const bundles = () => { if (memo.d !== state.d) memo = { d: state.d, all: state.d ? computeAll(state.d, todayIST()) : [] }; return memo.all; };
 function build() {
@@ -194,7 +194,7 @@ function designHtml(q) {
       <div class="lc-2">${dots(plural(g.open, L('lotOpen1'), L('lotsOpen')), Object.keys(g.hand).length ? Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : '')}</div>
     ${state.open === 'D|' + g.design ? g.lots.map((l) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${l.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}${l.shut ? 'opacity:.75' : ''}">
       <b>${esc(l.no)}</b> · ${dm(l.date)} · ${esc(st(l.status))}${l.late ? ` · <b style="color:var(--red)">${l.late} ${L('days')} ${L('late')}</b>` : ''}<br>
-      <small>${L('lotPcs')}: ${esc(l.cols)}</small>${bundleOf(l.no) ? lotStripHtml(bundleOf(l.no)) : ''}${l.shut ? '' : entriesHtml(bundleOf(l.no), isSA())}${closeHtml(bundleOf(l.no), isSA(), state.d.level !== 'Viewer')}</div>`).join('') : ''}</div>`).join('');
+      <small>${L('lotPcs')}: ${esc(l.cols)}</small>${bundleOf(l.no) ? lotStripHtml(bundleOf(l.no)) : ''}${l.shut ? '' : entriesHtml(bundleOf(l.no), isSA())}${closeHtml(bundleOf(l.no), isSA(), state.d.level !== 'Viewer', isMgr())}</div>`).join('') : ''}</div>`).join('');
 }
 async function load(quiet) {
   try {

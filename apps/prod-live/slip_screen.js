@@ -272,11 +272,11 @@ function draw() {
       <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : opt(stages, S.stage)}</select>
       <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>
       ${hisHtml()}
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-        <span><label class="label">${L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}"></span>
-        ${S.type === 'I' ? `<span style="grid-column:1/4"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}"></span>` : ''}
-        <span><label class="label">${L('stype')}</label><select id="sty">${opt(names['Slip Type'], S.slipType, true)}</select></span>
-        <span><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}"></span></div>
+      <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+        <span style="min-width:0${S.type === 'I' ? '' : ';grid-column:1/3'}"><label class="label">${L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
+        ${S.type === 'I' ? `<span style="min-width:0"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}" style="width:100%"></span>` : ''}
+        <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select></span>
+        <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
       ${blocks}<button id="ad">${L('addDesign')}</button>
       ${res ? `<div class="card">${!res.ok && res.msg ? `<div class="msg">${esc(res.msg)}</div>` : ''}
         ${(res.warnings || []).length ? `<b>${L('warn')}</b><ul>${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
@@ -344,7 +344,7 @@ function draw() {
   root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
   root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); e.value = e.value.replace(/[^0-9.]/g, ''); S.designs[i].nw[j].rows[k].qty = e.value; S.res = null; draftPut(); });
   on('#ck', 'onclick', () => { S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
-    if (o.length) { S.err = onlyHas(o[0], ''); if (S.res && S.res.warnings) S.res.warnings = S.res.warnings.filter((w) => !/EXCESS/i.test(w)); } draw(); });
+    if (o.length) { S.err = onlyHas(o[0], ''); S.res = null; } draw(); }); // H8 00:45: no 'All right' summary under an over-receive
   on('#sv', 'onclick', () => save(false));
   const lotIn = (attr, field) => root.querySelectorAll(`[data-${attr}]`).forEach((e) => {
     const [i, c] = e.dataset[attr === 'lp' ? 'lp' : attr === 'le' ? 'le' : 'lw'].split('|'), k = ENG.nameKey(c), x = S.designs[+i];

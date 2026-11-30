@@ -10,19 +10,19 @@ import { fmtDay, unitText, fmtName } from '../../shared/format.js';
 const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
 const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
 const W = {
-  en: { whichSz: 'Which sizes?', hst: { 'On Hold': 'On hold', Rework: 'Rework – back to karigar', Rejected: 'Rejected', Accepted: 'Accepted', Cancelled: 'Cancelled' }, entries: 'Entries', give: 'Given', back: 'Received', cancel: 'Cancel', howMany: 'How many to cancel? (blank = all)', why: 'Why?', words: 'A few words',
+  en: { whichSz: 'Which sizes?', hst: { 'On Hold': 'On hold', Rework: 'Rework – back to karigar', Rejected: 'Rejected', Accepted: 'Accepted', Cancelled: 'Cancelled' }, entries: 'Entries', askFix: 'Ask to fix', give: 'Given', back: 'Received', cancel: 'Cancel', howMany: 'How many to cancel? (blank = all)', why: 'Why?', words: 'A few words',
     save: 'Save', saveAsk: 'Send to Super Admin', close: 'Back', pick: 'Pick the reason', write: 'Write a few words', sent: 'Sent to the Super Admin.', done: 'Cancelled.',
     reqs: 'Requests', noReqs: 'No request waiting.', approve: 'Approve', reject: 'Reject', mine: 'My requests', st: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' },
     cancelled: 'cancelled', err: 'Could not save. Please try again.',
     why_: { 'Wrong entry': 'Wrong entry', 'Entered twice': 'Entered twice', 'Wrong karigar': 'Wrong karigar', 'Wrong quantity': 'Wrong quantity', Other: 'Other',
       'Not a mistake': 'Not a mistake', 'Ask again with details': 'Ask again with details' } },
-  hi: { whichSz: 'कौन से साइज़?', hst: { 'On Hold': 'रोका गया', Rework: 'दोबारा काम – कारीगर को वापस', Rejected: 'रिजेक्ट', Accepted: 'मंज़ूर', Cancelled: 'रद्द' }, entries: 'एंट्री', give: 'दिया', back: 'प्राप्त हुआ', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
+  hi: { whichSz: 'कौन से साइज़?', hst: { 'On Hold': 'रोका गया', Rework: 'दोबारा काम – कारीगर को वापस', Rejected: 'रिजेक्ट', Accepted: 'मंज़ूर', Cancelled: 'रद्द' }, entries: 'एंट्री', askFix: 'ठीक करवाएँ', give: 'दिया', back: 'प्राप्त हुआ', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
     save: 'सेव', saveAsk: 'सुपर एडमिन को भेजें', close: 'वापस', pick: 'कारण चुनें', write: 'थोड़ा लिखें', sent: 'सुपर एडमिन को भेज दिया।', done: 'रद्द हो गया।',
     reqs: 'अनुरोध', noReqs: 'कोई अनुरोध बाकी नहीं।', approve: 'मंज़ूर', reject: 'नामंज़ूर', mine: 'मेरे अनुरोध', st: { Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' },
     cancelled: 'रद्द', err: 'सेव नहीं हुआ। फिर से कोशिश करें।',
     why_: { 'Wrong entry': 'गलत एंट्री', 'Entered twice': 'दो बार एंट्री', 'Wrong karigar': 'गलत कारीगर', 'Wrong quantity': 'गलत गिनती', Other: 'और कुछ',
       'Not a mistake': 'गलती नहीं है', 'Ask again with details': 'पूरी बात के साथ फिर पूछें' } },
-  bn: { whichSz: 'কোন সাইজ?', hst: { 'On Hold': 'আটকে রাখা', Rework: 'আবার কাজ – কারিগরকে ফেরত', Rejected: 'বাতিল', Accepted: 'গ্রহণযোগ্য', Cancelled: 'বাতিল' }, entries: 'এন্ট্রি', give: 'দেওয়া', back: 'গ্রহণ হয়েছে', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
+  bn: { whichSz: 'কোন সাইজ?', hst: { 'On Hold': 'আটকে রাখা', Rework: 'আবার কাজ – কারিগরকে ফেরত', Rejected: 'বাতিল', Accepted: 'গ্রহণযোগ্য', Cancelled: 'বাতিল' }, entries: 'এন্ট্রি', askFix: 'ঠিক করতে বলুন', give: 'দেওয়া', back: 'গ্রহণ হয়েছে', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
     save: 'সেভ', saveAsk: 'সুপার অ্যাডমিনকে পাঠান', close: 'ফিরে যান', pick: 'কারণ বাছুন', write: 'একটু লিখুন', sent: 'সুপার অ্যাডমিনকে পাঠানো হয়েছে।', done: 'বাতিল হয়েছে।',
     reqs: 'অনুরোধ', noReqs: 'কোনো অনুরোধ বাকি নেই।', approve: 'মঞ্জুর', reject: 'নামঞ্জুর', mine: 'আমার অনুরোধ', st: { Pending: 'বাকি', Approved: 'মঞ্জুর', Rejected: 'নামঞ্জুর' },
     cancelled: 'বাতিল', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
@@ -58,7 +58,7 @@ export function entriesHtml(b, isSA) {
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
         <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(fmtName(m.stage))} · ${esc(fmtName(m.k))}<br>
           <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
-          ${gone || F.id === m.id ? '' : `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>`}</div>
+          ${gone || F.id === m.id ? '' : (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
         ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
           <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>
           ${m.sizes ? `<div><small>${L('whichSz')}</small><div style="display:flex;gap:6px;flex-wrap:wrap">${String(m.sizes).split(',').map((x) => x.split(':').map((y) => y.trim())).filter((x) => x[0]).map(([z, n]) => `

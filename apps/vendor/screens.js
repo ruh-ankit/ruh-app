@@ -12,12 +12,21 @@ import { liveData } from '../../shared/live.js';
 import { toast } from '../../shared/ui.js';
 import { fmtDate, fmtNum, fmtName, fmtQtys } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
+import { viewReal } from '../../shared/config.js';
 import { SW, VW } from './words.js';
 import { vTabs, vendorBody, wireVendor, sheet } from './vview.js';
 
 const A = pick(SW), L = pick(VW);
-const TABS = () => [{ key: 'vendors', name: A('vendors'), ic: 'users' }, { key: 'uploads', name: A('uploads'), ic: 'file' }, { key: 'queries', name: A('queries'), ic: 'inbox' },
-  { key: 'samples', name: A('samples'), ic: 'box' }, { key: 'notices', name: A('notices'), ic: 'bell' }, { key: 'checks', name: A('checks'), ic: 'check' }];
+// Real view (go-live 1 Dec 2026): the Vendor App has no real saves yet, so "Real only" shows only real data — the vendor list,
+// Preview as vendor (read only) and the Checks list. Every TEST row, TEST count, TEST button and the bell are hidden.
+const real = () => viewReal();
+const TABS = () => (real() ? [{ key: 'vendors', name: A('vendors'), ic: 'users' }, { key: 'checks', name: A('checks'), ic: 'check' }]
+  : [{ key: 'vendors', name: A('vendors'), ic: 'users' }, { key: 'uploads', name: A('uploads'), ic: 'file' }, { key: 'queries', name: A('queries'), ic: 'inbox' },
+  { key: 'samples', name: A('samples'), ic: 'box' }, { key: 'notices', name: A('notices'), ic: 'bell' }, { key: 'checks', name: A('checks'), ic: 'check' }]);
+/** what a vendor sees, without any TEST row (replies, notes, notices, samples, uploads, details, ledger check) */
+const realOnly = (D) => ({ ...D, pending: D.pending.map((P) => ({ ...P, reply: null })), old: D.old.map((P) => ({ ...P, reply: null })),
+  diffs: D.diffs.map((x) => ({ ...x, note: null, open: true })), notices: [], samples: [], uploads: [], details: {}, waiting: [],
+  ledgerCheck: { quarter: D.ledgerCheck.quarter } });
 const none = () => `<div class="card muted">${esc(A('none'))}</div>`;
 const T = () => statusChip('TEST', 'amber');   // every row on these tabs is a TEST entry during the parallel run
 const answer = (r, okMsg) => { if (r && r.ok) { toast(okMsg || r.msg || '✓'); return true; } toast((r && r.msg) || '?', true); return false; };
@@ -39,9 +48,9 @@ export function openVendor(root, goHome, me) {
     return `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">`
       + (list.length ? list.map((v) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(v.n))}</b></span>`,
         status: (v.test ? statusChip(A('test'), 'amber') : '') + (!v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''))
-          + (v.toCheck ? statusChip(`⇪ ${v.toCheck}`, 'amber') : '') + (v.changes ? statusChip(`✎ ${v.changes}`, 'amber') : ''),
+          + (!real() && v.toCheck ? statusChip(`⇪ ${v.toCheck}`, 'amber') : '') + (!real() && v.changes ? statusChip(`✎ ${v.changes}`, 'amber') : ''),
         main: sa() ? `<button class="btn-main" data-pv="${esc(v.k)}">${esc(A('preview'))}</button>` : '',
-        menu: sa() ? menu('v:' + v.k, [{ label: A('settings'), attr: `data-set="${esc(v.k)}"` }]) : '',
+        menu: sa() && !real() ? menu('v:' + v.k, [{ label: A('settings'), attr: `data-set="${esc(v.k)}"` }]) : '',
         sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending && Object.keys(v.pending).length ? `${esc(A('pending'))} ${esc(typeof v.pending === 'object' ? fmtQtys(v.pending, ' + ') : fmtNum(v.pending))}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '') })).join('') : none());
   };
   const B = {
@@ -67,7 +76,7 @@ export function openVendor(root, goHome, me) {
       main: sa() ? `<button data-ntc="${esc(n.id)}">✎</button>` : '', sub: dots(esc(n.for), n.from ? esc(fmtDate(n.from)) : '', n.to ? esc(fmtDate(n.to)) : ''),
       extra: `<div class="lc-2">${esc(n.text)}</div>` })).join('') : none()),
     checks: () => (S.health && S.health.length ? `<section class="card"><span class="label">${esc(A('look'))}</span>${S.health.map((h) => `<div class="lc-1">${statusChip(A(h.kind), 'amber')}<span>${esc(fmtName(h.v || ''))}</span></div>`).join('')}</section>` : '')
-      + (S.d.checks.length ? S.d.checks.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.q)}</span>`,
+      + (real() ? '' : S.d.checks.length ? S.d.checks.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.q)}</span>`,
       status: T() + statusChip(c.reply === 'OK' ? L('lok') : L('lnot'), c.reply === 'OK' ? 'green' : 'red'), sub: dots(esc(fmtDate(c.at)), esc(c.note || '')) })).join('') : none()),
   };
 
@@ -76,11 +85,13 @@ export function openVendor(root, goHome, me) {
     // bell: what waits for this person (uploads to check from Staff, open queries from Department Head, detail changes for the Super Admin)
     const wq = S.d ? (rank() >= 3 ? S.d.replies.filter((r) => r.reply === 'Query' && r.status === 'Open').length : 0) + (sa() ? S.d.changes.length : 0) : 0;
     const wu = S.d && rank() >= 2 ? S.d.uploads.filter((u) => u.status !== 'Checked').length : 0;
-    root.innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P ? 0 : wq + wu })
+    if (real() && !TABS().some((x) => x.key === S.tab)) S.tab = 'vendors';
+    const PV = P && real() ? (S.pr && S.pr.src === P ? S.pr.v : (S.pr = { src: P, v: realOnly(P) }).v) : P;   // one copy, so the ledger dates stay
+    root.innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P || real() ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P || real() ? 0 : wq + wu })
       + navHtml(P ? vTabs() : TABS(), P ? S.ptab : S.tab)
       + `<main class="rh-enter" style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">`
       + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
-          .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${vendorBody(P, S.ptab, sa(), rank() >= 2)}`
+          .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${real() ? vendorBody(PV, S.ptab, false, false) : vendorBody(P, S.ptab, sa(), rank() >= 2)}`
         : !S.d ? '<div class="card muted">…</div>' : `${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}${B[S.tab]()}`) + '</main>';
     setTitle('Vendor App', P ? `${P.me.name} - ${S.ptab}` : S.tab);
     wireMenus(root, draw);
@@ -103,7 +114,7 @@ export function openVendor(root, goHome, me) {
     on('[data-ntc]', (b) => noticeSheet(b.dataset.ntc));
     const q = root.querySelector('[data-q]');
     if (q) q.oninput = () => { S.q = q.value; draw(); const n = root.querySelector('[data-q]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-    if (P) wireVendor(root, P, {
+    if (P) wireVendor(root, PV, {
       act: (p, btn) => save('ruh_vendor_act', { p: { ...p, key: P.me.key } }, btn).then((r) => { const ok = answer(r, L('saved')); if (ok) reload(); return ok; }).catch(() => { toast('?', true); return false; }),
       note: (entry) => { const s = sheet(A('note'), '<textarea data-t></textarea>', A('save'));
         s.querySelector('[data-ok]').onclick = async (e) => { if (await staff({ do: 'note', key: P.me.key, entry, note: s.querySelector('[data-t]').value }, e.currentTarget)) s.remove(); }; },

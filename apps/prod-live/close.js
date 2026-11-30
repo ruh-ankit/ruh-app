@@ -57,7 +57,7 @@ function formHtml(isSA) {
 const here = (a, cid, lid) => F && F.action === a && F.cid === (cid || '') && F.lid === (lid || '');
 
 /** The close / reopen block under one lot (bundle b from data.js). Viewers do not get it. */
-export function closeHtml(b, isSA, canWrite) {
+export function closeHtml(b, isSA, canWrite, canLot = true) {
   if (!b || !canWrite) return '';
   const no = b.job.no, S = L('st'), status = b.job.status;
   const msg = done.job === no && done.msg ? `<div class="msg">${esc(done.msg)}</div>` : '';
@@ -84,6 +84,8 @@ export function closeHtml(b, isSA, canWrite) {
     h += '</div>';
   });
   const moved = b.moves.some((m) => m.qty > 0);
+  // H8 look: plain staff (below Manager) do not get Force close / Cancel lot; they use "Ask to fix" on an entry. Managers still ask the Super Admin.
+  if (!canLot) return h + '</div>';
   h += `<div style="display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--sand);padding-top:6px">
     ${here('forceClose') ? '' : btn('cla', { a: 'forceClose' }, L('force'), true)}
     ${moved || here('cancelJob') ? '' : btn('cla', { a: 'cancelJob' }, L('cancelLot'), true)}</div>
