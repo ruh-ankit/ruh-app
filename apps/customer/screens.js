@@ -18,19 +18,19 @@ const W = {
     add: 'Add', place: 'Place order', pre: 'Pre-order', inProd: 'In production', ready: 'Ready by', pcs: 'pcs', total: 'Total', empty: 'Cart is empty',
     Placed: 'Placed', Approved: 'Approved', Packed: 'Packed', Dispatched: 'Dispatched', Rejected: 'Rejected', approve: 'Approve', reject: 'Reject',
     pack: 'Packed', dispatch: 'Dispatched', back: 'Back', stepBack: 'Step back', hold: 'On hold', holdOff: 'Holds not live yet', bills: 'Open bills',
-    paid: 'Payments', due: 'To pay', days: 'days', none: 'Nothing here', change: 'Other shop', all: 'All', open: 'Open', test: 'TEST', grade: 'Grade',
+    paid: 'Payments', due: 'To pay', days: 'days', none: 'Nothing here', change: 'Other shop', all: 'All', open: 'Open', test: 'TEST', grade: 'Grade', ins: 'Insights', top: 'Most bought', payDays: 'Pays in', onTime: 'Paid on time', retPct: 'Returns', lastOrder: 'Last order',
     h1: 'Tap a size, type pcs, Add. Free stock and price are checked when you place the order.' },
   hi: { title: 'कस्टमर ऐप', book: 'बुक', orders: 'ऑर्डर', custs: 'ग्राहक', cart: 'कार्ट', pick: 'ग्राहक चुनें', search: 'खोजें',
     add: 'जोड़ें', place: 'ऑर्डर करें', pre: 'प्री-ऑर्डर', inProd: 'बन रहा है', ready: 'तैयार', pcs: 'पीस', total: 'कुल', empty: 'कार्ट खाली है',
     Placed: 'दिया', Approved: 'मंज़ूर', Packed: 'पैक', Dispatched: 'भेजा', Rejected: 'मना', approve: 'मंज़ूर', reject: 'मना',
     pack: 'पैक हुआ', dispatch: 'भेज दिया', back: 'वापस', stepBack: 'एक कदम पीछे', hold: 'रुका है', holdOff: 'रोक अभी चालू नहीं', bills: 'खुले बिल',
-    paid: 'भुगतान', due: 'देना है', days: 'दिन', none: 'कुछ नहीं', change: 'दुकान', all: 'सभी', open: 'खुले', test: 'TEST', grade: 'ग्रेड',
+    paid: 'भुगतान', due: 'देना है', days: 'दिन', none: 'कुछ नहीं', change: 'दुकान', all: 'सभी', open: 'खुले', test: 'TEST', grade: 'ग्रेड', ins: 'जानकारी', top: 'सबसे ज़्यादा ख़रीदा', payDays: 'भुगतान में', onTime: 'समय पर भुगतान', retPct: 'रिटर्न', lastOrder: 'आख़िरी ऑर्डर',
     h1: 'साइज़ छुएँ, पीस लिखें, जोड़ें। ऑर्डर पर स्टॉक और दाम जाँचे जाते हैं।' },
   bn: { title: 'কাস্টমার অ্যাপ', book: 'বুক', orders: 'অর্ডার', custs: 'গ্রাহক', cart: 'কার্ট', pick: 'গ্রাহক বাছুন', search: 'খুঁজুন',
     add: 'যোগ', place: 'অর্ডার দিন', pre: 'প্রি-অর্ডার', inProd: 'তৈরি হচ্ছে', ready: 'তৈরি', pcs: 'পিস', total: 'মোট', empty: 'কার্ট খালি',
     Placed: 'দেওয়া', Approved: 'মঞ্জুর', Packed: 'প্যাক', Dispatched: 'পাঠানো', Rejected: 'না', approve: 'মঞ্জুর', reject: 'না',
     pack: 'প্যাক হয়েছে', dispatch: 'পাঠানো হয়েছে', back: 'ফিরে যান', stepBack: 'এক ধাপ পিছনে', hold: 'আটকে', holdOff: 'আটকানো এখনও চালু নয়', bills: 'খোলা বিল',
-    paid: 'পেমেন্ট', due: 'দিতে হবে', days: 'দিন', none: 'কিছু নেই', change: 'দোকান', all: 'সব', open: 'খোলা', test: 'TEST', grade: 'গ্রেড',
+    paid: 'পেমেন্ট', due: 'দিতে হবে', days: 'দিন', none: 'কিছু নেই', change: 'দোকান', all: 'সব', open: 'খোলা', test: 'TEST', grade: 'গ্রেড', ins: 'তথ্য', top: 'সবচেয়ে বেশি কেনা', payDays: 'পেমেন্টে', onTime: 'সময়ে পেমেন্ট', retPct: 'রিটার্ন', lastOrder: 'শেষ অর্ডার',
     h1: 'সাইজ ছুঁয়ে পিস লিখুন, যোগ করুন। অর্ডারে স্টক ও দাম দেখা হয়।' },
 };
 const L = pick(W);
@@ -95,6 +95,10 @@ export function openCustomer(root, goHome, me) {
         ${a ? `<div class="stats"><div class="stat"><span>${esc(L('due'))}</span><b>${M(a.due || 0)}</b></div></div>${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}` : ''}</section>
         ${a ? `<section class="card"><h3>${esc(L('bills'))}</h3>${a.bills.map((b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill))} · ${M(b.amount)} · <span class="${b.days > 90 ? 'bad' : ''}">${fmtNum(b.days)} ${esc(L('days'))}</span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
         <section class="card"><h3>${esc(L('paid'))}</h3>${a.paid.map((p) => `<div class="ag-todo">${esc(fmtDate(p.date))} · ${M(p.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>` : ''}
+        ${S.ins ? `<section class="card"><h3>${esc(L('ins'))}</h3><div class="stats"><div class="stat"><span>${esc(L('payDays'))}</span><b>${fmtNum(S.ins.pay_days)} ${esc(L('days'))}</b></div>
+          <div class="stat"><span>${esc(L('onTime'))}</span><b>${fmtNum(S.ins.on_time)}%</b></div><div class="stat"><span>${esc(L('retPct'))}</span><b>${fmtNum(S.ins.returns_pct)}%</b></div>
+          <div class="stat"><span>${esc(L('lastOrder'))}</span><b>${esc(fmtDate(S.ins.last_order))}</b></div></div>
+          <b>${esc(L('top'))}</b>${S.ins.designs.slice(0, 10).map((x) => `<div class="ag-todo">${esc(x.d)} · ${fmtNum(x.pcs)} ${esc(L('pcs'))} · ${M(x.amt)}${x.ret ? ` · <span class="bad">${esc(L('retPct'))} ${fmtNum(x.ret)}</span>` : ''}</div>`).join('')}</section>` : ''}
         <h3>${esc(L('orders'))}</h3>${ordersHtml(c.n)}`; }
     const k = S.cq.trim().toLowerCase();
     return `<input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}"><div data-clist>${(S.clients || []).filter((c) => !k || `${c.n} ${c.city || ''} ${c.agent || ''}`.toLowerCase().includes(k)).slice(0, 60)
@@ -140,7 +144,7 @@ export function openCustomer(root, goHome, me) {
     });
     on('[data-see]', async (b) => { S.see = b.dataset.see; S.acct = null; draw(); if (!S.orders) await loadOrders();
       const c = (S.clients || []).find((x) => x.id === S.see) || {};
-      if (canAcct && c.key) { try { S.acct = await rpc('ruh_cust_account', { p_key: c.key }); } catch { } } draw(); });
+      S.ins = null; if (canAcct && c.key) { try { [S.acct, S.ins] = await Promise.all([rpc('ruh_cust_account', { p_key: c.key }), rpc('ruh_cust_insights', { p_key: c.key })]); } catch { } } draw(); });
     on('[data-unsee]', () => { S.see = ''; draw(); });
     const live = (id) => { const el = root.querySelector('#' + id); if (!el) return;
       el.oninput = () => { if (id === 'sq') S.q = el.value; else S.cq = el.value; draw();
