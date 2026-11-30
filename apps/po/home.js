@@ -3,6 +3,8 @@
 // Same rules and numbers as the live renderOverview / ovCascade / lotOf / archStats_; only the code is new.
 // overview() decides (pure, tested), homeHtml() draws.
 import { enrich, poStatus, isOverdue } from './allpos.js';
+import { card, grid, quick, tints, rows, tabs, visibleCards } from '../../shared/dash.js';
+import { settingNum } from '../../shared/settings.js';
 
 const isMain = (m) => m === true || /^(y|yes|true)$/i.test(String(m || '').trim());
 const lotKey = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase();
@@ -93,6 +95,76 @@ export function overview(d, f = {}, today) {
   };
 }
 
+// ---------- dashboard cards (Ankit 30 Nov 2026 10:50: Expand-style grid of small cards; every number opens its list) ----------
+const DW = {
+  en: { quick: 'Quick access', newPo: 'New PO', recv: 'Receive', pend: 'Pending', all: 'All POs', arc: 'Archive', sups: 'Suppliers',
+    over: 'Overview', open: 'Open POs', due7: 'Due this week', late: 'Late lines', wait: 'Waiting approval', mine: 'My requests waiting',
+    appr: 'Pending approvals', edits: 'Edits', cancels: 'Cancels', closes: 'Close / dispute', issues: 'Goods with a problem', other: 'Other',
+    act: 'Activity', toRecv: 'Lines to receive', partial: 'POs partly received', review: 'Lines under review', recvWeek: 'Receipts this week',
+    flags: 'Red flags', bySup: 'Supplier', byLine: 'Lines', pay: 'Payments', excess: 'Excess received', short: 'Short closed', dispute: 'Closed with dispute',
+    flagLines: 'Lines with a red flag', lateSup: 'late lines', payLater: 'Vendor bills come with the Purchase tab.',
+    need: 'Needs action', lateN: 'Late more than {n} days', noExp: 'Open lines without expected date', holdN: 'Goods kept on hold', noneHere: 'Nothing here' },
+  hi: { quick: 'जल्दी काम', newPo: 'नया PO', recv: 'माल आया', pend: 'बाकी', all: 'सभी PO', arc: 'पुराने', sups: 'सप्लायर',
+    over: 'एक नज़र', open: 'खुले PO', due7: 'इस हफ़्ते आना है', late: 'देर वाली लाइनें', wait: 'मंज़ूरी बाकी', mine: 'मेरी अर्ज़ी बाकी',
+    appr: 'मंज़ूरी के लिए', edits: 'बदलाव', cancels: 'कैंसल', closes: 'बंद / विवाद', issues: 'खराब माल', other: 'और',
+    act: 'काम', toRecv: 'आने वाली लाइनें', partial: 'कुछ आए PO', review: 'जाँच में लाइनें', recvWeek: 'इस हफ़्ते माल आया',
+    flags: 'गड़बड़ी', bySup: 'सप्लायर', byLine: 'लाइनें', pay: 'भुगतान', excess: 'ज़्यादा आया', short: 'कम में बंद', dispute: 'विवाद से बंद',
+    flagLines: 'गड़बड़ी वाली लाइनें', lateSup: 'देर वाली लाइनें', payLater: 'सप्लायर बिल परचेज़ टैब के साथ आएँगे।',
+    need: 'ध्यान दें', lateN: '{n} दिन से ज़्यादा देर', noExp: 'बिना आने की तारीख वाली लाइनें', holdN: 'रोका हुआ माल', noneHere: 'कुछ नहीं' },
+  bn: { quick: 'দ্রুত কাজ', newPo: 'নতুন PO', recv: 'মাল এল', pend: 'বাকি', all: 'সব PO', arc: 'পুরনো', sups: 'সাপ্লায়ার',
+    over: 'এক নজরে', open: 'খোলা PO', due7: 'এই সপ্তাহে আসার কথা', late: 'দেরির লাইন', wait: 'অনুমতি বাকি', mine: 'আমার অনুরোধ বাকি',
+    appr: 'অনুমতির জন্য', edits: 'বদল', cancels: 'বাতিল', closes: 'বন্ধ / বিবাদ', issues: 'খারাপ মাল', other: 'অন্য',
+    act: 'কাজ', toRecv: 'আসা বাকি লাইন', partial: 'কিছু এসেছে এমন PO', review: 'যাচাইয়ে লাইন', recvWeek: 'এই সপ্তাহে মাল এল',
+    flags: 'গোলমাল', bySup: 'সাপ্লায়ার', byLine: 'লাইন', pay: 'পেমেন্ট', excess: 'বেশি এসেছে', short: 'কমে বন্ধ', dispute: 'বিবাদে বন্ধ',
+    flagLines: 'গোলমালের লাইন', lateSup: 'দেরির লাইন', payLater: 'সাপ্লায়ার বিল পারচেজ ট্যাবের সঙ্গে আসবে।',
+    need: 'নজর দিন', lateN: '{n} দিনের বেশি দেরি', noExp: 'আসার তারিখ ছাড়া লাইন', holdN: 'আটকে রাখা মাল', noneHere: 'কিছু নেই' },
+};
+/** the PO home cards; data-go values are handled in screens.js (tab:, st:, view:, sup:, act:) */
+export function dashHtml(d, lg, today) {
+  const w = DW[lg] || DW.en, t = (k, v) => String(w[k] ?? DW.en[k]).replace('{n}', v ?? '');
+  today = today || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const all = enrich(d), open = all.filter((l) => l.pend > 0 || (l.hold || 0) > 0), closed = {};
+  (d.closures || []).forEach((c) => { closed[c.po] = c; });
+  const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const late = all.filter((l) => isOverdue(l, today)), redDays = settingNum('Pending Red Days', 15);
+  const due7 = all.filter((l) => l.pend > 0 && l.exp && l.exp >= today && days(today, l.exp) <= 7).length;
+  const openPos = new Set(open.map((l) => l.po)).size, partialPos = new Set(all.filter((l) => l.pend > 0 && (l.rec || 0) > 0).map((l) => l.po)).size;
+  const sa = !!(d.can && d.can.super), reqs = d.requests || [], byId = {}; all.forEach((l) => { byId[l.id] = l; });
+  const held = (d.receipts || []).filter((r) => r.type === 'Received with Issue' && (r.approval || 'Pending') === 'Pending' && byId[r.line]);
+  const kindN = (re) => reqs.filter((r) => re.test(String(r.kind || ''))).length;
+  const mineWait = (d.mine || []).filter((r) => r.status === 'Pending').length;
+  const weekAgo = new Date(Date.parse(today) - 6 * 864e5).toISOString().slice(0, 10);
+  const recvWeek = (d.receipts || []).filter((r) => byId[r.line] && r.date >= weekAgo && /^(Full|Partial|Received)/.test(r.type || '')).length;
+  const lateBySup = {}; late.forEach((l) => { lateBySup[l.sup] = (lateBySup[l.sup] || 0) + 1; });
+  const supRows = Object.keys(lateBySup).sort((a, b) => lateBySup[b] - lateBySup[a]).slice(0, 5).map((s) => ({ n: lateBySup[s], label: s + ' · ' + t('lateSup'), go: 'sup:' + s, tone: 'red' }));
+  const pos = (f) => new Set(all.filter(f).map((l) => l.po)).size;
+  const can = d.can || {}, lv = d.level || 'Viewer';
+  const cards = [
+    card('quick', 'plus', t('quick'), quick([can.create && { ic: 'plus', word: t('newPo'), attr: 'id="on" data-go="act:new"', main: true },
+      lv !== 'Viewer' && { ic: 'receive', word: t('recv'), attr: 'id="hgrn" data-go="act:grn"', main: !can.create },
+      { ic: 'clock', word: t('pend'), go: 'tab:pend' }, { ic: 'list', word: t('all'), go: 'tab:all' },
+      can.arc && { ic: 'archive', word: t('arc'), go: 'tab:arc' }, d.vendors && { ic: 'users', word: t('sups'), go: 'tab:sup' }])),
+    card('overview', 'chart', t('over'), tints([{ n: openPos, label: t('open'), tone: 'mist', go: 'st:Open' }, { n: due7, label: t('due7'), tone: 'sand', go: 'st:Due7' },
+      { n: late.length, label: t('late'), tone: 'rose', go: 'st:Overdue' },
+      sa ? { n: reqs.length + held.length, label: t('wait'), tone: 'sage', go: 'tab:wait' } : { n: mineWait, label: t('mine'), tone: 'sage', go: 'tab:mine' }])),
+    sa ? Object.assign(card('approvals', 'check', t('appr'), rows([{ n: kindN(/edit/i), label: t('edits'), go: 'tab:wait' }, { n: kindN(/cancel|short/i), label: t('cancels'), go: 'tab:wait' },
+      { n: kindN(/close|dispute/i), label: t('closes'), go: 'tab:wait' }, { n: held.length, label: t('issues'), go: 'tab:wait', tone: held.length ? 'amber' : '' },
+      { n: reqs.length - kindN(/edit|cancel|short|close|dispute/i), label: t('other'), go: 'tab:wait' }])), { min: 'Super Admin' }) : null,
+    card('activity', 'list', t('act'), rows([{ n: open.filter((l) => l.pend > 0).length, label: t('toRecv'), go: 'st:Open' }, { n: due7, label: t('due7'), go: 'st:Due7' },
+      { n: partialPos, label: t('partial'), go: 'st:Partial' }, { n: all.filter((l) => (l.hold || 0) > 0).length, label: t('review'), go: 'st:Under Review', tone: 'amber' },
+      { n: recvWeek, label: t('recvWeek'), go: 'tab:all', tone: 'green' }])),
+    card('flags', 'flag', t('flags'), tabs('flags', [{ key: 'sup', name: t('bySup'), html: rows(supRows, t('noneHere')) },
+      { key: 'line', name: t('byLine'), html: rows([{ n: pos((l) => l.excess > 0), label: t('excess'), go: 'view:excess', tone: 'red' },
+        { n: pos((l) => l.short > 0), label: t('short'), go: 'view:short', tone: 'amber' }, { n: pos((l) => l.forced > 0 || !!closed[l.po]), label: t('dispute'), go: 'view:dispute', tone: 'red' },
+        { n: all.filter((l) => (l.flags || []).length).length, label: t('flagLines'), go: 'st:Flag', tone: 'red' }]) },
+      { key: 'pay', name: t('pay'), html: `<p class="muted">${esc(t('payLater'))}</p>` }])),
+    card('need', 'alert', t('need'), rows([{ n: late.filter((l) => days(l.exp, today) > redDays).length, label: t('lateN', redDays), go: 'st:Overdue|late', tone: 'red' },
+      { n: all.filter((l) => l.pend > 0 && !l.exp).length, label: t('noExp'), go: 'st:NoExp', tone: 'amber' },
+      { n: held.length, label: t('holdN'), go: sa ? 'tab:wait' : 'st:Under Review', tone: 'amber' }])),
+  ].filter(Boolean).map((c) => ({ ...c, min: c.min || (c.id === 'approvals' ? 'Super Admin' : 'Viewer') }));
+  return grid(visibleCards(cards, lv === 'Super Admin' || sa ? 'Super Admin' : lv));
+}
+
 // ---------- drawing ----------
 const W = {
   en: { hello: 'Good day', create: 'Create new PO', createS: 'Order from a supplier', recv: 'Receive goods', waiting: 'items waiting', overT: 'Overdue', overS: 'lines late',
@@ -170,11 +242,7 @@ export function homeHtml(o, d, f, lg, stName, name) {
   const S = o.posOpen || 1, M = Math.max(1, ...o.months.map((x) => x.v)), V = Math.max(1, ...o.supBars.map((x) => x.o));
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="serif" style="font-size:24px">${esc(name || '')}</b></div></div>
-  <div class="ovq">
-    <button class="btn-main" id="hgrn"><span class="n">${fmtN(o.quick.open)}</span><b>${esc(t('recv'))}</b><small style="color:#f1e6d2">${esc(t('waiting'))}</small></button>
-    <button data-hgo="Overdue"><span class="n" style="${o.quick.over ? 'color:var(--red)' : ''}">${fmtN(o.quick.over)}</span><b>${esc(t('overT'))}</b><small>${esc(t('overS'))}</small></button>
-    <button data-hgo="Flag" class="red"><span class="n">${fmtN(o.quick.flag)}</span><b>⚑ ${esc(t('flagT'))}</b><small>${esc(t('flagS'))}</small></button>
-  </div>
+  ${dashHtml(d, lg, f.today)}
   <div class="label" style="margin-top:4px">${esc(t('summary'))}</div>
   <div class="card ovf">
     ${vendors ? `<label>${esc(t('sup'))}<select data-hf="sup"><option value="">${esc(t('allSup'))}</option>${o.sups.map((s) => `<option value="${esc(s.name)}"${f.sup === s.name ? ' selected' : ''}>${esc(s.name)} (${s.n})</option>`).join('')}</select></label>` : '<span></span>'}

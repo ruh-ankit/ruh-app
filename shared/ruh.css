@@ -165,3 +165,52 @@ main { max-width: 1080px; }
 .hist th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
 .hist .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hist .chip { min-height: 30px; padding: 2px 10px; }
+
+/* ---------- dashboard (every app's home): grid of small cards, Expand-style layout in the Ruh look ---------- */
+.ic { flex: none; }
+.dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .dash { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+.dcard { background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
+.dcard.wide { grid-column: 1 / -1; }
+.dcard h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 17px var(--serif); color: var(--ink); letter-spacing: .01em; }
+.dcard h4 .ic { color: var(--gold); }
+.dquick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dq { min-height: 76px; border-radius: 14px; background: var(--ivory); color: var(--ink); display: grid; place-items: center; gap: 4px; padding: 10px 4px; font-size: 13px; }
+.dq .ic { color: var(--maroon); } .dq:hover { background: var(--gold-soft); }
+.dq.main { background: var(--maroon); color: #fff; box-shadow: 0 6px 16px rgba(107, 30, 46, .18); } .dq.main .ic { color: #fff; }
+.dtints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dt { min-height: 74px; border-radius: 14px; display: grid; align-content: center; justify-items: start; gap: 2px; padding: 10px 14px; text-align: left; color: var(--ink); }
+.dt b { font: 600 28px/1 var(--serif); font-variant-numeric: tabular-nums; } .dt span { font-size: 13px; color: var(--mute); }
+.dt.rose { background: #F6E9EA; } .dt.rose b { color: var(--maroon); }
+.dt.sand { background: #F5EEDF; } .dt.sand b { color: #8A6A2E; }
+.dt.sage { background: #EBF0E7; } .dt.sage b { color: var(--green); }
+.dt.mist { background: #ECEFF2; } .dt.mist b { color: #3F5566; }
+.drows { display: grid; }
+.dr { display: grid; grid-template-columns: 52px 1fr; align-items: baseline; gap: 10px; min-height: 46px; padding: 6px 2px; border-radius: 0; border-bottom: 1px solid var(--line); text-align: left; color: var(--ink); }
+.dr:last-child { border-bottom: 0; }
+.dr b { font: 600 24px/1 var(--serif); text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.dr span { font-size: 14px; }
+.dr.red b { color: var(--red); } .dr.amber b { color: var(--amber); } .dr.green b { color: var(--green); }
+.dr.zero b { color: #C9BFB4; } .dr.zero span { color: var(--mute); }
+.dtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.dtabs button { min-height: 36px; padding: 0 10px; border-radius: 0; color: var(--mute); font-size: 13px; white-space: nowrap; }
+.dtabs button.on { color: var(--maroon); box-shadow: inset 0 -2px 0 var(--maroon); background: transparent; }
+
+/* ---------- app navigation: slim icon sidebar on PC, bottom bar on phone (same tabs) ---------- */
+.rh-nav { position: fixed; z-index: 6; display: flex; background: rgba(255, 255, 255, .96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.rh-nav button { position: relative; color: var(--mute); border-radius: 12px; display: grid; place-items: center; gap: 2px; padding: 6px; min-height: 52px; }
+.rh-nav button.on { color: var(--maroon); background: var(--gold-soft); }
+.rh-nav button i { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: 10px; min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px; background: var(--maroon); color: #fff; padding: 0 4px; }
+@media (min-width: 900px) {
+  .rh-nav { left: 0; top: 0; bottom: 0; width: 76px; flex-direction: column; gap: 4px; padding: 74px 8px 12px; box-shadow: 1px 0 0 var(--line); }
+  .rh-nav button span { position: absolute; left: 66px; top: 50%; transform: translateY(-50%); background: var(--ink); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .rh-nav button:hover span { opacity: 1; }
+  body:has(.rh-nav) header.top { z-index: 7; padding-left: 92px; }
+  body:has(.rh-nav) main { padding-left: 96px !important; }
+}
+@media (max-width: 899px) {
+  .rh-nav { left: 0; right: 0; bottom: 0; justify-content: space-around; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--line); overflow-x: auto; }
+  .rh-nav button { flex: 1; min-width: 60px; font-size: 11px; }
+  body:has(.rh-nav) main { padding-bottom: 92px !important; }
+}

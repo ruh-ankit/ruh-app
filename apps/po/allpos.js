@@ -3,7 +3,7 @@
 // Pure functions: the screen (screens.js) draws, this file decides.
 
 export const SORTS = ['new', 'old', 'due', 'late', 'pend', 'value', 'sup', 'po'];
-export const STATUSES = ['Pending', 'Partial', 'Under Review', 'Received', 'Closed', 'Cancelled', 'Excess', 'Short', 'Dispute', 'Open', 'Overdue', 'Flag'];
+export const STATUSES = ['Pending', 'Partial', 'Under Review', 'Received', 'Closed', 'Cancelled', 'Excess', 'Short', 'Dispute', 'Open', 'Overdue', 'Flag', 'Due7', 'NoExp'];
 export const PAGE_STEP = 60;
 export const emptyFilter = () => ({ sup: '', status: '', item: '', colour: '', from: '', to: '', sort: 'new' });
 
@@ -60,6 +60,8 @@ export function lineMatches(l, f, q, today, skip = '') {
   if (st === 'Open') { if (l.pend <= 0 && (l.hold || 0) <= 0) return false; }
   else if (st === 'Overdue') { if (!isOverdue(l, today)) return false; }
   else if (st === 'Flag') { if (!(l.flags || []).length) return false; }
+  else if (st === 'Due7') { if (!(l.pend > 0 && l.exp && l.exp >= today && daysBetween(today, l.exp) <= 7)) return false; }   // home: due this week
+  else if (st === 'NoExp') { if (!(l.pend > 0 && !l.exp)) return false; }
   else if (st && l.status !== st) return false;
   if (v('from') && l.date < v('from')) return false;
   if (v('to') && l.date > v('to')) return false;

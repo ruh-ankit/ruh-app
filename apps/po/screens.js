@@ -22,6 +22,7 @@ import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { openEdit, openCancel } from './change_screen.js';
 import { setTitle } from '../../shared/title.js';
 import { setPhotos } from './po_doc.js';
+import { navHtml, wireDash } from '../../shared/dash.js';
 import { overview, homeHtml } from './home.js';
 
 const W = {
@@ -53,7 +54,7 @@ const daysBetween = (a, b) => (a && b ? Math.round((Date.parse(b) - Date.parse(a
 const AW = {
   en: { filters: 'Filters', sort: 'Sort', sorts: ['Newest first', 'Oldest first', 'Due soonest', 'Most late', 'Most pending', 'Highest value', 'Supplier A–Z', 'PO No. A–Z'],
     sup: 'Supplier', status: 'Status', item: 'Item', colour: 'Colour', from: 'From date', to: 'To date', all: 'All', clear: 'Clear', csv: '⬇ Export CSV',
-    stx: { Open: 'Open (not closed)', Overdue: 'Overdue', Dispute: 'Dispute', 'Closed ⚑': 'Closed ⚑', Short: 'Short', Flag: '⚑ Red flags' }, showMore: 'Show more POs', of: 'of',
+    stx: { Open: 'Open (not closed)', Overdue: 'Overdue', Dispute: 'Dispute', 'Closed ⚑': 'Closed ⚑', Short: 'Short', Flag: '⚑ Red flags', Due7: 'Due this week', NoExp: 'No expected date' }, showMore: 'Show more POs', of: 'of',
     lotQty: 'Lot', lotRec: 'Lot received', lotPen: 'Lot pending', pin: '📌 Pin', unpin: '📌 Unpin', nothing: 'Nothing to export for these filters', value: 'Value', short: 'Short',
     views: { open: 'Open POs', excess: 'Excess received', short: 'Short received', dispute: 'Closed with dispute' }, myTab: '＋ My tab',
     vnote: { excess: 'Lines where more came than ordered – open and archived POs.', short: 'Lines closed short (less came than ordered) – open and archived POs.', dispute: 'POs closed with a dispute – open and archived.' },
@@ -63,7 +64,7 @@ const AW = {
     needTo: 'Enter the supplier email', wait: 'Please wait…', savedImg: 'Sharing is not possible here – saved instead', fail: 'Could not make the file: ' },
   hi: { filters: 'फ़िल्टर', sort: 'क्रम', sorts: ['नए पहले', 'पुराने पहले', 'जल्दी आने वाले', 'सबसे ज़्यादा देर', 'सबसे ज़्यादा बाकी', 'सबसे ज़्यादा रकम', 'सप्लायर A–Z', 'PO नंबर A–Z'],
     sup: 'सप्लायर', status: 'स्थिति', item: 'आइटम', colour: 'रंग', from: 'इस तारीख से', to: 'इस तारीख तक', all: 'सभी', clear: 'साफ़ करें', csv: '⬇ CSV डाउनलोड',
-    stx: { Open: 'खुले (बंद नहीं)', Overdue: 'देर वाले', Dispute: 'विवाद', 'Closed ⚑': 'बंद ⚑', Short: 'कम आया', Flag: '⚑ गड़बड़ वाले' }, showMore: 'और PO दिखाएँ', of: 'में से',
+    stx: { Open: 'खुले (बंद नहीं)', Overdue: 'देर वाले', Dispute: 'विवाद', 'Closed ⚑': 'बंद ⚑', Short: 'कम आया', Flag: '⚑ गड़बड़ वाले', Due7: 'इस हफ़्ते आना है', NoExp: 'आने की तारीख नहीं' }, showMore: 'और PO दिखाएँ', of: 'में से',
     lotQty: 'लॉट', lotRec: 'लॉट आया', lotPen: 'लॉट बाकी', pin: '📌 ऊपर रखें', unpin: '📌 हटाएँ', nothing: 'इन फ़िल्टर में कुछ नहीं', value: 'रकम', short: 'कम आया',
     views: { open: 'खुले PO', excess: 'ज़्यादा आया', short: 'कम आया', dispute: 'विवाद से बंद' }, myTab: '＋ मेरा टैब',
     vnote: { excess: 'जिन लाइनों में ऑर्डर से ज़्यादा आया – खुले और पुराने PO।', short: 'जो लाइनें कम आकर बंद हुईं – खुले और पुराने PO।', dispute: 'विवाद से बंद PO – खुले और पुराने।' },
@@ -73,7 +74,7 @@ const AW = {
     needTo: 'सप्लायर का ईमेल लिखें', wait: 'रुकिए…', savedImg: 'यहाँ भेज नहीं सकते – सेव कर दिया', fail: 'फ़ाइल नहीं बनी: ' },
   bn: { filters: 'ফিল্টার', sort: 'ক্রম', sorts: ['নতুন আগে', 'পুরনো আগে', 'শীঘ্র আসবে', 'সবচেয়ে দেরি', 'সবচেয়ে বেশি বাকি', 'সবচেয়ে বেশি টাকা', 'সাপ্লায়ার A–Z', 'PO নম্বর A–Z'],
     sup: 'সাপ্লায়ার', status: 'অবস্থা', item: 'আইটেম', colour: 'রং', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', all: 'সব', clear: 'মুছুন', csv: '⬇ CSV ডাউনলোড',
-    stx: { Open: 'খোলা (বন্ধ নয়)', Overdue: 'দেরি', Dispute: 'বিবাদ', 'Closed ⚑': 'বন্ধ ⚑', Short: 'কম এসেছে', Flag: '⚑ গোলমাল' }, showMore: 'আরও PO দেখান', of: 'এর মধ্যে',
+    stx: { Open: 'খোলা (বন্ধ নয়)', Overdue: 'দেরি', Dispute: 'বিবাদ', 'Closed ⚑': 'বন্ধ ⚑', Short: 'কম এসেছে', Flag: '⚑ গোলমাল', Due7: 'এই সপ্তাহে আসার কথা', NoExp: 'আসার তারিখ নেই' }, showMore: 'আরও PO দেখান', of: 'এর মধ্যে',
     lotQty: 'লট', lotRec: 'লট এসেছে', lotPen: 'লট বাকি', pin: '📌 উপরে রাখুন', unpin: '📌 সরান', nothing: 'এই ফিল্টারে কিছু নেই', value: 'টাকা', short: 'কম এসেছে',
     views: { open: 'খোলা PO', excess: 'বেশি এসেছে', short: 'কম এসেছে', dispute: 'বিবাদে বন্ধ' }, myTab: '＋ আমার ট্যাব',
     vnote: { excess: 'যে লাইনে অর্ডারের চেয়ে বেশি এসেছে – খোলা ও পুরনো PO।', short: 'যে লাইন কম এসে বন্ধ হয়েছে – খোলা ও পুরনো PO।', dispute: 'বিবাদে বন্ধ PO – খোলা ও পুরনো।' },
@@ -292,14 +293,14 @@ function draw() {
         ${i.contact || i.phone ? `<br><small>${esc([i.contact, i.phone].filter(Boolean).join(' · '))}</small>` : ''}${i.gstin ? `<br><small>GSTIN ${esc(i.gstin)}</small>` : ''}</div>`; }).join('') : `<p>${L('none')}</p>`;
   }
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="oh">${L('home')}</button></header>
-    <main style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:10px">
+    <main style="padding:16px;max-width:${state.tab === 'home' ? 1180 : 860}px;margin:0 auto;display:grid;gap:12px">
       ${d && d.test ? `<div class="testband">${L('test')}</div>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       ${state.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
-      ${(() => { const mk = d && d.can && d.can.create, rv = d && d.level !== 'Viewer';   // one main action: New PO for those who make POs, else Receive
+      ${state.tab === 'home' ? '' : (() => { const mk = d && d.can && d.can.create, rv = d && d.level !== 'Viewer';   // one main action: New PO for those who make POs, else Receive (Home has them as tiles)
         return `<div style="display:grid;grid-template-columns:${mk && rv ? '1fr 1fr' : '1fr'};gap:8px">${mk ? `<button id="on" class="btn-main big">${L('newPo')}</button>` : ''}
           ${rv ? `<button id="og" class="${mk ? '' : 'btn-main '}big">${L('grnBtn')}</button>` : ''}</div>`; })()}
-      ${tabsHtml(d)}
+      ${navHtml(tabList(d).map(([k, name]) => ({ key: k, name: name.replace(/ \(\d+\)$/, ''), ic: NAV_IC[k] || 'list', n: k === 'wait' ? waiting(d).n : 0 })), state.tab)}
       ${state.tab === 'home' ? '' : `<input id="oq" placeholder="${state.tab === 'arc' ? L('arcHint') : L('search')}" value="${esc(state.q)}">`}
       ${state.tab === 'pend' ? `<div class="langs" style="justify-content:flex-start"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('everything')}</button>
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>` : ''}
@@ -307,7 +308,6 @@ function draw() {
   const qi = root.querySelector('#oq');
   if (qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw(); };
-  const om = root.querySelector('#omore'); if (om) om.onclick = () => { state.more = !state.more; draw(); };
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); });
   root.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; openEdit(root, state.d, b.dataset.edit, back, saved); });
   root.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; openCancel(root, state.d, b.dataset.cancel, back, saved); });
@@ -349,7 +349,7 @@ function draw() {
   root.querySelectorAll('[data-hf]').forEach((e) => e.onchange = () => { state.hf[e.dataset.hf] = e.value; draw(); });
   const hclr = root.querySelector('#hclr'); if (hclr) hclr.onclick = () => { state.hf = { sup: '', from: '', to: '' }; draw(); };
   const hrl = root.querySelector('#hrl'); if (hrl) hrl.onclick = () => load();
-  root.querySelectorAll('[data-hgo]').forEach((b) => b.onclick = () => { state.tab = 'all'; state.view = 'open'; state.f = { ...emptyFilter(), status: b.dataset.hgo }; state.q = ''; state.page = PAGE_STEP; state.fOpen = true; draw(); });
+  wireDash(root, homeGo);
   const hgrn = root.querySelector('#hgrn'); if (hgrn) hgrn.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); };
   root.querySelectorAll('[data-hrcv]').forEach((b) => b.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true), b.dataset.hrcv); });
   const on_ = root.querySelector('#on');
@@ -444,13 +444,22 @@ export function tabList(d) {
   else if (d && (d.mine || []).length) t.push(['mine', L('mine') + ((d.mine || []).filter((r) => r.status === 'Pending').length ? ' (' + d.mine.filter((r) => r.status === 'Pending').length + ')' : '')]);
   if (d && d.vendors) t.push(['sup', L('sups')]);
   if (d && d.can && d.can.arc) t.push(['arc', L('arc')]);
-  return t.length > 4 ? { main: t.slice(0, 3), more: t.slice(3) } : { main: t, more: [] };
+  return t;
 }
-function tabsHtml(d) {
-  const { main, more } = tabList(d), inMore = more.some((x) => x[0] === state.tab), b = (x) => `<button class="chip ${state.tab === x[0] ? 'on' : ''}" data-tab="${x[0]}">${esc(x[1])}</button>`;
-  return `<div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${main.map(b).join('')}
-    ${more.length ? `<button class="chip ${inMore ? 'on' : ''}" id="omore">${L('moreT')} ▾</button>` : ''}</div>
-    ${more.length && (state.more || inMore) ? `<div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${more.map(b).join('')}</div>` : ''}`;
+const NAV_IC = { home: 'home', pend: 'clock', all: 'list', wait: 'check', mine: 'file', sup: 'users', arc: 'archive' };
+/** a number on the Home cards opens the exact list behind it (tab:, st:<status>[|sort], view:<problem tab>, sup:<supplier>, act:) */
+function homeGo(v) {
+  const [k, rest] = [v.slice(0, v.indexOf(':')), v.slice(v.indexOf(':') + 1)];
+  if (k === 'act') return root.querySelector(rest === 'new' ? '#on' : '#hgrn') && (rest === 'new'
+    ? (stop(), state.ok = '', openNewPO(root, state.d, () => openPO(root, onHome), () => load(true)))
+    : (stop(), openGrn(root, state.d, () => openPO(root, onHome), () => load(true))));
+  if (k === 'tab') { state.tab = rest; state.open = ''; draw(); if (rest === 'arc') arcLoad(); return; }
+  state.tab = 'all'; state.q = ''; state.page = PAGE_STEP; state.open = '';
+  if (k === 'view') { setView(rest); draw(); return; }
+  state.view = 'open'; state.f = emptyFilter();
+  if (k === 'st') { const [st, sort] = rest.split('|'); state.f.status = st; if (sort) state.f.sort = sort; }
+  if (k === 'sup') { state.f.sup = rest; state.f.status = 'Overdue'; }
+  state.fOpen = true; draw();
 }
 async function load(quiet) {
   try { const d = await rpc(PO_MODE === 'test' ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.ver = d.ver; state.msg = ''; LS.set('ruh.po', JSON.stringify(d)); }
