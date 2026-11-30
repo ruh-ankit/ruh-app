@@ -5,10 +5,11 @@
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick } from '../../shared/words.js';
-import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clean.js';
+import { topBar, wireMenus, statusChip, dots } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName } from '../../shared/format.js';
 import { printPaper } from '../../shared/ui.js';
+import { useLook, head, row, empty, skel, nums } from '../../shared/list_look.js';
 
 const W = {
   en: { title: 'Collections', card: 'Cash to collect', total: 'Total due', o90: 'Over 90 days', o180: 'Over 180', week: 'Collected this week',
@@ -34,50 +35,56 @@ const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 const money = (v) => fmtMoney(v, { short: true });
+const KIND = { Call: 'call', Visit: 'visit', WhatsApp: 'wa', Promise: 'promise' };
 
 export function openCollections(root, goHome, me) {
   const S = { card: LS.get('ruh.col.card'), list: LS.get('ruh.col.list'), rem: null, open: '', party: null, all: false, kind: 'Call' };
-  const cardHtml = (c) => !c ? '' : `<section class="card"><h3>${esc(L('card'))} <small class="muted">${esc(L('asOn'))} ${esc(fmtDate(c.as_on))}</small></h3>
-    <div class="stats ag-cards"><div class="stat"><span>${esc(L('total'))}</span><b>${money(c.total)}</b></div>
-      <div class="stat"><span>${esc(L('o90'))}</span><b class="${c.over90 > c.target_today ? 'bad' : ''}">${money(c.over90)}</b><i>${esc(L('target'))} ${money(c.target_today)}</i></div>
+  // look (Ruh Look Spec 1 Dec, L7): summary cards, one list row per party (name + one grey line + chip + amount), detail on tap
+  const cardHtml = (c) => !c ? '' : `<div class="stats ag-cards"><div class="stat"><span>${esc(L('total'))}</span><b>${money(c.total)}</b></div>
+      <div class="stat"><span>${esc(L('o90'))}</span><b class="${c.over90 > c.target_today ? 'bad' : ''}">${money(c.over90)}</b></div>
       <div class="stat"><span>${esc(L('o180'))}</span><b>${money(c.over180)}</b></div>
-      <div class="stat"><span>${esc(L('week'))}</span><b>${money(c.collected_week)}</b><i>${esc(L('goal'))} ${money(c.goal)}</i></div></div></section>`;
-  const row = (r) => listCard({ attr: ` data-p="${esc(r.party_key)}"`, title: `<button class="lc-t" data-p="${esc(r.party_key)}">${esc(fmtName(r.party))}</button>`,
-    status: (r.broken_promise ? statusChip(L('broken'), 'red') : '') + (r.hold ? statusChip(L(r.hold === 'On hold' ? 'hold' : 'limit'), 'amber') : ''),
-    sub: dots(`<b>${money(r.total)}</b>`, r.over90 ? `<span class="bad">${esc(L('o90'))} ${money(r.over90)}</span>` : '', `${esc(L('oldest'))} ${fmtNum(r.oldest_days)} ${esc(L('days'))}`,
-      `${esc(L('paid'))} ${r.last_paid ? esc(fmtDate(r.last_paid)) + ' · ' + money(r.last_paid_amt) : esc(L('never'))}`),
-    extra: `<div class="lc-2 muted">${esc(dots(fmtName(r.city || ''), r.agent ? L('agent') + ' ' + r.agent : '', r.salesman ? L('salesman') + ' ' + r.salesman : '', r.grade || '', r.next_step || ''))}</div>` });
+      <div class="stat"><span>${esc(L('week'))}</span><b>${money(c.collected_week)}</b></div></div>
+    <div class="sl-sub">${esc(dots(`${L('target')} ${money(c.target_today)}`, `${L('goal')} ${money(c.goal)}`))}</div>`;
+  const chip = (r) => (r.broken_promise ? statusChip(L('broken'), 'red') : r.hold ? statusChip(L(r.hold === 'On hold' ? 'hold' : 'limit'), 'amber') : '');
+  const one = (r) => row({ open: `data-p="${esc(r.party_key)}"`, name: esc(fmtName(r.party)), chip: chip(r), amt: money(r.total),
+    sub: dots(r.over90 ? `<span class="bad">${esc(L('o90'))} ${money(r.over90)}</span>` : '', `${fmtNum(r.oldest_days)} ${esc(L('days'))}`,
+      `${esc(L('paid'))} ${r.last_paid ? esc(fmtDate(r.last_paid)) : esc(L('never'))}`,
+      r.hold && r.broken_promise ? `<span class="amber">${esc(L(r.hold === 'On hold' ? 'hold' : 'limit'))}</span>` : '') });
   const listHtml = () => {
-    const rows = (S.list && S.list.rows) || [];
+    if (!S.list) return head({ title: esc(L('title')) }) + skel(5);
+    const rows = S.list.rows || [];
     const shown = S.all ? rows : rows.slice(0, 20);
     const old = rows.filter((r) => r.over365 > 0);
-    return `${cardHtml(S.card)}
-      ${S.list && S.list.holds_live !== 'ON' ? `<div class="muted">${esc(L('notLive'))}</div>` : ''}
-      <h3>${esc(S.all ? L('all') : L('top'))} · ${fmtNum(rows.length)}</h3>${shown.map(row).join('') || `<div class="card">${esc(L('none'))}</div>`}
-      ${!S.all && rows.length > 20 ? `<button data-all>${esc(L('all'))}</button>` : ''}
-      ${old.length ? `<details class="card"><summary><b>${esc(L('decide'))} · ${fmtNum(old.length)}</b></summary>${old.map((r) =>
-        `<div class="ag-todo"><b>${esc(fmtName(r.party))}</b> · ${money(r.over365)} · ${fmtNum(r.oldest_days)} ${esc(L('days'))}
-         <div class="rp-row">${['fn', 'settle', 'legal', 'wo'].map((k) => `<button data-dec="${esc(r.party_key)}" data-ch="${esc(W.en[k])}">${esc(L(k))}</button>`).join('')}</div></div>`).join('')}</details>` : ''}`;
+    return head({ title: esc(L('title')), note: S.card ? `${esc(L('asOn'))} ${esc(fmtDate(S.card.as_on))}` : '', extra: S.list.holds_live !== 'ON' ? statusChip(L('notLive'), 'amber') : '' })
+      + cardHtml(S.card)
+      + `<div class="sl-sec"><span>${esc(S.all ? L('all') : L('top'))} · ${fmtNum(rows.length)}</span>${!S.all && rows.length > 20 ? `<button data-all>${esc(L('all'))}</button>` : ''}</div>`
+      + (shown.length ? `<div class="sl-list">${shown.map(one).join('')}</div>` : empty(L('none')))
+      + (old.length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('decide'))}</b></span>${statusChip(fmtNum(old.length), 'red')}</summary>${old.map((r) =>
+        `<div class="sl-li" style="display:grid;gap:8px"><span>${esc(fmtName(r.party))} <small>${esc(dots(money(r.over365), `${fmtNum(r.oldest_days)} ${L('days')}`))}</small></span>
+         <div class="sl-chips">${['fn', 'settle', 'legal', 'wo'].map((k) => `<button class="chip" data-dec="${esc(r.party_key)}" data-ch="${esc(W.en[k])}">${esc(L(k))}</button>`).join('')}</div></div>`).join('')}</details>` : '');
   };
   const partyHtml = () => {
     const r = ((S.list && S.list.rows) || []).find((x) => x.party_key === S.open) || {};
-    const p = S.party || { bills: [], followups: [] };
+    const p = S.party;
     const rem = (S.rem || []).find((x) => x.party_key === S.open);
-    return `<button data-back>← ${esc(L('back'))}</button>
-      <section class="card"><h3>${esc(fmtName(r.party || ''))}</h3><div class="muted">${esc(dots(fmtName(r.city || ''), r.agent || '', r.grade || ''))}</div>
-        <div class="rp-row"><button class="btn-main" data-pdf>${esc(L('pdf'))}</button>
-        ${rem ? `<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/${esc(String(rem.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}?text=${encodeURIComponent(rem.text)}">${esc(L('remind'))} · ${fmtNum(rem.step)}+</a>` : ''}</div></section>
-      <section class="card"><h3>${esc(L('bills'))}</h3><div class="tbl"><table class="ag-led"><tbody>${p.bills.map((b) =>
-        `<tr><td>${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td class="n">${fmtMoney(b.amount)}</td><td class="n ${b.days > 90 ? 'bad' : ''}">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table></div></section>
-      <section class="card"><h3>${esc(L('follow'))}</h3>
-        <div class="rp-row">${['call', 'visit', 'wa', 'promise'].map((k) => `<button class="${S.kind === W.en[k === 'wa' ? 'wa' : k] ? 'btn-main' : ''}" data-k="${esc(W.en[k])}">${esc(L(k))}</button>`).join('')}</div>
-        ${S.kind === 'Promise' ? `<div class="frow"><label>${esc(L('date'))}<input type="date" id="cd"></label><label>${esc(L('amount'))}<input type="number" inputmode="numeric" id="ca"></label></div>` : ''}
-        <button class="btn-main big" data-fsave>${esc(L('save'))}</button>
-        ${p.followups.map((f) => `<div class="ag-todo">${esc(fmtDate(String(f.at).slice(0, 10)))} · ${esc(f.kind)}${f.promise_amount ? ' · ' + fmtMoney(f.promise_amount) + ' · ' + esc(fmtDate(f.promise_date)) : ''} · ${esc(f.by_username || '')}</div>`).join('')}</section>`;
+    return head({ back: 'data-back', backText: L('back'), title: esc(fmtName(r.party || '')), extra: chip(r) })
+      + `<section class="sl-card"><div class="sl-sub">${esc(dots(fmtName(r.city || ''), r.agent ? `${L('agent')} ${r.agent}` : '', r.salesman ? `${L('salesman')} ${r.salesman}` : '', r.grade || '', r.next_step ? `${L('next')}: ${r.next_step}` : ''))}</div>
+        ${nums([{ label: L('total'), v: money(r.total) }, r.over90 ? { label: L('o90'), v: money(r.over90), bad: true } : null, { label: L('oldest'), v: `${fmtNum(r.oldest_days)}<small>${esc(L('days'))}</small>` },
+          { label: L('paid'), v: r.last_paid ? `${money(r.last_paid_amt)}<small>${esc(fmtDate(r.last_paid))}</small>` : esc(L('never')) }])}
+        <div class="sl-acts"><button class="sl-soft" data-pdf>${esc(L('pdf'))}</button>
+        ${rem ? `<a class="sl-soft" target="_blank" rel="noopener" href="https://wa.me/${esc(String(rem.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}?text=${encodeURIComponent(rem.text)}">${esc(L('remind'))} · ${fmtNum(rem.step)}+</a>` : ''}</div></section>
+      ${!p ? skel(2) : `<section class="sl-card"><h3><span>${esc(L('bills'))}</span><small>${fmtNum(p.bills.length)}</small></h3><div class="tbl"><table class="ag-led sl-tbl"><tbody>${p.bills.map((b) =>
+        `<tr><td class="m">${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td class="n">${fmtMoney(b.amount)}</td><td class="n ${b.days > 90 ? 'bad' : 'm'}">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table></div></section>
+      <section class="sl-card"><h3><span>${esc(L('follow'))}</span></h3>
+        <div class="sl-chips">${['call', 'visit', 'wa', 'promise'].map((k) => `<button class="chip${S.kind === W.en[k] ? ' on' : ''}" data-k="${esc(W.en[k])}">${esc(L(k))}</button>`).join('')}</div>
+        ${S.kind === 'Promise' ? `<div class="sl-form"><label>${esc(L('date'))}<input type="date" id="cd"></label><label>${esc(L('amount'))}<input type="number" inputmode="numeric" id="ca"></label></div>` : ''}
+        <div class="sl-acts" style="justify-content:flex-end"><button class="btn-main" data-fsave>${esc(L('save'))}</button></div>
+        ${p.followups.map((f) => `<div class="sl-li"><span>${esc(L(KIND[f.kind] || '') || f.kind)}${f.promise_amount ? ` · ${fmtMoney(f.promise_amount)} · ${esc(fmtDate(f.promise_date))}` : ''} <small>${esc(f.by_username || '')}</small></span><span class="n">${esc(fmtDate(String(f.at).slice(0, 10)))}</span></div>`).join('')}</section>`}`;
   };
   const draw = () => {
+    useLook();
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'colh' }) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${S.open ? partyHtml() : listHtml()}</main>`;
+      `<main class="rh-enter ag sl">${S.open ? partyHtml() : listHtml()}</main>`;
     setTitle('Collections', S.open ? 'Party' : 'List');
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);

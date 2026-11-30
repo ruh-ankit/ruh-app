@@ -4,6 +4,7 @@
 import { rpc } from '../../shared/auth.js';
 import { pick, t as w } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
+import { skel, empty, filterBox } from './look.js';
 import { save } from '../../shared/save.js';
 import { toast } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
@@ -56,11 +57,11 @@ const uses = (n) => (n === 1 ? `1 ${L('use1')}` : `${fmtNum(n)} ${L('useN')}`);
 function listScreen(d) {
   const l = names(d, S.kind, S.f, S.q);
   const kc = KINDS.map((k) => [k, d.filter((n) => n.kind === k).length]).filter(([, c]) => c);
-  return `<div class="chips">${kc.map(([k, c]) => `<button class="chip${S.kind === k ? ' on' : ''}" data-lk="${k}">${esc(L(k))} ${fmtNum(c)}</button>`).join('')}</div>
-    <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
-    <div class="chips">${[['all', L('all')], ['active', L('active')], ['inactive', L('inactive')], ['look', L('look')]].map(([k, n]) =>
-      `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>
-    ${howTo(esc(L('howLists')))}
+  return `<div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(L(k))} · ${fmtNum(c)}</option>`).join('')}</select>
+    <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}"></div>
+    <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['active', L('active')], ['inactive', L('inactive')], ['look', L('look')]].map(([k, n]) =>
+      `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
+    ${howTo(esc(L('howLists')))}</div>
     <div class="list" data-llist>${l.map((n) => { const s = state(n);
       return listCard({ title: `<b>${esc(fmtName(n.v))}</b>`,
         status: (s.t ? statusChip(`${L('test')} · ${L(s.t.a)}${s.t.to ? ' → ' + fmtName(s.t.to) : ''}`, 'amber') : (s.active ? '' : statusChip(L('inactive'), 'red'))),
@@ -69,11 +70,11 @@ function listScreen(d) {
           s.active ? { label: L('mkIn'), attr: `data-lset="Inactive" data-k="${esc(n.k)}"` } : { label: L('mkAct'), attr: `data-lset="Active" data-k="${esc(n.k)}"` },
           n.uses ? null : { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
           s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null]),
-        sub: esc(dots(uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '')) }); }).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+        sub: esc(dots(uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
 }
 function useScreen(n, u) {
-  const top = `<div class="row2"><button data-lback>← ${L('back')}</button><b style="align-self:center">${esc(fmtName(n.v))}</b></div>`;
-  if (!u) return `<section class="card">${top}<p class="muted">${L('loading')}</p></section>`;
+  const top = `<div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${esc(fmtName(n.v))}</b></div>`;
+  if (!u) return `<section class="card">${top}${skel(3)}</section>`;
   return `<section class="card" style="display:grid;gap:10px">${top}
     ${u.per.map((p) => `<div class="ag-todo"><b>${esc(p.app)}</b> · ${esc(dots(uses(p.n), p.where.split('.')[1].replace(/_/g, ' '), p.last ? fmtDate(p.last) : ''))}</div>`).join('') || `<p class="muted">${L('none')}</p>`}
     ${u.rows.length ? `<span class="label">${L('first30')}</span><div class="muted">${u.rows.map((r) => esc(`${r.id} · ${r.app} · ${fmtDate(r.at)}`)).join('<br>')}</div>` : ''}</section>`;
@@ -81,7 +82,7 @@ function useScreen(n, u) {
 function changeScreen(n, kind, d) {
   const others = d.filter((x) => x.kind === n.kind && x.k !== n.k && state(x).active);
   return `<section class="card" data-lform style="display:grid;gap:12px">
-    <div class="row2"><button data-lback>← ${L('back')}</button><b style="align-self:center">${esc(fmtName(n.v))}</b></div>
+    <div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${esc(fmtName(n.v))}</b></div>
     ${kind === 'rename' ? `<label style="display:grid;gap:4px"><span class="label">${L('newName')}</span><input name="to" value="${esc(n.v)}" autocomplete="off"></label>`
     : `<label style="display:grid;gap:4px"><span class="label">${L('into')}</span><select name="to"><option value="">—</option>${others.map((x) => `<option value="${esc(x.v)}">${esc(fmtName(x.v))}</option>`).join('')}</select></label>`}
     <p><b>${fmtNum(n.uses)}</b> ${L('willChange')}</p>
@@ -91,7 +92,7 @@ function changeScreen(n, kind, d) {
 export const listsBusy = () => !!(S.screen && S.screen.kind !== 'use');
 export async function loadLists() { S.d = await rpc('ruh_ml_lists'); return S.d; }
 export function listsView() {
-  if (!S.d) return `<p class="muted">${L('loading')}</p>`;
+  if (!S.d) return skel();
   const sc = S.screen, n = sc && S.d.find((x) => x.kind === S.kind && x.k === sc.k);
   if (sc && n) return sc.kind === 'use' ? useScreen(n, sc.u) : changeScreen(n, sc.kind, S.d);
   return listScreen(S.d);
@@ -100,6 +101,7 @@ export function wireLists(root, redraw) {
   if (!S.d) { loadLists().then(redraw).catch(() => {}); return; }
   const find = (k) => S.d.find((x) => x.kind === S.kind && x.k === k);
   root.querySelectorAll('[data-lk]').forEach((b) => b.onclick = () => { S.kind = b.dataset.lk; redraw(); });
+  const lk = root.querySelector('#lk'); if (lk) lk.onchange = () => { S.kind = lk.value; redraw(); };
   root.querySelectorAll('[data-lf]').forEach((b) => b.onclick = () => { S.f = b.dataset.lf; redraw(); });
   const q = root.querySelector('#lq');
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = listScreen(S.d); root.querySelector('[data-llist]').replaceWith(tmp.querySelector('[data-llist]')); };

@@ -5,6 +5,7 @@
 import { rpc } from '../../shared/auth.js';
 import { pick, lang, t as w } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
+import { skel, empty, seg } from './look.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
@@ -67,7 +68,7 @@ function readPeople(m) {
   return `${howTo(esc(L('changeIn')))}<div class="list">${m.people.map((p) => listCard({ title: `<b>${esc(fmtName(p.n))}</b>`,
     status: (p.active ? '' : statusChip(L('off'), 'red')) + statusChip(p.level || ''),
     sub: esc(dots(p.dept || '', p.job || '', p.heads.length ? `${L('heads')}: ${p.heads.join(', ')}` : '')),
-    extra: p.apps ? `<div class="lc-2 muted">${esc(Object.entries(p.apps).map(([a, l]) => `${a}: ${l}`).join(' · '))}</div>` : '' })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+    extra: p.apps ? `<div class="lc-2 muted">${esc(Object.entries(p.apps).map(([a, l]) => `${a}: ${l}`).join(' · '))}</div>` : '' })).join('')}</div>${m.people.length ? '' : empty(L('none'))}`;
 }
 function teamView(m) {
   const by = {}; m.positions.forEach((x) => (by[x.dept || '—'] = by[x.dept || '—'] || []).push(x));
@@ -79,22 +80,20 @@ function roleView(m) {
   const by = {}; m.role.forEach((r) => (by[r.kind || 'SOP'] = by[r.kind || 'SOP'] || []).push(r));
   return Object.keys(by).map((k) => `<section class="card"><h3 class="keepcase">${esc(L(k) || k)}</h3>${by[k].map((r) =>
     `<div class="ag-todo">${esc(itemText(r))}<div class="muted">${esc(dots(r.dept || '', r.staff_name || (r.staff ? fmtName(r.staff) : ''), r.when || '', r.target ? `${L('target')} ${r.target}` : ''))}</div></div>`).join('')}</section>`).join('')
-    || `<p class="muted">${L('none')}</p>`;
+    || empty(L('none'));
 }
 
 // ---------- Super Admin: list + editor ----------
 function superList(d) {
   const list = peopleList(d.people, P.q, P.arch);
-  return `<div class="row2"><input id="pq" type="search" placeholder="${L('search')}" value="${esc(P.q)}"><button class="btn-main" data-padd>+ ${L('add')}</button></div>
-    <div class="chips"><button class="chip${P.arch ? ' on' : ''}" data-parch>${L('showArch')}</button></div>
-    ${howTo(esc(L('howPeople')))}
+  return `<div class="ml-bar"><input id="pq" type="search" placeholder="${L('search')}" value="${esc(P.q)}"><button class="chip${P.arch ? ' on' : ''}" data-parch>${L('showArch')}</button>${howTo(esc(L('howPeople')))}<button class="btn-main" data-padd>+ ${L('add')}</button></div>
     <div class="list" data-plist>${list.map((p) => listCard({ title: `<b>${esc(fmtName(p.n || p.u))}</b>`,
       status: (p.isTest ? statusChip(L('test'), 'amber') : '') + (p.active ? '' : statusChip(L('off'), 'red')) + (p.archived ? statusChip(L('arch'), 'red') : '') + statusChip(p.level || ''),
       main: `<button class="btn-main" data-pedit="${esc(p.u)}">${L('edit')}</button>`,
       menu: menu('pp:' + p.u, [{ label: L('reset'), attr: `data-pact="reset" data-u="${esc(p.u)}"` }, { label: L('own'), attr: `data-pact="own" data-u="${esc(p.u)}"` },
         p.active ? { label: L('swOff'), attr: `data-pact="off" data-u="${esc(p.u)}"`, bad: true } : { label: L('swOn'), attr: `data-pact="on" data-u="${esc(p.u)}"` },
         p.archived ? { label: L('restore'), attr: `data-pact="restore" data-u="${esc(p.u)}"` } : { label: L('archive'), attr: `data-pact="archive" data-u="${esc(p.u)}"`, bad: true }]),
-      sub: esc(dots(p.u, p.dept || '', p.last ? `${L('last')} ${fmtDate(p.last)}` : '', p.note || '')) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+      sub: esc(dots(p.u, p.dept || '', p.last ? `${L('last')} ${fmtDate(p.last)}` : '', p.note || '')) })).join('') || empty(L('none'))}</div>`;
 }
 const chipSet = (name, all, on, label = (x) => x) => `<div class="chips" data-set="${name}">${all.map((x) =>
   `<button type="button" class="chip${on.includes(x) ? ' on' : ''}" data-v="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(label(x))}</button>`).join('')}</div>`;
@@ -105,7 +104,7 @@ function editor(d) {
     : shown(d.people.find((x) => x.u === P.edit) || {});
   const apps = [...new Set([...(d.apps || []), ...Object.keys(p.apps || {})])].sort();
   return `<section class="card" data-ped style="display:grid;gap:12px">
-    <div class="row2"><button data-pback>← ${L('back')}</button><b style="align-self:center">${esc(p.new ? L('add') : fmtName(p.n || p.u))}</b></div>
+    <div class="ml-head"><button data-pback aria-label="${L('back')}">←</button><b>${esc(p.new ? L('add') : fmtName(p.n || p.u))}</b></div>
     ${field(L('name'), `<input name="name" value="${esc(p.n || '')}" autocomplete="off">`)}
     ${field(L('user'), `<input name="u" value="${esc(p.u)}" autocomplete="off" ${p.new ? '' : 'readonly'}>`)}
     ${field(L('level'), `<select name="level">${opt(d.levels || [], p.level)}</select>`)}
@@ -132,9 +131,9 @@ function readForm(root, isNew) {
 export function peopleView(m, isSuper) {
   if (isSuper && P.d && P.edit) return editor(P.d);
   const tabs = [['role', L('role')], ['people', L('people')], ['team', L('team')]];
-  const chips = `<div class="chips">${tabs.map(([k, n]) => `<button class="chip${P.who === k ? ' on' : ''}" data-who="${k}">${esc(n)}</button>`).join('')}</div>`;
-  if (P.who === 'people' && isSuper) return chips + (P.d ? superList(P.d) : `<p class="muted">${L('loading')}</p>`);
-  if (!m) return chips + `<p class="muted">${L('loading')}</p>`;
+  const chips = seg('who', tabs, P.who);
+  if (P.who === 'people' && isSuper) return chips + (P.d ? superList(P.d) : skel());
+  if (!m) return chips + skel();
   return chips + { role: roleView, people: readPeople, team: teamView }[P.who](m);
 }
 export async function loadPeople() { P.d = await rpc('ruh_ml_people'); return P.d; }

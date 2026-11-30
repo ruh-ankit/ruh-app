@@ -7,7 +7,7 @@ import { viewReal } from '../../shared/config.js';
 import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, stats, menu } from '../../shared/clean.js';
-import { navHtml } from '../../shared/dash.js';
+import { navHtml, icon } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
 import { toast, printPaper, sure } from '../../shared/ui.js';
@@ -24,7 +24,7 @@ const W = {
     search: 'Search', test: 'TEST', dueBy: 'Due by', more: 'Rates & salary', rates: 'Rates', salary: 'Salary', stage: 'Stage', design: 'Design (blank = all)', rate: 'Rate ₹',
     staff: 'Staff', name: 'Name', monthly: 'Monthly salary ₹', month: 'Month', dPresent: 'Days present', extra: 'Extra ₹', ded: 'Deduction ₹', advCut: 'Advance cut ₹', net: 'Net', markPaid: 'Paid', addStaff: 'Add staff', h1: 'Tap the box, pick the files. The app finds the report and month.',
     h2: 'During the test, also upload the real file in the Google Accounts app.', coll: 'Collection', months: 'Monthly', o90: 'Over 90 days', oldest: 'Oldest bill',
-    lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills', photo: '📷 Bill photo', photoOn: '✓ Photo added', print: 'Print', bills2: 'Bills to pay', ready: 'Ready to pay',
+    lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills', photo: 'Bill photo', photoOn: 'Photo added', print: 'Print', bills2: 'Bills to pay', ready: 'Ready to pay',
     paidOn: 'Paid', markPay: 'Mark paid', ref: 'Ref. no.', vdocs: 'Vendor invoices', supplier: 'Supplier', slip: 'Slip', karSlip: 'Karigar pay',
     salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
   hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड',
@@ -35,7 +35,7 @@ const W = {
     search: 'खोजें', test: 'TEST', dueBy: 'आख़िरी तारीख', more: 'रेट और वेतन', rates: 'रेट', salary: 'वेतन', stage: 'स्टेज', design: 'डिज़ाइन (खाली = सभी)', rate: 'रेट ₹',
     staff: 'स्टाफ़', name: 'नाम', monthly: 'मासिक वेतन ₹', month: 'महीना', dPresent: 'हाज़िर दिन', extra: 'अतिरिक्त ₹', ded: 'कटौती ₹', advCut: 'एडवांस कटौती ₹', net: 'कुल', markPaid: 'दिया', addStaff: 'स्टाफ़ जोड़ें', h1: 'डिब्बा छुएँ, फ़ाइलें चुनें। ऐप रिपोर्ट और महीना पहचानता है।',
     h2: 'टेस्ट के दौरान असली फ़ाइल Google अकाउंट्स ऐप में भी डालें।', coll: 'वसूली', months: 'महीनेवार', o90: '90 दिन से ऊपर', oldest: 'सबसे पुराना बिल',
-    lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल', photo: '📷 बिल फोटो', photoOn: '✓ फोटो लगी', print: 'प्रिंट', bills2: 'देने वाले बिल', ready: 'देने को तैयार',
+    lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल', photo: 'बिल फोटो', photoOn: 'फोटो लगी', print: 'प्रिंट', bills2: 'देने वाले बिल', ready: 'देने को तैयार',
     paidOn: 'दिया', markPay: 'दिया लिखें', ref: 'रेफ़ नं.', vdocs: 'वेंडर बिल', supplier: 'सप्लायर', slip: 'पर्ची', karSlip: 'कारीगर भुगतान',
     salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
   bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড',
@@ -46,7 +46,7 @@ const W = {
     search: 'খুঁজুন', test: 'TEST', dueBy: 'শেষ তারিখ', more: 'রেট ও বেতন', rates: 'রেট', salary: 'বেতন', stage: 'ধাপ', design: 'ডিজাইন (খালি = সব)', rate: 'রেট ₹',
     staff: 'স্টাফ', name: 'নাম', monthly: 'মাসিক বেতন ₹', month: 'মাস', dPresent: 'হাজির দিন', extra: 'অতিরিক্ত ₹', ded: 'কাটা ₹', advCut: 'অ্যাডভান্স কাটা ₹', net: 'মোট', markPaid: 'দেওয়া', addStaff: 'স্টাফ যোগ', h1: 'বাক্সে চাপুন, ফাইল বাছুন। অ্যাপ রিপোর্ট আর মাস চিনে নেয়।',
     h2: 'টেস্টের সময় আসল ফাইল Google অ্যাকাউন্টস অ্যাপেও দিন।', coll: 'আদায়', months: 'মাসওয়ারি', o90: '৯০ দিনের বেশি', oldest: 'সবচেয়ে পুরনো বিল',
-    lastPay: 'শেষ পেমেন্ট', noPay: 'পেমেন্ট নেই', parties: 'পার্টি', sales: 'বিক্রি', ret: 'ফেরত', got: 'পাওয়া', paidOut: 'দেওয়া', asOn: 'তারিখ', vouchers: 'বিল', photo: '📷 বিলের ছবি', photoOn: '✓ ছবি দেওয়া', print: 'প্রিন্ট', bills2: 'দেওয়ার বিল', ready: 'দেওয়ার জন্য তৈরি',
+    lastPay: 'শেষ পেমেন্ট', noPay: 'পেমেন্ট নেই', parties: 'পার্টি', sales: 'বিক্রি', ret: 'ফেরত', got: 'পাওয়া', paidOut: 'দেওয়া', asOn: 'তারিখ', vouchers: 'বিল', photo: 'বিলের ছবি', photoOn: 'ছবি দেওয়া', print: 'প্রিন্ট', bills2: 'দেওয়ার বিল', ready: 'দেওয়ার জন্য তৈরি',
     paidOn: 'দেওয়া', markPay: 'দেওয়া লিখুন', ref: 'রেফ নং', vdocs: 'ভেন্ডর বিল', supplier: 'সাপ্লায়ার', slip: 'স্লিপ', karSlip: 'কারিগর পেমেন্ট',
     salSlip: 'বেতন স্লিপ', expSlip: 'খরচ', sign: 'সই', diff: 'পার্থক্য', view: 'দেখুন', replace: 'পুরনো ফাইল বদলাবেন?', sending: 'আপলোড হচ্ছে', failed: 'আপলোড হয়নি', open: 'খুলুন', noRates: 'এখনও কোনো রেট নেই', addRates: 'রেট দিন', err: 'সেভ হয়নি, আবার করুন।', needPhoto: 'বিলের ছবি দিন', dDays: 'দিন', dExtra: 'অতিরিক্ত ₹', dDed: 'কাটা ₹', dAdv: 'অ্যাডভান্স ₹' },
 };
@@ -114,7 +114,49 @@ export async function expandFiles(list) {
   return out;
 }
 
+// Look (L4, 1 Dec 2026, Ruh Look Spec): screen only — one title row per tab with its one main button (top-right on PC,
+// floating bottom-right on phone), underline sub-tabs (never two rows of pills), name + one grey line + one chip,
+// amounts on the right, line icons, light skeletons while loading, one short line when empty. No data or save changes.
+const IP = { up: 'M12 16V4M7 9l5-5 5 5M4 20h16', back: 'M15 6l-6 6 6 6', pin: 'M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' };
+const ic = (k, s = 18) => (IP[k] ? `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[k]}"/></svg>` : icon(k, s));
+const CSS = `.acc{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:var(--gap);min-width:0}
+.acc-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;flex-wrap:wrap}
+.acc-hd h2{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
+.acc-r{display:flex;gap:8px;align-items:center}
+.acc-main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.acc-sec{font-size:15px;font-weight:600;margin-top:4px}
+.acc-form{display:grid;gap:12px}
+.acc-form>label,.acc-lbl{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.acc .frow label{font-size:13px;color:var(--mute)}
+.acc .dtabs button{font-size:14px;min-height:42px;padding:0 14px}
+.acc-amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.acc .lc-1{flex-wrap:wrap;row-gap:6px}.acc .lc-1>b:first-child,.acc .lc-1>.lc-t{flex:1 1 150px;min-width:0;overflow-wrap:break-word}
+.acc .dtabs button,.acc .dtabs button:hover{background:transparent}
+.acc-sm{min-height:34px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;flex:none;background:#fff;box-shadow:inset 0 0 0 1px var(--sand)}
+.acc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.acc-row:last-child{border-bottom:0}
+.acc-row>div{flex:1;min-width:0}.acc-row b{display:block;overflow-wrap:anywhere;font-weight:500}.acc-row small{display:block;color:var(--mute);font-size:13px}
+.acc-row select{max-width:52%;flex:none}
+.acc-back{width:40px;min-height:40px;padding:0;border-radius:12px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;flex:none}
+.acc-sk{height:58px;border-radius:12px;background:linear-gradient(90deg,#F3EDE6 25%,#FAF6F0 50%,#F3EDE6 75%);background-size:200% 100%;animation:acc-sk 1.2s infinite}
+@keyframes acc-sk{to{background-position:-200% 0}}
+.acc-empty{text-align:center;color:var(--mute);padding:28px 16px;display:grid;gap:12px;justify-items:center}
+.acc-ph{display:inline-flex;align-items:center;gap:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--sand)}.acc-ph.on{color:var(--green)}
+.acc-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acc-g4 label{display:grid;gap:2px;font-size:13px;color:var(--mute);min-width:0}
+.acc-g4 input{min-height:38px;padding:0 10px;min-width:0}
+.acc .lc .chips{margin-top:4px}
+.acc .howto>summary{gap:6px}
+.acc-help img{max-width:100%;border-radius:8px}
+.acc-add>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px}.acc-add>summary::-webkit-details-marker{display:none}
+.acc-add[open]>summary{margin-bottom:8px}
+.acc-sp{display:none}
+@media (max-width:899px){.acc-hd .acc-main{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 8px 24px rgba(107,30,46,.28)}.acc-sp{display:block;height:60px}}
+@media (max-width:640px){.acc-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-row select{max-width:58%}}`;
+function lookCss() { if (typeof document === 'undefined' || document.getElementById('acc-look')) return;
+  const st = document.createElement('style'); st.id = 'acc-look'; st.textContent = CSS; document.head.appendChild(st); }
+
 export function openAccounts(root, goHome, me) {
+  lookCss();
   const S = { d: LS.json('ruh.acc'), tab: 'check', files: [], kar: null, led: null, side: 'Debtor', party: null, pdata: null, q: '', show: '', late: false };
   const D0 = () => S.d || { me: {}, reports: [], expenses: [], lists: { type: [], paid_by: [] } };
   /** Real-only view (shell switch): TEST rows are left out everywhere — uploads, expenses, rates, staff, salary, bills, vendor files */
@@ -127,128 +169,135 @@ export function openAccounts(root, goHome, me) {
   const state = (r) => { const d = D(); const last = r.test_last || r.last; const at = last && String(last.at).slice(0, 10);
     const thisMonth = at && at >= d.today.slice(0, 8) + '01';
     return thisMonth ? 'done' : (d.today > d.due && (r.freq || 'Monthly') === 'Monthly') ? 'late' : 'wait'; };
+  // look helpers (screen only)
+  const head = (title, right = '', back = '') => `<div class="acc-hd"><h2>${back ? `<button class="acc-back" ${back} aria-label="${esc(L('back'))}">${ic('back', 20)}</button>` : ''}<span>${title}</span></h2>${right ? `<div class="acc-r">${right}</div>` : ''}</div>`;
+  const SK = '<div class="acc-sk"></div>'.repeat(3);
+  const EMPTY = (btn = '') => `<div class="card acc-empty"><span>${esc(L('none'))}</span>${btn}</div>`;
+  const subTabs = (list, cur, attr) => `<div class="dtabs" role="tablist">${list.map(([k, w]) => `<button class="${cur === k ? 'on' : ''}" ${attr}="${k}" role="tab" aria-selected="${cur === k}">${esc(L(w))}</button>`).join('')}</div>`;
+  const amt = (v) => `<span class="acc-amt">${M(v)}</span>`;
   const checkHtml = () => {
     const d = D(); const rs = d.reports.filter((r) => !S.late || state(r) === 'late'); const n = d.reports.filter((r) => state(r) === 'done').length;
-    return `${stats([{ label: L('uploaded'), q: ofTxt(n, d.reports.length) }, { label: L('late'), q: d.reports.filter((r) => state(r) === 'late').length, tone: 'bad', go: 'late' },
+    return `${head(esc(L('check')), d.me.can_add ? `<label class="btn btn-main acc-main"${S.files.length ? ' hidden' : ''}>${ic('up', 20)}<span>${esc(L('upAll'))}</span>
+        <input id="af" type="file" multiple accept=".xls,.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.zip" style="display:none"></label>` : '')}
+      ${stats([{ label: L('uploaded'), q: ofTxt(n, d.reports.length) }, { label: L('late'), q: d.reports.filter((r) => state(r) === 'late').length, tone: 'bad', go: 'late' },
         { label: L('dueBy'), q: fmtDate(d.due) }])}
-      ${d.me.can_add ? `<label class="card" style="display:block;text-align:center;padding:22px;border:2px dashed var(--line,#d9c9b8);cursor:pointer"><b>⇪ ${esc(L('upAll'))}</b>
-        <input id="af" type="file" multiple accept=".xls,.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.zip" style="display:none"></label>` : ''}
-      ${S.bad && S.bad.length ? `<section class="card"><b class="bad">${esc(L('failed'))}</b>${S.bad.map((x) => `<div class="bad">${esc(x)}</div>`).join('')}</section>` : ''}
-      ${S.files.length ? `<section class="card">${S.files.map((f, i) => `<div class="ag-todo">${esc(f.name)} → <select data-fr="${i}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
-        `<option value="${esc(r.id)}"${f.rid === r.id ? ' selected' : ''}>${esc(r.report)}</option>`).join('')}</select> · ${esc(fmtMonth(f.period, 'year'))} ${f.rid ? '✓' : `<b class="bad">${esc(L('which'))}</b>`}</div>`).join('')}
+      ${S.bad && S.bad.length ? `<section class="card"><b class="bad">${esc(L('failed'))}</b>${S.bad.map((x) => `<div class="acc-row"><div><small class="bad">${esc(x)}</small></div></div>`).join('')}</section>` : ''}
+      ${S.files.length ? `<section class="card acc-form"><div class="acc-sec">${esc(L('upAll'))}</div><div>${S.files.map((f, i) => `<div class="acc-row"><div><b>${esc(f.name)}</b>
+        <small>${esc(fmtMonth(f.period, 'year'))}${f.rid ? '' : ` · <span class="bad">${esc(L('which'))}</span>`}</small></div><select data-fr="${i}" aria-label="${esc(L('which'))}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
+        `<option value="${esc(r.id)}"${f.rid === r.id ? ' selected' : ''}>${esc(r.report)}</option>`).join('')}</select></div>`).join('')}</div>
         <button class="btn-main big" data-fsave ${S.files.some((f) => !f.rid) ? 'disabled' : ''}>${esc(L('saveAll'))}</button>${howTo(esc(L('h2')))}</section>` : ''}
-      ${rs.map((r) => { const st = state(r); const last = r.test_last || r.last;
-        return listCard({ title: `<b>${esc(r.report)}</b>`, status: statusChip(L(st), st === 'done' ? 'green' : st === 'late' ? 'red' : 'amber') + (r.test_last ? statusChip(L('test'), 'amber') : ''),
-          main: (r.last && r.last.path) || (r.test_last && r.test_last.path) ? `<button data-fopen="${esc((r.last && r.last.path) || r.test_last.path)}">${esc(L('open'))}</button>` : '',
+      ${rs.map((r) => { const st = state(r); const last = r.test_last || r.last; const path = (r.last && r.last.path) || (r.test_last && r.test_last.path);
+        const where = byLang(r, 'where'), steps = r.steps ? byLang(r, 'steps').split('\n').filter(Boolean) : [], pics = String(r.pics || '').split('\n').filter(Boolean);
+        return listCard({ title: `<b>${esc(r.report)}</b>`, status: (r.test_last ? statusChip(L('test'), 'amber') : '') + statusChip(L(st), st === 'done' ? 'green' : st === 'late' ? 'red' : 'amber'),
+          main: path ? `<button class="acc-sm" data-fopen="${esc(path)}">${ic('eye', 16)}${esc(L('open'))}</button>` : '',
           sub: dots(last ? esc(dots(last.file, fmtDate(String(last.at).slice(0, 10)))) : '', r.last && r.last.rows != null ? `${esc(L('read'))} · ${fmtNum(r.last.rows)} ${esc(L('rows'))}` : ''),
-          extra: `<details class="howto"><summary>📍 ${esc(L('where'))}</summary><div class="help">${esc(byLang(r, 'where')) || '—'}</div></details>
-            ${r.steps ? `<details class="howto"><summary>👁 ${esc(L('show'))}</summary><div class="help">${byLang(r, 'steps').split('\n').filter(Boolean).map((s, i) => {
-              const pic = String(r.pics || '').split('\n').filter(Boolean)[i];
-              return `<p><b>${i + 1}.</b> ${esc(s)}</p>${pic ? `<img src="https://lh3.googleusercontent.com/d/${esc(pic)}=w800" alt="" loading="lazy" style="max-width:100%;border-radius:8px">` : ''}`; }).join('')}</div></details>` : ''}` }); }).join('')}
-      ${howTo(esc(L('h1')))}`;
+          extra: where || steps.length ? `<details class="howto"><summary>${ic('pin', 16)} ${esc(L('where'))}</summary><div class="help acc-help">${where ? `<p>${esc(where)}</p>` : ''}${steps.map((s, i) =>
+            `<p><b>${i + 1}.</b> ${esc(s)}</p>${pics[i] ? `<img src="https://lh3.googleusercontent.com/d/${esc(pics[i])}=w800" alt="" loading="lazy">` : ''}`).join('')}</div></details>` : '' }); }).join('') || EMPTY()}
+      ${howTo(esc(L('h1')))}<div class="acc-sp"></div>`;
   };
   const expHtml = () => {
     const d = D();
-    return `${d.me.can_add ? `<section class="card"><h3>${esc(L('add'))}</h3>
+    return `${head(esc(L('exp')))}${d.me.can_add ? `<section class="card acc-form"><div class="acc-sec">${esc(L('add'))}</div>
       <div class="frow"><label>${esc(L('date'))}<input id="ed" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label><label>${esc(L('amount'))}<input id="ea" type="number" inputmode="decimal" min="0"></label></div>
-      <label>${esc(L('type'))}</label><div class="rp-row">${d.lists.type.map((x) => `<button class="chip${S.etype === x ? ' on' : ''}" data-et="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-      <label>${esc(L('paidBy'))}</label><div class="rp-row">${d.lists.paid_by.map((x) => `<button class="chip${S.eby === x ? ' on' : ''}" data-eb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <div class="acc-lbl">${esc(L('type'))}<div class="chips">${d.lists.type.map((x) => `<button class="chip${S.etype === x ? ' on' : ''}" data-et="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+      <div class="acc-lbl">${esc(L('paidBy'))}<div class="chips">${d.lists.paid_by.map((x) => `<button class="chip${S.eby === x ? ' on' : ''}" data-eb="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
       <div class="frow"><label>${esc(L('paidTo'))}<input id="eto" maxlength="80"></label><label>${esc(L('bill'))}<input id="ebill" maxlength="40"></label></div>
       <label>${esc(L('note'))}<input id="enote" maxlength="200"></label>
-      <div class="rp-row"><button class="big${S.ephoto ? ' on' : ''}" data-ephoto>${esc(S.ephoto ? L('photoOn') : L('photo'))}</button>${S.ephoto ? `<img src="${S.ephoto}" alt="" data-eview style="height:56px;border-radius:6px">` : ''}</div>
+      <div class="chips" style="align-items:center"><button class="acc-ph${S.ephoto ? ' on' : ''}" data-ephoto>${icon(S.ephoto ? 'check' : 'camera', 18)}${esc(S.ephoto ? L('photoOn') : L('photo'))}</button>${S.ephoto ? `<img src="${S.ephoto}" alt="" data-eview style="height:48px;border-radius:8px;cursor:pointer">` : ''}</div>
       <button class="btn-main big" data-esave>${esc(L('save'))}</button></section>` : ''}
-      ${d.expenses.map((e) => listCard({ title: `<b>${M(e.amount)}</b> · ${esc(e.type || '')}`, status: e.test ? statusChip(L('test'), 'amber') : '',
-        main: e.photo ? `<button data-ph="${esc(e.id)}" aria-label="${esc(L('view'))}">📷</button>` : '',
+      ${d.expenses.map((e) => listCard({ title: `<b>${esc(e.type || L('exp'))}</b>`, status: (e.test ? statusChip(L('test'), 'amber') : '') + amt(e.amount),
+        main: e.photo ? `<button class="acc-sm" data-ph="${esc(e.id)}" aria-label="${esc(L('view'))}">${icon('camera', 16)}</button>` : '',
         menu: menu('e' + e.id, [{ label: L('print'), attr: `data-eprint="${esc(e.id)}"` }]),
-        sub: esc(dots(fmtDate(e.date), e.by, e.to, e.bill, e.note)) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
+        sub: esc(dots(fmtDate(e.date), e.by, e.to, e.bill, e.note)) })).join('') || EMPTY()}`;
   };
   const karHtml = () => {
-    const k = S.kar; if (!k) return '<div class="card muted">…</div>'; const r = D().me.rates;
+    const k = S.kar; if (!k) return head(esc(L('kar'))) + SK; const r = D().me.rates;
     const none = k.length > 0 && k.every((x) => !x.earned);   // no rate anywhere yet: one notice, not a chip on every karigar
-    return `${none && r ? `<section class="card"><b class="bad">${esc(L('noRates'))}</b> <button class="btn-main" data-tab="more">${esc(L('addRates'))}</button></section>` : ''}
-      ${k.map((x) => listCard({ title: `<b>${esc(fmtName(x.k))}</b>`, status: x.no_rate && !none ? statusChip(`${fmtNum(x.no_rate)} · ${L('noRate')}`, 'amber') : '',
+    return `${head(esc(L('kar')))}${none && r ? `<section class="card acc-hd"><b class="bad">${esc(L('noRates'))}</b><button class="btn-main" data-tab="more">${esc(L('addRates'))}</button></section>` : ''}
+      ${k.map((x) => listCard({ title: `<b>${esc(fmtName(x.k))}</b>`, status: (x.no_rate && !none ? statusChip(`${fmtNum(x.no_rate)} · ${L('noRate')}`, 'amber') : '') + (r ? amt(x.balance) : ''),
         sub: dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, r ? `${esc(L('earned'))} ${M(x.earned || 0)}` : '', r ? `${esc(L('paid'))} ${M(x.paid)}` : '', r && x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : '',
-          r ? `<b>${esc(L('bal'))} ${M(x.balance)}</b>` : ''),
-        main: r ? `<button data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '', menu: r ? menu('k' + x.k, [{ label: L('print'), attr: `data-kprint="${esc(x.k)}"` }]) : '',
-        extra: S.kpay === x.k ? kform() : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
+          r ? `${esc(L('bal'))} ${M(x.balance)}` : ''),
+        main: r ? `<button class="acc-sm" data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '', menu: r ? menu('k' + x.k, [{ label: L('print'), attr: `data-kprint="${esc(x.k)}"` }]) : '',
+        extra: S.kpay === x.k ? kform() : '' })).join('') || EMPTY()}`;
   };
-  const kform = () => `<section class="card" id="kform"><h3>${esc(fmtName(S.kpay))}</h3><div class="rp-row">${['Payment', 'Advance', 'Old due'].map((x) => `<button class="chip${S.kkind === x ? ' on' : ''}" data-kk="${x}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[x]))}</button>`).join('')}</div>
-        <label>${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></section>`;
+  const kform = () => `<div class="acc-form" id="kform" style="border-top:1px solid var(--line);padding-top:12px"><div class="chips">${['Payment', 'Advance', 'Old due'].map((x) => `<button class="chip${S.kkind === x ? ' on' : ''}" data-kk="${x}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[x]))}</button>`).join('')}</div>
+        <label class="acc-lbl">${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></div>`;
   const moreHtml = () => {
-    const m = realMore(S.more); if (!m) return '<div class="card muted">…</div>';
+    const m = realMore(S.more); if (!m) return head(esc(L('more'))) + SK;
     const sub = S.msub || 'rates';
-    const chips = `<div class="rp-row">${['rates', 'salary'].map((k) => `<button class="chip${sub === k ? ' on' : ''}" data-msub="${k}">${esc(L(k))}</button>`).join('')}</div>`;
-    if (sub === 'rates') return `${chips}<section class="card"><h3>${esc(L('rates'))}</h3>
+    const tabsHtml = subTabs([['rates', 'rates'], ['salary', 'salary']], sub, 'data-msub');
+    if (sub === 'rates') return `${head(esc(L('more')))}${tabsHtml}<section class="card acc-form"><div class="acc-sec">${esc(L('addRates'))}</div>
       <label>${esc(L('stage'))}<select id="rs">${m.stages.map((x) => `<option value="${esc(x)}">${esc(fmtName(x))}</option>`).join('')}</select></label>
       <div class="frow"><label>${esc(L('design'))}<input id="rd" inputmode="numeric" maxlength="10"></label><label>${esc(L('rate'))}<input id="rr" type="number" inputmode="decimal" min="0"></label></div>
       <button class="btn-main big" data-rsave>${esc(L('save'))}</button></section>
-      ${m.rates.map((r) => listCard({ title: `<b>${esc(fmtName(r.stage))}</b> · ${esc(r.design || 'All')}`, status: r.test ? statusChip(L('test'), 'amber') : '', sub: M(r.rate) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
+      ${m.rates.map((r) => listCard({ title: `<b>${esc(fmtName(r.stage))}</b>`, status: (r.test ? statusChip(L('test'), 'amber') : '') + amt(r.rate), sub: esc(r.design || 'All') })).join('') || EMPTY()}`;
     const month = S.month || D().period;
-    return `${chips}<label>${esc(L('month'))}<input id="sm" type="month" value="${esc(month)}"></label>
+    return `${head(esc(L('more')), `<label class="acc-lbl" style="display:flex;align-items:center;gap:8px">${esc(L('month'))}<input id="sm" type="month" value="${esc(month)}" style="width:auto"></label>`)}${tabsHtml}
       ${m.staff.map((st) => { const row = m.salary.find((x) => x.staff === st.id && x.month === month);
-        return listCard({ title: `<b>${esc(fmtName(st.name))}</b>`, status: (st.test ? statusChip(L('test'), 'amber') : '') + (row && row.paid ? statusChip(L('markPaid'), 'green') : ''),
-          sub: dots(M(st.salary), row ? `${esc(L('net'))} <b>${M(row.net)}</b>` : ''),
-          extra: `<div class="frow"><label>${esc(L('dDays'))}<input data-sd="${esc(st.id)}" type="number" inputmode="numeric" min="0" max="31" placeholder="${esc(L('dPresent'))}" value="${row ? row.days : ''}"></label>
-            <label>${esc(L('dExtra'))}<input data-se="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('extra'))}" value="${row && row.extra ? row.extra : ''}"></label>
-            <label>${esc(L('dDed'))}<input data-sx="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('ded'))}" value="${row && row.ded ? row.ded : ''}"></label>
-            <label>${esc(L('dAdv'))}<input data-sa="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('advCut'))}" value="${row && row.adv ? row.adv : ''}"></label></div>
-            <div class="rp-row"><button class="btn-main" data-ssave="${esc(st.id)}" data-sn="${esc(st.name)}">${esc(L('save'))}</button>${row && !row.paid ? `<button data-spaid="${esc(row.id)}">${esc(L('markPaid'))}</button>` : ''}${row ? `<button data-sprint="${esc(st.id)}">${esc(L('print'))}</button>` : ''}</div>` }); }).join('')}
-      <section class="card"><h3>${esc(L('addStaff'))}</h3><div class="frow"><input id="tn" placeholder="${esc(L('name'))}" maxlength="60"><input id="ts" type="number" inputmode="numeric" placeholder="${esc(L('monthly'))}"></div>
-        <button data-tadd>${esc(L('addStaff'))}</button></section>`;
+        return listCard({ title: `<b>${esc(fmtName(st.name))}</b>`, status: (st.test ? statusChip(L('test'), 'amber') : '') + (row && row.paid ? statusChip(L('markPaid'), 'green') : '') + (row ? amt(row.net) : ''),
+          menu: row ? menu('s' + st.id, [!row.paid ? { label: L('markPaid'), attr: `data-spaid="${esc(row.id)}"` } : null, { label: L('print'), attr: `data-sprint="${esc(st.id)}"` }]) : '',
+          sub: dots(`${esc(L('monthly'))} ${M(st.salary)}`, row ? `${esc(L('net'))} ${M(row.net)}` : ''),
+          extra: `<div class="acc-g4"><label>${esc(L('dDays'))}<input data-sd="${esc(st.id)}" type="number" inputmode="numeric" min="0" max="31" placeholder="${esc(L('dPresent'))}" value="${row ? row.days : ''}"></label>
+            <label>${esc(L('dExtra'))}<input data-se="${esc(st.id)}" type="number" inputmode="numeric" value="${row && row.extra ? row.extra : ''}"></label>
+            <label>${esc(L('dDed'))}<input data-sx="${esc(st.id)}" type="number" inputmode="numeric" value="${row && row.ded ? row.ded : ''}"></label>
+            <label>${esc(L('dAdv'))}<input data-sa="${esc(st.id)}" type="number" inputmode="numeric" value="${row && row.adv ? row.adv : ''}"></label></div>
+            <div><button class="btn-main" data-ssave="${esc(st.id)}" data-sn="${esc(st.name)}">${esc(L('save'))}</button></div>` }); }).join('') || EMPTY()}
+      <details class="card acc-add"><summary>${icon('plus', 18)}${esc(L('addStaff'))}</summary><div class="acc-form"><div class="frow"><label>${esc(L('name'))}<input id="tn" maxlength="60"></label><label>${esc(L('monthly'))}<input id="ts" type="number" inputmode="numeric"></label></div>
+        <button class="btn-main big" data-tadd>${esc(L('addStaff'))}</button></div></details>`;
   };
   // Collection (read only): party, agent, total due, over 90 days, oldest bill, last payment — latest outstanding file
-  const collHtml = (q) => { const c = S.coll; if (!c) return '<div class="card muted">…</div>';
+  const collHtml = (q) => { const c = S.coll; if (!c) return SK;
     const rows = c.rows.filter((r) => !q || [r.p, r.agent, r.city].some((x) => String(x || '').toLowerCase().includes(q)));
     const sum = (k) => rows.reduce((a, r) => a + (+r[k] || 0), 0);
     return `${stats([{ label: L('due'), q: M(sum('total')) }, { label: L('o90'), q: M(sum('o90')), tone: 'bad' }, { label: L('parties'), q: fmtNum(rows.length) }])}
       <input id="lq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      ${c.as_on ? `<div class="muted">${esc(L('asOn'))} ${esc(fmtDate(c.as_on))}</div>` : ''}
+      ${c.as_on ? `<small class="muted">${esc(L('asOn'))} ${esc(fmtDate(c.as_on))}</small>` : ''}
       ${rows.slice(0, 80).map((r) => listCard({ title: `<button class="lc-t" data-ck="${esc(r.key)}">${esc(fmtName(r.p))}</button>`,
-        status: r.o90 > 0 ? statusChip(`${L('o90')} ${M(r.o90)}`, 'red') : '',
-        sub: dots(`<b>${M(r.total)}</b>`, esc(dots(r.agent ? fmtName(r.agent) : '', r.city || '')),
+        status: (r.o90 > 0 ? statusChip(`${L('o90')} ${M(r.o90)}`, 'red') : '') + amt(r.total),
+        sub: dots(esc(dots(r.agent ? fmtName(r.agent) : '', r.city || '')),
           r.oldest ? `${esc(L('oldest'))} ${esc(fmtDate(r.oldest))} (${fmtNum(r.days)} ${esc(L('days'))})` : '',
-          r.last ? `${esc(L('lastPay'))} ${esc(fmtDate(r.last))} · ${M(r.last_amt)}` : `<span class="bad">${esc(L('noPay'))}</span>`) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`; };
+          r.last ? `${esc(L('lastPay'))} ${esc(fmtDate(r.last))} · ${M(r.last_amt)}` : `<span class="bad">${esc(L('noPay'))}</span>`) })).join('') || EMPTY()}`; };
   // Monthly Expand figures (read only): sales, returns, received from customers, paid to suppliers; tap a month for its bills
-  const monthsHtml = () => { const e = S.erp; if (!e) return '<div class="card muted">…</div>';
-    const kinds = [['sales', 'sales'], ['returns', 'ret'], ['got', 'got'], ['paid', 'paidOut']];
-    if (S.em) { const lst = S.elist;
-      return `<button data-eback>← ${esc(L('back'))}</button><h3>${esc(fmtMonth(S.em, 'year'))}</h3>
-        <div class="rp-row">${kinds.map(([k, w]) => `<button class="chip${S.ev === k ? ' on' : ''}" data-ev="${k}">${esc(L(w))}</button>`).join('')}</div>
-        ${!lst ? '<div class="card muted">…</div>' : lst.map((x) => listCard({ title: `<b>${M(x.amount)}</b> · ${esc(fmtName(x.party || ''))}`,
-          sub: esc(dots(fmtDate(x.date), x.bill || x.voucher, x.ch && x.ch !== 'B2B' ? x.ch : '', x.against ? '↩ ' + x.against : '', x.reason,
-            x.pcs != null ? `${fmtNum(x.pcs)} ${L('pcs')}` : '', x.bills > 1 ? `${fmtNum(x.bills)} ${L('vouchers')}` : '')) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`; }
-    return e.rows.map((r) => listCard({ title: `<button class="lc-t" data-em="${esc(r.m)}">${esc(fmtMonth(r.m, 'year'))}</button>`,
-      sub: dots(r.sale ? `${esc(L('sales'))} <b>${M(r.sale)}</b> · ${fmtNum(r.sale_pcs)} ${esc(L('pcs'))}` : '', r.ret ? `${esc(L('ret'))} ${M(r.ret)}` : '',
-        r.got ? `${esc(L('got'))} ${M(r.got)}` : '', r.paid ? `${esc(L('paidOut'))} ${M(r.paid)}` : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`; };
+  const monthsHtml = () => { const e = S.erp; if (!e) return SK;
+    return e.rows.map((r) => listCard({ title: `<button class="lc-t" data-em="${esc(r.m)}"><b>${esc(fmtMonth(r.m, 'year'))}</b></button>`, status: r.sale ? amt(r.sale) : '',
+      sub: dots(r.sale ? `${esc(L('sales'))} ${M(r.sale)} · ${fmtNum(r.sale_pcs)} ${esc(L('pcs'))}` : '', r.ret ? `${esc(L('ret'))} ${M(r.ret)}` : '',
+        r.got ? `${esc(L('got'))} ${M(r.got)}` : '', r.paid ? `${esc(L('paidOut'))} ${M(r.paid)}` : '') })).join('') || EMPTY(); };
+  /** one month's bills (its own screen: back + month, one row of sub-tabs) */
+  const monthHtml = () => { const lst = S.elist; const kinds = [['sales', 'sales'], ['returns', 'ret'], ['got', 'got'], ['paid', 'paidOut']];
+    return `${head(esc(fmtMonth(S.em, 'year')), '', 'data-eback')}${subTabs(kinds, S.ev, 'data-ev')}
+      ${!lst ? SK : lst.map((x) => listCard({ title: `<b>${esc(fmtName(x.party || ''))}</b>`, status: amt(x.amount),
+        sub: esc(dots(fmtDate(x.date), x.bill || x.voucher, x.ch && x.ch !== 'B2B' ? x.ch : '', x.against ? '↩ ' + x.against : '', x.reason,
+          x.pcs != null ? `${fmtNum(x.pcs)} ${L('pcs')}` : '', x.bills > 1 ? `${fmtNum(x.bills)} ${L('vouchers')}` : '')) })).join('') || EMPTY()}`; };
   // Vendor bills "Ready to pay" (PO app) → Mark paid (TEST line); vendor invoices / debit notes from the Vendor App (read only)
-  const billsHtml = () => { const v = realBills(S.bills); if (!v) return '<div class="card muted">…</div>'; const d = D();
+  const billsHtml = () => { const v = realBills(S.bills); if (!v) return SK; const d = D();
     const open = v.bills.filter((b) => !b.paid);
     return `${stats([{ label: L('ready'), q: M(open.reduce((a, b) => a + (+b.amount || 0), 0)) }, { label: L('bills2'), q: fmtNum(open.length) }])}
-      ${v.bills.map((b) => listCard({ title: `<b>${M(b.amount)}</b> · ${esc(fmtName(b.v))}`,
-        status: (b.test || b.paid_test ? statusChip(L('test'), 'amber') : '') + (b.paid ? statusChip(`${L('paidOn')} ${fmtDate(b.paid)}`, 'green') : statusChip(L('ready'), 'amber')),
-        main: b.paid ? '' : `<button data-vb="${esc(b.id)}">${esc(L('markPay'))}</button>`,
+      ${v.bills.map((b) => listCard({ title: `<b>${esc(fmtName(b.v))}</b>`,
+        status: (b.test || b.paid_test ? statusChip(L('test'), 'amber') : '') + (b.paid ? statusChip(`${L('paidOn')} ${fmtDate(b.paid)}`, 'green') : '') + amt(b.amount),
+        main: b.paid ? '' : `<button class="acc-sm" data-vb="${esc(b.id)}">${esc(L('markPay'))}</button>`,
         sub: esc(dots(b.no, fmtDate(b.date), b.grns, b.diff ? `${L('diff')} ${M(b.diff)}` : '', b.paid_by)),
-        extra: S.vb === b.id ? `<div class="rp-row">${d.lists.paid_by.map((x) => `<button class="chip${S.vby === x ? ' on' : ''}" data-vby="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+        extra: S.vb === b.id ? `<div class="acc-form" style="border-top:1px solid var(--line);padding-top:12px"><div class="acc-lbl">${esc(L('paidBy'))}<div class="chips">${d.lists.paid_by.map((x) => `<button class="chip${S.vby === x ? ' on' : ''}" data-vby="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
           <div class="frow"><label>${esc(L('date'))}<input id="vd" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label><label>${esc(L('ref'))}<input id="vr" maxlength="40"></label></div>
-          <button class="btn-main big" data-vsave>${esc(L('save'))}</button>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}
-      <h3>${esc(L('vdocs'))}</h3>
-      ${v.docs.map((x) => listCard({ title: `<b>${esc(fmtName(x.v || ''))}</b> · ${esc(x.kind || '')}`, status: x.test ? statusChip(L('test'), 'amber') : '',
-        main: x.test ? `<button data-vf="${esc(x.id)}">${esc(L('view'))}</button>` : x.file ? `<a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${esc(x.file)}/view">${esc(L('view'))}</a>` : '',
-        sub: esc(dots(fmtDate(String(x.at || '').slice(0, 10)), x.po, x.name, x.status)) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`; };
+          <button class="btn-main big" data-vsave>${esc(L('save'))}</button></div>` : '' })).join('') || EMPTY()}
+      <div class="acc-sec">${esc(L('vdocs'))}</div>
+      ${v.docs.map((x) => listCard({ title: `<b>${esc(fmtName(x.v || ''))}</b>`, status: (x.test ? statusChip(L('test'), 'amber') : '') + (x.kind ? statusChip(x.kind) : ''),
+        main: x.test ? `<button class="acc-sm" data-vf="${esc(x.id)}">${ic('eye', 16)}${esc(L('view'))}</button>` : x.file ? `<a class="btn acc-sm" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${esc(x.file)}/view">${ic('eye', 16)}${esc(L('view'))}</a>` : '',
+        sub: esc(dots(fmtDate(String(x.at || '').slice(0, 10)), x.po, x.name, x.status)) })).join('') || EMPTY()}`; };
   const ledHtml = () => {
     if (S.party) { const p = S.pdata;
-      return `<button data-back>← ${esc(L('back'))}</button><h3>${esc(fmtName(S.party.p))}</h3>${!p ? '<div class="card muted">…</div>' : `<section class="card"><h3>${esc(L('bills'))}</h3>${p.bills.map((b) =>
-        `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill))} · ${M(b.amount)} · <span class="${b.days > 90 ? 'bad' : ''}">${fmtNum(b.days)} ${esc(L('days'))}</span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
-        <section class="card"><h3>${esc(L('pays'))}</h3>${p.paid.map((x) => `<div class="ag-todo">${esc(dots(fmtDate(x.date), x.type, x.bill))} · ${M(x.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`}`; }
+      return `${head(esc(fmtName(S.party.p)), '', 'data-back')}${!p ? SK : `<section class="card"><div class="acc-sec">${esc(L('bills'))}</div>${p.bills.map((b) =>
+        `<div class="acc-row"><div><b>${esc(b.bill || '')}</b><small>${esc(fmtDate(b.date))}</small></div>${statusChip(`${fmtNum(b.days)} ${L('days')}`, b.days > 90 ? 'red' : '')}${amt(b.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
+        <section class="card"><div class="acc-sec">${esc(L('pays'))}</div>${p.paid.map((x) => `<div class="acc-row"><div><b>${esc(x.type || L('pay'))}</b><small>${esc(dots(fmtDate(x.date), x.bill))}</small></div>${amt(x.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`}`; }
+    if (S.side === 'Months' && S.em) return monthHtml();
     const l = S.led; const q = S.q.trim().toLowerCase();
-    const chips = `<div class="rp-row">${[['Debtor', 'debtors'], ['Creditor', 'creditors'], ['Coll', 'coll'], ['Months', 'months'], D().me.bills ? ['Bills', 'bills2'] : null].filter(Boolean).map(([k, w]) => `<button class="chip${S.side === k ? ' on' : ''}" data-side="${k}">${esc(L(w))}</button>`).join('')}</div>`;
-    if (S.side === 'Coll') return chips + collHtml(q);
-    if (S.side === 'Months') return chips + monthsHtml();
-    if (S.side === 'Bills') return chips + billsHtml();
-    return `${chips}
+    const tabsHtml = head(esc(L('led'))) + subTabs([['Debtor', 'debtors'], ['Creditor', 'creditors'], ['Coll', 'coll'], ['Months', 'months'], D().me.bills ? ['Bills', 'bills2'] : null].filter(Boolean), S.side, 'data-side');
+    if (S.side === 'Coll') return tabsHtml + collHtml(q);
+    if (S.side === 'Months') return tabsHtml + monthsHtml();
+    if (S.side === 'Bills') return tabsHtml + billsHtml();
+    return `${tabsHtml}
       <input id="lq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      ${!l ? '<div class="card muted">…</div>' : (l.rows.filter((r) => !q || String(r.p).toLowerCase().includes(q)).slice(0, 80).map((r) => listCard({ title: `<button class="lc-t" data-pk="${esc(r.key)}">${esc(fmtName(r.p))}</button>`,
-        sub: dots(`<b>${M(r.total)}</b>`, `${fmtNum(r.bills)} ${esc(L('bills'))}`, r.oldest ? esc(fmtDate(r.oldest)) : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`)}`;
+      ${!l ? SK : (l.rows.filter((r) => !q || String(r.p).toLowerCase().includes(q)).slice(0, 80).map((r) => listCard({ title: `<button class="lc-t" data-pk="${esc(r.key)}">${esc(fmtName(r.p))}</button>`,
+        status: amt(r.total), sub: esc(dots(`${fmtNum(r.bills)} ${L('bills')}`, r.oldest ? `${L('oldest')} ${fmtDate(r.oldest)}` : '')) })).join('') || EMPTY())}`;
   };
   /** every save: a server error never stays silent (one short line in the person's language) */
   const sv = async (fn, args, b) => { try { const r = await save(fn, args, b); return r || { ok: false, msg: L('err') }; } catch { return { ok: false, msg: L('err') }; } };
@@ -257,10 +306,11 @@ export function openAccounts(root, goHome, me) {
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
         { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'rupee' } : null].filter(Boolean), S.tab) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>'
+      `<main class="rh-enter ag acc">${!S.d ? SK
         : S.tab === 'exp' ? expHtml() : S.tab === 'kar' ? karHtml() : S.tab === 'led' ? ledHtml() : S.tab === 'more' ? moreHtml() : checkHtml()}</main>`;
     setTitle('Accounts', L({ check: 'check', exp: 'exp', kar: 'kar', led: 'led', more: 'more' }[S.tab] || 'check'));   // tab name in the person's language, not the key
     wireMenus(root, draw);
+    root.querySelectorAll('.acc .dtabs > .on').forEach((b) => { b.parentElement.scrollLeft = Math.max(0, b.offsetLeft - 24); });   // the open sub-tab always in view on a phone
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { f(e.currentTarget, e); });
     const val = (id) => { const el = root.querySelector('#' + id); return el ? el.value : ''; };
     const after = async (r) => { if (r && r.ok) { toast(r.msg); await load(); return true; } toast((r && r.msg) || 'Error', true); return false; };

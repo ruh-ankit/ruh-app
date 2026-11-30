@@ -7,8 +7,8 @@ import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
-import { topBar, wireMenus, statusChip, listCard, dots, howTo, stats, menu } from '../../shared/clean.js';
-import { navHtml, card, grid, rows, wireDash } from '../../shared/dash.js';
+import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
+import { navHtml, icon, wireDash } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtDay, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
@@ -17,7 +17,7 @@ import { viewReal } from '../../shared/config.js';
 const real = () => viewReal();
 
 const W = {
-  en: { title: 'Business Analysis', every: 'orders every ~%n days', checkStock: 'Check stock', cover: '~%n days of stock', tillDay: 'till %d', inJob: 'In a job card', dueIn30: 'due in 30 days', lateHalf: 'late, counted half', oldDues: 'Over 180 days late', toPayAll: 'To pay (all)', retReport: 'Returns report', partiesW: 'parties', lateLots: 'Late lots', job: 'Lot', stage: 'Stage', sett: 'Settings', hSet: 'Settings change in the Google app during the parallel run.', h_growth: 'Sales growth', h_ret: 'Returns', h_paid: 'Days to get paid', h_stockdays: 'Days of stock', h_ontime: 'Made and bought on time', h_top5: 'Sales from top 5 shops', doThis: 'Do this', hlt: 'Portal health', typeMonth: 'Type this month', saveW: 'Save', m_tier: 'Tier', m_rating: 'Rating', m_ret: 'Return %', m_sellerRet: 'Seller returns %', m_regional: 'Regional %', m_buyerRet: 'Buyer returns %', m_rto: 'RTO %', m_cancel: 'Cancellations %', t_ret: 'Comes back a lot', t_restock: 'Restock', t_search: 'Searched size in stock', t_slow: 'Designs in stock, 0–1 sold online in 90 days', perMonth: 'a month', shipped: 'shipped', amtW: 'Amount', daysH: 'Days', books: 'Books', checks: 'Checks', fc3: 'Next 3 months', missing: 'Cost missing this month', cashHigh: 'Cash piling up', avg: 'usually', closing: 'Balance', inc: 'In', outW: 'Out', ledgers: 'Ledgers', openBills: 'Open bills', bought: 'Designs bought', pays: 'Payments', months12: '12 months', close: 'Close', home: 'Health', cust: 'Customers', des: 'Designs', money: 'Money', mkt: 'Marketplace', up: 'Uploads',
+  en: { title: 'Business Analysis', filter: 'Filter', more: 'More', total: 'Total', every: 'orders every ~%n days', checkStock: 'Check stock', cover: '~%n days of stock', tillDay: 'till %d', inJob: 'In a job card', dueIn30: 'due in 30 days', lateHalf: 'late, counted half', oldDues: 'Over 180 days late', toPayAll: 'To pay (all)', retReport: 'Returns report', partiesW: 'parties', lateLots: 'Late lots', job: 'Lot', stage: 'Stage', sett: 'Settings', hSet: 'Settings change in the Google app during the parallel run.', h_growth: 'Sales growth', h_ret: 'Returns', h_paid: 'Days to get paid', h_stockdays: 'Days of stock', h_ontime: 'Made and bought on time', h_top5: 'Sales from top 5 shops', doThis: 'Do this', hlt: 'Portal health', typeMonth: 'Type this month', saveW: 'Save', m_tier: 'Tier', m_rating: 'Rating', m_ret: 'Return %', m_sellerRet: 'Seller returns %', m_regional: 'Regional %', m_buyerRet: 'Buyer returns %', m_rto: 'RTO %', m_cancel: 'Cancellations %', t_ret: 'Comes back a lot', t_restock: 'Restock', t_search: 'Searched size in stock', t_slow: 'Designs in stock, 0–1 sold online in 90 days', perMonth: 'a month', shipped: 'shipped', amtW: 'Amount', daysH: 'Days', books: 'Books', checks: 'Checks', fc3: 'Next 3 months', missing: 'Cost missing this month', cashHigh: 'Cash piling up', avg: 'usually', closing: 'Balance', inc: 'In', outW: 'Out', ledgers: 'Ledgers', openBills: 'Open bills', bought: 'Designs bought', pays: 'Payments', months12: '12 months', close: 'Close', home: 'Health', cust: 'Customers', des: 'Designs', money: 'Money', mkt: 'Marketplace', up: 'Uploads',
     sal: 'Sales', gr: 'Grades', buy: 'Buying', ag: 'Agents',
     health: 'Business health', today: 'Do this today', growth: 'Growth', dues: 'Dues', returns: 'Returns', speed: 'Payment speed',
     collect: 'Collect', call: 'Call', make: 'Make again', clear: 'Clear stock', days: 'days', sales: 'Sales 90 days', prev: 'Before',
@@ -40,7 +40,7 @@ const W = {
       + 'A+ 80+, A 65–79, B 45–64, C below 45. Returns over 30%, pay over 120 days or most dues over 90 days: at most B. '
       + 'Returns over 20%: at most A. Black list: C. Vendors: business 50, quality 50; A+ 85+, A 70–84, B 50–69, C below 50; returns over 25%: C. '
       + 'Approve keeps the grade; ⋯ changes it. During the parallel run approvals are TEST only.' },
-  hi: { title: 'बिज़नेस एनालिसिस', every: 'हर ~%n दिन में ऑर्डर', checkStock: 'स्टॉक जाँचें', cover: '~%n दिन का स्टॉक', tillDay: '%d तक', inJob: 'जॉब कार्ड में', dueIn30: '30 दिन में देय', lateHalf: 'देर वाला, आधा गिना', oldDues: '180 दिन से ज़्यादा देर', toPayAll: 'देना है (सब)', retReport: 'रिटर्न रिपोर्ट', partiesW: 'पार्टी', lateLots: 'देर वाले लॉट', job: 'लॉट', stage: 'स्टेज', sett: 'सेटिंग', hSet: 'पैरेलल रन में सेटिंग Google ऐप में बदलें।', h_growth: 'बिक्री में बढ़त', h_ret: 'रिटर्न', h_paid: 'पैसा मिलने में दिन', h_stockdays: 'स्टॉक के दिन', h_ontime: 'समय पर बना और आया', h_top5: 'टॉप 5 दुकानों से बिक्री', doThis: 'यह करें', hlt: 'पोर्टल हेल्थ', typeMonth: 'इस महीने भरें', saveW: 'सेव', m_tier: 'टियर', m_rating: 'रेटिंग', m_ret: 'रिटर्न %', m_sellerRet: 'सेलर रिटर्न %', m_regional: 'रीजनल %', m_buyerRet: 'बायर रिटर्न %', m_rto: 'RTO %', m_cancel: 'कैंसल %', t_ret: 'बहुत वापस आता है', t_restock: 'फिर से स्टॉक करें', t_search: 'खोजा गया साइज़ स्टॉक में', t_slow: 'स्टॉक में डिज़ाइन, 90 दिन में ऑनलाइन 0–1 बिके', perMonth: 'महीने में', shipped: 'भेजे', amtW: 'रकम', daysH: 'दिन', books: 'खाते', checks: 'जाँच', fc3: 'अगले 3 महीने', missing: 'इस महीने खर्च नहीं आया', cashHigh: 'नकद बढ़ रहा है', avg: 'आमतौर पर', closing: 'बैलेंस', inc: 'आया', outW: 'गया', ledgers: 'खाते', openBills: 'खुले बिल', bought: 'ख़रीदे डिज़ाइन', pays: 'भुगतान', months12: '12 महीने', close: 'बंद करें', home: 'हेल्थ', cust: 'ग्राहक', des: 'डिज़ाइन', money: 'पैसा', mkt: 'मार्केटप्लेस', up: 'अपलोड',
+  hi: { title: 'बिज़नेस एनालिसिस', filter: 'फ़िल्टर', more: 'और', total: 'कुल', every: 'हर ~%n दिन में ऑर्डर', checkStock: 'स्टॉक जाँचें', cover: '~%n दिन का स्टॉक', tillDay: '%d तक', inJob: 'जॉब कार्ड में', dueIn30: '30 दिन में देय', lateHalf: 'देर वाला, आधा गिना', oldDues: '180 दिन से ज़्यादा देर', toPayAll: 'देना है (सब)', retReport: 'रिटर्न रिपोर्ट', partiesW: 'पार्टी', lateLots: 'देर वाले लॉट', job: 'लॉट', stage: 'स्टेज', sett: 'सेटिंग', hSet: 'पैरेलल रन में सेटिंग Google ऐप में बदलें।', h_growth: 'बिक्री में बढ़त', h_ret: 'रिटर्न', h_paid: 'पैसा मिलने में दिन', h_stockdays: 'स्टॉक के दिन', h_ontime: 'समय पर बना और आया', h_top5: 'टॉप 5 दुकानों से बिक्री', doThis: 'यह करें', hlt: 'पोर्टल हेल्थ', typeMonth: 'इस महीने भरें', saveW: 'सेव', m_tier: 'टियर', m_rating: 'रेटिंग', m_ret: 'रिटर्न %', m_sellerRet: 'सेलर रिटर्न %', m_regional: 'रीजनल %', m_buyerRet: 'बायर रिटर्न %', m_rto: 'RTO %', m_cancel: 'कैंसल %', t_ret: 'बहुत वापस आता है', t_restock: 'फिर से स्टॉक करें', t_search: 'खोजा गया साइज़ स्टॉक में', t_slow: 'स्टॉक में डिज़ाइन, 90 दिन में ऑनलाइन 0–1 बिके', perMonth: 'महीने में', shipped: 'भेजे', amtW: 'रकम', daysH: 'दिन', books: 'खाते', checks: 'जाँच', fc3: 'अगले 3 महीने', missing: 'इस महीने खर्च नहीं आया', cashHigh: 'नकद बढ़ रहा है', avg: 'आमतौर पर', closing: 'बैलेंस', inc: 'आया', outW: 'गया', ledgers: 'खाते', openBills: 'खुले बिल', bought: 'ख़रीदे डिज़ाइन', pays: 'भुगतान', months12: '12 महीने', close: 'बंद करें', home: 'हेल्थ', cust: 'ग्राहक', des: 'डिज़ाइन', money: 'पैसा', mkt: 'मार्केटप्लेस', up: 'अपलोड',
     sal: 'बिक्री', gr: 'ग्रेड', buy: 'ख़रीद', ag: 'एजेंट',
     health: 'बिज़नेस हेल्थ', today: 'आज यह करें', growth: 'बढ़त', dues: 'बकाया', returns: 'रिटर्न', speed: 'भुगतान गति',
     collect: 'वसूली', call: 'फ़ोन', make: 'फिर बनाएँ', clear: 'स्टॉक निकालें', days: 'दिन', sales: 'बिक्री 90 दिन', prev: 'पहले',
@@ -63,7 +63,7 @@ const W = {
       + 'A+ 80+, A 65–79, B 45–64, C 45 से कम। रिटर्न 30% से ऊपर, भुगतान 120 दिन से ऊपर या ज़्यादातर बकाया 90 दिन से ऊपर: ज़्यादा से ज़्यादा B। '
       + 'रिटर्न 20% से ऊपर: ज़्यादा से ज़्यादा A। ब्लैक लिस्ट: C। वेंडर: बिज़नेस 50, क्वालिटी 50; A+ 85+, A 70–84, B 50–69, C 50 से कम; रिटर्न 25% से ऊपर: C। '
       + 'मंज़ूर से ग्रेड रहता है; ⋯ से बदलें। पैरेलल रन में मंज़ूरी सिर्फ़ TEST है।' },
-  bn: { title: 'ব্যবসা বিশ্লেষণ', every: 'প্রতি ~%n দিনে অর্ডার', checkStock: 'স্টক দেখুন', cover: '~%n দিনের স্টক', tillDay: '%d পর্যন্ত', inJob: 'জব কার্ডে', dueIn30: '৩০ দিনে দেয়', lateHalf: 'দেরি, অর্ধেক ধরা', oldDues: '১৮০ দিনের বেশি দেরি', toPayAll: 'দেনা (সব)', retReport: 'রিটার্ন রিপোর্ট', partiesW: 'পার্টি', lateLots: 'দেরির লট', job: 'লট', stage: 'স্টেজ', sett: 'সেটিং', hSet: 'প্যারালাল রানে সেটিং Google অ্যাপে বদলান।', h_growth: 'বিক্রি বৃদ্ধি', h_ret: 'রিটার্ন', h_paid: 'টাকা পেতে দিন', h_stockdays: 'স্টকের দিন', h_ontime: 'সময়ে তৈরি ও কেনা', h_top5: 'সেরা ৫ দোকান থেকে বিক্রি', doThis: 'এটা করুন', hlt: 'পোর্টাল হেলথ', typeMonth: 'এই মাসে লিখুন', saveW: 'সেভ', m_tier: 'টিয়ার', m_rating: 'রেটিং', m_ret: 'রিটার্ন %', m_sellerRet: 'সেলার রিটার্ন %', m_regional: 'রিজিওনাল %', m_buyerRet: 'বায়ার রিটার্ন %', m_rto: 'RTO %', m_cancel: 'বাতিল %', t_ret: 'অনেক ফেরত আসে', t_restock: 'আবার স্টক করুন', t_search: 'খোঁজা সাইজ স্টকে', t_slow: 'স্টকে ডিজাইন, ৯০ দিনে অনলাইনে ০–১ বিক্রি', perMonth: 'মাসে', shipped: 'পাঠানো', amtW: 'টাকা', daysH: 'দিন', books: 'খাতা', checks: 'চেক', fc3: 'পরের ৩ মাস', missing: 'এই মাসে খরচ আসেনি', cashHigh: 'নগদ জমছে', avg: 'সাধারণত', closing: 'ব্যালান্স', inc: 'এল', outW: 'গেল', ledgers: 'খাতা', openBills: 'খোলা বিল', bought: 'কেনা ডিজাইন', pays: 'পেমেন্ট', months12: '১২ মাস', close: 'বন্ধ', home: 'হেলথ', cust: 'গ্রাহক', des: 'ডিজাইন', money: 'টাকা', mkt: 'মার্কেটপ্লেস', up: 'আপলোড',
+  bn: { title: 'ব্যবসা বিশ্লেষণ', filter: 'ফিল্টার', more: 'আরও', total: 'মোট', every: 'প্রতি ~%n দিনে অর্ডার', checkStock: 'স্টক দেখুন', cover: '~%n দিনের স্টক', tillDay: '%d পর্যন্ত', inJob: 'জব কার্ডে', dueIn30: '৩০ দিনে দেয়', lateHalf: 'দেরি, অর্ধেক ধরা', oldDues: '১৮০ দিনের বেশি দেরি', toPayAll: 'দেনা (সব)', retReport: 'রিটার্ন রিপোর্ট', partiesW: 'পার্টি', lateLots: 'দেরির লট', job: 'লট', stage: 'স্টেজ', sett: 'সেটিং', hSet: 'প্যারালাল রানে সেটিং Google অ্যাপে বদলান।', h_growth: 'বিক্রি বৃদ্ধি', h_ret: 'রিটার্ন', h_paid: 'টাকা পেতে দিন', h_stockdays: 'স্টকের দিন', h_ontime: 'সময়ে তৈরি ও কেনা', h_top5: 'সেরা ৫ দোকান থেকে বিক্রি', doThis: 'এটা করুন', hlt: 'পোর্টাল হেলথ', typeMonth: 'এই মাসে লিখুন', saveW: 'সেভ', m_tier: 'টিয়ার', m_rating: 'রেটিং', m_ret: 'রিটার্ন %', m_sellerRet: 'সেলার রিটার্ন %', m_regional: 'রিজিওনাল %', m_buyerRet: 'বায়ার রিটার্ন %', m_rto: 'RTO %', m_cancel: 'বাতিল %', t_ret: 'অনেক ফেরত আসে', t_restock: 'আবার স্টক করুন', t_search: 'খোঁজা সাইজ স্টকে', t_slow: 'স্টকে ডিজাইন, ৯০ দিনে অনলাইনে ০–১ বিক্রি', perMonth: 'মাসে', shipped: 'পাঠানো', amtW: 'টাকা', daysH: 'দিন', books: 'খাতা', checks: 'চেক', fc3: 'পরের ৩ মাস', missing: 'এই মাসে খরচ আসেনি', cashHigh: 'নগদ জমছে', avg: 'সাধারণত', closing: 'ব্যালান্স', inc: 'এল', outW: 'গেল', ledgers: 'খাতা', openBills: 'খোলা বিল', bought: 'কেনা ডিজাইন', pays: 'পেমেন্ট', months12: '১২ মাস', close: 'বন্ধ', home: 'হেলথ', cust: 'গ্রাহক', des: 'ডিজাইন', money: 'টাকা', mkt: 'মার্কেটপ্লেস', up: 'আপলোড',
     sal: 'বিক্রি', gr: 'গ্রেড', buy: 'কেনা', ag: 'এজেন্ট',
     health: 'ব্যবসার হেলথ', today: 'আজ এটা করুন', growth: 'বৃদ্ধি', dues: 'বকেয়া', returns: 'রিটার্ন', speed: 'পেমেন্টের গতি',
     collect: 'আদায়', call: 'ফোন', make: 'আবার বানান', clear: 'স্টক বের করুন', days: 'দিন', sales: 'বিক্রি ৯০ দিন', prev: 'আগে',
@@ -93,58 +93,197 @@ const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const GRADES = ['A+', 'A', 'B', 'C'];
 const HGO = { growth: 'sal', ret: 'sal', paid: 'money', stockdays: 'des', ontime: 'buy', top5: 'cust' };
 const gTone = (g) => (g === 'A+' || g === 'A' ? 'green' : g === 'B' ? 'amber' : g === 'C' ? 'red' : '');
-/** a small table: heads = [[label, numeric?]], body = rows of cells (strings already escaped / formatted) */
-const tbl = (heads, body) => body.length ? `<div class="card" style="overflow-x:auto"><table class="ag-led tbl" style="width:100%"><thead><tr>${heads.map(([h, n]) => `<th${n ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead>
-  <tbody>${body.map((r) => `<tr>${r.map((c, i) => `<td${heads[i] && heads[i][1] ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<div class="card muted">${esc(L('none'))}</div>`;
-const chips = (list, on, attr = 'data-st') => `<div class="rp-row">${list.map(([k, w]) => `<button class="chip${on === k ? ' on' : ''}" ${attr}="${esc(k)}">${esc(w)}</button>`).join('')}</div>`;
-const bar = (v, mx) => `<i style="display:block;height:10px;border-radius:5px;background:var(--rose,#8b3a4a);width:${Math.max(1, Math.round((v / Math.max(mx, 1)) * 100))}%"></i>`;
-const PH = 'width:40px;height:40px;flex:none;margin-right:8px;border-radius:8px';
+const PH = 'width:40px;height:40px;flex:none;border-radius:8px;object-fit:cover';
 const z = (v) => (Number(v) ? fmtNum(v) : '–');
 const ym = (m) => `${fmtMonth(m)} '${String(m).slice(2, 4)}`;
+const isPhone = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 899px)').matches;
+
+// ---------- look (L9, 1 Dec 2026): Ruh Look Spec — cream page, white 12 px cards, maroon only for the one main action and the charts,
+// soft greys, one number per card, one row of tabs, filters closed behind one button. Screen only: no data or save changes. ----------
+const CSS = `<style>
+.ba-main{padding:16px 12px 24px;max-width:1100px;margin:0 auto;display:grid;gap:16px;align-content:start;min-width:0}
+@media(min-width:900px){.ba-main{max-width:1196px;padding:20px 24px 40px}}
+.ba-h{display:flex;align-items:center;gap:12px;min-height:40px;flex-wrap:wrap}
+.ba-h h2{font-size:20px;font-weight:600;flex:1;min-width:0;margin:0}
+.ba-h .ba-up{font-size:13px;color:var(--mute);white-space:nowrap}
+.ba-seg{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--sand)}
+.ba-seg::-webkit-scrollbar{display:none}
+.ba-seg button{min-height:40px;padding:0 14px;border-radius:0;color:var(--mute);font-size:14px;white-space:nowrap;flex:none;background:transparent}
+.ba-seg button.on{color:var(--maroon);box-shadow:inset 0 -2px 0 var(--maroon);font-weight:600}
+.ba-tools{display:flex;gap:8px;align-items:center;min-width:0}
+.ba-tools input[type=search]{flex:1;min-width:0;width:auto}
+.ba-filter{position:relative;flex:none}
+.ba-filter>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:var(--h);padding:0 14px;border-radius:999px;background:#fff;box-shadow:var(--shadow);color:var(--ink);cursor:pointer;white-space:nowrap;font-size:14px}
+.ba-filter>summary::-webkit-details-marker{display:none}
+.ba-filter>summary b{color:var(--maroon);font-weight:600}
+.ba-filter>div{position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(43,36,33,.14);padding:12px;display:flex;flex-wrap:wrap;gap:8px;width:max-content;max-width:min(320px,88vw)}
+.ba-filter .chip{flex:none;min-height:36px}
+.ba-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(max-width:640px){.ba-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.ba-kpi{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:4px;align-content:start;text-align:left;min-height:0;height:auto;color:var(--ink);min-width:0}
+button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
+.ba-kpi span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ba-kpi b{font:600 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba-kpi b small{font:500 13px var(--sans);color:var(--mute)}
+.ba-kpi i{font-style:normal;font-size:12px;color:var(--mute)}
+.ba-kpi.bad b{color:var(--red)}
+@media(max-width:640px){.ba-kpi{padding:12px 14px}.ba-kpi b{font-size:19px}}
+.ba-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+.ba-grid>*{grid-column:span 12}
+@media(min-width:1000px){.ba-grid>.s4{grid-column:span 4}.ba-grid>.s5{grid-column:span 5}.ba-grid>.s6{grid-column:span 6}.ba-grid>.s7{grid-column:span 7}.ba-grid>.s8{grid-column:span 8}}
+@media(min-width:700px) and (max-width:999px){.ba-grid>.s4,.ba-grid>.s5,.ba-grid>.s6,.ba-grid>.s7{grid-column:span 6}}
+.ba-card{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;min-width:0;align-content:start}
+.ba-card>h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;margin:0;min-width:0}
+.ba-card>h3 .ic{color:var(--gold);flex:none}
+.ba-card>h3 em{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mute);white-space:nowrap}
+@media(max-width:640px){.ba-card{padding:16px}}
+.ba-hl{display:flex;gap:20px;align-items:center}
+@media(max-width:520px){.ba-hl{flex-direction:column;align-items:stretch}}
+.ba-ring{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;flex:none;align-self:center}
+.ba-ring>div{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;gap:2px}
+.ba-ring b{font:600 30px/1 var(--sans);font-variant-numeric:tabular-nums}
+.ba-ring small{font-size:12px;color:var(--mute)}
+.ba-bars{display:grid;gap:12px;flex:1;min-width:0}
+.ba-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline;text-align:left;padding:0;min-height:0;height:auto;border-radius:0;color:var(--ink);background:none;width:100%}
+.ba-bar>span{font-size:13px;min-width:0;overflow-wrap:anywhere}
+.ba-bar>span small{color:var(--mute);font-size:12px}
+.ba-bar>b{font:600 14px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba-bar>b small{font:400 12px var(--sans);color:var(--mute)}
+.ba-bar>em{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:#F1ECE5;overflow:hidden;font-style:normal}
+.ba-bar>em>i{display:block;height:100%;background:var(--maroon);border-radius:3px}
+.ba-bar.soft>em>i{background:#C9A9B0}
+.ba-cols{display:flex;align-items:stretch;gap:6px;height:190px;padding-top:4px}
+.ba-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.ba-col>i{display:block;width:100%;max-width:38px;min-height:2px;background:var(--maroon);border-radius:4px 4px 0 0}
+.ba-col.part>i{background:#D8C3C8}
+.ba-col>b{font:600 11px var(--sans);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ba-col>span{font-size:11px;color:var(--mute);white-space:nowrap}
+@media(max-width:700px){.ba-col>b{display:none}.ba-cols{gap:3px;height:150px}}
+.ba-tw{overflow-x:auto;margin:0 -18px;padding:0 18px}
+.ba-t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.ba-t th{font-weight:500;color:var(--mute);font-size:12px;text-align:left;padding:0 10px 8px;border-bottom:1px solid var(--sand);white-space:nowrap}
+.ba-t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ba-t tr:last-child td{border-bottom:0}
+.ba-t th:first-child,.ba-t td:first-child{padding-left:0}.ba-t th:last-child,.ba-t td:last-child{padding-right:0}
+.ba-t .n{text-align:right;white-space:nowrap}
+.ba-t td:first-child{font-weight:500;min-width:96px}
+.ba-t td small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.ba-rows{display:grid}
+.ba-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.ba-row:first-child{padding-top:0}.ba-row:last-child{border-bottom:0;padding-bottom:0}
+.ba-row>div{min-width:0;font-size:14px;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ba-row>b{font:600 14px var(--sans);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ba-row>p{grid-column:1/-1;margin:0;font-size:12px;color:var(--mute)}
+.ba-main .lc{border-radius:12px;padding:14px 16px}
+.ba-main .lc-1{gap:10px}
+.ba-tt{flex:1;min-width:0;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.ba-tt b{font-weight:600}
+.ba-amt{font:600 14px var(--sans);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ba-ok{min-height:34px;padding:0 14px;border:1px solid var(--maroon);color:var(--maroon);background:#fff;white-space:nowrap;font-size:13px}
+.ba-mainbtn{white-space:nowrap}
+@media(max-width:899px){.ba-h .ba-mainbtn{display:none}.ba-foot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4}.ba-foot .ba-mainbtn{width:100%;box-shadow:0 6px 20px rgba(107,30,50,.25)}}
+@media(min-width:900px){.ba-foot{display:none}}
+.ba-empty{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mute);font-size:14px;padding:28px 12px;text-align:center}
+.ba-empty .ic{color:#C9BFB4;flex:none}
+.ba-sk{display:grid;gap:12px}
+.ba-sk i{display:block;height:84px;border-radius:12px;background:linear-gradient(90deg,#F3EEE7 0,#FBF8F4 50%,#F3EEE7 100%);background-size:200% 100%;animation:ba-sh 1.2s linear infinite}
+.ba-sk i:first-child{height:40px;width:40%}
+@keyframes ba-sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.ba-back{min-height:36px;padding:0 12px 0 6px;color:var(--ink);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+.ba-type>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:38px;color:var(--maroon);font-size:14px}
+.ba-type>summary::-webkit-details-marker{display:none}
+.ba-type .ba-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-items:end;padding-top:8px}
+.ba-type label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.ba-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ba-more button{display:grid;place-items:center;gap:4px;min-height:76px;border-radius:12px;background:#FAF6F0;color:var(--ink);font-size:13px;padding:8px}
+.ba-more button.on{color:var(--maroon);background:#F3EADB}
+.ba-note{font-size:12px;color:var(--mute)}
+</style>`;
+
+/** one row of tabs (never two rows of pills) */
+const seg = (list, on, attr = 'data-sub') => `<div class="ba-seg" role="tablist">${list.map(([k, w]) => `<button class="${on === k ? 'on' : ''}" ${attr}="${esc(k)}" role="tab" aria-selected="${on === k}">${esc(w)}</button>`).join('')}</div>`;
+/** filters closed by default: one "Filter" button; shows the picked one */
+const filt = (list, on, attr = 'data-st') => { const cur = list.find(([k]) => k === on);
+  return `<details class="ba-filter"><summary>${icon('list', 16)}${esc(L('filter'))}${cur && on !== 'all' ? ` · <b>${esc(cur[1])}</b>` : ''}</summary>
+  <div>${list.map(([k, w]) => `<button class="chip${on === k ? ' on' : ''}" ${attr}="${esc(k)}">${esc(w)}</button>`).join('')}</div></details>`; };
+const empty = (t = L('none')) => `<div class="ba-empty">${icon('inbox', 22)}<span>${esc(t)}</span></div>`;
+const emptyCard = (t) => `<section class="ba-card">${empty(t)}</section>`;
+const skel = () => '<div class="ba-sk"><i></i><i></i><i></i><i></i></div>';
+const head = (title, right = '') => `<div class="ba-h"><h2>${esc(title)}</h2>${right}</div>`;
+/** card: line icon + title (+ small grey note on the right) */
+const box = (ic, title, body, cls = '', note = '') => `<section class="ba-card ${cls}"><h3>${icon(ic, 18)}<span>${esc(title)}</span>${note ? `<em>${note}</em>` : ''}</h3>${body}</section>`;
+/** summary card: one number + one unit */
+const kpi = (label, val, o = {}) => `<${o.go ? `button data-go="${esc(o.go)}"` : 'div'} class="ba-kpi${o.bad ? ' bad' : ''}"><span>${esc(label)}</span><b>${val}</b>${o.i ? `<i class="keepcase">${o.i}</i>` : ''}</${o.go ? 'button' : 'div'}>`;
+/** labelled bar: label (+grey), value on the right, thin maroon bar under it */
+const hbar = (label, val, v, mx, o = {}) => `<${o.go ? `button data-go="${esc(o.go)}"` : 'div'} class="ba-bar${o.soft ? ' soft' : ''}"><span>${label}</span><b>${val}</b>
+  <em><i style="width:${Math.max(0, Math.min(100, Math.round((Number(v) || 0) / Math.max(Number(mx) || 0, 1) * 100)))}%"></i></em></${o.go ? 'button' : 'div'}>`;
+/** column chart, oldest on the left; pts = [{ k (label), v, t (value text), part }] */
+const cols = (pts) => { const mx = Math.max(1, ...pts.map((p) => Number(p.v) || 0));
+  return pts.length ? `<div class="ba-cols">${pts.map((p) => `<div class="ba-col${p.part ? ' part' : ''}" title="${esc(p.k)} · ${esc(p.t)}"><b>${esc(p.t)}</b>
+    <i style="height:${Math.max(1, Math.round((Math.max(0, Number(p.v) || 0) / mx) * 100))}%"></i><span>${esc(p.k)}</span></div>`).join('')}</div>` : empty(); };
+/** a small table: heads = [[label, numeric?]], body = rows of cells (strings already escaped / formatted) */
+const tbl = (heads, body, title = '', ic = 'list') => { const t = body.length ? `<div class="ba-tw"><table class="ba-t"><thead class="keepcase"><tr>${heads.map(([h, n]) => `<th${n ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead>
+  <tbody>${body.map((r) => `<tr>${r.map((c, i) => `<td${heads[i] && heads[i][1] ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : empty();
+  return title ? box(ic, title, t) : `<section class="ba-card">${t}</section>`; };
+const tt = (inner) => `<span class="ba-tt">${inner}</span>`;
+const amt = (v) => `<b class="ba-amt">${v}</b>`;
+const listOrEmpty = (html) => html || emptyCard();
 
 export function openBA(root, goHome, me) {
-  const S = { d: LS.json('ruh.ba'), tab: 'home', q: '', st: 'all', sub: '', side: 'Customer', card: null, grp: '' };
-  const pic = (d) => { const u = (D().photos || {})[d]; return u ? `<img class="photo" loading="lazy" src="${esc(u)}" alt="" style="${PH}">` : `<img class="photo" src="./ruh-logo.png" alt="" style="${PH};object-fit:contain;padding:6px">`; };
+  const S = { d: LS.json('ruh.ba'), tab: 'home', q: '', st: 'all', sub: '', side: 'Customer', card: null, grp: '', more: false };
+  const pic = (d) => { const u = (D().photos || {})[d]; return u ? `<img class="photo" loading="lazy" src="${esc(u)}" alt="" style="${PH}">` : `<img class="photo" src="./ruh-logo.png" alt="" style="${PH};object-fit:contain;padding:6px;background:#FAF6F0">`; };
   // the month the data stops in is a part month: "Nov '26 · till 24 Nov" (tester T4)
   const part = (m) => { const l = String(D().last || ''); return l.slice(0, 7) === m && +l.slice(8, 10) < new Date(+l.slice(0, 4), +l.slice(5, 7), 0).getDate() ? ' · ' + L('tillDay').replace('%d', fmtDay(l)) : ''; };
   // one row per party in "Do this today" (the first = biggest money wins), also for data built before the server fix
   const oneEach = (list) => { const seen = new Set(); return (list || []).filter((t) => { const k = t.k === 'make' ? 'd:' + t.p : String(t.key || fmtName(t.p)).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); };
   const D = () => S.d || { me: {}, parts: {}, today: [], customers: [], designs: [], uploads: [], market: [] };
+  const upto = () => (D().last ? `<span class="ba-up">${esc(L('upto'))} ${esc(fmtDate(D().last))}</span>` : '');
 
+  // ---------- Health (home) ----------
   const homeHtml = () => {
     const d = D(), n = d.nums || {}, k = d.dash;
     const hs = d.health6 && d.health6_score != null ? d.health6_score : d.health;   // the total always matches the parts shown under it
-    const tone = hs >= 75 ? 'green' : hs >= 50 ? 'amber' : 'red';
-    return `${grid([
-      card('health', 'chart', L('health'), `<div class="stats"><div class="stat"><b class="${tone === 'red' ? 'bad' : ''}">${fmtNum(hs)}/100</b></div></div>
-        ${d.health6 ? rows(d.health6.map((x) => ({ n: x.got == null ? '–' : Math.round(x.got), label: `${L('h_' + x.k)} /${x.max}${x.v == null ? '' : ` · ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + L('days')}`}`,
-            go: HGO[x.k] }))) : rows([{ n: d.parts.growth, label: L('growth') + ' /25', go: 'sal' }, { n: d.parts.dues, label: L('dues') + ' /25', go: 'money' },
-          { n: d.parts.returns, label: L('returns') + ' /25', go: 'sal' }, { n: d.parts.speed, label: L('speed') + ' /25', go: 'gr' }])}`),
-      d.me.money ? card('nums', 'rupee', L('sales'), `<div class="stats"><div class="stat"><span>${esc(L('amt'))}</span><b>${M(n.sales)}</b><i>${esc(L('prev'))} ${M(n.sales_prev)}</i></div>
-        <div class="stat"><span>${esc(L('o90'))}</span><b class="bad">${M(n.over90)}</b></div><div class="stat"><span>${esc(L('returns'))}</span><b>${fmtNum(n.returns_pct)}%</b></div>
-        <div class="stat"><span>${esc(L('payDays'))}</span><b>${fmtNum(n.pay_days)} ${esc(L('days'))}</b></div></div>`) : null,
-      d.me.money && k ? card('dash', 'chart', L('dash'), stats([{ label: L('netSales'), q: M(k.sales_fy) }, { label: L('thisMonth'), q: M(k.month) },
-        { label: L('returns'), q: `${fmtNum(pct(k.ret_fy, k.gross_fy))}%` }, { label: L('recv'), q: M(k.receivable), go: 'money' }, { label: L('pay'), q: M(k.payable), go: 'buy' },
-        { label: L('rcpt'), q: M(k.receipts_month) }, { label: L('paid'), q: M(k.payments_month) }, { label: L('stock'), q: `${fmtNum(k.stock_pcs)} ${L('pcs')}` }])) : null,
-      d.me.money && k ? card('top', 'users', L('topCust'), (k.top_cust || []).map((c) => `<div class="ag-todo">${esc(fmtName(c.p))} · <b>${M(c.amt)}</b></div>`).join('')
-        + `<h4 style="margin-top:10px">${esc(L('topDes'))}</h4>` + (k.top_des || []).map((x) => `<div class="ag-todo">${esc(x.d)} · ${fmtNum(x.qty)} ${esc(L('pcs'))} · <b>${M(x.amt)}</b></div>`).join('')) : null,
-    ].filter(Boolean))}
-      ${d.me.money ? `<section class="card"><h3>${esc(L('today'))}</h3>${oneEach(d.today).map((t) => `<div class="ag-todo"><b>${esc(L(t.k))}</b> · ${esc(t.k === 'make' ? t.p : fmtName(t.p))}
-        · ${M(t.amt)}${t.days ? ` · ${fmtNum(t.days)} ${esc(L('days'))}` : ''}${t.k === 'make' ? ` · ${esc(L('stock'))} ${fmtNum(t.stock)}${t.cover != null ? ' · ' + esc(L('cover').replace('%n', fmtNum(t.cover))) : ''}` : ''}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`
-        : `<div class="card muted">${esc(L('noMoney'))}</div>`}
-      <div class="muted">${esc(L('upto'))} ${esc(fmtDate(d.last))}</div>${howTo(esc(L('h1')))}`;
+    const ring = `<div class="ba-ring" style="background:conic-gradient(var(--maroon) ${Math.max(0, Math.min(100, Number(hs) || 0))}%,#F1ECE5 0)"><div><b>${fmtNum(hs)}</b><small>/100</small></div></div>`;
+    const parts = d.health6 ? d.health6.map((x) => hbar(`${esc(L('h_' + x.k))}${x.v == null ? '' : ` <small>· ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + esc(L('days'))}</small>`}`,
+      `${x.got == null ? '–' : fmtNum(Math.round(x.got))}<small> / ${fmtNum(x.max)}</small>`, x.got, x.max, { go: HGO[x.k] }))
+      : [['growth', 'sal'], ['dues', 'money'], ['returns', 'sal'], ['speed', 'gr']].map(([p, go]) => hbar(esc(L(p)), `${fmtNum(d.parts[p])}<small> / 25</small>`, d.parts[p], 25, { go }));
+    const health = box('chart', L('health'), `<div class="ba-hl">${ring}<div class="ba-bars">${parts.join('')}</div></div>`, d.me.money ? 's7' : '');
+    if (!d.me.money) return `${head(L('home'), upto())}<div class="ba-grid">${health}</div><section class="ba-card">${empty(L('noMoney'))}</section>${howTo(esc(L('h1')))}`;
+    const kpis = k ? `<div class="ba-kpis">${kpi(L('netSales') + ' · ' + L('dash'), M(k.sales_fy))}${kpi(L('thisMonth'), M(k.month))}
+      ${kpi(L('recv'), M(k.receivable), { go: 'money' })}${kpi(L('pay'), M(k.payable), { go: 'buy' })}</div>` : '';
+    const s90 = box('rupee', L('sales'), `<div class="ba-rows">
+      <div class="ba-row"><div>${esc(L('amt'))}</div><b>${M(n.sales)}</b><p>${esc(L('prev'))} ${M(n.sales_prev)}</p></div>
+      <div class="ba-row"><div>${esc(L('o90'))}</div><b class="bad">${M(n.over90)}</b></div>
+      <div class="ba-row"><div>${esc(L('returns'))}</div><b>${fmtNum(n.returns_pct)}%</b></div>
+      <div class="ba-row"><div>${esc(L('payDays'))}</div><b>${fmtNum(n.pay_days)} ${esc(L('days'))}</b></div></div>`, 's5');
+    const year = k ? box('archive', L('dash'), `<div class="ba-rows">
+      <div class="ba-row"><div>${esc(L('returns'))}</div><b>${fmtNum(pct(k.ret_fy, k.gross_fy))}%</b></div>
+      <div class="ba-row"><div>${esc(L('rcpt'))}</div><b>${M(k.receipts_month)}</b></div>
+      <div class="ba-row"><div>${esc(L('paid'))}</div><b>${M(k.payments_month)}</b></div>
+      <div class="ba-row"><div>${esc(L('stock'))}</div><b>${fmtNum(k.stock_pcs)} ${esc(L('pcs'))}</b></div></div>`, 's4') : '';
+    const tc = (k && k.top_cust) || [], mc = Math.max(1, ...tc.map((c) => c.amt));
+    const td = k ? (k.top_des || []) : [], md = Math.max(1, ...td.map((x) => x.amt));
+    const topC = k ? box('users', L('topCust'), tc.length ? `<div class="ba-bars">${tc.map((c) => hbar(esc(fmtName(c.p)), M(c.amt), c.amt, mc)).join('')}</div>` : empty(), 's6') : '';
+    const topD = k ? box('box', L('topDes'), td.length ? `<div class="ba-bars">${td.map((x) => hbar(`${esc(x.d || '–')} <small>· ${fmtNum(x.qty)} ${esc(L('pcs'))}</small>`, M(x.amt), x.amt, md)).join('')}</div>` : empty(), 's6') : '';
+    const todo = oneEach(d.today);
+    const today = box('check', L('today'), todo.length ? `<div class="ba-rows">${todo.map((t) => `<div class="ba-row"><div>${statusChip(L(t.k), t.k === 'collect' ? 'red' : t.k === 'make' ? 'green' : t.k === 'clear' ? 'amber' : '')}
+        <span>${esc(t.k === 'make' ? t.p : fmtName(t.p))}</span></div><b>${M(t.amt)}</b>
+        ${t.days || t.k === 'make' ? `<p>${esc(dots(t.days ? `${fmtNum(t.days)} ${L('days')}` : '', t.k === 'make' ? `${L('stock')} ${fmtNum(t.stock)}` : '', t.k === 'make' && t.cover != null ? L('cover').replace('%n', fmtNum(t.cover)) : ''))}</p>` : ''}</div>`).join('')}</div>` : empty(), 's8');
+    return `${head(L('home'), upto())}${kpis}<div class="ba-grid">${health}${s90}${today}${year}${topC}${topD}</div>${howTo(esc(L('h1')))}`;
   };
 
   // ---------- Sales: months × channel, channels, sizes, colours, returns ----------
   const salHtml = () => {
     const s = D().sales || {}, sub = S.sub || 'm';
-    const top = chips([['m', L('byMonth')], ['c', L('byCh')], ['s', L('bySize')], ['o', L('byCol')], ['r', L('byRet')]], sub, 'data-sub');
+    const top = head(L('sal'), upto()) + seg([['m', L('byMonth')], ['c', L('byCh')], ['s', L('bySize')], ['o', L('byCol')], ['r', L('byRet')]], sub);
     if (sub === 'm') {
       const by = {}; (s.months || []).forEach((x) => { const o = by[x.m] = by[x.m] || { m: x.m, a: 0, ra: 0, ch: {} }; o.a += x.amt; o.ra += x.ramt; o.ch[x.ch] = (o.ch[x.ch] || 0) + x.amt; });
-      const list = Object.values(by).sort((a, b) => (a.m < b.m ? 1 : -1)), mx = Math.max(1, ...list.map((x) => x.a)), chs = [...new Set((s.months || []).map((x) => x.ch))];
-      return top + `<section class="card">${list.map((x) => `<div class="ag-todo" style="display:grid;grid-template-columns:56px 1fr 86px;gap:8px;align-items:center">
-        <span>${esc(ym(x.m))}</span>${bar(x.a, mx)}<b class="n">${M(x.a)}</b></div>
-        <div class="lc-2 muted">${esc(dots(part(x.m).slice(3), ...chs.filter((c) => x.ch[c]).map((c) => `${c} ${M(x.ch[c])}`), x.ra ? `${L('ret')} ${fmtNum(pct(x.ra, x.a))}%` : ''))}</div>`).join('') || esc(L('none'))}</section>`;
+      const list = Object.values(by).sort((a, b) => (a.m < b.m ? 1 : -1)), chs = [...new Set((s.months || []).map((x) => x.ch))];
+      if (!list.length) return top + emptyCard();
+      const chart = box('chart', L('months'), cols(list.slice(0, 12).reverse().map((x) => ({ k: fmtMonth(x.m), v: x.a, t: M(x.a), part: !!part(x.m) }))));
+      return top + chart + tbl([[L('month')], ...chs.map((c) => [c, 1]), [L('retPct'), 1], [L('total'), 1]],
+        list.map((x) => [`${esc(ym(x.m))}${part(x.m) ? `<small>${esc(part(x.m).slice(3))}</small>` : ''}`, ...chs.map((c) => (x.ch[c] ? M(x.ch[c]) : '–')),
+          x.ra ? `${fmtNum(pct(x.ra, x.a))}%` : '–', `<b>${M(x.a)}</b>`]));
     }
     if (sub === 'c') return top + tbl([[L('ch')], [L('amt'), 1], [L('qty'), 1], [L('ret'), 1], [L('retPct'), 1], [L('parties'), 1]],
       (s.channels || []).map((x) => [esc(x.ch), M(x.amt), z(x.qty), z(x.rqty), `${fmtNum(pct(x.ramt, x.amt))}%`, z(x.parties)]));
@@ -159,21 +298,23 @@ export function openBA(root, goHome, me) {
   const custHtml = () => {
     const k = S.q.trim().toLowerCase();
     const list = (D().customers || []).filter((c) => (S.st === 'all' || c.state === S.st) && (!k || `${c.p} ${c.city || ''} ${c.agent || ''}`.toLowerCase().includes(k)));
-    return `${chips([['all', L('all')], ['Active', L('Active')], ['Quiet', L('Quiet')], ['Lost', L('Lost')]], S.st)}
-      <input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}"><div data-blist>${list.slice(0, 100).map((c) => listCard({ title: `<b>${esc(fmtName(c.p))}</b>`, attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
-      status: (gradeOf('Customer', c.key) ? statusChip(gradeOf('Customer', c.key), gTone(gradeOf('Customer', c.key))) : c.grade ? statusChip(c.grade) : '')
-        + statusChip(L(c.state), c.state === 'Active' ? 'green' : c.state === 'Lost' ? 'red' : 'amber'),
-      sub: dots(`<b>${M(c.s12)}</b>`, c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '', `${esc(L('last'))} ${esc(fmtDate(c.last))}`, c.gap ? esc(L('every').replace('%n', fmtNum(c.gap))) : ''),
-      extra: `<div class="lc-2 muted">${esc(dots(fmtName(c.city || ''), c.agent || '', c.credit ? c.credit + ' ' + L('days') : ''))}</div>` })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}</div>`;
+    return `${head(L('cust'), upto())}<div class="ba-tools"><input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+      ${filt([['all', L('all')], ['Active', L('Active')], ['Quiet', L('Quiet')], ['Lost', L('Lost')]], S.st)}</div>
+      <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 100).map((c) => { const g = gradeOf('Customer', c.key) || c.grade;
+        return listCard({ title: tt(`<b>${esc(fmtName(c.p))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
+          status: amt(M(c.s12)) + statusChip(L(c.state), c.state === 'Active' ? 'green' : c.state === 'Lost' ? 'red' : 'amber'),
+          sub: dots(g ? `<b>${esc(g)}</b>` : '', esc(fmtName(c.city || '')), esc(c.agent || ''), c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '',
+            `${esc(L('last'))} ${esc(fmtDate(c.last))}`, c.gap ? esc(L('every').replace('%n', fmtNum(c.gap))) : '', c.credit ? esc(c.credit + ' ' + L('days')) : '') }); }).join(''))}</div>`;
   };
   const desHtml = () => {
     const k = S.q.trim().toUpperCase();
     const list = (D().designs || []).filter((x) => x.d).map((x) => (x.stock < 0 ? { ...x, neg: true, act: x.act === 'make' ? 'check' : x.act } : x)).filter((x) => (S.st === 'all' || x.act === S.st) && (!k || String(x.d).includes(k)));
-    return `${chips([['all', L('all')], ['make', L('make')], ['check', L('checkStock')], ['clear', L('clear')]], S.st)}
-      <input id="bq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}"><div data-blist>${list.slice(0, 120).map((x) => listCard({ title: `${pic(x.d)}<b>${esc(x.d)}</b>`,
-      status: (x.act === 'make' ? statusChip(L('make'), 'green') : x.act === 'clear' ? statusChip(L('clear'), 'red') : '') + (x.neg ? statusChip(L('checkStock'), 'amber') : '') + (x.in_job ? statusChip(L('inJob')) : ''),
-      sub: dots(`${esc(L('sold'))} ${fmtNum(x.qty)}`, `${esc(L('stock'))} ${fmtNum(Math.max(0, x.stock || 0))}`, x.cover != null && x.qty ? esc(L('cover').replace('%n', fmtNum(x.cover))) : '', x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}` : '', x.amt ? M(x.amt) : ''),
-      extra: x.sizes ? `<div class="lc-2 muted">${esc(Object.entries(x.sizes).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · '))}${x.colours ? ' | ' + esc(Object.entries(x.colours).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · ')) : ''}</div>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}</div>`;
+    return `${head(L('des'), upto())}<div class="ba-tools"><input id="bq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+      ${filt([['all', L('all')], ['make', L('make')], ['check', L('checkStock')], ['clear', L('clear')]], S.st)}</div>
+      <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 120).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>${x.in_job ? statusChip(L('inJob')) : ''}`),
+      status: (x.amt ? amt(M(x.amt)) : '') + (x.neg ? statusChip(L('checkStock'), 'amber') : x.act === 'make' ? statusChip(L('make'), 'green') : x.act === 'clear' ? statusChip(L('clear'), 'red') : ''),
+      sub: dots(`${esc(L('sold'))} <b>${fmtNum(x.qty)}</b>`, `${esc(L('stock'))} <b>${fmtNum(Math.max(0, x.stock || 0))}</b>`, x.cover != null && x.qty ? esc(L('cover').replace('%n', fmtNum(x.cover))) : '', x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}` : ''),
+      extra: x.sizes ? `<div class="lc-2">${esc(Object.entries(x.sizes).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · '))}${x.colours ? ' | ' + esc(Object.entries(x.colours).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · ')) : ''}</div>` : '' })).join(''))}</div>`;
   };
 
   // ---------- Grades: suggestions, Super Admin approves (TEST saves) ----------
@@ -192,123 +333,122 @@ export function openBA(root, goHome, me) {
   const grHtml = () => {
     const list = grList(), can = D().me.approve && !real(), cust = S.side === 'Customer';
     const todo = list.filter((x) => !dec(S.side, x.key) && GRADES.includes(x.g));
-    return `${chips([['Customer', L('cust1')], ['Vendor', L('vend1')]], S.side, 'data-side')}
-      ${chips([['all', L('all')], ['todo', L('toApprove')], ['done', L('approved')], ...GRADES.map((g) => [g, g])], S.st)}
-      <input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      ${can && todo.length ? `<button class="btn-main big" id="g-all" style="width:100%">${esc(L('approveAll'))} (${fmtNum(todo.length)})</button>` : ''}
-      <div data-blist>${list.slice(0, 150).map((x) => {
+    const all = can && todo.length ? `<button class="btn-main ba-mainbtn" data-gall>${esc(L('approveAll'))} (${fmtNum(todo.length)})</button>` : '';
+    return `${head(L('gr'), all)}${seg([['Customer', L('cust1')], ['Vendor', L('vend1')]], S.side, 'data-side')}
+      <div class="ba-tools"><input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+      ${filt([['all', L('all')], ['todo', L('toApprove')], ['done', L('approved')], ...GRADES.map((g) => [g, g])], S.st)}</div>
+      <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 150).map((x) => {
         const d = dec(S.side, x.key), why = (x.why || []).map((w) => L('why_' + w)).join(', ');
-        return listCard({ title: `<b>${esc(fmtName(x.p))}</b>`,
-          status: statusChip(x.g === 'Inactive' ? L('Inactive') : x.g, d ? '' : gTone(x.g)) + (d ? statusChip('✓ ' + d.g, gTone(d.g)) : ''),
-          main: can && !d && GRADES.includes(x.g) ? `<button class="btn-main" data-ok="${esc(x.key)}">${esc(L('approve'))}</button>` : '',
+        return listCard({ title: tt(`<b>${esc(fmtName(x.p))}</b>`),
+          status: (d ? statusChip('✓ ' + d.g, gTone(d.g)) : statusChip(x.g === 'Inactive' ? L('Inactive') : x.g, gTone(x.g))),
+          main: can && !d && GRADES.includes(x.g) ? `<button class="ba-ok" data-ok="${esc(x.key)}">${esc(L('approve'))}</button>` : '',
           menu: can ? menu('g:' + x.key, GRADES.map((g) => ({ label: `${L('setTo')} ${g}`, attr: `data-set="${esc(g)}" data-key="${esc(x.key)}"` }))) : '',
-          sub: dots(`${esc(L('score'))} <b>${fmtNum(x.score)}</b>/100`, cust ? `<b>${M(x.net)}</b>` : `${esc(L('bills'))} <b>${M(x.bills)}</b>`,
+          sub: dots(d && d.g !== x.g ? esc(x.g === 'Inactive' ? L('Inactive') : x.g) : '', `${esc(L('score'))} <b>${fmtNum(x.score)}</b>/100`, cust ? `<b>${M(x.net)}</b>` : `${esc(L('bills'))} <b>${M(x.bills)}</b>`,
             x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', cust && x.days != null ? `${esc(L('payDays'))} ${fmtNum(x.days)} ${esc(L('days'))}` : '',
-            cust && x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', !cust && x.to_pay ? `${esc(L('toPay'))} ${M(x.to_pay)}` : ''),
-          extra: `<div class="lc-2 muted">${esc(dots(fmtName(x.city || ''), x.agent || '', why, d ? `${d.by || ''} ${fmtDate(String(d.at || '').slice(0, 10))} · ${L('testOnly')}` : ''))}</div>` });
-      }).join('') || `<div class="card muted">${esc(L('none'))}</div>`}</div>${howTo(esc(L('hGr')))}`;
+            cust && x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', !cust && x.to_pay ? `${esc(L('toPay'))} ${M(x.to_pay)}` : '',
+            esc(fmtName(x.city || '')), esc(x.agent || ''), esc(why), d ? esc(`${d.by || ''} ${fmtDate(String(d.at || '').slice(0, 10))} · ${L('testOnly')}`) : '') });
+      }).join(''))}</div>${all ? `<div class="ba-foot">${all}</div>` : ''}${howTo(esc(L('hGr')))}`;
   };
 
   // ---------- Buying: vendors, late PO lines, karigars ----------
   const buyHtml = () => {
     const d = D(), sub = S.sub || 'v';
-    const top = chips([['v', L('ven')], ['p', L('latePo')], ['k', L('kar')], ['l', L('lateLots')]], sub, 'data-sub');
+    const top = head(L('buy'), upto()) + seg([['v', L('ven')], ['p', L('latePo')], ['k', L('kar')], ['l', L('lateLots')]], sub);
     if (sub === 'l') return top + tbl([[L('job')], [L('design')], [L('stage')], [L('kar')], [L('pend'), 1], [L('late'), 1]],
-      (d.late_lots || []).map((x) => [esc(x.job), esc(x.design || ''), esc(fmtName(x.stage || '')), esc(fmtName(x.k || '')), z(x.pend), `${fmtNum(x.late)} ${esc(L('days'))}`]));
+      (d.late_lots || []).map((x) => [esc(x.job), esc(x.design || ''), esc(fmtName(x.stage || '')), esc(fmtName(x.k || '')), z(x.pend), `<span class="bad">${fmtNum(x.late)} ${esc(L('days'))}</span>`]));
     if (sub === 'p') return top + tbl([[L('ven')], [L('lines'), 1], [L('pend'), 1], [L('late'), 1]],
       (d.po_late || []).map((x) => [esc(fmtName(x.v)), z(x.lines), z(x.pend), x.days ? `${fmtNum(x.days)} ${esc(L('days'))}` : '–']));
-    if (sub === 'k') return top + (d.karigars || []).map((x) => listCard({ title: `<b>${esc(fmtName(x.k))}</b>`,
-      status: x.late ? statusChip(`${L('late')} ${fmtNum(x.late)}`, 'red') : '',
-      sub: dots(`${esc(L('withThem'))} <b>${fmtNum(x.pend)}</b>`, `${esc(L('given'))} ${fmtNum(x.given)}`, `${esc(L('back'))} ${fmtNum(x.back)}`,
-        x.late_days ? `${fmtNum(x.late_days)} ${esc(L('days'))}` : '', x.holds ? `${esc(L('holds'))} ${fmtNum(x.holds)}` : ''),
-      extra: `<div class="lc-2 muted">${esc(dots(fmtName(x.stages || ''), x.last ? fmtDate(x.last) : ''))}</div>` })).join('') || `<div class="card muted">${esc(L('none'))}</div>`;
+    if (sub === 'k') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.karigars || []).map((x) => listCard({ title: tt(`<b>${esc(fmtName(x.k))}</b>`),
+      status: amt(`${fmtNum(x.pend)} <small class="muted" style="font-weight:400">${esc(L('withThem'))}</small>`) + (x.late ? statusChip(`${L('late')} ${fmtNum(x.late)}`, 'red') : ''),
+      sub: dots(`${esc(L('given'))} ${fmtNum(x.given)}`, `${esc(L('back'))} ${fmtNum(x.back)}`, x.late_days ? `${fmtNum(x.late_days)} ${esc(L('days'))}` : '',
+        x.holds ? `${esc(L('holds'))} ${fmtNum(x.holds)}` : '', esc(fmtName(x.stages || '')), x.last ? esc(fmtDate(x.last)) : '') })).join(''))}</div>`;
     const v = ((d.grades || {}).vend || []).slice().sort((a, b) => b.bills - a.bills);
     return top + tbl([[L('ven')], [L('bills'), 1], [L('ret'), 1], [L('retPct'), 1], [L('toPay'), 1], [L('gr')]],
-      v.map((x) => [esc(fmtName(x.p)), M(x.bills), x.ret_amt ? M(x.ret_amt) : '–', x.ret ? `${fmtNum(x.ret)}%` : '–', x.to_pay ? M(x.to_pay) : '–',
-        esc(gradeOf('Vendor', x.key) || (x.g === 'Inactive' ? L('Inactive') : x.g))]));
+      v.map((x) => { const g = gradeOf('Vendor', x.key) || (x.g === 'Inactive' ? L('Inactive') : x.g);
+        return [esc(fmtName(x.p)), M(x.bills), x.ret_amt ? M(x.ret_amt) : '–', x.ret ? `${fmtNum(x.ret)}%` : '–', x.to_pay ? M(x.to_pay) : '–', g ? statusChip(g, gTone(g)) : '']; }));
   };
 
   // ---------- Agents (agent.party_map) ----------
   const agHtml = () => {
     const a = D().agents || {}, sub = S.sub || 'c';
-    const top = chips([['c', L('cSide')], ['v', L('vSide')]], sub, 'data-sub');
+    const top = head(L('ag'), upto()) + seg([['c', L('cSide')], ['v', L('vSide')]], sub);
     if (sub === 'v') return top + tbl([[L('ag')], [L('parties'), 1], [L('toPay'), 1], [L('bills'), 1]],
       (a.vend || []).map((x) => [esc(fmtName(x.a)), z(x.parties), x.to_pay ? M(x.to_pay) : '–', x.bills ? M(x.bills) : '–']));
-    return top + (a.cust || []).map((x) => listCard({ title: `<b>${esc(fmtName(x.a))}</b>`, status: x.black ? statusChip(`${L('black')} ${fmtNum(x.black)}`, 'red') : '',
-      sub: dots(`${esc(L('due'))} <b>${M(x.due)}</b>`, x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', x.sales ? `${esc(L('netSales'))} ${M(x.sales)}` : '',
-        x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', `${fmtNum(x.parties)} ${esc(L('parties'))}`),
-      extra: `<div class="lc-2 muted">${esc(dots(...GRADES.filter((g) => x.grades && x.grades[g]).map((g) => `${g} ${fmtNum(x.grades[g])}`), x.adv ? `${L('adv')} ${M(x.adv)}` : ''))}</div>` })).join('')
-      || `<div class="card muted">${esc(L('none'))}</div>`;
+    return top + `<div style="display:grid;gap:10px">${listOrEmpty((a.cust || []).map((x) => listCard({ title: tt(`<b>${esc(fmtName(x.a))}</b>`),
+      status: amt(M(x.due)) + (x.black ? statusChip(`${L('black')} ${fmtNum(x.black)}`, 'red') : ''),
+      sub: dots(`${fmtNum(x.parties)} ${esc(L('parties'))}`, x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', x.sales ? `${esc(L('netSales'))} ${M(x.sales)}` : '',
+        x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', ...GRADES.filter((g) => x.grades && x.grades[g]).map((g) => `${g} ${fmtNum(x.grades[g])}`), x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : '') })).join(''))}</div>`;
   };
 
   // ---------- Marketplace ----------
   const mktHtml = () => {
     const d = D(), k = d.mkt || {}, sub = S.sub || 'c';
-    const top = chips([['c', L('byCh')], ['t', L('doThis')], ['m', L('byMonth')], ['s', L('bySize')], ['d', L('des')], ['h', L('hlt')]], sub, 'data-sub');
+    const top = head(L('mkt'), upto()) + seg([['c', L('byCh')], ['t', L('doThis')], ['m', L('byMonth')], ['s', L('bySize')], ['d', L('des')], ['h', L('hlt')]], sub);
     if (sub === 't') { const t = d.mkt_todo || {};
-      return top + [...(t.ret || []).map((x) => listCard({ title: `${pic(x.d)}<b>${esc(x.d)}</b>`, status: statusChip(L('t_ret'), 'red'),
+      return top + `<div style="display:grid;gap:10px">${listOrEmpty([...(t.ret || []).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>`), status: statusChip(L('t_ret'), 'red'),
           sub: dots(`${esc(L('ret'))} + ${esc(L('rto'))} <b>${fmtNum(x.pct)}%</b>`, `${fmtNum(x.back)} / ${fmtNum(x.shipped)} ${esc(L('shipped'))}`) })),
-        ...(t.restock || []).map((x) => listCard({ title: `${pic(x.d)}<b>${esc(x.d)}</b>`, status: statusChip(L('t_restock'), 'amber'),
+        ...(t.restock || []).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>`), status: statusChip(L('t_restock'), 'amber'),
           sub: dots(`${esc(L('stock'))} <b>${fmtNum(x.stock)}</b>`, `~${fmtNum(x.per_month)} ${esc(L('perMonth'))}`) })),
-        ...(t.search || []).map((x) => listCard({ title: `<b>${esc(x.w)}</b>`, status: statusChip(L('t_search'), x.have ? 'green' : 'red'), sub: `${esc(L('stock'))} <b>${fmtNum(x.have)}</b> ${esc(L('pcs'))}` })),
-        t.slow ? listCard({ title: `<b>${fmtNum(t.slow)}</b>`, status: statusChip(L('t_slow'), 'amber') }) : ''].join('') || `<div class="card muted">${esc(L('none'))}</div>`; }
+        ...(t.search || []).map((x) => listCard({ title: tt(`<b>${esc(x.w)}</b>`), status: statusChip(L('t_search'), x.have ? 'green' : 'red'), sub: `${esc(L('stock'))} <b>${fmtNum(x.have)}</b> ${esc(L('pcs'))}` })),
+        t.slow ? listCard({ title: tt(`<b>${fmtNum(t.slow)}</b>`), status: statusChip(L('t_slow'), 'amber') }) : ''].join(''))}</div>`; }
     if (sub === 'h') { const F = d.hfields || {}, H = real() ? [] : d.chealth || [], mon = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 7);
-      return top + Object.keys(F).map((ch) => {
+      return top + (Object.keys(F).map((ch) => {
         const ms = [...new Set(H.filter((h) => h.ch === ch).map((h) => h.m))].sort().reverse().slice(0, 3), val = (m, k) => (H.find((h) => h.ch === ch && h.m === m && h.k === k) || {}).v;
-        return `<section class="card"><h3>${esc(ch)}</h3>${tbl([[L('month')], ...F[ch].map(([k]) => [L('m_' + k), 1])], ms.map((m) => [esc(ym(m)), ...F[ch].map(([k]) => esc(val(m, k) ?? '–'))]))}
-          ${d.me.approve && !real() ? `<details class="howto"><summary>${esc(L('typeMonth'))} · ${esc(ym(mon))}</summary><div class="rp-row" data-hform="${esc(ch)}">${F[ch].map(([k, kind]) => `<label style="display:grid;gap:4px;min-width:120px">
-            <span class="label">${esc(L('m_' + k))}</span>${kind === 't' ? `<select data-hk="${k}"><option value=""></option>${['Platinum', 'Gold', 'Silver', 'Bronze', 'Basic'].map((o) => `<option${val(mon, k) === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`
+        const t = ms.length ? `<div class="ba-tw"><table class="ba-t"><thead class="keepcase"><tr><th>${esc(L('month'))}</th>${F[ch].map(([k]) => `<th class="n">${esc(L('m_' + k))}</th>`).join('')}</tr></thead>
+          <tbody>${ms.map((m) => `<tr><td>${esc(ym(m))}</td>${F[ch].map(([k]) => `<td class="n">${esc(val(m, k) ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : empty();
+        return box('truck', ch, `${t}${d.me.approve && !real() ? `<details class="ba-type"><summary>+ ${esc(L('typeMonth'))} · ${esc(ym(mon))}</summary><div class="ba-form" data-hform="${esc(ch)}">${F[ch].map(([k, kind]) => `<label>
+            <span>${esc(L('m_' + k))}</span>${kind === 't' ? `<select data-hk="${k}"><option value=""></option>${['Platinum', 'Gold', 'Silver', 'Bronze', 'Basic'].map((o) => `<option${val(mon, k) === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`
               : `<input data-hk="${k}" inputmode="decimal" value="${esc(val(mon, k) ?? '')}">`}</label>`).join('')}
-            <button class="btn-main" data-hsave="${esc(ch)}" data-hm="${mon}">${esc(L('saveW'))}</button></div></details>` : ''}</section>`; }).join(''); }
+            <button class="btn-main" data-hsave="${esc(ch)}" data-hm="${mon}">${esc(L('saveW'))}</button></div></details>` : ''}`); }).join('') || emptyCard()); }
     if (sub === 'm') return top + tbl([[L('month')], [L('ch')], [L('orders'), 1], [L('ret'), 1], [L('rto'), 1], [L('can'), 1], [L('amt'), 1]],
-      (k.months || []).slice().reverse().map((x) => [esc(ym(x.m) + part(x.m)), esc(x.ch), z(x.n), z(x.ret), z(x.rto), z(x.can), x.amt ? M(x.amt) : '–']));
-    if (sub === 's') return top + tbl([[L('size')], [L('orders'), 1], [L('ret'), 1], [L('rto'), 1], [L('retPct'), 1]],
-      (k.sizes || []).map((x) => [esc(x.sz), z(x.n), z(x.ret), z(x.rto), `${fmtNum(pct(x.ret + x.rto, x.n))}%`]));
+      (k.months || []).slice().reverse().map((x) => [`${esc(ym(x.m))}${part(x.m) ? `<small>${esc(part(x.m).slice(3))}</small>` : ''}`, esc(x.ch), z(x.n), z(x.ret), z(x.rto), z(x.can), x.amt ? M(x.amt) : '–']));
+    if (sub === 's') { const sz = k.sizes || [], mx = Math.max(1, ...sz.map((x) => x.n));
+      return top + (sz.length ? box('chart', L('bySize'), `<div class="ba-bars">${sz.map((x) => hbar(`<b>${esc(x.sz)}</b> <small>· ${esc(L('ret'))} ${fmtNum(x.ret)} · ${esc(L('rto'))} ${fmtNum(x.rto)} · ${fmtNum(pct(x.ret + x.rto, x.n))}%</small>`,
+        `${fmtNum(x.n)} <small>${esc(L('orders'))}</small>`, x.n, mx)).join('')}</div>`) : emptyCard()); }
     if (sub === 'd') return top + tbl([[L('design')], [L('orders'), 1], [L('ret'), 1], [L('rto'), 1], [L('amt'), 1]],
       (k.designs || []).map((x) => [esc(x.d), z(x.n), z(x.ret), z(x.rto), x.amt ? M(x.amt) : '–']));
-    return top + ((d.market || []).map((c) => listCard({ title: `<b>${esc(c.ch)}</b>`, sub: dots(`${esc(L('orders'))} ${fmtNum(c.orders)}`,
-      `${esc(L('ret'))} ${fmtNum(c.ret)} (${fmtNum(pct(c.ret, c.orders))}%)`, `${esc(L('rto'))} ${fmtNum(c.rto)} (${fmtNum(pct(c.rto, c.orders))}%)`, c.amt ? M(c.amt) : '₹ –') })).join('')
-      || `<div class="card muted">${esc(L('none'))}</div>`);
+    const mk = d.market || [];
+    return top + (mk.length ? `<div class="ba-kpis">${mk.map((c) => kpi(c.ch, c.amt ? M(c.amt) : '₹ –', { i: esc(dots(`${L('orders')} ${fmtNum(c.orders)}`,
+      `${L('ret')} ${fmtNum(c.ret)} (${fmtNum(pct(c.ret, c.orders))}%)`, `${L('rto')} ${fmtNum(c.rto)} (${fmtNum(pct(c.rto, c.orders))}%)`)) })).join('')}</div>` : emptyCard());
   };
   const moneyHtml = () => {
-    const d = D(), m = d.money || {}, sub = S.sub || 'm'; const mx = Math.max(1, ...(m.months || []).map((x) => x.sales));
-    const top = chips([['m', L('money')], ['b', L('books')], ['k', L('checks')]], sub, 'data-sub');
-    if (sub === 'b') return top + ((d.books || []).map((g) => listCard({ title: `<b>${esc(g.g)}</b>`, attr: ` data-grp="${esc(g.g)}"`,
-      sub: dots(`${esc(L('inc'))} ${M(g.cr)}`, `${esc(L('outW'))} ${M(g.dr)}`, g.close ? `${esc(L('closing'))} <b>${M(g.close)}</b>` : ''),
-      extra: S.grp === g.g ? `<div class="lc-2 muted">${(g.months || []).map((x) => esc(dots(ym(x.m), x.cr ? `${L('inc')} ${M(x.cr)}` : '', x.dr ? `${L('outW')} ${M(x.dr)}` : ''))).join('<br>')}</div>
-        <div class="lc-2">${(g.top || []).map((x) => esc(dots(fmtName(x.l), x.cr ? `${L('inc')} ${M(x.cr)}` : '', x.dr ? `${L('outW')} ${M(x.dr)}` : ''))).join('<br>')}</div>` : '' })).join('')
-      || `<div class="card muted">${esc(L('none'))}</div>`);
-    if (sub === 'k') return top + ((d.checks || []).map((c) => listCard({ title: `<b>${esc(fmtName(c.l))}</b>`,
-      status: statusChip(c.k === 'cash' ? L('cashHigh') : L('missing'), c.k === 'cash' ? 'amber' : 'red'),
-      sub: c.k === 'cash' ? `${esc(L('closing'))} <b>${M(c.amt)}</b>` : `${esc(L('avg'))} ${M(c.avg)}` })).join('') || `<div class="card muted">${esc(L('none'))}</div>`);
-    return top + `<div class="stats"><div class="stat"><span>${esc(L('in30'))}</span><b>${M(m.in30)}</b>${m.in30_due != null ? `<i>${M(m.in30_due)} ${esc(L('dueIn30'))} + ${M(m.in30_late)} ${esc(L('lateHalf'))}</i>` : ''}</div>
-      <div class="stat"><span>${esc(L(m.out_all ? 'toPayAll' : 'out30'))}</span><b>${M(m.out30)}</b></div>${m.old_dues ? `<div class="stat"><span>${esc(L('oldDues'))}</span><b class="bad">${M(m.old_dues)}</b></div>` : ''}
-      <div class="stat"><span>${esc(L('forecast'))}</span><b>${M(m.forecast)}</b></div></div>
-      ${d.forecast3 ? `<section class="card"><h3>${esc(L('fc3'))}</h3>${d.forecast3.map((x) => `<div class="ag-todo">${esc(ym(x.m))} · <b>${M(x.amt)}</b></div>`).join('')}</section>` : ''}
-      <section class="card"><h3>${esc(L('months'))}</h3>${(m.months || []).map((x) => `<div class="ag-todo" style="display:grid;grid-template-columns:64px 1fr 80px;gap:8px;align-items:center">
-        <span>${esc(fmtMonth(x.m))}</span>${bar(x.sales, mx)}<b class="n">${M(x.sales)}</b></div>${part(x.m) ? `<div class="lc-2 muted">${esc(part(x.m).slice(3))}</div>` : ''}`).join('')}</section>`;
+    const d = D(), m = d.money || {}, sub = S.sub || 'm';
+    const top = head(L('money'), upto()) + seg([['m', L('money')], ['b', L('books')], ['k', L('checks')]], sub);
+    if (sub === 'b') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.books || []).map((g) => listCard({ title: tt(`<b>${esc(g.g)}</b>`), attr: ` data-grp="${esc(g.g)}" style="cursor:pointer"`,
+      status: g.close ? amt(M(g.close)) : '',
+      sub: dots(`${esc(L('inc'))} ${M(g.cr)}`, `${esc(L('outW'))} ${M(g.dr)}`, g.close ? esc(L('closing')) : ''),
+      extra: S.grp === g.g ? `<div class="ba-tw" style="margin:0;padding:0"><table class="ba-t"><thead class="keepcase"><tr><th>${esc(L('month'))}</th><th class="n">${esc(L('inc'))}</th><th class="n">${esc(L('outW'))}</th></tr></thead><tbody>
+        ${(g.months || []).map((x) => `<tr><td>${esc(ym(x.m))}</td><td class="n">${x.cr ? M(x.cr) : '–'}</td><td class="n">${x.dr ? M(x.dr) : '–'}</td></tr>`).join('')}
+        ${(g.top || []).map((x) => `<tr><td>${esc(fmtName(x.l))}</td><td class="n">${x.cr ? M(x.cr) : '–'}</td><td class="n">${x.dr ? M(x.dr) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '' })).join(''))}</div>`;
+    if (sub === 'k') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.checks || []).map((c) => listCard({ title: tt(`<b>${esc(fmtName(c.l))}</b>`),
+      status: amt(M(c.k === 'cash' ? c.amt : c.avg)) + statusChip(c.k === 'cash' ? L('cashHigh') : L('missing'), c.k === 'cash' ? 'amber' : 'red'),
+      sub: esc(c.k === 'cash' ? L('closing') : L('avg')) })).join(''))}</div>`;
+    const ms = m.months || [];
+    return top + `<div class="ba-kpis">${kpi(L('in30'), M(m.in30), { i: m.in30_due != null ? `${M(m.in30_due)} ${esc(L('dueIn30'))} + ${M(m.in30_late)} ${esc(L('lateHalf'))}` : '' })}
+      ${kpi(L(m.out_all ? 'toPayAll' : 'out30'), M(m.out30))}${m.old_dues ? kpi(L('oldDues'), M(m.old_dues), { bad: true }) : ''}${kpi(L('forecast'), M(m.forecast))}</div>
+      <div class="ba-grid">${box('chart', L('months'), cols(ms.slice().sort((a, b) => (a.m < b.m ? -1 : 1)).slice(-12).map((x) => ({ k: fmtMonth(x.m), v: x.sales, t: M(x.sales), part: !!part(x.m) }))), d.forecast3 ? 's8' : '')}
+      ${d.forecast3 ? box('clock', L('fc3'), `<div class="ba-rows">${d.forecast3.map((x) => `<div class="ba-row"><div>${esc(ym(x.m))}</div><b>${M(x.amt)}</b></div>`).join('')}</div>`, 's4') : ''}</div>`;
   };
   // one customer's card (live from the server)
   const cardHtml = () => {
     const c = S.card, p = c.data;
-    const head = `<div class="rp-row"><button class="chip" id="b-close">← ${esc(L('close'))}</button></div><section class="card"><h3>${esc(fmtName(c.p))}</h3>`;
-    if (!p) return head + '<p class="muted">…</p></section>';
-    if (p.ok === false) return head + `<p class="muted">${esc(p.msg || L('none'))}</p></section>`;
-    const mx = Math.max(1, ...p.months.map((x) => x.amt));
-    return head + `<h4>${esc(L('months12'))}</h4>${p.months.map((x) => `<div class="ag-todo" style="display:grid;grid-template-columns:56px 1fr 86px;gap:8px;align-items:center">
-        <span>${esc(ym(x.m))}</span>${bar(x.amt, mx)}<b class="n">${M(x.amt)}</b></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`
-      + tbl([[L('openBills')], [L('daysH'), 1], [L('amtW'), 1]], p.bills.map((b) => [esc(dots(b.no || '', fmtDate(b.date))), z(b.days), M(b.amt)]))
-      + tbl([[L('bought')], [L('qty'), 1], [L('amt'), 1]], p.designs.map((x) => [esc(x.d), z(x.qty), M(x.amt)]))
-      + tbl([[L('ret')], [L('qty'), 1], [L('amtW'), 1]], p.returns.map((x) => [esc(dots(x.d, x.why || '')), z(x.qty), M(x.amt)]))
-      + tbl([[L('pays')], [L('daysH'), 1], [L('amtW'), 1]], p.payments.map((x) => [esc(fmtDate(x.date)), z(x.days), M(x.amt)]));
+    const top = `<button class="ba-back" id="b-close">← ${esc(L('close'))}</button>${head(fmtName(c.p))}`;
+    if (!p) return top + skel();
+    if (p.ok === false) return top + emptyCard(p.msg || L('none'));
+    return top + box('chart', L('months12'), cols(p.months.slice().sort((a, b) => (a.m < b.m ? -1 : 1)).map((x) => ({ k: fmtMonth(x.m), v: x.amt, t: M(x.amt) }))))
+      + `<div class="ba-grid">${[tbl([[L('openBills')], [L('daysH'), 1], [L('amtW'), 1]], p.bills.map((b) => [esc(dots(b.no || '', fmtDate(b.date))), z(b.days), M(b.amt)]), L('openBills'), 'file'),
+        tbl([[L('design')], [L('qty'), 1], [L('amt'), 1]], p.designs.map((x) => [esc(x.d), z(x.qty), M(x.amt)]), L('bought'), 'box'),
+        tbl([[L('design')], [L('qty'), 1], [L('amtW'), 1]], p.returns.map((x) => [esc(dots(x.d, x.why || '')), z(x.qty), M(x.amt)]), L('ret'), 'receive'),
+        tbl([[L('month')], [L('daysH'), 1], [L('amtW'), 1]], p.payments.map((x) => [esc(fmtDate(x.date)), z(x.days), M(x.amt)]), L('pays'), 'rupee')].map((h) => h.replace('class="ba-card ', 'class="ba-card s6 ')).join('')}</div>`;
   };
   const upHtml = () => { const d = D(), sub = S.sub || 'u';
-    const top = d.settings ? chips([['u', L('up')], ['s', L('sett')]], sub, 'data-sub') : '';
+    const top = head(L('up'), upto()) + (d.settings ? seg([['u', L('up')], ['s', L('sett')]], sub) : '');
     if (sub === 's' && d.settings) return top + tbl([[L('sett')], ['']], d.settings.map((x) => [esc(x.k), esc(x.v ?? '–')])) + howTo(esc(L('hSet')));
     const tidy = (t) => String(t || '').replace(/party\(ies\)/g, L('partiesW')).replace(/agent\(s\)/g, L('ag'));
-    return top + ((d.uploads || []).map((u) => listCard({ title: `<b>${esc(/seller_returns/i.test(u.file || '') ? L('retReport') : u.report || '')}</b>`, status: u.status ? statusChip(u.status, /fail|error|not/i.test(u.status) ? 'red' : '') : '',
-      sub: dots(esc(u.file || ''), u.at ? esc(fmtDate(String(u.at).slice(0, 10))) : '', u.rows != null ? `${fmtNum(u.rows)} ${esc(L('rows'))}` : ''),
-      extra: u.note && tidy(u.note) !== u.status && !String(u.status || '').includes(u.note) ? `<div class="lc-2 muted">${esc(tidy(u.note))}</div>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`); };
+    return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`<b>${esc(/seller_returns/i.test(u.file || '') ? L('retReport') : u.report || '')}</b>`),
+      status: u.status ? statusChip(u.status, /fail|error|not/i.test(u.status) ? 'red' : 'green') : '',
+      sub: dots(esc(u.file || ''), u.at ? esc(fmtDate(String(u.at).slice(0, 10))) : '', u.rows != null ? `${fmtNum(u.rows)} ${esc(L('rows'))}` : '',
+        u.note && tidy(u.note) !== u.status && !String(u.status || '').includes(u.note) ? esc(tidy(u.note)) : '') })).join(''))}</div>`; };
 
   const VIEW = { home: homeHtml, sal: salHtml, cust: custHtml, des: desHtml, gr: grHtml, buy: buyHtml, ag: agHtml, mkt: mktHtml, money: moneyHtml, up: upHtml };
   const draw = () => {
@@ -318,13 +458,19 @@ export function openBA(root, goHome, me) {
       money && d.agents ? { key: 'ag', name: L('ag'), ic: 'user' } : null, money ? { key: 'mkt', name: L('mkt'), ic: 'truck' } : null,
       money ? { key: 'money', name: L('money'), ic: 'archive' } : null, { key: 'up', name: L('up'), ic: 'file' }].filter(Boolean);
     if (!nav.find((x) => x.key === S.tab)) S.tab = 'home';
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'bah' }) + navHtml(nav, S.tab) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:960px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : S.card ? cardHtml() : VIEW[S.tab]()}</main>`;
+    // phone: at most 5 tabs in the bottom bar, the rest under "More" (look spec)
+    const phone = isPhone() && nav.length > 5, bar = phone ? [...nav.slice(0, 4), { key: 'more', name: L('more'), ic: 'more' }] : nav, rest = phone ? nav.slice(4) : [];
+    const cur = phone && rest.find((x) => x.key === S.tab) ? 'more' : S.tab;
+    root.innerHTML = CSS + topBar({ title: L('title'), me: me && me.name, homeId: 'bah' }) + navHtml(bar, cur) +
+      `<main class="rh-enter ag ba-main">${!S.d ? skel() : S.card ? cardHtml() : VIEW[S.tab]()}</main>`
+      + (S.more && rest.length ? `<div class="rh-sheet" data-moresheet><div class="card"><div class="ba-more">${rest.map((x) => `<button data-tab="${esc(x.key)}" class="${x.key === S.tab ? 'on' : ''}">${icon(x.ic, 22)}<span>${esc(x.name)}</span></button>`).join('')}</div></div></div>` : '');
     setTitle('Business Analysis', S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     on('#bah', () => goHome());
-    on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); });
+    on('[data-tab]', (b) => { if (b.dataset.tab === 'more') { S.more = !S.more; return draw(); } S.more = false; S.tab = b.dataset.tab; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); });
+    const ms = root.querySelector('[data-moresheet]'); if (ms) ms.onclick = (e) => { if (e.target === ms) { S.more = false; draw(); } };
+    on('[data-go]', (b) => { S.tab = b.dataset.go; S.sub = ''; S.st = 'all'; S.card = null; draw(); scrollTo(0, 0); });
     on('#b-close', () => { S.card = null; draw(); });
     on('[data-grp]', (b) => { S.grp = S.grp === b.dataset.grp ? '' : b.dataset.grp; draw(); });
     on('[data-cust]', (b) => openCard(b.dataset.cust));
@@ -337,7 +483,7 @@ export function openBA(root, goHome, me) {
     on('[data-side]', (b) => { S.side = b.dataset.side; S.st = 'all'; draw(); });
     on('[data-ok]', (b) => setGrade(b.dataset.ok, null, b));
     on('[data-set]', (b) => setGrade(b.dataset.key, b.dataset.set, b));
-    on('#g-all', async (b) => {
+    on('[data-gall]', async (b) => {
       const keys = grList().filter((x) => !dec(S.side, x.key) && GRADES.includes(x.g)).map((x) => x.key);
       if (!keys.length || !(await sure(L('sureAll').replace('%n', fmtNum(keys.length))))) return;
       try { const r = await save('ruh_ba_grade_accept', { p_side: S.side, p_keys: keys }, b); if (r && r.ok === false) return toast(r.msg, true); toast(L('saved')); load(); }
@@ -351,6 +497,8 @@ export function openBA(root, goHome, me) {
         root.querySelectorAll('[data-blist] [data-cust]').forEach((x) => x.onclick = () => openCard(x.dataset.cust)); } };
     wireDash(root, (go) => { S.tab = go; S.sub = ''; S.st = 'all'; draw(); });
   };
+  // redraw when the screen crosses the phone / PC width (bottom bar ↔ side rail)
+  if (typeof matchMedia !== 'undefined') { const mq = matchMedia('(max-width: 899px)'), f = () => { if (!root.querySelector('#bah')) return mq.removeEventListener('change', f); S.more = false; draw(); }; mq.addEventListener('change', f); }
   async function openCard(key) {
     const c = (D().customers || []).find((x) => x.key === key) || { p: key };
     S.card = { key, p: c.p, data: null }; draw(); scrollTo(0, 0);

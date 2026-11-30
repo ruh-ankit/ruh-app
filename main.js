@@ -24,7 +24,7 @@ import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
-import { RUN_MODE, viewReal, isLive, appKey, liveApps } from './shared/config.js';
+import { RUN_MODE, viewReal, isLive, appKey, liveApps, masterMap } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -58,8 +58,9 @@ const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { retur
 setLang(LS.get('ruh.lang') || 'en');
 
 const logo = (h = 64) => `<img src="./ruh-logo.png" alt="Ruh" style="height:${h}px">`;
-const langBar = () => `<div class="langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) =>
-  `<button class="chip ${lang() === k ? 'on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>`;
+const LANG_NAMES = [['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']];
+const langBar = () => `<div class="langs" role="group" aria-label="${esc(t('language'))}">${LANG_NAMES.map(([k, n]) =>
+  `<button type="button" class="${lang() === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${lang() === k}">${n}</button>`).join('')}</div>`;
 function errText(j) {
   if (j.code === 'wrong') return (kind() === 'pin' || j.pin ? t('e_wrongPin') : t('e_wrong')) + (j.left ? ` ${j.left} ${t('e_left')}` : '');
   return t('e_' + (j.code || 'server'));
@@ -69,15 +70,23 @@ function wireLang(again) {
 }
 
 // ---------- Sign in ----------
+// Look (L1, 1 Dec): cream page, one white card in the middle, full logo with room around it, labels above the boxes,
+// a maroon tick for "Keep me signed in", ONE maroon Sign in button (the word is not repeated as a heading),
+// a quiet language switch under the card and a small footer. Ids #u #p #eye #k #go stay the same (tests, password managers).
 function showSignIn(msg = '') {
-  app.innerHTML = `<div class="card login">
-    ${logo()}${langBar()}
-    <h1>${t('signIn')}</h1>
-    <input id="u" autocomplete="username" placeholder="${t('username')}" value="${esc(LS.get('ruh.lastUser') || '')}">
-    <div class="pw"><input id="p" type="password" autocomplete="current-password" placeholder="${t('password')}"><button type="button" id="eye" class="eye" aria-label="show">👁</button></div>
-    <label class="keep"><input id="k" type="checkbox" checked> ${t('keepSignedIn')}</label>
-    <div class="msg">${esc(msg)}</div>
-    <button id="go" class="btn-main big">${t('signIn')}</button>
+  const u0 = LS.get('ruh.lastUser') || '';
+  app.innerHTML = `<div class="signin">
+    <form class="card login" id="lf" novalidate>
+      <img class="login-logo" src="./ruh-logo.png" alt="Ruh">
+      <label class="fld"><span>${esc(t('username'))}</span><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(u0)}"></label>
+      <div class="fld"><label for="p">${esc(t('password'))}</label>
+        <div class="pw"><input id="p" type="password" autocomplete="current-password"><button type="button" id="eye" class="eye" aria-label="show">${EYE[0]}</button></div></div>
+      <label class="keep"><input id="k" type="checkbox" checked><span>${esc(t('keepSignedIn'))}</span></label>
+      <div class="msg" role="alert">${esc(msg)}</div>
+      <button id="go" type="submit" class="btn-main big">${esc(t('signIn'))}</button>
+    </form>
+    ${langBar()}
+    <footer class="login-foot">© ${new Date().getFullYear()} Ruh</footer>
   </div>`;
   wireLang(() => showSignIn());
   const go = async () => {
@@ -89,9 +98,12 @@ function showSignIn(msg = '') {
     LS.set('ruh.lastUser', u); LS.set('ruh.device', 'staff');
     home();
   };
-  $('#eye').onclick = () => { const p = $('#p'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('#eye').textContent = show ? '🙈' : '👁'; };
-  $('#go').onclick = go; $('#p').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  $('#eye').onclick = () => { const p = $('#p'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('#eye').innerHTML = EYE[show ? 1 : 0]; $('#eye').setAttribute('aria-label', show ? 'hide' : 'show'); };
+  $('#lf').onsubmit = (e) => { e.preventDefault(); if (!$('#go').disabled) go(); };
+  (u0 ? $('#p') : $('#u')).focus({ preventScroll: true });
 }
+const EYE = ['<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'];
 const showMsg = (m) => { const el = $('.msg'); if (el) el.textContent = m; };
 
 // ---------- Team phone: name tiles → PIN ----------
@@ -133,32 +145,73 @@ function showPin(person, msg = '') {
   $('#back').onclick = () => showTiles();
 }
 
-// ---------- Home (each app module plugs in here in step 5) ----------
+// ---------- Home (app launcher) ----------
+// Look (L1, 1 Dec): header = logo left, name + Sign out right; a centred grid of app tiles (line icon + short name),
+// 2 per row on a phone, 4–5 on a PC; every app drawn the same way. Two quiet groups: Live (server is master) and
+// View only. Things being built or for checking (new Production, Agents, Pre-orders, Problems) show only to the
+// Super Admin, under a small "More". Each person sees only the apps they have (same rules as before; button ids unchanged).
+const HW = {
+  en: { live: 'Live', view: 'View only', more: 'More', links: 'Links', tasks: 'Tasks', acc: 'Accounts', parcels: 'Parcels', photo: 'Photo Upload', ba: 'Business Analysis', sales: 'Sales', cust: 'Customer App', vend: 'Vendor App', hc: 'Health Check', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', probs: 'Problems', prodnew: 'Production (new)' },
+  hi: { live: 'लाइव', view: 'सिर्फ़ देखने के लिए', more: 'और', links: 'लिंक', tasks: 'काम', acc: 'अकाउंट्स', parcels: 'पार्सल', photo: 'फोटो अपलोड', ba: 'बिज़नेस एनालिसिस', sales: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप', hc: 'हेल्थ चेक', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', probs: 'समस्याएँ', prodnew: 'प्रोडक्शन (नया)' },
+  bn: { live: 'লাইভ', view: 'শুধু দেখার জন্য', more: 'আরও', links: 'লিংক', tasks: 'কাজ', acc: 'অ্যাকাউন্টস', parcels: 'পার্সেল', photo: 'ছবি আপলোড', ba: 'ব্যবসা বিশ্লেষণ', sales: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ', hc: 'হেলথ চেক', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', probs: 'সমস্যা', prodnew: 'প্রোডাকশন (নতুন)' },
+};
+const hw = (k) => (HW[lang()] || HW.en)[k] || HW.en[k];
+const LEVEL_W = { hi: { Staff: 'स्टाफ', Employee: 'कर्मचारी', Manager: 'मैनेजर', Admin: 'एडमिन', 'Super Admin': 'सुपर एडमिन', Viewer: 'देखने वाला', 'Dept Head': 'विभाग प्रमुख' }, bn: { Staff: 'স্টাফ', Employee: 'কর্মী', Manager: 'ম্যানেজার', Admin: 'অ্যাডমিন', 'Super Admin': 'সুপার অ্যাডমিন', Viewer: 'দর্শক', 'Dept Head': 'বিভাগ প্রধান' } };
+const IC = {   // 24 px line icons, stroke only (Ruh style)
+  prod: 'M6 9a3 3 0 1 0 0-.01M6 21a3 3 0 1 0 0-.01M8.5 7.5L20 18M8.5 16.5L20 6', po: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',
+  acc: 'M6 4h12M6 9h12M6 4c6 0 8 2 8 5s-2 5-8 5l8 6', photo: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-.01',
+  pl: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', tasks: 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
+  parcels: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', sales: 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+  collect: 'M3 7h18v12H3zM3 11h18M7 15h3', cust: 'M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6', vend: 'M3 6h11v9H3zM14 9h4l3 3v3h-7M7 18a1.5 1.5 0 1 0 0-.01M17 18a1.5 1.5 0 1 0 0-.01',
+  ba: 'M4 20V10M10 20V4M16 20v-7M22 20H2', links: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  hc: 'M3 12h4l2-5 4 10 2-5h6', agent: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
+  agents: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-3.5 3.5-5.5 7-5.5s6.2 2 7 5.5M16 3.5a4 4 0 0 1 0 7.5M18 15.5c2 .7 3.4 2.6 4 5.5',
+  pre: 'M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z', probs: 'M5 21V4m0 0h11l-2 4 2 4H5', prodnew: 'M12 5v14M5 12h14',
+};
+const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const LIVE_NOW = ['Production', 'Purchase Order', 'Accounts', 'Photo Upload'];   // until the server's own list (ruh_app_live) has been read once
+function homeTiles(me) {
+  const A = me.apps || {}, sa = isSuper(), mm = masterMap(), known = Object.keys(mm).length > 0;
+  const isLiveName = (n) => (known ? !!mm[n] : LIVE_NOW.includes(n));
+  // [id, icon, name, Master Links app name (decides Live / View only), shown to this person?]
+  const apps = [
+    ['a-prod', 'prod', t('app_production'), 'Production', !!A.Production],
+    ['a-po', 'po', t('app_po'), 'Purchase Order', !!A['Purchase Order']],
+    ['a-acc', 'acc', hw('acc'), 'Accounts', !!A.Accounts],
+    ['a-photo', 'photo', hw('photo'), 'Photo Upload', !!A['Photo Upload']],
+    ['a-pl', 'pl', t('app_pl'), 'Price List', !!A['Price List']],
+    ['a-tasks', 'tasks', hw('tasks'), 'Tasks', !!A.Tasks],
+    ['a-parcels', 'parcels', hw('parcels'), 'Parcels', !!A.Parcels],
+    ['a-sales', 'sales', hw('sales'), 'Sales', !!A.Sales],
+    ['a-collect', 'collect', hw('collect'), 'Collections', sa || !!(A.Sales || A.Accounts)],
+    ['a-cust', 'cust', hw('cust'), 'Customer App', !!A['Customer App']],
+    ['a-vend', 'vend', hw('vend'), 'Vendor App', sa || !!A['Vendor App']],
+    ['a-agent', 'agent', hw('agent'), 'Agent', !!A.Agent],
+    ['a-ba', 'ba', hw('ba'), 'Business Analysis', !!A['Business Analysis']],
+    ['a-hc', 'hc', hw('hc'), 'Health Check', sa],
+    ['a-ml', 'links', hw('links'), 'Master Links', true],
+  ].filter((x) => x[4]);
+  // being built / for checking: Super Admin only, under "More"
+  const more = sa ? [
+    A.Production === 'Super Admin' ? ['a-prodnew', 'prodnew', hw('prodnew')] : null,
+    ['a-agents', 'agents', hw('agents')], ['a-pre', 'pre', hw('pre')], ['a-probs', 'probs', hw('probs')],
+  ].filter(Boolean) : [];
+  const tile = ([id, ic, name]) => `<button id="${id}" class="hm-tile"><span class="hm-ic">${svg(ic)}</span><span class="hm-nm"${id === 'a-probs' ? ' data-pn' : ''}>${esc(name)}</span></button>`;
+  const group = (label, list) => list.length ? `<section class="hm-grp"><h2 class="hm-lbl">${esc(label)}</h2><div class="hm-grid">${list.map(tile).join('')}</div></section>` : '';
+  const live = apps.filter((x) => isLiveName(x[3])), view = apps.filter((x) => !isLiveName(x[3]));
+  const only = apps.length === 1;   // only Links: nothing of their own yet
+  return group(hw('live'), live) + group(hw('view'), view) + (only ? `<p class="hm-none">${esc(t('notYet'))}</p>` : '')
+    + (more.length ? `<details class="hm-more"><summary>${esc(hw('more'))}</summary><div class="hm-grid">${more.map(tile).join('')}</div></details>` : '');
+}
 function drawHome(me) {
   setTitle();
-  app.innerHTML = `<header class="top">${logo(30)}<span class="ttl">${esc(me.name || '')}</span>
-      <span class="label">${esc(({ hi: { Staff: 'स्टाफ', Employee: 'कर्मचारी', Manager: 'मैनेजर', Admin: 'एडमिन', 'Super Admin': 'सुपर एडमिन', Viewer: 'देखने वाला', 'Dept Head': 'विभाग प्रमुख' }, bn: { Staff: 'স্টাফ', Employee: 'কর্মী', Manager: 'ম্যানেজার', Admin: 'অ্যাডমিন', 'Super Admin': 'সুপার অ্যাডমিন', Viewer: 'দর্শক', 'Dept Head': 'বিভাগ প্রধান' } }[lang()] || {})[me.level] || me.level || '')}</span><button id="out">${t('signOut')}</button></header>
-    <main class="card" data-home style="margin:16px"><h2>${t('hello')}, ${esc(me.name || '')}</h2>
-      <button id="a-ml" class="big" style="width:100%;margin-bottom:10px">${{ hi: 'रूह होम · लिंक', bn: 'রুহ হোম · লিংক' }[lang()] || 'Ruh home · Links'}</button>
-      ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}
-      ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
-      ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
-      ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" hidden>${t('app_production')} · NEW</button>` : ''}${'' /* hidden from Home (Ankit 02:27: two Production buttons); #production-new still opens it */}
-      ${me.apps && me.apps.Tasks ? `<button id="a-tasks" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Tasks', hi: 'काम', bn: 'কাজ' }[lang()] || 'Tasks'}</button>` : ''}
-      ${me.apps && me.apps.Accounts ? `<button id="a-acc" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Accounts', hi: 'अकाउंट्स', bn: 'অ্যাকাউন্টস' }[lang()] || 'Accounts'}</button>` : ''}
-      ${me.apps && me.apps.Parcels ? `<button id="a-parcels" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Parcels', hi: 'पार्सल', bn: 'পার্সেল' }[lang()] || 'Parcels'}</button>` : ''}
-      ${me.apps && me.apps['Photo Upload'] ? `<button id="a-photo" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Photo Upload', hi: 'फोटो अपलोड', bn: 'ছবি আপলোড' }[lang()] || 'Photo Upload'}</button>` : ''}
-      ${me.apps && me.apps['Business Analysis'] ? `<button id="a-ba" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Business Analysis', hi: 'बिज़नेस एनालिसिस', bn: 'ব্যবসা বিশ্লেষণ' }[lang()] || 'Business Analysis'}</button>` : ''}
-      ${me.apps && me.apps.Sales ? `<button id="a-sales" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Sales', hi: 'सेल्स', bn: 'সেলস' }[lang()] || 'Sales'}</button>` : ''}
-      ${me.apps && me.apps['Customer App'] ? `<button id="a-cust" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Customer App', hi: 'कस्टमर ऐप', bn: 'কাস্টমার অ্যাপ' }[lang()] || 'Customer App'}</button>` : ''}
-      ${isSuper() || (me.apps && me.apps['Vendor App']) ? `<button id="a-vend" class="big" style="width:100%;margin-top:10px">${{ en: 'Vendor App', hi: 'वेंडर ऐप', bn: 'ভেন্ডর অ্যাপ' }[lang()] || 'Vendor App'}</button>` : ''}
-      ${isSuper() ? `<button id="a-hc" class="big" style="width:100%;margin-top:10px">${{ en: 'Health Check', hi: 'हेल्थ चेक', bn: 'হেলথ চেক' }[lang()] || 'Health Check'}</button>` : ''}
-      ${me.apps && me.apps.Agent ? `<button id="a-agent" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'My parties', hi: 'मेरी पार्टियाँ', bn: 'আমার পার্টি' }[lang()] || 'My parties'}</button>` : ''}
-      ${isSuper() ? `<button id="a-agents" class="big" style="width:100%;margin-top:10px">${{ en: 'Agents', hi: 'एजेंट', bn: 'এজেন্ট' }[lang()] || 'Agents'}</button>` : ''}
-      ${isSuper() || (me.apps && (me.apps.Sales || me.apps.Accounts)) ? `<button id="a-collect" class="big" style="width:100%;margin-top:10px">${{ en: 'Collections', hi: 'वसूली', bn: 'আদায়' }[lang()] || 'Collections'}</button>` : ''}
-      ${isSuper() ? `<button id="a-pre" class="big" style="width:100%;margin-top:10px">${{ en: 'Pre-orders', hi: 'प्री-ऑर्डर', bn: 'প্রি-অর্ডার' }[lang()] || 'Pre-orders'}</button>` : ''}
-      ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List'] || me.apps.Agent || me.apps.Tasks || me.apps['Photo Upload'] || me.apps['Business Analysis'] || me.apps['Customer App'] || me.apps.Sales || me.apps.Accounts || me.apps.Parcels) ? '' : `<p>${t('notYet')}</p>`}
-      ${isSuper() ? `<button id="a-probs" class="big" style="width:100%;margin-top:10px">⚑ <span data-pn></span></button>` : ''}</main>`;
+  const lv = (LEVEL_W[lang()] || {})[me.level] || me.level || '';
+  app.innerHTML = `<header class="top hm-top">${logo(32)}
+      <span class="rh-right"><span class="hm-who"><b>${esc(me.name || '')}</b>${lv ? `<small>${esc(lv)}</small>` : ''}</span><button id="out" class="hm-out">${esc(t('signOut'))}</button></span></header>
+    <main class="hm" data-home>
+      <h1 class="hm-hi">${esc(t('hello'))}, ${esc(me.name || '')}</h1>
+      ${homeTiles(me)}
+    </main>`;
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
   const back = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
@@ -168,7 +221,7 @@ function drawHome(me) {
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
   const mb = $('#a-ml'); if (mb) mb.onclick = go('links', () => openMasterLinks(app, back));
   const qb = $('#a-probs');
-  if (qb) { const pn = { en: 'Problems', hi: 'समस्याएँ', bn: 'সমস্যা' }[lang()] || 'Problems'; qb.querySelector('[data-pn]').textContent = pn;
+  if (qb) { const pn = hw('probs');
     problemCount().then((n) => { if (qb.isConnected) qb.querySelector('[data-pn]').textContent = pn + (n ? ` · ${n}` : ''); });
     qb.onclick = go('problems', () => (setTitle('Problems'), openProblems(app, back))); }
   const gb = $('#a-agent'); if (gb) gb.onclick = go('agent', () => openAgent(app, back, me));
@@ -206,7 +259,9 @@ async function home() {
     if (!me) { signOut(); return showSignIn(t('e_nouser')); }
     // go-live switches: an app that changed PRACTICE <-> LIVE reloads once so every screen uses the new mode
     rpc('ruh_app_live').then((lv) => { if (!lv || typeof lv !== 'object') return; const was = LS.get('ruh.master') || '{}', now = JSON.stringify(lv);
-      LS.set('ruh.master', now); if (was !== now && was !== '{}') location.reload(); shell(); }).catch(() => {});
+      LS.set('ruh.master', now); if (was !== now && was !== '{}') location.reload();
+      else if (was !== now && app.querySelector('[data-home]')) drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me);   // first read: put tiles in Live / View only
+      shell(); }).catch(() => {});
     if (me.language && !LS.get('ruh.lang')) setLang({ Hindi: 'hi', Bengali: 'bn' }[me.language] || 'en');
     const same = saved && JSON.stringify(saved) === JSON.stringify(me);
     LS.set('ruh.me', JSON.stringify(me));

@@ -16,10 +16,11 @@ import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
 import { peopleView, wirePeople, peopleBusy } from './people.js';
+import { ML_CSS, skel, empty, seg, filterBox } from './look.js';
 import { adminView, wireAdmin, adminBusy } from './admin.js';
 
 const W = {
-  en: { title: 'Ruh home', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
+  en: { title: 'Master Links', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
@@ -31,7 +32,7 @@ const W = {
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back' },
-  hi: { title: 'रूह होम', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
+  hi: { title: 'मास्टर लिंक', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
@@ -43,7 +44,7 @@ const W = {
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें' },
-  bn: { title: 'রুহ হোম', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
+  bn: { title: 'মাস্টার লিংক', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
@@ -120,7 +121,7 @@ export const appName = (x) => APPN[String(x || '').trim().toLowerCase()] || fmtN
 /** a person's name as typed, but an all-small name gets its first letter big ("anit" → "Anit") */
 export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) && !/[A-Z]/.test(v) ? v.charAt(0).toUpperCase() + v.slice(1) : v; };
 /** first line of a request: app · what · record (job card / PO no.) — never a bare dot */
-const head = (a) => `<b>${esc(appName(a.app))}</b>${esc(dots('', a.what || '', a.ref || '').replace(/^/, a.what || a.ref ? ' · ' : ''))}`;
+const head = (a) => `<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.what || '', a.ref || '').replace(/^/, a.what || a.ref ? ' · ' : ''))}</span>`;
 const change = (a) => (a.field ? `${a.field}: ${a.old ?? '—'} → ${a.new ?? '—'}` : '');
 
 function homeView(d) {
@@ -140,7 +141,7 @@ function homeView(d) {
 }
 function appCard(d, a, list) {
   const pr = d.prefs || {}, pin = (pr.pins || []).includes(a.name), hid = (pr.hidden || []).includes(a.name);
-  return listCard({ title: `${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(a.what || ''),
+  return listCard({ title: `<span class="lc-t">${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b></span>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(a.what || ''),
     main: openBtn(a.url, a.name),
     menu: menu('ml:' + a.name, [{ label: L(pin ? 'unpin' : 'pin'), attr: `data-pf="pin" data-n="${esc(a.name)}"` },
       { label: L(hid ? 'show' : 'hide'), attr: `data-pf="hide" data-n="${esc(a.name)}"` },
@@ -158,12 +159,12 @@ function appsView(d) {
   const body = groups ? ['most', 'some', 'rare'].map((g) => { const l = list.filter((a) => useGroup(a, list) === g);
     return l.length ? `<h4 class="label">${L(g)}</h4>${l.map((a) => appCard(d, a, list)).join('')}` : ''; }).join('') : list.map((a) => appCard(d, a, list)).join('');
   const tab = S.chip.startsWith('tab:');
-  return `<div class="row2"><input id="mq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
-      <select id="msort" aria-label="Sort"><option value="sheet">${L('sortSheet')}</option><option value="new"${pr.sort === 'new' ? ' selected' : ''}>${L('sortNew')}</option></select></div>
-    <div class="chips">${chips.map(([k, n]) => `<button class="chip${S.chip === k ? ' on' : ''}" data-chip="${esc(k)}">${esc(n)}</button>`).join('')}
+  return `<div class="ml-bar"><input id="mq" type="search" placeholder="${L('search')}" value="${esc(S.q)}"></div>
+    <div class="ml-bar">${filterBox(`<div class="chips">${chips.map(([k, n]) => `<button class="chip${S.chip === k ? ' on' : ''}" data-chip="${esc(k)}">${esc(n)}</button>`).join('')}
       <button class="chip" data-tnew>+ ${L('newTab')}</button>${tab ? `<button class="chip" data-tdel="${esc(S.chip.slice(4))}">${L('delTab')}</button>` : ''}</div>
-    ${howTo(L('howApps'))}
-    <div class="list" data-list>${body || `<p class="muted">${L('none')}</p>`}</div>`;
+      <select id="msort" aria-label="Sort"><option value="sheet">${L('sortSheet')}</option><option value="new"${pr.sort === 'new' ? ' selected' : ''}>${L('sortNew')}</option></select>`, S.chip !== 'all' || pr.sort === 'new')}
+    ${howTo(L('howApps'))}</div>
+    <div data-list>${body ? `<div class="list">${body}</div>` : empty(L('none'))}</div>`;
 }
 function waitCard(a, sup) {
   const t = td(a);
@@ -191,7 +192,7 @@ function apprView(d) {
   if (S.rej) return rejectView(d);
   if (S.all) return allView(d);
   const sup = d.me.super;
-  const subs = [['wait', `${L('wait')} ${openWaiting(d).length}`], ['mine', `${L('mine')} ${d.mine.length}`], sup ? ['info', `${L('Info')} ${(d.info || []).filter((a) => !a.seen && !td(a)).length}`] : null].filter(Boolean);
+  const subs = [['wait', L('wait'), openWaiting(d).length], ['mine', L('mine'), d.mine.length], sup ? ['info', L('Info'), (d.info || []).filter((a) => !a.seen && !td(a)).length] : null].filter(Boolean);
   const body = S.sub === 'wait' ? d.waiting.map((a) => waitCard(a, sup)).join('')
     : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
         status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${t.d === 'Undo' ? L('ownerUndo') : L('Seen')}`, t.d === 'Undo' ? 'amber' : 'green') : statusChip(L('news'), 'red'),
@@ -201,29 +202,28 @@ function apprView(d) {
     : d.mine.map((a) => listCard({ title: head(a),
         status: statusChip(L(a.status || 'Pending') || a.status, TONE[a.status || 'Pending'] || ''),
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
-  return `<div class="chips">${subs.map(([k, n]) => `<button class="chip${S.sub === k ? ' on' : ''}" data-sub="${k}">${esc(n)}</button>`).join('')}
-      ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="chip" data-all>${L('allBtn')}</button>` : ''}</div>
-    ${statusChip(L('testDec'), 'amber')}${howTo(L('howAppr'))}<div class="list">${body || `<p class="muted">${L('none')}</p>`}</div>`;
+  return `<div class="ml-bar">${seg('sub', subs, S.sub)}
+      ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="btn-main" data-all>${L('allBtn')}</button>` : ''}</div>
+    ${statusChip(L('testDec'), 'amber')}${howTo(L('howAppr'))}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
 }
 function bellView(d) {
   const items = bellItems(d);
   return `<div class="list">${items.map(({ kind, a }) => listCard({ title: head(a),
     status: kind === 'wait' ? statusChip(L('wait'), 'amber') : kind === 'info' ? statusChip(L('Info'), 'red') : statusChip(L(a.status) || a.status, TONE[a.status] || ''),
     main: `<button class="btn-main" data-goto="${kind === 'wait' ? 'wait' : kind === 'info' ? 'info' : 'mine'}">${L('open')}</button>`,
-    sub: esc(dots(fmtDate(a.dat || a.at), fmtTime(a.dat || a.at))) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+    sub: esc(dots(fmtDate(a.dat || a.at), fmtTime(a.dat || a.at))) })).join('')}</div>${items.length ? '' : empty(L('none'))}`;
 }
 function trainView(d) {
-  return `<div class="list">${d.training.map((t) => listCard({ title: `<b>${esc(trainName(t))}</b>`, main: openBtn(trainUrl(t)) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+  return d.training.length ? `<div class="list">${d.training.map((t) => listCard({ title: `<b>${esc(trainName(t))}</b>`, main: openBtn(trainUrl(t)) })).join('')}</div>` : empty(L('none'));
 }
 function helpView(d) {
-  const chips = d && d.training.length ? `<div class="chips"><button class="chip${S.hsub !== 'train' ? ' on' : ''}" data-hsub="help">${L('help')}</button>
-    <button class="chip${S.hsub === 'train' ? ' on' : ''}" data-hsub="train">${L('train')} ${d.training.length}</button></div>` : '';
+  const chips = d && d.training.length ? seg('hsub', [['help', L('help')], ['train', L('train'), d.training.length]], S.hsub === 'train' ? 'train' : 'help') : '';
   if (S.hsub === 'train' && d) return chips + trainView(d);
-  const m = S.m; if (!m) return chips + `<p class="muted">${L('loading')}</p>`;
+  const m = S.m; if (!m) return chips + skel();
   const k = S.hq.trim().toLowerCase();
   const list = m.help.filter((h) => !k || `${h.q} ${h.a} ${h.hi || ''} ${h.bn || ''} ${h.k || ''} ${h.app || ''}`.toLowerCase().includes(k)).slice(0, 60);
-  return `${chips}<input id="hq" type="search" placeholder="${L('search')}" value="${esc(S.hq)}"><div class="list" data-hlist>${list.map((h) =>
-    `<details class="card"><summary><b>${esc(h.q)}</b> <span class="muted">${esc(h.app || '')}</span></summary><p>${esc((lang() === 'hi' && h.hi) || (lang() === 'bn' && h.bn) || h.a)}</p></details>`).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+  return `${chips}<input id="hq" type="search" placeholder="${L('search')}" value="${esc(S.hq)}"><div class="ml-help" data-hlist>${list.map((h) =>
+    `<details class="card"><summary><b>${esc(h.q)}</b> <span class="muted">${esc(h.app || '')}</span></summary><p>${esc((lang() === 'hi' && h.hi) || (lang() === 'bn' && h.bn) || h.a)}</p></details>`).join('') || empty(L('none'))}</div>`;
 }
 
 const loadMore = () => rpc('ruh_ml_more').then((m) => { S.m = m; draw(); }).catch(() => {});
@@ -272,16 +272,16 @@ function wireApps() {
 function draw() {
   if (!root) return;
   const d = S.d, sup = !!(d && d.me.super);
-  setTitle('Ruh home', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
+  setTitle('Master Links', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
   const nav = [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
     { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 },
     { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean);
   const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
     people: () => peopleView(S.m, sup), setup: () => (sup ? adminView() : '') };
-  const body = !d ? `<p class="muted">${L('loading')}</p>` : (views[S.tab] || homeView)(d);
+  const body = !d ? skel(6) : (views[S.tab] || homeView)(d);
   const n = d ? bellItems(d).length : 0;
   root.innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
-    <main style="padding:16px;max-width:1180px;margin:0 auto;display:grid;gap:var(--gap)">
+    ${ML_CSS}<main class="ml">
       ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab)}${body}</main>`;
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();
     if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); });

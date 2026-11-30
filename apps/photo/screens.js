@@ -5,8 +5,8 @@
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick } from '../../shared/words.js';
-import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
-import { navHtml, card, grid, rows, wireDash } from '../../shared/dash.js';
+import { topBar, wireMenus, statusChip, dots, howTo, menu } from '../../shared/clean.js';
+import { navHtml, wireDash, icon } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum } from '../../shared/format.js';
 import { viewReal } from '../../shared/config.js';
@@ -43,6 +43,71 @@ const W = {
 };
 const L = pick(W);
 
+// Look (Ruh Look Spec, 1 Dec 2026): screen only. Ruh colours come from ruh.css variables; nothing here changes data or saves.
+// One title row with ONE main button (top-right on PC, sticky at the bottom on a phone), full-width search, list rows =
+// photo + design no. + one short grey line + one chip, quiet actions in "⋯", empty = one short line + the main button.
+const CSS = `.lk{padding:16px;max-width:920px;margin:0 auto;display:grid;gap:14px;align-content:start}
+.lk-head{display:flex;align-items:center;gap:12px;min-height:44px}
+.lk-head h1{font-size:20px;font-weight:600;flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lk-head h1 small{font-size:13px;font-weight:400;color:var(--mute)}
+.lk-cta,.lk-btn,.lk-pair button,.lk-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.lk-wide{width:100%}
+@media(max-width:899px){.lk-cta{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;min-height:50px;font-size:15px}
+ body:has(.rp-float) .lk-cta{left:112px}main.lk:has(.lk-cta){padding-bottom:150px!important}}
+.lk-search{position:relative;display:block}.lk-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.lk-search input{padding-left:42px;text-align:left}
+.lk-list{display:grid;gap:8px}
+.lk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"p t e m";align-items:center;column-gap:12px;row-gap:6px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px 10px 10px;min-height:68px;width:100%;text-align:left;color:var(--ink);font-weight:400;min-width:0}
+.lk-row:not(:has(.lk-pics)){grid-template-areas:"t e m";grid-template-columns:minmax(0,1fr) auto auto;padding-left:16px}
+button.lk-row:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
+.lk-pics{grid-area:p;display:flex;align-items:center;gap:6px}.lk-tx{grid-area:t}.lk-end{grid-area:e;display:flex;align-items:center;gap:8px;justify-content:flex-end}.lk-row>.rmenu{grid-area:m}
+.lk-pic{width:44px;height:56px;border-radius:8px;object-fit:cover;background:var(--gold-soft);flex:none;display:grid;place-items:center;color:var(--gold);cursor:pointer}
+.lk-old{opacity:.55}.lk-to{color:var(--mute);flex:none}
+.lk-tx{min-width:0;display:grid;gap:2px}
+.lk-t{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.lk-s{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:600px){.lk-row:has(.lk-end .st){grid-template-areas:"p t m" "p e m";grid-template-columns:auto minmax(0,1fr) auto}
+ .lk-row:not(:has(.lk-pics)):has(.lk-end .st){grid-template-areas:"t m" "e m";grid-template-columns:minmax(0,1fr) auto}
+ .lk-row:has(.lk-end .st) .lk-end{justify-content:flex-start}}
+.lk-pill,.lk-end>button.lk-act{min-height:36px;padding:0 14px;border-radius:999px;background:var(--gold-soft);color:var(--maroon);font-size:13px;font-weight:500}
+.lk-empty{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:28px 16px;display:grid;gap:14px;justify-items:center;text-align:center;color:var(--mute)}
+.lk-seg{display:inline-flex;gap:2px;background:var(--gold-soft);padding:3px;border-radius:999px;justify-self:start;max-width:100%;overflow-x:auto}
+.lk-seg button{min-height:34px;padding:0 16px;border-radius:999px;color:var(--ink);font-size:13px;white-space:nowrap}
+.lk-seg button.on{background:var(--card);color:var(--maroon);box-shadow:var(--shadow)}
+.lk-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:18px;display:grid;gap:14px;min-width:0}
+.lk-card h3{font-size:15px;font-weight:600}
+.lk-skel{height:68px;border-radius:12px;background:linear-gradient(90deg,var(--card),var(--gold-soft),var(--card));background-size:200% 100%;animation:lk-sk 1.2s infinite linear}
+
+.lk-card .lk-row{box-shadow:0 0 0 1px var(--line)}
+@keyframes lk-sk{to{background-position:-200% 0}}
+.lk-back{justify-self:start;padding:0 10px;min-height:36px;color:var(--mute)}
+.lk-steps{display:flex;gap:6px}.lk-steps i{height:4px;flex:1;border-radius:2px;background:var(--sand)}.lk-steps i.on{background:var(--maroon)}
+.lk-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lk-choice button{min-height:128px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--sand);display:grid;justify-items:center;align-content:center;gap:10px;color:var(--ink);font-size:15px;font-weight:600;padding:12px}
+.lk-choice button svg{color:var(--maroon)}
+.lk-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.lk-chips button{min-height:48px;border-radius:12px;background:var(--gold-soft);color:var(--ink);font-size:15px;padding:0 10px}
+.lk-chips button.on{background:var(--maroon);color:#fff}
+.lk-prev{max-width:100%;max-height:50vh;border-radius:12px;justify-self:center;display:block}
+.lk-tags{display:flex;gap:6px;flex-wrap:wrap}
+.lk-field{display:grid;gap:6px;font-size:13px;color:var(--mute)}.lk-field input{text-align:left;font-size:16px;color:var(--ink)}
+.lk-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lk-pair button,.lk-pair a{min-height:48px;background:var(--card);box-shadow:0 0 0 1px var(--sand);color:var(--ink);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:14px}
+.lk-pair button.btn-main{background:var(--maroon);color:#fff;box-shadow:none}
+.lk-warn{color:var(--red);background:rgba(168,50,42,.08);border-radius:10px;padding:10px 12px;font-size:13px}
+.lk-kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
+.lk-kv:last-child{border-bottom:0}.lk-kv>span:first-child{color:var(--mute)}.lk-kv>span:last-child{text-align:right;overflow-wrap:anywhere}
+.lk-tbl{width:100%;border-collapse:collapse;font-size:13px}.lk-tbl th,.lk-tbl td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.lk-tbl th{color:var(--mute);font-weight:500}.lk-tbl td:first-child,.lk-tbl th:first-child{text-align:left;white-space:normal}
+@media(max-width:480px){.lk-row .lk-pill span{display:none}.lk-pill{padding:0 10px}}`;
+/** one list row: picture, design no. + one grey line, one chip, one quiet action, "⋯" */
+const row = (o) => `<${o.btn ? `button ${o.btn}` : 'div'} class="lk-row">${o.pic ? `<span class="lk-pics">${o.pic}</span>` : ''}<span class="lk-tx"><span class="lk-t">${o.t}</span>${o.s ? `<span class="lk-s">${o.s}</span>` : ''}</span>${o.chip || o.act ? `<span class="lk-end">${o.chip || ''}${o.act || ''}</span>` : ''}${o.menu || ''}</${o.btn ? 'button' : 'div'}>`;
+const head = (title, n, cta = '') => `<div class="lk-head"><h1>${esc(title)}${n ? `<small>${esc(fmtNum(n))}</small>` : ''}</h1>${cta}</div>`;
+const empty = (txt, btn = '') => `<div class="lk-empty"><span>${esc(txt)}</span>${btn}</div>`;
+const search = (id, val, ph, num) => `<label class="lk-search">${icon('search', 18)}<input id="${id}" type="search"${num ? ' inputmode="numeric"' : ''} placeholder="${esc(ph)}" value="${esc(val || '')}"></label>`;
+const seg = (list) => `<div class="lk-seg">${list.map(([attr, txt, on]) => `<button class="${on ? 'on' : ''}" ${attr}>${esc(txt)}</button>`).join('')}</div>`;
+const skel = `<div class="lk-list">${'<div class="lk-skel"></div>'.repeat(4)}</div>`;
+
 export function openPhotos(root, goHome, me) {
   const S = { d: LS.json('ruh.photo'), tab: 'todo', who: 'mine', q: '', w: null };
   // REAL saves (switch on at the server): the stamped photo goes to Storage 'photos/<design>/<design>_<FG|PR|AI>_..jpg' first
@@ -67,102 +132,117 @@ export function openPhotos(root, goHome, me) {
     return null; };
   const D = () => S.d || { me: {}, todo: [], photos: [], requests: [], colours: {}, stages: [], secret: [] };
   const isSecret = (d) => (D().secret || []).includes(String(d));
-  const secretChip = (d) => isSecret(d) ? statusChip(L('secret'), '') : '';
   const small = (u) => /googleusercontent\.com\/d\/[^=/?]+$/.test(u || '') ? u + '=w240' : u;
-  const img = (x) => x.thumb || x.url ? `<img class="ph-th" src="${esc(x.thumb || small(x.url))}" alt="" loading="lazy" data-view="${esc(x.id)}" style="width:64px;height:80px;object-fit:cover;border-radius:8px">` : '';
+  const img = (x) => x.thumb || x.url ? `<img class="lk-pic ph-th" src="${esc(x.thumb || small(x.url))}" alt="" loading="lazy" data-view="${esc(x.id)}">` : `<span class="lk-pic">${icon('camera', 20)}</span>`;
+  const kindName = (k) => (k === 'Production' ? L('prod') : k === 'PO' ? 'PO' : /^AI/.test(k || '') ? L('ai') : L('fg'));
+  const upBtn = (cls) => D().me.can_up ? `<button class="btn-main ${cls}" data-new>${icon('plus', 18)}<span>${esc(L('up'))}</span></button>` : '';
 
   const todoHtml = () => {
     const t = D().todo, q = S.q.trim().toUpperCase();
     const list = t.filter((x) => !q || String(x.d).includes(q)).slice(0, 80);
-    return `${D().me.can_up ? `<button class="btn-main big" data-new>${esc(L('up'))}</button>` : ''}
-      ${grid([card('todo', 'camera', L('todo'), rows([{ n: t.length, label: L('todo'), go: 'todo', tone: t.length ? 'rose' : '' }, { n: D().requests.length, label: L('req'), go: 'req' }]))])}
-      <input id="pq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      <div data-plist>${list.map((x) => listCard({ title: `<b>${esc(x.d)}</b>`, sub: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(L('pcs'))}`, (x.cols || []).join(', '), x.last ? esc(fmtDate(x.last)) : ''),
-        main: D().me.can_up ? `<button class="btn-main" data-snap="${esc(x.d)}">${esc(L('up'))}</button>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}</div>${howTo(esc(L('h1')))}`;
+    return `${head(L('todo'), t.length, t.length ? upBtn('lk-cta') : '')}
+      ${t.length ? search('pq', S.q, L('search'), true) : ''}
+      <div class="lk-list" data-plist>${list.map((x) => row({ btn: D().me.can_up ? `data-snap="${esc(x.d)}"` : '', pic: `<span class="lk-pic">${icon('camera', 20)}</span>`, t: esc(x.d),
+        s: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(L('pcs'))}`, esc((x.cols || []).join(', ')), x.last ? esc(fmtDate(x.last)) : ''),
+        act: D().me.can_up ? `<span class="lk-pill">${icon('camera', 16)}<span>${esc(L('up'))}</span></span>` : '' })).join('')
+        || empty(L('none'), t.length ? '' : upBtn('lk-btn'))}</div>${howTo(esc(L('h1')))}`;
   };
+  // one chip per row (the one that needs action first); the rest goes in the grey line
+  const chipOf = (x) => x.status === 'Redo' ? ['redo', 'red'] : x.status === 'Waiting' ? ['waiting', 'amber'] : isSecret(x.d) ? ['secret', ''] : x.test ? ['test', 'amber'] : null;
   const photosHtml = () => {
-    const list = D().photos.filter((x) => S.who === 'everyone' || x.mine).filter((x) => !S.q || String(x.d).toUpperCase().includes(S.q.trim().toUpperCase())).slice(0, 80);
-    return `<div class="rp-row">${['mine', 'everyone'].map((k) => `<button class="chip${S.who === k ? ' on' : ''}" data-who="${k}">${esc(L(k))}</button>`).join('')}</div>
-      <input id="pq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      <div data-plist>${list.map((x) => listCard({ title: `${img(x)} <b>${esc(x.d)}</b>`, status: secretChip(x.d) + (x.test ? statusChip(L('test'), 'amber') : '') + (x.status === 'Waiting' ? statusChip(L('waiting'), 'amber') : '') + (x.status === 'Redo' ? statusChip(L('redo'), 'red') : '') + (x.drive === true ? statusChip(L('inDrive'), 'green') : x.drive === false ? statusChip(L('notDrive'), 'amber') : ''),
-        sub: dots(esc(x.kind === 'Production' ? L('prod') : x.kind === 'PO' ? 'PO' : L('fg')), esc(x.c || x.stage || ''), esc(x.by || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '', x.status === 'Redo' ? esc(x.note || '') : ''),
-        menu: menu('p' + x.id, [{ label: L('download'), attr: `data-dl="${esc(x.id)}"` }, { label: L('share'), attr: `data-share="${esc(x.id)}"` },
-          x.status === 'Active' && D().me.can_up && /^(Finish Goods|Production)$/.test(x.kind) ? { label: L('edit'), attr: `data-edit="${esc(x.id)}"` } : null,
-          !x.po && (x.test || D().me.real) && x.status === 'Active' && D().me.can_up ? { label: D().me.sa ? L('remove') : L('removeAsk'), attr: `data-rm="${esc(x.id)}"`, bad: true } : null]) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}</div>`;
+    const all = D().photos.filter((x) => S.who === 'everyone' || x.mine);
+    const list = all.filter((x) => !S.q || String(x.d).toUpperCase().includes(S.q.trim().toUpperCase())).slice(0, 80);
+    return `${head(L('photos'), all.length, all.length ? upBtn('lk-cta') : '')}
+      ${seg(['mine', 'everyone'].map((k) => [`data-who="${k}"`, L(k), S.who === k]))}
+      ${all.length ? search('pq', S.q, L('search'), true) : ''}
+      <div class="lk-list" data-plist>${list.map((x) => { const c = chipOf(x);
+        return row({ pic: img(x), t: esc(x.d), chip: c ? statusChip(L(c[0]), c[1]) : '',
+          s: dots(esc(kindName(x.kind)), esc(x.c || x.stage || ''), esc(x.by || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '', x.status === 'Redo' ? esc(x.note || '') : '',
+            c && c[0] !== 'secret' && isSecret(x.d) ? esc(L('secret')) : '', c && c[0] !== 'test' && x.test ? esc(L('test')) : '',
+            x.drive === true ? esc(L('inDrive')) : x.drive === false ? esc(L('notDrive')) : ''),
+          menu: menu('p' + x.id, [{ label: L('download'), attr: `data-dl="${esc(x.id)}"` }, { label: L('share'), attr: `data-share="${esc(x.id)}"` },
+            x.status === 'Active' && D().me.can_up && /^(Finish Goods|Production)$/.test(x.kind) ? { label: L('edit'), attr: `data-edit="${esc(x.id)}"` } : null,
+            !x.po && (x.test || D().me.real) && x.status === 'Active' && D().me.can_up ? { label: D().me.sa ? L('remove') : L('removeAsk'), attr: `data-rm="${esc(x.id)}"`, bad: true } : null]) }); }).join('')
+        || empty(L('none'), all.length ? '' : upBtn('lk-btn'))}</div>`;
   };
-  const was = (r) => r.old ? `<img class="ph-th" src="${esc(r.old)}" alt="${esc(L('old'))}" title="${esc(L('old'))}" loading="lazy" style="width:64px;height:80px;object-fit:cover;border-radius:8px;opacity:.6"> → ` : '';
-  const reqHtml = () => D().requests.map((r) => listCard({ title: `${was(r)}${img(r)} <b>${esc(r.d)}</b>`, status: secretChip(r.d) + statusChip(r.remove ? L('remove') : L('waiting'), r.remove ? 'red' : 'amber'),
-    sub: dots(esc(r.kind === 'Production' ? L('prod') : L('fg')), esc(r.c || L('all')), esc(r.by || ''), esc(r.level || ''), esc(r.reason || '')),
-    main: r.can ? `<button class="btn-main" data-ok="${esc(r.id)}">${esc(L('approve'))}</button>` : '',
+  const was = (r) => r.old ? `<img class="lk-pic lk-old ph-th" src="${esc(r.old)}" alt="${esc(L('old'))}" title="${esc(L('old'))}" loading="lazy"><span class="lk-to">→</span>` : '';
+  const reqHtml = () => `${head(L('req'), D().requests.length)}<div class="lk-list">${D().requests.map((r) => row({ pic: was(r) + img(r), t: esc(r.d),
+    chip: statusChip(r.remove ? L('remove') : L('waiting'), r.remove ? 'red' : 'amber'),
+    s: dots(esc(kindName(r.kind)), esc(r.c || L('all')), esc(r.by || ''), esc(r.level || ''), esc(r.reason || ''), isSecret(r.d) ? esc(L('secret')) : ''),
+    act: r.can ? `<button class="lk-act" data-ok="${esc(r.id)}">${esc(L('approve'))}</button>` : '',
     menu: r.can ? menu('r' + r.id, [!r.remove ? { label: L('redo'), attr: `data-redo="${esc(r.id)}"` } : null, { label: L('reject'), attr: `data-no="${esc(r.id)}"`, bad: true }, !D().me.sa ? { label: L('up2'), attr: `data-up="${esc(r.id)}"` } : null]) : '' })).join('')
-    || `<div class="card muted">${esc(L('none'))}</div>`;
+    || empty(L('none'))}</div>`;
   // the wizard: 1 type → 2 design no. → 3 colour / stage → 4 photo → 5 crop (shared) → save
   const wizHtml = () => {
     const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
     if (w.kind === 'Finish Goods' && w.d && w.c === undefined && cols.length <= 1) w.c = cols[0] || '';
     const step = !w.kind ? 1 : !w.d ? 2 : w.c === undefined ? 3 : 4;
-    return `<button data-back>← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('up'))} · ${esc(L('step'))} ${step}/4</h3>
-      ${step === 1 ? `<div class="row2">${D().me.up_fg !== false ? `<button class="btn-main big" data-kind="Finish Goods">${esc(L('fg'))}</button>` : ''}${D().me.up_pr !== false ? `<button class="big" data-kind="Production">${esc(L('prod'))}</button>` : ''}</div>` : ''}
-      ${step === 2 ? `<label>${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus></label><button class="btn-main big" data-wd>${esc(L('next'))}</button>` : ''}
+    const tags = [w.kind ? kindName(w.kind) : '', w.d || '', step === 4 ? (w.c || w.stage || L('all')) : ''].filter(Boolean);
+    return `<button class="lk-back" data-back>← ${esc(L('back'))}</button>
+      <div class="lk-head"><h1>${esc(L('up'))}<small>${esc(L('step'))} ${step}/4</small></h1></div>
+      <div class="lk-steps">${[1, 2, 3, 4].map((i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>
+      <section class="lk-card">${tags.length ? `<div class="lk-tags">${tags.map((t) => statusChip(t)).join('')}</div>` : ''}
+      ${step === 1 ? `<div class="lk-choice">${D().me.up_fg !== false ? `<button data-kind="Finish Goods">${icon('box', 30)}<span>${esc(L('fg'))}</span></button>` : ''}${D().me.up_pr !== false ? `<button data-kind="Production">${icon('scissors', 30)}<span>${esc(L('prod'))}</span></button>` : ''}</div>` : ''}
+      ${step === 2 ? `<label class="lk-field">${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus></label><button class="btn-main big lk-wide" data-wd>${esc(L('next'))}</button>` : ''}
       ${step === 3 ? (w.kind === 'Production'
-        ? `<label>${esc(L('stage'))}</label><div class="row2">${D().stages.map((s) => `<button class="chip" style="min-height:48px;font-size:15px" data-stage="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
-        : `<label>${esc(L('colour'))}</label><div class="row2"><button class="chip" style="min-height:48px;font-size:15px" data-col="">${esc(L('all'))}</button>${cols.map((c) => `<button class="chip" style="min-height:48px;font-size:15px" data-col="${esc(c)}">${esc(c)}</button>`).join('')}</div>`) : ''}
-      ${step === 4 ? `<div class="muted">${esc(dots(w.kind === 'Production' ? L('prod') : L('fg'), w.d, w.c || w.stage || L('all')))}</div>
-        ${w.photo ? `<img src="${esc(w.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">` : ''}
-        <div class="row2"><button class="big${w.photo ? ' chip' : ' btn-main'}" style="min-height:48px;font-size:15px" data-cam="1">${esc(L('camera'))}</button><button class="big chip" style="min-height:48px;font-size:15px" data-cam="0">${esc(L('gallery'))}</button></div>
-        ${w.same ? `<div class="bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}${w.nod ? `<div class="bad">${esc(L('noD'))}: ${esc(w.nod)}</div>` : ''}
-        ${w.photo ? `<button class="btn-main big" style="width:100%" data-wsave>${esc(w.same || w.nod ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
+        ? `<div class="lk-field">${esc(L('stage'))}</div><div class="lk-chips">${D().stages.map((s) => `<button data-stage="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
+        : `<div class="lk-field">${esc(L('colour'))}</div><div class="lk-chips"><button data-col="">${esc(L('all'))}</button>${cols.map((c) => `<button data-col="${esc(c)}">${esc(c)}</button>`).join('')}</div>`) : ''}
+      ${step === 4 ? `${w.photo ? `<img class="lk-prev" src="${esc(w.photo)}" alt="">` : ''}
+        <div class="lk-pair"><button class="${w.photo ? '' : 'btn-main'}" data-cam="1">${icon('camera', 18)}<span>${esc(L('camera'))}</span></button><button data-cam="0">${icon('file', 18)}<span>${esc(L('gallery'))}</span></button></div>
+        ${w.same ? `<div class="lk-warn bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}${w.nod ? `<div class="lk-warn bad">${esc(L('noD'))}: ${esc(w.nod)}</div>` : ''}
+        ${w.photo ? `<button class="btn-main big lk-cta" data-wsave>${esc(w.same || w.nod ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
   };
 
   const live = (k, d, c) => { const t = (D().prompts || {})[k === 'AI Clean' ? 'AI Prompt Clean' : 'AI Prompt Model']; return t ? `${t} (Ruh design ${d}${c ? ', colour ' + c : ''})` : PROMPT0[k](d, c); };
   const PROMPT0 = { 'AI Clean': (d, c) => `Make a clean catalogue photo of this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}): plain light background, soft even light, full garment visible, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.`,
     'AI Model': (d, c) => `Show this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}) worn by an Indian woman model, full length, plain studio background, natural light, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.` };
   const aiHtml = () => { const a = S.ai || (S.ai = { kind: 'AI Clean', d: '', c: '' }); const cols = (D().colours[a.d] || []).filter(Boolean);
-    return `<section class="card"><h3>${esc(L('ai'))}</h3><div class="rp-row">${['AI Clean', 'AI Model'].map((k) => `<button class="chip${a.kind === k ? ' on' : ''}" data-aik="${k}">${esc(L(k === 'AI Clean' ? 'clean' : 'model'))}</button>`).join('')}</div>
-      <label>${esc(L('design'))}<input id="aid" inputmode="numeric" maxlength="10" value="${esc(a.d)}"></label>
-      ${a.d && a.kind === 'AI Clean' ? `<div class="rp-row">${cols.map((c) => `<button class="chip${a.c === c ? ' on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-      ${a.d ? `<div class="rp-row"><button data-aicopy>${esc(L('copy'))}</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">${esc(L('gemini'))}</a></div>
-        ${a.photo ? `<img src="${esc(a.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">` : ''}
-        <button class="big${a.photo ? '' : ' btn-main'}" data-aiup>${esc(L('aiUp'))}</button>${a.photo ? `<button class="btn-main big" data-aisave>${esc(L('save'))}</button>` : ''}` : ''}</section>`; };
+    return `${head(L('ai'))}<section class="lk-card">${seg(['AI Clean', 'AI Model'].map((k) => [`data-aik="${k}"`, L(k === 'AI Clean' ? 'clean' : 'model'), a.kind === k]))}
+      <label class="lk-field">${esc(L('design'))}<input id="aid" inputmode="numeric" maxlength="10" value="${esc(a.d)}"></label>
+      ${a.d && a.kind === 'AI Clean' && cols.length ? `<div class="lk-chips">${cols.map((c) => `<button class="${a.c === c ? 'on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      ${a.d ? `<div class="lk-pair"><button data-aicopy>${icon('file', 18)}<span>${esc(L('copy'))}</span></button><a href="https://gemini.google.com/app" target="_blank" rel="noopener">${icon('give', 18)}<span>${esc(L('gemini'))}</span></a></div>
+        ${a.photo ? `<img class="lk-prev" src="${esc(a.photo)}" alt="">` : ''}
+        <button class="big lk-wide${a.photo ? '' : ' btn-main'}" data-aiup>${esc(L('aiUp'))}</button>${a.photo ? `<button class="btn-main big lk-cta" data-aisave>${esc(L('save'))}</button>` : ''}` : ''}</section>`; };
   const editHtml = () => { const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
-    return `<button data-back>← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('edit'))}</h3>
-      <div class="rp-row">${[['Finish Goods', 'fg', 'up_fg'], ['Production', 'prod', 'up_pr']].filter((k) => D().me[k[2]] !== false).map((k) => `<button class="chip${w.kind === k[0] ? ' on' : ''}" data-ek="${k[0]}">${esc(L(k[1]))}</button>`).join('')}</div>
-      <label>${esc(L('design'))}<input id="ed" inputmode="numeric" maxlength="10" value="${esc(w.d)}"></label>
-      ${w.kind === 'Finish Goods' ? `<div class="rp-row"><button class="chip${!w.c ? ' on' : ''}" data-ec="">${esc(L('all'))}</button>${cols.map((c) => `<button class="chip${w.c === c ? ' on' : ''}" data-ec="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
-      <img src="${esc(w.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">
-      ${w.same ? `<div class="bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}${w.nod ? `<div class="bad">${esc(L('noD'))}: ${esc(w.nod)}</div>` : ''}
-      <button class="btn-main big" data-esave>${esc(w.same || w.nod ? L('saveAnyway') : L('save'))}</button></section>`; };
+    return `<button class="lk-back" data-back>← ${esc(L('back'))}</button>${head(L('edit'))}<section class="lk-card">
+      ${seg([['Finish Goods', 'fg', 'up_fg'], ['Production', 'prod', 'up_pr']].filter((k) => D().me[k[2]] !== false).map((k) => [`data-ek="${k[0]}"`, L(k[1]), w.kind === k[0]]))}
+      <label class="lk-field">${esc(L('design'))}<input id="ed" inputmode="numeric" maxlength="10" value="${esc(w.d)}"></label>
+      ${w.kind === 'Finish Goods' ? `<div class="lk-chips"><button class="${!w.c ? 'on' : ''}" data-ec="">${esc(L('all'))}</button>${cols.map((c) => `<button class="${w.c === c ? 'on' : ''}" data-ec="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <img class="lk-prev" src="${esc(w.photo)}" alt="">
+      ${w.same ? `<div class="lk-warn bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}${w.nod ? `<div class="lk-warn bad">${esc(L('noD'))}: ${esc(w.nod)}</div>` : ''}
+      <button class="btn-main big lk-cta" data-esave>${esc(w.same || w.nod ? L('saveAnyway') : L('save'))}</button></section>`; };
+  const kv = (k, v) => `<div class="lk-kv"><span>${k}</span><span>${v}</span></div>`;
   const moreHtml = () => { const m = S.more || 'act', d = D(), a = S.adm || {};
-    const sub = `<div class="rp-row">${[d.me.act ? 'act' : null, d.me.sa ? 'arch' : null, d.me.sa ? 'set' : null].filter(Boolean).map((k) => `<button class="chip${m === k ? ' on' : ''}" data-more="${k}">${esc(L(k))}</button>`).join('')}</div>`;
+    const sub = head(L('more')) + seg([d.me.act ? 'act' : null, d.me.sa ? 'arch' : null, d.me.sa ? 'set' : null].filter(Boolean).map((k) => [`data-more="${k}"`, L(k), m === k]));
     if (m === 'arch') return sub + archHtml();
     if (m === 'set') { const lv = ['Super Admin', 'Admin', 'Manager', 'Employee', 'Viewer'], lists = {};
       (a.lists || []).forEach((x) => { (lists[x.list] = lists[x.list] || []).push(x); });
       const dv = S.drv || {};
-      const drvCard = `<section class="card"><h3>${esc(L('drv'))}</h3>
-        <div class="rp-row">${statusChip(`${L('waitingN')} ${fmtNum(dv.waiting || 0)}`, dv.waiting ? 'amber' : '')}${statusChip(`${L('copiedN')} ${fmtNum(dv.copied || 0)}`, 'green')}${dv.failed ? statusChip(`${L('failedN')} ${fmtNum(dv.failed)}`, 'red') : ''}</div>
-        ${dv.last_err ? `<div class="muted">${esc(dv.last_err)}</div>` : ''}
-        ${(dv.keys || []).map((k) => listCard({ title: `<b>${esc(k.status === 'Active' ? L('drvOn') : L('drvAsk'))}</b>`, status: statusChip(k.status, k.status === 'Active' ? 'green' : 'amber'),
-          sub: dots(esc(k.script || ''), k.at ? esc(fmtDate(String(k.at).slice(0, 10))) : '', k.seen ? esc(fmtDate(String(k.seen).slice(0, 10))) : ''),
-          main: k.status === 'Pending' ? `<button class="btn-main" data-dk-ok="${esc(k.id)}">${esc(L('approve2'))}</button>` : k.status === 'Active' ? `<button data-dk-off="${esc(k.id)}">${esc(L('off'))}</button>` : '' })).join('') || `<div class="muted">${esc(L('drvNone'))}</div>`}
-        ${dv.failed ? `<button data-dk-retry>${esc(L('retry'))}</button>` : ''}</section>`;
+      const drvCard = `<section class="lk-card"><h3>${esc(L('drv'))}</h3>
+        <div class="lk-tags">${statusChip(`${L('waitingN')} ${fmtNum(dv.waiting || 0)}`, dv.waiting ? 'amber' : '')}${statusChip(`${L('copiedN')} ${fmtNum(dv.copied || 0)}`, 'green')}${dv.failed ? statusChip(`${L('failedN')} ${fmtNum(dv.failed)}`, 'red') : ''}</div>
+        ${dv.last_err ? `<div class="lk-warn bad">${esc(dv.last_err)}</div>` : ''}
+        ${(dv.keys || []).map((k) => row({ t: esc(k.status === 'Active' ? L('drvOn') : L('drvAsk')), chip: statusChip(k.status, k.status === 'Active' ? 'green' : 'amber'),
+          s: dots(esc(k.script || ''), k.at ? esc(fmtDate(String(k.at).slice(0, 10))) : '', k.seen ? esc(fmtDate(String(k.seen).slice(0, 10))) : ''),
+          act: k.status === 'Pending' ? `<button class="lk-act" data-dk-ok="${esc(k.id)}">${esc(L('approve2'))}</button>` : k.status === 'Active' ? `<button class="lk-act" data-dk-off="${esc(k.id)}">${esc(L('off'))}</button>` : '' })).join('') || `<div class="muted">${esc(L('drvNone'))}</div>`}
+        ${dv.failed ? `<button class="lk-back" data-dk-retry>${esc(L('retry'))}</button>` : ''}</section>`;
       return sub + drvCard + `<div class="muted">${esc(L('g'))}</div>
-        <section class="card"><h3>${esc(L('set'))}</h3>${(a.settings || []).map((x) => `<div class="line"><span class="label">${esc(x.k)}</span> ${esc(String(x.v == null ? '—' : x.v).slice(0, 160))}</div>`).join('')}</section>
-        <section class="card"><h3>${esc(L('lists'))}</h3>${Object.keys(lists).map((k) => `<div><span class="label">${esc(k)}</span><div class="rp-row">${lists[k].map((x) => statusChip(x.v, x.on ? 'green' : '')).join('')}</div></div>`).join('')}</section>
-        <section class="card"><h3>${esc(L('powers'))}</h3><div style="overflow-x:auto"><table><tr><th></th>${lv.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
-          ${(a.powers || []).filter((x) => x.p !== 'WORK').map((x) => `<tr><td>${esc(x.p.replace(/_/g, ' '))}</td>${lv.map((l) => `<td>${/^y/i.test((x.by || {})[l] || '') ? '✓' : '·'}</td>`).join('')}</tr>`).join('')}</table></div></section>
-        <section class="card"><h3>${esc(L('people'))}</h3>${(a.people || []).map((x) => `<div class="line"><b>${esc(x.u)}</b> · ${esc(x.l)}</div>`).join('')}</section>`; }
-    return sub + `<input id="actq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.actq || '')}">
-      ${(S.act || []).map((x) => listCard({ title: `<b>${esc(x.what || '')}</b>`, status: x.test ? statusChip(L('test'), 'amber') : '',
-        sub: dots(esc(x.who || ''), esc(x.detail || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`; };
+        <section class="lk-card"><h3>${esc(L('set'))}</h3><div>${(a.settings || []).map((x) => kv(esc(x.k), esc(String(x.v == null ? '—' : x.v).slice(0, 160)))).join('')}</div></section>
+        <section class="lk-card"><h3>${esc(L('lists'))}</h3>${Object.keys(lists).map((k) => `<div class="lk-field">${esc(k)}<div class="lk-tags">${lists[k].map((x) => statusChip(x.v, x.on ? 'green' : '')).join('')}</div></div>`).join('')}</section>
+        <section class="lk-card"><h3>${esc(L('powers'))}</h3><div class="scroll-x"><table class="lk-tbl"><tr><th></th>${lv.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
+          ${(a.powers || []).filter((x) => x.p !== 'WORK').map((x) => `<tr><td>${esc(x.p.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()))}</td>${lv.map((l) => `<td>${/^y/i.test((x.by || {})[l] || '') ? '✓' : '·'}</td>`).join('')}</tr>`).join('')}</table></div></section>
+        <section class="lk-card"><h3>${esc(L('people'))}</h3><div>${(a.people || []).map((x) => kv(`<b>${esc(x.u)}</b>`, esc(x.l))).join('')}</div></section>`; }
+    return sub + `<label class="lk-search">${icon('search', 18)}<input id="actq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.actq || '')}"></label>
+      <div class="lk-list">${(S.act || []).map((x) => row({ t: esc(x.what || ''), chip: x.test ? statusChip(L('test'), 'amber') : '',
+        s: dots(esc(x.who || ''), esc(x.detail || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '') })).join('') || empty(L('none'))}</div>`; };
   const loadMore = async () => { const m = S.more || (D().me.act ? 'act' : 'arch'); S.more = m;
     try { if (m === 'arch') return loadArch(); if (m === 'set') { const [a, dv] = await Promise.all([rpc('ruh_photo_admin', {}), rpc('ruh_photo_drive', { p: {} }).catch(() => null)]); S.adm = a; S.drv = dv; } else S.act = await rpc('ruh_photo_activity', { p_q: S.actq || '' }); }
     catch (e) { toast(String(e.message || e), true); } if (S.tab === 'more' && !S.w) draw(); };
   const archHtml = () => { const a = S.arch || {};
-    return `<input id="aq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(a.q || '')}">
-      ${(a.rows || []).map((x) => listCard({ title: `${img(x)} <b>${esc(x.d)}</b>`, status: statusChip(x.why || L('arch'), ''),
-        sub: dots(esc(x.kind === 'Production' ? L('prod') : L('fg')), esc(x.c || L('all')), esc(x.by || ''), x.when ? esc(fmtDate(String(x.when).slice(0, 10))) : ''),
-        main: /^AI /.test(x.kind) ? '' : `<button class="btn-main" data-restore="${esc(x.id)}">${esc(L('restore'))}</button>` })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}
-      ${(a.pairs || []).length ? `<section class="card"><h3>${esc(L('pairs'))}</h3>${a.pairs.map((x) => `<div class="rp-row"><img src="${esc(x.ua)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px"> <b>${esc(x.a)}</b> = <img src="${esc(x.ub)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px"> <b>${esc(x.b)}</b></div>`).join('')}</section>` : ''}`; };
+    return `${search('aq', a.q, L('search'), true)}
+      <div class="lk-list">${(a.rows || []).map((x) => row({ pic: img(x), t: esc(x.d), chip: statusChip(x.why || L('arch'), ''),
+        s: dots(esc(kindName(x.kind)), esc(x.c || L('all')), esc(x.by || ''), x.when ? esc(fmtDate(String(x.when).slice(0, 10))) : ''),
+        act: /^AI /.test(x.kind) ? '' : `<button class="lk-act" data-restore="${esc(x.id)}">${esc(L('restore'))}</button>` })).join('') || empty(L('none'))}</div>
+      ${(a.pairs || []).length ? `<section class="lk-card"><h3>${esc(L('pairs'))}</h3><div class="lk-list">${a.pairs.map((x) => row({ pic: `<img class="lk-pic" src="${esc(x.ua)}" alt=""><span class="lk-to">=</span><img class="lk-pic" src="${esc(x.ub)}" alt="">`, t: `${esc(x.a)} = ${esc(x.b)}` })).join('')}</div></section>` : ''}`; };
   const loadArch = async () => { const q = (S.arch && S.arch.q) || '';
     try { const [rows, pairs] = await Promise.all([rpc('ruh_photo_archived', { p_q: q }), S.arch && S.arch.pairs ? S.arch.pairs : rpc('ruh_photo_pairs', {})]);
       S.arch = { q, rows, pairs }; } catch (e) { toast(String(e.message || e), true); } if (S.tab === 'more' && !S.w) draw(); };
@@ -172,7 +252,7 @@ export function openPhotos(root, goHome, me) {
       navHtml([{ key: 'todo', name: L('todo'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
         d.me.admin || d.requests.length ? { key: 'req', name: L('req'), ic: 'check', n: d.requests.filter((r) => r.can).length } : null,
         d.me.ai ? { key: 'ai', name: L('ai'), ic: 'camera' } : null, d.me.sa || d.me.act ? { key: 'more', name: L('more'), ic: 'list' } : null].filter(Boolean), S.tab) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : S.w ? (S.w.isEdit ? editHtml() : wizHtml()) : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : S.tab === 'more' ? moreHtml() : todoHtml()}</main>`;
+      `<style>${CSS}</style><main class="rh-enter ag lk">${!S.d ? skel : S.w ? (S.w.isEdit ? editHtml() : wizHtml()) : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : S.tab === 'more' ? moreHtml() : todoHtml()}</main>`;
     setTitle('Photo Upload', S.w ? 'Upload' : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
