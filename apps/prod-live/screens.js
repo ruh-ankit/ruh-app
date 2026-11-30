@@ -13,17 +13,18 @@ import { closeHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
 import { topBar, wireMenus, statusChip, dots } from '../../shared/clean.js';
+import { dupsHtml, loadDups, wireDups, dupCount } from '../../shared/dups.js';
 
 const W = {
   en: { made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Quality', kg: { lot1: 'lot with him', lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
     since: 'Given on', dueBack: 'Receive by', search: 'Search name or design', none: 'Nothing pending.', all: 'All', lateOnly: 'Late only',
-    job: 'Job', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Production. Ask Ankit.', home: 'Home', lines: 'lots', line1: 'lot', test: 'TEST — practice only. The live app is still the real one.' },
+    job: 'Job', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Production. Ask Ankit.', home: 'Home', dups: 'Duplicates', lines: 'lots', line1: 'lot', test: 'TEST — practice only. The live app is still the real one.' },
   hi: { made: 'हर महीने बने (पीस)', reqs: 'अनुरोध', quality: 'क्वालिटी', kg: { lots: 'लॉट उसके पास', pcs: 'पीस', fab: 'उसके पास कपड़ा', avg: 'औसत दिन', on: 'समय पर', rej: 'रिजेक्ट', rank: 'रैंक', of: 'में से', done: 'पूरे', stage: 'स्टेज', from: 'से' }, slip: 'देना / प्राप्त करें', designs: 'डिज़ाइन', lotsOpen: 'खुले लॉट', lotPcs: 'लॉट', withK: 'कारीगरों के पास', status: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },  title: 'प्रोडक्शन', due: 'बाकी सूची', karigars: 'कारीगर', inHand: 'हाथ में', late: 'देर', days: 'दिन', given: 'दिया', back: 'प्राप्त हुआ',
     since: 'दिया', dueBack: 'प्राप्ति की तारीख', search: 'नाम या डिज़ाइन खोजें', none: 'कुछ बाकी नहीं।', all: 'सब', lateOnly: 'सिर्फ़ देर वाले',
-    job: 'जॉब', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्रोडक्शन नहीं है। अंकित से पूछें।', home: 'होम', lines: 'लॉट', line1: 'लॉट', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।' },
+    job: 'जॉब', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्रोडक्शन नहीं है। अंकित से पूछें।', home: 'होम', dups: 'दोहरी एंट्री', lines: 'लॉट', line1: 'लॉट', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।' },
   bn: { made: 'প্রতি মাসে তৈরি (পিস)', reqs: 'অনুরোধ', quality: 'কোয়ালিটি', kg: { lots: 'লট তার কাছে', pcs: 'পিস', fab: 'তার কাছে কাপড়', avg: 'গড় দিন', on: 'সময়ে', rej: 'বাতিল', rank: 'র‍্যাংক', of: 'এর মধ্যে', done: 'শেষ', stage: 'স্টেজ', from: 'থেকে' }, slip: 'দেওয়া / গ্রহণ', designs: 'ডিজাইন', lotsOpen: 'খোলা লট', lotPcs: 'লট', withK: 'কারিগরদের কাছে', status: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },  title: 'প্রোডাকশন', due: 'বাকি তালিকা', karigars: 'কারিগর', inHand: 'হাতে', late: 'দেরি', days: 'দিন', given: 'দেওয়া', back: 'গ্রহণ হয়েছে',
     since: 'দেওয়া হয়েছে', dueBack: 'গ্রহণের তারিখ', search: 'নাম বা ডিজাইন খুঁজুন', none: 'কিছু বাকি নেই।', all: 'সব', lateOnly: 'শুধু দেরি',
-    job: 'জব', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রোডাকশন নেই। অঙ্কিতকে জিজ্ঞেস করুন।', home: 'হোম', lines: 'লট', line1: 'লট', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।' },
+    job: 'জব', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রোডাকশন নেই। অঙ্কিতকে জিজ্ঞেস করুন।', home: 'হোম', dups: 'দুবার এন্ট্রি', lines: 'লট', line1: 'লট', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -65,7 +66,7 @@ function designCards(q) {
 }
 function draw() {
   if (!root) return;
-  setTitle('Production', { due: 'Due list', des: 'Designs', kar: 'Karigars', qc: 'Quality' }[state.tab]);
+  setTitle('Production', { due: 'Due list', des: 'Designs', kar: 'Karigars', qc: 'Quality', dup: 'Possible duplicates' }[state.tab]);
   // Common Points §7 (27 Nov 23:15): a refresh never disturbs what a person is typing
   const f = document.activeElement && document.activeElement.id === 'pq' ? document.activeElement.selectionStart : null;
   const rows = build(), q = state.q.trim().toLowerCase();
@@ -81,12 +82,13 @@ function draw() {
       <div class="bar"><button class="chip ${state.tab === 'due' ? 'on' : ''}" data-tab="due">${L('due')}</button>
         <button class="chip ${state.tab === 'des' ? 'on' : ''}" data-tab="des">${L('designs')}</button>
         <button class="chip ${state.tab === 'kar' ? 'on' : ''}" data-tab="kar">${L('karigars')}</button>
-        ${isSA() ? `<button class="chip ${state.tab === 'qc' ? 'on' : ''}" data-tab="qc">${L('quality')}${qcCount() ? ' · ' + qcCount() : ''}</button>` : ''}</div>
+        ${isSA() ? `<button class="chip ${state.tab === 'qc' ? 'on' : ''}" data-tab="qc">${L('quality')}${qcCount() ? ' · ' + qcCount() : ''}</button>
+        <button class="chip ${state.tab === 'dup' ? 'on' : ''}" data-tab="dup">${L('dups')}${dupCount() ? ' · ' + dupCount() : ''}</button>` : ''}</div>
       <div class="bar"><input id="pq" style="flex:1 1 220px;width:auto" placeholder="${L('search')}" value="${esc(state.q)}">
         ${state.d && state.d.level !== 'Viewer' ? `<button id="pg" class="btn-main">${L('slip')}</button>` : ''}</div>
       ${state.tab === 'qc' ? '' : `<div class="langs" style="justify-content:flex-start"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>`}
-      ${state.tab === 'qc' && state.d ? (((state.d.reqs || []).length ? `<b>${L('reqs')}</b>` + requestsHtml(state.d, true) + `<b>${L('quality')}</b>` : '') + qualityHtml(state.d, q)) : state.tab === 'kar' && state.d ? karigarHtml(q) : state.tab === 'des' && state.d ? designHtml(q) : !state.d ? `<p>${L('loading')}</p>` : groups.length ? groups.map((g) => `
+      ${state.tab === 'dup' ? dupsHtml() : state.tab === 'qc' && state.d ? (((state.d.reqs || []).length ? `<b>${L('reqs')}</b>` + requestsHtml(state.d, true) + `<b>${L('quality')}</b>` : '') + qualityHtml(state.d, q)) : state.tab === 'kar' && state.d ? karigarHtml(q) : state.tab === 'des' && state.d ? designHtml(q) : !state.d ? `<p>${L('loading')}</p>` : groups.length ? groups.map((g) => `
         <div class="lc"><div class="lc-1"><button class="kr lc-t" data-k="${esc(g.name)}"><b>${esc(fmtName(g.name))}</b></button>
           ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
           <div class="lc-2">${dots(plural(g.rows.length, L('line1'), L('lines')), Object.keys(g.pcs).map((u) => qty(g.pcs[u], u)).join(' · '))}</div>
@@ -99,7 +101,8 @@ function draw() {
   const qi = root.querySelector('#pq');
   if (f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   qi.oninput = () => { state.q = qi.value; draw(); };
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); });
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'dup') loadDups('Production', draw); });
+  if (state.tab === 'dup') wireDups(root, draw);
   root.querySelectorAll('.kz').forEach((b) => b.onclick = () => { state.open = state.open === 'K|' + b.dataset.k ? '' : 'K|' + b.dataset.k; draw(); });
   root.querySelectorAll('.dz').forEach((b) => b.onclick = () => { state.open = state.open === 'D|' + b.dataset.d ? '' : 'D|' + b.dataset.d; draw(); });
   root.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { state.late = b.dataset.l === '1'; draw(); });
