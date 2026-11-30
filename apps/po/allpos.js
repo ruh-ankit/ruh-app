@@ -174,3 +174,12 @@ export function csv(d, f, q, today, view = 'open', arc = []) {
     [...new Set((rc[l.id] || []).map((r) => r.grn).filter(Boolean))].join(' | ')].map(cell).join(','));
   return rows.length ? '﻿' + [CSV_HEAD.join(',')].concat(rows).join('\r\n') : '';
 }
+
+/** "Order by" names: the Super Admins the server sends (live orderByNames_) + every name already used as Order by on a PO here,
+ *  so nobody the Google app had is missing (server Super Admin levels may be fewer than the sheet's). Same name once, A–Z. */
+export function orderByList(d) {
+  const seen = new Map();
+  [...((d && d.form && d.form.orderBy) || []), ...((d && d.lines) || []).map((l) => l.orderBy)].forEach((n) => {
+    const t = String(n || '').trim().replace(/\s+/g, ' '); if (t && !seen.has(t.toUpperCase())) seen.set(t.toUpperCase(), t); });
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}

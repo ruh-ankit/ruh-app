@@ -3,6 +3,7 @@
 // Only the boxes that were changed are sent; the server works out old → new and runs the live checks.
 // Cancel: all pending or some (number), who stopped it and why are picked from lists. Staff send a request; the Super Admin's save is final.
 // During the pilot everything goes to the server's TEST rows.
+import { orderByList } from './allpos.js';
 import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
@@ -10,17 +11,17 @@ import { setTitle } from '../../shared/title.js';
 import { fmtNum, fmtQty, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
-  en: { edit: 'Edit PO', cancel: 'Cancel item', back: 'Back', poDate: 'PO date', exp: 'Expected', orderBy: 'Order by', qty: 'Qty', rate: 'Rate', lot: 'Lot pcs',
+  en: { less: 'can\'t be less than {n} (already came)', edit: 'Edit PO', cancel: 'Cancel item', back: 'Back', poDate: 'PO date', exp: 'Expected', orderBy: 'Order by', qty: 'Qty', rate: 'Rate', lot: 'Lot pcs',
     colour: 'Colour', item: 'Item', save: 'Save', saveReq: 'Send for approval', saving: 'Saving…', nothing: 'Nothing changed yet', pend: 'pending',
     all: 'Cancel all pending', some: 'Cancel some', howMany: 'How many to cancel?', who: 'Who stopped it?', whoL: ['Supplier', 'Ruh'], why: 'Why?',
     reasons: ['Supplier stopped supply', 'Not needed any more', 'Wrong order', 'Rate dispute', 'Other'], note: 'Note (optional)', date: 'Date',
     err: 'Could not save. Please try again.', staffNote: 'The Super Admin will approve this change.' },
-  hi: { edit: 'PO बदलें', cancel: 'आइटम कैंसल', back: 'वापस', poDate: 'PO तारीख', exp: 'आने की तारीख', orderBy: 'किसके कहने पर', qty: 'मात्रा', rate: 'रेट', lot: 'लॉट पीस',
+  hi: { less: '{n} से कम नहीं हो सकता (पहले ही आ चुका)', edit: 'PO बदलें', cancel: 'आइटम कैंसल', back: 'वापस', poDate: 'PO तारीख', exp: 'आने की तारीख', orderBy: 'किसके कहने पर', qty: 'मात्रा', rate: 'रेट', lot: 'लॉट पीस',
     colour: 'रंग', item: 'आइटम', save: 'सेव करें', saveReq: 'मंज़ूरी के लिए भेजें', saving: 'सेव हो रहा है…', nothing: 'अभी कुछ नहीं बदला', pend: 'बाकी',
     all: 'सारा बाकी कैंसल', some: 'कुछ कैंसल', howMany: 'कितना कैंसल?', who: 'किसने रोका?', whoL: ['सप्लायर', 'रूह'], why: 'क्यों?',
     reasons: ['सप्लायर ने माल देना बंद किया', 'अब ज़रूरत नहीं', 'गलत ऑर्डर', 'रेट का झगड़ा', 'और कुछ'], note: 'नोट (चाहें तो)', date: 'तारीख',
     err: 'सेव नहीं हुआ। फिर कोशिश करें।', staffNote: 'सुपर एडमिन इस बदलाव को मंज़ूर करेंगे।' },
-  bn: { edit: 'PO বদলান', cancel: 'আইটেম বাতিল', back: 'ফিরে যান', poDate: 'PO তারিখ', exp: 'আসার তারিখ', orderBy: 'কার কথায়', qty: 'পরিমাণ', rate: 'রেট', lot: 'লট পিস',
+  bn: { less: '{n}-এর কম হবে না (আগেই এসেছে)', edit: 'PO বদলান', cancel: 'আইটেম বাতিল', back: 'ফিরে যান', poDate: 'PO তারিখ', exp: 'আসার তারিখ', orderBy: 'কার কথায়', qty: 'পরিমাণ', rate: 'রেট', lot: 'লট পিস',
     colour: 'রং', item: 'আইটেম', save: 'সেভ করুন', saveReq: 'অনুমোদনের জন্য পাঠান', saving: 'সেভ হচ্ছে…', nothing: 'এখনও কিছু বদলায়নি', pend: 'বাকি',
     all: 'সব বাকি বাতিল', some: 'কিছু বাতিল', howMany: 'কত বাতিল?', who: 'কে বন্ধ করল?', whoL: ['সাপ্লায়ার', 'রুহ'], why: 'কেন?',
     reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'আর দরকার নেই', 'ভুল অর্ডার', 'রেটের বিবাদ', 'অন্য কিছু'], note: 'নোট (ইচ্ছে হলে)', date: 'তারিখ',
@@ -64,22 +65,30 @@ export function cancelPayload(line, f) {
 
 let S = null;
 const head = (title) => `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${title}</span><button id="xb">${L('back')}</button></header>`;
-const opts = (list, cur) => [...new Set([cur, ...(list || [])].filter(Boolean))].map((v) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+const opts = (list, cur) => [...new Set([cur, ...(list || [])].filter(Boolean))].map((v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(fmtName(v))}</option>`).join('');
 
 async function save(fn, args, el) {
   if (S.busy) return; S.busy = true; S.err = ''; S.draw(el);
   try {
     const r = await saveOnce(fn, args); S.busy = false;
     if (r && r.ok) { S.done(r); return; }
-    S.err = (r && r.msg) || L('err');
+    S.err = simpleErr((r && r.msg) || L('err'), S.lines);
   } catch { S.busy = false; S.err = L('err'); }
   S.draw(el);
+}
+
+/** server line errors in plain words: "TEST-AR/402-1: qty can't be less than … (110)" → "Red – Cloth: can't be less than 110 (already came)" */
+export function simpleErr(msg, lines) {
+  const m = String(msg || '').match(/^(\S+): (.*)$/), l = m && (lines || []).find((x) => x.id === m[1]);
+  if (!l) return msg;
+  const name = [fmtName(l.colour), fmtName(l.item)].filter(Boolean).join(' – '), less = m[2].match(/less than already received.*\(([\d.]+)\)\s*$/);
+  return `${name}: ${less ? L('less').replace('{n}', fmtNum(Number(less[1]))) : m[2]}`;
 }
 
 /** Edit a PO: back() returns to the PO list, saved(r) after the server said ok */
 export function openEdit(el, d, po, back, saved) {
   const lines = (d.lines || []).filter((l) => l.po === po), first = lines[0] || {}, sa = d.can && d.can.super;
-  S = { busy: false, err: '', form: { poDate: first.date || '', exp: first.exp || '', orderBy: first.orderBy || '', lines: {} }, done: saved, draw: drawEdit };
+  S = { busy: false, err: '', form: { poDate: first.date || '', exp: first.exp || '', orderBy: first.orderBy || '', lines: {} }, done: saved, lines, draw: drawEdit };
   S.draw = (e) => drawEdit(e, d, po, lines, sa, back);
   S.draw(el);
 }
@@ -91,7 +100,7 @@ function drawEdit(el, d, po, lines, sa, back) {
     <div class="card" style="display:grid;gap:8px;grid-template-columns:1fr 1fr">
       <span><label class="label">${L('poDate')}</label><input id="ed" type="date" value="${esc(f.poDate)}"></span>
       <span><label class="label">${L('exp')}</label><input id="ee" type="date" min="${esc(f.poDate)}" value="${esc(f.exp)}"></span>
-      ${(fm.orderBy || []).length ? `<span style="grid-column:1/-1"><label class="label">${L('orderBy')}</label><select id="eo"><option value=""></option>${opts(fm.orderBy, f.orderBy)}</select></span>` : ''}</div>
+      ${orderByList(d).length ? `<span style="grid-column:1/-1"><label class="label">${L('orderBy')}</label><select id="eo"><option value=""></option>${opts(orderByList(d), f.orderBy)}</select></span>` : ''}</div>
     ${lines.map((l) => { const x = f.lines[l.id] || {};
       return `<div class="card" style="display:grid;gap:6px"><b>${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(fmtName(l.item))}</b>
         <div style="display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">

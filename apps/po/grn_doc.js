@@ -34,7 +34,7 @@ export function grnDocHtml(r, now = new Date()) {
       : issue ? `<span style="color:#9a5b00;font-weight:bold">${esc(e.issueType)}</span>${e.what ? `<br><span class="mu">${esc(e.what)}</span>` : ''}<br><span class="mu">${e.approval === 'Pending' ? 'On hold – awaiting approval' : esc(e.approval || '')}</span>`
       : '<span style="color:#2f6b4b;font-weight:bold">OK</span>';
     if (/^EXCESS/.test(e.flag || '')) st += `<br><span class="red">⚑ ${esc(e.flag)}</span>`;
-    return `<tr><td class="c">${i + 1}</td><td>${esc(e.design)}</td><td>${esc(e.colour)}</td><td>${esc(e.item)}</td><td class="r">${q3(e.ordered)}</td>
+    return `<tr><td class="c">${i + 1}</td><td>${esc(e.design)}</td><td>${esc(fmtName(e.colour))}</td><td>${esc(fmtName(e.item))}</td><td class="r">${q3(e.ordered)}</td>
       <td class="r"><b>${short ? '–' : q3(e.qty)}</b></td><td>${esc(unitText(e.uom))}</td><td>${st}</td><td class="r">${e.left != null ? q3(e.left) : ''}</td></tr>`;
   }).join('');
   const tot = Object.keys(sum).map((u) => q3(sum[u]) + (u === '-' ? '' : ' ' + esc(u))).join(' &amp; ');

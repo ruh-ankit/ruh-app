@@ -3,6 +3,7 @@
 // what came and a photo), or "Cancel item" (the cancel screen: Super Admin direct, others a request), and the History table
 // (date, type, qty, challan + date, GRN → View GRN / PDF, reason / issue + photo + decision, by). Staff type only numbers.
 // Server: public.ruh_po_receive_line (TEST rows only during the pilot). A Viewer sees the numbers and the history only.
+import { toast } from '../../shared/ui.js';
 import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
@@ -106,7 +107,7 @@ function grnView() {
   root.querySelector('#xb').onclick = () => { S.grn = ''; draw(); };
   const pdf = root.querySelector('#vpdf');
   if (pdf) pdf.onclick = async () => { if (S.pdfBusy) return; S.pdfBusy = true; grnView();
-    try { const f = await grnPdf(r); saveBlob(f.blob, f.name); } catch { alert(L('err')); } S.pdfBusy = false; grnView(); };
+    try { const f = await grnPdf(r); saveBlob(f.blob, f.name); } catch { toast(L('err'), true); } S.pdfBusy = false; grnView(); };
   const pr = root.querySelector('#vpr'); if (pr) pr.onclick = () => window.print();
   const vph = root.querySelector('#vph'); if (vph) vph.onclick = () => showPhoto(r.photoId);
 }
@@ -128,7 +129,7 @@ function draw() {
   let form = '';
   if (open && can.receive) {
     form = `<div class="langs" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">
-        ${['Full', 'Partial', 'Received with Issue'].map((t) => `<button class="big ${f.type === t ? 'btn-main' : ''}" data-ty="${t}">${L(t === 'Full' ? 'full' : t === 'Partial' ? 'partial' : 'issue')}</button>`).join('')}
+        ${['Full', 'Partial', 'Received with Issue'].map((t) => `<button class="big ${f.type === t ? 'btn-main' : 'chip'}" data-ty="${t}">${L(t === 'Full' ? 'full' : t === 'Partial' ? 'partial' : 'issue')}</button>`).join('')}
         ${can.cancel ? (waitCancel ? `<span class="chip" style="height:auto">${L('waitAp')}</span>` : `<button class="big" id="lcan" style="color:var(--red)">${L('cancelIt')}</button>`) : ''}</div>
       ${f.type === 'Full' ? `<div style="color:var(--green);font-weight:600">${L('willAll')} ${n2(line.pend)} ${esc(unitText(line.uom || ''))}</div>`
         : `<label class="label">${L('qty')}</label><input id="lq" inputmode="decimal" value="${esc(f.qty)}" style="font-size:18px">`}

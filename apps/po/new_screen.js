@@ -14,14 +14,16 @@ import { find, key } from '../../shared/find.js';
 import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
-import { fmtQty, fmtMoney, unitText, fmtName } from '../../shared/format.js';
+import { orderByList } from './allpos.js';
+import { sure } from '../../shared/ui.js';
+import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
     next: 'PO number will be', poDate: 'PO date', exp: 'Expected delivery', orderBy: 'Order by',
     design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)',
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
-    colours: 'colours', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
+    colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
     made: 'Design made', use: 'Use', asNew: '(new)', none: 'Nothing found', pickColour: 'Pick the colour first',
     camera: '📷 Camera', gallery: '🖼 Gallery', photoSaved: 'Photo saved', photoWait: 'Photo waits for Super Admin OK', extra: '＋ Extra line (this colour only)', extraTag: 'extra',
@@ -33,7 +35,7 @@ const W = {
     next: 'PO नंबर होगा', poDate: 'PO की तारीख', exp: 'माल आने की तारीख', orderBy: 'किसने ऑर्डर दिया',
     design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)',
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
-    colours: 'रंग', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
+    colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
     made: 'डिज़ाइन बन गया', use: 'यह लें', asNew: '(नया)', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें',
     camera: '📷 कैमरा', gallery: '🖼 गैलरी', photoSaved: 'फोटो सेव हो गई', photoWait: 'फोटो सुपर एडमिन की मंज़ूरी के लिए', extra: '＋ अलग लाइन (सिर्फ़ इस रंग में)', extraTag: 'अलग',
@@ -45,7 +47,7 @@ const W = {
     next: 'PO নম্বর হবে', poDate: 'PO-র তারিখ', exp: 'মাল আসার তারিখ', orderBy: 'কে অর্ডার দিল',
     design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)',
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
-    colours: 'রং', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
+    colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
     made: 'ডিজাইন তৈরি', use: 'এটা নিন', asNew: '(নতুন)', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন',
     camera: '📷 ক্যামেরা', gallery: '🖼 গ্যালারি', photoSaved: 'ছবি সেভ হয়েছে', photoWait: 'ছবি সুপার অ্যাডমিনের অনুমতির জন্য', extra: '＋ আলাদা লাইন (শুধু এই রঙে)', extraTag: 'আলাদা',
@@ -187,15 +189,16 @@ function listHtml(k, q) {
   const isD = t === 'd' || t === 'sd';
   let h = m.map((x) => isD
     ? `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x.d)}">${thumb(x)}<b>${esc(x.d)}</b> <small>${esc(x.n || '')}</small></button>`
-    : `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x)}"><b>${esc(x)}</b></button>`).join('');
+    : `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x)}"><b>${esc(fmtName(x))}</b></button>`).join('');
   const typed = String(q || '').trim().toUpperCase();
-  if (typed && !isD && t !== 'sup' && !m.some((x) => key(x) === key(typed))) h += `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(typed)}">${L('use')} <b>${esc(typed)}</b> <small>${L('asNew')}</small></button>`;
+  if (typed && !isD && t !== 'sup' && !m.some((x) => key(x) === key(typed))) h += `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(typed)}">${L('use')} <b>${esc(fmtName(typed))}</b> <small>${L('asNew')}</small></button>`;
   if (t === 'sup') h += `<button type="button" class="tso" data-newsup="1">＋ ${L('newSup')}</button>`;
   if (isD) h += `<button type="button" class="tso nd" data-nd="${t === 'sd' ? 'L' : ''}${k.split(':')[1]}" data-q="${esc(q || '')}">${L('newDesign')}</button>`;
   return h || `<div class="tso"><small>${L('none')}</small></div>`;
 }
-const box = (k, ph, big) => `<div class="ts"><input data-ts="${k}" autocomplete="off" autocapitalize="characters" placeholder="${esc(ph)} – ${L('type')}"
-  value="${esc(slot(k).get())}" style="${big ? 'font-size:16px;font-weight:700' : ''}"><div class="tsl" data-tsl="${k}" hidden></div></div>`;
+const shown = (k, v) => (/^s?d(:|$)/.test(k) ? v : fmtName(v));   // designs stay as numbers; names in normal case (saved value unchanged)
+const box = (k, ph, big) => `<div class="ts"><input data-ts="${k}" autocomplete="off" placeholder="${esc(ph)} – ${L('type')}"
+  value="${esc(shown(k, slot(k).get()))}" style="${big ? 'font-size:16px;font-weight:700' : ''}"><div class="tsl" data-tsl="${k}" hidden></div></div>`;
 
 // ---- drawing -----------------------------------------------------------------------------------------------
 const CSS = `<style>.ts{position:relative}.tsl{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--sand);
@@ -209,8 +212,8 @@ const CSS = `<style>.ts{position:relative}.tsl{position:absolute;z-index:20;left
 const photoRow = (src, at, small) => `<div style="display:flex;gap:8px;align-items:center">${src ? `<img src="${esc(src)}" alt="" data-lb="${esc(at)}" style="width:${small ? 48 : 72}px;height:${small ? 60 : 90}px;object-fit:cover;border-radius:6px;cursor:zoom-in">` : ''}
   <button class="chip" data-cam="${at}">${L('camera')}</button><button class="chip" data-gal="${at}">${L('gallery')}</button></div>`;
 function colourHtml(d, di, c, ci) {
-  if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(c.colour || '—')}</b>
-    <span>${c.items.length} ${L('items')} · <span class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</span> ▸</span></div></div>`;
+  if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
+    <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</span> ▸</span></div></div>`;
   return `<div class="cblk"><div class="hd"><span class="label">${L('colour')}</span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     ${box(`c:${di}:${ci}`, L('colour'))}
@@ -235,7 +238,7 @@ function newDesignHtml(d, di) {
     <label class="label">${L('photo')}</label><input type="file" accept="image/*" capture="environment" data-ndp="${di}">
     ${n.photo ? `<img src="${esc(n.photo)}" alt="" style="width:90px;height:110px;object-fit:cover;border-radius:6px">` : ''}
     ${n.err ? `<div class="msg">${esc(n.err)}</div>` : ''}
-    <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="btn-main big" data-ndm="${di}" ${n.busy ? 'disabled' : ''}>${n.busy ? L('making') : L('make')}</button>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="btn-main big" data-ndm="${di}" ${n.busy || !n.next ? 'disabled' : ''}>${n.busy ? L('making') : L('make')}</button>
       <button class="big" data-ndx="${di}">${L('back')}</button></div></div>`;
 }
 function designHtml(d, di) {
@@ -284,6 +287,7 @@ const uoms = () => { const u = (data.form || {}).uoms || []; return [...new Set(
 
 function draw() {
   setTitle('PO', 'New PO');
+  const obs = orderByList(data);
   const f = data.form || {};
   let body;
   if (S.saved) {
@@ -297,16 +301,16 @@ function draw() {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="nsc" placeholder="${L('code')}" autocapitalize="characters" maxlength="8" value="${esc(S.ns.code)}">
         <input id="nss" inputmode="numeric" placeholder="${L('start')}" value="${esc(S.ns.start)}"></div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
       ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <span><label class="label">${L('poDate')}</label><input id="nd" type="date" value="${esc(S.poDate)}"></span>
-        <span><label class="label">${L('exp')}</label><input id="ne" type="date" min="${esc(S.poDate)}" value="${esc(S.exp)}"></span></div>
-      ${(f.orderBy || []).length ? `<label class="label">${L('orderBy')}</label><select id="no"><option value="">—</option>${f.orderBy.map((n) => `<option ${S.orderBy === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <span style="min-width:0"><label class="label">${L('poDate')}</label><input id="nd" type="date" style="min-width:0;width:100%" value="${esc(S.poDate)}"></span>
+        <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" min="${esc(S.poDate)}" value="${esc(S.exp)}"></span></div>
+      ${obs.length ? `<label class="label">${L('orderBy')}</label><select id="no"><option value="">—</option>${obs.map((n) => `<option value="${esc(n)}" ${S.orderBy === n ? 'selected' : ''}>${esc(fmtName(n))}</option>`).join('')}</select>` : ''}
       ${modeHtml()}${itemsHtml()}
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       ${S.review ? reviewHtml() : `<button id="nr" class="btn-main big" style="width:100%">${L('review')}</button>`}`;
   }
   root.innerHTML = `${CSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="nb">${L('back')}</button></header>
-    <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${body}</main>`;
+    <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">${body}</main>`;
   bind();
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }
 }
@@ -314,9 +318,9 @@ function draw() {
 function reviewHtml() {
   const rows = poPayload(S).lines.filter((l) => l.design || l.item || l.qty);
   return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
-    <div>${esc(S.isNew ? S.ns.name : S.supplier)} · ${esc(S.next || '')} · ${esc(S.poDate)}${S.exp ? ' → ' + esc(S.exp) : ''}</div>
+    <div>${esc(fmtName(S.isNew ? S.ns.name : S.supplier))} · ${esc(S.next || '')} · ${esc(fmtDate(S.poDate))}${S.exp ? ' → ' + esc(fmtDate(S.exp)) : ''}</div>
     <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
-      <td>${esc(fmtName(l.item))}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right">₹${esc(l.rate)}</td>` : ''}</tr>`).join('')}</table>
+      <td>${esc(fmtName(l.item))}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right">${esc(fmtMoney(l.rate))}</td>` : ''}</tr>`).join('')}</table>
     <div class="tot">${S.mode === 'simple' ? L('lot') + ' ' + mainTxt(S.lines) + ' · ' + totTxt(S.lines) : totTxt(S.designs.flatMap(allItems))}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:6px"><button class="big" id="rb">${L('edit')}</button>
       <button id="nv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('create')}</button></div></div>`;
@@ -365,7 +369,7 @@ function bind() {
     e.onblur = () => setTimeout(() => { const l = root.querySelector(`[data-tsl="${e.dataset.ts}"]`); if (l) l.hidden = true;
       // typed the exact name of a list entry and walked away → take it; anything else stays as it was
       const s = slot(e.dataset.ts), m = matches(e.dataset.ts, e.value)[0], v = m && (m.d || m);
-      if (v && key(v) === key(e.value) && s.get() !== v) { s.set(v); draw(); } else if (e.value !== s.get()) e.value = s.get(); }, 150);
+      if (v && key(v) === key(e.value) && s.get() !== v) { s.set(v); draw(); } else if (key(e.value) !== key(s.get())) e.value = shown(e.dataset.ts, s.get()); }, 150);
   });
   all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); S.designs[a].colours[b].items[c][e.dataset.n] = e.value; updTotals(); });
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
@@ -438,13 +442,15 @@ const tgt = (ref) => (String(ref)[0] === 'L' ? S.lines[Number(String(ref).slice(
 function startNewDesign(ref, q) {
   const prefix = String(q || '').replace(/\D/g, '').slice(0, 3);
   tgt(ref).nd = { prefix, next: '', name: '', photo: '', busy: false, err: '' }; draw();
-  rpc('ruh_po_design_next', { p_prefix: prefix }).then((n) => { const o = tgt(ref), nd = o && o.nd; if (nd && nd.prefix === prefix) { nd.next = String(n || ''); const e = root.querySelector(`[data-ndno="${ref}"]`); if (e) e.textContent = nd.next; } }).catch(() => {});
+  rpc('ruh_po_design_next', { p_prefix: prefix }).then((n) => { const o = tgt(ref), nd = o && o.nd; if (nd && nd.prefix === prefix) { nd.next = String(n || ''); const e = root.querySelector(`[data-ndno="${ref}"]`); if (e) e.textContent = nd.next; const mb = root.querySelector(`[data-ndm="${ref}"]`); if (mb && nd.next) mb.disabled = false; } }).catch(() => {});
 }
 async function makeDesign(ref) {
-  const d = tgt(ref), n = d.nd, di = String(ref); if (!n || n.busy) return;
+  const d = tgt(ref), n = d.nd, di = String(ref); if (!n || n.busy || !n.next) return;
+  // nothing typed = the series of the newest design (Ankit 29 Nov 23:50); ask once so a stray tap never makes a design
+  if (!n.prefix && !(await sure(`${L('newNo')} ${n.next}?`))) return;
   n.busy = true; n.err = ''; draw();
   try {
-    const r = await saveOnce('ruh_po_design_new', { p: { prefix: n.prefix, name: n.name, photo: n.photo } });
+    const r = await saveOnce('ruh_po_design_new', { p: { prefix: n.prefix, name: n.name, photo: n.photo, confirm: !n.prefix } });   // empty box: only after the Yes card
     if (r && r.ok) {
       DES = DES.filter((x) => x.d !== r.design).concat([{ d: r.design, n: r.name, img: n.photo || undefined, w: r.status === 'Waiting' }]);
       try { localStorage.setItem(LSK, JSON.stringify(DES)); } catch { /* full */ }

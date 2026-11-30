@@ -30,19 +30,20 @@ import { fmtNum, fmtDay, fmtDate as dmy, fmtQty, fmtMoney, unitText, fmtName, pl
 import { stats, menu, listCard, statusChip, dots, topBar, wireMenus, howTo } from '../../shared/clean.js';
 import { dupsHtml, loadDups, wireDups } from '../../shared/dups.js';
 import { askBtn, wireAsk } from './ask.js';
+import { sure } from '../../shared/ui.js';
 
 const W = {
-  en: { newR: 'New', dups: 'Duplicates', arcd2: 'archived POs', sArc: 'Latest archived first', arcNote: 'Completed and dispute-closed POs are moved here by themselves. You can still view, print and download them.', copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', arcNow: 'Archive closed POs now', arcNowN: 'closed POs moved to the archive', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', search: 'Search PO, design, colour, item', home: 'Home', dups: 'Duplicates',
+  en: { roles: 'Roles & powers', rOpens: 'Opens', rPeople: 'People', rEdit: 'Change levels and powers in Master Links.', notReady: 'Not ready on the server yet', delL: 'Deleted', newR: 'New', dups: 'Duplicates', arcd2: 'archived POs', sArc: 'Latest archived first', arcNote: 'Completed and dispute-closed POs are moved here by themselves. You can still view, print and download them.', copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', arcNow: 'Archive closed POs now', arcNowN: 'closed POs moved to the archive', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', search: 'Search PO, design, colour, item', home: 'Home', dups: 'Duplicates',
     loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Purchase Order. Ask Ankit.', none: 'Nothing here.',
     lines: 'lines', line1: 'line', rcvH: 'Receive / history', histOnly: 'History', late: 'late', days: 'days', ordered: 'Ordered', rec: 'Received', pend: 'Pending', hold: 'On hold', can: 'Cancelled',
     exp: 'Expected', po: 'PO', by: 'By', buy: 'Purchase', closed: 'Closed (dispute)', grn: 'GRN', code: 'Code', start: 'Next from',
     st: { Pending: 'Pending', Partial: 'Part received', 'Under Review': 'On hold', Excess: 'Excess', Received: 'Received', Cancelled: 'Cancelled', Closed: 'Closed' } },
-  hi: { newR: 'नया', dups: 'दोहरी एंट्री', arcd2: 'पुराने PO', sArc: 'हाल में रखे पहले', arcNote: 'पूरे और विवाद से बंद PO अपने आप यहाँ आ जाते हैं। इन्हें देख, प्रिंट और डाउनलोड कर सकते हैं।', copyNew: '⧉ नया PO (कॉपी)', delPo: 'PO हटाएँ', whyDel: 'क्यों हटाना?', delReasons: ['गलती से बना', 'एक ही PO दो बार', 'सप्लायर ने ऑर्डर नहीं लिया', 'और कुछ'], delRecv: 'इस PO पर माल आ चुका है। फिर भी हटाएँ?', restore: 'वापस लाएँ', arcNow: 'बंद PO अभी पुराने में भेजें', arcNowN: 'बंद PO पुराने में गए', mine: 'मेरे अनुरोध', stR: { Pending: 'इंतज़ार', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' }, openPos: 'खुले PO', lateL: 'देर वाली लाइन', moreT: 'और', editPo: 'PO बदलें', cancelIt: 'आइटम कैंसल', waitAp: 'मंज़ूरी बाकी', arc: 'पुराने PO', arcHint: 'बंद PO खोजने के लिए लिखें', archived: 'पुराने में गया', more: 'और – खोजने के लिए लिखें', newPo: '+ नया PO', printPo: 'PO प्रिंट', closePo: 'बंद करें (विवाद)', reopen: 'फिर खोलें', wait: 'बाकी फ़ैसले', why: 'क्यों बंद?', note: 'नोट (चाहें तो)', saveClose: 'PO बंद करें', back: 'वापस', print: 'प्रिंट / PDF', approve: 'मंज़ूर', reject: 'नामंज़ूर', accept: 'माल ठीक, ले लिया', ret: 'सप्लायर को वापस', cancelE: 'एंट्री कैंसल', sent: 'अनुरोध सुपर एडमिन को गया', done: 'हो गया', err: 'सेव नहीं हुआ। फिर कोशिश करें।', sure: 'पक्का?', reasons: ['सप्लायर ने माल देना बंद किया', 'रेट का झगड़ा', 'क्वालिटी का झगड़ा', 'बहुत देर', 'और कुछ'], grnBtn: 'माल आया (GRN)', title: 'परचेज़ ऑर्डर', pending: 'बाकी', all: 'सभी PO', sups: 'सप्लायर', search: 'PO, डिज़ाइन, रंग, आइटम खोजें', home: 'होम',
+  hi: { roles: 'पद और अधिकार', rOpens: 'खुलता है', rPeople: 'लोग', rEdit: 'पद और अधिकार मास्टर लिंक्स में बदलें।', notReady: 'सर्वर पर अभी तैयार नहीं', delL: 'हटाए गए', newR: 'नया', dups: 'दोहरी एंट्री', arcd2: 'पुराने PO', sArc: 'हाल में रखे पहले', arcNote: 'पूरे और विवाद से बंद PO अपने आप यहाँ आ जाते हैं। इन्हें देख, प्रिंट और डाउनलोड कर सकते हैं।', copyNew: '⧉ नया PO (कॉपी)', delPo: 'PO हटाएँ', whyDel: 'क्यों हटाना?', delReasons: ['गलती से बना', 'एक ही PO दो बार', 'सप्लायर ने ऑर्डर नहीं लिया', 'और कुछ'], delRecv: 'इस PO पर माल आ चुका है। फिर भी हटाएँ?', restore: 'वापस लाएँ', arcNow: 'बंद PO अभी पुराने में भेजें', arcNowN: 'बंद PO पुराने में गए', mine: 'मेरे अनुरोध', stR: { Pending: 'इंतज़ार', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' }, openPos: 'खुले PO', lateL: 'देर वाली लाइन', moreT: 'और', editPo: 'PO बदलें', cancelIt: 'आइटम कैंसल', waitAp: 'मंज़ूरी बाकी', arc: 'पुराने PO', arcHint: 'बंद PO खोजने के लिए लिखें', archived: 'पुराने में गया', more: 'और – खोजने के लिए लिखें', newPo: '+ नया PO', printPo: 'PO प्रिंट', closePo: 'बंद करें (विवाद)', reopen: 'फिर खोलें', wait: 'बाकी फ़ैसले', why: 'क्यों बंद?', note: 'नोट (चाहें तो)', saveClose: 'PO बंद करें', back: 'वापस', print: 'प्रिंट / PDF', approve: 'मंज़ूर', reject: 'नामंज़ूर', accept: 'माल ठीक, ले लिया', ret: 'सप्लायर को वापस', cancelE: 'एंट्री कैंसल', sent: 'अनुरोध सुपर एडमिन को गया', done: 'हो गया', err: 'सेव नहीं हुआ। फिर कोशिश करें।', sure: 'पक्का?', reasons: ['सप्लायर ने माल देना बंद किया', 'रेट का झगड़ा', 'क्वालिटी का झगड़ा', 'बहुत देर', 'और कुछ'], grnBtn: 'माल आया (GRN)', title: 'परचेज़ ऑर्डर', pending: 'बाकी', all: 'सभी PO', sups: 'सप्लायर', search: 'PO, डिज़ाइन, रंग, आइटम खोजें', home: 'होम',
     loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास परचेज़ ऑर्डर नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
     lines: 'लाइन', line1: 'लाइन', rcvH: 'माल आया / हिसाब', histOnly: 'हिसाब', late: 'देर', days: 'दिन', ordered: 'ऑर्डर', rec: 'आया', pend: 'बाकी', hold: 'रोका', can: 'कैंसल',
     exp: 'आने की तारीख', po: 'PO', by: 'किसने', buy: 'ख़रीद', closed: 'बंद (विवाद)', grn: 'GRN', code: 'कोड', start: 'अगला नंबर',
     st: { Pending: 'बाकी', Partial: 'कुछ आया', 'Under Review': 'रोका', Excess: 'ज़्यादा आया', Received: 'पूरा आया', Cancelled: 'कैंसल', Closed: 'बंद' } },
-  bn: { newR: 'নতুন', dups: 'দুবার এন্ট্রি', arcd2: 'পুরনো PO', sArc: 'সম্প্রতি রাখা আগে', arcNote: 'সম্পূর্ণ ও বিবাদে বন্ধ PO নিজে থেকে এখানে আসে। দেখা, প্রিন্ট ও ডাউনলোড করা যায়।', copyNew: '⧉ নতুন PO (কপি)', delPo: 'PO মুছুন', whyDel: 'কেন মুছবেন?', delReasons: ['ভুল করে বানানো', 'একই PO দুবার', 'সাপ্লায়ার অর্ডার নেয়নি', 'অন্য কিছু'], delRecv: 'এই PO-তে মাল এসে গেছে। তবুও মুছবেন?', restore: 'ফিরিয়ে আনুন', arcNow: 'বন্ধ PO এখনই পুরনোতে পাঠান', arcNowN: 'বন্ধ PO পুরনোতে গেছে', mine: 'আমার অনুরোধ', stR: { Pending: 'অপেক্ষায়', Approved: 'অনুমোদিত', Rejected: 'বাতিল' }, openPos: 'খোলা PO', lateL: 'দেরির লাইন', moreT: 'আরও', editPo: 'PO বদলান', cancelIt: 'আইটেম বাতিল', waitAp: 'অনুমোদন বাকি', arc: 'পুরনো PO', arcHint: 'বন্ধ PO খুঁজতে লিখুন', archived: 'পুরনোতে গেছে', more: 'আরও – খুঁজতে লিখুন', newPo: '+ নতুন PO', printPo: 'PO প্রিন্ট', closePo: 'বন্ধ করুন (বিবাদ)', reopen: 'আবার খুলুন', wait: 'বাকি সিদ্ধান্ত', why: 'কেন বন্ধ?', note: 'নোট (ইচ্ছে হলে)', saveClose: 'PO বন্ধ করুন', back: 'ফিরে যান', print: 'প্রিন্ট / PDF', approve: 'অনুমোদন', reject: 'বাতিল', accept: 'মাল ঠিক, নেওয়া হল', ret: 'সাপ্লায়ারকে ফেরত', cancelE: 'এন্ট্রি বাতিল', sent: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে', done: 'হয়ে গেছে', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', sure: 'নিশ্চিত?', reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'রেটের বিবাদ', 'কোয়ালিটির বিবাদ', 'অনেক দেরি', 'অন্য কিছু'], grnBtn: 'মাল এসেছে (GRN)', title: 'পারচেজ অর্ডার', pending: 'বাকি', all: 'সব PO', sups: 'সাপ্লায়ার', search: 'PO, ডিজাইন, রং, আইটেম খুঁজুন', home: 'হোম',
+  bn: { roles: 'পদ ও ক্ষমতা', rOpens: 'খোলে', rPeople: 'লোক', rEdit: 'পদ ও ক্ষমতা মাস্টার লিংকসে বদলান।', notReady: 'সার্ভারে এখনও তৈরি নয়', delL: 'মোছা হয়েছে', newR: 'নতুন', dups: 'দুবার এন্ট্রি', arcd2: 'পুরনো PO', sArc: 'সম্প্রতি রাখা আগে', arcNote: 'সম্পূর্ণ ও বিবাদে বন্ধ PO নিজে থেকে এখানে আসে। দেখা, প্রিন্ট ও ডাউনলোড করা যায়।', copyNew: '⧉ নতুন PO (কপি)', delPo: 'PO মুছুন', whyDel: 'কেন মুছবেন?', delReasons: ['ভুল করে বানানো', 'একই PO দুবার', 'সাপ্লায়ার অর্ডার নেয়নি', 'অন্য কিছু'], delRecv: 'এই PO-তে মাল এসে গেছে। তবুও মুছবেন?', restore: 'ফিরিয়ে আনুন', arcNow: 'বন্ধ PO এখনই পুরনোতে পাঠান', arcNowN: 'বন্ধ PO পুরনোতে গেছে', mine: 'আমার অনুরোধ', stR: { Pending: 'অপেক্ষায়', Approved: 'অনুমোদিত', Rejected: 'বাতিল' }, openPos: 'খোলা PO', lateL: 'দেরির লাইন', moreT: 'আরও', editPo: 'PO বদলান', cancelIt: 'আইটেম বাতিল', waitAp: 'অনুমোদন বাকি', arc: 'পুরনো PO', arcHint: 'বন্ধ PO খুঁজতে লিখুন', archived: 'পুরনোতে গেছে', more: 'আরও – খুঁজতে লিখুন', newPo: '+ নতুন PO', printPo: 'PO প্রিন্ট', closePo: 'বন্ধ করুন (বিবাদ)', reopen: 'আবার খুলুন', wait: 'বাকি সিদ্ধান্ত', why: 'কেন বন্ধ?', note: 'নোট (ইচ্ছে হলে)', saveClose: 'PO বন্ধ করুন', back: 'ফিরে যান', print: 'প্রিন্ট / PDF', approve: 'অনুমোদন', reject: 'বাতিল', accept: 'মাল ঠিক, নেওয়া হল', ret: 'সাপ্লায়ারকে ফেরত', cancelE: 'এন্ট্রি বাতিল', sent: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে', done: 'হয়ে গেছে', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', sure: 'নিশ্চিত?', reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'রেটের বিবাদ', 'কোয়ালিটির বিবাদ', 'অনেক দেরি', 'অন্য কিছু'], grnBtn: 'মাল এসেছে (GRN)', title: 'পারচেজ অর্ডার', pending: 'বাকি', all: 'সব PO', sups: 'সাপ্লায়ার', search: 'PO, ডিজাইন, রং, আইটেম খুঁজুন', home: 'হোম',
     loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার পারচেজ অর্ডার নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
     lines: 'লাইন', line1: 'লাইন', rcvH: 'মাল এল / হিসাব', histOnly: 'হিসাব', late: 'দেরি', days: 'দিন', ordered: 'অর্ডার', rec: 'এসেছে', pend: 'বাকি', hold: 'আটকে', can: 'বাতিল',
     exp: 'আসার তারিখ', po: 'PO', by: 'কে', buy: 'কেনাকাটা', closed: 'বন্ধ (বিবাদ)', grn: 'GRN', code: 'কোড', start: 'পরের নম্বর',
@@ -153,11 +154,11 @@ function closeView() {
     <button id="cs" class="btn-main big" style="width:100%" ${state.reason < 0 || state.busy ? 'disabled' : ''}>${L(state.del ? 'delPo' : 'saveClose')}</button></main>`;
 }
 /** Delete PO (Super Admin) = kept in "Deleted POs" with the reason (live deletePO__); asks first when goods already came */
-async function delPo(sure) {
+async function delPo(sure0) {
   if (state.busy) return; state.busy = true; state.msg = ''; draw();
-  try { const r = await saveOnce('ruh_po_delete', { p_po: state.closing, p_reason: W.en.delReasons[state.reason], p_note: state.note.trim(), p_confirm: sure });
+  try { const r = await saveOnce('ruh_po_delete', { p_po: state.closing, p_reason: W.en.delReasons[state.reason], p_note: state.note.trim(), p_confirm: sure0 });
     state.busy = false;
-    if (r && r.confirm && !sure) { if (confirm(L('delRecv'))) return delPo(true); draw(); return; }
+    if (r && r.confirm && !sure0) { if (await sure(L('delRecv'))) return delPo(true); draw(); return; }
     if (r && r.ok) { state.ok = L('done'); state.closing = ''; state.del = false; state.open = ''; await load(); return; }
     state.msg = (r && r.msg) || L('err');
   } catch { state.busy = false; state.msg = L('err'); }
@@ -264,7 +265,7 @@ function draw() {
   else if (state.tab === 'all') {
     const fl = state.f || (state.f = emptyFilter()), pins = getPins(), vb = viewBase(), all = allCards(d, fl, q, today, pins, vb, state.arcx || []), cs = all.slice(0, state.page || PAGE_STEP);
     const wide = typeof innerWidth === 'number' && innerWidth >= 900, nLines = all.reduce((a, c) => a + c.lines.length, 0);
-    body = viewTabsHtml(d) + filtersHtml(d, fl, q, today) + `<small class="label">${A('showing')} ${cs.length} ${A('of')} ${all.length} POs · ${plural(nLines, L('line1'), L('lines'))}</small>` + totalsHtml(all)
+    body = viewTabsHtml(d) + filtersHtml(d, fl, q, today) + `<small class="label">${A('showing')} ${cs.length} ${A('of')} ${all.length} ${lang() === 'en' ? 'POs' : 'PO'} · ${plural(nLines, L('line1'), L('lines'))}</small>` + totalsHtml(all)
       + (cs.length ? cs.map((c) => poCardHtml(d, c, pins, today, wide)).join('') : `<p>${L('none')}</p>`)
       + (all.length > cs.length ? `<button id="omp" class="big" style="width:100%">${A('showMore')} (${all.length - cs.length})</button>` : '');
   } else if (state.tab === 'mine') {
@@ -272,6 +273,15 @@ function draw() {
     if (!state.fresh) { state.fresh = new Set(unseen(d).map(seenKey)); markSeen(d); }
     body = (d.mine || []).map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}${state.fresh.has(seenKey(r)) ? ` <span class="chip on">${L('newR')}</span>` : ''}<br>
         <b style="color:${col[r.status] || 'inherit'}">${esc((L('stR') || {})[r.status] || r.status)}</b>${r.by ? ' · ' + esc(fmtName(r.by)) : ''}${r.note ? ' · ' + esc(r.note) : ''} <small class="label">${dm(String(r.at || '').slice(0, 10))}</small></div>`).join('') || `<p>${L('none')}</p>`;
+  } else if (state.tab === 'roles') {
+    // live Roles & powers, read-only: actions down, levels across (Super Admin always has every power), people under each level
+    const R = state.roles, lv = R && R.levels || [];
+    body = !R ? `<p>${L('loading')}</p>` : !R.ok ? `<p>${esc(R.msg || L('notReady'))}</p>` : `<div class="card scroll-x"><table style="width:100%;border-collapse:collapse;font-size:14px">
+        <tr><th></th>${lv.map((l) => `<th style="text-align:center;padding:6px">${esc(l.level)}</th>`).join('')}</tr>
+        ${(R.all || []).map((pw) => `<tr style="border-top:1px solid var(--sand)"><td style="padding:6px">${esc(pw)}</td>${lv.map((l) => `<td style="text-align:center">${l.level === 'Super Admin' || (l.can || []).includes(pw) ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}
+        <tr style="border-top:1px solid var(--sand)"><td style="padding:6px">${L('rOpens')}</td>${lv.map((l) => `<td style="text-align:center"><small>${esc((l.open || []).join(', ') || '–')}</small></td>`).join('')}</tr></table></div>
+      <div class="card" style="display:grid;gap:6px"><b>${L('rPeople')}</b>${lv.map((l) => `<div><span class="label">${esc(l.level)}</span> ${(l.people || []).length ? esc(l.people.map(fmtName).join(', ')) : '–'}</div>`).join('')}</div>
+      ${howTo(esc(L('rEdit')))}`;
   } else if (state.tab === 'arc') {
     const a = state.arc;
     // live Archive: "Showing x of y archived POs (latest first)", sort, and each PO with its lines, GRNs, flags and View / PDF / Restore
@@ -279,10 +289,19 @@ function draw() {
       old: (x, y) => String(x.date).localeCompare(String(y.date)), value: (x, y) => (y.value || 0) - (x.value || 0), sup: (x, y) => String(x.supplier).localeCompare(String(y.supplier)),
       po: (x, y) => String(x.po).localeCompare(String(y.po), undefined, { numeric: true }) }[so];
     const flagTxt = (p) => (p.flags || []).map((f) => stName(f.charAt(0) + f.slice(1).toLowerCase())).join(' · ');
-    body = !a ? `<p>${L('loading')}</p>` : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <small class="muted">${A('showing')} ${a.pos.length} ${A('of')} ${a.total || a.pos.length} ${L('arcd2')}</small>
+    const del = state.arcView === 'del', views = d.can && d.can.super ? `<div class="chips"><button class="chip${del ? '' : ' on'}" data-arcv="arc">${L('arc')}</button><button class="chip${del ? ' on' : ''}" data-arcv="del">${L('delL')}</button></div>` : '';
+    body = views + (!a ? `<p>${L('loading')}</p>` : del ? `<small class="muted">${A('showing')} ${a.pos.length} ${A('of')} ${a.all ?? a.pos.length}</small>`
+      + (a.pos.length ? a.pos.map((p) => `<div class="card" style="display:grid;gap:8px">
+        <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px;display:grid;gap:2px">
+          <b><span style="color:var(--maroon)">${esc(p.po)}</span> · ${esc(fmtName(p.supplier || ''))}</b>
+          <small class="muted">${dmy(p.date)}${p.value != null ? ' · ' + fmtMoney(p.value) : ''} · ${L('delL')} ${dmy(String(p.deletedAt || '').slice(0, 10))}${p.by ? ' · ' + esc(fmtName(p.by)) : ''}</small>
+          ${p.why ? `<small class="muted">${esc(p.why)}</small>` : ''}</div>
+          <button class="btn-main" data-restore="${esc(p.po)}">${L('restore')}</button></div>
+        <div style="display:flex;gap:6px 22px;flex-wrap:wrap">${(p.lines || []).map((l) => `<span><small class="muted">${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(fmtName(l.item))}</small> <b>${fmtQty(l.qty, l.uom)}</b></span>`).join('')}</div></div>`).join('')
+        : `<p>${L('none')}</p>`) : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <small class="muted">${A('showing')} ${a.pos.length} ${A('of')} ${a.all ?? (a.total || a.pos.length)} ${L('arcd2')}</small>
         <span style="display:flex;gap:6px;align-items:center"><select id="oas" style="width:auto">${[['arc', L('sArc')], ['new', A('sNew') || 'Newest first'], ['old', A('sOld') || 'Oldest first'], ['value', A('sValue') || 'Highest value'], ['sup', 'Supplier A–Z'], ['po', 'PO No. A–Z']]
-          .map(([k, t]) => `<option value="${k}"${so === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${d.can && d.can.super ? menu('arcnow', [{ label: L('arcNow'), attr: 'data-arcnow="1"' }]) : ''}</span></div>
+          .map(([k, t]) => `<option value="${k}"${so === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${d.can && d.can.super ? menu('arcnow', [{ label: L('arcNow'), attr: 'data-arcnow="1"' }, { label: L('roles'), attr: 'data-roles="1"' }]) : ''}</span></div>
       ${howTo(esc(L('arcNote')))}`
       + (a.pos.length ? a.pos.slice().sort(srt).map((p) => `<div class="card" style="display:grid;gap:10px">
         <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px;display:grid;gap:2px">
@@ -296,7 +315,7 @@ function draw() {
           <button class="btn-main" data-adoc="${esc(p.po)}">${A('viewPo')}</button>${menu('arc:' + p.po, [{ label: 'PDF', attr: `data-apdf="${esc(p.po)}"` },
             d.can && d.can.create ? { label: L('copyNew'), attr: `data-acopy="${esc(p.po)}"` } : null,
             d.can && d.can.super ? { label: L('restore'), attr: `data-restore="${esc(p.po)}"` } : null])}</div></div>`).join('')
-      + (a.total > a.pos.length ? `<p class="label">+${a.total - a.pos.length} ${L('more')}</p>` : '') : `<p>${L('none')}</p>`);
+      + (a.total > a.pos.length ? `<p class="label">+${a.total - a.pos.length} ${L('more')}</p>` : '') : `<p>${L('none')}</p>`));
   } else if (state.tab === 'wait') {
     const w = waiting(d);
     body = (w.requests.map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}<br><small>${esc(fmtName(r.by))}</small>
@@ -330,7 +349,7 @@ function draw() {
   const qi = root.querySelector('#oq');
   if (qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw(); };
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(showTest(PO_MODE), false, draw); });
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'roles') rolesLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(showTest(PO_MODE), false, draw); });
   if (state.tab === 'dup') wireDups(root, draw);
   root.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; openEdit(root, state.d, b.dataset.edit, back, saved); });
   root.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; openCancel(root, state.d, b.dataset.cancel, back, saved); });
@@ -348,13 +367,15 @@ function draw() {
     state.arcx = (state.arcx || []).filter((l) => l.po !== po).concat(p.lines.map((l) => ({ ...l, po: p.po, date: p.date, sup: p.supplier, by: p.by, arc: 1 }))); state.doc = po; return true; };
   root.querySelectorAll('[data-adoc]').forEach((b) => b.onclick = () => { if (arcOpen(b.dataset.adoc)) draw(); });
   root.querySelectorAll('[data-apdf]').forEach((b) => b.onclick = () => { if (arcOpen(b.dataset.apdf)) { draw(); docAct('pdf'); } });
+  root.querySelectorAll('[data-arcv]').forEach((b) => b.onclick = () => { if (state.arcView === b.dataset.arcv) return; state.arcView = b.dataset.arcv; state.arc = null; draw(); arcLoad(); });
+  root.querySelectorAll('[data-roles]').forEach((b) => b.onclick = () => { state.tab = 'roles'; state.roles = null; draw(); rolesLoad(); });
   const oas = root.querySelector('#oas'); if (oas) oas.onchange = () => { state.arcSort = oas.value; draw(); };
   root.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => { state.closing = b.dataset.close; state.reason = -1; state.note = ''; state.msg = ''; state.ok = ''; draw(); });
-  root.querySelectorAll('[data-reopen]').forEach((b) => b.onclick = () => { if (confirm(L('sure'))) act('ruh_po_reopen', { p_po: b.dataset.reopen }); });
+  root.querySelectorAll('[data-reopen]').forEach((b) => b.onclick = async () => { if (await sure(L('sure'))) act('ruh_po_reopen', { p_po: b.dataset.reopen }); });
   root.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { state.closing = b.dataset.del; state.del = true; state.reason = -1; state.note = ''; state.msg = ''; state.ok = ''; draw(); });
-  root.querySelectorAll('[data-arcnow]').forEach((b) => b.onclick = async () => { if (!confirm(L('arcNow') + '?')) return;
+  root.querySelectorAll('[data-arcnow]').forEach((b) => b.onclick = async () => { if (!(await sure(L('arcNow') + '?'))) return;
     const r = await act('ruh_po_archive_now', {}); if (r) { state.ok = fmtNum(r.count || 0) + ' ' + L('arcNowN'); arcLoad(); } });
-  root.querySelectorAll('[data-restore]').forEach((b) => b.onclick = async () => { if (!confirm(L('sure'))) return;
+  root.querySelectorAll('[data-restore]').forEach((b) => b.onclick = async () => { if (!(await sure(L('sure')))) return;
     const r = await act('ruh_po_restore', { p_po: b.dataset.restore }); if (r) { state.open = ''; arcLoad(); } });
   root.querySelectorAll('[data-ap],[data-rj]').forEach((b) => b.onclick = () => act('ruh_po_decide', { p_id: b.dataset.ap || b.dataset.rj, p_approve: !!b.dataset.ap, p_note: '' }));
   root.querySelectorAll('[data-is]').forEach((b) => b.onclick = () => act('ruh_po_issue', { p_id: b.dataset.is, p_action: b.dataset.a, p_remark: '' }));
@@ -440,7 +461,7 @@ async function addMyTab() {
   draw();
 }
 async function removeMyTab(id) {
-  const t = state.myTabs.find((x) => x.id === id); if (!t || !confirm(t.name + ' – ' + A('rmTab'))) return;
+  const t = state.myTabs.find((x) => x.id === id); if (!t || !(await sure(t.name + ' – ' + A('rmTab')))) return;
   if (await saveTabs(state.myTabs.filter((x) => x.id !== id))) { state.ok = ''; setView('open'); } else draw();
 }
 /** All POs filter panel (live: Sort, Supplier, Status, Item, Colour, From, To, Clear, Export) — every list shows its counts */
@@ -466,11 +487,16 @@ function lineMenu(d, c, l) {
 }
 const back = () => openPO(root, onHome);
 const saved = (r) => { state.ok = r.requested || r.pending ? L('sent') : L('done'); openPO(root, onHome); };
+async function rolesLoad() {
+  try { state.roles = await rpc('ruh_po_roles'); } catch (e) { state.roles = { ok: false, msg: String(e && e.message) === 'server' ? L('notReady') : L('offline') }; }
+  if (state.tab === 'roles') draw();
+}
 async function arcLoad() {
   const q = state.q.trim();
-  try { const r = await rpc('ruh_po_archive', { p_q: q, p_limit: 40 }); if (state.q.trim() !== q || state.tab !== 'arc') return;
+  const del = state.arcView === 'del';
+  try { const r = del ? await rpc('ruh_po_deleted', { p_q: q }) : await rpc('ruh_po_archive', { p_q: q, p_limit: 40 }); if (state.q.trim() !== q || state.tab !== 'arc' || del !== (state.arcView === 'del')) return;
     state.arc = r && r.ok ? r : { pos: [], total: 0 }; if (r && !r.ok) state.msg = r.msg || ''; }
-  catch { state.msg = L('offline'); }
+  catch (e) { if (del && String(e && e.message) === 'server') state.arc = { pos: [], total: 0, all: 0 }, state.msg = L('notReady'); else state.msg = L('offline'); }
   draw();
 }
 /** Tabs: the same on phone and PC; when there are more than 4, the extra ones sit under "More ▾" (common point 28 Nov 14:40) */
@@ -483,7 +509,7 @@ export function tabList(d) {
   if (d && d.can && d.can.super) t.push(['dup', L('dups')]);
   return t;
 }
-const NAV_IC = { home: 'home', pend: 'box', all: 'list', wait: 'check', mine: 'file', sup: 'users', arc: 'archive', dup: 'alert' };
+const NAV_IC = { roles: 'users', home: 'home', pend: 'box', all: 'list', wait: 'check', mine: 'file', sup: 'users', arc: 'archive', dup: 'alert' };
 /** a number on the Home cards opens the exact list behind it (tab:, st:<status>[|sort], view:<problem tab>, sup:<supplier>, act:) */
 function homeGo(v) {
   const [k, rest] = [v.slice(0, v.indexOf(':')), v.slice(v.indexOf(':') + 1)];

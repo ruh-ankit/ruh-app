@@ -1,6 +1,7 @@
 // Purchase Order — Receive goods (GRN): several lines of ONE PO in one go (live receiveGRN). Staff pick the PO and type only numbers.
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
+import { toast } from '../../shared/ui.js';
 import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
@@ -50,7 +51,7 @@ const dmy = (d) => fmtDate(d);
 const n2 = fmtNum;
 
 let S = null, root = null, data = null, onBack = null, onSaved = null;
-const fresh = () => ({ po: '', q: '', date: todayIST(), challan: '', challanDate: '', lines: {}, note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
+const fresh = () => ({ po: '', q: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
 
 /** POs that still have pending goods, newest first (one button each) */
 export function openPos(d, q = '') {
@@ -101,9 +102,10 @@ function draw() {
             <span style="flex:1;min-width:0;display:grid;gap:2px"><b>${esc(l.design)} · ${esc(fmtName(l.colour))}</b><span>${esc(fmtName(l.item))}</span>
               ${l.remark ? `<small><span class="label">${L('remark')}</span> ${esc(l.remark)}</small>` : ''}
               <small class="muted">${L('ordered')} ${n2(l.qty)} · ${L('already')} ${n2(l.rec || 0)} · <b style="color:var(--ink)">${L('waiting')} ${n2(l.pend)} ${esc(unitText(l.uom))}</b></small></span>
-            <span style="display:grid;gap:6px;justify-items:end"><label class="label">${L('howMany')}</label>
-              <span style="display:flex;gap:6px"><input inputmode="decimal" style="width:110px" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">
-              <button class="chip" data-gfull="${esc(l.id)}">${L('all')} ${n2(l.pend)}</button></span></span></div>
+</div>
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="label" style="flex:1 1 100%">${L('howMany')}</label>
+            <input inputmode="decimal" style="flex:1 1 120px;min-width:0" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">
+            <button class="chip" data-gfull="${esc(l.id)}">${L('all')} ${n2(l.pend)}</button></span>
           <div class="chips"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button>
             <button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
           ${x.issue ? `<span><small>${L('what')}</small><select data-gt="${esc(l.id)}"><option value="">…</option>${ISSUES.en.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select></span>
@@ -125,7 +127,9 @@ function draw() {
   on('#gb', 'onclick', () => { if (S.po && !S.saved) { S = fresh(); draw(); } else onBack(); });
   const gq = $('#gq'); if (gq) { gq.oninput = () => { const c = gq.selectionStart; S.q = gq.value; draw(); const n = $('#gq'); n.focus(); n.setSelectionRange(c, c); }; }
   root.querySelectorAll('[data-po]').forEach((b) => b.onclick = () => { S.po = b.dataset.po; draw(); });
-  on('#gd', 'onchange', (e) => { S.date = e.target.value; });
+  // challan date starts as the "goods came on" date and follows it until it is changed by hand (Chrome test 23:55)
+  on('#gd', 'onchange', (e) => { const follow = !S.challanDate || S.challanDate === S.date; S.date = e.target.value;
+    if (follow) { S.challanDate = S.date; const c = root.querySelector('#gcd'); if (c) c.value = S.date; } });
   on('#gcd', 'onchange', (e) => { S.challanDate = e.target.value; });
   on('#gc', 'oninput', (e) => { S.challan = e.target.value.toUpperCase(); S.dup = null; });
   const L1 = (id) => (S.lines[id] = S.lines[id] || {});
@@ -148,7 +152,7 @@ function draw() {
   on('#gcam', 'onclick', () => addPhoto(true));
   on('#ggal', 'onclick', () => addPhoto(false));
   on('#gpdf', 'onclick', async () => { if (S.pdfBusy) return; S.pdfBusy = true; draw();
-    try { const f = await grnPdf(S.saved); saveBlob(f.blob, f.name); } catch { alert(L('err')); } S.pdfBusy = false; draw(); });
+    try { const f = await grnPdf(S.saved); saveBlob(f.blob, f.name); } catch { toast(L('err'), true); } S.pdfBusy = false; draw(); });
 }
 async function addPhoto(camera) {
   const raw = await pickPhoto(camera); if (!raw) return;
