@@ -17,7 +17,7 @@ export const fmtNum = (v) => NF.format(Math.round(n(v) * 1000) / 1000);
 const UNIT = { pcs: ['pcs', 'pc', 'pcs.', 'piece', 'pieces', 'nos', 'no', 'no.', 'pce'], mtr: ['mtr', 'mtrs', 'meter', 'meters', 'metre', 'metres', 'mts', 'mt', 'm'],
   sets: ['set', 'sets'], kg: ['kg', 'kgs', 'kilo'], gm: ['gm', 'gms', 'gram', 'grams', 'g'], rolls: ['roll', 'rolls'], pairs: ['pair', 'pairs'], yds: ['yd', 'yds', 'yard', 'yards'] };
 const UMAP = {}; Object.entries(UNIT).forEach(([k, l]) => l.forEach((x) => { UMAP[x] = k; }));
-export const unitText = (u) => { const s = String(u ?? '').trim().toLowerCase().replace(/\s+/g, ' '); return !s || s === 'no uom' || s === 'uom' ? 'others' : UMAP[s] || s; };
+export const unitText = (u) => { const s = String(u ?? '').trim().toLowerCase().replace(/\s+/g, ' '); return !s || s === 'no uom' || s === 'uom' || s === 'undefined' || s === 'null' || s === '-' ? 'others' : UMAP[s] || s; };
 export const fmtQty = (v, u) => fmtNum(v) + ' ' + unitText(u);
 /** names in normal case (rule 1): "SHREE GROUP" → "Shree Group", "COMMON STOCK" → "Common stock"; codes and numbers stay as they are */
 const KEEP = new Set(['PO', 'GRN', 'GST', 'GSTIN', 'HSN', 'LLP', 'ID', 'XL', 'XXL', 'XS', 'UK', 'USA', 'SMS', 'PDF', 'CSV', 'KG', 'RCV', 'JC', 'BKC', 'MIS']);

@@ -177,7 +177,7 @@ function lineHtml(l, today, extra = '') {
 /** live All POs totals, as one row of small equal cards (clean-screen rule 3): one big number + one unit each, a second unit as a
  *  small grey "+ … mtr" line; Cancelled / On hold only when not 0; Lot pending hidden when it is the same as Lot */
 function totalsHtml(cs) {
-  const u = () => ({}), add = (o, k, q) => { const n = Number(q) || 0; if (n) o[k] = (o[k] || 0) + n; };
+  const u = () => ({}), add = (o, k, q) => { const n = Number(q) || 0; if (n) o[k || ''] = (o[k || ''] || 0) + n; };
   const lq = u(), lp = u(), ord = u(), rec = u(), can = u(), hold = u(), pen = u(); let open = 0;
   cs.forEach((c) => { (c.lot || []).forEach((o) => { add(lq, o.u, o.qty); add(lp, o.u, o.pen); });
     c.lines.forEach((l) => { add(ord, l.uom, l.qty); add(rec, l.uom, l.rec); add(can, l.uom, l.can); add(hold, l.uom, l.hold); add(pen, l.uom, l.pend); if (l.pend > 0 || (l.hold || 0) > 0) open++; }); });
