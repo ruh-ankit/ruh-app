@@ -1,51 +1,136 @@
-// Price List app (step 5c) — part 1: read screens. One call (public.ruh_pl_data) gives every Price List card (design no., name,
-// category, fabric, notes, prices, Finish Goods photo, archived flag) and the stock of the latest stock file (SKUs with a quantity).
-// Saved data shows at once; every 20 s "anything changed?" (ruh_pl_ver). Prices only with "see_prices" and stock only with
-// "view_stock" — the server leaves them out, not the screen. Price history of one design is asked for when its card opens.
-// Tabs: Price list (search, category chips, photo cards) · Stock (designs with stock, sizes in Ruh order 38=M … 50=5XL).
-// Archived designs show only when a search finds them ("Found in other lists", live getDashboard). Adding / editing comes later.
-import { viewReal } from '../../shared/config.js';
+// Price List app (server). Same rules as the live Google app (Code.gs v2026-11-29). Saves are TEST in practice; once the lead's switch
+// core.real_saves_on('Price List') is on, the same doors write the real tables (the server answers "Saved." instead of "Saved (TEST).").
+// Tabs: Price list (search, In stock + category chips, photo cards, Coming / In production tag) · Stock (In stock / Negative / Zero)
+// · Upload (stock Excel → preview → save, history + changes) · Waiting (requests; Super Admin approves / rejects).
+// Card: photo, price (3XL–5XL = base + ₹100), stock by colour × size, price history, Edit / Archive / Bring back.
+// Edit rule (live submitEdit): Super Admin direct; others: filling an EMPTY field is direct, changing a value = request.
+// Data: one packed call (ruh_pl_data_t, TEST rows in front of real ones unless the Super Admin picks "Real only"),
+// "anything changed?" every 20 s, never redrawn under typing or an open form. Prices / stock only with their powers (server).
 import { rpc } from '../../shared/auth.js';
+import { save } from '../../shared/save.js';
 import { lang, pick } from '../../shared/words.js';
-import { topBar, wireMenus } from '../../shared/clean.js';
-import { navHtml } from '../../shared/dash.js';
+import { topBar, wireMenus, menu, howTo } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtMoney, fmtDate, fmtNum, fmtQty, fmtName } from '../../shared/format.js';
+import { toast } from '../../shared/ui.js';
+import { pickPhoto, cropPhoto, stampDesign, thumbAndHash, lightbox } from '../../shared/photo.js';
+import { RUN_MODE, showTest } from '../../shared/config.js';
+import { fmtMoney, fmtDate, fmtNum, fmtName, fmtTime } from '../../shared/format.js';
 
 const W = {
-  en: { title: 'Price List', list: 'Price list', stock: 'Stock', search: 'Search design no., name, category', all: 'All', home: 'Home', back: 'Back',
-    loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', none: 'Nothing here.',
-    noPrice: 'Price not set', price: 'Price', prev: 'Before', orig: 'First price', since: 'since', hist: 'Price history', pcs: 'pcs',
-    noStock: 'No stock in the latest file', found: 'Found in other lists (archived)', archived: 'Archived', fabric: 'Fabric', notes: 'Notes',
-    asOn: 'Stock as on', designs: 'designs', more: 'more – type to search', total: 'Total', colour: 'Colour', photo: 'Open photo', filter: 'Filter', category: 'Category' },
-  hi: { title: 'प्राइस लिस्ट', list: 'प्राइस लिस्ट', stock: 'स्टॉक', search: 'डिज़ाइन नंबर, नाम, कैटेगरी खोजें', all: 'सब', home: 'होम', back: 'वापस',
-    loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
-    noPrice: 'दाम नहीं लिखा', price: 'दाम', prev: 'पहले', orig: 'पहला दाम', since: 'से', hist: 'दाम का इतिहास', pcs: 'पीस',
-    noStock: 'नई फ़ाइल में स्टॉक नहीं', found: 'दूसरी लिस्ट में मिला (पुराना)', archived: 'पुराना', fabric: 'कपड़ा', notes: 'नोट',
-    asOn: 'स्टॉक की तारीख', designs: 'डिज़ाइन', more: 'और – खोजने के लिए लिखें', total: 'कुल', colour: 'रंग', photo: 'फ़ोटो खोलें', filter: 'फ़िल्टर', category: 'कैटेगरी' },
-  bn: { title: 'প্রাইস লিস্ট', list: 'প্রাইস লিস্ট', stock: 'স্টক', search: 'ডিজাইন নম্বর, নাম, ক্যাটাগরি খুঁজুন', all: 'সব', home: 'হোম', back: 'ফিরে যান',
-    loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
-    noPrice: 'দাম লেখা নেই', price: 'দাম', prev: 'আগে', orig: 'প্রথম দাম', since: 'থেকে', hist: 'দামের ইতিহাস', pcs: 'পিস',
-    noStock: 'নতুন ফাইলে স্টক নেই', found: 'অন্য লিস্টে পাওয়া গেছে (পুরনো)', archived: 'পুরনো', fabric: 'কাপড়', notes: 'নোট',
-    asOn: 'স্টকের তারিখ', designs: 'ডিজাইন', more: 'আরও – খুঁজতে লিখুন', total: 'মোট', colour: 'রং', photo: 'ছবি খুলুন', filter: 'ফিল্টার', category: 'ক্যাটাগরি' },
+  en: { title: 'Price List', list: 'Price list', stock: 'Stock', upload: 'Upload', wait: 'Waiting', search: 'Design no., name, category', all: 'All',
+    back: 'Back', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', none: 'Nothing here.',
+    noPrice: 'Price not set', since: 'since', hist: 'Price history', pcs: 'pcs', noStock: 'No stock in the latest file', found: 'Found in other lists',
+    archived: 'Archived', fabric: 'Fabric', notes: 'Notes', asOn: 'Stock as on', designs: 'designs', more: 'more – type to search', colour: 'Colour',
+    ready: 'ready', inStockN: 'In stock', total: 'Total', short: 'Shortage / to check', inStock: 'In stock', neg: 'Negative', zero: 'Zero', coming: 'Coming', inProd: 'In production', exp: 'expected', test: 'TEST', waiting: 'Waiting',
+    add: '+ Add', edit: 'Edit', archive: 'Archive', bring: 'Bring back', dl: 'Download photo', share: 'Share', exportX: 'Export to Excel',
+    design: 'Design no.', name: 'Name', category: 'Category', price: 'Price ₹', pr: 'Price', photo: '📷 Photo', photoOn: '✓ Photo', camera: 'Camera', gallery: 'Gallery',
+    save: 'Save', cancel: 'Cancel', reason: 'Reason', why: 'Why?', send: 'Send', bigSize: '3XL–5XL', addTitle: 'New design', editTitle: 'Edit',
+    r_disc: 'Discontinued', r_dup: 'Duplicate card', r_wrong: 'Wrong design no.', r_other: 'Other',
+    pick: 'Pick the stock Excel', reading: 'Reading…', skus: 'SKUs', newSku: 'New', changed: 'Changed', same: 'Same', notIn: 'Not in file',
+    newDes: 'New designs', ignored: 'Ignored', older: 'Older than the last upload', first: 'First upload', uploads: 'Uploads', changes: 'Changes',
+    pending: 'Pending', approve: 'Approve', reject: 'Reject', withdraw: 'Withdraw', note: 'Note', by: 'by', t_EDIT: 'Change', t_DELETE: 'Archive',
+    t_RESTORE: 'Bring back', st_Approved: 'Approved', st_Rejected: 'Rejected', st_Withdrawn: 'Withdrawn', st_Pending: 'Pending', newPhoto: 'New photo',
+    samePh: 'Same photo as', checks: 'Checks', myTab: '+ My tab', tabName: 'Tab name', rmTab: 'Remove this tab', allOk: 'All checks passed',
+    c_two: 'Design on two cards', c_sku: 'SKU twice', c_nocard: 'Stock design without a card', c_price: 'Price without first price', c_old: 'Waiting over 7 days', c_count: 'Stock count vs last upload',
+    more2: 'More', similar: 'Similar names', activity: 'Activity', powers: 'Roles & powers', sameN: 'Same', diffN: 'Different', keep: 'Keep',
+    inML: 'Changed in Master Links', w_INSERT: 'Added', w_UPDATE: 'Changed', w_ARCHIVE: 'Archived',
+    noXls: 'Could not read this file.', sure: 'Sure?', yes: 'Yes', no: 'No', saved: 'Saved',
+    how_edit: 'Empty boxes are saved at once. Changing a filled box goes to the Super Admin for approval.',
+    how_up: 'Pick the Stock Valuation Excel from Expand. Only RUH SKUs and the closing qty are read. Check the counts, then Save.' },
+  hi: { title: 'प्राइस लिस्ट', list: 'प्राइस लिस्ट', stock: 'स्टॉक', upload: 'अपलोड', wait: 'रुके हुए', search: 'डिज़ाइन नंबर, नाम, कैटेगरी', all: 'सब',
+    back: 'वापस', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
+    noPrice: 'दाम नहीं लिखा', since: 'से', hist: 'दाम का इतिहास', pcs: 'पीस', noStock: 'नई फ़ाइल में स्टॉक नहीं', found: 'दूसरी लिस्ट में मिला',
+    archived: 'पुराना', fabric: 'कपड़ा', notes: 'नोट', asOn: 'स्टॉक की तारीख', designs: 'डिज़ाइन', more: 'और – खोजने के लिए लिखें', colour: 'रंग',
+    ready: 'तैयार', inStockN: 'स्टॉक में', total: 'कुल', short: 'कमी / जाँचें', inStock: 'स्टॉक में', neg: 'माइनस', zero: 'शून्य', coming: 'आने वाला', inProd: 'बन रहा है', exp: 'उम्मीद', test: 'TEST', waiting: 'रुका',
+    add: '+ नया', edit: 'बदलें', archive: 'पुराने में डालें', bring: 'वापस लाएँ', dl: 'फ़ोटो डाउनलोड', share: 'शेयर', exportX: 'Excel में निकालें',
+    design: 'डिज़ाइन नंबर', name: 'नाम', category: 'कैटेगरी', price: 'दाम ₹', pr: 'दाम', photo: '📷 फ़ोटो', photoOn: '✓ फ़ोटो', camera: 'कैमरा', gallery: 'गैलरी',
+    save: 'सेव', cancel: 'रहने दें', reason: 'कारण', why: 'क्यों?', send: 'भेजें', bigSize: '3XL–5XL', addTitle: 'नया डिज़ाइन', editTitle: 'बदलें',
+    r_disc: 'बंद हो गया', r_dup: 'दो कार्ड', r_wrong: 'गलत डिज़ाइन नंबर', r_other: 'और कुछ',
+    pick: 'स्टॉक Excel चुनें', reading: 'पढ़ रहे हैं…', skus: 'SKU', newSku: 'नए', changed: 'बदले', same: 'वही', notIn: 'फ़ाइल में नहीं',
+    newDes: 'नए डिज़ाइन', ignored: 'छोड़े', older: 'पिछली अपलोड से पुरानी', first: 'पहली अपलोड', uploads: 'अपलोड', changes: 'बदलाव',
+    pending: 'रुके', approve: 'मंज़ूर', reject: 'नामंज़ूर', withdraw: 'वापस लें', note: 'नोट', by: '', t_EDIT: 'बदलाव', t_DELETE: 'पुराने में',
+    t_RESTORE: 'वापस लाना', st_Approved: 'मंज़ूर', st_Rejected: 'नामंज़ूर', st_Withdrawn: 'वापस लिया', st_Pending: 'रुका', newPhoto: 'नई फ़ोटो',
+    samePh: 'यही फ़ोटो इसमें भी', checks: 'जाँच', myTab: '+ मेरा टैब', tabName: 'टैब का नाम', rmTab: 'यह टैब हटाएँ', allOk: 'सब ठीक',
+    c_two: 'एक डिज़ाइन दो कार्ड पर', c_sku: 'SKU दो बार', c_nocard: 'स्टॉक है, कार्ड नहीं', c_price: 'पहला दाम नहीं', c_old: '7 दिन से रुका', c_count: 'स्टॉक गिनती बनाम अपलोड',
+    more2: 'और', similar: 'मिलते-जुलते नाम', activity: 'गतिविधि', powers: 'लेवल और अधिकार', sameN: 'एक ही', diffN: 'अलग', keep: 'रखें',
+    inML: 'मास्टर लिंक्स में बदलें', w_INSERT: 'जोड़ा', w_UPDATE: 'बदला', w_ARCHIVE: 'पुराने में',
+    noXls: 'यह फ़ाइल नहीं पढ़ी जा सकी।', sure: 'पक्का?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ',
+    how_edit: 'खाली डिब्बे तुरंत सेव होते हैं। भरा हुआ बदलने पर सुपर एडमिन की मंज़ूरी चाहिए।',
+    how_up: 'Expand की स्टॉक वैल्यूएशन Excel चुनें। सिर्फ़ RUH SKU और क्लोज़िंग पढ़ी जाती है। गिनती देखें, फिर सेव।' },
+  bn: { title: 'প্রাইস লিস্ট', list: 'প্রাইস লিস্ট', stock: 'স্টক', upload: 'আপলোড', wait: 'অপেক্ষায়', search: 'ডিজাইন নম্বর, নাম, ক্যাটাগরি', all: 'সব',
+    back: 'ফিরে যান', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
+    noPrice: 'দাম লেখা নেই', since: 'থেকে', hist: 'দামের ইতিহাস', pcs: 'পিস', noStock: 'নতুন ফাইলে স্টক নেই', found: 'অন্য লিস্টে পাওয়া গেছে',
+    archived: 'পুরনো', fabric: 'কাপড়', notes: 'নোট', asOn: 'স্টকের তারিখ', designs: 'ডিজাইন', more: 'আরও – খুঁজতে লিখুন', colour: 'রং',
+    ready: 'তৈরি', inStockN: 'স্টকে আছে', total: 'মোট', short: 'ঘাটতি / দেখুন', inStock: 'স্টকে আছে', neg: 'মাইনাস', zero: 'শূন্য', coming: 'আসছে', inProd: 'তৈরি হচ্ছে', exp: 'আশা', test: 'TEST', waiting: 'অপেক্ষায়',
+    add: '+ নতুন', edit: 'বদলান', archive: 'পুরনোতে রাখুন', bring: 'ফিরিয়ে আনুন', dl: 'ছবি ডাউনলোড', share: 'শেয়ার', exportX: 'Excel-এ নিন',
+    design: 'ডিজাইন নম্বর', name: 'নাম', category: 'ক্যাটাগরি', price: 'দাম ₹', pr: 'দাম', photo: '📷 ছবি', photoOn: '✓ ছবি', camera: 'ক্যামেরা', gallery: 'গ্যালারি',
+    save: 'সেভ', cancel: 'থাক', reason: 'কারণ', why: 'কেন?', send: 'পাঠান', bigSize: '3XL–5XL', addTitle: 'নতুন ডিজাইন', editTitle: 'বদলান',
+    r_disc: 'বন্ধ হয়ে গেছে', r_dup: 'দুটো কার্ড', r_wrong: 'ভুল ডিজাইন নম্বর', r_other: 'অন্য কিছু',
+    pick: 'স্টক Excel বেছে নিন', reading: 'পড়া হচ্ছে…', skus: 'SKU', newSku: 'নতুন', changed: 'বদলেছে', same: 'একই', notIn: 'ফাইলে নেই',
+    newDes: 'নতুন ডিজাইন', ignored: 'বাদ', older: 'আগের আপলোডের চেয়ে পুরনো', first: 'প্রথম আপলোড', uploads: 'আপলোড', changes: 'বদল',
+    pending: 'অপেক্ষায়', approve: 'অনুমোদন', reject: 'বাতিল', withdraw: 'ফেরত নিন', note: 'নোট', by: '', t_EDIT: 'বদল', t_DELETE: 'পুরনোতে',
+    t_RESTORE: 'ফিরিয়ে আনা', st_Approved: 'অনুমোদিত', st_Rejected: 'বাতিল', st_Withdrawn: 'ফেরত নেওয়া', st_Pending: 'অপেক্ষায়', newPhoto: 'নতুন ছবি',
+    samePh: 'একই ছবি এতেও', checks: 'পরীক্ষা', myTab: '+ আমার ট্যাব', tabName: 'ট্যাবের নাম', rmTab: 'এই ট্যাব সরান', allOk: 'সব ঠিক আছে',
+    c_two: 'এক ডিজাইন দুই কার্ডে', c_sku: 'SKU দুবার', c_nocard: 'স্টক আছে, কার্ড নেই', c_price: 'প্রথম দাম নেই', c_old: '৭ দিনের বেশি অপেক্ষায়', c_count: 'স্টক গণনা বনাম আপলোড',
+    more2: 'আরও', similar: 'একই রকম নাম', activity: 'কাজের তালিকা', powers: 'লেভেল ও অধিকার', sameN: 'একই', diffN: 'আলাদা', keep: 'রাখুন',
+    inML: 'মাস্টার লিংকসে বদলান', w_INSERT: 'যোগ', w_UPDATE: 'বদল', w_ARCHIVE: 'পুরনোতে',
+    noXls: 'এই ফাইল পড়া গেল না।', sure: 'নিশ্চিত?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে',
+    how_edit: 'খালি ঘর সঙ্গে সঙ্গে সেভ হয়। ভরা ঘর বদলালে সুপার অ্যাডমিনের অনুমোদন লাগে।',
+    how_up: 'Expand-এর স্টক ভ্যালুয়েশন Excel বেছে নিন। শুধু RUH SKU আর ক্লোজিং পড়া হয়। সংখ্যা দেখে সেভ করুন।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 const rs = (n) => fmtMoney(n);
-const dmy = (d) => fmtDate(d);
 const pic = (id, w = 400) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
-/** the card's photo: a newer Photo Upload photo (tph, small copy) or the Finish Goods photo in Drive */
-const cardPic = (c, w) => (c.tph || pic(c.photo, w));
-const SHOW = 60;   // cards drawn at a time (the rest come with a search), so the screen stays quick on a cheap phone
+/** the card's photo: TEST photo on the card, a newer Photo Upload photo (tph), or the Finish Goods photo in Drive */
+const sized = (u, w) => (/^https:\/\/lh3\.googleusercontent\.com\//.test(u) ? u.replace(/=w\d+$/, '') + '=w' + (w || 400) : u);
+const cardPic = (c, w) => c.img || (c.tph ? sized(c.tph, w) : '') || (c.photo ? pic(c.photo, w) : '');
+const SHOW = 60;
+const TEST = () => showTest(RUN_MODE);
 
-// Ruh size order (live sizeRank_): 38=M, 40=L, 42=XL, 44=2XL, 46=3XL, 48=4XL, 50=5XL
+// ---------- rules (live) ----------
+// Ruh size chart (live sizeRank_): 38=M, 40=L, 42=XL, 44=2XL, 46=3XL, 48=4XL, 50=5XL
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'XXXL', '4XL', '5XL', '6XL'];
 const NUM_SIZE = { 38: 'M', 40: 'L', 42: 'XL', 44: '2XL', 46: '3XL', 48: '4XL', 50: '5XL' };
+export const sizeName = (s) => NUM_SIZE[String(s).toUpperCase()] || String(s).toUpperCase();
 export function sizeRank(s) {
-  s = String(s).toUpperCase(); s = NUM_SIZE[s] || s;
-  const i = SIZE_ORDER.indexOf(s);
+  s = sizeName(s); const i = SIZE_ORDER.indexOf(s);
   return i > -1 ? i : /^\d+$/.test(s) ? 100 + Number(s) : 999;
+}
+/** selling price of one size: 3XL–5XL = base + ₹100 (Ruh size chart) */
+export const sizePrice = (base, s) => (base == null ? null : Number(base) + (['3XL', 'XXXL', '4XL', '5XL'].includes(sizeName(s)) ? 100 : 0));
+/** live designKey_: "RUH2204" → "2204", "4022B" → "4022" */
+export function designKey(v) {
+  const s = String(v || '').trim().toUpperCase(), m = s.match(/^RUH(R?\d.*)$/), k = m ? m[1] : s, n = k.match(/^(R?\d+)[A-Z]{1,2}$/);
+  return n ? n[1] : k;
+}
+/** live parseSku_ (server version): RUH2204GN_38 → 2204 / GN / 38; RUH3356ABE_XL → 3356 / BE / XL */
+export function parseSku(code) {
+  code = String(code || '').trim().toUpperCase();
+  const m = code.match(/^RUH(R?\d+)([A-Z]+)_([A-Z0-9]+)$/);
+  return m ? { sku: code, design: m[1], colour: m[2].length >= 2 ? m[2].slice(-2) : m[2], size: m[3] } : null;
+}
+/** live extractStock: find "PRODUCT NO" / "SKU" and "CLOSING" (qty under it), "As on dd-mm-yyyy" at the top */
+export function extractStock(aoa) {
+  let asOn = '';
+  aoa.slice(0, 15).forEach((r) => r.forEach((c) => { const m = String(c).match(/As on\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/i);
+    if (m && !asOn) asOn = `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }));
+  let hi = -1, codeCol = 0, qtyCol = -1;
+  for (let i = 0; i < Math.min(aoa.length, 80); i++) {
+    const r = aoa[i].map((c) => String(c).trim().toUpperCase()), pc = r.findIndex((c) => /^(PRODUCT NO\.?|SKU|ITEM CODE)$/.test(c)), cc = r.indexOf('CLOSING');
+    if (pc > -1 && cc > -1) { hi = i; codeCol = pc; const sub = (aoa[i + 1] || []).map((c) => String(c).trim().toUpperCase()); qtyCol = sub.indexOf('QTY', cc); if (qtyCol < 0) qtyCol = cc; break; }
+  }
+  if (hi < 0) return null;
+  const seen = {}; let ignored = 0;
+  for (let i = hi + 1; i < aoa.length; i++) {
+    const code = String(aoa[i][codeCol] ?? '').trim();
+    if (!code || /^total/i.test(code)) continue;
+    const p = parseSku(code); if (!p) { ignored++; continue; }
+    const q = Number(String(aoa[i][qtyCol] ?? '').replace(/[^\d.-]/g, ''));
+    seen[p.sku] = [p.sku, isNaN(q) ? 0 : q];
+  }
+  return { asOn, items: Object.values(seen), ignored };
 }
 /** Stock of one design: { total, colours: [{ c, total, sizes: [[size, qty]] }] } — colours A–Z, sizes in Ruh order */
 export function stockOf(d, design) {
@@ -53,188 +138,550 @@ export function stockOf(d, design) {
   (d.skus || []).forEach(([dn, c, s, q]) => { if (dn === design) (by[c] = by[c] || []).push([s, q]); });
   const colours = Object.keys(by).sort().map((c) => {
     const sizes = by[c].sort((a, b) => sizeRank(a[0]) - sizeRank(b[0]));
-    return { c, sizes, total: sizes.reduce((t, x) => t + (Number(x[1]) || 0), 0) };
+    return { c, sizes, total: sizes.reduce((t, x) => t + Math.max(0, Number(x[1]) || 0), 0) };   // Google: totals count positive stock only
   });
   return { colours, total: colours.reduce((t, x) => t + x.total, 0) };
 }
-/** Stock per design for the Stock tab: [{ d, total }] biggest first */
-export function stockDesigns(d) {
-  const t = {}; (d.skus || []).forEach(([dn, , , q]) => { t[dn] = (t[dn] || 0) + (Number(q) || 0); });
-  return Object.entries(t).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => b.total - a.total || a.d.localeCompare(b.d, undefined, { numeric: true }));
+function totals(d) {
+  if (d._tot) return d._tot;
+  const t = {}, neg = {}; (d.skus || []).forEach(([dn, , , q]) => { q = Number(q) || 0; if (q > 0) t[dn] = (t[dn] || 0) + q; if (q < 0) neg[dn] = (neg[dn] || 0) + q; });
+  return (d._tot = { pos: t, neg });
+}
+/** Stock per design for the Stock tab: [{ d, total }] biggest first; mode pos / neg */
+export function stockDesigns(d, mode = 'pos') {
+  const t = totals(d)[mode === 'neg' ? 'neg' : 'pos'];
+  return Object.entries(t).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => (mode === 'neg' ? a.total - b.total : b.total - a.total) || a.d.localeCompare(b.d, undefined, { numeric: true }));
 }
 /** Cards for the list: active cards in the chosen category; archived ones only when the search finds them (live "Found in other lists") */
-export function findCards(d, q = '', cat = '') {
+export function findCards(d, q = '', cat = '', instock = false) {
   q = q.trim().toLowerCase();
-  const hit = (c) => !q || [c.d, c.name, c.cat, c.fab].join(' ').toLowerCase().includes(q);
-  const live = (d.cards || []).filter((c) => !c.arch && (!cat || c.cat === cat) && hit(c));
+  const pos = totals(d).pos, hit = (c) => !q || [c.d, c.name, c.cat, c.fab].join(' ').toLowerCase().includes(q);
+  const live = (d.cards || []).filter((c) => !c.arch && (!cat || c.cat === cat) && (!instock || pos[c.d] > 0) && hit(c));
   const old = q ? (d.cards || []).filter((c) => c.arch && hit(c)) : [];
-  const exact = (c) => (q && String(c.d).toLowerCase() === q ? 0 : 1);   // the typed design no. first
-  const rich = (c) => (c.photo || c.tph ? 0 : 2) + (c.cur != null || c.name ? 0 : 1);   // cards with a photo, then with a price / name, then empty ones
-  live.sort((a, b) => exact(a) - exact(b) || rich(a) - rich(b) || String(b.d).localeCompare(String(a.d), undefined, { numeric: true }));   // newest designs first
+  const exact = (c) => (q && String(c.d).toLowerCase() === q ? 0 : 1);
+  const rich = (c) => (c.photo || c.tph || c.img ? 0 : 2) + (c.cur != null || c.name ? 0 : 1);
+  live.sort((a, b) => exact(a) - exact(b) || rich(a) - rich(b) || String(b.d).localeCompare(String(a.d), undefined, { numeric: true }));
   return { live, old };
 }
 export function categories(d) {
   const n = {}; (d.cards || []).forEach((c) => { if (c.cat && !c.arch) n[c.cat] = (n[c.cat] || 0) + 1; });
   return Object.keys(n).sort().map((c) => ({ name: c, count: n[c] }));
 }
+const names = (d, k) => [...new Set((d.cards || []).map((c) => c[k]).filter(Boolean))].sort();
 
-let state = { d: null, ver: '', q: '', cat: '', tab: 'list', open: '', hist: {}, msg: '', fil: false }, timer = null, root = null, onHome = null;
+// ---------- Excel / CSV reading on the phone (nothing is sent until Save) ----------
+async function unzip(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let e = buf.byteLength - 22; while (e > 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e <= 0) throw new Error('zip');
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), td = new TextDecoder();
+  for (let i = 0; i < n; i++) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+    const off = v.getUint32(p + 42, true), name = td.decode(u8.subarray(p + 46, p + 46 + nl));
+    const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = u8.subarray(start, start + size);
+    out[name] = async () => td.decode(method === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+const colNo = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+async function readXlsx(buf) {
+  const z = await unzip(buf), dp = new DOMParser(), x = async (n) => (z[n] ? dp.parseFromString(await z[n](), 'application/xml') : null);
+  const ss = await x('xl/sharedStrings.xml'), shared = ss ? [...ss.getElementsByTagName('si')].map((s) => [...s.getElementsByTagName('t')].map((t) => t.textContent).join('')) : [];
+  const wb = await x('xl/workbook.xml'), rels = await x('xl/_rels/workbook.xml.rels');
+  let target = 'xl/worksheets/sheet1.xml';
+  try { const rid = wb.getElementsByTagName('sheet')[0].getAttribute('r:id'); const r = [...rels.getElementsByTagName('Relationship')].find((y) => y.getAttribute('Id') === rid);
+    if (r) target = 'xl/' + r.getAttribute('Target').replace(/^\/?xl\//, '').replace(/^\//, ''); } catch { /* first sheet file */ }
+  const sh = await x(target) || await x('xl/worksheets/sheet1.xml'); if (!sh) throw new Error('sheet');
+  return [...sh.getElementsByTagName('row')].map((row) => { const r = [];
+    for (const c of row.getElementsByTagName('c')) { const t = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0], is = c.getElementsByTagName('is')[0];
+      r[colNo(c.getAttribute('r') || 'A1')] = t === 's' ? shared[+vv?.textContent] ?? '' : t === 'inlineStr' ? is?.textContent ?? '' : vv ? vv.textContent : ''; }
+    for (let i = 0; i < r.length; i++) if (r[i] === undefined) r[i] = '';
+    return r; });
+}
+function readCsv(text) {
+  return text.split(/\r?\n/).map((line) => { const r = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) { const ch = line[i];
+      if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === ',') { r.push(cur); cur = ''; } else cur += ch; }
+    r.push(cur); return r; });
+}
+/** old .xls (binary): the same Excel reader the live app loads, only when such a file is picked */
+function loadSheetJs() {
+  return new Promise((ok, no) => { if (globalThis.XLSX) return ok();
+    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+export async function readStockFile(file) {
+  const name = file.name.toLowerCase(), buf = await file.arrayBuffer();
+  let aoa;
+  if (name.endsWith('.csv')) aoa = readCsv(new TextDecoder().decode(buf));
+  else if (name.endsWith('.xlsx')) aoa = await readXlsx(buf);
+  else { await loadSheetJs(); const wb = globalThis.XLSX.read(buf, { type: 'array' }); aoa = globalThis.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }); }
+  return extractStock(aoa);
+}
+function csvDownload(rows, name) {
+  const txt = '﻿' + rows.map((r) => r.map((v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
 
-// Look (Ruh Look Spec, 1 Dec 2026): screen only — Ruh colours from ruh.css variables, no data or save changes.
-// Tabs in the shared side rail (PC) / bottom bar (phone); search full width with one "Filter" button (categories closed by default);
-// design cards = photo, design no., one grey line, price; detail = photo + facts, stock as a colour × size table.
-const CSS = `.lk{padding:16px;max-width:1100px;margin:0 auto;display:grid;gap:14px;align-content:start}
-.lk-head{display:flex;align-items:center;gap:12px;min-height:44px}
-.lk-head h1{font-size:20px;font-weight:600;flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.lk-head h1 small{font-size:13px;font-weight:400;color:var(--mute)}
-.lk-tools{display:flex;gap:8px;align-items:center}
-.lk-search{position:relative;display:block;flex:1;min-width:0}.lk-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
-.lk-search input{padding-left:42px;text-align:left}
-.lk-fbtn{display:inline-flex;align-items:center;gap:6px;background:var(--card);box-shadow:0 0 0 1px var(--sand);color:var(--ink);white-space:nowrap;flex:none}
-.lk-fbtn.on{box-shadow:0 0 0 1px var(--maroon);color:var(--maroon)}
-.lk-cats{display:flex;gap:8px;flex-wrap:wrap}.lk-cats .chip{min-height:36px}
-.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
-@media(max-width:600px){.lk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.lk-dc{display:grid;gap:0;align-content:start;padding:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow);overflow:hidden;text-align:left;color:var(--ink);font-weight:400;min-width:0}
-button.lk-dc:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
-.lk-ph{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--gold-soft);display:grid;place-items:center}
-.lk-ph.none img{height:34px;opacity:.3}
-.lk-dt{padding:10px 12px 12px;display:grid;gap:2px;min-width:0}
-.lk-t{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.lk-s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lk-pr{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.lk-pr s{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px}
-.lk-pr.no{font-size:13px;font-weight:400;color:var(--mute)}
-.lk-list{display:grid;gap:8px}
-.lk-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px 10px 10px;min-height:68px;width:100%;text-align:left;color:var(--ink);font-weight:400;min-width:0}
-button.lk-row:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
-.lk-pic{width:44px;height:56px;border-radius:8px;object-fit:cover;background:var(--gold-soft);flex:none}
-.lk-tx{flex:1;min-width:0;display:grid;gap:2px}
-.lk-n{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.lk-n small{font-size:12px;font-weight:400;color:var(--mute);margin-left:4px}
-.lk-empty{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:28px 16px;text-align:center;color:var(--mute)}
-.lk-more{font-size:13px;color:var(--mute);text-align:center}
-.lk-sub{font-size:15px;font-weight:600;margin-top:6px}
-.lk-back{justify-self:start;padding:0 10px;min-height:36px;color:var(--mute)}
-.lk-det{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:760px){.lk-det{grid-template-columns:minmax(0,1fr)}}
-.lk-big{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:var(--gold-soft);display:block}
-.lk-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;min-width:0}
-.lk-card h1{font-size:20px;font-weight:600}
-.lk-card h3{font-size:15px;font-weight:600}
-.lk-price{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.lk-price s{font-size:14px;font-weight:400;color:var(--mute);margin-left:8px}
-.lk-kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-.lk-kv>span:first-child{color:var(--mute)}.lk-kv>span:last-child{text-align:right;overflow-wrap:anywhere}
-.lk-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.lk-tbl th,.lk-tbl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-.lk-tbl th{font-size:12px;color:var(--mute);font-weight:500}.lk-tbl td:first-child,.lk-tbl th:first-child{text-align:left;white-space:normal}
-.lk-tbl td.z{color:var(--sand)}.lk-tbl tr:last-child td{border-bottom:0;font-weight:600}
-.lk-skel{border-radius:12px;aspect-ratio:3/4.6;background:linear-gradient(90deg,var(--card),var(--gold-soft),var(--card));background-size:200% 100%;animation:lk-sk 1.2s infinite linear}
-@keyframes lk-sk{to{background-position:-200% 0}}`;
-const SEARCH_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM21 21l-5-5"/></svg>';
-const FILTER_IC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
-const searchBox = () => `<label class="lk-search">${SEARCH_IC}<input id="q" type="search" placeholder="${L('search')}" value="${esc(state.q)}"></label>`;
-const head = (t, sub) => `<div class="lk-head"><h1>${esc(t)}${sub ? `<small>${sub}</small>` : ''}</h1></div>`;
+/** one-line question in the app (never a native browser prompt): resolves with the text, or null on Cancel */
+function askText(title, value = '') {
+  return new Promise((done) => {
+    const ov = document.createElement('div'); ov.className = 'rp-ov noprint';
+    ov.innerHTML = `<div class="rp-box card" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3>
+      <input id="ask-in" value="${esc(value)}" style="width:100%">
+      <div class="rp-row"><button class="big" data-x>${esc(L('cancel'))}</button><button class="btn-main big" data-ok>${esc(L('save'))}</button></div></div>`;
+    const end = (v) => { ov.remove(); done(v); };
+    ov.querySelector('[data-x]').onclick = () => end(null);
+    ov.querySelector('[data-ok]').onclick = () => end(ov.querySelector('#ask-in').value);
+    ov.querySelector('#ask-in').onkeydown = (e) => { if (e.key === 'Enter') end(e.target.value); if (e.key === 'Escape') end(null); };
+    document.body.appendChild(ov); ov.querySelector('#ask-in').focus();
+  });
+}
 
-function priceLine(c, big) {
+// ---------- state ----------
+let state = { d: null, ver: '', q: '', cat: '', instock: false, tab: 'list', open: '', hist: {}, cph: {}, msg: '', smode: 'pos', zero: null,
+  pipe: {}, form: null, up: null, reqs: null, rst: 'Pending', ups: null, upOpen: '', upCh: null, mt: '', more: {}, tabs: [], tabOn: '' }, timer = null, root = null, onHome = null;
+const can = () => (state.d && state.d.can) || {};
+const busyForm = () => !!state.form || !!(state.up && state.up.preview);
+
+function tag(c) {
+  const p = state.pipe[designKey(c.d)]; if (!p) return '';
+  return (p.st ? `<span class="chip" style="font-size:12px">${p.st === 'production' ? L('inProd') : L('coming')}${p.lot ? ' · ' + fmtNum(p.lot) : ''}</span>` : '')
+    + (p.fin ? `<span class="chip" style="font-size:12px">${fmtNum(p.fin)} ${L('ready')}</span>` : '');
+}
+function priceLine(c) {
   if (!state.d.prices) return '';
-  return c.cur != null ? `<span class="${big ? 'lk-price' : 'lk-pr'}">${rs(c.cur)}${c.prev != null ? `<s>${rs(c.prev)}</s>` : ''}</span>` : `<span class="lk-pr no">${L('noPrice')}</span>`;
+  return c.cur != null ? `<b style="font-size:16px">${rs(c.cur)}</b>${c.prev != null ? ` <s class="label">${rs(c.prev)}</s>` : ''}` : `<span class="label">${L('noPrice')}</span>`;
 }
+const noPic = '<div style="width:100%;aspect-ratio:3/4;border-radius:8px;background:#f3eee6;display:grid;place-items:center"><img src="./ruh-logo.png" alt="" style="height:36px;opacity:.35"></div>';
 function cardTile(c) {
-  const sub = [c.name, c.cat].filter(Boolean)[0] || '';
-  return `<button class="lk-dc" data-open="${esc(c.d)}">
-    ${c.photo || c.tph ? `<img class="lk-ph" loading="lazy" src="${cardPic(c)}" alt="">` : `<span class="lk-ph none"><img src="./ruh-logo.png" alt=""></span>`}
-    <span class="lk-dt"><span class="lk-t"><span>${esc(c.d)}</span>${c.arch ? `<span class="st">${L('archived')}</span>` : ''}</span>
-    ${sub ? `<span class="lk-s">${esc(sub)}</span>` : ''}${priceLine(c)}</span></button>`;
+  const st = state.d.stock ? totals(state.d).pos[c.d] : 0;
+  return `<button class="card pl" data-open="${esc(c.d)}" data-id="${esc(c.id)}" style="text-align:left;padding:8px;display:grid;gap:4px">
+    ${cardPic(c) ? `<img loading="lazy" src="${esc(cardPic(c))}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#f3eee6 url(./ruh-logo.png) center/36px no-repeat">` : noPic}
+    <b style="font-size:16px">${esc(c.d)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${priceLine(c)}
+    <span style="display:flex;gap:4px;flex-wrap:wrap">${st ? `<span class="chip" style="font-size:12px">${fmtNum(st)} ${L('pcs')}</span>` : ''}${tag(c)}
+      ${c.pend ? `<span class="chip" style="font-size:12px">${L('waiting')}</span>` : ''}${c.test ? `<span class="chip" style="font-size:12px">${L('test')}</span>` : ''}
+      ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</span></button>`;
 }
+const grid = (list) => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${list}</div>`;
 function listView() {
-  const d = state.d, cats = categories(d), { live, old } = findCards(d, state.q, state.cat);
-  const fOn = state.fil || !!state.cat;
-  return `${head(L('list'), `${fmtNum(live.length)} ${L('designs')}`)}
-    <div class="lk-tools">${searchBox()}${cats.length ? `<button class="lk-fbtn${fOn ? ' on' : ''}" data-fil>${FILTER_IC}<span>${state.cat ? esc(state.cat) : L('filter')}</span></button>` : ''}</div>
-    ${cats.length && fOn ? `<div class="lk-cats"><button class="chip ${state.cat ? '' : 'on'}" data-cat="">${L('all')}</button>
-      ${cats.map((c) => `<button class="chip ${state.cat === c.name ? 'on' : ''}" data-cat="${esc(c.name)}">${esc(c.name)} · ${c.count}</button>`).join('')}</div>` : ''}
-    ${live.length ? `<div class="lk-grid">${live.slice(0, SHOW).map(cardTile).join('')}</div>` : `<div class="lk-empty">${L('none')}</div>`}
-    ${live.length > SHOW ? `<p class="lk-more">+${live.length - SHOW} ${L('more')}</p>` : ''}
-    ${old.length ? `<div class="lk-sub">${L('found')}</div><div class="lk-grid">${old.slice(0, 20).map(cardTile).join('')}</div>` : ''}`;
+  const d = state.d, cats0 = categories(d), liveN = (d.cards || []).filter((c) => !c.arch).length, cats = cats0.length >= 2 && cats0.reduce((t, c) => t + c.count, 0) >= liveN * 0.05 ? cats0 : [], { live, old } = findCards(d, state.q, state.cat, state.instock);
+  return `<div style="display:flex;gap:8px"><input id="q" placeholder="${L('search')}" value="${esc(state.q)}" style="flex:1">
+      ${can().add ? `<button class="btn-main" id="add">${L('add')}</button>` : ''}
+      ${menu('lm', [{ attr: 'data-key="my-tab"', label: L('myTab') }, state.tabOn && { attr: 'data-key="rm-tab"', label: L('rmTab') },
+        can().download && { attr: 'data-key="export-list"', label: L('exportX') }])}</div>
+    <div class="langs scroll-x" style="justify-content:flex-start"><button class="chip ${state.cat || state.instock || state.tabOn ? '' : 'on'}" data-cat="">${L('all')}</button>
+      ${state.tabs.map((t) => `<button class="chip ${state.tabOn === t.id ? 'on' : ''}" data-mytab="${esc(t.id)}">${esc(t.name)}</button>`).join('')}
+      ${d.stock ? `<button class="chip ${state.instock ? 'on' : ''}" data-instock>${L('inStock')}</button>` : ''}
+      ${cats.map((c) => `<button class="chip ${state.cat === c.name ? 'on' : ''}" data-cat="${esc(c.name)}">${esc(c.name)} ${c.count}</button>`).join('')}</div>
+    ${grid(live.slice(0, SHOW).map(cardTile).join('') || `<p>${L('none')}</p>`)}
+    ${live.length > SHOW ? `<p class="label">+${fmtNum(live.length - SHOW)} ${L('more')}</p>` : ''}
+    ${old.length ? `<h3>${L('found')}</h3>${grid(old.slice(0, 20).map(cardTile).join(''))}` : ''}`;
 }
+const SIZE_NUM = { M: 38, L: 40, XL: 42, '2XL': 44, '3XL': 46, '4XL': 48, '5XL': 50 };
+const colourName = (code) => (state.d && state.d.cnames && state.d.cnames[String(code).toUpperCase()]) || code;
+/** Google stockMatrix: one row per colour, size columns "M/38" … "5XL/50", Total column and Total row.
+ *  Only positive quantities count; sizes and colours with nothing in stock are left out; the total is never below 0.
+ *  Quantities below 0 go to one small grey "Shortage / to check" line (Super Admin only; staff never get them). */
 function stockTable(s) {
-  if (!s.colours.length) return `<p class="lk-more">${L('noStock')}</p>`;
-  const sizes = [...new Set(s.colours.flatMap((c) => c.sizes.map((x) => x[0])))].sort((a, b) => sizeRank(a) - sizeRank(b));
-  const q = (c, sz) => c.sizes.filter((x) => x[0] === sz).reduce((t, x) => t + (Number(x[1]) || 0), 0);
-  const cell = (n) => `<td class="${n ? '' : 'z'}">${n ? fmtNum(n) : '–'}</td>`;
-  return `<div class="scroll-x"><table class="lk-tbl"><tr><th>${L('colour')}</th>${sizes.map((sz) => `<th>${esc(sz)}</th>`).join('')}<th>${L('total')}</th></tr>
-    ${s.colours.map((c) => `<tr><td>${esc(c.c)}</td>${sizes.map((sz) => cell(q(c, sz))).join('')}<td><b>${fmtNum(c.total)}</b></td></tr>`).join('')}
-    ${s.colours.length > 1 ? `<tr><td>${L('total')}</td>${sizes.map((sz) => cell(s.colours.reduce((t, c) => t + q(c, sz), 0))).join('')}<td>${fmtNum(s.total)}</td></tr>` : ''}</table></div>`;
+  const cell = {}, neg = [];
+  s.colours.forEach((c) => c.sizes.forEach(([sz, q]) => { const k = c.c + '|' + sizeName(sz); cell[k] = (cell[k] || 0) + (Number(q) || 0); }));
+  const all = [...new Set(s.colours.flatMap((c) => c.sizes.map(([sz]) => sizeName(sz))))].sort((a, b) => sizeRank(a) - sizeRank(b));
+  s.colours.forEach((c) => all.forEach((z) => { const v = cell[c.c + '|' + z]; if (v < 0) neg.push(`${colourName(c.c)} ${z} ${fmtNum(v)}`); }));
+  const sizes = all.filter((z) => s.colours.some((c) => cell[c.c + '|' + z] > 0)), rows = s.colours.filter((c) => c.total > 0);
+  const short = neg.length && can().super ? `<div class="label" style="color:#8A8178;margin-top:4px">${L('short')}: ${esc(neg.join(' · '))}</div>` : '';
+  if (!rows.length) return `<p class="label">${L('noStock')}</p>${short}`;
+  const pos = (v) => Math.max(0, v || 0), td = (v, b) => `<td style="text-align:right;padding:6px 8px${b ? ';font-weight:600' : ''}">${pos(v) ? fmtNum(pos(v)) : '<span style="color:#cfc6bb">–</span>'}</td>`;
+  const th = (t) => `<th style="text-align:right;padding:6px 8px;font-weight:600;white-space:nowrap">${t}</th>`;
+  const ph = state.cph[state.open] || {}, dot = (code) => { const u = ph[String(code).toUpperCase()] || ph[String(colourName(code)).toUpperCase()];
+    return u && /^(https:|data:image\/)/.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : ''; };
+  return `<div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums">
+    <tr style="border-bottom:1px solid #EDE6DD"><th style="text-align:left;padding:6px 8px;font-weight:600">${L('colour')}</th>
+      ${sizes.map((z) => th(esc(z) + (SIZE_NUM[z] ? '/' + SIZE_NUM[z] : ''))).join('')}${th(L('total'))}</tr>
+    ${rows.map((c) => `<tr style="border-bottom:1px solid #EDE6DD"><td style="padding:6px 8px;white-space:nowrap">${dot(c.c)}${esc(colourName(c.c))}</td>
+      ${sizes.map((z) => td(cell[c.c + '|' + z])).join('')}${td(c.total, true)}</tr>`).join('')}
+    <tr><td style="padding:6px 8px;font-weight:600">${L('total')}</td>${sizes.map((z) => td(rows.reduce((t, c) => t + pos(cell[c.c + '|' + z]), 0), true)).join('')}${td(s.total, true)}</tr>
+  </table></div></div>${short}`;
 }
 function stockView() {
-  const d = state.d, q = state.q.trim().toUpperCase(), list = stockDesigns(d).filter((x) => !q || x.d.toUpperCase().includes(q));
-  const byD = {}; (d.cards || []).forEach((c) => { byD[c.d] = c; });
-  return `${head(L('stock'), d.upload ? `${L('asOn')} ${dmy(d.upload.asOn)} · ${fmtNum(list.length)} ${L('designs')}` : '')}
-    ${searchBox()}
-    <div class="lk-list">${list.slice(0, SHOW).map((x) => { const c = byD[x.d];
-      return `<button class="lk-row" data-open="${esc(x.d)}">${c && (c.photo || c.tph) ? `<img class="lk-pic" loading="lazy" src="${cardPic(c, 120)}" alt="">` : `<span class="lk-pic"></span>`}
-      <span class="lk-tx"><span class="lk-t">${esc(x.d)}</span>${c && (c.name || c.cat) ? `<span class="lk-s">${esc(c.name || c.cat)}</span>` : ''}</span>
-      <span class="lk-n">${fmtNum(x.total)}<small>${L('pcs')}</small></span></button>`; }).join('') || `<div class="lk-empty">${L('none')}</div>`}</div>
-    ${list.length > SHOW ? `<p class="lk-more">+${list.length - SHOW} ${L('more')}</p>` : ''}`;
+  const d = state.d, q = state.q.trim().toUpperCase(), byD = {}; (d.cards || []).forEach((c) => { if (!byD[c.d] || byD[c.d].arch) byD[c.d] = c; });
+  const modes = [['all', L('all')], ['pos', L('inStock')], can().super && ['neg', L('neg')], ['zero', `${L('zero')} ${fmtNum(d.zero || 0)}`]].filter(Boolean);
+  if (state.smode === 'neg' && !can().super) state.smode = 'pos';
+  let rows;
+  if (state.smode === 'zero') {
+    if (!state.zero) { loadZero(); rows = `<p class="label">${L('loading')}</p>`; }
+    else { const z = {}; state.zero.forEach(([dn, c, s]) => { if (!q || dn.toUpperCase().includes(q)) (z[dn] = z[dn] || []).push(`${c} ${sizeName(s)}`); });
+      const ks = Object.keys(z).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      rows = ks.slice(0, SHOW).map((dn) => `<button class="card" data-open="${esc(dn)}" style="text-align:left;padding:8px"><b>${esc(dn)}</b> <span class="label">${esc(z[dn].join(', '))}</span></button>`).join('') || `<p>${L('none')}</p>`; }
+  } else {
+    let list;
+    if (state.smode === 'all') {   // every design in the latest file: net stock (zero ones come with the Zero list)
+      if (!state.zero) loadZero();
+      const net = {}; (d.skus || []).forEach(([dn, , , qq]) => { net[dn] = (net[dn] || 0) + (Number(qq) || 0); }); (state.zero || []).forEach(([dn]) => { if (!(dn in net)) net[dn] = 0; });
+      list = Object.entries(net).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => a.d.localeCompare(b.d, undefined, { numeric: true }));
+    } else list = stockDesigns(d, state.smode);
+    list = list.filter((x) => !q || x.d.toUpperCase().includes(q));
+    rows = list.slice(0, SHOW).map((x) => `<button class="card" data-open="${esc(x.d)}" style="text-align:left;display:flex;gap:10px;align-items:center;padding:8px">
+      ${byD[x.d] && cardPic(byD[x.d], 120) ? `<img loading="lazy" src="${esc(cardPic(byD[x.d], 120))}" alt="" style="width:48px;height:64px;object-fit:cover;border-radius:6px">` : ''}
+      <b style="font-size:16px;flex:1">${esc(x.d)}</b><b style="font-size:16px${x.total < 0 ? ';color:#b00020' : ''}">${fmtNum(x.total)}</b> <span class="label">${L('pcs')}</span></button>`).join('') || `<p>${L('none')}</p>`;
+    if (list.length > SHOW) rows += `<p class="label">+${fmtNum(list.length - SHOW)} ${L('more')}</p>`;
+  }
+  return `${d.upload ? `<div class="label">${L('asOn')} ${fmtDate(d.upload.asOn)}${d.upload.test ? ' · ' + L('test') : ''}</div>` : ''}
+    <div style="display:flex;gap:8px"><input id="q" placeholder="${L('search')}" value="${esc(state.q)}" style="flex:1">${menu('sm', [can().download && { attr: 'data-key="export-stock"', label: L('exportX') }])}</div>
+    <div class="langs" style="justify-content:flex-start">${modes.map(([k, n]) => `<button class="chip ${state.smode === k ? 'on' : ''}" data-smode="${k}">${n}</button>`).join('')}</div>${rows}`;
+}
+function pipeLine(c) {
+  const p = state.pipe[designKey(c.d)]; if (!p) return '';
+  return `<div>${p.st ? `<span class="chip">${p.st === 'production' ? L('inProd') : L('coming')}</span> ${p.lot ? fmtNum(p.lot) + ' ' + L('pcs') : ''}${p.colours && p.colours.length ? ' · ' + esc(p.colours.join(', ')) : ''}${p.exp ? ` · ${L('exp')} ${fmtDate(p.exp)}` : ''}` : ''}${p.fin ? ` <span class="chip">${fmtNum(p.fin)} ${L('pcs')} ${L('ready')}</span>` : ''}</div>`;
+}
+function cardOf(id, design) {
+  const cs = state.d.cards || [];
+  return cs.find((x) => x.id === id) || cs.find((x) => x.d === design && !x.arch) || cs.find((x) => x.d === design) || { d: design };
 }
 function detailView() {
-  const d = state.d, c = (d.cards || []).find((x) => x.d === state.open) || { d: state.open }, s = stockOf(d, state.open), h = state.hist[state.open];
-  const kv = (k, v) => `<div class="lk-kv"><span>${k}</span><span>${v}</span></div>`;
-  return `<div class="lk-det">
-    ${c.photo || c.tph ? `<a href="${cardPic(c, 1600)}" target="_blank" rel="noopener"><img class="lk-big" src="${cardPic(c, 800)}" alt=""></a>` : `<span class="lk-big lk-ph none" style="aspect-ratio:3/4"><img src="./ruh-logo.png" alt=""></span>`}
-    <div style="display:grid;gap:14px;min-width:0">
-      <section class="lk-card"><h1>${esc(c.d)}${c.arch ? ` <span class="st">${L('archived')}</span>` : ''}</h1>
-        ${c.name ? `<div>${esc(c.name)}</div>` : ''}
-        ${d.prices ? `<div>${priceLine(c, true)}${c.pdate && c.cur != null ? ` <span class="lk-s">${L('since')} ${dmy(c.pdate)}</span>` : ''}</div>` : ''}
-        <div>${c.cat ? kv(L('category'), esc(c.cat)) : ''}${c.fab ? kv(L('fabric'), esc(c.fab)) : ''}${c.notes ? kv(L('notes'), esc(c.notes)) : ''}
-          ${d.prices && c.orig != null && c.orig !== c.cur ? kv(L('orig'), rs(c.orig)) : ''}</div></section>
-      ${d.stock ? `<section class="lk-card"><h3>${L('stock')} · ${fmtNum(s.total)} ${L('pcs')}</h3>${stockTable(s)}</section>` : ''}
-      ${d.prices && h && h.length > 1 ? `<section class="lk-card"><h3>${L('hist')}</h3><div>${h.map((x) =>
-        kv(`${dmy(String(x.at).slice(0, 10))}${x.by ? ` · ${esc(fmtName(x.by))}` : ''}`, `${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b>`)).join('')}</div></section>` : ''}
-    </div></div>`;
+  const d = state.d, c = cardOf(state.openId, state.open), s = stockOf(d, c.d), h = state.hist[c.d], src = cardPic(c, 800);
+  const editable = !c.arch && !c.pend && c.id && (can().details || can().ask || can().super);
+  const items = [!c.arch && c.id && !c.pend && (can().ask || can().super) && { attr: 'data-key="archive"', label: L('archive') },
+    can().download && src && { attr: 'data-key="dl"', label: L('dl') }, src && navigator.share && { attr: 'data-key="share"', label: L('share') }];
+  return `<div class="card" style="display:grid;gap:8px">
+    ${src ? `<img id="bigpic" src="${esc(src)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;cursor:zoom-in">` : ''}
+    <div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;flex:1">${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}${c.test ? ` <span class="chip">${L('test')}</span>` : ''}</h2>
+      ${editable ? `<button class="btn-main" id="edit">${L('edit')}</button>` : ''}${c.arch && c.id ? `<button class="btn-main" id="bring">${L('bring')}</button>` : ''}${menu('cm', items)}</div>
+    ${c.pend ? `<div class="msg">${L('waiting')}: ${esc(L('t_' + c.pend.type))} · ${esc(fmtName(c.pend.by || ''))}</div>` : ''}
+    ${c.name ? `<div style="font-size:16px">${esc(c.name)}</div>` : ''}${c.cat ? `<div class="label">${esc(c.cat)}</div>` : ''}
+    ${c.fab ? `<div>${L('fabric')}: ${esc(c.fab)}</div>` : ''}${c.notes ? `<div>${L('notes')}: ${esc(c.notes)}</div>` : ''}
+    ${d.prices ? `<div>${priceLine(c)}${c.cur != null ? ` <span class="label">·</span> ${L('bigSize')} <b>${rs(sizePrice(c.cur, '3XL'))}</b>` : ''}${c.pdate ? ` <span class="label">${L('since')} ${fmtDate(c.pdate)}</span>` : ''}</div>` : ''}
+    ${pipeLine(c)}</div>
+    ${d.stock ? `<h3>${L('inStockN')}: ${fmtNum(s.total)} ${L('pcs')}</h3>${stockTable(s)}` : ''}
+    ${d.prices && h && h.length ? `<h3>${L('hist')}</h3><div class="card">${h.map((x) =>
+      `<div>${fmtDate(String(x.at).slice(0, 10))} · ${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b>${x.by ? ` <span class="label">${esc(fmtName(x.by))}</span>` : ''}${x.test ? ` <span class="label">${L('test')}</span>` : ''}</div>`).join('')}</div>` : ''}`;
 }
+
+// ---------- forms: add / edit / bring back / archive ----------
+function formView() {
+  const f = state.form, d = state.d, v = f.d;
+  if (f.kind === 'archive') {
+    const rs_ = ['r_disc', 'r_dup', 'r_wrong', 'r_other'];
+    return `<div class="card" style="display:grid;gap:10px"><h2 style="margin:0">${L('archive')} · ${esc(f.design)}</h2>
+      ${can().super ? '' : `<div class="label">${L('why')}</div><div style="display:grid;gap:8px">${rs_.map((r) => `<button class="big ${f.reason === L(r) ? 'btn-main' : ''}" data-reason="${esc(L(r))}">${L(r)}</button>`).join('')}</div>`}
+      <div style="display:flex;gap:8px"><button class="big" id="fx">${L('cancel')}</button><button class="btn-main big" id="fs" ${can().super || f.reason ? '' : 'disabled'}>${can().super ? L('archive') : L('send')}</button></div></div>`;
+  }
+  const fld = (k, label, extra = '') => `<label style="display:grid;gap:4px"><span class="label">${label}</span><input data-f="${k}" value="${esc(v[k] ?? '')}" ${extra}></label>`;
+  return `<div class="card" style="display:grid;gap:10px"><h2 style="margin:0">${f.kind === 'add' ? L('addTitle') : f.kind === 'restore' ? L('bring') + ' · ' + esc(f.design) : L('editTitle') + ' · ' + esc(f.design)}</h2>
+    ${f.kind !== 'restore' ? fld('designNo', L('design'), 'autocapitalize="characters"') : ''}
+    ${fld('name', L('name'))}${fld('category', L('category'), 'list="pl-cats"')}${fld('fabric', L('fabric'), 'list="pl-fabs"')}${fld('notes', L('notes'))}
+    ${d.prices ? fld('price', L('price'), 'inputmode="decimal" type="number" min="1" step="1"') : ''}
+    <datalist id="pl-cats">${names(d, 'cat').map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <datalist id="pl-fabs">${names(d, 'fab').map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div style="display:flex;gap:8px;align-items:center">${f.photo ? `<img src="${esc(f.thumb || f.photo)}" alt="" style="height:72px;border-radius:6px">` : ''}
+      <button class="big" data-ph="1">${L('camera')}</button><button class="big" data-ph="0">${L('gallery')}</button></div>
+    ${f.same && f.same.length ? `<div class="msg">${L('samePh')} ${esc(f.same.join(', '))}</div>` : ''}
+    ${f.kind === 'edit' && !can().super ? fld('reason', L('reason')) : ''}
+    ${f.kind === 'edit' ? howTo(esc(L('how_edit'))) : ''}
+    <div style="display:flex;gap:8px"><button class="big" id="fx">${L('cancel')}</button><button class="btn-main big" id="fs">${L('save')}</button></div></div>`;
+}
+function openForm(kind, c) {
+  const v = c ? { designNo: c.d, name: c.name || '', category: c.cat || '', fabric: c.fab || '', notes: c.notes || '', price: c.cur ?? '' } : { designNo: state.q.trim().toUpperCase(), name: '', category: '', fabric: '', notes: '', price: '' };
+  if (kind === 'restore') Object.assign(v, { name: '', category: '', fabric: '', notes: '', price: '' });   // only what is typed comes with it
+  state.form = { kind, id: c && c.id, design: c && c.d, d: v, photo: '', thumb: '', reason: '' };
+  draw(); scrollTo(0, 0);
+}
+async function takePhoto(camera) {
+  const f = state.form; const src = await pickPhoto(camera); if (!src) return;
+  const cut = await cropPhoto(src); if (!cut) return;
+  const design = designKey(f.d.designNo || f.design || '');
+  const { hash } = await thumbAndHash(cut);          // fingerprint before the label is stamped (same as Photo Upload)
+  const stamped = await stampDesign(cut, design, '');
+  const { thumb } = await thumbAndHash(stamped);
+  if (state.form !== f) return;
+  f.photo = stamped; f.thumb = thumb; f.same = []; draw();
+  try { const r = await rpc('ruh_pl_samephoto', { p_design: design, p_hash: hash }); if (Array.isArray(r) && state.form === f) { f.same = r; draw(); } } catch { /* the check is extra */ }
+}
+function answer(r) {
+  if (!r) return false;
+  toast(r.msg || L('saved'), r.ok === false);
+  return r.ok !== false;
+}
+async function submitForm(btn) {
+  const f = state.form;
+  try {
+    if (f.kind === 'archive') {
+      const r = await save('ruh_pl_archive', { p: { id: f.id, reason: f.reason } }, btn);
+      if (answer(r)) { state.form = null; state.open = ''; await load(); }
+      return;
+    }
+    const d = { designNo: f.d.designNo ?? f.design, name: f.d.name, category: f.d.category, fabric: f.d.fabric, notes: f.d.notes, price: f.d.price };
+    const p = { d, photo: f.photo, thumb: f.thumb };
+    if (f.kind === 'add') {
+      const r = await save('ruh_pl_add', { p }, btn);
+      if (r && r.code === 'exists' && r.id) { answer(r); state.form = null; await load(); return openCard('', r.id); }
+      if (r && r.code === 'archived' && r.id) {   // live 27 Nov: nothing typed is lost — it goes with "Bring back"
+        toast(r.msg); state.form = { ...f, kind: 'restore', id: r.id, design: d.designNo }; draw(); return;
+      }
+      if (answer(r)) { state.form = null; await load(); openCard(designKey(d.designNo), r.id); }
+      return;
+    }
+    if (f.kind === 'restore') {
+      const r = await save('ruh_pl_restore', { p: { id: f.id, ...p } }, btn);
+      if (answer(r)) { state.form = null; await load(); openCard(f.design, r.id || f.id); }
+      return;
+    }
+    const r = await save('ruh_pl_edit', { p: { id: f.id, ...p, reason: f.d.reason || '' } }, btn);
+    if (answer(r)) { state.form = null; await load(); }
+  } catch (e) { toast(String(e.message || e), true); }
+}
+
+// ---------- Upload tab ----------
+function upView() {
+  const d = state.d, u = state.up || {}, p = u.preview, lu = d.upload;
+  if (p) {
+    const older = lu && u.ex.asOn && p.lastAsOn && u.ex.asOn < String(p.lastAsOn).slice(0, 10);
+    const t = (k, v) => `<div class="card" style="padding:8px;text-align:center"><div class="label">${k}</div><b style="font-size:18px">${fmtNum(v)}</b></div>`;
+    return `<div class="card" style="display:grid;gap:8px"><b>${esc(u.file)}</b>${u.ex.asOn ? `<div>${L('asOn')} ${fmtDate(u.ex.asOn)}</div>` : ''}
+      ${older ? `<div class="msg">${L('older')} (${fmtDate(p.lastAsOn)})</div>` : ''}${p.first ? `<div class="msg">${L('first')}</div>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${t(L('skus'), p.total)}${t(L('newSku'), p.added)}${t(L('changed'), p.changed)}
+        ${t(L('same'), p.same)}${t(L('notIn'), p.missing)}${t(L('newDes'), p.newDesigns)}${t(L('ignored'), u.ex.ignored)}</div>
+      ${(p.sample || []).length ? `<details><summary>${L('changes')} ${fmtNum(p.sample.length)}</summary>${p.sample.map(([sku, o, n]) =>
+        `<div>${esc(sku)} · ${o == null ? L('newSku') : fmtNum(o) + ' → '}<b>${fmtNum(n)}</b></div>`).join('')}</details>` : ''}
+      <div style="display:flex;gap:8px"><button class="big" id="ux">${L('cancel')}</button><button class="btn-main big" id="us">${L('save')}</button></div></div>`;
+  }
+  const ups = state.ups;
+  if (!ups) loadUploads();
+  return `<div class="card" style="display:grid;gap:8px">${lu ? `<div>${L('asOn')} <b>${fmtDate(lu.asOn)}</b> · ${esc(fmtName(lu.by || ''))}${lu.test ? ' · ' + L('test') : ''}</div>` : ''}
+    ${u.busy ? `<p>${L('reading')}</p>` : `<label class="btn-main big" style="text-align:center">${L('pick')}<input id="uf" type="file" accept=".xls,.xlsx,.csv" style="display:none"></label>`}
+    ${howTo(esc(L('how_up')))}</div>
+    <h3>${L('uploads')}</h3>${(ups || []).map((x) => `<button class="card" data-up="${esc(x.id)}" style="text-align:left;padding:8px;display:grid;gap:2px">
+      <span><b>${fmtDate(String(x.asOn || '').slice(0, 10))}</b> · ${esc(x.file || '')}${x.test ? ` <span class="chip">${L('test')}</span>` : ''}</span>
+      <span class="label">${fmtNum(x.total)} ${L('skus')} · ${L('newSku')} ${fmtNum(x.added)} · ${L('changed')} ${fmtNum(x.changed)} · ${L('newDes')} ${fmtNum(x.newDesigns)} · ${esc(fmtName(x.by || ''))}</span>
+      ${state.upOpen === x.id ? `<span>${state.upCh ? state.upCh.slice(0, 300).map(([sku, ch, o, n]) => `<div>${esc(sku)} · ${o == null ? esc(ch) : fmtNum(o) + ' → '}<b>${fmtNum(n)}</b></div>`).join('') || L('none') : L('loading')}</span>` : ''}</button>`).join('') || (ups ? `<p>${L('none')}</p>` : '')}`;
+}
+async function onFile(file) {
+  state.up = { busy: true }; draw();
+  try {
+    const ex = await readStockFile(file);
+    if (!ex || !ex.items.length) throw new Error(L('noXls'));
+    const pv = await rpc('ruh_pl_upload', { p: { file: file.name, asOn: ex.asOn, ignored: ex.ignored, items: ex.items, preview: true } });
+    if (!pv || pv.ok === false) throw new Error((pv && pv.msg) || L('noXls'));
+    state.up = { file: file.name, ex, preview: pv };
+  } catch (e) { state.up = null; toast(String((e && e.message) || L('noXls')), true); }
+  draw();
+}
+async function saveUpload(btn) {
+  const u = state.up;
+  try {
+    const r = await save('ruh_pl_upload', { p: { file: u.file, asOn: u.ex.asOn, ignored: u.ex.ignored, items: u.ex.items } }, btn);
+    if (answer(r)) { state.up = null; state.ups = null; await load(); }
+  } catch (e) { toast(String(e.message || e), true); }
+}
+async function loadUploads() {
+  try { const r = await rpc('ruh_pl_uploads', { p_test: TEST() }); state.ups = Array.isArray(r) ? r : []; } catch { state.ups = []; }
+  if (!busyForm()) draw();
+}
+
+// ---------- Waiting tab (requests) ----------
+const FIELD = { designNo: 'design', name: 'name', category: 'category', fabric: 'fabric', notes: 'notes', price: 'pr' };
+function reqView() {
+  if (!state.reqs) { loadReqs(); return `<p>${L('loading')}</p>`; }
+  const me = state.d.me, sup = can().super;
+  const sts = ['Pending', 'All'];
+  return `<div class="langs" style="justify-content:flex-start">${sts.map((s) => `<button class="chip ${state.rst === s ? 'on' : ''}" data-rst="${s}">${s === 'All' ? L('all') : L('pending')}</button>`).join('')}</div>
+    ${state.reqs.map((q) => `<div class="card" style="display:grid;gap:6px;padding:10px">
+      <div style="display:flex;gap:8px;align-items:center"><b style="flex:1"><button class="chip" data-open="${esc(q.d)}" data-id="${esc(q.card)}">${esc(q.d)}</button> · ${esc(L('t_' + q.type))}</b>
+        <span class="chip">${esc(L('st_' + q.status))}</span></div>
+      ${Object.keys(q.changes || {}).map((k) => `<div>${esc(L(FIELD[k] || k))}: ${q.before && q.before[k] ? `<s class="label">${esc(k === 'price' ? rs(q.before[k]) : q.before[k])}</s> → ` : ''}<b>${esc(k === 'price' && q.changes[k] ? rs(q.changes[k]) : q.changes[k])}</b></div>`).join('')}
+      ${q.img ? `<div><img src="${esc(q.img)}" alt="" style="height:96px;border-radius:6px"> <span class="label">${L('newPhoto')}</span></div>` : ''}
+      ${q.reason ? `<div class="label">${esc(q.reason)}</div>` : ''}
+      <div class="label">${esc(fmtName(q.by || ''))} · ${fmtDate(String(q.at).slice(0, 10))} ${fmtTime(q.at)}${q.rby ? ` · ${esc(fmtName(q.rby))}${q.note ? ': ' + esc(q.note) : ''}` : ''}</div>
+      ${q.status === 'Pending' ? `<div style="display:flex;gap:8px">${sup ? `<button class="btn-main big" data-ok="${esc(q.id)}">${L('approve')}</button><button class="big" data-no="${esc(q.id)}">${L('reject')}</button>` : ''}
+        ${q.by === me ? `<button class="big" data-wd="${esc(q.id)}">${L('withdraw')}</button>` : ''}</div>` : ''}</div>`).join('') || `<p>${L('none')}</p>`}`;
+}
+async function loadReqs() {
+  let r; try { r = await rpc('ruh_pl_requests_t', { p_status: state.rst, p_test: TEST() }); } catch { r = null; }
+  if (!Array.isArray(r)) try { r = await rpc('ruh_pl_requests', { p_status: state.rst }); } catch { r = []; }
+  state.reqs = Array.isArray(r) ? r : [];
+  if (!busyForm()) draw();
+}
+async function decide(id, decision, btn) {
+  let note = '';
+  if (decision === 'reject') { note = await askText(L('note')); if (note === null) return; }
+  try { const r = await save(decision === 'withdraw' ? 'ruh_pl_withdraw' : 'ruh_pl_review', { p: { id, decision, note } }, btn);
+    if (answer(r)) { state.reqs = null; await load(); } } catch (e) { toast(String(e.message || e), true); }
+}
+
+// ---------- More tab (Super Admin: Similar names, Roles & powers; Activity with its power) ----------
+const LEVELS = ['Super Admin', 'Admin', 'Manager', 'Employee', 'Viewer'];
+function moreView() {
+  const c = can(), subs = [c.super && ['chk', L('checks')], c.super && ['sim', L('similar')], (c.act || c.super) && ['act', L('activity')], c.super && ['pow', L('powers')]].filter(Boolean);
+  if (!subs.some(([k]) => k === state.mt)) state.mt = subs.length ? subs[0][0] : '';
+  const v = state.more[state.mt];
+  if (state.mt && v === undefined) loadMore(state.mt);
+  let body = v === undefined ? `<p>${L('loading')}</p>` : '';
+  if (v !== undefined && state.mt === 'sim') body = (v || []).map((x, i) => `<div class="card" style="padding:10px;display:grid;gap:6px"><span class="label">${esc(x.field === 'Fabric' ? L('fabric') : L('category'))}</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="big" data-same="${i}" data-keep="a">${L('keep')} “${esc(x.a)}” (${fmtNum(x.an)})</button>
+      <button class="big" data-same="${i}" data-keep="b">${L('keep')} “${esc(x.b)}” (${fmtNum(x.bn)})</button><button class="big" data-diff="${i}">${L('diffN')}</button></div></div>`).join('') || `<p>${L('none')}</p>`;
+  if (v !== undefined && state.mt === 'chk') { const bad = (v || []).filter((x) => x.count > 0);
+    body = bad.length ? bad.map((x) => `<div class="card" style="padding:10px"><b>${esc(L('c_' + x.check))}</b> · ${fmtNum(x.count)}<div class="label">${esc((x.list || []).join(', '))}</div></div>`).join('') : `<p>${L('allOk')}</p>`; }
+  if (v !== undefined && state.mt === 'act') body = `<div class="card">${(v || []).map((x) => `<div style="padding:4px 0;border-bottom:1px solid var(--sand,#ECE5DB)">
+      <span class="label">${fmtDate(String(x.at).slice(0, 10))} ${fmtTime(x.at)}</span> · ${esc(fmtName(x.who || ''))} · ${esc(L('w_' + x.what) || x.what)}
+      ${x.d ? ` · <b>${esc(x.d)}</b>` : ''}${x.type ? ' · ' + esc(L('t_' + x.type)) : ''}${x.st ? ' · ' + esc(L('st_' + x.st) || x.st) : ''}${x.file ? ' · ' + esc(x.file) : ''}</div>`).join('') || L('none')}</div>`;
+  if (v !== undefined && state.mt === 'pow') body = v ? `<div class="label">${L('inML')}</div><div style="overflow-x:auto"><table class="tbl"><tr><th></th>${LEVELS.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
+      ${(v.powers || []).map((x) => `<tr><td>${esc(x.power.replace(/_/g, ' '))}</td>${LEVELS.map((l) => `<td style="text-align:center">${x.levels[l] ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}</table></div>
+      ${v.work ? `<div class="card">${LEVELS.filter((l) => v.work[l]).map((l) => `<div><b>${esc(l)}</b>: ${esc(v.work[l])}</div>`).join('')}</div>` : ''}` : `<p>${L('none')}</p>`;
+  return `<div class="langs" style="justify-content:flex-start">${subs.map(([k, n]) => `<button class="chip ${state.mt === k ? 'on' : ''}" data-mt="${k}">${n}</button>`).join('')}</div>${body}`;
+}
+async function loadMore(k) {
+  state.more[k] = null;
+  const fn = { chk: 'ruh_pl_checks', sim: 'ruh_pl_similar', act: 'ruh_pl_activity', pow: 'ruh_pl_powers' }[k];
+  try { const r = await rpc(fn, k === 'chk' ? { p_test: TEST() } : {}); state.more[k] = k === 'pow' ? (r && r.powers ? r : null) : Array.isArray(r) ? r : []; } catch { state.more[k] = k === 'pow' ? null : []; }
+  if (!busyForm()) draw();
+}
+async function sameName(i, which, btn) {
+  const x = state.more.sim[i], keep = which === 'a' ? x.a : x.b, drop = which === 'a' ? x.b : x.a;
+  try { const r = await save('ruh_pl_merge', { p: { field: x.field, keep, drop } }, btn); if (answer(r)) { state.more = {}; await load(); } } catch (e) { toast(String(e.message || e), true); }
+}
+async function diffName(i, btn) {
+  const x = state.more.sim[i];
+  try { const r = await save('ruh_pl_different', { p: { field: x.field, a: x.a, b: x.b } }, btn); if (answer(r)) { state.more = {}; draw(); } } catch (e) { toast(String(e.message || e), true); }
+}
+
+// ---------- drawing ----------
 function draw() {
   const d = state.d;
-  setTitle('Price List', state.open ? 'Design' : state.tab === 'stock' ? 'Stock' : '');
+  setTitle('Price List', state.form ? 'Form' : state.open ? 'Design' : { stock: 'Stock', up: 'Upload', wait: 'Waiting', more: 'More' }[state.tab] || '');
   const me = (() => { try { return (JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).name || ''; } catch { return ''; } })();
-  const head0 = topBar({ title: L('title'), me, live: !state.off, homeId: 'h' });
-  if (!d) { root.innerHTML = `${head0}<style>${CSS}</style><main class="lk">${state.msg ? `<div class="lk-empty">${esc(state.msg)}</div>` : `<div class="lk-grid">${'<div class="lk-skel"></div>'.repeat(6)}</div>`}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; wireMenus(root, draw); return; }
-  const tabs = [{ key: 'list', name: L('list'), ic: 'rupee' }].concat(d.stock ? [{ key: 'stock', name: L('stock'), ic: 'box' }] : []);
-  root.innerHTML = `${head0}${tabs.length > 1 ? navHtml(tabs, state.open ? '' : state.tab) : ''}<style>${CSS}</style>
-    <main class="lk">
-      ${state.open ? `<button class="lk-back" id="pb">← ${L('back')}</button>` : ''}
-      ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
-      ${state.open ? detailView() : state.tab === 'stock' && d.stock ? stockView() : listView()}</main>`;
-  root.querySelector('#h').onclick = () => { stop(); onHome(); };
-  const pb = root.querySelector('#pb'); if (pb) pb.onclick = () => { state.open = ''; draw(); };
-  wireMenus(root, draw);
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.q = ''; state.open = ''; draw(); });
-  root.querySelectorAll('[data-cat]').forEach((b) => b.onclick = () => { state.cat = b.dataset.cat; draw(); });
-  root.querySelectorAll('[data-fil]').forEach((b) => b.onclick = () => { state.fil = !(state.fil || state.cat); if (!state.fil) state.cat = ''; draw(); });
-  root.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openCard(b.dataset.open));
-  const q = root.querySelector('#q');
-  if (q) q.oninput = () => { state.q = q.value; const at = q.selectionStart; draw(); const n = root.querySelector('#q'); n.focus(); n.setSelectionRange(at, at); };
+  const head = topBar({ title: L('title'), me, live: !state.off, homeId: 'h' });
+  if (!d) { root.innerHTML = `${head}<main class="card" style="margin:16px">${esc(state.msg || L('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; wireMenus(root, draw); return; }
+  const c = can(), waitN = d.waiting || 0;
+  const tabs = [['list', L('list')]].concat(d.stock ? [['stock', L('stock')]] : [], c.upload ? [['up', L('upload')]] : [],
+    c.ask || c.details || c.all || c.super ? [['wait', `${L('wait')}${waitN ? ' ' + fmtNum(waitN) : ''}`]] : [], c.super || c.act ? [['more', L('more2')]] : []);
+  if (!tabs.some(([k]) => k === state.tab)) state.tab = 'list';
+  const body = state.form ? formView() : state.open ? detailView()
+    : `<div class="langs" style="justify-content:flex-start">${tabs.map(([k, n]) => `<button class="chip ${state.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
+      ${state.tab === 'stock' ? stockView() : state.tab === 'up' ? upView() : state.tab === 'wait' ? reqView() : state.tab === 'more' ? moreView() : listView()}`;
+  root.innerHTML = `${head}
+    <main style="padding:12px 12px 72px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">
+      ${state.open || state.form ? `<div class="bar"><button id="pb">← ${L('back')}</button></div>` : ''}
+      ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}${body}</main>`;
+  wire();
 }
-async function openCard(design) {
-  state.open = design; draw(); scrollTo(0, 0);
-  if (!state.d.prices || state.hist[design]) return;
-  try { state.hist[design] = await rpc('ruh_pl_history', { p_design: design }); if (state.open === design) draw(); } catch { /* history is extra */ }
+function wire() {
+  const $ = (s) => root.querySelector(s), $$ = (s) => root.querySelectorAll(s);
+  $('#h').onclick = () => { stop(); onHome(); };
+  const logo = root.querySelector('header.top > img'); if (logo) { logo.style.cursor = 'pointer';
+    logo.onclick = () => { Object.assign(state, { tab: 'list', q: '', cat: '', instock: false, tabOn: '', open: '', form: null, up: null }); draw(); scrollTo(0, 0); }; }
+  const pb = $('#pb'); if (pb) pb.onclick = () => { if (state.form) state.form = null; else state.open = ''; draw(); };
+  wireMenus(root, draw);
+  root.onclick = (e) => {   // ⋯ menu items (clean.js menu: data-act / data-key)
+    const m = e.target.closest('[data-key]'); if (!m) return;
+    const k = m.dataset.key, c = state.open ? cardOf(state.openId, state.open) : null;
+    if (k === 'archive' && c) { state.form = { kind: 'archive', id: c.id, design: c.d, reason: '' }; draw(); }
+    if (k === 'dl' && c) { const a = document.createElement('a'); a.href = cardPic(c, 1600); a.download = `RUH${c.d}.jpg`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+    if (k === 'share' && c) navigator.share({ title: `RUH ${c.d}`, text: [`RUH ${c.d}`, c.name, state.d.prices && c.cur != null ? rs(c.cur) : ''].filter(Boolean).join(' · '), url: cardPic(c, 1600) }).catch(() => { });
+    if (k === 'my-tab') addTab();
+    if (k === 'rm-tab') saveTabs(state.tabs.filter((t) => t.id !== state.tabOn));
+    if (k === 'export-list') exportList();
+    if (k === 'export-stock') exportStock();
+  };
+  $$('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.q = ''; if (state.tab === 'wait') state.reqs = null; if (state.tab === 'up') state.ups = null; if (state.tab === 'more') state.more = {}; draw(); });
+  $$('[data-cat]').forEach((b) => b.onclick = () => { state.cat = b.dataset.cat; state.tabOn = ''; if (!b.dataset.cat) { state.instock = false; state.q = ''; } draw(); });
+  $$('[data-mytab]').forEach((b) => b.onclick = () => { const t = state.tabs.find((x) => x.id === b.dataset.mytab); if (!t) return;
+    state.tabOn = t.id; state.cat = t.cat || ''; state.q = t.q || ''; state.instock = !!t.instock; draw(); });
+  const ins = $('[data-instock]'); if (ins) ins.onclick = () => { state.instock = !state.instock; draw(); };
+  $$('[data-smode]').forEach((b) => b.onclick = () => { state.smode = b.dataset.smode; draw(); });
+  $$('[data-open]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); openCard(b.dataset.open, b.dataset.id); });
+  const q = $('#q');
+  if (q) q.oninput = () => { state.q = q.value; const at = q.selectionStart; draw(); const n = root.querySelector('#q'); n.focus(); n.setSelectionRange(at, at); };
+  const add = $('#add'); if (add) add.onclick = () => openForm('add');
+  const ed = $('#edit'); if (ed) ed.onclick = () => openForm('edit', cardOf(state.openId, state.open));
+  const br = $('#bring'); if (br) br.onclick = () => openForm('restore', cardOf(state.openId, state.open));
+  const bp = $('#bigpic'); if (bp) bp.onclick = () => lightbox(cardPic(cardOf(state.openId, state.open), 1600));
+  // form
+  $$('[data-f]').forEach((i) => i.oninput = () => { state.form.d[i.dataset.f] = i.value; });
+  $$('[data-ph]').forEach((b) => b.onclick = () => takePhoto(b.dataset.ph === '1'));
+  $$('[data-reason]').forEach((b) => b.onclick = () => { state.form.reason = b.dataset.reason; draw(); });
+  const fx = $('#fx'); if (fx) fx.onclick = () => { state.form = null; draw(); };
+  const fs = $('#fs'); if (fs) fs.onclick = (e) => submitForm(e.currentTarget);
+  // upload
+  const uf = $('#uf'); if (uf) uf.onchange = () => { const f = uf.files && uf.files[0]; if (f) onFile(f); };
+  const ux = $('#ux'); if (ux) ux.onclick = () => { state.up = null; draw(); };
+  const us = $('#us'); if (us) us.onclick = (e) => saveUpload(e.currentTarget);
+  $$('[data-up]').forEach((b) => b.onclick = async () => { const id = b.dataset.up; if (state.upOpen === id) { state.upOpen = ''; return draw(); }
+    state.upOpen = id; state.upCh = null; draw(); try { const r = await rpc('ruh_pl_upload_changes', { p_id: id }); state.upCh = Array.isArray(r) ? r : []; } catch { state.upCh = []; } if (state.upOpen === id) draw(); });
+  // more
+  $$('[data-mt]').forEach((b) => b.onclick = () => { state.mt = b.dataset.mt; delete state.more[state.mt]; draw(); });
+  $$('[data-same]').forEach((b) => b.onclick = (e) => sameName(+b.dataset.same, b.dataset.keep, e.currentTarget));
+  $$('[data-diff]').forEach((b) => b.onclick = (e) => diffName(+b.dataset.diff, e.currentTarget));
+  // requests
+  $$('[data-rst]').forEach((b) => b.onclick = () => { state.rst = b.dataset.rst; state.reqs = null; draw(); });
+  $$('[data-ok]').forEach((b) => b.onclick = (e) => decide(b.dataset.ok, 'approve', e.currentTarget));
+  $$('[data-no]').forEach((b) => b.onclick = (e) => decide(b.dataset.no, 'reject', e.currentTarget));
+  $$('[data-wd]').forEach((b) => b.onclick = (e) => decide(b.dataset.wd, 'withdraw', e.currentTarget));
+}
+async function saveTabs(tabs) {
+  try { const r = await save('ruh_pl_tabs_set', { p: { tabs } }); if (r && r.ok !== false) { state.tabs = r.tabs || tabs; if (!state.tabs.some((t) => t.id === state.tabOn)) state.tabOn = ''; draw(); } else answer(r); }
+  catch (e) { toast(String(e.message || e), true); }
+}
+async function addTab() {
+  const name = ((await askText(L('tabName'), [state.cat, state.q, state.instock ? L('inStock') : ''].filter(Boolean).join(' · '))) || '').trim(); if (!name) return;
+  const id = 't' + Date.now().toString(36);
+  saveTabs(state.tabs.concat([{ id, name, cat: state.cat, q: state.q, instock: state.instock }]).slice(-12)).then(() => { state.tabOn = id; draw(); });
+}
+async function loadTabs() { try { const r = await rpc('ruh_pl_tabs_get'); if (Array.isArray(r)) { state.tabs = r; if (!busyForm()) draw(); } } catch { /* tabs are extra */ } }
+function exportList() {
+  const d = state.d, { live } = findCards(d, state.q, state.cat, state.instock), pos = totals(d).pos;
+  const rows = [['Design No', 'Name', 'Category', 'Fabric', 'Notes'].concat(d.prices ? ['Price', '3XL-5XL Price', 'Previous Price', 'Price Since'] : [], d.stock ? ['Stock'] : [])];
+  live.forEach((c) => rows.push([c.d, c.name, c.cat, c.fab, c.notes].concat(d.prices ? [c.cur ?? '', c.cur != null ? sizePrice(c.cur, '3XL') : '', c.prev ?? '', c.pdate || ''] : [], d.stock ? [pos[c.d] || 0] : [])));
+  csvDownload(rows, 'Ruh-PriceList');
+}
+function exportStock() {
+  const d = state.d, rows = [['Design No', 'Colour', 'Size', 'Size (chart)', 'Closing Qty']];
+  if (state.smode === 'zero' || state.smode === 'all') (state.zero || []).forEach(([dn, c, s]) => rows.push([dn, c, s, sizeName(s), 0]));
+  if (state.smode !== 'zero') (d.skus || []).filter((r) => (state.smode === 'all' ? true : state.smode === 'neg' ? r[3] < 0 : r[3] > 0)).forEach(([dn, c, s, q]) => rows.push([dn, c, s, sizeName(s), q]));
+  csvDownload(rows, 'Ruh-Stock-' + { all: 'All', pos: 'InStock', neg: 'Negative', zero: 'Zero' }[state.smode]);
+}
+/** small photo dot per colour in the stock table (Photo Upload / PO photos; extra, never blocks the card) */
+async function colourPhotos(k) {
+  try { const r = await rpc('ruh_pl_cphotos_t', { p_test: TEST(), p_design: k }); state.cph[k] = r && !Array.isArray(r) && typeof r === 'object' ? r : {}; } catch { state.cph[k] = {}; }
+  if (state.open === k && !state.form && Object.keys(state.cph[k]).length) draw();
+}
+async function openCard(design, id) {
+  const c = cardOf(id, design); state.open = c.d || design; state.openId = c.id || id; state.form = null; draw(); scrollTo(0, 0);
+  if (state.d.stock && !state.cph[state.open]) colourPhotos(state.open);
+  if (!state.d.prices || state.hist[state.open]) return;
+  const k = state.open;
+  try { const h = await rpc('ruh_pl_history_t', { p_design: k, p_test: TEST() }); if (Array.isArray(h)) state.hist[k] = h; } catch { /* old door below */ }
+  if (!state.hist[k]) try { state.hist[k] = await rpc('ruh_pl_history', { p_design: k }); } catch { /* history is extra */ }
+  if (state.open === k && !state.form) draw();
+}
+async function loadZero() {
+  try { const r = await rpc('ruh_pl_zero', { p_test: TEST() }); state.zero = Array.isArray(r) ? r : []; } catch { state.zero = []; }
+  if (!busyForm()) draw();
 }
 async function load() {
-  try { const d = await rpc('ruh_pl_data');
-    if (!viewReal()) try { const tp = await rpc('ruh_pl_tphotos'); (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
-    state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; state.hist = {}; LS.set('ruh.pl', JSON.stringify(d)); }
-  catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
-  const q = root.querySelector('#q'); if (q && document.activeElement === q) return;   // never redraw under someone typing; next poll does it
+  if (TEST()) try { await rpc('ruh_pl_ml_carry'); } catch { /* Master Links decisions are carried next time */ }
+  try {
+    let d; try { d = await rpc('ruh_pl_data_t', { p_test: TEST() }); } catch { d = null; }
+    if (!d || !d.cards) d = await rpc('ruh_pl_data');   // the TEST-view door is not there yet: the real-only door
+    try { let tp; try { tp = await rpc('ruh_pl_tphotos_t', { p_test: TEST() }); } catch { tp = null; }
+      if ((!tp || Array.isArray(tp)) && TEST()) tp = await rpc('ruh_pl_tphotos');   /* old door has TEST photos: never in "Real only" */ (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
+    if (!(d.can && d.can.super) && Array.isArray(d.skus)) d.skus = d.skus.filter((r) => Number(r[3]) > 0);   // staff never see negative stock
+    state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; state.hist = {}; state.zero = null;
+    try { LS.set('ruh.pl', JSON.stringify(d)); } catch { /* too big for this phone: shown, not kept */ }
+  } catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
+  try { const r = await rpc('ruh_pl_pipe'); state.pipe = r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch { /* the tag is extra */ }
+  const q = root.querySelector('#q'); if ((q && document.activeElement === q) || busyForm()) return;   // never redraw under typing or a form
   draw();
 }
 async function poll() {
-  if (document.hidden) return;
+  if (document.hidden || busyForm()) return;
   try { const v = await rpc('ruh_pl_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
 }
 function stop() { clearInterval(timer); timer = null; }
 export function openPriceList(el, goHome) {
-  root = el; onHome = goHome; state.open = ''; state.q = '';
+  root = el; onHome = goHome; state.open = ''; state.q = ''; state.form = null; state.up = null;
   try { state.d = JSON.parse(LS.get('ruh.pl') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
-  draw(); load();
+  draw(); load(); loadTabs();
   stop(); timer = setInterval(poll, 20000);
 }
