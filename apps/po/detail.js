@@ -4,7 +4,8 @@
 // The vendor's printed copy stays below (po_doc.js). Look comes from the shell (web/shared/ruh.css); nothing styled here twice.
 import { enrich, lineStatus } from './allpos.js';
 import { photoFor } from './po_doc.js';
-import { esc, fmtN } from '../../shared/core.js';
+import { esc } from '../../shared/core.js';
+import { fmtNum as fmtN, fmtDate, fmtMoney, unitText } from '../../shared/format.js';
 import { pick } from '../../shared/words.js';
 import { card, grid, tabs } from '../../shared/dash.js';
 
@@ -21,7 +22,7 @@ const W = {
     st: { Pending: 'বাকি', Partial: 'কিছু এসেছে', 'Under Review': 'যাচাই চলছে', Received: 'পুরো এসেছে', Closed: 'বন্ধ', Cancelled: 'বাতিল', Excess: 'বেশি এসেছে', Short: 'কমে বন্ধ', Dispute: 'বিবাদ' } },
 };
 const L = pick(W);
-const dmy = (v) => { if (!v) return '—'; const [y, m, d] = String(v).slice(0, 10).split('-'); return `${+d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1]} ${y}`; };
+const dmy = (v) => (v ? fmtDate(v) : '—');
 /** quantities per unit: "120 MTR · 30 PCS" */
 const perUnit = (rows, f) => { const u = {}; rows.forEach((l) => { const q = Number(f(l)) || 0; if (q) u[l.uom || ''] = (u[l.uom || ''] || 0) + q; });
   return Object.keys(u).map((k) => `${fmtN(Math.round(u[k] * 1000) / 1000)} <small>${esc(k)}</small>`).join('<br>') || '0'; };
@@ -53,13 +54,13 @@ export function detailHtml(d, po) {
   const figs = card('po-fig', 'chart', L('figures'), `<div class="kpis">${fig('ordered', perUnit(rows, (l) => l.qty))}${fig('received', perUnit(rows, (l) => l.rec), 'green')}
       ${fig('pending', perUnit(rows, (l) => l.pend), rows.some((l) => l.pend > 0) ? 'amber' : '')}
       ${rows.some((l) => l.can) ? fig('cancelled', perUnit(rows, (l) => l.can)) : ''}${rows.some((l) => l.hold) ? fig('hold', perUnit(rows, (l) => l.hold), 'red') : ''}
-      ${lot ? fig('lot', fmtN(lot) + ` <small>${L('pcs')}</small>`) : ''}${rates ? fig('value', '₹ ' + fmtN(Math.round(value))) : ''}</div>`, ' style="grid-column:span 2"');
+      ${lot ? fig('lot', fmtN(lot) + ` <small>${L('pcs')}</small>`) : ''}${rates ? fig('value', fmtMoney(Math.round(value))) : ''}</div>`, ' style="grid-column:span 2"');
   const des = designs.map((g) => { const img = photoFor({ design: g.design, colour: g.order[0], img: (g.colours[g.order[0]][0] || {}).img });
     const colourHtml = (c) => { const ls = g.colours[c], lp = Math.max(0, ...ls.map((l) => Number(l.lotPcs) || 0));
       return `${lp ? `<div class="tot">${L('lot')} ${fmtN(lp)} ${L('pcs')}</div>` : ''}
         ${ls.map((l) => `<div class="line" data-line="${esc(l.id)}" style="align-items:baseline"><span style="min-width:0">${esc(l.item)}${l.remark ? ` <small class="muted">${esc(l.remark)}</small>` : ''}
           ${(l.flags || []).length ? `<br><small class="red">${esc(l.flags.join(' · '))}</small>` : ''}</span>
-          <span class="num" style="white-space:nowrap"><b>${fmtN(l.rec || 0)}</b><span class="muted"> / ${fmtN(l.qty || 0)} ${esc(l.uom || '')}</span>
+          <span class="num" style="white-space:nowrap"><b>${fmtN(l.rec || 0)}</b><span class="muted"> / ${fmtN(l.qty || 0)} ${esc(unitText(l.uom || ''))}</span>
           ${l.pend > 0 ? `<br><small class="amber">${fmtN(l.pend)} ${L('pending').toLowerCase()}</small>` : `<br><small class="${tone(l.status)}">${esc((L('st') || {})[l.status] || l.status)}</small>`}</span></div>`).join('')}`; };
     // colours as small tabs inside the card instead of a long list (one tab when there is one colour)
     const body = (img ? `<img class="photo" src="${esc(img)}" alt="" data-lb="1" style="width:100%;aspect-ratio:4/5;max-height:420px">` : '')

@@ -11,6 +11,7 @@ import { qualityList, qualityHtml, bindQuality } from './quality.js';
 import { entriesHtml, requestsHtml, bindCancel } from './cancel.js';
 import { closeHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
+import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText } from '../../shared/format.js';
 
 const W = {
   en: { made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Quality', kg: { lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
@@ -27,8 +28,8 @@ const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const dm = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '');
-const qty = (n, u) => `${Math.round(n * 100) / 100} ${esc(u)}`;
+const dm = (d) => fmtDay(d);
+const qty = (n, u) => esc(fmtQty(n, u));
 
 let state = { d: null, ver: '', q: '', late: false, open: '', msg: '', tab: 'due' }, timer = null, root = null, onHome = null, me = null;
 
@@ -72,7 +73,7 @@ function draw() {
   shown.forEach((r) => { (by[r.karigar] = by[r.karigar] || { name: r.karigar, rows: [], late: 0, pcs: {} }).rows.push(r);
     const g = by[r.karigar]; if (r.late) g.late++; g.pcs[r.uom] = (g.pcs[r.uom] || 0) + r.pending; });
   const groups = Object.values(by).sort((a, b) => b.late - a.late || b.rows.length - a.rows.length);
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')} · ${L('due')}</span>
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')} · ${L('due')}</span>
       <button id="ph">${L('home')}</button></header>
     <main style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:10px">
       ${state.d && state.d.test ? `<div class="testband">${L('test')}</div>` : ''}
@@ -132,10 +133,10 @@ let outMemo = { ver: null, res: null };
 function outputHtml() {
   if (outMemo.ver !== state.ver || !outMemo.res) outMemo = { ver: state.ver, res: monthlyOutput(state.d) };
   const m = Object.keys(outMemo.res); if (!m.length) return '';
-  const loc = { hi: 'hi-IN', bn: 'bn-IN' }[lang()] || 'en-IN', max = Math.max(...m.map((k) => outMemo.res[k])) || 1;
-  const name = (k) => new Date(k + '-15T00:00:00').toLocaleString(loc, { month: 'short' });
+  const max = Math.max(...m.map((k) => outMemo.res[k])) || 1;
+  const name = (k) => fmtMonth(k);
   return `<div class="card" id="pout"><small class="label">${L('made')}</small><div style="display:flex;gap:6px;align-items:flex-end;margin-top:6px">${m.map((k) => `
-    <div style="flex:1;text-align:center"><b>${Math.round(outMemo.res[k]).toLocaleString('en-IN')}</b><div style="height:${Math.max(4, Math.round(36 * outMemo.res[k] / max))}px;background:var(--gold,#B08D57);border-radius:4px 4px 0 0;margin:3px 4px 0"></div><small>${esc(name(k))}</small></div>`).join('')}</div></div>`;
+    <div style="flex:1;text-align:center"><b>${fmtNum(Math.round(outMemo.res[k]))}</b><div style="height:${Math.max(4, Math.round(36 * outMemo.res[k] / max))}px;background:var(--gold,#B08D57);border-radius:4px 4px 0 0;margin:3px 4px 0"></div><small>${esc(name(k))}</small></div>`).join('')}</div></div>`;
 }
 function designHtml(q) {
   const st = (x) => (L('status') || {})[x] || x;

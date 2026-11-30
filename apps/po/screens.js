@@ -24,6 +24,7 @@ import { setTitle } from '../../shared/title.js';
 import { setPhotos, mainIndexes, photoFor } from './po_doc.js';
 import { navHtml, wireDash } from '../../shared/dash.js';
 import { overview, homeHtml } from './home.js';
+import { fmtNum, fmtDay, fmtQty, fmtMoney, unitText } from '../../shared/format.js';
 
 const W = {
   en: { copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', test: 'TEST — practice only. The live app is still the real one.', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', search: 'Search PO, design, colour, item', home: 'Home',
@@ -46,8 +47,8 @@ const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const dm = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '');
-const n2 = (n) => (Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('en-IN');
+const dm = (d) => fmtDay(d);
+const n2 = fmtNum;
 const daysBetween = (a, b) => (a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : 0);
 
 // All POs words (filters, sort, lot figures, export, pins)
@@ -138,7 +139,7 @@ const docData = () => (state.d.lines || []).some((l) => l.po === state.doc) ? st
 function docView() {
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(state.arcx || []).some((l) => l.po === state.doc);
-  return `<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh"><span class="serif">${L('po')} ${esc(state.doc)}</span><button id="db">${L('back')}</button></header>
+  return `<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh"><span class="ttl">${L('po')} ${esc(state.doc)}</span><button id="db">${L('back')}</button></header>
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${d.test ? `<div class="testband noprint">${L('test')}</div>` : ''}
     <div class="noprint">${detailHtml(dd, state.doc)}</div>
     <div class="noprint" style="display:grid;gap:8px">${canRcv ? `<button class="btn-main big" id="vrc" style="width:100%">${L('grnBtn')}</button>` : `<button id="dp" class="btn-main big" style="width:100%">${L('print')}</button>`}
@@ -166,7 +167,7 @@ async function docAct(kind) {
 }
 function closeView() {
   const rs = L(state.del ? 'delReasons' : 'reasons');
-  return `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L(state.del ? 'delPo' : 'closePo')}</span><button id="cb">${L('back')}</button></header>
+  return `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L(state.del ? 'delPo' : 'closePo')}</span><button id="cb">${L('back')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${state.d.test ? `<div class="testband">${L('test')}</div>` : ''}
     <div class="card"><b style="font-size:18px">${esc(state.closing)}</b></div><label class="label">${L(state.del ? 'whyDel' : 'why')}</label>
     ${rs.map((r, i) => `<button class="big ${state.reason === i ? 'btn-main' : ''}" data-r="${i}" style="width:100%;text-align:left">${esc(r)}</button>`).join('')}
@@ -198,7 +199,7 @@ function lineHtml(l, today, extra = '') {
   return `<div style="border-top:1px solid var(--sand);padding:8px 0;display:flex;gap:10px;${late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}">
     ${l.img ? `<img src="${esc(l.img)}" alt="" loading="lazy" style="width:44px;height:56px;object-fit:cover;border-radius:6px;flex:none">` : ''}
     <span style="flex:1"><b>${esc(l.design)}</b> · ${esc(l.colour)} · <b>${esc(l.item)}</b><br>
-    <b style="font-size:18px">${n2(l.pend)} ${esc(l.uom)}</b> ${L('pend')} <span class="label">(${L('ordered')} ${n2(l.qty)} · ${L('rec')} ${n2(l.rec)}${l.hold ? ' · ' + L('hold') + ' ' + n2(l.hold) : ''}${l.can ? ' · ' + L('can') + ' ' + n2(l.can) : ''})</span><br>
+    <b style="font-size:18px">${n2(l.pend)} ${esc(unitText(l.uom))}</b> ${L('pend')} <span class="label">(${L('ordered')} ${n2(l.qty)} · ${L('rec')} ${n2(l.rec)}${l.hold ? ' · ' + L('hold') + ' ' + n2(l.hold) : ''}${l.can ? ' · ' + L('can') + ' ' + n2(l.can) : ''})</span><br>
     <small>${L('po')} ${esc(l.po)} · ${dm(l.date)}${l.exp ? ' · ' + L('exp') + ' ' + dm(l.exp) : ''}${late ? ` · <b style="color:var(--red)">${daysBetween(l.exp, today)} ${L('days')} ${L('late')}</b>` : ''} · ${esc((L('st') || {})[l.status] || l.status)}${l.rate != null ? ' · ₹' + n2(l.rate) : ''}</small>${extra}
     ${l.arc ? '' : `<br><button class="chip" data-line="${esc(l.id)}" style="margin-top:4px">${l.pend > 0 && state.d && state.d.can && state.d.can.receive ? L('rcvH') : L('histOnly')}</button>`}</span></div>`;
 }
@@ -222,7 +223,7 @@ function poCardHtml(d, c, pins, today, wide) {
   const head = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="oc" data-k="${esc(c.po)}" style="flex:1;min-width:220px;height:auto;min-height:52px;padding:0;display:grid;gap:2px;text-align:left;border-radius:0;color:var(--ink)">
         <span><b style="font-size:18px;color:var(--maroon)">${pins.includes(c.po) ? '📌 ' : ''}${esc(c.po)}</b> <b>${esc(c.sup || '')}</b>
-          ${c.lot.length ? c.lot.map((o) => `<span class="tot" style="margin-left:6px">${A('lotQty')} ${n2(o.qty)} ${esc(o.u)}</span> <small class="muted">${A('lotRec')} ${n2(o.rec)} · ${A('lotPen')} ${n2(o.pen)}</small>`).join('') : ''}
+          ${c.lot.length ? c.lot.map((o) => `<span class="tot" style="margin-left:6px">${A('lotQty')} ${n2(o.qty)} ${esc(unitText(o.u))}</span> <small class="muted">${A('lotRec')} ${n2(o.rec)} · ${A('lotPen')} ${n2(o.pen)}</small>`).join('') : ''}
           ${c.arc ? `<span class="chip" style="min-height:0;padding:0 8px">${A('arcd')}</span>` : ''}</span>
         <small class="muted">${dm(c.date)}${due ? ' · ' + L('exp') + ' ' + dm(due) : ''}${c.by ? ' · ' + esc(c.by) : ''}${ob ? ' · Order by ' + esc(ob) : ''} · ${c.lines.length} ${L('lines')}${c.pend ? ' · ' + n2(c.pend) + ' ' + L('pend') : ''}${d.rates && c.value ? ' · ₹' + n2(c.value) : ''}</small>
         ${c.flagTxt ? `<small style="color:var(--red);font-weight:600">⚑ ${esc(c.flagTxt.replace('Excess', stName('Excess')).replace('Short', A('short')))}</small>` : ''}</button>
@@ -232,8 +233,8 @@ function poCardHtml(d, c, pins, today, wide) {
       <button data-k="${esc(c.po)}" class="ocm" aria-label="${L('moreT')}">⋯</button>
       <button data-pin="${esc(c.po)}" title="${pins.includes(c.po) ? A('unpin') : A('pin')}" style="color:${pins.includes(c.po) ? 'var(--gold)' : 'var(--sand)'}">★</button></div>`;
   const row = (l) => `<tr${l.pend > 0 && l.exp && l.exp < today ? ' class="late"' : ''}><td>${photoFor(l) ? `<img class="thumb" src="${esc(photoFor(l))}" alt="" loading="lazy">` : '<span class="thumb" style="display:inline-block"></span>'}</td>
-      <td><b>${esc(l.design)}</b></td><td>${esc(l.colour)}</td><td>${esc(l.item)}${mi.has(l.id) ? ' <span class="chip" style="min-height:0;padding:0 6px;font-size:11px">MAIN</span>' : ''}</td><td><small class="muted">${esc(l.remark || '')}</small></td>
-      <td class="n">${n2(l.qty)} <small>${esc(l.uom)}</small></td><td class="n">${n2(l.rec || 0)}</td><td class="n">${l.can ? n2(l.can) : '–'}</td><td class="n">${l.hold ? n2(l.hold) : '–'}</td><td class="n"><b>${n2(l.pend)}</b></td>
+      <td><b>${esc(l.design)}</b></td><td>${esc(l.colour)}</td><td>${esc(l.item)}${mi.has(l.id) ? ' <span class="chip" style="min-height:0;padding:0 6px;font-size:11px">Main</span>' : ''}</td><td><small class="muted">${esc(l.remark || '')}</small></td>
+      <td class="n">${n2(l.qty)} <small>${esc(unitText(l.uom))}</small></td><td class="n">${n2(l.rec || 0)}</td><td class="n">${l.can ? n2(l.can) : '–'}</td><td class="n">${l.hold ? n2(l.hold) : '–'}</td><td class="n"><b>${n2(l.pend)}</b></td>
       <td><small>${esc((L('st') || {})[l.status] || l.status)}</small></td><td>${l.arc ? '' : `<button data-line="${esc(l.id)}">${A('opt')}</button>`}${cancelBtn(d, c, l)}</td></tr>`;
   const table = `<div class="scroll-x"><table class="hist polines"><tr><th></th><th>${A('design')}</th><th>${A('colour')}</th><th>${A('item')}</th><th>${A('remark')}</th>
       <th class="n">${L('ordered')}</th><th class="n">${L('rec')}</th><th class="n">${L('can')}</th><th class="n">${L('hold')}</th><th class="n">${L('pend')}</th><th>${A('status')}</th><th></th></tr>${c.lines.map(row).join('')}</table></div>`;
@@ -307,7 +308,7 @@ function draw() {
         <b style="flex:1;font-size:17px">${esc(p.po)}</b><span class="label">${dm(p.date)} · ${esc(p.supplier)}</span>
         <span class="label" style="width:100%">${p.lines.length} ${L('lines')} · ${L('archived')} ${dm(String(p.archivedAt || '').slice(0, 10))}${p.dispute ? ' · ' + L('closed') : ''}${(p.flags || []).length ? ' · ⚑ ' + esc(p.flags.join(', ')) : ''}${p.value != null ? ' · ₹' + n2(p.value) : ''}</span></button>
         ${state.open === p.po ? p.lines.map((l) => `<div style="border-top:1px solid var(--sand);padding:8px 0"><b>${esc(l.design)}</b> · ${esc(l.colour)} · <b>${esc(l.item)}</b><br>
-          <span class="label">${L('ordered')} ${n2(l.qty)} ${esc(l.uom)} · ${L('rec')} ${n2(l.rec)}${l.can ? ' · ' + L('can') + ' ' + n2(l.can) : ''}${l.rate != null ? ' · ₹' + n2(l.rate) : ''}</span></div>`).join('')
+          <span class="label">${L('ordered')} ${n2(l.qty)} ${esc(unitText(l.uom))} · ${L('rec')} ${n2(l.rec)}${l.can ? ' · ' + L('can') + ' ' + n2(l.can) : ''}${l.rate != null ? ' · ₹' + n2(l.rate) : ''}</span></div>`).join('')
           + ((p.grns || []).length ? `<small class="label">${L('grn')}: ${esc(p.grns.join(', '))}</small>` : '') + (p.dispute ? `<br><small style="color:var(--red)">${esc(p.dispute)}</small>` : '')
           + (d.can && d.can.super ? `<div class="langs" style="justify-content:flex-start;margin-top:8px"><button class="chip" data-restore="${esc(p.po)}">${L('restore')}</button></div>` : '') : ''}</div>`).join('')
       + (a.total > a.pos.length ? `<p class="label">+${a.total - a.pos.length} ${L('more')}</p>` : '') : `<p>${L('none')}</p>`;
@@ -316,7 +317,7 @@ function draw() {
     body = (w.requests.map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}<br><small>${esc(r.by)}</small>
         <div class="langs" style="justify-content:flex-start;margin-top:6px"><button class="chip on" data-ap="${esc(r.id)}">${L('approve')}</button><button class="chip" data-rj="${esc(r.id)}">${L('reject')}</button></div></div>`).join('')
       + w.held.map((h) => `<div class="card"><b>${esc(h.l.po || '')}</b> · ${esc(h.l.design || '')} · ${esc(h.l.colour || '')} · <b>${esc(h.l.item || '')}</b><br>
-        <b>${n2(h.qty)} ${esc(h.l.uom || '')}</b> · <span style="color:#9a5b00">${esc(h.issue || '')}</span>${h.what ? ' · ' + esc(h.what) : ''}<br><small>${esc(h.by)} · ${dm(h.date)}${h.grn ? ' · ' + esc(h.grn) : ''}</small>
+        <b>${n2(h.qty)} ${esc(unitText(h.l.uom || ''))}</b> · <span style="color:#9a5b00">${esc(h.issue || '')}</span>${h.what ? ' · ' + esc(h.what) : ''}<br><small>${esc(h.by)} · ${dm(h.date)}${h.grn ? ' · ' + esc(h.grn) : ''}</small>
         <div class="langs" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="chip on" data-is="${esc(h.id)}" data-a="Accepted">${L('accept')}</button>
           <button class="chip" data-is="${esc(h.id)}" data-a="Returned">${L('ret')}</button><button class="chip" data-is="${esc(h.id)}" data-a="Cancelled">${L('cancelE')}</button></div></div>`).join(''))
       || `<p>${L('none')}</p>`;
@@ -327,7 +328,7 @@ function draw() {
       return `<div class="card"><b style="font-size:17px">${esc(s.name)}</b> <span class="label">${s.code ? L('code') + ' ' + esc(s.code) : ''}${s.start ? ' · ' + L('start') + ' ' + esc(s.start) : ''}</span>
         ${i.contact || i.phone ? `<br><small>${esc([i.contact, i.phone].filter(Boolean).join(' · '))}</small>` : ''}${i.gstin ? `<br><small>GSTIN ${esc(i.gstin)}</small>` : ''}</div>`; }).join('') : `<p>${L('none')}</p>`;
   }
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="oh">${L('home')}</button></header>
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="oh">${L('home')}</button></header>
     <main style="padding:16px;max-width:${state.tab === 'home' || state.tab === 'all' ? 1180 : 860}px;margin:0 auto;display:grid;gap:12px">
       ${d && d.test ? `<div class="testband">${L('test')}</div>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}

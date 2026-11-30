@@ -8,6 +8,7 @@ import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
 import { fn } from '../../shared/auth.js';
 import { setTitle } from '../../shared/title.js';
+import { fmtDate, unitText } from '../../shared/format.js';
 
 const W = {
   en: { give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -120,7 +121,7 @@ const draftPut = () => { try { if (S && S.type && !S.saved) localStorage.setItem
 const draftClear = () => { try { localStorage.removeItem(DK()); } catch { } };
 const fresh = () => ({ type: '', stage: '', karigar: '', date: todayIST(), slip: '', slipType: '', designs: [{ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }], res: null,
   ask: null, saving: false, saved: null, err: '' });
-const dmy = (d) => (d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '');
+const dmy = (d) => fmtDate(d);
 
 // live LOT_WHY_ (reason when the expected lot is not the PO lot)
 const WHY = { en: ['Fabric short', 'Fabric extra', 'Cutting waste', 'Rejected fabric', 'Changed by Ankit', 'Other'],
@@ -160,12 +161,12 @@ function slipView(r) {
   return `<div class="slip">
     ${r.test ? `<div class="testband">${L('test')}</div>` : ''}
     <div style="display:flex;align-items:center;gap:12px;margin:8px 0"><img src="./ruh-logo.png" alt="Ruh" style="height:44px">
-      <div style="flex:1"><div class="serif" style="font-size:20px">${x.type === 'R' ? L('backSlip') : L('giveSlip')}</div><b style="font-size:18px">${esc(x.doc)}</b></div>
+      <div style="flex:1"><div class="ttl" style="font-size:20px">${x.type === 'R' ? L('backSlip') : L('giveSlip')}</div><b style="font-size:18px">${esc(x.doc)}</b></div>
       <div style="text-align:right">${L('date')}: <b>${dmy(x.date)}</b></div></div>
     <div>${L('stage2')}: <b>${esc(x.stage)}</b> · ${L('karigar2')}: <b>${esc(x.karigar)}</b>${x.slipNo ? ` · ${esc(x.slipType)} ${L('slip')} <b>${esc(x.slipNo)}</b>` : ''}</div>
     <table style="margin-top:10px"><tr><th>${L('designH')}</th><th>${L('lotH')}</th><th>${L('colourH')}</th><th>${L('partH')}</th><th class="n">${L('qtyH')}</th></tr>
       ${(x.lines || []).map((l) => `<tr><td>${esc(l.design)}</td><td>${l.sample ? L('sample') : esc(l.lot)}</td><td>${esc(l.colour)}</td><td>${esc(l.part)}</td>
-        <td class="n"><b>${l.qty}</b> ${esc(l.uom)}${l.flag ? `<br><small>${esc(l.flag)}</small>` : ''}</td></tr>`).join('')}</table>
+        <td class="n"><b>${l.qty}</b> ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(l.flag)}</small>` : ''}</td></tr>`).join('')}</table>
     <div style="margin-top:12px;display:flex;justify-content:space-between"><small>${L('by')}: ${esc(x.by)}</small><small>Ruh</small></div></div>`;
 }
 
@@ -195,7 +196,7 @@ function draw() {
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
         ${x.design && S.stage ? (rows.length ? rows.map((r) => { const key = r.colour + '|' + r.part; return `
           <div style="display:flex;gap:8px;align-items:center"><span style="flex:1"><b>${esc(r.colour)}</b>${r.part ? ' · ' + esc(r.part) : ''}<br>
-            <small>${S.type === 'I' ? L('ready') : esc(S.karigar) + ' ' + L('has')}: ${r.have} ${esc(r.uom)}</small></span>
+            <small>${S.type === 'I' ? L('ready') : esc(S.karigar) + ' ' + L('has')}: ${r.have} ${esc(unitText(r.uom))}</small></span>
             <input inputmode="decimal" style="width:96px" data-q="${i}|${esc(key)}" value="${esc(x.qty[key] || '')}"></div>${holdBox(i, key, x)}`; }).join('') : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
         ${newBlock(i, x, rows, names)}
       </div>`;
@@ -228,7 +229,7 @@ function draw() {
       <button id="pr" class="btn-main big noprint" style="width:100%">${L('print')}</button>
       <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>`;
   }
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="bk">${L('back2')}</button></header>
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="bk">${L('back2')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${body}</main>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)

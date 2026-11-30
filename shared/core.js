@@ -20,7 +20,5 @@ export const tidyDesign = (v) => s(v).replace(/^ruh[\s\-_.]*(?=\d)/i, '').trim()
 export const iso = (v) => (v ? String(v).slice(0, 10) : '');
 export const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 export const daysBetween = (a, b) => (a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 86400000) : 0);
-/** Whole numbers stay whole, others get up to 2 decimals; Indian grouping (1,00,000). */
-export const fmtN = (v) => { const n = num(v); return n.toLocaleString('en-IN', { maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }); };
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));

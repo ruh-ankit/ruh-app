@@ -4,6 +4,7 @@
 // The server (Edge Function production, do=cancel / do=decide) runs the live code again; in the pilot it writes only TEST rows.
 import { fn } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
+import { fmtDay, unitText } from '../../shared/format.js';
 
 const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
 const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
@@ -29,7 +30,7 @@ const W = {
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const dm = (d) => (d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '');
+const dm = (d) => fmtDay(d);
 const r3 = (n) => Math.round(n * 1000) / 1000;
 
 // one form open at a time: { id (move or request), kind: 'cancel'|'reject', qty, why, note, busy, msg }; done = last message per lot
@@ -48,7 +49,7 @@ export function entriesHtml(b, isSA) {
     ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = m.qty <= 0;
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
         <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(m.stage)} · ${esc(m.k)}<br>
-          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(ln.part) : ''} · <b>${r3(m.qty)} ${esc(u)}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
+          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(ln.part) : ''} · <b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
           ${gone || F.id === m.id ? '' : `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>`}</div>
         ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
           <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>

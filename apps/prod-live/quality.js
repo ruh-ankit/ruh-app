@@ -3,6 +3,7 @@
 // The server (public.ruh_prod_hold_decide) checks everything again; in the pilot it writes only TEST copies.
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
+import { fmtDay, unitText } from '../../shared/format.js';
 
 const REASONS = ['Karigar will fix it', 'We will fix it', 'Cannot be used', 'Karigar will pay', 'Other'];
 const W = {
@@ -21,7 +22,7 @@ const W = {
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const dm = (d) => (d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '');
+const dm = (d) => fmtDay(d);
 
 /** Cases still On Hold, with design, colour, part and unit from the same data (oldest first). */
 export function qualityList(d) {
@@ -47,7 +48,7 @@ export function qualityHtml(d, q) {
   const R = L('reasons');
   return list.map((c) => `<div class="card" data-hold="${esc(c.id)}">
       <b style="font-size:17px">${esc(c.design)}</b> · ${esc(c.colour)}${c.part ? ' · ' + esc(c.part) : ''} · ${esc(c.stage)}<br>
-      <b style="font-size:18px">${c.qty} ${esc(c.uom)}</b> · ${esc(c.karigar)}<br>
+      <b style="font-size:18px">${c.qty} ${esc(unitText(c.uom))}</b> · ${esc(c.karigar)}<br>
       <small>${L('wrong')}: ${esc(c.issue)}${c.wrong && c.wrong !== 'NA' ? ' – ' + esc(c.wrong) : ''} · ${L('slip')} ${esc(c.doc)} · ${L('held')} ${dm(c.held)}</small>
       ${Q.id === c.id && Q.dec && Q.dec !== 'Accepted' ? `<div style="display:grid;gap:8px;margin-top:8px">
           <b>${L('why')}</b>

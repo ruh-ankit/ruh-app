@@ -2,6 +2,7 @@
 // Same rules as the live app (Index.html: matches, sortPOs0, poStatus, lotOf, poFlagText, exportCsv); only the code is new.
 // Pure functions: the screen (screens.js) draws, this file decides.
 import { mainIndexes } from './po_doc.js';
+import { fmtNum, fmtQty } from '../../shared/format.js';
 
 export const SORTS = ['new', 'old', 'due', 'late', 'pend', 'value', 'sup', 'po'];
 export const STATUSES = ['Pending', 'Partial', 'Under Review', 'Received', 'Closed', 'Cancelled', 'Excess', 'Short', 'Dispute', 'Open', 'Overdue', 'Flag', 'Due7', 'NoExp'];
@@ -26,8 +27,8 @@ export function enrich(d, arc = []) {
     if (t === 'short close') short[r.line] = (short[r.line] || 0) + q; else if (t === 'force close') forced[r.line] = (forced[r.line] || 0) + q; });
   (d.closures || []).forEach((c) => { closed[c.po] = c; });
   const flagsOf = (x, disp) => { const f = [];
-    if (x.excess) f.push('Excess +' + x.excess.toLocaleString('en-IN'));
-    if (x.short) f.push('Short ' + x.short.toLocaleString('en-IN'));
+    if (x.excess) f.push('Excess +' + fmtNum(x.excess));
+    if (x.short) f.push('Short ' + fmtNum(x.short));
     if (x.forced || disp) f.push('Dispute');
     return f; };
   const open = (d.lines || []).map((l) => {
@@ -134,7 +135,7 @@ export function cards(d, f, q, today, pins = [], view = 'open', arc = []) {
 export function flagText(lines) {
   const ex = {}, sh = {};
   lines.forEach((l) => { if (l.excess) ex[l.uom] = (ex[l.uom] || 0) + l.excess; if (l.short) sh[l.uom] = (sh[l.uom] || 0) + l.short; });
-  const t = (o) => Object.keys(o).map((u) => o[u].toLocaleString('en-IN') + ' ' + u).join(' & ');
+  const t = (o) => Object.keys(o).map((u) => fmtQty(o[u], u)).join(' & ');
   return [Object.keys(ex).length ? 'Excess ' + t(ex) : '', Object.keys(sh).length ? 'Short ' + t(sh) : ''].filter(Boolean).join(' · ');
 }
 /** live sortPOs0 (ties keep the newest-first order) */

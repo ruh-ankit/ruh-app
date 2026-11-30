@@ -6,6 +6,7 @@
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';
+import { fmtNum, fmtQty, unitText } from '../../shared/format.js';
 
 const W = {
   en: { edit: 'Edit PO', cancel: 'Cancel item', back: 'Back', poDate: 'PO date', exp: 'Expected', orderBy: 'Order by', qty: 'Qty', rate: 'Rate', lot: 'Lot pcs',
@@ -27,7 +28,7 @@ const W = {
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const n2 = (n) => (Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('en-IN');
+const n2 = fmtNum;
 const num = (v) => String(v ?? '').replace(/[^\d.]/g, '');
 
 /** Only the boxes that differ from the saved PO (the server checks and keeps old → new itself) */
@@ -55,7 +56,7 @@ export function cancelPayload(line, f) {
 }
 
 let S = null;
-const head = (title) => `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${title}</span><button id="xb">${L('back')}</button></header>`;
+const head = (title) => `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${title}</span><button id="xb">${L('back')}</button></header>`;
 const opts = (list, cur) => [...new Set([cur, ...(list || [])].filter(Boolean))].map((v) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
 
 async function save(fn, args, el) {
@@ -92,7 +93,7 @@ function drawEdit(el, d, po, lines, sa, back) {
           ${l.lotPcs ? `<span><label class="label">${L('lot')}</label><input inputmode="numeric" data-l="${esc(l.id)}" data-k="lotPcs" value="${esc(x.lotPcs ?? l.lotPcs)}"></span>` : ''}
           ${(fm.colours || []).length ? `<span><label class="label">${L('colour')}</label><select data-l="${esc(l.id)}" data-k="colour">${opts(fm.colours, x.colour || l.colour)}</select></span>` : ''}
           ${(fm.items || []).length ? `<span><label class="label">${L('item')}</label><select data-l="${esc(l.id)}" data-k="item">${opts(fm.items, x.item || l.item)}</select></span>` : ''}
-        </div><small class="label">${n2(l.pend)} ${esc(l.uom)} ${L('pend')}</small></div>`; }).join('')}
+        </div><small class="label">${n2(l.pend)} ${esc(unitText(l.uom))} ${L('pend')}</small></div>`; }).join('')}
     ${sa ? '' : `<small class="label">${L('staffNote')}</small>`}
     ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
     <button id="es" class="btn-main big" style="width:100%" ${S.busy || !changed(p) ? 'disabled' : ''}>${S.busy ? L('saving') : !changed(p) ? L('nothing') : sa ? L('save') : L('saveReq')}</button></main>`;
@@ -123,7 +124,7 @@ function drawCancel(el, d, line, back) {
   el.innerHTML = head(L('cancel')) + `<main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">
     ${d.test ? `<div class="testband">${L('test')}</div>` : ''}
     <div class="card"><b style="font-size:17px">${esc(line.po)} · ${esc(line.design)} · ${esc(line.colour)} · ${esc(line.item)}</b><br>
-      <b style="font-size:18px">${n2(line.pend)} ${esc(line.uom)}</b> ${L('pend')}</div>
+      <b style="font-size:18px">${n2(line.pend)} ${esc(unitText(line.uom))}</b> ${L('pend')}</div>
     <div class="langs" style="justify-content:flex-start"><button class="big ${f.all ? 'btn-main' : ''}" data-all="1">${L('all')}</button><button class="big ${f.all ? '' : 'btn-main'}" data-all="0">${L('some')}</button></div>
     ${f.all ? '' : `<label class="label">${L('howMany')}</label><input id="cq" inputmode="decimal" value="${esc(f.qty)}">`}
     <label class="label">${L('who')}</label>

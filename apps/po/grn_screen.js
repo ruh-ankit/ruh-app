@@ -7,9 +7,12 @@ import { setTitle } from '../../shared/title.js';
 import { grnDocHtml, GRN_DOC_CSS, grnPdf, fitGrnDoc } from './grn_doc.js';
 import { saveBlob } from './po_view.js';
 import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
+import { card } from '../../shared/dash.js';
+import { photoFor } from './po_doc.js';
+import { fmtNum, fmtDate, fmtQty, unitText } from '../../shared/format.js';
 
 const W = {
-  en: { title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
+  en: { poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type the challan / invoice no. and its date.', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
     challanDate: 'Challan date', pend: 'pending', got: 'Came now', problem: 'Problem?', what: 'What problem', rest: 'Rest will not come',
     save: 'Save GRN', saving: 'Saving…', back: 'Back', dup: 'This challan is already entered:', saveAnyway: 'Save anyway', saved: 'Saved',
     print: 'Print / PDF', another: 'Another GRN', test: 'TEST — practice only. The live app is still the real one.', err: 'Could not save. Please try again.',
@@ -17,7 +20,7 @@ const W = {
     left: 'Still pending', ok: 'OK', onHold: 'On hold – waiting for approval', shortClosed: 'Short closed', item: 'Item', none: 'No PO with pending goods.',
     held: 'kept on hold for approval', shortReq: 'request(s) sent to the Super Admin',
     note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…' },
-  hi: { title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
+  hi: { poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान / बिल नं. और तारीख लिखें।', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
     challanDate: 'चालान की तारीख', pend: 'बाकी', got: 'अभी आया', problem: 'खराबी?', what: 'क्या खराबी', rest: 'बाकी माल नहीं आएगा',
     save: 'GRN सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', dup: 'यह चालान पहले से भरा है:', saveAnyway: 'फिर भी सेव करें', saved: 'सेव हो गया',
     print: 'प्रिंट / PDF', another: 'एक और GRN', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
@@ -25,7 +28,7 @@ const W = {
     left: 'अभी बाकी', ok: 'ठीक', onHold: 'रोका – मंज़ूरी बाकी', shortClosed: 'बाकी बंद', item: 'आइटम', none: 'किसी PO में माल बाकी नहीं।',
     held: 'मंज़ूरी के लिए रोका', shortReq: 'अनुरोध सुपर एडमिन को गया',
     note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…' },
-  bn: { title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
+  bn: { poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান / বিল নং আর তারিখ লিখুন।', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
     challanDate: 'চালানের তারিখ', pend: 'বাকি', got: 'এখন এল', problem: 'সমস্যা?', what: 'কী সমস্যা', rest: 'বাকি মাল আসবে না',
     save: 'GRN সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', dup: 'এই চালান আগেই লেখা আছে:', saveAnyway: 'তবুও সেভ করুন', saved: 'সেভ হয়েছে',
     print: 'প্রিন্ট / PDF', another: 'আরেকটা GRN', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
@@ -41,11 +44,11 @@ const ISSUES = { en: ['Wrong colour', 'Wrong size', 'Wrong item', 'Damaged', 'Qu
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const dmy = (d) => (d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) + '/' + String(d).slice(0, 4) : '');
-const n2 = (n) => (Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('en-IN');
+const dmy = (d) => fmtDate(d);
+const n2 = fmtNum;
 
 let S = null, root = null, data = null, onBack = null, onSaved = null;
-const fresh = () => ({ po: '', q: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
+const fresh = () => ({ po: '', q: '', date: todayIST(), challan: '', challanDate: '', lines: {}, note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
 
 /** POs that still have pending goods, newest first (one button each) */
 export function openPos(d, q = '') {
@@ -81,29 +84,38 @@ function draw() {
         <b>${esc(p.po)}</b> · ${esc(p.sup)}<br><small>${dmy(p.date)} · ${p.n} ${L('pend')}</small></button>`).join('') : `<p>${L('none')}</p>`}`;
   } else {
     const lines = (data.lines || []).filter((l) => l.po === S.po && l.pend > 0), iss = ISSUES[lang()] || ISSUES.en;
-    body = `<div class="card"><b style="font-size:18px">${esc(S.po)}</b> · ${esc((lines[0] || {}).sup || '')}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <span><label class="label">${L('date')}</label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span>
-        <span><label class="label">${L('challanDate')}</label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span></div>
-      <label class="label">${L('challan')}</label><input id="gc" maxlength="40" autocapitalize="characters" value="${esc(S.challan)}">
-      ${lines.map((l) => { const x = S.lines[l.id] || {};
-        return `<div class="card" style="display:grid;gap:6px">
-          <div style="display:flex;gap:8px;align-items:center">${l.img ? `<img src="${esc(l.img)}" alt="" loading="lazy" style="width:40px;height:50px;object-fit:cover;border-radius:6px">` : ''}
-            <span style="flex:1"><b>${esc(l.design)}</b> · ${esc(l.colour)} · <b>${esc(l.item)}</b><br><small>${n2(l.pend)} ${esc(l.uom)} ${L('pend')}</small></span>
-            <input inputmode="decimal" style="width:96px" placeholder="${L('got')}" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}"></div>
-          <div class="langs" style="justify-content:flex-start;flex-wrap:wrap"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button>
+    const h = lines[0] || {}, rq = ' <span style="color:var(--red)">*</span>';
+    // live Receive goods window, in cards: the PO, the challan, one card per item, then note + photo (Ankit 30 Nov: cards everywhere)
+    body = `${card('g-po', 'file', L('po'), `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span class="label">${L('po')}</span><b style="font-size:20px">${esc(S.po)}</b></div>
+        <div class="kpi"><span class="label">${L('supplier')}</span><b style="font-size:16px;font-family:var(--sans)">${esc(h.sup || '')}</b></div><div class="kpi"><span class="label">${L('poDate')}</span><b style="font-size:16px;font-family:var(--sans)">${dmy(h.date)}</b></div></div>`).html}
+      ${card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+        <span><label class="label">${L('date')}${rq}</label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span>
+        <span><label class="label">${L('challan')}${rq}</label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
+        <span><label class="label">${L('challanDate')}${rq}</label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span></div>`).html}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><small class="muted">${L('howHelp')}</small><button class="chip" id="gall">${L('everything')}</button></div>
+      ${lines.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
+        return `<section class="dcard" style="display:grid;gap:10px">
+          <div style="display:flex;gap:12px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:64px;height:80px">` : '<span class="thumb" style="display:inline-block;width:64px;height:80px"></span>'}
+            <span style="flex:1;min-width:0;display:grid;gap:2px"><b>${esc(l.design)} · ${esc(l.colour)}</b><span>${esc(l.item)}</span>
+              ${l.remark ? `<small><span class="label">${L('remark')}</span> ${esc(l.remark)}</small>` : ''}
+              <small class="muted">${L('ordered')} ${n2(l.qty)} · ${L('already')} ${n2(l.rec || 0)} · <b style="color:var(--ink)">${L('waiting')} ${n2(l.pend)} ${esc(unitText(l.uom))}</b></small></span>
+            <span style="display:grid;gap:6px;justify-items:end"><label class="label">${L('howMany')}</label>
+              <span style="display:flex;gap:6px"><input inputmode="decimal" style="width:110px" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">
+              <button class="chip" data-gfull="${esc(l.id)}">${L('all')} ${n2(l.pend)}</button></span></span></div>
+          <div class="chips"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button>
             <button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
           ${x.issue ? `<span><small>${L('what')}</small><select data-gt="${esc(l.id)}"><option value="">…</option>${ISSUES.en.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select></span>` : ''}
-        </div>`; }).join('')}
-      <label class="label">${L('note')}</label><input id="gnote" maxlength="200" value="${esc(S.note)}">
-      <label class="label">${L('photo')}</label>
+        </section>`; }).join('')}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><span><label class="label">${L('note')}</label><input id="gnote" maxlength="200" value="${esc(S.note)}"></span>
+      <span><label class="label">${L('photo')}</label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${S.photo ? `<img id="gph" src="${S.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:zoom-in">` : ''}
-        <button class="chip" id="gcam">${L('cam')}</button><button class="chip" id="ggal">${L('gal')}</button>${S.photo ? `<button class="chip" id="grm">${L('rm')}</button>` : ''}</div>
+        <button class="chip" id="gcam">${L('cam')}</button><button class="chip" id="ggal">${L('gal')}</button>${S.photo ? `<button class="chip" id="grm">${L('rm')}</button>` : ''}</div></span></div>
       ${S.dup ? `<div class="card"><b>${L('dup')}</b><ul>${S.dup.map((r) => `<li>${esc(r)}</li>`).join('')}</ul><button id="ga" class="btn-main big" style="width:100%">${L('saveAnyway')}</button></div>` : ''}
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
-      <button id="gs" class="btn-main big" style="width:100%" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button>`;
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button id="gchg" class="big">${L('change')}</button>
+        <button id="gs" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button></div>`;
   }
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="gb">${L('back')}</button></header>
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="gb">${L('back')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${data.test ? `<div class="testband noprint">${L('test')}</div>` : ''}${body}</main>`;
   fitGrnDoc(root);
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
@@ -119,6 +131,10 @@ function draw() {
   root.querySelectorAll('[data-gr]').forEach((b) => b.onclick = () => { const x = L1(b.dataset.gr); x.rest = !x.rest; draw(); });
   root.querySelectorAll('[data-gt]').forEach((e) => e.onchange = () => { L1(e.dataset.gt).itype = e.value; });
   on('#gs', 'onclick', () => save(false));
+  on('#gchg', 'onclick', () => { S = { ...fresh(), q: '' }; draw(); });
+  on('#gall', 'onclick', () => { (data.lines || []).filter((l) => l.po === S.po && l.pend > 0).forEach((l) => { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; }); draw(); });
+  root.querySelectorAll('[data-gfull]').forEach((b) => b.onclick = () => { const l = (data.lines || []).find((x) => x.id === b.dataset.gfull); if (l) { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; draw(); } });
+  root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
   on('#ga', 'onclick', () => save(true));
   on('#gp', 'onclick', () => window.print());
   on('#gn', 'onclick', () => { S = fresh(); draw(); });
@@ -137,6 +153,7 @@ async function addPhoto(camera) {
 }
 async function save(confirmDup) {
   if (S.saving) return;
+  if (!S.challan.trim() || !S.challanDate) { S.err = L('needCh'); draw(); return; }   // live: challan no. and date are required on a GRN
   S.saving = true; S.err = ''; draw();
   try {
     const r = await rpc('ruh_po_grn', { p: grnPayload({ ...S, confirmDup }) });

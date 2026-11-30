@@ -6,6 +6,7 @@ import { enrich, poStatus, isOverdue } from './allpos.js';
 import { mainIndexes } from './po_doc.js';
 import { card, grid, quick, tints, rows, tabs, visibleCards } from '../../shared/dash.js';
 import { settingNum } from '../../shared/settings.js';
+import { fmtNum, fmtMoney, fmtDate, fmtMonth, fmtQty, unitText } from '../../shared/format.js';
 
 const lotKey = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase();
 const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
@@ -209,13 +210,13 @@ const W = {
 };
 export const HOME_WORDS = W;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const fmtN = (n) => Math.round(Number(n) || 0).toLocaleString('en-IN');
-const fmtQ = (n) => r3(n).toLocaleString('en-IN');
+const fmtN = (n) => fmtNum(Math.round(Number(n) || 0));
+const fmtQ = fmtNum;
 /** live fmtL: ₹ with Cr / L */
-export const fmtL = (n) => (n >= 1e7 ? '₹' + (n / 1e7).toFixed(2) + ' Cr' : n >= 1e5 ? '₹' + (n / 1e5).toFixed(2) + ' L' : '₹' + fmtN(n));
+export const fmtL = (n) => fmtMoney(Math.round(n), { short: true });   // short money on dashboard cards only
 const uText = (us) => us.map((x) => fmtQ(x.q) + (x.u ? ' ' + x.u : '')).join(' · ');
-const uHtml = (us) => (us.length ? us.map((x) => `<div>${fmtQ(x.q)} <span class="ovu">${esc(x.u || 'No UOM')}</span></div>`).join('') : '0');
-const dmy = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : '');
+const uHtml = (us) => (us.length ? us.map((x) => `<div>${fmtQ(x.q)} <span class="ovu">${esc(unitText(x.u || 'No UOM'))}</span></div>`).join('') : '0');
+const dmy = (s) => fmtDate(s);
 const ST_CLS = { Pending: '#C9A227', Partial: '#5B8DB8', 'Under Review': '#B7791F', Received: '#2E7D32', Closed: '#7A7A7A', 'Closed ⚑': '#B3261E', Dispute: '#8E244D', Cancelled: '#BDB5AA' };
 const C = { done: '#2E7D32', pend: '#C9A227', hold: '#B7791F', can: '#BDB5AA' };
 
@@ -237,14 +238,14 @@ export const HOME_CSS = `.ovq{display:grid;grid-template-columns:repeat(3,1fr);g
 /** the Home screen. o = overview(); words lw; stName(status) translates; d for ticks; f = filter; lg = language */
 export function homeHtml(o, d, f, lg, stName, name) {
   const w = W[lg] || W.en, t = (k) => w[k] ?? W.en[k], rates = d.rates !== false, vendors = d.vendors !== false;
-  const mon = (m) => { try { return new Intl.DateTimeFormat(lg === 'en' ? 'en-IN' : lg + '-IN', { month: 'short' }).format(new Date(m + '-15')); } catch { return m.slice(5); } };
+  const mon = (m) => fmtMonth(m);
   const tyName = (r) => { const base = (t('ty') || {})[r.type] || r.type;
     if (r.type === 'Received with Issue') { const ap = r.approval || 'Pending'; return `<span class="ovtag" style="background:#FFF3D6">${esc(base)}</span> <span class="ovtag">${esc((t('ap') || {})[ap] || ap)}</span>`; }
     const fl = /^EXCESS/.test(r.flag) ? ` <span class="ovbad">⚑ ${esc(t('excess'))}${esc(r.flag.replace(/^EXCESS/, ''))}</span>` : '';
     return `<span class="ovtag">${esc(base)}</span>${fl}`; };
   const S = o.posOpen || 1, M = Math.max(1, ...o.months.map((x) => x.v)), V = Math.max(1, ...o.supBars.map((x) => x.o));
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="serif" style="font-size:24px">${esc(name || '')}</b></div></div>
+  return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:24px">${esc(name || '')}</b></div></div>
   ${dashHtml(d, lg, f.today)}
   <div class="label" style="margin-top:4px">${esc(t('summary'))}</div>
   <div class="card ovf">
@@ -279,12 +280,12 @@ export function homeHtml(o, d, f, lg, stName, name) {
       ${o.items.length ? o.items.map((x) => `<div class="ovh"><span class="lb">${esc(x.n)}</span><span class="tr" style="width:${x.w * 100}%"><i style="flex:1;background:${C.pend}"></i></span><b>${fmtN(x.v)}${x.u ? ' <span class="ovu">' + esc(x.u) + '</span>' : ''}</b></div>`).join('') : `<p>${esc(t('nothingPend'))}</p>`}</div>
     <div class="card" id="hov" style="grid-column:1/-1"><h3>${esc(t('ovT'))}</h3><div class="cs">${esc(t('ovS'))}</div><div class="ovw"><table class="ovt">
       <tr><th>${esc(t('hPo'))}</th>${vendors ? `<th>${esc(t('hSup'))}</th>` : ''}<th>${esc(t('hDes'))}</th><th>${esc(t('hCol'))}</th><th class="num">${esc(t('hPen'))}</th><th>${esc(t('hExp'))}</th><th class="num">${esc(t('hLate'))}</th><th></th></tr>
-      ${o.overdue.length ? o.overdue.map((x) => `<tr><td><b>${esc(x.po)}</b></td>${vendors ? `<td>${esc(x.sup)}</td>` : ''}<td>${esc(x.design)}</td><td>${esc(x.colour)}</td><td class="num">${fmtQ(x.pend)} ${esc(x.uom || '')}</td>
+      ${o.overdue.length ? o.overdue.map((x) => `<tr><td><b>${esc(x.po)}</b></td>${vendors ? `<td>${esc(x.sup)}</td>` : ''}<td>${esc(x.design)}</td><td>${esc(x.colour)}</td><td class="num">${fmtQ(x.pend)} ${esc(unitText(x.uom || ''))}</td>
         <td>${dmy(x.exp)}</td><td class="num ovbad">${x.late}${esc(t('d'))}</td><td>${d.level !== 'Viewer' ? `<button class="btn-main" data-hrcv="${esc(x.po)}" style="height:30px;padding:0 10px">${esc(t('rcvBtn'))}</button>` : ''}</td></tr>`).join('')
         : `<tr><td colspan="8">${esc(t('noOver'))}</td></tr>`}</table></div></div>
     <div class="card" id="hac" style="grid-column:1/-1"><h3>${esc(t('acT'))}</h3><div class="cs">${esc(t('acS'))}</div><div class="ovw"><table class="ovt">
       <tr><th>${esc(t('hDate'))}</th><th>${esc(t('hPo'))}</th><th>${esc(t('hDes'))}</th><th>${esc(t('hType'))}</th><th class="num">${esc(t('hQty'))}</th><th>${esc(t('hBy'))}</th></tr>
       ${o.recent.length ? o.recent.map((x) => `<tr><td>${dmy(x.date)}</td><td><b>${esc(x.po)}</b>${x.grn ? `<br><small>${esc(x.grn)}</small>` : ''}</td><td>${esc(x.design)}</td><td>${tyName(x)}</td>
-        <td class="num">${fmtQ(x.qty)} ${esc(x.uom || '')}</td><td>${esc(x.by)}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div></div>
+        <td class="num">${fmtQ(x.qty)} ${esc(unitText(x.uom || ''))}</td><td>${esc(x.by)}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div></div>
   </div></div><style>${HOME_CSS}</style>`;
 }

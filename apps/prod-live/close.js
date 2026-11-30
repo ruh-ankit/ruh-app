@@ -5,6 +5,7 @@
 // Reasons are picked from a list (words only for "Other"). The server (Edge Function production, do=close) runs the live code again.
 import { fn } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
+import { unitText } from '../../shared/format.js';
 
 const WHY = {
   shortClose: ['Karigar returned less', 'Fabric short', 'Not needed any more', 'Damaged', 'Other'],
@@ -74,7 +75,7 @@ export function closeHtml(b, isSA, canWrite) {
     else h += here('reopenPart', c.id, '') ? '' : btn('cla', { a: 'reopenPart', c: c.id }, L('reopen'));
     h += `</div>${here('shortClose', c.id, '') || here('reopenPart', c.id, '') ? formHtml(isSA) : ''}`;
     if (c.status === 'Open') b.lines.filter((l) => l.cid === c.id).forEach((l) => {
-      h += `<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span style="flex:1">${esc(l.part)} · ${l.qty} ${esc(l.uom)} · ${esc(S[l.status] || l.status)}${l.status === 'Short Closed' && l.shortQty ? ' (' + l.shortQty + ' ' + L('closed') + ')' : ''}</span>
+      h += `<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><span style="flex:1">${esc(l.part)} · ${l.qty} ${esc(unitText(l.uom))} · ${esc(S[l.status] || l.status)}${l.status === 'Short Closed' && l.shortQty ? ' (' + l.shortQty + ' ' + L('closed') + ')' : ''}</span>
         ${here('shortClose', c.id, l.id) || here('reopenPart', c.id, l.id) ? '' : l.status === 'Open' ? btn('cla', { a: 'shortClose', c: c.id, l: l.id }, L('closePart'), true)
           : btn('cla', { a: 'reopenPart', c: c.id, l: l.id }, L('reopen'))}</div>
         ${here('shortClose', c.id, l.id) || here('reopenPart', c.id, l.id) ? formHtml(isSA) : ''}`;

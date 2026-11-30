@@ -95,7 +95,7 @@ function showPin(person, msg = '') {
 // ---------- Home (each app module plugs in here in step 5) ----------
 function drawHome(me) {
   setTitle();
-  app.innerHTML = `<header class="top">${logo(30)}<span class="serif">${esc(me.name || '')}</span>
+  app.innerHTML = `<header class="top">${logo(30)}<span class="ttl">${esc(me.name || '')}</span>
       <span class="label">${esc(me.level || '')}</span><button id="out">${t('signOut')}</button></header>
     <main class="card" data-home style="margin:16px"><h2>${t('hello')}, ${esc(me.name || '')}</h2>
       ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}

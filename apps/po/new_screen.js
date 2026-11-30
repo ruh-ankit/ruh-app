@@ -12,6 +12,7 @@ import { find, key } from '../../shared/find.js';
 import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
+import { fmtQty, fmtMoney, unitText } from '../../shared/format.js';
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
@@ -134,7 +135,7 @@ export function fromPO(st, po, rows, supNames) {
 }
 function mainTxt(ls) {
   const q = {}; ls.forEach((l) => { const n = Number(l.qty) || 0; if (l.main && n) q[l.uom] = (q[l.uom] || 0) + n; });
-  return Object.keys(q).map((u) => (Math.round(q[u] * 1000) / 1000).toLocaleString('en-IN') + ' ' + u).join(' & ') || '–';
+  return Object.keys(q).map((u) => fmtQty(q[u], u)).join(' & ') || '–';
 }
 const lotSum = (cs) => cs.reduce((s, c) => s + (Number(c.lotPcs) || 0), 0);
 /** totals: quantity per unit and amount */
@@ -145,8 +146,8 @@ export function sums(items) {
 }
 const allItems = (d) => d.colours.flatMap((c) => c.items);
 function totTxt(items) {
-  const { q, a } = sums(items), qs = Object.keys(q).map((u) => (Math.round(q[u] * 1000) / 1000).toLocaleString('en-IN') + ' ' + u).join(' & ');
-  return (qs || '0') + (data.rates ? ' · ₹ ' + a.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '');
+  const { q, a } = sums(items), qs = Object.keys(q).map((u) => fmtQty(q[u], u)).join(' & ');
+  return (qs || '0') + (data.rates ? ' · ' + fmtMoney(a) : '');
 }
 
 // ---- pick lists -------------------------------------------------------------------------------------------
@@ -238,7 +239,7 @@ function newDesignHtml(d, di) {
 function designHtml(d, di) {
   const info = DES.find((x) => x.d === d.design) || {};
   const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<b style="font-size:20px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
-    <span><b data-lsum="${di}">${lotSum(d.colours) ? lotSum(d.colours).toLocaleString('en-IN') + ' ' + L('pcs') + ' · ' : ''}</b>${d.colours.length} ${L(d.colours.length === 1 ? 'colour' : 'colours').toLowerCase()} · <span class="tot" data-tot="d:${di}">${totTxt(allItems(d))}</span> ${d.open ? '▾' : '▸'}</span></div>`;
+    <span><b data-lsum="${di}">${lotSum(d.colours) ? fmtQty(lotSum(d.colours), 'pcs') + ' · ' : ''}</b>${d.colours.length} ${L(d.colours.length === 1 ? 'colour' : 'colours').toLowerCase()} · <span class="tot" data-tot="d:${di}">${totTxt(allItems(d))}</span> ${d.open ? '▾' : '▸'}</span></div>`;
   if (!d.open) return `<div class="card blk">${head}</div>`;
   return `<div class="card blk" style="display:grid;gap:8px">${head}
     ${box(`d:${di}`, L('design'), true)}
@@ -264,7 +265,7 @@ function lineHtml(l, i) {
       <input inputmode="decimal" placeholder="${L('rate')}" data-ln="rate" data-li="${i}" value="${esc(l.rate)}"></div>
     <div style="display:flex;gap:8px;align-items:center"><input placeholder="${L('remark')}" data-lr="${i}" value="${esc(l.remark)}" style="flex:1">
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" data-lm="${i}" ${l.main ? 'checked' : ''} style="width:24px;height:24px"> ${L('main')}</label></div>
-    ${data.rates ? `<div class="tot" data-tot="sa:${i}">${L('amt')} ₹ ${((Number(l.qty) || 0) * (Number(l.rate) || 0)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>` : ''}</div>`;
+    ${data.rates ? `<div class="tot" data-tot="sa:${i}">${L('amt')} ${fmtMoney((Number(l.qty) || 0) * (Number(l.rate) || 0))}</div>` : ''}</div>`;
 }
 const modeHtml = () => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['lot', 'simple'].map((m) => `<button class="big ${S.mode === m ? 'btn-main' : ''}" data-mode="${m}">${L(m === 'lot' ? 'modeLot' : 'modeOne')}</button>`).join('')}</div>`;
 function itemsHtml() {
@@ -274,7 +275,7 @@ function itemsHtml() {
         <b>${L('poTotal')}:</b> <span class="tot" data-tot="sl">${totTxt(S.lines)}</span></div>`;
   return `${S.designs.map(designHtml).join('')}
       <button id="ad" class="big" style="width:100%">${L('addDesign')}</button>
-      <div class="card"><b>${L('lotTotal')}:</b> <b data-lsum="po">${lotSum(S.designs.flatMap((d) => d.colours)).toLocaleString('en-IN')} ${L('pcs')}</b><br>
+      <div class="card"><b>${L('lotTotal')}:</b> <b data-lsum="po">${fmtQty(lotSum(S.designs.flatMap((d) => d.colours)), 'pcs')}</b><br>
         <b>${L('poTotal')}:</b> <span class="tot" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</span></div>`;
 }
 const uoms = () => { const u = (data.form || {}).uoms || []; return [...new Set(['PCS', 'MTR', 'SETS', ...u])]; };
@@ -302,7 +303,7 @@ function draw() {
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       ${S.review ? reviewHtml() : `<button id="nr" class="btn-main big" style="width:100%">${L('review')}</button>`}`;
   }
-  root.innerHTML = `${CSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="nb">${L('back')}</button></header>
+  root.innerHTML = `${CSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="nb">${L('back')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${data.test ? `<div class="testband noprint">${L('test')}</div>` : ''}${body}</main>`;
   bind();
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }
@@ -313,7 +314,7 @@ function reviewHtml() {
   return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
     <div>${esc(S.isNew ? S.ns.name : S.supplier)} · ${esc(S.next || '')} · ${esc(S.poDate)}${S.exp ? ' → ' + esc(S.exp) : ''}</div>
     <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(l.colour)}</td>
-      <td>${esc(l.item)}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(l.uom)}</td>${data.rates ? `<td style="text-align:right">₹${esc(l.rate)}</td>` : ''}</tr>`).join('')}</table>
+      <td>${esc(l.item)}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right">₹${esc(l.rate)}</td>` : ''}</tr>`).join('')}</table>
     <div class="tot">${S.mode === 'simple' ? L('lot') + ' ' + mainTxt(S.lines) + ' · ' + totTxt(S.lines) : totTxt(S.designs.flatMap(allItems))}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:6px"><button class="big" id="rb">${L('edit')}</button>
       <button id="nv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('create')}</button></div></div>`;
@@ -323,11 +324,11 @@ function updTotals() {
     const [t, a, b] = e.dataset.tot.split(':'), d = S.designs[Number(a)];
     if (t === 'sl') { e.textContent = totTxt(S.lines); return; }
     if (t === 'slot') { e.textContent = mainTxt(S.lines); return; }
-    if (t === 'sa') { const l = S.lines[Number(a)]; e.textContent = L('amt') + ' ₹ ' + ((Number(l.qty) || 0) * (Number(l.rate) || 0)).toLocaleString('en-IN', { maximumFractionDigits: 2 }); return; }
+    if (t === 'sa') { const l = S.lines[Number(a)]; e.textContent = L('amt') + ' ' + fmtMoney((Number(l.qty) || 0) * (Number(l.rate) || 0)); return; }
     e.textContent = totTxt(t === 'po' ? S.designs.flatMap(allItems) : t === 'd' ? allItems(d) : d.colours[Number(b)].items);
   });
   root.querySelectorAll('[data-lsum]').forEach((e) => { const v = e.dataset.lsum === 'po' ? lotSum(S.designs.flatMap((d) => d.colours)) : lotSum(S.designs[Number(e.dataset.lsum)].colours);
-    e.textContent = e.dataset.lsum === 'po' ? v.toLocaleString('en-IN') + ' ' + L('pcs') : v ? v.toLocaleString('en-IN') + ' ' + L('pcs') + ' · ' : ''; });
+    e.textContent = e.dataset.lsum === 'po' ? fmtQty(v, 'pcs') : v ? fmtQty(v, 'pcs') + ' · ' : ''; });
 }
 const syncMain = () => root.querySelectorAll('[data-lm]').forEach((e) => { e.checked = !!S.lines[Number(e.dataset.lm)].main; });
 function showList(inp) {

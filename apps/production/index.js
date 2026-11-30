@@ -1,8 +1,9 @@
 // Ruh Production — FRESH build from "Rulebook – Production" (29 Nov 2026), using only the shared blocks in web/shared/.
 // Screens done so far: Home, Karigars (tiles + karigar card). The others say "being built" until they are written.
 // Pilot: reads the TEST data (real rows + TEST rows laid over them); nothing here writes anything yet.
-import { esc, fmtN, todayIST, kkey } from '../../shared/core.js';
-import { t, dayMonth } from '../../shared/words.js';
+import { esc, todayIST, kkey } from '../../shared/core.js';
+import { fmtNum as fmtN, fmtDay as dayMonth } from '../../shared/format.js';
+import { t } from '../../shared/words.js';
 import { shell, go, route, $ } from '../../shared/ui.js';
 import { liveData } from '../../shared/live.js';
 import { rpc } from '../../shared/auth.js';

@@ -7,6 +7,7 @@
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';
+import { fmtMoney, fmtDate, fmtNum, fmtQty } from '../../shared/format.js';
 
 const W = {
   en: { title: 'Price List', list: 'Price list', stock: 'Stock', search: 'Search design no., name, category', all: 'All', home: 'Home', back: 'Back',
@@ -28,8 +29,8 @@ const W = {
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
-const rs = (n) => '₹' + Number(n).toLocaleString('en-IN');
-const dmy = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}` : '');
+const rs = (n) => fmtMoney(n);
+const dmy = (d) => fmtDate(d);
 const pic = (id, w = 400) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
 const SHOW = 60;   // cards drawn at a time (the rest come with a search), so the screen stays quick on a cheap phone
 
@@ -126,10 +127,10 @@ function detailView() {
 function draw() {
   const d = state.d;
   setTitle('Price List', state.open ? 'Design' : state.tab === 'stock' ? 'Stock' : '');
-  if (!d) { root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="h">${L('home')}</button></header>
+  if (!d) { root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="h">${L('home')}</button></header>
     <main class="card" style="margin:16px">${esc(state.msg || L('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; return; }
   const tabs = [['list', L('list')]].concat(d.stock ? [['stock', L('stock')]] : []);
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span>
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span>
       <button id="h">${state.open ? L('back') : L('home')}</button></header>
     <main style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:10px">
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}

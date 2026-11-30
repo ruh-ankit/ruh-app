@@ -10,6 +10,7 @@ import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { grnFromData, grnPdf, fitGrnDoc } from './grn_doc.js';
 import { grnSlip } from './grn_screen.js';
 import { saveBlob } from './po_view.js';
+import { fmtNum, fmtDate, fmtQty, unitText } from '../../shared/format.js';
 
 const W = {
   en: { title: 'PO line', back: 'Back', design: 'Design', ordered: 'Ordered', rec: 'Received', can: 'Cancelled', hold: 'On hold', pend: 'Pending',
@@ -53,8 +54,8 @@ const ISSUE_W = { en: ISSUE_TYPES, hi: ['गलत रंग', 'गलत सा
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const dmy = (d) => (d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) + '/' + String(d).slice(0, 4) : '');
-const n2 = (n) => (Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('en-IN');
+const dmy = (d) => fmtDate(d);
+const n2 = fmtNum;
 const CANCEL = ['Cancel', 'Part Cancel', 'Short Close', 'Force Close'];
 
 let S = null, root = null, data = null, onBack = null, onSaved = null, onCancel = null;
@@ -84,7 +85,7 @@ function histHtml(d, line) {
   const h = lineHistory(d, line.id);
   if (!h.length) return '';
   const iw = ISSUE_W[lang()] || ISSUE_W.en;
-  return `<h3 class="serif" style="margin:6px 0 0">${L('hist')}</h3><div style="overflow-x:auto"><table class="hist" style="width:100%;border-collapse:collapse">
+  return `<h3 class="ttl" style="margin:6px 0 0">${L('hist')}</h3><div style="overflow-x:auto"><table class="hist" style="width:100%;border-collapse:collapse">
     <tr><th>${L('hDate')}</th><th>${L('hType')}</th><th class="n">${L('hQty')}</th><th>${L('hCh')}</th><th>${L('hRem')}</th><th>${L('hBy')}</th></tr>
     ${h.map((x) => `<tr><td>${dmy(x.date)}</td><td>${typeBadge(x)}</td><td class="n">${n2(x.qty)}</td>
       <td>${esc(x.challan || '')}${x.chd ? `<br><small>${L('dated')} ${dmy(x.chd)}</small>` : ''}${x.grn ? `<br><button class="chip" data-grnv="${esc(x.grn)}">${esc(x.grn)}</button>` : ''}</td>
@@ -95,7 +96,7 @@ function histHtml(d, line) {
 function grnView() {
   const r = grnFromData(data, S.grn);
   setTitle('PO', 'GRN');
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${esc(S.grn)}</span><button id="xb">${L('back')}</button></header>
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${esc(S.grn)}</span><button id="xb">${L('back')}</button></header>
     <main style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:10px">${r ? grnSlip(r) : `<p>${L('err')}</p>`}
     ${r ? `<div class="langs noprint" style="justify-content:flex-start;gap:8px"><button id="vpdf" class="btn-main big" ${S.pdfBusy ? 'disabled' : ''}>${S.pdfBusy ? L('making') : L('pdf')}</button>
       <button id="vpr" class="big">${L('print')}</button>${r.photoId ? `<button id="vph" class="big">📷</button>` : ''}</div>` : ''}</main>`;
@@ -119,7 +120,7 @@ function draw() {
   const can = data.can || {}, sa = !!can.super, f = S.f, open = Number(line.pend) > 0 && !S.closed;
   const iw = ISSUE_W[lang()] || ISSUE_W.en, isIssue = f.type === 'Received with Issue';
   const waitCancel = (data.waitCancel || []).includes(line.id);
-  const nums = `<div style="display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:4px"><span>${L('ordered')} <b>${n2(line.qty)}</b> ${esc(line.uom || '')}</span>
+  const nums = `<div style="display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:4px"><span>${L('ordered')} <b>${n2(line.qty)}</b> ${esc(unitText(line.uom || ''))}</span>
     <span style="color:var(--green)">${L('rec')} <b>${n2(line.rec)}</b></span>${line.can ? `<span>${L('can')} <b>${n2(line.can)}</b></span>` : ''}
     ${line.hold ? `<span style="color:#8a5300">${L('hold')} <b>${n2(line.hold)}</b></span>` : ''}<span style="color:var(--red)">${L('pend')} <b>${n2(line.pend)}</b></span></div>`;
   let form = '';
@@ -127,7 +128,7 @@ function draw() {
     form = `<div class="langs" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">
         ${['Full', 'Partial', 'Received with Issue'].map((t) => `<button class="big ${f.type === t ? 'btn-main' : ''}" data-ty="${t}">${L(t === 'Full' ? 'full' : t === 'Partial' ? 'partial' : 'issue')}</button>`).join('')}
         ${can.cancel ? (waitCancel ? `<span class="chip" style="height:auto">${L('waitAp')}</span>` : `<button class="big" id="lcan" style="color:var(--red)">${L('cancelIt')}</button>`) : ''}</div>
-      ${f.type === 'Full' ? `<div style="color:var(--green);font-weight:600">${L('willAll')} ${n2(line.pend)} ${esc(line.uom || '')}</div>`
+      ${f.type === 'Full' ? `<div style="color:var(--green);font-weight:600">${L('willAll')} ${n2(line.pend)} ${esc(unitText(line.uom || ''))}</div>`
         : `<label class="label">${L('qty')}</label><input id="lq" inputmode="decimal" value="${esc(f.qty)}" style="font-size:22px">`}
       ${isIssue ? `<label class="label">${L('itype')}</label><div class="langs" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">
           ${ISSUE_TYPES.map((v, j) => `<button class="chip ${f.itype === v ? 'on' : ''}" data-it="${esc(v)}">${esc(iw[j])}</button>`).join('')}</div>
@@ -146,7 +147,7 @@ function draw() {
   } else if (!(Number(line.pend) > 0)) {
     form = `<div class="card" style="font-weight:600">${line.hold ? L('waitSA') : '✔ ' + L('none') + (line.status ? ' (' + esc(line.status) + ')' : '')}</div>`;
   }
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="xb">${L('back')}</button></header>
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="xb">${L('back')}</button></header>
     <main style="padding:12px;max-width:760px;margin:0 auto;display:grid;gap:10px">${data.test ? `<div class="testband">${L('test')}</div>` : ''}
     ${S.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(S.ok)}</div>` : ''}
     <div class="card" style="display:flex;gap:10px">${line.img ? `<img src="${esc(line.img)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:6px;flex:none">` : ''}

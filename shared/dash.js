@@ -5,6 +5,7 @@
 // Layer-3 setting "Home Cards" (ids to show, comma separated; empty = all).
 import { esc } from './core.js';
 import { setting } from './settings.js';
+import { fmtNum } from './format.js';
 
 const P = {   // 24 px line icons, stroke only
   plus: 'M12 5v14M5 12h14', inbox: 'M4 13h4l2 3h4l2-3h4M5 6h14l1 7v5H4v-5z', clock: 'M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z',
@@ -40,7 +41,7 @@ export const rows = (list, empty = '—') => list.length ? `<div class="drows">$
 /** small tabs inside a card: tabs = [{ key, name, html }]; the first one is open */
 export const tabs = (id, list) => `<div class="dtabs" data-dtabs="${esc(id)}">${list.map((t, i) => `<button class="${i ? '' : 'on'}" data-dtab="${esc(t.key)}">${esc(t.name)}</button>`).join('')}</div>
   ${list.map((t, i) => `<div class="dtab-body" data-dbody="${esc(t.key)}"${i ? ' hidden' : ''}>${t.html}</div>`).join('')}`;
-const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-IN') : esc(n ?? '—'));
+const fmt = (n) => (typeof n === 'number' ? fmtNum(n) : esc(n ?? '—'));
 /** wire the card tabs and every data-go number; onGo(what) opens the list behind it */
 export function wireDash(root, onGo) {
   root.querySelectorAll('[data-dtabs]').forEach((bar) => bar.querySelectorAll('[data-dtab]').forEach((b) => b.onclick = () => {

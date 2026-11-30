@@ -2,7 +2,8 @@
 // own address per screen (refresh and the phone's Back keep the person where they were), pick lists, number boxes,
 // a small message, "Sure?" sheet and print / PDF with the logo.
 import { esc, $, $$, todayIST } from './core.js';
-import { t, lang, setLang, LANGS, dayMonth } from './words.js';
+import { t, lang, setLang, LANGS } from './words.js';
+import { fmtDay as dayMonth } from './format.js';
 
 export const LOGO = './ruh-logo.png';
 const phone = () => matchMedia('(max-width: 760px)').matches;

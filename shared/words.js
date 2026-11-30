@@ -20,13 +20,6 @@ export function t(k, v) {
   return x;
 }
 export const LANGS = [['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']];
-const MONTHS = {
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  hi: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'],
-  bn: ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রি', 'মে', 'জুন', 'জুলা', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'],
-};
-/** "29 Nov" in the person's language. */
-export const dayMonth = (isoDate) => { if (!isoDate) return ''; const [, m, d] = isoDate.split('-'); return `${+d} ${(MONTHS[cur] || MONTHS.en)[+m - 1]}`; };
 
 addWords({
   en: { home: 'Home', more: 'More', signOut: 'Sign out', language: 'Language', back: 'Back', search: 'Search', all: 'All', none: 'Nothing here.',

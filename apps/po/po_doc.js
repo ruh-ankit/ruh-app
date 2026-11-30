@@ -1,3 +1,4 @@
+import { fmtNum, fmtDate, fmtMoney, fmtQty, unitText } from '../../shared/format.js';
 // Purchase Order document (live buildPOHtml_). Since 29 Nov 2026 23:50 (Ankit): no lot size / lot pieces on the vendor's PO —
 // lot pieces stay inside the app (Production's Expected lot).
 // Purchase Order document (live buildPOHtml_): Ruh logo, company, supplier, lines with photo, lot / main-item totals,
@@ -14,10 +15,9 @@ let PHOTOS = {};
 export function setPhotos(m) { PHOTOS = m || {}; }
 export const photoFor = (l) => l.img || PHOTOS[String(l.design).toUpperCase() + '|' + String(l.colour).toUpperCase()] || PHOTOS[String(l.design).toUpperCase()] || '';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const dmy = (d) => { if (!d) return '-'; const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return String(d).slice(8, 10) + '-' + m[Number(String(d).slice(5, 7)) - 1] + '-' + String(d).slice(0, 4); };
-const q3 = (n) => (Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('en-IN');
-const money = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dmy = (d) => (d ? fmtDate(d, true) : '-');   // paper for the supplier: English months
+const q3 = fmtNum;
+const money = (n) => fmtMoney(n, { paise: true });
 
 /** live amountInWords_: 125430.5 → "Rupees One Lakh Twenty Five Thousand Four Hundred Thirty and Fifty Paise Only" */
 export function amountInWords(n) {
@@ -68,26 +68,26 @@ export function poDocHtml(d, po) {
       const gAmt = g.rows.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
       body += `<tbody class="pd-g"><tr class="pd-gh"><td class="pd-pic" rowspan="${g.rows.length + 1}">${g.rows.map((l) => img(l, 96, 120)).find(Boolean) || '<div class="pd-nopic">No photo</div>'}</td>
         <td colspan="5"><b class="pd-gt">${esc(g.rows[0].design)} · ${esc(g.rows[0].colour)}</b> ${g.rows.length} item${g.rows.length > 1 ? 's' : ''}</td>
-        <td class="r">${rates && gAmt ? '₹ ' + money(gAmt) : ''}</td></tr>`;
+        <td class="r">${rates && gAmt ? money(gAmt) : ''}</td></tr>`;
       g.rows.forEach((l) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
-        body += `<tr><td class="c">${++n}</td><td><b>${esc(l.item)}</b></td><td>${esc(l.remark || '')}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(l.uom || '')}</td>
+        body += `<tr><td class="c">${++n}</td><td><b>${esc(l.item)}</b></td><td>${esc(l.remark || '')}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>
           <td class="r">${rates ? m0(l.rate) + ' / ' + m0(a) : ''}</td></tr>`; });
       body += '</tbody>';
     });
-    tot = `<tr class="pd-t"><td colspan="4" class="r">TOTAL</td><td colspan="3" class="r">${qtyTxt(all)}</td></tr>`;
+    tot = `<tr class="pd-t"><td colspan="4" class="r">Total</td><td colspan="3" class="r">${qtyTxt(all)}</td></tr>`;
   } else {
     const mi = mainIndexes(rows);
     body = rows.map((l, i) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
       return `<tr><td class="c">${i + 1}</td><td class="c">${img(l, 72, 90)}</td><td>${esc(l.design)}</td><td>${esc(l.colour)}</td>
         <td><b>${esc(l.item)}</b>${mi.includes(i) ? ' <b style="color:#a07a3c">(Main)</b>' : ''}</td><td>${esc(l.remark || '')}</td>
-        <td class="r"><b>${q3(q)}</b></td><td>${esc(l.uom || '')}</td><td class="r">${m0(l.rate)}</td><td class="r">${m0(a)}</td></tr>`; }).join('');
+        <td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${m0(l.rate)}</td><td class="r">${m0(a)}</td></tr>`; }).join('');
     const tr = (lb, q) => `<tr class="pd-t"><td colspan="6" class="r">${lb}</td><td colspan="2" class="r">${q}</td><td></td><td></td></tr>`;
-    tot = tr('TOTAL', qtyTxt(all));
+    tot = tr('Total', qtyTxt(all));
   }
   return `<div class="po-doc">
     <table class="pd-head"><tr><td style="width:70px"><img src="./ruh-logo.png" alt="Ruh" style="width:60px;height:60px;object-fit:contain"></td>
       <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)}<br><b>GSTIN:</b> ${esc(COMPANY.gstin)}</div>
-        <div style="margin-top:6px;font-weight:bold;letter-spacing:1px">PURCHASE ORDER</div></td>
+        <div style="margin-top:6px;font-weight:bold;">Purchase order</div></td>
       <td style="text-align:right"><div class="pd-no">${esc(po)}</div><div class="pd-s">PO Date: ${dmy(h.date)}</div></td></tr></table>
     <div class="pd-bar"></div>
     <table class="pd-meta"><tr><td class="k">Supplier</td><td class="v">${esc(h.sup)}${supTxt}</td><td class="k">Expected Delivery</td><td class="v">${dmy(h.exp)}</td></tr>
@@ -95,7 +95,7 @@ export function poDocHtml(d, po) {
       ${h.orderBy ? `<tr><td class="k">Order By</td><td class="v">${esc(h.orderBy)}</td><td></td><td></td></tr>` : ''}</table>
     <table class="pd-items">${isLot ? '<thead><tr><th>Photo</th><th class="c">#</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">' + (rates ? 'Rate / Amount' : '') + '</th></tr></thead>'
       : `<tr><th class="c">#</th><th>Image</th><th>Design No</th><th>Colour</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr>`}
-      ${body}<tbody>${tot}${rates ? `<tr class="pd-t"><td colspan="${isLot ? 4 : 6}" class="r">TOTAL AMOUNT</td><td colspan="${isLot ? 3 : 4}" class="r">₹ ${money(amt)}</td></tr>` : ''}</tbody></table>
+      ${body}<tbody>${tot}${rates ? `<tr class="pd-t"><td colspan="${isLot ? 4 : 6}" class="r">Total amount</td><td colspan="${isLot ? 3 : 4}" class="r">${money(amt)}</td></tr>` : ''}</tbody></table>
     ${rates ? `<div class="pd-words"><span>Amount in words:</span> ${esc(amountInWords(amt))}</div>` : ''}
     <div class="pd-terms"><b>Terms &amp; Conditions</b><ol>${PO_TERMS.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>
     <table class="pd-sign"><tr><td><div class="ln"></div>Prepared by: ${esc(h.by || '')}</td><td><div class="ln"></div>Supplier Acceptance</td>
@@ -103,7 +103,7 @@ export function poDocHtml(d, po) {
 }
 export const PO_DOC_CSS = `.po-doc{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#222;background:#fff;padding:14px;border-radius:8px;overflow-x:auto}
 .po-doc table{width:100%;border-collapse:collapse}.po-doc td,.po-doc th{text-align:left;vertical-align:top;padding:0}
-.pd-h1{font-size:20px;letter-spacing:2px;font-family:Georgia,serif}.pd-s{color:#555;font-size:10px;line-height:1.5;margin-top:2px}
+.pd-h1{font-size:20px}.pd-s{color:#555;font-size:10px;line-height:1.5;margin-top:2px}
 .pd-no{font-size:15px;font-weight:bold;color:#a07a3c}.pd-bar{border-top:3px solid #1F1A17;margin:10px 0 12px}
 .pd-meta td{padding:3px 5px}.pd-meta .k{color:#777;width:100px}.pd-meta .v{font-weight:bold}
 .pd-items{margin-top:10px}.pd-items th{background:#1F1A17;color:#fff;padding:5px;font-size:10px}.pd-items td{border-bottom:1px solid #ddd;padding:5px;vertical-align:middle}
