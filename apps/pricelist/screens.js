@@ -33,6 +33,8 @@ const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { retur
 const rs = (n) => fmtMoney(n);
 const dmy = (d) => fmtDate(d);
 const pic = (id, w = 400) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
+/** the card's photo: a newer Photo Upload photo (tph, small copy) or the Finish Goods photo in Drive */
+const cardPic = (c, w) => (c.tph || pic(c.photo, w));
 const SHOW = 60;   // cards drawn at a time (the rest come with a search), so the screen stays quick on a cheap phone
 
 // Ruh size order (live sizeRank_): 38=M, 40=L, 42=XL, 44=2XL, 46=3XL, 48=4XL, 50=5XL
@@ -65,7 +67,7 @@ export function findCards(d, q = '', cat = '') {
   const live = (d.cards || []).filter((c) => !c.arch && (!cat || c.cat === cat) && hit(c));
   const old = q ? (d.cards || []).filter((c) => c.arch && hit(c)) : [];
   const exact = (c) => (q && String(c.d).toLowerCase() === q ? 0 : 1);   // the typed design no. first
-  const rich = (c) => (c.photo ? 0 : 2) + (c.cur != null || c.name ? 0 : 1);   // cards with a photo, then with a price / name, then empty ones
+  const rich = (c) => (c.photo || c.tph ? 0 : 2) + (c.cur != null || c.name ? 0 : 1);   // cards with a photo, then with a price / name, then empty ones
   live.sort((a, b) => exact(a) - exact(b) || rich(a) - rich(b) || String(b.d).localeCompare(String(a.d), undefined, { numeric: true }));   // newest designs first
   return { live, old };
 }
@@ -82,7 +84,7 @@ function priceLine(c) {
 }
 function cardTile(c) {
   return `<button class="card pl" data-open="${esc(c.d)}" style="text-align:left;padding:8px;display:grid;gap:4px">
-    ${c.photo ? `<img loading="lazy" src="${pic(c.photo)}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#f3eee6">`
+    ${c.photo || c.tph ? `<img loading="lazy" src="${cardPic(c)}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#f3eee6">`
       : `<div style="width:100%;aspect-ratio:3/4;border-radius:8px;background:#f3eee6;display:grid;place-items:center"><img src="./ruh-logo.png" alt="" style="height:36px;opacity:.35"></div>`}
     <b style="font-size:16px">${esc(c.d)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${priceLine(c)}
     ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</button>`;
@@ -108,14 +110,14 @@ function stockView() {
   return `${d.upload ? `<div class="label">${L('asOn')} ${dmy(d.upload.asOn)} · ${list.length} ${L('designs')}</div>` : ''}
     <input id="q" placeholder="${L('search')}" value="${esc(state.q)}" style="width:100%">
     ${list.slice(0, SHOW).map((x) => `<button class="card" data-open="${esc(x.d)}" style="text-align:left;display:flex;gap:10px;align-items:center;padding:8px">
-      ${byD[x.d] && byD[x.d].photo ? `<img loading="lazy" src="${pic(byD[x.d].photo, 120)}" alt="" style="width:48px;height:64px;object-fit:cover;border-radius:6px">` : ''}
+      ${byD[x.d] && (byD[x.d].photo || byD[x.d].tph) ? `<img loading="lazy" src="${cardPic(byD[x.d], 120)}" alt="" style="width:48px;height:64px;object-fit:cover;border-radius:6px">` : ''}
       <b style="font-size:16px;flex:1">${esc(x.d)}</b><b style="font-size:16px">${x.total}</b> <span class="label">${L('pcs')}</span></button>`).join('') || `<p>${L('none')}</p>`}
     ${list.length > SHOW ? `<p class="label">+${list.length - SHOW} ${L('more')}</p>` : ''}`;
 }
 function detailView() {
   const d = state.d, c = (d.cards || []).find((x) => x.d === state.open) || { d: state.open }, s = stockOf(d, state.open), h = state.hist[state.open];
   return `<div class="card" style="display:grid;gap:8px">
-    ${c.photo ? `<a href="${pic(c.photo, 1600)}" target="_blank" rel="noopener"><img src="${pic(c.photo, 800)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px"></a>` : ''}
+    ${c.photo || c.tph ? `<a href="${cardPic(c, 1600)}" target="_blank" rel="noopener"><img src="${cardPic(c, 800)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px"></a>` : ''}
     <h2 style="margin:0">${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}</h2>
     ${c.name ? `<div style="font-size:16px">${esc(c.name)}</div>` : ''}${c.cat ? `<div class="label">${esc(c.cat)}</div>` : ''}
     ${c.fab ? `<div>${L('fabric')}: ${esc(c.fab)}</div>` : ''}${c.notes ? `<div>${L('notes')}: ${esc(c.notes)}</div>` : ''}
@@ -153,7 +155,9 @@ async function openCard(design) {
   try { state.hist[design] = await rpc('ruh_pl_history', { p_design: design }); if (state.open === design) draw(); } catch { /* history is extra */ }
 }
 async function load() {
-  try { const d = await rpc('ruh_pl_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; state.hist = {}; LS.set('ruh.pl', JSON.stringify(d)); }
+  try { const d = await rpc('ruh_pl_data');
+    try { const tp = await rpc('ruh_pl_tphotos'); (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
+    state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; state.hist = {}; LS.set('ruh.pl', JSON.stringify(d)); }
   catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
   const q = root.querySelector('#q'); if (q && document.activeElement === q) return;   // never redraw under someone typing; next poll does it
   draw();
