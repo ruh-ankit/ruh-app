@@ -3,10 +3,10 @@
 // Same rules and numbers as the live renderOverview / ovCascade / lotOf / archStats_; only the code is new.
 // overview() decides (pure, tested), homeHtml() draws.
 import { enrich, poStatus, isOverdue } from './allpos.js';
+import { mainIndexes } from './po_doc.js';
 import { card, grid, quick, tints, rows, tabs, visibleCards } from '../../shared/dash.js';
 import { settingNum } from '../../shared/settings.js';
 
-const isMain = (m) => m === true || /^(y|yes|true)$/i.test(String(m || '').trim());
 const lotKey = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase();
 const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
@@ -26,7 +26,8 @@ export function withLot(lines) {
       order.forEach((k) => { const x = g[k], done = x.lines.every((l) => l.pend <= 0 && (l.hold || 0) <= 0), allCan = done && x.lines.every((l) => (l.rec || 0) <= 0);
         first[x.lines[0].id] = { u: 'PCS', qty: x.lot, rec: done && !allCan ? x.lot : 0, pen: done ? 0 : x.lot, can: allCan ? x.lot : 0, v: 1 }; });
       ls.forEach((l) => out.push({ ...l, lot: first[l.id] || null }));
-    } else ls.forEach((l) => out.push({ ...l, lot: isMain(l.main) ? { u: l.uom, qty: l.qty || 0, rec: l.rec || 0, pen: (l.pend || 0) + (l.hold || 0), can: l.can || 0 } : null }));
+    } else { const mi = new Set(mainIndexes(ls));   // live markMain: Y/N marks, else the first PCS line of each design + colour, else the first line with no unit
+      ls.forEach((l, i) => out.push({ ...l, lot: mi.has(i) ? { u: l.uom, qty: l.qty || 0, rec: l.rec || 0, pen: (l.pend || 0) + (l.hold || 0), can: l.can || 0 } : null })); }
   });
   return out;
 }
