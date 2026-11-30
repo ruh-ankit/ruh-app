@@ -8,6 +8,7 @@
 // and the Archive tab (search closed POs on the server, 40 at a time).
 // Part 5 (28 Nov 19:00): Super Admin can Delete a PO (reason from a list; kept in "Deleted POs", nothing is erased) and bring an
 // archived PO back ("Bring back" in the Archive tab); Reopen also brings an archived PO back first, like the live app.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { PO_MODE } from '../../shared/config.js';
@@ -157,7 +158,7 @@ async function delPo(sure) {
 }
 async function act(fn, args) {
   if (state.busy) return; state.busy = true; state.msg = ''; draw();
-  try { const r = await rpc(fn, args); state.busy = false;
+  try { const r = await saveOnce(fn, args); state.busy = false;
     if (r && r.ok) { state.ok = r.pending ? L('sent') : L('done'); state.closing = ''; await load(); return r; }
     state.msg = (r && r.msg) || L('err');
   } catch { state.busy = false; state.msg = L('err'); }

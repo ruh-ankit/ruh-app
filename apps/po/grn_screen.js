@@ -1,6 +1,7 @@
 // Purchase Order — Receive goods (GRN): several lines of ONE PO in one go (live receiveGRN). Staff pick the PO and type only numbers.
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';
@@ -156,7 +157,7 @@ async function save(confirmDup) {
   if (!S.challan.trim() || !S.challanDate) { S.err = L('needCh'); draw(); return; }   // live: challan no. and date are required on a GRN
   S.saving = true; S.err = ''; draw();
   try {
-    const r = await rpc('ruh_po_grn', { p: grnPayload({ ...S, confirmDup }) });
+    const r = await saveOnce('ruh_po_grn', { p: grnPayload({ ...S, confirmDup }) });
     S.saving = false;
     if (r.ok) { S.saved = r; S.dup = null; draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
     if (r.dupChallan) S.dup = r.refs || []; else S.err = r.msg || L('err');

@@ -5,6 +5,7 @@
 // "Repeat for another colour" copies the colour's items to a new colour. The PO is still saved one row per
 // design + colour + item (live submitPO payload), so Production, Receive and the Vendor App keep working.
 // During the pilot the server writes TEST rows only (TEST-AG/422); the live sheet and the copied tables are never touched.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
@@ -422,7 +423,7 @@ async function takePhoto(at, camera) {
   const cut = await cropPhoto(raw); if (!cut) return;
   const pic = await stampDesign(cut, d.design, c ? c.colour : '');
   try {
-    const r = await rpc('ruh_po_photo_set', { p: { design: d.design, colour: c ? c.colour : '', photo: pic } });
+    const r = await saveOnce('ruh_po_photo_set', { p: { design: d.design, colour: c ? c.colour : '', photo: pic } });
     if (r && r.ok) { if (r.status === 'Active') { PH[r.design + (r.colour ? '|' + r.colour : '')] = pic; try { localStorage.setItem(LSP, JSON.stringify(PH)); } catch { /* full */ } setPhotos(PH); }
       d.photoMsg = r.status === 'Active' ? L('photoSaved') : L('photoWait'); }
     else d.photoMsg = (r && r.msg) || L('err');
@@ -442,7 +443,7 @@ async function makeDesign(ref) {
   const d = tgt(ref), n = d.nd, di = String(ref); if (!n || n.busy) return;
   n.busy = true; n.err = ''; draw();
   try {
-    const r = await rpc('ruh_po_design_new', { p: { prefix: n.prefix, name: n.name, photo: n.photo } });
+    const r = await saveOnce('ruh_po_design_new', { p: { prefix: n.prefix, name: n.name, photo: n.photo } });
     if (r && r.ok) {
       DES = DES.filter((x) => x.d !== r.design).concat([{ d: r.design, n: r.name, img: n.photo || undefined, w: r.status === 'Waiting' }]);
       try { localStorage.setItem(LSK, JSON.stringify(DES)); } catch { /* full */ }
@@ -473,7 +474,7 @@ async function save() {
   if (S.saving) return;
   S.saving = true; S.err = ''; draw();
   try {
-    const r = await rpc('ruh_po_new', { p: poPayload(S) });
+    const r = await saveOnce('ruh_po_new', { p: poPayload(S) });
     S.saving = false;
     if (r.ok) { S.saved = r; S.review = false; if (onSaved) { const d = await onSaved().catch(() => null); if (d) data = d; } draw(); return; }
     S.err = r.msg || L('err');

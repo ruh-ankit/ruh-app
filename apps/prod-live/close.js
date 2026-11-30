@@ -3,6 +3,7 @@
 // the whole lot: Force close (dispute) / Cancel lot (only when no goods moved) / Reopen lot.
 // The Super Admin's change is done at once; anyone else's goes to the Super Admin as a request (Quality tab → Requests).
 // Reasons are picked from a list (words only for "Other"). The server (Edge Function production, do=close) runs the live code again.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { fn } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { unitText, fmtName } from '../../shared/format.js';
@@ -106,7 +107,7 @@ export function bindClose(root, redraw, reload) {
     }
     F.busy = true; F.msg = ''; redraw();
     try {
-      const r = await fn('production', 'close', { action: F.action, job: F.job, cid: F.cid, lid: F.lid, why: F.why, note: F.note });
+      const r = await saveDoor('production', 'close', { action: F.action, job: F.job, cid: F.cid, lid: F.lid, why: F.why, note: F.note });
       if (r && r.ok) { done = { job: F.job, msg: r.fixRequested ? L('sent') : L('done') }; F = null; await reload(); return; }
       F.busy = false; F.msg = (r && r.msg) || L('err');
     } catch { F.busy = false; F.msg = L('err'); }

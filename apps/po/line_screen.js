@@ -3,6 +3,7 @@
 // what came and a photo), or "Cancel item" (the cancel screen: Super Admin direct, others a request), and the History table
 // (date, type, qty, challan + date, GRN → View GRN / PDF, reason / issue + photo + decision, by). Staff type only numbers.
 // Server: public.ruh_po_receive_line (TEST rows only during the pilot). A Viewer sees the numbers and the history only.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';
@@ -183,7 +184,7 @@ async function save() {
   const pr = receiveProblem(line, S.f); if (pr) { S.err = L(pr) + (pr === 'more' ? ` (${n2(line.pend)})` : ''); draw(); return; }
   S.busy = true; S.err = ''; draw();
   try {
-    const r = await rpc('ruh_po_receive_line', { p: receivePayload(line, S.f) });
+    const r = await saveOnce('ruh_po_receive_line', { p: receivePayload(line, S.f) });
     S.busy = false;
     if (r && r.ok) {
       S.ok = r.held ? L('heldDone') : L('saved'); S.f = freshForm();

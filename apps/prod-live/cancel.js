@@ -2,6 +2,7 @@
 // Design tab → open a lot → its entries, each with "Cancel". The Super Admin's cancel is done at once; anyone else's goes to the
 // Super Admin as a request (shown in the Quality tab under "Requests"). People type only a number (blank = all); the reason is picked.
 // The server (Edge Function production, do=cancel / do=decide) runs the live code again; in the pilot it writes only TEST rows.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { fn } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { fmtDay, unitText, fmtName } from '../../shared/format.js';
@@ -103,7 +104,7 @@ export function bindCancel(root, redraw, reload) {
 async function send(what, body, redraw, reload) {
   F.busy = true; F.msg = ''; redraw();
   try {
-    const r = await fn('production', what, body);
+    const r = await saveDoor('production', what, body);
     if (r && r.ok) {
       const id = F.id; reset();
       if (what === 'cancel') done = { id, msg: r.fixRequested ? L('sent') : L('done') };

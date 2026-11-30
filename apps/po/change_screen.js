@@ -3,6 +3,7 @@
 // Only the boxes that were changed are sent; the server works out old → new and runs the live checks.
 // Cancel: all pending or some (number), who stopped it and why are picked from lists. Staff send a request; the Super Admin's save is final.
 // During the pilot everything goes to the server's TEST rows.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';
@@ -62,7 +63,7 @@ const opts = (list, cur) => [...new Set([cur, ...(list || [])].filter(Boolean))]
 async function save(fn, args, el) {
   if (S.busy) return; S.busy = true; S.err = ''; S.draw(el);
   try {
-    const r = await rpc(fn, args); S.busy = false;
+    const r = await saveOnce(fn, args); S.busy = false;
     if (r && r.ok) { S.done(r); return; }
     S.err = (r && r.msg) || L('err');
   } catch { S.busy = false; S.err = L('err'); }

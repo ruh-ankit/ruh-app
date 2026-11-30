@@ -1,6 +1,7 @@
 // Production — Quality tab (live decideHold): the Super Admin sees every case still "On Hold" and decides
 // Accept / Rework / Reject. Rework and Reject need a reason picked from a list (+ a few words only for "Other").
 // The server (public.ruh_prod_hold_decide) checks everything again; in the pilot it writes only TEST copies.
+import { save as saveOnce } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { fmtDay, unitText, fmtName } from '../../shared/format.js';
@@ -85,7 +86,7 @@ export function bindQuality(root, redraw, reload) {
 async function save(redraw, reload) {
   Q.busy = true; Q.msg = ''; redraw();
   try {
-    const r = await rpc('ruh_prod_hold_decide', { p_hold: Q.id, p_decision: Q.dec, p_reason: Q.why, p_note: Q.why === 'Other' ? Q.note : '' });
+    const r = await saveOnce('ruh_prod_hold_decide', { p_hold: Q.id, p_decision: Q.dec, p_reason: Q.why, p_note: Q.why === 'Other' ? Q.note : '' });
     if (r && r.ok) { Q = { id: '', dec: '', why: '', note: '', busy: false, msg: '' }; await reload(); return; }
     Q.busy = false; Q.msg = (r && r.msg) || L('err');
   } catch { Q.busy = false; Q.msg = L('err'); }

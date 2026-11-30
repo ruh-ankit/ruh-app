@@ -3,6 +3,7 @@
 // sent back − given to karigars, oldest PO first; Open lot = common stock) · Send back · Rates (rates tick) · Bills (vendors tick).
 // Pending is worked out here from the PO lines the app already has; the rest comes from ruh_po_buy (one call, read again every 30 s
 // while the tab is open). Rates / money / vendor names come only when the server sends them (ticks). Pilot: saves go to TEST rows.
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
 import { esc, daysBetween } from '../../shared/core.js';
@@ -149,7 +150,7 @@ export async function loadBuy(test, force, redraw) {
 
 async function save(fn, args, test, redraw, after) {
   B.msg = ''; B.ok = '';
-  try { const r = await rpc(fn, args); if (r && r.ok) { B.ok = L('saved'); if (after) after(); } else B.msg = (r && r.msg) || 'Could not save'; }
+  try { const r = await saveOnce(fn, args); if (r && r.ok) { B.ok = L('saved'); if (after) after(); } else B.msg = (r && r.msg) || 'Could not save'; }
   catch { B.msg = 'Could not save. Please try again.'; }
   await loadBuy(test, true, redraw);
 }

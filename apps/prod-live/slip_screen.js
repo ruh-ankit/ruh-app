@@ -2,6 +2,7 @@
 // Every check and every split across lots is the live app's own code (live_slip.js via sheets.js), run on the phone.
 // Save sends the same slip to the server, which runs the same live code again inside one transaction (TEST rows during the pilot)
 // and gives back the slip to print (Ruh logo, slip number, every line with its lot).
+import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { computeAll, partsFor, stageCountsParts } from './data.js';
 import { ENG } from './engine.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
@@ -281,7 +282,7 @@ async function save(confirm) {
   if (S.saving) return;
   S.saving = true; S.err = ''; draw();
   try {
-    const r = await fn('production', 'slip', { ...payload(S), confirm: !!confirm });
+    const r = await saveDoor('production', 'slip', { ...payload(S), confirm: !!confirm });
     S.saving = false;
     if (r.ok) { S.saved = r; S.ask = null; S.res = null; draftClear(); draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
     if (r.needConfirm) S.ask = { warnings: r.warnings || [] };
