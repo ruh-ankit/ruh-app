@@ -16,21 +16,21 @@ const W = {
   en: { people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
     Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', checklist: 'Checklist', sop: 'SOP', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
     edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
-    ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', own: 'Ask for own password',
+    ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', own: 'Ask for own password',
     swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
     sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
     showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
   hi: { people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
     Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
     edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
-    ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', own: 'खुद पासवर्ड बनवाएँ',
+    ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', own: 'खुद पासवर्ड बनवाएँ',
     swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
     sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
     showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
   bn: { people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
     Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
     edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
-    ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
+    ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
     swOff: 'বন্ধ করুন', swOn: 'চালু করুন', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', saved: 'সেভ · টেস্ট', test: 'টেস্ট', last: 'শেষ লগইন',
     sureReset: 'পাসওয়ার্ড রিসেট করবেন?', sureOwn: 'পরের বার নিজে পাসওয়ার্ড বানাতে বলবেন?', sureOff: 'এই লোককে বন্ধ করবেন?', sureArch: 'এই লোককে আর্কাইভ করবেন?',
     showArch: 'আর্কাইভ', howPeople: 'বদল টেস্ট কপি। আসল Google অ্যাপই।', noneLvl: '—' },
@@ -99,6 +99,9 @@ const chipSet = (name, all, on, label = (x) => x) => `<div class="chips" data-se
   `<button type="button" class="chip${on.includes(x) ? ' on' : ''}" data-v="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(label(x))}</button>`).join('')}</div>`;
 const opt = (list, cur, blank) => (blank ? `<option value="">—</option>` : '') + list.map((x) => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('');
 const field = (label, html) => `<label style="display:grid;gap:4px"><span class="label">${esc(label)}</span>${html}</label>`;
+/** app level choices: the six levels, plus the person's saved level when it is an old name (Employee, Manager, Admin) — the
+ *  select must always show what is saved, never fall back to "None" (C1 03:43: synced people showed None everywhere) */
+export const levelOpts = (cur) => opt(APP_LEVELS.includes(cur) ? APP_LEVELS : [...APP_LEVELS, cur], cur);
 function editor(d) {
   const p = P.edit === '+' ? { u: '', n: '', level: 'Staff', dept: '', more: [], heads: [], ticks: [], lang: 'English', email: '', note: '', apps: {}, new: true }
     : shown(d.people.find((x) => x.u === P.edit) || {});
@@ -116,13 +119,14 @@ function editor(d) {
     ${field(L('email'), `<input name="email" type="email" value="${esc(p.email || '')}" autocomplete="off">`)}
     ${field(L('note'), `<input name="note" value="${esc(p.note || '')}" autocomplete="off">`)}
     <div style="display:grid;gap:6px"><span class="label">${L('apps')}</span>${apps.map((a) =>
-      `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-app="${esc(a)}">${opt(APP_LEVELS, (p.apps || {})[a] || 'None')}</select></div>`).join('')}</div>
+      `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-app="${esc(a)}" data-was="${esc((p.apps || {})[a] || 'None')}">${levelOpts((p.apps || {})[a] || 'None')}</select></div>`).join('')}</div>
     <button class="btn-main big" data-psave>${L('save')}</button></section>`;
 }
 function readForm(root, isNew) {
   const f = root.querySelector('[data-ped]'); const v = (n) => f.querySelector(`[name="${n}"]`).value;
   const set = (n) => [...f.querySelectorAll(`[data-set="${n}"] .chip.on`)].map((b) => b.dataset.v);
-  const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { apps[s.dataset.app] = s.value; });   // every app sent: "None" = no access (archived on the server)
+  // send an app only when it has a level now or had one before ("None" after a level = remove that app); None → None is left out
+  const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { if (s.value !== 'None' || s.dataset.was !== 'None') apps[s.dataset.app] = s.value; });
   return { u: v('u').trim(), name: v('name'), level: v('level'), dept: v('dept'), more: set('more'), heads: set('heads'), ticks: set('ticks'),
     lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew };
 }
@@ -153,7 +157,9 @@ export function wirePeople(root, isSuper, redraw) {
   const sv = root.querySelector('[data-psave]');
   if (sv) sv.onclick = async () => {
     try {
-      const r = await save('ruh_ml_person_save', { p: readForm(root, P.edit === '+') }, sv);
+      const form = readForm(root, P.edit === '+'), gone = Object.entries(form.apps).filter(([a, l]) => l === 'None').map(([a]) => a);
+      if (gone.length && !(await sure(`${L('remove')}: ${gone.join(', ')}?`))) return;   // removing access always asks once, naming the apps
+      const r = await save('ruh_ml_person_save', { p: form }, sv);
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
       toast(r.real ? w('saved') : L('saved')); P.edit = null; await loadPeople(); redraw();
     } catch (e) { toast(String(e.message || e), true); }
