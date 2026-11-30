@@ -9,6 +9,8 @@ import { openPriceList } from './apps/pricelist/screens.js';
 import { openProductionNew } from './apps/production/index.js';
 import { openMasterLinks } from './apps/master-links/index.js';
 import { openAgent, openAgents } from './apps/agent/screens.js';
+import { openCollections } from './apps/collect/screens.js';
+import { openPreorders } from './apps/preorder/screens.js';
 import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps } from './shared/clean.js';
@@ -130,6 +132,8 @@ function drawHome(me) {
       ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" class="big" style="width:100%;margin-top:10px">${t('app_production')} · NEW (being built)</button>` : ''}
       ${me.apps && me.apps.Agent ? `<button id="a-agent" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'My parties', hi: 'मेरी पार्टियाँ', bn: 'আমার পার্টি' }[lang()] || 'My parties'}</button>` : ''}
       ${isSuper() ? `<button id="a-agents" class="big" style="width:100%;margin-top:10px">${{ en: 'Agents', hi: 'एजेंट', bn: 'এজেন্ট' }[lang()] || 'Agents'}</button>` : ''}
+      ${isSuper() ? `<button id="a-collect" class="big" style="width:100%;margin-top:10px">${{ en: 'Collections', hi: 'वसूली', bn: 'আদায়' }[lang()] || 'Collections'}</button>` : ''}
+      ${isSuper() ? `<button id="a-pre" class="big" style="width:100%;margin-top:10px">${{ en: 'Pre-orders', hi: 'प्री-ऑर्डर', bn: 'প্রি-অর্ডার' }[lang()] || 'Pre-orders'}</button>` : ''}
       ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List'] || me.apps.Agent) ? '' : `<p>${t('notYet')}</p>`}
       ${isSuper() ? `<button id="a-probs" class="big" style="width:100%;margin-top:10px">⚑ <span data-pn></span></button>` : ''}</main>`;
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
@@ -146,9 +150,11 @@ function drawHome(me) {
     qb.onclick = go('problems', () => (setTitle('Problems'), openProblems(app, back))); }
   const gb = $('#a-agent'); if (gb) gb.onclick = go('agent', () => openAgent(app, back, me));
   const sb = $('#a-agents'); if (sb) sb.onclick = go('agents', () => openAgents(app, back, me));
+  const cb = $('#a-collect'); if (cb) cb.onclick = go('collect', () => openCollections(app, back, me));
+  const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => openPreorders(app, back, me));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
-  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb }[location.hash];
+  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb }[location.hash];
   if (want) want.click();
   else if (gb && me.apps && Object.keys(me.apps).length === 1) gb.click();   // an agent has only his portal: open it
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
