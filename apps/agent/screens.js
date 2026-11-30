@@ -12,7 +12,7 @@ import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../sha
 import { printPaper } from '../../shared/ui.js';
 
 const W = {
-  en: { title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
+  en: { dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
     todo: 'Do this', score: 'Score', parties: 'Parties', updated: 'Updated', none: 'Nothing here', back: 'Back',
     collect: 'Collect from {p} – {a} due {d} days', call: 'Call {p} – no order in {d} days', push: 'Push {p} – down {x}%',
     returns: 'Check returns at {p} – {x}% returned', late: 'Push {p} – {n} late deliveries', pending: 'Follow up {p} – {n} pcs pending',
@@ -23,7 +23,7 @@ const W = {
     prepared: 'Prepared for {a} on {d}', viewAs: 'View as', confirm: 'Confirm', remove: 'Remove', suggested: 'To confirm', confirmed: 'Confirmed',
     ledgerOk: 'Ledger', money: 'Show vendor payments', log: 'Views and downloads', add: 'Add party', draft: 'Draft', active: 'Active',
     test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party' },
-  hi: { title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
+  hi: { dues: 'वसूली बाकी', o90: '90 दिन से ऊपर', broken: 'वादा टूटा', hold: 'रुका है', collected: 'इस महीने आया', title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
     todo: 'यह करें', score: 'स्कोर', parties: 'पार्टियाँ', updated: 'अपडेट', none: 'कुछ नहीं', back: 'वापस',
     collect: '{p} से वसूली – {a}, {d} दिन से बाकी', call: '{p} को फ़ोन – {d} दिन से ऑर्डर नहीं', push: '{p} पर ज़ोर – {x}% कम',
     returns: '{p} के रिटर्न देखें – {x}% वापस', late: '{p} पर ज़ोर – {n} डिलीवरी लेट', pending: '{p} से पूछें – {n} पीस बाकी',
@@ -34,7 +34,7 @@ const W = {
     prepared: '{a} के लिए, {d}', viewAs: 'उनकी नज़र से देखें', confirm: 'पक्का करें', remove: 'हटाएँ', suggested: 'पक्का करना है', confirmed: 'पक्का',
     ledgerOk: 'खाता', money: 'वेंडर भुगतान दिखाएँ', log: 'देखा और डाउनलोड', add: 'पार्टी जोड़ें', draft: 'ड्राफ़्ट', active: 'चालू',
     test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं' },
-  bn: { title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
+  bn: { dues: 'আদায় বাকি', o90: '৯০ দিনের বেশি', broken: 'কথা রাখেনি', hold: 'আটকে', collected: 'এই মাসে এসেছে', title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
     todo: 'এটা করুন', score: 'স্কোর', parties: 'পার্টি', updated: 'আপডেট', none: 'কিছু নেই', back: 'ফিরে যান',
     collect: '{p} থেকে আদায় – {a}, {d} দিন বাকি', call: '{p} কে ফোন – {d} দিন অর্ডার নেই', push: '{p} তে জোর – {x}% কম',
     returns: '{p} এর রিটার্ন দেখুন – {x}% ফেরত', late: '{p} তে জোর – {n} ডেলিভারি দেরি', pending: '{p} কে জিজ্ঞেস – {n} পিস বাকি',
@@ -86,7 +86,18 @@ function homeHtml(h) {
       <div class="ag-score s-${esc(h.score)}" title="${esc(L('score'))}"><small>${esc(L('score'))}</small>${esc(h.score)}</div></div>
     <div class="stats ag-cards">${cards}</div>
     <section class="card"><h3>${esc(L('todo'))}</h3>${todo}</section>
+    ${duesHtml(h)}
     <h3>${esc(L('parties'))} · ${fmtNum(h.parties.length)}</h3>${parties || `<div class="card muted">${esc(L('none'))}</div>`}`;
+}
+
+/** collections for this agent's own parties (customer side): amount × age order, broken promises red, hold chip (not live) */
+function duesHtml(h) {
+  const rows = (Array.isArray(S.col) ? S.col : []).filter((r) => Number(r.over90) > 0 || r.broken_promise).slice(0, 10);
+  if (h.agent.side !== 'Customer' || !rows.length) return '';
+  const got = h.score_parts && h.score_parts.collected;
+  return `<section class="card"><h3>${esc(L('dues'))}${got ? ` <small class="muted">${esc(L('collected'))} ${fmtMoney(got, { short: true })}</small>` : ''}</h3>${rows.map((r) =>
+    `<div class="ag-todo"><button class="lc-t" data-party="${esc(r.party_key)}">${esc(fmtName(r.party))}</button> · <span class="bad">${esc(L('o90'))} ${fmtMoney(r.over90, { short: true })}</span>
+      · ${fmtNum(r.oldest_days)} d${r.broken_promise ? ' ' + statusChip(L('broken'), 'red') : ''}${r.hold ? ' ' + statusChip(L('hold'), 'amber') : ''}</div>`).join('')}</section>`;
 }
 
 function partyHtml(p) {
@@ -145,6 +156,7 @@ function draw() {
 async function load() {
   try { const h = await rpc('ruh_agent_home', { p_agent: S.as || null }); S.h = h; LS.set('ruh.agent.' + (S.as || 'me'), h); }
   catch { /* saved copy stays on screen */ }
+  try { if (S.h && S.h.agent.side === 'Customer') S.col = await rpc('ruh_agent_collect', { p_agent: S.as || null }); } catch { /* dues are extra */ }
   draw();
 }
 
