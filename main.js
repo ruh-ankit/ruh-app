@@ -143,7 +143,7 @@ function drawHome(me) {
       ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}
       ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
       ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
-      ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" class="big" style="width:100%;margin-top:10px">${t('app_production')} · ${{ hi: 'नया (बन रहा है)', bn: 'নতুন (তৈরি হচ্ছে)' }[lang()] || 'NEW (being built)'}</button>` : ''}
+      ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" hidden>${t('app_production')} · NEW</button>` : ''}${'' /* hidden from Home (Ankit 02:27: two Production buttons); #production-new still opens it */}
       ${me.apps && me.apps.Tasks ? `<button id="a-tasks" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Tasks', hi: 'काम', bn: 'কাজ' }[lang()] || 'Tasks'}</button>` : ''}
       ${me.apps && me.apps.Accounts ? `<button id="a-acc" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Accounts', hi: 'अकाउंट्स', bn: 'অ্যাকাউন্টস' }[lang()] || 'Accounts'}</button>` : ''}
       ${me.apps && me.apps.Parcels ? `<button id="a-parcels" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Parcels', hi: 'पार्सल', bn: 'পার্সেল' }[lang()] || 'Parcels'}</button>` : ''}

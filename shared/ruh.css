@@ -309,3 +309,15 @@ main { max-width: 1080px; }
 .paper-foot { margin-top: 16px; font-size: 11px; color: #666; text-align: center; }
 @media print { .paper-foot { position: fixed; bottom: 0; left: 0; right: 0; } }
 .rh-testbar .rp-btn { background: #fff; color: #B3261E; border: 0; font-weight: 600; }
+
+/* 1 Dec 02:50 (T2, Ankit's look rules) ------------------------------------------------------------------------------------------ */
+/* the floating ⚑ never covers the last list rows or chips: pages leave room under the content */
+body:has(.rp-btn.rp-float) main { padding-bottom: 72px; }
+/* Home: a calm grid of cards (cream, maroon text), not a wall of identical maroon bars; the first app is the one main action */
+main[data-home] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+main[data-home] > h2, main[data-home] > :not(button) { grid-column: 1 / -1; }
+main[data-home] > button { width: auto !important; margin: 0 !important; min-height: 64px; border-radius: 14px; background: #fff; color: var(--maroon);
+  box-shadow: var(--shadow); font-weight: 600; text-align: left; padding: 0 16px; }
+main[data-home] > button.btn-main:first-of-type { grid-column: 1 / -1; background: var(--maroon); color: #fff; }
+main[data-home] > button:hover { background: var(--gold-soft); }
+@media (min-width: 900px) { main[data-home] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 980px; margin: 16px auto !important; } }
