@@ -287,6 +287,7 @@ function draw() {
         ${p.dispute ? `<small style="color:var(--red)">${esc(p.dispute)}</small>` : ''}
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chips" style="flex:1">${(p.grns || []).map((g) => `<span class="chip" style="pointer-events:none">${esc(g)}</span>`).join('')}</span>
           <button class="btn-main" data-adoc="${esc(p.po)}">${A('viewPo')}</button>${menu('arc:' + p.po, [{ label: 'PDF', attr: `data-apdf="${esc(p.po)}"` },
+            d.can && d.can.create ? { label: L('copyNew'), attr: `data-acopy="${esc(p.po)}"` } : null,
             d.can && d.can.super ? { label: L('restore'), attr: `data-restore="${esc(p.po)}"` } : null])}</div></div>`).join('')
       + (a.total > a.pos.length ? `<p class="label">+${a.total - a.pos.length} ${L('more')}</p>` : '') : `<p>${L('none')}</p>`);
   } else if (state.tab === 'wait') {
@@ -349,6 +350,10 @@ function draw() {
   root.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; const po = b.dataset.copy;
     const own = (state.d.lines || []).filter((l) => l.po === po);
     openNewPO(root, state.d, () => openPO(root, onHome), () => load(true), { po, lines: own.length ? own : (state.arcx || []).filter((l) => l.po === po) }); });
+  // Archive: Copy as new PO (live copyPO from the Archive) — the archived lines with their supplier and order-by
+  root.querySelectorAll('[data-acopy]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; const po = b.dataset.acopy;
+    const a = ((state.arc && state.arc.pos) || []).find((x) => x.po === po); if (!a) return;
+    openNewPO(root, state.d, () => openPO(root, onHome), () => load(true), { po, lines: (a.lines || []).map((l) => ({ ...l, sup: a.supplier, orderBy: a.orderBy })) }); });
   // All POs: problem tabs and My tabs (live renderTabs / setView / addMyTab / removeMyTab)
   root.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => setView(b.dataset.v));
   root.querySelectorAll('[data-rm]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); removeMyTab(b.dataset.rm); });

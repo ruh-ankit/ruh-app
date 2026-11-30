@@ -14,6 +14,11 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
 import { topBar, wireMenus, statusChip, dots } from '../../shared/clean.js';
 import { dupsHtml, loadDups, wireDups, dupCount } from '../../shared/dups.js';
+import { lightbox } from '../../shared/photo.js';
+// design photos (PO, Photo Upload and Drive photos; key DESIGN or DESIGN|COLOUR) — shown small, tap = big
+let PH = {}; try { PH = JSON.parse(localStorage.getItem('ruh.prod.ph') || '{}') || {}; } catch { PH = {}; }
+const phOf = (d, c) => { const k = String(d || '').toUpperCase(); return PH[k + '|' + String(c || '').toUpperCase()] || PH[k] || (Object.keys(PH).find((x) => x.startsWith(k + '|')) ? PH[Object.keys(PH).find((x) => x.startsWith(k + '|'))] : ''); };
+const phImg = (d, c, w = 40) => { const u = phOf(d, c); return u ? `<img class="pz" loading="lazy" src="${esc(u)}" alt="" style="width:${w}px;height:${Math.round(w * 4 / 3)}px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">` : ''; };
 
 const W = {
   en: { made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Quality', kg: { lot1: 'lot with him', lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
@@ -93,7 +98,7 @@ function draw() {
           ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
           <div class="lc-2">${dots(plural(g.rows.length, L('line1'), L('lines')), Object.keys(g.pcs).map((u) => qty(g.pcs[u], u)).join(' · '))}</div>
           ${state.open === g.name ? g.rows.map((r) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${r.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}">
-            <b>${esc(r.design)}</b> · ${esc(fmtName(r.colour))}${r.part ? ' · ' + esc(fmtName(r.part)) : ''} · ${esc(fmtName(r.stage))}<br>
+            ${phImg(r.design, r.colour, 32)}<b>${esc(r.design)}</b> · ${esc(fmtName(r.colour))}${r.part ? ' · ' + esc(fmtName(r.part)) : ''} · ${esc(fmtName(r.stage))}<br>
             <b>${qty(r.pending, r.uom)}</b> ${L('inHand')} <span class="label">(${L('given')} ${qty(r.given, r.uom)} · ${L('back')} ${qty(r.back, r.uom)})</span><br>
             <small class="muted">${L('job')} ${esc(r.job)} · ${L('since')} ${dm(r.since)} · ${r.days} ${L('days')}${r.dueBack ? ' · ' + L('dueBack') + ' ' + dm(r.dueBack) : ''}</small></div>`).join('') : ''}
         </div>`).join('') : `<p>${L('none')}</p>`}
@@ -104,6 +109,7 @@ function draw() {
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'dup') loadDups('Production', draw); });
   if (state.tab === 'dup') wireDups(root, draw);
   root.querySelectorAll('.kz').forEach((b) => b.onclick = () => { state.open = state.open === 'K|' + b.dataset.k ? '' : 'K|' + b.dataset.k; draw(); });
+  root.querySelectorAll('img.pz').forEach((i) => i.onclick = (e) => { e.stopPropagation(); lightbox(i.src.replace(/=w\d+$/, '=w1200')); });
   root.querySelectorAll('.dz').forEach((b) => b.onclick = () => { state.open = state.open === 'D|' + b.dataset.d ? '' : 'D|' + b.dataset.d; draw(); });
   root.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { state.late = b.dataset.l === '1'; draw(); });
   root.querySelectorAll('.kr').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
@@ -146,7 +152,7 @@ function designHtml(q) {
   const cards = designCards(q);
   const mine = (q ? '' : outputHtml()) + (isSA() ? '' : requestsHtml(state.d, false));
   if (!cards.length) return mine + `<p>${L('none')}</p>`;
-  return mine + cards.map((g) => `<div class="lc"><div class="lc-1"><button class="dz lc-t" data-d="${esc(g.design)}"><b>${esc(g.design)}</b></button>
+  return mine + cards.map((g) => `<div class="lc"><div class="lc-1">${phImg(g.design, '', 44)}<button class="dz lc-t" data-d="${esc(g.design)}"><b>${esc(g.design)}</b></button>
       ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
       <div class="lc-2">${dots(`${g.open} ${L('lotsOpen')}`, Object.keys(g.hand).length ? Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : '')}</div>
     ${state.open === 'D|' + g.design ? g.lots.map((l) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${l.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}${l.shut ? 'opacity:.75' : ''}">
@@ -176,5 +182,6 @@ export function openProduction(el, goHome, person) {
   try { state.d = JSON.parse(LS.get('ruh.prod') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
   draw();       // saved data at once
   load();       // then the server copy
+  rpc('ruh_prod_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; try { localStorage.setItem('ruh.prod.ph', JSON.stringify(x)); } catch { /* full */ } if (root.querySelector('[data-tab]')) draw(); } }).catch(() => {});
   stop(); timer = setInterval(poll, 20000);
 }
