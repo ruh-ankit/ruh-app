@@ -1,0 +1,192 @@
+// Agent portal (Ankit 30 Nov 2026 18:38, server only). Rulebook "Rulebook – Agent".
+// An agent (customer side or vendor side) sees ONLY his confirmed parties, read-only: 4 growth cards, "Do this", score,
+// parties (biggest first), one party's bills / deliveries with a 12-month line, and the ledger (screen + PDF, every view logged).
+// Super Admin: Agents list → links to confirm, ledger ticks, vendor money tick, View as, download log.
+// No costs, margins, purchase rates, other agents or other parties ever reach this screen: the server leaves them out.
+import { rpc } from '../../shared/auth.js';
+import { save } from '../../shared/save.js';
+import { lang, pick } from '../../shared/words.js';
+import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clean.js';
+import { setTitle } from '../../shared/title.js';
+import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
+import { printPaper } from '../../shared/ui.js';
+
+const W = {
+  en: { title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
+    todo: 'Do this', score: 'Score', parties: 'Parties', updated: 'Updated', none: 'Nothing here', back: 'Back',
+    collect: 'Collect from {p} – {a} due {d} days', call: 'Call {p} – no order in {d} days', push: 'Push {p} – down {x}%',
+    returns: 'Check returns at {p} – {x}% returned', late: 'Push {p} – {n} late deliveries', pending: 'Follow up {p} – {n} pcs pending',
+    Growing: 'Growing', Steady: 'Steady', Dropping: 'Dropping', Idle: 'No order 60 days', ontime: 'On time', overdue: 'Overdue',
+    lateN: 'Late', retN: 'Returns', ledger: 'Ledger', pdf: 'Download PDF', bills: 'Bills', deliveries: 'Deliveries', trend: '12 months',
+    from: 'From', to: 'To', show: 'Show', bill: 'Bill', pay: 'Payment', ret: 'Return', po: 'PO', rec: 'Received', cancel: 'Cancelled',
+    pendingK: 'Pending', note: 'Note', debit: 'Debit', credit: 'Credit', bal: 'Balance', days: 'days', ordered: 'Ordered', got: 'Received',
+    prepared: 'Prepared for {a} on {d}', viewAs: 'View as', confirm: 'Confirm', remove: 'Remove', suggested: 'To confirm', confirmed: 'Confirmed',
+    ledgerOk: 'Ledger', money: 'Show vendor payments', log: 'Views and downloads', add: 'Add party', draft: 'Draft', active: 'Active',
+    test: 'TEST', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party' },
+  hi: { title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
+    todo: 'यह करें', score: 'स्कोर', parties: 'पार्टियाँ', updated: 'अपडेट', none: 'कुछ नहीं', back: 'वापस',
+    collect: '{p} से वसूली – {a}, {d} दिन से बाकी', call: '{p} को फ़ोन – {d} दिन से ऑर्डर नहीं', push: '{p} पर ज़ोर – {x}% कम',
+    returns: '{p} के रिटर्न देखें – {x}% वापस', late: '{p} पर ज़ोर – {n} डिलीवरी लेट', pending: '{p} से पूछें – {n} पीस बाकी',
+    Growing: 'बढ़ रहा', Steady: 'स्थिर', Dropping: 'घट रहा', Idle: '60 दिन से ऑर्डर नहीं', ontime: 'समय पर', overdue: 'बकाया',
+    lateN: 'लेट', retN: 'रिटर्न', ledger: 'खाता', pdf: 'PDF लें', bills: 'बिल', deliveries: 'डिलीवरी', trend: '12 महीने',
+    from: 'से', to: 'तक', show: 'दिखाएँ', bill: 'बिल', pay: 'भुगतान', ret: 'रिटर्न', po: 'PO', rec: 'आया', cancel: 'रद्द',
+    pendingK: 'बाकी', note: 'नोट', debit: 'नाम', credit: 'जमा', bal: 'बाकी', days: 'दिन', ordered: 'ऑर्डर', got: 'आया',
+    prepared: '{a} के लिए, {d}', viewAs: 'उनकी नज़र से देखें', confirm: 'पक्का करें', remove: 'हटाएँ', suggested: 'पक्का करना है', confirmed: 'पक्का',
+    ledgerOk: 'खाता', money: 'वेंडर भुगतान दिखाएँ', log: 'देखा और डाउनलोड', add: 'पार्टी जोड़ें', draft: 'ड्राफ़्ट', active: 'चालू',
+    test: 'टेस्ट', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं' },
+  bn: { title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
+    todo: 'এটা করুন', score: 'স্কোর', parties: 'পার্টি', updated: 'আপডেট', none: 'কিছু নেই', back: 'ফিরে যান',
+    collect: '{p} থেকে আদায় – {a}, {d} দিন বাকি', call: '{p} কে ফোন – {d} দিন অর্ডার নেই', push: '{p} তে জোর – {x}% কম',
+    returns: '{p} এর রিটার্ন দেখুন – {x}% ফেরত', late: '{p} তে জোর – {n} ডেলিভারি দেরি', pending: '{p} কে জিজ্ঞেস – {n} পিস বাকি',
+    Growing: 'বাড়ছে', Steady: 'স্থির', Dropping: 'কমছে', Idle: '৬০ দিন অর্ডার নেই', ontime: 'সময়ে', overdue: 'বকেয়া',
+    lateN: 'দেরি', retN: 'রিটার্ন', ledger: 'খাতা', pdf: 'PDF নিন', bills: 'বিল', deliveries: 'ডেলিভারি', trend: '১২ মাস',
+    from: 'থেকে', to: 'পর্যন্ত', show: 'দেখান', bill: 'বিল', pay: 'পেমেন্ট', ret: 'রিটার্ন', po: 'PO', rec: 'এসেছে', cancel: 'বাতিল',
+    pendingK: 'বাকি', note: 'নোট', debit: 'ডেবিট', credit: 'ক্রেডিট', bal: 'বাকি', days: 'দিন', ordered: 'অর্ডার', got: 'এসেছে',
+    prepared: '{a} এর জন্য, {d}', viewAs: 'ওঁর চোখে দেখুন', confirm: 'পাকা করুন', remove: 'সরান', suggested: 'পাকা করতে হবে', confirmed: 'পাকা',
+    ledgerOk: 'খাতা', money: 'ভেন্ডর পেমেন্ট দেখান', log: 'দেখা ও ডাউনলোড', add: 'পার্টি যোগ', draft: 'খসড়া', active: 'চালু',
+    test: 'টেস্ট', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', pcs: 'পিস', noLedger: 'এই পার্টির খাতা খোলা নেই' },
+};
+const L = pick(W);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LS = { get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
+const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k] ?? '');
+const pct = (x) => x == null ? '' : `<span class="ag-pct ${x >= 0 ? 'up' : 'down'}">${x >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(x))}%</span>`;
+const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+let root, onHome, S = {};
+// value of one card / party: ₹ for customers (and vendors when money is shown), pcs otherwise
+const val = (v) => S.h && S.h.agent.money ? fmtMoney(v, { short: true }) : fmtNum(v) + ' ' + L('pcs');
+
+/** 12-month line (no library) */
+function trendSvg(tr) {
+  if (!tr || !tr.length) return '';
+  const w = 320, h = 90, max = Math.max(1, ...tr.map((x) => Math.max(0, x.v)));
+  const pts = tr.map((x, i) => `${(i * (w - 20)) / Math.max(1, tr.length - 1) + 10},${h - 18 - (Math.max(0, x.v) / max) * (h - 30)}`).join(' ');
+  return `<svg class="ag-trend" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(L('trend'))}">
+    <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    ${tr.map((x, i) => i % 2 ? '' : `<text x="${(i * (w - 20)) / Math.max(1, tr.length - 1) + 10}" y="${h - 3}" text-anchor="middle">${esc(fmtMonth(x.m))}</text>`).join('')}</svg>`;
+}
+
+function homeHtml(h) {
+  const cards = h.cards.map((c) => `<div class="stat"><span>${esc(L(c.k))}</span><b>${c.k === 'ly' && !c.v ? '—' : val(c.v)}</b><i>${pct(c.pct)}</i></div>`).join('');   // no data a year ago: a dash, not ₹0
+  const todo = h.todo.length ? h.todo.map((x) => `<div class="ag-todo">→ ${esc(fill(L(x.k), { p: fmtName(x.p), a: fmtMoney(x.amt, { short: true }), d: x.days, x: Math.abs(x.pct || 0), n: fmtNum(x.amt) }))}</div>`).join('')
+    : `<div class="muted">${esc(L('none'))}</div>`;
+  const parties = h.parties.map((p) => listCard({ attr: ` data-party="${esc(p.party_key)}"`,
+    title: `<button class="lc-t" data-party="${esc(p.party_key)}">${esc(fmtName(p.party_name))}</button>`,
+    status: statusChip(L(p.health), { Growing: 'green', Dropping: 'red', Idle: 'red' }[p.health] || ''),
+    sub: dots(`<b>${val(p.this_month)}</b> ${pct(p.growth)}`, p.ontime != null ? `${esc(L('ontime'))} ${fmtNum(p.ontime)}%` : '',
+      p.overdue > 0 ? `<span class="bad">${esc(L('overdue'))} ${fmtMoney(p.overdue, { short: true })}</span>` : '',
+      p.late > 0 ? `<span class="bad">${esc(L('lateN'))} ${fmtNum(p.late)}</span>` : '',
+      p.returns_pct >= 15 ? `<span class="bad">${esc(L('retN'))} ${fmtNum(p.returns_pct)}%</span>` : '') })).join('');
+  return `<div class="ag-head"><div><b>${esc(h.agent.name)}</b> ${h.agent.test ? statusChip(L('test'), 'red') : ''}
+      <div class="muted">${esc(L(h.agent.side === 'Customer' ? 'cust' : 'vend'))} · ${esc(L('updated'))} ${esc(fmtDate(String(h.updated).slice(0, 10)))}, ${esc(fmtTime(h.updated))}</div></div>
+      <div class="ag-score s-${esc(h.score)}" title="${esc(L('score'))}"><small>${esc(L('score'))}</small>${esc(h.score)}</div></div>
+    <div class="stats ag-cards">${cards}</div>
+    <section class="card"><h3>${esc(L('todo'))}</h3>${todo}</section>
+    <h3>${esc(L('parties'))} · ${fmtNum(h.parties.length)}</h3>${parties || `<div class="card muted">${esc(L('none'))}</div>`}`;
+}
+
+function partyHtml(p) {
+  const cust = p.side === 'Customer';
+  const rows = p.rows.map((r) => cust
+    ? `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.kind === 'Return' ? L('ret') : r.no)}</td><td class="n">${fmtNum(r.pcs)}</td><td class="n">${fmtMoney(r.amt)}</td></tr>`
+    : `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.no)}</td><td>${esc(r.design || '')}</td><td>${esc(r.kind === 'Pending' ? L('pendingK') : r.kind === 'Cancel' || /close/i.test(r.kind) ? L('cancel') : L('rec'))}</td><td class="n">${fmtNum(r.pcs)}</td></tr>`).join('');
+  const ok = (S.h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok;
+  return `<button data-back>← ${esc(L('back'))}</button>
+    <section class="card"><h3>${esc(fmtName(p.party))}</h3><div class="muted">${esc(L('trend'))}</div>${trendSvg(p.trend)}
+      ${ok ? `<button class="btn-main big" data-ledger>${esc(L('ledger'))}</button>` : `<div class="muted">${esc(L('noLedger'))}</div>`}</section>
+    <section class="card"><h3>${esc(L(cust ? 'bills' : 'deliveries'))}</h3>
+      <div class="tbl"><table><tbody>${rows || `<tr><td>${esc(L('none'))}</td></tr>`}</tbody></table></div></section>`;
+}
+
+function ledgerTable(g) {
+  if (g.side === 'Customer') return `<table class="ag-led"><thead><tr><th></th><th></th><th class="n">${esc(L('debit'))}</th><th class="n">${esc(L('credit'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead><tbody>
+    ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ Bill: L('bill'), Payment: L('pay'), Return: L('ret') }[r.kind])} ${esc(r.no)}${r.od > 0 ? ` <span class="bad">${fmtNum(r.od)} ${esc(L('days'))}</span>` : ''}</td>
+      <td class="n">${r.dr ? fmtMoney(r.dr) : ''}</td><td class="n">${r.cr ? fmtMoney(r.cr) : ''}</td><td class="n">${fmtMoney(r.bal)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="ag-led"><thead><tr><th></th><th></th><th></th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('got'))}</th>${g.money ? `<th class="n">₹</th>` : ''}</tr></thead><tbody>
+    ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ PO: L('po'), Received: L('rec'), Cancel: L('cancel'), Payment: L('pay'), Note: L('note') }[r.kind])} ${esc(r.no)}</td><td>${esc(r.design || '')}</td>
+      <td class="n">${r.qin ? fmtNum(r.qin) : ''}</td><td class="n">${r.qout ? fmtNum(r.qout) : ''}</td>${g.money ? `<td class="n">${r.amt ? fmtMoney(r.amt) : ''}</td>` : ''}</tr>`).join('')}
+    <tr><td></td><td><b>${esc(L('pendingK'))}</b></td><td></td><td></td><td class="n"><b>${fmtNum(g.pending)}</b></td>${g.money ? '<td></td>' : ''}</tr></tbody></table>`;
+}
+function ledgerHtml(g) {
+  return `<button data-back>← ${esc(L('back'))}</button>
+    <section class="card"><h3>${esc(L('ledger'))} · ${esc(fmtName(g.party))}</h3>
+      <div class="frow"><label>${esc(L('from'))}<input type="date" id="lf" value="${esc(g.from)}"></label><label>${esc(L('to'))}<input type="date" id="lt" value="${esc(g.to)}"></label>
+        <button data-lshow>${esc(L('show'))}</button><button class="btn-main" data-pdf>${esc(L('pdf'))}</button></div>
+      <div class="tbl">${ledgerTable(g)}</div></section>`;
+}
+
+function draw() {
+  const h = S.h;
+  let body = !h ? `<div class="card">…</div>` : S.ledger ? ledgerHtml(S.ledger) : S.p ? partyHtml(S.p) : homeHtml(h);
+  root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L('title'), me: S.me, homeId: 'agh' }) +
+    `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`;
+  setTitle('Agent', S.ledger ? 'Ledger' : S.p ? 'Party' : 'Home');
+  wireMenus(root, draw);
+  const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
+  on('#agh', () => onHome());
+  on('[data-party]', async (e) => { e.stopPropagation(); S.party = e.currentTarget.dataset.party; S.p = null; draw(); S.p = await rpc('ruh_agent_party', { p_party: S.party, p_agent: S.as || null }); draw(); });
+  on('[data-back]', () => { if (S.ledger) S.ledger = null; else S.p = null; draw(); });
+  const led = async (pdf) => {
+    const f = root.querySelector('#lf'), t = root.querySelector('#lt');
+    const g = await rpc('ruh_agent_ledger', { p_party: S.party, p_from: f ? f.value : null, p_to: t ? t.value : null, p_pdf: !!pdf, p_agent: S.as || null });
+    S.ledger = g; draw();
+    if (pdf) printPaper(`${L('ledger')} · ${fmtName(g.party)}`, `<div class="muted">${esc(fmtDate(g.from))} – ${esc(fmtDate(g.to))}</div>${ledgerTable(g)}
+      <div class="paper-foot">${esc(fill(L('prepared'), { a: g.agent, d: fmtDate(today()) }))}</div>`);
+  };
+  on('[data-ledger]', () => led(false));
+  on('[data-lshow]', () => led(false));
+  on('[data-pdf]', () => led(true));
+}
+
+async function load() {
+  try { const h = await rpc('ruh_agent_home', { p_agent: S.as || null }); S.h = h; LS.set('ruh.agent.' + (S.as || 'me'), h); }
+  catch { /* saved copy stays on screen */ }
+  draw();
+}
+
+/** the agent's own portal (agentId = Super Admin "View as") */
+export function openAgent(el, goHome, me, agentId) {
+  root = el; onHome = goHome; S = { as: agentId || '', me: me && me.name, h: LS.get('ruh.agent.' + (agentId || 'me')) };
+  draw(); load();
+}
+
+// ---------- Super Admin: Agents ----------
+export async function openAgents(el, goHome, me) {
+  root = el; onHome = goHome;
+  let d = LS.get('ruh.agents'), open = '';
+  const draw2 = () => {
+    const list = d ? d.agents : [];
+    const a = list.find((x) => x.id === open);
+    let body;
+    if (!d) body = '<div class="card">…</div>';
+    else if (a) body = `<button data-back>← ${esc(L('back'))}</button>
+      <section class="card"><h3>${esc(a.name)} ${a.test ? statusChip(L('test'), 'red') : ''}</h3>
+        <div class="muted">${esc(dots(L(a.side === 'Customer' ? 'cust' : 'vend'), L(a.status === 'Active' ? 'active' : 'draft'), a.username || ''))}</div>
+        <button class="btn-main big" data-viewas="${a.id}">${esc(L('viewAs'))}</button>
+        ${a.side === 'Vendor' ? `<label class="ag-tick"><input type="checkbox" data-money ${a.money ? 'checked' : ''}> ${esc(L('money'))}</label>` : ''}</section>
+      ${a.links.map((l) => listCard({ title: `<b>${esc(fmtName(l.name))}</b>`, status: statusChip(L(l.status === 'Confirmed' ? 'confirmed' : 'suggested'), l.status === 'Confirmed' ? 'green' : ''),
+        sub: `<label class="ag-tick"><input type="checkbox" data-lt="${l.id}" ${l.ledger ? 'checked' : ''}> ${esc(L('ledgerOk'))}</label>`,
+        main: l.status === 'Confirmed' ? `<button data-lk="${l.id}" data-st="Removed">${esc(L('remove'))}</button>` : `<button class="btn-main" data-lk="${l.id}" data-st="Confirmed">${esc(L('confirm'))}</button>` })).join('')}`;
+    else body = list.map((x) => listCard({ attr: ` data-ag="${x.id}"`, title: `<button class="lc-t" data-ag="${x.id}">${esc(x.name)}</button>`,
+        status: (x.test ? statusChip(L('test'), 'red') : '') + statusChip(L(x.status === 'Active' ? 'active' : 'draft'), x.status === 'Active' ? 'green' : ''),
+        sub: dots(L(x.side === 'Customer' ? 'cust' : 'vend'), `${x.links.filter((l) => l.status === 'Confirmed').length}/${x.links.length} ${L('confirmed')}`,
+          x.year ? `${L('ty')} ${x.side === 'Customer' ? fmtMoney(x.year.v, { short: true }) : fmtNum(x.year.v)}` : '', x.score ? `${L('score')} ${x.score}` : '') })).join('')
+      + `<section class="card"><h3>${esc(L('log'))}</h3>${d.log.length ? `<div class="tbl"><table><tbody>${d.log.slice(0, 50).map((v) =>
+          `<tr><td>${esc(fmtDate(String(v.at).slice(0, 10)))} ${esc(fmtTime(v.at))}</td><td>${esc(v.agent)}</td><td>${esc(fmtName(v.party))}</td><td>${esc(v.what === 'pdf' ? 'PDF' : L('ledger'))}${v.super ? ' · ' + esc(L('viewAs')) : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted">${esc(L('none'))}</div>`}</section>`;
+    root.innerHTML = topBar({ title: L('agents'), me: me && me.name, homeId: 'agh' }) +
+      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`;
+    setTitle('Agents', a ? a.name : 'List');
+    wireMenus(root, draw2);
+    const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
+    on('#agh', () => onHome());
+    on('[data-ag]', (e) => { e.stopPropagation(); open = e.currentTarget.dataset.ag; draw2(); });
+    on('[data-back]', () => { open = ''; draw2(); });
+    on('[data-viewas]', (e) => openAgent(root, () => openAgents(el, goHome, me), me, e.currentTarget.dataset.viewas));
+    on('[data-lk]', async (e) => { await save('ruh_agent_set', { p: { do: 'link', id: e.currentTarget.dataset.lk, status: e.currentTarget.dataset.st } }, e.currentTarget); load2(); });
+    root.querySelectorAll('[data-lt]').forEach((c) => c.onchange = async () => { await save('ruh_agent_set', { p: { do: 'ledger', id: c.dataset.lt, on: c.checked } }); load2(); });
+    const m = root.querySelector('[data-money]'); if (m) m.onchange = async () => { await save('ruh_agent_set', { p: { do: 'money', id: open, on: m.checked } }); load2(); };
+  };
+  const load2 = async () => { try { d = await rpc('ruh_agents'); LS.set('ruh.agents', d); } catch { } draw2(); };
+  draw2(); load2();
+}

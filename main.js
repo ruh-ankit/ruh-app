@@ -7,6 +7,8 @@ import { openProduction } from './apps/prod-live/screens.js';
 import { openPO } from './apps/po/screens.js';
 import { openPriceList } from './apps/pricelist/screens.js';
 import { openProductionNew } from './apps/production/index.js';
+import { openMasterLinks } from './apps/master-links/index.js';
+import { openAgent, openAgents } from './apps/agent/screens.js';
 import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps } from './shared/clean.js';
@@ -121,11 +123,14 @@ function drawHome(me) {
   app.innerHTML = `<header class="top">${logo(30)}<span class="ttl">${esc(me.name || '')}</span>
       <span class="label">${esc(me.level || '')}</span><button id="out">${t('signOut')}</button></header>
     <main class="card" data-home style="margin:16px"><h2>${t('hello')}, ${esc(me.name || '')}</h2>
+      <button id="a-ml" class="big" style="width:100%;margin-bottom:10px">${{ hi: 'रूह होम · लिंक', bn: 'রুহ হোম · লিংক' }[lang()] || 'Ruh home · Links'}</button>
       ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}
       ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
       ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
       ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" class="big" style="width:100%;margin-top:10px">${t('app_production')} · NEW (being built)</button>` : ''}
-      ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List']) ? '' : `<p>${t('notYet')}</p>`}
+      ${me.apps && me.apps.Agent ? `<button id="a-agent" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'My parties', hi: 'मेरी पार्टियाँ', bn: 'আমার পার্টি' }[lang()] || 'My parties'}</button>` : ''}
+      ${isSuper() ? `<button id="a-agents" class="big" style="width:100%;margin-top:10px">${{ en: 'Agents', hi: 'एजेंट', bn: 'এজেন্ট' }[lang()] || 'Agents'}</button>` : ''}
+      ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List'] || me.apps.Agent) ? '' : `<p>${t('notYet')}</p>`}
       ${isSuper() ? `<button id="a-probs" class="big" style="width:100%;margin-top:10px">⚑ <span data-pn></span></button>` : ''}</main>`;
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
@@ -134,14 +139,18 @@ function drawHome(me) {
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
+  const mb = $('#a-ml'); if (mb) mb.onclick = go('links', () => openMasterLinks(app, back));
   const qb = $('#a-probs');
   if (qb) { const pn = { en: 'Problems', hi: 'समस्याएँ', bn: 'সমস্যা' }[lang()] || 'Problems'; qb.querySelector('[data-pn]').textContent = pn;
     problemCount().then((n) => { if (qb.isConnected) qb.querySelector('[data-pn]').textContent = pn + (n ? ` · ${n}` : ''); });
     qb.onclick = go('problems', () => (setTitle('Problems'), openProblems(app, back))); }
+  const gb = $('#a-agent'); if (gb) gb.onclick = go('agent', () => openAgent(app, back, me));
+  const sb = $('#a-agents'); if (sb) sb.onclick = go('agents', () => openAgents(app, back, me));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
-  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb }[location.hash];
+  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb }[location.hash];
   if (want) want.click();
+  else if (gb && me.apps && Object.keys(me.apps).length === 1) gb.click();   // an agent has only his portal: open it
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
 }
 async function home() {

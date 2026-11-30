@@ -85,7 +85,7 @@ export async function openProblems(root, back) {
       <main style="padding:12px;max-width:760px;margin:0 auto;display:grid;gap:10px">
       ${!data ? '…' : rows.length ? rows.map((x) => `<div class="card lc" data-id="${x.id}">
         <div class="lc-1"><b>${esc(x.app)} · ${esc(L(REASONS.find((r) => W.en[r] === x.reason) || 'r7'))}</b>
-          <span class="st ${x.status === 'Open' ? 'st-red' : 'st-ok'}">${esc(x.status === 'Open' ? L('open') : x.status === 'Done' ? L('done') : L('notp'))}</span></div>
+          <span class="st ${x.status === 'Open' ? 'red' : 'green'}">${esc(x.status === 'Open' ? L('open') : x.status === 'Done' ? L('done') : L('notp'))}</span></div>
         <div class="lc-2 muted">${esc(x.screen)} · ${esc(x.name)} · ${esc(when(x.created_at))} · ${esc(x.device || '')}</div>
         ${x.fixed_note ? `<div class="lc-2">✓ ${esc(x.fixed_note)}</div>` : ''}
         <div class="rp-row">${x.has_photo ? `<button data-pic="${x.id}">📷</button>` : ''}
