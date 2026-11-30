@@ -3,15 +3,23 @@
 export const SUPA_URL = 'https://zswiiyhdjgjqjmpvhlxt.supabase.co';
 export const SUPA_KEY = 'sb_publishable_FB01g9TKTs7KHVXZErgxGg_cklP7r3G';
 export const PIN_IDLE_MIN = 10; // the Production phone locks after 10 minutes with no use
-// Go-live (lead, 30 Nov 2026): each app is PRACTICE (TEST saves, TEST bar) or LIVE by one switch per app in the database
-// (Super Admin: ruh_app_live_set). The phone keeps the last answer of ruh_app_live in 'ruh.live'; the server decides every save.
-export const liveMap = () => { try { return JSON.parse(localStorage.getItem('ruh.live') || '{}') || {}; } catch { return {}; } };
-export const isLiveApp = (name) => !!liveMap()[name];
+// TWO switches per app (1 Dec 2026):
+//  1. REAL VIEW (C1, below): no TEST bar, opens in "Real only"; saves still TEST; Google stays the master.
+//  2. SERVER IS MASTER (lead): core.app_live('<App>') via ruh_app_live / ruh_app_live_set — real saves + the Google copy pauses.
+//     The phone keeps it in 'ruh.master'; the server decides every save. Only flipped on Ankit's yes.
+export const masterMap = () => { try { return JSON.parse(localStorage.getItem('ruh.master') || '{}') || {}; } catch { return {}; } };
+export const isLiveApp = (name) => !!masterMap()[name];
 export const PROD_MODE = isLiveApp('Production') ? 'live' : 'test';
 export const PO_MODE = isLiveApp('Purchase Order') ? 'live' : 'test';
 
 // Parallel run (Ankit 30 Nov 2026 18:20): every entry made on the server is TEST and kept apart from the synced real data.
 // Super Admin can look at "Real + test" (default) or "Real only". Saves still go to TEST rows either way.
 export const RUN_MODE = 'test';
-export const viewReal = () => { try { return localStorage.getItem('ruh.view') === 'real'; } catch { return false; } };
+// REAL MODE per app (C1 cutover, 1 Dec 2026): the server switch core.settings 'Server' / 'LIVE <app>' (door ruh_live) is kept in
+// localStorage 'ruh.live'. A live app opens in "Real only" with no TEST bar; a Super Admin's own pick per app ('ruh.view.<app>') wins.
+export const appKey = () => { try { return (location.hash || '').slice(1).split(/[/?&]/)[0]; } catch { return ''; } };
+export const liveApps = () => { try { return JSON.parse(localStorage.getItem('ruh.live') || '{}') || {}; } catch { return {}; } };
+export const isLive = (k = appKey()) => !!k && !!liveApps()[k];
+export const viewReal = () => { try { const k = appKey(), own = k && localStorage.getItem('ruh.view.' + k);
+  if (own) return own === 'real'; if (isLive(k)) return true; return localStorage.getItem('ruh.view') === 'real'; } catch { return false; } };
 export const showTest = (mode) => mode === 'test' && !viewReal();

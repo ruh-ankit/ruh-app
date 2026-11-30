@@ -24,7 +24,7 @@ import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
-import { RUN_MODE, viewReal, liveMap } from './shared/config.js';
+import { RUN_MODE, viewReal, isLive, appKey, liveApps } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -36,22 +36,18 @@ function LS_get(k) { try { return localStorage.getItem(k); } catch { return null
 // Super Admin can switch between "Real + test" and "Real only". Plus the ⚑ Report problem button on every screen.
 const isSuper = () => { try { const m = JSON.parse(LS_get('ruh.me') || 'null'); return !!m && (m.level === 'Super Admin' || Object.values(m.apps || {}).includes('Super Admin')); } catch { return false; } };
 const VW = { en: ['Real + test', 'Real only'], hi: ['असली + टेस्ट', 'सिर्फ़ असली'], bn: ['আসল + টেস্ট', 'শুধু আসল'] };
-// which app the screen shows (by its #route) -> its Master Links name; the TEST bar hides in an app that is LIVE
-const ROUTE_APP = { po: 'Purchase Order', production: 'Production', 'production-new': 'Production', pricelist: 'Price List', photos: 'Photo Upload',
-  accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels', sales: 'Sales', customer: 'Customer App', vendor: 'Vendor App', ba: 'Business Analysis',
-  health: 'Health Check', links: 'Master Links' };
-const inPractice = () => { const lv = liveMap(); const a = ROUTE_APP[(location.hash || '').replace(/^#/, '').split(/[/?]/)[0]];
-  return a ? !lv[a] : !Object.keys(lv).length || Object.values(lv).some((x) => !x); };
 function shell() {
   let bar = document.getElementById('rh-testbar');
-  if (RUN_MODE === 'test' && signedIn() && inPractice()) {
+  const lv = liveApps(), k = appKey();
+  const live = k ? isLive(k) : Object.values(lv).some(Boolean);   // Home: no bar once any app is live
+  if (RUN_MODE === 'test' && signedIn() && !live) {
     if (!bar) { bar = document.createElement('div'); bar.id = 'rh-testbar'; bar.className = 'testband rh-testbar noprint'; document.body.insertBefore(bar, app);
       // app headers stick just under the sticky TEST bar
       try { new ResizeObserver(() => document.documentElement.style.setProperty('--tbh', bar.offsetHeight + 'px')).observe(bar); } catch { /* old phone: header may slide under */ } }
     const v = VW[lang()] || VW.en;
     const html = esc(t('test')) + (isSuper() ? ` <select id="rh-view" aria-label="View"><option value="mix">${esc(v[0])}</option><option value="real" ${viewReal() ? 'selected' : ''}>${esc(v[1])}</option></select>` : '');
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = `<span>${html}</span>`;
-      const sel = bar.querySelector('#rh-view'); if (sel) sel.onchange = () => { LS.set('ruh.view', sel.value); location.reload(); }; }
+      const sel = bar.querySelector('#rh-view'); if (sel) sel.onchange = () => { LS.set(appKey() ? 'ruh.view.' + appKey() : 'ruh.view', sel.value); location.reload(); }; }
   } else if (bar) { bar.remove(); document.documentElement.style.removeProperty('--tbh'); }
   installProblemButton(signedIn, document.getElementById('rh-testbar'));
 }
@@ -197,15 +193,20 @@ function drawHome(me) {
     const only = { Agent: gb, Production: pb, 'Purchase Order': ob, 'Price List': lb, Tasks: tb, 'Photo Upload': hb, 'Business Analysis': ab, 'Customer App': ub, Sales: lsb, Accounts: acb, Parcels: pcb }[Object.keys(me.apps)[0]]; if (only) only.click(); }
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
 }
+// REAL MODE switch per app (C1 cutover): read from the server on open and every 30 s; redraw the bar only if it changed
+async function liveSync() { try { const m = await rpc('ruh_live'); if (m && typeof m === 'object') { const j = JSON.stringify(m);
+  if (j !== LS.get('ruh.live')) { LS.set('ruh.live', j); shell(); } } } catch { } }
+setInterval(() => { if (signedIn()) liveSync(); }, 30000);
 async function home() {
+  liveSync();
   const saved = JSON.parse(LS.get('ruh.me') || 'null');
   if (saved) drawHome(saved);
   try {
     const me = await rpc('ruh_me');
     if (!me) { signOut(); return showSignIn(t('e_nouser')); }
     // go-live switches: an app that changed PRACTICE <-> LIVE reloads once so every screen uses the new mode
-    rpc('ruh_app_live').then((lv) => { if (!lv || typeof lv !== 'object') return; const was = LS.get('ruh.live') || '{}', now = JSON.stringify(lv);
-      LS.set('ruh.live', now); if (was !== now && was !== '{}') location.reload(); shell(); }).catch(() => {});
+    rpc('ruh_app_live').then((lv) => { if (!lv || typeof lv !== 'object') return; const was = LS.get('ruh.master') || '{}', now = JSON.stringify(lv);
+      LS.set('ruh.master', now); if (was !== now && was !== '{}') location.reload(); shell(); }).catch(() => {});
     if (me.language && !LS.get('ruh.lang')) setLang({ Hindi: 'hi', Bengali: 'bn' }[me.language] || 'en');
     const same = saved && JSON.stringify(saved) === JSON.stringify(me);
     LS.set('ruh.me', JSON.stringify(me));
