@@ -18,21 +18,24 @@ const W = {
     save: 'Save', saveAll: 'Save all', notSure: 'Not sure', date: 'Date', type: 'Type', amount: 'Amount ₹', paidBy: 'Paid by', paidTo: 'Paid to', bill: 'Bill no.',
     note: 'Note', add: 'Add expense', pcs: 'pcs', earned: 'Earned', paid: 'Paid', adv: 'Advance', old: 'Old due', bal: 'Balance', noRate: 'rate not set',
     pay: 'Payment', debtors: 'Customers', creditors: 'Vendors', due: 'Due', bills: 'Open bills', pays: 'Payments', back: 'Back', none: 'Nothing here', days: 'days',
-    search: 'Search', test: 'TEST', dueBy: 'Due by', h1: 'Tap the box, pick the files. The app finds the report and month.',
+    search: 'Search', test: 'TEST', dueBy: 'Due by', more: 'Rates & salary', rates: 'Rates', salary: 'Salary', stage: 'Stage', design: 'Design (blank = all)', rate: 'Rate ₹',
+    staff: 'Staff', name: 'Name', monthly: 'Monthly salary ₹', month: 'Month', dPresent: 'Days present', extra: 'Extra ₹', ded: 'Deduction ₹', advCut: 'Advance cut ₹', net: 'Net', markPaid: 'Paid', addStaff: 'Add staff', h1: 'Tap the box, pick the files. The app finds the report and month.',
     h2: 'During the test, also upload the real file in the Google Accounts app.' },
   hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड',
     done: 'अपलोड हुआ', late: 'देर', wait: 'बाकी', read: 'बिज़नेस एनालिसिस ने पढ़ा', rows: 'लाइन', where: 'कहाँ मिलेगी', show: 'दिखाएँ', which: 'यह कौन सी रिपोर्ट है?',
     save: 'सेव', saveAll: 'सब सेव', notSure: 'पता नहीं', date: 'तारीख', type: 'प्रकार', amount: 'रकम ₹', paidBy: 'किसने दिया', paidTo: 'किसको', bill: 'बिल नं.',
     note: 'नोट', add: 'खर्च जोड़ें', pcs: 'पीस', earned: 'कमाई', paid: 'दिया', adv: 'एडवांस', old: 'पुराना बाकी', bal: 'बाकी', noRate: 'रेट नहीं',
     pay: 'भुगतान', debtors: 'ग्राहक', creditors: 'वेंडर', due: 'बाकी', bills: 'खुले बिल', pays: 'भुगतान', back: 'वापस', none: 'कुछ नहीं', days: 'दिन',
-    search: 'खोजें', test: 'TEST', dueBy: 'आख़िरी तारीख', h1: 'डिब्बा छुएँ, फ़ाइलें चुनें। ऐप रिपोर्ट और महीना पहचानता है।',
+    search: 'खोजें', test: 'TEST', dueBy: 'आख़िरी तारीख', more: 'रेट और वेतन', rates: 'रेट', salary: 'वेतन', stage: 'स्टेज', design: 'डिज़ाइन (खाली = सभी)', rate: 'रेट ₹',
+    staff: 'स्टाफ़', name: 'नाम', monthly: 'मासिक वेतन ₹', month: 'महीना', dPresent: 'हाज़िर दिन', extra: 'अतिरिक्त ₹', ded: 'कटौती ₹', advCut: 'एडवांस कटौती ₹', net: 'कुल', markPaid: 'दिया', addStaff: 'स्टाफ़ जोड़ें', h1: 'डिब्बा छुएँ, फ़ाइलें चुनें। ऐप रिपोर्ट और महीना पहचानता है।',
     h2: 'टेस्ट के दौरान असली फ़ाइल Google अकाउंट्स ऐप में भी डालें।' },
   bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড',
     done: 'আপলোড হয়েছে', late: 'দেরি', wait: 'বাকি', read: 'বিজনেস অ্যানালিসিস পড়েছে', rows: 'লাইন', where: 'কোথায় পাবেন', show: 'দেখান', which: 'এটা কোন রিপোর্ট?',
     save: 'সেভ', saveAll: 'সব সেভ', notSure: 'জানি না', date: 'তারিখ', type: 'ধরন', amount: 'টাকা ₹', paidBy: 'কে দিল', paidTo: 'কাকে', bill: 'বিল নং',
     note: 'নোট', add: 'খরচ যোগ', pcs: 'পিস', earned: 'আয়', paid: 'দেওয়া', adv: 'অ্যাডভান্স', old: 'পুরনো বাকি', bal: 'বাকি', noRate: 'রেট নেই',
     pay: 'পেমেন্ট', debtors: 'গ্রাহক', creditors: 'ভেন্ডর', due: 'বাকি', bills: 'খোলা বিল', pays: 'পেমেন্ট', back: 'ফিরে যান', none: 'কিছু নেই', days: 'দিন',
-    search: 'খুঁজুন', test: 'TEST', dueBy: 'শেষ তারিখ', h1: 'বাক্সে চাপুন, ফাইল বাছুন। অ্যাপ রিপোর্ট আর মাস চিনে নেয়।',
+    search: 'খুঁজুন', test: 'TEST', dueBy: 'শেষ তারিখ', more: 'রেট ও বেতন', rates: 'রেট', salary: 'বেতন', stage: 'ধাপ', design: 'ডিজাইন (খালি = সব)', rate: 'রেট ₹',
+    staff: 'স্টাফ', name: 'নাম', monthly: 'মাসিক বেতন ₹', month: 'মাস', dPresent: 'হাজির দিন', extra: 'অতিরিক্ত ₹', ded: 'কাটা ₹', advCut: 'অ্যাডভান্স কাটা ₹', net: 'মোট', markPaid: 'দেওয়া', addStaff: 'স্টাফ যোগ', h1: 'বাক্সে চাপুন, ফাইল বাছুন। অ্যাপ রিপোর্ট আর মাস চিনে নেয়।',
     h2: 'টেস্টের সময় আসল ফাইল Google অ্যাকাউন্টস অ্যাপেও দিন।' },
 };
 const L = pick(W);
@@ -104,6 +107,28 @@ export function openAccounts(root, goHome, me) {
       ${S.kpay ? `<section class="card"><h3>${esc(fmtName(S.kpay))}</h3><div class="rp-row">${['Payment', 'Advance', 'Old due'].map((x) => `<button class="chip${S.kkind === x ? ' on' : ''}" data-kk="${x}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[x]))}</button>`).join('')}</div>
         <label>${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></section>` : ''}`;
   };
+  const moreHtml = () => {
+    const m = S.more; if (!m) return '<div class="card muted">…</div>';
+    const sub = S.msub || 'rates';
+    const chips = `<div class="rp-row">${['rates', 'salary'].map((k) => `<button class="chip${sub === k ? ' on' : ''}" data-msub="${k}">${esc(L(k))}</button>`).join('')}</div>`;
+    if (sub === 'rates') return `${chips}<section class="card"><h3>${esc(L('rates'))}</h3>
+      <label>${esc(L('stage'))}<select id="rs">${m.stages.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>
+      <div class="frow"><label>${esc(L('design'))}<input id="rd" inputmode="numeric" maxlength="10"></label><label>${esc(L('rate'))}<input id="rr" type="number" inputmode="decimal" min="0"></label></div>
+      <button class="btn-main big" data-rsave>${esc(L('save'))}</button></section>
+      ${m.rates.map((r) => listCard({ title: `<b>${esc(r.stage)}</b> · ${esc(r.design || 'All')}`, status: r.test ? statusChip(L('test'), 'amber') : '', sub: M(r.rate) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
+    const month = S.month || D().period;
+    return `${chips}<label>${esc(L('month'))}<input id="sm" type="month" value="${esc(month)}"></label>
+      ${m.staff.map((st) => { const row = m.salary.find((x) => x.staff === st.id && x.month === month);
+        return listCard({ title: `<b>${esc(fmtName(st.name))}</b>`, status: (st.test ? statusChip(L('test'), 'amber') : '') + (row && row.paid ? statusChip(L('markPaid'), 'green') : ''),
+          sub: dots(M(st.salary), row ? `${esc(L('net'))} <b>${M(row.net)}</b>` : ''),
+          extra: `<div class="frow"><input data-sd="${esc(st.id)}" type="number" inputmode="numeric" min="0" max="31" placeholder="${esc(L('dPresent'))}" value="${row ? row.days : ''}">
+            <input data-se="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('extra'))}" value="${row && row.extra ? row.extra : ''}">
+            <input data-sx="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('ded'))}" value="${row && row.ded ? row.ded : ''}">
+            <input data-sa="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('advCut'))}" value="${row && row.adv ? row.adv : ''}"></div>
+            <div class="rp-row"><button class="btn-main" data-ssave="${esc(st.id)}" data-sn="${esc(st.name)}">${esc(L('save'))}</button>${row && !row.paid ? `<button data-spaid="${esc(row.id)}">${esc(L('markPaid'))}</button>` : ''}</div>` }); }).join('')}
+      <section class="card"><h3>${esc(L('addStaff'))}</h3><div class="frow"><input id="tn" placeholder="${esc(L('name'))}" maxlength="60"><input id="ts" type="number" inputmode="numeric" placeholder="${esc(L('monthly'))}"></div>
+        <button data-tadd>${esc(L('addStaff'))}</button></section>`;
+  };
   const ledHtml = () => {
     if (S.party) { const p = S.pdata;
       return `<button data-back>← ${esc(L('back'))}</button><h3>${esc(fmtName(S.party.p))}</h3>${!p ? '<div class="card muted">…</div>' : `<section class="card"><h3>${esc(L('bills'))}</h3>${p.bills.map((b) =>
@@ -119,9 +144,9 @@ export function openAccounts(root, goHome, me) {
     const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager'].includes(d.me.level);
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
-        { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null].filter(Boolean), S.tab) +
+        { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'rupee' } : null].filter(Boolean), S.tab) +
       `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>'
-        : S.tab === 'exp' ? expHtml() : S.tab === 'kar' ? karHtml() : S.tab === 'led' ? ledHtml() : checkHtml()}</main>`;
+        : S.tab === 'exp' ? expHtml() : S.tab === 'kar' ? karHtml() : S.tab === 'led' ? ledHtml() : S.tab === 'more' ? moreHtml() : checkHtml()}</main>`;
     setTitle('Accounts', S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { f(e.currentTarget, e); });
@@ -130,6 +155,7 @@ export function openAccounts(root, goHome, me) {
     on('#ach', () => goHome());
     on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.party = null; draw();
       if (S.tab === 'kar') { try { S.kar = await rpc('ruh_acc_karigar'); } catch { } draw(); }
+      if (S.tab === 'more') { try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); }
       if (S.tab === 'led' && !S.led) { try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); } });
     on('.stats [data-go="late"]', () => { S.late = !S.late; draw(); });
     const af = root.querySelector('#af');
@@ -144,6 +170,14 @@ export function openAccounts(root, goHome, me) {
     on('[data-kk]', (b) => { S.kkind = b.dataset.kk; root.querySelectorAll('[data-kk]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-ksave]', async (b) => { const r = await save('ruh_acc_save', { p: { kind: 'karigar_pay', karigar: S.kpay, kind2: S.kkind, amount: val('ka') } }, b);
       if (r && r.ok) { toast(r.msg); S.kpay = ''; try { S.kar = await rpc('ruh_acc_karigar'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); });
+    const moreSave = async (p, b) => { const r = await save('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
+    on('[data-msub]', (b) => { S.msub = b.dataset.msub; draw(); });
+    on('[data-rsave]', (b) => moreSave({ kind: 'rate', stage: val('rs'), design: val('rd'), rate: val('rr') }, b));
+    on('[data-tadd]', (b) => moreSave({ kind: 'staff', name: val('tn'), salary: val('ts') }, b));
+    on('[data-ssave]', (b) => { const id = b.dataset.ssave; const g = (a) => (root.querySelector(`[data-${a}="${id}"]`) || {}).value || '';
+      moreSave({ kind: 'salary', month: S.month || D().period, staff: id, name: b.dataset.sn, days: g('sd'), extra: g('se'), ded: g('sx'), adv: g('sa') }, b); });
+    on('[data-spaid]', (b) => moreSave({ kind: 'paid', id: b.dataset.spaid }, b));
+    const sm = root.querySelector('#sm'); if (sm) sm.onchange = () => { S.month = sm.value; draw(); };
     on('[data-side]', async (b) => { S.side = b.dataset.side; S.led = null; draw(); try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); });
     on('[data-pk]', async (b) => { S.party = (S.led.rows || []).find((r) => r.key === b.dataset.pk); S.pdata = null; draw(); try { S.pdata = await rpc('ruh_acc_party', { p_side: S.side, p_key: S.party.key }); } catch { } draw(); });
     on('[data-back]', () => { S.party = null; draw(); });
