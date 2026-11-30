@@ -1,0 +1,115 @@
+// Production — Jobs tab (rulebook b "Jobs"): every job card (lot) with search, filter chips, sort and problem chips;
+// one job card opens: colours with lot size (PO lot + reason), each stage per colour / part (given · received · with karigars · to give),
+// red flags, every entry (history, cancel for the Super Admin), close / reopen, print / PDF with the Ruh logo.
+// Job cards are read only: they are made and changed by slips (Give / Receive). Every number comes from the live engine.
+import { pick } from '../../shared/words.js';
+import { fmtDay, fmtNum, fmtQty, fmtName, unitText } from '../../shared/format.js';
+import { statusChip, dots, listCard } from '../../shared/clean.js';
+import { printPaper } from '../../shared/ui.js';
+
+const W = {
+  en: { jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
+    lot: 'lot', ready: 'ready', withK: 'with karigars', stage: 'Stage', given: 'Given', back: 'Received', out: 'With karigars', toGive: 'To give', poLot: 'PO lot', none: 'No job cards.',
+    print: 'Print / PDF', readOnly: 'Read only. Use Give / Receive.', flags: 'Red flags', st: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },
+    fl: { excess: 'Excess', short: 'Short', reject: 'Reject', extra: 'Extra', hold: 'On hold', stock: 'Stock short' }, days: 'days late', job: 'Job card', design: 'Design', date: 'Date', karigars: 'Karigars', noSlips: 'No slips today.' },
+  hi: { jobs: 'जॉब', running: 'चालू', done: 'पूरे', closed: 'बंद', problems: 'खराबी', all: 'सब', newest: 'नए पहले', oldest: 'पुराने पहले', pend: 'सबसे ज़्यादा बाकी', late: 'सबसे ज़्यादा देर',
+    lot: 'लॉट', ready: 'तैयार', withK: 'कारीगरों के पास', stage: 'स्टेज', given: 'दिया', back: 'प्राप्त', out: 'कारीगरों के पास', toGive: 'देना है', poLot: 'PO लॉट', none: 'कोई जॉब कार्ड नहीं।',
+    print: 'प्रिंट / PDF', readOnly: 'सिर्फ़ देखें। देना / प्राप्त करें से भरें।', flags: 'लाल निशान', st: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },
+    fl: { excess: 'ज़्यादा', short: 'कम', reject: 'रिजेक्ट', extra: 'एक्स्ट्रा', hold: 'रोके गए', stock: 'स्टॉक कम' }, days: 'दिन देर', job: 'जॉब कार्ड', design: 'डिज़ाइन', date: 'तारीख', karigars: 'कारीगर', noSlips: 'आज कोई स्लिप नहीं।' },
+  bn: { jobs: 'জব', running: 'চলছে', done: 'শেষ', closed: 'বন্ধ', problems: 'সমস্যা', all: 'সব', newest: 'নতুন আগে', oldest: 'পুরোনো আগে', pend: 'সবচেয়ে বেশি বাকি', late: 'সবচেয়ে বেশি দেরি',
+    lot: 'লট', ready: 'তৈরি', withK: 'কারিগরদের কাছে', stage: 'স্টেজ', given: 'দেওয়া', back: 'গ্রহণ', out: 'কারিগরদের কাছে', toGive: 'দিতে হবে', poLot: 'PO লট', none: 'কোনো জব কার্ড নেই।',
+    print: 'প্রিন্ট / PDF', readOnly: 'শুধু দেখা। দেওয়া / গ্রহণ দিয়ে লিখুন।', flags: 'লাল চিহ্ন', st: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },
+    fl: { excess: 'বেশি', short: 'কম', reject: 'বাতিল', extra: 'এক্সট্রা', hold: 'আটকে', stock: 'স্টক কম' }, days: 'দিন দেরি', job: 'জব কার্ড', design: 'ডিজাইন', date: 'তারিখ', karigars: 'কারিগর', noSlips: 'আজ কোনো স্লিপ নেই।' },
+};
+const L = pick(W);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const r3 = (v) => Math.round(v * 1000) / 1000;
+const PROB = ['excess', 'short', 'reject', 'extra', 'hold', 'stock'];
+const RUN = ['Open', 'In Progress'], SHUT = ['Force Closed', 'Cancelled'];
+
+/** numbers of one job card from the engine result (worked out once per data version by the caller's memo) */
+export function jobSummary(b) {
+  const U = b.res.units, out = {}, give = {};
+  let late = b.res.late || 0;
+  (b.res.order || []).forEach((k) => { const u = U[k]; if (u.closed) return;
+    const unit = u.lid ? (u.uom || 'PCS') : 'PCS';
+    if (u.pend > 0) out[unit] = r3((out[unit] || 0) + u.pend);
+    if (u.toIssue > 0) give[unit] = r3((give[unit] || 0) + u.toIssue); });
+  const lot = b.cols.reduce((a, c) => a + (c.lot || 0), 0), ready = b.cols.reduce((a, c) => a + ((b.res.cols[c.id] || {}).ready || 0), 0);
+  const fl = {}; (b.res.flags || []).forEach((f) => { if (PROB.includes(f.t)) fl[f.t] = (fl[f.t] || 0) + (Number(f.q) || 0); });
+  const pend = Object.values(out).reduce((a, v) => a + v, 0);
+  return { no: b.job.no, design: b.job.design, date: b.job.date, status: b.res.status, lot, ready: r3(ready), out, give, pend, late, fl };
+}
+
+const tone = (s) => (s === 'Completed' ? 'green' : SHUT.includes(s) ? '' : 'amber');
+const qtys = (o) => Object.keys(o).map((u) => fmtQty(o[u], u)).join(' · ');
+
+/** the list (filter: run | done | shut | prob | all; sort: new | old | pend | late) */
+export function jobsHtml(list, f, photo) {
+  const st = L('st'), fl = L('fl');
+  const q = (f.q || '').trim().toLowerCase();
+  const base = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q));
+  const count = (k) => base.filter((j) => k === 'run' ? RUN.includes(j.status) : k === 'done' ? j.status === 'Completed' : k === 'shut' ? SHUT.includes(j.status) : k === 'prob' ? Object.keys(j.fl).length : true).length;
+  const fk = f.filter || 'run';
+  const rows = base.filter((j) => fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
+  const so = f.sort || 'new';
+  rows.sort((a, c) => so === 'old' ? String(a.date).localeCompare(String(c.date)) || String(a.no).localeCompare(String(c.no))
+    : so === 'pend' ? c.pend - a.pend : so === 'late' ? c.late - a.late
+    : String(c.date).localeCompare(String(a.date)) || String(c.no).localeCompare(String(a.no)));
+  const chip = (k, label) => `<button class="chip ${fk === k ? 'on' : ''}" data-jf="${k}">${esc(label)} · ${fmtNum(count(k))}</button>`;
+  const head = `<div class="bar" style="flex-wrap:wrap">${chip('run', L('running'))}${chip('prob', L('problems'))}${chip('done', L('done'))}${chip('shut', L('closed'))}${chip('all', L('all'))}
+    <select id="jso" style="width:auto;margin-left:auto">${[['new', L('newest')], ['old', L('oldest')], ['pend', L('pend')], ['late', L('late')]].map(([v, t]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+  if (!rows.length) return head + `<p>${L('none')}</p>`;
+  return head + rows.slice(0, f.more || 60).map((j) => listCard({
+    attr: ` data-jo="${esc(j.no)}"`,
+    title: `${photo(j.design)}<button class="jz lc-t" data-j="${esc(j.no)}"><b>${esc(String(j.no).split('/').pop())}</b> · ${esc(j.design)}</button>`,
+    status: statusChip(st[j.status] || j.status, tone(j.status)) + (j.late ? statusChip(`${j.late} ${L('days')}`, 'red') : ''),
+    sub: dots(fmtDay(j.date), `${L('lot')} ${fmtNum(j.lot)}`, j.ready ? `${fmtNum(j.ready)} ${L('ready')}` : '', Object.keys(j.out).length ? `${qtys(j.out)} ${L('withK')}` : '',
+      Object.keys(j.fl).map((k) => `<b style="color:var(--red)">${esc(fl[k])} ${fmtNum(j.fl[k])}</b>`).join(' · ')),
+    extra: f.open === j.no ? `<div class="jv">${f.view(j.no)}</div>` : '' })).join('')
+    + (rows.length > (f.more || 60) ? `<button id="jmore" class="big" style="width:100%">+ ${fmtNum(rows.length - (f.more || 60))}</button>` : '');
+}
+
+/** one job card: colours, stage table, flags (the caller adds entries + close / reopen) */
+export function jobCardHtml(b) {
+  const U = b.res.units, col = {}, part = {};
+  b.cols.forEach((c) => { col[c.id] = c; }); b.lines.forEach((l) => { part[l.id] = l; });
+  const kg = {}; b.moves.forEach((m) => { if (m.k && m.qty > 0) kg[fmtName(m.k)] = 1; });
+  const colours = b.cols.map((c) => { const r = b.res.cols[c.id] || {};
+    return `<div>${esc(fmtName(c.name))} · ${L('lot')} <b>${fmtNum(c.lot)}</b>${c.poLot && c.poLot !== c.lot ? ` <small class="muted">(${L('poLot')} ${fmtNum(c.poLot)})</small>` : ''}${r.ready ? ` · <b>${fmtNum(r.ready)}</b> ${L('ready')}` : ''}${c.status && c.status !== 'Open' ? ' · ' + esc(c.status) : ''}</div>`; }).join('');
+  const rows = (b.res.order || []).map((k) => U[k]).filter((u) => u && (u.I || u.G || u.toIssue || u.pend)).map((u) => {
+    const unit = unitText(u.lid ? (u.uom || 'PCS') : 'PCS');
+    return `<tr${u.closed ? ' style="opacity:.6"' : ''}><td>${esc(fmtName(u.stage))}</td><td>${esc(fmtName((col[u.cid] || {}).name))}${u.lid ? ' · ' + esc(fmtName((part[u.lid] || {}).part)) : ''}</td>
+      <td class="n">${u.I ? fmtNum(u.I) : '–'}</td><td class="n">${u.G ? fmtNum(u.G) : '–'}</td><td class="n">${u.pend ? `<b>${fmtNum(u.pend)}</b>` : '–'}</td><td class="n">${u.toIssue ? `${fmtNum(u.toIssue)} <small>${esc(unit)}</small>` : '–'}</td></tr>`; }).join('');
+  const flags = (b.res.flags || []).filter((f) => PROB.includes(f.t) || f.t === 'closed');
+  return `<div class="jcard" data-jc="${esc(b.job.no)}" style="display:grid;gap:8px;border-top:1px solid var(--sand);padding-top:8px">
+    <small class="muted">${dots(`${L('job')} ${esc(b.job.no)}`, fmtDay(b.job.date), Object.keys(kg).length ? `${L('karigars')}: ${esc(Object.keys(kg).join(', '))}` : '')}</small>
+    ${colours}
+    ${rows ? `<div style="overflow-x:auto"><table><tr><th>${L('stage')}</th><th></th><th class="n">${L('given')}</th><th class="n">${L('back')}</th><th class="n">${L('out')}</th><th class="n">${L('toGive')}</th></tr>${rows}</table></div>` : ''}
+    ${flags.length ? `<div style="background:#FDECEC;border-radius:8px;padding:8px"><b>${L('flags')}</b>${flags.map((f) => `<div><small>${esc(f.msg)}</small></div>`).join('')}</div>` : ''}
+    <small class="muted">${L('readOnly')}</small>
+    <button class="big noprint" data-jp="${esc(b.job.no)}">${L('print')}</button></div>`;
+}
+
+/** print / PDF of one job card (shared paper: Ruh logo on top) */
+export function printJob(b) {
+  printPaper(`${L('job')} ${b.job.no}`, `<p>${L('design')} <b>${esc(b.job.design)}</b> · ${L('date')} ${esc(fmtDay(b.job.date))} · ${esc((L('st'))[b.res.status] || b.res.status)}</p>` + jobCardHtml(b).replace(/<button[^>]*data-jp[^>]*>.*?<\/button>/, ''));
+}
+
+/** Today's slips (rulebook: Manager+, evening check): every ISS / RCV of the day, one card per slip number, never a rate.
+ *  A wrong line is fixed through its job card (Cancel → request to the Super Admin). */
+export function todayHtml(bundles, day) {
+  const by = {};
+  bundles.forEach((b) => { const col = {}, part = {}; b.cols.forEach((c) => { col[c.id] = c.name; }); b.lines.forEach((l) => { part[l.id] = l; });
+    b.moves.filter((m) => m.date === day && m.q0 > 0).forEach((m) => {
+      const k = m.doc || m.id, g = (by[k] = by[k] || { doc: k, type: m.type, stage: m.stage, k: m.k, slip: [m.stype, m.slip].filter(Boolean).join(' '), lines: [] });
+      g.lines.push({ job: b.job.no, design: b.job.design, colour: col[m.cid] || '', part: m.lid ? (part[m.lid] || {}).part || '' : '', qty: m.qty, uom: m.lid ? (part[m.lid] || {}).uom || 'PCS' : 'PCS', cancelled: m.status === 'Cancelled' }); }); });
+  const list = Object.values(by).sort((a, c) => String(c.doc).localeCompare(String(a.doc)));
+  if (!list.length) return `<p>${L('noSlips')}</p>`;
+  return list.map((g) => listCard({
+    title: `<span class="lc-t"><b>${esc(g.doc)}</b> · ${esc(g.type === 'R' ? L('back') : L('given'))}</span>`,
+    sub: dots(esc(fmtName(g.stage)), esc(fmtName(g.k)), esc(g.slip)),
+    extra: g.lines.map((l) => `<div style="border-top:1px solid var(--sand);padding:6px 0;${l.cancelled ? 'opacity:.55;text-decoration:line-through' : ''}">
+      <button class="jz" data-j="${esc(l.job)}" data-go="job" style="all:unset;cursor:pointer"><b>${esc(String(l.job).split('/').pop())}</b> · ${esc(l.design)}</button>
+      · ${esc(fmtName(l.colour))}${l.part ? ' · ' + esc(fmtName(l.part)) : ''} · <b>${esc(fmtQty(l.qty, l.uom))}</b></div>`).join('') })).join('');
+}

@@ -75,6 +75,7 @@ export function computeAll(d, today) {
   });
 }
 
+export const LATE_DAYS = 12;
 /** Due list: every karigar who still has goods, per job / colour / part / stage, oldest give first. */
 export function dueList(bundles, today) {
   const out = [];
@@ -87,13 +88,14 @@ export function dueList(bundles, today) {
       Object.keys(u.K).forEach((k) => {
         const kb = u.K[k], pend = r3(Math.max(0, kb.P)); if (!(pend > 0)) return;
         const gives = b.moves.filter((m) => m.type === 'I' && m.stage === u.stage && m.cid === u.cid && (m.lid || '') === (u.lid || '') && lc(m.k).replace(/\s+/g, ' ') === lc(k).replace(/\s+/g, ' ') && m.qty > 0);
-        const first = gives.map((m) => m.date).filter(Boolean).sort()[0] || '';
+        const ds = gives.map((m) => m.date).filter(Boolean).sort(), first = ds[0] || '', lastGive = ds[ds.length - 1] || '';
         const dueBack = gives.map((m) => m.dueBack).filter(Boolean).sort().pop() || '';
         out.push({ job: b.job.no, design: b.job.design, stage: u.stage, karigar: k, colour: colName[u.cid] || '', cid: u.cid, lid: u.lid,
           part: u.lid ? (part[u.lid] || {}).part || '' : '', uom: u.lid ? u.uom : (u.stage === b.res.assemble ? 'SETS' : 'PCS'),
           pending: pend, given: kb.I, back: kb.R, since: first, dueBack,
           days: first && today ? Math.round((Date.parse(today) - Date.parse(first)) / 86400000) : 0,
-          late: !!(dueBack && today && dueBack < today) });
+          // rulebook c: late = more than 12 days since the last give and something still with the karigar
+          late: !!(lastGive && today && (Date.parse(today) - Date.parse(lastGive)) / 86400000 > LATE_DAYS) });
       });
     });
   });

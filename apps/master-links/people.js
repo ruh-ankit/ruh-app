@@ -1,0 +1,166 @@
+// Ruh home — People (Rulebook – Master Links b/c). Everyone: My role, Team, People (read-only, server filters who you see).
+// Super Admin: the person editor (name, level, departments, heads, ticks, language, email, note, app levels), Add, Reset password,
+// Ask for own password, Switch off / on, Archive / Restore. Parallel run: every change is a TEST copy on the server
+// (masterlinks.test_*); the Google Master Links stays the real one. Passwords and PINs are never shown — only Reset.
+import { rpc } from '../../shared/auth.js';
+import { pick, lang } from '../../shared/words.js';
+import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
+import { save } from '../../shared/save.js';
+import { toast, sure } from '../../shared/ui.js';
+import { viewReal } from '../../shared/config.js';
+import { fmtName, fmtDate } from '../../shared/format.js';
+import { esc } from '../../shared/core.js';
+
+const W = {
+  en: { people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
+    Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
+    edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
+    ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', own: 'Ask for own password',
+    swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
+    sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
+    showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
+  hi: { people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
+    Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
+    edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
+    ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', own: 'खुद पासवर्ड बनवाएँ',
+    swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
+    sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
+    showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
+  bn: { people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
+    Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
+    edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
+    ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
+    swOff: 'বন্ধ করুন', swOn: 'চালু করুন', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', saved: 'সেভ · টেস্ট', test: 'টেস্ট', last: 'শেষ লগইন',
+    sureReset: 'পাসওয়ার্ড রিসেট করবেন?', sureOwn: 'পরের বার নিজে পাসওয়ার্ড বানাতে বলবেন?', sureOff: 'এই লোককে বন্ধ করবেন?', sureArch: 'এই লোককে আর্কাইভ করবেন?',
+    showArch: 'আর্কাইভ', howPeople: 'বদল টেস্ট কপি। আসল Google অ্যাপই।', noneLvl: '—' },
+};
+export const L = pick(W);
+const LANGS = ['English', 'Hindi', 'Bengali'];
+const APP_LEVELS = ['None', 'Super Admin', 'Owner', 'General Manager', 'Department Head', 'Staff', 'Viewer'];
+const P = { who: 'role', q: '', arch: false, edit: null, d: null };
+
+/** a person as shown: the TEST copy over the real row ("Real only" view = the real row) */
+export function shown(p) {
+  if (!p.test || viewReal()) return { ...p, isTest: false };
+  const t = p.test;
+  return { ...p, n: t.name ?? p.n, level: t.level ?? p.level, dept: t.dept !== undefined ? t.dept : p.dept, more: t.more ?? p.more, heads: t.heads ?? p.heads,
+    ticks: t.ticks ?? p.ticks, lang: t.lang ?? p.lang, email: t.email !== undefined ? t.email : p.email, note: t.note !== undefined ? t.note : p.note,
+    apps: t.apps ?? p.apps, active: t.active ?? p.active, archived: t.archived ?? p.archived, isTest: true };
+}
+/** the people list for the Super Admin: search on name / username / department; archived only when asked */
+export function peopleList(list, q = '', arch = false) {
+  const k = q.trim().toLowerCase();
+  return list.map(shown).filter((p) => (arch ? p.archived : !p.archived) && (!p.new || !viewReal())
+    && (!k || `${p.n || ''} ${p.u} ${p.dept || ''} ${p.level || ''}`.toLowerCase().includes(k)));
+}
+const tickName = (d, id) => { const t = (d.ticks || []).find((x) => x.id === id); return (t && ((lang() === 'hi' && t.hi) || (lang() === 'bn' && t.bn) || t.en)) || id; };
+const itemText = (r) => (lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item;
+
+// ---------- read-only views (everyone) ----------
+function readPeople(m) {
+  return `${howTo(esc(L('changeIn')))}<div class="list">${m.people.map((p) => listCard({ title: `<b>${esc(fmtName(p.n))}</b>`,
+    status: (p.active ? '' : statusChip(L('off'), 'red')) + statusChip(p.level || ''),
+    sub: esc(dots(p.dept || '', p.job || '', p.heads.length ? `${L('heads')}: ${p.heads.join(', ')}` : '')),
+    extra: p.apps ? `<div class="lc-2 muted">${esc(Object.entries(p.apps).map(([a, l]) => `${a}: ${l}`).join(' · '))}</div>` : '' })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+}
+function teamView(m) {
+  const by = {}; m.positions.forEach((x) => (by[x.dept || '—'] = by[x.dept || '—'] || []).push(x));
+  return Object.keys(by).sort().map((k) => `<section class="card"><h3>${esc(k)}</h3>${by[k].map((x) =>
+    `<div class="ag-todo"><b>${esc(x.title)}</b> · ${esc(dots(x.person ? fmtName(x.person) : '—', x.level || '', x.reports_to ? `${L('reports')} ${x.reports_to}` : ''))}</div>`).join('')}</section>`).join('')
+    + `<section class="card"><h3>${L('dept')}</h3>${m.departments.map((d) => `<div class="ag-todo"><b>${esc(d.name)}</b>${d.apps ? ' · ' + esc(String(d.apps)) : ''}</div>`).join('')}</section>`;
+}
+function roleView(m) {
+  const by = {}; m.role.forEach((r) => (by[r.kind || 'SOP'] = by[r.kind || 'SOP'] || []).push(r));
+  return Object.keys(by).map((k) => `<section class="card"><h3>${esc(L(k) || k)}</h3>${by[k].map((r) =>
+    `<div class="ag-todo">${esc(itemText(r))}<div class="muted">${esc(dots(r.dept || '', r.staff ? fmtName(r.staff) : '', r.when || '', r.target ? `${L('target')} ${r.target}` : ''))}</div></div>`).join('')}</section>`).join('')
+    || `<p class="muted">${L('none')}</p>`;
+}
+
+// ---------- Super Admin: list + editor ----------
+function superList(d) {
+  const list = peopleList(d.people, P.q, P.arch);
+  return `<div class="row2"><input id="pq" type="search" placeholder="${L('search')}" value="${esc(P.q)}"><button class="btn-main" data-padd>+ ${L('add')}</button></div>
+    <div class="chips"><button class="chip${P.arch ? ' on' : ''}" data-parch>${L('showArch')}</button></div>
+    ${howTo(esc(L('howPeople')))}
+    <div class="list" data-plist>${list.map((p) => listCard({ title: `<b>${esc(fmtName(p.n || p.u))}</b>`,
+      status: (p.isTest ? statusChip(L('test'), 'amber') : '') + (p.active ? '' : statusChip(L('off'), 'red')) + (p.archived ? statusChip(L('arch'), 'red') : '') + statusChip(p.level || ''),
+      main: `<button class="btn-main" data-pedit="${esc(p.u)}">${L('edit')}</button>`,
+      menu: menu('pp:' + p.u, [{ label: L('reset'), attr: `data-pact="reset" data-u="${esc(p.u)}"` }, { label: L('own'), attr: `data-pact="own" data-u="${esc(p.u)}"` },
+        p.active ? { label: L('swOff'), attr: `data-pact="off" data-u="${esc(p.u)}"`, bad: true } : { label: L('swOn'), attr: `data-pact="on" data-u="${esc(p.u)}"` },
+        p.archived ? { label: L('restore'), attr: `data-pact="restore" data-u="${esc(p.u)}"` } : { label: L('archive'), attr: `data-pact="archive" data-u="${esc(p.u)}"`, bad: true }]),
+      sub: esc(dots(p.u, p.dept || '', p.last ? `${L('last')} ${fmtDate(p.last)}` : '', p.note || '')) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+}
+const chipSet = (name, all, on, label = (x) => x) => `<div class="chips" data-set="${name}">${all.map((x) =>
+  `<button type="button" class="chip${on.includes(x) ? ' on' : ''}" data-v="${esc(x)}" aria-pressed="${on.includes(x)}">${esc(label(x))}</button>`).join('')}</div>`;
+const opt = (list, cur, blank) => (blank ? `<option value="">—</option>` : '') + list.map((x) => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('');
+const field = (label, html) => `<label style="display:grid;gap:4px"><span class="label">${esc(label)}</span>${html}</label>`;
+function editor(d) {
+  const p = P.edit === '+' ? { u: '', n: '', level: 'Staff', dept: '', more: [], heads: [], ticks: [], lang: 'English', email: '', note: '', apps: {}, new: true }
+    : shown(d.people.find((x) => x.u === P.edit) || {});
+  const apps = [...new Set([...(d.apps || []), ...Object.keys(p.apps || {})])].sort();
+  return `<section class="card" data-ped style="display:grid;gap:12px">
+    <div class="row2"><button data-pback>← ${L('back')}</button><b style="align-self:center">${esc(p.new ? L('add') : fmtName(p.n || p.u))}</b></div>
+    ${field(L('name'), `<input name="name" value="${esc(p.n || '')}" autocomplete="off">`)}
+    ${field(L('user'), `<input name="u" value="${esc(p.u)}" autocomplete="off" ${p.new ? '' : 'readonly'}>`)}
+    ${field(L('level'), `<select name="level">${opt(d.levels || [], p.level)}</select>`)}
+    ${field(L('dept'), `<select name="dept">${opt(d.depts || [], p.dept, true)}</select>`)}
+    ${field(L('more'), chipSet('more', d.depts || [], p.more || []))}
+    ${field(L('heads'), chipSet('heads', d.depts || [], p.heads || []))}
+    ${field(L('ticks'), chipSet('ticks', (d.ticks || []).map((t) => t.id), p.ticks || [], (id) => tickName(d, id)))}
+    ${field(L('lang'), `<select name="lang">${opt(LANGS, p.lang || 'English')}</select>`)}
+    ${field(L('email'), `<input name="email" type="email" value="${esc(p.email || '')}" autocomplete="off">`)}
+    ${field(L('note'), `<input name="note" value="${esc(p.note || '')}" autocomplete="off">`)}
+    <div style="display:grid;gap:6px"><span class="label">${L('apps')}</span>${apps.map((a) =>
+      `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-app="${esc(a)}">${opt(APP_LEVELS, (p.apps || {})[a] || 'None')}</select></div>`).join('')}</div>
+    <button class="btn-main big" data-psave>${L('save')}</button></section>`;
+}
+function readForm(root, isNew) {
+  const f = root.querySelector('[data-ped]'); const v = (n) => f.querySelector(`[name="${n}"]`).value;
+  const set = (n) => [...f.querySelectorAll(`[data-set="${n}"] .chip.on`)].map((b) => b.dataset.v);
+  const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { if (s.value !== 'None') apps[s.dataset.app] = s.value; });
+  return { u: v('u').trim(), name: v('name'), level: v('level'), dept: v('dept'), more: set('more'), heads: set('heads'), ticks: set('ticks'),
+    lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew };
+}
+
+/** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */
+export function peopleView(m, isSuper) {
+  if (isSuper && P.d && P.edit) return editor(P.d);
+  const tabs = [['role', L('role')], ['people', L('people')], ['team', L('team')]];
+  const chips = `<div class="chips">${tabs.map(([k, n]) => `<button class="chip${P.who === k ? ' on' : ''}" data-who="${k}">${esc(n)}</button>`).join('')}</div>`;
+  if (P.who === 'people' && isSuper) return chips + (P.d ? superList(P.d) : `<p class="muted">${L('loading')}</p>`);
+  if (!m) return chips + `<p class="muted">${L('loading')}</p>`;
+  return chips + { role: roleView, people: readPeople, team: teamView }[P.who](m);
+}
+export async function loadPeople() { P.d = await rpc('ruh_ml_people'); return P.d; }
+
+/** wires the People tab after it is drawn */
+export function wirePeople(root, isSuper, redraw) {
+  root.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { P.who = b.dataset.who; redraw();
+    if (P.who === 'people' && isSuper && !P.d) loadPeople().then(redraw).catch(() => {}); });
+  if (!isSuper) return;
+  const q = root.querySelector('#pq');
+  if (q) q.oninput = () => { P.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = superList(P.d); root.querySelector('[data-plist]').replaceWith(tmp.querySelector('[data-plist]')); };
+  const ar = root.querySelector('[data-parch]'); if (ar) ar.onclick = () => { P.arch = !P.arch; redraw(); };
+  const ad = root.querySelector('[data-padd]'); if (ad) ad.onclick = () => { P.edit = '+'; redraw(); scrollTo(0, 0); };
+  root.querySelectorAll('[data-pedit]').forEach((b) => b.onclick = () => { P.edit = b.dataset.pedit; redraw(); scrollTo(0, 0); });
+  const bk = root.querySelector('[data-pback]'); if (bk) bk.onclick = () => { P.edit = null; redraw(); };
+  root.querySelectorAll('[data-set] .chip').forEach((b) => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });
+  const sv = root.querySelector('[data-psave]');
+  if (sv) sv.onclick = async () => {
+    try {
+      const r = await save('ruh_ml_person_save', { p: readForm(root, P.edit === '+') }, sv);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(L('saved')); P.edit = null; await loadPeople(); redraw();
+    } catch (e) { toast(String(e.message || e), true); }
+  };
+  root.querySelectorAll('[data-pact]').forEach((b) => b.onclick = async () => {
+    const act = b.dataset.pact, ask = { reset: 'sureReset', own: 'sureOwn', off: 'sureOff', archive: 'sureArch' }[act];
+    if (ask && !(await sure(L(ask)))) return;
+    try {
+      const r = await save('ruh_ml_person_act', { p_u: b.dataset.u, p_act: act });
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(L('saved')); await loadPeople(); redraw();
+    } catch (e) { toast(String(e.message || e), true); }
+  });
+}
+export const peopleBusy = () => !!P.edit;
