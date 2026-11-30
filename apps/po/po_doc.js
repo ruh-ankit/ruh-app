@@ -12,7 +12,7 @@ export const PO_TERMS = [
 let PHOTOS = {};
 /** photos taken in the server app ({ "5031": url, "5031|RED": url }); used when a PO line has no photo of its own */
 export function setPhotos(m) { PHOTOS = m || {}; }
-const photoFor = (l) => l.img || PHOTOS[String(l.design).toUpperCase() + '|' + String(l.colour).toUpperCase()] || PHOTOS[String(l.design).toUpperCase()] || '';
+export const photoFor = (l) => l.img || PHOTOS[String(l.design).toUpperCase() + '|' + String(l.colour).toUpperCase()] || PHOTOS[String(l.design).toUpperCase()] || '';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dmy = (d) => { if (!d) return '-'; const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return String(d).slice(8, 10) + '-' + m[Number(String(d).slice(5, 7)) - 1] + '-' + String(d).slice(0, 4); };

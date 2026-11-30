@@ -4,9 +4,9 @@
 // "view_stock" — the server leaves them out, not the screen. Price history of one design is asked for when its card opens.
 // Tabs: Price list (search, category chips, photo cards) · Stock (designs with stock, sizes in Ruh order 38=M … 50=5XL).
 // Archived designs show only when a search finds them ("Found in other lists", live getDashboard). Adding / editing comes later.
-import { rpc } from '../auth.js';
-import { lang } from '../i18n/index.js';
-import { setTitle } from '../title.js';
+import { rpc } from '../../shared/auth.js';
+import { lang, pick } from '../../shared/words.js';
+import { setTitle } from '../../shared/title.js';
 
 const W = {
   en: { title: 'Price List', list: 'Price list', stock: 'Stock', search: 'Search design no., name, category', all: 'All', home: 'Home', back: 'Back',
@@ -25,7 +25,7 @@ const W = {
     noStock: 'নতুন ফাইলে স্টক নেই', found: 'অন্য লিস্টে পাওয়া গেছে (পুরনো)', archived: 'পুরনো', fabric: 'কাপড়', notes: 'নোট',
     asOn: 'স্টকের তারিখ', designs: 'ডিজাইন', more: 'আরও – খুঁজতে লিখুন', total: 'মোট', colour: 'রং', photo: 'ছবি খুলুন' },
 };
-const L = (k) => (W[lang()] || W.en)[k] || W.en[k];
+const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 const rs = (n) => '₹' + Number(n).toLocaleString('en-IN');

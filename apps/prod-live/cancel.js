@@ -2,8 +2,8 @@
 // Design tab → open a lot → its entries, each with "Cancel". The Super Admin's cancel is done at once; anyone else's goes to the
 // Super Admin as a request (shown in the Quality tab under "Requests"). People type only a number (blank = all); the reason is picked.
 // The server (Edge Function production, do=cancel / do=decide) runs the live code again; in the pilot it writes only TEST rows.
-import { fn } from '../auth.js';
-import { lang } from '../i18n/index.js';
+import { fn } from '../../shared/auth.js';
+import { lang, pick } from '../../shared/words.js';
 
 const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
 const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
@@ -27,7 +27,7 @@ const W = {
     why_: { 'Wrong entry': 'ভুল এন্ট্রি', 'Entered twice': 'দুবার এন্ট্রি', 'Wrong karigar': 'ভুল কারিগর', 'Wrong quantity': 'ভুল সংখ্যা', Other: 'অন্য কিছু',
       'Not a mistake': 'ভুল নয়', 'Ask again with details': 'বিস্তারিত দিয়ে আবার বলুন' } },
 };
-const L = (k) => (W[lang()] || W.en)[k] ?? W.en[k];
+const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dm = (d) => (d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '');
 const r3 = (n) => Math.round(n * 1000) / 1000;

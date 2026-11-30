@@ -3,8 +3,8 @@
 // the whole lot: Force close (dispute) / Cancel lot (only when no goods moved) / Reopen lot.
 // The Super Admin's change is done at once; anyone else's goes to the Super Admin as a request (Quality tab → Requests).
 // Reasons are picked from a list (words only for "Other"). The server (Edge Function production, do=close) runs the live code again.
-import { fn } from '../auth.js';
-import { lang } from '../i18n/index.js';
+import { fn } from '../../shared/auth.js';
+import { lang, pick } from '../../shared/words.js';
 
 const WHY = {
   shortClose: ['Karigar returned less', 'Fabric short', 'Not needed any more', 'Damaged', 'Other'],
@@ -33,7 +33,7 @@ const W = {
       'Karigar dispute': 'কারিগরের সাথে ঝামেলা', 'Supplier dispute': 'সাপ্লায়ারের সাথে ঝামেলা', 'Order stopped': 'অর্ডার বন্ধ', 'Made by mistake': 'ভুল করে তৈরি',
       'Same lot twice': 'একই লট দুবার', Other: 'অন্য কিছু' } },
 };
-const L = (k) => (W[lang()] || W.en)[k] ?? W.en[k];
+const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // open menu (lot no.), the form being filled { job, action, cid, lid, why, note, busy, msg }, last message per lot

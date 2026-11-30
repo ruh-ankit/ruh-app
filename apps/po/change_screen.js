@@ -3,9 +3,9 @@
 // Only the boxes that were changed are sent; the server works out old → new and runs the live checks.
 // Cancel: all pending or some (number), who stopped it and why are picked from lists. Staff send a request; the Super Admin's save is final.
 // During the pilot everything goes to the server's TEST rows.
-import { rpc } from '../auth.js';
-import { lang } from '../i18n/index.js';
-import { setTitle } from '../title.js';
+import { rpc } from '../../shared/auth.js';
+import { lang, pick } from '../../shared/words.js';
+import { setTitle } from '../../shared/title.js';
 
 const W = {
   en: { edit: 'Edit PO', cancel: 'Cancel item', back: 'Back', poDate: 'PO date', exp: 'Expected', orderBy: 'Order by', qty: 'Qty', rate: 'Rate', lot: 'Lot pcs',
@@ -24,7 +24,7 @@ const W = {
     reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'আর দরকার নেই', 'ভুল অর্ডার', 'রেটের বিবাদ', 'অন্য কিছু'], note: 'নোট (ইচ্ছে হলে)', date: 'তারিখ',
     err: 'সেভ হয়নি। আবার চেষ্টা করুন।', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।', staffNote: 'সুপার অ্যাডমিন এই বদল অনুমোদন করবেন।' },
 };
-const L = (k) => (W[lang()] || W.en)[k] || W.en[k];
+const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const n2 = (n) => (Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('en-IN');

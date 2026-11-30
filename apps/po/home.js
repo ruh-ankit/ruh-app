@@ -1,0 +1,219 @@
+// Purchase Order — Home (live "Overview" tab): quick cards, summary filters, 8 totals, Open PO status, PO value by month,
+// supplier-wise lot received vs pending, top items by pending, overdue lines, recent activity.
+// Same rules and numbers as the live renderOverview / ovCascade / lotOf / archStats_; only the code is new.
+// overview() decides (pure, tested), homeHtml() draws.
+import { enrich, poStatus, isOverdue } from './allpos.js';
+
+const isMain = (m) => m === true || /^(y|yes|true)$/i.test(String(m || '').trim());
+const lotKey = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase();
+const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const CANCEL_TYPES = ['Cancel', 'Part Cancel', 'Short Close', 'Force Close'];
+export const ST_ORDER = ['Received', 'Closed', 'Closed ⚑', 'Partial', 'Under Review', 'Pending', 'Dispute', 'Cancelled'];
+
+/** live lotOf: a lot PO counts each design + colour once on its first line (lot pieces, PCS); any other PO counts its Main lines */
+export function withLot(lines) {
+  const byPo = {};
+  lines.forEach((l) => { (byPo[l.po] = byPo[l.po] || []).push(l); });
+  const out = [];
+  Object.values(byPo).forEach((ls) => {
+    if (ls.some((l) => Number(l.lotPcs) > 0)) {
+      const g = {}, order = [];
+      ls.forEach((l) => { const k = lotKey(l); if (!g[k]) { g[k] = { lot: 0, lines: [] }; order.push(k); } g[k].lines.push(l); g[k].lot = Math.max(g[k].lot, Number(l.lotPcs) || 0); });
+      const first = {};
+      order.forEach((k) => { const x = g[k], done = x.lines.every((l) => l.pend <= 0 && (l.hold || 0) <= 0), allCan = done && x.lines.every((l) => (l.rec || 0) <= 0);
+        first[x.lines[0].id] = { u: 'PCS', qty: x.lot, rec: done && !allCan ? x.lot : 0, pen: done ? 0 : x.lot, can: allCan ? x.lot : 0, v: 1 }; });
+      ls.forEach((l) => out.push({ ...l, lot: first[l.id] || null }));
+    } else ls.forEach((l) => out.push({ ...l, lot: isMain(l.main) ? { u: l.uom, qty: l.qty || 0, rec: l.rec || 0, pen: (l.pend || 0) + (l.hold || 0), can: l.can || 0 } : null }));
+  });
+  return out;
+}
+/** add a quantity under its unit (live addU) */
+function addU(o, u, q) { u = String(u || '').trim(); const k = u.toLowerCase(); (o[k] = o[k] || { u, q: 0 }).q += Number(q) || 0; return o; }
+/** units: PCS first, then the biggest (live sortU) */
+export const sortU = (o) => Object.values(o).filter((x) => r3(x.q)).map((x) => ({ u: x.u, q: r3(x.q) }))
+  .sort((a, b) => (a.u.toLowerCase() === 'pcs' ? -1 : b.u.toLowerCase() === 'pcs' ? 1 : b.q - a.q));
+
+/** every figure of the Home screen. f = { sup, from, to }; today = 'YYYY-MM-DD' (IST) */
+export function overview(d, f = {}, today) {
+  const all = withLot(enrich(d)), closed = {};
+  (d.closures || []).forEach((c) => { closed[c.po] = c; });
+  const arc = d.arc || { pos: 0 };
+  // supplier list with PO counts, following the dates (live ovCascade)
+  const supPos = {};
+  all.forEach((l) => { if ((!f.from || (l.date && l.date >= f.from)) && (!f.to || (l.date && l.date <= f.to))) (supPos[l.sup] = supPos[l.sup] || new Set()).add(l.po); });
+  const sups = Object.keys(supPos).sort().map((s) => ({ name: s, n: supPos[s].size }));
+  const a = all.filter((l) => (!f.sup || l.sup === f.sup) && (!f.from || (l.date && l.date >= f.from)) && (!f.to || (l.date && l.date <= f.to)));
+  const pos = new Map(); a.forEach((l) => { if (!pos.has(l.po)) pos.set(l.po, []); pos.get(l.po).push(l); });
+  const st = {}; ST_ORDER.forEach((k) => { st[k] = 0; });
+  pos.forEach((ls, po) => { st[poStatus(ls, closed[po])]++; });
+  let val = 0, recVal = 0, penVal = 0, over = 0;
+  const L = { qty: {}, rec: {}, pen: {}, can: {} }, Y = { ord: {}, rec: {}, pen: {}, hold: {} }; let g = 0, C = 0, k = 0;
+  a.forEach((l) => {
+    const rate = Number(l.rate) || 0;
+    val += (l.qty || 0) * rate; recVal += (l.rec || 0) * rate; penVal += (l.pend || 0) * rate;
+    if (isOverdue(l, today)) over++;
+    addU(Y.ord, l.uom, l.qty); addU(Y.rec, l.uom, l.rec); addU(Y.pen, l.uom, l.pend); addU(Y.hold, l.uom, l.hold);
+    if (l.lot) { addU(L.qty, l.lot.u, l.lot.qty); addU(L.rec, l.lot.u, l.lot.rec); addU(L.pen, l.lot.u, l.lot.pen); addU(L.can, l.lot.u, l.lot.can); g += l.lot.qty; C += l.lot.rec; k += l.lot.can; }
+  });
+  const noFilter = !f.sup && !f.from && !f.to, withArc = noFilter && arc.pos > 0;
+  const ful = C > 0 || !sortU(Y.rec).length ? (g - k > 0 ? Math.round((C / (g - k)) * 100) : 0) : null;
+  // PO value by month: open lines + archive months (not when one supplier is picked — the archive summary has no suppliers, like live)
+  const E = {}; let last = '';
+  a.forEach((l) => { if (!l.date) return; const m = l.date.slice(0, 7); E[m] = (E[m] || 0) + (l.qty || 0) * (Number(l.rate) || 0); if (m > last) last = m; });
+  if (!f.sup) Object.keys(arc.month || {}).forEach((m) => { if ((f.from && m < f.from.slice(0, 7)) || (f.to && m > f.to.slice(0, 7))) return; E[m] = (E[m] || 0) + Number(arc.month[m]); if (m > last) last = m; });
+  const end = f.to ? f.to.slice(0, 7) : last || today.slice(0, 7);
+  let [yy, mm] = end.split('-').map(Number); const months = [];
+  for (let i = 0; i < 12; i++) { months.unshift({ m: `${yy}-${String(mm).padStart(2, '0')}` }); mm--; if (!mm) { mm = 12; yy--; } }
+  months.forEach((x) => { x.v = E[x.m] || 0; });
+  // supplier-wise lot (top 10 by lot qty); on hold of Main lines shown apart
+  const M = {};
+  a.forEach((l) => { if (!l.lot) return; const p = (M[l.sup] = M[l.sup] || { name: l.sup, o: 0, r: 0, p: 0, c: 0, h: 0, u: l.lot.u || '' });
+    p.o += l.lot.qty; p.r += l.lot.rec; p.p += l.lot.pen; p.c += l.lot.can; if (!l.lot.v) { p.p -= l.hold || 0; p.h += l.hold || 0; } if (p.u !== (l.lot.u || '')) p.u = 'mixed'; });
+  const supBars = Object.values(M).sort((x, y) => y.o - x.o).slice(0, 10);
+  // top items by pending qty
+  const I = {};
+  a.forEach((l) => { if (l.pend > 0) { const key = l.item + '||' + (l.uom || ''); (I[key] = I[key] || { n: l.item, u: l.uom || '', v: 0 }).v += l.pend; } });
+  const items = Object.values(I).sort((x, y) => y.v - x.v).slice(0, 10), maxU = {};
+  items.forEach((x) => { const u = x.u.toLowerCase(); maxU[u] = Math.max(maxU[u] || 1, x.v); });
+  items.forEach((x) => { x.w = x.v / maxU[x.u.toLowerCase()]; });
+  const overdue = a.filter((l) => isOverdue(l, today)).sort((x, y) => (x.exp < y.exp ? -1 : x.exp > y.exp ? 1 : 0)).slice(0, 10)
+    .map((l) => ({ id: l.id, po: l.po, sup: l.sup, design: l.design, colour: l.colour, pend: l.pend, uom: l.uom, exp: l.exp, late: daysBetween(l.exp, today) }));
+  // recent activity: the last 10 receive / cancel entries of these lines (newest first)
+  const byId = {}; a.forEach((l) => { byId[l.id] = l; });
+  const recent = (d.receipts || []).filter((r) => byId[r.line]).slice(-10).reverse()
+    .map((r) => { const l = byId[r.line]; return { date: r.date, po: l.po, grn: r.grn || '', design: l.design, type: r.type, flag: r.flag || '', approval: r.approval || '', qty: r.qty, uom: l.uom,
+      by: (CANCEL_TYPES.includes(r.type) && r.cancelBy) || r.by || '' }; });
+  return {
+    sups, quick: { open: all.filter((l) => l.pend > 0).length, over: all.filter((l) => isOverdue(l, today)).length, flag: all.filter((l) => (l.flags || []).length).length },
+    pos: pos.size + (withArc ? arc.pos : 0), posOpen: pos.size, posArc: withArc ? arc.pos : 0, lines: a.length, supCount: new Set(a.map((l) => l.sup)).size,
+    value: val + (withArc ? Number(arc.value) || 0 : 0), valOpen: val, recVal, penVal, withArc,
+    lotQty: sortU(L.qty), lotRec: sortU(L.rec), lotPen: sortU(L.pen), ord: sortU(Y.ord), rec: sortU(Y.rec), pen: sortU(Y.pen), hold: sortU(Y.hold),
+    ful, open: st.Pending + st.Partial + st['Under Review'], st, over, months, supBars, items, overdue, recent,
+  };
+}
+
+// ---------- drawing ----------
+const W = {
+  en: { hello: 'Good day', create: 'Create new PO', createS: 'Order from a supplier', recv: 'Receive goods', waiting: 'items waiting', overT: 'Overdue', overS: 'lines late',
+    flagT: 'Red flags', flagS: 'items need attention', summary: 'Summary', sup: 'Supplier', allSup: 'All suppliers', from: 'From date', to: 'To date', clear: 'Clear', reload: 'Reload latest data',
+    tPo: 'Total POs', tVal: 'PO Value', tLot: 'Lot Qty', tFul: 'Fulfilment', tRec: 'Lot Received', tPen: 'Lot Pending', tOpen: 'Open POs', tOver: 'Overdue Lines',
+    open: 'open', archived: 'archived', lines: 'lines', suppliers: 'suppliers', openVal: 'Open POs', recVal: 'Received value', allLines: 'All lines', onHold: 'on hold',
+    fulS: 'Lot received ÷ (lot − cancelled)', fulNo: 'Goods came in, but not against a lot yet', pending: 'pending', partial: 'partial', review: 'under review', pastExp: 'past expected delivery',
+    stT: 'Open PO Status', stS: 'POs still being received (completed ones are in the Archive)', moT: 'PO Value by Month', moS: 'Total order value (₹) by PO date – last 12 months, including archived POs',
+    suT: 'Supplier-wise Lot Received vs Pending', suS: 'Top 10 suppliers by lot qty (main item of each PO)', lgR: 'Received', lgP: 'Pending', lgH: 'On Hold', lgC: 'Cancelled',
+    itT: 'Top Items by Pending Qty', itS: 'Items with the most quantity still to receive', ovT: 'Overdue Lines', ovS: 'Expected delivery passed, quantity still pending',
+    acT: 'Recent Activity', acS: 'Latest receive and cancel entries', noData: 'No data', nothingPend: 'Nothing pending 🎉', noOver: 'No overdue lines', noAct: 'No activity yet',
+    hPo: 'PO No.', hSup: 'Supplier', hDes: 'Design', hCol: 'Colour', hPen: 'Pending', hExp: 'Expected', hLate: 'Late', hDate: 'Date', hType: 'Type', hQty: 'Qty', hBy: 'By', rcvBtn: 'Receive', d: 'd',
+    noRates: 'Rates are hidden for you', ty: { Full: 'Full', Partial: 'Partial', Cancel: 'Cancel', 'Part Cancel': 'Part Cancel', 'Short Close': '⚑ Short closed', 'Force Close': '⚑ Closed – dispute', 'Force Close (Reopened)': 'Reopened', 'Received with Issue': 'Issue' },
+    ap: { Pending: 'Under Review', Accepted: 'Accepted', Returned: 'Returned', Cancelled: 'Cancelled' }, excess: 'Excess' },
+  hi: { hello: 'नमस्ते', create: 'नया PO बनाएँ', createS: 'सप्लायर को ऑर्डर', recv: 'माल आया', waiting: 'आइटम बाकी', overT: 'देर वाले', overS: 'लाइन देर से',
+    flagT: 'गड़बड़ (⚑)', flagS: 'आइटम देखने हैं', summary: 'सारांश', sup: 'सप्लायर', allSup: 'सभी सप्लायर', from: 'इस तारीख से', to: 'इस तारीख तक', clear: 'साफ़ करें', reload: 'नया डेटा लाएँ',
+    tPo: 'कुल PO', tVal: 'PO रकम', tLot: 'लॉट', tFul: 'पूरा हुआ', tRec: 'लॉट आया', tPen: 'लॉट बाकी', tOpen: 'खुले PO', tOver: 'देर वाली लाइन',
+    open: 'खुले', archived: 'पुराने', lines: 'लाइन', suppliers: 'सप्लायर', openVal: 'खुले PO', recVal: 'आए माल की रकम', allLines: 'सभी लाइन', onHold: 'रोका',
+    fulS: 'लॉट आया ÷ (लॉट − कैंसल)', fulNo: 'माल आया, पर अभी किसी लॉट पर नहीं', pending: 'बाकी', partial: 'कुछ आया', review: 'रोका', pastExp: 'आने की तारीख निकल गई',
+    stT: 'खुले PO की स्थिति', stS: 'जिन PO का माल अभी आ रहा है (पूरे हुए पुराने में हैं)', moT: 'महीने के हिसाब से PO रकम', moS: 'PO तारीख से कुल रकम (₹) – पिछले 12 महीने, पुराने PO भी',
+    suT: 'सप्लायर के हिसाब से लॉट: आया / बाकी', suS: 'लॉट के हिसाब से टॉप 10 सप्लायर (हर PO का मेन आइटम)', lgR: 'आया', lgP: 'बाकी', lgH: 'रोका', lgC: 'कैंसल',
+    itT: 'सबसे ज़्यादा बाकी आइटम', itS: 'जिन आइटम का सबसे ज़्यादा माल आना बाकी है', ovT: 'देर वाली लाइन', ovS: 'आने की तारीख निकल गई, माल बाकी',
+    acT: 'हाल का काम', acS: 'आखिरी माल आया / कैंसल एंट्री', noData: 'कुछ नहीं', nothingPend: 'कुछ बाकी नहीं 🎉', noOver: 'कोई देर नहीं', noAct: 'अभी कुछ नहीं',
+    hPo: 'PO नं.', hSup: 'सप्लायर', hDes: 'डिज़ाइन', hCol: 'रंग', hPen: 'बाकी', hExp: 'आने की तारीख', hLate: 'देर', hDate: 'तारीख', hType: 'किस्म', hQty: 'मात्रा', hBy: 'किसने', rcvBtn: 'माल आया', d: 'दिन',
+    noRates: 'रेट आपके लिए छिपे हैं', ty: { Full: 'पूरा', Partial: 'कुछ', Cancel: 'कैंसल', 'Part Cancel': 'कुछ कैंसल', 'Short Close': '⚑ कम आकर बंद', 'Force Close': '⚑ विवाद से बंद', 'Force Close (Reopened)': 'फिर खुला', 'Received with Issue': 'गड़बड़' },
+    ap: { Pending: 'रोका', Accepted: 'ले लिया', Returned: 'वापस', Cancelled: 'कैंसल' }, excess: 'ज़्यादा' },
+  bn: { hello: 'নমস্কার', create: 'নতুন PO বানান', createS: 'সাপ্লায়ারকে অর্ডার', recv: 'মাল এসেছে', waiting: 'আইটেম বাকি', overT: 'দেরি', overS: 'লাইন দেরিতে',
+    flagT: 'গোলমাল (⚑)', flagS: 'আইটেম দেখতে হবে', summary: 'সারাংশ', sup: 'সাপ্লায়ার', allSup: 'সব সাপ্লায়ার', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', clear: 'মুছুন', reload: 'নতুন ডেটা আনুন',
+    tPo: 'মোট PO', tVal: 'PO টাকা', tLot: 'লট', tFul: 'পূর্ণ হয়েছে', tRec: 'লট এসেছে', tPen: 'লট বাকি', tOpen: 'খোলা PO', tOver: 'দেরির লাইন',
+    open: 'খোলা', archived: 'পুরনো', lines: 'লাইন', suppliers: 'সাপ্লায়ার', openVal: 'খোলা PO', recVal: 'আসা মালের টাকা', allLines: 'সব লাইন', onHold: 'আটকে',
+    fulS: 'লট এসেছে ÷ (লট − বাতিল)', fulNo: 'মাল এসেছে, কিন্তু এখনও কোনো লটে নয়', pending: 'বাকি', partial: 'কিছু এসেছে', review: 'আটকে', pastExp: 'আসার তারিখ পেরিয়ে গেছে',
+    stT: 'খোলা PO-র অবস্থা', stS: 'যে PO-র মাল এখনও আসছে (পূর্ণগুলো পুরনোতে)', moT: 'মাস অনুযায়ী PO টাকা', moS: 'PO তারিখ ধরে মোট টাকা (₹) – গত 12 মাস, পুরনো PO সহ',
+    suT: 'সাপ্লায়ার অনুযায়ী লট: এসেছে / বাকি', suS: 'লট অনুযায়ী সেরা 10 সাপ্লায়ার (প্রতি PO-র মেন আইটেম)', lgR: 'এসেছে', lgP: 'বাকি', lgH: 'আটকে', lgC: 'বাতিল',
+    itT: 'সবচেয়ে বেশি বাকি আইটেম', itS: 'যে আইটেমের সবচেয়ে বেশি মাল আসা বাকি', ovT: 'দেরির লাইন', ovS: 'আসার তারিখ পেরিয়েছে, মাল বাকি',
+    acT: 'সাম্প্রতিক কাজ', acS: 'শেষ মাল আসা / বাতিল এন্ট্রি', noData: 'কিছু নেই', nothingPend: 'কিছু বাকি নেই 🎉', noOver: 'কোনো দেরি নেই', noAct: 'এখনও কিছু নেই',
+    hPo: 'PO নং', hSup: 'সাপ্লায়ার', hDes: 'ডিজাইন', hCol: 'রং', hPen: 'বাকি', hExp: 'আসার তারিখ', hLate: 'দেরি', hDate: 'তারিখ', hType: 'ধরন', hQty: 'পরিমাণ', hBy: 'কে', rcvBtn: 'মাল এসেছে', d: 'দিন',
+    noRates: 'রেট আপনার জন্য লুকোনো', ty: { Full: 'পুরো', Partial: 'কিছু', Cancel: 'বাতিল', 'Part Cancel': 'কিছু বাতিল', 'Short Close': '⚑ কম এসে বন্ধ', 'Force Close': '⚑ বিবাদে বন্ধ', 'Force Close (Reopened)': 'আবার খোলা', 'Received with Issue': 'গোলমাল' },
+    ap: { Pending: 'আটকে', Accepted: 'নেওয়া হল', Returned: 'ফেরত', Cancelled: 'বাতিল' }, excess: 'বেশি' },
+};
+export const HOME_WORDS = W;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmtN = (n) => Math.round(Number(n) || 0).toLocaleString('en-IN');
+const fmtQ = (n) => r3(n).toLocaleString('en-IN');
+/** live fmtL: ₹ with Cr / L */
+export const fmtL = (n) => (n >= 1e7 ? '₹' + (n / 1e7).toFixed(2) + ' Cr' : n >= 1e5 ? '₹' + (n / 1e5).toFixed(2) + ' L' : '₹' + fmtN(n));
+const uText = (us) => us.map((x) => fmtQ(x.q) + (x.u ? ' ' + x.u : '')).join(' · ');
+const uHtml = (us) => (us.length ? us.map((x) => `<div>${fmtQ(x.q)} <span class="ovu">${esc(x.u || 'No UOM')}</span></div>`).join('') : '0');
+const dmy = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : '');
+const ST_CLS = { Pending: '#C9A227', Partial: '#5B8DB8', 'Under Review': '#B7791F', Received: '#2E7D32', Closed: '#7A7A7A', 'Closed ⚑': '#B3261E', Dispute: '#8E244D', Cancelled: '#BDB5AA' };
+const C = { done: '#2E7D32', pend: '#C9A227', hold: '#B7791F', can: '#BDB5AA' };
+
+export const HOME_CSS = `.ovq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovq button{height:auto;min-height:74px;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r)}
+.ovq b{font-size:15px}.ovq small{font-size:12px;color:var(--gold)}.ovq .n{font-size:20px;font-weight:700}.ovq .red .n{color:var(--red)}
+.ovf{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end}.ovf label{display:grid;gap:2px;font-size:12px;color:var(--gold)}
+.ovk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ovk .card{padding:10px 12px}.ovk .v{font-size:20px;font-weight:700;line-height:1.25}.ovk .s{font-size:11.5px;color:#6b625a}
+.ovu{font-size:11px;color:#6b625a;font-weight:400}.ovg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ovg h3{margin:0;font-size:16px}.ovg .cs{font-size:11.5px;color:#6b625a;margin-bottom:8px}
+.ovst{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0}.ovsr{display:grid;grid-template-columns:1fr auto auto;gap:2px 14px;font-size:13px}
+.ovsr i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.ovm{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:130px}
+.ovm div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:9px}.ovm b{display:block;background:var(--maroon);border-radius:3px 3px 0 0}
+.ovml{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:10px;text-align:center;color:#6b625a}
+.ovh{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:6px;align-items:center;font-size:12.5px;margin:3px 0}.ovh .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovh .tr{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#f3eee6}.ovlg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;margin-bottom:4px}.ovlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.ovg>.card,.ovk>.card{min-width:0}.ovt{width:100%;border-collapse:collapse;font-size:12.5px}.ovt th{text-align:left;color:var(--gold);font-weight:600;font-size:11px;padding:4px}.ovt td{padding:5px 4px;border-top:1px solid var(--sand);vertical-align:top}
+.ovt .num{text-align:right;white-space:nowrap}.ovw{overflow-x:auto}.ovbad{color:var(--red);font-weight:700}.ovtag{display:inline-block;border-radius:8px;padding:0 6px;font-size:11px;background:#f3eee6}
+@media (max-width:760px){.ovk{grid-template-columns:1fr 1fr}.ovg{grid-template-columns:1fr}.ovf{grid-template-columns:1fr 1fr}.ovf label:first-child{grid-column:1/-1}.ovq b{font-size:13.5px}}`;
+
+/** the Home screen. o = overview(); words lw; stName(status) translates; d for ticks; f = filter; lg = language */
+export function homeHtml(o, d, f, lg, stName, name) {
+  const w = W[lg] || W.en, t = (k) => w[k] ?? W.en[k], rates = d.rates !== false, vendors = d.vendors !== false;
+  const mon = (m) => { try { return new Intl.DateTimeFormat(lg === 'en' ? 'en-IN' : lg + '-IN', { month: 'short' }).format(new Date(m + '-15')); } catch { return m.slice(5); } };
+  const tyName = (r) => { const base = (t('ty') || {})[r.type] || r.type;
+    if (r.type === 'Received with Issue') { const ap = r.approval || 'Pending'; return `<span class="ovtag" style="background:#FFF3D6">${esc(base)}</span> <span class="ovtag">${esc((t('ap') || {})[ap] || ap)}</span>`; }
+    const fl = /^EXCESS/.test(r.flag) ? ` <span class="ovbad">⚑ ${esc(t('excess'))}${esc(r.flag.replace(/^EXCESS/, ''))}</span>` : '';
+    return `<span class="ovtag">${esc(base)}</span>${fl}`; };
+  const S = o.posOpen || 1, M = Math.max(1, ...o.months.map((x) => x.v)), V = Math.max(1, ...o.supBars.map((x) => x.o));
+  const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="serif" style="font-size:24px">${esc(name || '')}</b></div></div>
+  <div class="ovq">
+    <button class="btn-main" id="hgrn"><span class="n">${fmtN(o.quick.open)}</span><b>${esc(t('recv'))}</b><small style="color:#f1e6d2">${esc(t('waiting'))}</small></button>
+    <button data-hgo="Overdue"><span class="n" style="${o.quick.over ? 'color:var(--red)' : ''}">${fmtN(o.quick.over)}</span><b>${esc(t('overT'))}</b><small>${esc(t('overS'))}</small></button>
+    <button data-hgo="Flag" class="red"><span class="n">${fmtN(o.quick.flag)}</span><b>⚑ ${esc(t('flagT'))}</b><small>${esc(t('flagS'))}</small></button>
+  </div>
+  <div class="label" style="margin-top:4px">${esc(t('summary'))}</div>
+  <div class="card ovf">
+    ${vendors ? `<label>${esc(t('sup'))}<select data-hf="sup"><option value="">${esc(t('allSup'))}</option>${o.sups.map((s) => `<option value="${esc(s.name)}"${f.sup === s.name ? ' selected' : ''}>${esc(s.name)} (${s.n})</option>`).join('')}</select></label>` : '<span></span>'}
+    <label>${esc(t('from'))}<input type="date" data-hf="from" value="${esc(f.from || '')}"></label>
+    <label>${esc(t('to'))}<input type="date" data-hf="to" value="${esc(f.to || '')}"></label>
+    <div style="display:flex;gap:6px"><button id="hclr">${esc(t('clear'))}</button><button id="hrl" title="${esc(t('reload'))}" aria-label="${esc(t('reload'))}">↻</button></div>
+  </div>
+  <div class="ovk" id="hkpi">
+    ${kpi('tPo', fmtN(o.pos), o.withArc ? `${fmtN(o.posOpen)} ${esc(t('open'))} · ${fmtN(o.posArc)} ${esc(t('archived'))}` : `${fmtN(o.lines)} ${esc(t('lines'))} · ${o.supCount} ${esc(t('suppliers'))}`)}
+    ${kpi('tVal', rates ? fmtL(o.value) : '—', rates ? (o.withArc ? `${esc(t('openVal'))} ${fmtL(o.valOpen)}` : `${esc(t('recVal'))} ${fmtL(o.recVal)}`) : esc(t('noRates')))}
+    ${kpi('tLot', uHtml(o.lotQty), `${esc(t('allLines'))}: ${esc(uText(o.ord) || '0')}`)}
+    ${kpi('tFul', o.ful === null ? '—' : o.ful + '%', esc(o.ful === null ? t('fulNo') : t('fulS')))}
+    ${kpi('tRec', uHtml(o.lotRec), `${esc(t('allLines'))}: ${esc(uText(o.rec) || '0')}`)}
+    ${kpi('tPen', uHtml(o.lotPen), `${esc(t('allLines'))}: ${esc(uText(o.pen) || '0')}${o.hold.length ? ' · ' + esc(t('onHold')) + ' ' + esc(uText(o.hold)) : ''}${rates ? ' · ' + fmtL(o.penVal) : ''}`)}
+    ${kpi('tOpen', fmtN(o.open), `${o.st.Pending} ${esc(t('pending'))} · ${o.st.Partial} ${esc(t('partial'))}${o.st['Under Review'] ? ' · ' + o.st['Under Review'] + ' ' + esc(t('review')) : ''}`)}
+    ${kpi('tOver', fmtN(o.over), `${fmtN(o.over)} ${esc(t('lines'))} ${esc(t('pastExp'))}`, o.over ? ' style="border-color:#f0c9c6"' : '')}
+  </div>
+  <div class="ovg">
+    <div class="card" id="hst"><h3>${esc(t('stT'))}</h3><div class="cs">${esc(t('stS'))}</div>
+      <div class="ovst">${o.posOpen ? ST_ORDER.filter((k) => o.st[k]).map((k) => `<div style="flex:${o.st[k]};background:${ST_CLS[k]}" title="${esc(stName(k))}: ${o.st[k]}"></div>`).join('') : '<div style="flex:1;background:#f0ece4"></div>'}</div>
+      <div class="ovsr">${ST_ORDER.map((k) => `<div><i style="background:${ST_CLS[k]}"></i>${esc(stName(k))}</div><b>${o.st[k]}</b><span>${Math.round((o.st[k] / S) * 100)}%</span>`).join('')}</div></div>
+    ${rates ? `<div class="card" id="hmo"><h3>${esc(t('moT'))}</h3><div class="cs">${esc(t('moS'))}</div>
+      <div class="ovm">${o.months.map((x) => `<div title="${esc(mon(x.m))} ${x.m.slice(0, 4)}: ${fmtL(x.v)}"><span>${x.v ? fmtL(x.v).replace('₹', '') : ''}</span><b style="height:${x.v ? Math.max(2, (x.v / M) * 100) : 0}%"></b></div>`).join('')}</div>
+      <div class="ovml">${o.months.map((x) => `<span>${esc(mon(x.m))}${x.m.slice(5) === '01' ? ' ' + x.m.slice(2, 4) : ''}</span>`).join('')}</div></div>` : ''}
+    ${vendors ? `<div class="card" id="hsu"><h3>${esc(t('suT'))}</h3><div class="cs">${esc(t('suS'))}</div>
+      <div class="ovlg"><span><i style="background:${C.done}"></i>${esc(t('lgR'))}</span><span><i style="background:${C.pend}"></i>${esc(t('lgP'))}</span><span><i style="background:${C.hold}"></i>${esc(t('lgH'))}</span><span><i style="background:${C.can}"></i>${esc(t('lgC'))}</span></div>
+      ${o.supBars.length ? o.supBars.map((x) => `<div class="ovh" title="${esc(x.name)} — ${esc(t('lgR'))} ${fmtN(x.r)} · ${esc(t('lgP'))} ${fmtN(x.p)}${x.h ? ' · ' + esc(t('lgH')) + ' ' + fmtN(x.h) : ''}${x.c ? ' · ' + esc(t('lgC')) + ' ' + fmtN(x.c) : ''}">
+        <span class="lb">${esc(x.name)}</span><span class="tr" style="width:${(x.o / V) * 100}%">${[['r', C.done], ['p', C.pend], ['h', C.hold], ['c', C.can]].filter(([k2]) => x[k2] > 0).map(([k2, c]) => `<i style="flex:${x[k2]};background:${c}"></i>`).join('')}</span>
+        <b>${fmtN(x.o)}${x.u && x.u !== 'mixed' ? ' <span class="ovu">' + esc(x.u) + '</span>' : ''}</b></div>`).join('') : `<p>${esc(t('noData'))}</p>`}</div>` : ''}
+    <div class="card" id="hit"><h3>${esc(t('itT'))}</h3><div class="cs">${esc(t('itS'))}</div>
+      ${o.items.length ? o.items.map((x) => `<div class="ovh"><span class="lb">${esc(x.n)}</span><span class="tr" style="width:${x.w * 100}%"><i style="flex:1;background:${C.pend}"></i></span><b>${fmtN(x.v)}${x.u ? ' <span class="ovu">' + esc(x.u) + '</span>' : ''}</b></div>`).join('') : `<p>${esc(t('nothingPend'))}</p>`}</div>
+    <div class="card" id="hov" style="grid-column:1/-1"><h3>${esc(t('ovT'))}</h3><div class="cs">${esc(t('ovS'))}</div><div class="ovw"><table class="ovt">
+      <tr><th>${esc(t('hPo'))}</th>${vendors ? `<th>${esc(t('hSup'))}</th>` : ''}<th>${esc(t('hDes'))}</th><th>${esc(t('hCol'))}</th><th class="num">${esc(t('hPen'))}</th><th>${esc(t('hExp'))}</th><th class="num">${esc(t('hLate'))}</th><th></th></tr>
+      ${o.overdue.length ? o.overdue.map((x) => `<tr><td><b>${esc(x.po)}</b></td>${vendors ? `<td>${esc(x.sup)}</td>` : ''}<td>${esc(x.design)}</td><td>${esc(x.colour)}</td><td class="num">${fmtQ(x.pend)} ${esc(x.uom || '')}</td>
+        <td>${dmy(x.exp)}</td><td class="num ovbad">${x.late}${esc(t('d'))}</td><td>${d.level !== 'Viewer' ? `<button class="btn-main" data-hrcv="${esc(x.po)}" style="height:30px;padding:0 10px">${esc(t('rcvBtn'))}</button>` : ''}</td></tr>`).join('')
+        : `<tr><td colspan="8">${esc(t('noOver'))}</td></tr>`}</table></div></div>
+    <div class="card" id="hac" style="grid-column:1/-1"><h3>${esc(t('acT'))}</h3><div class="cs">${esc(t('acS'))}</div><div class="ovw"><table class="ovt">
+      <tr><th>${esc(t('hDate'))}</th><th>${esc(t('hPo'))}</th><th>${esc(t('hDes'))}</th><th>${esc(t('hType'))}</th><th class="num">${esc(t('hQty'))}</th><th>${esc(t('hBy'))}</th></tr>
+      ${o.recent.length ? o.recent.map((x) => `<tr><td>${dmy(x.date)}</td><td><b>${esc(x.po)}</b>${x.grn ? `<br><small>${esc(x.grn)}</small>` : ''}</td><td>${esc(x.design)}</td><td>${tyName(x)}</td>
+        <td class="num">${fmtQ(x.qty)} ${esc(x.uom || '')}</td><td>${esc(x.by)}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div></div>
+  </div></div><style>${HOME_CSS}</style>`;
+}

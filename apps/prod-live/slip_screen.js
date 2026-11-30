@@ -5,9 +5,9 @@
 import { computeAll, partsFor, stageCountsParts } from './data.js';
 import { ENG } from './engine.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
-import { lang } from '../i18n/index.js';
-import { fn } from '../auth.js';
-import { setTitle } from '../title.js';
+import { lang, pick } from '../../shared/words.js';
+import { fn } from '../../shared/auth.js';
+import { setTitle } from '../../shared/title.js';
 
 const W = {
   en: { give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -35,7 +35,7 @@ const W = {
     signin: 'আবার সাইন ইন করুন।', stage2: 'স্টেজ', karigar2: 'কারিগর',
     problem: 'সমস্যা?', holdQty: 'সমস্যার পিস', itype: 'কী সমস্যা', note: 'নোট (দরকার হলে)', held: 'আটকে রাখা', newCol: '+ নতুন রং', addPart: '+ পার্ট', colour: 'রং', unit: 'ইউনিট', pieces: 'পিস', remove: 'সরান', newColNote: 'কোনো রঙের নতুন পিস (নতুন লট)। শুধু নম্বর লিখুন।' },
 };
-const L = (k) => (W[lang()] || W.en)[k] || W.en[k];
+const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const opt = (list, v) => `<option value="">${L('pick')}</option>` + list.map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');

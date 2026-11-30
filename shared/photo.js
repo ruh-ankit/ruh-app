@@ -1,6 +1,6 @@
 // Design photo (parity with the live PO app, Ankit 29 Nov 2026 23:55): camera or gallery → crop (Portrait / Square / Free)
 // and ⟳ rotate → Ruh logo + design no. stamped at the bottom → small JPEG. Also a lightbox (tap anywhere to close).
-import { lang } from '../i18n/index.js';
+import { lang, pick } from './words.js';
 
 const W = {
   en: { crop: 'Crop photo', portrait: 'Portrait', square: 'Square', free: 'Free', rotate: '⟳ Rotate', full: 'Use full photo', use: 'Crop & use',
@@ -10,7 +10,7 @@ const W = {
   bn: { crop: 'ছবি কাটুন', portrait: 'লম্বা', square: 'চৌকো', free: 'খোলা', rotate: '⟳ ঘোরান', full: 'পুরো ছবি নিন', use: 'কেটে নিন',
     cancel: 'থাক', hint: 'বাক্স টেনে সরান, কোণ টেনে ছোট-বড় করুন।', close: 'বন্ধ করতে যেকোনো জায়গায় ছুঁন' },
 };
-const L = (k) => (W[lang()] || W.en)[k] || W.en[k];
+const L = pick(W);
 const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 /** open the camera (camera=true) or the gallery; resolves with a data URL or '' */

@@ -1,8 +1,8 @@
 // Production — Quality tab (live decideHold): the Super Admin sees every case still "On Hold" and decides
 // Accept / Rework / Reject. Rework and Reject need a reason picked from a list (+ a few words only for "Other").
 // The server (public.ruh_prod_hold_decide) checks everything again; in the pilot it writes only TEST copies.
-import { rpc } from '../auth.js';
-import { lang } from '../i18n/index.js';
+import { rpc } from '../../shared/auth.js';
+import { lang, pick } from '../../shared/words.js';
 
 const REASONS = ['Karigar will fix it', 'We will fix it', 'Cannot be used', 'Karigar will pay', 'Other'];
 const W = {
@@ -19,7 +19,7 @@ const W = {
     reasons: { 'Karigar will fix it': 'কারিগর ঠিক করবে', 'We will fix it': 'আমরা ঠিক করব', 'Cannot be used': 'কাজে লাগবে না', 'Karigar will pay': 'কারিগর টাকা দেবে', Other: 'অন্য কিছু' },
     err: 'সেভ হয়নি। আবার চেষ্টা করুন।' },
 };
-const L = (k) => (W[lang()] || W.en)[k] ?? W.en[k];
+const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dm = (d) => (d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '');
 

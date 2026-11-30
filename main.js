@@ -1,13 +1,14 @@
 // Ruh PWA entry. Step 4: one sign-in for every app.
 // Screens: Sign in (username + password) · Team phone (name tiles → PIN pad) · Home.
 // Order on open: show the saved person at once, then check with the server quietly.
-import { t, setLang, lang } from './i18n/index.js';
-import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './auth.js';
-import { openProduction } from './production/screens.js';
-import { openPO } from './po/screens.js';
-import { openPriceList } from './pricelist/screens.js';
-import { openProductionNew } from '../apps/production/index.js';
-import { setTitle } from './title.js';
+import { t, setLang, lang } from './shared/words.js';
+import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './shared/auth.js';
+import { openProduction } from './apps/prod-live/screens.js';
+import { openPO } from './apps/po/screens.js';
+import { openPriceList } from './apps/pricelist/screens.js';
+import { openProductionNew } from './apps/production/index.js';
+import { setTitle } from './shared/title.js';
+import { loadConfig } from './shared/settings.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -105,15 +106,15 @@ function drawHome(me) {
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
   const back = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
-  const go = (h, f) => () => { if (location.hash !== '#' + h) history.pushState(null, '', '#' + h); f(); };
+  const go = (h, f) => () => { if (location.hash !== '#' + h) history.pushState(null, '', '#' + h); loadConfig(h); f(); };
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
+  $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
   const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb }[location.hash];
   if (want) want.click();
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
-  $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };
 }
 async function home() {
   const saved = JSON.parse(LS.get('ruh.me') || 'null');
