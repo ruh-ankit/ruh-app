@@ -1,0 +1,140 @@
+// Photo Upload (rulebook "Rulebook – Photo Upload"; server build 30 Nov 2026 night, parallel run = TEST).
+// To do (in stock, no Finish Goods photo) · Upload wizard (type → design no. → colour / stage → ONE photo → crop → save)
+// · Photos (mine / everyone's, download, share, remove request) · Requests (Admin / Super Admin).
+// Real photos stay in the Google folders; photos taken here are TEST and stay on the server.
+import { rpc } from '../../shared/auth.js';
+import { save } from '../../shared/save.js';
+import { pick } from '../../shared/words.js';
+import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
+import { navHtml, card, grid, rows, wireDash } from '../../shared/dash.js';
+import { setTitle } from '../../shared/title.js';
+import { fmtDate, fmtNum } from '../../shared/format.js';
+import { viewReal } from '../../shared/config.js';
+import { toast, sure } from '../../shared/ui.js';
+import { pickPhoto, cropPhoto, stampDesign, lightbox, thumbAndHash } from '../../shared/photo.js';
+import { esc, LS } from '../../shared/core.js';
+
+const W = {
+  en: { title: 'Photo Upload', todo: 'No photo yet', up: 'Upload', photos: 'Photos', req: 'Requests', fg: 'Finish Goods', prod: 'Production',
+    design: 'Design no.', colour: 'Colour', all: 'All colours', stage: 'Stage', camera: 'Camera', gallery: 'Gallery', save: 'Save', next: 'Next',
+    back: 'Back', mine: 'Mine', everyone: 'Everyone', download: 'Download', share: 'Share', remove: 'Remove', approve: 'Approve', reject: 'Reject',
+    up2: 'Send to Super Admin', waiting: 'Waiting', none: 'Nothing here', pcs: 'pcs', search: 'Search design', same: 'Same photo already on', saveAnyway: 'Save anyway',
+    test: 'TEST', removeAsk: 'Remove request', step: 'Step', inStock: 'In stock',
+    h1: 'One photo per design and colour. A new photo replaces the old one after approval.' },
+  hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
+    design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
+    back: 'वापस', mine: 'मेरी', everyone: 'सबकी', download: 'डाउनलोड', share: 'शेयर', remove: 'हटाएँ', approve: 'मंज़ूर', reject: 'मना',
+    up2: 'सुपर एडमिन को भेजें', waiting: 'रुका', none: 'कुछ नहीं', pcs: 'पीस', search: 'डिज़ाइन खोजें', same: 'यही फोटो पहले से', saveAnyway: 'फिर भी सेव',
+    test: 'TEST', removeAsk: 'हटाने की रिक्वेस्ट', step: 'कदम', inStock: 'स्टॉक में',
+    h1: 'हर डिज़ाइन और रंग की एक फोटो। नई फोटो मंज़ूरी के बाद पुरानी की जगह लेती है।' },
+  bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
+    design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
+    back: 'ফিরে যান', mine: 'আমার', everyone: 'সবার', download: 'ডাউনলোড', share: 'শেয়ার', remove: 'সরান', approve: 'মঞ্জুর', reject: 'না',
+    up2: 'সুপার অ্যাডমিনকে পাঠান', waiting: 'অপেক্ষা', none: 'কিছু নেই', pcs: 'পিস', search: 'ডিজাইন খুঁজুন', same: 'একই ছবি আগে থেকে', saveAnyway: 'তবুও সেভ',
+    test: 'TEST', removeAsk: 'সরানোর অনুরোধ', step: 'ধাপ', inStock: 'স্টকে',
+    h1: 'প্রতি ডিজাইন ও রঙে একটি ছবি। অনুমোদনের পর নতুন ছবি পুরনোটির জায়গা নেয়।' },
+};
+const L = pick(W);
+
+export function openPhotos(root, goHome, me) {
+  const S = { d: LS.get('ruh.photo'), tab: 'todo', who: 'mine', q: '', w: null };
+  const D = () => S.d || { me: {}, todo: [], photos: [], requests: [], colours: {}, stages: [] };
+  const img = (x) => x.thumb || x.url ? `<img class="ph-th" src="${esc(x.thumb || x.url)}" alt="" loading="lazy" data-view="${esc(x.id)}" style="width:64px;height:80px;object-fit:cover;border-radius:8px">` : '';
+
+  const todoHtml = () => {
+    const t = D().todo, q = S.q.trim().toUpperCase();
+    const list = t.filter((x) => !q || String(x.d).includes(q)).slice(0, 80);
+    return `${D().me.can_up ? `<button class="btn-main big" data-new>${esc(L('up'))}</button>` : ''}
+      ${grid([card('todo', 'camera', L('todo'), rows([{ n: t.length, label: L('todo'), go: 'todo', tone: t.length ? 'rose' : '' }, { n: D().requests.length, label: L('req'), go: 'req' }]))])}
+      <input id="pq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+      <div data-plist>${list.map((x) => listCard({ title: `<b>${esc(x.d)}</b>`, sub: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(L('pcs'))}`, (x.cols || []).join(', '), x.last ? esc(fmtDate(x.last)) : ''),
+        main: D().me.can_up ? `<button class="btn-main" data-snap="${esc(x.d)}">${esc(L('up'))}</button>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}</div>${howTo(esc(L('h1')))}`;
+  };
+  const photosHtml = () => {
+    const list = D().photos.filter((x) => S.who === 'everyone' || x.mine).filter((x) => !S.q || String(x.d).toUpperCase().includes(S.q.trim().toUpperCase())).slice(0, 80);
+    return `<div class="rp-row">${['mine', 'everyone'].map((k) => `<button class="chip${S.who === k ? ' on' : ''}" data-who="${k}">${esc(L(k))}</button>`).join('')}</div>
+      <input id="pq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+      <div data-plist>${list.map((x) => listCard({ title: `${img(x)} <b>${esc(x.d)}</b>`, status: (x.test ? statusChip(L('test'), 'amber') : '') + (x.status === 'Waiting' ? statusChip(L('waiting'), 'amber') : ''),
+        sub: dots(esc(x.kind === 'Production' ? L('prod') : L('fg')), esc(x.c || x.stage || ''), esc(x.by || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : ''),
+        menu: menu('p' + x.id, [{ label: L('download'), attr: `data-dl="${esc(x.id)}"` }, { label: L('share'), attr: `data-share="${esc(x.id)}"` },
+          x.test && x.status === 'Active' && D().me.can_up ? { label: L('removeAsk'), attr: `data-rm="${esc(x.id)}"`, bad: true } : null]) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}</div>`;
+  };
+  const reqHtml = () => D().requests.map((r) => listCard({ title: `${img(r)} <b>${esc(r.d)}</b>`, status: statusChip(r.remove ? L('remove') : L('waiting'), r.remove ? 'red' : 'amber'),
+    sub: dots(esc(r.kind === 'Production' ? L('prod') : L('fg')), esc(r.c || L('all')), esc(r.by || ''), esc(r.level || ''), esc(r.reason || '')),
+    main: r.can ? `<button class="btn-main" data-ok="${esc(r.id)}">${esc(L('approve'))}</button>` : '',
+    menu: r.can ? menu('r' + r.id, [{ label: L('reject'), attr: `data-no="${esc(r.id)}"`, bad: true }, !D().me.sa ? { label: L('up2'), attr: `data-up="${esc(r.id)}"` } : null]) : '' })).join('')
+    || `<div class="card muted">${esc(L('none'))}</div>`;
+  // the wizard: 1 type → 2 design no. → 3 colour / stage → 4 photo → 5 crop (shared) → save
+  const wizHtml = () => {
+    const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
+    const step = !w.kind ? 1 : !w.d ? 2 : w.c === undefined ? 3 : 4;
+    return `<button data-back>← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('up'))} · ${esc(L('step'))} ${step}/4</h3>
+      ${step === 1 ? `<div class="row2"><button class="btn-main big" data-kind="Finish Goods">${esc(L('fg'))}</button><button class="big" data-kind="Production">${esc(L('prod'))}</button></div>` : ''}
+      ${step === 2 ? `<label>${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus></label><button class="btn-main big" data-wd>${esc(L('next'))}</button>` : ''}
+      ${step === 3 ? (w.kind === 'Production'
+        ? `<label>${esc(L('stage'))}</label><div class="rp-row">${D().stages.map((s) => `<button class="chip" data-stage="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
+        : `<label>${esc(L('colour'))}</label><div class="rp-row"><button class="chip" data-col="">${esc(L('all'))}</button>${cols.map((c) => `<button class="chip" data-col="${esc(c)}">${esc(c)}</button>`).join('')}</div>`) : ''}
+      ${step === 4 ? `<div class="muted">${esc(dots(w.kind === 'Production' ? L('prod') : L('fg'), w.d, w.c || w.stage || L('all')))}</div>
+        ${w.photo ? `<img src="${esc(w.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">` : ''}
+        <div class="row2"><button class="big${w.photo ? '' : ' btn-main'}" data-cam="1">${esc(L('camera'))}</button><button class="big" data-cam="0">${esc(L('gallery'))}</button></div>
+        ${w.same ? `<div class="bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}
+        ${w.photo ? `<button class="btn-main big" data-wsave>${esc(w.same ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
+  };
+
+  const draw = () => {
+    const d = D();
+    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pho' }) +
+      navHtml([{ key: 'todo', name: L('todo'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
+        d.me.admin || d.requests.length ? { key: 'req', name: L('req'), ic: 'check', n: d.requests.filter((r) => r.can).length } : null].filter(Boolean), S.tab) +
+      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : S.w ? wizHtml() : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : todoHtml()}</main>`;
+    setTitle('Photo Upload', S.w ? 'Upload' : S.tab);
+    wireMenus(root, draw);
+    const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
+    const after = async (r) => { if (r && r.ok) { toast(r.msg || L('save')); await load(); return true; } toast((r && r.msg) || 'Error', true); return false; };
+    on('#pho', () => goHome());
+    on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.w = null; S.q = ''; draw(); });
+    on('[data-who]', (b) => { S.who = b.dataset.who; draw(); });
+    on('[data-new]', () => { S.w = {}; draw(); });
+    on('[data-snap]', (b) => { S.w = { kind: 'Finish Goods', d: b.dataset.snap }; draw(); });
+    on('[data-back]', () => { S.w = null; draw(); });
+    on('[data-kind]', (b) => { S.w.kind = b.dataset.kind; draw(); });
+    on('[data-wd]', () => { const v = String((root.querySelector('#wd') || {}).value || '').trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); if (!v) return; S.w.d = v; draw(); });
+    on('[data-col]', (b) => { S.w.c = b.dataset.col; draw(); });
+    on('[data-stage]', (b) => { S.w.c = ''; S.w.stage = b.dataset.stage; draw(); });
+    on('[data-cam]', async (b) => {
+      const raw = await pickPhoto(b.dataset.cam === '1'); if (!raw) return;
+      const cut = await cropPhoto(raw); if (!cut) return;
+      const th = await thumbAndHash(cut);
+      S.w.photo = await stampDesign(cut, S.w.d, S.w.c); S.w.thumb = th.thumb; S.w.hash = th.hash; S.w.same = ''; draw();
+    });
+    on('[data-wsave]', async (b) => {
+      const w = S.w;
+      const r = await save('ruh_photo_save', { p: { kind: w.kind, design: w.d, colour: w.c || '', stage: w.stage || '', photo: w.photo, thumb: w.thumb, hash: w.hash, force: !!w.same } }, b);
+      if (r && r.same && !w.same) { w.same = r.same; draw(); return; }
+      if (await after(r)) { S.w = null; S.tab = 'photos'; S.who = 'mine'; draw(); }
+    });
+    on('[data-ok]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.ok, do: 'approve' } }, b)); draw(); });
+    on('[data-no]', async (b) => { if (await sure()) { await after(await save('ruh_photo_decide', { p: { id: b.dataset.no, do: 'reject' } }, b)); draw(); } });
+    on('[data-up]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.up, do: 'up' } }, b)); draw(); });
+    on('[data-rm]', async (b) => { if (await sure()) { await after(await save('ruh_photo_save', { p: { remove: b.dataset.rm } }, b)); draw(); } });
+    const full = async (id) => { const x = D().photos.find((p) => String(p.id) === id) || D().requests.find((p) => String(p.id) === id) || {};
+      if (x.url) return { src: x.url, name: `${x.d}${x.c ? '_' + x.c : ''}.jpg` };
+      const g = await rpc('ruh_photo_get', { p_id: id }); return { src: g && g.photo, name: `${x.d}_${x.kind === 'Production' ? 'PR' : 'FG'}${x.c ? '_' + x.c : ''}.jpg` }; };
+    on('[data-view]', async (b) => { const f = await full(b.dataset.view); lightbox(f.src); });
+    on('[data-dl]', async (b) => { const f = await full(b.dataset.dl); const a = document.createElement('a'); a.href = f.src; a.download = f.name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); });
+    on('[data-share]', async (b) => { const f = await full(b.dataset.share);
+      try { const blob = await (await fetch(f.src)).blob(); const file = new File([blob], f.name, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Ruh ' + f.name }); else window.open(f.src, '_blank', 'noopener');
+      } catch { window.open(f.src, '_blank', 'noopener'); } });
+    const pq = root.querySelector('#pq');
+    if (pq) pq.oninput = () => { S.q = pq.value; const tmp = document.createElement('div'); tmp.innerHTML = S.tab === 'photos' ? photosHtml() : todoHtml();
+      root.querySelector('[data-plist]').replaceWith(tmp.querySelector('[data-plist]')); };
+    wireDash(root, (go) => { S.tab = go === 'req' ? 'req' : 'todo'; draw(); });
+  };
+  const load = async () => {
+    try { S.d = await rpc('ruh_photo_home', { p_real: viewReal() }); LS.set('ruh.photo', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
+    if (!S.w && (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) draw();
+  };
+  draw(); load();
+  const timer = setInterval(() => { if (!root.querySelector('#pho')) return clearInterval(timer); if (!S.w) load(); }, 20000);
+}

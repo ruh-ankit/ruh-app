@@ -14,19 +14,22 @@ const W = {
   en: { title: 'Ruh home', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
-    howApps: 'Tap Open. The app opens in a new tab.', howAppr: 'Decide in the Google app for now.', reason: 'Reason' },
+    howApps: 'Tap Open. The app opens in a new tab.', howAppr: 'Decide in the Google app for now.', reason: 'Reason',
+    people: 'People', team: 'Team', role: 'My role', help: 'Help', dept: 'Department', heads: 'Heads', apps2: 'Apps', kpi: 'KPI', Checklist: 'Checklist', SOP: 'SOP', target: 'Target', reports: 'Reports to', off: 'Switched off', changeIn: 'Change people in the Google app for now.' },
   hi: { title: 'रूह होम', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
-    howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', howAppr: 'अभी फ़ैसला Google ऐप में करें।', reason: 'कारण' },
+    howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', howAppr: 'अभी फ़ैसला Google ऐप में करें।', reason: 'कारण',
+    people: 'लोग', team: 'टीम', role: 'मेरा काम', help: 'मदद', dept: 'विभाग', heads: 'हेड', apps2: 'ऐप', kpi: 'KPI', Checklist: 'चेकलिस्ट', SOP: 'SOP', target: 'लक्ष्य', reports: 'किसको रिपोर्ट', off: 'बंद', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।' },
   bn: { title: 'রুহ হোম', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
-    howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', howAppr: 'এখন সিদ্ধান্ত Google অ্যাপে নিন।', reason: 'কারণ' },
+    howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', howAppr: 'এখন সিদ্ধান্ত Google অ্যাপে নিন।', reason: 'কারণ',
+    people: 'লোক', team: 'টিম', role: 'আমার কাজ', help: 'সাহায্য', dept: 'বিভাগ', heads: 'হেড', apps2: 'অ্যাপ', kpi: 'KPI', Checklist: 'চেকলিস্ট', SOP: 'SOP', target: 'লক্ষ্য', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।' },
 };
 const L = pick(W);
 const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red' };
-const S = { d: null, tab: 'home', sub: 'wait', chip: 'all', q: '', off: false };
+const S = { d: null, m: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false };
 let root = null, onHome = null, live = null;
 
 /** links for the Apps tab: chip all | mine (my apps) | docs (Doc / Folder / Link rows); search on name and "what it does" */
@@ -73,17 +76,57 @@ function trainView(d) {
   return `<div class="list">${d.training.map((t) => listCard({ title: `<b>${esc(trainName(t))}</b>`, main: openBtn(trainUrl(t)) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
 }
 
+const itemText = (r) => (lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item;
+function peopleView() {
+  const m = S.m; if (!m) return `<p class="muted">${L('loading')}</p>`;
+  return `${howTo(esc(L('changeIn')))}<div class="list">${m.people.map((p) => listCard({ title: `<b>${esc(fmtName(p.n))}</b>`,
+    status: (p.active ? '' : statusChip(L('off'), 'red')) + statusChip(p.level || ''),
+    sub: esc(dots(p.dept || '', p.job || '', p.heads.length ? `${L('heads')}: ${p.heads.join(', ')}` : '')),
+    extra: p.apps ? `<div class="lc-2 muted">${esc(Object.entries(p.apps).map(([a, l]) => `${a}: ${l}`).join(' · '))}</div>` : '' })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+}
+function teamView() {
+  const m = S.m; if (!m) return `<p class="muted">${L('loading')}</p>`;
+  const by = {}; m.positions.forEach((x) => (by[x.dept || '—'] = by[x.dept || '—'] || []).push(x));
+  return Object.keys(by).sort().map((k) => `<section class="card"><h3>${esc(k)}</h3>${by[k].map((x) =>
+    `<div class="ag-todo"><b>${esc(x.title)}</b> · ${esc(dots(x.person ? fmtName(x.person) : '—', x.level || '', x.reports_to ? `${L('reports')} ${x.reports_to}` : ''))}</div>`).join('')}</section>`).join('')
+    + `<section class="card"><h3>${L('dept')}</h3>${m.departments.map((d) => `<div class="ag-todo"><b>${esc(d.name)}</b>${d.apps ? ' · ' + esc(String(d.apps)) : ''}</div>`).join('')}</section>`;
+}
+function roleView() {
+  const m = S.m; if (!m) return `<p class="muted">${L('loading')}</p>`;
+  const by = {}; m.role.forEach((r) => (by[r.kind || 'SOP'] = by[r.kind || 'SOP'] || []).push(r));
+  return Object.keys(by).map((k) => `<section class="card"><h3>${esc(L(k) || k)}</h3>${by[k].map((r) =>
+    `<div class="ag-todo">${esc(itemText(r))}<div class="muted">${esc(dots(r.dept || '', r.staff ? fmtName(r.staff) : '', r.when || '', r.target ? `${L('target')} ${r.target}` : ''))}</div></div>`).join('')}</section>`).join('')
+    || `<p class="muted">${L('none')}</p>`;
+}
+function whoView() {
+  const sub = S.who || 'role';
+  return `<div class="chips">${[['role', L('role')], ['people', L('people')], ['team', L('team')]].map(([k, n]) => `<button class="chip${sub === k ? ' on' : ''}" data-who="${k}">${esc(n)}</button>`).join('')}</div>
+    ${{ role: roleView, people: peopleView, team: teamView }[sub]()}`;
+}
+function helpView() {
+  const m = S.m; if (!m) return `<p class="muted">${L('loading')}</p>`;
+  const k = S.hq.trim().toLowerCase();
+  const list = m.help.filter((h) => !k || `${h.q} ${h.a} ${h.k || ''} ${h.app || ''}`.toLowerCase().includes(k)).slice(0, 60);
+  return `<input id="hq" type="search" placeholder="${L('search')}" value="${esc(S.hq)}"><div class="list" data-hlist>${list.map((h) =>
+    `<details class="card"><summary><b>${esc(h.q)}</b> <span class="muted">${esc(h.app || '')}</span></summary><p>${esc((lang() === 'hi' && h.hi) || (lang() === 'bn' && h.bn) || h.a)}</p></details>`).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+}
+
 function draw() {
   if (!root) return;
   const d = S.d;
-  setTitle('Ruh home', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training' }[S.tab]);
+  setTitle('Ruh home', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', team: 'Team', role: 'My role', help: 'Help' }[S.tab]);
   const nav = [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
-    { key: 'appr', name: L('appr'), ic: 'check', n: d ? d.waiting.length : 0 }, d && d.training.length ? { key: 'train', name: L('train'), ic: 'file' } : null].filter(Boolean);
-  const body = !d ? `<p class="muted">${L('loading')}</p>` : { home: homeView, apps: appsView, appr: apprView, train: trainView }[S.tab](d);
+    { key: 'appr', name: L('appr'), ic: 'check', n: d ? d.waiting.length : 0 }, d && d.training.length ? { key: 'train', name: L('train'), ic: 'file' } : null,
+    { key: 'people', name: L('people'), ic: 'users' }, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean);
+  const body = !d ? `<p class="muted">${L('loading')}</p>` : { home: homeView, apps: appsView, appr: apprView, train: trainView, people: whoView, help: helpView }[S.tab](d);
   root.innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n: d ? d.waiting.length : 0 })}
     <main style="padding:16px;max-width:1180px;margin:0 auto;display:grid;gap:var(--gap)">
       ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab)}${body}</main>`;
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; draw(); });
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; draw();
+    if (['people', 'help'].includes(S.tab) && !S.m) rpc('ruh_ml_more').then((m) => { S.m = m; draw(); }).catch(() => {}); });
+  root.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { S.who = b.dataset.who; draw(); });
+  const hq = root.querySelector('#hq');
+  if (hq) hq.oninput = () => { S.hq = hq.value; const tmp = document.createElement('div'); tmp.innerHTML = helpView(); root.querySelector('[data-hlist]').replaceWith(tmp.querySelector('[data-hlist]')); };
   root.querySelectorAll('[data-chip]').forEach((b) => b.onclick = () => { S.chip = b.dataset.chip; draw(); });
   root.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.sub; draw(); });
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { S.tab = 'appr'; S.sub = 'wait'; draw(); });

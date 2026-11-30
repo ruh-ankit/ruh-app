@@ -98,3 +98,17 @@ export function lightbox(src) {
   o.innerHTML = `<img src="${String(src).replace(/"/g, '&quot;')}" alt="" style="max-width:96vw;max-height:88vh;object-fit:contain"><small style="color:#ddd">${L('close')}</small>`;
   o.onclick = () => o.remove(); document.body.appendChild(o);
 }
+/** small copy for lists (longest side 240 px) and a 64-bit fingerprint (8×8 average hash, 16 hex) made from the photo
+ *  BEFORE the label band is stamped, so the same picture on two designs is found (8 bits or fewer apart = same photo). */
+export async function thumbAndHash(src) {
+  const img = await loadImg(src);
+  const k = Math.min(1, 240 / Math.max(img.naturalWidth, img.naturalHeight)), t = document.createElement('canvas');
+  t.width = Math.max(1, Math.round(img.naturalWidth * k)); t.height = Math.max(1, Math.round(img.naturalHeight * k));
+  t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+  const h = document.createElement('canvas'); h.width = 8; h.height = 8; const g = h.getContext('2d'); g.drawImage(img, 0, 0, 8, 8);
+  const px = g.getImageData(0, 0, 8, 8).data, gray = [];
+  for (let i = 0; i < 64; i++) gray.push(px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114);
+  const avg = gray.reduce((a, b) => a + b, 0) / 64; let hex = '';
+  for (let i = 0; i < 64; i += 4) hex += ((gray[i] > avg) << 3 | (gray[i + 1] > avg) << 2 | (gray[i + 2] > avg) << 1 | (gray[i + 3] > avg)).toString(16);
+  return { thumb: t.toDataURL('image/jpeg', 0.7), hash: hex };
+}
