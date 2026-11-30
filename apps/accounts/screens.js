@@ -37,6 +37,8 @@ const W = {
 };
 const L = pick(W);
 const M = (v) => fmtMoney(v);
+/** the next due day: the 3rd of this month, or of next month once it has passed */
+const nextDue = (d) => { if (d.today <= d.due) return d.due; const x = new Date(d.due + 'T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + 1); return x.toISOString().slice(0, 10); };
 const byLang = (r, k) => (lang() === 'hi' && r[k + '_hi']) || (lang() === 'bn' && r[k + '_bn']) || r[k] || '';
 
 /** which report a file is, from its name and the report's Match words (best = most words found) */
@@ -67,7 +69,7 @@ export function openAccounts(root, goHome, me) {
   const checkHtml = () => {
     const d = D(); const rs = d.reports.filter((r) => !S.late || state(r) === 'late'); const n = d.reports.filter((r) => state(r) === 'done').length;
     return `${stats([{ label: L('uploaded'), q: `${n} ${L('of')} ${d.reports.length}` }, { label: L('late'), q: d.reports.filter((r) => state(r) === 'late').length, tone: 'bad', go: 'late' },
-        { label: L('dueBy'), q: fmtDate(d.due) }])}
+        { label: L('dueBy'), q: fmtDate(nextDue(d)) }])}
       ${d.me.can_add ? `<label class="card" style="display:block;text-align:center;padding:22px;border:2px dashed var(--line,#d9c9b8);cursor:pointer"><b>⇪ ${esc(L('upAll'))}</b>
         <input id="af" type="file" multiple accept=".xls,.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.zip" style="display:none"></label>` : ''}
       ${S.files.length ? `<section class="card">${S.files.map((f, i) => `<div class="ag-todo">${esc(f.name)} → <select data-fr="${i}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
