@@ -47,7 +47,7 @@ const stName = (s) => L(ST[s] || 'todo');
 const lvName = { Waiting: 'waiting', Approved: 'approved', Rejected: 'rejected' };
 
 export function openTasks(root, goHome, me) {
-  const S = { d: LS.get('ruh.tasks'), tab: 'day', open: '', form: '', who: 'mine', chk: [] };
+  const S = { d: LS.json('ruh.tasks'), tab: 'day', open: '', form: '', who: 'mine', chk: [] };
   const D = () => S.d || { me: {}, tasks: [], events: [], leave: [], holidays: [], people: [], repeats: [] };
   const person = (u) => { const p = D().people.find((x) => String(x.u).toLowerCase() === String(u || '').toLowerCase()); return p ? p.n : fmtName(u || ''); };
   const isMine = (t) => String(t.to || '').toLowerCase() === String(D().me.username || '').toLowerCase();
@@ -207,7 +207,7 @@ export function openTasks(root, goHome, me) {
     wireDash(root, (go) => { S.tab = 'tasks'; S.who = go === 'teamlate' ? 'team' : 'mine'; draw(); });
   };
   const load = async () => {
-    try { S.d = await rpc('ruh_tasks_home', { p_real: viewReal() }); LS.set('ruh.tasks', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
+    try { S.d = await rpc('ruh_tasks_home', { p_real: viewReal() }); LS.put('ruh.tasks', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
     if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) draw();
   };
   draw(); load();

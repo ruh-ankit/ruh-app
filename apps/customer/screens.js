@@ -40,7 +40,7 @@ const photoUrl = (id) => (id ? `https://lh3.googleusercontent.com/d/${encodeURIC
 export function openCustomer(root, goHome, me) {
   const lvl = (me && me.apps && me.apps['Customer App']) || (me && me.level) || '';
   const sa = lvl === 'Super Admin', canAcct = ['Super Admin', 'Admin', 'Manager'].includes(lvl);
-  const S = { tab: 'book', shop: LS.get('ruh.cust.shop'), clients: LS.get('ruh.cust.clients'), orders: null, cust: null, cart: [], q: '', cq: '', st: 'open', acct: null, see: '', open: '' };
+  const S = { tab: 'book', shop: LS.json('ruh.cust.shop'), clients: LS.json('ruh.cust.clients'), orders: null, cust: null, cart: [], q: '', cq: '', st: 'open', acct: null, see: '', open: '' };
   const client = () => (S.clients || []).find((c) => c.id === S.cust);
   const cartTotal = () => S.cart.reduce((a, l) => a + l.qty * (l.rate || 0), 0);
 
@@ -152,9 +152,9 @@ export function openCustomer(root, goHome, me) {
     live('sq'); live('cq');
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const loadShop = async () => { try { S.shop = await rpc('ruh_cust_shop'); LS.set('ruh.cust.shop', S.shop); } catch { } };
+  const loadShop = async () => { try { S.shop = await rpc('ruh_cust_shop'); LS.put('ruh.cust.shop', S.shop); } catch { } };
   const loadOrders = async () => { try { S.orders = await rpc('ruh_cust_orders'); } catch { S.orders = S.orders || []; } };
-  (async () => { draw(); try { S.clients = await rpc('ruh_cust_clients'); LS.set('ruh.cust.clients', S.clients); } catch { } draw();
+  (async () => { draw(); try { S.clients = await rpc('ruh_cust_clients'); LS.put('ruh.cust.clients', S.clients); } catch { } draw();
     await Promise.all([loadShop(), loadOrders()]); if (!typing()) draw(); })();
   const timer = setInterval(async () => { if (!root.querySelector('#cuh')) return clearInterval(timer); if (typing() || S.tab === 'cart') return;
     await Promise.all([loadShop(), loadOrders()]); if (!typing()) draw(); }, 30000);

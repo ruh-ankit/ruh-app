@@ -87,7 +87,7 @@ export async function fileWords(file) {
 }
 
 export function openAccounts(root, goHome, me) {
-  const S = { d: LS.get('ruh.acc'), tab: 'check', files: [], kar: null, led: null, side: 'Debtor', party: null, pdata: null, q: '', show: '', late: false };
+  const S = { d: LS.json('ruh.acc'), tab: 'check', files: [], kar: null, led: null, side: 'Debtor', party: null, pdata: null, q: '', show: '', late: false };
   const D = () => S.d || { me: {}, reports: [], expenses: [], lists: { type: [], paid_by: [] } };
   const state = (r) => { const d = D(); const last = r.test_last || r.last; const at = last && String(last.at).slice(0, 10);
     const thisMonth = at && at >= d.today.slice(0, 8) + '01';
@@ -211,7 +211,7 @@ export function openAccounts(root, goHome, me) {
     if (lq) lq.oninput = () => { S.q = lq.value; draw(); const n = root.querySelector('#lq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const load = async () => { try { S.d = await rpc('ruh_acc_home'); LS.set('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length) draw(); };
+  const load = async () => { try { S.d = await rpc('ruh_acc_home'); LS.put('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length) draw(); };
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#ach')) return clearInterval(timer); if (!typing() && !S.files.length) load(); }, 30000);
 }

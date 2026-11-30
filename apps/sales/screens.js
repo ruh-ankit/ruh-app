@@ -43,7 +43,7 @@ const tel = (p) => (p ? `tel:+91${p}` : '');
 const waLink = (p, name) => (p ? `https://wa.me/91${p}?text=${encodeURIComponent(`Namaste ${name}, Ruh (Shree Balaji) here.`)}` : '');
 
 export function openSales(root, goHome, me) {
-  const S = { d: LS.get('ruh.sales'), clients: LS.get('ruh.sales.clients'), tab: 'today', log: null, chips: [], q: '', open: '', card: null, team: null };
+  const S = { d: LS.json('ruh.sales'), clients: LS.json('ruh.sales.clients'), tab: 'today', log: null, chips: [], q: '', open: '', card: null, team: null };
   const D = () => S.d || { me: {}, list: [], tasks: [] };
   const why = (x) => (x.why === 'callback' ? statusChip(L('callback'), 'amber') : x.why === 'retry' ? statusChip(`${L('retry')} ${x.tries}/3`, 'amber') : '');
   const callBtns = (x) => x.phone ? `<a class="btn btn-main" href="${esc(tel(x.phone))}" data-dial="${esc(x.id)}">${esc(L('call'))}</a>` : statusChip(L('noPhone'), 'red');
@@ -114,9 +114,9 @@ export function openSales(root, goHome, me) {
     if (sq) sq.oninput = () => { S.q = sq.value; draw(); const n = root.querySelector('#sq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const load = async () => { try { S.d = await rpc('ruh_sales_home'); LS.set('ruh.sales', S.d); } catch { } if (!typing() && !S.log) draw(); };
+  const load = async () => { try { S.d = await rpc('ruh_sales_home'); LS.put('ruh.sales', S.d); } catch { } if (!typing() && !S.log) draw(); };
   draw(); load();
   rpc('ruh_sales_nudges').then((n) => { S.nudges = n; if (!typing() && !S.log) draw(); }).catch(() => {});
-  rpc('ruh_sales_clients').then((c) => { S.clients = c; LS.set('ruh.sales.clients', c); if (S.tab === 'clients' && !typing()) draw(); }).catch(() => {});
+  rpc('ruh_sales_clients').then((c) => { S.clients = c; LS.put('ruh.sales.clients', c); if (S.tab === 'clients' && !typing()) draw(); }).catch(() => {});
   const timer = setInterval(() => { if (!root.querySelector('#slh')) return clearInterval(timer); if (!S.log) load(); }, 30000);
 }

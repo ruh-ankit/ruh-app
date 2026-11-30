@@ -23,7 +23,7 @@ const L = pick(W);
 const when = (t) => (t ? `${fmtDate(String(t).slice(0, 10))} ${fmtTime(t)}` : '—');
 
 export function openHealth(root, goHome, me) {
-  const S = { d: LS.get('ruh.hc'), tab: 'apps', speed: null };
+  const S = { d: LS.json('ruh.hc'), tab: 'apps', speed: null };
   const D = () => S.d || { apps: [], jobs: [], problems: [], dups: [], mismatch: [] };
   const appsHtml = () => {
     const d = D(); const red = d.apps.filter((a) => a.red24 || a.late).length;
@@ -54,7 +54,7 @@ export function openHealth(root, goHome, me) {
     on('[data-speed]', async (b) => { b.disabled = true; try { S.speed = await rpc('ruh_hc_speed'); } catch { } draw(); });
     wireDash(root, (go) => { S.tab = go; draw(); });
   };
-  const load = async () => { try { S.d = await rpc('ruh_hc_home'); LS.set('ruh.hc', S.d); } catch { } draw(); };
+  const load = async () => { try { S.d = await rpc('ruh_hc_home'); LS.put('ruh.hc', S.d); } catch { } draw(); };
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#hch')) return clearInterval(timer); load(); }, 60000);
 }

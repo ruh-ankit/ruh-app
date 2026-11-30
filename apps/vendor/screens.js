@@ -27,7 +27,7 @@ const W = {
 const L = pick(W);
 
 export function openVendor(root, goHome, me) {
-  const S = { list: LS.get('ruh.vendors'), v: null, key: '', tab: 'pos', q: '' };
+  const S = { list: LS.json('ruh.vendors'), v: null, key: '', tab: 'pos', q: '' };
   const listHtml = () => {
     const k = S.q.trim().toLowerCase();
     return `<input id="vq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${(S.list || []).filter((v) => !k || v.n.toLowerCase().includes(k)).map((v) => listCard({
@@ -65,5 +65,5 @@ export function openVendor(root, goHome, me) {
     if (vq) vq.oninput = () => { S.q = vq.value; draw(); const n = root.querySelector('#vq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
   };
   draw();
-  rpc('ruh_vendor_list').then((l) => { S.list = l; LS.set('ruh.vendors', l); if (!S.key) draw(); }).catch(() => {});
+  rpc('ruh_vendor_list').then((l) => { S.list = l; LS.put('ruh.vendors', l); if (!S.key) draw(); }).catch(() => {});
 }

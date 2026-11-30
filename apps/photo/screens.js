@@ -37,7 +37,7 @@ const W = {
 const L = pick(W);
 
 export function openPhotos(root, goHome, me) {
-  const S = { d: LS.get('ruh.photo'), tab: 'todo', who: 'mine', q: '', w: null };
+  const S = { d: LS.json('ruh.photo'), tab: 'todo', who: 'mine', q: '', w: null };
   const D = () => S.d || { me: {}, todo: [], photos: [], requests: [], colours: {}, stages: [] };
   const img = (x) => x.thumb || x.url ? `<img class="ph-th" src="${esc(x.thumb || x.url)}" alt="" loading="lazy" data-view="${esc(x.id)}" style="width:64px;height:80px;object-fit:cover;border-radius:8px">` : '';
 
@@ -151,7 +151,7 @@ export function openPhotos(root, goHome, me) {
     wireDash(root, (go) => { S.tab = go === 'req' ? 'req' : 'todo'; draw(); });
   };
   const load = async () => {
-    try { S.d = await rpc('ruh_photo_home', { p_real: viewReal() }); LS.set('ruh.photo', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
+    try { S.d = await rpc('ruh_photo_home', { p_real: viewReal() }); LS.put('ruh.photo', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
     if (!S.w && (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) draw();
   };
   draw(); load();

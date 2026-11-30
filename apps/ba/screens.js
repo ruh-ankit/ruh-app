@@ -36,7 +36,7 @@ const L = pick(W);
 const M = (v) => fmtMoney(v, { short: true });
 
 export function openBA(root, goHome, me) {
-  const S = { d: LS.get('ruh.ba'), tab: 'home', q: '', st: 'all' };
+  const S = { d: LS.json('ruh.ba'), tab: 'home', q: '', st: 'all' };
   const D = () => S.d || { me: {}, parts: {}, today: [], customers: [], designs: [], uploads: [], market: [] };
   const homeHtml = () => {
     const d = D(), n = d.nums || {};
@@ -106,7 +106,7 @@ export function openBA(root, goHome, me) {
     wireDash(root, (go) => { S.tab = go; draw(); });
   };
   const load = async () => {
-    try { S.d = await rpc('ruh_ba_home'); LS.set('ruh.ba', S.d); } catch (e) { /* keep saved data */ }
+    try { S.d = await rpc('ruh_ba_home'); LS.put('ruh.ba', S.d); } catch (e) { /* keep saved data */ }
     if (!document.activeElement || document.activeElement.id !== 'bq') draw();
   };
   draw(); load();
