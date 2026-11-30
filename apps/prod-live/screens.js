@@ -11,18 +11,19 @@ import { qualityList, qualityHtml, bindQuality } from './quality.js';
 import { entriesHtml, requestsHtml, bindCancel } from './cancel.js';
 import { closeHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText } from '../../shared/format.js';
+import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
+import { topBar, wireMenus, statusChip, dots } from '../../shared/clean.js';
 
 const W = {
-  en: { made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Quality', kg: { lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
+  en: { made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Quality', kg: { lot1: 'lot with him', lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
     since: 'Given on', dueBack: 'Receive by', search: 'Search name or design', none: 'Nothing pending.', all: 'All', lateOnly: 'Late only',
-    job: 'Job', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Production. Ask Ankit.', home: 'Home', lines: 'lots', test: 'TEST — practice only. The live app is still the real one.' },
+    job: 'Job', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Production. Ask Ankit.', home: 'Home', lines: 'lots', line1: 'lot', test: 'TEST — practice only. The live app is still the real one.' },
   hi: { made: 'हर महीने बने (पीस)', reqs: 'अनुरोध', quality: 'क्वालिटी', kg: { lots: 'लॉट उसके पास', pcs: 'पीस', fab: 'उसके पास कपड़ा', avg: 'औसत दिन', on: 'समय पर', rej: 'रिजेक्ट', rank: 'रैंक', of: 'में से', done: 'पूरे', stage: 'स्टेज', from: 'से' }, slip: 'देना / प्राप्त करें', designs: 'डिज़ाइन', lotsOpen: 'खुले लॉट', lotPcs: 'लॉट', withK: 'कारीगरों के पास', status: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },  title: 'प्रोडक्शन', due: 'बाकी सूची', karigars: 'कारीगर', inHand: 'हाथ में', late: 'देर', days: 'दिन', given: 'दिया', back: 'प्राप्त हुआ',
     since: 'दिया', dueBack: 'प्राप्ति की तारीख', search: 'नाम या डिज़ाइन खोजें', none: 'कुछ बाकी नहीं।', all: 'सब', lateOnly: 'सिर्फ़ देर वाले',
-    job: 'जॉब', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्रोडक्शन नहीं है। अंकित से पूछें।', home: 'होम', lines: 'लॉट', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।' },
+    job: 'जॉब', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्रोडक्शन नहीं है। अंकित से पूछें।', home: 'होम', lines: 'लॉट', line1: 'लॉट', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।' },
   bn: { made: 'প্রতি মাসে তৈরি (পিস)', reqs: 'অনুরোধ', quality: 'কোয়ালিটি', kg: { lots: 'লট তার কাছে', pcs: 'পিস', fab: 'তার কাছে কাপড়', avg: 'গড় দিন', on: 'সময়ে', rej: 'বাতিল', rank: 'র‍্যাংক', of: 'এর মধ্যে', done: 'শেষ', stage: 'স্টেজ', from: 'থেকে' }, slip: 'দেওয়া / গ্রহণ', designs: 'ডিজাইন', lotsOpen: 'খোলা লট', lotPcs: 'লট', withK: 'কারিগরদের কাছে', status: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },  title: 'প্রোডাকশন', due: 'বাকি তালিকা', karigars: 'কারিগর', inHand: 'হাতে', late: 'দেরি', days: 'দিন', given: 'দেওয়া', back: 'গ্রহণ হয়েছে',
     since: 'দেওয়া হয়েছে', dueBack: 'গ্রহণের তারিখ', search: 'নাম বা ডিজাইন খুঁজুন', none: 'কিছু বাকি নেই।', all: 'সব', lateOnly: 'শুধু দেরি',
-    job: 'জব', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রোডাকশন নেই। অঙ্কিতকে জিজ্ঞেস করুন।', home: 'হোম', lines: 'লট', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।' },
+    job: 'জব', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রোডাকশন নেই। অঙ্কিতকে জিজ্ঞেস করুন।', home: 'হোম', lines: 'লট', line1: 'লট', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -73,28 +74,26 @@ function draw() {
   shown.forEach((r) => { (by[r.karigar] = by[r.karigar] || { name: r.karigar, rows: [], late: 0, pcs: {} }).rows.push(r);
     const g = by[r.karigar]; if (r.late) g.late++; g.pcs[r.uom] = (g.pcs[r.uom] || 0) + r.pending; });
   const groups = Object.values(by).sort((a, b) => b.late - a.late || b.rows.length - a.rows.length);
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')} · ${L('due')}</span>
-      <button id="ph">${L('home')}</button></header>
-    <main style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:10px">
+  root.innerHTML = `${topBar({ title: L('title'), me: (me && me.name) || '', live: !state.off, homeId: 'ph', bell: isSA() ? 'data-bell="qc"' : '', n: isSA() ? qcCount() : 0 })}
+    <main style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">
       ${state.d && state.d.test ? `<div class="testband">${L('test')}</div>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
-      ${state.d && state.d.level !== 'Viewer' ? `<button id="pg" class="btn-main big" style="width:100%">${L('slip')}</button>` : ''}
-      <div class="langs" style="justify-content:flex-start"><button class="chip ${state.tab === 'due' ? 'on' : ''}" data-tab="due">${L('due')}</button>
+      <div class="bar"><button class="chip ${state.tab === 'due' ? 'on' : ''}" data-tab="due">${L('due')}</button>
         <button class="chip ${state.tab === 'des' ? 'on' : ''}" data-tab="des">${L('designs')}</button>
         <button class="chip ${state.tab === 'kar' ? 'on' : ''}" data-tab="kar">${L('karigars')}</button>
         ${isSA() ? `<button class="chip ${state.tab === 'qc' ? 'on' : ''}" data-tab="qc">${L('quality')}${qcCount() ? ' · ' + qcCount() : ''}</button>` : ''}</div>
-      <input id="pq" placeholder="${L('search')}" value="${esc(state.q)}">
+      <div class="bar"><input id="pq" style="flex:1 1 220px;width:auto" placeholder="${L('search')}" value="${esc(state.q)}">
+        ${state.d && state.d.level !== 'Viewer' ? `<button id="pg" class="btn-main">${L('slip')}</button>` : ''}</div>
       ${state.tab === 'qc' ? '' : `<div class="langs" style="justify-content:flex-start"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>`}
       ${state.tab === 'qc' && state.d ? (((state.d.reqs || []).length ? `<b>${L('reqs')}</b>` + requestsHtml(state.d, true) + `<b>${L('quality')}</b>` : '') + qualityHtml(state.d, q)) : state.tab === 'kar' && state.d ? karigarHtml(q) : state.tab === 'des' && state.d ? designHtml(q) : !state.d ? `<p>${L('loading')}</p>` : groups.length ? groups.map((g) => `
-        <div class="card"><button class="kr" data-k="${esc(g.name)}" style="width:100%;height:auto;min-height:52px;border:0;padding:0;display:flex;gap:8px;align-items:center;text-align:left">
-          <b style="flex:1;font-size:17px">${esc(g.name)}</b>
-          ${g.late ? `<span class="chip" style="height:auto;background:#FDECEC;color:var(--red)">${g.late} ${L('late')}</span>` : ''}
-          <span class="label">${g.rows.length} ${L('lines')} · ${Object.keys(g.pcs).map((u) => qty(g.pcs[u], u)).join(' · ')}</span></button>
+        <div class="lc"><div class="lc-1"><button class="kr lc-t" data-k="${esc(g.name)}"><b>${esc(fmtName(g.name))}</b></button>
+          ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
+          <div class="lc-2">${dots(plural(g.rows.length, L('line1'), L('lines')), Object.keys(g.pcs).map((u) => qty(g.pcs[u], u)).join(' · '))}</div>
           ${state.open === g.name ? g.rows.map((r) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${r.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}">
-            <b>${esc(r.design)}</b> · ${esc(r.colour)}${r.part ? ' · ' + esc(r.part) : ''} · ${esc(r.stage)}<br>
-            <b style="font-size:18px">${qty(r.pending, r.uom)}</b> ${L('inHand')} <span class="label">(${L('given')} ${qty(r.given, r.uom)} · ${L('back')} ${qty(r.back, r.uom)})</span><br>
-            <small>${L('job')} ${esc(r.job)} · ${L('since')} ${dm(r.since)} · ${r.days} ${L('days')}${r.dueBack ? ' · ' + L('dueBack') + ' ' + dm(r.dueBack) : ''}</small></div>`).join('') : ''}
+            <b>${esc(r.design)}</b> · ${esc(fmtName(r.colour))}${r.part ? ' · ' + esc(fmtName(r.part)) : ''} · ${esc(fmtName(r.stage))}<br>
+            <b>${qty(r.pending, r.uom)}</b> ${L('inHand')} <span class="label">(${L('given')} ${qty(r.given, r.uom)} · ${L('back')} ${qty(r.back, r.uom)})</span><br>
+            <small class="muted">${L('job')} ${esc(r.job)} · ${L('since')} ${dm(r.since)} · ${r.days} ${L('days')}${r.dueBack ? ' · ' + L('dueBack') + ' ' + dm(r.dueBack) : ''}</small></div>`).join('') : ''}
         </div>`).join('') : `<p>${L('none')}</p>`}
     </main>`;
   const qi = root.querySelector('#pq');
@@ -109,6 +108,8 @@ function draw() {
   if (state.tab === 'qc' || state.tab === 'des') bindCancel(root, draw, () => load());
   if (state.tab === 'des') bindClose(root, draw, () => load());
   root.querySelector('#ph').onclick = () => { stop(); onHome && onHome(); };
+  wireMenus(root, draw);
+  root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { state.tab = b.dataset.bell; state.open = ''; draw(); });
   const pg = root.querySelector('#pg');
   if (pg) pg.onclick = () => { stop(); openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true)); };
 }
@@ -117,13 +118,12 @@ function karigarHtml(q) {
   const K = L('kg'), out = kards(), u = (o) => Object.keys(o || {}).map((x) => qty(o[x], x)).join(' · ');
   const list = out.list.filter((k) => (!state.late || k.late) && (!q || k.n.toLowerCase().includes(q) || k.lots.some((x) => String(x.d).toLowerCase().includes(q))));
   if (!list.length) return `<p>${L('none')}</p>`;
-  return list.map((k) => `<div class="card"><button class="kz" data-k="${esc(k.n)}" style="width:100%;height:auto;min-height:52px;border:0;padding:0;display:flex;gap:8px;align-items:center;text-align:left;flex-wrap:wrap">
-      <b style="flex:1;font-size:17px">${esc(k.n)}</b>
-      ${k.late ? `<span class="chip" style="height:auto;background:#FDECEC;color:var(--red)">${k.late} ${L('late')}</span>` : ''}
-      <span class="label">${k.inHand} ${K.lots}${k.pcs ? ' · ' + k.pcs + ' ' + K.pcs : ''}${Object.keys(k.fab).length ? ' · ' + u(k.fab) : ''}</span>
-      <span class="label" style="width:100%">${k.avg !== null ? k.avg + ' ' + K.avg + ' · ' : ''}${k.on !== null ? k.on + '% ' + K.on + ' · ' : ''}${k.rejPct}% ${K.rej}</span></button>
+  return list.map((k) => `<div class="lc"><div class="lc-1"><button class="kz lc-t" data-k="${esc(k.n)}"><b>${esc(fmtName(k.n))}</b></button>
+      ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}</div>
+      <div class="lc-2">${dots(plural(k.inHand, K.lot1 || K.lots, K.lots), k.pcs ? fmtQty(k.pcs, 'pcs') : '', Object.keys(k.fab).length ? u(k.fab) : '',
+        k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', k.rejPct + '% ' + K.rej)}</div>
     ${state.open === 'K|' + k.n ? k.lots.map((x) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${x.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}">
-        <b>${esc(x.d)}</b> · ${esc(x.stage)} · <b style="font-size:18px">${u(x.out)}</b> ${L('inHand')}<br>
+        <b>${esc(x.d)}</b> · ${esc(fmtName(x.stage))} · <b>${u(x.out)}</b> ${L('inHand')}<br>
         <small>${L('job')} ${esc(x.job)} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}${x.cols && x.cols.some((c) => c.out) ? ' · ' + x.cols.filter((c) => c.out).map((c) => esc(c.c) + ' ' + c.out + '/' + c.lot).join(', ') : ''}</small></div>`).join('')
       + (Object.keys(k.st).length ? `<div style="border-top:1px solid var(--sand);padding:8px 0"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
         return `<b>${esc(s)}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on}% ${K.on}, ${S.rejPct}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('');
@@ -143,10 +143,9 @@ function designHtml(q) {
   const cards = designCards(q);
   const mine = (q ? '' : outputHtml()) + (isSA() ? '' : requestsHtml(state.d, false));
   if (!cards.length) return mine + `<p>${L('none')}</p>`;
-  return mine + cards.map((g) => `<div class="card"><button class="dz" data-d="${esc(g.design)}" style="width:100%;height:auto;min-height:52px;border:0;padding:0;display:flex;gap:8px;align-items:center;text-align:left">
-      <b style="flex:1;font-size:17px">${esc(g.design)}</b>
-      ${g.late ? `<span class="chip" style="height:auto;background:#FDECEC;color:var(--red)">${g.late} ${L('late')}</span>` : ''}
-      <span class="label">${g.open} ${L('lotsOpen')}${Object.keys(g.hand).length ? ' · ' + Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : ''}</span></button>
+  return mine + cards.map((g) => `<div class="lc"><div class="lc-1"><button class="dz lc-t" data-d="${esc(g.design)}"><b>${esc(g.design)}</b></button>
+      ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
+      <div class="lc-2">${dots(`${g.open} ${L('lotsOpen')}`, Object.keys(g.hand).length ? Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : '')}</div>
     ${state.open === 'D|' + g.design ? g.lots.map((l) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${l.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}${l.shut ? 'opacity:.75' : ''}">
       <b>${esc(l.no)}</b> · ${dm(l.date)} · ${esc(st(l.status))}${l.late ? ` · <b style="color:var(--red)">${l.late} ${L('days')} ${L('late')}</b>` : ''}<br>
       <small>${L('lotPcs')}: ${esc(l.cols)}</small>${l.shut ? '' : entriesHtml(bundleOf(l.no), isSA())}${closeHtml(bundleOf(l.no), isSA(), state.d.level !== 'Viewer')}</div>`).join('') : ''}</div>`).join('');
@@ -154,9 +153,10 @@ function designHtml(q) {
 async function load(quiet) {
   try {
     const d = await rpc(PROD_MODE === 'test' ? 'ruh_prod_test_data' : 'ruh_prod_data');
-    state.d = d; state.ver = d.ver; state.msg = '';
+    state.d = d; state.ver = d.ver; state.msg = ''; state.off = false;
     LS.set('ruh.prod', JSON.stringify(d));
   } catch (e) {
+    state.off = true;
     state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline');
   }
   if (!quiet) draw();     // quiet = another screen is open (e.g. after a slip is saved): only the data is refreshed

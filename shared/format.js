@@ -1,7 +1,8 @@
 // RUH SHELL — the only place numbers, money, quantities, dates and times are formatted (common point 30 Nov 2026 12:20).
 // Apps never call toLocaleString / Intl themselves (scripts/check.mjs fails if they do).
 //   fmtNum(125000)          → "1,25,000"        (Indian commas; up to 3 decimals, no trailing zeros)
-//   fmtQty(120, 'PCS')      → "120 pcs"         (unit in small letters; "No UOM" stays as it is)
+//   fmtQty(120, 'PCS')      → "120 pcs"         (one spelling per unit, small letters; no unit → "others")
+//   fmtName('SHREE GROUP')  → "Shree Group"     plural(2, 'line', 'lines') → "2 lines"
 //   fmtMoney(125000)        → "₹1,25,000"       fmtMoney(8008000, { short: true }) → "₹80.08 L" (dashboard cards only)
 //   fmtMoney(1234.5, { paise: true }) → "₹1,234.50"  (printed PO / GRN)
 //   fmtDate('2026-11-30')   → "30 Nov 2026"     fmtDay → "30 Nov"   fmtTime(new Date()) → "12:20 pm"
@@ -11,8 +12,22 @@ const NF = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 });
 const NF2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const n = (v) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
 export const fmtNum = (v) => NF.format(Math.round(n(v) * 1000) / 1000);
-export const unitText = (u) => { const s = String(u ?? '').trim(); return !s ? '' : /^no uom$/i.test(s) ? 'No UOM' : s.toLowerCase(); };
-export const fmtQty = (v, u) => { const t = unitText(u); return fmtNum(v) + (t ? ' ' + t : ''); };
+/** one spelling per unit (clean-screen rule 3): PCS / PC / PIECES / NOS → "pcs", MTR / MTRS / METER → "mtr" … ;
+ *  blank or "No UOM" → "others" (never shown as "No UOM"; apps report such items to Ankit) */
+const UNIT = { pcs: ['pcs', 'pc', 'pcs.', 'piece', 'pieces', 'nos', 'no', 'no.', 'pce'], mtr: ['mtr', 'mtrs', 'meter', 'meters', 'metre', 'metres', 'mts', 'mt', 'm'],
+  sets: ['set', 'sets'], kg: ['kg', 'kgs', 'kilo'], gm: ['gm', 'gms', 'gram', 'grams', 'g'], rolls: ['roll', 'rolls'], pairs: ['pair', 'pairs'], yds: ['yd', 'yds', 'yard', 'yards'] };
+const UMAP = {}; Object.entries(UNIT).forEach(([k, l]) => l.forEach((x) => { UMAP[x] = k; }));
+export const unitText = (u) => { const s = String(u ?? '').trim().toLowerCase().replace(/\s+/g, ' '); return !s || s === 'no uom' || s === 'uom' ? 'others' : UMAP[s] || s; };
+export const fmtQty = (v, u) => fmtNum(v) + ' ' + unitText(u);
+/** names in normal case (rule 1): "SHREE GROUP" → "Shree Group", "COMMON STOCK" → "Common stock"; codes and numbers stay as they are */
+const KEEP = new Set(['PO', 'GRN', 'GST', 'GSTIN', 'HSN', 'LLP', 'ID', 'XL', 'XXL', 'XS', 'UK', 'USA', 'SMS', 'PDF', 'CSV', 'KG', 'RCV', 'JC', 'BKC', 'MIS']);
+const SPECIAL = { 'COMMON STOCK': 'Common stock', 'NO UOM': 'Others' };
+export const fmtName = (v) => { const s = String(v ?? '').trim().replace(/\s+/g, ' '); if (!s || /[a-z]/.test(s)) return s;
+  if (SPECIAL[s]) return SPECIAL[s];
+  return s.split(' ').map((w) => (/\d/.test(w) || KEEP.has(w.replace(/[^A-Z]/g, '')) || /^[A-Z]\.?$/.test(w) ? w
+    : w.toLowerCase().replace(/(^|[-/(&'.])([a-z\u00C0-\u024F])/g, (m, a, b) => a + b.toUpperCase()))).join(' '); };
+/** "1 line" / "2 lines" (rule 2) */
+export const plural = (n, one, many) => fmtNum(n) + ' ' + (Number(n) === 1 ? one : many);
 /** several units in one line: { PCS: 120, MTR: 35.5 } → "120 pcs · 35.5 mtr" (pcs first, then the biggest) */
 export const fmtQtys = (o, sep = ' · ') => Object.keys(o).filter((k) => n(o[k])).sort((a, b) => (/^pcs$/i.test(a) ? -1 : /^pcs$/i.test(b) ? 1 : n(o[b]) - n(o[a])))
   .map((k) => fmtQty(o[k], k)).join(sep) || '0';

@@ -34,8 +34,8 @@ export const card = (id, ic, title, body, extra = '') => ({ id, html: `<section 
 export const grid = (cards) => `<div class="dash">${cards.map((c) => c.html).join('')}</div>`;
 /** quick access: 4–6 tiles, icon + one word; t = { ic, word, go, main } */
 export const quick = (tiles) => `<div class="dquick">${tiles.filter(Boolean).map((t) => `<button class="dq${t.main ? ' main' : ''}" ${t.attr || `data-go="${esc(t.go)}"`}>${icon(t.ic, 22)}<span>${esc(t.word)}</span></button>`).join('')}</div>`;
-/** overview chips with a number on a muted tint; c = { n, label, tone: 'rose'|'sand'|'sage'|'mist', go } */
-export const tints = (chips) => `<div class="dtints">${chips.map((c) => `<button class="dt ${c.tone || 'sand'}" data-go="${esc(c.go)}"><b>${fmt(c.n)}</b><span>${esc(c.label)}</span></button>`).join('')}</div>`;
+/** overview chips with a number on a muted tint; c = { n, label, tone: 'rose'|'sand'|'sage'|'mist', go, on (a filter that is switched on) } */
+export const tints = (chips) => `<div class="dtints">${chips.map((c) => `<button class="dt ${c.tone || 'sand'}${c.on ? ' on' : ''}" data-go="${esc(c.go)}"${c.on !== undefined ? ` aria-pressed="${!!c.on}"` : ''}><b>${fmt(c.n)}</b><span>${esc(c.label)}</span></button>`).join('')}</div>`;
 /** "number – what" rows; r = { n, label, go, tone } (rows with 0 stay, quiet) */
 export const rows = (list, empty = '—') => list.length ? `<div class="drows">${list.map((r) => `<button class="dr${r.n ? '' : ' zero'}${r.tone ? ' ' + r.tone : ''}" data-go="${esc(r.go)}"><b>${fmt(r.n)}</b><span>${esc(r.label)}</span></button>`).join('')}</div>` : `<p class="muted">${esc(empty)}</p>`;
 /** small tabs inside a card: tabs = [{ key, name, html }]; the first one is open */

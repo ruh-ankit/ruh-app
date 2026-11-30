@@ -1,0 +1,71 @@
+// RUH SHELL — clean screens (common points §5, 30 Nov 2026 13:00). Every app draws its summary cards, "⋯" menus,
+// list cards and header with these, so one change here changes every app. Look only: no data, no logic.
+//   stats([{ label, q: { PCS: 360, MTR: 32872 } | 12, tone, hideZero }])  → one row of small equal cards
+//   menu('po:SH/512', [{ label, attr: 'data-doc="…"', bad }])                → "⋯" with everything except the main button
+//   listCard({ title, sub, status, tone, main, menu, extra, attr })          → line 1 + line 2
+//   topBar({ title, n, me, live, test })                                     → logo + app name + Live dot + bell + name menu
+import { esc } from './core.js';
+import { fmtNum, unitText } from './format.js';
+import { lang, setLang } from './words.js';
+import { icon } from './dash.js';
+
+/** { PCS: 360, MTR: 32872 } → big "360 pcs" + small "+ 32,872 mtr" (pcs first, then the biggest); a plain number stays one number */
+export function qtyBlock(q) {
+  if (typeof q === 'number' || typeof q === 'string') return { big: `${esc(typeof q === 'number' ? fmtNum(q) : q)}`, more: '', key: String(q) };
+  const o = {}; Object.entries(q || {}).forEach(([u, v]) => { const k = unitText(u), n = Number(v) || 0; if (n) o[k] = (o[k] || 0) + n; });
+  const ks = Object.keys(o).sort((a, b) => (a === 'pcs' ? -1 : b === 'pcs' ? 1 : a === 'others' ? 1 : b === 'others' ? -1 : o[b] - o[a]));
+  if (!ks.length) return { big: '–', more: '', key: '0' };
+  const [f, ...r] = ks;
+  return { big: `${fmtNum(o[f])} <small>${esc(f)}</small>`, more: r.map((k) => `+ ${fmtNum(o[k])} ${esc(k)}`).join(' · '), key: ks.map((k) => k + o[k]).join('|') };
+}
+const isZero = (q) => (typeof q === 'number' ? !q : !Object.values(q || {}).some((v) => Number(v)));
+/** one row of small equal cards; never stacks numbers, hides "hideZero" cards at 0 and never repeats the same figure twice */
+export function stats(items, cls = '') {
+  const seen = new Set();
+  const html = items.filter(Boolean).filter((x) => !(x.hideZero && isZero(x.q))).map((x) => {
+    const b = qtyBlock(x.q), k = b.key + '|' + (x.kind || '');
+    if (x.dedupe !== false && !isZero(x.q) && typeof x.q === 'object' && seen.has(k)) return '';
+    seen.add(k);
+    return `<${x.go ? `button data-go="${esc(x.go)}"` : 'div'} class="stat ${x.tone || ''}"><span>${esc(x.label)}</span><b>${b.big}</b>${b.more ? `<i>${b.more}</i>` : ''}</${x.go ? 'button' : 'div'}>`;
+  }).join('');
+  return `<div class="stats ${cls}">${html}</div>`;
+}
+/** "⋯" menu: items = [{ label, attr, bad }] (attr keeps the app's own data-* so its click handlers still work) */
+export const menu = (key, items, label = '⋯') => { const l = items.filter(Boolean); if (!l.length) return '';
+  return `<details class="rmenu" data-m="${esc(key)}"><summary aria-label="More">${label}</summary><div>${l.map((x) => x.html
+    || `<button ${x.attr || ''}${x.bad ? ' class="bad"' : ''}>${esc(x.label)}</button>`).join('')}</div></details>`; };
+/** a status as a small chip; tone = red | green | amber */
+export const statusChip = (txt, tone = '') => `<span class="st ${tone}">${esc(txt)}</span>`;
+/** list card: line 1 = title (number · name) + status + main button + ⋯; line 2 = small grey details; extra = flags / opened lines */
+export const listCard = (o) => `<div class="lc"${o.attr || ''}><div class="lc-1">${o.title}${o.status || ''}${o.main || ''}${o.menu || ''}</div>
+  ${o.sub ? `<div class="lc-2">${o.sub}</div>` : ''}${o.extra || ''}</div>`;
+/** "a · b · c" from the parts that are not empty */
+export const dots = (...p) => p.filter((x) => x !== '' && x != null && x !== false).join(' · ');
+
+let openKey = '';
+/** close other "⋯" menus when one opens, close on a tap outside, language buttons in the name menu, Cancel always asks */
+export function wireMenus(root, redraw) {
+  root.querySelectorAll('details.rmenu').forEach((d) => {
+    if (d.dataset.m === openKey) d.open = true;
+    d.ontoggle = () => { if (d.open) { openKey = d.dataset.m; root.querySelectorAll('details.rmenu[open]').forEach((x) => { if (x !== d) x.open = false; }); } else if (openKey === d.dataset.m) openKey = ''; };
+    d.querySelectorAll('div > button').forEach((b) => b.addEventListener('click', () => { openKey = ''; d.open = false; }));
+  });
+  root.querySelectorAll('[data-rlang]').forEach((b) => b.onclick = () => { setLang(b.dataset.rlang); try { localStorage.setItem('ruh.lang', b.dataset.rlang); } catch { }
+    openKey = ''; redraw && redraw(); });
+  if (typeof document !== 'undefined' && !document.__rmenu) {
+    document.__rmenu = 1;
+    document.addEventListener('click', (e) => { if (!e.target.closest || e.target.closest('details.rmenu')) return;
+      document.querySelectorAll('details.rmenu[open]').forEach((x) => { x.open = false; }); openKey = ''; });
+  }
+}
+const W = { en: { live: 'Live', off: 'Offline', apps: 'All apps', bell: 'Waiting for you' }, hi: { live: 'लाइव', off: 'ऑफ़लाइन', apps: 'सभी ऐप', bell: 'आपके लिए बाकी' },
+  bn: { live: 'লাইভ', off: 'অফলাইন', apps: 'সব অ্যাপ', bell: 'আপনার জন্য বাকি' } };
+const w = (k) => (W[lang()] || W.en)[k];
+/** header for every app: logo + app name, then Live dot + bell (n waiting, opens bellAttr) + name menu (All apps, languages).
+ *  No "Home" link: Home is in the sidebar / bottom bar. homeId keeps the app's own id for "All apps". */
+export const topBar = (o) => `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${esc(o.title)}</span>
+  <span class="rh-right"><span class="rh-live"><i class="dot${o.live === false ? ' off' : ''}"></i>${w(o.live === false ? 'off' : 'live')}</span>
+  ${o.bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
+  ${menu('rh-me', [{ html: `<span><b>${esc(o.me || '')}</b></span>` }, { label: w('apps'), attr: `id="${esc(o.homeId || 'oh')}"` },
+    { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],
+    `<span class="rh-me" style="display:grid;place-items:center">${esc((o.me || 'R').trim().slice(0, 1).toUpperCase())}</span>`)}</span></header>`;

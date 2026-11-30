@@ -6,6 +6,7 @@
 // Archived designs show only when a search finds them ("Found in other lists", live getDashboard). Adding / editing comes later.
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
+import { topBar, wireMenus } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtQty } from '../../shared/format.js';
 
@@ -127,16 +128,19 @@ function detailView() {
 function draw() {
   const d = state.d;
   setTitle('Price List', state.open ? 'Design' : state.tab === 'stock' ? 'Stock' : '');
-  if (!d) { root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="h">${L('home')}</button></header>
-    <main class="card" style="margin:16px">${esc(state.msg || L('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; return; }
+  const me = (() => { try { return (JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).name || ''; } catch { return ''; } })();
+  const head = topBar({ title: L('title'), me, live: !state.off, homeId: 'h' });
+  if (!d) { root.innerHTML = `${head}<main class="card" style="margin:16px">${esc(state.msg || L('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; wireMenus(root, draw); return; }
   const tabs = [['list', L('list')]].concat(d.stock ? [['stock', L('stock')]] : []);
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span>
-      <button id="h">${state.open ? L('back') : L('home')}</button></header>
-    <main style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:10px">
+  root.innerHTML = `${head}
+    <main style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">
+      ${state.open ? `<div class="bar"><button id="pb">← ${L('back')}</button></div>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       ${state.open ? detailView() : `<div class="langs" style="justify-content:flex-start">${tabs.map(([k, n]) => `<button class="chip ${state.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
         ${state.tab === 'stock' && d.stock ? stockView() : listView()}`}</main>`;
-  root.querySelector('#h').onclick = () => { if (state.open) { state.open = ''; draw(); } else { stop(); onHome(); } };
+  root.querySelector('#h').onclick = () => { stop(); onHome(); };
+  const pb = root.querySelector('#pb'); if (pb) pb.onclick = () => { state.open = ''; draw(); };
+  wireMenus(root, draw);
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.q = ''; draw(); });
   root.querySelectorAll('[data-cat]').forEach((b) => b.onclick = () => { state.cat = b.dataset.cat; draw(); });
   root.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openCard(b.dataset.open));
@@ -149,8 +153,8 @@ async function openCard(design) {
   try { state.hist[design] = await rpc('ruh_pl_history', { p_design: design }); if (state.open === design) draw(); } catch { /* history is extra */ }
 }
 async function load() {
-  try { const d = await rpc('ruh_pl_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.hist = {}; LS.set('ruh.pl', JSON.stringify(d)); }
-  catch (e) { state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
+  try { const d = await rpc('ruh_pl_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; state.hist = {}; LS.set('ruh.pl', JSON.stringify(d)); }
+  catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
   const q = root.querySelector('#q'); if (q && document.activeElement === q) return;   // never redraw under someone typing; next poll does it
   draw();
 }

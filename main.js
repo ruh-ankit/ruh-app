@@ -148,3 +148,12 @@ document.getElementById('boot')?.remove();
 
 // Keep the app files on the phone (web/sw.js). Not on file:// or old browsers; never blocks the first screen.
 try { if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); } catch { }
+// Ruh moved to https://app.ruh.org.in (30 Nov 2026). Anyone still on the old GitHub address (an old home-screen app) sees this once
+// per day until they open the new one: remove the old app, add the new address to the home screen.
+const NEW_HOME = 'https://app.ruh.org.in/';
+if (/github\.io$/.test(location.hostname) && LS.get('ruh.moved') !== new Date().toISOString().slice(0, 10)) {
+  const b = document.createElement('a'); b.href = NEW_HOME; b.className = 'rh-moved';
+  b.textContent = { en: 'Ruh has moved – tap to open the new app', hi: 'रूह नई जगह पर है – नया ऐप खोलने के लिए दबाएँ', bn: 'রুহ নতুন ঠিকানায় – নতুন অ্যাপ খুলতে চাপুন' }[lang()] || 'Ruh has moved – tap to open the new app';
+  b.onclick = () => LS.set('ruh.moved', new Date().toISOString().slice(0, 10));
+  document.body.prepend(b);
+}
