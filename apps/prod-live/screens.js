@@ -142,7 +142,7 @@ function draw() {
   const qi = root.querySelector('#pq');
   if (f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   qi.oninput = () => { state.q = qi.value; draw(); };
-  root.querySelectorAll('[data-tlsw]').forEach((b) => b.onclick = () => { LS.set('ruh.prod.tl', tlOn() ? '0' : '1'); LS.set('ruh.prod', 'null'); state.d = null; draw(); load(true); });
+  root.querySelectorAll('[data-tlsw]').forEach((b) => b.onclick = () => { LS.set('ruh.prod.tl', tlOn() ? '0' : '1'); LS.set('ruh.prod', 'null'); state.d = null; state.ver = ''; draw(); load(); });   // T1 02:57: load() draws when the data comes (load(true) never drew)
   root.querySelectorAll('[data-more]').forEach((b) => b.onclick = () => { state.more = !(state.more || MORE.includes(state.tab)); if (!state.more && MORE.includes(state.tab)) state.tab = 'due'; draw(); });
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (!MORE.includes(b.dataset.tab)) state.more = false; if (b.dataset.tab !== state.tab) state.q = '';   // T1: a search never follows to another tab
  state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'dup') loadDups('Production', draw); if (state.tab === 'qcc') loadQc(draw); if (state.tab === 'fab') loadFabric(draw); if (state.tab === 'day' || state.tab === 'tdy') loadTeam(draw);

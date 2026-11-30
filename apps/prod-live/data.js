@@ -134,3 +134,21 @@ export function monthlyOutput(d) {
   const res = {}; Object.keys(out).sort().slice(-6).forEach((k) => { res[k] = out[k]; });
   return res;
 }
+
+/** Designs chips (parity line "At dye / At hand work / At stitch / Waiting for fabric"): per design, the stages where its open lots have
+ *  goods with karigars now (pieces / metres per unit) and whether an open lot has had nothing given yet (= waiting for fabric).
+ *  Data only — the Designs screen (look chat L2) draws the chips. Returns { [design]: { at: { STAGE: { UOM: qty } }, waiting: n lots } } */
+export function designWhere(bundles) {
+  const out = {};
+  (bundles || []).forEach((b) => {
+    if (['Completed', 'Force Closed', 'Cancelled'].includes(b.res.status)) return;
+    const g = (out[b.job.design] = out[b.job.design] || { at: {}, waiting: 0 });
+    let given = 0;
+    (b.res.order || []).forEach((k) => { const u = b.res.units[k]; if (!u) return; given += Number(u.I) || 0;
+      if (u.closed || !(u.pend > 0)) return;
+      const uom = u.lid ? canonUom(u.uom) || 'PCS' : 'PCS', s = (g.at[u.stage] = g.at[u.stage] || {});
+      s[uom] = Math.round(((s[uom] || 0) + u.pend) * 1000) / 1000; });
+    if (!given) g.waiting++;
+  });
+  return out;
+}

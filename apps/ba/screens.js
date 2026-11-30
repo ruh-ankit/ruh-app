@@ -93,7 +93,6 @@ const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const GRADES = ['A+', 'A', 'B', 'C'];
 const HGO = { growth: 'sal', ret: 'sal', paid: 'money', stockdays: 'des', ontime: 'buy', top5: 'cust' };
 const gTone = (g) => (g === 'A+' || g === 'A' ? 'green' : g === 'B' ? 'amber' : g === 'C' ? 'red' : '');
-const PH = 'width:40px;height:40px;flex:none;border-radius:8px;object-fit:cover';
 const z = (v) => (Number(v) ? fmtNum(v) : '–');
 const ym = (m) => `${fmtMonth(m)} '${String(m).slice(2, 4)}`;
 const isPhone = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 899px)').matches;
@@ -105,6 +104,19 @@ const CSS = `<style>
 @media(min-width:900px){.ba-main{max-width:1196px;padding:20px 24px 40px}}
 .ba-h{display:flex;align-items:center;gap:12px;min-height:40px;flex-wrap:wrap}
 .ba-h h2{font-size:20px;font-weight:600;flex:1;min-width:0;margin:0}
+.ba-h h2::after{content:'';display:block;width:28px;height:2px;border-radius:2px;background:#B08D57;margin-top:8px}
+.ba-ic{width:34px;height:34px;border-radius:10px;background:#F4E9EC;color:var(--maroon);display:inline-grid;place-items:center;flex:none;font:600 14px var(--sans)}
+.ba-ic .ic{color:var(--maroon)}
+.ba-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ba-tile{border-radius:12px;padding:12px 14px;display:grid;gap:2px;text-align:left;min-height:0;height:auto;color:var(--ink);align-content:start;min-width:0}
+.ba-tile b{font:600 20px/1.2 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba-tile span{font-size:12px;color:#5E5550;overflow-wrap:anywhere}
+.ba-tile i{font-style:normal;font-size:11px;color:var(--mute)}
+.ba-tile.rose{background:#F7ECEE}.ba-tile.rose b{color:var(--red)}.ba-tile.sand{background:#F6F0E4}.ba-tile.sage{background:#EDF2EA}.ba-tile.mist{background:#EDF0F4}
+.ba-pic{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:#FAF6F0}
+.ba-lead{display:flex;align-items:center;gap:12px;min-width:0}
+.ba-lead>.ba-bar{flex:1;min-width:0}
+.ba-t .ba-lead{gap:10px}.ba-t .ba-pic{width:32px;height:32px;border-radius:8px}
 .ba-h .ba-up{font-size:13px;color:var(--mute);white-space:nowrap}
 .ba-seg{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--sand)}
 .ba-seg::-webkit-scrollbar{display:none}
@@ -122,7 +134,8 @@ const CSS = `<style>
 @media(max-width:640px){.ba-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .ba-kpi{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:4px;align-content:start;text-align:left;min-height:0;height:auto;color:var(--ink);min-width:0}
 button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
-.ba-kpi span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.ba-kpi span{font-size:13px;color:var(--mute);overflow-wrap:anywhere;display:flex;align-items:center;gap:10px}
+.ba-kpi b{margin-top:6px}
 .ba-kpi b{font:600 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ba-kpi b small{font:500 13px var(--sans);color:var(--mute)}
 .ba-kpi i{font-style:normal;font-size:12px;color:var(--mute)}
@@ -133,8 +146,7 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 @media(min-width:1000px){.ba-grid>.s4{grid-column:span 4}.ba-grid>.s5{grid-column:span 5}.ba-grid>.s6{grid-column:span 6}.ba-grid>.s7{grid-column:span 7}.ba-grid>.s8{grid-column:span 8}}
 @media(min-width:700px) and (max-width:999px){.ba-grid>.s4,.ba-grid>.s5,.ba-grid>.s6,.ba-grid>.s7{grid-column:span 6}}
 .ba-card{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;min-width:0;align-content:start}
-.ba-card>h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;margin:0;min-width:0}
-.ba-card>h3 .ic{color:var(--gold);flex:none}
+.ba-card>h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px;margin:0;min-width:0}
 .ba-card>h3 em{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mute);white-space:nowrap}
 @media(max-width:640px){.ba-card{padding:16px}}
 .ba-hl{display:flex;gap:20px;align-items:center}
@@ -206,14 +218,18 @@ const seg = (list, on, attr = 'data-sub') => `<div class="ba-seg" role="tablist"
 const filt = (list, on, attr = 'data-st') => { const cur = list.find(([k]) => k === on);
   return `<details class="ba-filter"><summary>${icon('list', 16)}${esc(L('filter'))}${cur && on !== 'all' ? ` · <b>${esc(cur[1])}</b>` : ''}</summary>
   <div>${list.map(([k, w]) => `<button class="chip${on === k ? ' on' : ''}" ${attr}="${esc(k)}">${esc(w)}</button>`).join('')}</div></details>`; };
-const empty = (t = L('none')) => `<div class="ba-empty">${icon('inbox', 22)}<span>${esc(t)}</span></div>`;
+const ibox = (k, sz = 18) => `<span class="ba-ic">${icon(k, sz)}</span>`;   // maroon-tinted rounded icon (Ankit 02:43)
+const av = (name) => `<span class="ba-ic">${esc(String(fmtName(name || '?')).trim().slice(0, 1).toUpperCase())}</span>`;
+/** soft tinted number tile (like PO Overview): tone = rose | sand | sage | mist */
+const tile = (label, val, tone = 'mist', o = {}) => `<${o.go ? `button data-go="${esc(o.go)}"` : 'div'} class="ba-tile ${tone}"><b>${val}</b><span>${esc(label)}</span>${o.i ? `<i>${o.i}</i>` : ''}</${o.go ? 'button' : 'div'}>`;
+const empty = (t = L('none')) => `<div class="ba-empty">${ibox('inbox', 20)}<span>${esc(t)}</span></div>`;
 const emptyCard = (t) => `<section class="ba-card">${empty(t)}</section>`;
 const skel = () => '<div class="ba-sk"><i></i><i></i><i></i><i></i></div>';
 const head = (title, right = '') => `<div class="ba-h"><h2>${esc(title)}</h2>${right}</div>`;
 /** card: line icon + title (+ small grey note on the right) */
-const box = (ic, title, body, cls = '', note = '') => `<section class="ba-card ${cls}"><h3>${icon(ic, 18)}<span>${esc(title)}</span>${note ? `<em>${note}</em>` : ''}</h3>${body}</section>`;
+const box = (ic, title, body, cls = '', note = '') => `<section class="ba-card ${cls}"><h3>${ibox(ic)}<span>${esc(title)}</span>${note ? `<em>${note}</em>` : ''}</h3>${body}</section>`;
 /** summary card: one number + one unit */
-const kpi = (label, val, o = {}) => `<${o.go ? `button data-go="${esc(o.go)}"` : 'div'} class="ba-kpi${o.bad ? ' bad' : ''}"><span>${esc(label)}</span><b>${val}</b>${o.i ? `<i class="keepcase">${o.i}</i>` : ''}</${o.go ? 'button' : 'div'}>`;
+const kpi = (label, val, o = {}) => `<${o.go ? `button data-go="${esc(o.go)}"` : 'div'} class="ba-kpi${o.bad ? ' bad' : ''}"><span>${o.ic ? ibox(o.ic, 16) : ''}${esc(label)}</span><b>${val}</b>${o.i ? `<i class="keepcase">${o.i}</i>` : ''}</${o.go ? 'button' : 'div'}>`;
 /** labelled bar: label (+grey), value on the right, thin maroon bar under it */
 const hbar = (label, val, v, mx, o = {}) => `<${o.go ? `button data-go="${esc(o.go)}"` : 'div'} class="ba-bar${o.soft ? ' soft' : ''}"><span>${label}</span><b>${val}</b>
   <em><i style="width:${Math.max(0, Math.min(100, Math.round((Number(v) || 0) / Math.max(Number(mx) || 0, 1) * 100)))}%"></i></em></${o.go ? 'button' : 'div'}>`;
@@ -231,7 +247,7 @@ const listOrEmpty = (html) => html || emptyCard();
 
 export function openBA(root, goHome, me) {
   const S = { d: LS.json('ruh.ba'), tab: 'home', q: '', st: 'all', sub: '', side: 'Customer', card: null, grp: '', more: false };
-  const pic = (d) => { const u = (D().photos || {})[d]; return u ? `<img class="photo" loading="lazy" src="${esc(u)}" alt="" style="${PH}">` : `<img class="photo" src="./ruh-logo.png" alt="" style="${PH};object-fit:contain;padding:6px;background:#FAF6F0">`; };
+  const pic = (d) => { const u = (D().photos || {})[d]; return u ? `<img class="photo ba-pic" loading="lazy" src="${esc(u)}" alt="">` : `<img class="photo ba-pic" src="./ruh-logo.png" alt="" style="object-fit:contain;padding:7px">`; };
   // the month the data stops in is a part month: "Nov '26 · till 24 Nov" (tester T4)
   const part = (m) => { const l = String(D().last || ''); return l.slice(0, 7) === m && +l.slice(8, 10) < new Date(+l.slice(0, 4), +l.slice(5, 7), 0).getDate() ? ' · ' + L('tillDay').replace('%d', fmtDay(l)) : ''; };
   // one row per party in "Do this today" (the first = biggest money wins), also for data built before the server fix
@@ -249,27 +265,24 @@ export function openBA(root, goHome, me) {
       : [['growth', 'sal'], ['dues', 'money'], ['returns', 'sal'], ['speed', 'gr']].map(([p, go]) => hbar(esc(L(p)), `${fmtNum(d.parts[p])}<small> / 25</small>`, d.parts[p], 25, { go }));
     const health = box('chart', L('health'), `<div class="ba-hl">${ring}<div class="ba-bars">${parts.join('')}</div></div>`, d.me.money ? 's7' : '');
     if (!d.me.money) return `${head(L('home'), upto())}<div class="ba-grid">${health}</div><section class="ba-card">${empty(L('noMoney'))}</section>${howTo(esc(L('h1')))}`;
-    const kpis = k ? `<div class="ba-kpis">${kpi(L('netSales') + ' · ' + L('dash'), M(k.sales_fy))}${kpi(L('thisMonth'), M(k.month))}
-      ${kpi(L('recv'), M(k.receivable), { go: 'money' })}${kpi(L('pay'), M(k.payable), { go: 'buy' })}</div>` : '';
-    const s90 = box('rupee', L('sales'), `<div class="ba-rows">
-      <div class="ba-row"><div>${esc(L('amt'))}</div><b>${M(n.sales)}</b><p>${esc(L('prev'))} ${M(n.sales_prev)}</p></div>
-      <div class="ba-row"><div>${esc(L('o90'))}</div><b class="bad">${M(n.over90)}</b></div>
-      <div class="ba-row"><div>${esc(L('returns'))}</div><b>${fmtNum(n.returns_pct)}%</b></div>
-      <div class="ba-row"><div>${esc(L('payDays'))}</div><b>${fmtNum(n.pay_days)} ${esc(L('days'))}</b></div></div>`, 's5');
-    const year = k ? box('archive', L('dash'), `<div class="ba-rows">
-      <div class="ba-row"><div>${esc(L('returns'))}</div><b>${fmtNum(pct(k.ret_fy, k.gross_fy))}%</b></div>
-      <div class="ba-row"><div>${esc(L('rcpt'))}</div><b>${M(k.receipts_month)}</b></div>
-      <div class="ba-row"><div>${esc(L('paid'))}</div><b>${M(k.payments_month)}</b></div>
-      <div class="ba-row"><div>${esc(L('stock'))}</div><b>${fmtNum(k.stock_pcs)} ${esc(L('pcs'))}</b></div></div>`, 's4') : '';
+    const kpis = k ? `<div class="ba-kpis">${kpi(L('netSales') + ' · ' + L('dash'), M(k.sales_fy), { ic: 'chart', i: `${esc(L('returns'))} ${fmtNum(pct(k.ret_fy, k.gross_fy))}%` })}
+      ${kpi(L('thisMonth'), M(k.month), { ic: 'clock', i: k.month_prev != null ? `${esc(L('prev'))} ${M(k.month_prev)}` : '' })}
+      ${kpi(L('recv'), M(k.receivable), { go: 'money', ic: 'receive', i: n.over90 ? `${esc(L('o90'))} ${M(n.over90)}` : '' })}
+      ${kpi(L('pay'), M(k.payable), { go: 'buy', ic: 'give', i: `${esc(L('paid'))} ${M(k.payments_month)}` })}</div>` : '';
+    const s90 = box('rupee', L('sales'), `<div class="ba-tiles">${tile(L('amt'), M(n.sales), 'mist', { i: `${esc(L('prev'))} ${M(n.sales_prev)}`, go: 'sal' })}
+      ${tile(L('o90'), M(n.over90), 'rose', { go: 'money' })}${tile(L('returns'), `${fmtNum(n.returns_pct)}%`, 'sand', { go: 'sal' })}
+      ${tile(L('payDays'), `${fmtNum(n.pay_days)} ${esc(L('days'))}`, 'sage', { go: 'gr' })}</div>`, 's5');
+    const year = k ? box('archive', L('dash'), `<div class="ba-tiles">${tile(L('rcpt'), M(k.receipts_month), 'sage')}${tile(L('paid'), M(k.payments_month), 'sand')}
+      ${tile(L('stock'), `${fmtNum(k.stock_pcs)} <small style="font-size:12px;font-weight:500">${esc(L('pcs'))}</small>`, 'mist', { go: 'des' })}${tile(L('returns'), `${fmtNum(pct(k.ret_fy, k.gross_fy))}%`, 'rose')}</div>`, 's4') : '';
     const tc = (k && k.top_cust) || [], mc = Math.max(1, ...tc.map((c) => c.amt));
     const td = k ? (k.top_des || []) : [], md = Math.max(1, ...td.map((x) => x.amt));
-    const topC = k ? box('users', L('topCust'), tc.length ? `<div class="ba-bars">${tc.map((c) => hbar(esc(fmtName(c.p)), M(c.amt), c.amt, mc)).join('')}</div>` : empty(), 's6') : '';
-    const topD = k ? box('box', L('topDes'), td.length ? `<div class="ba-bars">${td.map((x) => hbar(`${esc(x.d || '–')} <small>· ${fmtNum(x.qty)} ${esc(L('pcs'))}</small>`, M(x.amt), x.amt, md)).join('')}</div>` : empty(), 's6') : '';
-    const todo = oneEach(d.today);
-    const today = box('check', L('today'), todo.length ? `<div class="ba-rows">${todo.map((t) => `<div class="ba-row"><div>${statusChip(L(t.k), t.k === 'collect' ? 'red' : t.k === 'make' ? 'green' : t.k === 'clear' ? 'amber' : '')}
-        <span>${esc(t.k === 'make' ? t.p : fmtName(t.p))}</span></div><b>${M(t.amt)}</b>
-        ${t.days || t.k === 'make' ? `<p>${esc(dots(t.days ? `${fmtNum(t.days)} ${L('days')}` : '', t.k === 'make' ? `${L('stock')} ${fmtNum(t.stock)}` : '', t.k === 'make' && t.cover != null ? L('cover').replace('%n', fmtNum(t.cover)) : ''))}</p>` : ''}</div>`).join('')}</div>` : empty(), 's8');
-    return `${head(L('home'), upto())}${kpis}<div class="ba-grid">${health}${s90}${today}${year}${topC}${topD}</div>${howTo(esc(L('h1')))}`;
+    const topC = k ? box('users', L('topCust'), tc.length ? `<div class="ba-bars">${tc.map((c) => `<div class="ba-lead">${av(c.p)}${hbar(esc(fmtName(c.p)), M(c.amt), c.amt, mc)}</div>`).join('')}</div>` : empty(), 's6') : '';
+    const topD = k ? box('box', L('topDes'), td.length ? `<div class="ba-bars">${td.map((x) => `<div class="ba-lead">${x.d ? pic(x.d) : ibox('box')}${hbar(`${esc(x.d || '–')} <small>· ${fmtNum(x.qty)} ${esc(L('pcs'))}</small>`, M(x.amt), x.amt, md)}</div>`).join('')}</div>` : empty(), 's6') : '';
+    const todo = oneEach(d.today), TI = { collect: 'rupee', call: 'user', make: 'scissors', clear: 'archive' }, TT = { collect: 'red', make: 'green', clear: 'amber' };
+    const today = box('check', L('today'), todo.length ? `<div class="ba-rows">${todo.map((t) => `<div class="ba-row"><div class="ba-lead">${t.k === 'make' || t.k === 'clear' ? pic(t.p) : ibox(TI[t.k] || 'list')}
+        <span style="min-width:0"><b>${esc(t.k === 'make' || t.k === 'clear' ? t.p : fmtName(t.p))}</b><br><span class="ba-note">${statusChip(L(t.k), TT[t.k] || '')} ${esc(dots(t.days ? `${fmtNum(t.days)} ${L('days')}` : '', t.k === 'make' ? `${L('stock')} ${fmtNum(t.stock)}` : '', t.k === 'make' && t.cover != null ? L('cover').replace('%n', fmtNum(t.cover)) : ''))}</span></span></div>
+        <b>${M(t.amt)}</b></div>`).join('')}</div>` : empty(), 's7');
+    return `${head(L('home'), upto())}${kpis}<div class="ba-grid">${health}${s90}${today}${year ? year.replace('ba-card s4', 'ba-card s5') : ''}${topC}${topD}</div>${howTo(esc(L('h1')))}`;
   };
 
   // ---------- Sales: months × channel, channels, sizes, colours, returns ----------
@@ -283,16 +296,16 @@ export function openBA(root, goHome, me) {
       const chart = box('chart', L('months'), cols(list.slice(0, 12).reverse().map((x) => ({ k: fmtMonth(x.m), v: x.a, t: M(x.a), part: !!part(x.m) }))));
       return top + chart + tbl([[L('month')], ...chs.map((c) => [c, 1]), [L('retPct'), 1], [L('total'), 1]],
         list.map((x) => [`${esc(ym(x.m))}${part(x.m) ? `<small>${esc(part(x.m).slice(3))}</small>` : ''}`, ...chs.map((c) => (x.ch[c] ? M(x.ch[c]) : '–')),
-          x.ra ? `${fmtNum(pct(x.ra, x.a))}%` : '–', `<b>${M(x.a)}</b>`]));
+          x.ra ? `${fmtNum(pct(x.ra, x.a))}%` : '–', `<b>${M(x.a)}</b>`]), L('byCh'), 'truck');
     }
     if (sub === 'c') return top + tbl([[L('ch')], [L('amt'), 1], [L('qty'), 1], [L('ret'), 1], [L('retPct'), 1], [L('parties'), 1]],
-      (s.channels || []).map((x) => [esc(x.ch), M(x.amt), z(x.qty), z(x.rqty), `${fmtNum(pct(x.ramt, x.amt))}%`, z(x.parties)]));
+      (s.channels || []).map((x) => [esc(x.ch), M(x.amt), z(x.qty), z(x.rqty), `${fmtNum(pct(x.ramt, x.amt))}%`, z(x.parties)]), L('byCh'), 'truck');
     if (sub === 's') return top + tbl([[L('size')], [L('qty'), 1], [L('d90'), 1], [L('ret'), 1], [L('retPct'), 1], [L('amt'), 1]],
-      (s.sizes || []).map((x) => [esc(x.sz), z(x.qty), z(x.q90), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.amt)]));
+      (s.sizes || []).map((x) => [esc(x.sz), z(x.qty), z(x.q90), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.amt)]), L('bySize'), 'chart');
     if (sub === 'o') return top + tbl([[L('colour')], [L('qty'), 1], [L('d90'), 1], [L('ret'), 1], [L('retPct'), 1], [L('amt'), 1]],
-      (s.colours || []).map((x) => [esc(x.co), z(x.qty), z(x.q90), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.amt)]));
+      (s.colours || []).map((x) => [esc(x.co), z(x.qty), z(x.q90), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.amt)]), L('byCol'), 'box');
     return top + tbl([[L('design')], [L('qty'), 1], [L('ret'), 1], [L('retPct'), 1], [L('amt'), 1]],
-      (s.ret_designs || []).map((x) => [esc(x.d), z(x.qty), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.ramt)]));
+      (s.ret_designs || []).map((x) => [`<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)}</span></span>`, z(x.qty), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.ramt)]), L('byRet'), 'receive');
   };
 
   const custHtml = () => {
@@ -301,7 +314,7 @@ export function openBA(root, goHome, me) {
     return `${head(L('cust'), upto())}<div class="ba-tools"><input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
       ${filt([['all', L('all')], ['Active', L('Active')], ['Quiet', L('Quiet')], ['Lost', L('Lost')]], S.st)}</div>
       <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 100).map((c) => { const g = gradeOf('Customer', c.key) || c.grade;
-        return listCard({ title: tt(`<b>${esc(fmtName(c.p))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
+        return listCard({ title: tt(`${av(c.p)}<b>${esc(fmtName(c.p))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
           status: amt(M(c.s12)) + statusChip(L(c.state), c.state === 'Active' ? 'green' : c.state === 'Lost' ? 'red' : 'amber'),
           sub: dots(g ? `<b>${esc(g)}</b>` : '', esc(fmtName(c.city || '')), esc(c.agent || ''), c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '',
             `${esc(L('last'))} ${esc(fmtDate(c.last))}`, c.gap ? esc(L('every').replace('%n', fmtNum(c.gap))) : '', c.credit ? esc(c.credit + ' ' + L('days')) : '') }); }).join(''))}</div>`;
@@ -339,7 +352,7 @@ export function openBA(root, goHome, me) {
       ${filt([['all', L('all')], ['todo', L('toApprove')], ['done', L('approved')], ...GRADES.map((g) => [g, g])], S.st)}</div>
       <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 150).map((x) => {
         const d = dec(S.side, x.key), why = (x.why || []).map((w) => L('why_' + w)).join(', ');
-        return listCard({ title: tt(`<b>${esc(fmtName(x.p))}</b>`),
+        return listCard({ title: tt(`${av(x.p)}<b>${esc(fmtName(x.p))}</b>`),
           status: (d ? statusChip('✓ ' + d.g, gTone(d.g)) : statusChip(x.g === 'Inactive' ? L('Inactive') : x.g, gTone(x.g))),
           main: can && !d && GRADES.includes(x.g) ? `<button class="ba-ok" data-ok="${esc(x.key)}">${esc(L('approve'))}</button>` : '',
           menu: can ? menu('g:' + x.key, GRADES.map((g) => ({ label: `${L('setTo')} ${g}`, attr: `data-set="${esc(g)}" data-key="${esc(x.key)}"` }))) : '',
@@ -355,17 +368,17 @@ export function openBA(root, goHome, me) {
     const d = D(), sub = S.sub || 'v';
     const top = head(L('buy'), upto()) + seg([['v', L('ven')], ['p', L('latePo')], ['k', L('kar')], ['l', L('lateLots')]], sub);
     if (sub === 'l') return top + tbl([[L('job')], [L('design')], [L('stage')], [L('kar')], [L('pend'), 1], [L('late'), 1]],
-      (d.late_lots || []).map((x) => [esc(x.job), esc(x.design || ''), esc(fmtName(x.stage || '')), esc(fmtName(x.k || '')), z(x.pend), `<span class="bad">${fmtNum(x.late)} ${esc(L('days'))}</span>`]));
+      (d.late_lots || []).map((x) => [esc(x.job), x.design ? `<span class="ba-lead">${pic(x.design)}<span>${esc(x.design)}</span></span>` : '', esc(fmtName(x.stage || '')), esc(fmtName(x.k || '')), z(x.pend), `<span class="bad">${fmtNum(x.late)} ${esc(L('days'))}</span>`]), L('lateLots'), 'clock');
     if (sub === 'p') return top + tbl([[L('ven')], [L('lines'), 1], [L('pend'), 1], [L('late'), 1]],
-      (d.po_late || []).map((x) => [esc(fmtName(x.v)), z(x.lines), z(x.pend), x.days ? `${fmtNum(x.days)} ${esc(L('days'))}` : '–']));
-    if (sub === 'k') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.karigars || []).map((x) => listCard({ title: tt(`<b>${esc(fmtName(x.k))}</b>`),
+      (d.po_late || []).map((x) => [esc(fmtName(x.v)), z(x.lines), z(x.pend), x.days ? `${fmtNum(x.days)} ${esc(L('days'))}` : '–']), L('latePo'), 'alert');
+    if (sub === 'k') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.karigars || []).map((x) => listCard({ title: tt(`${ibox('scissors')}<b>${esc(fmtName(x.k))}</b>`),
       status: amt(`${fmtNum(x.pend)} <small class="muted" style="font-weight:400">${esc(L('withThem'))}</small>`) + (x.late ? statusChip(`${L('late')} ${fmtNum(x.late)}`, 'red') : ''),
       sub: dots(`${esc(L('given'))} ${fmtNum(x.given)}`, `${esc(L('back'))} ${fmtNum(x.back)}`, x.late_days ? `${fmtNum(x.late_days)} ${esc(L('days'))}` : '',
         x.holds ? `${esc(L('holds'))} ${fmtNum(x.holds)}` : '', esc(fmtName(x.stages || '')), x.last ? esc(fmtDate(x.last)) : '') })).join(''))}</div>`;
     const v = ((d.grades || {}).vend || []).slice().sort((a, b) => b.bills - a.bills);
     return top + tbl([[L('ven')], [L('bills'), 1], [L('ret'), 1], [L('retPct'), 1], [L('toPay'), 1], [L('gr')]],
       v.map((x) => { const g = gradeOf('Vendor', x.key) || (x.g === 'Inactive' ? L('Inactive') : x.g);
-        return [esc(fmtName(x.p)), M(x.bills), x.ret_amt ? M(x.ret_amt) : '–', x.ret ? `${fmtNum(x.ret)}%` : '–', x.to_pay ? M(x.to_pay) : '–', g ? statusChip(g, gTone(g)) : '']; }));
+        return [esc(fmtName(x.p)), M(x.bills), x.ret_amt ? M(x.ret_amt) : '–', x.ret ? `${fmtNum(x.ret)}%` : '–', x.to_pay ? M(x.to_pay) : '–', g ? statusChip(g, gTone(g)) : '']; }), L('ven'), 'truck');
   };
 
   // ---------- Agents (agent.party_map) ----------
@@ -373,8 +386,8 @@ export function openBA(root, goHome, me) {
     const a = D().agents || {}, sub = S.sub || 'c';
     const top = head(L('ag'), upto()) + seg([['c', L('cSide')], ['v', L('vSide')]], sub);
     if (sub === 'v') return top + tbl([[L('ag')], [L('parties'), 1], [L('toPay'), 1], [L('bills'), 1]],
-      (a.vend || []).map((x) => [esc(fmtName(x.a)), z(x.parties), x.to_pay ? M(x.to_pay) : '–', x.bills ? M(x.bills) : '–']));
-    return top + `<div style="display:grid;gap:10px">${listOrEmpty((a.cust || []).map((x) => listCard({ title: tt(`<b>${esc(fmtName(x.a))}</b>`),
+      (a.vend || []).map((x) => [esc(fmtName(x.a)), z(x.parties), x.to_pay ? M(x.to_pay) : '–', x.bills ? M(x.bills) : '–']), L('vSide'), 'user');
+    return top + `<div style="display:grid;gap:10px">${listOrEmpty((a.cust || []).map((x) => listCard({ title: tt(`${av(x.a)}<b>${esc(fmtName(x.a))}</b>`),
       status: amt(M(x.due)) + (x.black ? statusChip(`${L('black')} ${fmtNum(x.black)}`, 'red') : ''),
       sub: dots(`${fmtNum(x.parties)} ${esc(L('parties'))}`, x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', x.sales ? `${esc(L('netSales'))} ${M(x.sales)}` : '',
         x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', ...GRADES.filter((g) => x.grades && x.grades[g]).map((g) => `${g} ${fmtNum(x.grades[g])}`), x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : '') })).join(''))}</div>`;
@@ -389,8 +402,8 @@ export function openBA(root, goHome, me) {
           sub: dots(`${esc(L('ret'))} + ${esc(L('rto'))} <b>${fmtNum(x.pct)}%</b>`, `${fmtNum(x.back)} / ${fmtNum(x.shipped)} ${esc(L('shipped'))}`) })),
         ...(t.restock || []).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>`), status: statusChip(L('t_restock'), 'amber'),
           sub: dots(`${esc(L('stock'))} <b>${fmtNum(x.stock)}</b>`, `~${fmtNum(x.per_month)} ${esc(L('perMonth'))}`) })),
-        ...(t.search || []).map((x) => listCard({ title: tt(`<b>${esc(x.w)}</b>`), status: statusChip(L('t_search'), x.have ? 'green' : 'red'), sub: `${esc(L('stock'))} <b>${fmtNum(x.have)}</b> ${esc(L('pcs'))}` })),
-        t.slow ? listCard({ title: tt(`<b>${fmtNum(t.slow)}</b>`), status: statusChip(L('t_slow'), 'amber') }) : ''].join(''))}</div>`; }
+        ...(t.search || []).map((x) => listCard({ title: tt(`${ibox('search')}<b>${esc(x.w)}</b>`), status: statusChip(L('t_search'), x.have ? 'green' : 'red'), sub: `${esc(L('stock'))} <b>${fmtNum(x.have)}</b> ${esc(L('pcs'))}` })),
+        t.slow ? listCard({ title: tt(`${ibox('box')}<b>${fmtNum(t.slow)}</b>`), status: statusChip(L('t_slow'), 'amber') }) : ''].join(''))}</div>`; }
     if (sub === 'h') { const F = d.hfields || {}, H = real() ? [] : d.chealth || [], mon = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 7);
       return top + (Object.keys(F).map((ch) => {
         const ms = [...new Set(H.filter((h) => h.ch === ch).map((h) => h.m))].sort().reverse().slice(0, 3), val = (m, k) => (H.find((h) => h.ch === ch && h.m === m && h.k === k) || {}).v;
@@ -401,31 +414,31 @@ export function openBA(root, goHome, me) {
               : `<input data-hk="${k}" inputmode="decimal" value="${esc(val(mon, k) ?? '')}">`}</label>`).join('')}
             <button class="btn-main" data-hsave="${esc(ch)}" data-hm="${mon}">${esc(L('saveW'))}</button></div></details>` : ''}`); }).join('') || emptyCard()); }
     if (sub === 'm') return top + tbl([[L('month')], [L('ch')], [L('orders'), 1], [L('ret'), 1], [L('rto'), 1], [L('can'), 1], [L('amt'), 1]],
-      (k.months || []).slice().reverse().map((x) => [`${esc(ym(x.m))}${part(x.m) ? `<small>${esc(part(x.m).slice(3))}</small>` : ''}`, esc(x.ch), z(x.n), z(x.ret), z(x.rto), z(x.can), x.amt ? M(x.amt) : '–']));
+      (k.months || []).slice().reverse().map((x) => [`${esc(ym(x.m))}${part(x.m) ? `<small>${esc(part(x.m).slice(3))}</small>` : ''}`, esc(x.ch), z(x.n), z(x.ret), z(x.rto), z(x.can), x.amt ? M(x.amt) : '–']), L('byMonth'), 'clock');
     if (sub === 's') { const sz = k.sizes || [], mx = Math.max(1, ...sz.map((x) => x.n));
       return top + (sz.length ? box('chart', L('bySize'), `<div class="ba-bars">${sz.map((x) => hbar(`<b>${esc(x.sz)}</b> <small>· ${esc(L('ret'))} ${fmtNum(x.ret)} · ${esc(L('rto'))} ${fmtNum(x.rto)} · ${fmtNum(pct(x.ret + x.rto, x.n))}%</small>`,
         `${fmtNum(x.n)} <small>${esc(L('orders'))}</small>`, x.n, mx)).join('')}</div>`) : emptyCard()); }
     if (sub === 'd') return top + tbl([[L('design')], [L('orders'), 1], [L('ret'), 1], [L('rto'), 1], [L('amt'), 1]],
-      (k.designs || []).map((x) => [esc(x.d), z(x.n), z(x.ret), z(x.rto), x.amt ? M(x.amt) : '–']));
+      (k.designs || []).map((x) => [`<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)}</span></span>`, z(x.n), z(x.ret), z(x.rto), x.amt ? M(x.amt) : '–']), L('des'), 'box');
     const mk = d.market || [];
-    return top + (mk.length ? `<div class="ba-kpis">${mk.map((c) => kpi(c.ch, c.amt ? M(c.amt) : '₹ –', { i: esc(dots(`${L('orders')} ${fmtNum(c.orders)}`,
+    return top + (mk.length ? `<div class="ba-kpis">${mk.map((c) => kpi(c.ch, c.amt ? M(c.amt) : '₹ –', { ic: 'truck', i: esc(dots(`${L('orders')} ${fmtNum(c.orders)}`,
       `${L('ret')} ${fmtNum(c.ret)} (${fmtNum(pct(c.ret, c.orders))}%)`, `${L('rto')} ${fmtNum(c.rto)} (${fmtNum(pct(c.rto, c.orders))}%)`)) })).join('')}</div>` : emptyCard());
   };
   const moneyHtml = () => {
     const d = D(), m = d.money || {}, sub = S.sub || 'm';
     const top = head(L('money'), upto()) + seg([['m', L('money')], ['b', L('books')], ['k', L('checks')]], sub);
-    if (sub === 'b') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.books || []).map((g) => listCard({ title: tt(`<b>${esc(g.g)}</b>`), attr: ` data-grp="${esc(g.g)}" style="cursor:pointer"`,
+    if (sub === 'b') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.books || []).map((g) => listCard({ title: tt(`${ibox('archive')}<b>${esc(g.g)}</b>`), attr: ` data-grp="${esc(g.g)}" style="cursor:pointer"`,
       status: g.close ? amt(M(g.close)) : '',
       sub: dots(`${esc(L('inc'))} ${M(g.cr)}`, `${esc(L('outW'))} ${M(g.dr)}`, g.close ? esc(L('closing')) : ''),
       extra: S.grp === g.g ? `<div class="ba-tw" style="margin:0;padding:0"><table class="ba-t"><thead class="keepcase"><tr><th>${esc(L('month'))}</th><th class="n">${esc(L('inc'))}</th><th class="n">${esc(L('outW'))}</th></tr></thead><tbody>
         ${(g.months || []).map((x) => `<tr><td>${esc(ym(x.m))}</td><td class="n">${x.cr ? M(x.cr) : '–'}</td><td class="n">${x.dr ? M(x.dr) : '–'}</td></tr>`).join('')}
         ${(g.top || []).map((x) => `<tr><td>${esc(fmtName(x.l))}</td><td class="n">${x.cr ? M(x.cr) : '–'}</td><td class="n">${x.dr ? M(x.dr) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '' })).join(''))}</div>`;
-    if (sub === 'k') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.checks || []).map((c) => listCard({ title: tt(`<b>${esc(fmtName(c.l))}</b>`),
+    if (sub === 'k') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.checks || []).map((c) => listCard({ title: tt(`${ibox(c.k === 'cash' ? 'rupee' : 'alert')}<b>${esc(fmtName(c.l))}</b>`),
       status: amt(M(c.k === 'cash' ? c.amt : c.avg)) + statusChip(c.k === 'cash' ? L('cashHigh') : L('missing'), c.k === 'cash' ? 'amber' : 'red'),
       sub: esc(c.k === 'cash' ? L('closing') : L('avg')) })).join(''))}</div>`;
     const ms = m.months || [];
-    return top + `<div class="ba-kpis">${kpi(L('in30'), M(m.in30), { i: m.in30_due != null ? `${M(m.in30_due)} ${esc(L('dueIn30'))} + ${M(m.in30_late)} ${esc(L('lateHalf'))}` : '' })}
-      ${kpi(L(m.out_all ? 'toPayAll' : 'out30'), M(m.out30))}${m.old_dues ? kpi(L('oldDues'), M(m.old_dues), { bad: true }) : ''}${kpi(L('forecast'), M(m.forecast))}</div>
+    return top + `<div class="ba-kpis">${kpi(L('in30'), M(m.in30), { ic: 'receive', i: m.in30_due != null ? `${M(m.in30_due)} ${esc(L('dueIn30'))} + ${M(m.in30_late)} ${esc(L('lateHalf'))}` : '' })}
+      ${kpi(L(m.out_all ? 'toPayAll' : 'out30'), M(m.out30), { ic: 'give' })}${m.old_dues ? kpi(L('oldDues'), M(m.old_dues), { bad: true, ic: 'alert' }) : ''}${kpi(L('forecast'), M(m.forecast), { ic: 'chart' })}</div>
       <div class="ba-grid">${box('chart', L('months'), cols(ms.slice().sort((a, b) => (a.m < b.m ? -1 : 1)).slice(-12).map((x) => ({ k: fmtMonth(x.m), v: x.sales, t: M(x.sales), part: !!part(x.m) }))), d.forecast3 ? 's8' : '')}
       ${d.forecast3 ? box('clock', L('fc3'), `<div class="ba-rows">${d.forecast3.map((x) => `<div class="ba-row"><div>${esc(ym(x.m))}</div><b>${M(x.amt)}</b></div>`).join('')}</div>`, 's4') : ''}</div>`;
   };
@@ -437,15 +450,15 @@ export function openBA(root, goHome, me) {
     if (p.ok === false) return top + emptyCard(p.msg || L('none'));
     return top + box('chart', L('months12'), cols(p.months.slice().sort((a, b) => (a.m < b.m ? -1 : 1)).map((x) => ({ k: fmtMonth(x.m), v: x.amt, t: M(x.amt) }))))
       + `<div class="ba-grid">${[tbl([[L('openBills')], [L('daysH'), 1], [L('amtW'), 1]], p.bills.map((b) => [esc(dots(b.no || '', fmtDate(b.date))), z(b.days), M(b.amt)]), L('openBills'), 'file'),
-        tbl([[L('design')], [L('qty'), 1], [L('amt'), 1]], p.designs.map((x) => [esc(x.d), z(x.qty), M(x.amt)]), L('bought'), 'box'),
+        tbl([[L('design')], [L('qty'), 1], [L('amt'), 1]], p.designs.map((x) => [`<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)}</span></span>`, z(x.qty), M(x.amt)]), L('bought'), 'box'),
         tbl([[L('design')], [L('qty'), 1], [L('amtW'), 1]], p.returns.map((x) => [esc(dots(x.d, x.why || '')), z(x.qty), M(x.amt)]), L('ret'), 'receive'),
         tbl([[L('month')], [L('daysH'), 1], [L('amtW'), 1]], p.payments.map((x) => [esc(fmtDate(x.date)), z(x.days), M(x.amt)]), L('pays'), 'rupee')].map((h) => h.replace('class="ba-card ', 'class="ba-card s6 ')).join('')}</div>`;
   };
   const upHtml = () => { const d = D(), sub = S.sub || 'u';
     const top = head(L('up'), upto()) + (d.settings ? seg([['u', L('up')], ['s', L('sett')]], sub) : '');
-    if (sub === 's' && d.settings) return top + tbl([[L('sett')], ['']], d.settings.map((x) => [esc(x.k), esc(x.v ?? '–')])) + howTo(esc(L('hSet')));
+    if (sub === 's' && d.settings) return top + tbl([[L('sett')], ['']], d.settings.map((x) => [esc(x.k), esc(x.v ?? '–')]), L('sett'), 'gear') + howTo(esc(L('hSet')));
     const tidy = (t) => String(t || '').replace(/party\(ies\)/g, L('partiesW')).replace(/agent\(s\)/g, L('ag'));
-    return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`<b>${esc(/seller_returns/i.test(u.file || '') ? L('retReport') : u.report || '')}</b>`),
+    return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`${ibox('file')}<b>${esc(/seller_returns/i.test(u.file || '') ? L('retReport') : u.report || '')}</b>`),
       status: u.status ? statusChip(u.status, /fail|error|not/i.test(u.status) ? 'red' : 'green') : '',
       sub: dots(esc(u.file || ''), u.at ? esc(fmtDate(String(u.at).slice(0, 10))) : '', u.rows != null ? `${fmtNum(u.rows)} ${esc(L('rows'))}` : '',
         u.note && tidy(u.note) !== u.status && !String(u.status || '').includes(u.note) ? esc(tidy(u.note)) : '') })).join(''))}</div>`; };

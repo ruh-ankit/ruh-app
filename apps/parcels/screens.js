@@ -8,7 +8,7 @@ import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
-import { navHtml } from '../../shared/dash.js';
+import { navHtml, icon } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtName, fmtTime, plural } from '../../shared/format.js';
 import { viewReal } from '../../shared/config.js';
@@ -32,7 +32,7 @@ const W = {
     Party: 'Party', Courier: 'Courier', TrackingNo: 'Tracking no.', Ref: 'Bill / PO no.', Boxes: 'Boxes', SentDate: 'Date', Status: 'Status', Archive: 'Archive',
     by: 'By', status: 'Status', type: 'Type', newest: 'Newest', oldest: 'Oldest', most: 'Most days first', az: 'A–Z', pinned: 'Pinned', checks: 'Checks',
     run: 'Run check now', act: 'Activity', c_late: 'Late parcels', c_same: 'Same tracking no. twice', c_noslip: 'On the way, no slip photo',
-    c_waiting: 'Correction waiting over 7 days', already: 'Already added',
+    c_waiting: 'Correction waiting over 7 days', already: 'Already added', filter: 'Filter', sortBy: 'Sort',
     h1: 'Photo the slip. Check courier and number. Pick the party. Save.', h2: 'In the link, {n} is the tracking number.' },
   hi: { title: 'पार्सल', Send: 'भेजना', Receive: 'आना है', reqs: 'मेरे अनुरोध', appr: 'मंज़ूरी', cour: 'कूरियर', arch: 'आर्काइव', add: 'पार्सल जोड़ें',
     way: 'रास्ते में', late: 'देर', done: 'हो गया', bad: 'वापस / खोया', all: 'सभी', wayS: 'रास्ते में', badS: 'खोया',
@@ -48,7 +48,7 @@ const W = {
     Party: 'पार्टी', Courier: 'कूरियर', TrackingNo: 'ट्रैकिंग नं.', Ref: 'बिल / PO नं.', Boxes: 'डिब्बे', SentDate: 'तारीख', Status: 'स्थिति', Archive: 'आर्काइव',
     by: 'किसने', status: 'स्थिति', type: 'प्रकार', newest: 'सबसे नया', oldest: 'सबसे पुराना', most: 'ज़्यादा दिन पहले', az: 'A–Z', pinned: 'पिन किए', checks: 'जाँच',
     run: 'अभी जाँचें', act: 'गतिविधि', c_late: 'देर वाले पार्सल', c_same: 'एक ट्रैकिंग नंबर दो बार', c_noslip: 'रास्ते में, स्लिप फोटो नहीं',
-    c_waiting: 'सुधार 7 दिन से बाकी', already: 'पहले से जोड़ा है',
+    c_waiting: 'सुधार 7 दिन से बाकी', already: 'पहले से जोड़ा है', filter: 'फ़िल्टर', sortBy: 'क्रम',
     h1: 'स्लिप की फोटो लें। कूरियर और नंबर देखें। पार्टी चुनें। सेव करें।', h2: 'लिंक में {n} की जगह ट्रैकिंग नंबर आता है।' },
   bn: { title: 'পার্সেল', Send: 'পাঠাতে হবে', Receive: 'আসবে', reqs: 'আমার অনুরোধ', appr: 'অনুমোদন', cour: 'কুরিয়ার', arch: 'আর্কাইভ', add: 'পার্সেল যোগ',
     way: 'পথে', late: 'দেরি', done: 'শেষ', bad: 'ফেরত / হারানো', all: 'সব', wayS: 'পথে', badS: 'হারানো',
@@ -64,10 +64,51 @@ const W = {
     Party: 'পার্টি', Courier: 'কুরিয়ার', TrackingNo: 'ট্র্যাকিং নং', Ref: 'বিল / PO নং', Boxes: 'বাক্স', SentDate: 'তারিখ', Status: 'অবস্থা', Archive: 'আর্কাইভ',
     by: 'কে', status: 'অবস্থা', type: 'ধরন', newest: 'সবচেয়ে নতুন', oldest: 'সবচেয়ে পুরনো', most: 'বেশি দিন আগে', az: 'A–Z', pinned: 'পিন করা', checks: 'চেক',
     run: 'এখনই চেক', act: 'কার্যকলাপ', c_late: 'দেরির পার্সেল', c_same: 'একই ট্র্যাকিং নম্বর দুবার', c_noslip: 'পথে, স্লিপের ছবি নেই',
-    c_waiting: 'সংশোধন ৭ দিনের বেশি বাকি', already: 'আগেই যোগ করা',
+    c_waiting: 'সংশোধন ৭ দিনের বেশি বাকি', already: 'আগেই যোগ করা', filter: 'ফিল্টার', sortBy: 'সাজান',
     h1: 'স্লিপের ছবি তুলুন। কুরিয়ার ও নম্বর দেখুন। পার্টি বাছুন। সেভ করুন।', h2: 'লিংকে {n}-এর জায়গায় ট্র্যাকিং নম্বর বসে।' },
 };
 const L = pick(W);
+// Look (Ruh Look Spec 1 Dec 2026, L6; same pieces as the Tasks app): screen only. Page head = title + the one main button (top-right on PC, sticky bottom on phone),
+// one compact row of choices, list = name + one grey line + one chip, light skeleton while loading, empty = one short line.
+const LOOK = `main.lk{max-width:1100px!important;padding:16px!important}
+.lk-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.lk-h>div{min-width:0}
+.lk-h h2{font-size:20px;font-weight:600;overflow-wrap:anywhere}.lk-h small{display:block;color:var(--mute);font-size:13px}
+.lk-h .btn-main{flex:none;min-height:40px;padding:0 20px}
+.lk-seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.lk-seg::-webkit-scrollbar{display:none}
+.lk-seg .chip{flex:none;min-height:34px;background:#fff;box-shadow:inset 0 0 0 1px var(--sand)}.lk-seg .chip.on{background:var(--maroon);color:#fff;box-shadow:none}
+.lk-sec{font-size:13px;font-weight:600;color:var(--mute);margin:6px 2px 0}
+.lk-empty{text-align:center;padding:28px 16px;color:var(--mute)}
+.lk-sk{height:62px;border-radius:var(--r);background:linear-gradient(90deg,#fff 0,var(--ivory) 50%,#fff 100%);background-size:200% 100%;animation:lk-sk 1.2s linear infinite;box-shadow:var(--shadow)}
+@keyframes lk-sk{from{background-position:200% 0}to{background-position:-200% 0}}
+.lk-ic{width:36px;height:36px;border-radius:12px;background:#F4E9EC;color:var(--maroon);display:grid;place-items:center;flex:none}.lk-ic .ic{color:var(--maroon)!important}
+.lk-ic.s{width:28px;height:28px;border-radius:9px}.lk-ic.red{background:#FBE9E9;color:#A3302B}.lk-ic.green{background:#EBF0E7;color:var(--green)}.lk-ic.red .ic{color:#A3302B!important}.lk-ic.green .ic{color:var(--green)!important}
+.lk-hd{display:flex;align-items:center;gap:10px}
+.lk-back{justify-self:start;min-height:36px;padding:0 8px;color:var(--mute)}
+.lk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.lk-row:last-child{border-bottom:0}
+.lk-row>span:not(.lk-ic){flex:1;min-width:0;overflow-wrap:anywhere}.lk-row small{color:var(--mute);font-size:13px}.lk-row .ic{color:var(--gold);flex:none}
+button.lk-row{width:100%;border-radius:0;text-align:left;color:var(--ink);font-weight:400;min-height:44px;padding:10px 0}
+.lk .lc-1>b,.lk .lc-1>.lc-t{flex:1;min-width:0;overflow-wrap:anywhere}.lk .lc-2 .ic{vertical-align:-2px}
+.lk-foot{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}.lk-foot>button:not(.btn-main){flex:none}
+.lk .card{display:grid;gap:10px}.lk .card>h3{font-size:16px}
+button.lk-q{background:#fff;color:var(--maroon);box-shadow:inset 0 0 0 1px var(--sand);min-height:34px;padding:0 14px;white-space:nowrap}
+.lk-tools{display:flex;gap:8px;align-items:center}.lk-tools input{flex:1;min-width:0}.lk-tools .rmenu>div{min-width:220px;padding:10px}
+.lk-flt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--sand);color:var(--ink);font-weight:500}
+.lk-kv{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:8px 16px}.lk-kv span{color:var(--mute)}.lk-kv b{font-weight:500;overflow-wrap:anywhere}
+.lk-thumb{width:40px;height:50px;object-fit:cover;border-radius:8px;flex:none;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}
+.lk-wrap{display:flex;flex-wrap:wrap;gap:6px}.lk-wrap .chip{min-height:38px}
+.lk-alert{display:inline-flex;align-items:center;gap:6px;color:var(--amber)!important;background:#F5EEDF!important}
+@media (max-width:899px){.lk-h .btn-main{position:fixed;left:16px;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;min-height:48px;font-size:15px}
+body:has(.lk-h .btn-main) main.lk{padding-bottom:150px!important}body:has(.lk-h .btn-main) .rp-btn.rp-float{bottom:calc(128px + env(safe-area-inset-bottom))}
+.lk-foot{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--card);padding:8px 0;z-index:3}.lk-foot .btn-main{flex:1;min-height:48px}}`;
+const lookOn = () => { if (typeof document === 'undefined' || document.getElementById('lk-parcels')) return;
+  const s = document.createElement('style'); s.id = 'lk-parcels'; s.textContent = LOOK; document.head.appendChild(s); };
+/** page head: title (+ one grey line) left, the one main button right */
+const tile = (ic, tone = '', s = 18) => `<span class="lk-ic${tone ? ' ' + tone : ''}${s < 18 ? ' s' : ''}">${icon(ic, s)}</span>`;
+/** card heading with a small tinted icon */
+const hd = (ic, txt) => `<h3 class="lk-hd">${tile(ic, '', 16)}${esc(txt)}</h3>`;
+const head = (title, sub, btn) => `<div class="lk-h"><div><h2>${esc(title)}</h2>${sub ? `<small>${sub}</small>` : ''}</div>${btn || ''}</div>`;
+const empty = (txt) => `<div class="card lk-empty">${esc(txt)}</div>`;
+const skel = () => '<div class="lk-sk"></div><div class="lk-sk"></div><div class="lk-sk"></div>';
 const TOP = ['DTDC', 'Delhivery', 'India Post', 'Blue Dart', 'Transport (lorry)', 'By hand'];
 const WHY = { Returned: ['Wrong address', 'Refused', 'Not collected', 'Other'], Lost: ['Courier lost it', 'Damaged', 'Other'] };
 const FIX = ['Party', 'Courier', 'TrackingNo', 'Ref', 'Boxes', 'SentDate', 'Status', 'Archive', 'Other'];
@@ -102,6 +143,7 @@ const copy = (t) => { try { Promise.resolve(navigator.clipboard.writeText(t)).th
 const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 
 export function openParcels(root, goHome, me) {
+  lookOn();
   const S = { x: null, sort: LS.get('ruh.parcels.sort') || 'new', pins: LS.json('ruh.parcels.pins.' + ((me && me.username) || '')) || [], d: LS.json('ruh.parcels'), tab: 'Send', st: 'way', q: '', f: null, v: null, m: null, fx: null, e: null, ce: null, nc: null, adm: null, aq: '' };
   const D = () => S.d || { me: {}, parcels: [], couriers: [], parties: [], pos_by: {}, orders: [], reqs: [] };
   const P = (id) => D().parcels.find((p) => p.id === id);
@@ -117,10 +159,10 @@ export function openParcels(root, goHome, me) {
   const pend = () => D().reqs.filter((r) => r.st === 'Pending').length;
   const formOpen = () => !!(S.f || S.v || S.m || S.fx || S.e || S.ce || S.nc);
   const chip = (txt, on, attr) => `<button class="chip${on ? ' on' : ''}" style="flex:0 0 auto;white-space:nowrap" ${attr}>${txt}</button>`;
-  const strip = (inner) => `<div class="rp-row" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${inner}</div>`;   // one row of pills that scrolls
+  const strip = (inner) => `<div class="lk-seg">${inner}</div>`;   // one row of pills that scrolls
   const cour = (n) => `<span class="keepcase">${esc(n || '')}</span>`;
   const ordNo = (id) => (id ? '#' + String(id).slice(-4).toUpperCase() : '');
-  const back = () => `<button data-a="back">← ${esc(L('back'))}</button>`;
+  const back = () => `<button class="lk-back" data-a="back">‹ ${esc(L('back'))}</button>`;
   const field = (lab, inner) => `<label>${esc(lab)}${inner}</label>`;
 
   // ---------- list ----------
@@ -132,17 +174,19 @@ export function openParcels(root, goHome, me) {
       .sort((a, b) => (pinned(b) - pinned(a)) || (late(b) - late(a)) || (S.sort === 'old' ? String(a.sent || '').localeCompare(String(b.sent || ''))
         : S.sort === 'days' ? (open(b) - open(a)) || age(b) - age(a) : S.sort === 'az' ? String(a.party).localeCompare(String(b.party)) : String(b.sent || '').localeCompare(String(a.sent || ''))));
     const orders = S.tab === 'Send' && D().me.can_add ? D().orders : [];
-    return `${strip(`${chip(`${esc(L('wayS'))} ${cnt.way || ''}`, S.st === 'way', 'data-st="way"')}
+    // head (title + Add parcel) · search + Filter (sort) · one row of status pills · ready orders · list
+    return `${head(L(S.tab), cnt.late ? `<span class="bad">${fmtNum(cnt.late)} ${esc(L('late'))}</span>` : `${fmtNum(cnt.way)} ${esc(L('way'))}`, D().me.can_add ? `<button class="btn-main" data-a="new">${esc(L('add'))}</button>` : '')}
+      <div class="lk-tools"><input id="pq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+        ${menu('psort', [{ html: `<label class="label" style="display:grid;gap:4px;width:100%">${esc(L('sortBy'))}<select id="ps" aria-label="${esc(L('sortBy'))}">${[['new', 'newest'], ['old', 'oldest'], ['days', 'most'], ['az', 'az']].map(([v, w]) => `<option value="${v}"${S.sort === v ? ' selected' : ''}>${esc(L(w))}</option>`).join('')}</select></label>` }],
+          `<span class="lk-flt">${icon('list', 16)} ${esc(L('filter'))}</span>`)}</div>
+      ${strip(`${chip(`${esc(L('wayS'))} ${cnt.way || ''}`, S.st === 'way', 'data-st="way"')}
         ${cnt.late ? chip(`${esc(L('late'))} ${cnt.late}`, S.st === 'late', 'data-st="late"') : ''}${chip(esc(L('done')), S.st === 'done', 'data-st="done"')}
         ${cnt.bad ? chip(`${esc(L('badS'))} ${cnt.bad}`, S.st === 'bad', 'data-st="bad"') : ''}${chip(esc(L('all')), S.st === 'all', 'data-st="all"')}
         ${all.some(pinned) ? chip('★ ' + esc(L('pinned')), S.st === 'pin', 'data-st="pin"') : ''}
-        ${S.x && S.x.checks.length ? chip(`⚠ ${esc(L('look'))} ${S.x.checks.reduce((a, c) => a + Number(c.n || 0), 0)}`, false, 'data-a="checks"') : ''}`)}
-      ${D().me.can_add ? `<button class="btn-main big" data-a="new">${esc(L('add'))}</button>` : ''}
-      ${orders.length ? `<section class="card"><b>${esc(L('packed'))}</b>${strip(orders.slice(0, 12).map((o) => chip(`+ ${esc(fmtName(o.shop || ''))}${o.city ? ' · ' + esc(fmtName(o.city)) : ''}`, false,
+        ${S.x && S.x.checks.length ? `<button class="chip lk-alert" data-a="checks">${icon('alert', 14)} ${esc(L('look'))} ${S.x.checks.reduce((a, c) => a + Number(c.n || 0), 0)}</button>` : ''}`)}
+      ${orders.length ? `<section class="card">${hd('box', `${L('packed')} · ${fmtNum(orders.length)}`)}${strip(orders.slice(0, 12).map((o) => chip(`+ ${esc(fmtName(o.shop || ''))}${o.city ? ' · ' + esc(fmtName(o.city)) : ''}`, false,
         `data-a="new" data-order="${esc(o.id)}"`)).join(''))}</section>` : ''}
-      <div class="frow"><input id="pq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-        <select id="ps" aria-label="Sort">${[['new', 'newest'], ['old', 'oldest'], ['days', 'most'], ['az', 'az']].map(([v, w]) => `<option value="${v}"${S.sort === v ? ' selected' : ''}>${esc(L(w))}</option>`).join('')}</select></div>
-      ${list.map(card).join('') || `<div class="card muted">${esc(L('empty'))}</div>`}
+      ${list.map(card).join('') || empty(L('empty'))}
       ${howTo(esc(L('h1')))}`;
   };
   const card = (p) => { const url = trackUrl(C(p.courier), p), on = open(p) && canAct(p);
@@ -150,11 +194,12 @@ export function openParcels(root, goHome, me) {
       { label: (pinned(p) ? '☆ ' + L('unpin') : '★ ' + L('pin')), attr: `data-a="pin" data-id="${esc(p.id)}"` },
       ...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
       ...(p.test ? adminItems(p) : [])];
-    return listCard({ attr: late(p) ? ' style="border-left:3px solid var(--red, #a23b3b)"' : '',
-      title: `${pinned(p) ? '★ ' : ''}${p.thumb ? `<img src="${esc(p.thumb)}" alt="" data-a="slip" data-id="${esc(p.id)}" style="width:44px;height:56px;object-fit:cover;border-radius:6px">` : ''} <b data-a="view" data-id="${esc(p.id)}">${esc(fmtName(p.party))}</b>`,
+    // slip photo (or a tinted icon) + name + one grey line + one chip; the quick action stays one tap, the rest is in ⋯
+    return listCard({
+      title: `${p.thumb ? `<img class="lk-thumb" src="${esc(p.thumb)}" alt="" data-a="slip" data-id="${esc(p.id)}">` : tile(p.dir === 'Receive' ? 'receive' : 'give', late(p) ? 'red' : !open(p) && p.status === doneWord(p) ? 'green' : '')}<b data-a="view" data-id="${esc(p.id)}" style="cursor:pointer">${pinned(p) ? '★ ' : ''}${esc(fmtName(p.party))}</b>`,
       status: late(p) || !open(p) ? statusChip(late(p) ? L('late') : L(p.status) || p.status, late(p) ? 'red' : p.status === doneWord(p) ? 'green' : 'amber') : '',
-      main: on ? `<button class="btn-main" data-a="mark" data-id="${esc(p.id)}" data-s="${doneWord(p)}">${esc(L(doneWord(p)))}</button>`
-        : url ? `<button class="btn-main" data-a="track" data-id="${esc(p.id)}">${esc(L('track'))}</button>` : '',
+      main: on ? `<button class="lk-q" data-a="mark" data-id="${esc(p.id)}" data-s="${doneWord(p)}">${icon('check', 16)} ${esc(L(doneWord(p)))}</button>`
+        : url ? `<button class="lk-q" data-a="track" data-id="${esc(p.id)}">${esc(L('track'))}</button>` : '',
       menu: menu('p' + p.id, items),
       sub: dots(`${cour(p.courier)} ${esc(p.no || '')}`, open(p) ? `${fmtNum(age(p))} ${esc(L('days'))}` : p.done ? esc(fmtDate(p.done)) : '') }); };
   const adminItems = (p) => D().me.can_add ? (sa() ? [{ label: L('edit'), attr: `data-a="edit" data-id="${esc(p.id)}"` },
@@ -163,25 +208,26 @@ export function openParcels(root, goHome, me) {
 
   // ---------- one parcel ----------
   const viewHtml = () => { const p = P(S.v); if (!p) return back();
-    const kv = (k, v) => (v ? `<div class="frow"><span class="muted">${esc(k)}</span><b style="text-align:right">${v}</b></div>` : '');
-    const log = Array.isArray(p.log) ? p.log.slice().reverse().map((x) => `<div class="muted">${esc(fmtDate(x.at))} ${esc(fmtTime(x.at))} · ${esc(x.by || '')} · ${esc(x.t)}</div>`).join('')
-      : p.hist ? String(p.hist).split('\n').reverse().map((l) => `<div class="muted">${esc(l)}</div>`).join('') : '';
+    const kv = (k, v) => (v ? `<span>${esc(k)}</span><b>${v}</b>` : '');
+    const log = Array.isArray(p.log) ? p.log.slice().reverse().map((x) => `<div class="lk-row"><span>${esc(x.t)}<br><small>${esc(dots(`${fmtDate(x.at)} ${fmtTime(x.at)}`, x.by || ''))}</small></span></div>`).join('')
+      : p.hist ? String(p.hist).split('\n').reverse().map((l) => `<div class="lk-row"><span><small>${esc(l)}</small></span></div>`).join('') : '';
     const url = trackUrl(C(p.courier), p), on = open(p) && canAct(p);
-    return `${back()}<section class="card"><h3>${esc(fmtName(p.party))} ${statusChip(late(p) ? L('late') : L(p.status), late(p) ? 'red' : open(p) ? '' : 'green')}</h3>
-      ${p.slip ? `<button data-a="slip" data-id="${esc(p.id)}">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" style="max-width:160px;border-radius:8px">` : esc(L('slip'))}</button>` : ''}
-      ${kv(L('type'), esc(L(p.pt || 'Other')))}${kv(L('city'), esc(fmtName(p.city || '')))}${kv(L('courier'), cour(p.courier))}${kv(L('no'), esc(p.no || ''))}
+    const vmenu = menu('v' + p.id, [...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
+      ...(p.test ? adminItems(p) : [])]);
+    return `${back()}<div class="lk-h"><div class="lk-hd">${tile(p.dir === 'Receive' ? 'receive' : 'give', late(p) ? 'red' : '')}<div><h2>${esc(fmtName(p.party))}</h2><small>${esc(dots(L(p.dir), p.test ? L('test') : ''))}</small></div></div>
+      <span style="display:flex;align-items:center;gap:6px;flex:none">${statusChip(late(p) ? L('late') : L(p.status), late(p) ? 'red' : open(p) ? '' : p.status === doneWord(p) ? 'green' : 'amber')}${vmenu}</span></div>
+      <section class="card">${p.slip ? `<button data-a="slip" data-id="${esc(p.id)}" style="justify-self:start;padding:0;min-height:0;border-radius:8px">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" style="max-width:140px;max-height:180px;border-radius:8px;display:block">` : esc(L('slip'))}</button>` : ''}
+      <div class="lk-kv">${kv(L('type'), esc(L(p.pt || 'Other')))}${kv(L('city'), esc(fmtName(p.city || '')))}${kv(L('courier'), cour(p.courier))}${kv(L('no'), esc(p.no || ''))}
       ${kv(L('order'), esc(ordNo(p.order)))}${kv(L('ref'), esc(p.ref || p.po || ''))}${kv(L('boxes'), p.boxes ? plural(p.boxes, L('box'), L('bxs')) : '')}${kv(L('date'), esc(fmtDate(p.sent)))}
       ${open(p) ? kv(L('exp'), esc(fmtDate(p.exp)) + ` · ${fmtNum(age(p))} ${esc(L('days'))}`) : kv(L(p.status), esc(fmtDate(p.done)) + (p.why ? ' · ' + esc(L(p.why)) : ''))}
-      ${kv(L('note'), esc(p.notes || ''))}
-      <div class="row2">${on ? `<button class="btn-main big" data-a="mark" data-id="${esc(p.id)}" data-s="${doneWord(p)}">${esc(L(doneWord(p)))}</button>` : ''}
-        ${url ? `<button class="chip big" data-a="track" data-id="${esc(p.id)}">${esc(L('track'))}</button>` : ''}</div>
-      ${menu('v' + p.id, [...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
-        ...(p.test ? adminItems(p) : [])])}
-      ${log ? `<h4>${esc(L('hist'))}</h4>${log}` : ''}</section>`; };
+      ${kv(L('note'), esc(p.notes || ''))}</div>
+      ${on || url ? `<div class="lk-foot">${url ? `<button class="lk-q" data-a="track" data-id="${esc(p.id)}">${esc(L('track'))}</button>` : ''}
+        ${on ? `<button class="btn-main big" data-a="mark" data-id="${esc(p.id)}" data-s="${doneWord(p)}">${esc(L(doneWord(p)))}</button>` : ''}</div>` : ''}</section>
+      ${log ? `<section class="card">${hd('clock', L('hist'))}<div>${log}</div></section>` : ''}`; };
   const markHtml = () => { const p = P(S.m.id);
-    return `${back()}<section class="card"><h3>${esc(fmtName(p ? p.party : ''))} · ${esc(L(S.m.s))}</h3><label>${esc(L('why'))}</label>
-      <div class="row2">${WHY[S.m.s].map((r) => `<button class="chip big${S.m.why === r ? ' on' : ''}" data-a="why" data-r="${esc(r)}">${esc(L(r))}</button>`).join('')}</div>
-      <button class="btn-main big" data-a="markwhysave"${S.m.why ? '' : ' disabled'}>${esc(L('save'))}</button></section>`; };
+    return `${back()}<section class="card">${hd('alert', `${fmtName(p ? p.party : '')} · ${L(S.m.s)}`)}<div class="label">${esc(L('why'))}</div>
+      <div class="lk-wrap">${WHY[S.m.s].map((r) => `<button class="chip big${S.m.why === r ? ' on' : ''}" data-a="why" data-r="${esc(r)}">${esc(L(r))}</button>`).join('')}</div>
+      <div class="lk-foot"><button class="btn-main big" data-a="markwhysave"${S.m.why ? '' : ' disabled'}>${esc(L('save'))}</button></div></section>`; };
 
   // ---------- add parcel ----------
   const formHtml = () => { const f = S.f, d = D(), all = f.allc || d.couriers.length <= 7;
@@ -189,28 +235,32 @@ export function openParcels(root, goHome, me) {
     const parties = d.parties.filter((p) => p.t === f.ptype);
     const pos = f.ptype === 'Supplier' ? ((d.pos_by || {})[String(f.party || '').trim().toLowerCase()] || []).slice(0, 12) : [];
     const ords = f.dir === 'Send' ? d.orders.filter((o) => (f.key && o.key === f.key) || (f.party && String(o.shop || '').toLowerCase() === String(f.party).trim().toLowerCase()) || o.id === f.order) : [];
-    return `${back()}<section class="card"><h3>${esc(L('add'))}</h3>
-      <div class="row2">${['Send', 'Receive'].map((v) => `<button class="chip big${f.dir === v ? ' on' : ''}" data-a="fdir" data-v="${v}">${esc(L(v))}</button>`).join('')}</div>
-      <label>${esc(L('slip'))}</label>${f.thumb ? `<img src="${esc(f.thumb)}" alt="" style="max-width:160px;border-radius:8px">` : ''}
-      <div class="row2"><button class="chip big" data-a="cam" data-c="1">📷 ${esc(L('camera'))}</button><button class="chip big" data-a="cam" data-c="0">🖼 ${esc(L('gallery'))}</button></div>
-      <label>${esc(L('courier'))}</label><div class="rp-row">${cs.map((c) => chip(cour(c.c), f.courier === c.c, `data-a="fc" data-v="${esc(c.c)}"`)).join('')}
+    // steps on one card: 1 slip photo · 2 courier + number · 3 party · more details (closed) · Save
+    const more = !!(f.ref || (f.boxes && String(f.boxes) !== '1') || (f.sent && f.sent !== d.today) || f.note);
+    return `${back()}${head(L('add'), '', '')}<section class="card">
+      <div class="lk-seg">${['Send', 'Receive'].map((v) => `<button class="chip${f.dir === v ? ' on' : ''}" data-a="fdir" data-v="${v}">${icon(v === 'Send' ? 'give' : 'receive', 14)} ${esc(L(v))}</button>`).join('')}</div>
+      ${hd('camera', L('slip'))}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:8px">` : ''}
+        <button class="lk-q" data-a="cam" data-c="1">${icon('camera', 16)} ${esc(L('camera'))}</button><button class="lk-q" data-a="cam" data-c="0">${icon('file', 16)} ${esc(L('gallery'))}</button></div>
+      ${hd('truck', L('courier'))}<div class="lk-wrap">${cs.map((c) => chip(cour(c.c), f.courier === c.c, `data-a="fc" data-v="${esc(c.c)}"`)).join('')}
         ${all ? '' : chip(esc(L('more')) + ' ▾', false, 'data-a="allc"')}${chip('+ ' + esc(L('addc')), false, 'data-a="newc"')}</div>
       ${field(L('no'), `<input id="fn" maxlength="30" value="${esc(f.no || '')}" autocapitalize="characters" autocomplete="off">`)}
       ${f.slip ? `<div class="muted">${f.read ? '✓ ' + esc(L('read')) : esc(L('noread'))}</div>` : ''}
-      <label>${esc(L('party'))}</label><div class="rp-row">${['Customer', 'Supplier', 'Other'].map((t) => chip(esc(L(t)), f.ptype === t, `data-a="pt" data-v="${t}"`)).join('')}</div>
+      ${hd('user', L('party'))}<div class="lk-seg">${['Customer', 'Supplier', 'Other'].map((t) => chip(esc(L(t)), f.ptype === t, `data-a="pt" data-v="${t}"`)).join('')}</div>
       <input id="fp" list="pl" maxlength="80" value="${esc(f.party || '')}" autocomplete="off"><datalist id="pl">${parties.map((p) => `<option value="${esc(p.n)}">${p.city ? esc(fmtName(p.city)) : ''}</option>`).join('')}</datalist>
-      ${ords.length ? `<label>${esc(L('order'))}</label><div class="rp-row">${chip(esc(L('none')), !f.order, 'data-a="ord" data-v=""')}${ords.map((o) => chip(`${esc(L('orderS'))} ${esc(ordNo(o.id))}`, f.order === o.id, `data-a="ord" data-v="${esc(o.id)}"`)).join('')}</div>` : ''}
-      ${pos.length ? `<label>${esc(L('po'))}</label><div class="rp-row">${chip(esc(L('none')), !f.po, 'data-a="po" data-v=""')}${pos.map((n) => chip(esc(n), f.po === n, `data-a="po" data-v="${esc(n)}"`)).join('')}</div>` : ''}
-      <div class="frow">${field(L('city'), `<input id="fci" maxlength="40" value="${esc(f.city || '')}">`)}${field(L('ref'), `<input id="fr" maxlength="40" value="${esc(f.ref || '')}">`)}</div>
+      ${ords.length ? `<div class="label">${esc(L('order'))}</div><div class="lk-wrap">${chip(esc(L('none')), !f.order, 'data-a="ord" data-v=""')}${ords.map((o) => chip(`${esc(L('orderS'))} ${esc(ordNo(o.id))}`, f.order === o.id, `data-a="ord" data-v="${esc(o.id)}"`)).join('')}</div>` : ''}
+      ${pos.length ? `<div class="label">${esc(L('po'))}</div><div class="lk-wrap">${chip(esc(L('none')), !f.po, 'data-a="po" data-v=""')}${pos.map((n) => chip(esc(n), f.po === n, `data-a="po" data-v="${esc(n)}"`)).join('')}</div>` : ''}
+      ${field(L('city'), `<input id="fci" maxlength="40" value="${esc(f.city || '')}">`)}
+      <details data-k="fmore"${more ? ' open' : ''}><summary class="label" style="min-height:36px;display:flex;align-items:center;cursor:pointer">${esc(dots(L('boxes'), L('date'), L('ref'), L('note')))} ▾</summary><div style="display:grid;gap:10px;padding-top:6px">
+      ${field(L('ref'), `<input id="fr" maxlength="40" value="${esc(f.ref || '')}">`)}
       <div class="frow">${field(L('boxes'), `<input id="fb" type="number" inputmode="numeric" min="1" max="999" value="${esc(f.boxes || '1')}">`)}
         ${field(L('date'), `<input id="fd" type="date" value="${esc(f.sent || d.today)}" max="${esc(d.today)}">`)}</div>
-      <div class="rp-row">${chip(esc(L('today')), (f.sent || d.today) === d.today, `data-a="day" data-v="${esc(d.today)}"`)}${chip(esc(L('yday')), f.sent === addDays(d.today, -1), `data-a="day" data-v="${esc(addDays(d.today, -1))}"`)}</div>
-      ${field(L('note'), `<input id="fo" maxlength="300" value="${esc(f.note || '')}">`)}
+      <div class="lk-seg">${chip(esc(L('today')), (f.sent || d.today) === d.today, `data-a="day" data-v="${esc(d.today)}"`)}${chip(esc(L('yday')), f.sent === addDays(d.today, -1), `data-a="day" data-v="${esc(addDays(d.today, -1))}"`)}</div>
+      ${field(L('note'), `<input id="fo" maxlength="300" value="${esc(f.note || '')}">`)}</div></details>
       ${f.same ? `<div class="bad">${esc(L('same'))}</div>` : ''}
-      <button class="btn-main big" data-a="fsave">${esc(L('save'))}</button></section>`; };
-  const newCourierHtml = () => `${back()}<section class="card"><h3>${esc(L('addc'))}</h3>${field(L('name'), `<input id="ncn" maxlength="40" value="${esc(S.nc.name || '')}">`)}
+      <div class="lk-foot"><button class="btn-main big" data-a="fsave">${esc(L('save'))}</button></div></section>`; };
+  const newCourierHtml = () => `${back()}<section class="card">${hd('truck', L('addc'))}${field(L('name'), `<input id="ncn" maxlength="40" value="${esc(S.nc.name || '')}">`)}
     ${S.nc.similar ? `<div class="bad">${esc(S.nc.similar)}</div><div class="row2"><button class="big" data-a="ncuse">${esc(L('use'))}: ${esc(S.nc.similar)}</button>
-      <button class="big" data-a="ncforce">${esc(L('save'))}</button></div>` : `<button class="btn-main big" data-a="ncsave">${esc(L('save'))}</button>`}</section>`;
+      <button class="big" data-a="ncforce">${esc(L('save'))}</button></div>` : `<div class="lk-foot"><button class="btn-main big" data-a="ncsave">${esc(L('save'))}</button></div>`}</section>`;
 
   // ---------- report mistake / edit (Super Admin) ----------
   const valueBox = (fld, p, cur) => fld === 'Courier' ? `<select id="xv">${D().couriers.map((c) => `<option${c.c === cur ? ' selected' : ''}>${esc(c.c)}</option>`).join('')}</select>`
@@ -220,12 +270,12 @@ export function openParcels(root, goHome, me) {
     : fld === 'Archive' ? '' : `<input id="xv" maxlength="${fld === 'Other' ? 300 : 80}" value="${esc(cur || '')}">`;
   const fixHtml = () => { const p = P(S.fx.id), f = S.fx.field;
     const cur = p && f ? { Party: p.party, Courier: p.courier, TrackingNo: p.no, Ref: p.ref, Boxes: p.boxes, SentDate: p.sent, Status: p.status }[f] : '';
-    return `${back()}<section class="card"><h3>${esc(L('fix'))} · ${esc(fmtName(p ? p.party : ''))}</h3><label>${esc(L('what'))}</label>
-      <div class="rp-row">${FIX.map((x) => chip(esc(L(x)), f === x, `data-a="fxf" data-v="${x}"`)).join('')}</div>
-      ${f && f !== 'Archive' ? field(L('value'), valueBox(f, p, cur)) : ''}${f ? field(L('why'), '<input id="xw" maxlength="200">') + `<button class="btn-main big" data-a="fxsave">${esc(L('save'))}</button>` : ''}</section>`; };
+    return `${back()}<section class="card">${hd('edit', `${L('fix')} · ${fmtName(p ? p.party : '')}`)}<div class="label">${esc(L('what'))}</div>
+      <div class="lk-wrap">${FIX.map((x) => chip(esc(L(x)), f === x, `data-a="fxf" data-v="${x}"`)).join('')}</div>
+      ${f && f !== 'Archive' ? field(L('value'), valueBox(f, p, cur)) : ''}${f ? field(L('why'), '<input id="xw" maxlength="200">') + `<div class="lk-foot"><button class="btn-main big" data-a="fxsave">${esc(L('save'))}</button></div>` : ''}</section>`; };
   const editHtml = () => { const p = P(S.e);
     if (!p) return back();
-    return `${back()}<section class="card"><h3>${esc(L('edit'))}</h3>
+    return `${back()}<section class="card">${hd('edit', L('edit'))}
       ${field(L('party'), `<input id="ep" maxlength="80" value="${esc(p.party)}">`)}
       ${field(L('type'), `<select id="et">${['Customer', 'Supplier', 'Other'].map((t) => `<option value="${t}"${(p.pt || 'Other') === t ? ' selected' : ''}>${esc(L(t))}</option>`).join('')}</select>`)}
       ${field(L('courier'), valueBox('Courier', p, p.courier).replace('id="xv"', 'id="ec"'))}
@@ -233,49 +283,50 @@ export function openParcels(root, goHome, me) {
       <div class="frow">${field(L('boxes'), `<input id="eb" type="number" inputmode="numeric" min="1" max="999" value="${esc(p.boxes || 1)}">`)}
         ${field(L('date'), `<input id="ed" type="date" value="${esc(p.sent || '')}">`)}</div>
       ${field(L('note'), `<input id="eo" maxlength="300" value="${esc(p.notes || '')}">`)}
-      <button class="btn-main big" data-a="esave">${esc(L('save'))}</button></section>`; };
+      <div class="lk-foot"><button class="btn-main big" data-a="esave">${esc(L('save'))}</button></div></section>`; };
 
   // ---------- requests / approvals ----------
   const rv = (f, v) => (!v ? '–' : f === 'Status' ? L(v) || v : f === 'SentDate' ? fmtDate(v) : v);
-  const reqsHtml = () => D().reqs.map((r) => listCard({ title: `<b>${esc(fmtName(r.info || ''))}</b>`, status: statusChip(L(r.st) || r.st, r.st === 'Pending' ? 'amber' : r.st === 'Approved' ? 'green' : 'red'),
-      main: r.st === 'Pending' ? (sa() ? `<button class="btn-main" data-a="rq" data-v="approve" data-id="${esc(r.id)}">${esc(L('approve'))}</button>`
+  const reqsHtml = () => head(sa() ? L('appr') : L('reqs'), pend() ? `${fmtNum(pend())} ${esc(L('Pending'))}` : '', '') + (D().reqs.map((r) => listCard({ title: `${tile('edit', r.st === 'Approved' ? 'green' : r.st === 'Rejected' ? 'red' : '')}<b>${esc(fmtName(r.info || ''))}</b>`, status: statusChip(L(r.st) || r.st, r.st === 'Pending' ? 'amber' : r.st === 'Approved' ? 'green' : 'red'),
+      main: r.st === 'Pending' ? (sa() ? `<button class="lk-q" data-a="rq" data-v="approve" data-id="${esc(r.id)}">${esc(L('approve'))}</button>`
         : `<button data-a="rq" data-v="withdraw" data-id="${esc(r.id)}">${esc(L('withdraw'))}</button>`) : '',
       menu: r.st === 'Pending' && sa() ? menu('r' + r.id, [{ label: L('reject'), attr: `data-a="rq" data-v="reject" data-id="${esc(r.id)}"`, bad: 1 }, { label: L('withdraw'), attr: `data-a="rq" data-v="withdraw" data-id="${esc(r.id)}"` }]) : '',
       sub: dots(esc(L(r.f) || r.f) + (r.f === 'Archive' ? '' : `: ${esc(rv(r.f, r.old))} → ${esc(rv(r.f, r.new))}`),
-        r.why ? esc(r.why) : '', esc(r.by || ''), esc(fmtDate(r.at)), r.rby ? `${esc(r.rby)}${r.note ? ' · ' + esc(r.note) : ''}` : '') })).join('') || `<div class="card muted">${esc(L('empty'))}</div>`;
+        r.why ? esc(r.why) : '', esc(r.by || ''), esc(fmtDate(r.at)), r.rby ? `${esc(r.rby)}${r.note ? ' · ' + esc(r.note) : ''}` : '') })).join('') || empty(L('empty')));
 
   // ---------- Super Admin: couriers, archive ----------
-  const courHtml = () => !S.adm ? '<div class="card muted">…</div>' : `<button class="btn-main big" data-a="ce" data-v="">${esc(L('addc'))}</button><section class="card">` +
-    S.adm.couriers.map((c, i) => `<button class="frow" data-a="ce" data-v="${i}" style="width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)">
-      <b>${cour(c.c)}</b><span class="muted">${c.on ? '' : esc(L('off')) + ' · '}${fmtNum(c.d)} ${esc(L('days'))} ›</span></button>`).join('') + '</section>';
+  const courHtml = () => !S.adm ? skel() : '<section class="card"><div>' +
+    S.adm.couriers.map((c, i) => `<button class="lk-row" data-a="ce" data-v="${i}">${tile('truck', c.on ? '' : 'red')}<span><b style="font-weight:500">${cour(c.c)}</b><br><small>${esc(dots(`${fmtNum(c.d)} ${L('days')}`, c.on ? '' : L('off')))}</small></span>›</button>`).join('') + '</div></section>';
   const courEditHtml = () => { const c = S.ce;
-    return `${back()}<section class="card"><h3>${esc(c.c || L('addc'))}</h3>${field(L('name'), `<input id="cn" maxlength="40" value="${esc(c.c || '')}">`)}
-      ${field(L('days'), `<input id="cd" type="number" inputmode="numeric" min="1" max="60" value="${esc(c.d || 4)}">`)}
+    return `${back()}<section class="card">${hd('truck', c.c || L('addc'))}${field(L('name'), `<input id="cn" maxlength="40" value="${esc(c.c || '')}">`)}
+      ${field(L('days').replace(/^./, (x) => x.toUpperCase()), `<input id="cd" type="number" inputmode="numeric" min="1" max="60" value="${esc(c.d || 4)}">`)}
       ${field(L('link'), `<input id="cl" maxlength="300" value="${esc(c.t || 'https://www.ship24.com/tracking?p={n}')}">`)}
       ${field(L('kw'), `<input id="ck" maxlength="200" value="${esc(c.k || '')}">`)}${field(L('pat'), `<input id="cp" maxlength="200" value="${esc(c.p || '')}">`)}
-      <label><input id="ca" type="checkbox"${c.on === false ? '' : ' checked'}> ${esc(L('on'))}</label>
-      <button class="btn-main big" data-a="cesave">${esc(L('save'))}</button>${howTo(esc(L('h2')))}</section>`; };
-  const archHtml = () => `<input id="aq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.aq)}">` + (!S.adm ? '<div class="card muted">…</div>'
-    : S.adm.archive.map((p) => listCard({ title: `<b>${esc(fmtName(p.party))}</b>`, status: statusChip(L(p.status) || p.status),
-      main: `<button class="btn-main" data-a="restore" data-id="${esc(p.id)}">${esc(L('restore'))}</button>`,
-      sub: dots(esc(L(p.dir)), esc(p.courier || ''), esc(p.no || ''), esc(fmtDate(p.sent)), esc(fmtDate(p.at))) })).join('') || `<div class="card muted">${esc(L('empty'))}</div>`);
+      <label style="display:flex;align-items:center;gap:8px"><input id="ca" type="checkbox"${c.on === false ? '' : ' checked'} style="width:auto;min-height:0"> ${esc(L('on'))}</label>${howTo(esc(L('h2')))}
+      <div class="lk-foot"><button class="btn-main big" data-a="cesave">${esc(L('save'))}</button></div></section>`; };
+  const archHtml = () => `<input id="aq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.aq)}">` + (!S.adm ? skel()
+    : S.adm.archive.map((p) => listCard({ title: `${tile('archive')}<b>${esc(fmtName(p.party))}</b>`, status: statusChip(L(p.status) || p.status),
+      main: `<button class="lk-q" data-a="restore" data-id="${esc(p.id)}">${esc(L('restore'))}</button>`,
+      sub: dots(esc(L(p.dir)), `${cour(p.courier)} ${esc(p.no || '')}`, esc(fmtDate(p.sent))) })).join('') || empty(L('empty')));
 
-  const checksHtml = () => `${back()}<section class="card"><h3>${esc(L('checks'))}</h3>${(S.x ? S.x.checks : []).map((c) =>
-      `<div><b>${esc(L('c_' + c.k))} · ${fmtNum(c.n)}</b><div class="muted">${esc(c.d || '')}</div></div>`).join('') || esc(L('empty'))}
-    ${sa() ? `<button class="btn-main big" data-a="tidy">${esc(L('run'))}</button>` : ''}</section>`;
-  const actHtml = () => !S.x ? '<div class="card muted">…</div>' : S.x.activity.map((a) => listCard({ title: `<b data-a="view" data-id="${esc(a.id)}">${esc(fmtName(a.party || ''))}</b>`,
-    sub: dots(esc(a.t), esc(a.by || ''), `${esc(fmtDate(a.at))} ${esc(fmtTime(a.at))}`) })).join('') || `<div class="card muted">${esc(L('empty'))}</div>`;
-  const moreHtml = () => (sa() ? strip([['Act', 'act'], ['Cour', 'cour'], ['Arch', 'arch']].map(([k, w]) => chip(esc(L(w)), (S.sub || 'Act') === k, `data-a="sub" data-v="${k}"`)).join('')) : '')
-    + ({ Cour: courHtml, Arch: archHtml }[sa() ? S.sub : ''] || actHtml)();
-  const screen = () => !S.d ? '<div class="card muted">…</div>' : S.nc ? newCourierHtml() : S.f ? formHtml() : S.m ? markHtml() : S.fx ? fixHtml() : S.e ? editHtml()
+  const checksHtml = () => `${back()}${head(L('checks'), '', sa() ? `<button class="btn-main" data-a="tidy">${esc(L('run'))}</button>` : '')}<section class="card"><div>${(S.x ? S.x.checks : []).map((c) =>
+      `<div class="lk-row">${tile('alert', 'red')}<span>${esc(L('c_' + c.k))} · ${fmtNum(c.n)}<br><small>${esc(c.d || '')}</small></span></div>`).join('') || `<p class="muted" style="margin:0">${esc(L('empty'))}</p>`}</div></section>`;
+  const actHtml = () => !S.x ? skel() : `<section class="card"><div>${S.x.activity.map((a) => `<button class="lk-row" data-a="view" data-id="${esc(a.id)}">${tile('list')}<span>${esc(fmtName(a.party || ''))}<br><small>${esc(dots(a.t, a.by || '', `${fmtDate(a.at)} ${fmtTime(a.at)}`))}</small></span></button>`).join('')
+    || `<p class="muted" style="margin:0">${esc(L('empty'))}</p>`}</div></section>`;
+  // "More" (Super Admin): one title, one row of three choices, then the list
+  const moreHtml = () => { const k = sa() ? S.sub || 'Act' : 'Act';
+    return head(L({ Act: 'act', Cour: 'cour', Arch: 'arch' }[k]), '', k === 'Cour' ? `<button class="btn-main" data-a="ce" data-v="">${esc(L('addc'))}</button>` : '')
+      + (sa() ? strip([['Act', 'act', 'list'], ['Cour', 'cour', 'truck'], ['Arch', 'arch', 'archive']].map(([x, w, ic]) => chip(`${icon(ic, 14)} ${esc(L(w))}`, k === x, `data-a="sub" data-v="${x}"`)).join('')) : '')
+      + ({ Cour: courHtml, Arch: archHtml }[k] || actHtml)(); };
+  const screen = () => !S.d ? skel() : S.nc ? newCourierHtml() : S.f ? formHtml() : S.m ? markHtml() : S.fx ? fixHtml() : S.e ? editHtml()
     : S.ce ? courEditHtml() : S.v ? viewHtml() : S.ck ? checksHtml() : S.tab === 'Act' ? moreHtml() : S.tab === 'Req' ? reqsHtml() : listHtml();
   const draw = () => {
     const lateN = (dir) => D().parcels.filter((p) => p.dir === dir && late(p)).length;
     const tabs = [{ key: 'Send', name: L('Send'), ic: 'give', n: lateN('Send') }, { key: 'Receive', name: L('Receive'), ic: 'receive', n: lateN('Receive') },
       D().me.can_add || sa() ? { key: 'Req', name: sa() ? L('appr') : L('reqs'), ic: 'check', n: pend() } : null,
-      admin() ? { key: 'Act', name: sa() ? L('more') : L('act'), ic: 'list' } : null].filter(Boolean);   // Couriers + Archive sit under "More" (Super Admin)
+      admin() ? { key: 'Act', name: sa() ? L('more') : L('act'), ic: sa() ? 'more' : 'list' } : null].filter(Boolean);   // Couriers + Archive sit under "More" (Super Admin)
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pch', bell: lateN('Send') + lateN('Receive') ? 'data-a="bell"' : '', n: lateN('Send') + lateN('Receive') }) +
-      navHtml(tabs, S.tab) + `<main class="rh-enter ag" style="padding:12px 12px 72px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${screen()}</main>`;
+      navHtml(tabs, S.tab) + `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${screen()}</main>`;
     setTitle('Parcels', S.f ? 'Add' : S.v ? 'Parcel' : S.ck ? 'Checks' : { Req: 'Requests', Act: { Cour: 'Couriers', Arch: 'Archive' }[S.sub] || 'Activity' }[S.tab] || S.tab);
     const ps = root.querySelector('#ps'); if (ps) ps.onchange = () => { S.sort = ps.value; LS.set('ruh.parcels.sort', S.sort); draw(); };
     wireMenus(root, draw);
