@@ -136,6 +136,7 @@ main { max-width: 1080px; }
 .langs { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
 .langs button { min-height: 36px; padding: 0 12px; font-size: 13px; color: var(--mute); font-weight: 500; white-space: nowrap; }
 .langs button.on { color: var(--maroon); font-weight: 600; }
+.langs button.chip.on { color: #fff; }   /* L10 05:15: filter chips that sit in a .langs row (PO, Price List, Production, Vendor) stayed maroon-on-maroon = invisible "All" */
 .login-foot { font-size: 12px; color: #A99D92; }
 .keep { display: flex; gap: 10px; align-items: center; justify-self: start; cursor: pointer; font-size: 14px; color: var(--ink); min-height: 32px; }
 .keep input { -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; min-height: 20px; padding: 0; margin: 0; border: 1.5px solid #CFC4B6; border-radius: 6px;
