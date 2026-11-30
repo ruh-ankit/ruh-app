@@ -22,7 +22,8 @@ export function fmtMoney(v, o = {}) {
     if (a >= 1e7) return neg + '₹' + NF2.format(a / 1e7) + ' Cr';
     if (a >= 1e5) return neg + '₹' + NF2.format(a / 1e5) + ' L';
   }
-  return neg + '₹' + (o.paise ? NF2.format(a) : NF.format(Math.round(a * 100) / 100));
+  const r = Math.round(a * 100) / 100;
+  return neg + '₹' + (o.paise || !Number.isInteger(r) ? NF2.format(r) : NF.format(r));   // ₹1,98,292.50 — paise always 2 digits
 }
 const MON = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
