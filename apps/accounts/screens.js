@@ -5,11 +5,13 @@
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
-import { topBar, wireMenus, statusChip, listCard, dots, howTo, stats } from '../../shared/clean.js';
+import { topBar, wireMenus, statusChip, listCard, dots, howTo, stats, menu } from '../../shared/clean.js';
 import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
-import { toast } from '../../shared/ui.js';
+import { toast, printPaper, sure } from '../../shared/ui.js';
+import { putFile, dataUrlBlob, signedUrl, safeName } from '../../shared/storage.js';
+import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { esc, LS } from '../../shared/core.js';
 
 const W = {
@@ -21,7 +23,9 @@ const W = {
     search: 'Search', test: 'TEST', dueBy: 'Due by', more: 'Rates & salary', rates: 'Rates', salary: 'Salary', stage: 'Stage', design: 'Design (blank = all)', rate: 'Rate ₹',
     staff: 'Staff', name: 'Name', monthly: 'Monthly salary ₹', month: 'Month', dPresent: 'Days present', extra: 'Extra ₹', ded: 'Deduction ₹', advCut: 'Advance cut ₹', net: 'Net', markPaid: 'Paid', addStaff: 'Add staff', h1: 'Tap the box, pick the files. The app finds the report and month.',
     h2: 'During the test, also upload the real file in the Google Accounts app.', coll: 'Collection', months: 'Monthly', o90: 'Over 90 days', oldest: 'Oldest bill',
-    lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills' },
+    lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills', photo: '📷 Bill photo', photoOn: '✓ Photo added', print: 'Print', bills2: 'Bills to pay', ready: 'Ready to pay',
+    paidOn: 'Paid', markPay: 'Mark paid', ref: 'Ref. no.', vdocs: 'Vendor invoices', supplier: 'Supplier', slip: 'Slip', karSlip: 'Karigar pay',
+    salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
   hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड',
     done: 'अपलोड हुआ', late: 'देर', wait: 'बाकी', read: 'बिज़नेस एनालिसिस ने पढ़ा', rows: 'लाइन', where: 'कहाँ मिलेगी', show: 'दिखाएँ', which: 'यह कौन सी रिपोर्ट है?',
     save: 'सेव', saveAll: 'सब सेव', notSure: 'पता नहीं', date: 'तारीख', type: 'प्रकार', amount: 'रकम ₹', paidBy: 'किसने दिया', paidTo: 'किसको', bill: 'बिल नं.',
@@ -30,7 +34,9 @@ const W = {
     search: 'खोजें', test: 'TEST', dueBy: 'आख़िरी तारीख', more: 'रेट और वेतन', rates: 'रेट', salary: 'वेतन', stage: 'स्टेज', design: 'डिज़ाइन (खाली = सभी)', rate: 'रेट ₹',
     staff: 'स्टाफ़', name: 'नाम', monthly: 'मासिक वेतन ₹', month: 'महीना', dPresent: 'हाज़िर दिन', extra: 'अतिरिक्त ₹', ded: 'कटौती ₹', advCut: 'एडवांस कटौती ₹', net: 'कुल', markPaid: 'दिया', addStaff: 'स्टाफ़ जोड़ें', h1: 'डिब्बा छुएँ, फ़ाइलें चुनें। ऐप रिपोर्ट और महीना पहचानता है।',
     h2: 'टेस्ट के दौरान असली फ़ाइल Google अकाउंट्स ऐप में भी डालें।', coll: 'वसूली', months: 'महीनेवार', o90: '90 दिन से ऊपर', oldest: 'सबसे पुराना बिल',
-    lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल' },
+    lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल', photo: '📷 बिल फोटो', photoOn: '✓ फोटो लगी', print: 'प्रिंट', bills2: 'देने वाले बिल', ready: 'देने को तैयार',
+    paidOn: 'दिया', markPay: 'दिया लिखें', ref: 'रेफ़ नं.', vdocs: 'वेंडर बिल', supplier: 'सप्लायर', slip: 'पर्ची', karSlip: 'कारीगर भुगतान',
+    salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
   bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড',
     done: 'আপলোড হয়েছে', late: 'দেরি', wait: 'বাকি', read: 'বিজনেস অ্যানালিসিস পড়েছে', rows: 'লাইন', where: 'কোথায় পাবেন', show: 'দেখান', which: 'এটা কোন রিপোর্ট?',
     save: 'সেভ', saveAll: 'সব সেভ', notSure: 'জানি না', date: 'তারিখ', type: 'ধরন', amount: 'টাকা ₹', paidBy: 'কে দিল', paidTo: 'কাকে', bill: 'বিল নং',
@@ -39,12 +45,15 @@ const W = {
     search: 'খুঁজুন', test: 'TEST', dueBy: 'শেষ তারিখ', more: 'রেট ও বেতন', rates: 'রেট', salary: 'বেতন', stage: 'ধাপ', design: 'ডিজাইন (খালি = সব)', rate: 'রেট ₹',
     staff: 'স্টাফ', name: 'নাম', monthly: 'মাসিক বেতন ₹', month: 'মাস', dPresent: 'হাজির দিন', extra: 'অতিরিক্ত ₹', ded: 'কাটা ₹', advCut: 'অ্যাডভান্স কাটা ₹', net: 'মোট', markPaid: 'দেওয়া', addStaff: 'স্টাফ যোগ', h1: 'বাক্সে চাপুন, ফাইল বাছুন। অ্যাপ রিপোর্ট আর মাস চিনে নেয়।',
     h2: 'টেস্টের সময় আসল ফাইল Google অ্যাকাউন্টস অ্যাপেও দিন।', coll: 'আদায়', months: 'মাসওয়ারি', o90: '৯০ দিনের বেশি', oldest: 'সবচেয়ে পুরনো বিল',
-    lastPay: 'শেষ পেমেন্ট', noPay: 'পেমেন্ট নেই', parties: 'পার্টি', sales: 'বিক্রি', ret: 'ফেরত', got: 'পাওয়া', paidOut: 'দেওয়া', asOn: 'তারিখ', vouchers: 'বিল' },
+    lastPay: 'শেষ পেমেন্ট', noPay: 'পেমেন্ট নেই', parties: 'পার্টি', sales: 'বিক্রি', ret: 'ফেরত', got: 'পাওয়া', paidOut: 'দেওয়া', asOn: 'তারিখ', vouchers: 'বিল', photo: '📷 বিলের ছবি', photoOn: '✓ ছবি দেওয়া', print: 'প্রিন্ট', bills2: 'দেওয়ার বিল', ready: 'দেওয়ার জন্য তৈরি',
+    paidOn: 'দেওয়া', markPay: 'দেওয়া লিখুন', ref: 'রেফ নং', vdocs: 'ভেন্ডর বিল', supplier: 'সাপ্লায়ার', slip: 'স্লিপ', karSlip: 'কারিগর পেমেন্ট',
+    salSlip: 'বেতন স্লিপ', expSlip: 'খরচ', sign: 'সই', diff: 'পার্থক্য', view: 'দেখুন', replace: 'পুরনো ফাইল বদলাবেন?', sending: 'আপলোড হচ্ছে', failed: 'আপলোড হয়নি', open: 'খুলুন', noRates: 'এখনও কোনো রেট নেই', addRates: 'রেট দিন', err: 'সেভ হয়নি, আবার করুন।', needPhoto: 'বিলের ছবি দিন', dDays: 'দিন', dExtra: 'অতিরিক্ত ₹', dDed: 'কাটা ₹', dAdv: 'অ্যাডভান্স ₹' },
 };
 const L = pick(W);
 const M = (v) => fmtMoney(v);
 /** the next due day: the 3rd of this month, or of next month once it has passed */
-const nextDue = (d) => { if (d.today <= d.due) return d.due; const x = new Date(d.due + 'T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + 1); return x.toISOString().slice(0, 10); };
+/** "2 of 18" in English, "18 में से 2" / "18 এর মধ্যে 2" in Hindi / Bengali */
+const ofTxt = (n, m) => (lang() === 'en' ? `${n} ${L('of')} ${m}` : `${m} ${L('of')} ${n}`);
 const byLang = (r, k) => (lang() === 'hi' && r[k + '_hi']) || (lang() === 'bn' && r[k + '_bn']) || r[k] || '';
 
 /** which report a file is, from its name and the report's Match words (best = most words found) */
@@ -66,27 +75,42 @@ export function filePeriod(name, fallback) {
   return d.toISOString().slice(0, 7);
 }
 
-/** the words inside a file, for sorting when the name says nothing: CSV text, or the shared strings (headings) of an .xlsx
- *  (a zip; read with the phone's own unzip). Old .xls / PDF / pictures: name only. Never sent anywhere. */
+/** the files inside a .zip / .xlsx (a zip), read with the phone's own unzip; want(name) picks which. Never sent anywhere. */
+export async function zipEntries(file, want = () => true) {
+  const buf = new Uint8Array(await file.arrayBuffer()); const dv = new DataView(buf.buffer); const out = [];
+  let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0 || typeof DecompressionStream === 'undefined') return out;
+  let off = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true);
+  for (let k = 0; k < n; k++) {
+    const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true), nl = dv.getUint16(off + 28, true), el = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true); const name = new TextDecoder().decode(buf.slice(off + 46, off + 46 + nl)); off += 46 + nl + el + cl;
+    if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name) || !want(name)) continue;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true); const data = buf.slice(start, start + csize);
+    out.push({ name, data: method === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) });
+  }
+  return out;
+}
+/** the words inside a file, for sorting when the name says nothing: CSV text, or the headings / sheet names of an .xlsx. Old .xls / PDF: name only. */
 export async function fileWords(file) {
   try {
     const name = String(file.name || '').toLowerCase();
     if (/\.(csv|txt)$/.test(name)) return (await file.slice(0, 20000).text()).toLowerCase();
-    if (!/\.xlsx$/.test(name) || typeof DecompressionStream === 'undefined') return '';
-    const buf = new Uint8Array(await file.arrayBuffer()); const dv = new DataView(buf.buffer);
-    let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-    if (eocd < 0) return '';
-    let off = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true); let out = '';
-    for (let k = 0; k < n; k++) {
-      const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true), nl = dv.getUint16(off + 28, true), el = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true);
-      const lho = dv.getUint32(off + 42, true); const fname = new TextDecoder().decode(buf.slice(off + 46, off + 46 + nl)); off += 46 + nl + el + cl;
-      if (!/^xl\/(sharedStrings\.xml|workbook\.xml)$/.test(fname)) continue;
-      const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true); const data = buf.slice(start, start + csize);
-      const raw = method === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-      out += ' ' + new TextDecoder().decode(raw.slice(0, 200000)).replace(/<[^>]+>/g, ' ');
-    }
-    return out.toLowerCase();
+    if (!/\.xlsx$/.test(name)) return '';
+    return (await zipEntries(file, (n) => /^xl\/(sharedStrings\.xml|workbook\.xml)$/.test(n)))
+      .map((e) => new TextDecoder().decode(e.data.slice(0, 200000)).replace(/<[^>]+>/g, ' ')).join(' ').toLowerCase();
   } catch { return ''; }
+}
+const TYPES = { pdf: 'application/pdf', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', csv: 'text/csv',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+/** files picked in the box; a .zip is opened and each file inside becomes one more file */
+export async function expandFiles(list) {
+  const out = [];
+  for (const f of list) {
+    if (/\.zip$/i.test(f.name)) { try { for (const e of await zipEntries(f)) { const nm = e.name.split('/').pop(); const ext = (nm.split('.').pop() || '').toLowerCase();
+      out.push(new File([e.data], nm, { type: TYPES[ext] || 'application/octet-stream' })); } } catch { out.push(f); } }
+    else out.push(f);
+  }
+  return out;
 }
 
 export function openAccounts(root, goHome, me) {
@@ -97,15 +121,17 @@ export function openAccounts(root, goHome, me) {
     return thisMonth ? 'done' : (d.today > d.due && (r.freq || 'Monthly') === 'Monthly') ? 'late' : 'wait'; };
   const checkHtml = () => {
     const d = D(); const rs = d.reports.filter((r) => !S.late || state(r) === 'late'); const n = d.reports.filter((r) => state(r) === 'done').length;
-    return `${stats([{ label: L('uploaded'), q: `${n} ${L('of')} ${d.reports.length}` }, { label: L('late'), q: d.reports.filter((r) => state(r) === 'late').length, tone: 'bad', go: 'late' },
-        { label: L('dueBy'), q: fmtDate(nextDue(d)) }])}
+    return `${stats([{ label: L('uploaded'), q: ofTxt(n, d.reports.length) }, { label: L('late'), q: d.reports.filter((r) => state(r) === 'late').length, tone: 'bad', go: 'late' },
+        { label: L('dueBy'), q: fmtDate(d.due) }])}
       ${d.me.can_add ? `<label class="card" style="display:block;text-align:center;padding:22px;border:2px dashed var(--line,#d9c9b8);cursor:pointer"><b>⇪ ${esc(L('upAll'))}</b>
         <input id="af" type="file" multiple accept=".xls,.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.zip" style="display:none"></label>` : ''}
+      ${S.bad && S.bad.length ? `<section class="card"><b class="bad">${esc(L('failed'))}</b>${S.bad.map((x) => `<div class="bad">${esc(x)}</div>`).join('')}</section>` : ''}
       ${S.files.length ? `<section class="card">${S.files.map((f, i) => `<div class="ag-todo">${esc(f.name)} → <select data-fr="${i}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
         `<option value="${esc(r.id)}"${f.rid === r.id ? ' selected' : ''}>${esc(r.report)}</option>`).join('')}</select> · ${esc(fmtMonth(f.period, 'year'))} ${f.rid ? '✓' : `<b class="bad">${esc(L('which'))}</b>`}</div>`).join('')}
         <button class="btn-main big" data-fsave ${S.files.some((f) => !f.rid) ? 'disabled' : ''}>${esc(L('saveAll'))}</button>${howTo(esc(L('h2')))}</section>` : ''}
       ${rs.map((r) => { const st = state(r); const last = r.test_last || r.last;
         return listCard({ title: `<b>${esc(r.report)}</b>`, status: statusChip(L(st), st === 'done' ? 'green' : st === 'late' ? 'red' : 'amber') + (r.test_last ? statusChip(L('test'), 'amber') : ''),
+          main: r.test_last && r.test_last.path ? `<button data-fopen="${esc(r.test_last.path)}">${esc(L('open'))}</button>` : '',
           sub: dots(last ? esc(dots(last.file, fmtDate(String(last.at).slice(0, 10)))) : '', r.last && r.last.rows != null ? `${esc(L('read'))} · ${fmtNum(r.last.rows)} ${esc(L('rows'))}` : ''),
           extra: `<details class="howto"><summary>📍 ${esc(L('where'))}</summary><div class="help">${esc(byLang(r, 'where')) || '—'}</div></details>
             ${r.steps ? `<details class="howto"><summary>👁 ${esc(L('show'))}</summary><div class="help">${byLang(r, 'steps').split('\n').filter(Boolean).map((s, i) => {
@@ -120,38 +146,45 @@ export function openAccounts(root, goHome, me) {
       <label>${esc(L('type'))}</label><div class="rp-row">${d.lists.type.map((x) => `<button class="chip${S.etype === x ? ' on' : ''}" data-et="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <label>${esc(L('paidBy'))}</label><div class="rp-row">${d.lists.paid_by.map((x) => `<button class="chip${S.eby === x ? ' on' : ''}" data-eb="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="frow"><label>${esc(L('paidTo'))}<input id="eto" maxlength="80"></label><label>${esc(L('bill'))}<input id="ebill" maxlength="40"></label></div>
+      <label>${esc(L('note'))}<input id="enote" maxlength="200"></label>
+      <div class="rp-row"><button class="big${S.ephoto ? ' on' : ''}" data-ephoto>${esc(S.ephoto ? L('photoOn') : L('photo'))}</button>${S.ephoto ? `<img src="${S.ephoto}" alt="" data-eview style="height:56px;border-radius:6px">` : ''}</div>
       <button class="btn-main big" data-esave>${esc(L('save'))}</button></section>` : ''}
       ${d.expenses.map((e) => listCard({ title: `<b>${M(e.amount)}</b> · ${esc(e.type || '')}`, status: e.test ? statusChip(L('test'), 'amber') : '',
+        main: e.photo ? `<button data-ph="${esc(e.id)}" aria-label="${esc(L('view'))}">📷</button>` : '',
+        menu: menu('e' + e.id, [{ label: L('print'), attr: `data-eprint="${esc(e.id)}"` }]),
         sub: esc(dots(fmtDate(e.date), e.by, e.to, e.bill, e.note)) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
   };
   const karHtml = () => {
     const k = S.kar; if (!k) return '<div class="card muted">…</div>'; const r = D().me.rates;
-    return `${k.map((x) => listCard({ title: `<b>${esc(fmtName(x.k))}</b>`, status: x.no_rate ? statusChip(`${fmtNum(x.no_rate)} · ${L('noRate')}`, 'amber') : '',
+    const none = k.length > 0 && k.every((x) => !x.earned);   // no rate anywhere yet: one notice, not a chip on every karigar
+    return `${none && r ? `<section class="card"><b class="bad">${esc(L('noRates'))}</b> <button class="btn-main" data-tab="more">${esc(L('addRates'))}</button></section>` : ''}
+      ${k.map((x) => listCard({ title: `<b>${esc(fmtName(x.k))}</b>`, status: x.no_rate && !none ? statusChip(`${fmtNum(x.no_rate)} · ${L('noRate')}`, 'amber') : '',
         sub: dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, r ? `${esc(L('earned'))} ${M(x.earned || 0)}` : '', r ? `${esc(L('paid'))} ${M(x.paid)}` : '', r && x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : '',
           r ? `<b>${esc(L('bal'))} ${M(x.balance)}</b>` : ''),
-        main: r ? `<button data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}
-      ${S.kpay ? `<section class="card"><h3>${esc(fmtName(S.kpay))}</h3><div class="rp-row">${['Payment', 'Advance', 'Old due'].map((x) => `<button class="chip${S.kkind === x ? ' on' : ''}" data-kk="${x}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[x]))}</button>`).join('')}</div>
-        <label>${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></section>` : ''}`;
+        main: r ? `<button data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '', menu: r ? menu('k' + x.k, [{ label: L('print'), attr: `data-kprint="${esc(x.k)}"` }]) : '',
+        extra: S.kpay === x.k ? kform() : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
   };
+  const kform = () => `<section class="card" id="kform"><h3>${esc(fmtName(S.kpay))}</h3><div class="rp-row">${['Payment', 'Advance', 'Old due'].map((x) => `<button class="chip${S.kkind === x ? ' on' : ''}" data-kk="${x}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[x]))}</button>`).join('')}</div>
+        <label>${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></section>`;
   const moreHtml = () => {
     const m = S.more; if (!m) return '<div class="card muted">…</div>';
     const sub = S.msub || 'rates';
     const chips = `<div class="rp-row">${['rates', 'salary'].map((k) => `<button class="chip${sub === k ? ' on' : ''}" data-msub="${k}">${esc(L(k))}</button>`).join('')}</div>`;
     if (sub === 'rates') return `${chips}<section class="card"><h3>${esc(L('rates'))}</h3>
-      <label>${esc(L('stage'))}<select id="rs">${m.stages.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>
+      <label>${esc(L('stage'))}<select id="rs">${m.stages.map((x) => `<option value="${esc(x)}">${esc(fmtName(x))}</option>`).join('')}</select></label>
       <div class="frow"><label>${esc(L('design'))}<input id="rd" inputmode="numeric" maxlength="10"></label><label>${esc(L('rate'))}<input id="rr" type="number" inputmode="decimal" min="0"></label></div>
       <button class="btn-main big" data-rsave>${esc(L('save'))}</button></section>
-      ${m.rates.map((r) => listCard({ title: `<b>${esc(r.stage)}</b> · ${esc(r.design || 'All')}`, status: r.test ? statusChip(L('test'), 'amber') : '', sub: M(r.rate) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
+      ${m.rates.map((r) => listCard({ title: `<b>${esc(fmtName(r.stage))}</b> · ${esc(r.design || 'All')}`, status: r.test ? statusChip(L('test'), 'amber') : '', sub: M(r.rate) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`;
     const month = S.month || D().period;
     return `${chips}<label>${esc(L('month'))}<input id="sm" type="month" value="${esc(month)}"></label>
       ${m.staff.map((st) => { const row = m.salary.find((x) => x.staff === st.id && x.month === month);
         return listCard({ title: `<b>${esc(fmtName(st.name))}</b>`, status: (st.test ? statusChip(L('test'), 'amber') : '') + (row && row.paid ? statusChip(L('markPaid'), 'green') : ''),
           sub: dots(M(st.salary), row ? `${esc(L('net'))} <b>${M(row.net)}</b>` : ''),
-          extra: `<div class="frow"><input data-sd="${esc(st.id)}" type="number" inputmode="numeric" min="0" max="31" placeholder="${esc(L('dPresent'))}" value="${row ? row.days : ''}">
-            <input data-se="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('extra'))}" value="${row && row.extra ? row.extra : ''}">
-            <input data-sx="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('ded'))}" value="${row && row.ded ? row.ded : ''}">
-            <input data-sa="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('advCut'))}" value="${row && row.adv ? row.adv : ''}"></div>
-            <div class="rp-row"><button class="btn-main" data-ssave="${esc(st.id)}" data-sn="${esc(st.name)}">${esc(L('save'))}</button>${row && !row.paid ? `<button data-spaid="${esc(row.id)}">${esc(L('markPaid'))}</button>` : ''}</div>` }); }).join('')}
+          extra: `<div class="frow"><label>${esc(L('dDays'))}<input data-sd="${esc(st.id)}" type="number" inputmode="numeric" min="0" max="31" placeholder="${esc(L('dPresent'))}" value="${row ? row.days : ''}"></label>
+            <label>${esc(L('dExtra'))}<input data-se="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('extra'))}" value="${row && row.extra ? row.extra : ''}"></label>
+            <label>${esc(L('dDed'))}<input data-sx="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('ded'))}" value="${row && row.ded ? row.ded : ''}"></label>
+            <label>${esc(L('dAdv'))}<input data-sa="${esc(st.id)}" type="number" inputmode="numeric" placeholder="${esc(L('advCut'))}" value="${row && row.adv ? row.adv : ''}"></label></div>
+            <div class="rp-row"><button class="btn-main" data-ssave="${esc(st.id)}" data-sn="${esc(st.name)}">${esc(L('save'))}</button>${row && !row.paid ? `<button data-spaid="${esc(row.id)}">${esc(L('markPaid'))}</button>` : ''}${row ? `<button data-sprint="${esc(st.id)}">${esc(L('print'))}</button>` : ''}</div>` }); }).join('')}
       <section class="card"><h3>${esc(L('addStaff'))}</h3><div class="frow"><input id="tn" placeholder="${esc(L('name'))}" maxlength="60"><input id="ts" type="number" inputmode="numeric" placeholder="${esc(L('monthly'))}"></div>
         <button data-tadd>${esc(L('addStaff'))}</button></section>`;
   };
@@ -179,20 +212,38 @@ export function openAccounts(root, goHome, me) {
     return e.rows.map((r) => listCard({ title: `<button class="lc-t" data-em="${esc(r.m)}">${esc(fmtMonth(r.m, 'year'))}</button>`,
       sub: dots(r.sale ? `${esc(L('sales'))} <b>${M(r.sale)}</b> · ${fmtNum(r.sale_pcs)} ${esc(L('pcs'))}` : '', r.ret ? `${esc(L('ret'))} ${M(r.ret)}` : '',
         r.got ? `${esc(L('got'))} ${M(r.got)}` : '', r.paid ? `${esc(L('paidOut'))} ${M(r.paid)}` : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`; };
+  // Vendor bills "Ready to pay" (PO app) → Mark paid (TEST line); vendor invoices / debit notes from the Vendor App (read only)
+  const billsHtml = () => { const v = S.bills; if (!v) return '<div class="card muted">…</div>'; const d = D();
+    const open = v.bills.filter((b) => !b.paid);
+    return `${stats([{ label: L('ready'), q: M(open.reduce((a, b) => a + (+b.amount || 0), 0)) }, { label: L('bills2'), q: fmtNum(open.length) }])}
+      ${v.bills.map((b) => listCard({ title: `<b>${M(b.amount)}</b> · ${esc(fmtName(b.v))}`,
+        status: (b.test || b.paid_test ? statusChip(L('test'), 'amber') : '') + (b.paid ? statusChip(`${L('paidOn')} ${fmtDate(b.paid)}`, 'green') : statusChip(L('ready'), 'amber')),
+        main: b.paid ? '' : `<button data-vb="${esc(b.id)}">${esc(L('markPay'))}</button>`,
+        sub: esc(dots(b.no, fmtDate(b.date), b.grns, b.diff ? `${L('diff')} ${M(b.diff)}` : '', b.paid_by)),
+        extra: S.vb === b.id ? `<div class="rp-row">${d.lists.paid_by.map((x) => `<button class="chip${S.vby === x ? ' on' : ''}" data-vby="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+          <div class="frow"><label>${esc(L('date'))}<input id="vd" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label><label>${esc(L('ref'))}<input id="vr" maxlength="40"></label></div>
+          <button class="btn-main big" data-vsave>${esc(L('save'))}</button>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}
+      <h3>${esc(L('vdocs'))}</h3>
+      ${v.docs.map((x) => listCard({ title: `<b>${esc(fmtName(x.v || ''))}</b> · ${esc(x.kind || '')}`, status: x.test ? statusChip(L('test'), 'amber') : '',
+        main: x.test ? `<button data-vf="${esc(x.id)}">${esc(L('view'))}</button>` : x.file ? `<a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${esc(x.file)}/view">${esc(L('view'))}</a>` : '',
+        sub: esc(dots(fmtDate(String(x.at || '').slice(0, 10)), x.po, x.name, x.status)) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`; };
   const ledHtml = () => {
     if (S.party) { const p = S.pdata;
       return `<button data-back>← ${esc(L('back'))}</button><h3>${esc(fmtName(S.party.p))}</h3>${!p ? '<div class="card muted">…</div>' : `<section class="card"><h3>${esc(L('bills'))}</h3>${p.bills.map((b) =>
         `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill))} · ${M(b.amount)} · <span class="${b.days > 90 ? 'bad' : ''}">${fmtNum(b.days)} ${esc(L('days'))}</span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
         <section class="card"><h3>${esc(L('pays'))}</h3>${p.paid.map((x) => `<div class="ag-todo">${esc(dots(fmtDate(x.date), x.type, x.bill))} · ${M(x.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`}`; }
     const l = S.led; const q = S.q.trim().toLowerCase();
-    const chips = `<div class="rp-row">${[['Debtor', 'debtors'], ['Creditor', 'creditors'], ['Coll', 'coll'], ['Months', 'months']].map(([k, w]) => `<button class="chip${S.side === k ? ' on' : ''}" data-side="${k}">${esc(L(w))}</button>`).join('')}</div>`;
+    const chips = `<div class="rp-row">${[['Debtor', 'debtors'], ['Creditor', 'creditors'], ['Coll', 'coll'], ['Months', 'months'], D().me.bills ? ['Bills', 'bills2'] : null].filter(Boolean).map(([k, w]) => `<button class="chip${S.side === k ? ' on' : ''}" data-side="${k}">${esc(L(w))}</button>`).join('')}</div>`;
     if (S.side === 'Coll') return chips + collHtml(q);
     if (S.side === 'Months') return chips + monthsHtml();
+    if (S.side === 'Bills') return chips + billsHtml();
     return `${chips}
       <input id="lq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
       ${!l ? '<div class="card muted">…</div>' : (l.rows.filter((r) => !q || String(r.p).toLowerCase().includes(q)).slice(0, 80).map((r) => listCard({ title: `<button class="lc-t" data-pk="${esc(r.key)}">${esc(fmtName(r.p))}</button>`,
         sub: dots(`<b>${M(r.total)}</b>`, `${fmtNum(r.bills)} ${esc(L('bills'))}`, r.oldest ? esc(fmtDate(r.oldest)) : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`)}`;
   };
+  /** every save: a server error never stays silent (one short line in the person's language) */
+  const sv = async (fn, args, b) => { try { const r = await save(fn, args, b); return r || { ok: false, msg: L('err') }; } catch { return { ok: false, msg: L('err') }; } };
   const draw = () => {
     const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager'].includes(d.me.level);
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
@@ -213,20 +264,66 @@ export function openAccounts(root, goHome, me) {
     on('.stats [data-go="late"]', () => { S.late = !S.late; draw(); });
     const af = root.querySelector('#af');
     if (af) af.onchange = async () => {
-      S.files = await Promise.all(Array.from(af.files || []).map(async (f) => { const r = sortFile(f.name, D().reports) || sortFile(await fileWords(f), D().reports);
-        return { name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
+      S.files = await Promise.all((await expandFiles(Array.from(af.files || []))).map(async (f) => { const r = sortFile(f.name, D().reports) || sortFile(await fileWords(f), D().reports);
+        return { f, name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
       draw(); };
     root.querySelectorAll('[data-fr]').forEach((s) => s.onchange = () => { S.files[+s.dataset.fr].rid = s.value; draw(); });
-    on('[data-fsave]', async (b) => { let ok = 0; for (const f of S.files) { const r = await save('ruh_acc_save', { p: { kind: 'upload', report_id: f.rid, file: f.name, size_kb: Math.round(f.size / 1024), period: f.period } }, b); if (r && r.ok) ok++; }
-      toast(`${ok} ${L('uploaded')}`); S.files = []; await load(); });
+    on('[data-fsave]', async (b) => { b.disabled = true; let ok = 0; const bad = []; const user = D().me.user || (me && me.username);
+      const bar = root.querySelector('#fprog') || b.insertAdjacentElement('afterend', Object.assign(document.createElement('div'), { id: 'fprog' }));
+      for (const [i, f] of S.files.entries()) {
+        bar.innerHTML = `<progress max="${S.files.length}" value="${i}" style="width:100%"></progress><small>${esc(L('sending'))} ${esc(ofTxt(i + 1, S.files.length))}</small>`;
+        try {
+          const old = (D().reports.find((x) => x.id === f.rid) || {}).test_last; let rep = false;
+          if (old && old.period === f.period) { if (!await sure(`${L('replace')} ${f.name}`)) continue; rep = true; }
+          const up = user && f.f ? await putFile('accounts-files', `${user}/${f.period}/${f.rid}-${safeName(f.name)}`, f.f) : { ok: false, msg: L('failed') };
+          if (!up.ok) { bad.push(`${f.name}: ${up.msg}`); continue; }
+          const p = { kind: 'upload', report_id: f.rid, file: f.name, size_kb: Math.round(f.size / 1024), period: f.period, file_path: up.path, replace: rep };
+          let r = await sv('ruh_acc_save', { p }, null);
+          if (r && r.code === 'EXISTS' && await sure(`${L('replace')} ${f.name}`)) r = await sv('ruh_acc_save', { p: { ...p, replace: true } }, null);
+          if (r && r.ok) ok++; else if (!(r && r.code === 'EXISTS')) bad.push(`${f.name}: ${(r && r.msg) || L('failed')}`);
+        } catch (e) { bad.push(`${f.name}: ${L('failed')}`); }
+      }
+      toast(`${ok} ${L('uploaded')}`, !!bad.length); S.files = []; S.bad = bad; await load(); draw(); });
     on('[data-et]', (b) => { S.etype = b.dataset.et; root.querySelectorAll('[data-et]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-eb]', (b) => { S.eby = b.dataset.eb; root.querySelectorAll('[data-eb]').forEach((x) => x.classList.toggle('on', x === b)); });
-    on('[data-esave]', async (b) => { if (await after(await save('ruh_acc_save', { p: { kind: 'expense', date: val('ed'), amount: val('ea'), type: S.etype || '', paid_by: S.eby || '', paid_to: val('eto'), bill: val('ebill') } }, b))) { S.etype = ''; S.eby = ''; draw(); } });
-    on('[data-kp]', (b) => { S.kpay = b.dataset.kp; S.kkind = 'Payment'; draw(); });
+    const keep = () => ({ ed: val('ed'), ea: val('ea'), eto: val('eto'), ebill: val('ebill'), enote: val('enote') });
+    const putBack = (k) => Object.keys(k).forEach((id) => { const el = root.querySelector('#' + id); if (el && k[id]) el.value = k[id]; });
+    on('[data-ephoto]', async () => { const k = keep(); const raw = await pickPhoto(false); if (!raw) return; const c = await cropPhoto(raw); if (c) { S.ephoto = c; S.epath = ''; } draw(); putBack(k); });
+    on('[data-eview]', () => lightbox(S.ephoto));
+    on('[data-esave]', async (b) => { let path = '';
+      if (!S.ephoto) return toast(L('needPhoto'), true);
+      if (S.ephoto && !S.epath) { const up = await putFile('accounts-files', `${D().me.user || (me && me.username)}/${String(val('ed') || D().today).slice(0, 7)}/bill-${Date.now()}.jpg`, dataUrlBlob(S.ephoto));
+        if (!up.ok) return toast(up.msg || L('failed'), true); S.epath = up.path; }
+      path = S.epath || '';
+      if (await after(await sv('ruh_acc_save', { p: { kind: 'expense', date: val('ed'), amount: val('ea'), type: S.etype || '', paid_by: S.eby || '', paid_to: val('eto'), bill: val('ebill'), note: val('enote'), photo_path: path } }, b))) { S.etype = ''; S.eby = ''; S.ephoto = ''; S.epath = ''; draw(); } });
+    on('[data-fopen]', async (b) => { const u = await signedUrl('accounts-files', b.dataset.fopen); if (u) window.open(u, '_blank', 'noopener'); else toast(L('failed'), true); });
+    on('[data-ph]', async (b) => { try { const ph = await rpc('ruh_acc_photo', { p_id: b.dataset.ph });
+      const u = /^sb:/.test(ph || '') ? await signedUrl('accounts-files', ph.slice(3)) : ph; if (u) lightbox(u); else toast(L('failed'), true); } catch { } });
+    const row2 = (k, v) => `<tr><td>${esc(k)}</td><td style="text-align:right">${v}</td></tr>`;
+    const paper = (title, rows, who) => printPaper(title, `<table style="width:100%;border-collapse:collapse">${rows.filter(Boolean).join('')}</table>
+      <p style="margin-top:40px;display:flex;justify-content:space-between"><span>${esc(L('sign'))}: ${esc(who || '')}</span><span>${esc(L('sign'))}: Ruh</span></p>`);
+    on('[data-eprint]', (b) => { const e = D().expenses.find((x) => String(x.id) === b.dataset.eprint); if (!e) return;
+      paper(`${L('expSlip')} · ${e.id}`, [row2(L('date'), esc(fmtDate(e.date))), row2(L('type'), esc(e.type || '')), row2(L('amount'), `<b>${M(e.amount)}</b>`), row2(L('paidBy'), esc(e.by || '')),
+        e.to ? row2(L('paidTo'), esc(e.to)) : '', e.bill ? row2(L('bill'), esc(e.bill)) : '', e.note ? row2(L('note'), esc(e.note)) : ''], e.to); });
+    on('[data-kprint]', (b) => { const x = (S.kar || []).find((y) => y.k === b.dataset.kprint); if (!x) return;
+      paper(`${L('karSlip')} · ${fmtName(x.k)}`, [row2(L('pcs'), fmtNum(x.pcs)), row2(L('earned'), M(x.earned || 0)), x.old ? row2(L('old'), M(x.old)) : '', row2(L('paid'), M(x.paid || 0)),
+        x.adv ? row2(L('adv'), M(x.adv)) : '', row2(L('bal'), `<b>${M(x.balance || 0)}</b>`)], fmtName(x.k)); });
+    on('[data-sprint]', (b) => { const m = S.more || {}; const month = S.month || D().period; const st = (m.staff || []).find((y) => y.id === b.dataset.sprint);
+      const r = (m.salary || []).find((y) => y.staff === b.dataset.sprint && y.month === month); if (!st || !r) return;
+      paper(`${L('salSlip')} · ${fmtName(st.name)} · ${fmtMonth(month, 'year')}`, [row2(L('monthly'), M(st.salary)), row2(L('dPresent'), fmtNum(r.days)), r.extra ? row2(L('extra'), M(r.extra)) : '',
+        r.ded ? row2(L('ded'), M(r.ded)) : '', r.adv ? row2(L('advCut'), M(r.adv)) : '', row2(L('net'), `<b>${M(r.net)}</b>`), r.paid ? row2(L('markPaid'), '✓') : ''], fmtName(st.name)); });
+    on('[data-vb]', (b) => { S.vb = S.vb === b.dataset.vb ? '' : b.dataset.vb; S.vby = ''; draw(); });
+    on('[data-vby]', (b) => { S.vby = b.dataset.vby; root.querySelectorAll('[data-vby]').forEach((x) => x.classList.toggle('on', x === b)); });
+    on('[data-vsave]', async (b) => { const r = await sv('ruh_acc_save', { p: { kind: 'vb_paid', bill_id: S.vb, paid_by: S.vby || '', date: val('vd'), ref: val('vr') } }, b);
+      if (r && r.ok) { toast(r.msg); S.vb = ''; try { S.bills = await rpc('ruh_acc_bills'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); });
+    on('[data-vf]', async (b) => { try { const f = await rpc('ruh_acc_vfile', { p_id: b.dataset.vf }); if (!f || !f.data) return;
+      if (/^image\//.test(f.type || '') || /^data:image/.test(f.data)) lightbox(f.data); else window.open(URL.createObjectURL(await (await fetch(f.data)).blob()), '_blank', 'noopener'); } catch { } });
+    on('[data-kp]', (b) => { S.kpay = S.kpay === b.dataset.kp ? '' : b.dataset.kp; S.kkind = 'Payment'; draw();
+      const f = root.querySelector('#kform'); if (f) { f.scrollIntoView({ block: 'center' }); const a = f.querySelector('#ka'); if (a) a.focus({ preventScroll: true }); } });
     on('[data-kk]', (b) => { S.kkind = b.dataset.kk; root.querySelectorAll('[data-kk]').forEach((x) => x.classList.toggle('on', x === b)); });
-    on('[data-ksave]', async (b) => { const r = await save('ruh_acc_save', { p: { kind: 'karigar_pay', karigar: S.kpay, kind2: S.kkind, amount: val('ka') } }, b);
+    on('[data-ksave]', async (b) => { const r = await sv('ruh_acc_save', { p: { kind: 'karigar_pay', karigar: S.kpay, kind2: S.kkind, amount: val('ka') } }, b);
       if (r && r.ok) { toast(r.msg); S.kpay = ''; try { S.kar = await rpc('ruh_acc_karigar'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); });
-    const moreSave = async (p, b) => { const r = await save('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
+    const moreSave = async (p, b) => { const r = await sv('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
     on('[data-msub]', (b) => { S.msub = b.dataset.msub; draw(); });
     on('[data-rsave]', (b) => moreSave({ kind: 'rate', stage: val('rs'), design: val('rd'), rate: val('rr') }, b));
     on('[data-tadd]', (b) => moreSave({ kind: 'staff', name: val('tn'), salary: val('ts') }, b));
@@ -237,6 +334,7 @@ export function openAccounts(root, goHome, me) {
     on('[data-side]', async (b) => { S.side = b.dataset.side; S.q = ''; S.party = null; S.em = '';
       if (S.side === 'Coll') { draw(); try { S.coll = await rpc('ruh_acc_collect'); } catch { } return draw(); }
       if (S.side === 'Months') { draw(); try { S.erp = await rpc('ruh_acc_erp', { p_view: 'months' }); } catch { } return draw(); }
+      if (S.side === 'Bills') { draw(); try { S.bills = await rpc('ruh_acc_bills'); } catch { } return draw(); }
       S.led = null; draw(); try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); });
     on('[data-ck]', async (b) => { const r = (S.coll.rows || []).find((x) => x.key === b.dataset.ck); S.party = { key: r.key, p: r.p }; S.pdata = null; draw();
       try { S.pdata = await rpc('ruh_acc_party', { p_side: 'Debtor', p_key: r.key }); } catch { } draw(); });

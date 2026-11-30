@@ -33,6 +33,12 @@ const n2 = fmtNum;
 const num = (v) => String(v ?? '').replace(/[^\d.]/g, '');
 
 /** Only the boxes that differ from the saved PO (the server checks and keeps old → new itself) */
+/** ids of the lot lines of the same PO, design and colour as this line (they share one lot-pieces number) */
+export function sameColour(d, po, id) {
+  const ls = (d.lines || []).filter((l) => l.po === po), me = ls.find((l) => l.id === id) || {}, k = (l) => `${String(l.design).toUpperCase()}|${String(l.colour).toUpperCase()}`;
+  return ls.filter((l) => l.lotPcs && k(l) === k(me)).map((l) => l.id);
+}
+
 export function editPayload(d, po, form) {
   const lines = (d.lines || []).filter((l) => l.po === po), first = lines[0] || {}, out = { po, header: {}, lines: [] };
   if (form.poDate && form.poDate !== (first.date || '')) out.header.poDate = form.poDate;
@@ -107,6 +113,8 @@ function drawEdit(el, d, po, lines, sa, back) {
     const set = () => { const x = (S.form.lines[i.dataset.l] = S.form.lines[i.dataset.l] || {}); x[i.dataset.k] = i.tagName === 'SELECT' ? i.value : num(i.value); };
     if (i.tagName === 'SELECT') i.onchange = () => { set(); S.draw(el); };
     else { i.oninput = () => { const c = i.selectionStart; const v = num(i.value); if (v !== i.value) { i.value = v; i.setSelectionRange(c - 1, c - 1); } set();
+      if (i.dataset.k === 'lotPcs') sameColour(d, po, i.dataset.l).forEach((id) => {   // live rule: all parts of one design + colour carry the same lot pieces
+        (S.form.lines[id] = S.form.lines[id] || {}).lotPcs = v; const o = el.querySelector(`[data-l="${CSS.escape(id)}"][data-k="lotPcs"]`); if (o && o !== i) o.value = v; });
       const b = el.querySelector('#es'), ok = changed(editPayload(d, po, S.form)); b.disabled = !ok; b.textContent = !ok ? L('nothing') : sa ? L('save') : L('saveReq'); }; }
   });
   el.querySelector('#es').onclick = () => save('ruh_po_edit', { p: editPayload(d, po, S.form) }, el);
