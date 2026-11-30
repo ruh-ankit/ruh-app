@@ -131,7 +131,7 @@ export function openAccounts(root, goHome, me) {
         <button class="btn-main big" data-fsave ${S.files.some((f) => !f.rid) ? 'disabled' : ''}>${esc(L('saveAll'))}</button>${howTo(esc(L('h2')))}</section>` : ''}
       ${rs.map((r) => { const st = state(r); const last = r.test_last || r.last;
         return listCard({ title: `<b>${esc(r.report)}</b>`, status: statusChip(L(st), st === 'done' ? 'green' : st === 'late' ? 'red' : 'amber') + (r.test_last ? statusChip(L('test'), 'amber') : ''),
-          main: r.test_last && r.test_last.path ? `<button data-fopen="${esc(r.test_last.path)}">${esc(L('open'))}</button>` : '',
+          main: (r.last && r.last.path) || (r.test_last && r.test_last.path) ? `<button data-fopen="${esc((r.last && r.last.path) || r.test_last.path)}">${esc(L('open'))}</button>` : '',
           sub: dots(last ? esc(dots(last.file, fmtDate(String(last.at).slice(0, 10)))) : '', r.last && r.last.rows != null ? `${esc(L('read'))} · ${fmtNum(r.last.rows)} ${esc(L('rows'))}` : ''),
           extra: `<details class="howto"><summary>📍 ${esc(L('where'))}</summary><div class="help">${esc(byLang(r, 'where')) || '—'}</div></details>
             ${r.steps ? `<details class="howto"><summary>👁 ${esc(L('show'))}</summary><div class="help">${byLang(r, 'steps').split('\n').filter(Boolean).map((s, i) => {
@@ -273,8 +273,8 @@ export function openAccounts(root, goHome, me) {
       for (const [i, f] of S.files.entries()) {
         bar.innerHTML = `<progress max="${S.files.length}" value="${i}" style="width:100%"></progress><small>${esc(L('sending'))} ${esc(ofTxt(i + 1, S.files.length))}</small>`;
         try {
-          const old = (D().reports.find((x) => x.id === f.rid) || {}).test_last; let rep = false;
-          if (old && old.period === f.period) { if (!await sure(`${L('replace')} ${f.name}`)) continue; rep = true; }
+          const rr = D().reports.find((x) => x.id === f.rid) || {}; let rep = false;
+          if ((rr.test_last && rr.test_last.period === f.period) || (rr.last && rr.last.period === f.period)) { if (!await sure(`${L('replace')} ${f.name}`)) continue; rep = true; }
           const up = user && f.f ? await putFile('accounts-files', `${user}/${f.period}/${f.rid}-${safeName(f.name)}`, f.f) : { ok: false, msg: L('failed') };
           if (!up.ok) { bad.push(`${f.name}: ${up.msg}`); continue; }
           const p = { kind: 'upload', report_id: f.rid, file: f.name, size_kb: Math.round(f.size / 1024), period: f.period, file_path: up.path, replace: rep };
