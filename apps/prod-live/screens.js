@@ -23,7 +23,7 @@ import { teamHtml, bindTeam, loadTeam, teamFormOpen, slipCheckHtml, lateOf } fro
 // design photos (PO, Photo Upload and Drive photos; key DESIGN or DESIGN|COLOUR) — shown small, tap = big
 let PH = {}; try { PH = JSON.parse(localStorage.getItem('ruh.prod.ph') || '{}') || {}; } catch { PH = {}; }
 const phOf = (d, c) => { const k = String(d || '').toUpperCase(); return PH[k + '|' + String(c || '').toUpperCase()] || PH[k] || (Object.keys(PH).find((x) => x.startsWith(k + '|')) ? PH[Object.keys(PH).find((x) => x.startsWith(k + '|'))] : ''); };
-const phImg = (d, c, w = 40) => { const u = phOf(d, c); return u ? `<img class="pz" loading="lazy" src="${esc(u)}" alt="" style="width:${w}px;height:${Math.round(w * 4 / 3)}px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">` : ''; };
+const phImg = (d, c, w = 40) => { const u = phOf(d, c); return u ? `<img class="pz" loading="lazy" src="${esc(u)}" alt="" onerror="this.remove()" style="width:${w}px;height:${Math.round(w * 4 / 3)}px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">` : ''; };
 
 const W = {
   en: { qcChk: 'QC check', today: "Today's slips", lvp: 'Lot vs PO', more: 'More', fab: 'Fabric', day: 'My day', act: 'Activity', kGive: 'Give', kBack: 'Receive', jobs: 'Jobs', made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Quality', kg: { due: 'Due', complete: 'All given ✓', lot1: 'lot with him', lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotOpen1: 'open lot', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
@@ -46,6 +46,19 @@ const qty = (n, u) => esc(fmtQty(n, u));
 let state = { d: null, ver: '', q: '', late: false, open: '', msg: '', tab: 'due', jf: { filter: 'run', sort: 'new', more: 60 } }, timer = null, root = null, onHome = null, me = null;
 
 let memo = { d: null, all: null };
+// T1 02:25: a TEST login on LIVE Production sees real + its TEST lots (TEST-9001 …); the server keeps its saves TEST (production.real_on)
+const testLogin = () => /^test/i.test(String((me && (me.username || me.name)) || ''));
+// Super Admin on LIVE: "TEST lots" chip shows the TEST-JC lots next to the real ones (saves on a TEST- lot stay TEST on the server)
+const tlOn = () => LS.get('ruh.prod.tl') === '1';
+const overlay = () => showTest(PROD_MODE) || testLogin() || (tlOn() && (!state.d || state.d.level === 'Super Admin'));
+/** Activity (T1 02:35): slip number, karigar and qty of a movement / sample the phone already has */
+function actLook(tb, ref) {
+  if (!state.d || !ref) return null;
+  if (!actLook.m || actLook.v !== state.ver) { actLook.m = {}; actLook.v = state.ver;
+    bundles().forEach((b) => { const uom = {}; b.lines.forEach((l) => { uom[l.id] = l.uom; });
+      b.moves.forEach((m) => { actLook.m[m.id] = { doc: m.doc, text: [fmtName(m.k), m.qty > 0 ? fmtQty(m.qty, (m.lid && uom[m.lid]) || 'PCS') : '', b.job.no].filter(Boolean).join(' · ') }; }); }); }
+  return actLook.m[ref] || null;
+}
 const isSA = () => !!(state.d && state.d.level === 'Super Admin');
 const MORE = ['day', 'fab', 'qcc', 'tdy', 'lvp', 'qc', 'dup', 'act'];
 let ACT = null;   // Activity rows, read only when the Super Admin opens the tab   // rulebook: extra tabs under "More ▾"
@@ -94,7 +107,7 @@ function draw() {
   shown.forEach((r) => { (by[r.karigar] = by[r.karigar] || { name: r.karigar, rows: [], late: 0, pcs: {} }).rows.push(r);
     const g = by[r.karigar]; if (r.late) g.late++; g.pcs[r.uom] = (g.pcs[r.uom] || 0) + r.pending; });
   const groups = Object.values(by).sort((a, b) => b.late - a.late || b.rows.length - a.rows.length);
-  root.innerHTML = `${topBar({ title: L('title'), me: (me && me.name) || '', live: !state.off, homeId: 'ph', bell: isSA() ? 'data-bell="qc"' : '', n: isSA() ? qcCount() : 0 })}
+  root.innerHTML = `${topBar({ title: L('title'), me: (me && me.name) || '', live: !state.off, homeId: 'ph', bell: isSA() ? 'data-bell="qc"' : '', n: isSA() ? qcCount() : 0 })}${overlay() && !showTest(PROD_MODE) ? `<div class="testband" data-tl>${esc(({ hi: 'TEST लॉट दिख रहे हैं · TEST लॉट की एंट्री TEST रहती है', bn: 'TEST লট দেখানো হচ্ছে · TEST লটের এন্ট্রি TEST থাকে' })[document.documentElement.lang] || 'TEST lots shown · entries on TEST lots stay TEST')}</div>` : ''}
     <main style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">
       
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
@@ -110,12 +123,13 @@ function draw() {
         <button class="chip ${state.tab === 'lvp' ? 'on' : ''}" data-tab="lvp">${L('lvp')}</button>` : ''}
         ${isSA() ? `<button class="chip ${state.tab === 'qc' ? 'on' : ''}" data-tab="qc">${L('quality')}${qcCount() ? ' · ' + qcCount() : ''}</button>
         <button class="chip ${state.tab === 'dup' ? 'on' : ''}" data-tab="dup">${L('dups')}${dupCount() ? ' · ' + dupCount() : ''}</button>
-        <button class="chip ${state.tab === 'act' ? 'on' : ''}" data-tab="act">${L('act')}</button>` : ''}</div>` : ''}
+        <button class="chip ${state.tab === 'act' ? 'on' : ''}" data-tab="act">${L('act')}</button>
+        ${PROD_MODE === 'live' ? `<button class="chip ${tlOn() ? 'on' : ''}" data-tlsw="1">TEST ${tlOn() ? '✓' : ''}</button>` : ''}` : ''}</div>` : ''}
       <div class="bar"><input id="pq" style="flex:1 1 220px;width:auto" placeholder="${L('search')}" value="${esc(state.q)}">
         ${state.d && state.d.level !== 'Viewer' ? `<button id="pg" class="btn-main">${L('slip')}</button>` : ''}</div>
       ${['qc', 'job', 'qcc', 'tdy', 'lvp', 'fab', 'day', 'act'].includes(state.tab) ? '' : `<div class="langs" style="justify-content:flex-start"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>`}
-      ${state.tab === 'dup' ? dupsHtml() : state.tab === 'qc' && state.d ? (((state.d.reqs || []).length ? `<b>${L('reqs')}</b>` + requestsHtml(state.d, true) + `<b>${L('quality')}</b>` : '') + qualityHtml(state.d, q)) : state.tab === 'kar' && state.d ? karigarHtml(q) : state.tab === 'job' && state.d ? jobsTab(q) : state.tab === 'act' && state.d && isSA() ? activityHtml(ACT) : state.tab === 'day' && state.d ? teamHtml(kards(), jobList().filter((j) => j.status === 'Open' || j.status === 'In Progress'), (d) => phImg(d, '', 32)) : state.tab === 'tdy' && state.d && isMgr() ? todayHtml(bundles(), todayIST(), slipCheckHtml) : state.tab === 'lvp' && state.d && isMgr() ? lotVsPoHtml(bundles(), q) : state.tab === 'fab' && state.d ? fabricHtml(bundles(), pickNames(state.d), q) : state.tab === 'qcc' && state.d ? qcHtml(bundles(), isSA(), (d) => phImg(d, '', 36)) : state.tab === 'des' && state.d ? designHtml(q) : !state.d ? `<p>${L('loading')}</p>` : groups.length ? groups.map((g) => `
+      ${state.tab === 'dup' ? dupsHtml() : state.tab === 'qc' && state.d ? (((state.d.reqs || []).length ? `<b>${L('reqs')}</b>` + requestsHtml(state.d, true) + `<b>${L('quality')}</b>` : '') + qualityHtml(state.d, q)) : state.tab === 'kar' && state.d ? karigarHtml(q) : state.tab === 'job' && state.d ? jobsTab(q) : state.tab === 'act' && state.d && isSA() ? activityHtml(ACT, actLook) : state.tab === 'day' && state.d ? teamHtml(kards(), jobList().filter((j) => j.status === 'Open' || j.status === 'In Progress'), (d) => phImg(d, '', 32)) : state.tab === 'tdy' && state.d && isMgr() ? todayHtml(bundles(), todayIST(), slipCheckHtml) : state.tab === 'lvp' && state.d && isMgr() ? lotVsPoHtml(bundles(), q) : state.tab === 'fab' && state.d ? fabricHtml(bundles(), pickNames(state.d), q) : state.tab === 'qcc' && state.d ? qcHtml(bundles(), isSA(), (d) => phImg(d, '', 36)) : state.tab === 'des' && state.d ? designHtml(q) : !state.d ? `<p>${L('loading')}</p>` : groups.length ? groups.map((g) => `
         <div class="lc"><div class="lc-1"><button class="kr lc-t" data-k="${esc(g.name)}"><b>${esc(fmtName(g.name))}</b></button>
           ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
           <div class="lc-2">${dots(plural(g.rows.length, L('line1'), L('lines')), Object.keys(g.pcs).map((u) => qty(g.pcs[u], u)).join(' · '))}</div>
@@ -128,6 +142,7 @@ function draw() {
   const qi = root.querySelector('#pq');
   if (f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   qi.oninput = () => { state.q = qi.value; draw(); };
+  root.querySelectorAll('[data-tlsw]').forEach((b) => b.onclick = () => { LS.set('ruh.prod.tl', tlOn() ? '0' : '1'); LS.set('ruh.prod', 'null'); state.d = null; draw(); load(true); });
   root.querySelectorAll('[data-more]').forEach((b) => b.onclick = () => { state.more = !(state.more || MORE.includes(state.tab)); if (!state.more && MORE.includes(state.tab)) state.tab = 'due'; draw(); });
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (!MORE.includes(b.dataset.tab)) state.more = false; if (b.dataset.tab !== state.tab) state.q = '';   // T1: a search never follows to another tab
  state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'dup') loadDups('Production', draw); if (state.tab === 'qcc') loadQc(draw); if (state.tab === 'fab') loadFabric(draw); if (state.tab === 'day' || state.tab === 'tdy') loadTeam(draw);
@@ -167,12 +182,12 @@ function karigarHtml(q) {
   return list.map((k) => `<div class="lc"><div class="lc-1"><button class="kz lc-t" data-k="${esc(k.n)}"><b>${esc(fmtName(k.n))}</b></button>
       ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}</div>
       <div class="lc-2">${dots(plural(k.inHand, K.lot1 || K.lots, K.lots), k.pcs ? fmtQty(k.pcs, 'pcs') : '', Object.keys(k.fab).length ? u(k.fab) : '',
-        k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', k.rejPct + '% ' + K.rej)}</div>
+        k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', (Number(k.rejPct) || 0) + '% ' + K.rej)}</div>
     ${state.open === 'K|' + k.n ? kgButtons(k.n) + k.lots.map((x) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${x.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}">
         ${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(fmtName(x.stage))} · <b>${u(x.out)}</b> ${L('inHand')}${x.due === 0 ? ' ' + statusChip(K.complete, 'green') : x.due ? ' ' + statusChip(`${K.due} ${fmtQty(x.due, 'PCS')}`, 'amber') : ''}<br>
         <small>${L('job')} ${esc(x.job)} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}${x.cols && x.cols.some((c) => c.out || c.due) ? ' · ' + x.cols.filter((c) => c.out || c.due).map((c) => esc(fmtName(c.c)) + ' ' + c.out + '/' + c.lot + (c.due ? ` (${K.due} ${c.due})` : '')).join(', ') : ''}</small></div>`).join('')
       + (Object.keys(k.st).length ? `<div style="border-top:1px solid var(--sand);padding:8px 0"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
-        return `<b>${esc(s)}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on}% ${K.on}, ${S.rejPct}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('');
+        return `<b>${esc(s)}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on ?? 0}% ${K.on}, ${Number(S.rejPct) || 0}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('');
 }
 /** Monthly output strip (live monthlyOutput_): pieces finished at the last stage, last 6 months; worked out again only when the data changes */
 let outMemo = { ver: null, res: null };
@@ -198,7 +213,7 @@ function designHtml(q) {
 }
 async function load(quiet) {
   try {
-    const d = await rpc(showTest(PROD_MODE) ? 'ruh_prod_test_data' : 'ruh_prod_data');
+    const d = await rpc(overlay() ? 'ruh_prod_test_data' : 'ruh_prod_data');
     state.d = d; state.ver = d.ver; state.msg = ''; state.off = false;
     LS.set('ruh.prod', JSON.stringify(d));
   } catch (e) {

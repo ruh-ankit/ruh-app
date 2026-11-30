@@ -53,7 +53,13 @@ export function peopleList(list, q = '', arch = false) {
   return list.map(shown).filter((p) => (arch ? p.archived : !p.archived) && (!p.new || !viewReal())
     && (!k || `${p.n || ''} ${p.u} ${p.dept || ''} ${p.level || ''}`.toLowerCase().includes(k)));
 }
-const tickName = (d, id) => { const t = (d.ticks || []).find((x) => x.id === id); return (t && ((lang() === 'hi' && t.hi) || (lang() === 'bn' && t.bn) || t.en)) || id; };
+// tick names in Hindi / Bengali when the list has none (core.ticks has English only — T4 02:46); English from the list
+const TICK = { hi: { aiphoto: 'AI कैटलॉग फोटो बनाएँ', check: 'सुधार रिक्वेस्ट जाँचें', download: 'रिपोर्ट डाउनलोड', edit: 'सेव डेटा बदलें', hub: 'रूह होम दिखाएँ',
+    other: 'दूसरे विभाग में काम', rates: 'रेट और पैसे देखें', upload: 'Excel फ़ाइल अपलोड', vendors: 'वेंडर के नाम और जानकारी देखें', qc: 'QC जाँच करें' },
+  bn: { aiphoto: 'AI ক্যাটালগ ছবি বানান', check: 'সংশোধনের অনুরোধ দেখুন', download: 'রিপোর্ট ডাউনলোড', edit: 'সেভ ডেটা বদলান', hub: 'রুহ হোম দেখান',
+    other: 'অন্য বিভাগে কাজ', rates: 'রেট ও টাকা দেখুন', upload: 'Excel ফাইল আপলোড', vendors: 'ভেন্ডরের নাম ও তথ্য দেখুন', qc: 'QC চেক করুন' } };
+const tickName = (d, id) => { const t = (d.ticks || []).find((x) => x.id === id), l = lang();
+  return (t && ((l === 'hi' && t.hi) || (l === 'bn' && t.bn))) || (TICK[l] && TICK[l][id]) || (t && t.en) || id; };
 const itemText = (r) => (lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item;
 
 // ---------- read-only views (everyone) ----------
@@ -117,7 +123,7 @@ function editor(d) {
 function readForm(root, isNew) {
   const f = root.querySelector('[data-ped]'); const v = (n) => f.querySelector(`[name="${n}"]`).value;
   const set = (n) => [...f.querySelectorAll(`[data-set="${n}"] .chip.on`)].map((b) => b.dataset.v);
-  const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { if (s.value !== 'None') apps[s.dataset.app] = s.value; });
+  const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { apps[s.dataset.app] = s.value; });   // every app sent: "None" = no access (archived on the server)
   return { u: v('u').trim(), name: v('name'), level: v('level'), dept: v('dept'), more: set('more'), heads: set('heads'), ticks: set('ticks'),
     lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew };
 }

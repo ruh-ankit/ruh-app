@@ -164,6 +164,8 @@ export function openVendor(root, goHome, me) {
       <div class="row2"><label class="label">${esc(A('sent'))}<input type="date" data-s value="${esc(x.sent || '')}"></label><label class="label">${esc(A('recd'))}<input type="date" data-r value="${esc(x.recd || '')}"></label></div>
       <select data-st>${['Sent', 'Received', 'Approved', 'Rejected'].map((o) => `<option value="${o}"${x.status === o ? ' selected' : ''}>${esc(L(o.toLowerCase()))}</option>`).join('')}</select>
       <input data-k value="${esc(x.docket || '')}" placeholder="${esc(A('docket'))}"><textarea data-n placeholder="${esc(A('note'))}">${esc(x.note || '')}</textarea>`, A('save'));
+    const sd = s.querySelector('[data-s]'), rd = s.querySelector('[data-r]');   // received never before sent (server checks too)
+    sd.onchange = () => { rd.min = sd.value; }; rd.min = sd.value;
     s.querySelector('[data-ok]').onclick = async (e) => { const g = (a) => s.querySelector(`[data-${a}]`).value;
       if (await staff({ do: 'sample', id: id || '', key: g('v'), d: g('d'), what: g('w'), sent: g('s'), recd: g('r'), status: g('st'), docket: g('k'), note: g('n') }, e.currentTarget)) s.remove(); };
   }

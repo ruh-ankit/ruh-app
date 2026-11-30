@@ -24,7 +24,7 @@ const W = {
     Talked: 'Talked', 'No answer': 'No answer', Busy: 'Busy', 'Switched off': 'Switched off', 'Call later': 'Call later', 'Wrong number': 'Wrong number',
     'Wants photos': 'Wants photos', 'Wants rates': 'Wants rates', 'Check stock': 'Check stock', 'Will order': 'Will order', Complaint: 'Complaint', 'Visit planned': 'Visit planned', 'Not now': 'Not now',
     Tomorrow: 'Tomorrow', '2 days': '2 days', '1 week': '1 week', '2 weeks': '2 weeks', '1 month': '1 month',
-    save: 'Save', cancel: 'Cancel', back: 'Back', search: 'Search', none: 'Nothing here', noPhone: 'No phone', test: 'TEST', more: 'more due', calls: 'Calls today', inc: 'Incoming call', min: 'min',
+    save: 'Save', cancel: 'Cancel', back: 'Back', search: 'Search', none: 'Nothing here', noPhone: 'No phone', test: 'TEST', more: 'more due', met: 'Target met', called: 'Clients called today', calls: 'Calls today', inc: 'Incoming call', min: 'min',
     contact: 'Contact', agent: 'Agent', type: 'Type', to: 'Given to', free: 'Free', every: 'Call every', days: 'days', callsH: 'Calls', bills: 'Bills', app: 'App orders',
     addFu: 'Add follow-up', fix: 'Report mistake', edit: 'Edit', archive: 'Archive', restore: 'Bring back', add: 'Add client', name: 'Name', city: 'City', phone1: 'Phone', phone2: 'Phone 2', phone3: 'Phone 3',
     accounts: 'Accounts name', grade: 'Grade', note: 'Note', auto: 'Auto', anyway: 'Save anyway', looks: 'Looks like', right: 'Right value', reason: 'Reason',
@@ -40,7 +40,7 @@ const W = {
     Talked: 'बात हुई', 'No answer': 'नहीं उठाया', Busy: 'बिज़ी', 'Switched off': 'बंद', 'Call later': 'बाद में', 'Wrong number': 'गलत नंबर',
     'Wants photos': 'फोटो चाहिए', 'Wants rates': 'रेट चाहिए', 'Check stock': 'स्टॉक देखें', 'Will order': 'ऑर्डर देगा', Complaint: 'शिकायत', 'Visit planned': 'मिलने जाना', 'Not now': 'अभी नहीं',
     Tomorrow: 'कल', '2 days': '2 दिन', '1 week': '1 हफ़्ता', '2 weeks': '2 हफ़्ते', '1 month': '1 महीना',
-    save: 'सेव', cancel: 'रद्द', back: 'वापस', search: 'खोजें', none: 'कुछ नहीं', noPhone: 'फ़ोन नहीं', test: 'TEST', more: 'और बाकी', calls: 'आज की कॉल', inc: 'आई कॉल', min: 'मिनट',
+    save: 'सेव', cancel: 'रद्द', back: 'वापस', search: 'खोजें', none: 'कुछ नहीं', noPhone: 'फ़ोन नहीं', test: 'TEST', more: 'और बाकी', met: 'लक्ष्य पूरा', called: 'आज कॉल किए क्लाइंट', calls: 'आज की कॉल', inc: 'आई कॉल', min: 'मिनट',
     contact: 'संपर्क', agent: 'एजेंट', type: 'किस्म', to: 'किसको दिया', free: 'खाली', every: 'हर', days: 'दिन', callsH: 'कॉल', bills: 'बिल', app: 'ऐप ऑर्डर',
     addFu: 'फ़ॉलो-अप जोड़ें', fix: 'गलती बताएँ', edit: 'बदलें', archive: 'आर्काइव', restore: 'वापस लाएँ', add: 'क्लाइंट जोड़ें', name: 'नाम', city: 'शहर', phone1: 'फ़ोन', phone2: 'फ़ोन 2', phone3: 'फ़ोन 3',
     accounts: 'खाते का नाम', grade: 'ग्रेड', note: 'नोट', auto: 'अपने आप', anyway: 'फिर भी सेव', looks: 'जैसा है', right: 'सही जानकारी', reason: 'कारण',
@@ -56,7 +56,7 @@ const W = {
     Talked: 'কথা হয়েছে', 'No answer': 'ধরেনি', Busy: 'ব্যস্ত', 'Switched off': 'বন্ধ', 'Call later': 'পরে', 'Wrong number': 'ভুল নম্বর',
     'Wants photos': 'ছবি চায়', 'Wants rates': 'রেট চায়', 'Check stock': 'স্টক দেখুন', 'Will order': 'অর্ডার দেবে', Complaint: 'অভিযোগ', 'Visit planned': 'দেখা করতে যাবে', 'Not now': 'এখন নয়',
     Tomorrow: 'কাল', '2 days': '২ দিন', '1 week': '১ সপ্তাহ', '2 weeks': '২ সপ্তাহ', '1 month': '১ মাস',
-    save: 'সেভ', cancel: 'বাতিল', back: 'ফিরে যান', search: 'খুঁজুন', none: 'কিছু নেই', noPhone: 'ফোন নেই', test: 'TEST', more: 'আরও বাকি', calls: 'আজকের কল', inc: 'আসা কল', min: 'মিনিট',
+    save: 'সেভ', cancel: 'বাতিল', back: 'ফিরে যান', search: 'খুঁজুন', none: 'কিছু নেই', noPhone: 'ফোন নেই', test: 'TEST', more: 'আরও বাকি', met: 'লক্ষ্য পূরণ', called: 'আজ কল করা ক্লায়েন্ট', calls: 'আজকের কল', inc: 'আসা কল', min: 'মিনিট',
     contact: 'যোগাযোগ', agent: 'এজেন্ট', type: 'ধরন', to: 'কাকে দেওয়া', free: 'খালি', every: 'প্রতি', days: 'দিন', callsH: 'কল', bills: 'বিল', app: 'অ্যাপ অর্ডার',
     addFu: 'ফলো-আপ যোগ', fix: 'ভুল জানান', edit: 'বদলান', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', add: 'ক্লায়েন্ট যোগ', name: 'নাম', city: 'শহর', phone1: 'ফোন', phone2: 'ফোন ২', phone3: 'ফোন ৩',
     accounts: 'হিসাবের নাম', grade: 'গ্রেড', note: 'নোট', auto: 'নিজে থেকে', anyway: 'তবুও সেভ', looks: 'এর মতো', right: 'সঠিক তথ্য', reason: 'কারণ',
@@ -77,6 +77,7 @@ const msgOf = (r) => (r && (r['msg_' + lang()] || r.msg)) || 'Error';
 const opt = (v, label, cur) => `<option value="${esc(v)}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${esc(label)}</option>`;
 const box = (id, label, v = '', type = 'text', extra = '') => `<label>${esc(label)}<input id="${id}" type="${type}" value="${esc(v ?? '')}"${extra}></label>`;
 const LB = 'text-decoration:none;display:inline-flex;align-items:center;justify-content:center';   // link buttons: label in the middle
+const istDay = (v) => { const t = new Date(v); return isNaN(t) ? String(v || '').slice(0, 10) : new Date(t.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };   // dates in India time
 const plusDays = (n) => new Date(Date.now() + 5.5 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
 
 export function openSales(root, goHome, me) {
@@ -115,8 +116,8 @@ export function openSales(root, goHome, me) {
   const todayHtml = () => {
     if (S.inc) return `<button data-back>← ${esc(L('back'))}</button><input id="sq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${clientRows((c) => `<button class="btn" data-incpick="${esc(c.id)}">${esc(L('call'))}</button>`)}`;
     const d = D(), done = d.done || [];
-    return `<div class="stats"><div class="stat"><span>${esc(L('calls'))}</span><b>${fmtNum(d.calls_today || 0)} / ${fmtNum(d.target || 10)}</b></div>
-        <div class="stat"><span>${esc(L('due'))}</span><b>${fmtNum((d.list || []).length)}</b>${d.more ? `<i>+ ${fmtNum(d.more)} ${esc(L('more'))}</i>` : ''}</div></div>
+    return `<div class="stats"><div class="stat"><span>${esc(L('calls'))}</span><b>${fmtNum(d.calls_today || 0)} / ${fmtNum(d.target || 10)}</b>${(d.calls_today || 0) >= (d.target || 10) ? statusChip(L('met'), 'green') : ''}</div>
+        <div class="stat"><span>${esc(L('due'))}</span><b>${fmtNum((d.list || []).length)}</b></div></div>
       ${(d.list || []).map((x) => listCard({ title: `<b>${esc(fmtName(x.n))}</b>`, status: why(x) + statusChip(x.grade),
         main: x.why === 'wa' ? (waBtn(x.id, x.phone, x.n, true) || callBtn(x.id, x.phone)) : callBtn(x.id, x.phone),
         menu: menu('t' + x.id, [x.why === 'wa' && x.phone ? { html: callBtn(x.id, x.phone, false) } : null, x.phone2 ? { html: callBtn(x.id, x.phone2, false) } : null,
@@ -139,9 +140,9 @@ export function openSales(root, goHome, me) {
       <div class="stats"><div class="stat"><span>${esc(L('s12'))}</span><b>${M(row.s12 || 0)}</b></div>${row.o90 ? `<div class="stat"><span>${esc(L('o90'))}</span><b class="bad">${M(row.o90)}</b></div>` : ''}</div>
       <div class="rp-row">${ph.map((p, i) => callBtn(c.id, p, i === 0)).join('')}${ph[0] ? waBtn(c.id, ph[0], c.n) : ''}</div></section>
       ${k ? sec(L('tasks'), A(k.tasks).map((t) => `<div class="ag-todo">${esc(dots(L(t.title) || t.title, fmtName(t.owner || ''), fmtDate(t.due)))} ${t.test ? `<button data-tdone="${esc(t.id)}">${esc(L('ok'))}</button>` : ''}</div>`).join(''))
-        + sec(L('callsH'), A(k.calls).map((x) => `<div class="ag-todo">${esc(dots(fmtDate(String(x.at).slice(0, 10)), x.by, L(x.outcome) || x.outcome, x.sec ? `${Math.round(x.sec / 60)} ${L('min')}` : '', (x.chips || []).map((h) => L(h)).join(', '), x.summary || ''))}${x.test ? ' ' + statusChip(L('test'), 'amber') : ''}</div>`).join(''))
+        + sec(L('callsH'), A(k.calls).map((x) => `<div class="ag-todo">${esc(dots(fmtDate(istDay(x.at)), x.by, L(x.outcome) || x.outcome, x.sec ? `${Math.round(x.sec / 60)} ${L('min')}` : '', (x.chips || []).map((h) => L(h)).join(', '), x.summary || ''))}${x.test ? ' ' + statusChip(L('test'), 'amber') : ''}</div>`).join(''))
         + sec(L('bills'), A(k.bills).map((b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill))} · ${M(b.amount)} · ${fmtNum(b.qty)} pcs</div>`).join(''))
-        + (A(k.app_orders).length ? sec(L('app'), A(k.app_orders).map((o) => `<div class="ag-todo">${esc(dots(fmtDate(String(o.date).slice(0, 10)), o.no, o.pcs ? fmtNum(o.pcs) + ' pcs' : '', o.status))}</div>`).join('')) : '') : ''}`;
+        + (A(k.app_orders).length ? sec(L('app'), A(k.app_orders).map((o) => `<div class="ag-todo">${esc(dots(fmtDate(istDay(o.date)), o.no, o.pcs ? fmtNum(o.pcs) + ' pcs' : '', o.status))}</div>`).join('')) : '') : ''}`;
   };
   const clientsHtml = () => { const d = D();
     return `<div class="rp-row"><input id="sq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${d.me.calls ? `<button class="btn-main" data-cform>${esc(L('add'))}</button>` : ''}
@@ -179,7 +180,7 @@ export function openSales(root, goHome, me) {
   const reqHtml = () => (Array.isArray(S.reqs) ? S.reqs : []).map((r) => listCard({ title: `<b>${esc(fmtName(r.client))}</b>`, status: statusChip(L(r.status) || r.status, r.status === 'Pending' ? 'amber' : r.status === 'Approved' ? 'green' : ''),
     main: r.can_act ? `<button class="btn btn-main" data-rv="${esc(r.id)}|approve">${esc(L('approve'))}</button>` : '',
     menu: menu('r' + r.id, [r.can_act ? { label: L('reject'), attr: `data-rv="${esc(r.id)}|reject"`, bad: true } : null, r.can_withdraw ? { label: L('withdraw'), attr: `data-rv="${esc(r.id)}|withdraw"` } : null]),
-    sub: esc(dots(L(r.field) || r.field, `${r.old || '–'} → ${r.new || '–'}`, r.reason, fmtName(r.by), fmtDate(String(r.at).slice(0, 10)))) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`;
+    sub: esc(dots(L(r.field) || r.field, `${r.old || '–'} → ${r.new || '–'}`, r.reason, fmtName(r.by), fmtDate(istDay(r.at)))) })).join('') || `<div class="card muted">${esc(L('none'))}</div>`;
   const tgHtml = () => `<section class="card"><h3>${esc(L('tg'))}</h3>${(S.tg || []).map((r) => S.setU === r.u
       ? `<div class="ag-todo"><b>${esc(fmtName(r.name))}</b><div class="row2"><label>${esc(L('perDay'))}<input id="tgd" type="number" inputmode="numeric" min="1" max="200" value="${esc(String(r.day || ''))}"></label>
          <label>${esc(L('month'))}<input id="tgm" type="number" inputmode="numeric" min="0" value="${esc(r.month == null ? '' : String(r.month))}"></label></div>
@@ -191,7 +192,7 @@ export function openSales(root, goHome, me) {
       + (!T ? '<div class="card muted">…</div>' : `<div class="stats"><div class="stat"><span>${esc(L('clients'))}</span><b>${fmtNum(T.totals.clients)}</b><i>${esc(dots(...['A', 'B', 'C', 'New', 'Dormant'].filter((k) => g[k]).map((k) => `${k} ${fmtNum(g[k])}`)))}</i></div>
         <div class="stat"><span>${esc(L('free'))}</span><b>${fmtNum(T.totals.free)}</b></div></div>
       ${T.people.map((r) => `<section class="card"><h3>${esc(fmtName(r.name))}</h3>
-        <div class="ag-todo">${esc(dots(`${L('due')} ${fmtNum(r.due)}`, `${L('done')} ${fmtNum(r.done_today)}`, `${L('given')} ${fmtNum(r.clients)}`))}</div>
+        <div class="ag-todo">${esc(dots(`${L('due')} ${fmtNum(r.due)}`, `${L('called')} ${fmtNum(r.done_today)}`, `${L('given')} ${fmtNum(r.clients)}`))}</div>
         <div class="ag-todo">${esc(dots(`${L('tried')} ${fmtNum(r.tried)}`, `${L('talked')} ${fmtNum(r.talked)}`, `${L('real')} ${fmtNum(r.real)}`, `${L('connect')} ${fmtNum(r.connect)}%`, r.real ? `${L('avg')} ${mmss(r.avg_sec)}` : ''))}</div>
         <div class="ag-todo">${esc(dots(`${L('conv')} ${fmtNum(r.converted)} (${fmtNum(r.ratio)}%)`, r.value ? M(r.value) : ''))}</div>
         <div class="ag-todo">${esc(L('tasks'))} ${fmtNum(r.tasks_open)}${r.tasks_late ? ` · <span class="bad">${esc(L('late'))} ${fmtNum(r.tasks_late)}</span>` : ''}</div></section>`).join('') || `<div class="card muted">${esc(L('none'))}</div>`}
@@ -207,7 +208,7 @@ export function openSales(root, goHome, me) {
   const draw = () => {
     const d = D();
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh' }) +
-      navHtml([{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (d.tasks || []).length },
+      navHtml([{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
         { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, !d.real && (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
         d.me.all ? { key: 'team', name: L('team'), ic: 'chart' } : null].filter(Boolean), S.tab) +
       `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>'
@@ -221,7 +222,7 @@ export function openSales(root, goHome, me) {
     on('#slh', () => goHome());
     on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.open = ''; S.form = null; S.inc = false; S.sel = null; draw();
       if (S.tab === 'team') loadTeam();
-      if (S.tab === 'tasks') loadTasks();
+      if (S.tab === 'tasks') { loadTasks(); load(true); }
       if (S.tab === 'req') loadReqs(); });
     on('[data-dial]', (b) => { const [id, p] = b.dataset.dial.split('|'); startCall(id, p); setTimeout(draw, 300); });   // the dialer opens; when the person comes back the outcome buttons are waiting
     on('[data-wa]', (b) => { const [id, p] = b.dataset.wa.split('|'); startCall(id, p, true); setTimeout(draw, 600); });

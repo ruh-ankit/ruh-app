@@ -52,7 +52,9 @@ export function teamHtml(kards, openLots, photo) {
   if (!T) return '<p>…</p>';
   if (T.err) return `<p>${L('notReady')}</p>`;
   const can = T.can || {}, items = L('items'), rs = L('reasons'), late = lateRows(kards);
-  const u = (o) => Object.keys(o || {}).map((x) => fmtQty(o[x], x)).join(' · ');
+  // T1: pieces are said as pieces (SETS = PCS), like the karigar card
+  const u = (o) => { const p = {}; Object.keys(o || {}).forEach((x) => { const k = String(x).toUpperCase() === 'SETS' ? 'PCS' : x; p[k] = (p[k] || 0) + o[x]; });
+    return Object.keys(p).map((x) => fmtQty(p[x], x)).join(' · '); };
   return `${msg ? `<div class="msg ok" style="color:var(--green)">✓ ${esc(msg)}</div>` : ''}${err ? `<div class="msg">${esc(err)}</div>` : ''}
     <b>${L('late')} · ${late.length}</b>
     ${late.length ? late.slice(0, 40).map((r) => listCard({ title: `${photo(r.d)}<span class="lc-t"><b>${esc(fmtName(r.k))}</b> · ${esc(r.d)}</span>`,

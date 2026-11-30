@@ -9,15 +9,15 @@ import { printPaper } from '../../shared/ui.js';
 
 const W = {
   en: { jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
-    lot: 'lot', ready: 'ready', withK: 'with karigars', stage: 'Stage', given: 'Given', back: 'Received', out: 'With karigars', toGive: 'To give', poLot: 'PO lot', none: 'No job cards.',
+    lot: 'lot', ready: 'ready', withK: 'with karigars', stage: 'Stage', given: 'Given', back: 'Received', out: 'With karigars', toGive: 'To give', poLot: 'PO lot', none: 'No job cards.', noPo: 'No PO lot yet. It is filled when giving a new lot.',
     print: 'Print / PDF', readOnly: 'Read only. Use Give / Receive.', flags: 'Red flags', st: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },
     fl: { excess: 'Excess', short: 'Short', reject: 'Reject', extra: 'Extra', hold: 'On hold', stock: 'Stock short' }, days: 'days late', job: 'Job card', design: 'Design', date: 'Date', karigars: 'Karigars', noSlips: 'No slips today.', stock: 'Stock', sizes: 'Sizes', noAct: 'Activity could not be read.' },
   hi: { jobs: 'जॉब', running: 'चालू', done: 'पूरे', closed: 'बंद', problems: 'खराबी', all: 'सब', newest: 'नए पहले', oldest: 'पुराने पहले', pend: 'सबसे ज़्यादा बाकी', late: 'सबसे ज़्यादा देर',
-    lot: 'लॉट', ready: 'तैयार', withK: 'कारीगरों के पास', stage: 'स्टेज', given: 'दिया', back: 'प्राप्त', out: 'कारीगरों के पास', toGive: 'देना है', poLot: 'PO लॉट', none: 'कोई जॉब कार्ड नहीं।',
+    lot: 'लॉट', ready: 'तैयार', withK: 'कारीगरों के पास', stage: 'स्टेज', given: 'दिया', back: 'प्राप्त', out: 'कारीगरों के पास', toGive: 'देना है', poLot: 'PO लॉट', none: 'कोई जॉब कार्ड नहीं।', noPo: 'अभी किसी लॉट में PO लॉट नहीं है। नया लॉट देते समय भरा जाता है।',
     print: 'प्रिंट / PDF', readOnly: 'सिर्फ़ देखें। देना / प्राप्त करें से भरें।', flags: 'लाल निशान', st: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },
     fl: { excess: 'ज़्यादा', short: 'कम', reject: 'रिजेक्ट', extra: 'एक्स्ट्रा', hold: 'रोके गए', stock: 'स्टॉक कम' }, days: 'दिन देर', job: 'जॉब कार्ड', design: 'डिज़ाइन', date: 'तारीख', karigars: 'कारीगर', noSlips: 'आज कोई स्लिप नहीं।', stock: 'स्टॉक', sizes: 'साइज़', noAct: 'गतिविधि पढ़ी नहीं जा सकी।' },
   bn: { jobs: 'জব', running: 'চলছে', done: 'শেষ', closed: 'বন্ধ', problems: 'সমস্যা', all: 'সব', newest: 'নতুন আগে', oldest: 'পুরোনো আগে', pend: 'সবচেয়ে বেশি বাকি', late: 'সবচেয়ে বেশি দেরি',
-    lot: 'লট', ready: 'তৈরি', withK: 'কারিগরদের কাছে', stage: 'স্টেজ', given: 'দেওয়া', back: 'গ্রহণ', out: 'কারিগরদের কাছে', toGive: 'দিতে হবে', poLot: 'PO লট', none: 'কোনো জব কার্ড নেই।',
+    lot: 'লট', ready: 'তৈরি', withK: 'কারিগরদের কাছে', stage: 'স্টেজ', given: 'দেওয়া', back: 'গ্রহণ', out: 'কারিগরদের কাছে', toGive: 'দিতে হবে', poLot: 'PO লট', none: 'কোনো জব কার্ড নেই।', noPo: 'এখনও কোনো লটে PO লট নেই। নতুন লট দেওয়ার সময় ভরা হয়।',
     print: 'প্রিন্ট / PDF', readOnly: 'শুধু দেখা। দেওয়া / গ্রহণ দিয়ে লিখুন।', flags: 'লাল চিহ্ন', st: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },
     fl: { excess: 'বেশি', short: 'কম', reject: 'বাতিল', extra: 'এক্সট্রা', hold: 'আটকে', stock: 'স্টক কম' }, days: 'দিন দেরি', job: 'জব কার্ড', design: 'ডিজাইন', date: 'তারিখ', karigars: 'কারিগর', noSlips: 'আজ কোনো স্লিপ নেই।', stock: 'স্টক', sizes: 'সাইজ', noAct: 'কার্যকলাপ পড়া যায়নি।' },
 };
@@ -122,7 +122,7 @@ export function lotVsPoHtml(bundles, q) {
     if (q && !String(b.job.no).toLowerCase().includes(q) && !String(b.job.design).toLowerCase().includes(q)) return;
     rows.push({ no: b.job.no, design: b.job.design, date: b.job.date, colour: c.name, po: c.poLot, lot: c.lot, why: c.why }); }));
   rows.sort((a, c) => Math.abs(c.lot - c.po) - Math.abs(a.lot - a.po) || String(c.date).localeCompare(String(a.date)));
-  if (!rows.length) return `<p>${L('none')}</p>`;
+  if (!rows.length) return `<p>${L(q ? 'none' : 'noPo')}</p>`;
   return `<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:10px 4px;margin-left:-10px"><tr><th>${L('job')}</th><th>${L('design')}</th><th></th><th class="n">${L('poLot')}</th><th class="n">${L('lot')}</th><th class="n">±</th><th></th></tr>
     ${rows.map((r) => { const d = r.lot - r.po; return `<tr><td>${esc(String(r.no).split('/').pop())}</td><td>${esc(r.design)}</td><td>${esc(fmtName(r.colour))}</td>
       <td class="n">${fmtNum(r.po)}</td><td class="n">${fmtNum(r.lot)}</td><td class="n" style="${d ? 'color:var(--red)' : ''}">${d ? (d > 0 ? '+' : '') + fmtNum(d) : '–'}</td>
@@ -150,11 +150,28 @@ export function lotStripHtml(b) {
 }
 
 /** Activity (Super Admin): the newest changes in Production — Google Activity Log rows + server changes (rulebook "Activity Log") */
-export function activityHtml(rows) {
+// T1 02:35: plain words, never table names ("Ankit archived slip RCV/26-27/0012 · Musaraf · 24 pcs")
+const ACTW = {
+  en: { INSERT: 'saved', UPDATE: 'changed', ARCHIVE: 'archived', RESTORE: 'restored', entry: 'entry',
+    t: { movements: 'slip', samples: 'sample', job_cards: 'job card', job_colours: 'job card', job_parts: 'job card', quality_holds: 'quality case', qc_checks: 'QC check', team_log: 'My day', fabric_per_piece: 'fabric per piece', opening_balances: 'opening balance' } },
+  hi: { INSERT: 'ने सेव किया', UPDATE: 'ने बदला', ARCHIVE: 'ने आर्काइव किया', RESTORE: 'ने वापस लाया', entry: 'एंट्री',
+    t: { movements: 'स्लिप', samples: 'सैंपल', job_cards: 'जॉब कार्ड', job_colours: 'जॉब कार्ड', job_parts: 'जॉब कार्ड', quality_holds: 'क्वालिटी केस', qc_checks: 'QC जाँच', team_log: 'मेरा दिन', fabric_per_piece: 'कपड़ा प्रति पीस', opening_balances: 'ओपनिंग बैलेंस' } },
+  bn: { INSERT: 'সেভ করেছেন', UPDATE: 'বদলেছেন', ARCHIVE: 'আর্কাইভ করেছেন', RESTORE: 'ফিরিয়ে এনেছেন', entry: 'এন্ট্রি',
+    t: { movements: 'স্লিপ', samples: 'স্যাম্পল', job_cards: 'জব কার্ড', job_colours: 'জব কার্ড', job_parts: 'জব কার্ড', quality_holds: 'কোয়ালিটি কেস', qc_checks: 'QC যাচাই', team_log: 'আমার দিন', fabric_per_piece: 'কাপড় প্রতি পিস', opening_balances: 'ওপেনিং ব্যালেন্স' } },
+};
+/** look(table, ref) → { doc, text } from the data on the phone (slip number, karigar, qty), or null */
+export function activityHtml(rows, look) {
   if (rows === null) return '<p>…</p>';
   if (!rows || rows.err) return `<p>${L('noAct')}</p>`;
   if (!rows.length) return `<p>${L('none')}</p>`;
+  const A = pick(ACTW);
   const tm = (v) => { const d = new Date(Date.parse(v) + 5.5 * 3600e3).toISOString(); return `${fmtDay(d.slice(0, 10))} ${d.slice(11, 16)}`; };
-  return rows.map((a) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(a.who || ''))}</b> · ${esc(a.action || '')}</span>`,
-    sub: dots(esc(tm(a.at)), a.table ? esc(String(a.table).replace(/^production\./, '')) : '', esc(a.ref || ''), esc(a.detail || '')) })).join('');
+  return rows.map((a) => {
+    if (!a.table) return listCard({ title: `<span class="lc-t"><b>${esc(fmtName(a.who || ''))}</b> · ${esc(a.action || '')}</span>`,
+      sub: dots(esc(tm(a.at)), esc(a.ref || ''), esc(a.detail || '')) });
+    const tb = String(a.table).replace(/^[a-z_]+\./, ''), info = (look && look(tb, a.ref)) || {};
+    const what = (A('t') || {})[tb] || A('entry'), verb = A(String(a.action || '').toUpperCase()) || String(a.action || '').toLowerCase();
+    const no = info.doc || (a.ref && !/^(M|SM|C|L)[0-9A-F]{10,}$/i.test(a.ref) ? a.ref : '');
+    return listCard({ title: `<span class="lc-t"><b>${esc(fmtName(a.who || ''))}</b> ${esc(verb)} ${esc(what)}${no ? ' <b>' + esc(no) + '</b>' : ''}</span>`,
+      sub: dots(esc(tm(a.at)), esc(info.text || ''), esc(a.detail || '')) }); }).join('');
 }

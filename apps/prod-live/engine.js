@@ -79,11 +79,15 @@ export const ENG = (function () {
       var o = U[key]; if (!o.lid || modeOf(SI, o.stage) !== 'A') return;
       var l = lineMap[o.lid], c = colMap[o.cid]; if (!l || !c) return;
       var q0 = n(l.qty), l0 = n(c.lot), f0 = 1; if (!(l0 > 0)) return;
-      if (q0 > 0) { var m0 = Math.round(q0 / l0); if (m0 >= 2 && Math.abs(q0 - m0 * l0) < 0.001) f0 = 1 / m0; }
+      // T1 02:35: fabric (MTR, KG …) counts as pieces of the lot = lot ÷ planned fabric of that part (live pxPer_); PCS pairs: 2 sleeves = 1 piece
+      var uu = String(l.uom || 'PCS').toUpperCase();
+      if (uu !== 'PCS' && uu !== 'SETS') { if (q0 > 0) f0 = l0 / q0; }
+      else if (q0 > 0) { var m0 = Math.round(q0 / l0); if (m0 >= 2 && Math.abs(q0 - m0 * l0) < 0.001) f0 = 1 / m0; }
       var so = unit(keyOf(o.stage, o.cid, ''), o.stage, o.cid, '', 'PCS'); so._pp = so._pp || {};
       Object.keys(o.K).forEach(function (k) { var v = r(o.K[k].I * f0); if (!so._pp[k] || v > so._pp[k]) so._pp[k] = v; });
     });
-    order.forEach(function (key) { var so = U[key]; if (!so._pp) return; Object.keys(so._pp).forEach(function (k) { var v = so._pp[k], b = kar(so, k); so.I = r(so.I + v); b.I = r(b.I + v); }); delete so._pp; });
+    // a "Pieces" give and the parts of the same pieces are one give, not two: per karigar the bigger of the two counts (T1 02:35, JC/26-27/0141)
+    order.forEach(function (key) { var so = U[key]; if (!so._pp) return; Object.keys(so._pp).forEach(function (k) { var v = so._pp[k], b = kar(so, k); if (v > b.I) { so.I = r(so.I + v - b.I); b.I = r(v); } }); delete so._pp; });
     order.forEach(function (key) {
       var o = U[key];
       // Parts given at the assembling stage (Stitch) are used up in the finished sets: they are never "pending" themselves.

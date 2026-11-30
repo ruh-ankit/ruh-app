@@ -402,7 +402,9 @@ export function payload(state) {
       if (state.type === 'I' && !x.sample) { const tg = (x.tg || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; }
       return row; })
       .concat(state.type === 'I' ? newRows(x) : []) }));
-  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs };
+  // a TEST design or TEST lot is always a TEST slip (TEST- numbers, TEST tables), whoever saves it — even on LIVE Production
+  const test = designs.some((x) => /^TEST-/i.test(String(x.design || '')) || /^TEST-/i.test(String(x.lot || '')));
+  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
 }
 
 export function openSlip(el, d, person, goBack, saved, preset) {

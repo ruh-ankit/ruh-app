@@ -11,13 +11,13 @@ import { dots, listCard, statusChip } from '../../shared/clean.js';
 
 const W = {
   en: { per: 'Fabric per piece', po: 'Fabric from PO', set: 'Set per piece', design: 'Design', colour: 'Colour (if needed)', fabric: 'Fabric', amount: 'One piece needs', save: 'Save', back: 'Back',
-    ordered: 'ordered', received: 'received', given: 'given out', left: 'left', used: 'used', need: 'need', first: 'first', good: 'within 3 %', over: 'more', under: 'less', none: 'Nothing yet.',
+    ordered: 'ordered', received: 'received', noPo: 'not in a PO', noGrn: 'no GRN yet', given: 'given out', left: 'left', used: 'used', need: 'need', first: 'first', good: 'within 3 %', over: 'more', under: 'less', none: 'Nothing yet.',
     notReady: 'Fabric is not ready on the server yet.', saved: 'Saved', pick: 'Pick…', anyCol: 'All colours', onlyMgr: 'Manager and up can set it.' },
   hi: { per: 'कपड़ा प्रति पीस', po: 'PO से कपड़ा', set: 'प्रति पीस लिखें', design: 'डिज़ाइन', colour: 'रंग (ज़रूरत हो तो)', fabric: 'कपड़ा', amount: 'एक पीस में लगता है', save: 'सेव', back: 'वापस',
-    ordered: 'ऑर्डर', received: 'आया', given: 'दिया', left: 'बचा', used: 'लगा', need: 'चाहिए', first: 'पहले', good: '3 % के अंदर', over: 'ज़्यादा', under: 'कम', none: 'अभी कुछ नहीं।',
+    ordered: 'ऑर्डर', received: 'आया', noPo: 'किसी PO में नहीं', noGrn: 'अभी GRN नहीं', given: 'दिया', left: 'बचा', used: 'लगा', need: 'चाहिए', first: 'पहले', good: '3 % के अंदर', over: 'ज़्यादा', under: 'कम', none: 'अभी कुछ नहीं।',
     notReady: 'कपड़ा अभी सर्वर पर तैयार नहीं।', saved: 'सेव हो गया', pick: 'चुनें…', anyCol: 'सब रंग', onlyMgr: 'मैनेजर और ऊपर बदल सकते हैं।' },
   bn: { per: 'কাপড় প্রতি পিস', po: 'PO থেকে কাপড়', set: 'প্রতি পিস লিখুন', design: 'ডিজাইন', colour: 'রং (দরকার হলে)', fabric: 'কাপড়', amount: 'এক পিসে লাগে', save: 'সেভ', back: 'ফিরে যান',
-    ordered: 'অর্ডার', received: 'এসেছে', given: 'দেওয়া', left: 'বাকি', used: 'লেগেছে', need: 'দরকার', first: 'প্রথমে', good: '3 %-এর মধ্যে', over: 'বেশি', under: 'কম', none: 'এখনও কিছু নেই।',
+    ordered: 'অর্ডার', received: 'এসেছে', noPo: 'কোনো PO-তে নেই', noGrn: 'এখনও GRN নেই', given: 'দেওয়া', left: 'বাকি', used: 'লেগেছে', need: 'দরকার', first: 'প্রথমে', good: '3 %-এর মধ্যে', over: 'বেশি', under: 'কম', none: 'এখনও কিছু নেই।',
     notReady: 'কাপড় এখনও সার্ভারে তৈরি নয়।', saved: 'সেভ হয়েছে', pick: 'বাছুন…', anyCol: 'সব রং', onlyMgr: 'ম্যানেজার ও উপরে বদলাতে পারেন।' },
 };
 const L = pick(W);
@@ -79,10 +79,12 @@ export function fabricHtml(bundles, names, q) {
   const poKeys = {}; (F.po || []).forEach((r) => { poKeys[[dk(r.design), up(r.colour), up(r.fabric)].join('|')] = r; });
   const keys = [...new Set(Object.keys(poKeys).concat(Object.keys(use).filter((k) => use[k].given > 0)))].filter((k) => hit(k.split('|')[0])).sort();
   const poRows = keys.map((k) => { const r = poKeys[k] || {}, u = use[k] || {}, [d, c, f] = k.split('|');
-    const left = r3((Number(r.received) || 0) - (u.given || 0));
+    // T1 02:35: "left" only when the PO app has a GRN for it; old fabric (before the PO app) is not shown as minus
+    const inPo = Number(r.ordered) > 0, rec = Number(r.received) || 0, left = r3(rec - (u.given || 0));
     return listCard({ title: `<span class="lc-t"><b>${esc(d)}</b> · ${esc(fmtName(f))}${c ? ' · ' + esc(fmtName(c)) : ''}</span>`,
-      status: left < 0 ? statusChip(`${fmtNum(left)} mtr`, 'red') : '',
-      sub: dots(`${L('ordered')} ${fmtNum(r.ordered || 0)}`, `${L('received')} ${fmtNum(r.received || 0)}`, `${L('given')} ${fmtNum(u.given || 0)}`, `${L('left')} ${fmtNum(left)} mtr`) }); }).join('');
+      status: rec > 0 && left < 0 ? statusChip(`${fmtNum(left)} mtr`, 'red') : '',
+      sub: dots(inPo ? `${L('ordered')} ${fmtNum(r.ordered)}` : L('noPo'), inPo ? (rec > 0 ? `${L('received')} ${fmtNum(rec)}` : L('noGrn')) : '',
+        `${L('given')} ${fmtNum(u.given || 0)}`, rec > 0 ? `${L('left')} ${fmtNum(left)} mtr` : '') }); }).join('');
   return `${msg ? `<div class="msg ok" style="color:var(--green)">✓ ${esc(msg)}</div>` : ''}
     <div class="bar"><b style="flex:1">${L('per')}</b>${F.can ? `<button class="btn-main" id="ffn">${L('set')}</button>` : ''}</div>
     ${perRows || `<p>${L('none')}</p>`}

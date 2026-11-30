@@ -19,7 +19,8 @@ import { putFile, dataUrlBlob, signedUrl, safeName } from '../../shared/storage.
 
 const W = {
   en: { title: 'Parcels', Send: 'To send', Receive: 'To receive', reqs: 'My requests', appr: 'Approvals', cour: 'Couriers', arch: 'Archive', add: 'Add parcel',
-    way: 'On the way', late: 'Late', done: 'Done', bad: 'Returned / Lost', all: 'All', search: 'Search', slip: 'Slip photo', camera: 'Camera', gallery: 'Gallery',
+    way: 'On the way', late: 'Late', done: 'Done', bad: 'Returned / Lost', all: 'All', wayS: 'On way', badS: 'Lost',
+    look: 'To check', orderS: 'Order', pin: 'Pin', unpin: 'Unpin', search: 'Search', slip: 'Slip photo', camera: 'Camera', gallery: 'Gallery',
     courier: 'Courier', more: 'More', addc: 'Add courier', no: 'Tracking no.', party: 'Party', Customer: 'Customer', Supplier: 'Supplier', Other: 'Other',
     city: 'City', ref: 'Bill / PO no.', po: 'Open PO', order: 'Order', none: 'None', boxes: 'Boxes', box: 'box', bxs: 'boxes', date: 'Date', today: 'Today', yday: 'Yesterday', note: 'Note',
     save: 'Save', back: 'Back', track: 'Track', copied: 'Number copied', exp: 'Expected', days: 'days', details: 'Details', fix: 'Report mistake', edit: 'Edit',
@@ -34,7 +35,8 @@ const W = {
     c_waiting: 'Correction waiting over 7 days', already: 'Already added',
     h1: 'Photo the slip. Check courier and number. Pick the party. Save.', h2: 'In the link, {n} is the tracking number.' },
   hi: { title: 'पार्सल', Send: 'भेजना', Receive: 'आना है', reqs: 'मेरे अनुरोध', appr: 'मंज़ूरी', cour: 'कूरियर', arch: 'आर्काइव', add: 'पार्सल जोड़ें',
-    way: 'रास्ते में', late: 'देर', done: 'पूरे', bad: 'वापस / खोया', all: 'सभी', search: 'खोजें', slip: 'स्लिप फोटो', camera: 'कैमरा', gallery: 'गैलरी',
+    way: 'रास्ते में', late: 'देर', done: 'हो गया', bad: 'वापस / खोया', all: 'सभी', wayS: 'रास्ते में', badS: 'खोया',
+    look: 'देखना है', orderS: 'ऑर्डर', pin: 'पिन करें', unpin: 'पिन हटाएँ', search: 'खोजें', slip: 'स्लिप फोटो', camera: 'कैमरा', gallery: 'गैलरी',
     courier: 'कूरियर', more: 'और', addc: 'कूरियर जोड़ें', no: 'ट्रैकिंग नं.', party: 'पार्टी', Customer: 'ग्राहक', Supplier: 'सप्लायर', Other: 'और कोई',
     city: 'शहर', ref: 'बिल / PO नं.', po: 'खुला PO', order: 'ऑर्डर', none: 'कोई नहीं', boxes: 'डिब्बे', box: 'डिब्बा', bxs: 'डिब्बे', date: 'तारीख', today: 'आज', yday: 'कल', note: 'नोट',
     save: 'सेव', back: 'वापस', track: 'ट्रैक', copied: 'नंबर कॉपी हुआ', exp: 'अनुमानित', days: 'दिन', details: 'पूरा देखें', fix: 'गलती बताएँ', edit: 'बदलें',
@@ -49,7 +51,8 @@ const W = {
     c_waiting: 'सुधार 7 दिन से बाकी', already: 'पहले से जोड़ा है',
     h1: 'स्लिप की फोटो लें। कूरियर और नंबर देखें। पार्टी चुनें। सेव करें।', h2: 'लिंक में {n} की जगह ट्रैकिंग नंबर आता है।' },
   bn: { title: 'পার্সেল', Send: 'পাঠাতে হবে', Receive: 'আসবে', reqs: 'আমার অনুরোধ', appr: 'অনুমোদন', cour: 'কুরিয়ার', arch: 'আর্কাইভ', add: 'পার্সেল যোগ',
-    way: 'পথে', late: 'দেরি', done: 'শেষ', bad: 'ফেরত / হারানো', all: 'সব', search: 'খুঁজুন', slip: 'স্লিপের ছবি', camera: 'ক্যামেরা', gallery: 'গ্যালারি',
+    way: 'পথে', late: 'দেরি', done: 'শেষ', bad: 'ফেরত / হারানো', all: 'সব', wayS: 'পথে', badS: 'হারানো',
+    look: 'দেখতে হবে', orderS: 'অর্ডার', pin: 'পিন করুন', unpin: 'পিন সরান', search: 'খুঁজুন', slip: 'স্লিপের ছবি', camera: 'ক্যামেরা', gallery: 'গ্যালারি',
     courier: 'কুরিয়ার', more: 'আরও', addc: 'কুরিয়ার যোগ', no: 'ট্র্যাকিং নং', party: 'পার্টি', Customer: 'গ্রাহক', Supplier: 'সাপ্লায়ার', Other: 'অন্য',
     city: 'শহর', ref: 'বিল / PO নং', po: 'খোলা PO', order: 'অর্ডার', none: 'কিছু না', boxes: 'বাক্স', box: 'বাক্স', bxs: 'বাক্স', date: 'তারিখ', today: 'আজ', yday: 'গতকাল', note: 'নোট',
     save: 'সেভ', back: 'ফিরে যান', track: 'ট্র্যাক', copied: 'নম্বর কপি হয়েছে', exp: 'আনুমানিক', days: 'দিন', details: 'বিস্তারিত', fix: 'ভুল জানান', edit: 'বদলান',
@@ -113,7 +116,10 @@ export function openParcels(root, goHome, me) {
   const pinned = (p) => S.pins.includes(p.id);
   const pend = () => D().reqs.filter((r) => r.st === 'Pending').length;
   const formOpen = () => !!(S.f || S.v || S.m || S.fx || S.e || S.ce || S.nc);
-  const chip = (txt, on, attr) => `<button class="chip${on ? ' on' : ''}" ${attr}>${txt}</button>`;
+  const chip = (txt, on, attr) => `<button class="chip${on ? ' on' : ''}" style="flex:0 0 auto;white-space:nowrap" ${attr}>${txt}</button>`;
+  const strip = (inner) => `<div class="rp-row" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${inner}</div>`;   // one row of pills that scrolls
+  const cour = (n) => `<span class="keepcase">${esc(n || '')}</span>`;
+  const ordNo = (id) => (id ? '#' + String(id).slice(-4).toUpperCase() : '');
   const back = () => `<button data-a="back">← ${esc(L('back'))}</button>`;
   const field = (lab, inner) => `<label>${esc(lab)}${inner}</label>`;
 
@@ -126,14 +132,14 @@ export function openParcels(root, goHome, me) {
       .sort((a, b) => (pinned(b) - pinned(a)) || (late(b) - late(a)) || (S.sort === 'old' ? String(a.sent || '').localeCompare(String(b.sent || ''))
         : S.sort === 'days' ? (open(b) - open(a)) || age(b) - age(a) : S.sort === 'az' ? String(a.party).localeCompare(String(b.party)) : String(b.sent || '').localeCompare(String(a.sent || ''))));
     const orders = S.tab === 'Send' && D().me.can_add ? D().orders : [];
-    return `<div class="rp-row">${chip(`${esc(L('way'))}${cnt.way ? ' · ' + cnt.way : ''}`, S.st === 'way', 'data-st="way"')}
-        ${cnt.late ? chip(`${esc(L('late'))} · ${cnt.late}`, S.st === 'late', 'data-st="late"') : ''}${chip(esc(L('done')), S.st === 'done', 'data-st="done"')}
-        ${cnt.bad ? chip(`${esc(L('bad'))} · ${cnt.bad}`, S.st === 'bad', 'data-st="bad"') : ''}${chip(esc(L('all')), S.st === 'all', 'data-st="all"')}
-        ${all.some(pinned) ? chip('★ ' + esc(L('pinned')), S.st === 'pin', 'data-st="pin"') : ''}</div>
-      ${S.x && S.x.checks.length ? `<button class="bad" data-a="checks">⚠ ${esc(L('checks'))} · ${S.x.checks.length}</button>` : ''}
+    return `${strip(`${chip(`${esc(L('wayS'))} ${cnt.way || ''}`, S.st === 'way', 'data-st="way"')}
+        ${cnt.late ? chip(`${esc(L('late'))} ${cnt.late}`, S.st === 'late', 'data-st="late"') : ''}${chip(esc(L('done')), S.st === 'done', 'data-st="done"')}
+        ${cnt.bad ? chip(`${esc(L('badS'))} ${cnt.bad}`, S.st === 'bad', 'data-st="bad"') : ''}${chip(esc(L('all')), S.st === 'all', 'data-st="all"')}
+        ${all.some(pinned) ? chip('★ ' + esc(L('pinned')), S.st === 'pin', 'data-st="pin"') : ''}
+        ${S.x && S.x.checks.length ? chip(`⚠ ${esc(L('look'))} ${S.x.checks.reduce((a, c) => a + Number(c.n || 0), 0)}`, false, 'data-a="checks"') : ''}`)}
       ${D().me.can_add ? `<button class="btn-main big" data-a="new">${esc(L('add'))}</button>` : ''}
-      ${orders.length ? `<section class="card"><b>${esc(L('packed'))}</b>${orders.slice(0, 6).map((o) => listCard({ title: `<b>${esc(fmtName(o.shop || ''))}</b>`,
-        status: statusChip(L('test'), 'amber'), main: `<button class="btn-main" data-a="new" data-order="${esc(o.id)}">${esc(L('add'))}</button>`, sub: dots(esc(o.id), esc(fmtName(o.city || ''))) })).join('')}</section>` : ''}
+      ${orders.length ? `<section class="card"><b>${esc(L('packed'))}</b>${strip(orders.slice(0, 12).map((o) => chip(`+ ${esc(fmtName(o.shop || ''))}${o.city ? ' · ' + esc(fmtName(o.city)) : ''}`, false,
+        `data-a="new" data-order="${esc(o.id)}"`)).join(''))}</section>` : ''}
       <div class="frow"><input id="pq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
         <select id="ps" aria-label="Sort">${[['new', 'newest'], ['old', 'oldest'], ['days', 'most'], ['az', 'az']].map(([v, w]) => `<option value="${v}"${S.sort === v ? ' selected' : ''}>${esc(L(w))}</option>`).join('')}</select></div>
       ${list.map(card).join('') || `<div class="card muted">${esc(L('empty'))}</div>`}
@@ -141,17 +147,16 @@ export function openParcels(root, goHome, me) {
   };
   const card = (p) => { const url = trackUrl(C(p.courier), p), on = open(p) && canAct(p);
     const items = [url && on ? { label: L('track'), attr: `data-a="track" data-id="${esc(p.id)}"` } : null, { label: L('details'), attr: `data-a="view" data-id="${esc(p.id)}"` },
+      { label: (pinned(p) ? '☆ ' + L('unpin') : '★ ' + L('pin')), attr: `data-a="pin" data-id="${esc(p.id)}"` },
       ...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
       ...(p.test ? adminItems(p) : [])];
     return listCard({ attr: late(p) ? ' style="border-left:3px solid var(--red, #a23b3b)"' : '',
-      title: `<button data-a="pin" data-id="${esc(p.id)}" aria-label="${esc(L('pinned'))}">${pinned(p) ? '★' : '☆'}</button>${p.thumb ? `<img src="${esc(p.thumb)}" alt="" data-a="slip" data-id="${esc(p.id)}" style="width:44px;height:56px;object-fit:cover;border-radius:6px">` : ''} <b data-a="view" data-id="${esc(p.id)}">${esc(fmtName(p.party))}</b>`,
-      status: (p.test ? statusChip(L('test'), 'amber') : '') + statusChip(late(p) ? L('late') : L(p.status) || p.status, late(p) ? 'red' : open(p) ? '' : p.status === doneWord(p) ? 'green' : 'amber'),
+      title: `${pinned(p) ? '★ ' : ''}${p.thumb ? `<img src="${esc(p.thumb)}" alt="" data-a="slip" data-id="${esc(p.id)}" style="width:44px;height:56px;object-fit:cover;border-radius:6px">` : ''} <b data-a="view" data-id="${esc(p.id)}">${esc(fmtName(p.party))}</b>`,
+      status: late(p) || !open(p) ? statusChip(late(p) ? L('late') : L(p.status) || p.status, late(p) ? 'red' : p.status === doneWord(p) ? 'green' : 'amber') : '',
       main: on ? `<button class="btn-main" data-a="mark" data-id="${esc(p.id)}" data-s="${doneWord(p)}">${esc(L(doneWord(p)))}</button>`
         : url ? `<button class="btn-main" data-a="track" data-id="${esc(p.id)}">${esc(L('track'))}</button>` : '',
       menu: menu('p' + p.id, items),
-      sub: dots(esc(p.courier || ''), esc(p.no || ''), p.city ? esc(fmtName(p.city)) : '', p.order ? esc(p.order) : '', p.ref ? esc(p.ref) : '',
-        p.boxes > 1 ? plural(p.boxes, L('box'), L('bxs')) : '', p.sent ? esc(fmtDate(p.sent)) : '',
-        open(p) && p.exp ? `${esc(L('exp'))} ${esc(fmtDate(p.exp))} · ${fmtNum(age(p))} ${esc(L('days'))}` : p.done ? esc(fmtDate(p.done)) : '') }); };
+      sub: dots(`${cour(p.courier)} ${esc(p.no || '')}`, open(p) ? `${fmtNum(age(p))} ${esc(L('days'))}` : p.done ? esc(fmtDate(p.done)) : '') }); };
   const adminItems = (p) => D().me.can_add ? (sa() ? [{ label: L('edit'), attr: `data-a="edit" data-id="${esc(p.id)}"` },
     !open(p) ? { label: L('reopen'), attr: `data-a="reopen" data-id="${esc(p.id)}"` } : null, { label: L('archive'), attr: `data-a="archive" data-id="${esc(p.id)}"`, bad: 1 }]
     : [{ label: L('fix'), attr: `data-a="fix" data-id="${esc(p.id)}"` }]) : [];
@@ -164,8 +169,8 @@ export function openParcels(root, goHome, me) {
     const url = trackUrl(C(p.courier), p), on = open(p) && canAct(p);
     return `${back()}<section class="card"><h3>${esc(fmtName(p.party))} ${statusChip(late(p) ? L('late') : L(p.status), late(p) ? 'red' : open(p) ? '' : 'green')}</h3>
       ${p.slip ? `<button data-a="slip" data-id="${esc(p.id)}">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" style="max-width:160px;border-radius:8px">` : esc(L('slip'))}</button>` : ''}
-      ${kv(L('type'), esc(L(p.pt || 'Other')))}${kv(L('city'), esc(fmtName(p.city || '')))}${kv(L('courier'), esc(p.courier || ''))}${kv(L('no'), esc(p.no || ''))}
-      ${kv(L('order'), esc(p.order || ''))}${kv(L('ref'), esc(p.ref || p.po || ''))}${kv(L('boxes'), p.boxes ? plural(p.boxes, L('box'), L('bxs')) : '')}${kv(L('date'), esc(fmtDate(p.sent)))}
+      ${kv(L('type'), esc(L(p.pt || 'Other')))}${kv(L('city'), esc(fmtName(p.city || '')))}${kv(L('courier'), cour(p.courier))}${kv(L('no'), esc(p.no || ''))}
+      ${kv(L('order'), esc(ordNo(p.order)))}${kv(L('ref'), esc(p.ref || p.po || ''))}${kv(L('boxes'), p.boxes ? plural(p.boxes, L('box'), L('bxs')) : '')}${kv(L('date'), esc(fmtDate(p.sent)))}
       ${open(p) ? kv(L('exp'), esc(fmtDate(p.exp)) + ` · ${fmtNum(age(p))} ${esc(L('days'))}`) : kv(L(p.status), esc(fmtDate(p.done)) + (p.why ? ' · ' + esc(L(p.why)) : ''))}
       ${kv(L('note'), esc(p.notes || ''))}
       <div class="row2">${on ? `<button class="btn-main big" data-a="mark" data-id="${esc(p.id)}" data-s="${doneWord(p)}">${esc(L(doneWord(p)))}</button>` : ''}
@@ -188,13 +193,13 @@ export function openParcels(root, goHome, me) {
       <div class="row2">${['Send', 'Receive'].map((v) => `<button class="chip big${f.dir === v ? ' on' : ''}" data-a="fdir" data-v="${v}">${esc(L(v))}</button>`).join('')}</div>
       <label>${esc(L('slip'))}</label>${f.thumb ? `<img src="${esc(f.thumb)}" alt="" style="max-width:160px;border-radius:8px">` : ''}
       <div class="row2"><button class="chip big" data-a="cam" data-c="1">📷 ${esc(L('camera'))}</button><button class="chip big" data-a="cam" data-c="0">🖼 ${esc(L('gallery'))}</button></div>
-      <label>${esc(L('courier'))}</label><div class="rp-row">${cs.map((c) => chip(esc(c.c), f.courier === c.c, `data-a="fc" data-v="${esc(c.c)}"`)).join('')}
+      <label>${esc(L('courier'))}</label><div class="rp-row">${cs.map((c) => chip(cour(c.c), f.courier === c.c, `data-a="fc" data-v="${esc(c.c)}"`)).join('')}
         ${all ? '' : chip(esc(L('more')) + ' ▾', false, 'data-a="allc"')}${chip('+ ' + esc(L('addc')), false, 'data-a="newc"')}</div>
       ${field(L('no'), `<input id="fn" maxlength="30" value="${esc(f.no || '')}" autocapitalize="characters" autocomplete="off">`)}
       ${f.slip ? `<div class="muted">${f.read ? '✓ ' + esc(L('read')) : esc(L('noread'))}</div>` : ''}
       <label>${esc(L('party'))}</label><div class="rp-row">${['Customer', 'Supplier', 'Other'].map((t) => chip(esc(L(t)), f.ptype === t, `data-a="pt" data-v="${t}"`)).join('')}</div>
       <input id="fp" list="pl" maxlength="80" value="${esc(f.party || '')}" autocomplete="off"><datalist id="pl">${parties.map((p) => `<option value="${esc(p.n)}">${p.city ? esc(fmtName(p.city)) : ''}</option>`).join('')}</datalist>
-      ${ords.length ? `<label>${esc(L('order'))}</label><div class="rp-row">${chip(esc(L('none')), !f.order, 'data-a="ord" data-v=""')}${ords.map((o) => chip(esc(o.id), f.order === o.id, `data-a="ord" data-v="${esc(o.id)}"`)).join('')}</div>` : ''}
+      ${ords.length ? `<label>${esc(L('order'))}</label><div class="rp-row">${chip(esc(L('none')), !f.order, 'data-a="ord" data-v=""')}${ords.map((o) => chip(`${esc(L('orderS'))} ${esc(ordNo(o.id))}`, f.order === o.id, `data-a="ord" data-v="${esc(o.id)}"`)).join('')}</div>` : ''}
       ${pos.length ? `<label>${esc(L('po'))}</label><div class="rp-row">${chip(esc(L('none')), !f.po, 'data-a="po" data-v=""')}${pos.map((n) => chip(esc(n), f.po === n, `data-a="po" data-v="${esc(n)}"`)).join('')}</div>` : ''}
       <div class="frow">${field(L('city'), `<input id="fci" maxlength="40" value="${esc(f.city || '')}">`)}${field(L('ref'), `<input id="fr" maxlength="40" value="${esc(f.ref || '')}">`)}</div>
       <div class="frow">${field(L('boxes'), `<input id="fb" type="number" inputmode="numeric" min="1" max="999" value="${esc(f.boxes || '1')}">`)}
@@ -231,17 +236,18 @@ export function openParcels(root, goHome, me) {
       <button class="btn-main big" data-a="esave">${esc(L('save'))}</button></section>`; };
 
   // ---------- requests / approvals ----------
+  const rv = (f, v) => (!v ? '–' : f === 'Status' ? L(v) || v : f === 'SentDate' ? fmtDate(v) : v);
   const reqsHtml = () => D().reqs.map((r) => listCard({ title: `<b>${esc(fmtName(r.info || ''))}</b>`, status: statusChip(L(r.st) || r.st, r.st === 'Pending' ? 'amber' : r.st === 'Approved' ? 'green' : 'red'),
       main: r.st === 'Pending' ? (sa() ? `<button class="btn-main" data-a="rq" data-v="approve" data-id="${esc(r.id)}">${esc(L('approve'))}</button>`
         : `<button data-a="rq" data-v="withdraw" data-id="${esc(r.id)}">${esc(L('withdraw'))}</button>`) : '',
       menu: r.st === 'Pending' && sa() ? menu('r' + r.id, [{ label: L('reject'), attr: `data-a="rq" data-v="reject" data-id="${esc(r.id)}"`, bad: 1 }, { label: L('withdraw'), attr: `data-a="rq" data-v="withdraw" data-id="${esc(r.id)}"` }]) : '',
-      sub: dots(esc(L(r.f) || r.f) + (r.f === 'Archive' ? '' : `: ${esc(r.f === 'Status' ? L(r.old) || r.old || '–' : r.old || '–')} → ${esc(r.f === 'Status' ? L(r.new) || r.new : r.new || '–')}`),
+      sub: dots(esc(L(r.f) || r.f) + (r.f === 'Archive' ? '' : `: ${esc(rv(r.f, r.old))} → ${esc(rv(r.f, r.new))}`),
         r.why ? esc(r.why) : '', esc(r.by || ''), esc(fmtDate(r.at)), r.rby ? `${esc(r.rby)}${r.note ? ' · ' + esc(r.note) : ''}` : '') })).join('') || `<div class="card muted">${esc(L('empty'))}</div>`;
 
   // ---------- Super Admin: couriers, archive ----------
-  const courHtml = () => !S.adm ? '<div class="card muted">…</div>' : `<button class="btn-main big" data-a="ce" data-v="">${esc(L('addc'))}</button>` + S.adm.couriers.map((c, i) =>
-    listCard({ title: `<b>${esc(c.c)}</b>`, status: c.on ? '' : statusChip(L('off'), 'amber'), main: `<button data-a="ce" data-v="${i}">${esc(L('edit'))}</button>`,
-      sub: dots(`${fmtNum(c.d)} ${esc(L('days'))}`, c.t ? esc(String(c.t).replace(/^https:\/\/(www\.)?/, '').split('/')[0]) : '') })).join('');
+  const courHtml = () => !S.adm ? '<div class="card muted">…</div>' : `<button class="btn-main big" data-a="ce" data-v="">${esc(L('addc'))}</button><section class="card">` +
+    S.adm.couriers.map((c, i) => `<button class="frow" data-a="ce" data-v="${i}" style="width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)">
+      <b>${cour(c.c)}</b><span class="muted">${c.on ? '' : esc(L('off')) + ' · '}${fmtNum(c.d)} ${esc(L('days'))} ›</span></button>`).join('') + '</section>';
   const courEditHtml = () => { const c = S.ce;
     return `${back()}<section class="card"><h3>${esc(c.c || L('addc'))}</h3>${field(L('name'), `<input id="cn" maxlength="40" value="${esc(c.c || '')}">`)}
       ${field(L('days'), `<input id="cd" type="number" inputmode="numeric" min="1" max="60" value="${esc(c.d || 4)}">`)}
@@ -259,16 +265,18 @@ export function openParcels(root, goHome, me) {
     ${sa() ? `<button class="btn-main big" data-a="tidy">${esc(L('run'))}</button>` : ''}</section>`;
   const actHtml = () => !S.x ? '<div class="card muted">…</div>' : S.x.activity.map((a) => listCard({ title: `<b data-a="view" data-id="${esc(a.id)}">${esc(fmtName(a.party || ''))}</b>`,
     sub: dots(esc(a.t), esc(a.by || ''), `${esc(fmtDate(a.at))} ${esc(fmtTime(a.at))}`) })).join('') || `<div class="card muted">${esc(L('empty'))}</div>`;
+  const moreHtml = () => (sa() ? strip([['Act', 'act'], ['Cour', 'cour'], ['Arch', 'arch']].map(([k, w]) => chip(esc(L(w)), (S.sub || 'Act') === k, `data-a="sub" data-v="${k}"`)).join('')) : '')
+    + ({ Cour: courHtml, Arch: archHtml }[sa() ? S.sub : ''] || actHtml)();
   const screen = () => !S.d ? '<div class="card muted">…</div>' : S.nc ? newCourierHtml() : S.f ? formHtml() : S.m ? markHtml() : S.fx ? fixHtml() : S.e ? editHtml()
-    : S.ce ? courEditHtml() : S.v ? viewHtml() : S.ck ? checksHtml() : S.tab === 'Act' ? actHtml() : S.tab === 'Req' ? reqsHtml() : S.tab === 'Cour' ? courHtml() : S.tab === 'Arch' ? archHtml() : listHtml();
+    : S.ce ? courEditHtml() : S.v ? viewHtml() : S.ck ? checksHtml() : S.tab === 'Act' ? moreHtml() : S.tab === 'Req' ? reqsHtml() : listHtml();
   const draw = () => {
     const lateN = (dir) => D().parcels.filter((p) => p.dir === dir && late(p)).length;
     const tabs = [{ key: 'Send', name: L('Send'), ic: 'give', n: lateN('Send') }, { key: 'Receive', name: L('Receive'), ic: 'receive', n: lateN('Receive') },
       D().me.can_add || sa() ? { key: 'Req', name: sa() ? L('appr') : L('reqs'), ic: 'check', n: pend() } : null,
-      admin() ? { key: 'Act', name: L('act'), ic: 'list' } : null, sa() ? { key: 'Cour', name: L('cour'), ic: 'truck' } : null, sa() ? { key: 'Arch', name: L('arch'), ic: 'archive' } : null].filter(Boolean);
+      admin() ? { key: 'Act', name: sa() ? L('more') : L('act'), ic: 'list' } : null].filter(Boolean);   // Couriers + Archive sit under "More" (Super Admin)
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pch', bell: lateN('Send') + lateN('Receive') ? 'data-a="bell"' : '', n: lateN('Send') + lateN('Receive') }) +
-      navHtml(tabs, S.tab) + `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${screen()}</main>`;
-    setTitle('Parcels', S.f ? 'Add' : S.v ? 'Parcel' : S.ck ? 'Checks' : { Req: 'Requests', Cour: 'Couriers', Arch: 'Archive', Act: 'Activity' }[S.tab] || S.tab);
+      navHtml(tabs, S.tab) + `<main class="rh-enter ag" style="padding:12px 12px 72px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${screen()}</main>`;
+    setTitle('Parcels', S.f ? 'Add' : S.v ? 'Parcel' : S.ck ? 'Checks' : { Req: 'Requests', Act: { Cour: 'Couriers', Arch: 'Archive' }[S.sub] || 'Activity' }[S.tab] || S.tab);
     const ps = root.querySelector('#ps'); if (ps) ps.onchange = () => { S.sort = ps.value; LS.set('ruh.parcels.sort', S.sort); draw(); };
     wireMenus(root, draw);
     const pq = root.querySelector('#pq'); if (pq) pq.oninput = () => { S.q = pq.value; draw(); refocus('#pq'); };
@@ -295,6 +303,7 @@ export function openParcels(root, goHome, me) {
     view: (b) => { close(); S.v = b.dataset.id; draw(); },
     pin: (b) => { const i = S.pins.indexOf(b.dataset.id); if (i > -1) S.pins.splice(i, 1); else S.pins.unshift(b.dataset.id); S.pins = S.pins.slice(0, 200); LS.put('ruh.parcels.pins.' + ((me && me.username) || ''), S.pins); draw(); },
     checks: () => { S.ck = 1; draw(); },
+    sub: (b) => { S.sub = b.dataset.v; if (S.sub !== 'Act') loadAdm(); draw(); },
     tidy: async (b) => { await done(await save('ruh_parcel_tidy', {}, b)); loadX(); },
     slip: async (b) => { try { const v = await rpc('ruh_parcel_slip', { p_id: b.dataset.id });
       const m = /^sb:([^/]+)\/(.+)$/.exec(v || ''); const u = m ? await signedUrl(m[1], m[2]) : v; if (u) lightbox(u); } catch { } },
@@ -353,13 +362,13 @@ export function openParcels(root, goHome, me) {
   root.onclick = (e) => { S.down = false; const later = S.later; S.later = false;
     const t = e.target.closest && e.target.closest('[data-a],[data-tab],#pch'); if (!t || !root.contains(t)) { if (later) draw(); return; }
     if (t.id === 'pch') return goHome();
-    if (t.dataset.tab) { close(); S.tab = t.dataset.tab; if (S.tab === 'Cour' || S.tab === 'Arch') loadAdm(); if (S.tab === 'Act') loadX(); draw(); return; }
+    if (t.dataset.tab) { close(); S.tab = t.dataset.tab; if (S.tab === 'Act') { loadX(); if (sa() && S.sub && S.sub !== 'Act') loadAdm(); } draw(); return; }
     const f = act[t.dataset.a]; if (f) { e.preventDefault(); f(t); }
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const load = async () => { try { S.d = await rpc('ruh_parcels_home', { p_real: viewReal() }); LS.put('ruh.parcels', S.d); } catch { } if (!typing() || !formOpen()) draw(); loadX(); };
   const loadX = async () => { if (!admin()) return; try { S.x = await rpc('ruh_parcel_extra', {}); } catch { } if (!formOpen()) draw(); };
-  const loadAdm = async () => { if (!sa()) return; try { S.adm = await rpc('ruh_parcel_admin', { p_q: S.aq }); } catch { } if (!formOpen()) { draw(); if (S.tab === 'Arch') refocus('#aq'); } };
+  const loadAdm = async () => { if (!sa()) return; try { S.adm = await rpc('ruh_parcel_admin', { p_q: S.aq }); } catch { } if (!formOpen()) { draw(); if (S.sub === 'Arch') refocus('#aq'); } };
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#pch')) return clearInterval(timer); if (!formOpen() && !typing()) load(); }, 20000);
 }

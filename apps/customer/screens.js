@@ -16,6 +16,7 @@ import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/forma
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { lightbox } from '../../shared/photo.js';
 import { esc, LS } from '../../shared/core.js';
+import { viewReal } from '../../shared/config.js';
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)
 
 const W = {
@@ -52,6 +53,8 @@ const W = {
 };
 const L = pick(W);
 const M = (v) => fmtMoney(v);
+// a saved time (UTC) → its day in India (IST, Asia/Kolkata): 00:26 IST on 1 Dec is 1 Dec, not 30 Nov
+const istDay = (ts) => { const t = Date.parse(ts); return isNaN(t) ? String(ts || '').slice(0, 10) : new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10); };
 const photoUrl = (id) => (id ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w400` : '');
 const none = () => `<div class="card muted">${esc(L('none'))}</div>`;
 const RANK = { 'Super Admin': 5, Admin: 4, Manager: 3, Employee: 2 };
@@ -90,13 +93,15 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const dash = (v, f) => (v === null || v === undefined || v === '' ? '–' : f(v));
   const designCard = (x) => {
     const sizes = x.stock || [], cols = [...new Set(sizes.map((s) => s.c))], few = Number(S.set.few) || 3;
-    const isFew = sizes.some((s) => s.q > 0 && s.q <= few), pre = x.state === 'preorder', preOk = pre && S.set.pre_live === true;
+    // q = real stock; t = pieces held by TEST orders (shown apart in TEST view, never taken off the real number)
+    const tv = !viewReal(), fr = (s) => Math.max(0, (Number(s.q) || 0) - (tv ? Number(s.t) || 0 : 0));
+    const isFew = sizes.some((s) => fr(s) > 0 && fr(s) <= few), pre = x.state === 'preorder', preOk = pre && S.set.pre_live === true;
     return `<section class="card" data-dcard="${esc(x.d)}"><div style="display:flex;gap:12px">${x.photo ? `<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy" data-big="${esc(x.photo)}" style="width:96px;height:120px;object-fit:cover;border-radius:10px">` : ''}
       <div style="flex:1;min-width:0"><b>${esc(x.d)}</b> ${pre ? statusChip(L('inProd'), 'amber') : isFew ? statusChip(L('few'), 'amber') : ''}
       <div class="muted">${esc(dots(fmtName(x.name || ''), x.cat || '', showPrice() ? (x.rate ? M(x.rate) : L('askPrice')) : ''))}</div>
       ${pre ? `<div class="muted">${esc(dots(`${L('ready')} ${fmtDate(x.due)}`, preOk ? '' : L('preSoon')))}</div>` : ''}</div></div>
       ${!pre ? cols.map((c) => `<div class="rp-row"><b style="min-width:42px">${esc(colName(c))}</b>${sizes.filter((s) => s.c === c).map((s) =>
-        `<button class="chip" data-sz="${esc(x.d)}|${esc(c)}|${esc(s.s)}" ${s.q > 0 ? '' : 'disabled'}>${esc(s.s)} · ${fmtNum(s.q)}</button>`).join('')}</div>`).join('')
+        `<button class="chip" data-sz="${esc(x.d)}|${esc(c)}|${esc(s.s)}" ${fr(s) > 0 ? '' : 'disabled'}>${esc(s.s)} · ${fmtNum(s.q)}${tv && s.t ? ` (${fmtNum(s.t)} ${esc(L('test'))})` : ''}</button>`).join('')}</div>`).join('')
         : `<div class="rp-row">${(x.production || []).map((p) => `<button class="chip" data-sz="${esc(x.d)}|${esc(p.colour)}|" ${preOk ? '' : 'disabled'}>${esc(colName(p.colour))} · ${fmtNum(p.pcs)}</button>`).join('')}</div>`}
       </section>`;
   };
@@ -121,14 +126,14 @@ export function openCustomer(root, goHome, me, opt = {}) {
     return `${staff ? `<div class="rp-row">${['open', 'all'].map((k) => `<button class="chip${S.st === k ? ' on' : ''}" data-st="${k}">${esc(L(k))}</button>`).join('')}</div>` : ''}
       ${list.map((o) => { const next = o.status === 'Placed' && sa ? ['approve', 'Approved'] : o.status === 'Approved' && canBook ? ['pack', 'Packed'] : o.status === 'Packed' && canBook ? ['dispatch', 'Dispatched'] : null;
         const opened = S.open === o.id, edit = staff && o.status === 'Placed' && sa;
-        return listCard({ attr: ` data-oid="${esc(o.id)}"`, title: `<button class="lc-t" data-oopen="${esc(o.id)}">${esc(only ? fmtDate(String(o.at).slice(0, 10)) : fmtName(o.shop))}</button>`,
+        return listCard({ attr: ` data-oid="${esc(o.id)}"`, title: `<button class="lc-t" data-oopen="${esc(o.id)}">${esc(only ? fmtDate(istDay(o.at)) : fmtName(o.shop))}</button>`,
           status: statusChip(L('test'), 'amber') + (o.hold ? statusChip(L('hold'), 'amber') : '') + statusChip(L(o.status), o.status === 'Dispatched' ? 'green' : o.status === 'Rejected' ? 'red' : ''),
           main: next && staff ? `<button class="btn-main" data-oset="${esc(o.id)}" data-do="${next[0]}">${esc(L(next[0]))}</button>` : '',
           menu: staff && sa ? menu('o' + o.id, [['Placed', 'Approved'].includes(o.status) ? { label: L('reject'), attr: `data-oset="${esc(o.id)}" data-do="reject"`, bad: true } : null,
             !['Placed', 'Rejected'].includes(o.status) ? { label: L('stepBack'), attr: `data-oset="${esc(o.id)}" data-do="back"` } : null]) : '',
-          sub: dots(only ? '' : esc(fmtDate(String(o.at).slice(0, 10))), `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
+          sub: dots(only ? '' : esc(fmtDate(istDay(o.at))), `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
             showPrice() ? M(o.total) : '', S.as ? '' : esc(o.by || ''), o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : ''),
-          extra: opened ? `<div class="lc-2">${(o.lines || []).map((l) => `<div>${esc(dots(l.d, l.c, l.s))} · ${edit ? `<input type="number" inputmode="numeric" min="0" data-lq="${esc(l.id)}" value="${l.q}" style="width:64px">` : fmtNum(l.q)} ${esc(L('pcs'))}${showPrice() ? ' · ' + M(l.rate) : ''}</div>`).join('')}</div>` : '' }); }).join('')
+          extra: opened ? `<div class="lc-2">${(o.lines || []).map((l) => `<div>${esc(dots(l.d, l.c, l.s))} · ${edit ? `<input type="number" inputmode="numeric" min="0" step="1" data-lq="${esc(l.id)}" value="${l.q}" style="width:64px">` : fmtNum(l.q)} ${esc(L('pcs'))}${showPrice() ? ' · ' + M(l.rate) : ''}</div>`).join('')}</div>` : '' }); }).join('')
         || none()}`;
   };
 
@@ -189,10 +194,10 @@ export function openCustomer(root, goHome, me, opt = {}) {
         status: (g.test ? statusChip(L('test'), 'amber') : '') + statusChip(g.status === 'Waiting' ? L('waiting') : g.status, g.status === 'Approved' ? 'green' : g.status === 'Rejected' ? 'red' : ''),
         main: g.test && g.status === 'Waiting' ? `<button class="btn-main" data-sud="${esc(g.id)}" data-do="approve">${esc(L('approve'))}</button>` : '',
         menu: g.test && g.status === 'Waiting' ? menu('s' + g.id, [{ label: L('reject'), attr: `data-sud="${esc(g.id)}" data-do="reject"`, bad: true }]) : '',
-        sub: esc(dots(fmtName(g.city || ''), g.mobile, g.person || '', fmtDate(String(g.at).slice(0, 10)))) })).join('') || none())
+        sub: esc(dots(fmtName(g.city || ''), g.mobile, g.person || '', fmtDate(istDay(g.at)))) })).join('') || none())
     : !S.live ? '<div class="card muted">…</div>' : `<h3>${esc(L('live'))} · ${fmtNum(S.live.live.length)}</h3>${S.live.live.map((x) => listCard({ title: `<span class="lc-t">${esc(fmtName(x.n || ''))}</span>`,
         status: statusChip(L('live'), 'green'), sub: esc(dots(x.screen ? L(x.screen) || x.screen : '', `${fmtNum(x.mins)} ${L('mins')}`)) })).join('') || none()}
-      <h3>${esc(L('recent'))}</h3>${S.live.logins.slice(0, 50).map((x) => `<div class="ag-todo">${esc(dots(fmtName(x.n || ''), x.screen ? L(x.screen) || x.screen : '', fmtDate(String(x.at).slice(0, 10)),
+      <h3>${esc(L('recent'))}</h3>${S.live.logins.slice(0, 50).map((x) => `<div class="ag-todo">${esc(dots(fmtName(x.n || ''), x.screen ? L(x.screen) || x.screen : '', fmtDate(istDay(x.at)),
         x.secs ? `${fmtNum(Math.round(x.secs / 60))} ${L('mins')}` : ''))}</div>`).join('') || none()}`}`;
 
   const draw = () => {
