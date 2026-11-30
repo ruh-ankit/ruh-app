@@ -66,7 +66,7 @@ export function openCollections(root, goHome, me) {
     return `<button data-back>← ${esc(L('back'))}</button>
       <section class="card"><h3>${esc(fmtName(r.party || ''))}</h3><div class="muted">${esc(dots(fmtName(r.city || ''), r.agent || '', r.grade || ''))}</div>
         <div class="rp-row"><button class="btn-main" data-pdf>${esc(L('pdf'))}</button>
-        ${rem ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(String(rem.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}?text=${encodeURIComponent(rem.text)}">${esc(L('remind'))} · ${fmtNum(rem.step)}+</a>` : ''}</div></section>
+        ${rem ? `<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/${esc(String(rem.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}?text=${encodeURIComponent(rem.text)}">${esc(L('remind'))} · ${fmtNum(rem.step)}+</a>` : ''}</div></section>
       <section class="card"><h3>${esc(L('bills'))}</h3><div class="tbl"><table class="ag-led"><tbody>${p.bills.map((b) =>
         `<tr><td>${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td class="n">${fmtMoney(b.amount)}</td><td class="n ${b.days > 90 ? 'bad' : ''}">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table></div></section>
       <section class="card"><h3>${esc(L('follow'))}</h3>
