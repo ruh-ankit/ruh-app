@@ -21,7 +21,7 @@ const W = {
     up2: 'Send to Super Admin', waiting: 'Waiting', none: 'Nothing here', pcs: 'pcs', search: 'Search design', same: 'Same photo already on', saveAnyway: 'Save anyway',
     test: 'TEST', removeAsk: 'Remove request', step: 'Step', inStock: 'In stock', ai: 'AI Photo', clean: 'Clean', model: 'Model', copy: 'Copy instruction', copied: 'Copied', gemini: 'Open Gemini', aiUp: 'Upload result',
     edit: 'Edit', redo: 'Redo', secret: 'New · staff only', arch: 'Archive', restore: 'Restore', pairs: 'Same photo on two designs', old: 'Now', neu: 'New',
-    noEdit: 'Cannot open this photo. Take a new one.',
+    noEdit: 'Cannot open this photo. Take a new one.', more: 'More', act: 'Activity', set: 'Settings', lists: 'Lists', powers: 'Roles & powers', people: 'People', g: 'Change these in Google during the parallel run.', yes: 'Yes', no: 'No',
     h1: 'One photo per design and colour. A new photo replaces the old one after approval.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
@@ -29,7 +29,7 @@ const W = {
     up2: 'सुपर एडमिन को भेजें', waiting: 'रुका', none: 'कुछ नहीं', pcs: 'पीस', search: 'डिज़ाइन खोजें', same: 'यही फोटो पहले से', saveAnyway: 'फिर भी सेव',
     test: 'TEST', removeAsk: 'हटाने की रिक्वेस्ट', step: 'कदम', inStock: 'स्टॉक में', ai: 'AI फोटो', clean: 'साफ़', model: 'मॉडल', copy: 'निर्देश कॉपी', copied: 'कॉपी हुआ', gemini: 'Gemini खोलें', aiUp: 'नतीजा अपलोड',
     edit: 'बदलें', redo: 'फिर से', secret: 'नया · सिर्फ़ स्टाफ़', arch: 'पुरानी', restore: 'वापस लाएँ', pairs: 'दो डिज़ाइन पर एक फोटो', old: 'अभी', neu: 'नई',
-    noEdit: 'यह फोटो नहीं खुली। नई फोटो लें।',
+    noEdit: 'यह फोटो नहीं खुली। नई फोटो लें।', more: 'और', act: 'काम का हिसाब', set: 'सेटिंग', lists: 'लिस्ट', powers: 'अधिकार', people: 'लोग', g: 'साथ-साथ चलने के समय ये Google में बदलें।', yes: 'हाँ', no: 'नहीं',
     h1: 'हर डिज़ाइन और रंग की एक फोटो। नई फोटो मंज़ूरी के बाद पुरानी की जगह लेती है।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
@@ -37,7 +37,7 @@ const W = {
     up2: 'সুপার অ্যাডমিনকে পাঠান', waiting: 'অপেক্ষা', none: 'কিছু নেই', pcs: 'পিস', search: 'ডিজাইন খুঁজুন', same: 'একই ছবি আগে থেকে', saveAnyway: 'তবুও সেভ',
     test: 'TEST', removeAsk: 'সরানোর অনুরোধ', step: 'ধাপ', inStock: 'স্টকে', ai: 'AI ছবি', clean: 'পরিষ্কার', model: 'মডেল', copy: 'নির্দেশ কপি', copied: 'কপি হয়েছে', gemini: 'Gemini খুলুন', aiUp: 'ফল আপলোড',
     edit: 'বদলান', redo: 'আবার', secret: 'নতুন · শুধু স্টাফ', arch: 'পুরনো', restore: 'ফেরান', pairs: 'দুই ডিজাইনে একই ছবি', old: 'এখন', neu: 'নতুন',
-    noEdit: 'ছবিটা খোলা গেল না। নতুন ছবি তুলুন।',
+    noEdit: 'ছবিটা খোলা গেল না। নতুন ছবি তুলুন।', more: 'আরও', act: 'কাজের হিসাব', set: 'সেটিং', lists: 'তালিকা', powers: 'অধিকার', people: 'লোক', g: 'একসাথে চলার সময় এগুলো Google-এ বদলান।', yes: 'হ্যাঁ', no: 'না',
     h1: 'প্রতি ডিজাইন ও রঙে একটি ছবি। অনুমোদনের পর নতুন ছবি পুরনোটির জায়গা নেয়।' },
 };
 const L = pick(W);
@@ -80,7 +80,7 @@ export function openPhotos(root, goHome, me) {
     if (w.kind === 'Finish Goods' && w.d && w.c === undefined && cols.length <= 1) w.c = cols[0] || '';
     const step = !w.kind ? 1 : !w.d ? 2 : w.c === undefined ? 3 : 4;
     return `<button data-back>← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('up'))} · ${esc(L('step'))} ${step}/4</h3>
-      ${step === 1 ? `<div class="row2"><button class="btn-main big" data-kind="Finish Goods">${esc(L('fg'))}</button><button class="big" data-kind="Production">${esc(L('prod'))}</button></div>` : ''}
+      ${step === 1 ? `<div class="row2">${D().me.up_fg !== false ? `<button class="btn-main big" data-kind="Finish Goods">${esc(L('fg'))}</button>` : ''}${D().me.up_pr !== false ? `<button class="big" data-kind="Production">${esc(L('prod'))}</button>` : ''}</div>` : ''}
       ${step === 2 ? `<label>${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus></label><button class="btn-main big" data-wd>${esc(L('next'))}</button>` : ''}
       ${step === 3 ? (w.kind === 'Production'
         ? `<label>${esc(L('stage'))}</label><div class="rp-row">${D().stages.map((s) => `<button class="chip" data-stage="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
@@ -92,7 +92,8 @@ export function openPhotos(root, goHome, me) {
         ${w.photo ? `<button class="btn-main big" data-wsave>${esc(w.same ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
   };
 
-  const PROMPT = { 'AI Clean': (d, c) => `Make a clean catalogue photo of this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}): plain light background, soft even light, full garment visible, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.`,
+  const live = (k, d, c) => { const t = (D().prompts || {})[k === 'AI Clean' ? 'AI Prompt Clean' : 'AI Prompt Model']; return t ? `${t} (Ruh design ${d}${c ? ', colour ' + c : ''})` : PROMPT0[k](d, c); };
+  const PROMPT0 = { 'AI Clean': (d, c) => `Make a clean catalogue photo of this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}): plain light background, soft even light, full garment visible, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.`,
     'AI Model': (d, c) => `Show this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}) worn by an Indian woman model, full length, plain studio background, natural light, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.` };
   const aiHtml = () => { const a = S.ai || (S.ai = { kind: 'AI Clean', d: '', c: '' }); const cols = (D().colours[a.d] || []).filter(Boolean);
     return `<section class="card"><h3>${esc(L('ai'))}</h3><div class="rp-row">${['AI Clean', 'AI Model'].map((k) => `<button class="chip${a.kind === k ? ' on' : ''}" data-aik="${k}">${esc(L(k === 'AI Clean' ? 'clean' : 'model'))}</button>`).join('')}</div>
@@ -101,6 +102,31 @@ export function openPhotos(root, goHome, me) {
       ${a.d ? `<div class="rp-row"><button data-aicopy>${esc(L('copy'))}</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">${esc(L('gemini'))}</a></div>
         ${a.photo ? `<img src="${esc(a.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">` : ''}
         <button class="big${a.photo ? '' : ' btn-main'}" data-aiup>${esc(L('aiUp'))}</button>${a.photo ? `<button class="btn-main big" data-aisave>${esc(L('save'))}</button>` : ''}` : ''}</section>`; };
+  const editHtml = () => { const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
+    return `<button data-back>← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('edit'))}</h3>
+      <div class="rp-row">${[['Finish Goods', 'fg', 'up_fg'], ['Production', 'prod', 'up_pr']].filter((k) => D().me[k[2]] !== false).map((k) => `<button class="chip${w.kind === k[0] ? ' on' : ''}" data-ek="${k[0]}">${esc(L(k[1]))}</button>`).join('')}</div>
+      <label>${esc(L('design'))}<input id="ed" inputmode="numeric" maxlength="10" value="${esc(w.d)}"></label>
+      ${w.kind === 'Finish Goods' ? `<div class="rp-row"><button class="chip${!w.c ? ' on' : ''}" data-ec="">${esc(L('all'))}</button>${cols.map((c) => `<button class="chip${w.c === c ? ' on' : ''}" data-ec="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      <img src="${esc(w.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">
+      ${w.same ? `<div class="bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}
+      <button class="btn-main big" data-esave>${esc(L('save'))}</button></section>`; };
+  const moreHtml = () => { const m = S.more || 'act', d = D(), a = S.adm || {};
+    const sub = `<div class="rp-row">${[d.me.act ? 'act' : null, d.me.sa ? 'arch' : null, d.me.sa ? 'set' : null].filter(Boolean).map((k) => `<button class="chip${m === k ? ' on' : ''}" data-more="${k}">${esc(L(k))}</button>`).join('')}</div>`;
+    if (m === 'arch') return sub + archHtml();
+    if (m === 'set') { const lv = ['Super Admin', 'Admin', 'Manager', 'Employee', 'Viewer'], lists = {};
+      (a.lists || []).forEach((x) => { (lists[x.list] = lists[x.list] || []).push(x); });
+      return sub + `<div class="muted">${esc(L('g'))}</div>
+        <section class="card"><h3>${esc(L('set'))}</h3>${(a.settings || []).map((x) => `<div class="line"><span class="label">${esc(x.k)}</span> ${esc(String(x.v == null ? '—' : x.v).slice(0, 160))}</div>`).join('')}</section>
+        <section class="card"><h3>${esc(L('lists'))}</h3>${Object.keys(lists).map((k) => `<div><span class="label">${esc(k)}</span><div class="rp-row">${lists[k].map((x) => statusChip(x.v, x.on ? 'green' : '')).join('')}</div></div>`).join('')}</section>
+        <section class="card"><h3>${esc(L('powers'))}</h3><div style="overflow-x:auto"><table><tr><th></th>${lv.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
+          ${(a.powers || []).filter((x) => x.p !== 'WORK').map((x) => `<tr><td>${esc(x.p.replace(/_/g, ' '))}</td>${lv.map((l) => `<td>${/^y/i.test((x.by || {})[l] || '') ? '✓' : '·'}</td>`).join('')}</tr>`).join('')}</table></div></section>
+        <section class="card"><h3>${esc(L('people'))}</h3>${(a.people || []).map((x) => `<div class="line"><b>${esc(x.u)}</b> · ${esc(x.l)}</div>`).join('')}</section>`; }
+    return sub + `<input id="actq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.actq || '')}">
+      ${(S.act || []).map((x) => listCard({ title: `<b>${esc(x.what || '')}</b>`, status: x.test ? statusChip(L('test'), 'amber') : '',
+        sub: dots(esc(x.who || ''), esc(x.detail || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`; };
+  const loadMore = async () => { const m = S.more || (D().me.act ? 'act' : 'arch'); S.more = m;
+    try { if (m === 'arch') return loadArch(); if (m === 'set') S.adm = await rpc('ruh_photo_admin', {}); else S.act = await rpc('ruh_photo_activity', { p_q: S.actq || '' }); }
+    catch (e) { toast(String(e.message || e), true); } if (S.tab === 'more' && !S.w) draw(); };
   const archHtml = () => { const a = S.arch || {};
     return `<input id="aq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(a.q || '')}">
       ${(a.rows || []).map((x) => listCard({ title: `${img(x)} <b>${esc(x.d)}</b>`, status: statusChip(x.why || L('arch'), ''),
@@ -109,20 +135,22 @@ export function openPhotos(root, goHome, me) {
       ${(a.pairs || []).length ? `<section class="card"><h3>${esc(L('pairs'))}</h3>${a.pairs.map((x) => `<div class="rp-row"><img src="${esc(x.ua)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px"> <b>${esc(x.a)}</b> = <img src="${esc(x.ub)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:8px"> <b>${esc(x.b)}</b></div>`).join('')}</section>` : ''}`; };
   const loadArch = async () => { const q = (S.arch && S.arch.q) || '';
     try { const [rows, pairs] = await Promise.all([rpc('ruh_photo_archived', { p_q: q }), S.arch && S.arch.pairs ? S.arch.pairs : rpc('ruh_photo_pairs', {})]);
-      S.arch = { q, rows, pairs }; } catch (e) { toast(String(e.message || e), true); } if (S.tab === 'arch' && !S.w) draw(); };
+      S.arch = { q, rows, pairs }; } catch (e) { toast(String(e.message || e), true); } if (S.tab === 'more' && !S.w) draw(); };
   const draw = () => {
     const d = D();
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pho' }) +
       navHtml([{ key: 'todo', name: L('todo'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
         d.me.admin || d.requests.length ? { key: 'req', name: L('req'), ic: 'check', n: d.requests.filter((r) => r.can).length } : null,
-        d.me.ai ? { key: 'ai', name: L('ai'), ic: 'camera' } : null, d.me.sa ? { key: 'arch', name: L('arch'), ic: 'archive' } : null].filter(Boolean), S.tab) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : S.w ? wizHtml() : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : S.tab === 'arch' ? archHtml() : todoHtml()}</main>`;
+        d.me.ai ? { key: 'ai', name: L('ai'), ic: 'camera' } : null, d.me.sa || d.me.act ? { key: 'more', name: L('more'), ic: 'list' } : null].filter(Boolean), S.tab) +
+      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : S.w ? (S.w.isEdit ? editHtml() : wizHtml()) : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : S.tab === 'more' ? moreHtml() : todoHtml()}</main>`;
     setTitle('Photo Upload', S.w ? 'Upload' : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     const after = async (r) => { if (r && r.ok) { toast(r.msg || L('save')); await load(); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#pho', () => goHome());
-    on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.w = null; S.q = ''; draw(); if (S.tab === 'arch') loadArch(); });
+    on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.w = null; S.q = ''; draw(); if (S.tab === 'more') loadMore(); });
+    on('[data-more]', (b) => { S.more = b.dataset.more; draw(); loadMore(); });
+    const actq = root.querySelector('#actq'); if (actq) actq.onchange = () => { S.actq = actq.value.trim(); loadMore(); };
     on('[data-who]', (b) => { S.who = b.dataset.who; draw(); });
     on('[data-new]', () => { S.w = {}; draw(); });
     on('[data-snap]', (b) => { S.w = { kind: 'Finish Goods', d: b.dataset.snap }; draw(); });
@@ -153,14 +181,22 @@ export function openPhotos(root, goHome, me) {
       let src = ''; try { const blob = await (await fetch(f.src, { mode: 'cors' })).blob(); src = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(blob); }); } catch { src = ''; }
       if (!src) { toast(L('noEdit'), true); return; }
       const cut = await cropPhoto(src); if (!cut) return; const th = await thumbAndHash(cut);
-      const r = await save('ruh_photo_save', { p: { kind: x.kind, design: x.d, colour: x.c || '', stage: x.stage || '', photo: await stampDesign(cut, x.d, x.c), thumb: th.thumb, hash: th.hash, force: true, edit: x.test ? x.id : '' } }, b);
-      await after(r); draw(); });
+      S.w = { isEdit: true, from: x, kind: x.kind, d: x.d, c: x.c || '', stage: x.stage || '', raw: cut, thumb: th.thumb, hash: th.hash, photo: await stampDesign(cut, x.d, x.c) }; draw(); });
+    const restamp = async () => { S.w.photo = await stampDesign(S.w.raw, S.w.d, S.w.kind === 'Finish Goods' ? S.w.c : ''); S.w.same = ''; draw(); };
+    on('[data-ek]', (b) => { S.w.kind = b.dataset.ek; if (S.w.kind !== 'Finish Goods') S.w.c = ''; restamp(); });
+    on('[data-ec]', (b) => { S.w.c = b.dataset.ec; restamp(); });
+    const ed = root.querySelector('#ed'); if (ed) ed.onchange = () => { const v = ed.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); if (v) { S.w.d = v; S.w.c = ''; restamp(); } };
+    on('[data-esave]', async (b) => { const w = S.w, x = w.from;
+      const r = await save('ruh_photo_save', { p: { kind: w.kind, design: w.d, colour: w.kind === 'Finish Goods' ? w.c : '', stage: w.stage, photo: w.photo, thumb: w.thumb, hash: w.hash,
+        force: !!w.same || w.d === x.d, edit: x.test ? x.id : '', edit_real: x.test ? '' : x.id } }, b);
+      if (r && r.same && !w.same) { w.same = r.same; draw(); return; }
+      if (await after(r)) { S.w = null; draw(); } });
     on('[data-up]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.up, do: 'up' } }, b)); draw(); });
     on('[data-rm]', async (b) => { if (await sure()) { await after(await save('ruh_photo_save', { p: { remove: b.dataset.rm } }, b)); draw(); } });
     on('[data-aik]', (b) => { S.ai.kind = b.dataset.aik; S.ai.photo = ''; draw(); });
     const aid = root.querySelector('#aid'); if (aid) aid.onchange = () => { S.ai.d = aid.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); S.ai.c = ''; draw(); };
     on('[data-aic]', (b) => { S.ai.c = b.dataset.aic; draw(); });
-    on('[data-aicopy]', async () => { try { await navigator.clipboard.writeText(PROMPT[S.ai.kind](S.ai.d, S.ai.c)); toast(L('copied')); } catch { toast(PROMPT[S.ai.kind](S.ai.d, S.ai.c)); } });
+    on('[data-aicopy]', async () => { try { await navigator.clipboard.writeText(live(S.ai.kind, S.ai.d, S.ai.c)); toast(L('copied')); } catch { toast(live(S.ai.kind, S.ai.d, S.ai.c)); } });
     on('[data-aiup]', async () => { const raw = await pickPhoto(false); if (!raw) return; const cut = await cropPhoto(raw); if (!cut) return;
       const th = await thumbAndHash(cut); S.ai.photo = await stampDesign(cut, S.ai.d, S.ai.c); S.ai.thumb = th.thumb; S.ai.hash = th.hash; draw(); });
     on('[data-aisave]', async (b) => { const a = S.ai;

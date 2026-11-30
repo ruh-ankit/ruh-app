@@ -1,69 +1,142 @@
-// Vendor App — Ruh side on the server (rulebook "Rulebook – Vendor App", 30 Nov 2026 night). Vendors do not sign in yet.
-// Vendor list (PO suppliers join by themselves) and "Preview as vendor": that vendor's POs, receipts, ledger, insights only.
-// Never-made design numbers show "—". Read-only: setting mobiles, PINs and notices stay in Google during the parallel run.
+// Vendor App — Ruh side on the server (rulebook "Rulebook – Vendor App"; parity with Google live v2026-11-27 20:40).
+// Tabs: Vendors (PO suppliers join by themselves; Super Admin: settings + "Preview as vendor"), Uploads to check, Queries
+// (PO replies + detail changes the Super Admin approves), Samples, Notices, Ledger checks. Parallel run: every save is TEST,
+// vendors do not sign in, nothing is sent to any vendor. Mobile, PIN and on / off stay in the Google app until Ankit says so.
 import { rpc } from '../../shared/auth.js';
+import { save } from '../../shared/save.js';
 import { pick } from '../../shared/words.js';
-import { topBar, wireMenus, statusChip, listCard, dots, howTo } from '../../shared/clean.js';
+import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
 import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtDate, fmtNum, fmtMoney, fmtName, unitText } from '../../shared/format.js';
-import { printPaper } from '../../shared/ui.js';
-import { esc, LS } from '../../shared/core.js';
+import { liveData } from '../../shared/live.js';
+import { toast } from '../../shared/ui.js';
+import { fmtDate, fmtNum, fmtName } from '../../shared/format.js';
+import { esc } from '../../shared/core.js';
+import { SW, VW } from './words.js';
+import { vTabs, vendorBody, wireVendor, sheet } from './vview.js';
 
-const W = {
-  en: { title: 'Vendor App', vendors: 'Vendors', pos: 'My POs', rec: 'Receipts', led: 'Ledger', ins: 'Insights', back: 'Back', open: 'open lines',
-    pending: 'Pending', received: 'Received', late: 'Late', notIn: 'Not in app', off: 'Off', noMobile: 'No mobile', due: 'Due', bills: 'Bills to pay',
-    paid: 'Payments', pdf: 'Ledger PDF', ontime: 'On time', lines: 'Lines', ordered: 'Ordered', none: 'Nothing here', search: 'Search', preview: 'Preview as vendor',
-    h1: 'This is what the vendor will see. Vendors do not sign in yet.' },
-  hi: { title: 'वेंडर ऐप', vendors: 'वेंडर', pos: 'मेरे PO', rec: 'माल आया', led: 'खाता', ins: 'जानकारी', back: 'वापस', open: 'खुली लाइन',
-    pending: 'बाकी', received: 'आया', late: 'देर', notIn: 'ऐप में नहीं', off: 'बंद', noMobile: 'मोबाइल नहीं', due: 'तारीख', bills: 'देने के बिल',
-    paid: 'भुगतान', pdf: 'खाता PDF', ontime: 'समय पर', lines: 'लाइन', ordered: 'ऑर्डर', none: 'कुछ नहीं', search: 'खोजें', preview: 'वेंडर की तरह देखें',
-    h1: 'वेंडर यही देखेगा। वेंडर अभी साइन इन नहीं करते।' },
-  bn: { title: 'ভেন্ডর অ্যাপ', vendors: 'ভেন্ডর', pos: 'আমার PO', rec: 'মাল এসেছে', led: 'খাতা', ins: 'তথ্য', back: 'ফিরে যান', open: 'খোলা লাইন',
-    pending: 'বাকি', received: 'এসেছে', late: 'দেরি', notIn: 'অ্যাপে নেই', off: 'বন্ধ', noMobile: 'মোবাইল নেই', due: 'তারিখ', bills: 'দেওয়ার বিল',
-    paid: 'পেমেন্ট', pdf: 'খাতা PDF', ontime: 'সময়ে', lines: 'লাইন', ordered: 'অর্ডার', none: 'কিছু নেই', search: 'খুঁজুন', preview: 'ভেন্ডরের মতো দেখুন',
-    h1: 'ভেন্ডর এটাই দেখবে। ভেন্ডর এখনও সাইন ইন করে না।' },
-};
-const L = pick(W);
+const A = pick(SW), L = pick(VW);
+const TABS = () => [{ key: 'vendors', name: A('vendors'), ic: 'users' }, { key: 'uploads', name: A('uploads'), ic: 'file' }, { key: 'queries', name: A('queries'), ic: 'inbox' },
+  { key: 'samples', name: A('samples'), ic: 'box' }, { key: 'notices', name: A('notices'), ic: 'bell' }, { key: 'checks', name: A('checks'), ic: 'check' }];
+const none = () => `<div class="card muted">${esc(A('none'))}</div>`;
+const answer = (r, okMsg) => { if (r && r.ok) { toast(okMsg || r.msg || '✓'); return true; } toast((r && r.msg) || '?', true); return false; };
 
 export function openVendor(root, goHome, me) {
-  const S = { list: LS.json('ruh.vendors'), v: null, key: '', tab: 'pos', q: '' };
-  const listHtml = () => {
-    const k = S.q.trim().toLowerCase();
-    return `<input id="vq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${(S.list || []).filter((v) => !k || v.n.toLowerCase().includes(k)).map((v) => listCard({
-      title: `<button class="lc-t" data-v="${esc(v.k)}">${esc(fmtName(v.n))}</button>`,
-      status: (!v.in_app ? statusChip(L('notIn')) : !v.active ? statusChip(L('off'), 'red') : '') + (v.in_app && !v.mobile ? statusChip(L('noMobile'), 'amber') : ''),
-      sub: dots(`${fmtNum(v.open)} ${esc(L('open'))}`, v.pending ? `${esc(L('pending'))} ${fmtNum(v.pending)}` : ''),
-      main: `<button data-v="${esc(v.k)}">${esc(L('preview'))}</button>` })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}${howTo(esc(L('h1')))}`;
+  const S = { d: null, tab: 'vendors', q: '', prev: null, ptab: 'pend', live: true };
+  const sa = () => !!(S.d && S.d.me.sa), rank = () => (S.d ? S.d.me.rank : 0);
+  const busy = () => !!document.querySelector('.rh-sheet') || !!document.body.dataset.saving;
+  let feed = null;
+  const reload = async () => { if (feed) await feed.now(); if (S.prev) await openPreview(S.prev.me.key, true); else draw(); };
+  const staff = (p, btn, msg) => save('ruh_vendor_staff', { p }, btn).then((r) => { const ok = answer(r, msg); if (ok) reload(); return ok; }).catch(() => { toast('?', true); return false; });
+
+  async function openPreview(k, keepTab) {
+    try { const d = await rpc('ruh_vendor_view', { p_key: k }); if (d && d.ok === false) return answer(d);
+      S.prev = d; if (!keepTab) S.ptab = 'pend'; draw(); } catch { toast('?', true); }
+  }
+  const vendorsHtml = () => {
+    const k = S.q.trim().toLowerCase(), list = (S.d.vendors || []).filter((v) => !k || v.n.toLowerCase().includes(k));
+    return `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">${howTo(esc(A('h_list')))}`
+      + (list.length ? list.map((v) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(v.n))}</b></span>`,
+        status: (v.test ? statusChip(A('test'), 'amber') : '') + (!v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''))
+          + (v.toCheck ? statusChip(`⇪ ${v.toCheck}`, 'amber') : '') + (v.changes ? statusChip(`✎ ${v.changes}`, 'amber') : ''),
+        main: sa() ? `<button class="btn-main" data-pv="${esc(v.k)}">${esc(A('preview'))}</button>` : '',
+        menu: sa() ? menu('v:' + v.k, [{ label: A('settings'), attr: `data-set="${esc(v.k)}"` }]) : '',
+        sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending ? `${esc(A('pending'))} ${fmtNum(v.pending)}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '',
+          `${esc(A('credit'))} ${fmtNum(v.credit)}`) })).join('') : none());
   };
-  const vHtml = () => {
-    const v = S.v; if (!v) return '<div class="card muted">…</div>';
-    const body = S.tab === 'rec' ? v.receipts.map((r) => listCard({ title: `<b>${esc(r.po)}</b> · ${esc(dots(r.design, r.colour))}`, status: statusChip(r.type || '', /reject|short|cancel/i.test(r.type || '') ? 'red' : 'green'),
-        sub: dots(esc(fmtDate(r.date)), fmtNum(r.qty), esc(r.issue || ''), esc(r.challan || '')), extra: r.note ? `<div class="lc-2 muted">${esc(r.note)}</div>` : '' })).join('')
-      : S.tab === 'led' ? `<button class="btn-main" data-pdf>${esc(L('pdf'))}</button><section class="card"><h3>${esc(L('bills'))}</h3>${v.ledger.bills.map((b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill))} · ${fmtMoney(b.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
-        <section class="card"><h3>${esc(L('paid'))}</h3>${v.ledger.paid.map((p) => `<div class="ag-todo">${esc(dots(fmtDate(p.date), p.type))} · ${fmtMoney(p.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`
-      : S.tab === 'ins' ? `<div class="stats"><div class="stat"><span>${esc(L('lines'))}</span><b>${fmtNum(v.insights.lines)}</b></div><div class="stat"><span>${esc(L('ordered'))}</span><b>${fmtNum(v.insights.ordered)}</b></div>
-        <div class="stat"><span>${esc(L('received'))}</span><b>${fmtNum(v.insights.received)}</b></div><div class="stat"><span>${esc(L('ontime'))}</span><b>${fmtNum(v.insights.ontime)}%</b></div></div>`
-      : v.pos.map((p) => listCard({ title: `<b>${esc(p.po)}</b> · ${esc(dots(p.design, p.colour, p.item))}`, status: p.late ? statusChip(L('late'), 'red') : '',
-        sub: dots(esc(fmtDate(p.date)), `${fmtNum(p.qty)} ${esc(unitText(p.uom))}`, `${esc(L('received'))} ${fmtNum(p.received)}`, p.pending > 0 ? `<b>${esc(L('pending'))} ${fmtNum(p.pending)}</b>` : '', p.due ? `${esc(L('due'))} ${esc(fmtDate(p.due))}` : '') })).join('');
-    return `<button data-back>← ${esc(L('back'))}</button><h3>${esc(fmtName(v.name || ''))}</h3>${body || `<div class="card muted">${esc(L('none'))}</div>`}`;
+  const B = {
+    vendors: vendorsHtml,
+    uploads: () => (S.d.uploads.length ? S.d.uploads.map((u) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(u.v || ''))}</b> · ${esc(dots(u.kind, u.po ? 'PO ' + u.po : u.for))}</span>`,
+      status: u.status === 'Checked' ? statusChip(`✓ ${u.by || ''}`, 'green') : '',
+      main: u.status !== 'Checked' && rank() >= 2 ? `<button class="btn-main" data-chk="${esc(u.id)}">${esc(A('checked'))}</button>` : '',
+      menu: menu('u:' + u.id, [{ label: A('viewFile'), attr: `data-file="${esc(u.id)}"` }]),
+      sub: dots(esc(fmtDate(u.at)), esc(u.name || ''), esc(dots(u.courier, u.docket)), u.parcel ? `${esc(A('parcel'))} ${esc(u.parcel)}` : '') })).join('') : none()),
+    queries: () => `<h3>${esc(A('changes'))}</h3>` + (S.d.changes.length ? S.d.changes.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.field)}</span>`,
+        main: sa() ? `<button class="btn-main" data-dec="${esc(c.id)}" data-yes="1">${esc(A('approve'))}</button>` : '',
+        menu: sa() ? menu('c:' + c.id, [{ label: A('reject'), attr: `data-dec="${esc(c.id)}" data-yes="0"`, bad: true }]) : '',
+        sub: `${esc(c.old || '—')} → <b>${esc(c.val || '')}</b>` })).join('') : none())
+      + `<h3>${esc(A('replies'))}</h3>` + (S.d.replies.length ? S.d.replies.map((r) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(r.v || ''))}</b> · PO ${esc(r.po)}</span>`,
+        status: statusChip(r.reply === 'Query' ? (r.status === 'Open' ? L('query') : L('sorted')) : L('accepted'), r.reply === 'Query' && r.status === 'Open' ? 'amber' : 'green'),
+        main: r.reply === 'Query' && r.status === 'Open' && rank() >= 3 ? `<button class="btn-main" data-ans="${esc(r.id)}">${esc(A('answer'))}</button>` : '',
+        sub: dots(esc(fmtDate(r.at)), esc(r.note || '')), extra: r.answer ? `<div class="lc-2">Ruh: ${esc(r.answer)}</div>` : '' })).join('') : none()),
+    samples: () => (rank() >= 2 ? `<button class="btn-main" data-sam="">${esc(A('news'))}</button>` : '') + (S.d.samples.length ? S.d.samples.map((s) => listCard({
+      title: `<span class="lc-t"><b>${esc(fmtName(s.v || ''))}</b> · ${esc(dots(s.d, s.what))}</span>`, status: statusChip(s.status, { Approved: 'green', Rejected: 'red' }[s.status] || ''),
+      main: rank() >= 2 ? `<button data-sam="${esc(s.id)}">✎</button>` : '', sub: dots(esc(fmtDate(s.sent)), esc(fmtDate(s.recd)), esc(s.docket || '')) })).join('') : none()),
+    notices: () => (sa() ? `<button class="btn-main" data-ntc="">${esc(A('newn'))}</button>` : '') + (S.d.notices.length ? S.d.notices.map((n) => listCard({
+      title: `<span class="lc-t"><b>${esc(n.title)}</b></span>`, status: statusChip(n.active ? A('on') : A('off'), n.active ? 'green' : ''),
+      main: sa() ? `<button data-ntc="${esc(n.id)}">✎</button>` : '', sub: dots(esc(n.for), n.from ? esc(fmtDate(n.from)) : '', n.to ? esc(fmtDate(n.to)) : ''),
+      extra: `<div class="lc-2">${esc(n.text)}</div>` })).join('') : none()),
+    checks: () => (S.d.checks.length ? S.d.checks.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.q)}</span>`,
+      status: statusChip(c.reply === 'OK' ? L('lok') : L('lnot'), c.reply === 'OK' ? 'green' : 'red'), sub: dots(esc(fmtDate(c.at)), esc(c.note || '')) })).join('') : none()),
   };
-  const draw = () => {
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'vnh' }) +
-      (S.key ? navHtml([{ key: 'pos', name: L('pos'), ic: 'list' }, { key: 'rec', name: L('rec'), ic: 'receive' }, { key: 'led', name: L('led'), ic: 'rupee' }, { key: 'ins', name: L('ins'), ic: 'chart' }], S.tab) : '') +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${S.key ? vHtml() : !S.list ? '<div class="card muted">…</div>' : listHtml()}</main>`;
-    setTitle('Vendor App', S.key ? S.tab : 'Vendors');
+
+  function draw() {
+    const P = S.prev;
+    root.innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live })
+      + navHtml(P ? vTabs() : TABS(), P ? S.ptab : S.tab)
+      + `<main class="rh-enter" style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">`
+      + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button></div>${vendorBody(P, S.ptab, sa(), rank() >= 2)}`
+        : !S.d ? '<div class="card muted">…</div>' : `${howTo(esc(A('h_side')))}${B[S.tab]()}`) + '</main>';
+    setTitle('Vendor App', P ? `${P.me.name} - ${S.ptab}` : S.tab);
     wireMenus(root, draw);
-    const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
-    on('#vnh', () => goHome());
-    on('[data-v]', async (b) => { S.key = b.dataset.v; S.v = null; S.tab = 'pos'; draw(); try { S.v = await rpc('ruh_vendor_view', { p_key: S.key }); } catch { } draw(); });
-    on('[data-back]', () => { S.key = ''; S.v = null; draw(); });
-    on('[data-tab]', (b) => { S.tab = b.dataset.tab; draw(); });
-    on('[data-pdf]', () => printPaper(`${L('led')} · ${fmtName(S.v.name || '')}`, `<table class="ag-led"><tbody>${S.v.ledger.bills.map((b) =>
-      `<tr><td>${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td class="n">${fmtMoney(b.amount)}</td></tr>`).join('')}</tbody></table>`));
-    const vq = root.querySelector('#vq');
-    if (vq) vq.oninput = () => { S.q = vq.value; draw(); const n = root.querySelector('#vq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
-  };
+    const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }; });
+    on('#vnh', () => { if (feed) feed.stop(); goHome(); });
+    on('[data-tab]', (b) => { if (S.prev) S.ptab = b.dataset.tab; else S.tab = b.dataset.tab; draw(); window.scrollTo(0, 0); });
+    on('[data-back]', () => { S.prev = null; draw(); });
+    on('[data-pv]', (b) => openPreview(b.dataset.pv));
+    on('[data-set]', (b) => setSheet(b.dataset.set));
+    on('[data-chk]', (b) => staff({ do: 'check', id: b.dataset.chk }, b));
+    on('[data-file]', (b) => openFile(b.dataset.file));
+    on('[data-dec]', (b) => staff({ do: 'decide', id: b.dataset.dec, yes: b.dataset.yes === '1' }, b));
+    on('[data-ans]', (b) => { const s = sheet(A('answer'), '<textarea data-t></textarea>', A('save'));
+      s.querySelector('[data-ok]').onclick = async (e) => { if (await staff({ do: 'answer', id: b.dataset.ans, answer: s.querySelector('[data-t]').value }, e.currentTarget)) s.remove(); }; });
+    on('[data-sam]', (b) => sampleSheet(b.dataset.sam));
+    on('[data-ntc]', (b) => noticeSheet(b.dataset.ntc));
+    const q = root.querySelector('[data-q]');
+    if (q) q.oninput = () => { S.q = q.value; draw(); const n = root.querySelector('[data-q]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+    if (P) wireVendor(root, P, {
+      act: (p, btn) => save('ruh_vendor_act', { p: { ...p, key: P.me.key } }, btn).then((r) => { const ok = answer(r, L('saved')); if (ok) reload(); return ok; }).catch(() => { toast('?', true); return false; }),
+      note: (entry) => { const s = sheet(A('note'), '<textarea data-t></textarea>', A('save'));
+        s.querySelector('[data-ok]').onclick = async (e) => { if (await staff({ do: 'note', key: P.me.key, entry, note: s.querySelector('[data-t]').value }, e.currentTarget)) s.remove(); }; },
+      say: (m) => toast(m, true),
+    }, draw);
+  }
+  async function openFile(id) {
+    try { const f = await rpc('ruh_vendor_file', { p_id: id }); if (!f || !f.data) return toast(A('none'), true);
+      const a = document.createElement('a'); a.href = f.data; a.download = f.name || 'file'; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); } catch { toast('?', true); }
+  }
+  function setSheet(k) {
+    const v = S.d.vendors.find((x) => x.k === k); if (!v) return;
+    const s = sheet(fmtName(v.n), `<label class="label">${esc(A('ledger'))}</label><input data-l value="${esc(v.ledger || '')}">
+      <label class="label">${esc(A('credit'))}</label><input data-c inputmode="numeric" value="${esc(v.credit ?? 30)}">
+      <label class="lc-1"><input type="checkbox" data-t${v.test ? ' checked' : ''}> ${esc(A('test'))}</label>`, A('save'));
+    s.querySelector('[data-ok]').onclick = async (e) => { if (await staff({ do: 'vset', key: k, ledger: s.querySelector('[data-l]').value, credit: s.querySelector('[data-c]').value,
+      test: s.querySelector('[data-t]').checked }, e.currentTarget)) s.remove(); };
+  }
+  function sampleSheet(id) {
+    const x = (id && S.d.samples.find((s) => s.id === id)) || {};
+    const s = sheet(A('samples'), `<select data-v>${S.d.vendors.map((v) => `<option value="${esc(v.k)}"${x.k === v.k ? ' selected' : ''}>${esc(fmtName(v.n))}</option>`).join('')}</select>
+      <input data-d value="${esc(x.d || '')}" placeholder="${esc(L('design'))}"><input data-w value="${esc(x.what || '')}" placeholder="${esc(A('what'))}">
+      <div class="row2"><label class="label">${esc(A('sent'))}<input type="date" data-s value="${esc(x.sent || '')}"></label><label class="label">${esc(A('recd'))}<input type="date" data-r value="${esc(x.recd || '')}"></label></div>
+      <select data-st>${['Sent', 'Received', 'Approved', 'Rejected'].map((o) => `<option value="${o}"${x.status === o ? ' selected' : ''}>${esc(L(o.toLowerCase()))}</option>`).join('')}</select>
+      <input data-k value="${esc(x.docket || '')}" placeholder="${esc(A('docket'))}"><textarea data-n placeholder="${esc(A('note'))}">${esc(x.note || '')}</textarea>`, A('save'));
+    s.querySelector('[data-ok]').onclick = async (e) => { const g = (a) => s.querySelector(`[data-${a}]`).value;
+      if (await staff({ do: 'sample', id: id || '', key: g('v'), d: g('d'), what: g('w'), sent: g('s'), recd: g('r'), status: g('st'), docket: g('k'), note: g('n') }, e.currentTarget)) s.remove(); };
+  }
+  function noticeSheet(id) {
+    const n = (id && S.d.notices.find((x) => x.id === id)) || { active: true, for: 'All' };
+    const s = sheet(A('notices'), `<input data-t value="${esc(n.title || '')}" placeholder="${esc(A('title'))}"><textarea data-x placeholder="English">${esc(n.text || '')}</textarea>
+      <textarea data-hi placeholder="हिंदी">${esc(n.hi || '')}</textarea><textarea data-bn placeholder="বাংলা">${esc(n.bn || '')}</textarea><textarea data-gu placeholder="ગુજરાતી">${esc(n.gu || '')}</textarea>
+      <input data-f value="${esc(n.for || 'All')}" placeholder="${esc(A('forw'))}">
+      <div class="row2"><input type="date" data-a value="${esc(n.from || '')}"><input type="date" data-b value="${esc(n.to || '')}"></div>
+      <label class="lc-1"><input type="checkbox" data-on${n.active ? ' checked' : ''}> ${esc(A('active'))}</label>`, A('save'));
+    s.querySelector('[data-ok]').onclick = async (e) => { const g = (a) => s.querySelector(`[data-${a}]`).value;
+      // "For": vendor names are turned into their keys here (same rule as the server: letters and digits only)
+      const forw = /^\s*all\s*$/i.test(g('f')) || !g('f').trim() ? 'All' : g('f').split(',').map((x) => x.toLowerCase().replace(/[^a-z0-9]/g, '')).filter(Boolean).join(',');
+      if (await staff({ do: 'notice', id: id || '', title: g('t'), text: g('x'), hi: g('hi'), bn: g('bn'), gu: g('gu'), for: forw, from: g('a'), to: g('b'), active: s.querySelector('[data-on]').checked }, e.currentTarget)) s.remove(); };
+  }
   draw();
-  rpc('ruh_vendor_list').then((l) => { S.list = l; LS.put('ruh.vendors', l); if (!S.key) draw(); }).catch(() => {});
+  // saved copy first, then only what changed (every 20 s; never while a form is open)
+  feed = liveData({ key: 'ruh.vendor.home', load: () => rpc('ruh_vendor_home'), version: () => rpc('ruh_vendor_ver'), verOf: (d) => d && d.ver, busy,
+    onData: (d) => { S.d = d; if (!busy()) draw(); }, onLive: (ok) => { S.live = ok; } });
 }
