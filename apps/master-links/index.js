@@ -9,14 +9,14 @@ import { pick, lang, t as w } from '../../shared/words.js';
 import { topBar, wireMenus, menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
 import { card, grid, rows, icon, navHtml, wireDash } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtName, fmtDate, fmtTime } from '../../shared/format.js';
+import { fmtName, fmtDate, fmtTime, fmtNum } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
 import { liveData } from '../../shared/live.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
 import { peopleView, wirePeople, peopleBusy } from './people.js';
-import { ML_CSS, skel, empty, seg, filterBox } from './look.js';
+import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
 import { adminView, wireAdmin, adminBusy } from './admin.js';
 
 const W = {
@@ -121,7 +121,7 @@ export const appName = (x) => APPN[String(x || '').trim().toLowerCase()] || fmtN
 /** a person's name as typed, but an all-small name gets its first letter big ("anit" → "Anit") */
 export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) && !/[A-Z]/.test(v) ? v.charAt(0).toUpperCase() + v.slice(1) : v; };
 /** first line of a request: app · what · record (job card / PO no.) — never a bare dot */
-const head = (a) => `<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.what || '', a.ref || '').replace(/^/, a.what || a.ref ? ' · ' : ''))}</span>`;
+const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.what || '', a.ref || '').replace(/^/, a.what || a.ref ? ' · ' : ''))}</span>`;
 const change = (a) => (a.field ? `${a.field}: ${a.old ?? '—'} → ${a.new ?? '—'}` : '');
 
 function homeView(d) {
@@ -141,7 +141,7 @@ function homeView(d) {
 }
 function appCard(d, a, list) {
   const pr = d.prefs || {}, pin = (pr.pins || []).includes(a.name), hid = (pr.hidden || []).includes(a.name);
-  return listCard({ title: `<span class="lc-t">${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b></span>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(a.what || ''),
+  return listCard({ title: `${typeIc(a.type)}<span class="lc-t">${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b></span>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(dots(a.what || '', a.opens ? (lang() === 'en' ? `opened ${fmtNum(a.opens)}×` : `${fmtNum(a.opens)} ${lw('opens')}`) : '')),
     main: openBtn(a.url, a.name),
     menu: menu('ml:' + a.name, [{ label: L(pin ? 'unpin' : 'pin'), attr: `data-pf="pin" data-n="${esc(a.name)}"` },
       { label: L(hid ? 'show' : 'hide'), attr: `data-pf="hide" data-n="${esc(a.name)}"` },
@@ -192,7 +192,7 @@ function apprView(d) {
   if (S.rej) return rejectView(d);
   if (S.all) return allView(d);
   const sup = d.me.super;
-  const subs = [['wait', L('wait'), openWaiting(d).length], ['mine', L('mine'), d.mine.length], sup ? ['info', L('Info'), (d.info || []).filter((a) => !a.seen && !td(a)).length] : null].filter(Boolean);
+  const subs = [['wait', L('wait')], ['mine', L('mine')], sup ? ['info', L('Info')] : null].filter(Boolean);
   const body = S.sub === 'wait' ? d.waiting.map((a) => waitCard(a, sup)).join('')
     : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
         status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${t.d === 'Undo' ? L('ownerUndo') : L('Seen')}`, t.d === 'Undo' ? 'amber' : 'green') : statusChip(L('news'), 'red'),
@@ -214,7 +214,7 @@ function bellView(d) {
     sub: esc(dots(fmtDate(a.dat || a.at), fmtTime(a.dat || a.at))) })).join('')}</div>${items.length ? '' : empty(L('none'))}`;
 }
 function trainView(d) {
-  return d.training.length ? `<div class="list">${d.training.map((t) => listCard({ title: `<b>${esc(trainName(t))}</b>`, main: openBtn(trainUrl(t)) })).join('')}</div>` : empty(L('none'));
+  return d.training.length ? `<div class="list">${d.training.map((t) => listCard({ title: `${ic('file')}<b>${esc(trainName(t))}</b>`, main: openBtn(trainUrl(t)) })).join('')}</div>` : empty(L('none'));
 }
 function helpView(d) {
   const chips = d && d.training.length ? seg('hsub', [['help', L('help')], ['train', L('train'), d.training.length]], S.hsub === 'train' ? 'train' : 'help') : '';
@@ -278,7 +278,12 @@ function draw() {
     { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean);
   const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
     people: () => peopleView(S.m, sup), setup: () => (sup ? adminView() : '') };
-  const body = !d ? skel(6) : (views[S.tab] || homeView)(d);
+  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup') }[S.tab] || L('home');
+  const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
+    : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], sup ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
+    : S.tab === 'people' && S.m ? [[S.m.people.length, L('people')], [(S.m.departments || []).length, lw('depts')]]
+    : S.tab === 'help' && S.m ? [[S.m.help.length, lw('q'), 0, 'help:help'], d.training.length ? [d.training.length, L('train'), 0, 'train'] : null] : [];
+  const body = !d ? skel(6) : (S.tab === 'home' || S.rej || S.all || S.newTab || (S.tab === 'people' && peopleBusy()) || (S.tab === 'setup' && adminBusy()) ? '' : top(ttl, nums, S.tab === 'help' ? '' : L('help'))) + (views[S.tab] || homeView)(d);
   const n = d ? bellItems(d).length : 0;
   root.innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     ${ML_CSS}<main class="ml">
@@ -317,6 +322,8 @@ function draw() {
   if (S.tab === 'people') wirePeople(root, sup, draw);
   if (S.tab === 'setup' && sup) wireAdmin(root, draw);
   if (S.tab === 'apps') wireApps();
+  const go = (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (tab === 'help') S.hsub = sub; else if (sub) S.sub = sub; draw(); };
+  root.querySelectorAll('.ml-strip [data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
   wireDash(root, (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (sub) S.sub = sub; draw(); });
   wireMenus(root, draw);
   const oh = root.querySelector('#oh'); if (oh) oh.onclick = () => { live && live.stop(); onHome && onHome(); };

@@ -5,7 +5,7 @@
 import { rpc } from '../../shared/auth.js';
 import { pick, lang, t as w } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
-import { skel, empty, seg } from './look.js';
+import { skel, empty, seg, ic, av } from './look.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
@@ -65,20 +65,20 @@ const itemText = (r) => (lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) |
 
 // ---------- read-only views (everyone) ----------
 function readPeople(m) {
-  return `${howTo(esc(L('changeIn')))}<div class="list">${m.people.map((p) => listCard({ title: `<b>${esc(fmtName(p.n))}</b>`,
+  return `${howTo(esc(L('changeIn')))}<div class="list">${m.people.map((p) => listCard({ title: `${av(fmtName(p.n))}<b>${esc(fmtName(p.n))}</b>`,
     status: (p.active ? '' : statusChip(L('off'), 'red')) + statusChip(p.level || ''),
     sub: esc(dots(p.dept || '', p.job || '', p.heads.length ? `${L('heads')}: ${p.heads.join(', ')}` : '')),
     extra: p.apps ? `<div class="lc-2 muted">${esc(Object.entries(p.apps).map(([a, l]) => `${a}: ${l}`).join(' · '))}</div>` : '' })).join('')}</div>${m.people.length ? '' : empty(L('none'))}`;
 }
 function teamView(m) {
   const by = {}; m.positions.forEach((x) => (by[x.dept || '—'] = by[x.dept || '—'] || []).push(x));
-  return Object.keys(by).sort().map((k) => `<section class="card"><h3>${esc(k)}</h3>${by[k].map((x) =>
+  return Object.keys(by).sort().map((k) => `<section class="card"><h3 class="ml-h3">${ic('users')}${esc(k)}</h3>${by[k].map((x) =>
     `<div class="ag-todo"><b>${esc(x.title)}</b> · ${esc(dots(x.person ? fmtName(x.person) : '—', x.level || '', x.reports_to ? `${L('reports')} ${x.reports_to}` : ''))}</div>`).join('')}</section>`).join('')
-    + `<section class="card"><h3>${L('dept')}</h3>${m.departments.map((d) => `<div class="ag-todo"><b>${esc(d.name)}</b>${d.apps ? ' · ' + esc(String(d.apps)) : ''}</div>`).join('')}</section>`;
+    + `<section class="card"><h3 class="ml-h3">${ic('home')}${L('dept')}</h3>${m.departments.map((d) => `<div class="ag-todo"><b>${esc(d.name)}</b>${d.apps ? ' · ' + esc(String(d.apps)) : ''}</div>`).join('')}</section>`;
 }
 function roleView(m) {
   const by = {}; m.role.forEach((r) => (by[r.kind || 'SOP'] = by[r.kind || 'SOP'] || []).push(r));
-  return Object.keys(by).map((k) => `<section class="card"><h3 class="keepcase">${esc(L(k) || k)}</h3>${by[k].map((r) =>
+  return Object.keys(by).map((k) => `<section class="card"><h3 class="keepcase ml-h3">${ic(/kpi/i.test(k) ? 'chart' : /check/i.test(k) ? 'check' : 'file')}${esc(L(k) || k)}</h3>${by[k].map((r) =>
     `<div class="ag-todo">${esc(itemText(r))}<div class="muted">${esc(dots(r.dept || '', r.staff_name || (r.staff ? fmtName(r.staff) : ''), r.when || '', r.target ? `${L('target')} ${r.target}` : ''))}</div></div>`).join('')}</section>`).join('')
     || empty(L('none'));
 }
@@ -87,7 +87,7 @@ function roleView(m) {
 function superList(d) {
   const list = peopleList(d.people, P.q, P.arch);
   return `<div class="ml-bar"><input id="pq" type="search" placeholder="${L('search')}" value="${esc(P.q)}"><button class="chip${P.arch ? ' on' : ''}" data-parch>${L('showArch')}</button>${howTo(esc(L('howPeople')))}<button class="btn-main" data-padd>+ ${L('add')}</button></div>
-    <div class="list" data-plist>${list.map((p) => listCard({ title: `<b>${esc(fmtName(p.n || p.u))}</b>`,
+    <div class="list" data-plist>${list.map((p) => listCard({ title: `${av(fmtName(p.n || p.u))}<b>${esc(fmtName(p.n || p.u))}</b>`,
       status: (p.isTest ? statusChip(L('test'), 'amber') : '') + (p.active ? '' : statusChip(L('off'), 'red')) + (p.archived ? statusChip(L('arch'), 'red') : '') + statusChip(p.level || ''),
       main: `<button class="btn-main" data-pedit="${esc(p.u)}">${L('edit')}</button>`,
       menu: menu('pp:' + p.u, [{ label: L('reset'), attr: `data-pact="reset" data-u="${esc(p.u)}"` }, { label: L('own'), attr: `data-pact="own" data-u="${esc(p.u)}"` },

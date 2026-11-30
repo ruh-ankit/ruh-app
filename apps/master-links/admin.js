@@ -4,7 +4,7 @@
 import { rpc } from '../../shared/auth.js';
 import { pick, lang } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
-import { skel, empty, seg, filterBox } from './look.js';
+import { skel, empty, seg, filterBox, ic, typeIc } from './look.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
@@ -58,13 +58,13 @@ const testChip = (r) => (r.test ? statusChip(L('test'), 'amber') : '');
 
 function sheetList(d) {
   const l = rowsOf(d, 'link').filter((r) => !r.archived);
-  return `<div class="ml-bar"><button class="btn-main" data-aadd="link">+ ${L('add')}</button></div><div class="list">${l.map((r) => listCard({ title: `<b>${esc(fmtName(r.name || ''))}</b>`,
+  return `<div class="ml-bar"><button class="btn-main" data-aadd="link">+ ${L('add')}</button></div><div class="list">${l.map((r) => listCard({ title: `${typeIc(r.type || 'App')}<b>${esc(fmtName(r.name || ''))}</b>`,
     status: testChip(r) + statusChip(r.type || 'App'), menu: rowMenu('link', r),
     sub: esc(dots(r.what || '', r.url ? r.url.replace(/^https:\/\//, '').slice(0, 40) + '…' : '')) })).join('')}</div>${l.length ? '' : empty(L('none'))}`;
 }
 function deptList(d) {
   const l = rowsOf(d, 'dept').filter((r) => !r.archived);
-  return `<div class="ml-bar"><button class="btn-main" data-aadd="dept">+ ${L('add')}</button></div><div class="list">${l.map((r) => listCard({ title: `<b>${esc(r.name || '')}</b>`,
+  return `<div class="ml-bar"><button class="btn-main" data-aadd="dept">+ ${L('add')}</button></div><div class="list">${l.map((r) => listCard({ title: `${ic('users')}<b>${esc(r.name || '')}</b>`,
     status: testChip(r) + (r.all_apps ? statusChip(L('allApps')) : '') + (r.all_links ? statusChip(L('allLinks')) : ''), menu: rowMenu('dept', r),
     sub: esc((r.apps || []).join(' · ')) })).join('')}</div>${l.length ? '' : empty(L('none'))}`;
 }
@@ -78,12 +78,12 @@ function kpiList(d) {
     <button class="chip${pub ? ' on' : ''}" data-apub="${pub ? 0 : 1}">${L('public')}: ${pub ? L('on') : L('off')}</button><button class="btn-main" data-aadd="role">+ ${L('add')}</button></div>
     ${pts ? `<p class="muted">${L('total')}: <b>${fmtNum(pts)}</b></p>` : ''}
     ${KINDS.map((k) => { const g = l.filter((r) => r.kind === k); return g.length ? `<section class="card"><h3 class="keepcase">${esc(kindName(k))}</h3><div class="list">${g.map((r) => listCard({
-      title: esc((lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item || ''), status: testChip(r) + (r.points ? statusChip(`${fmtNum(r.points)} ${L('points')}`) : ''),
+      title: ic(r.kind === 'kpi' ? 'chart' : r.kind === 'checklist' ? 'check' : 'file') + `<span class="lc-t">${esc((lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item || '')}</span>`, status: testChip(r) + (r.points ? statusChip(`${fmtNum(r.points)} ${L('points')}`) : ''),
       menu: rowMenu('role', r), sub: esc(dots(r.dept || '', r.staff ? fmtName(r.staff) : '', r.when || '', r.target ? `${L('target')} ${r.target}` : '')) })).join('')}</div></section>` : ''; }).join('')
     || empty(L('none'))}`;
 }
 function archList(d) {
-  const grp = (title, kind, list, name) => (list.length ? `<section class="card"><h3>${esc(title)}</h3><div class="list">${list.map((r) => listCard({ title: `<b>${esc(name(r))}</b>`,
+  const grp = (title, kind, list, name) => (list.length ? `<section class="card"><h3>${esc(title)}</h3><div class="list">${list.map((r) => listCard({ title: `${ic('archive')}<b>${esc(name(r))}</b>`,
     status: testChip(r), main: `<button class="btn-main" data-aarch="0" data-key="${esc(r.id || r.u)}" data-kind="${kind}">${L('restore')}</button>`,
     sub: esc(dots(r.at ? fmtDate(r.at) : '', r.by ? fmtName(r.by) : '')) })).join('')}</div></section>` : '');
   const out = grp(L('apps'), 'link', rowsOf(d, 'link').filter((r) => r.archived), (r) => fmtName(r.name || ''))

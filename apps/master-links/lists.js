@@ -4,7 +4,7 @@
 import { rpc } from '../../shared/auth.js';
 import { pick, t as w } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
-import { skel, empty, filterBox } from './look.js';
+import { skel, empty, filterBox, ic } from './look.js';
 import { save } from '../../shared/save.js';
 import { toast } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
@@ -63,7 +63,7 @@ function listScreen(d) {
       `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
     ${howTo(esc(L('howLists')))}</div>
     <div class="list" data-llist>${l.map((n) => { const s = state(n);
-      return listCard({ title: `<b>${esc(fmtName(n.v))}</b>`,
+      return listCard({ title: `${ic('list')}<b>${esc(fmtName(n.v))}</b>`,
         status: (s.t ? statusChip(`${L('test')} · ${L(s.t.a)}${s.t.to ? ' → ' + fmtName(s.t.to) : ''}`, 'amber') : (s.active ? '' : statusChip(L('inactive'), 'red'))),
         main: `<button class="btn-main" data-luse="${esc(n.k)}">${L('used')}</button>`,
         menu: menu('ll:' + n.kind + n.k, [{ label: L('edit'), attr: `data-lgo="rename" data-k="${esc(n.k)}"` }, { label: L('merge'), attr: `data-lgo="merge" data-k="${esc(n.k)}"` },
