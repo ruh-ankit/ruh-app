@@ -47,8 +47,12 @@ const MON = {
 };
 const mon = (m, en) => ((en ? MON.en : MON[lang()] || MON.en)[m - 1] || '');
 /** "30 Nov 2026"; en = true for papers that go out of Ruh (PO, GRN) */
-export const fmtDate = (v, en) => { const s = String(v || '').slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(s)) return v ? String(v) : ''; const [y, m, d] = s.split('-'); return `${+d} ${mon(+m, en)} ${y}`; };
-export const fmtDay = (v, en) => { const s = String(v || '').slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(s)) return ''; const [, m, d] = s.split('-'); return `${+d} ${mon(+m, en)}`; };
+// a plain date ("2026-12-01") stays as it is; a timestamp ("2026-11-30T18:56:00Z" / "+00") is turned into the INDIA day first (T4, 1 Dec:
+// orders made after midnight showed the UTC day)
+const istDay = (v) => { const t = String(v || ''); if (/^\d{4}-\d\d-\d\d$/.test(t) || !/^\d{4}-\d\d-\d\d[T ]\d/.test(t)) return t.slice(0, 10);
+  const d = new Date(t.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(+d) ? t.slice(0, 10) : new Date(d.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };
+export const fmtDate = (v, en) => { const s = istDay(v); if (!/^\d{4}-\d\d-\d\d$/.test(s)) return v ? String(v) : ''; const [y, m, d] = s.split('-'); return `${+d} ${mon(+m, en)} ${y}`; };
+export const fmtDay = (v, en) => { const s = istDay(v); if (!/^\d{4}-\d\d-\d\d$/.test(s)) return ''; const [, m, d] = s.split('-'); return `${+d} ${mon(+m, en)}`; };
 export const fmtMonth = (ym, en) => { const [y, m] = String(ym || '').split('-'); return m ? mon(+m, en) + (en === 'year' ? ' ' + y : '') : ''; };
 /** "12:20 pm" (India time) */
 export const fmtTime = (d) => { const t = new Date((d ? new Date(d) : new Date()).getTime() + 5.5 * 3600e3), h = t.getUTCHours(), mi = String(t.getUTCMinutes()).padStart(2, '0');
