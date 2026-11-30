@@ -9,7 +9,12 @@ export const safeName = (n) => String(n || 'file').normalize('NFKD').replace(/[^
 
 /** upload a File / Blob; returns { ok, path } or { ok:false, msg }. Never overwrites (x-upsert false): a clash adds a time stamp. */
 export async function putFile(bucket, path, file) {
-  const t = await token();
+  try { return await putFile0(bucket, path, file); }
+  catch (e) { try { console.error('[ruh] putFile', bucket, path, e); } catch { } return { ok: false, msg: 'Upload failed: ' + String((e && e.message) || e) }; }
+}
+async function putFile0(bucket, path, file) {
+  if (!file || !(file instanceof Blob)) throw new Error('no photo/file to upload');
+  const t = await token(); if (!t) throw new Error('not signed in');
   const go = (p) => fetch(`${SUPA_URL}/storage/v1/object/${bucket}/${enc(p)}`, { method: 'POST',
     headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + t, 'x-upsert': 'false', 'Content-Type': file.type || 'application/octet-stream' }, body: file });
   let r = await go(path);
@@ -20,6 +25,7 @@ export async function putFile(bucket, path, file) {
 
 /** a data: URL (from the camera / crop) to a Blob */
 export function dataUrlBlob(u) {
+  if (!/^data:[^,]+,/.test(String(u || ''))) return null;   // not a data: URL -> putFile says 'no photo/file to upload'
   const [h, b] = String(u).split(','); const type = (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
   const s = atob(b); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
   return new Blob([a], { type });
