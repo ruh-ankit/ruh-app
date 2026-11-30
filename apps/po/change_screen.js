@@ -14,17 +14,17 @@ const W = {
     colour: 'Colour', item: 'Item', save: 'Save', saveReq: 'Send for approval', saving: 'Saving…', nothing: 'Nothing changed yet', pend: 'pending',
     all: 'Cancel all pending', some: 'Cancel some', howMany: 'How many to cancel?', who: 'Who stopped it?', whoL: ['Supplier', 'Ruh'], why: 'Why?',
     reasons: ['Supplier stopped supply', 'Not needed any more', 'Wrong order', 'Rate dispute', 'Other'], note: 'Note (optional)', date: 'Date',
-    err: 'Could not save. Please try again.', test: 'TEST — practice only. The live app is still the real one.', staffNote: 'The Super Admin will approve this change.' },
+    err: 'Could not save. Please try again.', test: 'TEST – practice only', staffNote: 'The Super Admin will approve this change.' },
   hi: { edit: 'PO बदलें', cancel: 'आइटम कैंसल', back: 'वापस', poDate: 'PO तारीख', exp: 'आने की तारीख', orderBy: 'किसके कहने पर', qty: 'मात्रा', rate: 'रेट', lot: 'लॉट पीस',
     colour: 'रंग', item: 'आइटम', save: 'सेव करें', saveReq: 'मंज़ूरी के लिए भेजें', saving: 'सेव हो रहा है…', nothing: 'अभी कुछ नहीं बदला', pend: 'बाकी',
     all: 'सारा बाकी कैंसल', some: 'कुछ कैंसल', howMany: 'कितना कैंसल?', who: 'किसने रोका?', whoL: ['सप्लायर', 'रूह'], why: 'क्यों?',
     reasons: ['सप्लायर ने माल देना बंद किया', 'अब ज़रूरत नहीं', 'गलत ऑर्डर', 'रेट का झगड़ा', 'और कुछ'], note: 'नोट (चाहें तो)', date: 'तारीख',
-    err: 'सेव नहीं हुआ। फिर कोशिश करें।', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।', staffNote: 'सुपर एडमिन इस बदलाव को मंज़ूर करेंगे।' },
+    err: 'सेव नहीं हुआ। फिर कोशिश करें।', test: 'टेस्ट – सिर्फ़ अभ्यास', staffNote: 'सुपर एडमिन इस बदलाव को मंज़ूर करेंगे।' },
   bn: { edit: 'PO বদলান', cancel: 'আইটেম বাতিল', back: 'ফিরে যান', poDate: 'PO তারিখ', exp: 'আসার তারিখ', orderBy: 'কার কথায়', qty: 'পরিমাণ', rate: 'রেট', lot: 'লট পিস',
     colour: 'রং', item: 'আইটেম', save: 'সেভ করুন', saveReq: 'অনুমোদনের জন্য পাঠান', saving: 'সেভ হচ্ছে…', nothing: 'এখনও কিছু বদলায়নি', pend: 'বাকি',
     all: 'সব বাকি বাতিল', some: 'কিছু বাতিল', howMany: 'কত বাতিল?', who: 'কে বন্ধ করল?', whoL: ['সাপ্লায়ার', 'রুহ'], why: 'কেন?',
     reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'আর দরকার নেই', 'ভুল অর্ডার', 'রেটের বিবাদ', 'অন্য কিছু'], note: 'নোট (ইচ্ছে হলে)', date: 'তারিখ',
-    err: 'সেভ হয়নি। আবার চেষ্টা করুন।', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।', staffNote: 'সুপার অ্যাডমিন এই বদল অনুমোদন করবেন।' },
+    err: 'সেভ হয়নি। আবার চেষ্টা করুন।', test: 'টেস্ট – শুধু অনুশীলন', staffNote: 'সুপার অ্যাডমিন এই বদল অনুমোদন করবেন।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

@@ -23,13 +23,13 @@ export const LANGS = [['en', 'English'], ['hi', 'हिंदी'], ['bn', 'ব�
 
 addWords({
   en: { home: 'Home', more: 'More', signOut: 'Sign out', language: 'Language', back: 'Back', search: 'Search', all: 'All', none: 'Nothing here.',
-    live: 'Live', offline: 'No connection — showing saved data', updated: 'Updated', test: 'TEST — practice only. Nothing here changes the real app.',
+    live: 'Live', offline: 'No connection — showing saved data', updated: 'Updated', test: 'TEST – practice only',
     loading: 'Loading…', print: 'Print / PDF', close: 'Close', sure: 'Sure?', yes: 'Yes', no: 'No', pcs: 'pcs', days: 'days', building: 'This screen is being built.' },
   hi: { home: 'होम', more: 'और', signOut: 'साइन आउट', language: 'भाषा', back: 'वापस', search: 'खोजें', all: 'सब', none: 'यहाँ कुछ नहीं।',
-    live: 'लाइव', offline: 'कनेक्शन नहीं — सेव डेटा दिख रहा है', updated: 'अपडेट', test: 'टेस्ट — सिर्फ़ अभ्यास। असली ऐप में कुछ नहीं बदलता।',
+    live: 'लाइव', offline: 'कनेक्शन नहीं — सेव डेटा दिख रहा है', updated: 'अपडेट', test: 'टेस्ट – सिर्फ़ अभ्यास',
     loading: 'लोड हो रहा है…', print: 'प्रिंट / PDF', close: 'बंद करें', sure: 'पक्का?', yes: 'हाँ', no: 'नहीं', pcs: 'पीस', days: 'दिन', building: 'यह स्क्रीन बन रही है।' },
   bn: { home: 'হোম', more: 'আরও', signOut: 'সাইন আউট', language: 'ভাষা', back: 'ফিরে যান', search: 'খুঁজুন', all: 'সব', none: 'এখানে কিছু নেই।',
-    live: 'লাইভ', offline: 'সংযোগ নেই — সেভ করা ডেটা দেখাচ্ছে', updated: 'আপডেট', test: 'টেস্ট — শুধু অনুশীলন। আসল অ্যাপে কিছু বদলায় না।',
+    live: 'লাইভ', offline: 'সংযোগ নেই — সেভ করা ডেটা দেখাচ্ছে', updated: 'আপডেট', test: 'টেস্ট – শুধু অনুশীলন',
     loading: 'লোড হচ্ছে…', print: 'প্রিন্ট / PDF', close: 'বন্ধ করুন', sure: 'নিশ্চিত?', yes: 'হ্যাঁ', no: 'না', pcs: 'পিস', days: 'দিন', building: 'এই স্ক্রিন তৈরি হচ্ছে।' },
 });
 

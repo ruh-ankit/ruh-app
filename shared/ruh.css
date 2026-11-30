@@ -275,3 +275,7 @@ main { max-width: 1080px; }
   .bar .chip { min-height: 30px; }
 }
 .rh-moved { display: block; position: sticky; top: 0; z-index: 9; background: var(--maroon); color: #fff; text-align: center; padding: 12px 16px; font-weight: 600; text-decoration: none; }
+.howto { font-size: 12px; color: var(--mute); }
+.howto > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; color: var(--gold); }
+.howto > summary::-webkit-details-marker { display: none; }
+.howto .help { padding: 6px 0 2px; line-height: 1.5; }

@@ -1,6 +1,7 @@
 // Purchase Order — Receive goods (GRN): several lines of ONE PO in one go (live receiveGRN). Staff pick the PO and type only numbers.
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
+import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
@@ -13,26 +14,26 @@ import { photoFor } from './po_doc.js';
 import { fmtNum, fmtDate, fmtQty, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
-  en: { poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type the challan / invoice no. and its date.', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
+  en: { poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type challan no. and date', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
     challanDate: 'Challan date', pend: 'pending', got: 'Came now', problem: 'Problem?', what: 'What problem', rest: 'Rest will not come',
     save: 'Save GRN', saving: 'Saving…', back: 'Back', dup: 'This challan is already entered:', saveAnyway: 'Save anyway', saved: 'Saved',
-    print: 'Print / PDF', another: 'Another GRN', test: 'TEST — practice only. The live app is still the real one.', err: 'Could not save. Please try again.',
+    print: 'Print / PDF', another: 'Another GRN', test: 'TEST – practice only', err: 'Could not save. Please try again.',
     signin: 'Please sign in again.', grn: 'Goods Receipt Note', po: 'PO', supplier: 'Supplier', by: 'Received by', ordered: 'Ordered', qty: 'Received',
     left: 'Still pending', ok: 'OK', onHold: 'On hold – waiting for approval', shortClosed: 'Short closed', item: 'Item', none: 'No PO with pending goods.',
     held: 'kept on hold for approval', shortReq: 'request(s) sent to the Super Admin',
     note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…' },
-  hi: { poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान / बिल नं. और तारीख लिखें।', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
+  hi: { poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
     challanDate: 'चालान की तारीख', pend: 'बाकी', got: 'अभी आया', problem: 'खराबी?', what: 'क्या खराबी', rest: 'बाकी माल नहीं आएगा',
     save: 'GRN सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', dup: 'यह चालान पहले से भरा है:', saveAnyway: 'फिर भी सेव करें', saved: 'सेव हो गया',
-    print: 'प्रिंट / PDF', another: 'एक और GRN', test: 'टेस्ट — सिर्फ़ अभ्यास। असली काम अभी पुराने ऐप में।', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
+    print: 'प्रिंट / PDF', another: 'एक और GRN', test: 'टेस्ट – सिर्फ़ अभ्यास', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
     signin: 'फिर से साइन इन करें।', grn: 'माल आने की रसीद', po: 'PO', supplier: 'सप्लायर', by: 'किसने लिया', ordered: 'ऑर्डर', qty: 'आया',
     left: 'अभी बाकी', ok: 'ठीक', onHold: 'रोका – मंज़ूरी बाकी', shortClosed: 'बाकी बंद', item: 'आइटम', none: 'किसी PO में माल बाकी नहीं।',
     held: 'मंज़ूरी के लिए रोका', shortReq: 'अनुरोध सुपर एडमिन को गया',
     note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…' },
-  bn: { poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান / বিল নং আর তারিখ লিখুন।', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
+  bn: { poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
     challanDate: 'চালানের তারিখ', pend: 'বাকি', got: 'এখন এল', problem: 'সমস্যা?', what: 'কী সমস্যা', rest: 'বাকি মাল আসবে না',
     save: 'GRN সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', dup: 'এই চালান আগেই লেখা আছে:', saveAnyway: 'তবুও সেভ করুন', saved: 'সেভ হয়েছে',
-    print: 'প্রিন্ট / PDF', another: 'আরেকটা GRN', test: 'টেস্ট — শুধু অনুশীলন। আসল কাজ এখনও পুরনো অ্যাপে।', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
+    print: 'প্রিন্ট / PDF', another: 'আরেকটা GRN', test: 'টেস্ট – শুধু অনুশীলন', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
     signin: 'আবার সাইন ইন করুন।', grn: 'মাল পাওয়ার রসিদ', po: 'PO', supplier: 'সাপ্লায়ার', by: 'কে নিল', ordered: 'অর্ডার', qty: 'এসেছে',
     left: 'এখনও বাকি', ok: 'ঠিক', onHold: 'আটকে – অনুমোদন বাকি', shortClosed: 'বাকি বন্ধ', item: 'আইটেম', none: 'কোনো PO-তে মাল বাকি নেই।',
     held: 'অনুমোদনের জন্য আটকে', shortReq: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে',
@@ -93,7 +94,7 @@ function draw() {
         <span><label class="label">${L('date')}${rq}</label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span>
         <span><label class="label">${L('challan')}${rq}</label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
         <span><label class="label">${L('challanDate')}${rq}</label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span></div>`).html}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><small class="muted">${L('howHelp')}</small><button class="chip" id="gall">${L('everything')}</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
       ${lines.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
         return `<section class="dcard" style="display:grid;gap:10px">
           <div style="display:flex;gap:12px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:64px;height:80px">` : '<span class="thumb" style="display:inline-block;width:64px;height:80px"></span>'}

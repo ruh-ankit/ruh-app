@@ -44,7 +44,7 @@ export function cropPhoto(src) {
       .ruh-crop .rw{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.ruh-crop button{min-height:44px}</style>
       <b>${L('crop')}</b><div class="rw"><button class="chip on" data-r="0.8">${L('portrait')}</button><button class="chip" data-r="1">${L('square')}</button>
       <button class="chip" data-r="0">${L('free')}</button><button class="chip" data-rot>${L('rotate')}</button></div>
-      <div class="st"><canvas></canvas><div class="bx"><i class="cn"></i></div></div><small>${L('hint')}</small>
+      <div class="st"><canvas></canvas><div class="bx"><i class="cn"></i></div></div><details class="howto"><summary>?</summary><div class="help">${L('hint')}</div></details>
       <div class="rw"><button class="big" data-x>${L('cancel')}</button><button class="big" data-full>${L('full')}</button><button class="btn-main big" data-ok>${L('use')}</button></div>`;
     document.body.appendChild(ov);
     const c = ov.querySelector('canvas'), bx = ov.querySelector('.bx'), st = ov.querySelector('.st');

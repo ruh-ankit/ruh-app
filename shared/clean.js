@@ -58,8 +58,8 @@ export function wireMenus(root, redraw) {
       document.querySelectorAll('details.rmenu[open]').forEach((x) => { x.open = false; }); openKey = ''; });
   }
 }
-const W = { en: { live: 'Live', off: 'Offline', apps: 'All apps', bell: 'Waiting for you' }, hi: { live: 'लाइव', off: 'ऑफ़लाइन', apps: 'सभी ऐप', bell: 'आपके लिए बाकी' },
-  bn: { live: 'লাইভ', off: 'অফলাইন', apps: 'সব অ্যাপ', bell: 'আপনার জন্য বাকি' } };
+const W = { en: { live: 'Live', off: 'Offline', apps: 'All apps', bell: 'Waiting for you', how: 'How to do this' }, hi: { live: 'लाइव', off: 'ऑफ़लाइन', apps: 'सभी ऐप', bell: 'आपके लिए बाकी', how: 'कैसे करें' },
+  bn: { live: 'লাইভ', off: 'অফলাইন', apps: 'সব অ্যাপ', bell: 'আপনার জন্য বাকি', how: 'কীভাবে করবেন' } };
 const w = (k) => (W[lang()] || W.en)[k];
 /** header for every app: logo + app name, then Live dot + bell (n waiting, opens bellAttr) + name menu (All apps, languages).
  *  No "Home" link: Home is in the sidebar / bottom bar. homeId keeps the app's own id for "All apps". */
@@ -79,3 +79,25 @@ export function tidyOptions(root) {
   const run = () => root.querySelectorAll('option').forEach(fix);
   run(); if (typeof MutationObserver !== 'undefined') new MutationObserver(run).observe(root, { childList: true, subtree: true });
 }
+
+/** names in normal case for every text on screen (rule 1, safety net for data text like "Cancel 20 LACE" or "STITCH"):
+ *  an ALL-CAPS word of 3+ letters becomes "Lace"; codes stay (TEST-SH/512, GRN, BKC, 2XL, words next to - / or digits).
+ *  Only what is shown changes; inputs, saved data and printed papers keep their own text. Installed once (main.js). */
+const KEEPW = new Set(['TEST', 'GRN', 'GST', 'GSTIN', 'HSN', 'LLP', 'PDF', 'CSV', 'BKC', 'SKC', 'RUH', 'QC', 'MIS', 'SMS', 'UPI', 'NEFT', 'RTGS', 'IFSC', 'PAN', 'MRP', 'SKU', 'FBSD', 'BNS', 'XXL', 'OG']);
+const WORD = /(^|[\s(,·:–—])([A-Z]{3,}(?:'S)?)(?=$|[\s),.·:;!?–—])/g;
+export function tidyCapsText(t) {
+  if (!/[A-Z]{3}/.test(t)) return t;
+  return t.replace(WORD, (m, pre, w) => (KEEPW.has(w) ? m : pre + w.charAt(0) + w.slice(1).toLowerCase()));
+}
+export function tidyCaps(root) {
+  const skip = (n) => { const p = n.parentElement; return !p || p.closest('input,textarea,select,option,script,style,[contenteditable],.po-doc,.paper,.slip,code,.keepcase'); };
+  const fix = (n) => { if (n.nodeType !== 3 || skip(n)) return; const v = tidyCapsText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; };
+  const walk = (el) => { if (el.nodeType === 3) return fix(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) fix(n); };
+  walk(root);
+  if (typeof MutationObserver !== 'undefined') new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(walk); }))
+    .observe(root, { childList: true, subtree: true, characterData: true });
+}
+
+/** fewer words (common points §5, 30 Nov 2026 15:35): help and explanations live ONLY behind "? How to do this" — closed until
+ *  tapped, so screens show just headings, numbers and buttons. text = one or more short lines (already escaped by the caller). */
+export const howTo = (...lines) => { const l = lines.filter(Boolean); return l.length ? `<details class="howto noprint"><summary>? ${w('how')}</summary><div class="help">${l.join('<br>')}</div></details>` : ''; };

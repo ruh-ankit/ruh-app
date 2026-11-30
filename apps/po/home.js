@@ -4,7 +4,7 @@
 // overview() decides (pure, tested), homeHtml() draws.
 import { enrich, poStatus, isOverdue } from './allpos.js';
 import { mainIndexes } from './po_doc.js';
-import { qtyBlock } from '../../shared/clean.js';
+import { qtyBlock, howTo } from '../../shared/clean.js';
 import { card, grid, quick, tints, rows, tabs, visibleCards } from '../../shared/dash.js';
 import { settingNum } from '../../shared/settings.js';
 import { fmtNum, fmtMoney, fmtDate, fmtMonth, fmtQty, unitText, fmtName } from '../../shared/format.js';
@@ -176,7 +176,7 @@ const W = {
     flagT: 'Red flags', flagS: 'items need attention', summary: 'Summary', sup: 'Supplier', allSup: 'All suppliers', from: 'From date', to: 'To date', clear: 'Clear', reload: 'Reload latest data',
     tPo: 'Total POs', tVal: 'PO Value', tLot: 'Lot Qty', tFul: 'Fulfilment', tRec: 'Lot Received', tPen: 'Lot Pending', tOpen: 'Open POs', tOver: 'Overdue Lines',
     open: 'open', archived: 'archived', lines: 'lines', suppliers: 'suppliers', openVal: 'Open POs', recVal: 'Received value', allLines: 'All lines', onHold: 'on hold',
-    fulS: 'Lot received ÷ (lot − cancelled)', fulNo: 'Goods came in, but not against a lot yet', pending: 'pending', partial: 'partial', review: 'under review', pastExp: 'past expected delivery',
+    fulS: 'Lot received ÷ (lot − cancelled)', fulNo: 'No lot yet', pending: 'pending', partial: 'partial', review: 'under review', pastExp: 'past expected delivery',
     stT: 'Open PO Status', stS: 'POs still being received (completed ones are in the Archive)', moT: 'PO Value by Month', moS: 'Total order value (₹) by PO date – last 12 months, including archived POs',
     suT: 'Supplier-wise Lot Received vs Pending', suS: 'Top 10 suppliers by lot qty (main item of each PO)', lgR: 'Received', lgP: 'Pending', lgH: 'On Hold', lgC: 'Cancelled',
     itT: 'Top Items by Pending Qty', itS: 'Items with the most quantity still to receive', ovT: 'Overdue Lines', ovS: 'Expected delivery passed, quantity still pending',
@@ -188,7 +188,7 @@ const W = {
     flagT: 'गड़बड़ (⚑)', flagS: 'आइटम देखने हैं', summary: 'सारांश', sup: 'सप्लायर', allSup: 'सभी सप्लायर', from: 'इस तारीख से', to: 'इस तारीख तक', clear: 'साफ़ करें', reload: 'नया डेटा लाएँ',
     tPo: 'कुल PO', tVal: 'PO रकम', tLot: 'लॉट', tFul: 'पूरा हुआ', tRec: 'लॉट आया', tPen: 'लॉट बाकी', tOpen: 'खुले PO', tOver: 'देर वाली लाइन',
     open: 'खुले', archived: 'पुराने', lines: 'लाइन', suppliers: 'सप्लायर', openVal: 'खुले PO', recVal: 'आए माल की रकम', allLines: 'सभी लाइन', onHold: 'रोका',
-    fulS: 'लॉट आया ÷ (लॉट − कैंसल)', fulNo: 'माल आया, पर अभी किसी लॉट पर नहीं', pending: 'बाकी', partial: 'कुछ आया', review: 'रोका', pastExp: 'आने की तारीख निकल गई',
+    fulS: 'लॉट आया ÷ (लॉट − कैंसल)', fulNo: 'अभी कोई लॉट नहीं', pending: 'बाकी', partial: 'कुछ आया', review: 'रोका', pastExp: 'आने की तारीख निकल गई',
     stT: 'खुले PO की स्थिति', stS: 'जिन PO का माल अभी आ रहा है (पूरे हुए पुराने में हैं)', moT: 'महीने के हिसाब से PO रकम', moS: 'PO तारीख से कुल रकम (₹) – पिछले 12 महीने, पुराने PO भी',
     suT: 'सप्लायर के हिसाब से लॉट: आया / बाकी', suS: 'लॉट के हिसाब से टॉप 10 सप्लायर (हर PO का मेन आइटम)', lgR: 'आया', lgP: 'बाकी', lgH: 'रोका', lgC: 'कैंसल',
     itT: 'सबसे ज़्यादा बाकी आइटम', itS: 'जिन आइटम का सबसे ज़्यादा माल आना बाकी है', ovT: 'देर वाली लाइन', ovS: 'आने की तारीख निकल गई, माल बाकी',
@@ -200,7 +200,7 @@ const W = {
     flagT: 'গোলমাল (⚑)', flagS: 'আইটেম দেখতে হবে', summary: 'সারাংশ', sup: 'সাপ্লায়ার', allSup: 'সব সাপ্লায়ার', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', clear: 'মুছুন', reload: 'নতুন ডেটা আনুন',
     tPo: 'মোট PO', tVal: 'PO টাকা', tLot: 'লট', tFul: 'পূর্ণ হয়েছে', tRec: 'লট এসেছে', tPen: 'লট বাকি', tOpen: 'খোলা PO', tOver: 'দেরির লাইন',
     open: 'খোলা', archived: 'পুরনো', lines: 'লাইন', suppliers: 'সাপ্লায়ার', openVal: 'খোলা PO', recVal: 'আসা মালের টাকা', allLines: 'সব লাইন', onHold: 'আটকে',
-    fulS: 'লট এসেছে ÷ (লট − বাতিল)', fulNo: 'মাল এসেছে, কিন্তু এখনও কোনো লটে নয়', pending: 'বাকি', partial: 'কিছু এসেছে', review: 'আটকে', pastExp: 'আসার তারিখ পেরিয়ে গেছে',
+    fulS: 'লট এসেছে ÷ (লট − বাতিল)', fulNo: 'এখনও লট নেই', pending: 'বাকি', partial: 'কিছু এসেছে', review: 'আটকে', pastExp: 'আসার তারিখ পেরিয়ে গেছে',
     stT: 'খোলা PO-র অবস্থা', stS: 'যে PO-র মাল এখনও আসছে (পূর্ণগুলো পুরনোতে)', moT: 'মাস অনুযায়ী PO টাকা', moS: 'PO তারিখ ধরে মোট টাকা (₹) – গত 12 মাস, পুরনো PO সহ',
     suT: 'সাপ্লায়ার অনুযায়ী লট: এসেছে / বাকি', suS: 'লট অনুযায়ী সেরা 10 সাপ্লায়ার (প্রতি PO-র মেন আইটেম)', lgR: 'এসেছে', lgP: 'বাকি', lgH: 'আটকে', lgC: 'বাতিল',
     itT: 'সবচেয়ে বেশি বাকি আইটেম', itS: 'যে আইটেমের সবচেয়ে বেশি মাল আসা বাকি', ovT: 'দেরির লাইন', ovS: 'আসার তারিখ পেরিয়েছে, মাল বাকি',
@@ -267,13 +267,13 @@ export function homeHtml(o, d, f, lg, stName, name) {
     ${kpi('tOver', fmtN(o.over), `${fmtN(o.over)} ${esc(t('lines'))} ${esc(t('pastExp'))}`, o.over ? ' style="border-color:#f0c9c6"' : '')}
   </div>
   <div class="ovg">
-    <div class="card" id="hst"><h3>${esc(t('stT'))}</h3><div class="cs">${esc(t('stS'))}</div>
+    <div class="card" id="hst"><h3>${esc(t('stT'))}</h3>${howTo(esc(t('stS')))}
       <div class="ovst">${o.posOpen ? ST_ORDER.filter((k) => o.st[k]).map((k) => `<div style="flex:${o.st[k]};background:${ST_CLS[k]}" title="${esc(stName(k))}: ${o.st[k]}"></div>`).join('') : '<div style="flex:1;background:#f0ece4"></div>'}</div>
       <div class="ovsr">${ST_ORDER.map((k) => `<div><i style="background:${ST_CLS[k]}"></i>${esc(stName(k))}</div><b>${o.st[k]}</b><span>${Math.round((o.st[k] / S) * 100)}%</span>`).join('')}</div></div>
-    ${rates ? `<div class="card" id="hmo"><h3>${esc(t('moT'))}</h3><div class="cs">${esc(t('moS'))}</div>
+    ${rates ? `<div class="card" id="hmo"><h3>${esc(t('moT'))}</h3>${howTo(esc(t('moS')))}
       <div class="ovm">${o.months.map((x) => `<div title="${esc(mon(x.m))} ${x.m.slice(0, 4)}: ${fmtL(x.v)}"><span>${x.v ? fmtL(x.v).replace('₹', '') : ''}</span><b style="height:${x.v ? Math.max(2, (x.v / M) * 100) : 0}%"></b></div>`).join('')}</div>
       <div class="ovml">${o.months.map((x) => `<span>${esc(mon(x.m))}${x.m.slice(5) === '01' ? ' ' + x.m.slice(2, 4) : ''}</span>`).join('')}</div></div>` : ''}
-    ${vendors ? `<div class="card" id="hsu"><h3>${esc(t('suT'))}</h3><div class="cs">${esc(t('suS'))}</div>
+    ${vendors ? `<div class="card" id="hsu"><h3>${esc(t('suT'))}</h3>${howTo(esc(t('suS')))}
       <div class="ovlg"><span><i style="background:${C.done}"></i>${esc(t('lgR'))}</span><span><i style="background:${C.pend}"></i>${esc(t('lgP'))}</span><span><i style="background:${C.hold}"></i>${esc(t('lgH'))}</span><span><i style="background:${C.can}"></i>${esc(t('lgC'))}</span></div>
       ${o.supBars.length ? o.supBars.map((x) => `<div class="ovh" title="${esc(x.name)} — ${esc(t('lgR'))} ${fmtN(x.r)} · ${esc(t('lgP'))} ${fmtN(x.p)}${x.h ? ' · ' + esc(t('lgH')) + ' ' + fmtN(x.h) : ''}${x.c ? ' · ' + esc(t('lgC')) + ' ' + fmtN(x.c) : ''}">
         <span class="lb">${esc(fmtName(x.name))}</span><span class="tr" style="width:${(x.o / V) * 100}%">${[['r', C.done], ['p', C.pend], ['h', C.hold], ['c', C.can]].filter(([k2]) => x[k2] > 0).map(([k2, c]) => `<i style="flex:${x[k2]};background:${c}"></i>`).join('')}</span>

@@ -1,6 +1,7 @@
 // Ruh Production — FRESH build from "Rulebook – Production" (29 Nov 2026), using only the shared blocks in web/shared/.
 // Screens done so far: Home, Karigars (tiles + karigar card). The others say "being built" until they are written.
 // Pilot: reads the TEST data (real rows + TEST rows laid over them); nothing here writes anything yet.
+import { howTo } from '../../shared/clean.js';
 import { esc, todayIST, kkey } from '../../shared/core.js';
 import { fmtNum as fmtN, fmtDay as dayMonth, fmtName } from '../../shared/format.js';
 import { t } from '../../shared/words.js';
@@ -38,7 +39,7 @@ export function homeHtml(W, me) {
       <div class="kpi"><small>${esc(t('p_openLots'))}</small><b>${open}</b></div>
       <div class="kpi"><small>${esc(t('p_withKarigars'))}</small><b>${fmtN(Math.round(out))}</b></div></div>
     ${dueToday.length ? `<h3>${esc(t('p_dueToday'))}</h3><div class="list">${dueToday.map(line).join('')}</div>` : ''}
-    <h3>${esc(t('p_lateLots'))}</h3><p class="muted">${esc(t('p_lateHint'))}</p>
+    <h3>${esc(t('p_lateLots'))}</h3>${howTo(esc(t('p_lateHint')))}
     <div class="list" data-late>${late.length ? late.sort((a, b) => b.days - a.days).slice(0, 50).map(line).join('') : `<p>${esc(t('p_noLate'))}</p>`}</div>`;
 }
 

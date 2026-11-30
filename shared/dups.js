@@ -9,12 +9,12 @@ import { save } from './save.js';
 import { statusChip, menu } from './clean.js';
 
 const W = {
-  en: { title: 'Possible duplicates', none: 'No possible duplicates. All clear.', cancel: 'Cancel duplicate', keep: 'Keep both', sure: 'Cancel the second row? It goes to Archive and can be brought back.',
-    yes: 'Yes, cancel it', no: 'No', first: 'First', second: 'Looks extra', open: 'Open', Cancelled: 'Cancelled', Kept: 'Kept', sheet: 'This row is in the Google sheet: also cancel it there.', loading: 'Loading…', err: 'Could not load. Please try again.' },
-  hi: { title: 'शायद दो बार चढ़ा', none: 'कोई दोहरी एंट्री नहीं। सब ठीक।', cancel: 'दूसरी एंट्री रद्द करें', keep: 'दोनों रखें', sure: 'दूसरी लाइन रद्द करें? यह आर्काइव में जाएगी और वापस लाई जा सकती है।',
-    yes: 'हाँ, रद्द करें', no: 'नहीं', first: 'पहली', second: 'ज़्यादा लगती है', open: 'खुला', Cancelled: 'रद्द', Kept: 'रखी', sheet: 'यह लाइन गूगल शीट में है: वहाँ भी रद्द करें।', loading: 'लोड हो रहा है…', err: 'लोड नहीं हुआ। फिर कोशिश करें।' },
-  bn: { title: 'সম্ভবত দুবার উঠেছে', none: 'কোনো দুবার এন্ট্রি নেই। সব ঠিক।', cancel: 'দ্বিতীয়টি বাতিল', keep: 'দুটোই রাখুন', sure: 'দ্বিতীয় লাইন বাতিল করবেন? এটি আর্কাইভে যাবে, ফেরত আনা যায়।',
-    yes: 'হ্যাঁ, বাতিল', no: 'না', first: 'প্রথম', second: 'বেশি মনে হচ্ছে', open: 'খোলা', Cancelled: 'বাতিল', Kept: 'রাখা', sheet: 'এই লাইন গুগল শিটে আছে: সেখানেও বাতিল করুন।', loading: 'লোড হচ্ছে…', err: 'লোড হয়নি। আবার চেষ্টা করুন।' },
+  en: { title: 'Possible duplicates', none: 'No possible duplicates. All clear.', cancel: 'Cancel duplicate', keep: 'Keep both', sure: 'Cancel the second row?',
+    yes: 'Yes, cancel it', no: 'No', first: 'First', second: 'Looks extra', open: 'Open', Cancelled: 'Cancelled', Kept: 'Kept', sheet: 'Also cancel it in the Google sheet.', loading: 'Loading…', err: 'Could not load. Please try again.' },
+  hi: { title: 'शायद दो बार चढ़ा', none: 'कोई दोहरी एंट्री नहीं। सब ठीक।', cancel: 'दूसरी एंट्री रद्द करें', keep: 'दोनों रखें', sure: 'दूसरी लाइन रद्द करें?',
+    yes: 'हाँ, रद्द करें', no: 'नहीं', first: 'पहली', second: 'ज़्यादा लगती है', open: 'खुला', Cancelled: 'रद्द', Kept: 'रखी', sheet: 'गूगल शीट में भी रद्द करें।', loading: 'लोड हो रहा है…', err: 'लोड नहीं हुआ। फिर कोशिश करें।' },
+  bn: { title: 'সম্ভবত দুবার উঠেছে', none: 'কোনো দুবার এন্ট্রি নেই। সব ঠিক।', cancel: 'দ্বিতীয়টি বাতিল', keep: 'দুটোই রাখুন', sure: 'দ্বিতীয় লাইন বাতিল করবেন?',
+    yes: 'হ্যাঁ, বাতিল', no: 'না', first: 'প্রথম', second: 'বেশি মনে হচ্ছে', open: 'খোলা', Cancelled: 'বাতিল', Kept: 'রাখা', sheet: 'গুগল শিটেও বাতিল করুন।', loading: 'লোড হচ্ছে…', err: 'লোড হয়নি। আবার চেষ্টা করুন।' },
 };
 const L = pick(W);
 const S = { list: null, app: '', ask: 0, msg: '' };
