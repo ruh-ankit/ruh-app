@@ -15,6 +15,7 @@ import { openPhotos } from './apps/photo/screens.js';
 import { openBA } from './apps/ba/screens.js';
 import { openHealth } from './apps/health/screens.js';
 import { openCustomer } from './apps/customer/screens.js';
+import { openVendor } from './apps/vendor/screens.js';
 import { openPreorders } from './apps/preorder/screens.js';
 import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
@@ -139,6 +140,7 @@ function drawHome(me) {
       ${me.apps && me.apps['Photo Upload'] ? `<button id="a-photo" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Photo Upload', hi: 'फोटो अपलोड', bn: 'ছবি আপলোড' }[lang()] || 'Photo Upload'}</button>` : ''}
       ${me.apps && me.apps['Business Analysis'] ? `<button id="a-ba" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Business Analysis', hi: 'बिज़नेस एनालिसिस', bn: 'ব্যবসা বিশ্লেষণ' }[lang()] || 'Business Analysis'}</button>` : ''}
       ${me.apps && me.apps['Customer App'] ? `<button id="a-cust" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Customer App', hi: 'कस्टमर ऐप', bn: 'কাস্টমার অ্যাপ' }[lang()] || 'Customer App'}</button>` : ''}
+      ${isSuper() || (me.apps && me.apps['Vendor App']) ? `<button id="a-vend" class="big" style="width:100%;margin-top:10px">${{ en: 'Vendor App', hi: 'वेंडर ऐप', bn: 'ভেন্ডর অ্যাপ' }[lang()] || 'Vendor App'}</button>` : ''}
       ${isSuper() ? `<button id="a-hc" class="big" style="width:100%;margin-top:10px">${{ en: 'Health Check', hi: 'हेल्थ चेक', bn: 'হেলথ চেক' }[lang()] || 'Health Check'}</button>` : ''}
       ${me.apps && me.apps.Agent ? `<button id="a-agent" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'My parties', hi: 'मेरी पार्टियाँ', bn: 'আমার পার্টি' }[lang()] || 'My parties'}</button>` : ''}
       ${isSuper() ? `<button id="a-agents" class="big" style="width:100%;margin-top:10px">${{ en: 'Agents', hi: 'एजेंट', bn: 'এজেন্ট' }[lang()] || 'Agents'}</button>` : ''}
@@ -166,10 +168,11 @@ function drawHome(me) {
   const ab = $('#a-ba'); if (ab) ab.onclick = go('ba', () => openBA(app, back, me));
   const kb = $('#a-hc'); if (kb) kb.onclick = go('health', () => openHealth(app, back, me));
   const ub = $('#a-cust'); if (ub) ub.onclick = go('customer', () => openCustomer(app, back, me));
+  const vb = $('#a-vend'); if (vb) vb.onclick = go('vendor', () => openVendor(app, back, me));
   const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => openPreorders(app, back, me));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
-  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': ub }[location.hash];
+  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': ub, '#vendor': vb }[location.hash];
   if (want) want.click();
   else if (me.apps && Object.keys(me.apps).length === 1 && !sessionStorage.getItem('ruh.homeSeen')) {   // one app only → straight into it (Master Links rule)
     sessionStorage.setItem('ruh.homeSeen', '1');
