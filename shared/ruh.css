@@ -426,3 +426,10 @@ header.top > img[alt="Ruh"] { cursor: pointer; }
    A selected chip / tab is ALWAYS white text on maroon, in every app. */
 .chip.on, .tab.on, .langs .chip.on, .langs button.chip.on, [data-tab].chip.on { background: var(--maroon); color: #fff; }
 .chip.on svg, .chip.on .ic { color: #fff; stroke: currentColor; }
+/* Lead 05:50 (T3 05:17): the phone's floating main button (Upload all files, New task, Add parcel) covered the last card.
+   Any screen with a floating main button keeps room under its content. */
+@media (max-width: 899px) {
+  body:has(.sl-head .sl-main) main, body:has(.sl-head .sl-main) .rh-page, body:has(.sl-head .sl-main) section.sl-body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+}
+/* a chip row that scrolls sideways fades at the right edge so staff see there is more */
+.scroll-x, .chips.scroll, .sl-chips { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
