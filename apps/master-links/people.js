@@ -128,7 +128,7 @@ function readForm(root, isNew) {
   // send an app only when it has a level now or had one before ("None" after a level = remove that app); None → None is left out
   const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { if (s.value !== 'None' || s.dataset.was !== 'None') apps[s.dataset.app] = s.value; });
   return { u: v('u').trim(), name: v('name'), level: v('level'), dept: v('dept'), more: set('more'), heads: set('heads'), ticks: set('ticks'),
-    lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew };
+    lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew, cv: 2 };   // cv = screen version: the server refuses access removals from an old screen (C1 05:05)
 }
 
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */

@@ -78,6 +78,7 @@ const W = {
     how_edit: 'খালি ঘর সঙ্গে সঙ্গে সেভ হয়। ভরা ঘর বদলালে সুপার অ্যাডমিনের অনুমোদন লাগে।',
     how_up: 'Expand-এর স্টক ভ্যালুয়েশন Excel বেছে নিন। শুধু RUH SKU আর ক্লোজিং পড়া হয়। সংখ্যা দেখে সেভ করুন।' },
 };
+const PCS = (n) => (Number(n) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : L('pcs'));   // '1 pc' (coordinator 05:08)
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
@@ -261,7 +262,7 @@ function cardTile(c) {
   return `<button class="card pl" data-open="${esc(c.d)}" data-id="${esc(c.id)}" style="text-align:left;padding:8px;display:grid;gap:4px">
     ${cardPic(c) ? `<img loading="lazy" src="${esc(cardPic(c))}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#f3eee6 url(./ruh-logo.png) center/36px no-repeat">` : noPic}
     <b style="font-size:16px">${esc(c.d)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${priceLine(c)}
-    <span style="display:flex;gap:4px;flex-wrap:wrap">${st ? `<span class="chip" style="font-size:12px">${fmtNum(st)} ${L('pcs')}</span>` : ''}${tag(c)}
+    <span style="display:flex;gap:4px;flex-wrap:wrap">${st ? `<span class="chip" style="font-size:12px">${fmtNum(st)} ${PCS(st)}</span>` : ''}${tag(c)}
       ${c.pend ? `<span class="chip" style="font-size:12px">${L('waiting')}</span>` : ''}${c.test ? `<span class="chip" style="font-size:12px">${L('test')}</span>` : ''}
       ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</span></button>`;
 }
@@ -325,7 +326,7 @@ function stockView() {
     list = list.filter((x) => !q || x.d.toUpperCase().includes(q));
     rows = list.slice(0, SHOW).map((x) => `<button class="card" data-open="${esc(x.d)}" style="text-align:left;display:flex;gap:10px;align-items:center;padding:8px">
       ${byD[x.d] && cardPic(byD[x.d], 120) ? `<img loading="lazy" src="${esc(cardPic(byD[x.d], 120))}" alt="" style="width:48px;height:64px;object-fit:cover;border-radius:6px">` : ''}
-      <b style="font-size:16px;flex:1">${esc(x.d)}</b><b style="font-size:16px${x.total < 0 ? ';color:#b00020' : ''}">${fmtNum(x.total)}</b> <span class="label">${L('pcs')}</span></button>`).join('') || `<p>${L('none')}</p>`;
+      <b style="font-size:16px;flex:1">${esc(x.d)}</b><b style="font-size:16px${x.total < 0 ? ';color:#b00020' : ''}">${fmtNum(x.total)}</b> <span class="label">${PCS(x.total)}</span></button>`).join('') || `<p>${L('none')}</p>`;
     if (list.length > SHOW) rows += `<p class="label">+${fmtNum(list.length - SHOW)} ${L('more')}</p>`;
   }
   return `${d.upload ? `<div class="label">${L('asOn')} ${fmtDate(d.upload.asOn)}${d.upload.test ? ' · ' + L('test') : ''}</div>` : ''}
@@ -334,7 +335,7 @@ function stockView() {
 }
 function pipeLine(c) {
   const p = state.pipe[designKey(c.d)]; if (!p) return '';
-  return `<div>${p.st ? `<span class="chip">${p.st === 'production' ? L('inProd') : L('coming')}</span> ${p.lot ? fmtNum(p.lot) + ' ' + L('pcs') : ''}${p.colours && p.colours.length ? ' · ' + esc(p.colours.join(', ')) : ''}${p.exp ? ` · ${L('exp')} ${fmtDate(p.exp)}` : ''}` : ''}${p.fin ? ` <span class="chip">${fmtNum(p.fin)} ${L('pcs')} ${L('ready')}</span>` : ''}</div>`;
+  return `<div>${p.st ? `<span class="chip">${p.st === 'production' ? L('inProd') : L('coming')}</span> ${p.lot ? fmtNum(p.lot) + ' ' + PCS(p.lot) : ''}${p.colours && p.colours.length ? ' · ' + esc(p.colours.join(', ')) : ''}${p.exp ? (String(p.exp).slice(0, 10) < new Date(Date.now() + 19800000).toISOString().slice(0, 10) ? ` <span class="chip" style="background:#FDECEC;color:#b00020">${({ hi: 'देर', bn: 'দেরি' })[document.documentElement.lang] || 'Late'} · ${fmtDate(p.exp)}</span>` : ` · ${L('exp')} ${fmtDate(p.exp)}`) : ''}` : ''}${p.fin ? ` <span class="chip">${fmtNum(p.fin)} ${PCS(p.fin)} ${L('ready')}</span>` : ''}</div>`;
 }
 function cardOf(id, design) {
   const cs = state.d.cards || [];
@@ -354,7 +355,7 @@ function detailView() {
     ${c.fab ? `<div>${L('fabric')}: ${esc(c.fab)}</div>` : ''}${c.notes ? `<div>${L('notes')}: ${esc(c.notes)}</div>` : ''}
     ${d.prices ? `<div>${priceLine(c)}${c.cur != null ? ` <span class="label">·</span> ${L('bigSize')} <b>${rs(sizePrice(c.cur, '3XL'))}</b>` : ''}${c.pdate ? ` <span class="label">${L('since')} ${fmtDate(c.pdate)}</span>` : ''}</div>` : ''}
     ${pipeLine(c)}</div>
-    ${d.stock ? `<h3>${L('inStockN')}: ${fmtNum(s.total)} ${L('pcs')}</h3>${stockTable(s)}` : ''}
+    ${d.stock ? `<h3>${L('inStockN')}: ${fmtNum(s.total)} ${PCS(s.total)}</h3>${stockTable(s)}` : ''}
     ${d.prices && h && h.length ? `<h3>${L('hist')}</h3><div class="card">${h.map((x) =>
       `<div>${fmtDate(String(x.at).slice(0, 10))} · ${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b>${x.by ? ` <span class="label">${esc(fmtName(x.by))}</span>` : ''}${x.test ? ` <span class="label">${L('test')}</span>` : ''}</div>`).join('')}</div>` : ''}`;
 }

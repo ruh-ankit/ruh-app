@@ -421,3 +421,7 @@ header.top > img[alt="Ruh"] { cursor: pointer; }
 /* Home: PC columns per group so no single tile sits alone on a row */
 @media (min-width: 1000px) { .hm-grid[style*="--cols"] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); } }
 .hm-req { margin-top: 0; }
+/* Lead 05:15 (coordinator 05:08): a selected chip inside a .langs row showed maroon text on maroon (".langs button.on" won).
+   A selected chip / tab is ALWAYS white text on maroon, in every app. */
+.chip.on, .tab.on, .langs .chip.on, .langs button.chip.on, [data-tab].chip.on { background: var(--maroon); color: #fff; }
+.chip.on svg, .chip.on .ic { color: #fff; stroke: currentColor; }
