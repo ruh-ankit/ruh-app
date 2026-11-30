@@ -19,19 +19,19 @@ const W = {
     design: 'Design no.', colour: 'Colour', all: 'All colours', stage: 'Stage', camera: 'Camera', gallery: 'Gallery', save: 'Save', next: 'Next',
     back: 'Back', mine: 'Mine', everyone: 'Everyone', download: 'Download', share: 'Share', remove: 'Remove', approve: 'Approve', reject: 'Reject',
     up2: 'Send to Super Admin', waiting: 'Waiting', none: 'Nothing here', pcs: 'pcs', search: 'Search design', same: 'Same photo already on', saveAnyway: 'Save anyway',
-    test: 'TEST', removeAsk: 'Remove request', step: 'Step', inStock: 'In stock',
+    test: 'TEST', removeAsk: 'Remove request', step: 'Step', inStock: 'In stock', ai: 'AI Photo', clean: 'Clean', model: 'Model', copy: 'Copy instruction', copied: 'Copied', gemini: 'Open Gemini', aiUp: 'Upload result',
     h1: 'One photo per design and colour. A new photo replaces the old one after approval.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
     back: 'वापस', mine: 'मेरी', everyone: 'सबकी', download: 'डाउनलोड', share: 'शेयर', remove: 'हटाएँ', approve: 'मंज़ूर', reject: 'मना',
     up2: 'सुपर एडमिन को भेजें', waiting: 'रुका', none: 'कुछ नहीं', pcs: 'पीस', search: 'डिज़ाइन खोजें', same: 'यही फोटो पहले से', saveAnyway: 'फिर भी सेव',
-    test: 'TEST', removeAsk: 'हटाने की रिक्वेस्ट', step: 'कदम', inStock: 'स्टॉक में',
+    test: 'TEST', removeAsk: 'हटाने की रिक्वेस्ट', step: 'कदम', inStock: 'स्टॉक में', ai: 'AI फोटो', clean: 'साफ़', model: 'मॉडल', copy: 'निर्देश कॉपी', copied: 'कॉपी हुआ', gemini: 'Gemini खोलें', aiUp: 'नतीजा अपलोड',
     h1: 'हर डिज़ाइन और रंग की एक फोटो। नई फोटो मंज़ूरी के बाद पुरानी की जगह लेती है।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
     back: 'ফিরে যান', mine: 'আমার', everyone: 'সবার', download: 'ডাউনলোড', share: 'শেয়ার', remove: 'সরান', approve: 'মঞ্জুর', reject: 'না',
     up2: 'সুপার অ্যাডমিনকে পাঠান', waiting: 'অপেক্ষা', none: 'কিছু নেই', pcs: 'পিস', search: 'ডিজাইন খুঁজুন', same: 'একই ছবি আগে থেকে', saveAnyway: 'তবুও সেভ',
-    test: 'TEST', removeAsk: 'সরানোর অনুরোধ', step: 'ধাপ', inStock: 'স্টকে',
+    test: 'TEST', removeAsk: 'সরানোর অনুরোধ', step: 'ধাপ', inStock: 'স্টকে', ai: 'AI ছবি', clean: 'পরিষ্কার', model: 'মডেল', copy: 'নির্দেশ কপি', copied: 'কপি হয়েছে', gemini: 'Gemini খুলুন', aiUp: 'ফল আপলোড',
     h1: 'প্রতি ডিজাইন ও রঙে একটি ছবি। অনুমোদনের পর নতুন ছবি পুরনোটির জায়গা নেয়।' },
 };
 const L = pick(W);
@@ -81,12 +81,22 @@ export function openPhotos(root, goHome, me) {
         ${w.photo ? `<button class="btn-main big" data-wsave>${esc(w.same ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
   };
 
+  const PROMPT = { 'AI Clean': (d, c) => `Make a clean catalogue photo of this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}): plain light background, soft even light, full garment visible, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.`,
+    'AI Model': (d, c) => `Show this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}) worn by an Indian woman model, full length, plain studio background, natural light, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.` };
+  const aiHtml = () => { const a = S.ai || (S.ai = { kind: 'AI Clean', d: '', c: '' }); const cols = (D().colours[a.d] || []).filter(Boolean);
+    return `<section class="card"><h3>${esc(L('ai'))}</h3><div class="rp-row">${['AI Clean', 'AI Model'].map((k) => `<button class="chip${a.kind === k ? ' on' : ''}" data-aik="${k}">${esc(L(k === 'AI Clean' ? 'clean' : 'model'))}</button>`).join('')}</div>
+      <label>${esc(L('design'))}<input id="aid" inputmode="numeric" maxlength="10" value="${esc(a.d)}"></label>
+      ${a.d && a.kind === 'AI Clean' ? `<div class="rp-row">${cols.map((c) => `<button class="chip${a.c === c ? ' on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      ${a.d ? `<div class="rp-row"><button data-aicopy>${esc(L('copy'))}</button><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">${esc(L('gemini'))}</a></div>
+        ${a.photo ? `<img src="${esc(a.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">` : ''}
+        <button class="big${a.photo ? '' : ' btn-main'}" data-aiup>${esc(L('aiUp'))}</button>${a.photo ? `<button class="btn-main big" data-aisave>${esc(L('save'))}</button>` : ''}` : ''}</section>`; };
   const draw = () => {
     const d = D();
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pho' }) +
       navHtml([{ key: 'todo', name: L('todo'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
-        d.me.admin || d.requests.length ? { key: 'req', name: L('req'), ic: 'check', n: d.requests.filter((r) => r.can).length } : null].filter(Boolean), S.tab) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : S.w ? wizHtml() : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : todoHtml()}</main>`;
+        d.me.admin || d.requests.length ? { key: 'req', name: L('req'), ic: 'check', n: d.requests.filter((r) => r.can).length } : null,
+        d.me.ai ? { key: 'ai', name: L('ai'), ic: 'camera' } : null].filter(Boolean), S.tab) +
+      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : S.w ? wizHtml() : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : todoHtml()}</main>`;
     setTitle('Photo Upload', S.w ? 'Upload' : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
@@ -117,6 +127,15 @@ export function openPhotos(root, goHome, me) {
     on('[data-no]', async (b) => { if (await sure()) { await after(await save('ruh_photo_decide', { p: { id: b.dataset.no, do: 'reject' } }, b)); draw(); } });
     on('[data-up]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.up, do: 'up' } }, b)); draw(); });
     on('[data-rm]', async (b) => { if (await sure()) { await after(await save('ruh_photo_save', { p: { remove: b.dataset.rm } }, b)); draw(); } });
+    on('[data-aik]', (b) => { S.ai.kind = b.dataset.aik; S.ai.photo = ''; draw(); });
+    const aid = root.querySelector('#aid'); if (aid) aid.onchange = () => { S.ai.d = aid.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); S.ai.c = ''; draw(); };
+    on('[data-aic]', (b) => { S.ai.c = b.dataset.aic; draw(); });
+    on('[data-aicopy]', async () => { try { await navigator.clipboard.writeText(PROMPT[S.ai.kind](S.ai.d, S.ai.c)); toast(L('copied')); } catch { toast(PROMPT[S.ai.kind](S.ai.d, S.ai.c)); } });
+    on('[data-aiup]', async () => { const raw = await pickPhoto(false); if (!raw) return; const cut = await cropPhoto(raw); if (!cut) return;
+      const th = await thumbAndHash(cut); S.ai.photo = await stampDesign(cut, S.ai.d, S.ai.c); S.ai.thumb = th.thumb; S.ai.hash = th.hash; draw(); });
+    on('[data-aisave]', async (b) => { const a = S.ai;
+      const r = await save('ruh_photo_save', { p: { kind: a.kind, design: a.d, colour: a.kind === 'AI Clean' ? a.c : '', photo: a.photo, thumb: a.thumb, hash: a.hash, force: true } }, b);
+      if (await after(r)) { S.ai = null; S.tab = 'photos'; draw(); } });
     const full = async (id) => { const x = D().photos.find((p) => String(p.id) === id) || D().requests.find((p) => String(p.id) === id) || {};
       if (x.url) return { src: x.url, name: `${x.d}${x.c ? '_' + x.c : ''}.jpg` };
       const g = await rpc('ruh_photo_get', { p_id: id }); return { src: g && g.photo, name: `${x.d}_${x.kind === 'Production' ? 'PR' : 'FG'}${x.c ? '_' + x.c : ''}.jpg` }; };
