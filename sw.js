@@ -1,8 +1,21 @@
-// Ruh app files kept on the phone (decision 93): the app opens from the phone at once, even on slow 4G,
-// and the newest files are fetched quietly in the background for the next open. Server data is NEVER cached here
-// (the screens keep their own saved data); only files of this site.
-const CACHE = 'ruh-app-v27';
-self.addEventListener('install', (e) => { self.skipWaiting(); });
+// Ruh app files kept on the phone (decision 93): the app opens from the phone at once, even on slow 4G or with no
+// connection, and the newest files are fetched quietly in the background for the next open. Server data is NEVER cached
+// here (the screens keep their own saved data); only files of this site.
+// 30 Nov 2026 (offline test at app.ruh.org.in): files that the browser served from its own short cache never reached this
+// worker, so the offline store held only 3 files. Now every app file is stored when the worker is installed: the list is
+// read from index.html (the preload list that scripts/check.mjs writes), so a new file is never forgotten.
+const CACHE = 'ruh-app-v28';
+const BASE = ['./', './index.html', './main.js', './shared/ruh.css', './ruh-logo.png', './manifest.webmanifest'];
+async function fillAll() {
+  const c = await caches.open(CACHE);
+  let list = BASE.slice();
+  try {
+    const html = await (await fetch('./index.html', { cache: 'reload' })).text();
+    list = list.concat([...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]));
+  } catch { /* offline while installing: keep what we have */ }
+  await Promise.all([...new Set(list)].map((u) => fetch(u, { cache: 'reload' }).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null)));
+}
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(fillAll()); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ruh-app-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
@@ -11,8 +24,9 @@ self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
   e.respondWith(caches.open(CACHE).then(async (c) => {
-    const hit = await c.match(r, { ignoreSearch: true });
-    const fresh = fetch(r).then((res) => { if (res && res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);
+    const key = r.mode === 'navigate' ? './' : r;                        // every page address opens the same app shell
+    const hit = await c.match(key, { ignoreSearch: true });
+    const fresh = fetch(r).then((res) => { if (res && res.ok) c.put(key, res.clone()); return res; }).catch(() => hit);
     if (hit) { e.waitUntil(fresh); return hit; }
     return fresh;
   }));
