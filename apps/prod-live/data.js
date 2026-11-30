@@ -43,7 +43,7 @@ export function toObjects(d) {
   const kmap = (v) => { const o = {}; s(v).split(';').forEach((x) => { const i = x.indexOf(':'); if (i > 0) { const k = st.canon(x.slice(0, i)), n = s(x.slice(i + 1)); if (k && n) o[k] = n; } }); return o; };
   const jobs = (d.jobs || []).map((r) => ({ no: s(r.job_no), date: iso(r.job_date), design: s(r.design), due: iso(r.due_date), stages: sl(r.stages),
     status: pick(r.status, JOB_ST, 'Open'), remark: s(r.remark), reason: s(r.close_reason), karigars: kmap(r.karigars), photo: s(r.photo_id) }));
-  const cols = (d.cols || []).map((r) => ({ job: s(r.job_no), id: s(r.colour_id), name: s(r.colour), lot: num(r.lot_pcs), poLot: num(r.po_lot),
+  const cols = (d.cols || []).map((r) => ({ job: s(r.job_no), id: s(r.colour_id), name: s(r.colour), lot: num(r.lot_pcs), poLot: num(r.po_lot), why: s(r.lot_reason),
     photo: s(r.photo_id), sort: num(r.sort), status: pick(r.status, LINE_ST, 'Open'), reason: s(r.close_reason), shortQty: 0 }));
   const lines = (d.lines || []).map((r) => ({ job: s(r.job_no), id: s(r.line_id), cid: s(r.colour_id), part: s(r.part), fabric: s(r.fabric),
     qty: num(r.qty), uom: canonUom(r.uom) || 'PCS', rate: num(r.rate), route: sl(r.route), remark: s(r.remark), sort: num(r.sort),
@@ -91,7 +91,7 @@ export function dueList(bundles, today) {
         const ds = gives.map((m) => m.date).filter(Boolean).sort(), first = ds[0] || '', lastGive = ds[ds.length - 1] || '';
         const dueBack = gives.map((m) => m.dueBack).filter(Boolean).sort().pop() || '';
         out.push({ job: b.job.no, design: b.job.design, stage: u.stage, karigar: k, colour: colName[u.cid] || '', cid: u.cid, lid: u.lid,
-          part: u.lid ? (part[u.lid] || {}).part || '' : '', uom: u.lid ? u.uom : (u.stage === b.res.assemble ? 'SETS' : 'PCS'),
+          part: u.lid ? (part[u.lid] || {}).part || '' : '', uom: u.lid ? u.uom : 'PCS',   // T1: Stitch gives pieces out — one unit (pcs) on every screen
           pending: pend, given: kb.I, back: kb.R, since: first, dueBack,
           days: first && today ? Math.round((Date.parse(today) - Date.parse(first)) / 86400000) : 0,
           // rulebook c: late = more than 12 days since the last give and something still with the karigar

@@ -7,6 +7,8 @@ import { lang, pick } from '../../shared/words.js';
 import { fmtDay, unitText, fmtName } from '../../shared/format.js';
 
 const REASONS = ['Karigar will fix it', 'We will fix it', 'Cannot be used', 'Karigar will pay', 'Other'];
+// T1 (30 Nov): Rework shows only fix reasons, Reject only reject reasons
+const REASONS_FOR = { Rework: ['Karigar will fix it', 'We will fix it', 'Other'], Rejected: ['Cannot be used', 'Karigar will pay', 'Other'] };
 const W = {
   en: { tab: 'Quality', none: 'No quality case waiting.', accept: 'Accept', rework: 'Rework', reject: 'Reject', why: 'Why?', words: 'A few words',
     save: 'Save', back: 'Back', held: 'Held on', slip: 'Slip', wrong: 'Problem', done: 'Saved', pick: 'Pick the reason', write: 'Write a few words',
@@ -53,7 +55,7 @@ export function qualityHtml(d, q) {
       <small>${L('wrong')}: ${esc(c.issue)}${c.wrong && c.wrong !== 'NA' ? ' – ' + esc(c.wrong) : ''} · ${L('slip')} ${esc(c.doc)} · ${L('held')} ${dm(c.held)}</small>
       ${Q.id === c.id && Q.dec && Q.dec !== 'Accepted' ? `<div style="display:grid;gap:8px;margin-top:8px">
           <b>${L('why')}</b>
-          <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${REASONS.map((r) => `<button class="chip qr ${Q.why === r ? 'on' : ''}" data-r="${esc(r)}" style="height:44px">${esc(R[r])}</button>`).join('')}</div>
+          <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${(REASONS_FOR[Q.dec] || REASONS).map((r) => `<button class="chip qr ${Q.why === r ? 'on' : ''}" data-r="${esc(r)}" style="height:44px">${esc(R[r])}</button>`).join('')}</div>
           ${Q.why === 'Other' ? `<input id="qn" placeholder="${L('words')}" maxlength="300" value="${esc(Q.note)}">` : ''}
           ${Q.msg ? `<div class="msg">${esc(Q.msg)}</div>` : ''}
           <div style="display:flex;gap:8px"><button class="qb" style="flex:1;height:52px">${L('back')}</button>

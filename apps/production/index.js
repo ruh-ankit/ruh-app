@@ -74,7 +74,10 @@ export function openProductionNew(root, me, onHome, onSignOut) {
   const ui = { chip: 'all', q: '' };
   const tabNow = () => { const r = route(); return r[0] === APP && r[1] ? r[1] : 'home'; };
   function frame() {
-    const sh = shell({ root, app: APP, title: t('p_title'), me, tabs: TABS(), tab: tabNow(), test: true,
+    // a fresh inner box each time: shell() adds its click listener to the box it draws in, so an old box takes its listener
+    // away with it (before, listeners piled up on root and every tap ran many times — H8, 30 Nov)
+    const host = document.createElement('div'); host.className = 'rh-host'; root.replaceChildren(host);
+    const sh = shell({ root: host, app: APP, title: t('p_title'), me, tabs: TABS(), tab: tabNow(), test: true,
       onTab: (id) => { go(APP, id); frame(); }, onHome: () => { live && live.stop(); onHome(); }, onSignOut, onLang: frame });
     S = sh; draw(sh.view);
     return sh;

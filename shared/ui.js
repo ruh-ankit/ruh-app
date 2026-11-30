@@ -19,11 +19,11 @@ export function go(app, tab, item, replace) {
 /**
  * Draws the frame of an app and returns {view, setLive, draw}.
  * opts: {root, app:'production', title, me, tabs:[{id, label, show?}], tab, onTab(id), onHome(), onSignOut(), test}
- * Phones: at most 4 tabs in the bar (3 under 400 px), the rest under More ▾ (it shows the open tab's name). Same tabs on phone and computer (no duplicates).
+ * Phones: at most 4 tabs in the bar (3 under 380 px), the rest under More ▾ (it shows the open tab's name). Same tabs on phone and computer (no duplicates).
  */
 export function shell(o) {
   const tabs = o.tabs.filter((x) => x.show !== false);
-  const fit = (typeof innerWidth === 'number' && innerWidth < 400) ? 3 : phone() ? 4 : 7;   // 360 px phones: 2 tabs + More (H18)
+  const fit = (typeof innerWidth === 'number' && innerWidth < 380) ? 3 : phone() ? 4 : 7;   // 360 px phones: 2 tabs + More (H18)
   const main = tabs.length > fit ? tabs.slice(0, fit - 1) : tabs, extra = tabs.length > fit ? tabs.slice(fit - 1) : [];
   const ini = (o.me && o.me.name ? o.me.name : '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   o.root.innerHTML = `<header class="rh">

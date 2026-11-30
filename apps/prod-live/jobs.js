@@ -11,15 +11,15 @@ const W = {
   en: { jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
     lot: 'lot', ready: 'ready', withK: 'with karigars', stage: 'Stage', given: 'Given', back: 'Received', out: 'With karigars', toGive: 'To give', poLot: 'PO lot', none: 'No job cards.',
     print: 'Print / PDF', readOnly: 'Read only. Use Give / Receive.', flags: 'Red flags', st: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },
-    fl: { excess: 'Excess', short: 'Short', reject: 'Reject', extra: 'Extra', hold: 'On hold', stock: 'Stock short' }, days: 'days late', job: 'Job card', design: 'Design', date: 'Date', karigars: 'Karigars', noSlips: 'No slips today.' },
+    fl: { excess: 'Excess', short: 'Short', reject: 'Reject', extra: 'Extra', hold: 'On hold', stock: 'Stock short' }, days: 'days late', job: 'Job card', design: 'Design', date: 'Date', karigars: 'Karigars', noSlips: 'No slips today.', stock: 'Stock', sizes: 'Sizes', noAct: 'Activity could not be read.' },
   hi: { jobs: 'जॉब', running: 'चालू', done: 'पूरे', closed: 'बंद', problems: 'खराबी', all: 'सब', newest: 'नए पहले', oldest: 'पुराने पहले', pend: 'सबसे ज़्यादा बाकी', late: 'सबसे ज़्यादा देर',
     lot: 'लॉट', ready: 'तैयार', withK: 'कारीगरों के पास', stage: 'स्टेज', given: 'दिया', back: 'प्राप्त', out: 'कारीगरों के पास', toGive: 'देना है', poLot: 'PO लॉट', none: 'कोई जॉब कार्ड नहीं।',
     print: 'प्रिंट / PDF', readOnly: 'सिर्फ़ देखें। देना / प्राप्त करें से भरें।', flags: 'लाल निशान', st: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },
-    fl: { excess: 'ज़्यादा', short: 'कम', reject: 'रिजेक्ट', extra: 'एक्स्ट्रा', hold: 'रोके गए', stock: 'स्टॉक कम' }, days: 'दिन देर', job: 'जॉब कार्ड', design: 'डिज़ाइन', date: 'तारीख', karigars: 'कारीगर', noSlips: 'आज कोई स्लिप नहीं।' },
+    fl: { excess: 'ज़्यादा', short: 'कम', reject: 'रिजेक्ट', extra: 'एक्स्ट्रा', hold: 'रोके गए', stock: 'स्टॉक कम' }, days: 'दिन देर', job: 'जॉब कार्ड', design: 'डिज़ाइन', date: 'तारीख', karigars: 'कारीगर', noSlips: 'आज कोई स्लिप नहीं।', stock: 'स्टॉक', sizes: 'साइज़', noAct: 'गतिविधि पढ़ी नहीं जा सकी।' },
   bn: { jobs: 'জব', running: 'চলছে', done: 'শেষ', closed: 'বন্ধ', problems: 'সমস্যা', all: 'সব', newest: 'নতুন আগে', oldest: 'পুরোনো আগে', pend: 'সবচেয়ে বেশি বাকি', late: 'সবচেয়ে বেশি দেরি',
     lot: 'লট', ready: 'তৈরি', withK: 'কারিগরদের কাছে', stage: 'স্টেজ', given: 'দেওয়া', back: 'গ্রহণ', out: 'কারিগরদের কাছে', toGive: 'দিতে হবে', poLot: 'PO লট', none: 'কোনো জব কার্ড নেই।',
     print: 'প্রিন্ট / PDF', readOnly: 'শুধু দেখা। দেওয়া / গ্রহণ দিয়ে লিখুন।', flags: 'লাল চিহ্ন', st: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },
-    fl: { excess: 'বেশি', short: 'কম', reject: 'বাতিল', extra: 'এক্সট্রা', hold: 'আটকে', stock: 'স্টক কম' }, days: 'দিন দেরি', job: 'জব কার্ড', design: 'ডিজাইন', date: 'তারিখ', karigars: 'কারিগর', noSlips: 'আজ কোনো স্লিপ নেই।' },
+    fl: { excess: 'বেশি', short: 'কম', reject: 'বাতিল', extra: 'এক্সট্রা', hold: 'আটকে', stock: 'স্টক কম' }, days: 'দিন দেরি', job: 'জব কার্ড', design: 'ডিজাইন', date: 'তারিখ', karigars: 'কারিগর', noSlips: 'আজ কোনো স্লিপ নেই।', stock: 'স্টক', sizes: 'সাইজ', noAct: 'কার্যকলাপ পড়া যায়নি।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -84,8 +84,8 @@ export function jobCardHtml(b) {
   const flags = (b.res.flags || []).filter((f) => PROB.includes(f.t) || f.t === 'closed');
   return `<div class="jcard" data-jc="${esc(b.job.no)}" style="display:grid;gap:8px;border-top:1px solid var(--sand);padding-top:8px">
     <small class="muted">${dots(`${L('job')} ${esc(b.job.no)}`, fmtDay(b.job.date), Object.keys(kg).length ? `${L('karigars')}: ${esc(Object.keys(kg).join(', '))}` : '')}</small>
-    ${colours}
-    ${rows ? `<div style="overflow-x:auto"><table><tr><th>${L('stage')}</th><th></th><th class="n">${L('given')}</th><th class="n">${L('back')}</th><th class="n">${L('out')}</th><th class="n">${L('toGive')}</th></tr>${rows}</table></div>` : ''}
+    ${colours}${lotStripHtml(b)}
+    ${rows ? `<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:10px 4px;margin-left:-10px"><tr><th>${L('stage')}</th><th></th><th class="n">${L('given')}</th><th class="n">${L('back')}</th><th class="n">${L('out')}</th><th class="n">${L('toGive')}</th></tr>${rows}</table></div>` : ''}
     ${flags.length ? `<div style="background:#FDECEC;border-radius:8px;padding:8px"><b>${L('flags')}</b>${flags.map((f) => `<div><small>${esc(f.msg)}</small></div>`).join('')}</div>` : ''}
     <small class="muted">${L('readOnly')}</small>
     <button class="big noprint" data-jp="${esc(b.job.no)}">${L('print')}</button></div>`;
@@ -98,7 +98,7 @@ export function printJob(b) {
 
 /** Today's slips (rulebook: Manager+, evening check): every ISS / RCV of the day, one card per slip number, never a rate.
  *  A wrong line is fixed through its job card (Cancel → request to the Super Admin). */
-export function todayHtml(bundles, day) {
+export function todayHtml(bundles, day, check) {
   const by = {};
   bundles.forEach((b) => { const col = {}, part = {}; b.cols.forEach((c) => { col[c.id] = c.name; }); b.lines.forEach((l) => { part[l.id] = l; });
     b.moves.filter((m) => m.date === day && m.q0 > 0).forEach((m) => {
@@ -108,8 +108,53 @@ export function todayHtml(bundles, day) {
   if (!list.length) return `<p>${L('noSlips')}</p>`;
   return list.map((g) => listCard({
     title: `<span class="lc-t"><b>${esc(g.doc)}</b> · ${esc(g.type === 'R' ? L('back') : L('given'))}</span>`,
+    main: check ? check(g.doc, (g.lines[0] || {}).job || '') : '',
     sub: dots(esc(fmtName(g.stage)), esc(fmtName(g.k)), esc(g.slip)),
     extra: g.lines.map((l) => `<div style="border-top:1px solid var(--sand);padding:6px 0;${l.cancelled ? 'opacity:.55;text-decoration:line-through' : ''}">
       <button class="jz" data-j="${esc(l.job)}" data-go="job" style="all:unset;cursor:pointer"><b>${esc(String(l.job).split('/').pop())}</b> · ${esc(l.design)}</button>
       · ${esc(fmtName(l.colour))}${l.part ? ' · ' + esc(fmtName(l.part)) : ''} · <b>${esc(fmtQty(l.qty, l.uom))}</b></div>`).join('') })).join('');
+}
+
+/** Lot vs PO (rulebook b Jobs, Manager+): every colour lot that came from a PO — PO lot, actual lot, difference and the reason */
+export function lotVsPoHtml(bundles, q) {
+  const rows = [];
+  bundles.forEach((b) => b.cols.forEach((c) => { if (!(c.poLot > 0)) return;
+    if (q && !String(b.job.no).toLowerCase().includes(q) && !String(b.job.design).toLowerCase().includes(q)) return;
+    rows.push({ no: b.job.no, design: b.job.design, date: b.job.date, colour: c.name, po: c.poLot, lot: c.lot, why: c.why }); }));
+  rows.sort((a, c) => Math.abs(c.lot - c.po) - Math.abs(a.lot - a.po) || String(c.date).localeCompare(String(a.date)));
+  if (!rows.length) return `<p>${L('none')}</p>`;
+  return `<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:10px 4px;margin-left:-10px"><tr><th>${L('job')}</th><th>${L('design')}</th><th></th><th class="n">${L('poLot')}</th><th class="n">${L('lot')}</th><th class="n">±</th><th></th></tr>
+    ${rows.map((r) => { const d = r.lot - r.po; return `<tr><td>${esc(String(r.no).split('/').pop())}</td><td>${esc(r.design)}</td><td>${esc(fmtName(r.colour))}</td>
+      <td class="n">${fmtNum(r.po)}</td><td class="n">${fmtNum(r.lot)}</td><td class="n" style="${d ? 'color:var(--red)' : ''}">${d ? (d > 0 ? '+' : '') + fmtNum(d) : '–'}</td>
+      <td><small class="muted">${esc(r.why || '')}</small></td></tr>`; }).join('')}</table></div>`;
+}
+
+/** Design card: one strip per lot (rulebook b Designs): every stage of the lot with a dot — green done, yellow now, red late (lot late
+ *  and still at this stage), grey not started — the karigars who have goods there, and the Stitch size split from the receive slips. */
+export function lotStripHtml(b) {
+  const U = b.res.units, st = {};
+  (b.res.order || []).forEach((k) => { const u = U[k]; if (!u || u.closed) return;
+    const s = (st[u.stage] = st[u.stage] || { I: 0, done: true, pend: 0, kg: {} });
+    s.I += u.I || 0; if (!u.done) s.done = false; s.pend += u.pend || 0;
+    Object.keys(u.K || {}).forEach((n) => { const p = Math.max(0, Number(u.K[n].P) || 0); if (p > 0) s.kg[fmtName(n)] = 1; }); });
+  const stages = (b.job.stages && b.job.stages.length ? b.job.stages : Object.keys(st)).filter((x) => st[x]);
+  const late = (b.res.late || 0) > 0;
+  const dot = (s) => !s.I ? '#D9D2C7' : s.done ? 'var(--green)' : late ? 'var(--red)' : 'var(--gold)';
+  const sizes = {}; b.moves.filter((m) => m.type === 'R' && m.sizes && m.status !== 'Cancelled').forEach((m) => String(m.sizes).split(',').forEach((x) => {
+    const [z, n] = x.split(':').map((y) => y.trim()); if (z && Number(n)) sizes[z] = (sizes[z] || 0) + Number(n); }));
+  const SZ = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'], zs = Object.keys(sizes).sort((a, c) => (SZ.indexOf(a) + 1 || 99) - (SZ.indexOf(c) + 1 || 99));
+  return `<div class="strip" style="display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0">${stages.map((x) => { const s = st[x];
+    return `<span style="white-space:nowrap"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${dot(s)};margin-right:4px"></i>${esc(fmtName(x))}${!s.done && Object.keys(s.kg).length ? ` <small class="muted">(${esc(Object.keys(s.kg).join(', '))})</small>` : ''}</span>`; }).join('')}
+    ${b.res.status === 'Completed' ? `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:4px"></i>${esc(L('stock'))}</span>` : ''}</div>
+    ${zs.length ? `<small class="muted">${esc(L('sizes'))}: ${zs.map((z) => `${z} ${fmtNum(sizes[z])}`).join(' · ')}</small>` : ''}`;
+}
+
+/** Activity (Super Admin): the newest changes in Production — Google Activity Log rows + server changes (rulebook "Activity Log") */
+export function activityHtml(rows) {
+  if (rows === null) return '<p>…</p>';
+  if (!rows || rows.err) return `<p>${L('noAct')}</p>`;
+  if (!rows.length) return `<p>${L('none')}</p>`;
+  const tm = (v) => { const d = new Date(Date.parse(v) + 5.5 * 3600e3).toISOString(); return `${fmtDay(d.slice(0, 10))} ${d.slice(11, 16)}`; };
+  return rows.map((a) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(a.who || ''))}</b> · ${esc(a.action || '')}</span>`,
+    sub: dots(esc(tm(a.at)), a.table ? esc(String(a.table).replace(/^production\./, '')) : '', esc(a.ref || ''), esc(a.detail || '')) })).join('');
 }

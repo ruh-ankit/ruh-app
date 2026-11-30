@@ -10,19 +10,19 @@ import { fmtDay, unitText, fmtName } from '../../shared/format.js';
 const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
 const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
 const W = {
-  en: { entries: 'Entries', give: 'Given', back: 'Received', cancel: 'Cancel', howMany: 'How many to cancel? (blank = all)', why: 'Why?', words: 'A few words',
+  en: { whichSz: 'Which sizes?', hst: { 'On Hold': 'On hold', Rework: 'Rework – back to karigar', Rejected: 'Rejected', Accepted: 'Accepted', Cancelled: 'Cancelled' }, entries: 'Entries', give: 'Given', back: 'Received', cancel: 'Cancel', howMany: 'How many to cancel? (blank = all)', why: 'Why?', words: 'A few words',
     save: 'Save', saveAsk: 'Send to Super Admin', close: 'Back', pick: 'Pick the reason', write: 'Write a few words', sent: 'Sent to the Super Admin.', done: 'Cancelled.',
     reqs: 'Requests', noReqs: 'No request waiting.', approve: 'Approve', reject: 'Reject', mine: 'My requests', st: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' },
     cancelled: 'cancelled', err: 'Could not save. Please try again.',
     why_: { 'Wrong entry': 'Wrong entry', 'Entered twice': 'Entered twice', 'Wrong karigar': 'Wrong karigar', 'Wrong quantity': 'Wrong quantity', Other: 'Other',
       'Not a mistake': 'Not a mistake', 'Ask again with details': 'Ask again with details' } },
-  hi: { entries: 'एंट्री', give: 'दिया', back: 'प्राप्त हुआ', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
+  hi: { whichSz: 'कौन से साइज़?', hst: { 'On Hold': 'रोका गया', Rework: 'दोबारा काम – कारीगर को वापस', Rejected: 'रिजेक्ट', Accepted: 'मंज़ूर', Cancelled: 'रद्द' }, entries: 'एंट्री', give: 'दिया', back: 'प्राप्त हुआ', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
     save: 'सेव', saveAsk: 'सुपर एडमिन को भेजें', close: 'वापस', pick: 'कारण चुनें', write: 'थोड़ा लिखें', sent: 'सुपर एडमिन को भेज दिया।', done: 'रद्द हो गया।',
     reqs: 'अनुरोध', noReqs: 'कोई अनुरोध बाकी नहीं।', approve: 'मंज़ूर', reject: 'नामंज़ूर', mine: 'मेरे अनुरोध', st: { Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' },
     cancelled: 'रद्द', err: 'सेव नहीं हुआ। फिर से कोशिश करें।',
     why_: { 'Wrong entry': 'गलत एंट्री', 'Entered twice': 'दो बार एंट्री', 'Wrong karigar': 'गलत कारीगर', 'Wrong quantity': 'गलत गिनती', Other: 'और कुछ',
       'Not a mistake': 'गलती नहीं है', 'Ask again with details': 'पूरी बात के साथ फिर पूछें' } },
-  bn: { entries: 'এন্ট্রি', give: 'দেওয়া', back: 'গ্রহণ হয়েছে', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
+  bn: { whichSz: 'কোন সাইজ?', hst: { 'On Hold': 'আটকে রাখা', Rework: 'আবার কাজ – কারিগরকে ফেরত', Rejected: 'বাতিল', Accepted: 'গ্রহণযোগ্য', Cancelled: 'বাতিল' }, entries: 'এন্ট্রি', give: 'দেওয়া', back: 'গ্রহণ হয়েছে', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
     save: 'সেভ', saveAsk: 'সুপার অ্যাডমিনকে পাঠান', close: 'ফিরে যান', pick: 'কারণ বাছুন', write: 'একটু লিখুন', sent: 'সুপার অ্যাডমিনকে পাঠানো হয়েছে।', done: 'বাতিল হয়েছে।',
     reqs: 'অনুরোধ', noReqs: 'কোনো অনুরোধ বাকি নেই।', approve: 'মঞ্জুর', reject: 'নামঞ্জুর', mine: 'আমার অনুরোধ', st: { Pending: 'বাকি', Approved: 'মঞ্জুর', Rejected: 'নামঞ্জুর' },
     cancelled: 'বাতিল', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
@@ -39,28 +39,37 @@ let F = { id: '', kind: '', qty: '', why: '', note: '', busy: false, msg: '' }, 
 const reset = () => { F = { id: '', kind: '', qty: '', why: '', note: '', busy: false, msg: '' }; };
 
 /** Entries of one lot (bundle b from data.js), newest first; fully cancelled ones are shown greyed, without a button. */
+/** T1 (30 Nov): the history also shows quality holds and what was decided (Rework = back to the karigar, Rejected, Accepted) */
+function holdsHtml(b, col, line) {
+  const H = L('hst');
+  return (b.holds || []).map((h) => { const ln = line[h.lid];
+    return `<div style="border-top:1px solid var(--sand);padding:6px 0"><b style="color:var(--red)">⚠ ${esc(H[h.st] || h.st)}</b> · ${esc(fmtName(h.stage))} · ${esc(fmtName(h.k))}<br>
+      <small>${esc(col[h.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(h.qty)} ${esc(unitText(ln ? ln.uom : 'PCS'))}</b> · ${esc(fmtName(h.itype))}</small></div>`; }).join('');
+}
 export function entriesHtml(b, isSA) {
   const col = {}, line = {};
   b.cols.forEach((c) => { col[c.id] = c.name; });
   b.lines.forEach((l) => { line[l.id] = l; });
   const list = b.moves.slice().sort((a, c) => String(c.date).localeCompare(String(a.date)) || String(c.doc).localeCompare(String(a.doc)));
-  if (!list.length) return '';
+  if (!list.length && !(b.holds || []).length) return '';
   const R = L('why_');
   return `<div style="margin-top:6px"><b>${L('entries')}</b>${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}
     ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = m.qty <= 0;
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
-        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(fmtName(m.stage))} · ${esc(m.k)}<br>
+        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(fmtName(m.stage))} · ${esc(fmtName(m.k))}<br>
           <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
           ${gone || F.id === m.id ? '' : `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>`}</div>
         ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
           <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>
+          ${m.sizes ? `<div><small>${L('whichSz')}</small><div style="display:flex;gap:6px;flex-wrap:wrap">${String(m.sizes).split(',').map((x) => x.split(':').map((y) => y.trim())).filter((x) => x[0]).map(([z, n]) => `
+            <span style="text-align:center;width:56px"><small>${esc(z)} (${esc(n)})</small><input inputmode="numeric" data-csz="${esc(z)}" style="width:100%;padding:6px 2px;text-align:center" value="${esc((F.sizes || {})[z] || '')}"></span>`).join('')}</div></div>` : ''}
           <b>${L('why')}</b>
           <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${WHY.map((w) => `<button class="chip mvw ${F.why === w ? 'on' : ''}" data-w="${esc(w)}" style="height:44px">${esc(R[w])}</button>`).join('')}</div>
           ${F.why === 'Other' ? `<input id="mvn" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}
           ${F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}
           <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
             <button class="btn-main mvs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${isSA ? L('save') + ' – ' + L('cancel') : L('saveAsk')}</button></div></div>` : ''}
-      </div>`; }).join('')}</div>`;
+      </div>`; }).join('')}${holdsHtml(b, col, line)}</div>`;
 }
 
 /** Requests: the Super Admin's waiting list (Approve / Reject with a reason), or a person's own requests with their answer. */
@@ -93,9 +102,12 @@ export function bindCancel(root, redraw, reload) {
   root.querySelectorAll('.mvw').forEach((b) => b.onclick = () => { F.why = b.dataset.w; F.msg = ''; redraw(); });
   root.querySelectorAll('.mvb').forEach((b) => b.onclick = () => { reset(); redraw(); });
   const q = root.querySelector('#mvq'); if (q) q.oninput = () => { F.qty = q.value.replace(/[^0-9.]/g, ''); };
+  // T1: part cancel of an entry with sizes — which sizes go; the pieces box follows their sum
+  root.querySelectorAll('[data-csz]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); F.sizes = { ...(F.sizes || {}), [e.dataset.csz]: e.value };
+    const sum = Object.values(F.sizes).reduce((a, v) => a + (Number(v) || 0), 0); F.qty = sum ? String(sum) : ''; const qq = root.querySelector('#mvq'); if (qq) qq.value = F.qty; });
   const n = root.querySelector('#mvn'); if (n) n.oninput = () => { F.note = n.value; };
   const need = () => { if (!F.why) { F.msg = L('pick'); redraw(); return false; } if (F.why === 'Other' && !F.note.trim()) { F.msg = L('write'); redraw(); return false; } return true; };
-  root.querySelectorAll('.mvs').forEach((b) => b.onclick = () => { if (need()) send('cancel', { moveId: F.id, qty: F.qty, why: F.why, note: F.note }, redraw, reload); });
+  root.querySelectorAll('.mvs').forEach((b) => b.onclick = () => { if (need()) send('cancel', { moveId: F.id, qty: F.qty, why: F.why, note: F.note, ...(F.sizes && Object.values(F.sizes).some((v) => Number(v) > 0) ? { sizes: F.sizes } : {}) }, redraw, reload); });
   root.querySelectorAll('.rqa').forEach((b) => b.onclick = () => { reset(); F.id = rq(b); send('decide', { id: F.id, approve: true }, redraw, reload); });
   root.querySelectorAll('.rqr').forEach((b) => b.onclick = () => { reset(); F.id = rq(b); F.kind = 'reject'; redraw(); });
   root.querySelectorAll('.rqs').forEach((b) => b.onclick = () => { if (need()) send('decide', { id: F.id, approve: false, why: F.why, note: F.note }, redraw, reload); });
