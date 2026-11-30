@@ -91,12 +91,15 @@ export function toast(msg, bad) {
   el.textContent = msg; el.className = bad ? 'bad on' : 'on'; clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 3000);
 }
 /** "Sure?" sheet with two big buttons. Resolves true / false. */
+let sureOpen = false;   // a second tap while a "Sure?" sheet is open is ignored (answers No) — no stacked sheets (T3, 1 Dec)
 export function sure(text) {
+  if (sureOpen) return Promise.resolve(false);
+  sureOpen = true;
   return new Promise((res) => {
     const el = document.createElement('div'); el.className = 'rh-sheet';
     el.innerHTML = `<div class="card"><p>${esc(text || t('sure'))}</p><div class="row2"><button class="big" data-n>${esc(t('no'))}</button><button class="big btn-main" data-y>${esc(t('yes'))}</button></div></div>`;
     document.body.appendChild(el);
-    el.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; el.remove(); res(b.hasAttribute('data-y')); };
+    el.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; el.remove(); sureOpen = false; res(b.hasAttribute('data-y')); };
   });
 }
 /** Print / save as PDF: the page shows only this paper, with the Ruh logo on top. */

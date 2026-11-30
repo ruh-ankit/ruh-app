@@ -35,27 +35,33 @@ async function small(src) {
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.6);
 }
 
+const W2 = { en: { note: 'Say what (optional)', sent: '✓ Sent. Thank you.' }, hi: { note: 'क्या हुआ, लिखें (चाहें तो)', sent: '✓ भेज दिया। धन्यवाद।' },
+  bn: { note: 'কী হয়েছে লিখুন (চাইলে)', sent: '✓ পাঠানো হয়েছে। ধন্যবাদ।' } };
+const L2 = (k) => (W2[lang()] || W2.en)[k] || W2.en[k];
 function sheet() {
+  if (document.querySelector('.rp-ov')) return;   // one box at a time
   const here = where();
-  let reason = '', photo = '';
+  let reason = '', photo = '', note = '';
   const ov = document.createElement('div'); ov.className = 'rp-ov noprint';
   const draw = () => {
     ov.innerHTML = `<div class="rp-box card" role="dialog" aria-label="${esc(L('title'))}"><h3>⚑ ${esc(L('title'))}</h3>
       <div class="label">${esc(L('why'))}</div>
       <div class="rp-grid">${REASONS.map((r) => `<button class="big ${reason === r ? 'btn-main' : ''}" data-r="${r}">${esc(L(r))}</button>`).join('')}</div>
+      <textarea id="rp-note" rows="2" maxlength="300" placeholder="${esc(L2('note'))}">${esc(note)}</textarea>
       <button class="big" data-ph>${esc(photo ? L('photoOn') : L('photo'))}</button>
       <div class="rp-row"><button class="big" data-x>${esc(L('cancel'))}</button><button class="btn-main big" data-send ${reason ? '' : 'disabled'}>${esc(L('send'))}</button></div>
       <div class="rp-msg" aria-live="polite"></div></div>`;
-    ov.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { reason = b.dataset.r; draw(); });
+    const nt = ov.querySelector('#rp-note'); nt.oninput = () => { note = nt.value; };
+    ov.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { reason = b.dataset.r; draw(); if (reason === 'r7') ov.querySelector('#rp-note').focus(); });
     ov.querySelector('[data-x]').onclick = () => ov.remove();
     ov.querySelector('[data-ph]').onclick = async () => { const p = await pickPhoto(false); if (p) { try { photo = await small(p); } catch { photo = ''; } draw(); } };
     ov.querySelector('[data-send]').onclick = async (e) => {
       const msg = ov.querySelector('.rp-msg');
       try {
-        const r = await save('ruh_problem_add', { p: { app: here.app, screen: here.screen, reason: W.en[reason], photo,
+        const r = await save('ruh_problem_add', { p: { app: here.app, screen: here.screen, reason: W.en[reason], photo, note: note.trim(),
           device: `${innerWidth}px ${navigator.userAgent.match(/Android|iPhone|iPad|Windows|Mac/)?.[0] || ''}`.trim(),
           lang: lang(), version: (globalThis.RUH_CACHE || '') } }, e.currentTarget);
-        if (r && r.ok) { msg.textContent = r.msg; setTimeout(() => ov.remove(), 1200); } else msg.textContent = (r && r.msg) || '!';
+        if (r && r.ok) { msg.textContent = L2('sent'); setTimeout(() => ov.remove(), 1500); } else msg.textContent = (r && r.msg) || '!';
       } catch { msg.textContent = '!'; }
     };
   };

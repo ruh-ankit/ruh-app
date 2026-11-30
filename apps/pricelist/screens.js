@@ -4,6 +4,7 @@
 // "view_stock" — the server leaves them out, not the screen. Price history of one design is asked for when its card opens.
 // Tabs: Price list (search, category chips, photo cards) · Stock (designs with stock, sizes in Ruh order 38=M … 50=5XL).
 // Archived designs show only when a search finds them ("Found in other lists", live getDashboard). Adding / editing comes later.
+import { viewReal } from '../../shared/config.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { topBar, wireMenus } from '../../shared/clean.js';
@@ -156,7 +157,7 @@ async function openCard(design) {
 }
 async function load() {
   try { const d = await rpc('ruh_pl_data');
-    try { const tp = await rpc('ruh_pl_tphotos'); (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
+    if (!viewReal()) try { const tp = await rpc('ruh_pl_tphotos'); (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
     state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; state.hist = {}; LS.set('ruh.pl', JSON.stringify(d)); }
   catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
   const q = root.querySelector('#q'); if (q && document.activeElement === q) return;   // never redraw under someone typing; next poll does it
