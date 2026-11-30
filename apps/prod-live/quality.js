@@ -3,7 +3,7 @@
 // The server (public.ruh_prod_hold_decide) checks everything again; in the pilot it writes only TEST copies.
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
-import { fmtDay, unitText } from '../../shared/format.js';
+import { fmtDay, unitText, fmtName } from '../../shared/format.js';
 
 const REASONS = ['Karigar will fix it', 'We will fix it', 'Cannot be used', 'Karigar will pay', 'Other'];
 const W = {
@@ -47,8 +47,8 @@ export function qualityHtml(d, q) {
   if (!list.length) return `<p>${L('none')}</p>`;
   const R = L('reasons');
   return list.map((c) => `<div class="card" data-hold="${esc(c.id)}">
-      <b style="font-size:17px">${esc(c.design)}</b> · ${esc(c.colour)}${c.part ? ' · ' + esc(c.part) : ''} · ${esc(c.stage)}<br>
-      <b style="font-size:18px">${c.qty} ${esc(unitText(c.uom))}</b> · ${esc(c.karigar)}<br>
+      <b style="font-size:15px">${esc(c.design)}</b> · ${esc(fmtName(c.colour))}${c.part ? ' · ' + esc(fmtName(c.part)) : ''} · ${esc(fmtName(c.stage))}<br>
+      <b style="font-size:16px">${c.qty} ${esc(unitText(c.uom))}</b> · ${esc(fmtName(c.karigar))}<br>
       <small>${L('wrong')}: ${esc(c.issue)}${c.wrong && c.wrong !== 'NA' ? ' – ' + esc(c.wrong) : ''} · ${L('slip')} ${esc(c.doc)} · ${L('held')} ${dm(c.held)}</small>
       ${Q.id === c.id && Q.dec && Q.dec !== 'Accepted' ? `<div style="display:grid;gap:8px;margin-top:8px">
           <b>${L('why')}</b>

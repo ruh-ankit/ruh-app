@@ -10,7 +10,7 @@ import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { grnFromData, grnPdf, fitGrnDoc } from './grn_doc.js';
 import { grnSlip } from './grn_screen.js';
 import { saveBlob } from './po_view.js';
-import { fmtNum, fmtDate, fmtQty, unitText } from '../../shared/format.js';
+import { fmtNum, fmtDate, fmtQty, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
   en: { title: 'PO line', back: 'Back', design: 'Design', ordered: 'Ordered', rec: 'Received', can: 'Cancelled', hold: 'On hold', pend: 'Pending',
@@ -129,7 +129,7 @@ function draw() {
         ${['Full', 'Partial', 'Received with Issue'].map((t) => `<button class="big ${f.type === t ? 'btn-main' : ''}" data-ty="${t}">${L(t === 'Full' ? 'full' : t === 'Partial' ? 'partial' : 'issue')}</button>`).join('')}
         ${can.cancel ? (waitCancel ? `<span class="chip" style="height:auto">${L('waitAp')}</span>` : `<button class="big" id="lcan" style="color:var(--red)">${L('cancelIt')}</button>`) : ''}</div>
       ${f.type === 'Full' ? `<div style="color:var(--green);font-weight:600">${L('willAll')} ${n2(line.pend)} ${esc(unitText(line.uom || ''))}</div>`
-        : `<label class="label">${L('qty')}</label><input id="lq" inputmode="decimal" value="${esc(f.qty)}" style="font-size:22px">`}
+        : `<label class="label">${L('qty')}</label><input id="lq" inputmode="decimal" value="${esc(f.qty)}" style="font-size:18px">`}
       ${isIssue ? `<label class="label">${L('itype')}</label><div class="langs" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">
           ${ISSUE_TYPES.map((v, j) => `<button class="chip ${f.itype === v ? 'on' : ''}" data-it="${esc(v)}">${esc(iw[j])}</button>`).join('')}</div>
         <label class="label">${L('what')}</label><input id="lw" maxlength="120" value="${esc(f.what)}">
@@ -151,7 +151,7 @@ function draw() {
     <main style="padding:12px;max-width:760px;margin:0 auto;display:grid;gap:10px">${data.test ? `<div class="testband">${L('test')}</div>` : ''}
     ${S.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(S.ok)}</div>` : ''}
     <div class="card" style="display:flex;gap:10px">${line.img ? `<img src="${esc(line.img)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:6px;flex:none">` : ''}
-      <span style="flex:1"><b style="font-size:17px">${esc(line.po)} · ${L('design')} ${esc(line.design)}</b><br><small>${esc(line.sup)} · ${esc(line.colour)} · <b>${esc(line.item)}</b></small>${nums}</span></div>
+      <span style="flex:1"><b style="font-size:15px">${esc(line.po)} · ${L('design')} ${esc(line.design)}</b><br><small>${esc(fmtName(line.sup))} · ${esc(fmtName(line.colour))} · <b>${esc(fmtName(line.item))}</b></small>${nums}</span></div>
     ${form}${histHtml(data, line)}</main>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, fn) => { const e = $(s); if (e) e[ev] = fn; };
   on('#xb', 'onclick', () => onBack());

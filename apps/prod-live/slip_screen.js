@@ -8,7 +8,7 @@ import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
 import { fn } from '../../shared/auth.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtDate, unitText } from '../../shared/format.js';
+import { fmtDate, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
   en: { give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -104,7 +104,7 @@ function newBlock(i, x, rows, names) {
       <div style="display:flex;gap:8px;align-items:center"><select style="flex:1" data-ncs="${i}|${j}">${opt(list, n.colour)}</select>
         <button class="chip" data-nx="${i}|${j}">${L('remove')}</button></div>
       ${n.colour ? (n.rows || []).map((r, k) => `<div style="display:flex;gap:8px;align-items:center">
-        <span style="flex:1"><b>${esc(n.colour)}</b> · ${r.part ? esc(r.part) : L('pieces')}</span>
+        <span style="flex:1"><b>${esc(n.colour)}</b> · ${r.part ? esc(fmtName(r.part)) : L('pieces')}</span>
         ${r.part ? `<select style="width:84px" data-nu="${i}|${j}|${k}">${UOMS.map((u) => `<option ${u === r.uom ? 'selected' : ''}>${u}</option>`).join('')}</select>` : ''}
         <input inputmode="decimal" style="width:96px" data-nq="${i}|${j}|${k}" value="${esc(r.qty || '')}"></div>`).join('') : ''}
       ${n.colour && byParts ? `<select data-np="${i}|${j}"><option value="">${L('addPart')}</option>${(names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => `<option>${esc(p)}</option>`).join('')}</select>` : ''}
@@ -161,13 +161,13 @@ function slipView(r) {
   return `<div class="slip">
     ${r.test ? `<div class="testband">${L('test')}</div>` : ''}
     <div style="display:flex;align-items:center;gap:12px;margin:8px 0"><img src="./ruh-logo.png" alt="Ruh" style="height:44px">
-      <div style="flex:1"><div class="ttl" style="font-size:20px">${x.type === 'R' ? L('backSlip') : L('giveSlip')}</div><b style="font-size:18px">${esc(x.doc)}</b></div>
+      <div style="flex:1"><div class="ttl" style="font-size:16px">${x.type === 'R' ? L('backSlip') : L('giveSlip')}</div><b style="font-size:16px">${esc(x.doc)}</b></div>
       <div style="text-align:right">${L('date')}: <b>${dmy(x.date)}</b></div></div>
-    <div>${L('stage2')}: <b>${esc(x.stage)}</b> · ${L('karigar2')}: <b>${esc(x.karigar)}</b>${x.slipNo ? ` · ${esc(x.slipType)} ${L('slip')} <b>${esc(x.slipNo)}</b>` : ''}</div>
+    <div>${L('stage2')}: <b>${esc(fmtName(x.stage))}</b> · ${L('karigar2')}: <b>${esc(fmtName(x.karigar))}</b>${x.slipNo ? ` · ${esc(x.slipType)} ${L('slip')} <b>${esc(x.slipNo)}</b>` : ''}</div>
     <table style="margin-top:10px"><tr><th>${L('designH')}</th><th>${L('lotH')}</th><th>${L('colourH')}</th><th>${L('partH')}</th><th class="n">${L('qtyH')}</th></tr>
-      ${(x.lines || []).map((l) => `<tr><td>${esc(l.design)}</td><td>${l.sample ? L('sample') : esc(l.lot)}</td><td>${esc(l.colour)}</td><td>${esc(l.part)}</td>
+      ${(x.lines || []).map((l) => `<tr><td>${esc(l.design)}</td><td>${l.sample ? L('sample') : esc(l.lot)}</td><td>${esc(fmtName(l.colour))}</td><td>${esc(fmtName(l.part))}</td>
         <td class="n"><b>${l.qty}</b> ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(l.flag)}</small>` : ''}</td></tr>`).join('')}</table>
-    <div style="margin-top:12px;display:flex;justify-content:space-between"><small>${L('by')}: ${esc(x.by)}</small><small>Ruh</small></div></div>`;
+    <div style="margin-top:12px;display:flex;justify-content:space-between"><small>${L('by')}: ${esc(fmtName(x.by))}</small><small>Ruh</small></div></div>`;
 }
 
 function draw() {
@@ -195,7 +195,7 @@ function draw() {
           <button class="chip ${x.sample ? 'on' : ''}" data-sm="${i}|1">${L('sample')}</button></div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
         ${x.design && S.stage ? (rows.length ? rows.map((r) => { const key = r.colour + '|' + r.part; return `
-          <div style="display:flex;gap:8px;align-items:center"><span style="flex:1"><b>${esc(r.colour)}</b>${r.part ? ' · ' + esc(r.part) : ''}<br>
+          <div style="display:flex;gap:8px;align-items:center"><span style="flex:1"><b>${esc(fmtName(r.colour))}</b>${r.part ? ' · ' + esc(fmtName(r.part)) : ''}<br>
             <small>${S.type === 'I' ? L('ready') : esc(S.karigar) + ' ' + L('has')}: ${r.have} ${esc(unitText(r.uom))}</small></span>
             <input inputmode="decimal" style="width:96px" data-q="${i}|${esc(key)}" value="${esc(x.qty[key] || '')}"></div>${holdBox(i, key, x)}`; }).join('') : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
         ${newBlock(i, x, rows, names)}

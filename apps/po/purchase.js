@@ -7,7 +7,7 @@ import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
 import { esc, daysBetween } from '../../shared/core.js';
 import { settingNum } from '../../shared/settings.js';
-import { fmtNum, fmtDay, fmtMoney, unitText } from '../../shared/format.js';
+import { fmtNum, fmtDay, fmtMoney, unitText, fmtName } from '../../shared/format.js';
 import { card, grid, tints } from '../../shared/dash.js';
 
 const W = {
@@ -69,9 +69,9 @@ function pendHtml(d, today, q) {
       <span class="label">${L('days')}</span><button class="chip" id="byreds">${L('save')}</button></div>` : ''));
   const cards = gs.map((g) => ({ ...g, lines: g.lines.filter(keep), back: B.only ? [] : g.back })).filter((g) => g.lines.length || g.back.length).map((g) => { const reds = g.lines.filter((l) => l.red).length;
     return card('b-v-' + g.k, 'truck', g.v || 'PO ' + g.po, (reds ? `<span class="chip" style="pointer-events:none;color:var(--red);justify-self:start;align-self:start">${reds} · ${red}+ ${L('days')}</span>` : '')
-      + g.lines.map((l) => `<div class="line" data-line="${esc(l.id)}"><span style="min-width:0"><b>${esc(l.po)}</b> · ${fmtDay(l.date)} · ${esc(l.design)}<br><small class="muted">${esc(l.item)} · ${esc(l.colour)}</small></span>
+      + g.lines.map((l) => `<div class="line" data-line="${esc(l.id)}"><span style="min-width:0"><b>${esc(l.po)}</b> · ${fmtDay(l.date)} · ${esc(l.design)}<br><small class="muted">${esc(fmtName(l.item))} · ${esc(fmtName(l.colour))}</small></span>
         <span class="num" style="white-space:nowrap;text-align:right"><b class="${l.red ? 'red' : ''}">${qty(l.pend, l.uom)}</b><br><small class="${l.late ? 'red' : 'muted'}">${l.days} ${L('days')}${l.late ? ' · ' + L('late') : ''}</small></span></div>`).join('')
-      + g.back.map((r) => `<div class="line"><span><small class="amber">${L('back')}</small> · <b>${esc(r.po)}</b> · ${fmtDay(r.date)}<br><small class="muted">${esc(r.item)} · ${esc(r.colour)} · ${esc((L('reasons') || {})[r.reason] || r.reason)}</small></span>
+      + g.back.map((r) => `<div class="line"><span><small class="amber">${L('back')}</small> · <b>${esc(r.po)}</b> · ${fmtDay(r.date)}<br><small class="muted">${esc(fmtName(r.item))} · ${esc(fmtName(r.colour))} · ${esc((L('reasons') || {})[r.reason] || r.reason)}</small></span>
         <span class="num"><b>${qty(r.qty, r.uom)}</b></span></div>`).join('')); });
   return grid([head].concat(cards.length ? cards : [card('b-none', 'check', L('pend'), `<p class="muted">${L('none')}</p>`)]));
 }
@@ -79,7 +79,7 @@ function pendHtml(d, today, q) {
 function stockHtml(b, q) {
   const cs = b.stock.filter((x) => hit(q, x.d, ...x.lots.map((l) => l.po + ' ' + l.item))).slice(0, 60).map((x) => card('b-s-' + x.d, 'box', x.open ? L('open') : x.d,
     `<div class="kpi"><span class="label">${L('inStock')}</span><b>${qty(x.left, 'mtr')}</b></div>` + x.lots.map((l) => `<div class="line"${l.left <= 0 ? ' style="opacity:.55"' : ''}>
-      <span style="min-width:0"><b>${esc(l.po)}</b> · ${fmtDay(l.date)}<br><small class="muted">${esc(l.item)} · ${esc(l.colour)}</small><br>
+      <span style="min-width:0"><b>${esc(l.po)}</b> · ${fmtDay(l.date)}<br><small class="muted">${esc(fmtName(l.item))} · ${esc(fmtName(l.colour))}</small><br>
       <small class="muted">${L('rec')} ${q3(l.rec)}${l.ret ? ` · ${L('back')} ${q3(l.ret)}` : ''} · ${L('given')} ${q3(l.given)}</small></span>
       <span class="num"><b>${qty(l.left, 'mtr')}</b></span></div>`).join('')));
   return grid(cs.length ? cs : [card('b-none', 'box', L('stock'), `<p class="muted">${L('nothing')}</p>`)]);
@@ -94,8 +94,8 @@ function retHtml(b, q) {
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px"><button id="byrx" class="big">✕</button><button id="byrs" class="btn-main big">${L('save')}</button></div>`)]);
   const list = b.canReturn.filter((l) => hit(q, l.po, l.design, l.item, l.colour, l.v)).slice(0, 40);
   return grid([card('b-rp', 'give', L('pickItem'), list.length ? list.map((l) => `<button class="line" data-bpick="${esc(l.id)}" style="width:100%;text-align:left;background:none;border:0">
-      <span style="min-width:0"><b>${esc(l.design)} · ${esc(l.item)}</b><br><small class="muted">${esc(l.colour)} · ${esc(l.po)}${l.v ? ' · ' + esc(l.v) : ''}</small></span><span class="num">${qty(l.max, l.uom)}</span></button>`).join('') : `<p class="muted">${L('nothing')}</p>`),
-    b.returns.length ? card('b-rl', 'receive', L('lastBack'), b.returns.slice(0, 10).map((r) => `<div class="line"><span>${fmtDay(r.date)} · <b>${esc(r.po)}</b><br><small class="muted">${esc(r.item)} · ${esc(r.colour)} · ${esc((L('reasons') || {})[r.reason] || r.reason)}</small></span>
+      <span style="min-width:0"><b>${esc(l.design)} · ${esc(fmtName(l.item))}</b><br><small class="muted">${esc(fmtName(l.colour))} · ${esc(l.po)}${l.v ? ' · ' + esc(l.v) : ''}</small></span><span class="num">${qty(l.max, l.uom)}</span></button>`).join('') : `<p class="muted">${L('nothing')}</p>`),
+    b.returns.length ? card('b-rl', 'receive', L('lastBack'), b.returns.slice(0, 10).map((r) => `<div class="line"><span>${fmtDay(r.date)} · <b>${esc(r.po)}</b><br><small class="muted">${esc(fmtName(r.item))} · ${esc(fmtName(r.colour))} · ${esc((L('reasons') || {})[r.reason] || r.reason)}</small></span>
       <span class="num"><b>${qty(r.qty, r.uom)}</b></span></div>`).join('')) : null].filter(Boolean));
 }
 

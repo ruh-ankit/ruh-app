@@ -223,10 +223,10 @@ const ST_CLS = { Pending: '#C9A227', Partial: '#5B8DB8', 'Under Review': '#B7791
 const C = { done: '#2E7D32', pend: '#C9A227', hold: '#B7791F', can: '#BDB5AA' };
 
 export const HOME_CSS = `.ovq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovq button{height:auto;min-height:74px;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r)}
-.ovq b{font-size:15px}.ovq small{font-size:12px;color:var(--gold)}.ovq .n{font-size:20px;font-weight:700}.ovq .red .n{color:var(--red)}
+.ovq b{font-size:15px}.ovq small{font-size:12px;color:var(--gold)}.ovq .n{font-size:16px;font-weight:700}.ovq .red .n{color:var(--red)}
 .ovf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}.ovf label{display:grid;gap:2px;font-size:12px;color:var(--mute);min-width:0}.ovf input,.ovf select{min-width:0;min-height:36px}
-.ovk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ovk .card{padding:10px 12px}.ovk .v{font-size:20px;font-weight:700;line-height:1.25}.ovk .s{font-size:11.5px;color:#6b625a}
-.ovu{font-size:11px;color:#6b625a;font-weight:400}.ovg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ovg h3{margin:0;font-size:16px}.ovg .cs{font-size:11.5px;color:#6b625a;margin-bottom:8px}
+.ovk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ovk .card{padding:10px 12px}.ovk .v{font-size:16px;font-weight:700;line-height:1.25}.ovk .s{font-size:11.5px;color:#6b625a}
+.ovu{font-size:11px;color:#6b625a;font-weight:400}.ovg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ovg h3{margin:0;font-size:15px}.ovg .cs{font-size:11.5px;color:#6b625a;margin-bottom:8px}
 .ovst{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0}.ovsr{display:grid;grid-template-columns:1fr auto auto;gap:2px 14px;font-size:13px}
 .ovsr i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.ovm{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:130px}
 .ovm div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:9px}.ovm b{display:block;background:var(--maroon);border-radius:3px 3px 0 0}
@@ -247,7 +247,7 @@ export function homeHtml(o, d, f, lg, stName, name) {
     return `<span class="ovtag">${esc(base)}</span>${fl}`; };
   const S = o.posOpen || 1, M = Math.max(1, ...o.months.map((x) => x.v)), V = Math.max(1, ...o.supBars.map((x) => x.o));
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:24px">${esc(name || '')}</b></div></div>
+  return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:18px">${esc(name || '')}</b></div></div>
   ${dashHtml(d, lg, f.today)}
   <div class="label" style="margin-top:4px">${esc(t('summary'))}</div>
   <div class="card ovf">

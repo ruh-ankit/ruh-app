@@ -1,10 +1,10 @@
-import { fmtNum, fmtDate, fmtMoney, fmtQty, unitText } from '../../shared/format.js';
+import { fmtNum, fmtDate, fmtMoney, fmtQty, unitText, fmtName } from '../../shared/format.js';
 // Purchase Order document (live buildPOHtml_). Since 29 Nov 2026 23:50 (Ankit): no lot size / lot pieces on the vendor's PO —
 // lot pieces stay inside the app (Production's Expected lot).
 // Purchase Order document (live buildPOHtml_): Ruh logo, company, supplier, lines with photo, lot / main-item totals,
 // amount in words (Indian style), terms and signature lines. Built on the phone from the PO data the server already sent,
 // so it opens at once; Print / PDF uses the phone's own print. Rates and amounts only when the server sent them (rates tick).
-export const COMPANY = { name: 'SHREE BALAJI', address: '12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007', gstin: '19AFWPA1706Q1ZW' };
+export const COMPANY = { name: 'Shree Balaji', address: '12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007', gstin: '19AFWPA1706Q1ZW' };
 export const PO_TERMS = [
   'Please mention the PO No. on every challan and invoice.',
   "Goods must match the approved design, colour and quality. Rejected goods will be returned at the supplier's cost.",
@@ -70,7 +70,7 @@ export function poDocHtml(d, po) {
         <td colspan="5"><b class="pd-gt">${esc(g.rows[0].design)} · ${esc(g.rows[0].colour)}</b> ${g.rows.length} item${g.rows.length > 1 ? 's' : ''}</td>
         <td class="r">${rates && gAmt ? money(gAmt) : ''}</td></tr>`;
       g.rows.forEach((l) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
-        body += `<tr><td class="c">${++n}</td><td><b>${esc(l.item)}</b></td><td>${esc(l.remark || '')}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>
+        body += `<tr><td class="c">${++n}</td><td><b>${esc(fmtName(l.item))}</b></td><td>${esc(l.remark || '')}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>
           <td class="r">${rates ? m0(l.rate) + ' / ' + m0(a) : ''}</td></tr>`; });
       body += '</tbody>';
     });
@@ -78,8 +78,8 @@ export function poDocHtml(d, po) {
   } else {
     const mi = mainIndexes(rows);
     body = rows.map((l, i) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
-      return `<tr><td class="c">${i + 1}</td><td class="c">${img(l, 72, 90)}</td><td>${esc(l.design)}</td><td>${esc(l.colour)}</td>
-        <td><b>${esc(l.item)}</b>${mi.includes(i) ? ' <b style="color:#a07a3c">(Main)</b>' : ''}</td><td>${esc(l.remark || '')}</td>
+      return `<tr><td class="c">${i + 1}</td><td class="c">${img(l, 72, 90)}</td><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
+        <td><b>${esc(fmtName(l.item))}</b>${mi.includes(i) ? ' <b style="color:#a07a3c">(Main)</b>' : ''}</td><td>${esc(l.remark || '')}</td>
         <td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${m0(l.rate)}</td><td class="r">${m0(a)}</td></tr>`; }).join('');
     const tr = (lb, q) => `<tr class="pd-t"><td colspan="6" class="r">${lb}</td><td colspan="2" class="r">${q}</td><td></td><td></td></tr>`;
     tot = tr('Total', qtyTxt(all));
@@ -103,7 +103,7 @@ export function poDocHtml(d, po) {
 }
 export const PO_DOC_CSS = `.po-doc{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#222;background:#fff;padding:14px;border-radius:8px;overflow-x:auto}
 .po-doc table{width:100%;border-collapse:collapse}.po-doc td,.po-doc th{text-align:left;vertical-align:top;padding:0}
-.pd-h1{font-size:20px}.pd-s{color:#555;font-size:10px;line-height:1.5;margin-top:2px}
+.pd-h1{font-size:16px}.pd-s{color:#555;font-size:10px;line-height:1.5;margin-top:2px}
 .pd-no{font-size:15px;font-weight:bold;color:#a07a3c}.pd-bar{border-top:3px solid #1F1A17;margin:10px 0 12px}
 .pd-meta td{padding:3px 5px}.pd-meta .k{color:#777;width:100px}.pd-meta .v{font-weight:bold}
 .pd-items{margin-top:10px}.pd-items th{background:#1F1A17;color:#fff;padding:5px;font-size:10px}.pd-items td{border-bottom:1px solid #ddd;padding:5px;vertical-align:middle}

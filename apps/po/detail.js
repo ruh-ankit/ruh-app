@@ -5,9 +5,10 @@
 import { enrich, lineStatus } from './allpos.js';
 import { photoFor } from './po_doc.js';
 import { esc } from '../../shared/core.js';
-import { fmtNum as fmtN, fmtDate, fmtMoney, unitText } from '../../shared/format.js';
+import { fmtNum as fmtN, fmtDate, fmtMoney, unitText, fmtName } from '../../shared/format.js';
 import { pick } from '../../shared/words.js';
 import { card, grid, tabs } from '../../shared/dash.js';
+import { qtyBlock, statusChip } from '../../shared/clean.js';
 
 const W = {
   en: { supplier: 'Supplier', ordered: 'Ordered', received: 'Received', pending: 'Pending', cancelled: 'Cancelled', hold: 'On hold', value: 'Value',
@@ -25,7 +26,7 @@ const L = pick(W);
 const dmy = (v) => (v ? fmtDate(v) : '—');
 /** quantities per unit: "120 MTR · 30 PCS" */
 const perUnit = (rows, f) => { const u = {}; rows.forEach((l) => { const q = Number(f(l)) || 0; if (q) u[l.uom || ''] = (u[l.uom || ''] || 0) + q; });
-  return Object.keys(u).map((k) => `${fmtN(Math.round(u[k] * 1000) / 1000)} <small>${esc(k)}</small>`).join('<br>') || '0'; };
+  const b = qtyBlock(u); return b.big + (b.more ? `<i class="ovm2">${b.more}</i>` : ''); };   // one big number + unit, others small (clean-screen rule 3)
 const tone = (st) => (st === 'Pending' || st === 'Partial' ? 'amber' : st === 'Received' || st === 'Closed' ? 'green' : st === 'Cancelled' ? 'muted' : 'red');
 
 /** the whole PO status (live poStatus): any line pending → Pending / Partial; else the worst flag; else Received */
@@ -48,9 +49,9 @@ export function detailHtml(d, po) {
     const g = byD[l.design]; if (!g.colours[l.colour]) { g.colours[l.colour] = []; g.order.push(l.colour); } g.colours[l.colour].push(l); });
   const fig = (k, v, cls = '') => `<div class="kpi ${cls}"><span class="label">${L(k)}</span><b>${v}</b></div>`;
   // every part is a small card (Ankit 30 Nov 11:49: one topic per card, icon + title, numbers first)
-  const head = card('po-sup', 'truck', L('supplier'), `<div style="display:grid;gap:6px"><h2>${vendors ? esc(h.sup || h.supplier || '—') : '—'}</h2>
-      <span class="muted">${L('poDate')} ${dmy(h.date)} · ${L('due')} ${dmy(h.exp)}${h.by ? '<br>' + L('by') + ' ' + esc(h.by) : ''}</span>
-      <span class="chip ${tone(st)}" style="pointer-events:none;font-weight:600;justify-self:start">${esc((L('st') || {})[st] || st)}</span></div>`);
+  const head = card('po-sup', 'truck', L('supplier'), `<div style="display:grid;gap:6px"><h2>${vendors ? esc(fmtName(h.sup || h.supplier || '—')) : '—'}</h2>
+      <span class="muted">${L('poDate')} ${dmy(h.date)} · ${L('due')} ${dmy(h.exp)}${h.by ? '<br>' + L('by') + ' ' + esc(fmtName(h.by)) : ''}</span>
+      <span style="justify-self:start">${statusChip((L('st') || {})[st] || st, tone(st) === 'muted' ? '' : tone(st))}</span></div>`);
   const figs = card('po-fig', 'chart', L('figures'), `<div class="kpis">${fig('ordered', perUnit(rows, (l) => l.qty))}${fig('received', perUnit(rows, (l) => l.rec), 'green')}
       ${fig('pending', perUnit(rows, (l) => l.pend), rows.some((l) => l.pend > 0) ? 'amber' : '')}
       ${rows.some((l) => l.can) ? fig('cancelled', perUnit(rows, (l) => l.can)) : ''}${rows.some((l) => l.hold) ? fig('hold', perUnit(rows, (l) => l.hold), 'red') : ''}
@@ -58,13 +59,13 @@ export function detailHtml(d, po) {
   const des = designs.map((g) => { const img = photoFor({ design: g.design, colour: g.order[0], img: (g.colours[g.order[0]][0] || {}).img });
     const colourHtml = (c) => { const ls = g.colours[c], lp = Math.max(0, ...ls.map((l) => Number(l.lotPcs) || 0));
       return `${lp ? `<div class="tot">${L('lot')} ${fmtN(lp)} ${L('pcs')}</div>` : ''}
-        ${ls.map((l) => `<div class="line" data-line="${esc(l.id)}" style="align-items:baseline"><span style="min-width:0">${esc(l.item)}${l.remark ? ` <small class="muted">${esc(l.remark)}</small>` : ''}
+        ${ls.map((l) => `<div class="line" data-line="${esc(l.id)}" style="align-items:baseline"><span style="min-width:0">${esc(fmtName(l.item))}${l.remark ? ` <small class="muted">${esc(l.remark)}</small>` : ''}
           ${(l.flags || []).length ? `<br><small class="red">${esc(l.flags.join(' · '))}</small>` : ''}</span>
           <span class="num" style="white-space:nowrap"><b>${fmtN(l.rec || 0)}</b><span class="muted"> / ${fmtN(l.qty || 0)} ${esc(unitText(l.uom || ''))}</span>
           ${l.pend > 0 ? `<br><small class="amber">${fmtN(l.pend)} ${L('pending').toLowerCase()}</small>` : `<br><small class="${tone(l.status)}">${esc((L('st') || {})[l.status] || l.status)}</small>`}</span></div>`).join('')}`; };
     // colours as small tabs inside the card instead of a long list (one tab when there is one colour)
     const body = (img ? `<img class="photo" src="${esc(img)}" alt="" data-lb="1" style="width:100%;aspect-ratio:4/5;max-height:420px">` : '')
-      + (g.order.length > 1 ? tabs('c-' + g.design, g.order.map((c, i) => ({ key: g.design + '|' + i, name: c, html: colourHtml(c) }))) : `<b>${esc(g.order[0])}</b>` + colourHtml(g.order[0]));
+      + (g.order.length > 1 ? tabs('c-' + g.design, g.order.map((c, i) => ({ key: g.design + '|' + i, name: fmtName(c), html: colourHtml(c) }))) : `<b>${esc(fmtName(g.order[0]))}</b>` + colourHtml(g.order[0]));
     return card('po-d-' + g.design, 'box', g.design, body); });
   return grid([head, figs].concat(des)) + `<div class="label" style="margin-top:6px">${L('vendorCopy')}</div>`;
 }

@@ -12,7 +12,7 @@ import { find, key } from '../../shared/find.js';
 import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
-import { fmtQty, fmtMoney, unitText } from '../../shared/format.js';
+import { fmtQty, fmtMoney, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
@@ -193,12 +193,12 @@ function listHtml(k, q) {
   return h || `<div class="tso"><small>${L('none')}</small></div>`;
 }
 const box = (k, ph, big) => `<div class="ts"><input data-ts="${k}" autocomplete="off" autocapitalize="characters" placeholder="${esc(ph)} – ${L('type')}"
-  value="${esc(slot(k).get())}" style="${big ? 'font-size:20px;font-weight:700' : ''}"><div class="tsl" data-tsl="${k}" hidden></div></div>`;
+  value="${esc(slot(k).get())}" style="${big ? 'font-size:16px;font-weight:700' : ''}"><div class="tsl" data-tsl="${k}" hidden></div></div>`;
 
 // ---- drawing -----------------------------------------------------------------------------------------------
 const CSS = `<style>.ts{position:relative}.tsl{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--sand);
   border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.15);max-height:340px;overflow:auto}.tso{display:flex;gap:10px;align-items:center;width:100%;
-  min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:16px;border-radius:0}
+  min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:15px;border-radius:0}
   .tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
   justify-content:center;font-size:11px;font-weight:700;color:var(--maroon)}.blk{border-left:4px solid var(--maroon)}.cblk{background:#fbf9f5;border:1px solid var(--sand);
   border-radius:10px;padding:10px;display:grid;gap:8px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
@@ -228,7 +228,7 @@ function colourHtml(d, di, c, ci) {
 }
 function newDesignHtml(d, di) {
   const n = d.nd;
-  return `<div class="cblk"><span class="label">${L('newNo')}</span><b style="font-size:26px;color:var(--maroon)" data-ndno="${di}">${esc(n.next || '…')}</b>
+  return `<div class="cblk"><span class="label">${L('newNo')}</span><b style="font-size:18px;color:var(--maroon)" data-ndno="${di}">${esc(n.next || '…')}</b>
     <input placeholder="${L('dName')}" data-ndn="${di}" value="${esc(n.name)}">
     <label class="label">${L('photo')}</label><input type="file" accept="image/*" capture="environment" data-ndp="${di}">
     ${n.photo ? `<img src="${esc(n.photo)}" alt="" style="width:90px;height:110px;object-fit:cover;border-radius:6px">` : ''}
@@ -238,7 +238,7 @@ function newDesignHtml(d, di) {
 }
 function designHtml(d, di) {
   const info = DES.find((x) => x.d === d.design) || {};
-  const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<b style="font-size:20px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
+  const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<b style="font-size:16px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
     <span><b data-lsum="${di}">${lotSum(d.colours) ? fmtQty(lotSum(d.colours), 'pcs') + ' · ' : ''}</b>${d.colours.length} ${L(d.colours.length === 1 ? 'colour' : 'colours').toLowerCase()} · <span class="tot" data-tot="d:${di}">${totTxt(allItems(d))}</span> ${d.open ? '▾' : '▸'}</span></div>`;
   if (!d.open) return `<div class="card blk">${head}</div>`;
   return `<div class="card blk" style="display:grid;gap:8px">${head}
@@ -285,7 +285,7 @@ function draw() {
   const f = data.form || {};
   let body;
   if (S.saved) {
-    body = `<div style="color:var(--green);font-weight:600;font-size:18px">✓ ${L('saved')}: ${esc(S.saved.poNo)}</div>
+    body = `<div style="color:var(--green);font-weight:600;font-size:16px">✓ ${L('saved')}: ${esc(S.saved.poNo)}</div>
       <style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${poDocHtml(data, S.saved.poNo) || ''}</div>
       <button id="np" class="btn-main big noprint" style="width:100%">${L('print')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
@@ -294,7 +294,7 @@ function draw() {
       ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="nsc" placeholder="${L('code')}" autocapitalize="characters" maxlength="8" value="${esc(S.ns.code)}">
         <input id="nss" inputmode="numeric" placeholder="${L('start')}" value="${esc(S.ns.start)}"></div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
-      ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:20px">${esc(S.next)}</b></div>` : ''}
+      ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <span><label class="label">${L('poDate')}</label><input id="nd" type="date" value="${esc(S.poDate)}"></span>
         <span><label class="label">${L('exp')}</label><input id="ne" type="date" min="${esc(S.poDate)}" value="${esc(S.exp)}"></span></div>
@@ -313,8 +313,8 @@ function reviewHtml() {
   const rows = poPayload(S).lines.filter((l) => l.design || l.item || l.qty);
   return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
     <div>${esc(S.isNew ? S.ns.name : S.supplier)} · ${esc(S.next || '')} · ${esc(S.poDate)}${S.exp ? ' → ' + esc(S.exp) : ''}</div>
-    <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(l.colour)}</td>
-      <td>${esc(l.item)}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right">₹${esc(l.rate)}</td>` : ''}</tr>`).join('')}</table>
+    <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
+      <td>${esc(fmtName(l.item))}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right">₹${esc(l.rate)}</td>` : ''}</tr>`).join('')}</table>
     <div class="tot">${S.mode === 'simple' ? L('lot') + ' ' + mainTxt(S.lines) + ' · ' + totTxt(S.lines) : totTxt(S.designs.flatMap(allItems))}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:6px"><button class="big" id="rb">${L('edit')}</button>
       <button id="nv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('create')}</button></div></div>`;

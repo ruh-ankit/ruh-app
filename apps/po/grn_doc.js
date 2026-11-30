@@ -4,7 +4,7 @@
 // so View GRN opens at once; Download PDF makes the PDF on the phone (po_view.js canvasPdf), nothing extra downloaded.
 import { COMPANY } from './po_doc.js';
 import { htmlCanvas, canvasPdf } from './po_view.js';
-import { fmtNum, fmtDate, fmtTime, unitText } from '../../shared/format.js';
+import { fmtNum, fmtDate, fmtTime, unitText, fmtName } from '../../shared/format.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -30,7 +30,7 @@ export function grnDocHtml(r, now = new Date()) {
   const body = (r.entries || []).map((e, i) => {
     const short = e.type === 'Short Close', issue = e.type === 'Received with Issue';
     if (!short) sum[e.uom || '-'] = (sum[e.uom || '-'] || 0) + (Number(e.qty) || 0);
-    let st = short ? `<span class="red">⚑ SHORT CLOSED</span><br><span class="mu">${q3(e.qty)} will not come</span>`
+    let st = short ? `<span class="red">⚑ Short closed</span><br><span class="mu">${q3(e.qty)} will not come</span>`
       : issue ? `<span style="color:#9a5b00;font-weight:bold">${esc(e.issueType)}</span>${e.what ? `<br><span class="mu">${esc(e.what)}</span>` : ''}<br><span class="mu">${e.approval === 'Pending' ? 'On hold – awaiting approval' : esc(e.approval || '')}</span>`
       : '<span style="color:#2f6b4b;font-weight:bold">OK</span>';
     if (/^EXCESS/.test(e.flag || '')) st += `<br><span class="red">⚑ ${esc(e.flag)}</span>`;
@@ -43,19 +43,19 @@ export function grnDocHtml(r, now = new Date()) {
     <table><tr><td style="vertical-align:top;width:72px;padding-right:12px"><img src="./ruh-logo.png" alt="Ruh" style="width:64px;height:64px;object-fit:contain"></td>
       <td style="vertical-align:top"><h1>${esc(COMPANY.name)}</h1><div class="sub">${esc(COMPANY.address)}<br><b>GSTIN:</b> ${esc(COMPANY.gstin)}</div>
         <div style="margin-top:6px;font-weight:bold;color:#1F1A17;">Goods receipt note</div></td>
-      <td style="text-align:right;vertical-align:top"><div style="font-size:16px;font-weight:bold;color:#a07a3c">${esc(r.grn)}</div><div class="sub">Received on: ${dmy(r.date)}</div></td></tr></table>
+      <td style="text-align:right;vertical-align:top"><div style="font-size:15px;font-weight:bold;color:#a07a3c">${esc(r.grn)}</div><div class="sub">Received on: ${dmy(r.date)}</div></td></tr></table>
     <div class="bar"></div>
-    <table class="meta"><tr><td class="k">Supplier</td><td class="v">${esc(r.supplier)}</td><td class="k">Against PO</td><td class="v">${esc(r.po)}</td></tr>
+    <table class="meta"><tr><td class="k">Supplier</td><td class="v">${esc(fmtName(r.supplier))}</td><td class="k">Against PO</td><td class="v">${esc(r.po)}</td></tr>
       <tr><td class="k">Challan / Invoice No.</td><td class="v">${esc(r.challan)}</td><td class="k">Challan / Invoice Date</td><td class="v">${dmy(r.challanDate)}</td></tr>
-      <tr><td class="k">Received by</td><td class="v">${esc(r.by)}</td><td></td><td></td></tr>
+      <tr><td class="k">Received by</td><td class="v">${esc(fmtName(r.by))}</td><td></td><td></td></tr>
       ${r.remark ? `<tr><td class="k">Remark</td><td class="v" colspan="3">${esc(r.remark)}</td></tr>` : ''}</table><br>
     <table class="items"><tr><th class="c">#</th><th>Design</th><th>Colour</th><th>Item</th><th class="r">Ordered</th><th class="r">Received</th><th>UOM</th><th>Check</th><th class="r">Still pending</th></tr>
       ${body}<tr class="tot"><td colspan="5" style="text-align:right">Total received</td><td class="r" colspan="2">${tot}</td><td colspan="2"></td></tr></table>
-    <table class="sign"><tr><td><div class="ln"></div>Received by: ${esc(r.by)}</td><td><div class="ln"></div>Quality Checked by</td><td><div class="ln"></div>Store In-charge</td></tr></table>
+    <table class="sign"><tr><td><div class="ln"></div>Received by: ${esc(fmtName(r.by))}</td><td><div class="ln"></div>Quality Checked by</td><td><div class="ln"></div>Store In-charge</td></tr></table>
     <div class="gen">Generated on ${esc(gen)}</div></div>`;
 }
 export const GRN_DOC_CSS = `.grn-doc{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#222;padding:18px 24px;background:#fff;overflow-x:auto}
-.grn-doc h1{margin:0;font-size:22px;color:#1F1A17;font-weight:normal}
+.grn-doc h1{margin:0;font-size:18px;color:#1F1A17;font-weight:normal}
 .grn-doc .sub{color:#444;font-size:11px;margin-top:4px;line-height:1.5}.grn-doc .bar{border-top:3px solid #1F1A17;margin:12px 0 14px}
 .grn-doc table{width:100%;border-collapse:collapse}.grn-doc td,.grn-doc th{font-size:11px;border:0;padding:0;text-align:left;vertical-align:top}
 .grn-doc .meta td{padding:4px 6px}.grn-doc .meta .k{color:#777;width:110px}.grn-doc .meta .v{font-weight:bold}

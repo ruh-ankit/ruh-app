@@ -9,9 +9,11 @@ import { openPriceList } from './apps/pricelist/screens.js';
 import { openProductionNew } from './apps/production/index.js';
 import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
+import { tidyOptions } from './shared/clean.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
+tidyOptions(app);   // pick lists show names in normal case (values unchanged)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 setLang(LS.get('ruh.lang') || 'en');

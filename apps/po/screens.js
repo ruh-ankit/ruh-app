@@ -107,12 +107,13 @@ const docData = () => (state.d.lines || []).some((l) => l.po === state.doc) ? st
 function docView() {
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(state.arcx || []).some((l) => l.po === state.doc);
-  return `<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh"><span class="ttl">${L('po')} ${esc(state.doc)}</span><button id="db">${L('back')}</button></header>
+  return `<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><button id="db">← ${L('back')}</button></header>
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${d.test ? `<div class="testband noprint">${L('test')}</div>` : ''}
     <div class="noprint">${detailHtml(dd, state.doc)}</div>
-    <div class="noprint" style="display:grid;gap:8px">${canRcv ? `<button class="btn-main big" id="vrc" style="width:100%">${L('grnBtn')}</button>` : `<button id="dp" class="btn-main big" style="width:100%">${L('print')}</button>`}
-      <div class="chips" style="justify-content:center"><button id="vsh">↗ ${A('share')}</button><button id="vim">⬇ ${A('image')}</button><button id="vpd">⬇ ${A('pdf')}</button>
-      ${canMail ? `<button id="vml">✉ ${A('email')}</button>` : ''}${d.can && d.can.create ? `<button id="vcp">${L('copyNew')}</button>` : ''}${canRcv ? `<button id="dp">${L('print')}</button>` : ''}</div></div>
+    <div class="noprint bar" style="justify-content:flex-end">${canRcv ? `<button class="btn-main" id="vrc">${L('grnBtn')}</button>` : `<button id="dp" class="btn-main">${L('print')}</button>`}
+      ${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
+        canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null, d.can && d.can.create ? { label: L('copyNew'), attr: 'id="vcp"' } : null,
+        canRcv ? { label: L('print'), attr: 'id="dp"' } : null])}</div>
     ${state.msg ? `<div class="msg noprint">${esc(state.msg)}</div>` : ''}${state.ok ? `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
     ${m ? `<div class="card noprint" style="display:grid;gap:10px"><h3>${A('email')} · ${L('po')} ${esc(state.doc)}</h3><small class="muted">${A('mailNote')}</small>
       <label class="label">${A('mailTo')}</label><input id="mto" type="email" value="${esc(m.to)}"><label class="label">${A('cc')}</label><input id="mcc" type="email" value="${esc(m.cc)}">
@@ -137,7 +138,7 @@ function closeView() {
   const rs = L(state.del ? 'delReasons' : 'reasons');
   return `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L(state.del ? 'delPo' : 'closePo')}</span><button id="cb">${L('back')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${state.d.test ? `<div class="testband">${L('test')}</div>` : ''}
-    <div class="card"><b style="font-size:18px">${esc(state.closing)}</b></div><label class="label">${L(state.del ? 'whyDel' : 'why')}</label>
+    <div class="card"><b style="font-size:16px">${esc(state.closing)}</b></div><label class="label">${L(state.del ? 'whyDel' : 'why')}</label>
     ${rs.map((r, i) => `<button class="big ${state.reason === i ? 'btn-main' : ''}" data-r="${i}" style="width:100%;text-align:left">${esc(r)}</button>`).join('')}
     <input id="cn" placeholder="${L('note')}" value="${esc(state.note)}">
     ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
@@ -223,7 +224,7 @@ function draw() {
     on('#dp', () => window.print());
     on('#vrc', () => { stop(); const po = state.doc; state.doc = ''; openGrn(root, state.d, () => openPO(root, onHome), () => load(true), po); });
     root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
-    wireDash(root, () => {});
+    wireDash(root, () => {}); wireMenus(root, draw);
     on('#vsh', () => docAct('share')); on('#vim', () => docAct('img')); on('#vpd', () => docAct('pdf'));
     on('#vml', () => { state.mail = state.mail ? null : { to: supplierEmail(state.d, state.doc), cc: '', msg: '' }; state.msg = ''; draw(); });
     on('#mx', () => { state.mail = null; draw(); });
@@ -260,7 +261,7 @@ function draw() {
   } else if (state.tab === 'mine') {
     const col = { Pending: '#9a5b00', Approved: 'var(--green)', Rejected: 'var(--red)' };
     body = (d.mine || []).map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}<br>
-        <b style="color:${col[r.status] || 'inherit'}">${esc((L('stR') || {})[r.status] || r.status)}</b>${r.by ? ' · ' + esc(r.by) : ''}${r.note ? ' · ' + esc(r.note) : ''} <small class="label">${dm(String(r.at || '').slice(0, 10))}</small></div>`).join('') || `<p>${L('none')}</p>`;
+        <b style="color:${col[r.status] || 'inherit'}">${esc((L('stR') || {})[r.status] || r.status)}</b>${r.by ? ' · ' + esc(fmtName(r.by)) : ''}${r.note ? ' · ' + esc(r.note) : ''} <small class="label">${dm(String(r.at || '').slice(0, 10))}</small></div>`).join('') || `<p>${L('none')}</p>`;
   } else if (state.tab === 'arc') {
     const a = state.arc;
     // live Archive: "Showing x of y archived POs (latest first)", sort, and each PO with its lines, GRNs, flags and View / PDF / Restore
@@ -287,7 +288,7 @@ function draw() {
       + (a.total > a.pos.length ? `<p class="label">+${a.total - a.pos.length} ${L('more')}</p>` : '') : `<p>${L('none')}</p>`);
   } else if (state.tab === 'wait') {
     const w = waiting(d);
-    body = (w.requests.map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}<br><small>${esc(r.by)}</small>
+    body = (w.requests.map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}<br><small>${esc(fmtName(r.by))}</small>
         <div class="langs" style="justify-content:flex-start;margin-top:6px"><button class="chip on" data-ap="${esc(r.id)}">${L('approve')}</button><button class="chip" data-rj="${esc(r.id)}">${L('reject')}</button></div></div>`).join('')
       + w.held.map((h) => `<div class="card"><b>${esc(h.l.po || '')}</b> · ${esc(h.l.design || '')} · ${esc(fmtName(h.l.colour || ''))} · <b>${esc(fmtName(h.l.item || ''))}</b><br>
         <b>${fmtQty(h.qty, h.l.uom || '')}</b> · <span style="color:#9a5b00">${esc(h.issue || '')}</span>${h.what ? ' · ' + esc(h.what) : ''}<br><small class="muted">${esc(fmtName(h.by))} · ${dm(h.date)}${h.grn ? ' · ' + esc(h.grn) : ''}</small>

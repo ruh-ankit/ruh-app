@@ -124,7 +124,7 @@ function karigarHtml(q) {
         k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', k.rejPct + '% ' + K.rej)}</div>
     ${state.open === 'K|' + k.n ? k.lots.map((x) => `<div style="border-top:1px solid var(--sand);padding:8px 0;${x.late ? 'background:#FDECEC;border-radius:8px;padding:8px' : ''}">
         <b>${esc(x.d)}</b> · ${esc(fmtName(x.stage))} · <b>${u(x.out)}</b> ${L('inHand')}<br>
-        <small>${L('job')} ${esc(x.job)} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}${x.cols && x.cols.some((c) => c.out) ? ' · ' + x.cols.filter((c) => c.out).map((c) => esc(c.c) + ' ' + c.out + '/' + c.lot).join(', ') : ''}</small></div>`).join('')
+        <small>${L('job')} ${esc(x.job)} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}${x.cols && x.cols.some((c) => c.out) ? ' · ' + x.cols.filter((c) => c.out).map((c) => esc(fmtName(c.c)) + ' ' + c.out + '/' + c.lot).join(', ') : ''}</small></div>`).join('')
       + (Object.keys(k.st).length ? `<div style="border-top:1px solid var(--sand);padding:8px 0"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
         return `<b>${esc(s)}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on}% ${K.on}, ${S.rejPct}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('');
 }

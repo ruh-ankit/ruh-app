@@ -9,7 +9,7 @@ import { saveBlob } from './po_view.js';
 import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { card } from '../../shared/dash.js';
 import { photoFor } from './po_doc.js';
-import { fmtNum, fmtDate, fmtQty, unitText } from '../../shared/format.js';
+import { fmtNum, fmtDate, fmtQty, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
   en: { poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type the challan / invoice no. and its date.', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
@@ -81,13 +81,13 @@ function draw() {
     const list = openPos(data, S.q.trim().toLowerCase()).slice(0, 80);
     body = `<label class="label">${L('pickPo')}</label><input id="gq" placeholder="${L('search')}" value="${esc(S.q)}">
       ${list.length ? list.map((p) => `<button class="big" data-po="${esc(p.po)}" style="width:100%;text-align:left;height:auto;min-height:56px;padding:8px 14px">
-        <b>${esc(p.po)}</b> · ${esc(p.sup)}<br><small>${dmy(p.date)} · ${p.n} ${L('pend')}</small></button>`).join('') : `<p>${L('none')}</p>`}`;
+        <b>${esc(p.po)}</b> · ${esc(fmtName(p.sup))}<br><small>${dmy(p.date)} · ${p.n} ${L('pend')}</small></button>`).join('') : `<p>${L('none')}</p>`}`;
   } else {
     const lines = (data.lines || []).filter((l) => l.po === S.po && l.pend > 0), iss = ISSUES[lang()] || ISSUES.en;
     const h = lines[0] || {}, rq = ' <span style="color:var(--red)">*</span>';
     // live Receive goods window, in cards: the PO, the challan, one card per item, then note + photo (Ankit 30 Nov: cards everywhere)
-    body = `${card('g-po', 'file', L('po'), `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span class="label">${L('po')}</span><b style="font-size:20px">${esc(S.po)}</b></div>
-        <div class="kpi"><span class="label">${L('supplier')}</span><b style="font-size:16px;font-family:var(--sans)">${esc(h.sup || '')}</b></div><div class="kpi"><span class="label">${L('poDate')}</span><b style="font-size:16px;font-family:var(--sans)">${dmy(h.date)}</b></div></div>`).html}
+    body = `${card('g-po', 'file', L('po'), `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span class="label">${L('po')}</span><b style="font-size:16px">${esc(S.po)}</b></div>
+        <div class="kpi"><span class="label">${L('supplier')}</span><b style="font-size:15px;font-family:var(--sans)">${esc(h.sup || '')}</b></div><div class="kpi"><span class="label">${L('poDate')}</span><b style="font-size:15px;font-family:var(--sans)">${dmy(h.date)}</b></div></div>`).html}
       ${card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
         <span><label class="label">${L('date')}${rq}</label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span>
         <span><label class="label">${L('challan')}${rq}</label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
@@ -96,7 +96,7 @@ function draw() {
       ${lines.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
         return `<section class="dcard" style="display:grid;gap:10px">
           <div style="display:flex;gap:12px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:64px;height:80px">` : '<span class="thumb" style="display:inline-block;width:64px;height:80px"></span>'}
-            <span style="flex:1;min-width:0;display:grid;gap:2px"><b>${esc(l.design)} · ${esc(l.colour)}</b><span>${esc(l.item)}</span>
+            <span style="flex:1;min-width:0;display:grid;gap:2px"><b>${esc(l.design)} · ${esc(fmtName(l.colour))}</b><span>${esc(fmtName(l.item))}</span>
               ${l.remark ? `<small><span class="label">${L('remark')}</span> ${esc(l.remark)}</small>` : ''}
               <small class="muted">${L('ordered')} ${n2(l.qty)} · ${L('already')} ${n2(l.rec || 0)} · <b style="color:var(--ink)">${L('waiting')} ${n2(l.pend)} ${esc(unitText(l.uom))}</b></small></span>
             <span style="display:grid;gap:6px;justify-items:end"><label class="label">${L('howMany')}</label>

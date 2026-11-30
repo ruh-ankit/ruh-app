@@ -6,7 +6,7 @@
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtNum, fmtQty, unitText } from '../../shared/format.js';
+import { fmtNum, fmtQty, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
   en: { edit: 'Edit PO', cancel: 'Cancel item', back: 'Back', poDate: 'PO date', exp: 'Expected', orderBy: 'Order by', qty: 'Qty', rate: 'Rate', lot: 'Lot pcs',
@@ -86,9 +86,9 @@ function drawEdit(el, d, po, lines, sa, back) {
       <span><label class="label">${L('exp')}</label><input id="ee" type="date" min="${esc(f.poDate)}" value="${esc(f.exp)}"></span>
       ${(fm.orderBy || []).length ? `<span style="grid-column:1/-1"><label class="label">${L('orderBy')}</label><select id="eo"><option value=""></option>${opts(fm.orderBy, f.orderBy)}</select></span>` : ''}</div>
     ${lines.map((l) => { const x = f.lines[l.id] || {};
-      return `<div class="card" style="display:grid;gap:6px"><b>${esc(l.design)} · ${esc(l.colour)} · ${esc(l.item)}</b>
+      return `<div class="card" style="display:grid;gap:6px"><b>${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(fmtName(l.item))}</b>
         <div style="display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
-          <span><label class="label">${L('qty')} (${esc(l.uom)})</label><input inputmode="decimal" data-l="${esc(l.id)}" data-k="qty" value="${esc(x.qty ?? n2(l.qty).replace(/,/g, ''))}"></span>
+          <span><label class="label">${L('qty')} (${esc(unitText(l.uom))})</label><input inputmode="decimal" data-l="${esc(l.id)}" data-k="qty" value="${esc(x.qty ?? n2(l.qty).replace(/,/g, ''))}"></span>
           ${l.rate != null ? `<span><label class="label">${L('rate')}</label><input inputmode="decimal" data-l="${esc(l.id)}" data-k="rate" value="${esc(x.rate ?? l.rate)}"></span>` : ''}
           ${l.lotPcs ? `<span><label class="label">${L('lot')}</label><input inputmode="numeric" data-l="${esc(l.id)}" data-k="lotPcs" value="${esc(x.lotPcs ?? l.lotPcs)}"></span>` : ''}
           ${(fm.colours || []).length ? `<span><label class="label">${L('colour')}</label><select data-l="${esc(l.id)}" data-k="colour">${opts(fm.colours, x.colour || l.colour)}</select></span>` : ''}
@@ -123,8 +123,8 @@ function drawCancel(el, d, line, back) {
   const f = S.form, ready = f.why >= 0 && (f.all || Number(f.qty) > 0);
   el.innerHTML = head(L('cancel')) + `<main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">
     ${d.test ? `<div class="testband">${L('test')}</div>` : ''}
-    <div class="card"><b style="font-size:17px">${esc(line.po)} · ${esc(line.design)} · ${esc(line.colour)} · ${esc(line.item)}</b><br>
-      <b style="font-size:18px">${n2(line.pend)} ${esc(unitText(line.uom))}</b> ${L('pend')}</div>
+    <div class="card"><b style="font-size:15px">${esc(line.po)} · ${esc(line.design)} · ${esc(fmtName(line.colour))} · ${esc(fmtName(line.item))}</b><br>
+      <b style="font-size:16px">${n2(line.pend)} ${esc(unitText(line.uom))}</b> ${L('pend')}</div>
     <div class="langs" style="justify-content:flex-start"><button class="big ${f.all ? 'btn-main' : ''}" data-all="1">${L('all')}</button><button class="big ${f.all ? '' : 'btn-main'}" data-all="0">${L('some')}</button></div>
     ${f.all ? '' : `<label class="label">${L('howMany')}</label><input id="cq" inputmode="decimal" value="${esc(f.qty)}">`}
     <label class="label">${L('who')}</label>

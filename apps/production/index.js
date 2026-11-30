@@ -2,7 +2,7 @@
 // Screens done so far: Home, Karigars (tiles + karigar card). The others say "being built" until they are written.
 // Pilot: reads the TEST data (real rows + TEST rows laid over them); nothing here writes anything yet.
 import { esc, todayIST, kkey } from '../../shared/core.js';
-import { fmtNum as fmtN, fmtDay as dayMonth } from '../../shared/format.js';
+import { fmtNum as fmtN, fmtDay as dayMonth, fmtName } from '../../shared/format.js';
 import { t } from '../../shared/words.js';
 import { shell, go, route, $ } from '../../shared/ui.js';
 import { liveData } from '../../shared/live.js';
@@ -29,7 +29,7 @@ export function homeHtml(W, me) {
   const dueToday = W.rows.filter((r) => r.dueBack === W.today);
   const open = W.all.lots.filter((L) => L.w.status === 'Open' || L.w.status === 'In Progress').length;
   const out = W.rows.reduce((a, r) => a + r.pieces, 0);
-  const line = (r) => `<button class="line${r.late ? ' late' : ''}" data-k="${esc(r.karigar)}"><span><b>${esc(r.design)}</b> · ${esc(r.colour)} · ${esc(r.stage)}<br><small>${esc(r.karigar)} · ${esc(r.lot)}</small></span>
+  const line = (r) => `<button class="line${r.late ? ' late' : ''}" data-k="${esc(r.karigar)}"><span><b>${esc(r.design)}</b> · ${esc(fmtName(r.colour))} · ${esc(fmtName(r.stage))}<br><small>${esc(fmtName(r.karigar))} · ${esc(r.lot)}</small></span>
       <span class="${r.late ? 'red' : ''}"><b>${fmtN(r.pieces)}</b> ${esc(t('pcs'))}<br><small>${esc(t('p_days', { n: r.days }))}</small></span></button>`;
   return `<h2>${esc(t('p_hello', { name: (me && me.name) || '' }))}</h2>
     <div class="kpis">
@@ -61,8 +61,8 @@ export function karigarCardHtml(W, name) {
     <div class="kpis"><div class="kpi"><small>${esc(t('p_out'))}</small><b>${fmtN(Math.round(x.pieces))}</b></div>
       <div class="kpi"><small>${esc(t('p_openLots'))}</small><b>${x.lots}</b></div>
       <div class="kpi${x.late ? ' red' : ''}"><small>${esc(t('p_lateLots'))}</small><b>${x.lateLots}</b></div></div>
-    <div class="list">${x.rows.length ? x.rows.map((r) => `<div class="line${r.late ? ' late' : ''}"><span><b>${esc(r.design)}</b> · ${esc(r.colour)}<br>
-        <small>${esc(r.lot)} · ${esc(r.stage)} · ${esc(t('p_since'))} ${esc(dayMonth(r.lastGive))}${r.dueBack ? ` · ${esc(t('p_dueBack'))} ${esc(dayMonth(r.dueBack))}` : ''}</small><br>
+    <div class="list">${x.rows.length ? x.rows.map((r) => `<div class="line${r.late ? ' late' : ''}"><span><b>${esc(r.design)}</b> · ${esc(fmtName(r.colour))}<br>
+        <small>${esc(r.lot)} · ${esc(fmtName(r.stage))} · ${esc(t('p_since'))} ${esc(dayMonth(r.lastGive))}${r.dueBack ? ` · ${esc(t('p_dueBack'))} ${esc(dayMonth(r.dueBack))}` : ''}</small><br>
         <small>${r.parts.map((p) => esc((p.part ? p.part + ' ' : '') + fmtN(p.qty) + ' ' + p.uom)).join(' · ')}</small></span>
         <span class="${r.late ? 'red' : ''}"><b>${fmtN(r.pieces)}</b> ${esc(t('pcs'))}<br><small>${esc(t('p_days', { n: r.days }))}</small></span></div>`).join('') : `<p>${esc(t('p_noWork'))}</p>`}</div>`;
 }

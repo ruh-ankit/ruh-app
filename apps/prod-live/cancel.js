@@ -4,7 +4,7 @@
 // The server (Edge Function production, do=cancel / do=decide) runs the live code again; in the pilot it writes only TEST rows.
 import { fn } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
-import { fmtDay, unitText } from '../../shared/format.js';
+import { fmtDay, unitText, fmtName } from '../../shared/format.js';
 
 const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
 const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
@@ -48,8 +48,8 @@ export function entriesHtml(b, isSA) {
   return `<div style="margin-top:6px"><b>${L('entries')}</b>${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}
     ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = m.qty <= 0;
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
-        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(m.stage)} · ${esc(m.k)}<br>
-          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(ln.part) : ''} · <b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
+        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(fmtName(m.stage))} · ${esc(m.k)}<br>
+          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
           ${gone || F.id === m.id ? '' : `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>`}</div>
         ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
           <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>
@@ -73,7 +73,7 @@ export function requestsHtml(d, isSA) {
   }
   if (!list.length) return `<p>${L('noReqs')}</p>`;
   const R = L('why_');
-  return list.map((r) => `<div class="card" data-rq="${esc(r.id)}"><small>${dm(r.at)} · ${esc(r.by)}</small><br><b>${esc(r.text)}</b>
+  return list.map((r) => `<div class="card" data-rq="${esc(r.id)}"><small>${dm(r.at)} · ${esc(fmtName(r.by))}</small><br><b>${esc(r.text)}</b>
     ${F.id === r.id && F.kind === 'reject' ? `<div style="display:grid;gap:8px;margin-top:8px"><b>${L('why')}</b>
         <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${NO_WHY.map((w) => `<button class="chip mvw ${F.why === w ? 'on' : ''}" data-w="${esc(w)}" style="height:44px">${esc(R[w])}</button>`).join('')}</div>
         ${F.why === 'Other' ? `<input id="mvn" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}

@@ -5,7 +5,7 @@
 //   listCard({ title, sub, status, tone, main, menu, extra, attr })          → line 1 + line 2
 //   topBar({ title, n, me, live, test })                                     → logo + app name + Live dot + bell + name menu
 import { esc } from './core.js';
-import { fmtNum, unitText } from './format.js';
+import { fmtNum, unitText, fmtName } from './format.js';
 import { lang, setLang } from './words.js';
 import { icon } from './dash.js';
 
@@ -69,3 +69,13 @@ export const topBar = (o) => `<header class="top"><img src="./ruh-logo.png" alt=
   ${menu('rh-me', [{ html: `<span><b>${esc(o.me || '')}</b></span>` }, { label: w('apps'), attr: `id="${esc(o.homeId || 'oh')}"` },
     { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],
     `<span class="rh-me" style="display:grid;place-items:center">${esc((o.me || 'R').trim().slice(0, 1).toUpperCase())}</span>`)}</span></header>`;
+
+/** names in normal case in every pick list (rule 1): an <option> with its own value shows "Test Karigar" for "TEST KARIGAR" and
+ *  "mtr" for "MTR"; the value that is saved never changes. Installed once for the whole app (main.js). */
+const UNITS = /^(PCS|PC|MTR|MTRS|METER|SET|SETS|KG|KGS|GM|ROLL|ROLLS|PAIR|PAIRS|YDS|NOS|NO UOM)$/;
+export function tidyOptions(root) {
+  const fix = (o) => { if (!o.hasAttribute('value') || o.dataset.t) return; const t = o.textContent; if (!/[A-Z]{2}/.test(t) || /[a-z]/.test(t)) return;
+    o.dataset.t = '1'; o.textContent = UNITS.test(t.trim()) ? unitText(t) : fmtName(t); };
+  const run = () => root.querySelectorAll('option').forEach(fix);
+  run(); if (typeof MutationObserver !== 'undefined') new MutationObserver(run).observe(root, { childList: true, subtree: true });
+}

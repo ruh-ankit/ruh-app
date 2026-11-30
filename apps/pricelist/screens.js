@@ -8,7 +8,7 @@ import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { topBar, wireMenus } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtMoney, fmtDate, fmtNum, fmtQty } from '../../shared/format.js';
+import { fmtMoney, fmtDate, fmtNum, fmtQty, fmtName } from '../../shared/format.js';
 
 const W = {
   en: { title: 'Price List', list: 'Price list', stock: 'Stock', search: 'Search design no., name, category', all: 'All', home: 'Home', back: 'Back',
@@ -78,13 +78,13 @@ let state = { d: null, ver: '', q: '', cat: '', tab: 'list', open: '', hist: {},
 
 function priceLine(c) {
   if (!state.d.prices) return '';
-  return c.cur != null ? `<b style="font-size:20px">${rs(c.cur)}</b>${c.prev != null ? ` <s class="label">${rs(c.prev)}</s>` : ''}` : `<span class="label">${L('noPrice')}</span>`;
+  return c.cur != null ? `<b style="font-size:16px">${rs(c.cur)}</b>${c.prev != null ? ` <s class="label">${rs(c.prev)}</s>` : ''}` : `<span class="label">${L('noPrice')}</span>`;
 }
 function cardTile(c) {
   return `<button class="card pl" data-open="${esc(c.d)}" style="text-align:left;padding:8px;display:grid;gap:4px">
     ${c.photo ? `<img loading="lazy" src="${pic(c.photo)}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#f3eee6">`
       : `<div style="width:100%;aspect-ratio:3/4;border-radius:8px;background:#f3eee6;display:grid;place-items:center"><img src="./ruh-logo.png" alt="" style="height:36px;opacity:.35"></div>`}
-    <b style="font-size:18px">${esc(c.d)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${priceLine(c)}
+    <b style="font-size:16px">${esc(c.d)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${priceLine(c)}
     ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</button>`;
 }
 function listView() {
@@ -100,7 +100,7 @@ function stockTable(s) {
   if (!s.colours.length) return `<p class="label">${L('noStock')}</p>`;
   return s.colours.map((c) => `<div class="card" style="padding:8px"><b>${L('colour')} ${esc(c.c)}</b> · ${c.total} ${L('pcs')}
     <div class="langs" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px">${c.sizes.map(([sz, q]) =>
-      `<span class="chip" style="min-width:56px;text-align:center">${esc(sz)}<br><b style="font-size:18px">${q}</b></span>`).join('')}</div></div>`).join('');
+      `<span class="chip" style="min-width:56px;text-align:center">${esc(sz)}<br><b style="font-size:16px">${q}</b></span>`).join('')}</div></div>`).join('');
 }
 function stockView() {
   const d = state.d, q = state.q.trim().toUpperCase(), list = stockDesigns(d).filter((x) => !q || x.d.toUpperCase().includes(q));
@@ -109,7 +109,7 @@ function stockView() {
     <input id="q" placeholder="${L('search')}" value="${esc(state.q)}" style="width:100%">
     ${list.slice(0, SHOW).map((x) => `<button class="card" data-open="${esc(x.d)}" style="text-align:left;display:flex;gap:10px;align-items:center;padding:8px">
       ${byD[x.d] && byD[x.d].photo ? `<img loading="lazy" src="${pic(byD[x.d].photo, 120)}" alt="" style="width:48px;height:64px;object-fit:cover;border-radius:6px">` : ''}
-      <b style="font-size:18px;flex:1">${esc(x.d)}</b><b style="font-size:20px">${x.total}</b> <span class="label">${L('pcs')}</span></button>`).join('') || `<p>${L('none')}</p>`}
+      <b style="font-size:16px;flex:1">${esc(x.d)}</b><b style="font-size:16px">${x.total}</b> <span class="label">${L('pcs')}</span></button>`).join('') || `<p>${L('none')}</p>`}
     ${list.length > SHOW ? `<p class="label">+${list.length - SHOW} ${L('more')}</p>` : ''}`;
 }
 function detailView() {
@@ -117,13 +117,13 @@ function detailView() {
   return `<div class="card" style="display:grid;gap:8px">
     ${c.photo ? `<a href="${pic(c.photo, 1600)}" target="_blank" rel="noopener"><img src="${pic(c.photo, 800)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px"></a>` : ''}
     <h2 style="margin:0">${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}</h2>
-    ${c.name ? `<div style="font-size:18px">${esc(c.name)}</div>` : ''}${c.cat ? `<div class="label">${esc(c.cat)}</div>` : ''}
+    ${c.name ? `<div style="font-size:16px">${esc(c.name)}</div>` : ''}${c.cat ? `<div class="label">${esc(c.cat)}</div>` : ''}
     ${c.fab ? `<div>${L('fabric')}: ${esc(c.fab)}</div>` : ''}${c.notes ? `<div>${L('notes')}: ${esc(c.notes)}</div>` : ''}
     ${d.prices ? `<div>${priceLine(c)}${c.pdate ? ` <span class="label">${L('since')} ${dmy(c.pdate)}</span>` : ''}</div>
       ${c.orig != null && c.orig !== c.cur ? `<div class="label">${L('orig')} ${rs(c.orig)}</div>` : ''}` : ''}</div>
     ${d.stock ? `<h3>${L('stock')} · ${s.total} ${L('pcs')}</h3>${stockTable(s)}` : ''}
     ${d.prices && h && h.length > 1 ? `<h3>${L('hist')}</h3><div class="card">${h.map((x) =>
-      `<div>${dmy(String(x.at).slice(0, 10))} · ${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b>${x.by ? ` <span class="label">${esc(x.by)}</span>` : ''}</div>`).join('')}</div>` : ''}`;
+      `<div>${dmy(String(x.at).slice(0, 10))} · ${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b>${x.by ? ` <span class="label">${esc(fmtName(x.by))}</span>` : ''}</div>`).join('')}</div>` : ''}`;
 }
 function draw() {
   const d = state.d;
