@@ -63,6 +63,29 @@ export function filePeriod(name, fallback) {
   return d.toISOString().slice(0, 7);
 }
 
+/** the words inside a file, for sorting when the name says nothing: CSV text, or the shared strings (headings) of an .xlsx
+ *  (a zip; read with the phone's own unzip). Old .xls / PDF / pictures: name only. Never sent anywhere. */
+export async function fileWords(file) {
+  try {
+    const name = String(file.name || '').toLowerCase();
+    if (/\.(csv|txt)$/.test(name)) return (await file.slice(0, 20000).text()).toLowerCase();
+    if (!/\.xlsx$/.test(name) || typeof DecompressionStream === 'undefined') return '';
+    const buf = new Uint8Array(await file.arrayBuffer()); const dv = new DataView(buf.buffer);
+    let eocd = -1; for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) return '';
+    let off = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true); let out = '';
+    for (let k = 0; k < n; k++) {
+      const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true), nl = dv.getUint16(off + 28, true), el = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true);
+      const lho = dv.getUint32(off + 42, true); const fname = new TextDecoder().decode(buf.slice(off + 46, off + 46 + nl)); off += 46 + nl + el + cl;
+      if (!/^xl\/(sharedStrings\.xml|workbook\.xml)$/.test(fname)) continue;
+      const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true); const data = buf.slice(start, start + csize);
+      const raw = method === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      out += ' ' + new TextDecoder().decode(raw.slice(0, 200000)).replace(/<[^>]+>/g, ' ');
+    }
+    return out.toLowerCase();
+  } catch { return ''; }
+}
+
 export function openAccounts(root, goHome, me) {
   const S = { d: LS.get('ruh.acc'), tab: 'check', files: [], kar: null, led: null, side: 'Debtor', party: null, pdata: null, q: '', show: '', late: false };
   const D = () => S.d || { me: {}, reports: [], expenses: [], lists: { type: [], paid_by: [] } };
@@ -159,7 +182,10 @@ export function openAccounts(root, goHome, me) {
       if (S.tab === 'led' && !S.led) { try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); } });
     on('.stats [data-go="late"]', () => { S.late = !S.late; draw(); });
     const af = root.querySelector('#af');
-    if (af) af.onchange = () => { S.files = Array.from(af.files || []).map((f) => { const r = sortFile(f.name, D().reports); return { name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }); draw(); };
+    if (af) af.onchange = async () => {
+      S.files = await Promise.all(Array.from(af.files || []).map(async (f) => { const r = sortFile(f.name, D().reports) || sortFile(await fileWords(f), D().reports);
+        return { name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
+      draw(); };
     root.querySelectorAll('[data-fr]').forEach((s) => s.onchange = () => { S.files[+s.dataset.fr].rid = s.value; draw(); });
     on('[data-fsave]', async (b) => { let ok = 0; for (const f of S.files) { const r = await save('ruh_acc_save', { p: { kind: 'upload', report_id: f.rid, file: f.name, size_kb: Math.round(f.size / 1024), period: f.period } }, b); if (r && r.ok) ok++; }
       toast(`${ok} ${L('uploaded')}`); S.files = []; await load(); });
