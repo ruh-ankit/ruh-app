@@ -150,7 +150,21 @@ document.getElementById('boot')?.remove();
 })();
 
 // Keep the app files on the phone (web/sw.js). Not on file:// or old browsers; never blocks the first screen.
-try { if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); } catch { }
+// new version on the next open, no "clear cache" (Ankit 30 Nov 2026 15:43): sw.js is never read from the HTTP cache, the app asks for
+// a new version on open and whenever it comes back to the front, and when a new version takes over it reloads once by itself —
+// unless something is being typed, then a small "Updated · tap to refresh" bar waits for the tap.
+try { if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const had = !!navigator.serviceWorker.controller; let typed = false, done = false;
+  addEventListener('input', () => { typed = true; }, true);
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || done) return; done = true;
+    if (!typed) { location.reload(); return; }
+    const b = document.createElement('button'); b.className = 'rh-moved'; b.textContent = '↻ ' + ({ hi: 'नया वर्ज़न · छूकर खोलें', bn: 'নতুন ভার্সন · ছুঁয়ে খুলুন' }[document.documentElement.lang] || 'Updated · tap to refresh');
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;z-index:99;width:auto'; b.onclick = () => location.reload(); document.body.appendChild(b); });
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {}));
+} } catch { }
 // Ruh moved to https://app.ruh.org.in (30 Nov 2026). Anyone still on the old GitHub address (an old home-screen app) sees this once
 // per day until they open the new one: remove the old app, add the new address to the home screen.
 const NEW_HOME = 'https://app.ruh.org.in/';
