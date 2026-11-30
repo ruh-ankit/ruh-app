@@ -15,6 +15,7 @@ import { esc } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
 import { SW, VW } from './words.js';
 import { vTabs, vendorBody, wireVendor, sheet } from './vview.js';
+export { openVendorLogin } from './vlogin.js';
 
 const A = pick(SW), L = pick(VW);
 // Real view (go-live 1 Dec 2026): the Vendor App has no real saves yet, so "Real only" shows only real data — the vendor list,
@@ -47,11 +48,11 @@ export function openVendor(root, goHome, me) {
     const k = S.q.trim().toLowerCase(), list = (S.d.vendors || []).filter((v) => !k || v.n.toLowerCase().includes(k));
     return `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">`
       + (list.length ? list.map((v) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(v.n))}</b></span>`,
-        status: (v.test ? statusChip(A('test'), 'amber') : '') + (!v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''))
+        status: (v.test ? statusChip(A('test'), 'amber') : '') +  (!v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''))
           + (!real() && v.toCheck ? statusChip(`⇪ ${v.toCheck}`, 'amber') : '') + (!real() && v.changes ? statusChip(`✎ ${v.changes}`, 'amber') : ''),
         main: sa() ? `<button class="btn-main" data-pv="${esc(v.k)}">${esc(A('preview'))}</button>` : '',
-        menu: sa() && !real() ? menu('v:' + v.k, [{ label: A('settings'), attr: `data-set="${esc(v.k)}"` }]) : '',
-        sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending && Object.keys(v.pending).length ? `${esc(A('pending'))} ${esc(typeof v.pending === 'object' ? fmtQtys(v.pending, ' + ') : fmtNum(v.pending))}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '') })).join('') : none());
+        menu: sa() ? menu('v:' + v.k, [real() ? null : { label: A('settings'), attr: `data-set="${esc(v.k)}"` }, { label: A('login'), attr: `data-lgn="${esc(v.k)}"` }]) : '',
+        sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending && Object.keys(v.pending).length ? `${esc(A('pending'))} ${esc(typeof v.pending === 'object' ? fmtQtys(v.pending, ' + ') : fmtNum(v.pending))}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '', sa() && S.lg && S.lg[v.k] ? `<span data-key="${S.lg[v.k].active ? 'on' : 'off'}">🔑 ${esc(S.lg[v.k].active ? A('lOn') : A('lOff'))}</span>` : '') })).join('') : none());
   };
   const B = {
     vendors: vendorsHtml,
@@ -105,6 +106,7 @@ export function openVendor(root, goHome, me) {
     on('[data-bell]', (b) => { S.tab = b.dataset.bell; draw(); });
     on('[data-pv]', (b) => openPreview(b.dataset.pv));
     on('[data-set]', (b) => setSheet(b.dataset.set));
+    on('[data-lgn]', (b) => loginSheet(b.dataset.lgn));
     on('[data-chk]', (b) => staff({ do: 'check', id: b.dataset.chk }, b));
     on('[data-file]', (b) => openFile(b.dataset.file));
     on('[data-dec]', (b) => staff({ do: 'decide', id: b.dataset.dec, yes: b.dataset.yes === '1' }, b));
@@ -124,6 +126,28 @@ export function openVendor(root, goHome, me) {
   async function openFile(id) {
     try { const f = await rpc('ruh_vendor_file', { p_id: id }); if (!f || !f.data) return toast(A('none'), true);
       const a = document.createElement('a'); a.href = f.data; a.download = f.name || 'file'; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); } catch { toast('?', true); }
+  }
+  // vendor logins (Super Admin): mobile + 6-digit PIN made here and shown ONCE to hand over in person; nothing is sent to anyone
+  const loadLogins = () => (sa() ? rpc('ruh_vendor_logins').then((r) => { S.lgOn = !!r.on; S.lg = {}; (r.list || []).forEach((x) => { S.lg[x.k] = x; }); if (!busy() && !S.prev) draw(); }).catch(() => {}) : null);
+  function loginSheet(k) {
+    const v = S.d.vendors.find((x) => x.k === k), l = (S.lg || {})[k]; if (!v) return;
+    const s = sheet(fmtName(v.n), `<div>${statusChip(S.lgOn ? A('sOn') : A('sOff'), S.lgOn ? 'green' : 'amber')}${l ? ' ' + statusChip(l.active ? A('lOn') : A('lOff'), l.active ? 'green' : '') : ''}</div>
+      ${l ? `<div class="lc-2">${esc(dots(`${A('mobile')} ${l.m}`, l.test ? 'TEST' : '', l.last ? `${A('last')} ${fmtDate(l.last)}` : ''))}</div>` : ''}
+      <input data-m inputmode="numeric" maxlength="13" placeholder="${esc(A('mobile'))}"><label class="lc-1"><input type="checkbox" data-t${!l || l.test ? ' checked' : ''}> ${esc(A('test'))}</label>
+      ${l ? `<button data-onoff="${l.active ? 'off' : 'on'}">${esc(l.active ? A('lOff') : A('lOn'))}</button>` : ''}`, l ? A('newPin') : A('makePin'));
+    let going = false;
+    s.querySelector('[data-ok]').onclick = async (e) => {
+      if (going) return; going = true; e.currentTarget.disabled = true;   // one PIN per tap: the PIN is never kept in the save log
+      let r; try { r = await rpc('ruh_vendor_login', { p: { key: k, mobile: s.querySelector('[data-m]').value, test: s.querySelector('[data-t]').checked } }); } catch { r = null; }
+      going = false; if (!r || !r.ok) { e.currentTarget.disabled = false; return answer(r); }
+      s.remove(); loadLogins();
+      const z = sheet(fmtName(v.n), `<div class="lc-2">${esc(A('mobile'))} ${esc(r.mobile)}</div><div style="font-size:40px;text-align:center;font-variant-numeric:tabular-nums"><b>${esc(r.pin)}</b></div>
+        <div class="muted">${esc(A('pinOnce'))}</div>`, '✓');
+      z.querySelector('[data-ok]').onclick = () => z.remove();
+    };
+    const oo = s.querySelector('[data-onoff]');
+    if (oo) oo.onclick = async () => { oo.disabled = true; let r; try { r = await rpc('ruh_vendor_login', { p: { key: k, do: oo.dataset.onoff } }); } catch { r = null; }
+      if (answer(r)) { s.remove(); loadLogins(); } else oo.disabled = false; };
   }
   function setSheet(k) {
     const v = S.d.vendors.find((x) => x.k === k); if (!v) return;
@@ -158,7 +182,7 @@ export function openVendor(root, goHome, me) {
   draw();
   // saved copy first, then only what changed (every 20 s; never while a form is open)
   feed = liveData({ key: 'ruh.vendor.home', load: () => rpc('ruh_vendor_home'), version: () => rpc('ruh_vendor_ver'), verOf: (d) => d && d.ver, busy,
-    onData: (d) => { S.d = d; if (!busy()) draw(); }, onLive: (ok) => { S.live = ok; } });
+    onData: (d) => { S.d = d; if (!S.lg) loadLogins(); if (!busy()) draw(); }, onLive: (ok) => { S.live = ok; } });
 }
 
 /** The vendor's own app (vendor sign-in — built, OFF until Ankit switches it on). Same screens as "Preview as vendor"; the

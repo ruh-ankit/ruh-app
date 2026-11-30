@@ -22,7 +22,7 @@ const W = {
     up2: 'Send to Super Admin', waiting: 'Waiting', none: 'Nothing here', pcs: 'pcs', search: 'Search design', same: 'Same photo already on', saveAnyway: 'Save anyway',
     test: 'TEST', removeAsk: 'Remove request', step: 'Step', inStock: 'In stock', ai: 'AI Photo', clean: 'Clean', model: 'Model', copy: 'Copy instruction', copied: 'Copied', gemini: 'Open Gemini', aiUp: 'Upload result',
     edit: 'Edit', redo: 'Redo', secret: 'Hidden from sales', needD: 'Type the design no.', noD: 'Design not found', upFail: 'Photo did not upload. Try again.', arch: 'Archive', restore: 'Restore', pairs: 'Same photo on two designs', old: 'Now', neu: 'New',
-    noEdit: 'Cannot open this photo. Take a new one.', more: 'More', act: 'Activity', set: 'Settings', lists: 'Lists', powers: 'Roles & powers', people: 'People', g: 'Change these in Google during the parallel run.', yes: 'Yes', no: 'No',
+    noEdit: 'Cannot open this photo. Take a new one.', more: 'More', drv: 'Google Drive copy', drvAsk: 'Google script asks to connect', drvOn: 'Connected', approve2: 'Approve', off: 'Turn off', waitingN: 'Waiting', copiedN: 'Copied', failedN: 'Failed', retry: 'Try again', inDrive: 'Drive ✓', notDrive: 'Not in Drive yet', drvNone: 'No Google script has asked yet.', act: 'Activity', set: 'Settings', lists: 'Lists', powers: 'Roles & powers', people: 'People', g: 'Change these in Google during the parallel run.', yes: 'Yes', no: 'No',
     h1: 'One photo per design and colour. A new photo replaces the old one after approval.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
@@ -30,7 +30,7 @@ const W = {
     up2: 'सुपर एडमिन को भेजें', waiting: 'रुका', none: 'कुछ नहीं', pcs: 'पीस', search: 'डिज़ाइन खोजें', same: 'यही फोटो पहले से', saveAnyway: 'फिर भी सेव',
     test: 'TEST', removeAsk: 'हटाने की रिक्वेस्ट', step: 'कदम', inStock: 'स्टॉक में', ai: 'AI फोटो', clean: 'साफ़', model: 'मॉडल', copy: 'निर्देश कॉपी', copied: 'कॉपी हुआ', gemini: 'Gemini खोलें', aiUp: 'नतीजा अपलोड',
     edit: 'बदलें', redo: 'फिर से', secret: 'सेल्स से छुपा', needD: 'डिज़ाइन नंबर लिखें', noD: 'डिज़ाइन नहीं मिला', upFail: 'फोटो अपलोड नहीं हुई। फिर से करें।', arch: 'पुरानी', restore: 'वापस लाएँ', pairs: 'दो डिज़ाइन पर एक फोटो', old: 'अभी', neu: 'नई',
-    noEdit: 'यह फोटो नहीं खुली। नई फोटो लें।', more: 'और', act: 'काम का हिसाब', set: 'सेटिंग', lists: 'लिस्ट', powers: 'अधिकार', people: 'लोग', g: 'साथ-साथ चलने के समय ये Google में बदलें।', yes: 'हाँ', no: 'नहीं',
+    noEdit: 'यह फोटो नहीं खुली। नई फोटो लें।', more: 'और', drv: 'Google Drive कॉपी', drvAsk: 'Google स्क्रिप्ट जुड़ना चाहती है', drvOn: 'जुड़ा है', approve2: 'मंज़ूर', off: 'बंद करें', waitingN: 'बाकी', copiedN: 'कॉपी हुई', failedN: 'नहीं हुई', retry: 'फिर कोशिश', inDrive: 'Drive ✓', notDrive: 'अभी Drive में नहीं', drvNone: 'अभी कोई Google स्क्रिप्ट नहीं जुड़ी।', act: 'काम का हिसाब', set: 'सेटिंग', lists: 'लिस्ट', powers: 'अधिकार', people: 'लोग', g: 'साथ-साथ चलने के समय ये Google में बदलें।', yes: 'हाँ', no: 'नहीं',
     h1: 'हर डिज़ाइन और रंग की एक फोटो। नई फोटो मंज़ूरी के बाद पुरानी की जगह लेती है।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
@@ -38,7 +38,7 @@ const W = {
     up2: 'সুপার অ্যাডমিনকে পাঠান', waiting: 'অপেক্ষা', none: 'কিছু নেই', pcs: 'পিস', search: 'ডিজাইন খুঁজুন', same: 'একই ছবি আগে থেকে', saveAnyway: 'তবুও সেভ',
     test: 'TEST', removeAsk: 'সরানোর অনুরোধ', step: 'ধাপ', inStock: 'স্টকে', ai: 'AI ছবি', clean: 'পরিষ্কার', model: 'মডেল', copy: 'নির্দেশ কপি', copied: 'কপি হয়েছে', gemini: 'Gemini খুলুন', aiUp: 'ফল আপলোড',
     edit: 'বদলান', redo: 'আবার', secret: 'সেলস থেকে লুকানো', needD: 'ডিজাইন নম্বর লিখুন', noD: 'ডিজাইন পাওয়া যায়নি', upFail: 'ছবি আপলোড হয়নি। আবার করুন।', arch: 'পুরনো', restore: 'ফেরান', pairs: 'দুই ডিজাইনে একই ছবি', old: 'এখন', neu: 'নতুন',
-    noEdit: 'ছবিটা খোলা গেল না। নতুন ছবি তুলুন।', more: 'আরও', act: 'কাজের হিসাব', set: 'সেটিং', lists: 'তালিকা', powers: 'অধিকার', people: 'লোক', g: 'একসাথে চলার সময় এগুলো Google-এ বদলান।', yes: 'হ্যাঁ', no: 'না',
+    noEdit: 'ছবিটা খোলা গেল না। নতুন ছবি তুলুন।', more: 'আরও', drv: 'Google Drive কপি', drvAsk: 'Google স্ক্রিপ্ট যুক্ত হতে চায়', drvOn: 'যুক্ত আছে', approve2: 'মঞ্জুর', off: 'বন্ধ করুন', waitingN: 'বাকি', copiedN: 'কপি হয়েছে', failedN: 'হয়নি', retry: 'আবার চেষ্টা', inDrive: 'Drive ✓', notDrive: 'এখনও Drive-এ নেই', drvNone: 'এখনও কোনো Google স্ক্রিপ্ট যুক্ত হয়নি।', act: 'কাজের হিসাব', set: 'সেটিং', lists: 'তালিকা', powers: 'অধিকার', people: 'লোক', g: 'একসাথে চলার সময় এগুলো Google-এ বদলান।', yes: 'হ্যাঁ', no: 'না',
     h1: 'প্রতি ডিজাইন ও রঙে একটি ছবি। অনুমোদনের পর নতুন ছবি পুরনোটির জায়গা নেয়।' },
 };
 const L = pick(W);
@@ -84,7 +84,7 @@ export function openPhotos(root, goHome, me) {
     const list = D().photos.filter((x) => S.who === 'everyone' || x.mine).filter((x) => !S.q || String(x.d).toUpperCase().includes(S.q.trim().toUpperCase())).slice(0, 80);
     return `<div class="rp-row">${['mine', 'everyone'].map((k) => `<button class="chip${S.who === k ? ' on' : ''}" data-who="${k}">${esc(L(k))}</button>`).join('')}</div>
       <input id="pq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      <div data-plist>${list.map((x) => listCard({ title: `${img(x)} <b>${esc(x.d)}</b>`, status: secretChip(x.d) + (x.test ? statusChip(L('test'), 'amber') : '') + (x.status === 'Waiting' ? statusChip(L('waiting'), 'amber') : '') + (x.status === 'Redo' ? statusChip(L('redo'), 'red') : ''),
+      <div data-plist>${list.map((x) => listCard({ title: `${img(x)} <b>${esc(x.d)}</b>`, status: secretChip(x.d) + (x.test ? statusChip(L('test'), 'amber') : '') + (x.status === 'Waiting' ? statusChip(L('waiting'), 'amber') : '') + (x.status === 'Redo' ? statusChip(L('redo'), 'red') : '') + (x.drive === true ? statusChip(L('inDrive'), 'green') : x.drive === false ? statusChip(L('notDrive'), 'amber') : ''),
         sub: dots(esc(x.kind === 'Production' ? L('prod') : x.kind === 'PO' ? 'PO' : L('fg')), esc(x.c || x.stage || ''), esc(x.by || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '', x.status === 'Redo' ? esc(x.note || '') : ''),
         menu: menu('p' + x.id, [{ label: L('download'), attr: `data-dl="${esc(x.id)}"` }, { label: L('share'), attr: `data-share="${esc(x.id)}"` },
           x.status === 'Active' && D().me.can_up && /^(Finish Goods|Production)$/.test(x.kind) ? { label: L('edit'), attr: `data-edit="${esc(x.id)}"` } : null,
@@ -137,7 +137,15 @@ export function openPhotos(root, goHome, me) {
     if (m === 'arch') return sub + archHtml();
     if (m === 'set') { const lv = ['Super Admin', 'Admin', 'Manager', 'Employee', 'Viewer'], lists = {};
       (a.lists || []).forEach((x) => { (lists[x.list] = lists[x.list] || []).push(x); });
-      return sub + `<div class="muted">${esc(L('g'))}</div>
+      const dv = S.drv || {};
+      const drvCard = `<section class="card"><h3>${esc(L('drv'))}</h3>
+        <div class="rp-row">${statusChip(`${L('waitingN')} ${fmtNum(dv.waiting || 0)}`, dv.waiting ? 'amber' : '')}${statusChip(`${L('copiedN')} ${fmtNum(dv.copied || 0)}`, 'green')}${dv.failed ? statusChip(`${L('failedN')} ${fmtNum(dv.failed)}`, 'red') : ''}</div>
+        ${dv.last_err ? `<div class="muted">${esc(dv.last_err)}</div>` : ''}
+        ${(dv.keys || []).map((k) => listCard({ title: `<b>${esc(k.status === 'Active' ? L('drvOn') : L('drvAsk'))}</b>`, status: statusChip(k.status, k.status === 'Active' ? 'green' : 'amber'),
+          sub: dots(esc(k.script || ''), k.at ? esc(fmtDate(String(k.at).slice(0, 10))) : '', k.seen ? esc(fmtDate(String(k.seen).slice(0, 10))) : ''),
+          main: k.status === 'Pending' ? `<button class="btn-main" data-dk-ok="${esc(k.id)}">${esc(L('approve2'))}</button>` : k.status === 'Active' ? `<button data-dk-off="${esc(k.id)}">${esc(L('off'))}</button>` : '' })).join('') || `<div class="muted">${esc(L('drvNone'))}</div>`}
+        ${dv.failed ? `<button data-dk-retry>${esc(L('retry'))}</button>` : ''}</section>`;
+      return sub + drvCard + `<div class="muted">${esc(L('g'))}</div>
         <section class="card"><h3>${esc(L('set'))}</h3>${(a.settings || []).map((x) => `<div class="line"><span class="label">${esc(x.k)}</span> ${esc(String(x.v == null ? '—' : x.v).slice(0, 160))}</div>`).join('')}</section>
         <section class="card"><h3>${esc(L('lists'))}</h3>${Object.keys(lists).map((k) => `<div><span class="label">${esc(k)}</span><div class="rp-row">${lists[k].map((x) => statusChip(x.v, x.on ? 'green' : '')).join('')}</div></div>`).join('')}</section>
         <section class="card"><h3>${esc(L('powers'))}</h3><div style="overflow-x:auto"><table><tr><th></th>${lv.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
@@ -147,7 +155,7 @@ export function openPhotos(root, goHome, me) {
       ${(S.act || []).map((x) => listCard({ title: `<b>${esc(x.what || '')}</b>`, status: x.test ? statusChip(L('test'), 'amber') : '',
         sub: dots(esc(x.who || ''), esc(x.detail || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`}`; };
   const loadMore = async () => { const m = S.more || (D().me.act ? 'act' : 'arch'); S.more = m;
-    try { if (m === 'arch') return loadArch(); if (m === 'set') S.adm = await rpc('ruh_photo_admin', {}); else S.act = await rpc('ruh_photo_activity', { p_q: S.actq || '' }); }
+    try { if (m === 'arch') return loadArch(); if (m === 'set') { const [a, dv] = await Promise.all([rpc('ruh_photo_admin', {}), rpc('ruh_photo_drive', { p: {} }).catch(() => null)]); S.adm = a; S.drv = dv; } else S.act = await rpc('ruh_photo_activity', { p_q: S.actq || '' }); }
     catch (e) { toast(String(e.message || e), true); } if (S.tab === 'more' && !S.w) draw(); };
   const archHtml = () => { const a = S.arch || {};
     return `<input id="aq" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(a.q || '')}">
@@ -171,6 +179,9 @@ export function openPhotos(root, goHome, me) {
     const after = async (r) => { if (r && r.ok) { toast(r.msg || L('save')); await load(); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#pho', () => goHome());
     on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.w = null; S.q = ''; draw(); if (S.tab === 'more') loadMore(); });
+    on('[data-dk-ok]', async (b) => { if (await sure()) { const r = await save('ruh_photo_drive', { p: { do: 'approve', id: b.dataset.dkOk } }, b); if (r && r.ok) { S.drv = r; draw(); } } });
+    on('[data-dk-off]', async (b) => { if (await sure()) { const r = await save('ruh_photo_drive', { p: { do: 'off', id: b.dataset.dkOff } }, b); if (r && r.ok) { S.drv = r; draw(); } } });
+    on('[data-dk-retry]', async (b) => { const r = await save('ruh_photo_drive', { p: { do: 'retry' } }, b); if (r && r.ok) { S.drv = r; draw(); } });
     on('[data-more]', (b) => { S.more = b.dataset.more; draw(); loadMore(); });
     const actq = root.querySelector('#actq'); if (actq) actq.onchange = () => { S.actq = actq.value.trim(); loadMore(); };
     on('[data-who]', (b) => { S.who = b.dataset.who; draw(); });

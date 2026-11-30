@@ -398,7 +398,7 @@ function draw() {
   root.querySelectorAll('[data-reopen]').forEach((b) => b.onclick = async () => { if (await sure(L('sure'))) act('ruh_po_reopen', { p_po: b.dataset.reopen }); });
   root.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { state.closing = b.dataset.del; state.del = true; state.reason = -1; state.note = ''; state.msg = ''; state.ok = ''; draw(); });
   root.querySelectorAll('[data-arcnow]').forEach((b) => b.onclick = async () => { if (!(await sure(L('arcNow') + '?'))) return;
-    const r = await act('ruh_po_archive_now', {}); if (r) { state.ok = fmtNum(r.count || 0) + ' ' + L('arcNowN'); arcLoad(); } });
+    const r = await act('ruh_po_archive_closed', { p_test: showTest(PO_MODE) }); if (r) { state.ok = fmtNum(r.count || 0) + ' ' + L('arcNowN'); arcLoad(); } });
   root.querySelectorAll('[data-restore]').forEach((b) => b.onclick = async () => { if (!(await sure(L('sure')))) return;
     const r = await act('ruh_po_restore', { p_po: b.dataset.restore }); if (r) { state.open = ''; arcLoad(); } });
   root.querySelectorAll('[data-ap],[data-rj]').forEach((b) => b.onclick = () => act('ruh_po_decide', { p_id: b.dataset.ap || b.dataset.rj, p_approve: !!b.dataset.ap, p_note: '' }));
