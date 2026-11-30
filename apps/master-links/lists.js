@@ -12,26 +12,26 @@ import { esc } from '../../shared/core.js';
 
 const W = {
   en: { items: 'Items', suppliers: 'Suppliers', colours: 'Colours', fabrics: 'Fabrics', parts: 'Parts', karigars: 'Karigars', units: 'Units',
-    slips: 'Slip types', issues: 'Quality issues', stages: 'Stages', search: 'Search', all: 'All', active: 'Active', inactive: 'Inactive', look: 'Look-alikes',
+    slips: 'Slip types', sizes: 'Sizes', categories: 'Categories', common: 'Common stock', issues: 'Quality issues', stages: 'Stages', search: 'Search', all: 'All', active: 'Active', inactive: 'Inactive', look: 'Look-alikes',
     used: 'Where used', edit: 'Edit', merge: 'Merge', mkIn: 'Make inactive', mkAct: 'Make active', archive: 'Archive', undo: 'Undo', back: 'Back',
     newName: 'New name', into: 'Merge into', save: 'Save', none: 'Nothing here', loading: 'Loading…', use1: 'use', useN: 'uses', last: 'last',
     willChange: 'entries will change', saved: 'Saved · TEST', test: 'TEST', Archived: 'Archived', Rename: 'Renamed', Merge: 'Merged', Inactive: 'Inactive', Active: 'Active',
     howLists: 'Changes are TEST. Names in the apps stay as they are.', first30: 'First 30' },
   hi: { items: 'आइटम', suppliers: 'सप्लायर', colours: 'रंग', fabrics: 'कपड़ा', parts: 'पार्ट', karigars: 'कारीगर', units: 'यूनिट',
-    slips: 'स्लिप टाइप', issues: 'क्वालिटी दिक्कत', stages: 'स्टेज', search: 'खोजें', all: 'सब', active: 'चालू', inactive: 'बंद', look: 'मिलते-जुलते',
+    slips: 'स्लिप टाइप', sizes: 'साइज़', categories: 'कैटेगरी', common: 'कॉमन स्टॉक', issues: 'क्वालिटी दिक्कत', stages: 'स्टेज', search: 'खोजें', all: 'सब', active: 'चालू', inactive: 'बंद', look: 'मिलते-जुलते',
     used: 'कहाँ इस्तेमाल', edit: 'बदलें', merge: 'जोड़ें', mkIn: 'बंद करें', mkAct: 'चालू करें', archive: 'आर्काइव', undo: 'वापस', back: 'वापस',
     newName: 'नया नाम', into: 'किसमें जोड़ें', save: 'सेव', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', use1: 'बार', useN: 'बार', last: 'आखिरी',
     willChange: 'एंट्री बदलेंगी', saved: 'सेव · टेस्ट', test: 'टेस्ट', Archived: 'आर्काइव', Rename: 'नाम बदला', Merge: 'जोड़ा', Inactive: 'बंद', Active: 'चालू',
     howLists: 'बदलाव टेस्ट हैं। ऐप में नाम वैसे ही रहेंगे।', first30: 'पहले 30' },
   bn: { items: 'আইটেম', suppliers: 'সাপ্লায়ার', colours: 'রং', fabrics: 'কাপড়', parts: 'পার্ট', karigars: 'কারিগর', units: 'ইউনিট',
-    slips: 'স্লিপ টাইপ', issues: 'কোয়ালিটি সমস্যা', stages: 'স্টেজ', search: 'খুঁজুন', all: 'সব', active: 'চালু', inactive: 'বন্ধ', look: 'একই রকম',
+    slips: 'স্লিপ টাইপ', sizes: 'সাইজ', categories: 'ক্যাটাগরি', common: 'কমন স্টক', issues: 'কোয়ালিটি সমস্যা', stages: 'স্টেজ', search: 'খুঁজুন', all: 'সব', active: 'চালু', inactive: 'বন্ধ', look: 'একই রকম',
     used: 'কোথায় ব্যবহার', edit: 'বদলান', merge: 'জুড়ুন', mkIn: 'বন্ধ করুন', mkAct: 'চালু করুন', archive: 'আর্কাইভ', undo: 'ফেরান', back: 'ফিরে যান',
     newName: 'নতুন নাম', into: 'কিসে জুড়বেন', save: 'সেভ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', use1: 'বার', useN: 'বার', last: 'শেষ',
     willChange: 'এন্ট্রি বদলাবে', saved: 'সেভ · টেস্ট', test: 'টেস্ট', Archived: 'আর্কাইভ', Rename: 'নাম বদল', Merge: 'জোড়া', Inactive: 'বন্ধ', Active: 'চালু',
     howLists: 'বদল টেস্ট। অ্যাপে নাম যেমন আছে থাকবে।', first30: 'প্রথম ৩০' },
 };
 const L = pick(W);
-export const KINDS = ['items', 'suppliers', 'colours', 'fabrics', 'parts', 'karigars', 'units', 'slips', 'issues', 'stages'];
+export const KINDS = ['items', 'suppliers', 'colours', 'fabrics', 'parts', 'karigars', 'units', 'sizes', 'slips', 'issues', 'stages', 'categories', 'common'];
 const S = { kind: 'items', f: 'all', q: '', d: null, screen: null };
 
 /** look-alike key (rulebook): letters and digits only, double letters once, no vowels (DUPIAN = DUPION) */

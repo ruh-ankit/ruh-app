@@ -13,21 +13,21 @@ import { esc } from '../../shared/core.js';
 
 const W = {
   en: { people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
-    Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
+    Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', checklist: 'Checklist', sop: 'SOP', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
     edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
     ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', own: 'Ask for own password',
     swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
     sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
     showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
   hi: { people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
-    Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
+    Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
     edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
     ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', own: 'खुद पासवर्ड बनवाएँ',
     swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
     sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
     showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
   bn: { people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
-    Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
+    Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
     edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
     ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
     swOff: 'বন্ধ করুন', swOn: 'চালু করুন', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', saved: 'সেভ · টেস্ট', test: 'টেস্ট', last: 'শেষ লগইন',
@@ -71,8 +71,8 @@ function teamView(m) {
 }
 function roleView(m) {
   const by = {}; m.role.forEach((r) => (by[r.kind || 'SOP'] = by[r.kind || 'SOP'] || []).push(r));
-  return Object.keys(by).map((k) => `<section class="card"><h3>${esc(L(k) || k)}</h3>${by[k].map((r) =>
-    `<div class="ag-todo">${esc(itemText(r))}<div class="muted">${esc(dots(r.dept || '', r.staff ? fmtName(r.staff) : '', r.when || '', r.target ? `${L('target')} ${r.target}` : ''))}</div></div>`).join('')}</section>`).join('')
+  return Object.keys(by).map((k) => `<section class="card"><h3 class="keepcase">${esc(L(k) || k)}</h3>${by[k].map((r) =>
+    `<div class="ag-todo">${esc(itemText(r))}<div class="muted">${esc(dots(r.dept || '', r.staff_name || (r.staff ? fmtName(r.staff) : ''), r.when || '', r.target ? `${L('target')} ${r.target}` : ''))}</div></div>`).join('')}</section>`).join('')
     || `<p class="muted">${L('none')}</p>`;
 }
 

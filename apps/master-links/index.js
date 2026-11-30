@@ -1,6 +1,7 @@
 // Ruh Master Links (Ruh home) — server build from "Rulebook – Master Links" (30 Nov 2026).
 // Home: the server apps this person may open (PO, Production, Price List, Photo Upload, Accounts first) + cards; Apps (Google links);
-// Approvals (decide, Approve all, "for your information" Seen); bell list; Training; People (people.js); Lists (lists.js); Help.
+// Approvals (decide, Approve all, "for your information" Seen / Undo); bell list; People (people.js); Setup (admin.js: Lists, Sheet,
+// Departments, KPI, Archive — Super Admin); Help with Training.
 // One read call (public.ruh_ml_data): only what this person may see. Saved data first, then every 20 s "anything new?".
 // Parallel run: every decision / change made here is a TEST row (schema masterlinks); the Google Master Links stays the real one.
 import { rpc } from '../../shared/auth.js';
@@ -15,10 +16,10 @@ import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
 import { peopleView, wirePeople, peopleBusy } from './people.js';
-import { listsView, wireLists, listsBusy } from './lists.js';
+import { adminView, wireAdmin, adminBusy } from './admin.js';
 
 const W = {
-  en: { title: 'Ruh home', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
+  en: { title: 'Ruh home', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
@@ -26,8 +27,11 @@ const W = {
     back: 'Back', test: 'TEST', saved: 'Saved · TEST', typeReason: 'Type the reason', serverApps: 'Ruh apps', googleApps: 'Google apps',
     bell: 'Notifications', answered: 'Answered', news: 'New', sureAll: 'Approve these requests?', howAppr: 'Decisions here are TEST. Decide in the Google app too.',
     po: 'Purchase Order', production: 'Production', pricelist: 'Price List', photo: 'Photo Upload', accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels',
-    sales: 'Sales', ba: 'Business Analysis', customer: 'Customer App', vendor: 'Vendor App' },
-  hi: { title: 'रूह होम', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
+    sales: 'Sales', ba: 'Business Analysis', customer: 'Customer App', vendor: 'Vendor App', setup: 'Setup', ownerUndo: 'Undo change',
+    pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
+    sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
+    toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back' },
+  hi: { title: 'रूह होम', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
@@ -35,8 +39,11 @@ const W = {
     back: 'वापस', test: 'टेस्ट', saved: 'सेव · टेस्ट', typeReason: 'कारण लिखें', serverApps: 'रूह ऐप', googleApps: 'Google ऐप',
     bell: 'सूचनाएँ', answered: 'जवाब आया', news: 'नया', sureAll: 'ये रिक्वेस्ट मंज़ूर करें?', howAppr: 'यहाँ फ़ैसले टेस्ट हैं। Google ऐप में भी करें।',
     po: 'परचेज़ ऑर्डर', production: 'प्रोडक्शन', pricelist: 'प्राइस लिस्ट', photo: 'फोटो अपलोड', accounts: 'अकाउंट्स', tasks: 'काम', parcels: 'पार्सल',
-    sales: 'सेल्स', ba: 'बिज़नेस एनालिसिस', customer: 'कस्टमर ऐप', vendor: 'वेंडर ऐप' },
-  bn: { title: 'রুহ হোম', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
+    sales: 'सेल्स', ba: 'बिज़नेस एनालिसिस', customer: 'कस्टमर ऐप', vendor: 'वेंडर ऐप', setup: 'सेटअप', ownerUndo: 'बदलाव वापस',
+    pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
+    sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
+    toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें' },
+  bn: { title: 'রুহ হোম', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
@@ -44,25 +51,53 @@ const W = {
     back: 'ফিরে যান', test: 'টেস্ট', saved: 'সেভ · টেস্ট', typeReason: 'কারণ লিখুন', serverApps: 'রুহ অ্যাপ', googleApps: 'Google অ্যাপ',
     bell: 'নোটিফিকেশন', answered: 'উত্তর এসেছে', news: 'নতুন', sureAll: 'এই অনুরোধগুলো অনুমোদন করবেন?', howAppr: 'এখানের সিদ্ধান্ত টেস্ট। Google অ্যাপেও করুন।',
     po: 'পারচেজ অর্ডার', production: 'প্রোডাকশন', pricelist: 'প্রাইস লিস্ট', photo: 'ছবি আপলোড', accounts: 'অ্যাকাউন্টস', tasks: 'কাজ', parcels: 'পার্সেল',
-    sales: 'সেলস', ba: 'ব্যবসা বিশ্লেষণ', customer: 'কাস্টমার অ্যাপ', vendor: 'ভেন্ডর অ্যাপ' },
+    sales: 'সেলস', ba: 'ব্যবসা বিশ্লেষণ', customer: 'কাস্টমার অ্যাপ', vendor: 'ভেন্ডর অ্যাপ', setup: 'সেটআপ', ownerUndo: 'বদল ফেরান',
+    pinned: 'পিন', notShared: 'কাউকে নয়', hiddenC: 'লুকানো', pin: 'পিন করুন', unpin: 'পিন সরান', hide: 'লুকান', show: 'দেখান', up: 'উপরে', down: 'নিচে',
+    sortSheet: 'শিটের ক্রম', sortNew: 'নতুন আগে', most: 'বেশি ব্যবহার', some: 'মাঝে মাঝে', rare: 'কম ব্যবহার', newTab: 'নতুন ট্যাব', tabName: 'ট্যাবের নাম',
+    toTab: 'ট্যাবে দিন', delTab: 'ট্যাব সরান', save: 'সেভ', takeBack: 'ফিরিয়ে নিন' },
 };
 const L = pick(W);
 const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', 'Passed on': 'amber', Seen: 'green' };
 // server apps on the home, in this order (target 1 Dec: the first five); [ruh_me app name, word, icon, Home button id in main.js]
+// [name, word, icon, Home button id in main.js, who sees it beyond the app level — the same rule as the app list in main.js]
 export const SERVER_APPS = [['Purchase Order', 'po', 'file', 'a-po'], ['Production', 'production', 'scissors', 'a-prod'], ['Price List', 'pricelist', 'rupee', 'a-pl'],
   ['Photo Upload', 'photo', 'camera', 'a-photo'], ['Accounts', 'accounts', 'chart', 'a-acc'], ['Tasks', 'tasks', 'check', 'a-tasks'], ['Parcels', 'parcels', 'box', 'a-parcels'],
-  ['Sales', 'sales', 'users', 'a-sales'], ['Business Analysis', 'ba', 'chart', 'a-ba'], ['Customer App', 'customer', 'user', 'a-cust'], ['Vendor App', 'vendor', 'truck', 'a-vend']];
+  ['Sales', 'sales', 'users', 'a-sales'], ['Business Analysis', 'ba', 'chart', 'a-ba'], ['Customer App', 'customer', 'user', 'a-cust'], ['Vendor App', 'vendor', 'truck', 'a-vend', 'super'],
+  ['Agent', 'agent', 'user', 'a-agent'], ['Collections', 'collect', 'rupee', 'a-collect', 'collect'], ['Agents', 'agents', 'users', 'a-agents', 'only'],
+  ['Pre-orders', 'pre', 'inbox', 'a-pre', 'only'], ['Health Check', 'health', 'alert', 'a-hc', 'only']];
 const S = { d: null, m: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false, rej: null, all: false };
 let root = null, onHome = null, live = null;
 
 const meLocal = () => { try { return JSON.parse(LS.get('ruh.me') || 'null') || {}; } catch { return {}; } };
 /** the server apps this person may open (from ruh_me: apps with a level), in the home order */
-export function myServerApps(me = meLocal()) { const a = me.apps || {}; return SERVER_APPS.filter(([n]) => a[n] && a[n] !== 'None'); }
-/** links for the Apps tab: chip all | mine (my apps) | docs (Doc / Folder / Link rows); search on name and "what it does" */
-export function appList(d, chip = 'all', q = '') {
-  const k = q.trim().toLowerCase();
-  return (d.apps || []).filter((a) => (chip === 'all' || (chip === 'mine' && a.mine) || (chip === 'docs' && a.type !== 'App'))
+export function myServerApps(me = meLocal()) {
+  const a = me.apps || {}, sup = me.level === 'Super Admin' || Object.values(a).includes('Super Admin');
+  return SERVER_APPS.filter(([n, , , , rule]) => (a[n] && a[n] !== 'None') || (sup && rule) || (rule === 'collect' && (a.Sales || a.Accounts)));
+}
+/** a Google link as shown: the Super Admin's TEST copy laid over (none in "Real only"); archived TEST copies drop out */
+export function linkShown(a) {
+  const t = !viewReal() && a.tedit ? a.tedit : null;
+  if (!t) return a;
+  return t.archived ? null : { ...a, ...t.data, url: (t.data && t.data.url) || a.url, test: true };
+}
+/** links for the Apps tab. chip: all | pinned | mine | docs | notshared | hidden | tab:<name>; sort: sheet | new; own order and
+ *  hidden links from the person's prefs; search on name and "what it does" */
+export function appList(d, chip = 'all', q = '', prefs = d.prefs || {}) {
+  const k = q.trim().toLowerCase(), pins = prefs.pins || [], hid = prefs.hidden || [], order = prefs.order || [];
+  const tab = chip.startsWith('tab:') ? (prefs.tabs || []).find((x) => x.name === chip.slice(4)) : null;
+  let l = (d.apps || []).map(linkShown).filter(Boolean).filter((a) => (chip === 'hidden' ? hid.includes(a.name) : !hid.includes(a.name))
+    && (chip === 'all' || chip === 'hidden' || (chip === 'pinned' && pins.includes(a.name)) || (chip === 'mine' && a.mine) || (chip === 'docs' && a.type !== 'App')
+      || (chip === 'notshared' && a.type === 'App' && a.shared === 0) || (tab && (tab.apps || []).includes(a.name)))
     && (!k || `${a.name} ${a.what || ''}`.toLowerCase().includes(k)));
+  const pos = (a) => { const i = order.indexOf(a.name); return i < 0 ? 1e6 + (a.sort ?? 1e5) : i; };
+  l = prefs.sort === 'new' ? l.sort((x, y) => String(y.made || '').localeCompare(String(x.made || ''))) : l.sort((x, y) => pos(x) - pos(y));
+  return l.sort((x, y) => (pins.includes(y.name) ? 1 : 0) - (pins.includes(x.name) ? 1 : 0));
+}
+/** usage group from the person's own Open taps (60 days): most = top third with taps, rarely = no taps */
+export function useGroup(a, list) {
+  const n = a.opens || 0; if (!n) return 'rare';
+  const tops = list.map((x) => x.opens || 0).filter(Boolean).sort((p, q) => q - p);
+  return n >= tops[Math.max(0, Math.ceil(tops.length / 3) - 1)] ? 'most' : 'some';
 }
 /** a waiting request with its TEST decision (none in "Real only") */
 const td = (a) => (viewReal() ? null : a.td);
@@ -77,7 +112,15 @@ export function bellItems(d, now = Date.now()) {
 }
 const trainName = (t) => (lang() === 'hi' && t.hi) || (lang() === 'bn' && t.bn) || t.card;
 const trainUrl = (t) => (lang() === 'hi' && t.hi_url) || (lang() === 'bn' && t.bn_url) || t.en_url;
-const openBtn = (url) => (url ? `<button class="btn-main" data-url="${esc(url)}">${L('open')}</button>` : statusChip(L('noLink')));
+const openBtn = (url, name = '') => (url ? `<button class="btn-main" data-url="${esc(url)}" data-open="${esc(name)}">${L('open')}</button>` : statusChip(L('noLink')));
+const APPN = { production: 'Production', 'photo-upload': 'Photo Upload', photo: 'Photo Upload', po: 'Purchase Order', purchase: 'Purchase Order', 'purchase-order': 'Purchase Order',
+  pricelist: 'Price List', 'price-list': 'Price List', accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels', sales: 'Sales', 'master-links': 'Master Links' };
+/** one spelling per app ("production" = "Production", "photo-upload" = "Photo Upload") */
+export const appName = (x) => APPN[String(x || '').trim().toLowerCase()] || fmtName(x || '');
+/** a person's name as typed, but an all-small name gets its first letter big ("anit" → "Anit") */
+export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) && !/[A-Z]/.test(v) ? v.charAt(0).toUpperCase() + v.slice(1) : v; };
+/** first line of a request: app · what · record (job card / PO no.) — never a bare dot */
+const head = (a) => `<b>${esc(appName(a.app))}</b>${esc(dots('', a.what || '', a.ref || '').replace(/^/, a.what || a.ref ? ' · ' : ''))}`;
 const change = (a) => (a.field ? `${a.field}: ${a.old ?? '—'} → ${a.new ?? '—'}` : '');
 
 function homeView(d) {
@@ -95,28 +138,46 @@ function homeView(d) {
     d.training.length ? card('train', 'file', L('train'), rows([{ n: d.training.length, label: L('train'), go: 'train' }])) : null,
   ].filter(Boolean));
 }
+function appCard(d, a, list) {
+  const pr = d.prefs || {}, pin = (pr.pins || []).includes(a.name), hid = (pr.hidden || []).includes(a.name);
+  return listCard({ title: `${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(a.what || ''),
+    main: openBtn(a.url, a.name),
+    menu: menu('ml:' + a.name, [{ label: L(pin ? 'unpin' : 'pin'), attr: `data-pf="pin" data-n="${esc(a.name)}"` },
+      { label: L(hid ? 'show' : 'hide'), attr: `data-pf="hide" data-n="${esc(a.name)}"` },
+      pr.sort === 'new' ? null : { label: L('up'), attr: `data-pf="up" data-n="${esc(a.name)}"` }, pr.sort === 'new' ? null : { label: L('down'), attr: `data-pf="down" data-n="${esc(a.name)}"` },
+      ...(pr.tabs || []).map((t) => ({ label: `${L('toTab')}: ${t.name}${(t.apps || []).includes(a.name) ? ' ✓' : ''}`, attr: `data-pf="tab" data-t="${esc(t.name)}" data-n="${esc(a.name)}"` })),
+      a.sheet ? { label: L('sheet'), attr: `data-url="${esc(a.sheet)}"` } : null]) });
+}
 function appsView(d) {
-  const list = appList(d, S.chip, S.q);
-  const chips = [['all', L('all')], ['mine', L('myApps')], ['docs', L('docs')]];
-  return `<input id="mq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
-    <div class="chips">${chips.map(([k, n]) => `<button class="chip${S.chip === k ? ' on' : ''}" data-chip="${k}">${esc(n)}</button>`).join('')}</div>
+  if (S.newTab) return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-tback>← ${L('back')}</button><b style="align-self:center">${L('newTab')}</b></div>
+    <input id="tname" placeholder="${L('tabName')}" maxlength="30" autocomplete="off"><button class="btn-main big" data-tsave>${L('save')}</button></section>`;
+  const pr = d.prefs || {}, list = appList(d, S.chip, S.q);
+  const chips = [['all', L('all')], ['pinned', L('pinned')], ['mine', L('myApps')], ['docs', L('docs')], d.me.super ? ['notshared', L('notShared')] : null,
+    ...(pr.tabs || []).map((t) => ['tab:' + t.name, t.name]), (pr.hidden || []).length ? ['hidden', L('hiddenC')] : null].filter(Boolean);
+  const groups = pr.sort !== 'new' && list.some((a) => a.opens);
+  const body = groups ? ['most', 'some', 'rare'].map((g) => { const l = list.filter((a) => useGroup(a, list) === g);
+    return l.length ? `<h4 class="label">${L(g)}</h4>${l.map((a) => appCard(d, a, list)).join('')}` : ''; }).join('') : list.map((a) => appCard(d, a, list)).join('');
+  const tab = S.chip.startsWith('tab:');
+  return `<div class="row2"><input id="mq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
+      <select id="msort" aria-label="Sort"><option value="sheet">${L('sortSheet')}</option><option value="new"${pr.sort === 'new' ? ' selected' : ''}>${L('sortNew')}</option></select></div>
+    <div class="chips">${chips.map(([k, n]) => `<button class="chip${S.chip === k ? ' on' : ''}" data-chip="${esc(k)}">${esc(n)}</button>`).join('')}
+      <button class="chip" data-tnew>+ ${L('newTab')}</button>${tab ? `<button class="chip" data-tdel="${esc(S.chip.slice(4))}">${L('delTab')}</button>` : ''}</div>
     ${howTo(L('howApps'))}
-    <div class="list" data-list>${list.map((a) => listCard({ title: `<b>${esc(fmtName(a.name))}</b>`, sub: esc(a.what || ''), main: openBtn(a.url),
-      menu: a.sheet ? menu('ml:' + a.name, [{ label: L('sheet'), attr: `data-url="${esc(a.sheet)}"` }]) : '' })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+    <div class="list" data-list>${body || `<p class="muted">${L('none')}</p>`}</div>`;
 }
 function waitCard(a, sup) {
   const t = td(a);
-  return listCard({ title: `<b>${esc(fmtName(a.app || ''))}</b> · ${esc(a.what || '')}`,
+  return listCard({ title: head(a),
     status: t ? statusChip(`${L('test')} · ${L(t.d)}`, TONE[t.d] || 'amber') : (a.test ? statusChip(L('test'), 'amber') : ''),
     main: t ? '' : `<button class="btn-main" data-dec="Approved" data-id="${esc(a.id)}">${L('approve')}</button>`,
-    menu: menu('ap:' + a.id, t ? [sup ? { label: L('undo'), attr: `data-dec="Undo" data-id="${esc(a.id)}"` } : null]
+    menu: menu('ap:' + a.id, t ? [sup ? { label: L('takeBack'), attr: `data-dec="Back" data-id="${esc(a.id)}"` } : null]
       : [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }, sup ? null : { label: L('pass'), attr: `data-dec="Passed on" data-id="${esc(a.id)}"` }]),
-    sub: esc(dots(a.by ? fmtName(a.by) : '', fmtDate(a.at), change(a), a.reason ? `${L('reason')}: ${a.reason}` : '', t && t.note ? t.note : '')) });
+    sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), change(a), a.reason ? `${L('reason')}: ${a.reason}` : '', t && t.note ? t.note : '')) });
 }
 function rejectView(d) {
   const a = d.waiting.find((x) => x.id === S.rej) || {};
   return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-rback>← ${L('back')}</button><b style="align-self:center">${L('reject')}</b></div>
-    <div>${esc(dots(fmtName(a.app || ''), a.what || '', change(a)))}</div>
+    <div>${esc(dots(appName(a.app), a.what || '', a.ref || '', change(a)))}</div>
     <input id="rr" placeholder="${L('typeReason')}" autocomplete="off"><button class="btn-main big" data-rsave>${L('reject')}</button></section>`;
 }
 function allView(d) {
@@ -124,7 +185,7 @@ function allView(d) {
   const lim = Date.parse(cut + ':00+05:30'), n = openWaiting(d).filter((a) => !a.test && Date.parse(a.at) <= lim).slice(0, 50).length;
   return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-aback>← ${L('back')}</button><b style="align-self:center">${L('allBtn')}</b></div>
     <label style="display:grid;gap:4px"><span class="label">${L('upTo')}</span><input id="acut" type="datetime-local" value="${esc(cut)}"></label>
-    <p><b>${n}</b> ${L('count')}</p><button class="btn-main big" data-asave ${n ? '' : 'disabled'}>${L('allBtn')}</button></section>`;
+    <p><b>${n}</b> ${L('count')}</p><button class="btn-main big" data-asave data-n="${n}" ${n ? '' : 'disabled'}>${L('allBtn')} · ${n}</button></section>`;
 }
 function apprView(d) {
   if (S.rej) return rejectView(d);
@@ -132,20 +193,21 @@ function apprView(d) {
   const sup = d.me.super;
   const subs = [['wait', `${L('wait')} ${openWaiting(d).length}`], ['mine', `${L('mine')} ${d.mine.length}`], sup ? ['info', `${L('Info')} ${(d.info || []).filter((a) => !a.seen && !td(a)).length}`] : null].filter(Boolean);
   const body = S.sub === 'wait' ? d.waiting.map((a) => waitCard(a, sup)).join('')
-    : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: `<b>${esc(fmtName(a.app || ''))}</b> · ${esc(a.what || '')}`,
-        status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${L('Seen')}`, 'green') : statusChip(L('news'), 'red'),
+    : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
+        status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${t.d === 'Undo' ? L('ownerUndo') : L('Seen')}`, t.d === 'Undo' ? 'amber' : 'green') : statusChip(L('news'), 'red'),
         main: a.seen || t ? '' : `<button class="btn-main" data-dec="Seen" data-id="${esc(a.id)}">${L('seen')}</button>`,
-        sub: esc(dots(a.by ? fmtName(a.by) : '', fmtDate(a.at), change(a))) }); }).join('')
-    : d.mine.map((a) => listCard({ title: `<b>${esc(fmtName(a.app || ''))}</b> · ${esc(a.what || '')}`,
+        menu: menu('in:' + a.id, t ? [{ label: L('takeBack'), attr: `data-dec="Back" data-id="${esc(a.id)}"` }] : [{ label: L('ownerUndo'), attr: `data-dec="Undo" data-id="${esc(a.id)}"`, bad: true }]),
+        sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), change(a))) }); }).join('')
+    : d.mine.map((a) => listCard({ title: head(a),
         status: statusChip(L(a.status || 'Pending') || a.status, TONE[a.status || 'Pending'] || ''),
-        sub: esc(dots(a.by ? fmtName(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
+        sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
   return `<div class="chips">${subs.map(([k, n]) => `<button class="chip${S.sub === k ? ' on' : ''}" data-sub="${k}">${esc(n)}</button>`).join('')}
       ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="chip" data-all>${L('allBtn')}</button>` : ''}</div>
-    ${howTo(L('howAppr'))}<div class="list">${body || `<p class="muted">${L('none')}</p>`}</div>`;
+    ${statusChip(L('testDec'), 'amber')}${howTo(L('howAppr'))}<div class="list">${body || `<p class="muted">${L('none')}</p>`}</div>`;
 }
 function bellView(d) {
   const items = bellItems(d);
-  return `<div class="list">${items.map(({ kind, a }) => listCard({ title: `<b>${esc(fmtName(a.app || ''))}</b> · ${esc(a.what || '')}`,
+  return `<div class="list">${items.map(({ kind, a }) => listCard({ title: head(a),
     status: kind === 'wait' ? statusChip(L('wait'), 'amber') : kind === 'info' ? statusChip(L('Info'), 'red') : statusChip(L(a.status) || a.status, TONE[a.status] || ''),
     main: `<button class="btn-main" data-goto="${kind === 'wait' ? 'wait' : kind === 'info' ? 'info' : 'mine'}">${L('open')}</button>`,
     sub: esc(dots(fmtDate(a.dat || a.at), fmtTime(a.dat || a.at))) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
@@ -153,11 +215,14 @@ function bellView(d) {
 function trainView(d) {
   return `<div class="list">${d.training.map((t) => listCard({ title: `<b>${esc(trainName(t))}</b>`, main: openBtn(trainUrl(t)) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
 }
-function helpView() {
-  const m = S.m; if (!m) return `<p class="muted">${L('loading')}</p>`;
+function helpView(d) {
+  const chips = d && d.training.length ? `<div class="chips"><button class="chip${S.hsub !== 'train' ? ' on' : ''}" data-hsub="help">${L('help')}</button>
+    <button class="chip${S.hsub === 'train' ? ' on' : ''}" data-hsub="train">${L('train')} ${d.training.length}</button></div>` : '';
+  if (S.hsub === 'train' && d) return chips + trainView(d);
+  const m = S.m; if (!m) return chips + `<p class="muted">${L('loading')}</p>`;
   const k = S.hq.trim().toLowerCase();
   const list = m.help.filter((h) => !k || `${h.q} ${h.a} ${h.hi || ''} ${h.bn || ''} ${h.k || ''} ${h.app || ''}`.toLowerCase().includes(k)).slice(0, 60);
-  return `<input id="hq" type="search" placeholder="${L('search')}" value="${esc(S.hq)}"><div class="list" data-hlist>${list.map((h) =>
+  return `${chips}<input id="hq" type="search" placeholder="${L('search')}" value="${esc(S.hq)}"><div class="list" data-hlist>${list.map((h) =>
     `<details class="card"><summary><b>${esc(h.q)}</b> <span class="muted">${esc(h.app || '')}</span></summary><p>${esc((lang() === 'hi' && h.hi) || (lang() === 'bn' && h.bn) || h.a)}</p></details>`).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
 }
 
@@ -176,24 +241,53 @@ function openApp(name) {
   const b = document.getElementById(a[3]); if (b) b.click();
 }
 
+/** my own Apps tab: pin, hide, move, own tabs, sort — saved for me only (TEST copy on the server); shown at once */
+async function savePrefs(p) {
+  S.d = { ...S.d, prefs: p }; draw();
+  try { const r = await save('ruh_ml_prefs_save', { p }); if (!r || r.ok === false) toast((r && r.msg) || 'Error', true); } catch (e) { toast(String(e.message || e), true); }
+}
+function wireApps() {
+  const pr = () => JSON.parse(JSON.stringify(S.d.prefs || {}));
+  const so = root.querySelector('#msort'); if (so) so.onchange = () => savePrefs({ ...pr(), sort: so.value });
+  const tn = root.querySelector('[data-tnew]'); if (tn) tn.onclick = () => { S.newTab = true; draw(); };
+  const tb = root.querySelector('[data-tback]'); if (tb) tb.onclick = () => { S.newTab = false; draw(); };
+  const ts = root.querySelector('[data-tsave]');
+  if (ts) ts.onclick = () => { const n = root.querySelector('#tname').value.trim(); if (!n) return; const p = pr();
+    p.tabs = [...(p.tabs || []).filter((t) => t.name !== n), { name: n, apps: [] }]; S.newTab = false; S.chip = 'tab:' + n; savePrefs(p); };
+  const td = root.querySelector('[data-tdel]');
+  if (td) td.onclick = () => { const p = pr(); p.tabs = (p.tabs || []).filter((t) => t.name !== td.dataset.tdel); S.chip = 'all'; savePrefs(p); };
+  root.querySelectorAll('[data-pf]').forEach((b) => b.onclick = () => {
+    const p = pr(), n = b.dataset.n, tog = (k) => { p[k] = p[k] || []; p[k] = p[k].includes(n) ? p[k].filter((x) => x !== n) : [...p[k], n]; };
+    if (b.dataset.pf === 'pin') tog('pins');
+    if (b.dataset.pf === 'hide') tog('hidden');
+    if (b.dataset.pf === 'tab') { const t = (p.tabs || []).find((x) => x.name === b.dataset.t); if (t) t.apps = (t.apps || []).includes(n) ? t.apps.filter((x) => x !== n) : [...(t.apps || []), n]; }
+    if (b.dataset.pf === 'up' || b.dataset.pf === 'down') {
+      const cur = appList({ ...S.d, prefs: { ...p, pins: [] } }, 'all', '', { ...p, pins: [] }).map((a) => a.name), i = cur.indexOf(n), j = i + (b.dataset.pf === 'up' ? -1 : 1);
+      if (i < 0 || j < 0 || j >= cur.length) return; [cur[i], cur[j]] = [cur[j], cur[i]]; p.order = cur;
+    }
+    savePrefs(p);
+  });
+}
+
 function draw() {
   if (!root) return;
   const d = S.d, sup = !!(d && d.me.super);
-  setTitle('Ruh home', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', help: 'Help', bell: 'Notifications' }[S.tab]);
+  setTitle('Ruh home', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
   const nav = [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
-    { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, d && d.training.length ? { key: 'train', name: L('train'), ic: 'file' } : null,
-    { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'lists', name: L('lists'), ic: 'archive' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean);
+    { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 },
+    { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean);
   const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
-    people: () => peopleView(S.m, sup), lists: () => (sup ? listsView() : '') };
+    people: () => peopleView(S.m, sup), setup: () => (sup ? adminView() : '') };
   const body = !d ? `<p class="muted">${L('loading')}</p>` : (views[S.tab] || homeView)(d);
   const n = d ? bellItems(d).length : 0;
   root.innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     <main style="padding:16px;max-width:1180px;margin:0 auto;display:grid;gap:var(--gap)">
       ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab)}${body}</main>`;
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; S.rej = null; S.all = false; draw();
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();
     if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); });
   const hq = root.querySelector('#hq');
-  if (hq) hq.oninput = () => { S.hq = hq.value; const tmp = document.createElement('div'); tmp.innerHTML = helpView(); root.querySelector('[data-hlist]').replaceWith(tmp.querySelector('[data-hlist]')); };
+  if (hq) hq.oninput = () => { S.hq = hq.value; const tmp = document.createElement('div'); tmp.innerHTML = helpView(S.d); root.querySelector('[data-hlist]').replaceWith(tmp.querySelector('[data-hlist]')); };
+  root.querySelectorAll('[data-hsub]').forEach((b) => b.onclick = () => { S.hsub = b.dataset.hsub; draw(); if (!S.m) loadMore(); });
   root.querySelectorAll('[data-chip]').forEach((b) => b.onclick = () => { S.chip = b.dataset.chip; draw(); });
   root.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.sub; draw(); });
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { S.tab = 'bell'; draw(); });
@@ -208,19 +302,21 @@ function draw() {
   const ac = root.querySelector('#acut'); if (ac) ac.onchange = () => { S.allAt = ac.value; draw(); };
   const as = root.querySelector('[data-asave]');
   if (as) as.onclick = async () => {
-    if (!(await sure(L('sureAll')))) return;
+    const n = as.dataset.n; if (!(await sure(L('sureAllN').replace('{n}', n)))) return;
     try {
       const r = await save('ruh_ml_approve_all', { p_before: new Date(Date.parse((S.allAt || root.querySelector('#acut').value) + ':00+05:30')).toISOString() }, as);
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
       toast(`${L('saved')} · ${r.n}`); S.all = false; S.d = await rpc('ruh_ml_data'); draw();
     } catch (e) { toast(String(e.message || e), true); }
   };
-  root.onclick = (e) => { const b = e.target.closest('[data-url]'); if (b) window.open(b.dataset.url, '_blank', 'noopener'); };   // links open in a new tab
+  root.onclick = (e) => { const b = e.target.closest('[data-url]'); if (!b) return;   // links open in a new tab; my Open taps feed "Used most / rarely"
+    window.open(b.dataset.url, '_blank', 'noopener'); if (b.dataset.open) rpc('ruh_ml_open', { p_name: b.dataset.open }).catch(() => {}); };
   const q = root.querySelector('#mq');
-  if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = appsView(S.d); root.querySelector('[data-list]').replaceWith(tmp.querySelector('[data-list]')); };
+  if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = appsView(S.d); root.querySelector('[data-list]').replaceWith(tmp.querySelector('[data-list]')); wireApps(); wireMenus(root, draw); };
   if (S.tab === 'people') wirePeople(root, sup, draw);
-  if (S.tab === 'lists' && sup) wireLists(root, draw);
-  wireDash(root, (g) => { const [tab, sub] = g.split(':'); S.tab = tab; if (sub) S.sub = sub; draw(); });
+  if (S.tab === 'setup' && sup) wireAdmin(root, draw);
+  if (S.tab === 'apps') wireApps();
+  wireDash(root, (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (sub) S.sub = sub; draw(); });
   wireMenus(root, draw);
   const oh = root.querySelector('#oh'); if (oh) oh.onclick = () => { live && live.stop(); onHome && onHome(); };
 }
@@ -233,6 +329,6 @@ export function openMasterLinks(el, goHome) {
   const typing = () => { const a = document.activeElement; return !!(a && root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
   live = liveData({ key: 'ruh.ml.data', load: () => rpc('ruh_ml_data'), version: () => rpc('ruh_ml_ver'),
     onData: (d) => { S.d = d; S.off = false; draw(); }, onLive: (ok) => { if (S.off === ok) { S.off = !ok; draw(); } },
-    busy: () => typing() || !!S.rej || S.all || peopleBusy() || listsBusy() });
+    busy: () => typing() || !!S.rej || S.all || S.newTab || peopleBusy() || adminBusy() });
   return live;
 }

@@ -1,0 +1,157 @@
+// Ruh home — Setup (Super Admin, Rulebook – Master Links b): Sheet (links table), Departments, KPI & Checklists (+ Make public),
+// Archive (apps, departments, people, KPI lines) with Restore. Parallel run: every change is a TEST copy over the real row
+// (masterlinks.test_edits); Undo drops only the TEST copy. The Google Master Links stays the real one.
+import { rpc } from '../../shared/auth.js';
+import { pick, lang } from '../../shared/words.js';
+import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
+import { save } from '../../shared/save.js';
+import { toast, sure } from '../../shared/ui.js';
+import { viewReal } from '../../shared/config.js';
+import { fmtName, fmtDate, fmtNum } from '../../shared/format.js';
+import { esc } from '../../shared/core.js';
+import { listsView, wireLists, listsBusy } from './lists.js';
+
+const W = {
+  en: { sheet: 'Sheet', lists: 'Lists', depts: 'Departments', kpi: 'KPI & Checklists', arch: 'Archive', add: 'Add', edit: 'Edit', save: 'Save', back: 'Back', undo: 'Undo TEST',
+    archive: 'Archive', restore: 'Restore', none: 'Nothing here', loading: 'Loading…', test: 'TEST', saved: 'Saved · TEST', name: 'Name', type: 'Type',
+    what: 'What it does', url: 'Web link', sheetUrl: 'Sheet link', script: 'Script link', images: 'Image folder', phone: 'Works on phone', yes: 'Yes', no: 'No',
+    apps: 'Apps', allApps: 'All apps', allLinks: 'All links', kind: 'Kind', dept: 'Department', staff: 'Staff', when: 'When', item: 'Line', hi: 'Hindi', bn: 'Bengali',
+    target: 'Target', points: 'Points', public: 'Make public', on: 'On', off: 'Off', people: 'People', all: 'All', total: 'Total points',
+    kpiL: 'KPI', checklist: 'Checklist', sop: 'SOP', sureArch: 'Move to Archive?', howSetup: 'Changes are TEST copies. The Google app stays the real one.' },
+  hi: { sheet: 'शीट', lists: 'लिस्ट', depts: 'विभाग', kpi: 'KPI और चेकलिस्ट', arch: 'आर्काइव', add: 'जोड़ें', edit: 'बदलें', save: 'सेव', back: 'वापस', undo: 'टेस्ट हटाएँ',
+    archive: 'आर्काइव', restore: 'वापस लाएँ', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', test: 'टेस्ट', saved: 'सेव · टेस्ट', name: 'नाम', type: 'टाइप',
+    what: 'क्या करता है', url: 'वेब लिंक', sheetUrl: 'शीट लिंक', script: 'स्क्रिप्ट लिंक', images: 'फोटो फ़ोल्डर', phone: 'फ़ोन पर चलता है', yes: 'हाँ', no: 'नहीं',
+    apps: 'ऐप', allApps: 'सभी ऐप', allLinks: 'सभी लिंक', kind: 'किस्म', dept: 'विभाग', staff: 'स्टाफ़', when: 'कब', item: 'लाइन', hi: 'हिंदी', bn: 'बांग्ला',
+    target: 'लक्ष्य', points: 'पॉइंट', public: 'सबको दिखाएँ', on: 'चालू', off: 'बंद', people: 'लोग', all: 'सब', total: 'कुल पॉइंट',
+    kpiL: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', sureArch: 'आर्काइव करें?', howSetup: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।' },
+  bn: { sheet: 'শিট', lists: 'তালিকা', depts: 'বিভাগ', kpi: 'KPI ও চেকলিস্ট', arch: 'আর্কাইভ', add: 'যোগ', edit: 'বদলান', save: 'সেভ', back: 'ফিরে যান', undo: 'টেস্ট সরান',
+    archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', test: 'টেস্ট', saved: 'সেভ · টেস্ট', name: 'নাম', type: 'টাইপ',
+    what: 'কী করে', url: 'ওয়েব লিংক', sheetUrl: 'শিট লিংক', script: 'স্ক্রিপ্ট লিংক', images: 'ছবির ফোল্ডার', phone: 'ফোনে চলে', yes: 'হ্যাঁ', no: 'না',
+    apps: 'অ্যাপ', allApps: 'সব অ্যাপ', allLinks: 'সব লিংক', kind: 'ধরন', dept: 'বিভাগ', staff: 'স্টাফ', when: 'কখন', item: 'লাইন', hi: 'হিন্দি', bn: 'বাংলা',
+    target: 'লক্ষ্য', points: 'পয়েন্ট', public: 'সবাইকে দেখান', on: 'চালু', off: 'বন্ধ', people: 'লোক', all: 'সব', total: 'মোট পয়েন্ট',
+    kpiL: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', sureArch: 'আর্কাইভ করবেন?', howSetup: 'বদল টেস্ট কপি। আসল Google অ্যাপই।' },
+};
+const L = pick(W);
+const TYPES = ['App', 'Doc', 'Folder', 'Link', 'Background'];
+const KINDS = ['kpi', 'checklist', 'sop'];
+const S = { sub: 'lists', d: null, form: null, dept: '' };
+
+/** the rows of one kind with their TEST copies laid over (and new TEST rows added); "Real only" = the real rows */
+export function rowsOf(d, kind) {
+  const src = { link: d.links, dept: d.depts, role: d.role }[kind] || [];
+  const ed = viewReal() ? [] : (d.edits || []).filter((e) => e.kind === kind);
+  const by = Object.fromEntries(ed.map((e) => [e.key, e]));
+  const real = src.map((r) => { const e = by[r.id]; return e ? { ...r, ...e.data, archived: e.archived ?? r.archived, test: true } : r; });
+  const fresh = ed.filter((e) => e.new).map((e) => ({ id: e.key, ...e.data, archived: !!e.archived, test: true, new: true }));
+  return [...real, ...fresh];
+}
+const field = (label, html) => `<label style="display:grid;gap:4px"><span class="label">${esc(label)}</span>${html}</label>`;
+const opt = (list, cur, blank, name = (x) => x) => (blank ? `<option value="">—</option>` : '') + list.map((x) => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${esc(name(x))}</option>`).join('');
+const inp = (n, v, t = 'text') => `<input name="${n}" type="${t}" value="${esc(v ?? '')}" autocomplete="off">`;
+const yn = (n, v) => `<select name="${n}"><option value="true"${v ? ' selected' : ''}>${L('yes')}</option><option value="false"${v ? '' : ' selected'}>${L('no')}</option></select>`;
+const kindName = (k) => L({ kpi: 'kpiL', checklist: 'checklist', sop: 'sop' }[k] || k);
+const rowMenu = (kind, r) => menu(`ad:${kind}:${r.id}`, [{ label: L('edit'), attr: `data-aed="${esc(r.id)}"` },
+  r.archived ? { label: L('restore'), attr: `data-aarch="0" data-key="${esc(r.id)}" data-kind="${kind}"` } : { label: L('archive'), attr: `data-aarch="1" data-key="${esc(r.id)}" data-kind="${kind}"`, bad: true },
+  r.test ? { label: L('undo'), attr: `data-aundo="${esc(r.id)}" data-kind="${kind}"` } : null]);
+const testChip = (r) => (r.test ? statusChip(L('test'), 'amber') : '');
+
+function sheetList(d) {
+  const l = rowsOf(d, 'link').filter((r) => !r.archived);
+  return `<button class="btn-main" data-aadd="link">+ ${L('add')}</button><div class="list">${l.map((r) => listCard({ title: `<b>${esc(fmtName(r.name || ''))}</b>`,
+    status: testChip(r) + statusChip(r.type || 'App'), menu: rowMenu('link', r),
+    sub: esc(dots(r.what || '', r.url ? r.url.replace(/^https:\/\//, '').slice(0, 40) + '…' : '')) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+}
+function deptList(d) {
+  const l = rowsOf(d, 'dept').filter((r) => !r.archived);
+  return `<button class="btn-main" data-aadd="dept">+ ${L('add')}</button><div class="list">${l.map((r) => listCard({ title: `<b>${esc(r.name || '')}</b>`,
+    status: testChip(r) + (r.all_apps ? statusChip(L('allApps')) : '') + (r.all_links ? statusChip(L('allLinks')) : ''), menu: rowMenu('dept', r),
+    sub: esc((r.apps || []).join(' · ')) })).join('') || `<p class="muted">${L('none')}</p>`}</div>`;
+}
+function kpiList(d) {
+  const all = rowsOf(d, 'role').filter((r) => !r.archived);
+  const depts = [...new Set(all.map((r) => r.dept || ''))].sort();
+  const l = all.filter((r) => !S.dept || (r.dept || '') === S.dept);
+  const pts = l.filter((r) => r.kind === 'kpi').reduce((s, r) => s + (Number(r.points) || 0), 0);
+  const pub = viewReal() ? false : d.kpi_public;
+  return `<div class="row2"><button class="chip${pub ? ' on' : ''}" data-apub="${pub ? 0 : 1}">${L('public')}: ${pub ? L('on') : L('off')}</button><button class="btn-main" data-aadd="role">+ ${L('add')}</button></div>
+    <div class="chips"><button class="chip${S.dept ? '' : ' on'}" data-adept="">${L('all')}</button>${depts.filter(Boolean).map((x) => `<button class="chip${S.dept === x ? ' on' : ''}" data-adept="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    ${pts ? `<p class="muted">${L('total')}: <b>${fmtNum(pts)}</b></p>` : ''}
+    ${KINDS.map((k) => { const g = l.filter((r) => r.kind === k); return g.length ? `<section class="card"><h3 class="keepcase">${esc(kindName(k))}</h3><div class="list">${g.map((r) => listCard({
+      title: esc((lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item || ''), status: testChip(r) + (r.points ? statusChip(`${fmtNum(r.points)} ${L('points')}`) : ''),
+      menu: rowMenu('role', r), sub: esc(dots(r.dept || '', r.staff ? fmtName(r.staff) : '', r.when || '', r.target ? `${L('target')} ${r.target}` : '')) })).join('')}</div></section>` : ''; }).join('')
+    || `<p class="muted">${L('none')}</p>`}`;
+}
+function archList(d) {
+  const grp = (title, kind, list, name) => (list.length ? `<section class="card"><h3>${esc(title)}</h3><div class="list">${list.map((r) => listCard({ title: `<b>${esc(name(r))}</b>`,
+    status: testChip(r), main: `<button class="btn-main" data-aarch="0" data-key="${esc(r.id || r.u)}" data-kind="${kind}">${L('restore')}</button>`,
+    sub: esc(dots(r.at ? fmtDate(r.at) : '', r.by ? fmtName(r.by) : '')) })).join('')}</div></section>` : '');
+  const out = grp(L('apps'), 'link', rowsOf(d, 'link').filter((r) => r.archived), (r) => fmtName(r.name || ''))
+    + grp(L('depts'), 'dept', rowsOf(d, 'dept').filter((r) => r.archived), (r) => r.name || '')
+    + grp(L('kpi'), 'role', rowsOf(d, 'role').filter((r) => r.archived), (r) => r.item || '')
+    + grp(L('people'), 'person', d.people || [], (r) => fmtName(r.n || r.u));
+  return out || `<p class="muted">${L('none')}</p>`;
+}
+function form(d) {
+  const { kind, id } = S.form, r = id ? rowsOf(d, kind).find((x) => x.id === id) || {} : {};
+  const head = `<div class="row2"><button data-aback>← ${L('back')}</button><b style="align-self:center">${esc(id ? L('edit') : L('add'))}</b></div>`;
+  let body = '';
+  if (kind === 'link') body = field(L('name'), inp('name', r.name)) + field(L('type'), `<select name="type">${opt(TYPES, r.type || 'App')}</select>`)
+    + field(L('what'), inp('what', r.what)) + field(L('url'), inp('url', r.url, 'url')) + field(L('sheetUrl'), inp('sheet', r.sheet, 'url'))
+    + field(L('script'), inp('script', r.script, 'url')) + field(L('images'), inp('images', r.images, 'url')) + field(L('phone'), yn('phone', /yes|true|y/i.test(String(r.phone ?? 'yes'))));
+  if (kind === 'dept') body = field(L('name'), inp('name', r.name)) + field(L('apps'), `<div class="chips" data-set="apps">${(d.apps || []).map((a) =>
+    `<button type="button" class="chip${(r.apps || []).includes(a) ? ' on' : ''}" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>`)
+    + field(L('allApps'), yn('all_apps', !!r.all_apps)) + field(L('allLinks'), yn('all_links', !!r.all_links));
+  if (kind === 'role') body = field(L('kind'), `<select name="kind">${opt(KINDS, r.kind || 'checklist', false, kindName)}</select>`)
+    + field(L('dept'), `<select name="dept">${opt(rowsOf(d, 'dept').filter((x) => !x.archived).map((x) => x.name), r.dept || S.dept, true)}</select>`)
+    + field(L('item'), inp('item', r.item)) + field(L('hi'), inp('hi', r.hi)) + field(L('bn'), inp('bn', r.bn))
+    + field(L('staff'), inp('staff', r.staff)) + field(L('when'), inp('when', r.when)) + field(L('target'), inp('target', r.target))
+    + field(L('points'), `<input name="points" inputmode="decimal" value="${esc(r.points ?? '')}" autocomplete="off">`);
+  return `<section class="card" data-aform style="display:grid;gap:12px">${head}${body}<button class="btn-main big" data-asave>${L('save')}</button></section>`;
+}
+function readForm(root) {
+  const f = root.querySelector('[data-aform]'), data = {};
+  f.querySelectorAll('[name]').forEach((x) => { data[x.name] = x.value === 'true' ? true : x.value === 'false' ? false : x.value; });
+  f.querySelectorAll('[data-set]').forEach((s) => { data[s.dataset.set] = [...s.querySelectorAll('.chip.on')].map((b) => b.dataset.v); });
+  if (S.form.kind === 'link') data.phone = data.phone ? 'Yes' : 'No';
+  return data;
+}
+
+export const adminBusy = () => !!S.form || (S.sub === 'lists' && listsBusy());
+export function adminView() {
+  const subs = [['lists', L('lists')], ['sheet', L('sheet')], ['depts', L('depts')], ['kpi', L('kpi')], ['arch', L('arch')]];
+  const chips = `<div class="chips">${subs.map(([k, n]) => `<button class="chip keepcase${S.sub === k ? ' on' : ''}" data-asub="${k}">${esc(n)}</button>`).join('')}</div>`;
+  if (S.sub === 'lists') return chips + listsView();
+  if (!S.d) return `<p class="muted">${L('loading')}</p>`;
+  if (S.form) return form(S.d);
+  return `${chips}${howTo(esc(L('howSetup')))}${{ sheet: sheetList, depts: deptList, kpi: kpiList, arch: archList }[S.sub](S.d)}`;
+}
+export async function loadAdmin() { S.d = await rpc('ruh_ml_admin'); return S.d; }
+export function wireAdmin(root, redraw) {
+  root.querySelectorAll('[data-asub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.asub; redraw(); });
+  if (S.sub === 'lists') return wireLists(root, redraw);
+  if (!S.d) { loadAdmin().then(redraw).catch(() => {}); return; }
+  const send = async (fn, args, btn) => {
+    try {
+      const r = await save(fn, args, btn);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(L('saved')); S.form = null; await loadAdmin(); redraw();
+    } catch (e) { toast(String(e.message || e), true); }
+  };
+  const kindOf = { sheet: 'link', depts: 'dept', kpi: 'role' };
+  root.querySelectorAll('[data-adept]').forEach((b) => b.onclick = () => { S.dept = b.dataset.adept; redraw(); });
+  root.querySelectorAll('[data-aadd]').forEach((b) => b.onclick = () => { S.form = { kind: b.dataset.aadd }; redraw(); scrollTo(0, 0); });
+  root.querySelectorAll('[data-aed]').forEach((b) => b.onclick = () => { S.form = { kind: kindOf[S.sub], id: b.dataset.aed }; redraw(); scrollTo(0, 0); });
+  const bk = root.querySelector('[data-aback]'); if (bk) bk.onclick = () => { S.form = null; redraw(); };
+  root.querySelectorAll('[data-aform] [data-set] .chip').forEach((b) => b.onclick = () => b.classList.toggle('on'));
+  const sv = root.querySelector('[data-asave]');
+  if (sv) sv.onclick = () => send('ruh_ml_edit_save', { p: { kind: S.form.kind, key: S.form.id || '', data: readForm(root) } }, sv);
+  root.querySelectorAll('[data-aarch]').forEach((b) => b.onclick = async () => {
+    const on = b.dataset.aarch === '1';
+    if (on && !(await sure(L('sureArch')))) return;
+    if (b.dataset.kind === 'person') return send('ruh_ml_person_act', { p_u: b.dataset.key, p_act: 'restore' }, b);
+    send('ruh_ml_edit_save', { p: { kind: b.dataset.kind, key: b.dataset.key, archived: on } }, b);
+  });
+  root.querySelectorAll('[data-aundo]').forEach((b) => b.onclick = () => send('ruh_ml_edit_save', { p: { kind: b.dataset.kind, key: b.dataset.aundo, undo: 'true' } }, b));
+  const pb = root.querySelector('[data-apub]');
+  if (pb) pb.onclick = () => send('ruh_ml_edit_save', { p: { kind: 'setting', key: 'kpi_public', data: { on: pb.dataset.apub === '1' } } }, pb);
+}
