@@ -6,6 +6,7 @@ import { unpack } from './pack.js';
 const K = 'ruh.session';
 const store = () => (sessionStorage.getItem(K) ? sessionStorage : localStorage);
 let session = null;
+let refreshing = null;
 try { session = JSON.parse(store().getItem(K) || 'null'); } catch { session = null; }
 
 async function door(body) {
@@ -41,11 +42,20 @@ export async function token() {
   if (session.kind === 'pin' && Date.now() - session.last > PIN_IDLE_MIN * 60000) { signOut(); return null; }
   session.last = Date.now();
   if (session.expires_at - 60 < Date.now() / 1000) {
-    const r = await fetch(SUPA_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
-    const s = await r.json().catch(() => ({}));
-    if (!s.access_token) { signOut(); return null; }
-    keep(s, session.kind, store() === localStorage);
+    // one refresh at a time (30 Nov 2026): several calls on open used to refresh with the same old pass at once;
+    // the server can reject the later ones, which signed the person out. Now they all wait for the same refresh.
+    if (!refreshing) refreshing = (async () => {
+      const was = store() === localStorage, kindNow = session.kind;
+      try {
+        const r = await fetch(SUPA_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+        const s = await r.json().catch(() => ({}));
+        if (s.access_token) { keep(s, kindNow, was); return true; }
+        if (r.status >= 400 && r.status < 500) { signOut(); return false; }   // the pass is really over
+        return true;                                                         // network / server hiccup: keep the person signed in
+      } catch { return true; } finally { refreshing = null; }
+    })();
+    if (!(await refreshing) || !session) return null;
   } else store().setItem(K, JSON.stringify(session));
   return session.access_token;
 }
