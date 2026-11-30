@@ -298,7 +298,9 @@ function openMLAt(tab) {   // Master Links straight at a tab (Approvals / My req
   if (location.hash !== '#links') history.pushState(null, '', '#links'); loadConfig('links');
   openMasterLinks(app, () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, tab);
 }
-try { window.__ruhOpenML = openMLAt; } catch { }   // tests: open a Master Links tab directly
+try { window.__ruhOpenML = openMLAt; } catch { }
+// the shared bell in any app header (data-gbell) opens Master Links → Approvals, like the Home bell
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-gbell]'); if (b) { e.preventDefault(); openMLAt('appr:wait'); } }, true);   // tests: open a Master Links tab directly
 function drawHome(me, quiet) {
   setTitle();
   const lv = (LEVEL_W[lang()] || {})[me.level] || me.level || '', sa = isSuper(), A = me.apps || {};

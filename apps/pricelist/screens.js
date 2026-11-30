@@ -262,7 +262,7 @@ function cardTile(c) {
   return `<button class="card pl" data-open="${esc(c.d)}" data-id="${esc(c.id)}" style="text-align:left;padding:8px;display:grid;gap:4px">
     ${cardPic(c) ? `<img loading="lazy" src="${esc(cardPic(c))}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#f3eee6 url(./ruh-logo.png) center/36px no-repeat">` : noPic}
     <b style="font-size:16px">${esc(c.d)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${priceLine(c)}
-    <span style="display:flex;gap:4px;flex-wrap:wrap">${st ? `<span class="chip" style="font-size:12px">${fmtNum(st)} ${PCS(st)}</span>` : ''}${tag(c)}
+    <span style="display:flex;gap:4px;flex-wrap:wrap">${st ? `<span class="chip" style="font-size:12px;min-height:0;height:auto;padding:2px 8px;line-height:1.4;align-self:center">${fmtNum(st)} ${PCS(st)}</span>` : ''}${tag(c)}
       ${c.pend ? `<span class="chip" style="font-size:12px">${L('waiting')}</span>` : ''}${c.test ? `<span class="chip" style="font-size:12px">${L('test')}</span>` : ''}
       ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</span></button>`;
 }
