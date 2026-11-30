@@ -1,6 +1,7 @@
 // Purchase Order — All POs: filters with counts, sort, paging, lot figures, red flags, CSV export.
 // Same rules as the live app (Index.html: matches, sortPOs0, poStatus, lotOf, poFlagText, exportCsv); only the code is new.
 // Pure functions: the screen (screens.js) draws, this file decides.
+import { mainIndexes } from './po_doc.js';
 
 export const SORTS = ['new', 'old', 'due', 'late', 'pend', 'value', 'sup', 'po'];
 export const STATUSES = ['Pending', 'Partial', 'Under Review', 'Received', 'Closed', 'Cancelled', 'Excess', 'Short', 'Dispute', 'Open', 'Overdue', 'Flag', 'Due7', 'NoExp'];
@@ -96,7 +97,7 @@ export function lotFigures(lines) {
       const done = x.lines.every((l) => l.pend <= 0 && (l.hold || 0) <= 0), allCan = done && x.lines.every((l) => (l.rec || 0) <= 0);
       add('PCS', { qty: x.lot, rec: done && !allCan ? x.lot : 0, pen: done ? 0 : x.lot, can: allCan ? x.lot : 0 });
     });
-  } else lines.filter((l) => l.main === 'Y' || l.main === true).forEach((l) => add(l.uom, { qty: l.qty || 0, rec: l.rec || 0, pen: (l.pend || 0) + (l.hold || 0), can: l.can || 0 }));
+  } else mainIndexes(lines).map((i) => lines[i]).forEach((l) => add(l.uom, { qty: l.qty || 0, rec: l.rec || 0, pen: (l.pend || 0) + (l.hold || 0), can: l.can || 0 }));   // live markMain
   return Object.values(out).filter((o) => o.qty);
 }
 
@@ -162,8 +163,11 @@ export function csv(d, f, q, today, view = 'open', arc = []) {
   const rc = {}; (d.receipts || []).forEach((r) => { (rc[r.line] = rc[r.line] || []).push(r); });
   const cell = (v) => { const s = String(v == null ? '' : v);
     return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : s; };
-  const rows = srcLines(d, arc, view).filter((l) => lineMatches(l, f, q, today)).map((l) => [l.date, l.po, l.sup, l.design, l.colour, l.item,
-    Number(l.lotPcs) > 0 ? 'Lot ' + l.lotPcs : (l.main === 'Y' ? 'Y' : ''), l.remark || '', l.qty, l.uom, l.rate ?? '', l.rate != null ? +((l.qty || 0) * l.rate).toFixed(2) : '',
+  const src = srcLines(d, arc, view), byPo = {}, main = new Set();   // live markMain per PO
+  src.forEach((l) => { (byPo[l.po] = byPo[l.po] || []).push(l); });
+  Object.values(byPo).forEach((ls) => mainIndexes(ls).forEach((i) => main.add(ls[i].id)));
+  const rows = src.filter((l) => lineMatches(l, f, q, today)).map((l) => [l.date, l.po, l.sup, l.design, l.colour, l.item,
+    Number(l.lotPcs) > 0 ? 'Lot ' + l.lotPcs : (main.has(l.id) ? 'Y' : ''), l.remark || '', l.qty, l.uom, l.rate ?? '', l.rate != null ? +((l.qty || 0) * l.rate).toFixed(2) : '',
     l.rec, l.can, l.hold, l.pend, l.status, l.flags.join(' · '), isOverdue(l, today) ? 'Yes' : '', l.exp || '', l.orderBy || '', l.by || '', l.id,
     [...new Set((rc[l.id] || []).filter((r) => r.challan).map((r) => r.challan + ((r.challanDate || r.chd) ? ' · ' + (r.challanDate || dMon(r.chd)) : '')))].join(' | '),
     [...new Set((rc[l.id] || []).map((r) => r.grn).filter(Boolean))].join(' | ')].map(cell).join(','));
