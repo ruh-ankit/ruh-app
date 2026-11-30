@@ -241,7 +241,7 @@ try { if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || done) return; done = true;
     if (!typed) { location.reload(); return; }
     const b = document.createElement('button'); b.className = 'rh-moved'; b.textContent = '↻ ' + ({ hi: 'नया वर्ज़न · छूकर खोलें', bn: 'নতুন ভার্সন · ছুঁয়ে খুলুন' }[document.documentElement.lang] || 'Updated · tap to refresh');
-    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99;width:auto;max-width:92vw;min-height:44px;height:44px;padding:0 20px;border-radius:22px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18)'; /* small pill, never a full-screen oval (T1, 1 Dec) */ b.onclick = () => location.reload(); document.body.appendChild(b); });
+    b.style.cssText = 'position:fixed;top:auto;right:auto;display:inline-flex;align-items:center;left:50%;transform:translateX(-50%);bottom:84px;z-index:99;width:auto;max-width:92vw;min-height:44px;height:44px;padding:0 20px;border-radius:22px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18)'; /* small pill, never a full-screen oval (T1, 1 Dec) */ b.onclick = () => location.reload(); document.body.appendChild(b); });
   addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
