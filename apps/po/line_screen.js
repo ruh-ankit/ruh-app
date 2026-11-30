@@ -22,7 +22,7 @@ const W = {
     saving: 'Saving…', heldNote: 'This quantity is kept On Hold and sent to the Super Admin for approval.', saNote: 'As Super Admin, this is accepted at once.',
     saved: 'Saved', heldDone: 'Saved – on hold for the Super Admin', hist: 'History', none: 'Nothing pending on this line', waitSA: '⏳ Waiting for Super Admin',
     hDate: 'Date', hType: 'Type', hQty: 'Qty', hCh: 'Challan · GRN', hRem: 'Note', hBy: 'By', dated: 'dated', reason: 'Reason', waitAp: 'Cancel waiting for approval',
-    err: 'Could not save. Please try again.', signin: 'Please sign in again.', test: 'TEST – practice only',
+    err: 'Could not save. Please try again.', signin: 'Please sign in again.',
     pdf: 'Download PDF', making: 'Making PDF…', print: 'Print', grnT: 'GRN', more: 'Qty can\'t be more than pending', needQty: 'Enter the quantity',
     needType: 'Pick what is wrong', types: { Full: 'Full', Partial: 'Partial', 'Received with Issue': 'Issue', Cancel: 'Cancel', 'Part Cancel': 'Part cancel', 'Short Close': '⚑ Short closed', 'Force Close': '⚑ Closed – dispute', Reopened: 'Reopened' },
     ap: { Pending: 'Under review', Accepted: 'Accepted', Returned: 'Returned', Cancelled: 'Cancelled' } },
@@ -33,7 +33,7 @@ const W = {
     saving: 'सेव हो रहा है…', heldNote: 'यह माल रोका जाएगा और सुपर एडमिन की मंज़ूरी के लिए जाएगा।', saNote: 'आप सुपर एडमिन हैं, यह सीधे मान लिया जाएगा।',
     saved: 'सेव हो गया', heldDone: 'सेव हुआ – सुपर एडमिन की मंज़ूरी तक रोका', hist: 'पूरा हिसाब', none: 'इस लाइन में कुछ बाकी नहीं', waitSA: '⏳ सुपर एडमिन का इंतज़ार',
     hDate: 'तारीख', hType: 'क्या हुआ', hQty: 'मात्रा', hCh: 'चालान · GRN', hRem: 'नोट', hBy: 'किसने', dated: 'तारीख', reason: 'कारण', waitAp: 'कैंसल की मंज़ूरी बाकी',
-    err: 'सेव नहीं हुआ। फिर कोशिश करें।', signin: 'फिर से साइन इन करें।', test: 'टेस्ट – सिर्फ़ अभ्यास',
+    err: 'सेव नहीं हुआ। फिर कोशिश करें।', signin: 'फिर से साइन इन करें।',
     pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…', print: 'प्रिंट', grnT: 'GRN', more: 'बाकी से ज़्यादा नहीं हो सकता', needQty: 'मात्रा लिखें',
     needType: 'खराबी चुनें', types: { Full: 'पूरा', Partial: 'थोड़ा', 'Received with Issue': 'खराबी', Cancel: 'कैंसल', 'Part Cancel': 'थोड़ा कैंसल', 'Short Close': '⚑ बाकी बंद', 'Force Close': '⚑ बंद – विवाद', Reopened: 'फिर खुला' },
     ap: { Pending: 'जाँच बाकी', Accepted: 'मंज़ूर', Returned: 'वापस', Cancelled: 'कैंसल' } },
@@ -44,7 +44,7 @@ const W = {
     saving: 'সেভ হচ্ছে…', heldNote: 'এই মাল আটকে থাকবে, সুপার অ্যাডমিনের অনুমোদনে যাবে।', saNote: 'আপনি সুপার অ্যাডমিন, এটা সঙ্গে সঙ্গে নেওয়া হবে।',
     saved: 'সেভ হয়েছে', heldDone: 'সেভ হয়েছে – সুপার অ্যাডমিনের অনুমোদন পর্যন্ত আটকে', hist: 'পুরো হিসাব', none: 'এই লাইনে কিছু বাকি নেই', waitSA: '⏳ সুপার অ্যাডমিনের অপেক্ষা',
     hDate: 'তারিখ', hType: 'কী হল', hQty: 'পরিমাণ', hCh: 'চালান · GRN', hRem: 'নোট', hBy: 'কে', dated: 'তারিখ', reason: 'কারণ', waitAp: 'বাতিলের অনুমোদন বাকি',
-    err: 'সেভ হয়নি। আবার চেষ্টা করুন।', signin: 'আবার সাইন ইন করুন।', test: 'টেস্ট – শুধু অনুশীলন',
+    err: 'সেভ হয়নি। আবার চেষ্টা করুন।', signin: 'আবার সাইন ইন করুন।',
     pdf: 'PDF ডাউনলোড', making: 'PDF তৈরি হচ্ছে…', print: 'প্রিন্ট', grnT: 'GRN', more: 'বাকির চেয়ে বেশি হতে পারে না', needQty: 'পরিমাণ লিখুন',
     needType: 'সমস্যা বেছে নিন', types: { Full: 'পুরো', Partial: 'কিছু', 'Received with Issue': 'সমস্যা', Cancel: 'বাতিল', 'Part Cancel': 'কিছু বাতিল', 'Short Close': '⚑ বাকি বন্ধ', 'Force Close': '⚑ বন্ধ – বিবাদ', Reopened: 'আবার খোলা' },
     ap: { Pending: 'দেখা বাকি', Accepted: 'নেওয়া হয়েছে', Returned: 'ফেরত', Cancelled: 'বাতিল' } },
@@ -150,7 +150,7 @@ function draw() {
     form = `<div class="card" style="font-weight:600">${line.hold ? L('waitSA') : '✔ ' + L('none') + (line.status ? ' (' + esc(line.status) + ')' : '')}</div>`;
   }
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="xb">${L('back')}</button></header>
-    <main style="padding:12px;max-width:760px;margin:0 auto;display:grid;gap:10px">${data.test ? `<div class="testband">${L('test')}</div>` : ''}
+    <main style="padding:12px;max-width:760px;margin:0 auto;display:grid;gap:10px">
     ${S.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(S.ok)}</div>` : ''}
     <div class="card" style="display:flex;gap:10px">${line.img ? `<img src="${esc(line.img)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:6px;flex:none">` : ''}
       <span style="flex:1"><b style="font-size:15px">${esc(line.po)} · ${L('design')} ${esc(line.design)}</b><br><small>${esc(fmtName(line.sup))} · ${esc(fmtName(line.colour))} · <b>${esc(fmtName(line.item))}</b></small>${nums}</span></div>

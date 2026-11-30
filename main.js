@@ -10,11 +10,31 @@ import { openProductionNew } from './apps/production/index.js';
 import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps } from './shared/clean.js';
+import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
+import { RUN_MODE, viewReal } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
 tidyOptions(app);   // pick lists show names in normal case (values unchanged)
 tidyCaps(app);      // ALL-CAPS words from data shown in normal case (codes kept)
+const signedIn = () => !!LS_get('ruh.me') && !document.querySelector('#app .login');
+function LS_get(k) { try { return localStorage.getItem(k); } catch { return null; } }
+// Parallel run (Ankit 30 Nov 2026 18:20): ONE red TEST bar on every screen while the Google apps are the real system;
+// Super Admin can switch between "Real + test" and "Real only". Plus the ⚑ Report problem button on every screen.
+const isSuper = () => { try { const m = JSON.parse(LS_get('ruh.me') || 'null'); return !!m && (m.level === 'Super Admin' || Object.values(m.apps || {}).includes('Super Admin')); } catch { return false; } };
+const VW = { en: ['Real + test', 'Real only'], hi: ['असली + टेस्ट', 'सिर्फ़ असली'], bn: ['আসল + টেস্ট', 'শুধু আসল'] };
+function shell() {
+  let bar = document.getElementById('rh-testbar');
+  if (RUN_MODE === 'test' && signedIn()) {
+    if (!bar) { bar = document.createElement('div'); bar.id = 'rh-testbar'; bar.className = 'testband rh-testbar noprint'; document.body.insertBefore(bar, app); }
+    const v = VW[lang()] || VW.en;
+    const html = esc(t('test')) + (isSuper() ? ` <select id="rh-view" aria-label="View"><option value="mix">${esc(v[0])}</option><option value="real" ${viewReal() ? 'selected' : ''}>${esc(v[1])}</option></select>` : '');
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = `<span>${html}</span>`;
+      const sel = bar.querySelector('#rh-view'); if (sel) sel.onchange = () => { LS.set('ruh.view', sel.value); location.reload(); }; }
+  } else if (bar) bar.remove();
+  installProblemButton(signedIn, document.getElementById('rh-testbar'));
+}
+new MutationObserver(() => shell()).observe(app, { childList: true });
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 setLang(LS.get('ruh.lang') || 'en');
@@ -105,7 +125,8 @@ function drawHome(me) {
       ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
       ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
       ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" class="big" style="width:100%;margin-top:10px">${t('app_production')} · NEW (being built)</button>` : ''}
-      ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List']) ? '' : `<p>${t('notYet')}</p>`}</main>`;
+      ${me.apps && (me.apps.Production || me.apps['Purchase Order'] || me.apps['Price List']) ? '' : `<p>${t('notYet')}</p>`}
+      ${isSuper() ? `<button id="a-probs" class="big" style="width:100%;margin-top:10px">⚑ <span data-pn></span></button>` : ''}</main>`;
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
   const back = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
@@ -113,9 +134,13 @@ function drawHome(me) {
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
+  const qb = $('#a-probs');
+  if (qb) { const pn = { en: 'Problems', hi: 'समस्याएँ', bn: 'সমস্যা' }[lang()] || 'Problems'; qb.querySelector('[data-pn]').textContent = pn;
+    problemCount().then((n) => { if (qb.isConnected) qb.querySelector('[data-pn]').textContent = pn + (n ? ` · ${n}` : ''); });
+    qb.onclick = go('problems', () => (setTitle('Problems'), openProblems(app, back))); }
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
-  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb }[location.hash];
+  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb }[location.hash];
   if (want) want.click();
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
 }

@@ -34,7 +34,7 @@ export function shell(o) {
       <button class="rh-me" data-me aria-label="${esc(o.me ? o.me.name : '')}">${esc(ini)}</button>
     </header>
     <div class="rh-menu" data-menu hidden></div>
-    ${o.test ? `<div class="testband">${esc(t('test'))}</div>` : ''}
+    
     <main class="rh-view" data-view></main>`;
   const menu = $('[data-menu]', o.root);
   const openMenu = (html) => { menu.innerHTML = html; menu.hidden = false; };

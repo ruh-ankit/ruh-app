@@ -14,17 +14,17 @@ const W = {
     colour: 'Colour', item: 'Item', save: 'Save', saveReq: 'Send for approval', saving: 'Saving…', nothing: 'Nothing changed yet', pend: 'pending',
     all: 'Cancel all pending', some: 'Cancel some', howMany: 'How many to cancel?', who: 'Who stopped it?', whoL: ['Supplier', 'Ruh'], why: 'Why?',
     reasons: ['Supplier stopped supply', 'Not needed any more', 'Wrong order', 'Rate dispute', 'Other'], note: 'Note (optional)', date: 'Date',
-    err: 'Could not save. Please try again.', test: 'TEST – practice only', staffNote: 'The Super Admin will approve this change.' },
+    err: 'Could not save. Please try again.', staffNote: 'The Super Admin will approve this change.' },
   hi: { edit: 'PO बदलें', cancel: 'आइटम कैंसल', back: 'वापस', poDate: 'PO तारीख', exp: 'आने की तारीख', orderBy: 'किसके कहने पर', qty: 'मात्रा', rate: 'रेट', lot: 'लॉट पीस',
     colour: 'रंग', item: 'आइटम', save: 'सेव करें', saveReq: 'मंज़ूरी के लिए भेजें', saving: 'सेव हो रहा है…', nothing: 'अभी कुछ नहीं बदला', pend: 'बाकी',
     all: 'सारा बाकी कैंसल', some: 'कुछ कैंसल', howMany: 'कितना कैंसल?', who: 'किसने रोका?', whoL: ['सप्लायर', 'रूह'], why: 'क्यों?',
     reasons: ['सप्लायर ने माल देना बंद किया', 'अब ज़रूरत नहीं', 'गलत ऑर्डर', 'रेट का झगड़ा', 'और कुछ'], note: 'नोट (चाहें तो)', date: 'तारीख',
-    err: 'सेव नहीं हुआ। फिर कोशिश करें।', test: 'टेस्ट – सिर्फ़ अभ्यास', staffNote: 'सुपर एडमिन इस बदलाव को मंज़ूर करेंगे।' },
+    err: 'सेव नहीं हुआ। फिर कोशिश करें।', staffNote: 'सुपर एडमिन इस बदलाव को मंज़ूर करेंगे।' },
   bn: { edit: 'PO বদলান', cancel: 'আইটেম বাতিল', back: 'ফিরে যান', poDate: 'PO তারিখ', exp: 'আসার তারিখ', orderBy: 'কার কথায়', qty: 'পরিমাণ', rate: 'রেট', lot: 'লট পিস',
     colour: 'রং', item: 'আইটেম', save: 'সেভ করুন', saveReq: 'অনুমোদনের জন্য পাঠান', saving: 'সেভ হচ্ছে…', nothing: 'এখনও কিছু বদলায়নি', pend: 'বাকি',
     all: 'সব বাকি বাতিল', some: 'কিছু বাতিল', howMany: 'কত বাতিল?', who: 'কে বন্ধ করল?', whoL: ['সাপ্লায়ার', 'রুহ'], why: 'কেন?',
     reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'আর দরকার নেই', 'ভুল অর্ডার', 'রেটের বিবাদ', 'অন্য কিছু'], note: 'নোট (ইচ্ছে হলে)', date: 'তারিখ',
-    err: 'সেভ হয়নি। আবার চেষ্টা করুন।', test: 'টেস্ট – শুধু অনুশীলন', staffNote: 'সুপার অ্যাডমিন এই বদল অনুমোদন করবেন।' },
+    err: 'সেভ হয়নি। আবার চেষ্টা করুন।', staffNote: 'সুপার অ্যাডমিন এই বদল অনুমোদন করবেন।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -81,7 +81,7 @@ function drawEdit(el, d, po, lines, sa, back) {
   setTitle('PO', 'Change PO');
   const f = S.form, fm = d.form || {}, p = editPayload(d, po, f);
   el.innerHTML = head(L('edit') + ' · ' + esc(po)) + `<main style="padding:12px;max-width:720px;margin:0 auto;display:grid;gap:10px">
-    ${d.test ? `<div class="testband">${L('test')}</div>` : ''}
+    
     <div class="card" style="display:grid;gap:8px;grid-template-columns:1fr 1fr">
       <span><label class="label">${L('poDate')}</label><input id="ed" type="date" value="${esc(f.poDate)}"></span>
       <span><label class="label">${L('exp')}</label><input id="ee" type="date" min="${esc(f.poDate)}" value="${esc(f.exp)}"></span>
@@ -123,7 +123,7 @@ function drawCancel(el, d, line, back) {
   setTitle('PO', 'Cancel');
   const f = S.form, ready = f.why >= 0 && (f.all || Number(f.qty) > 0);
   el.innerHTML = head(L('cancel')) + `<main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">
-    ${d.test ? `<div class="testband">${L('test')}</div>` : ''}
+    
     <div class="card"><b style="font-size:15px">${esc(line.po)} · ${esc(line.design)} · ${esc(fmtName(line.colour))} · ${esc(fmtName(line.item))}</b><br>
       <b style="font-size:16px">${n2(line.pend)} ${esc(unitText(line.uom))}</b> ${L('pend')}</div>
     <div class="langs" style="justify-content:flex-start"><button class="big ${f.all ? 'btn-main' : ''}" data-all="1">${L('all')}</button><button class="big ${f.all ? '' : 'btn-main'}" data-all="0">${L('some')}</button></div>

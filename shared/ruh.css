@@ -279,3 +279,16 @@ main { max-width: 1080px; }
 .howto > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; color: var(--gold); }
 .howto > summary::-webkit-details-marker { display: none; }
 .howto .help { padding: 6px 0 2px; line-height: 1.5; }
+/* Report problem (shared/problem.js) */
+.rp-btn { min-height: 26px; height: 26px; padding: 0 10px; font-size: 12px; border-radius: 13px; width: auto; }
+.rp-btn.rp-float { position: fixed; left: 10px; bottom: 10px; z-index: 60; min-height: 36px; height: 36px; border-radius: 18px; }
+.rp-ov { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); display: grid; place-items: end center; padding: 10px; }
+.rp-box { width: min(520px, 100%); display: grid; gap: 10px; max-height: 92vh; overflow: auto; }
+.rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rp-row { display: flex; gap: 8px; flex-wrap: wrap; } .rp-row > * { flex: 1; }
+.rp-what { flex: 3 !important; }
+.rp-msg { min-height: 18px; font-weight: 600; }
+@media print { .rp-btn, .rp-ov { display: none !important; } }
+/* one red TEST bar on every screen during the parallel run (main.js) */
+.rh-testbar { background: #B3261E; color: #fff; border-radius: 0; padding: 4px 10px; display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: 600; letter-spacing: 0; }
+.rh-testbar select { min-height: 26px; height: 26px; padding: 0 6px; font-size: 12px; width: auto; color: #222; }

@@ -11,7 +11,7 @@
 import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
-import { PO_MODE } from '../../shared/config.js';
+import { PO_MODE, showTest } from '../../shared/config.js';
 import { openGrn } from './grn_screen.js';
 import { openLine } from './line_screen.js';
 import { openNewPO } from './new_screen.js';
@@ -31,17 +31,17 @@ import { stats, menu, listCard, statusChip, dots, topBar, wireMenus, howTo } fro
 import { dupsHtml, loadDups, wireDups } from '../../shared/dups.js';
 
 const W = {
-  en: { dups: 'Duplicates', arcd2: 'archived POs', sArc: 'Latest archived first', arcNote: 'Completed and dispute-closed POs are moved here by themselves. You can still view, print and download them.', copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', arcNow: 'Archive closed POs now', arcNowN: 'closed POs moved to the archive', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', test: 'TEST – practice only', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', search: 'Search PO, design, colour, item', home: 'Home', dups: 'Duplicates',
+  en: { dups: 'Duplicates', arcd2: 'archived POs', sArc: 'Latest archived first', arcNote: 'Completed and dispute-closed POs are moved here by themselves. You can still view, print and download them.', copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', arcNow: 'Archive closed POs now', arcNowN: 'closed POs moved to the archive', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', search: 'Search PO, design, colour, item', home: 'Home', dups: 'Duplicates',
     loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Purchase Order. Ask Ankit.', none: 'Nothing here.',
     lines: 'lines', line1: 'line', rcvH: 'Receive / history', histOnly: 'History', late: 'late', days: 'days', ordered: 'Ordered', rec: 'Received', pend: 'Pending', hold: 'On hold', can: 'Cancelled',
     exp: 'Expected', po: 'PO', by: 'By', buy: 'Purchase', closed: 'Closed (dispute)', grn: 'GRN', code: 'Code', start: 'Next from',
     st: { Pending: 'Pending', Partial: 'Part received', 'Under Review': 'On hold', Excess: 'Excess', Received: 'Received', Cancelled: 'Cancelled', Closed: 'Closed' } },
-  hi: { dups: 'दोहरी एंट्री', arcd2: 'पुराने PO', sArc: 'हाल में रखे पहले', arcNote: 'पूरे और विवाद से बंद PO अपने आप यहाँ आ जाते हैं। इन्हें देख, प्रिंट और डाउनलोड कर सकते हैं।', copyNew: '⧉ नया PO (कॉपी)', delPo: 'PO हटाएँ', whyDel: 'क्यों हटाना?', delReasons: ['गलती से बना', 'एक ही PO दो बार', 'सप्लायर ने ऑर्डर नहीं लिया', 'और कुछ'], delRecv: 'इस PO पर माल आ चुका है। फिर भी हटाएँ?', restore: 'वापस लाएँ', arcNow: 'बंद PO अभी पुराने में भेजें', arcNowN: 'बंद PO पुराने में गए', mine: 'मेरे अनुरोध', stR: { Pending: 'इंतज़ार', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' }, openPos: 'खुले PO', lateL: 'देर वाली लाइन', moreT: 'और', editPo: 'PO बदलें', cancelIt: 'आइटम कैंसल', waitAp: 'मंज़ूरी बाकी', arc: 'पुराने PO', arcHint: 'बंद PO खोजने के लिए लिखें', archived: 'पुराने में गया', more: 'और – खोजने के लिए लिखें', newPo: '+ नया PO', printPo: 'PO प्रिंट', closePo: 'बंद करें (विवाद)', reopen: 'फिर खोलें', wait: 'बाकी फ़ैसले', why: 'क्यों बंद?', note: 'नोट (चाहें तो)', saveClose: 'PO बंद करें', back: 'वापस', print: 'प्रिंट / PDF', approve: 'मंज़ूर', reject: 'नामंज़ूर', accept: 'माल ठीक, ले लिया', ret: 'सप्लायर को वापस', cancelE: 'एंट्री कैंसल', sent: 'अनुरोध सुपर एडमिन को गया', done: 'हो गया', err: 'सेव नहीं हुआ। फिर कोशिश करें।', sure: 'पक्का?', reasons: ['सप्लायर ने माल देना बंद किया', 'रेट का झगड़ा', 'क्वालिटी का झगड़ा', 'बहुत देर', 'और कुछ'], grnBtn: 'माल आया (GRN)', test: 'टेस्ट – सिर्फ़ अभ्यास', title: 'परचेज़ ऑर्डर', pending: 'बाकी', all: 'सभी PO', sups: 'सप्लायर', search: 'PO, डिज़ाइन, रंग, आइटम खोजें', home: 'होम',
+  hi: { dups: 'दोहरी एंट्री', arcd2: 'पुराने PO', sArc: 'हाल में रखे पहले', arcNote: 'पूरे और विवाद से बंद PO अपने आप यहाँ आ जाते हैं। इन्हें देख, प्रिंट और डाउनलोड कर सकते हैं।', copyNew: '⧉ नया PO (कॉपी)', delPo: 'PO हटाएँ', whyDel: 'क्यों हटाना?', delReasons: ['गलती से बना', 'एक ही PO दो बार', 'सप्लायर ने ऑर्डर नहीं लिया', 'और कुछ'], delRecv: 'इस PO पर माल आ चुका है। फिर भी हटाएँ?', restore: 'वापस लाएँ', arcNow: 'बंद PO अभी पुराने में भेजें', arcNowN: 'बंद PO पुराने में गए', mine: 'मेरे अनुरोध', stR: { Pending: 'इंतज़ार', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' }, openPos: 'खुले PO', lateL: 'देर वाली लाइन', moreT: 'और', editPo: 'PO बदलें', cancelIt: 'आइटम कैंसल', waitAp: 'मंज़ूरी बाकी', arc: 'पुराने PO', arcHint: 'बंद PO खोजने के लिए लिखें', archived: 'पुराने में गया', more: 'और – खोजने के लिए लिखें', newPo: '+ नया PO', printPo: 'PO प्रिंट', closePo: 'बंद करें (विवाद)', reopen: 'फिर खोलें', wait: 'बाकी फ़ैसले', why: 'क्यों बंद?', note: 'नोट (चाहें तो)', saveClose: 'PO बंद करें', back: 'वापस', print: 'प्रिंट / PDF', approve: 'मंज़ूर', reject: 'नामंज़ूर', accept: 'माल ठीक, ले लिया', ret: 'सप्लायर को वापस', cancelE: 'एंट्री कैंसल', sent: 'अनुरोध सुपर एडमिन को गया', done: 'हो गया', err: 'सेव नहीं हुआ। फिर कोशिश करें।', sure: 'पक्का?', reasons: ['सप्लायर ने माल देना बंद किया', 'रेट का झगड़ा', 'क्वालिटी का झगड़ा', 'बहुत देर', 'और कुछ'], grnBtn: 'माल आया (GRN)', title: 'परचेज़ ऑर्डर', pending: 'बाकी', all: 'सभी PO', sups: 'सप्लायर', search: 'PO, डिज़ाइन, रंग, आइटम खोजें', home: 'होम',
     loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास परचेज़ ऑर्डर नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
     lines: 'लाइन', line1: 'लाइन', rcvH: 'माल आया / हिसाब', histOnly: 'हिसाब', late: 'देर', days: 'दिन', ordered: 'ऑर्डर', rec: 'आया', pend: 'बाकी', hold: 'रोका', can: 'कैंसल',
     exp: 'आने की तारीख', po: 'PO', by: 'किसने', buy: 'ख़रीद', closed: 'बंद (विवाद)', grn: 'GRN', code: 'कोड', start: 'अगला नंबर',
     st: { Pending: 'बाकी', Partial: 'कुछ आया', 'Under Review': 'रोका', Excess: 'ज़्यादा आया', Received: 'पूरा आया', Cancelled: 'कैंसल', Closed: 'बंद' } },
-  bn: { dups: 'দুবার এন্ট্রি', arcd2: 'পুরনো PO', sArc: 'সম্প্রতি রাখা আগে', arcNote: 'সম্পূর্ণ ও বিবাদে বন্ধ PO নিজে থেকে এখানে আসে। দেখা, প্রিন্ট ও ডাউনলোড করা যায়।', copyNew: '⧉ নতুন PO (কপি)', delPo: 'PO মুছুন', whyDel: 'কেন মুছবেন?', delReasons: ['ভুল করে বানানো', 'একই PO দুবার', 'সাপ্লায়ার অর্ডার নেয়নি', 'অন্য কিছু'], delRecv: 'এই PO-তে মাল এসে গেছে। তবুও মুছবেন?', restore: 'ফিরিয়ে আনুন', arcNow: 'বন্ধ PO এখনই পুরনোতে পাঠান', arcNowN: 'বন্ধ PO পুরনোতে গেছে', mine: 'আমার অনুরোধ', stR: { Pending: 'অপেক্ষায়', Approved: 'অনুমোদিত', Rejected: 'বাতিল' }, openPos: 'খোলা PO', lateL: 'দেরির লাইন', moreT: 'আরও', editPo: 'PO বদলান', cancelIt: 'আইটেম বাতিল', waitAp: 'অনুমোদন বাকি', arc: 'পুরনো PO', arcHint: 'বন্ধ PO খুঁজতে লিখুন', archived: 'পুরনোতে গেছে', more: 'আরও – খুঁজতে লিখুন', newPo: '+ নতুন PO', printPo: 'PO প্রিন্ট', closePo: 'বন্ধ করুন (বিবাদ)', reopen: 'আবার খুলুন', wait: 'বাকি সিদ্ধান্ত', why: 'কেন বন্ধ?', note: 'নোট (ইচ্ছে হলে)', saveClose: 'PO বন্ধ করুন', back: 'ফিরে যান', print: 'প্রিন্ট / PDF', approve: 'অনুমোদন', reject: 'বাতিল', accept: 'মাল ঠিক, নেওয়া হল', ret: 'সাপ্লায়ারকে ফেরত', cancelE: 'এন্ট্রি বাতিল', sent: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে', done: 'হয়ে গেছে', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', sure: 'নিশ্চিত?', reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'রেটের বিবাদ', 'কোয়ালিটির বিবাদ', 'অনেক দেরি', 'অন্য কিছু'], grnBtn: 'মাল এসেছে (GRN)', test: 'টেস্ট – শুধু অনুশীলন', title: 'পারচেজ অর্ডার', pending: 'বাকি', all: 'সব PO', sups: 'সাপ্লায়ার', search: 'PO, ডিজাইন, রং, আইটেম খুঁজুন', home: 'হোম',
+  bn: { dups: 'দুবার এন্ট্রি', arcd2: 'পুরনো PO', sArc: 'সম্প্রতি রাখা আগে', arcNote: 'সম্পূর্ণ ও বিবাদে বন্ধ PO নিজে থেকে এখানে আসে। দেখা, প্রিন্ট ও ডাউনলোড করা যায়।', copyNew: '⧉ নতুন PO (কপি)', delPo: 'PO মুছুন', whyDel: 'কেন মুছবেন?', delReasons: ['ভুল করে বানানো', 'একই PO দুবার', 'সাপ্লায়ার অর্ডার নেয়নি', 'অন্য কিছু'], delRecv: 'এই PO-তে মাল এসে গেছে। তবুও মুছবেন?', restore: 'ফিরিয়ে আনুন', arcNow: 'বন্ধ PO এখনই পুরনোতে পাঠান', arcNowN: 'বন্ধ PO পুরনোতে গেছে', mine: 'আমার অনুরোধ', stR: { Pending: 'অপেক্ষায়', Approved: 'অনুমোদিত', Rejected: 'বাতিল' }, openPos: 'খোলা PO', lateL: 'দেরির লাইন', moreT: 'আরও', editPo: 'PO বদলান', cancelIt: 'আইটেম বাতিল', waitAp: 'অনুমোদন বাকি', arc: 'পুরনো PO', arcHint: 'বন্ধ PO খুঁজতে লিখুন', archived: 'পুরনোতে গেছে', more: 'আরও – খুঁজতে লিখুন', newPo: '+ নতুন PO', printPo: 'PO প্রিন্ট', closePo: 'বন্ধ করুন (বিবাদ)', reopen: 'আবার খুলুন', wait: 'বাকি সিদ্ধান্ত', why: 'কেন বন্ধ?', note: 'নোট (ইচ্ছে হলে)', saveClose: 'PO বন্ধ করুন', back: 'ফিরে যান', print: 'প্রিন্ট / PDF', approve: 'অনুমোদন', reject: 'বাতিল', accept: 'মাল ঠিক, নেওয়া হল', ret: 'সাপ্লায়ারকে ফেরত', cancelE: 'এন্ট্রি বাতিল', sent: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে', done: 'হয়ে গেছে', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', sure: 'নিশ্চিত?', reasons: ['সাপ্লায়ার মাল দেওয়া বন্ধ করেছে', 'রেটের বিবাদ', 'কোয়ালিটির বিবাদ', 'অনেক দেরি', 'অন্য কিছু'], grnBtn: 'মাল এসেছে (GRN)', title: 'পারচেজ অর্ডার', pending: 'বাকি', all: 'সব PO', sups: 'সাপ্লায়ার', search: 'PO, ডিজাইন, রং, আইটেম খুঁজুন', home: 'হোম',
     loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার পারচেজ অর্ডার নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
     lines: 'লাইন', line1: 'লাইন', rcvH: 'মাল এল / হিসাব', histOnly: 'হিসাব', late: 'দেরি', days: 'দিন', ordered: 'অর্ডার', rec: 'এসেছে', pend: 'বাকি', hold: 'আটকে', can: 'বাতিল',
     exp: 'আসার তারিখ', po: 'PO', by: 'কে', buy: 'কেনাকাটা', closed: 'বন্ধ (বিবাদ)', grn: 'GRN', code: 'কোড', start: 'পরের নম্বর',
@@ -110,7 +110,7 @@ function docView() {
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(state.arcx || []).some((l) => l.po === state.doc);
   return `<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><button id="db">← ${L('back')}</button></header>
-    <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">${d.test ? `<div class="testband noprint">${L('test')}</div>` : ''}
+    <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
     <div class="noprint">${detailHtml(dd, state.doc)}</div>
     <div class="noprint bar" style="justify-content:flex-end">${canRcv ? `<button class="btn-main" id="vrc">${L('grnBtn')}</button>` : `<button id="dp" class="btn-main">${L('print')}</button>`}
       ${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
@@ -139,7 +139,7 @@ async function docAct(kind) {
 function closeView() {
   const rs = L(state.del ? 'delReasons' : 'reasons');
   return `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L(state.del ? 'delPo' : 'closePo')}</span><button id="cb">${L('back')}</button></header>
-    <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${state.d.test ? `<div class="testband">${L('test')}</div>` : ''}
+    <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">
     <div class="card"><b style="font-size:16px">${esc(state.closing)}</b></div><label class="label">${L(state.del ? 'whyDel' : 'why')}</label>
     ${rs.map((r, i) => `<button class="big ${state.reason === i ? 'btn-main' : ''}" data-r="${i}" style="width:100%;text-align:left">${esc(r)}</button>`).join('')}
     <input id="cn" placeholder="${L('note')}" value="${esc(state.note)}">
@@ -307,7 +307,7 @@ function draw() {
   }
   root.innerHTML = `${topBar({ title: L('title'), me: myName(), live: !state.off, bell: d && d.can && d.can.super ? 'data-bell="wait"' : '', n: d ? waiting(d).n : 0 })}
     <main style="padding:16px;max-width:${['home', 'all', 'pend'].includes(state.tab) ? 1180 : 860}px;margin:0 auto;display:grid;gap:var(--gap)">
-      ${d && d.test ? `<div class="testband">${L('test')}</div>` : ''}
+      
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       ${state.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
       ${state.tab === 'home' ? '' : (() => { const mk = d && d.can && d.can.create, rv = d && d.level !== 'Viewer';   // one main action: New PO for those who make POs, else Receive (Home has them as tiles)
@@ -319,7 +319,7 @@ function draw() {
   const qi = root.querySelector('#oq');
   if (qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw(); };
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(PO_MODE === 'test', false, draw); });
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(showTest(PO_MODE), false, draw); });
   if (state.tab === 'dup') wireDups(root, draw);
   root.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; openEdit(root, state.d, b.dataset.edit, back, saved); });
   root.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; openCancel(root, state.d, b.dataset.cancel, back, saved); });
@@ -406,7 +406,7 @@ function setView(v) {
 async function loadArcx(force) {
   if (!force && state.arcx && Date.now() - state.arcxAt < 3e5) return;
   state.arcxAt = Date.now();
-  try { const r = await rpc('ruh_po_flagged', { p_test: PO_MODE === 'test' }); state.arcx = (r && r.lines) || []; }
+  try { const r = await rpc('ruh_po_flagged', { p_test: showTest(PO_MODE) }); state.arcx = (r && r.lines) || []; }
   catch { state.arcx = state.arcx || []; }
   if (state.tab === 'all' && !state.doc && !state.closing) draw();
 }
@@ -475,7 +475,7 @@ function homeGo(v) {
     ? (stop(), state.ok = '', openNewPO(root, state.d, () => openPO(root, onHome), () => load(true)))
     : (stop(), openGrn(root, state.d, () => openPO(root, onHome), () => load(true))));
   if (k === 'bt') { if (rest === 'all') { state.tab = 'all'; draw(); } else { BUY.only = BUY.only === rest ? '' : rest; draw(); } return; }   // Purchase → Pending numbers
-  if (k === 'tab') { state.tab = rest; state.open = ''; draw(); if (rest === 'arc') arcLoad(); if (rest === 'pend') loadBuy(PO_MODE === 'test', false, draw); return; }
+  if (k === 'tab') { state.tab = rest; state.open = ''; draw(); if (rest === 'arc') arcLoad(); if (rest === 'pend') loadBuy(showTest(PO_MODE), false, draw); return; }
   state.tab = 'all'; state.q = ''; state.page = PAGE_STEP; state.open = '';
   if (k === 'view') { setView(rest); draw(); return; }
   state.view = 'open'; state.f = emptyFilter();
@@ -484,7 +484,7 @@ function homeGo(v) {
   state.fOpen = true; draw();
 }
 async function load(quiet) {
-  try { const d = await rpc(PO_MODE === 'test' ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; LS.set('ruh.po', JSON.stringify(d)); }
+  try { const d = await rpc(showTest(PO_MODE) ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; LS.set('ruh.po', JSON.stringify(d)); }
   catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
   if (!quiet) draw();     // quiet = the GRN screen is open: only the data is refreshed
   return state.d;
@@ -492,7 +492,7 @@ async function load(quiet) {
 async function poll() {
   if (document.hidden) return;
   try { const v = await rpc('ruh_po_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
-  if (state.tab === 'pend' && !state.doc && !state.closing) loadBuy(PO_MODE === 'test', false, draw);
+  if (state.tab === 'pend' && !state.doc && !state.closing) loadBuy(showTest(PO_MODE), false, draw);
 }
 function stop() { clearInterval(timer); timer = null; }
 export function openPO(el, goHome) {

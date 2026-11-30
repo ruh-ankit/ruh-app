@@ -8,3 +8,9 @@ export const PIN_IDLE_MIN = 10; // the Production phone locks after 10 minutes w
 export const PROD_MODE = 'test';
 // Purchase Order: 'test' while the live PO app is the master (GRNs go to TEST rows); 'live' at switch-over (Ankit's yes)
 export const PO_MODE = 'test';
+
+// Parallel run (Ankit 30 Nov 2026 18:20): every entry made on the server is TEST and kept apart from the synced real data.
+// Super Admin can look at "Real + test" (default) or "Real only". Saves still go to TEST rows either way.
+export const RUN_MODE = 'test';
+export const viewReal = () => { try { return localStorage.getItem('ruh.view') === 'real'; } catch { return false; } };
+export const showTest = (mode) => mode === 'test' && !viewReal();
