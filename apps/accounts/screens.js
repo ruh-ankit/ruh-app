@@ -3,6 +3,7 @@
 // Parallel run = TEST: the upload box sorts each file (report + period) on the phone and records a TEST line; the real file still
 // goes in through the Google Accounts app (the server cannot write into the Ruh Reports folder).
 import { rpc } from '../../shared/auth.js';
+import { viewReal } from '../../shared/config.js';
 import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, stats, menu } from '../../shared/clean.js';
@@ -115,7 +116,14 @@ export async function expandFiles(list) {
 
 export function openAccounts(root, goHome, me) {
   const S = { d: LS.json('ruh.acc'), tab: 'check', files: [], kar: null, led: null, side: 'Debtor', party: null, pdata: null, q: '', show: '', late: false };
-  const D = () => S.d || { me: {}, reports: [], expenses: [], lists: { type: [], paid_by: [] } };
+  const D0 = () => S.d || { me: {}, reports: [], expenses: [], lists: { type: [], paid_by: [] } };
+  /** Real-only view (shell switch): TEST rows are left out everywhere — uploads, expenses, rates, staff, salary, bills, vendor files */
+  const D = () => { const d = D0(); if (!viewReal()) return d;
+    return { ...d, reports: d.reports.map((r) => ({ ...r, test_last: null })), expenses: d.expenses.filter((e) => !e.test) }; };
+  const realMore = (m) => (!m || !viewReal() ? m : { ...m, rates: m.rates.filter((r) => !r.test), staff: m.staff.filter((x) => !x.test), salary: m.salary.filter((x) => !x.test) });
+  const realBills = (v) => (!v || !viewReal() ? v : { bills: v.bills.filter((b) => !b.test).map((b) => (b.paid_test ? { ...b, paid: null, paid_by: null, paid_test: false } : b)),
+    docs: v.docs.filter((x) => !x.test) });
+  const karRpc = () => (viewReal() ? rpc('ruh_acc_karigar_v', { p_real: true }) : rpc('ruh_acc_karigar'));
   const state = (r) => { const d = D(); const last = r.test_last || r.last; const at = last && String(last.at).slice(0, 10);
     const thisMonth = at && at >= d.today.slice(0, 8) + '01';
     return thisMonth ? 'done' : (d.today > d.due && (r.freq || 'Monthly') === 'Monthly') ? 'late' : 'wait'; };
@@ -167,7 +175,7 @@ export function openAccounts(root, goHome, me) {
   const kform = () => `<section class="card" id="kform"><h3>${esc(fmtName(S.kpay))}</h3><div class="rp-row">${['Payment', 'Advance', 'Old due'].map((x) => `<button class="chip${S.kkind === x ? ' on' : ''}" data-kk="${x}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[x]))}</button>`).join('')}</div>
         <label>${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></section>`;
   const moreHtml = () => {
-    const m = S.more; if (!m) return '<div class="card muted">…</div>';
+    const m = realMore(S.more); if (!m) return '<div class="card muted">…</div>';
     const sub = S.msub || 'rates';
     const chips = `<div class="rp-row">${['rates', 'salary'].map((k) => `<button class="chip${sub === k ? ' on' : ''}" data-msub="${k}">${esc(L(k))}</button>`).join('')}</div>`;
     if (sub === 'rates') return `${chips}<section class="card"><h3>${esc(L('rates'))}</h3>
@@ -213,7 +221,7 @@ export function openAccounts(root, goHome, me) {
       sub: dots(r.sale ? `${esc(L('sales'))} <b>${M(r.sale)}</b> · ${fmtNum(r.sale_pcs)} ${esc(L('pcs'))}` : '', r.ret ? `${esc(L('ret'))} ${M(r.ret)}` : '',
         r.got ? `${esc(L('got'))} ${M(r.got)}` : '', r.paid ? `${esc(L('paidOut'))} ${M(r.paid)}` : '') })).join('') || `<div class="card muted">${esc(L('none'))}</div>`; };
   // Vendor bills "Ready to pay" (PO app) → Mark paid (TEST line); vendor invoices / debit notes from the Vendor App (read only)
-  const billsHtml = () => { const v = S.bills; if (!v) return '<div class="card muted">…</div>'; const d = D();
+  const billsHtml = () => { const v = realBills(S.bills); if (!v) return '<div class="card muted">…</div>'; const d = D();
     const open = v.bills.filter((b) => !b.paid);
     return `${stats([{ label: L('ready'), q: M(open.reduce((a, b) => a + (+b.amount || 0), 0)) }, { label: L('bills2'), q: fmtNum(open.length) }])}
       ${v.bills.map((b) => listCard({ title: `<b>${M(b.amount)}</b> · ${esc(fmtName(b.v))}`,
@@ -258,7 +266,7 @@ export function openAccounts(root, goHome, me) {
     const after = async (r) => { if (r && r.ok) { toast(r.msg); await load(); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#ach', () => goHome());
     on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.party = null; draw();
-      if (S.tab === 'kar') { try { S.kar = await rpc('ruh_acc_karigar'); } catch { } draw(); }
+      if (S.tab === 'kar') { try { S.kar = await karRpc(); } catch { } draw(); }
       if (S.tab === 'more') { try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); }
       if (S.tab === 'led' && !S.led) { try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); } });
     on('.stats [data-go="late"]', () => { S.late = !S.late; draw(); });
@@ -312,7 +320,7 @@ export function openAccounts(root, goHome, me) {
     on('[data-kprint]', (b) => { const x = (S.kar || []).find((y) => y.k === b.dataset.kprint); if (!x) return;
       paper(`${L('karSlip')} · ${fmtName(x.k)}`, [row2(L('pcs'), fmtNum(x.pcs)), row2(L('earned'), M(x.earned || 0)), x.old ? row2(L('old'), M(x.old)) : '', row2(L('paid'), M(x.paid || 0)),
         x.adv ? row2(L('adv'), M(x.adv)) : '', row2(L('bal'), `<b>${M(x.balance || 0)}</b>`)], fmtName(x.k)); });
-    on('[data-sprint]', (b) => { const m = S.more || {}; const month = S.month || D().period; const st = (m.staff || []).find((y) => y.id === b.dataset.sprint);
+    on('[data-sprint]', (b) => { const m = realMore(S.more) || {}; const month = S.month || D().period; const st = (m.staff || []).find((y) => y.id === b.dataset.sprint);
       const r = (m.salary || []).find((y) => y.staff === b.dataset.sprint && y.month === month); if (!st || !r) return;
       paper(`${L('salSlip')} · ${fmtName(st.name)} · ${fmtMonth(month, 'year')}`, [row2(L('monthly'), M(st.salary)), row2(L('dPresent'), fmtNum(r.days)), r.extra ? row2(L('extra'), M(r.extra)) : '',
         r.ded ? row2(L('ded'), M(r.ded)) : '', r.adv ? row2(L('advCut'), M(r.adv)) : '', row2(L('net'), `<b>${M(r.net)}</b>`), r.paid ? row2(L('markPaid'), '✓') : ''], fmtName(st.name)); });
@@ -326,7 +334,7 @@ export function openAccounts(root, goHome, me) {
       const f = root.querySelector('#kform'); if (f) { f.scrollIntoView({ block: 'center' }); const a = f.querySelector('#ka'); if (a) a.focus({ preventScroll: true }); } });
     on('[data-kk]', (b) => { S.kkind = b.dataset.kk; root.querySelectorAll('[data-kk]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-ksave]', async (b) => { const r = await sv('ruh_acc_save', { p: { kind: 'karigar_pay', karigar: S.kpay, kind2: S.kkind, amount: val('ka') } }, b);
-      if (r && r.ok) { toast(r.msg); S.kpay = ''; try { S.kar = await rpc('ruh_acc_karigar'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); });
+      if (r && r.ok) { toast(r.msg); S.kpay = ''; try { S.kar = await karRpc(); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); });
     const moreSave = async (p, b) => { const r = await sv('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
     on('[data-msub]', (b) => { S.msub = b.dataset.msub; draw(); });
     on('[data-rsave]', (b) => moreSave({ kind: 'rate', stage: val('rs'), design: val('rd'), rate: val('rr') }, b));

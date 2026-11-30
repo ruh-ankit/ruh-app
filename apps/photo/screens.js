@@ -92,13 +92,13 @@ export function openPhotos(root, goHome, me) {
       ${step === 1 ? `<div class="row2">${D().me.up_fg !== false ? `<button class="btn-main big" data-kind="Finish Goods">${esc(L('fg'))}</button>` : ''}${D().me.up_pr !== false ? `<button class="big" data-kind="Production">${esc(L('prod'))}</button>` : ''}</div>` : ''}
       ${step === 2 ? `<label>${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus></label><button class="btn-main big" data-wd>${esc(L('next'))}</button>` : ''}
       ${step === 3 ? (w.kind === 'Production'
-        ? `<label>${esc(L('stage'))}</label><div class="rp-row">${D().stages.map((s) => `<button class="chip" data-stage="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
-        : `<label>${esc(L('colour'))}</label><div class="rp-row"><button class="chip" data-col="">${esc(L('all'))}</button>${cols.map((c) => `<button class="chip" data-col="${esc(c)}">${esc(c)}</button>`).join('')}</div>`) : ''}
+        ? `<label>${esc(L('stage'))}</label><div class="row2">${D().stages.map((s) => `<button class="chip" style="min-height:48px;font-size:15px" data-stage="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
+        : `<label>${esc(L('colour'))}</label><div class="row2"><button class="chip" style="min-height:48px;font-size:15px" data-col="">${esc(L('all'))}</button>${cols.map((c) => `<button class="chip" style="min-height:48px;font-size:15px" data-col="${esc(c)}">${esc(c)}</button>`).join('')}</div>`) : ''}
       ${step === 4 ? `<div class="muted">${esc(dots(w.kind === 'Production' ? L('prod') : L('fg'), w.d, w.c || w.stage || L('all')))}</div>
         ${w.photo ? `<img src="${esc(w.photo)}" alt="" style="max-width:100%;max-height:50vh;border-radius:12px">` : ''}
-        <div class="row2"><button class="big${w.photo ? '' : ' btn-main'}" data-cam="1">${esc(L('camera'))}</button><button class="big" data-cam="0">${esc(L('gallery'))}</button></div>
+        <div class="row2"><button class="big${w.photo ? ' chip' : ' btn-main'}" style="min-height:48px;font-size:15px" data-cam="1">${esc(L('camera'))}</button><button class="big chip" style="min-height:48px;font-size:15px" data-cam="0">${esc(L('gallery'))}</button></div>
         ${w.same ? `<div class="bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}${w.nod ? `<div class="bad">${esc(L('noD'))}: ${esc(w.nod)}</div>` : ''}
-        ${w.photo ? `<button class="btn-main big" data-wsave>${esc(w.same || w.nod ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
+        ${w.photo ? `<button class="btn-main big" style="width:100%" data-wsave>${esc(w.same || w.nod ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
   };
 
   const live = (k, d, c) => { const t = (D().prompts || {})[k === 'AI Clean' ? 'AI Prompt Clean' : 'AI Prompt Model']; return t ? `${t} (Ruh design ${d}${c ? ', colour ' + c : ''})` : PROMPT0[k](d, c); };
