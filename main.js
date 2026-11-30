@@ -23,7 +23,7 @@ import { openPreorders } from './apps/preorder/screens.js';
 import { setTitle } from './shared/title.js';
 import { fmtNum, fmtMoney, fmtDate } from './shared/format.js';
 import { loadConfig } from './shared/settings.js';
-import { tidyOptions, tidyCaps } from './shared/clean.js';
+import { tidyOptions, tidyCaps, topBar, wireMenus } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
 import { RUN_MODE, viewReal, isLive, appKey, liveApps } from './shared/config.js';
 
@@ -272,10 +272,10 @@ function homeBody(me) {
   // Today: up to 4 numbers that need someone, each opens its app
   const has = (id) => groups.some(([, l]) => l.some((x) => x && x.id === id));
   const today = [
-    has('a-po') && N.poLate != null && { go: 'a-po', n: fmtNum(N.poLate), l: hw('late'), tone: N.poLate ? 'rose' : '' },
+    has('a-po') && N.poLate != null && { go: 'a-po|st:Overdue', n: fmtNum(N.poLate), l: hw('late'), tone: N.poLate ? 'rose' : '' },
     has('a-ml') && N.wait != null && { go: 'ml:appr:wait', n: fmtNum(N.wait), l: hw('wait'), tone: N.wait ? 'rose' : '' },
-    has('a-collect') && N.dues != null && { go: 'a-collect', n: fmtMoney(N.dues, { short: true }), l: hw('dues'), tone: 'gold' },
-    has('a-po') && N.poDue != null && { go: 'a-po', n: fmtNum(N.poDue), l: hw('due7') },
+    has('a-collect') && N.dues != null && { go: 'a-collect', n: fmtMoney(N.dues, { short: true }), l: hw('dues') },
+    has('a-po') && N.poDue != null && { go: 'a-po|st:Due7', n: fmtNum(N.poDue), l: hw('due7') },
     has('a-photo') && N.photoWait != null && { go: 'a-photo', n: fmtNum(N.photoWait), l: hw('photoWait'), tone: N.photoWait ? 'rose' : '' },
     has('a-parcels') && N.parcelsWay != null && { go: 'a-parcels', n: fmtNum(N.parcelsWay), l: hw('parcelsWay') },
   ].filter(Boolean).slice(0, 4);
@@ -286,27 +286,34 @@ function homeBody(me) {
       <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1></section>
     ${today.length ? `<section class="hm-today" aria-label="${esc(hw('today'))}"><h2 class="hm-lbl">${esc(hw('today'))}</h2><div class="hm-strip">${today.map((c) =>
       `<button class="hm-sum ${c.tone || ''}" data-go="${c.go}"><b>${esc(c.n)}</b><span>${esc(c.l)}</span></button>`).join('')}</div></section>` : ''}
+    ${groups.map(([g, l]) => { const v = l.filter(Boolean); return v.length ? `<section class="hm-grp"><h2 class="hm-lbl">${esc(hw(g))}</h2><div class="hm-grid" style="--cols:${v.length <= 5 ? 5 : v.length === 6 ? 6 : 4}">${v.map(tile).join('')}</div></section>` : ''; }).join('')}
     ${N.mine && N.mine.some(Boolean) ? `<button class="hm-req" data-go="ml:appr:mine"><span>${esc(hw('mineReq'))}</span>
       <span class="hm-req-n"><b>${fmtNum(N.mine[0])}</b> ${esc(hw('mPend'))} · <b>${fmtNum(N.mine[1])}</b> ${esc(hw('mOk'))} · <b>${fmtNum(N.mine[2])}</b> ${esc(hw('mNo'))}</span></button>` : ''}
-    ${groups.map(([g, l]) => { const v = l.filter(Boolean); return v.length ? `<section class="hm-grp"><h2 class="hm-lbl">${esc(hw(g))}</h2><div class="hm-grid">${v.map(tile).join('')}</div></section>` : ''; }).join('')}
     ${anyApp ? '' : `<p class="hm-none">${esc(t('notYet'))}</p>`}
     ${A.Production === 'Super Admin' ? `<button id="a-prodnew" hidden>${t('app_production')} · NEW</button>` : ''}`;
 }
 let homeTimer = null;
+function openMLAt(tab) {   // Master Links straight at a tab (Approvals / My requests / Apps); its Home = this Ruh home
+  const me = JSON.parse(LS.get('ruh.me') || 'null') || {};
+  if (location.hash !== '#links') history.pushState(null, '', '#links'); loadConfig('links');
+  openMasterLinks(app, () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, tab);
+}
+try { window.__ruhOpenML = openMLAt; } catch { }   // tests: open a Master Links tab directly
 function drawHome(me, quiet) {
   setTitle();
   const lv = (LEVEL_W[lang()] || {})[me.level] || me.level || '', sa = isSuper(), A = me.apps || {};
   const ini = String(me.name || '?').trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
-  app.innerHTML = `<header class="top hm-top"><button class="hm-logo" id="hm-logo" aria-label="Home">${logo(34)}</button>
-      <span class="rh-right">${sa ? `<button id="a-probs" class="hm-flag" title="${esc(hw('probs'))}" aria-label="${esc(hw('probs'))}">${svg('flag', 20)}<i data-pn hidden></i></button>` : ''}
-        <span class="hm-me"><span class="hm-av">${esc(ini)}</span><span class="hm-who"><b>${esc(me.name || '')}</b>${lv ? `<small>${esc(lv)}</small>` : ''}</span></span>
-        <button id="out" class="hm-out" title="${esc(t('signOut'))}">${svg('out', 18)}<span>${esc(t('signOut'))}</span></button></span></header>
+  const N0 = homeNumbers();
+  app.innerHTML = `${topBar({ title: 'Ruh', me: me.name || '', level: lv, homeId: 'hm-top', practice: false, bell: 'data-hbell="1"', n: N0.wait || 0,
+      more: [sa && { label: hw('probs'), attr: 'id="a-probs"' }, { label: t('signOut'), attr: 'id="out"' }].filter(Boolean) }).replace('class="top rh-top"', 'class="top rh-top hm-top"')}
     <main class="hm" data-home>${homeBody(me)}</main>`;
   app.querySelectorAll('.hm-sum[data-go], .hm-req[data-go]').forEach((b) => b.onclick = () => { const g = b.dataset.go;
-    if (g.startsWith('ml:')) { if (location.hash !== '#links') history.pushState(null, '', '#links'); loadConfig('links');
-      openMasterLinks(app, () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, g.slice(3)); return; }
-    const x = document.getElementById(g); if (x) x.click(); });
-  const lg = $('#hm-logo'); if (lg) lg.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (g.startsWith('ml:')) return openMLAt(g.slice(3));
+    const [id, inner] = g.split('|'), x = document.getElementById(id); if (!x) return; x.click();
+    if (inner) { let n = 0; const t0 = setInterval(() => { const e = app.querySelector(`[data-go="${inner}"]`); if (e || ++n > 40) { clearInterval(t0); if (e) e.click(); } }, 100); } });   // e.g. PO → late lines
+  const hbell = app.querySelector('[data-hbell]'); if (hbell) hbell.onclick = () => openMLAt('appr:wait');
+  const ht = $('#hm-top'); if (ht) ht.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  wireMenus(app, () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true));
   if (!quiet) { clearInterval(homeTimer); refreshNumbers(me, sa || !!(A.Sales || A.Accounts));
     homeTimer = setInterval(() => { if (!app.querySelector('[data-home]')) return clearInterval(homeTimer); if (!document.hidden) refreshNumbers(me, sa || !!(A.Sales || A.Accounts)); }, 60000); }
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
@@ -316,7 +323,7 @@ function drawHome(me, quiet) {
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
-  const mb = $('#a-ml'); if (mb) mb.onclick = go('links', () => openMasterLinks(app, back));
+  const mb = $('#a-ml'); if (mb) mb.onclick = go('links', () => openMasterLinks(app, back, 'apps'));   // Ruh home is the one home: the Master Links tile opens its Apps tab
   const qb = $('#a-probs');
   if (qb) { problemCount().then((n) => { const i = qb.querySelector('[data-pn]'); if (qb.isConnected && i && n) { i.textContent = n > 99 ? '99+' : fmtNum(n); i.hidden = false; } });
     qb.onclick = go('problems', () => (setTitle('Problems'), openProblems(app, back))); }

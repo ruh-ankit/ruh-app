@@ -130,7 +130,7 @@ function homeView(d) {
   const tiles = (d.apps || []).filter((a) => a.mine && a.url).slice(0, 6);
   return grid([
     mine.length ? card('ruh', 'home', L('serverApps'), `<div class="dquick">${mine.map(([n, w, ic]) =>
-      `<button class="dq main" data-app="${esc(n)}">${icon(ic, 22)}<span>${esc(L(w))}</span></button>`).join('')}</div>`) : null,
+      `<button class="dq" data-app="${esc(n)}">${icon(ic, 22)}<span>${esc(L(w))}</span></button>`).join('')}</div>`) : null,
     card('wait', 'bell', L('wait'), rows([{ n: openWaiting(d).length, label: L('appr'), go: 'appr:wait', tone: openWaiting(d).length ? 'rose' : '' }])),
     card('mine', 'inbox', L('mine'), rows([{ n: st('Pending'), label: L('Pending'), go: 'appr:mine' }, { n: st('Approved'), label: L('Approved'), go: 'appr:mine' },
       { n: st('Rejected'), label: L('Rejected'), go: 'appr:mine' }])),
@@ -283,7 +283,8 @@ function draw() {
   root.innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     ${ML_CSS}<main class="ml">
       ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab)}${body}</main>`;
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'home' && onHome) { live && live.stop(); S.tab = 'home'; return onHome(); }   // one home: Ruh home
+    S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();
     if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); });
   const hq = root.querySelector('#hq');
   if (hq) hq.oninput = () => { S.hq = hq.value; const tmp = document.createElement('div'); tmp.innerHTML = helpView(S.d); root.querySelector('[data-hlist]').replaceWith(tmp.querySelector('[data-hlist]')); };

@@ -44,7 +44,7 @@ export function mainIndexes(lines) {
   if (!out.length) { const i = lines.findIndex((l) => !String(l.uom || '').trim()); if (i > -1) out.push(i); }
   return out;
 }
-const qtyTxt = (m) => Object.keys(m).map((u) => q3(m[u]) + (u === '-' ? '' : ' ' + esc(u))).join(' &amp; ');
+const qtyTxt = (m) => Object.keys(m).map((u) => q3(m[u]) + (u === '-' ? '' : ' ' + esc(unitText(u)))).join(' &amp; ');
 
 /** the PO as HTML (one .po-doc block). d = PO data from the server, po = PO number */
 export function poDocHtml(d, po) {
@@ -66,8 +66,8 @@ export function poDocHtml(d, po) {
     let n = 0;
     groups.forEach((g) => {
       const gAmt = g.rows.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
-      body += `<tbody class="pd-g"><tr class="pd-gh"><td class="pd-pic" rowspan="${g.rows.length + 1}">${g.rows.map((l) => img(l, 96, 120)).find(Boolean) || '<div class="pd-nopic">No photo</div>'}</td>
-        <td colspan="5"><b class="pd-gt">${esc(g.rows[0].design)} · ${esc(g.rows[0].colour)}</b> ${g.rows.length} item${g.rows.length > 1 ? 's' : ''}</td>
+      body += `<tbody class="pd-g"><tr class="pd-gh"><td class="pd-pic" rowspan="${g.rows.length + 1}">${g.rows.map((l) => img(l, 96, 120)).find(Boolean) || ''}</td>
+        <td colspan="5"><b class="pd-gt">${esc(g.rows[0].design)} · ${esc(fmtName(g.rows[0].colour))}</b> ${g.rows.length} item${g.rows.length > 1 ? 's' : ''}</td>
         <td class="r">${rates && gAmt ? money(gAmt) : ''}</td></tr>`;
       g.rows.forEach((l) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
         body += `<tr><td class="c">${++n}</td><td><b>${esc(fmtName(l.item))}</b></td><td>${esc(l.remark || '')}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>
@@ -90,15 +90,15 @@ export function poDocHtml(d, po) {
         <div style="margin-top:6px;font-weight:bold;">Purchase order</div></td>
       <td style="text-align:right"><div class="pd-no">${esc(po)}</div><div class="pd-s">PO Date: ${dmy(h.date)}</div></td></tr></table>
     <div class="pd-bar"></div>
-    <table class="pd-meta"><tr><td class="k">Supplier</td><td class="v">${esc(h.sup)}${supTxt}</td><td class="k">Expected Delivery</td><td class="v">${dmy(h.exp)}</td></tr>
-      <tr><td class="k">PO No.</td><td class="v">${esc(po)}</td><td class="k">Created By</td><td class="v">${esc(h.by || '')}</td></tr>
-      ${h.orderBy ? `<tr><td class="k">Order By</td><td class="v">${esc(h.orderBy)}</td><td></td><td></td></tr>` : ''}</table>
+    <table class="pd-meta"><tr><td class="k">Supplier</td><td class="v">${esc(fmtName(h.sup))}${supTxt}</td><td class="k">Expected Delivery</td><td class="v">${dmy(h.exp)}</td></tr>
+      <tr><td class="k">PO No.</td><td class="v">${esc(po)}</td><td class="k">Created By</td><td class="v">${esc(fmtName(h.by || ''))}</td></tr>
+      ${h.orderBy ? `<tr><td class="k">Order By</td><td class="v">${esc(fmtName(h.orderBy))}</td><td></td><td></td></tr>` : ''}</table>
     <table class="pd-items">${isLot ? '<thead><tr><th>Photo</th><th class="c">#</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">' + (rates ? 'Rate / Amount' : '') + '</th></tr></thead>'
       : `<tr><th class="c">#</th><th>Image</th><th>Design No</th><th>Colour</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr>`}
       ${body}<tbody>${tot}${rates ? `<tr class="pd-t"><td colspan="${isLot ? 4 : 6}" class="r">Total amount</td><td colspan="${isLot ? 3 : 4}" class="r">${money(amt)}</td></tr>` : ''}</tbody></table>
     ${rates ? `<div class="pd-words"><span>Amount in words:</span> ${esc(amountInWords(amt))}</div>` : ''}
     <div class="pd-terms"><b>Terms &amp; Conditions</b><ol>${PO_TERMS.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>
-    <table class="pd-sign"><tr><td><div class="ln"></div>Prepared by: ${esc(h.by || '')}</td><td><div class="ln"></div>Supplier Acceptance</td>
+    <table class="pd-sign"><tr><td><div class="ln"></div>Prepared by: ${esc(fmtName(h.by || ''))}</td><td><div class="ln"></div>Supplier Acceptance</td>
       <td><div class="ln"></div>Authorised Signatory<br><span style="color:#777">for ${esc(COMPANY.name)}</span></td></tr></table></div>`;
 }
 export const PO_DOC_CSS = `.po-doc{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#222;background:#fff;padding:14px;border-radius:8px;overflow-x:auto}

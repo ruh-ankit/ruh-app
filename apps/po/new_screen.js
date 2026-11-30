@@ -16,6 +16,7 @@ import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.
 import { setPhotos } from './po_doc.js';
 import { orderByList } from './allpos.js';
 import { sure } from '../../shared/ui.js';
+import { PO_MODE, showTest } from '../../shared/config.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 
 const W = {
@@ -222,7 +223,7 @@ function colourHtml(d, di, c, ci) {
     ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><small class="label">${L('qty')}</small><small class="label">${L('uom')}</small><small class="label" style="text-align:right">${L('rate')}</small>
         <input inputmode="decimal" placeholder="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
-        <select data-u="${di}:${ci}:${ii}">${uoms().map((u) => `<option ${it.uom === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>
+        <select data-u="${di}:${ci}:${ii}">${uoms().map((u) => `<option value="${esc(u)}" ${it.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
         <input inputmode="decimal" placeholder="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}"></div>
       <div style="display:flex;gap:6px"><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="flex:1">
         ${c.items.length > 1 ? `<button class="chip" data-xi="${di}:${ci}:${ii}">${L('del')}</button>` : ''}</div></div>`).join('')}
@@ -266,7 +267,7 @@ function lineHtml(l, i) {
     ${box(`sc:${i}`, L('colour'))}${box(`si:${i}`, L('item'))}
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
       <input inputmode="decimal" placeholder="${L('qty')}" data-ln="qty" data-li="${i}" value="${esc(l.qty)}">
-      <select data-lu="${i}">${uoms().map((u) => `<option ${l.uom === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>
+      <select data-lu="${i}">${uoms().map((u) => `<option value="${esc(u)}" ${l.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
       <input inputmode="decimal" placeholder="${L('rate')}" data-ln="rate" data-li="${i}" value="${esc(l.rate)}"></div>
     <div style="display:flex;gap:8px;align-items:center"><input placeholder="${L('remark')}" data-lr="${i}" value="${esc(l.remark)}" style="flex:1">
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" data-lm="${i}" ${l.main ? 'checked' : ''} style="width:24px;height:24px"> ${L('main')}</label></div>
@@ -494,7 +495,7 @@ export function openNewPO(el, d, goBack, saved, copy) {
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }
   setPhotos(PH);
-  rpc('ruh_po_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; setPhotos(PH); try { localStorage.setItem(LSP, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
+  rpc('ruh_po_photos', { p_test: showTest(PO_MODE) }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; setPhotos(PH); try { localStorage.setItem(LSP, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
   draw();
   // the design list with photos: saved copy shows at once, fresh copy quietly after
   rpc('ruh_po_designs').then((x) => { if (Array.isArray(x)) { DES = x; try { localStorage.setItem(LSK, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});

@@ -72,17 +72,20 @@ function sheet() {
 export function installProblemButton(signedIn, home) {
   let b = document.getElementById('rp-btn');
   if (!b) { b = document.createElement('button'); b.id = 'rp-btn'; b.className = 'rp-btn noprint'; b.onclick = sheet; }
-  // never over content (Ankit 02:56 / 02:58): in the red TEST bar when there is one, else a small flag in the screen's own header;
-  // only a screen with no header at all keeps the small floating button
-  const hdr = !home && (document.querySelector('#app header.top .rh-right') || document.querySelector('#app header.top'));
+  // lead 03:40: "Report a problem" lives in the avatar menu of the shared header (data-report). The ⚑ button stays only in the red TEST
+  // bar; a screen with a header but no menu gets a small flag in its header; a screen with no header keeps the small floating button.
+  const menuItem = !home && document.querySelector('#app header.top [data-report]');
+  const hdr = !home && !menuItem && (document.querySelector('#app header.top .rh-right') || document.querySelector('#app header.top'));
   const want = home || hdr || document.body;
-  if (b.parentElement !== want) { const me = hdr && hdr.querySelector(':scope > .rmenu, :scope > .hm-me'); if (me) want.insertBefore(b, me); else want.appendChild(b); }
-  b.classList.toggle('rp-float', !home && !hdr); b.classList.toggle('rp-hdr', !!hdr);
-  const mode = hdr ? 'h' + lang() : 'b' + lang();
+  if (b.parentElement !== want) { const me = hdr && hdr.querySelector(':scope > .rmenu'); if (me) want.insertBefore(b, me); else want.appendChild(b); }
+  b.classList.toggle('rp-float', !home && !hdr && !menuItem); b.classList.toggle('rp-hdr', !!hdr);
+  const mode = (hdr ? 'h' : 'b') + lang();
   if (b.dataset.mode !== mode) { b.dataset.mode = mode; b.innerHTML = hdr ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>' : '⚑ ' + esc(L('btn'));
     b.setAttribute('aria-label', L('title')); b.title = L('title'); }
-  const hid = !signedIn(); if (b.hidden !== hid) b.hidden = hid;
+  const hide = !signedIn() || !!menuItem; if (b.hidden !== hide) b.hidden = hide;
 }
+// the avatar menu item (shared header) opens the same Report a problem box
+try { document.addEventListener('click', (e) => { const m = e.target.closest && e.target.closest('[data-report]'); if (m) { e.preventDefault(); sheet(); } }); } catch { }
 
 // ---------- Super Admin: Problems list ----------
 export async function problemCount() { try { const r = await rpc('ruh_problems', { p_all: false }); return r ? r.open : 0; } catch { return 0; } }

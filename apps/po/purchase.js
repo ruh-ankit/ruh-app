@@ -69,7 +69,7 @@ function pendHtml(d, today, q) {
     + (sup ? `<div class="chips" style="align-items:center;margin-top:8px"><span class="label">${L('redAfter')}</span><input id="byred" class="num" inputmode="numeric" value="${red}" style="width:72px">
       <span class="label">${L('days')}</span><button class="chip" id="byreds">${L('save')}</button></div>` : ''));
   const cards = gs.map((g) => ({ ...g, lines: g.lines.filter(keep), back: B.only ? [] : g.back })).filter((g) => g.lines.length || g.back.length).map((g) => { const reds = g.lines.filter((l) => l.red).length;
-    return card('b-v-' + g.k, 'truck', g.v || 'PO ' + g.po, (reds ? `<span class="chip" style="pointer-events:none;color:var(--red);justify-self:start;align-self:start">${reds} · ${red}+ ${L('days')}</span>` : '')
+    return card('b-v-' + g.k, 'truck', fmtName(g.v || '') || 'PO ' + g.po, (reds ? `<span class="st red" style="justify-self:start">${reds} · ${red}+ ${L('days')}</span>` : '')
       + g.lines.map((l) => `<div class="line" data-line="${esc(l.id)}"><span style="min-width:0"><b>${esc(l.po)}</b> · ${fmtDay(l.date)} · ${esc(l.design)}<br><small class="muted">${esc(fmtName(l.item))} · ${esc(fmtName(l.colour))}</small></span>
         <span class="num" style="white-space:nowrap;text-align:right"><b class="${l.red ? 'red' : ''}">${qty(l.pend, l.uom)}</b><br><small class="${l.late ? 'red' : 'muted'}">${l.days} ${L('days')}${l.late ? ' · ' + L('late') : ''}</small></span></div>`).join('')
       + g.back.map((r) => `<div class="line"><span><small class="amber">${L('back')}</small> · <b>${esc(r.po)}</b> · ${fmtDay(r.date)}<br><small class="muted">${esc(fmtName(r.item))} · ${esc(fmtName(r.colour))} · ${esc((L('reasons') || {})[r.reason] || r.reason)}</small></span>

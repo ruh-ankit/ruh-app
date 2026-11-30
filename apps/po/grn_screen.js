@@ -98,7 +98,7 @@ function draw() {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
       ${lines.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
         return `<section class="dcard" style="display:grid;gap:10px">
-          <div style="display:flex;gap:12px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:64px;height:80px">` : '<span class="thumb" style="display:inline-block;width:64px;height:80px"></span>'}
+          <div style="display:flex;gap:12px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:64px;height:80px">` : ''}
             <span style="flex:1;min-width:0;display:grid;gap:2px"><b>${esc(l.design)} · ${esc(fmtName(l.colour))}</b><span>${esc(fmtName(l.item))}</span>
               ${l.remark ? `<small><span class="label">${L('remark')}</span> ${esc(l.remark)}</small>` : ''}
               <small class="muted">${L('ordered')} ${n2(l.qty)} · ${L('already')} ${n2(l.rec || 0)} · <b style="color:var(--ink)">${L('waiting')} ${n2(l.pend)} ${esc(unitText(l.uom))}</b></small></span>

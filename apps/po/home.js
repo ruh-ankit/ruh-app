@@ -173,7 +173,7 @@ export function dashHtml(d, lg, today) {
 // ---------- drawing ----------
 const W = {
   en: { hello: 'Good day', create: 'Create new PO', createS: 'Order from a supplier', recv: 'Receive goods', waiting: 'items waiting', overT: 'Overdue', overS: 'lines late',
-    flagT: 'Red flags', flagS: 'items need attention', summary: 'Summary', sup: 'Supplier', allSup: 'All suppliers', from: 'From date', to: 'To date', clear: 'Clear', reload: 'Reload latest data',
+    flagT: 'Red flags', flagS: 'items need attention', summary: 'Summary', sup: 'Supplier', allSup: 'All suppliers', from: 'From date', to: 'To date', clear: 'Clear', reload: 'Reload latest data', filter: 'Filter',
     tPo: 'Total POs', tVal: 'PO Value', tLot: 'Lot Qty', tFul: 'Fulfilment', tRec: 'Lot Received', tPen: 'Lot Pending', tOpen: 'Open POs', tOver: 'Overdue Lines',
     open: 'open', archived: 'archived', lines: 'lines', suppliers: 'suppliers', openVal: 'Open POs', recVal: 'Received value', allLines: 'All lines', onHold: 'on hold',
     fulS: 'Lot received ÷ (lot − cancelled)', fulNo: 'No lot yet', pending: 'pending', partial: 'partial', review: 'under review', pastExp: 'past expected delivery',
@@ -185,7 +185,7 @@ const W = {
     noRates: 'Rates are hidden for you', ty: { Full: 'Full', Partial: 'Partial', Cancel: 'Cancel', 'Part Cancel': 'Part Cancel', 'Short Close': '⚑ Short closed', 'Force Close': '⚑ Closed – dispute', 'Force Close (Reopened)': 'Reopened', 'Received with Issue': 'Issue' },
     ap: { Pending: 'Under Review', Accepted: 'Accepted', Returned: 'Returned', Cancelled: 'Cancelled' }, excess: 'Excess' },
   hi: { hello: 'नमस्ते', create: 'नया PO बनाएँ', createS: 'सप्लायर को ऑर्डर', recv: 'माल आया', waiting: 'आइटम बाकी', overT: 'देर वाले', overS: 'लाइन देर से',
-    flagT: 'गड़बड़ (⚑)', flagS: 'आइटम देखने हैं', summary: 'सारांश', sup: 'सप्लायर', allSup: 'सभी सप्लायर', from: 'इस तारीख से', to: 'इस तारीख तक', clear: 'साफ़ करें', reload: 'नया डेटा लाएँ',
+    flagT: 'गड़बड़ (⚑)', flagS: 'आइटम देखने हैं', summary: 'सारांश', sup: 'सप्लायर', allSup: 'सभी सप्लायर', from: 'इस तारीख से', to: 'इस तारीख तक', clear: 'साफ़ करें', reload: 'नया डेटा लाएँ', filter: 'फ़िल्टर',
     tPo: 'कुल PO', tVal: 'PO रकम', tLot: 'लॉट', tFul: 'पूरा हुआ', tRec: 'लॉट आया', tPen: 'लॉट बाकी', tOpen: 'खुले PO', tOver: 'देर वाली लाइन',
     open: 'खुले', archived: 'पुराने', lines: 'लाइन', suppliers: 'सप्लायर', openVal: 'खुले PO', recVal: 'आए माल की रकम', allLines: 'सभी लाइन', onHold: 'रोका',
     fulS: 'लॉट आया ÷ (लॉट − कैंसल)', fulNo: 'अभी कोई लॉट नहीं', pending: 'बाकी', partial: 'कुछ आया', review: 'रोका', pastExp: 'आने की तारीख निकल गई',
@@ -197,7 +197,7 @@ const W = {
     noRates: 'रेट आपके लिए छिपे हैं', ty: { Full: 'पूरा', Partial: 'कुछ', Cancel: 'कैंसल', 'Part Cancel': 'कुछ कैंसल', 'Short Close': '⚑ कम आकर बंद', 'Force Close': '⚑ विवाद से बंद', 'Force Close (Reopened)': 'फिर खुला', 'Received with Issue': 'गड़बड़' },
     ap: { Pending: 'रोका', Accepted: 'ले लिया', Returned: 'वापस', Cancelled: 'कैंसल' }, excess: 'ज़्यादा' },
   bn: { hello: 'নমস্কার', create: 'নতুন PO বানান', createS: 'সাপ্লায়ারকে অর্ডার', recv: 'মাল এসেছে', waiting: 'আইটেম বাকি', overT: 'দেরি', overS: 'লাইন দেরিতে',
-    flagT: 'গোলমাল (⚑)', flagS: 'আইটেম দেখতে হবে', summary: 'সারাংশ', sup: 'সাপ্লায়ার', allSup: 'সব সাপ্লায়ার', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', clear: 'মুছুন', reload: 'নতুন ডেটা আনুন',
+    flagT: 'গোলমাল (⚑)', flagS: 'আইটেম দেখতে হবে', summary: 'সারাংশ', sup: 'সাপ্লায়ার', allSup: 'সব সাপ্লায়ার', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', clear: 'মুছুন', reload: 'নতুন ডেটা আনুন', filter: 'ফিল্টার',
     tPo: 'মোট PO', tVal: 'PO টাকা', tLot: 'লট', tFul: 'পূর্ণ হয়েছে', tRec: 'লট এসেছে', tPen: 'লট বাকি', tOpen: 'খোলা PO', tOver: 'দেরির লাইন',
     open: 'খোলা', archived: 'পুরনো', lines: 'লাইন', suppliers: 'সাপ্লায়ার', openVal: 'খোলা PO', recVal: 'আসা মালের টাকা', allLines: 'সব লাইন', onHold: 'আটকে',
     fulS: 'লট এসেছে ÷ (লট − বাতিল)', fulNo: 'এখনও লট নেই', pending: 'বাকি', partial: 'কিছু এসেছে', review: 'আটকে', pastExp: 'আসার তারিখ পেরিয়ে গেছে',
@@ -235,7 +235,10 @@ export const HOME_CSS = `.ovq{display:grid;grid-template-columns:repeat(3,1fr);g
 .ovh .tr{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#f3eee6}.ovlg{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;margin-bottom:4px}.ovlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
 .ovg>.card,.ovk>.card{min-width:0}.ovt{width:100%;border-collapse:collapse;font-size:12.5px}.ovt th{text-align:left;color:var(--gold);font-weight:600;font-size:11px;padding:4px}.ovt td{padding:5px 4px;border-top:1px solid var(--sand);vertical-align:top}
 .ovt .num{text-align:right;white-space:nowrap}.ovw{overflow-x:auto}.ovbad{color:var(--red);font-weight:700}.ovtag{display:inline-block;border-radius:8px;padding:0 6px;font-size:11px;background:#f3eee6}
-@media (max-width:760px){.ovk{grid-template-columns:1fr 1fr}.ovg{grid-template-columns:1fr}.ovf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovf label:first-child{grid-column:1/-1}.ovq b{font-size:13.5px}}`;
+details.ovfw>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-top:4px}details.ovfw>summary::-webkit-details-marker{display:none}details.ovfw[open]>summary{margin-bottom:8px}
+#hkpi{cursor:pointer}#hkpi:not(.show) .s{display:none}.ovsm{display:none}.ovli{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line,#EDE6DD)}.ovli:first-child{border-top:0}
+.ovli>span{display:grid;gap:2px;min-width:0}.ovli small{font-size:12px;color:var(--mute)}.ovli .num{text-align:right;white-space:nowrap;display:grid;gap:4px;justify-items:end}
+@media (max-width:760px){.ovpc{display:none}.ovsm{display:block}.ovk{grid-template-columns:1fr 1fr}.ovg{grid-template-columns:1fr}.ovf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovf label:first-child{grid-column:1/-1}.ovq b{font-size:13.5px}}`;
 
 /** the Home screen. o = overview(); words lw; stName(status) translates; d for ticks; f = filter; lg = language */
 export function homeHtml(o, d, f, lg, stName, name) {
@@ -249,13 +252,13 @@ export function homeHtml(o, d, f, lg, stName, name) {
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:18px">${esc(name || '')}</b></div></div>
   ${dashHtml(d, lg, f.today)}
-  <div class="label" style="margin-top:4px">${esc(t('summary'))}</div>
+  <details class="ovfw"${(f.sup || f.from || f.to) ? ' open' : ''}><summary><span class="label">${esc(t('summary'))}</span><span class="chip${(f.sup || f.from || f.to) ? ' on' : ''}">${esc(t('filter'))}${(f.sup || f.from || f.to) ? ' · ' + [f.sup, f.from, f.to].filter(Boolean).length : ''}</span></summary>
   <div class="card ovf">
     ${vendors ? `<label>${esc(t('sup'))}<select data-hf="sup"><option value="">${esc(t('allSup'))}</option>${o.sups.map((s) => `<option value="${esc(s.name)}"${f.sup === s.name ? ' selected' : ''}>${esc(fmtName(s.name))} (${s.n})</option>`).join('')}</select></label>` : '<span></span>'}
     <label>${esc(t('from'))}<input type="date" data-hf="from" value="${esc(f.from || '')}"></label>
     <label>${esc(t('to'))}<input type="date" data-hf="to" value="${esc(f.to || '')}"></label>
     <div style="display:flex;gap:6px"><button id="hclr">${esc(t('clear'))}</button><button id="hrl" title="${esc(t('reload'))}" aria-label="${esc(t('reload'))}">↻</button></div>
-  </div>
+  </div></details>
   <div class="ovk" id="hkpi">
     ${kpi('tPo', fmtN(o.pos), o.withArc ? `${fmtN(o.posOpen)} ${esc(t('open'))} · ${fmtN(o.posArc)} ${esc(t('archived'))}` : `${fmtN(o.lines)} ${esc(t('lines'))} · ${o.supCount} ${esc(t('suppliers'))}`)}
     ${kpi('tVal', rates ? fmtL(o.value) : '—', rates ? (o.withArc ? `${esc(t('openVal'))} ${fmtL(o.valOpen)}` : `${esc(t('recVal'))} ${fmtL(o.recVal)}`) : esc(t('noRates')))}
@@ -280,14 +283,18 @@ export function homeHtml(o, d, f, lg, stName, name) {
         <b>${fmtN(x.o)}${x.u && x.u !== 'mixed' ? ' <span class="ovu">' + esc(x.u) + '</span>' : ''}</b></div>`).join('') : `<p>${esc(t('noData'))}</p>`}</div>` : ''}
     <div class="card" id="hit"><h3>${esc(t('itT'))}</h3><div class="cs">${esc(t('itS'))}</div>
       ${o.items.length ? o.items.map((x) => `<div class="ovh"><span class="lb">${esc(x.n)}</span><span class="tr" style="width:${x.w * 100}%"><i style="flex:1;background:${C.pend}"></i></span><b>${fmtN(x.v)}${x.u ? ' <span class="ovu">' + esc(x.u) + '</span>' : ''}</b></div>`).join('') : `<p>${esc(t('nothingPend'))}</p>`}</div>
-    <div class="card" id="hov" style="grid-column:1/-1"><h3>${esc(t('ovT'))}</h3><div class="cs">${esc(t('ovS'))}</div><div class="ovw"><table class="ovt">
+    <div class="card" id="hov" style="grid-column:1/-1"><h3>${esc(t('ovT'))}</h3><div class="cs">${esc(t('ovS'))}</div><div class="ovw ovpc"><table class="ovt">
       <tr><th>${esc(t('hPo'))}</th>${vendors ? `<th>${esc(t('hSup'))}</th>` : ''}<th>${esc(t('hDes'))}</th><th>${esc(t('hCol'))}</th><th class="num">${esc(t('hPen'))}</th><th>${esc(t('hExp'))}</th><th class="num">${esc(t('hLate'))}</th><th></th></tr>
       ${o.overdue.length ? o.overdue.map((x) => `<tr><td><b>${esc(x.po)}</b></td>${vendors ? `<td>${esc(fmtName(x.sup))}</td>` : ''}<td>${esc(x.design)}</td><td>${esc(fmtName(x.colour))}</td><td class="num">${fmtQty(x.pend, x.uom)}</td>
-        <td>${dmy(x.exp)}</td><td class="num ovbad">${x.late}${esc(t('d'))}</td><td>${d.level !== 'Viewer' ? `<button class="btn-main" data-hrcv="${esc(x.po)}" style="height:30px;padding:0 10px">${esc(t('rcvBtn'))}</button>` : ''}</td></tr>`).join('')
-        : `<tr><td colspan="8">${esc(t('noOver'))}</td></tr>`}</table></div></div>
-    <div class="card" id="hac" style="grid-column:1/-1"><h3>${esc(t('acT'))}</h3><div class="cs">${esc(t('acS'))}</div><div class="ovw"><table class="ovt">
+        <td>${dmy(x.exp)}</td><td class="num ovbad">${x.late}${esc(t('d'))}</td><td>${d.level !== 'Viewer' ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</td></tr>`).join('')
+        : `<tr><td colspan="8">${esc(t('noOver'))}</td></tr>`}</table></div>
+      <div class="ovsm">${o.overdue.length ? o.overdue.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}<small>${vendors ? esc(fmtName(x.sup)) + ' · ' : ''}${dmy(x.exp)}</small></span>
+        <span class="num"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${d.level !== 'Viewer' ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('') : `<p class="muted">${esc(t('noOver'))}</p>`}</div></div>
+    <div class="card" id="hac" style="grid-column:1/-1"><h3>${esc(t('acT'))}</h3><div class="cs">${esc(t('acS'))}</div><div class="ovw ovpc"><table class="ovt">
       <tr><th>${esc(t('hDate'))}</th><th>${esc(t('hPo'))}</th><th>${esc(t('hDes'))}</th><th>${esc(t('hType'))}</th><th class="num">${esc(t('hQty'))}</th><th>${esc(t('hBy'))}</th></tr>
       ${o.recent.length ? o.recent.map((x) => `<tr><td>${dmy(x.date)}</td><td><b>${esc(x.po)}</b>${x.grn ? `<br><small>${esc(x.grn)}</small>` : ''}</td><td>${esc(x.design)}</td><td>${tyName(x)}</td>
-        <td class="num">${fmtQty(x.qty, x.uom)}</td><td>${esc(fmtName(x.by))}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div></div>
+        <td class="num">${fmtQty(x.qty, x.uom)}</td><td>${esc(fmtName(x.by))}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div>
+      <div class="ovsm">${o.recent.length ? o.recent.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)}<small>${dmy(x.date)} · ${esc(fmtName(x.by))}</small></span>
+        <span class="num"><b>${fmtQty(x.qty, x.uom)}</b><small>${tyName(x)}</small></span></div>`).join('') : `<p class="muted">${esc(t('noAct'))}</p>`}</div></div>
   </div></div><style>${HOME_CSS}</style>`;
 }

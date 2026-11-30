@@ -8,6 +8,7 @@ import { esc } from './core.js';
 import { fmtNum, unitText, fmtName } from './format.js';
 import { lang, setLang } from './words.js';
 import { icon } from './dash.js';
+import { RUN_MODE, isLive } from './config.js';
 
 /** { PCS: 360, MTR: 32872 } → big "360 pcs" + small "+ 32,872 mtr" (pcs first, then the biggest); a plain number stays one number */
 export function qtyBlock(q) {
@@ -58,20 +59,21 @@ export function wireMenus(root, redraw) {
       document.querySelectorAll('details.rmenu[open]').forEach((x) => { x.open = false; }); openKey = ''; });
   }
 }
-const W = { en: { live: 'Live', off: 'Offline', apps: 'All apps', bell: 'Waiting for you', how: 'How to do this' }, hi: { live: 'लाइव', off: 'ऑफ़लाइन', apps: 'सभी ऐप', bell: 'आपके लिए बाकी', how: 'कैसे करें' },
-  bn: { live: 'লাইভ', off: 'অফলাইন', apps: 'সব অ্যাপ', bell: 'আপনার জন্য বাকি', how: 'কীভাবে করবেন' } };
+const W = { en: { live: 'Live', off: 'Offline', practice: 'Practice', report: 'Report a problem', apps: 'All apps', bell: 'Waiting for you', how: 'How to do this' }, hi: { live: 'लाइव', off: 'ऑफ़लाइन', practice: 'अभ्यास', report: 'समस्या बताएँ', apps: 'सभी ऐप', bell: 'आपके लिए बाकी', how: 'कैसे करें' },
+  bn: { live: 'লাইভ', off: 'অফলাইন', practice: 'অনুশীলন', report: 'সমস্যা জানান', apps: 'সব অ্যাপ', bell: 'আপনার জন্য বাকি', how: 'কীভাবে করবেন' } };
 const w = (k) => (W[lang()] || W.en)[k];
-/** header for every app: logo + app name, then Live dot + bell (n waiting, opens bellAttr) + name menu (All apps, languages).
- *  No "Home" link: Home is in the sidebar / bottom bar. homeId keeps the app's own id for "All apps". */
-// L1 (Ankit 02:36): the Ruh logo goes Home, and a small apps-grid button next to the bell opens Home (= the app switcher with every
-// app the person has, Master Links included). Both press the app's own "All apps" item, so each app closes itself the usual way.
-export const topBar = (o) => `<header class="top"><button class="rh-home" data-gohome="${esc(o.homeId || 'oh')}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"></button><span class="ttl rh-ttl" data-gohome="${esc(o.homeId || 'oh')}">${esc(o.title)}</span>
-  <span class="rh-right"><span class="rh-live"><i class="dot${o.live === false ? ' off' : ''}"></i>${w(o.live === false ? 'off' : 'live')}</span>
-  <button class="rh-grid" data-gohome="${esc(o.homeId || 'oh')}" title="${w('apps')}" aria-label="${w('apps')}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
-  ${o.bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
-  ${menu('rh-me', [{ html: `<span><b>${esc(o.me || '')}</b></span>` }, { label: w('apps'), attr: `id="${esc(o.homeId || 'oh')}"` },
+/** ONE header for every app and Home (lead 03:40): logo + app name (both go Home) | bell | avatar menu.
+ *  Menu: name, All apps (homeId — the app's own way back), Report a problem, o.more items, languages. A small "Practice" chip under
+ *  the name only while the app is in practice; "Offline" the same way when there is no connection. No "?" and no Live pill. */
+export const topBar = (o) => { const hid = esc(o.homeId || 'oh'), practice = o.practice ?? (RUN_MODE === 'test' && !isLive());
+  const ini = String(o.me || 'R').trim().split(/\s+/).map((x) => x[0] || '').slice(0, 2).join('').toUpperCase();
+  return `<header class="top rh-top"><button class="rh-home" data-gohome="${hid}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh"></button>
+  <span class="rh-name" data-gohome="${hid}"><span class="ttl rh-ttl">${esc(o.title)}</span>${o.live === false ? `<small class="rh-chip off">${w('off')}</small>` : practice ? `<small class="rh-chip">${w('practice')}</small>` : ''}</span>
+  <span class="rh-right">${o.bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
+  ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(o.me || '')}</b>${o.level ? `<small>${esc(o.level)}</small>` : ''}</span>` }, { label: w('apps'), attr: `id="${hid}"` },
+    ...(o.more || []), { label: w('report'), attr: 'data-report' },
     { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],
-    `<span class="rh-me" style="display:grid;place-items:center">${esc((o.me || 'R').trim().slice(0, 1).toUpperCase())}</span>`)}</span></header>`;
+    `<span class="rh-me" style="display:grid;place-items:center">${esc(ini || 'R')}</span>`)}</span></header>`; };
 
 /** names in normal case in every pick list (rule 1): an <option> with its own value shows "Test Karigar" for "TEST KARIGAR" and
  *  "mtr" for "MTR"; the value that is saved never changes. Installed once for the whole app (main.js). */
