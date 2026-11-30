@@ -49,7 +49,10 @@ const trackUrl = (c, p) => (c && c.t ? c.t.replace('{n}', encodeURIComponent(p.n
 
 export function openParcels(root, goHome, me) {
   const S = { d: LS.json('ruh.parcels'), dir: 'Send', st: 'way', q: '', f: null };
-  const D = () => S.d || { me: {}, parcels: [], couriers: [], parties: [], pos: [] };
+  // the server may send POs as a list or grouped by party ({party: [po, …]}): always use one flat list (crash fix, T3 23:54)
+  const flat = (x) => (Array.isArray(x) ? x : x && typeof x === 'object' ? [...new Set(Object.values(x).flat().map((v) => (v && typeof v === 'object' ? v.po || v.no || v.id || '' : v)).filter(Boolean))] : []);
+  const D = () => { const d = S.d || { me: {}, parcels: [], couriers: [], parties: [], pos: [] };
+    return { ...d, me: d.me || {}, parcels: Array.isArray(d.parcels) ? d.parcels : [], couriers: Array.isArray(d.couriers) ? d.couriers : [], parties: Array.isArray(d.parties) ? d.parties : [], pos: flat(d.pos) }; };
   const late = (p) => p.status === 'On the way' && p.exp && p.exp < D().today;
   const listHtml = () => {
     const k = S.q.trim().toLowerCase();

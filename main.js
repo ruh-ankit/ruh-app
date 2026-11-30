@@ -24,7 +24,7 @@ import { setTitle } from './shared/title.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
-import { RUN_MODE, viewReal } from './shared/config.js';
+import { RUN_MODE, viewReal, liveMap } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -36,18 +36,27 @@ function LS_get(k) { try { return localStorage.getItem(k); } catch { return null
 // Super Admin can switch between "Real + test" and "Real only". Plus the ⚑ Report problem button on every screen.
 const isSuper = () => { try { const m = JSON.parse(LS_get('ruh.me') || 'null'); return !!m && (m.level === 'Super Admin' || Object.values(m.apps || {}).includes('Super Admin')); } catch { return false; } };
 const VW = { en: ['Real + test', 'Real only'], hi: ['असली + टेस्ट', 'सिर्फ़ असली'], bn: ['আসল + টেস্ট', 'শুধু আসল'] };
+// which app the screen shows (by its #route) -> its Master Links name; the TEST bar hides in an app that is LIVE
+const ROUTE_APP = { po: 'Purchase Order', production: 'Production', 'production-new': 'Production', pricelist: 'Price List', photos: 'Photo Upload',
+  accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels', sales: 'Sales', customer: 'Customer App', vendor: 'Vendor App', ba: 'Business Analysis',
+  health: 'Health Check', links: 'Master Links' };
+const inPractice = () => { const lv = liveMap(); const a = ROUTE_APP[(location.hash || '').replace(/^#/, '').split(/[/?]/)[0]];
+  return a ? !lv[a] : !Object.keys(lv).length || Object.values(lv).some((x) => !x); };
 function shell() {
   let bar = document.getElementById('rh-testbar');
-  if (RUN_MODE === 'test' && signedIn()) {
-    if (!bar) { bar = document.createElement('div'); bar.id = 'rh-testbar'; bar.className = 'testband rh-testbar noprint'; document.body.insertBefore(bar, app); }
+  if (RUN_MODE === 'test' && signedIn() && inPractice()) {
+    if (!bar) { bar = document.createElement('div'); bar.id = 'rh-testbar'; bar.className = 'testband rh-testbar noprint'; document.body.insertBefore(bar, app);
+      // app headers stick just under the sticky TEST bar
+      try { new ResizeObserver(() => document.documentElement.style.setProperty('--tbh', bar.offsetHeight + 'px')).observe(bar); } catch { /* old phone: header may slide under */ } }
     const v = VW[lang()] || VW.en;
     const html = esc(t('test')) + (isSuper() ? ` <select id="rh-view" aria-label="View"><option value="mix">${esc(v[0])}</option><option value="real" ${viewReal() ? 'selected' : ''}>${esc(v[1])}</option></select>` : '');
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = `<span>${html}</span>`;
       const sel = bar.querySelector('#rh-view'); if (sel) sel.onchange = () => { LS.set('ruh.view', sel.value); location.reload(); }; }
-  } else if (bar) bar.remove();
+  } else if (bar) { bar.remove(); document.documentElement.style.removeProperty('--tbh'); }
   installProblemButton(signedIn, document.getElementById('rh-testbar'));
 }
 new MutationObserver(() => shell()).observe(app, { childList: true });
+addEventListener('hashchange', () => shell());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 setLang(LS.get('ruh.lang') || 'en');
@@ -132,13 +141,13 @@ function showPin(person, msg = '') {
 function drawHome(me) {
   setTitle();
   app.innerHTML = `<header class="top">${logo(30)}<span class="ttl">${esc(me.name || '')}</span>
-      <span class="label">${esc(me.level || '')}</span><button id="out">${t('signOut')}</button></header>
+      <span class="label">${esc(({ hi: { Staff: 'स्टाफ', Employee: 'कर्मचारी', Manager: 'मैनेजर', Admin: 'एडमिन', 'Super Admin': 'सुपर एडमिन', Viewer: 'देखने वाला', 'Dept Head': 'विभाग प्रमुख' }, bn: { Staff: 'স্টাফ', Employee: 'কর্মী', Manager: 'ম্যানেজার', Admin: 'অ্যাডমিন', 'Super Admin': 'সুপার অ্যাডমিন', Viewer: 'দর্শক', 'Dept Head': 'বিভাগ প্রধান' } }[lang()] || {})[me.level] || me.level || '')}</span><button id="out">${t('signOut')}</button></header>
     <main class="card" data-home style="margin:16px"><h2>${t('hello')}, ${esc(me.name || '')}</h2>
       <button id="a-ml" class="big" style="width:100%;margin-bottom:10px">${{ hi: 'रूह होम · लिंक', bn: 'রুহ হোম · লিংক' }[lang()] || 'Ruh home · Links'}</button>
       ${me.apps && me.apps.Production ? `<button id="a-prod" class="btn-main big" style="width:100%">${t('app_production')}</button>` : ''}
       ${me.apps && me.apps['Purchase Order'] ? `<button id="a-po" class="btn-main big" style="width:100%;margin-top:10px">${t('app_po')}</button>` : ''}
       ${me.apps && me.apps['Price List'] ? `<button id="a-pl" class="btn-main big" style="width:100%;margin-top:10px">${t('app_pl')}</button>` : ''}
-      ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" class="big" style="width:100%;margin-top:10px">${t('app_production')} · NEW (being built)</button>` : ''}
+      ${me.apps && me.apps.Production === 'Super Admin' ? `<button id="a-prodnew" class="big" style="width:100%;margin-top:10px">${t('app_production')} · ${{ hi: 'नया (बन रहा है)', bn: 'নতুন (তৈরি হচ্ছে)' }[lang()] || 'NEW (being built)'}</button>` : ''}
       ${me.apps && me.apps.Tasks ? `<button id="a-tasks" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Tasks', hi: 'काम', bn: 'কাজ' }[lang()] || 'Tasks'}</button>` : ''}
       ${me.apps && me.apps.Accounts ? `<button id="a-acc" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Accounts', hi: 'अकाउंट्स', bn: 'অ্যাকাউন্টস' }[lang()] || 'Accounts'}</button>` : ''}
       ${me.apps && me.apps.Parcels ? `<button id="a-parcels" class="btn-main big" style="width:100%;margin-top:10px">${{ en: 'Parcels', hi: 'पार्सल', bn: 'পার্সেল' }[lang()] || 'Parcels'}</button>` : ''}
@@ -194,6 +203,9 @@ async function home() {
   try {
     const me = await rpc('ruh_me');
     if (!me) { signOut(); return showSignIn(t('e_nouser')); }
+    // go-live switches: an app that changed PRACTICE <-> LIVE reloads once so every screen uses the new mode
+    rpc('ruh_app_live').then((lv) => { if (!lv || typeof lv !== 'object') return; const was = LS.get('ruh.live') || '{}', now = JSON.stringify(lv);
+      LS.set('ruh.live', now); if (was !== now && was !== '{}') location.reload(); shell(); }).catch(() => {});
     if (me.language && !LS.get('ruh.lang')) setLang({ Hindi: 'hi', Bengali: 'bn' }[me.language] || 'en');
     const same = saved && JSON.stringify(saved) === JSON.stringify(me);
     LS.set('ruh.me', JSON.stringify(me));

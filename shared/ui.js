@@ -19,17 +19,17 @@ export function go(app, tab, item, replace) {
 /**
  * Draws the frame of an app and returns {view, setLive, draw}.
  * opts: {root, app:'production', title, me, tabs:[{id, label, show?}], tab, onTab(id), onHome(), onSignOut(), test}
- * Phones: at most 4 tabs in the bar, the rest under More ▾. Same tabs on phone and computer (no duplicates).
+ * Phones: at most 4 tabs in the bar (3 under 400 px), the rest under More ▾ (it shows the open tab's name). Same tabs on phone and computer (no duplicates).
  */
 export function shell(o) {
   const tabs = o.tabs.filter((x) => x.show !== false);
-  const fit = phone() ? 4 : 7;
+  const fit = (typeof innerWidth === 'number' && innerWidth < 400) ? 3 : phone() ? 4 : 7;   // 360 px phones: 2 tabs + More (H18)
   const main = tabs.length > fit ? tabs.slice(0, fit - 1) : tabs, extra = tabs.length > fit ? tabs.slice(fit - 1) : [];
   const ini = (o.me && o.me.name ? o.me.name : '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   o.root.innerHTML = `<header class="rh">
       <button class="rh-logo" data-home aria-label="${esc(t('home'))}"><img src="${LOGO}" alt="Ruh"><span>${esc(o.title)}</span></button>
       <nav class="rh-tabs">${main.map((x) => `<button class="rh-tab${x.id === o.tab ? ' on' : ''}" data-tab="${x.id}">${esc(x.label)}</button>`).join('')}
-        ${extra.length ? `<button class="rh-tab${extra.some((x) => x.id === o.tab) ? ' on' : ''}" data-more>${esc(t('more'))} ▾</button>` : ''}</nav>
+        ${extra.length ? `<button class="rh-tab${extra.some((x) => x.id === o.tab) ? ' on' : ''}" data-more>${esc((extra.find((x) => x.id === o.tab) || {}).label || t('more'))} ▾</button>` : ''}</nav>
       <span class="rh-when"><b>${esc(dayMonth(todayIST()))}</b><small><i class="dot" data-live></i> <span data-livet>${esc(t('live'))}</span></small></span>
       <button class="rh-me" data-me aria-label="${esc(o.me ? o.me.name : '')}">${esc(ini)}</button>
     </header>
