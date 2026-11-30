@@ -20,7 +20,7 @@ const qty = (n, u) => `${fmtNum(n)} ${esc(unitText(u))}`;
 function lines(P, showRecv) {
   return `<table class="tbl ag-led"><thead><tr><th>${esc(L('design'))}</th><th>${esc(L('item'))}</th><th class="n">${esc(L('qty'))}</th><th class="n">${esc(L('rate'))}</th>
     <th class="n">${esc(showRecv ? L('recv') : L('left'))}</th></tr></thead><tbody>${P.lines.map((l) => `<tr><td><b>${esc(l.d || '')}</b> <small class="muted">${esc(l.colour || '')}</small></td>
-    <td>${esc(l.item || '')}</td><td class="n">${qty(l.qty, l.uom)}</td><td class="n">${fmtMoney(l.rate)}</td><td class="n">${showRecv ? (l.rec ? fmtNum(l.rec) : '–') : `<b>${l.left ? fmtNum(l.left) : '–'}</b>`}</td></tr>
+    <td>${esc(l.item || '')}</td><td class="n">${qty(l.qty, l.uom)}</td><td class="n">${l.rate ? fmtMoney(l.rate) : '–'}</td><td class="n">${showRecv ? (l.rec ? fmtNum(l.rec) : '–') : `<b>${l.left ? fmtNum(l.left) : '–'}</b>`}</td></tr>
     ${showRecv && l.recv.length ? `<tr><td colspan="5" class="muted">${l.recv.map((r) => `<span style="display:block">${esc(dots(fmtDate(r.date), fmtNum(r.qty), r.type, r.challan, r.issue))}</span>`).join('')}</td></tr>` : ''}`).join('')}</tbody></table>`;
 }
 const noticeText = (n) => ({ hi: n.hi, bn: n.bn, gu: n.gu }[lang()] || n.text);
@@ -63,11 +63,11 @@ const S = {
   ins: (D) => {
     const I = D.ins, max = Math.max(1, ...I.months.map((m) => m.v)), pct = (v) => (v == null ? '–' : `${fmtNum(v)}%`);
     const sc = [I.onTime, I.fill, I.qual].filter((x) => x != null), avg = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null;
-    return stats([{ label: L('score'), q: avg == null ? '–' : avg >= 85 ? 'A' : avg >= 70 ? 'B' : 'C' }, { label: L('ontime'), q: pct(I.onTime) }, { label: L('fill'), q: pct(I.fill) },
+    return stats([{ label: L('score'), q: avg == null ? '–' : avg >= 85 ? 'A' : avg >= 70 ? 'B' : 'C' }, { label: L('ontime'), q: pct(I.onTime) }, { label: L('fill'), q: I.fill ? pct(I.fill) : '–' },
       { label: L('rejp'), q: pct(I.rejPct) }, { label: L('paidt'), q: fmtMoney(I.paid) }, { label: L('avgpay'), q: I.avgPayDays == null ? '–' : fmtNum(I.avgPayDays) }])
-      + `<section class="card"><span class="label">${esc(L('bought'))}</span>${I.months.map((m) => `<div class="lc-1"><span class="muted" style="width:56px">${esc(fmtMonth(m.m, 'year'))}</span>
+      + `<section class="card"><span class="label">${esc(L('bought'))}</span>${!I.months.some((m) => m.v) ? `<div class="muted">${esc(L('none'))}</div>` : I.months.filter((m) => m.v).map((m) => `<div class="lc-1"><span class="muted" style="width:56px">${esc(fmtMonth(m.m, 'year'))}</span>
           <i style="display:block;height:8px;border-radius:4px;background:var(--gold);width:${Math.round(m.v / max * 55)}%"></i><span>${fmtMoney(m.v)}</span></div>`).join('')}
-        ${I.years.map((y) => `<div class="lc-2">${esc(y.y)}: <b>${fmtMoney(y.v)}</b></div>`).join('')}</section>`
+        ${I.years.filter((y) => y.v).map((y) => `<div class="lc-2">${esc(y.y)}: <b>${fmtMoney(y.v)}</b></div>`).join('')}</section>`
       + `<section class="card"><span class="label">${esc(L('topd'))}</span><table class="tbl ag-led"><tbody>${I.designs.map((d) => `<tr><td><b>${esc(d.d)}</b></td><td class="n">${fmtNum(d.qty)}</td>
           <td class="muted">${esc(d.pos.join(', '))}</td></tr>`).join('')}</tbody></table></section>`;
   },

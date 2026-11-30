@@ -4,13 +4,13 @@
 // vendors do not sign in, nothing is sent to any vendor. Mobile, PIN and on / off stay in the Google app until Ankit says so.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { pick } from '../../shared/words.js';
+import { pick, lang, setLang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
 import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { liveData } from '../../shared/live.js';
 import { toast } from '../../shared/ui.js';
-import { fmtDate, fmtNum, fmtName } from '../../shared/format.js';
+import { fmtDate, fmtNum, fmtName, fmtQtys } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
 import { SW, VW } from './words.js';
 import { vTabs, vendorBody, wireVendor, sheet } from './vview.js';
@@ -19,6 +19,7 @@ const A = pick(SW), L = pick(VW);
 const TABS = () => [{ key: 'vendors', name: A('vendors'), ic: 'users' }, { key: 'uploads', name: A('uploads'), ic: 'file' }, { key: 'queries', name: A('queries'), ic: 'inbox' },
   { key: 'samples', name: A('samples'), ic: 'box' }, { key: 'notices', name: A('notices'), ic: 'bell' }, { key: 'checks', name: A('checks'), ic: 'check' }];
 const none = () => `<div class="card muted">${esc(A('none'))}</div>`;
+const T = () => statusChip('TEST', 'amber');   // every row on these tabs is a TEST entry during the parallel run
 const answer = (r, okMsg) => { if (r && r.ok) { toast(okMsg || r.msg || '✓'); return true; } toast((r && r.msg) || '?', true); return false; };
 
 export function openVendor(root, goHome, me) {
@@ -35,54 +36,62 @@ export function openVendor(root, goHome, me) {
   }
   const vendorsHtml = () => {
     const k = S.q.trim().toLowerCase(), list = (S.d.vendors || []).filter((v) => !k || v.n.toLowerCase().includes(k));
-    return `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">${howTo(esc(A('h_list')))}`
+    return `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">`
       + (list.length ? list.map((v) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(v.n))}</b></span>`,
         status: (v.test ? statusChip(A('test'), 'amber') : '') + (!v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''))
           + (v.toCheck ? statusChip(`⇪ ${v.toCheck}`, 'amber') : '') + (v.changes ? statusChip(`✎ ${v.changes}`, 'amber') : ''),
         main: sa() ? `<button class="btn-main" data-pv="${esc(v.k)}">${esc(A('preview'))}</button>` : '',
         menu: sa() ? menu('v:' + v.k, [{ label: A('settings'), attr: `data-set="${esc(v.k)}"` }]) : '',
-        sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending ? `${esc(A('pending'))} ${fmtNum(v.pending)}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '',
-          `${esc(A('credit'))} ${fmtNum(v.credit)}`) })).join('') : none());
+        sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending && Object.keys(v.pending).length ? `${esc(A('pending'))} ${esc(typeof v.pending === 'object' ? fmtQtys(v.pending, ' + ') : fmtNum(v.pending))}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '') })).join('') : none());
   };
   const B = {
     vendors: vendorsHtml,
     uploads: () => (S.d.uploads.length ? S.d.uploads.map((u) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(u.v || ''))}</b> · ${esc(dots(u.kind, u.po ? 'PO ' + u.po : u.for))}</span>`,
-      status: u.status === 'Checked' ? statusChip(`✓ ${u.by || ''}`, 'green') : '',
+      status: T() + (u.status === 'Checked' ? statusChip(`✓ ${u.by || ''}`, 'green') : ''),
       main: u.status !== 'Checked' && rank() >= 2 ? `<button class="btn-main" data-chk="${esc(u.id)}">${esc(A('checked'))}</button>` : '',
       menu: menu('u:' + u.id, [{ label: A('viewFile'), attr: `data-file="${esc(u.id)}"` }]),
       sub: dots(esc(fmtDate(u.at)), esc(u.name || ''), esc(dots(u.courier, u.docket)), u.parcel ? `${esc(A('parcel'))} ${esc(u.parcel)}` : '') })).join('') : none()),
-    queries: () => `<h3>${esc(A('changes'))}</h3>` + (S.d.changes.length ? S.d.changes.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.field)}</span>`,
+    queries: () => `<h3>${esc(A('changes'))}</h3>` + (S.d.changes.length ? S.d.changes.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.field)}</span>`, status: T(),
         main: sa() ? `<button class="btn-main" data-dec="${esc(c.id)}" data-yes="1">${esc(A('approve'))}</button>` : '',
         menu: sa() ? menu('c:' + c.id, [{ label: A('reject'), attr: `data-dec="${esc(c.id)}" data-yes="0"`, bad: true }]) : '',
         sub: `${esc(c.old || '—')} → <b>${esc(c.val || '')}</b>` })).join('') : none())
       + `<h3>${esc(A('replies'))}</h3>` + (S.d.replies.length ? S.d.replies.map((r) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(r.v || ''))}</b> · PO ${esc(r.po)}</span>`,
-        status: statusChip(r.reply === 'Query' ? (r.status === 'Open' ? L('query') : L('sorted')) : L('accepted'), r.reply === 'Query' && r.status === 'Open' ? 'amber' : 'green'),
+        status: T() + statusChip(r.reply === 'Query' ? (r.status === 'Open' ? L('query') : L('sorted')) : L('accepted'), r.reply === 'Query' && r.status === 'Open' ? 'amber' : 'green'),
         main: r.reply === 'Query' && r.status === 'Open' && rank() >= 3 ? `<button class="btn-main" data-ans="${esc(r.id)}">${esc(A('answer'))}</button>` : '',
         sub: dots(esc(fmtDate(r.at)), esc(r.note || '')), extra: r.answer ? `<div class="lc-2">Ruh: ${esc(r.answer)}</div>` : '' })).join('') : none()),
     samples: () => (rank() >= 2 ? `<button class="btn-main" data-sam="">${esc(A('news'))}</button>` : '') + (S.d.samples.length ? S.d.samples.map((s) => listCard({
-      title: `<span class="lc-t"><b>${esc(fmtName(s.v || ''))}</b> · ${esc(dots(s.d, s.what))}</span>`, status: statusChip(s.status, { Approved: 'green', Rejected: 'red' }[s.status] || ''),
+      title: `<span class="lc-t"><b>${esc(fmtName(s.v || ''))}</b> · ${esc(dots(s.d, s.what))}</span>`, status: T() + statusChip(s.status, { Approved: 'green', Rejected: 'red' }[s.status] || ''),
       main: rank() >= 2 ? `<button data-sam="${esc(s.id)}">✎</button>` : '', sub: dots(esc(fmtDate(s.sent)), esc(fmtDate(s.recd)), esc(s.docket || '')) })).join('') : none()),
     notices: () => (sa() ? `<button class="btn-main" data-ntc="">${esc(A('newn'))}</button>` : '') + (S.d.notices.length ? S.d.notices.map((n) => listCard({
-      title: `<span class="lc-t"><b>${esc(n.title)}</b></span>`, status: statusChip(n.active ? A('on') : A('off'), n.active ? 'green' : ''),
+      title: `<span class="lc-t"><b>${esc(n.title)}</b></span>`, status: T() + statusChip(n.active ? A('on') : A('off'), n.active ? 'green' : ''),
       main: sa() ? `<button data-ntc="${esc(n.id)}">✎</button>` : '', sub: dots(esc(n.for), n.from ? esc(fmtDate(n.from)) : '', n.to ? esc(fmtDate(n.to)) : ''),
       extra: `<div class="lc-2">${esc(n.text)}</div>` })).join('') : none()),
-    checks: () => (S.d.checks.length ? S.d.checks.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.q)}</span>`,
-      status: statusChip(c.reply === 'OK' ? L('lok') : L('lnot'), c.reply === 'OK' ? 'green' : 'red'), sub: dots(esc(fmtDate(c.at)), esc(c.note || '')) })).join('') : none()),
+    checks: () => (S.health && S.health.length ? `<section class="card"><span class="label">${esc(A('look'))}</span>${S.health.map((h) => `<div class="lc-1">${statusChip(A(h.kind), 'amber')}<span>${esc(fmtName(h.v || ''))}</span></div>`).join('')}</section>` : '')
+      + (S.d.checks.length ? S.d.checks.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.q)}</span>`,
+      status: T() + statusChip(c.reply === 'OK' ? L('lok') : L('lnot'), c.reply === 'OK' ? 'green' : 'red'), sub: dots(esc(fmtDate(c.at)), esc(c.note || '')) })).join('') : none()),
   };
 
   function draw() {
     const P = S.prev;
-    root.innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live })
+    // bell: what waits for this person (uploads to check from Staff, open queries from Department Head, detail changes for the Super Admin)
+    const wq = S.d ? (rank() >= 3 ? S.d.replies.filter((r) => r.reply === 'Query' && r.status === 'Open').length : 0) + (sa() ? S.d.changes.length : 0) : 0;
+    const wu = S.d && rank() >= 2 ? S.d.uploads.filter((u) => u.status !== 'Checked').length : 0;
+    root.innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P ? 0 : wq + wu })
       + navHtml(P ? vTabs() : TABS(), P ? S.ptab : S.tab)
       + `<main class="rh-enter" style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">`
-      + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button></div>${vendorBody(P, S.ptab, sa(), rank() >= 2)}`
-        : !S.d ? '<div class="card muted">…</div>' : `${howTo(esc(A('h_side')))}${B[S.tab]()}`) + '</main>';
+      + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
+          .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${vendorBody(P, S.ptab, sa(), rank() >= 2)}`
+        : !S.d ? '<div class="card muted">…</div>' : `${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}${B[S.tab]()}`) + '</main>';
     setTitle('Vendor App', P ? `${P.me.name} - ${S.ptab}` : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }; });
     on('#vnh', () => { if (feed) feed.stop(); goHome(); });
-    on('[data-tab]', (b) => { if (S.prev) S.ptab = b.dataset.tab; else S.tab = b.dataset.tab; draw(); window.scrollTo(0, 0); });
-    on('[data-back]', () => { S.prev = null; draw(); });
+    on('[data-tab]', (b) => { if (S.prev) S.ptab = b.dataset.tab; else S.tab = b.dataset.tab; draw(); window.scrollTo(0, 0);
+      if (!S.prev && S.tab === 'checks') rpc('ruh_vendor_health').then((h) => { S.health = h; if (S.tab === 'checks' && !S.prev && !busy()) draw(); }).catch(() => {}); });
+    on('[data-back]', () => { S.prev = null; if (S.lang0 && lang() !== S.lang0) setLang(S.lang0); S.lang0 = null; draw(); });
+    // the vendor's screens also in Gujarati (vendors' 4th language); staff screens go back to the staff language on Back
+    on('[data-vlang]', (b) => { if (!S.lang0) S.lang0 = lang(); setLang(b.dataset.vlang); draw(); });
+    on('[data-bell]', (b) => { S.tab = b.dataset.bell; draw(); });
     on('[data-pv]', (b) => openPreview(b.dataset.pv));
     on('[data-set]', (b) => setSheet(b.dataset.set));
     on('[data-chk]', (b) => staff({ do: 'check', id: b.dataset.chk }, b));
@@ -139,4 +148,22 @@ export function openVendor(root, goHome, me) {
   // saved copy first, then only what changed (every 20 s; never while a form is open)
   feed = liveData({ key: 'ruh.vendor.home', load: () => rpc('ruh_vendor_home'), version: () => rpc('ruh_vendor_ver'), verOf: (d) => d && d.ver, busy,
     onData: (d) => { S.d = d; if (!busy()) draw(); }, onLive: (ok) => { S.live = ok; } });
+}
+
+/** The vendor's own app (vendor sign-in — built, OFF until Ankit switches it on). Same screens as "Preview as vendor"; the
+ *  server takes the vendor from the sign-in (vendor.my_key), never from this page, and every save is still TEST. */
+export function openVendorSelf(root, onOut) {
+  const V = { d: null, tab: 'pend', live: true };
+  const load = () => rpc('ruh_vendor_me').then((d) => { V.d = d; V.live = true; draw(); }).catch(() => { V.live = false; draw(); });
+  function draw() {
+    root.innerHTML = topBar({ title: L('app'), me: V.d ? V.d.me.name : '', homeId: 'vout', live: V.live }) + navHtml(vTabs(), V.tab)
+      + `<main class="rh-enter" style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">${V.d ? vendorBody(V.d, V.tab, true, false) : '<div class="card muted">…</div>'}</main>`;
+    setTitle('Vendor App', V.tab); wireMenus(root, draw);
+    root.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { V.tab = b.dataset.tab; draw(); window.scrollTo(0, 0); }; });
+    const out = root.querySelector('#vout'); if (out) out.onclick = () => onOut && onOut();
+    if (V.d) wireVendor(root, V.d, { act: (p, btn) => save('ruh_vendor_act', { p }, btn).then((r) => { const ok = answer(r, L('saved')); if (ok) load(); return ok; }).catch(() => { toast('?', true); return false; }),
+      note: () => {}, say: (m) => toast(m, true) }, draw);
+  }
+  draw(); load();
+  const t = setInterval(() => { if (!root.isConnected) return clearInterval(t); if (!document.hidden && !document.querySelector('.rh-sheet') && !document.body.dataset.saving) load(); }, 30000);
 }
