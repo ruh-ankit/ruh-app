@@ -129,7 +129,9 @@ export function dashHtml(d, lg, today) {
   const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   const late = all.filter((l) => isOverdue(l, today)), redDays = settingNum('Pending Red Days', 15);
   const due7 = all.filter((l) => l.pend > 0 && l.exp && l.exp >= today && days(today, l.exp) <= 7).length;
-  const openPos = new Set(open.map((l) => l.po)).size, partialPos = new Set(all.filter((l) => l.pend > 0 && (l.rec || 0) > 0).map((l) => l.po)).size;
+  const openPos = new Set(open.map((l) => l.po)).size, byPo = {};
+  all.forEach((l) => { (byPo[l.po] = byPo[l.po] || []).push(l); });
+  const partialPos = Object.keys(byPo).filter((p) => poStatus(byPo[p], closed[p]) === 'Partial').length;   // live poStatus
   const sa = !!(d.can && d.can.super), reqs = d.requests || [], byId = {}; all.forEach((l) => { byId[l.id] = l; });
   const held = (d.receipts || []).filter((r) => r.type === 'Received with Issue' && (r.approval || 'Pending') === 'Pending' && byId[r.line]);
   const kindN = (re) => reqs.filter((r) => re.test(String(r.kind || ''))).length;

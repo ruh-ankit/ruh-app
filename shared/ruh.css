@@ -170,9 +170,11 @@ main { max-width: 1080px; }
 .ic { flex: none; }
 .dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
 @media (max-width: 1100px) { .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .dash { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+@media (max-width: 640px) { .dash { grid-template-columns: minmax(0, 1fr); gap: 12px; } .dash > * { grid-column: auto !important; } }
 .dcard { background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 16px 18px; display: grid; gap: 12px; min-width: 0; }
 .dcard.wide { grid-column: 1 / -1; }
+.dcard .card, .dcard .kpis { box-shadow: none; }
+.dcard .kpi { box-shadow: none; background: transparent; padding: 0; }
 .dcard h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 17px var(--serif); color: var(--ink); letter-spacing: .01em; }
 .dcard h4 .ic { color: var(--gold); }
 .dquick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

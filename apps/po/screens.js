@@ -21,7 +21,7 @@ import { poImage, poPdf, saveBlob, shareFile, shareText, supplierEmail, emailPo 
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { openEdit, openCancel } from './change_screen.js';
 import { setTitle } from '../../shared/title.js';
-import { setPhotos } from './po_doc.js';
+import { setPhotos, mainIndexes, photoFor } from './po_doc.js';
 import { navHtml, wireDash } from '../../shared/dash.js';
 import { overview, homeHtml } from './home.js';
 
@@ -53,7 +53,7 @@ const daysBetween = (a, b) => (a && b ? Math.round((Date.parse(b) - Date.parse(a
 // All POs words (filters, sort, lot figures, export, pins)
 const AW = {
   en: { filters: 'Filters', sort: 'Sort', sorts: ['Newest first', 'Oldest first', 'Due soonest', 'Most late', 'Most pending', 'Highest value', 'Supplier A–Z', 'PO No. A–Z'],
-    sup: 'Supplier', status: 'Status', item: 'Item', colour: 'Colour', from: 'From date', to: 'To date', all: 'All', clear: 'Clear', csv: '⬇ Export CSV',
+    design: 'Design', remark: 'Remark', opt: 'Options', showing: 'Showing', openLines: 'Open lines', sup: 'Supplier', status: 'Status', item: 'Item', colour: 'Colour', from: 'From date', to: 'To date', all: 'All', clear: 'Clear', csv: '⬇ Export CSV',
     stx: { Open: 'Open (not closed)', Overdue: 'Overdue', Dispute: 'Dispute', 'Closed ⚑': 'Closed ⚑', Short: 'Short', Flag: '⚑ Red flags', Due7: 'Due this week', NoExp: 'No expected date' }, showMore: 'Show more POs', of: 'of',
     lotQty: 'Lot', lotRec: 'Lot received', lotPen: 'Lot pending', pin: '📌 Pin', unpin: '📌 Unpin', nothing: 'Nothing to export for these filters', value: 'Value', short: 'Short',
     views: { open: 'Open POs', excess: 'Excess received', short: 'Short received', dispute: 'Closed with dispute' }, myTab: '＋ My tab',
@@ -63,7 +63,7 @@ const AW = {
     mailTo: 'Supplier email', cc: 'Cc (optional)', msg: 'Message (optional)', send: 'Send', mailNote: 'The PO PDF goes with the mail. On the phone pick Gmail; on a PC the PDF is saved – attach it.',
     needTo: 'Enter the supplier email', wait: 'Please wait…', savedImg: 'Sharing is not possible here – saved instead', fail: 'Could not make the file: ' },
   hi: { filters: 'फ़िल्टर', sort: 'क्रम', sorts: ['नए पहले', 'पुराने पहले', 'जल्दी आने वाले', 'सबसे ज़्यादा देर', 'सबसे ज़्यादा बाकी', 'सबसे ज़्यादा रकम', 'सप्लायर A–Z', 'PO नंबर A–Z'],
-    sup: 'सप्लायर', status: 'स्थिति', item: 'आइटम', colour: 'रंग', from: 'इस तारीख से', to: 'इस तारीख तक', all: 'सभी', clear: 'साफ़ करें', csv: '⬇ CSV डाउनलोड',
+    design: 'डिज़ाइन', remark: 'नोट', opt: 'विकल्प', showing: 'दिख रहे', openLines: 'खुली लाइनें', sup: 'सप्लायर', status: 'स्थिति', item: 'आइटम', colour: 'रंग', from: 'इस तारीख से', to: 'इस तारीख तक', all: 'सभी', clear: 'साफ़ करें', csv: '⬇ CSV डाउनलोड',
     stx: { Open: 'खुले (बंद नहीं)', Overdue: 'देर वाले', Dispute: 'विवाद', 'Closed ⚑': 'बंद ⚑', Short: 'कम आया', Flag: '⚑ गड़बड़ वाले', Due7: 'इस हफ़्ते आना है', NoExp: 'आने की तारीख नहीं' }, showMore: 'और PO दिखाएँ', of: 'में से',
     lotQty: 'लॉट', lotRec: 'लॉट आया', lotPen: 'लॉट बाकी', pin: '📌 ऊपर रखें', unpin: '📌 हटाएँ', nothing: 'इन फ़िल्टर में कुछ नहीं', value: 'रकम', short: 'कम आया',
     views: { open: 'खुले PO', excess: 'ज़्यादा आया', short: 'कम आया', dispute: 'विवाद से बंद' }, myTab: '＋ मेरा टैब',
@@ -73,7 +73,7 @@ const AW = {
     mailTo: 'सप्लायर का ईमेल', cc: 'Cc (चाहें तो)', msg: 'संदेश (चाहें तो)', send: 'भेजें', mailNote: 'PO की PDF मेल के साथ जाएगी। फ़ोन पर Gmail चुनें; PC पर PDF सेव होगी – उसे जोड़ें।',
     needTo: 'सप्लायर का ईमेल लिखें', wait: 'रुकिए…', savedImg: 'यहाँ भेज नहीं सकते – सेव कर दिया', fail: 'फ़ाइल नहीं बनी: ' },
   bn: { filters: 'ফিল্টার', sort: 'ক্রম', sorts: ['নতুন আগে', 'পুরনো আগে', 'শীঘ্র আসবে', 'সবচেয়ে দেরি', 'সবচেয়ে বেশি বাকি', 'সবচেয়ে বেশি টাকা', 'সাপ্লায়ার A–Z', 'PO নম্বর A–Z'],
-    sup: 'সাপ্লায়ার', status: 'অবস্থা', item: 'আইটেম', colour: 'রং', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', all: 'সব', clear: 'মুছুন', csv: '⬇ CSV ডাউনলোড',
+    design: 'ডিজাইন', remark: 'নোট', opt: 'বিকল্প', showing: 'দেখাচ্ছে', openLines: 'খোলা লাইন', sup: 'সাপ্লায়ার', status: 'অবস্থা', item: 'আইটেম', colour: 'রং', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', all: 'সব', clear: 'মুছুন', csv: '⬇ CSV ডাউনলোড',
     stx: { Open: 'খোলা (বন্ধ নয়)', Overdue: 'দেরি', Dispute: 'বিবাদ', 'Closed ⚑': 'বন্ধ ⚑', Short: 'কম এসেছে', Flag: '⚑ গোলমাল', Due7: 'এই সপ্তাহে আসার কথা', NoExp: 'আসার তারিখ নেই' }, showMore: 'আরও PO দেখান', of: 'এর মধ্যে',
     lotQty: 'লট', lotRec: 'লট এসেছে', lotPen: 'লট বাকি', pin: '📌 উপরে রাখুন', unpin: '📌 সরান', nothing: 'এই ফিল্টারে কিছু নেই', value: 'টাকা', short: 'কম এসেছে',
     views: { open: 'খোলা PO', excess: 'বেশি এসেছে', short: 'কম এসেছে', dispute: 'বিবাদে বন্ধ' }, myTab: '＋ আমার ট্যাব',
@@ -83,7 +83,7 @@ const AW = {
     mailTo: 'সাপ্লায়ারের ইমেল', cc: 'Cc (ইচ্ছে হলে)', msg: 'বার্তা (ইচ্ছে হলে)', send: 'পাঠান', mailNote: 'PO-র PDF মেলের সাথে যাবে। ফোনে Gmail বাছুন; PC-তে PDF সেভ হবে – সেটা জুড়ে দিন।',
     needTo: 'সাপ্লায়ারের ইমেল লিখুন', wait: 'একটু অপেক্ষা…', savedImg: 'এখানে পাঠানো যায় না – সেভ করা হল', fail: 'ফাইল তৈরি হয়নি: ' },
 };
-const A = (k) => (AW[lang()] || AW.en)[k] ?? AW.en[k];
+const A = pick(AW);
 const stName = (x) => (L('st') || {})[x] || A('stx')[x] || x;
 const PINK = 'ruh.po.pins';
 const myName = () => { try { return (JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).name || ''; } catch { return ''; } };
@@ -202,6 +202,50 @@ function lineHtml(l, today, extra = '') {
     <small>${L('po')} ${esc(l.po)} · ${dm(l.date)}${l.exp ? ' · ' + L('exp') + ' ' + dm(l.exp) : ''}${late ? ` · <b style="color:var(--red)">${daysBetween(l.exp, today)} ${L('days')} ${L('late')}</b>` : ''} · ${esc((L('st') || {})[l.status] || l.status)}${l.rate != null ? ' · ₹' + n2(l.rate) : ''}</small>${extra}
     ${l.arc ? '' : `<br><button class="chip" data-line="${esc(l.id)}" style="margin-top:4px">${l.pend > 0 && state.d && state.d.can && state.d.can.receive ? L('rcvH') : L('histOnly')}</button>`}</span></div>`;
 }
+/** live All POs totals strip (POs · Lot qty · Lot pending · Ordered · Received · Cancelled · On hold · Pending · Open lines), on the lines shown */
+function totalsHtml(cs) {
+  const u = () => ({}), add = (o, k, q) => { const n = Number(q) || 0; if (!n) return; const key = String(k || '').trim() || 'No UOM'; o[key] = (o[key] || 0) + n; };
+  const lq = u(), lp = u(), ord = u(), rec = u(), can = u(), hold = u(), pen = u(); let open = 0;
+  cs.forEach((c) => { (c.lot || []).forEach((o) => { add(lq, o.u, o.qty); add(lp, o.u, o.pen); });
+    c.lines.forEach((l) => { add(ord, l.uom, l.qty); add(rec, l.uom, l.rec); add(can, l.uom, l.can); add(hold, l.uom, l.hold); add(pen, l.uom, l.pend); if (l.pend > 0 || (l.hold || 0) > 0) open++; }); });
+  const v = (o) => { const ks = Object.keys(o).sort((a, b) => (a.toUpperCase() === 'PCS' ? -1 : b.toUpperCase() === 'PCS' ? 1 : o[b] - o[a]));
+    return ks.length ? ks.map((k) => `${n2(Math.round(o[k] * 1000) / 1000)} <small>${esc(k)}</small>`).join('<br>') : '0'; };
+  const k = (lab, val, cls = '') => `<div class="kpi ${cls}"><span class="label">${esc(lab)}</span><b style="font-size:22px">${val}</b></div>`;
+  return `<div class="card kpis" style="grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:14px 18px">${k('POs', n2(cs.length))}${k(A('lotQty'), v(lq))}${k(A('lotPen'), v(lp))}
+    ${k(L('ordered'), v(ord))}${k(L('rec'), v(rec), 'green')}${k(L('can'), v(can))}${k(L('hold'), v(hold))}${k(L('pend'), v(pen), 'amber')}${k(A('openLines'), n2(open))}</div>`;
+}
+/** one PO in All POs (live layout): header with PO no, supplier, lot, date, due, made by, order by, status and the buttons;
+ *  on a PC every line shows at once as a row (image, design, colour, item + MAIN, remark, ordered … pending, status, Options) */
+function poCardHtml(d, c, pins, today, wide) {
+  const due = c.all.filter((l) => l.pend > 0 && l.exp).map((l) => l.exp).sort()[0], ob = (c.lines.find((l) => l.orderBy) || {}).orderBy;
+  const mi = new Set(mainIndexes(c.all).map((i) => c.all[i] && c.all[i].id)), open = state.open === c.po, canRcv = !c.arc && c.pend > 0 && d.level !== 'Viewer';
+  const head = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="oc" data-k="${esc(c.po)}" style="flex:1;min-width:220px;height:auto;min-height:52px;padding:0;display:grid;gap:2px;text-align:left;border-radius:0;color:var(--ink)">
+        <span><b style="font-size:18px;color:var(--maroon)">${pins.includes(c.po) ? '📌 ' : ''}${esc(c.po)}</b> <b>${esc(c.sup || '')}</b>
+          ${c.lot.length ? c.lot.map((o) => `<span class="tot" style="margin-left:6px">${A('lotQty')} ${n2(o.qty)} ${esc(o.u)}</span> <small class="muted">${A('lotRec')} ${n2(o.rec)} · ${A('lotPen')} ${n2(o.pen)}</small>`).join('') : ''}
+          ${c.arc ? `<span class="chip" style="min-height:0;padding:0 8px">${A('arcd')}</span>` : ''}</span>
+        <small class="muted">${dm(c.date)}${due ? ' · ' + L('exp') + ' ' + dm(due) : ''}${c.by ? ' · ' + esc(c.by) : ''}${ob ? ' · Order by ' + esc(ob) : ''} · ${c.lines.length} ${L('lines')}${c.pend ? ' · ' + n2(c.pend) + ' ' + L('pend') : ''}${d.rates && c.value ? ' · ₹' + n2(c.value) : ''}</small>
+        ${c.flagTxt ? `<small style="color:var(--red);font-weight:600">⚑ ${esc(c.flagTxt.replace('Excess', stName('Excess')).replace('Short', A('short')))}</small>` : ''}</button>
+      <span class="chip" style="pointer-events:none;min-height:30px">${esc(stName(c.status))}</span>
+      ${canRcv ? `<button class="btn-main" data-hrcv="${esc(c.po)}">${L('grnBtn')}</button>` : ''}
+      <button data-doc="${esc(c.po)}">${A('viewPo')}</button>
+      <button data-k="${esc(c.po)}" class="ocm" aria-label="${L('moreT')}">⋯</button>
+      <button data-pin="${esc(c.po)}" title="${pins.includes(c.po) ? A('unpin') : A('pin')}" style="color:${pins.includes(c.po) ? 'var(--gold)' : 'var(--sand)'}">★</button></div>`;
+  const row = (l) => `<tr${l.pend > 0 && l.exp && l.exp < today ? ' class="late"' : ''}><td>${photoFor(l) ? `<img class="thumb" src="${esc(photoFor(l))}" alt="" loading="lazy">` : '<span class="thumb" style="display:inline-block"></span>'}</td>
+      <td><b>${esc(l.design)}</b></td><td>${esc(l.colour)}</td><td>${esc(l.item)}${mi.has(l.id) ? ' <span class="chip" style="min-height:0;padding:0 6px;font-size:11px">MAIN</span>' : ''}</td><td><small class="muted">${esc(l.remark || '')}</small></td>
+      <td class="n">${n2(l.qty)} <small>${esc(l.uom)}</small></td><td class="n">${n2(l.rec || 0)}</td><td class="n">${l.can ? n2(l.can) : '–'}</td><td class="n">${l.hold ? n2(l.hold) : '–'}</td><td class="n"><b>${n2(l.pend)}</b></td>
+      <td><small>${esc((L('st') || {})[l.status] || l.status)}</small></td><td>${l.arc ? '' : `<button data-line="${esc(l.id)}">${A('opt')}</button>`}${cancelBtn(d, c, l)}</td></tr>`;
+  const table = `<div class="scroll-x"><table class="hist polines"><tr><th></th><th>${A('design')}</th><th>${A('colour')}</th><th>${A('item')}</th><th>${A('remark')}</th>
+      <th class="n">${L('ordered')}</th><th class="n">${L('rec')}</th><th class="n">${L('can')}</th><th class="n">${L('hold')}</th><th class="n">${L('pend')}</th><th>${A('status')}</th><th></th></tr>${c.lines.map(row).join('')}</table></div>`;
+  const actions = `<div class="chips" style="margin-top:4px">
+      ${d.can && d.can.create ? `<button class="chip" data-copy="${esc(c.po)}">${L('copyNew')}</button>` : ''}
+      ${c.arc ? '' : `${d.can && d.can.edit && !c.closed ? ((d.waitEdit || []).includes(c.po) ? `<span class="chip">${L('waitAp')}</span>` : `<button class="chip" data-edit="${esc(c.po)}">${L('editPo')}</button>`) : ''}
+      ${d.can && d.can.close && c.pend > 0 && !c.closed ? `<button class="chip" data-close="${esc(c.po)}">${L('closePo')}</button>` : ''}
+      ${d.can && d.can.super && c.closed ? `<button class="chip" data-reopen="${esc(c.po)}">${L('reopen')}</button>` : ''}
+      ${d.can && d.can.super ? `<button class="chip" data-del="${esc(c.po)}" style="color:var(--red)">${L('delPo')}</button>` : ''}`}</div>`;
+  return `<div class="card" style="display:grid;gap:10px${pins.includes(c.po) ? ';box-shadow:inset 3px 0 0 var(--gold),var(--shadow)' : ''}">${head}
+    ${wide ? table : open ? c.lines.map((l) => lineHtml(l, today, cancelBtn(d, c, l))).join('') : ''}${open ? actions : ''}</div>`;
+}
 function draw() {
   if (!root) return;
   setTitle('PO', state.doc ? 'Print PO' : { home: 'Home', pend: 'Pending', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive' }[state.tab]);
@@ -212,6 +256,7 @@ function draw() {
     on('#dp', () => window.print());
     on('#vrc', () => { stop(); const po = state.doc; state.doc = ''; openGrn(root, state.d, () => openPO(root, onHome), () => load(true), po); });
     root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
+    wireDash(root, () => {});
     on('#vsh', () => docAct('share')); on('#vim', () => docAct('img')); on('#vpd', () => docAct('pdf'));
     on('#vml', () => { state.mail = state.mail ? null : { to: supplierEmail(state.d, state.doc), cc: '', msg: '' }; state.msg = ''; draw(); });
     on('#mx', () => { state.mail = null; draw(); });
@@ -248,19 +293,9 @@ function draw() {
         ${state.open === g.name ? g.lines.map((l) => lineHtml(l, today)).join('') : ''}</div>`).join('') : `<p>${L('none')}</p>`);
   } else if (state.tab === 'all') {
     const fl = state.f || (state.f = emptyFilter()), pins = getPins(), vb = viewBase(), all = allCards(d, fl, q, today, pins, vb, state.arcx || []), cs = all.slice(0, state.page || PAGE_STEP);
-    body = viewTabsHtml(d) + filtersHtml(d, fl, q, today) + `<small class="label">${cs.length} ${A('of')} ${all.length}</small>` + (cs.length ? cs.map((c) => `<div class="card"${pins.includes(c.po) ? ' style="border-left:4px solid var(--gold)"' : ''}><button class="oc" data-k="${esc(c.po)}" style="width:100%;height:auto;min-height:52px;border:0;padding:0;display:flex;gap:8px;align-items:center;text-align:left;flex-wrap:wrap">
-        <b style="flex:1;font-size:17px">${pins.includes(c.po) ? '📌 ' : ''}${esc(c.po)}</b><span class="label">${dm(c.date)} · ${esc(c.sup)}</span>
-        <span class="label" style="width:100%">${c.arc ? `<span class="chip" style="height:auto;min-height:0;padding:0 6px">${A('arcd')}</span> ` : ''}${c.lines.length} ${L('lines')}${c.pend ? ' · ' + n2(c.pend) + ' ' + L('pend') : ''} · <b>${esc(stName(c.status))}</b>${d.rates ? ' · ₹' + n2(c.value) : ''}</span>
-        ${c.lot.length ? `<span class="label" style="width:100%">${c.lot.map((o) => `${A('lotQty')} ${n2(o.qty)} ${esc(o.u)} · ${A('lotRec')} ${n2(o.rec)} · ${A('lotPen')} ${n2(o.pen)}`).join(' | ')}</span>` : ''}
-        ${c.flagTxt ? `<span style="width:100%;color:var(--red);font-weight:600">⚑ ${esc(c.flagTxt.replace('Excess', stName('Excess')).replace('Short', A('short')))}</span>` : ''}</button>
-        ${state.open === c.po ? c.lines.map((l) => lineHtml(l, today, cancelBtn(d, c, l))).join('') + `<div class="langs" style="justify-content:flex-start;flex-wrap:wrap;margin-top:8px">
-          <button class="chip" data-doc="${esc(c.po)}">${A('viewPo')}</button>
-          <button class="chip" data-pin="${esc(c.po)}">${pins.includes(c.po) ? A('unpin') : A('pin')}</button>
-          ${d.can && d.can.create ? `<button class="chip" data-copy="${esc(c.po)}">${L('copyNew')}</button>` : ''}
-          ${c.arc ? '' : `${d.can && d.can.edit && !c.closed ? ((d.waitEdit || []).includes(c.po) ? `<span class="chip" style="height:auto">${L('waitAp')}</span>` : `<button class="chip" data-edit="${esc(c.po)}">${L('editPo')}</button>`) : ''}
-          ${d.can && d.can.close && c.pend > 0 && !c.closed ? `<button class="chip" data-close="${esc(c.po)}">${L('closePo')}</button>` : ''}
-          ${d.can && d.can.super && c.closed ? `<button class="chip" data-reopen="${esc(c.po)}">${L('reopen')}</button>` : ''}
-          ${d.can && d.can.super ? `<button class="chip" data-del="${esc(c.po)}" style="color:var(--red)">${L('delPo')}</button>` : ''}`}</div>` : ''}</div>`).join('') : `<p>${L('none')}</p>`)
+    const wide = typeof innerWidth === 'number' && innerWidth >= 900, nLines = all.reduce((a, c) => a + c.lines.length, 0);
+    body = viewTabsHtml(d) + filtersHtml(d, fl, q, today) + `<small class="label">${A('showing')} ${cs.length} ${A('of')} ${all.length} POs · ${nLines} ${L('lines')}</small>` + totalsHtml(all)
+      + (cs.length ? cs.map((c) => poCardHtml(d, c, pins, today, wide)).join('') : `<p>${L('none')}</p>`)
       + (all.length > cs.length ? `<button id="omp" class="big" style="width:100%">${A('showMore')} (${all.length - cs.length})</button>` : '');
   } else if (state.tab === 'mine') {
     const col = { Pending: '#9a5b00', Approved: 'var(--green)', Rejected: 'var(--red)' };
@@ -293,7 +328,7 @@ function draw() {
         ${i.contact || i.phone ? `<br><small>${esc([i.contact, i.phone].filter(Boolean).join(' · '))}</small>` : ''}${i.gstin ? `<br><small>GSTIN ${esc(i.gstin)}</small>` : ''}</div>`; }).join('') : `<p>${L('none')}</p>`;
   }
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="serif">${L('title')}</span><button id="oh">${L('home')}</button></header>
-    <main style="padding:16px;max-width:${state.tab === 'home' ? 1180 : 860}px;margin:0 auto;display:grid;gap:12px">
+    <main style="padding:16px;max-width:${state.tab === 'home' || state.tab === 'all' ? 1180 : 860}px;margin:0 auto;display:grid;gap:12px">
       ${d && d.test ? `<div class="testband">${L('test')}</div>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       ${state.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
@@ -314,7 +349,7 @@ function draw() {
   root.querySelectorAll('[data-line]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; const id = b.dataset.line, ln = (state.d.lines || []).find((x) => x.id === id) || {};
     openLine(root, state.d, id, back, () => load(true), (lid) => openCancel(root, state.d, lid, back, saved), !!closedOf(state.d, ln.po)); window.scrollTo(0, 0); });
   root.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { state.late = b.dataset.l === '1'; draw(); });
-  root.querySelectorAll('.og,.oc').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
+  root.querySelectorAll('.og,.oc,.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
   root.querySelector('#oh').onclick = () => { stop(); onHome && onHome(); };
   root.querySelectorAll('[data-doc]').forEach((b) => b.onclick = () => { state.doc = b.dataset.doc; draw(); });
   root.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => { state.closing = b.dataset.close; state.reason = -1; state.note = ''; state.msg = ''; state.ok = ''; draw(); });
@@ -475,6 +510,7 @@ function stop() { clearInterval(timer); timer = null; }
 export function openPO(el, goHome) {
   rpc('ruh_po_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) setPhotos(x); }).catch(() => {});
   root = el; onHome = goHome;
+  if (state.fOpen === undefined) state.fOpen = typeof innerWidth === 'number' && innerWidth >= 900;   // live: the filters are always shown on a PC
   rpc('ruh_po_mytabs').then((t) => { if (Array.isArray(t)) { state.myTabs = t; if (state.tab === 'all' && !state.doc) draw(); } }).catch(() => {});
   try { state.d = JSON.parse(LS.get('ruh.po') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
   draw(); load();

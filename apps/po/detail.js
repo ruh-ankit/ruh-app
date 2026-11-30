@@ -6,17 +6,18 @@ import { enrich, lineStatus } from './allpos.js';
 import { photoFor } from './po_doc.js';
 import { esc, fmtN } from '../../shared/core.js';
 import { pick } from '../../shared/words.js';
+import { card, grid, tabs } from '../../shared/dash.js';
 
 const W = {
   en: { supplier: 'Supplier', ordered: 'Ordered', received: 'Received', pending: 'Pending', cancelled: 'Cancelled', hold: 'On hold', value: 'Value',
-    lot: 'Lot', pcs: 'pcs', items: 'items', due: 'Expected', poDate: 'PO date', by: 'Made by', vendorCopy: 'Vendor copy',
+    lot: 'Lot', pcs: 'pcs', items: 'items', due: 'Expected', poDate: 'PO date', by: 'Made by', vendorCopy: 'Vendor copy', figures: 'Figures',
     st: { Pending: 'Pending', Partial: 'Partly received', 'Under Review': 'Under review', Received: 'Received', Closed: 'Closed', Cancelled: 'Cancelled',
       Excess: 'Excess', Short: 'Short closed', Dispute: 'Dispute' } },
   hi: { supplier: 'सप्लायर', ordered: 'ऑर्डर', received: 'आया', pending: 'बाकी', cancelled: 'कैंसल', hold: 'रोका', value: 'कीमत',
-    lot: 'लॉट', pcs: 'पीस', items: 'आइटम', due: 'आने की तारीख', poDate: 'PO तारीख', by: 'किसने बनाया', vendorCopy: 'सप्लायर की कॉपी',
+    lot: 'लॉट', pcs: 'पीस', items: 'आइटम', due: 'आने की तारीख', poDate: 'PO तारीख', by: 'किसने बनाया', vendorCopy: 'सप्लायर की कॉपी', figures: 'आँकड़े',
     st: { Pending: 'बाकी', Partial: 'कुछ आया', 'Under Review': 'जाँच में', Received: 'पूरा आया', Closed: 'बंद', Cancelled: 'कैंसल', Excess: 'ज़्यादा आया', Short: 'कम में बंद', Dispute: 'झगड़ा' } },
   bn: { supplier: 'সাপ্লায়ার', ordered: 'অর্ডার', received: 'এসেছে', pending: 'বাকি', cancelled: 'বাতিল', hold: 'আটকে', value: 'দাম',
-    lot: 'লট', pcs: 'পিস', items: 'আইটেম', due: 'আসার তারিখ', poDate: 'PO তারিখ', by: 'কে বানাল', vendorCopy: 'সাপ্লায়ারের কপি',
+    lot: 'লট', pcs: 'পিস', items: 'আইটেম', due: 'আসার তারিখ', poDate: 'PO তারিখ', by: 'কে বানাল', vendorCopy: 'সাপ্লায়ারের কপি', figures: 'হিসাব',
     st: { Pending: 'বাকি', Partial: 'কিছু এসেছে', 'Under Review': 'যাচাই চলছে', Received: 'পুরো এসেছে', Closed: 'বন্ধ', Cancelled: 'বাতিল', Excess: 'বেশি এসেছে', Short: 'কমে বন্ধ', Dispute: 'বিবাদ' } },
 };
 const L = pick(W);
@@ -45,28 +46,24 @@ export function detailHtml(d, po) {
   rows.forEach((l) => { if (!byD[l.design]) { byD[l.design] = { design: l.design, colours: {}, order: [] }; designs.push(byD[l.design]); }
     const g = byD[l.design]; if (!g.colours[l.colour]) { g.colours[l.colour] = []; g.order.push(l.colour); } g.colours[l.colour].push(l); });
   const fig = (k, v, cls = '') => `<div class="kpi ${cls}"><span class="label">${L(k)}</span><b>${v}</b></div>`;
-  return `<style>.po-d{display:grid;gap:18px;border-top:1px solid var(--line);padding-top:18px}.po-d.has-img{grid-template-columns:200px minmax(0,1fr)}
-    .po-d .photo{width:100%;aspect-ratio:4/5;cursor:zoom-in}@media(max-width:640px){.po-d.has-img{grid-template-columns:1fr}.po-d .photo{max-height:420px}}</style>
-  <section class="card" style="display:grid;gap:18px">
-    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
-      <div style="display:grid;gap:4px"><span class="label">${L('supplier')}</span><h2>${vendors ? esc(h.sup || h.supplier || '—') : '—'}</h2>
-        <span class="muted">${L('poDate')} ${dmy(h.date)} · ${L('due')} ${dmy(h.exp)}${h.by ? ' · ' + L('by') + ' ' + esc(h.by) : ''}</span></div>
-      <span class="chip ${tone(st)}" style="pointer-events:none;font-weight:600">${esc((L('st') || {})[st] || st)}</span></div>
-    <div class="kpis">${fig('ordered', perUnit(rows, (l) => l.qty))}${fig('received', perUnit(rows, (l) => l.rec), 'green')}
+  // every part is a small card (Ankit 30 Nov 11:49: one topic per card, icon + title, numbers first)
+  const head = card('po-sup', 'truck', L('supplier'), `<div style="display:grid;gap:6px"><h2>${vendors ? esc(h.sup || h.supplier || '—') : '—'}</h2>
+      <span class="muted">${L('poDate')} ${dmy(h.date)} · ${L('due')} ${dmy(h.exp)}${h.by ? '<br>' + L('by') + ' ' + esc(h.by) : ''}</span>
+      <span class="chip ${tone(st)}" style="pointer-events:none;font-weight:600;justify-self:start">${esc((L('st') || {})[st] || st)}</span></div>`);
+  const figs = card('po-fig', 'chart', L('figures'), `<div class="kpis">${fig('ordered', perUnit(rows, (l) => l.qty))}${fig('received', perUnit(rows, (l) => l.rec), 'green')}
       ${fig('pending', perUnit(rows, (l) => l.pend), rows.some((l) => l.pend > 0) ? 'amber' : '')}
       ${rows.some((l) => l.can) ? fig('cancelled', perUnit(rows, (l) => l.can)) : ''}${rows.some((l) => l.hold) ? fig('hold', perUnit(rows, (l) => l.hold), 'red') : ''}
-      ${lot ? fig('lot', fmtN(lot) + ` <small>${L('pcs')}</small>`) : ''}${rates ? fig('value', '₹ ' + fmtN(Math.round(value))) : ''}</div>
-    ${designs.map((g) => { const img = photoFor({ design: g.design, colour: g.order[0], img: (g.colours[g.order[0]][0] || {}).img });
-      return `<article class="po-d${img ? ' has-img' : ''}">
-        ${img ? `<img class="photo" src="${esc(img)}" alt="" data-lb="1">` : ''}
-        <div style="display:grid;gap:12px;min-width:0"><h3 style="font-size:26px">${esc(g.design)}</h3>
-        ${g.order.map((c) => { const ls = g.colours[c], lp = Math.max(0, ...ls.map((l) => Number(l.lotPcs) || 0));
-          return `<div style="display:grid;gap:2px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c)}</b>${lp ? `<span class="tot">${L('lot')} ${fmtN(lp)} ${L('pcs')}</span>` : ''}</div>
-          ${ls.map((l) => `<div class="line" data-line="${esc(l.id)}" style="align-items:baseline"><span style="min-width:0">${esc(l.item)}${l.remark ? ` <small class="muted">${esc(l.remark)}</small>` : ''}
-              ${(l.flags || []).length ? `<br><small class="red">${esc(l.flags.join(' · '))}</small>` : ''}</span>
-            <span class="num" style="white-space:nowrap"><b>${fmtN(l.rec || 0)}</b><span class="muted"> / ${fmtN(l.qty || 0)} ${esc(l.uom || '')}</span>
-              ${l.pend > 0 ? `<br><small class="amber">${fmtN(l.pend)} ${L('pending').toLowerCase()}</small>` : `<br><small class="${tone(l.status)}">${esc((L('st') || {})[l.status] || l.status)}</small>`}</span></div>`).join('')}</div>`; }).join('')}
-        </div></article>`; }).join('')}
-  </section>
-  <div class="label" style="margin-top:6px">${L('vendorCopy')}</div>`;
+      ${lot ? fig('lot', fmtN(lot) + ` <small>${L('pcs')}</small>`) : ''}${rates ? fig('value', '₹ ' + fmtN(Math.round(value))) : ''}</div>`, ' style="grid-column:span 2"');
+  const des = designs.map((g) => { const img = photoFor({ design: g.design, colour: g.order[0], img: (g.colours[g.order[0]][0] || {}).img });
+    const colourHtml = (c) => { const ls = g.colours[c], lp = Math.max(0, ...ls.map((l) => Number(l.lotPcs) || 0));
+      return `${lp ? `<div class="tot">${L('lot')} ${fmtN(lp)} ${L('pcs')}</div>` : ''}
+        ${ls.map((l) => `<div class="line" data-line="${esc(l.id)}" style="align-items:baseline"><span style="min-width:0">${esc(l.item)}${l.remark ? ` <small class="muted">${esc(l.remark)}</small>` : ''}
+          ${(l.flags || []).length ? `<br><small class="red">${esc(l.flags.join(' · '))}</small>` : ''}</span>
+          <span class="num" style="white-space:nowrap"><b>${fmtN(l.rec || 0)}</b><span class="muted"> / ${fmtN(l.qty || 0)} ${esc(l.uom || '')}</span>
+          ${l.pend > 0 ? `<br><small class="amber">${fmtN(l.pend)} ${L('pending').toLowerCase()}</small>` : `<br><small class="${tone(l.status)}">${esc((L('st') || {})[l.status] || l.status)}</small>`}</span></div>`).join('')}`; };
+    // colours as small tabs inside the card instead of a long list (one tab when there is one colour)
+    const body = (img ? `<img class="photo" src="${esc(img)}" alt="" data-lb="1" style="width:100%;aspect-ratio:4/5;max-height:420px">` : '')
+      + (g.order.length > 1 ? tabs('c-' + g.design, g.order.map((c, i) => ({ key: g.design + '|' + i, name: c, html: colourHtml(c) }))) : `<b>${esc(g.order[0])}</b>` + colourHtml(g.order[0]));
+    return card('po-d-' + g.design, 'box', g.design, body); });
+  return grid([head, figs].concat(des)) + `<div class="label" style="margin-top:6px">${L('vendorCopy')}</div>`;
 }
