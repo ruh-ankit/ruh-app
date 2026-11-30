@@ -292,10 +292,14 @@ export function openAccounts(root, goHome, me) {
     on('[data-eview]', () => lightbox(S.ephoto));
     on('[data-esave]', async (b) => { let path = '';
       if (!S.ephoto) return toast(L('needPhoto'), true);
+      if (S.esaving) return;                     // one save at a time: a double tap does nothing (lock before the photo upload)
+      S.esaving = true; b.disabled = true; b.setAttribute('aria-busy', 'true');
+      try { await expSave(b); } finally { S.esaving = false; if (b.isConnected) { b.disabled = false; b.removeAttribute('aria-busy'); } } });
+    const expSave = async (b) => { let path = '';
       if (S.ephoto && !S.epath) { const up = await putFile('accounts-files', `${D().me.user || (me && me.username)}/${String(val('ed') || D().today).slice(0, 7)}/bill-${Date.now()}.jpg`, dataUrlBlob(S.ephoto));
         if (!up.ok) return toast(up.msg || L('failed'), true); S.epath = up.path; }
       path = S.epath || '';
-      if (await after(await sv('ruh_acc_save', { p: { kind: 'expense', date: val('ed'), amount: val('ea'), type: S.etype || '', paid_by: S.eby || '', paid_to: val('eto'), bill: val('ebill'), note: val('enote'), photo_path: path } }, b))) { S.etype = ''; S.eby = ''; S.ephoto = ''; S.epath = ''; draw(); } });
+      if (await after(await sv('ruh_acc_save', { p: { kind: 'expense', date: val('ed'), amount: val('ea'), type: S.etype || '', paid_by: S.eby || '', paid_to: val('eto'), bill: val('ebill'), note: val('enote'), photo_path: path } }, b))) { S.etype = ''; S.eby = ''; S.ephoto = ''; S.epath = ''; draw(); } };
     on('[data-fopen]', async (b) => { const u = await signedUrl('accounts-files', b.dataset.fopen); if (u) window.open(u, '_blank', 'noopener'); else toast(L('failed'), true); });
     on('[data-ph]', async (b) => { try { const ph = await rpc('ruh_acc_photo', { p_id: b.dataset.ph });
       const u = /^sb:/.test(ph || '') ? await signedUrl('accounts-files', ph.slice(3)) : ph; if (u) lightbox(u); else toast(L('failed'), true); } catch { } });

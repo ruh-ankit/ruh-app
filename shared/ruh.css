@@ -282,6 +282,8 @@ main { max-width: 1080px; }
 /* Report problem (shared/problem.js) */
 .rp-btn { min-height: 40px; height: 40px; padding: 0 14px; font-size: 13px; border-radius: 20px; width: auto; }
 .rp-btn.rp-float { position: fixed; left: 10px; bottom: 10px; z-index: 60; min-height: 36px; height: 36px; border-radius: 18px; }
+/* phones: the bottom tab bar is there, so the floating ⚑ sits above it, never over Home (H8, 1 Dec) */
+@media (max-width: 899px) { body:has(.rh-nav) .rp-btn.rp-float { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 .rp-ov { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); display: grid; place-items: end center; padding: 10px; }
 .rp-box { width: min(520px, 100%); display: grid; gap: 10px; max-height: 92vh; overflow: auto; }
 .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
