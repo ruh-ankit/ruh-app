@@ -122,7 +122,8 @@ export const ENG = (function () {
       var o = U[key];
       if (o.avail === undefined) o.avail = 0; // movement on a unit outside the route (should not happen)
       o.closed = !!closedUnit(o);
-      o.exI = r(Math.max(0, o.I - o.avail));
+      // parts given at the assembling stage (Stitch) are used in the pieces: never "issued more than ready" (T1 09:15)
+      o.exI = o.used ? 0 : r(Math.max(0, o.I - o.avail));
       o.exR = r(Math.max(0, -o.P));
       o.pend = o.closed ? 0 : r(Math.max(0, o.P));
       o.toIssue = o.closed ? 0 : r(Math.max(0, o.avail - (!o.lid && o.Ip !== undefined ? o.Ip : o.I)));
@@ -159,7 +160,10 @@ export const ENG = (function () {
     flagged.forEach(function (m) {
       var where = (m.lid && lineMap[m.lid] ? lineMap[m.lid].part : 'Pieces') + ' · ' + (colMap[m.cid] ? colMap[m.cid].name : '') + ' · ' + m.stage + ' · ' + m.k;
       var stock = /stock short/i.test(m.flag);
-      flags.push({ t: stock ? 'stock' : 'extra', cid: m.cid, lid: m.lid || '', stage: m.stage, q: n(m.qty), msg: (stock ? 'Stock short' : String(m.flag).replace(/^extra:\s*/i, 'Extra given — ')) + ' (' + n(m.qty) + ') — ' + where });
+      // T1 09:15: the extra is what was given above "To give" (60.5 given, 60 to give → 0.5), the reason in normal case
+      var over = n(m.tg) > 0 ? r(Math.max(0, n(m.qty) - n(m.tg))) : n(m.qty), why = String(m.flag).replace(/^extra:\s*/i, '');
+      if (why === why.toUpperCase()) why = why.charAt(0) + why.slice(1).toLowerCase();
+      flags.push({ t: stock ? 'stock' : 'extra', cid: m.cid, lid: m.lid || '', stage: m.stage, q: over, msg: (stock ? 'Stock short' : 'Extra given — ' + why) + ' (' + over + ') — ' + where });
     });
 
     var allDone = cols.length > 0;

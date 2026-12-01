@@ -13,6 +13,7 @@ import { lang, pick } from '../../shared/words.js';
 import { fn } from '../../shared/auth.js';
 import { SUPA_URL } from '../../shared/config.js';
 import { shareButtonHtml, shareChooser } from '../../shared/share.js';
+import { chipRow, bindChips, CHIPS_CSS } from '../../shared/chips.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
@@ -163,6 +164,27 @@ function lineHtml(i, x, r) {
 let _due = { d: null, t: '', v: [] };
 const dueOf = (d, today) => { if (_due.d !== d || _due.t !== today) _due = { d, t: today, v: dueList(allOf(d, today), today) }; return _due.v; };
 const kn = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+/** Give: the karigars this person gave to most at this stage in the last 30 days (then everyone's), most first (Ankit 1 Dec chips) */
+function topKgs(d, stage, today, who) {
+  if (!stage) return [];
+  const from = new Date(Date.parse(today) - 30 * 86400000).toISOString().slice(0, 10), mine = {}, all = {};
+  (d.moves || []).forEach((m) => { if (!/^i/i.test(String(m.type || '')) || String(m.stage || '').toLowerCase() !== String(stage).toLowerCase()) return;
+    const dt = String(m.date || '').slice(0, 10); if (dt && dt < from) return; const k = String(m.karigar_unit || '').trim(); if (!k) return;
+    all[k] = (all[k] || 0) + 1; if (who && String(m.entered_by || m.created_by || '').toLowerCase() === String(who).toLowerCase()) mine[k] = (mine[k] || 0) + 1; });
+  const rank = (o) => Object.keys(o).sort((a, b) => o[b] - o[a] || a.localeCompare(b));
+  return [...new Set([...rank(mine), ...rank(all)])];
+}
+/** Give: designs given most at this stage (to this karigar first) in the last 30 days — chips after the designs with pieces ready */
+function topDesigns(d, stage, today, karigar) {
+  if (!stage) return [];
+  const from = new Date(Date.parse(today) - 30 * 86400000).toISOString().slice(0, 10), des = {}, his = {}, all = {};
+  (d.jobs || []).forEach((j) => { des[j.job_no] = j.design; });
+  (d.moves || []).forEach((m) => { if (!/^i/i.test(String(m.type || '')) || String(m.stage || '').toLowerCase() !== String(stage).toLowerCase()) return;
+    const dt = String(m.date || '').slice(0, 10); if (dt && dt < from) return; const g = des[m.job_no]; if (!g) return;
+    all[g] = (all[g] || 0) + 1; if (karigar && String(m.karigar_unit || '').toLowerCase() === String(karigar).toLowerCase()) his[g] = (his[g] || 0) + 1; });
+  const rank = (o) => Object.keys(o).sort((a, b) => o[b] - o[a] || a.localeCompare(b, undefined, { numeric: true }));
+  return [...new Set([...rank(his), ...rank(all)])];
+}
 function stageKgs(d, today) { const o = {}; dueOf(d, today).forEach((r) => { (o[kn(r.stage)] = o[kn(r.stage)] || new Set()).add(kn(r.karigar)); }); return o; }
 function hisStages(d, today, karigar) { const o = {}; dueOf(d, today).filter((r) => kn(r.karigar) === kn(karigar)).forEach((r) => { o[r.stage] = 1; }); return Object.keys(o); }
 const plusDays = (iso, n) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
@@ -268,7 +290,7 @@ function draw() {
     const blocks = S.designs.map((x, i) => {
       const rows = slipRows(data, x.design, S.stage, S.type, S.karigar, S.date);
       return `<div class="card" style="display:grid;gap:8px">
-        <label class="label">${L('design')}</label><select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
+        <label class="label">${L('design')}</label><select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? chipRow(`[data-dz="${i}"]`, S.type === 'R' ? C.designs : [...new Set([...C.designs, ...topDesigns(data, S.stage, S.date, S.karigar)])], x.design) : ''}${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
         <div class="langs" style="justify-content:flex-start"><button class="chip ${x.sample ? '' : 'on'}" data-sm="${i}|0">${L('lot')}</button>
           <button class="chip ${x.sample ? 'on' : ''}" data-sm="${i}|1">${L('sample')}</button></div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
@@ -278,13 +300,13 @@ function draw() {
     }).join('');
     const res = S.res;
     body = `<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>
-      <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>
-      <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>
+      <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => ({ v: x, t: stageName(x) })), S.stage, { max: 12 })}
+      <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : topKgs(data, S.stage, S.date, me && me.username)).map((k) => ({ v: k, t: fmtName(k) })), S.karigar) : ''}
       ${hisHtml()}
       <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
         <span style="min-width:0${S.type === 'I' ? '' : ';grid-column:1/3'}"><label class="label">${L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
         ${S.type === 'I' ? `<span style="min-width:0"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}" style="width:100%"></span>` : ''}
-        <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select></span>
+        <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
         <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
       ${blocks}<button id="ad">${L('addDesign')}</button>
       ${res ? `<div class="card">${!res.ok && res.msg ? `<div class="msg">${esc(res.msg)}</div>` : ''}
@@ -309,7 +331,7 @@ function draw() {
       <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>`;
   }
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
-    <main class="pr-slip" style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}</style>`;
+    <main class="pr-slip" style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)
   root.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { S.type = b.dataset.t; if (S.type === 'I' && !S.dueBack) S.dueBack = plusDays(S.date, 12); draw(); });
@@ -323,6 +345,7 @@ function draw() {
     const bl = root.querySelector(`[data-bl="${CSS.escape(i + '|' + key)}"]`); if (bl) bl.textContent = `${L('stillOut')} ${balOf(x.tg[key] || 0, sum)}`;
     S.res = null; draftPut(); });
   on('#bk', 'onclick', () => { if (S.type) { draftClear(); S = fresh(); draw(); } else { root.oninput = root.onchange = null; onBack(); } });
+  bindChips(root);
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
   on('#kg', 'onchange', (e) => { S.karigar = e.target.value; S.res = null; draw(); });
   on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });

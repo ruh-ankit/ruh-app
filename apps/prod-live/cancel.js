@@ -58,7 +58,7 @@ export function entriesHtml(b, isSA) {
     ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = !(Number(m.qty) > 0.0005) || m.status === 'Cancelled';   // T1: a fully cancelled entry never offers Cancel again
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
         <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(stageName(m.stage))} · ${esc(fmtName(m.k))}<br>
-          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
+          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${gone ? `<b>${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b> (${r3(m.cq || m.q0)} ${esc(unitText(u))})` : `<b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}`}</small></div>
           ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
         ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
           <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>

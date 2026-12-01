@@ -23,3 +23,9 @@ export const isLive = (k = appKey()) => !!k && !!liveApps()[k];
 export const viewReal = () => { try { const k = appKey(), own = k && localStorage.getItem('ruh.view.' + k);
   if (own) return own === 'real'; if (isLive(k)) return true; return localStorage.getItem('ruh.view') === 'real'; } catch { return false; } };
 export const showTest = (mode) => mode === 'test' && !viewReal();
+
+// Ankit 09:25: Master Links (its tile, Apps / People / Setup screens, any link to it) is ONLY for Super Admin, Owner and General Manager.
+// Everyone else (Dept Head, Manager, Staff, Employee, Viewer) reaches their approvals and requests from the bell and "My requests" only.
+export const ML_LEVELS = ['super admin', 'owner', 'general manager'];
+export const canSeeMasterLinks = (me) => { try { const m = me || JSON.parse(localStorage.getItem('ruh.me') || 'null') || {};
+  return ML_LEVELS.includes(String(m.level || '').trim().toLowerCase()); } catch { return false; } };

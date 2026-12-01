@@ -16,21 +16,21 @@ const W = {
   en: { people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
     Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', checklist: 'Checklist', sop: 'SOP', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
     edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
-    ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', noAnswer: 'No answer from the server. Check the internet and tap Save again.', own: 'Ask for own password',
+    ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', powers: 'Powers', byLevel: 'from the level', pwHelp: 'Tap: ✓ yes · ✕ no · tap again = from the level (·).', viewAs: 'View as', openOnly: 'Open only', noApps: 'No apps',  noAnswer: 'No answer from the server. Check the internet and tap Save again.', own: 'Ask for own password',
     swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
     sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
     showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
   hi: { people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
     Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
     edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
-    ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', noAnswer: 'सर्वर से जवाब नहीं आया। इंटरनेट देखें और फिर से सेव दबाएँ।', own: 'खुद पासवर्ड बनवाएँ',
+    ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', powers: 'अधिकार', byLevel: 'लेवल से', pwHelp: 'छुएँ: ✓ हाँ · ✕ नहीं · फिर छुएँ = लेवल से (·)।', viewAs: 'उसकी नज़र से देखें', openOnly: 'सिर्फ़ खोलना', noApps: 'कोई ऐप नहीं',  noAnswer: 'सर्वर से जवाब नहीं आया। इंटरनेट देखें और फिर से सेव दबाएँ।', own: 'खुद पासवर्ड बनवाएँ',
     swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
     sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
     showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
   bn: { people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
     Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
     edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
-    ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', noAnswer: 'সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার সেভ চাপুন।', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
+    ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', powers: 'অধিকার', byLevel: 'লেভেল থেকে', pwHelp: 'ছুঁন: ✓ হ্যাঁ · ✕ না · আবার ছুঁলে = লেভেল থেকে (·)।', viewAs: 'তার চোখে দেখুন', openOnly: 'শুধু খোলা', noApps: 'কোনো অ্যাপ নেই',  noAnswer: 'সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার সেভ চাপুন।', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
     swOff: 'বন্ধ করুন', swOn: 'চালু করুন', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', saved: 'সেভ · টেস্ট', test: 'টেস্ট', last: 'শেষ লগইন',
     sureReset: 'পাসওয়ার্ড রিসেট করবেন?', sureOwn: 'পরের বার নিজে পাসওয়ার্ড বানাতে বলবেন?', sureOff: 'এই লোককে বন্ধ করবেন?', sureArch: 'এই লোককে আর্কাইভ করবেন?',
     showArch: 'আর্কাইভ', howPeople: 'বদল টেস্ট কপি। আসল Google অ্যাপই।', noneLvl: '—' },
@@ -40,7 +40,7 @@ const LANGS = ['English', 'Hindi', 'Bengali'];
 /** screen version: the server refuses saves from a screen older than masterlinks.config min_cv, and index.js updates an old screen on open */
 export const ML_CV = 4;
 const APP_LEVELS = ['None', 'Super Admin', 'Owner', 'General Manager', 'Department Head', 'Staff', 'Viewer'];
-const P = { who: 'role', q: '', arch: false, edit: null, d: null, opened: 0 };
+const P = { who: 'role', q: '', arch: false, edit: null, d: null, opened: 0, pwList: null, pw: null, pwEdit: {}, pwOpen: '', view: null };
 
 /** a person as shown: the TEST copy over the real row ("Real only" view = the real row) */
 export function shown(p) {
@@ -104,12 +104,36 @@ const field = (label, html) => `<label style="display:grid;gap:4px"><span class=
 /** app level choices: the six levels, plus the person's saved level when it is an old name (Employee, Manager, Admin) — the
  *  select must always show what is saved, never fall back to "None" (C1 03:43: synced people showed None everywhere) */
 export const levelOpts = (cur) => opt(APP_LEVELS.includes(cur) ? APP_LEVELS : [...APP_LEVELS, cur], cur);
+// ---------- Powers per app (Ankit's allot rule 09:10) ----------
+// Each app's powers (core.app_powers) can be Yes / No for this person, or follow the level (default). Saved in
+// core.app_access.extra.ticks — what core.can() and the screens (shared/can.js) read. Old level names map to the six.
+const OLDLV = { Employee: 'Staff', Manager: 'Department Head', Admin: 'General Manager' };
+const pwName = (a) => String(a || '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const pwState = (app, a) => { const e = P.pwEdit[app]; if (e && a in e) return e[a];
+  const src = (!viewReal() && P.pw && P.pw.test[app]) || (P.pw && P.pw.real[app]) || {}; return src[a] || ''; };
+function powersBox(app, level) {
+  const list = (P.pwList || {})[app]; if (!list || !list.length || !level || level === 'None') return '';
+  const lv = OLDLV[level] || level;
+  return `<details class="ml-pw" data-pwapp="${esc(app)}"${P.pwOpen === app ? ' open' : ''}><summary>${L('powers')} · ${list.length}</summary><div class="chips">${list.map((x) => {
+    const st = pwState(app, x.a), def = !!(x.d || {})[lv], on = st === 'yes' || (st === '' && def);
+    return `<button type="button" class="chip${on ? ' on' : ''}${st ? '' : ' def'}" data-pw="${esc(x.a)}" data-app2="${esc(app)}" title="${st ? '' : L('byLevel')}">${on ? '✓' : '✕'} ${esc(pwName(x.a))}${st ? '' : ' ·'}</button>`; }).join('')}</div>
+    <p class="muted">${L('pwHelp')}</p></details>`;
+}
+function viewAs() {
+  const v = P.view;
+  const head = `<div class="ml-head"><button data-vback aria-label="${L('back')}">←</button><b>${L('viewAs')}: ${esc(v ? fmtName(v.n) : '')}</b></div>`;
+  if (!v) return `<section class="card">${head}${skel()}</section>`;
+  return `<section class="card" style="display:grid;gap:10px">${head}${v.active ? '' : statusChip(L('off'), 'red')}
+    ${v.apps.length ? v.apps.map((a) => `<div class="ag-todo"><b>${esc(a.app)}</b> · ${esc(a.level)}<div class="chips">${(a.can || []).map((c) => `<span class="chip on">${esc(pwName(c))}</span>`).join('') || `<span class="muted">${L('openOnly')}</span>`}</div></div>`).join('') : empty(L('noApps'))}</section>`;
+}
 function editor(d) {
-  const p = P.edit === '+' ? { u: '', n: '', level: 'Staff', dept: '', more: [], heads: [], ticks: [], lang: 'English', email: '', note: '', apps: {}, new: true }
+  const p0 = P.edit === '+' ? { u: '', n: '', level: 'Staff', dept: '', more: [], heads: [], ticks: [], lang: 'English', email: '', note: '', apps: {}, new: true }
     : shown(d.people.find((x) => x.u === P.edit) || {});
+  const k = P.keep && P.keep.u === P.edit ? P.keep.t : null;   // values typed / picked before a redraw inside the editor
+  const p = k ? { ...p0, u: p0.new ? k.u : p0.u, n: k.name, level: k.level, dept: k.dept, more: k.more, heads: k.heads, ticks: k.ticks, lang: k.lang, email: k.email, note: k.note, apps: k.apps } : p0;
   const apps = [...new Set([...(d.apps || []), ...Object.keys(p.apps || {})])].sort();
   return `<section class="card" data-ped style="display:grid;gap:12px">
-    <div class="ml-head"><button data-pback aria-label="${L('back')}">←</button><b>${esc(p.new ? L('add') : fmtName(p.n || p.u))}</b></div>
+    <div class="ml-head"><button data-pback aria-label="${L('back')}">←</button><b>${esc(p.new ? L('add') : fmtName(p.n || p.u))}</b>${p.new ? '' : `<button data-viewas="${esc(p.u)}">${L('viewAs')}</button>`}</div>
     ${field(L('name'), `<input name="name" value="${esc(p.n || '')}" autocomplete="off">`)}
     ${field(L('user'), `<input name="u" value="${esc(p.u)}" autocomplete="off" ${p.new ? '' : 'readonly'}>`)}
     ${field(L('level'), `<select name="level">${opt(d.levels || [], p.level)}</select>`)}
@@ -121,14 +145,14 @@ function editor(d) {
     ${field(L('email'), `<input name="email" type="email" value="${esc(p.email || '')}" autocomplete="off">`)}
     ${field(L('note'), `<input name="note" value="${esc(p.note || '')}" autocomplete="off">`)}
     <div style="display:grid;gap:6px"><span class="label">${L('apps')}</span>${apps.map((a) =>
-      `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-app="${esc(a)}" data-was="${esc((p.apps || {})[a] || 'None')}">${levelOpts((p.apps || {})[a] || 'None')}</select></div>`).join('')}</div>
+      `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-lvl="${esc(a)}" data-was="${esc((p0.apps || {})[a] || 'None')}">${levelOpts((p.apps || {})[a] || 'None')}</select></div>${powersBox(a, (p.apps || {})[a])}`).join('')}</div>
     <button class="btn-main big" data-psave>${L('save')}</button></section>`;
 }
 function readForm(root, isNew) {
   const f = root.querySelector('[data-ped]'); const v = (n) => f.querySelector(`[name="${n}"]`).value;
   const set = (n) => [...f.querySelectorAll(`[data-set="${n}"] .chip.on`)].map((b) => b.dataset.v);
   // send an app only when it has a level now or had one before ("None" after a level = remove that app); None → None is left out
-  const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { if (s.value !== 'None' || s.dataset.was !== 'None') apps[s.dataset.app] = s.value; });
+  const apps = {}; f.querySelectorAll('select[data-lvl]').forEach((s) => { if (s.value !== 'None' || s.dataset.was !== 'None') apps[s.dataset.lvl] = s.value; });
   return { u: v('u').trim(), name: v('name'), level: v('level'), dept: v('dept'), more: set('more'), heads: set('heads'), ticks: set('ticks'),
     lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew, cv: ML_CV, t: P.opened };   // cv = screen version: the server refuses access removals from an old screen (C1 05:05)
 }
@@ -140,6 +164,7 @@ function within(p) { let tm; return Promise.race([p, new Promise((_, no) => { tm
 
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */
 export function peopleView(m, isSuper) {
+  if (isSuper && P.view !== null && P.edit) return viewAs();
   if (isSuper && P.d && P.edit) return editor(P.d);
   const tabs = [['role', L('role')], ['people', L('people')], ['team', L('team')]];
   const chips = seg('who', tabs, P.who);
@@ -147,10 +172,28 @@ export function peopleView(m, isSuper) {
   if (!m) return chips + skel();
   return chips + { role: roleView, people: readPeople, team: teamView }[P.who](m);
 }
+async function loadPowers(u, redraw) {
+  try {
+    if (!P.pwList) P.pwList = await rpc('ruh_ml_powers');
+    P.pw = u ? await rpc('ruh_ml_person_powers', { p_u: u }) : { real: {}, test: {} };
+    if (P.edit) { keepForm(document); redraw(); }
+  } catch { P.pwList = P.pwList || {}; P.pw = P.pw || { real: {}, test: {} }; }
+}
+// a redraw inside the editor (power chips, View as) must not lose what was typed / picked: keep the form values
+function keepForm(root) {
+  const f = root.querySelector('[data-ped]'); if (!f || !P.d) return;
+  const x = readForm(root, P.edit === '+');
+  const t = { u: x.u, name: x.name, level: x.level, dept: x.dept, more: x.more, heads: x.heads, ticks: x.ticks, lang: x.lang, email: x.email, note: x.note };
+  const apps = {}; f.querySelectorAll('select[data-lvl]').forEach((s) => { if (s.value !== 'None') apps[s.dataset.lvl] = s.value; });
+  P.keep = { u: P.edit, t: { ...t, apps } };
+}
 export async function loadPeople() { P.d = await rpc('ruh_ml_people'); return P.d; }
 
 /** wires the People tab after it is drawn */
 export function wirePeople(root, isSuper, redraw) {
+  // the Edit form is a closed box: no change / key / input event from a level picker ever reaches the shell or the Home tiles (09:40)
+  const ped = root.querySelector('[data-ped]');
+  if (ped) ['change', 'input', 'keydown', 'keyup'].forEach((t) => ped.addEventListener(t, (e) => { if (e.target.matches('select, input')) e.stopPropagation(); }));
   root.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { P.who = b.dataset.who; redraw();
     if (P.who === 'people' && isSuper && !P.d) loadPeople().then(redraw).catch(() => {}); });
   if (!isSuper) return;
@@ -158,9 +201,16 @@ export function wirePeople(root, isSuper, redraw) {
   if (q) q.oninput = () => { P.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = superList(P.d); root.querySelector('[data-plist]').replaceWith(tmp.querySelector('[data-plist]'));
     wirePeople(root, isSuper, redraw); wireMenus(root, redraw); };   // the new rows need their Edit / ⋯ taps again (Ankit 08:53: Edit did nothing after a search)
   const ar = root.querySelector('[data-parch]'); if (ar) ar.onclick = () => { P.arch = !P.arch; redraw(); };
-  const ad = root.querySelector('[data-padd]'); if (ad) ad.onclick = () => { P.edit = '+'; P.opened = Date.now(); redraw(); scrollTo(0, 0); };
-  root.querySelectorAll('[data-pedit]').forEach((b) => b.onclick = () => { P.edit = b.dataset.pedit; P.opened = Date.now(); redraw(); scrollTo(0, 0); });
-  const bk = root.querySelector('[data-pback]'); if (bk) bk.onclick = () => { P.edit = null; redraw(); };
+  const ad = root.querySelector('[data-padd]'); if (ad) ad.onclick = () => { P.edit = '+'; P.opened = Date.now(); P.pw = { real: {}, test: {} }; P.pwEdit = {}; P.view = null; P.keep = null; loadPowers(null, redraw); redraw(); scrollTo(0, 0); };
+  root.querySelectorAll('[data-pedit]').forEach((b) => b.onclick = () => { P.edit = b.dataset.pedit; P.opened = Date.now(); P.pw = null; P.pwEdit = {}; P.view = null; P.pwOpen = ''; P.keep = null; loadPowers(P.edit, redraw); redraw(); scrollTo(0, 0); });
+  const bk = root.querySelector('[data-pback]'); if (bk) bk.onclick = () => { P.edit = null; P.view = null; P.keep = null; redraw(); };
+  root.querySelectorAll('[data-pw]').forEach((b) => b.onclick = () => {   // tap: level default → Yes → No → level default
+    const app = b.dataset.app2, a = b.dataset.pw, st = pwState(app, a), next = st === '' ? 'yes' : st === 'yes' ? 'no' : '';
+    P.pwEdit[app] = { ...(P.pwEdit[app] || {}), [a]: next }; P.pwOpen = app; keepForm(root); redraw(); });
+  root.querySelectorAll('[data-pwapp]').forEach((d) => d.ontoggle = () => { if (d.open) P.pwOpen = d.dataset.pwapp; });
+  const va = root.querySelector('[data-viewas]');
+  if (va) va.onclick = () => { keepForm(root); P.view = undefined; redraw(); rpc('ruh_ml_view_as', { p_u: va.dataset.viewas }).then((v) => { if (P.view === undefined) { P.view = v; redraw(); } }).catch(() => {}); };
+  const vb = root.querySelector('[data-vback]'); if (vb) vb.onclick = () => { P.view = null; redraw(); };
   root.querySelectorAll('[data-set] .chip').forEach((b) => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });
   const sv = root.querySelector('[data-psave]');
   if (sv) sv.onclick = async () => {
@@ -169,6 +219,13 @@ export function wirePeople(root, isSuper, redraw) {
       if (gone.length && !(await sure(`${L('remove')}: ${gone.join(', ')}?`))) return;   // removing access always asks once, naming the apps
       const r = await within(save('ruh_ml_person_save', { p: form }, sv));
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      for (const [app, ed] of Object.entries(P.pwEdit)) {   // powers of each changed app: the full set for that app (yes / no; default left out)
+        if (!form.apps[app] || form.apps[app] === 'None') continue;
+        const ticks = {}; (P.pwList[app] || []).forEach((x) => { const st = x.a in ed ? ed[x.a] : pwState(app, x.a); if (st) ticks[x.a] = st; });
+        const r2 = await within(save('ruh_ml_powers_save', { p_u: form.u, p_app: app, p_ticks: ticks }));
+        if (!r2 || r2.ok === false) return toast(`${app}: ${(r2 && r2.msg) || 'Error'}`, true);
+      }
+      P.pwEdit = {}; P.keep = null;
       toast(r.real ? w('saved') : L('saved')); P.edit = null; await loadPeople(); redraw();
     } catch (e) { P.opened = Date.now(); if (sv.isConnected) { sv.disabled = false; sv.removeAttribute('aria-busy'); sv.textContent = L('save'); } toast(String(e.message || e), true); }   // never a silent Save: the reason shows, the next tap is a fresh try
   };

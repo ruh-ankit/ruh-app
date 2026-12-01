@@ -14,7 +14,7 @@ import { esc, LS } from '../../shared/core.js';
 import { liveData } from '../../shared/live.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
-import { viewReal, masterMap } from '../../shared/config.js';
+import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
 import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
 import { adminView, wireAdmin, adminBusy } from './admin.js';
@@ -302,9 +302,12 @@ function draw() {
   if (!root || S.old) return;
   const d = S.d, sup = !!(d && d.me.super);
   setTitle('Master Links', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
-  const nav = [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
+  // Ankit 09:25: below Super Admin / Owner / General Manager only Approvals + notifications (from the bell / My requests); Home = Ruh home
+  const full = canSeeMasterLinks(); if (!full && !['appr', 'bell'].includes(S.tab)) S.tab = 'appr';
+  const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
     { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 },
-    { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean);
+    { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean)
+    : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }];
   const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
     people: () => peopleView(S.m, sup), setup: () => (sup ? adminView() : '') };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup') }[S.tab] || L('home');
@@ -327,7 +330,7 @@ function draw() {
   root.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.sub; draw(); });
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { S.tab = 'bell'; draw(); });
   root.querySelectorAll('[data-goto]').forEach((b) => b.onclick = () => { S.tab = 'appr'; S.sub = b.dataset.goto; draw(); });
-  root.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => openApp(b.dataset.app));
+  root.querySelectorAll('button.dq[data-app]').forEach((b) => b.onclick = () => openApp(b.dataset.app));   // only the Home app tiles open an app (Ankit 09:19: a level picker in People opened Photo Upload)
   root.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => decide(b.dataset.id, b.dataset.dec, null, b));
   root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejAct = b.dataset.act || null; draw(); });
   root.querySelectorAll('[data-podec]').forEach((b) => b.onclick = () => poDecide(b.dataset.podec, true, null, null, b));

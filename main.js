@@ -27,7 +27,7 @@ import { fmtNum, fmtMoney, fmtDate } from './shared/format.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps, topBar, wireMenus } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
-import { RUN_MODE, viewReal, isLive, appKey, liveApps } from './shared/config.js';
+import { RUN_MODE, viewReal, isLive, appKey, liveApps, canSeeMasterLinks } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -266,7 +266,7 @@ function homeBody(me) {
       A['Business Analysis'] && T('a-ba', 'ba', hw('ba')),
       sa && T('a-hc', 'hc', hw('hc')),
       (sa || A['Vendor App']) && T('a-vend', 'vend', hw('vend')),
-      T('a-ml', 'ml', hw('ml'), N.wait ? hw('toApprove', N.wait) : '', N.wait),
+      canSeeMasterLinks(me) && T('a-ml', 'ml', hw('ml'), N.wait ? hw('toApprove', N.wait) : '', N.wait),   // Ankit 09:25: SA / Owner / GM only
     ]],
   ];
   const tile = (x) => `<button id="${x.id}" class="hm-tile"><span class="hm-ic">${svg(x.k)}</span>${x.badge ? `<i class="hm-badge">${fmtNum(x.badge)}</i>` : ''}
@@ -275,7 +275,7 @@ function homeBody(me) {
   const has = (id) => groups.some(([, l]) => l.some((x) => x && x.id === id));
   const today = [
     has('a-po') && N.poLate != null && { go: 'a-po|st:Overdue', n: fmtNum(N.poLate), l: hw('late'), tone: N.poLate ? 'rose' : '' },
-    has('a-ml') && N.wait != null && { go: 'ml:appr:wait', n: fmtNum(N.wait), l: hw('wait'), tone: N.wait ? 'rose' : '' },
+    N.wait != null && { go: 'ml:appr:wait', n: fmtNum(N.wait), l: hw('wait'), tone: N.wait ? 'rose' : '' },
     has('a-collect') && N.dues != null && { go: 'a-collect', n: fmtMoney(N.dues, { short: true }), l: hw('dues') },
     has('a-po') && N.poDue != null && { go: 'a-po|st:Due7', n: fmtNum(N.poDue), l: hw('due7') },
     has('a-photo') && N.photoWait != null && { go: 'a-photo', n: fmtNum(N.photoWait), l: hw('photoWait'), tone: N.photoWait ? 'rose' : '' },

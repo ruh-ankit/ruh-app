@@ -154,3 +154,10 @@ export function bindQc(root, redraw, bundles) {
     redraw(); });
 }
 export const qcFormOpen = () => !!F;
+
+/** Production Home (Ankit 1 Dec): lots waiting for QC and rework pieces still out — null until the QC data is loaded */
+export function qcHomeCounts(bundles) {
+  if (!Q || Q.err) return null;
+  const out = (Q.checks || []).filter((c) => c.status !== 'Cancelled' && c.rst === 'Out').reduce((a, c) => a + ((+c.rejected || 0) - (+c.back || 0)), 0);
+  return { waiting: qcDue(finishedLots(bundles), Q).length, reworkOut: out };
+}

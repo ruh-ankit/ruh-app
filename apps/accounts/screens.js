@@ -356,7 +356,7 @@ export function openAccounts(root, goHome, me) {
     on('#ach', () => goHome());
     on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.party = null; S.eform = false; S.kpay = ''; S.vb = ''; S.rform = false; S.tform = false; S.sopen = ''; draw();
       if (S.tab === 'kar') { try { S.kar = await karRpc(); } catch { } draw(); }
-      if (S.tab === 'more') { try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); }
+      if (S.tab === 'more') { try { S.more = await rpc(viewReal() ? 'ruh_acc_more' : 'ruh_acc_more_test'); } catch { } draw(); }
       if (S.tab === 'led' && !S.led) { try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); } });
     on('.stats [data-go="late"]', () => { S.late = !S.late; draw(); });
     const af = root.querySelector('#af');
@@ -424,7 +424,7 @@ export function openAccounts(root, goHome, me) {
     on('[data-kk]', (b) => { S.kkind = b.dataset.kk; root.querySelectorAll('[data-kk]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-ksave]', async (b) => { const r = await sv('ruh_acc_save', { p: { kind: 'karigar_pay', karigar: S.kpay, kind2: S.kkind, amount: val('ka') } }, b);
       if (r && r.ok) { toast(r.msg); S.kpay = ''; try { S.kar = await karRpc(); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); });
-    const moreSave = async (p, b) => { const r = await sv('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); S.rform = false; S.tform = false; try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
+    const moreSave = async (p, b) => { const r = await sv('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); S.rform = false; S.tform = false; try { S.more = await rpc(viewReal() ? 'ruh_acc_more' : 'ruh_acc_more_test'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
     on('[data-msub]', (b) => { S.msub = b.dataset.msub; S.rform = false; S.tform = false; S.sopen = ''; draw(); });
     // look only: open / close the form screens (one job per screen)
     const ui = (sel, f) => on(sel, (b) => { f(b); draw(); window.scrollTo(0, 0); const i = root.querySelector('.sl-card input:not([type=date]):not([type=month])'); if (i && !('ontouchstart' in window)) i.focus({ preventScroll: true }); });
@@ -467,7 +467,7 @@ export function openAccounts(root, goHome, me) {
     if (lq) lq.oninput = () => { S.q = lq.value; draw(); const n = root.querySelector('#lq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const load = async () => { try { S.d = await rpc('ruh_acc_home'); LS.put('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length && !formOpen()) draw(); };
+  const load = async () => { try { S.d = await rpc(viewReal() ? 'ruh_acc_home' : 'ruh_acc_home_test'); LS.put('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length && !formOpen()) draw(); };
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#ach')) return clearInterval(timer); if (!typing() && !S.files.length && !formOpen()) load(); }, 30000);
 }

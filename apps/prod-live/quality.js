@@ -53,7 +53,7 @@ export function qualityHtml(d, q) {
   return list.map((c) => `<div class="card" data-hold="${esc(c.id)}">
       <b style="font-size:15px">${esc(c.design)}</b> · ${esc(fmtName(c.colour))}${c.part ? ' · ' + esc(fmtName(c.part)) : ''} · ${esc(stageName(c.stage))}<br>
       <b style="font-size:16px">${c.qty} ${esc(unitText(c.uom))}</b> · ${esc(fmtName(c.karigar))}<br>
-      <small>${L('wrong')}: ${esc(c.issue)}${c.wrong && c.wrong !== 'NA' ? ' – ' + esc(c.wrong) : ''} · ${L('slip')} ${esc(c.doc)} · ${L('held')} ${dm(c.held)}</small>
+      <small>${L('wrong')}: ${esc(fmtName(c.issue))}${c.wrong && c.wrong !== 'NA' && String(c.wrong).trim().toLowerCase() !== String(c.issue).trim().toLowerCase() ? ' – ' + esc(fmtName(c.wrong)) : ''} · ${L('slip')} ${esc(c.doc)} · ${L('held')} ${dm(c.held)}</small>
       ${Q.id === c.id && Q.dec && Q.dec !== 'Accepted' ? `<div style="display:grid;gap:8px;margin-top:8px">
           <b>${L('why')}</b>
           <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${(REASONS_FOR[Q.dec] || REASONS).map((r) => `<button class="chip qr ${Q.why === r ? 'on' : ''}" data-r="${esc(r)}" style="height:44px">${esc(R[r])}</button>`).join('')}</div>
