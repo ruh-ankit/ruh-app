@@ -27,7 +27,7 @@ import { openPreorders } from './apps/preorder/screens.js';
 import { setTitle } from './shared/title.js';
 import { fmtNum, fmtMoney, fmtDate } from './shared/format.js';
 import { loadConfig } from './shared/settings.js';
-import { tidyOptions, tidyCaps, topBar, wireMenus } from './shared/clean.js';
+import { tidyOptions, tidyCaps, topBar, wireMenus, markServerOk } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
 import { RUN_MODE, viewReal, isLive, appKey, liveApps, canSeeMasterLinks } from './shared/config.js';
 
@@ -394,7 +394,7 @@ function drawHome(me, quiet) {
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
 }
 // REAL MODE switch per app (C1 cutover): read from the server on open and every 30 s; redraw the bar only if it changed
-async function liveSync() { try { const m = await rpc('ruh_live'); if (m && typeof m === 'object') { const j = JSON.stringify(m);
+async function liveSync() { try { const m = await rpc('ruh_live'); if (m && typeof m === 'object') { markServerOk(); const j = JSON.stringify(m);
   if (j !== LS.get('ruh.live')) { LS.set('ruh.live', j); shell(); } } } catch { } }
 // Ankit's rule (1 Dec 09:10): a change in Master Links (apps / levels / ticks) shows on the next refresh, within 30 s.
 // Apps added → Home redraws; an app taken away while the person is inside an app → back to Home (its server doors refuse anyway).
@@ -410,6 +410,9 @@ async function meSync() {
   } catch { }
 }
 setInterval(() => { if (signedIn()) { liveSync(); meSync(); } }, 30000);
+// top-bar clock tap = refresh now (server switches, my apps, and the open screen's own refresh)
+try { window.__ruhRefreshNow = () => { liveSync(); meSync(); dispatchEvent(new Event('ruh-refresh')); }; } catch { }
+if (signedIn()) liveSync();
 async function home() {
   liveSync();
   const saved = JSON.parse(LS.get('ruh.me') || 'null');

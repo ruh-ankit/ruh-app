@@ -58,3 +58,12 @@ export const fmtMonth = (ym, en) => { const [y, m] = String(ym || '').split('-')
 /** "12:20 pm" (India time) */
 export const fmtTime = (d) => { const t = new Date((d ? new Date(d) : new Date()).getTime() + 5.5 * 3600e3), h = t.getUTCHours(), mi = String(t.getUTCMinutes()).padStart(2, '0');
   return `${h % 12 || 12}:${mi} ${h < 12 ? 'am' : 'pm'}`; };
+
+// top-bar clock text (Ankit 1 Dec 16:16): '1 Dec 2026 · 4:16 pm' in the user's language; the year hides on phones (CSS .rh-y)
+const CLOCK_LOC = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' };
+export function fmtClock(lg = 'en', d = new Date()) {
+  const l = CLOCK_LOC[lg] || 'en-IN';
+  const dm = d.toLocaleDateString(l, { day: 'numeric', month: 'short' }), y = d.toLocaleDateString(l, { year: 'numeric' });
+  const t = d.toLocaleTimeString(l, { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?(AM|PM)$/i, (m) => ' ' + m.trim().toLowerCase());
+  return `<span class="rh-dm">${dm}</span><span class="rh-y"> ${y}</span> · ${t}`;
+}

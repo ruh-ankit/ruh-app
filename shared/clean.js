@@ -5,7 +5,7 @@
 //   listCard({ title, sub, status, tone, main, menu, extra, attr })          → line 1 + line 2
 //   topBar({ title, n, me, live, test })                                     → logo + app name + Live dot + bell + name menu
 import { esc } from './core.js';
-import { fmtNum, unitText, fmtName } from './format.js';
+import { fmtNum, unitText, fmtName, fmtClock } from './format.js';
 import { lang, setLang } from './words.js';
 import { icon } from './dash.js';
 import { RUN_MODE, isLive } from './config.js';
@@ -72,7 +72,7 @@ export const topBar = (o) => { const hid = esc(o.homeId || 'oh'), practice = o.p
   const ini = String(o.me || 'R').trim().split(/\s+/).map((x) => x[0] || '').slice(0, 2).join('').toUpperCase();
   return `<header class="top rh-top"><button class="rh-home" data-gohome="${hid}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh"></button>
   <span class="rh-name" data-gohome="${hid}"><span class="ttl rh-ttl">${esc(o.title)}</span>${o.live === false ? `<small class="rh-chip off">${w('off')}</small>` : practice ? `<small class="rh-chip">${w('practice')}</small>` : ''}</span>
-  <span class="rh-right">${(o = !gbellOk() || (o.bell !== undefined && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
+  <span class="rh-right"><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button>${(o = !gbellOk() || (o.bell !== undefined && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
   ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(o.me || '')}</b>${o.level ? `<small>${esc(o.level)}</small>` : ''}</span>` }, { label: w('apps'), attr: `id="${hid}"` },
     ...(o.more || []), { label: w('report'), attr: 'data-report' },
     { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],
@@ -116,3 +116,23 @@ try { document.addEventListener('click', (e) => { const b = e.target.closest && 
 // any other screen header with the Ruh logo (sub-screens with their own header): the logo still goes Home
 try { document.addEventListener('click', (e) => { const i = e.target.closest && e.target.closest('header.top > img[alt="Ruh"]'); if (!i || i.closest('[data-home]')) return;
   location.assign(location.pathname); }); } catch { }
+
+// Date + time + status at the top right of every screen (Ankit 1 Dec 16:16). Green 'Live' = the last server check worked in the last
+// 60 s; amber 'Idle' = tab hidden or the last check is older; red 'Offline' = no network. Tap = refresh now. Updates every 15 s.
+const STW = { en: { live: 'Live', idle: 'Idle', off: 'Offline' }, hi: { live: 'चालू', idle: 'रुका', off: 'नेट नहीं' }, bn: { live: 'চালু', idle: 'থেমে', off: 'নেট নেই' } };
+export function markServerOk() { try { window.__ruhLastOk = Date.now(); } catch { } }
+function clockState() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'off';
+  const ok = (typeof window !== 'undefined' && window.__ruhLastOk) || 0;
+  return document.visibilityState === 'visible' && Date.now() - ok < 60000 ? 'live' : 'idle';
+}
+function paintClocks() {
+  const st = clockState(), word = (STW[lang()] || STW.en)[st];
+  document.querySelectorAll('[data-rclock]').forEach((b) => { b.dataset.st = st; b.title = word;
+    const ct = b.querySelector('.rh-ct'); if (ct) ct.innerHTML = fmtClock(lang()); });
+}
+if (typeof document !== 'undefined' && !window.__ruhClock) { window.__ruhClock = 1;
+  setInterval(paintClocks, 15000); addEventListener('online', paintClocks); addEventListener('offline', paintClocks);
+  document.addEventListener('visibilitychange', paintClocks);
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rclock]'); if (!b) return;
+    e.preventDefault(); try { (window.__ruhRefreshNow || (() => {}))(); } catch { } setTimeout(paintClocks, 1500); }, true); }

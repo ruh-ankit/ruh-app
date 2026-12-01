@@ -445,3 +445,10 @@ header.top > img[alt="Ruh"] { cursor: pointer; }
 
 /* missing design photo → small Ruh logo, never a broken icon (1 Dec 14:53) */
 img.ph-logo { object-fit: contain !important; padding: 18%; background: #F4E9EC; opacity: .55; }
+
+/* top-right date · time · status (Ankit 1 Dec 16:16) */
+.rh-clock { display:inline-flex; align-items:center; gap:6px; background:none; border:0; padding:4px 8px; font:500 12px/1 Inter,system-ui,sans-serif; font-variant-numeric:tabular-nums; color:#6b5a5f; white-space:nowrap; cursor:pointer; min-height:32px; }
+.rh-dot { width:8px; height:8px; border-radius:50%; background:#c9a23a; flex:none; }
+.rh-clock[data-st="live"] .rh-dot { background:#2e9e5b; }
+.rh-clock[data-st="off"] .rh-dot { background:#c0392b; }
+@media (max-width: 480px) { .rh-clock .rh-y { display:none; } .rh-clock { padding:4px 4px; font-size:11px; } }
