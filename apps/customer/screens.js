@@ -14,9 +14,9 @@ import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
-import { lightbox } from '../../shared/photo.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
+import { DESIGN_CARD_CSS, designTile, fixPics, colourName } from '../../shared/design_card.js';
 import { readSheet, sheetRows } from './sheet.js';
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)
 
@@ -56,21 +56,29 @@ const W2 = {
   en: { cancel: 'Cancel', Cancelled: 'Cancelled', chPin: 'Change PIN', oldPin: 'Current PIN', newPin: 'New PIN (4 numbers)', growth: 'This year vs last', avgM: 'Each month (average)',
     buy: 'Bought', unpaid: 'Unpaid', counter: 'Counter sales', upload: 'Upload counter sales', upHelp: 'Excel or CSV with SKU (or design), pcs and date', returned: 'Most returned',
     asks: 'Requests', ask: 'Ask Super Admin', 'Status back': 'Step back', 'Switch off': 'Switch off', Other: 'Other', why: 'Why?', Pending: 'Waiting', Withdrawn: 'Withdrawn', withdraw: 'Withdraw',
-    photoSoon: 'Photo coming', kept: 'Kept', sold: 'Sold', withYou: 'With you', toShop: 'Go to shop', size: 'Size', unpaidOld: 'oldest', perMonth: 'a month', noRows: 'No rows found', note: 'Note', 'Parcel no. coming': 'Parcel no. coming', ord: 'Order', toApprove: 'To approve', toPack: 'To pack', toDispatch: 'To dispatch', closed: 'Closed', sortNew: 'Newest', sortOld: 'Oldest', sortBig: 'Most pcs', sortAz: 'A–Z', sortLow: 'Price low', sortHigh: 'Price high', sortDno: 'Design no.', sortLogin: 'Last sign-in', designs: 'designs', inCart: 'in cart', soldOut: 'Sold out', onlyLeft: 'Only {n} left', noteUs: 'Note for us (optional)', sent: 'Order sent', confirmSoon: 'We will confirm it soon.', history: 'History', orderPdf: 'Order PDF', bookedBy: 'Booked by', withAccess: 'With access', noMob: 'No mobile', swOffd: 'Switched off', lastIn: 'Last sign-in', never: 'Never signed in', inCartN: 'pcs in cart', locked: 'Locked', copyMsg: 'Copy message', wa: 'Send on WhatsApp', copied: 'Copied', late: 'Late', expected: 'Expected', asOn: 'As on', dueOn: 'Due', statement: 'Bills, returns and payments', Bill: 'Bill', Return: 'Return', Payment: 'Payment', TDS: 'TDS', settings: 'Settings', checks: 'Checks', showPrices: 'Show prices', minOrder: 'Smallest order (₹)', fewAt: 'Few left at', autoDisp: 'Dispatch by itself from Parcels', shopNote: 'Shop note', colourNames: 'Colour names (GN = Green, one a line)', allClear: 'All checks passed', wait2: 'Orders waiting for approval more than 2 days', stuck5: 'Approved orders not dispatched after 5 days', nomob: 'Customers without a mobile', req7: 'Requests waiting more than 7 days', oldledger: 'Debtors list in Business Analysis is old' },
+    photoSoon: 'Photo coming', kept: 'Kept', sold: 'Sold', withYou: 'With you', toShop: 'Go to shop', size: 'Size', unpaidOld: 'oldest', perMonth: 'a month', noRows: 'No rows found', note: 'Note', addCart: 'Add to cart', pickSize: 'Tap a size', qty: 'Pcs', prev: 'Previous', next: 'Next', close: 'Close', 'Parcel no. coming': 'Parcel no. coming', ord: 'Order', toApprove: 'To approve', toPack: 'To pack', toDispatch: 'To dispatch', closed: 'Closed', sortNew: 'Newest', sortOld: 'Oldest', sortBig: 'Most pcs', sortAz: 'A–Z', sortLow: 'Price low', sortHigh: 'Price high', sortDno: 'Design no.', sortLogin: 'Last sign-in', designs: 'designs', inCart: 'in cart', soldOut: 'Sold out', onlyLeft: 'Only {n} left', noteUs: 'Note for us (optional)', sent: 'Order sent', confirmSoon: 'We will confirm it soon.', history: 'History', orderPdf: 'Order PDF', bookedBy: 'Booked by', withAccess: 'With access', noMob: 'No mobile', swOffd: 'Switched off', lastIn: 'Last sign-in', never: 'Never signed in', inCartN: 'pcs in cart', locked: 'Locked', copyMsg: 'Copy message', wa: 'Send on WhatsApp', copied: 'Copied', late: 'Late', expected: 'Expected', asOn: 'As on', dueOn: 'Due', statement: 'Bills, returns and payments', Bill: 'Bill', Return: 'Return', Payment: 'Payment', TDS: 'TDS', settings: 'Settings', checks: 'Checks', showPrices: 'Show prices', minOrder: 'Smallest order (₹)', fewAt: 'Few left at', autoDisp: 'Dispatch by itself from Parcels', shopNote: 'Shop note', colourNames: 'Colour names (GN = Green, one a line)', allClear: 'All checks passed', wait2: 'Orders waiting for approval more than 2 days', stuck5: 'Approved orders not dispatched after 5 days', nomob: 'Customers without a mobile', req7: 'Requests waiting more than 7 days', oldledger: 'Debtors list in Business Analysis is old' },
   hi: { cancel: 'रद्द करें', Cancelled: 'रद्द', chPin: 'PIN बदलें', oldPin: 'अभी का PIN', newPin: 'नया PIN (4 अंक)', growth: 'इस साल बनाम पिछला', avgM: 'हर महीने (औसत)',
     buy: 'ख़रीदा', unpaid: 'बाकी', counter: 'काउंटर बिक्री', upload: 'काउंटर बिक्री डालें', upHelp: 'Excel या CSV: SKU (या डिज़ाइन), पीस, तारीख', returned: 'सबसे ज़्यादा लौटे',
     asks: 'माँग', ask: 'सुपर एडमिन से माँगें', 'Status back': 'एक कदम पीछे', 'Switch off': 'बंद करें', Other: 'और कुछ', why: 'क्यों?', Pending: 'बाकी', Withdrawn: 'वापस लिया', withdraw: 'वापस लें',
-    photoSoon: 'फ़ोटो जल्द', kept: 'रखे', sold: 'बिके', withYou: 'आपके पास', toShop: 'दुकान पर जाएँ', size: 'साइज़', unpaidOld: 'सबसे पुराना', perMonth: 'हर महीने', noRows: 'कोई लाइन नहीं', note: 'सूचना', 'Parcel no. coming': 'पार्सल नंबर आ रहा है', ord: 'ऑर्डर', toApprove: 'मंज़ूरी बाकी', toPack: 'पैक बाकी', toDispatch: 'भेजना बाकी', closed: 'बंद', sortNew: 'नए', sortOld: 'पुराने', sortBig: 'ज़्यादा पीस', sortAz: 'A–Z', sortLow: 'कम दाम', sortHigh: 'ज़्यादा दाम', sortDno: 'डिज़ाइन नं.', sortLogin: 'आख़िरी साइन इन', designs: 'डिज़ाइन', inCart: 'कार्ट में', soldOut: 'ख़त्म', onlyLeft: 'सिर्फ़ {n} बचे', noteUs: 'हमारे लिए नोट (ज़रूरी नहीं)', sent: 'ऑर्डर भेजा', confirmSoon: 'हम जल्द पक्का करेंगे।', history: 'इतिहास', orderPdf: 'ऑर्डर PDF', bookedBy: 'बुक किया', withAccess: 'चालू', noMob: 'मोबाइल नहीं', swOffd: 'बंद', lastIn: 'आख़िरी साइन इन', never: 'कभी साइन इन नहीं', inCartN: 'पीस कार्ट में', locked: 'लॉक', copyMsg: 'मैसेज कॉपी', wa: 'WhatsApp पर भेजें', copied: 'कॉपी हुआ', late: 'देर', expected: 'पहुँचेगा', asOn: 'तारीख़', dueOn: 'देय', statement: 'बिल, रिटर्न और भुगतान', Bill: 'बिल', Return: 'रिटर्न', Payment: 'भुगतान', TDS: 'TDS', settings: 'सेटिंग', checks: 'जाँच', showPrices: 'दाम दिखाएँ', minOrder: 'सबसे छोटा ऑर्डर (₹)', fewAt: 'कुछ ही बचे जब', autoDisp: 'पार्सल से अपने आप भेजा', shopNote: 'दुकान की सूचना', colourNames: 'रंग के नाम (GN = Green, एक लाइन में एक)', allClear: 'सब ठीक', wait2: '2 दिन से ज़्यादा मंज़ूरी बाकी', stuck5: '5 दिन से मंज़ूर पर भेजा नहीं', nomob: 'बिना मोबाइल ग्राहक', req7: '7 दिन से बाकी माँग', oldledger: 'बिज़नेस एनालिसिस में बकाया सूची पुरानी' },
+    photoSoon: 'फ़ोटो जल्द', kept: 'रखे', sold: 'बिके', withYou: 'आपके पास', toShop: 'दुकान पर जाएँ', size: 'साइज़', unpaidOld: 'सबसे पुराना', perMonth: 'हर महीने', noRows: 'कोई लाइन नहीं', note: 'सूचना', addCart: 'कार्ट में डालें', pickSize: 'साइज़ चुनें', qty: 'पीस', prev: 'पिछला', next: 'अगला', close: 'बंद करें', 'Parcel no. coming': 'पार्सल नंबर आ रहा है', ord: 'ऑर्डर', toApprove: 'मंज़ूरी बाकी', toPack: 'पैक बाकी', toDispatch: 'भेजना बाकी', closed: 'बंद', sortNew: 'नए', sortOld: 'पुराने', sortBig: 'ज़्यादा पीस', sortAz: 'A–Z', sortLow: 'कम दाम', sortHigh: 'ज़्यादा दाम', sortDno: 'डिज़ाइन नं.', sortLogin: 'आख़िरी साइन इन', designs: 'डिज़ाइन', inCart: 'कार्ट में', soldOut: 'ख़त्म', onlyLeft: 'सिर्फ़ {n} बचे', noteUs: 'हमारे लिए नोट (ज़रूरी नहीं)', sent: 'ऑर्डर भेजा', confirmSoon: 'हम जल्द पक्का करेंगे।', history: 'इतिहास', orderPdf: 'ऑर्डर PDF', bookedBy: 'बुक किया', withAccess: 'चालू', noMob: 'मोबाइल नहीं', swOffd: 'बंद', lastIn: 'आख़िरी साइन इन', never: 'कभी साइन इन नहीं', inCartN: 'पीस कार्ट में', locked: 'लॉक', copyMsg: 'मैसेज कॉपी', wa: 'WhatsApp पर भेजें', copied: 'कॉपी हुआ', late: 'देर', expected: 'पहुँचेगा', asOn: 'तारीख़', dueOn: 'देय', statement: 'बिल, रिटर्न और भुगतान', Bill: 'बिल', Return: 'रिटर्न', Payment: 'भुगतान', TDS: 'TDS', settings: 'सेटिंग', checks: 'जाँच', showPrices: 'दाम दिखाएँ', minOrder: 'सबसे छोटा ऑर्डर (₹)', fewAt: 'कुछ ही बचे जब', autoDisp: 'पार्सल से अपने आप भेजा', shopNote: 'दुकान की सूचना', colourNames: 'रंग के नाम (GN = Green, एक लाइन में एक)', allClear: 'सब ठीक', wait2: '2 दिन से ज़्यादा मंज़ूरी बाकी', stuck5: '5 दिन से मंज़ूर पर भेजा नहीं', nomob: 'बिना मोबाइल ग्राहक', req7: '7 दिन से बाकी माँग', oldledger: 'बिज़नेस एनालिसिस में बकाया सूची पुरानी' },
   bn: { cancel: 'বাতিল করুন', Cancelled: 'বাতিল', chPin: 'PIN বদলান', oldPin: 'এখনকার PIN', newPin: 'নতুন PIN (৪ সংখ্যা)', growth: 'এই বছর বনাম গত বছর', avgM: 'প্রতি মাসে (গড়)',
     buy: 'কেনা', unpaid: 'বাকি', counter: 'কাউন্টার বিক্রি', upload: 'কাউন্টার বিক্রি দিন', upHelp: 'Excel বা CSV: SKU (বা ডিজাইন), পিস, তারিখ', returned: 'সবচেয়ে বেশি ফেরত',
     asks: 'অনুরোধ', ask: 'সুপার অ্যাডমিনকে বলুন', 'Status back': 'এক ধাপ পিছনে', 'Switch off': 'বন্ধ করুন', Other: 'অন্য কিছু', why: 'কেন?', Pending: 'অপেক্ষায়', Withdrawn: 'ফেরত নেওয়া', withdraw: 'ফেরত নিন',
-    photoSoon: 'ছবি আসছে', kept: 'রাখা', sold: 'বিক্রি', withYou: 'আপনার কাছে', toShop: 'দোকানে যান', size: 'সাইজ', unpaidOld: 'সবচেয়ে পুরনো', perMonth: 'প্রতি মাসে', noRows: 'কোনো লাইন নেই', note: 'নোটিশ', 'Parcel no. coming': 'পার্সেল নম্বর আসছে', ord: 'অর্ডার', toApprove: 'মঞ্জুরি বাকি', toPack: 'প্যাক বাকি', toDispatch: 'পাঠানো বাকি', closed: 'বন্ধ', sortNew: 'নতুন', sortOld: 'পুরনো', sortBig: 'বেশি পিস', sortAz: 'A–Z', sortLow: 'কম দাম', sortHigh: 'বেশি দাম', sortDno: 'ডিজাইন নং', sortLogin: 'শেষ সাইন ইন', designs: 'ডিজাইন', inCart: 'কার্টে', soldOut: 'শেষ', onlyLeft: 'মাত্র {n} বাকি', noteUs: 'আমাদের জন্য নোট (দরকার নেই)', sent: 'অর্ডার পাঠানো হয়েছে', confirmSoon: 'আমরা শীঘ্রই নিশ্চিত করব।', history: 'ইতিহাস', orderPdf: 'অর্ডার PDF', bookedBy: 'বুক করেছেন', withAccess: 'চালু', noMob: 'মোবাইল নেই', swOffd: 'বন্ধ', lastIn: 'শেষ সাইন ইন', never: 'কখনও সাইন ইন হয়নি', inCartN: 'পিস কার্টে', locked: 'লক', copyMsg: 'মেসেজ কপি', wa: 'WhatsApp-এ পাঠান', copied: 'কপি হয়েছে', late: 'দেরি', expected: 'পৌঁছবে', asOn: 'তারিখ', dueOn: 'দেয়', statement: 'বিল, রিটার্ন ও পেমেন্ট', Bill: 'বিল', Return: 'রিটার্ন', Payment: 'পেমেন্ট', TDS: 'TDS', settings: 'সেটিং', checks: 'চেক', showPrices: 'দাম দেখান', minOrder: 'সবচেয়ে ছোট অর্ডার (₹)', fewAt: 'অল্প বাকি যখন', autoDisp: 'পার্সেল থেকে নিজে পাঠানো', shopNote: 'দোকানের নোটিশ', colourNames: 'রঙের নাম (GN = Green, এক লাইনে একটা)', allClear: 'সব ঠিক', wait2: '২ দিনের বেশি মঞ্জুরি বাকি', stuck5: '৫ দিন মঞ্জুর, পাঠানো হয়নি', nomob: 'মোবাইল ছাড়া গ্রাহক', req7: '৭ দিনের বেশি অনুরোধ বাকি', oldledger: 'বিজনেস অ্যানালিসিসে বকেয়া তালিকা পুরনো' },
+    photoSoon: 'ছবি আসছে', kept: 'রাখা', sold: 'বিক্রি', withYou: 'আপনার কাছে', toShop: 'দোকানে যান', size: 'সাইজ', unpaidOld: 'সবচেয়ে পুরনো', perMonth: 'প্রতি মাসে', noRows: 'কোনো লাইন নেই', note: 'নোটিশ', addCart: 'কার্টে দিন', pickSize: 'সাইজ বাছুন', qty: 'পিস', prev: 'আগের', next: 'পরের', close: 'বন্ধ করুন', 'Parcel no. coming': 'পার্সেল নম্বর আসছে', ord: 'অর্ডার', toApprove: 'মঞ্জুরি বাকি', toPack: 'প্যাক বাকি', toDispatch: 'পাঠানো বাকি', closed: 'বন্ধ', sortNew: 'নতুন', sortOld: 'পুরনো', sortBig: 'বেশি পিস', sortAz: 'A–Z', sortLow: 'কম দাম', sortHigh: 'বেশি দাম', sortDno: 'ডিজাইন নং', sortLogin: 'শেষ সাইন ইন', designs: 'ডিজাইন', inCart: 'কার্টে', soldOut: 'শেষ', onlyLeft: 'মাত্র {n} বাকি', noteUs: 'আমাদের জন্য নোট (দরকার নেই)', sent: 'অর্ডার পাঠানো হয়েছে', confirmSoon: 'আমরা শীঘ্রই নিশ্চিত করব।', history: 'ইতিহাস', orderPdf: 'অর্ডার PDF', bookedBy: 'বুক করেছেন', withAccess: 'চালু', noMob: 'মোবাইল নেই', swOffd: 'বন্ধ', lastIn: 'শেষ সাইন ইন', never: 'কখনও সাইন ইন হয়নি', inCartN: 'পিস কার্টে', locked: 'লক', copyMsg: 'মেসেজ কপি', wa: 'WhatsApp-এ পাঠান', copied: 'কপি হয়েছে', late: 'দেরি', expected: 'পৌঁছবে', asOn: 'তারিখ', dueOn: 'দেয়', statement: 'বিল, রিটার্ন ও পেমেন্ট', Bill: 'বিল', Return: 'রিটার্ন', Payment: 'পেমেন্ট', TDS: 'TDS', settings: 'সেটিং', checks: 'চেক', showPrices: 'দাম দেখান', minOrder: 'সবচেয়ে ছোট অর্ডার (₹)', fewAt: 'অল্প বাকি যখন', autoDisp: 'পার্সেল থেকে নিজে পাঠানো', shopNote: 'দোকানের নোটিশ', colourNames: 'রঙের নাম (GN = Green, এক লাইনে একটা)', allClear: 'সব ঠিক', wait2: '২ দিনের বেশি মঞ্জুরি বাকি', stuck5: '৫ দিন মঞ্জুর, পাঠানো হয়নি', nomob: 'মোবাইল ছাড়া গ্রাহক', req7: '৭ দিনের বেশি অনুরোধ বাকি', oldledger: 'বিজনেস অ্যানালিসিসে বকেয়া তালিকা পুরনো' },
 };
 Object.keys(W2).forEach((k) => Object.assign(W[k], W2[k]));
 W.en.custN = 'Customers';
 const L = pick(W);
 // look (Ruh Look Spec): photo on top, chips under it, one chip row per colour, stepper in the cart, skeletons while loading
-const CSS = `.cu-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+const CSS = DESIGN_CARD_CSS + `
+.cu-pv{align-items:center;z-index:80}.cu-pvb{position:relative;background:var(--card,#fff);border-radius:14px;width:min(560px,100%);max-height:94vh;overflow:auto;display:grid}
+.cu-pvp{position:relative;background:#111;display:grid;place-items:center;min-height:200px;touch-action:pan-y}.cu-pvp img{width:100%;max-height:56vh;object-fit:contain;display:block}.cu-pvp .pl-ph{width:auto;height:36vh;aspect-ratio:3/4}@media(max-width:600px){.cu-pvp img{max-height:44vh}.cu-pvp{min-height:160px}.cu-pvp .pl-ph{height:30vh}}
+.cu-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:26px;line-height:1;padding:0;z-index:2}
+.cu-nav.l{left:8px}.cu-nav.r{right:8px}.cu-x{position:absolute;top:8px;right:8px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);padding:0;font-size:18px}
+.cu-pvi{padding:12px 14px 16px;display:grid;gap:10px}.cu-add{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center}.cu-add .btn-main{grid-column:1/-1}.cu-add input{text-align:center;font-size:18px}
+.cu-ds{display:grid;gap:12px;max-width:560px;margin:auto;max-height:90vh;overflow:auto}.cu-dh{display:flex;gap:12px;align-items:flex-start}.cu-dh img{width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
+.cu-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .cu-d{background:var(--card,#fff);border-radius:var(--r,14px);box-shadow:var(--shadow);overflow:hidden;display:grid;align-content:start}
 .cu-ph{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:var(--ivory);cursor:zoom-in}
 .cu-ph.none{display:grid;place-items:center;align-content:center;gap:6px;color:var(--mute);font-size:12px;cursor:default;background:var(--ivory)}.cu-ph.none img{width:44px;height:auto;opacity:.35}
@@ -146,36 +154,58 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const cartQty = (d) => S.cart.filter((l) => l.d === d).reduce((a, l) => a + l.qty, 0);
   const freeOf = (d, c, s) => { const x = (S.shop || []).find((y) => y.d === d), v = x && (x.stock || []).find((y) => y.c === c && y.s === s);
     return v ? Math.max(0, (Number(v.q) || 0) - (viewReal() ? 0 : Number(v.t) || 0)) : 0; };
-  const colName = (c) => (S.set.colours && S.set.colours[String(c).toUpperCase()]) || c;
+  const colName = (c) => colourName(c, S.set.colours);   // same names as the Price List
   const dash = (v, f) => (v === null || v === undefined || v === '' ? '–' : f(v));
-  const designCard = (x) => {
-    const sizes = x.stock || [], cols = [...new Set(sizes.map((s) => s.c))], few = Number(S.set.few) || 3;
+  // shop card = the Price List card (shared/design_card.js) + customer extras: free pcs, few left / in production, in cart, price on request
+  const SZ_ORDER = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '38', '40', '42', '44', '46', '48', '50'];
+  const szRank = (z) => { const i = SZ_ORDER.indexOf(String(z).toUpperCase()); return i < 0 ? 99 : i % 7; };
+  const offer = (x) => {
+    const sizes = x.stock || [], few = Number(S.set.few) || 3, tv = !viewReal();
     // q = real stock; t = pieces held by TEST orders (shown apart in TEST view, never taken off the real number)
-    const tv = !viewReal(), fr = (s) => Math.max(0, (Number(s.q) || 0) - (tv ? Number(s.t) || 0 : 0));
-    const isFew = sizes.some((s) => fr(s) > 0 && fr(s) <= few), pre = x.state === 'preorder', preOk = pre && S.set.pre_live === true;
-    const ph = picOf(x) ? `<img class="cu-ph" src="${esc(picOf(x))}" alt="" loading="lazy" decoding="async" data-big="${esc(x.photo || '')}" data-nopic="${esc(L('photoSoon'))}">` : NOPIC(esc(L('photoSoon')));
-    const inC = cartQty(x.d), anyFree = pre || sizes.some((s) => fr(s) > 0);
-    return `<section class="cu-d" data-dcard="${esc(x.d)}">${ph}${inC ? `<span class="cu-tag">${fmtNum(inC)} ${esc(L('inCart'))}</span>` : anyFree ? '' : `<span class="cu-tag out">${esc(L('soldOut'))}</span>`}<div class="cu-in">
-      <div class="cu-t"><b>${esc(x.d)}</b>${pre ? statusChip(L('inProd'), 'amber') : isFew ? statusChip(L('few'), 'amber') : ''}</div>
-      <div class="cu-s">${esc(dots(fmtName(x.name || ''), x.cat || '', showPrice() ? (x.rate ? M(x.rate) : L('askPrice')) : ''))}</div>
-      ${pre ? `<div class="cu-s">${esc(dots(`${L('ready')} ${fmtDate(x.due)}`, preOk ? '' : L('preSoon')))}</div>` : ''}
-      ${!pre ? cols.map((c) => `<div class="cu-c"><span>${esc(colName(c))}</span><div class="chips">${sizes.filter((s) => s.c === c).map((s) =>
-        `<button class="chip" data-sz="${esc(x.d)}|${esc(c)}|${esc(s.s)}" ${fr(s) > 0 ? '' : 'disabled'}>${esc(szL(s.s))} · ${fmtNum(s.q)}${tv && s.t ? ` (${fmtNum(s.t)} ${esc(L('test'))})` : ''}</button>`).join('')}</div></div>`).join('')
-        : `<div class="chips">${(x.production || []).map((p) => `<button class="chip" data-sz="${esc(x.d)}|${esc(p.colour)}|" ${preOk ? '' : 'disabled'}>${esc(colName(p.colour))} · ${fmtNum(p.pcs)}</button>`).join('')}</div>`}
-      </div></section>`;
+    const fr = (z) => Math.max(0, (Number(z.q) || 0) - (tv ? Number(z.t) || 0 : 0));
+    const pre = x.state === 'preorder', free = sizes.reduce((a, z) => a + fr(z), 0);
+    return { sizes, fr, tv, pre, preOk: pre && S.set.pre_live === true, free, isFew: sizes.some((z) => fr(z) > 0 && fr(z) <= few),
+      cols: pre ? (x.production || []).map((q) => q.colour) : [...new Set(sizes.map((z) => z.c))] };
   };
+  const designCard = (x) => { const o = offer(x), inC = cartQty(x.d);
+    return designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), attr: `data-dcard="${esc(x.d)}"`,
+      price: showPrice() ? (x.rate ? `<span class="pl-pr">${M(x.rate)}</span>` : `<span class="pl-pr no">${esc(L('askPrice'))}</span>`) : '',
+      corner: inC ? `${fmtNum(inC)} ${L('inCart')}` : !o.pre && !o.free ? L('soldOut') : '', cornerDark: !inC,
+      tags: (o.pre ? statusChip(L('inProd'), 'amber') : `<span class="chip">${fmtNum(o.free)} ${esc(L('pcs'))}</span>${o.isFew ? statusChip(L('few'), 'amber') : ''}`)
+        + (o.cols.length ? `<span class="pl-s" style="flex-basis:100%">${esc(o.cols.slice(0, 4).map(colName).join(' · '))}${o.cols.length > 4 ? ` +${o.cols.length - 4}` : ''}</span>` : '') }); };
+  // tap a card = full photo view: < > (arrows, swipe) through the same list as the Shop; under the photo: colours × sizes with stock,
+  // tap a size, type pcs, big Add to cart. Close: ✕, Esc, tap outside, phone Back.
+  const bigPic = (x) => picOf(x).replace(/=w\d+$/, '=w1200');
+  const designSheet = () => { const x = (S.shop || []).find((y) => y.d === S.dopen); if (!x) return '';
+    const o = offer(x), zs = [...new Set(o.sizes.map((z) => z.s))].sort((a, b) => szRank(a) - szRank(b)), ord = S.shopOrder || [], at = ord.indexOf(x.d);
+    const pk = S.dpick || '', pz = pk && o.sizes.find((z) => `${x.d}|${z.c}|${z.s}` === pk), cell = (c, zz) => { const z = o.sizes.find((y) => y.c === c && y.s === zz); if (!z) return '<td></td>';
+      const k = `${x.d}|${c}|${zz}`; return `<td><button class="chip${pk === k ? ' on' : ''}" data-sz="${esc(k)}" ${o.fr(z) > 0 ? '' : 'disabled'}>${fmtNum(z.q)}${o.tv && z.t ? ` (${fmtNum(z.t)} ${esc(L('test'))})` : ''}</button></td>`; };
+    return `<div class="rh-sheet cu-pv" data-dsheet><div class="cu-pvb" role="dialog" aria-label="${esc(x.d)}">
+      <button class="cu-x" data-dclose aria-label="${esc(L('close'))}">✕</button>
+      <div class="cu-pvp" data-swipe>${at > 0 ? `<button class="cu-nav l" data-dnav="-1" aria-label="${esc(L('prev'))}">‹</button>` : ''}
+        ${picOf(x) ? `<img src="${esc(bigPic(x))}" alt="" data-nopic="">` : `<span class="pl-ph none"></span>`}
+        ${at > -1 && at < ord.length - 1 ? `<button class="cu-nav r" data-dnav="1" aria-label="${esc(L('next'))}">›</button>` : ''}</div>
+      <div class="cu-pvi"><div class="rp-row" style="justify-content:space-between"><b style="font-size:20px">${esc(x.d)}</b>${showPrice() ? `<b style="font-size:18px">${x.rate ? M(x.rate) : esc(L('askPrice'))}</b>` : ''}</div>
+        <div class="cu-s">${esc(dots(fmtName(x.name || ''), x.cat || '', o.cols.map(colName).join(', ')))}</div>
+        ${o.pre ? `<div class="cu-s">${esc(dots(`${L('ready')} ${fmtDate(x.due)}`, o.preOk ? '' : L('preSoon')))}</div><div class="chips">${(x.production || []).map((q) => { const k = `${x.d}|${q.colour}|`;
+            return `<button class="chip${pk === k ? ' on' : ''}" data-sz="${esc(k)}" ${o.preOk ? '' : 'disabled'}>${esc(colName(q.colour))} · ${fmtNum(q.pcs)}</button>`; }).join('')}</div>`
+          : `<div class="cu-mx"><table><thead><tr><th></th>${zs.map((z) => `<th>${esc(szL(z))}</th>`).join('')}</tr></thead><tbody>${o.cols.map((c) => `<tr><th>${esc(colName(c))}</th>${zs.map((z) => cell(c, z)).join('')}</tr>`).join('')}</tbody></table></div>`}
+        <div class="cu-add"><span class="cu-s">${pk ? esc(dots(colName(pk.split('|')[1]), szL(pk.split('|')[2]))) : esc(L('pickSize'))}</span>
+          <input id="dqty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="${esc(L('qty'))}" ${pk ? '' : 'disabled'}>
+          <button class="btn-main big" data-dadd ${pk ? '' : 'disabled'}>${esc(L('addCart'))}</button></div>
+        ${cartQty(x.d) ? `<div class="cu-s">${fmtNum(cartQty(x.d))} ${esc(L('inCart'))}${pz ? '' : ''}</div>` : ''}</div></div></div>`; };
   const shopHtml = () => {
     const k = S.q.trim().toUpperCase();
     const all = S.shop || [], cats = {}; all.forEach((x) => { if (x.cat) cats[x.cat] = (cats[x.cat] || 0) + 1; });
     const by = S.ssort || 'new', num = (d) => parseInt(String(d).replace(/\D/g, ''), 10) || 0;
     const rows = all.filter((x) => (!S.cat || x.cat === S.cat) && (!k || String(x.d).startsWith(k.replace(/^RUH\s*/, '')) || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k)))
       .sort((a, b) => by === 'low' ? (a.rate || 0) - (b.rate || 0) : by === 'high' ? (b.rate || 0) - (a.rate || 0) : by === 'dno' ? num(a.d) - num(b.d) : String(b.t || '').localeCompare(String(a.t || '')) || num(b.d) - num(a.d));
-    const list = rows.slice(0, 60);
+    const list = rows.slice(0, 60); S.shopOrder = rows.map((x) => x.d);
     return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}</div>
       <div class="cu-bar"><input id="sq" class="cu-q" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${sel('ssort', by, [['new', 'sortNew'], ['low', 'sortLow'], ['high', 'sortHigh'], ['dno', 'sortDno']])}</div>
       <div class="cu-chips"><button class="chip${!S.cat ? ' on' : ''}" data-cat="">${esc(L('all'))}<small>${all.length}</small></button>${Object.keys(cats).sort().map((c) => `<button class="chip${S.cat === c ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}<small>${cats[c]}</small></button>`).join('')}</div>
       <div class="cu-s" data-scount>${fmtNum(rows.length)} ${esc(L('designs'))}</div>
-      <div data-slist class="cu-grid">${list.map(designCard).join('') || none()}</div>${howTo(esc(L('h1')))}`;
+      <div data-slist class="pl-grid">${list.map(designCard).join('') || none()}</div>${howTo(esc(L('h1')))}`;
   };
   const cartHtml = () => { const tot = cartTotal(), min = Number(S.set.min) || 0;
     return `<button data-tocart="0">← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
@@ -336,27 +366,39 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const shopping = (custNav && S.sub === 'shop') || (!custNav && (S.tab === 'book' || S.tab === 'cart') && S.cust);
     const cartBtn = shopping ? `<button class="cu-cartbtn" data-tocart aria-label="${esc(L('cart'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>${fmtNum(S.cart.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</button>` : '';
     root.innerHTML = topBar({ title: self ? fmtName(myName) || 'Ruh' : L('title'), me: myName, homeId: 'cuh' }).replace('<span class="rh-right">', `<span class="rh-right">${cartBtn}`) + navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab) +
-      `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:960px;margin:0 auto;display:grid;gap:var(--gap)">${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
+      `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
         : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
+    // the photo view sits on the page itself (above the bottom bar), not inside the app box
+    let pv = document.getElementById('cu-pv'); if (!pv) { pv = document.createElement('div'); pv.id = 'cu-pv'; document.body.appendChild(pv); }
+    pv.innerHTML = S.dopen && S.tab !== 'cart' && root.isConnected ? `<style>${CSS}</style>${designSheet()}` : '';
     setTitle('Customer App', S.tab);
-    wireMenus(root, draw);
+    wireMenus(root, draw); fixPics(root); fixPics(pv);
     root.querySelectorAll('img[data-nopic]').forEach((i) => { const bad = () => { if (i.classList.contains('cu-ph')) i.outerHTML = NOPIC(esc(i.dataset.nopic)); else i.outerHTML = '<span class="thumb"></span>'; };
       if (i.complete && i.naturalWidth === 0 && i.src) bad(); else i.onerror = bad; });
-    const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
+    const on = (sel, f) => [root, pv].forEach((r) => r.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }));
     const after = async (r) => { if (r && r.ok) { toast(r.msg || 'OK'); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#cuh', () => goHome());
+    on('[data-dcard]', (b) => { S.dopen = b.dataset.dcard; S.dpick = ''; draw(); popOpen(closeDesign); });
+    on('[data-dclose]', () => popClose(closeDesign));
+    const sh = pv.querySelector('[data-dsheet]'); if (sh) sh.onclick = (e) => { if (e.target === sh) popClose(closeDesign); };
     if (custNav) on('[data-tab]', (b) => { S.sub = b.dataset.tab; S.tab = 'custs'; if (self) ping(); else if (S.sub !== 'shop') loadCust(); draw(); });
     else on('[data-tab]', (b) => { S.tab = b.dataset.tab; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); });
     on('[data-cust]', (b) => { S.tab = 'book'; S.see = ''; S.as = false; pickCust(b.dataset.cust); });
     on('[data-uncust]', () => { S.cust = null; S.cart = []; draw(); });
     on('[data-tocart]', (b) => { S.tab = b.dataset.tocart === '0' ? (S.as ? 'custs' : 'book') : 'cart'; draw(); });
-    on('[data-big]', (b) => lightbox(`https://lh3.googleusercontent.com/d/${b.dataset.big}=w1200`));
-    on('[data-sz]', (b) => {
-      const now = Date.now(); if (b.dataset.sz === lastSz.k && now - lastSz.t < 450) return; lastSz = { k: b.dataset.sz, t: now };   // a quick double tap adds 1, not 2
-      const [d, c, s] = b.dataset.sz.split('|'); const cur = S.cart.find((l) => l.d === d && l.c === c && l.s === s);
-      if (cur) cur.qty += 1; else S.cart.push({ d, c, s, qty: 1 });
-      cartSave(); toast(`${d} ${c} ${s} · ${L('add')}`); const t = root.querySelector('.cu-cartbtn'); if (t && t.lastChild) t.lastChild.textContent = fmtNum(S.cart.reduce((a, l) => a + (Number(l.qty) || 0), 0));
-    });
+    on('[data-sz]', (b) => { S.dpick = b.dataset.sz; draw(); const q = pv.querySelector('#dqty'); if (q) { q.focus(); q.select(); } });
+    on('[data-dadd]', () => {
+      const now = Date.now(); if (now - lastSz.t < 450) return; lastSz = { k: S.dpick, t: now };   // a quick double tap adds once
+      const [d, c, s] = String(S.dpick || '').split('|'), qi = pv.querySelector('#dqty'), q = qi ? qi.value.trim() : '1';
+      if (!/^\d+$/.test(q) || Number(q) < 1) return toast(L('typePcs') || 'Type pcs: 1, 2, 3 …', true);
+      const cur = S.cart.find((l) => l.d === d && l.c === c && l.s === s), want = (cur ? cur.qty : 0) + Number(q);
+      if (s && want > freeOf(d, c, s)) return toast(T('onlyLeft', freeOf(d, c, s)), true);
+      if (cur) cur.qty = want; else S.cart.push({ d, c, s, qty: Number(q) });
+      cartSave(); toast(`${d} ${colName(c)} ${szL(s)} · ${q} ${L('pcs')} · ${L('add')}`); draw(); });
+    on('[data-dnav]', (b) => navDesign(Number(b.dataset.dnav)));
+    const sw = pv.querySelector('[data-swipe]'); if (sw) { let x0 = null;
+      sw.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      sw.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) navDesign(dx < 0 ? 1 : -1); }, { passive: true }); }
     root.querySelectorAll('[data-cq]').forEach((i) => i.onchange = () => { S.cart[+i.dataset.cq].qty = Math.max(0, Math.round(Number(i.value) || 0)); cartSave(); draw(); });
     on('[data-cdel]', (b) => { S.cart.splice(+b.dataset.cdel, 1); cartSave(); draw(); });
     on('[data-cstep]', (b) => { const l = S.cart[+b.dataset.cstep]; if (!l) return; l.qty = Math.max(0, l.qty + Number(b.dataset.by)); cartSave(); draw(); });
@@ -432,12 +474,14 @@ export function openCustomer(root, goHome, me, opt = {}) {
       el.innerHTML = `<div class="card" style="display:grid;gap:8px"><b>${esc(L('pickParcel'))}</b>${list.map((p) => `<button class="${p.used ? '' : 'btn-main'}" data-par="${esc(p.id)}" ${p.used ? 'disabled' : ''}>${esc(dots(p.courier || '', p.no || '', fmtDate(p.sent), p.used ? `${L('onOrder')} ${p.used}` : ''))}</button>`).join('')}
         <button data-par="">${esc(L('noParcel'))}</button><button data-par-x>${esc(L('back'))}</button></div>`;
       document.body.appendChild(el);
-      el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; el.remove(); res(!b || b.hasAttribute('data-par-x') ? null : b.dataset.par); }; }); };
+      let pick = null; const shut = () => { el.remove(); res(pick); }; popOpen(shut);
+      el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; pick = !b || b.hasAttribute('data-par-x') ? null : b.dataset.par; popClose(shut); }; }); };
   const sheet = (html, onOk) => new Promise((res) => { const el = document.createElement('div'); el.className = 'rh-sheet';
     el.innerHTML = `<div class="card" style="display:grid;gap:10px">${html}<button class="btn-main big" data-ok>${esc(L('saveB'))}</button><button data-x>${esc(L('back'))}</button></div>`;
     document.body.appendChild(el);
-    el.onclick = async (e) => { if (e.target === el || e.target.closest('[data-x]')) { el.remove(); return res(null); }
-      if (e.target.closest('[data-ok]')) { const v = await onOk(el); if (v) { el.remove(); res(v); } } }; });
+    const shut = () => { el.remove(); res(null); }; popOpen(shut);
+    el.onclick = async (e) => { if (e.target === el || e.target.closest('[data-x]')) return popClose(shut);
+      if (e.target.closest('[data-ok]')) { const v = await onOk(el); if (v) { const i = POP.lastIndexOf(shut); if (i > -1) { POP.splice(i, 1); popSkip++; try { history.back(); } catch { popSkip--; } } el.remove(); res(v); } } }; });
   const askSheet = (kind) => sheet(`<b>${esc(L('ask'))}</b>${(kind === 'order' ? ['Status back', 'Other'] : ['Switch off', 'Other']).map((f, i) =>
       `<label class="rp-row"><input type="radio" name="f" value="${f}" ${i ? '' : 'checked'}> ${esc(L(f))}</label>`).join('')}<input name="t" placeholder="${esc(L('why'))}" maxlength="300">`,
     (el) => { const field = el.querySelector('[name=f]:checked').value, text = el.querySelector('[name=t]').value.trim();
@@ -450,6 +494,16 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (!r || !r.ok) { toast((r && r.msg) || 'Error', true); return null; }
       toast(r.msg); setTimeout(() => goHome(), 1200); return r; });
   const loadAsks = async () => { try { S.asks = await rpc('ruh_cust_requests'); } catch { S.asks = S.asks || []; } if (S.tab === 'orders' && S.st === 'asks' && !typing()) draw(); };
+  const closeDesign = () => { S.dopen = ''; S.dpick = ''; draw(); };
+  const navDesign = (d) => { const ord = S.shopOrder || [], i = ord.indexOf(S.dopen), j = i + d; if (i < 0 || j < 0 || j >= ord.length) return; S.dopen = ord[j]; S.dpick = ''; draw(); };
+  const POP = []; let popSkip = 0;
+  const popOpen = (close) => { POP.push(close); try { history.pushState({ cuPop: POP.length }, ''); } catch { } };
+  const popClose = (close) => { const i = POP.lastIndexOf(close); if (i > -1) { POP.splice(i, 1); popSkip++; try { history.back(); } catch { popSkip--; } } close(); };
+  const onPop = (e) => { if (popSkip) { popSkip--; e.stopImmediatePropagation(); return; } if (!POP.length) return; e.stopImmediatePropagation(); POP.pop()(); };
+  const onKey = (e) => { if (!root.isConnected) return;
+    if (e.key === 'Escape' && POP.length) { e.preventDefault(); popClose(POP[POP.length - 1]); return; }
+    if (S.dopen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); navDesign(e.key === 'ArrowLeft' ? -1 : 1); } };
+  addEventListener('popstate', onPop, true); addEventListener('keydown', onKey);
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const loadShop = async () => { try { S.shop = await rpc('ruh_cust_shop'); LS.put('ruh.cust.shop', S.shop); } catch { } };
   const loadClients = async () => { try { S.clients = await rpc('ruh_cust_clients'); LS.put('ruh.cust.clients', S.clients); } catch { } };
