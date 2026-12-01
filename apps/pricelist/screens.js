@@ -1,5 +1,5 @@
-// Price List (server), same rules as live Code.gs. Saves: TEST view = TEST rows; real view + real saves ON = real tables.
-// Tabs: Price list · Stock · Upload · Waiting · More. Edit: Super Admin direct; filling an empty field direct; a change = request.
+// Price List (server), same ru
+// Tabs: Price list · Stock · U
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { lang, pick } from '../../shared/words.js';
@@ -91,12 +91,16 @@ const rs = (n) => fmtMoney(n);
 const pic = (id, w = 400) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
 /* card photo */
 const sized = (u, w) => (/^https:\/\/lh3\.googleusercontent\.com\//.test(u) ? u.replace(/=w\d+$/, '') + '=w' + (w || 400) : u);
+const driveId = (u) => (String(u || '').match(/\/d\/([\w-]{20,})/) || [])[1] || '';
+/* other addresses for the */
+const altPics = (c) => { const a = [c.tph && sized(c.tph, 400), c.photo && pic(c.photo, 400)].filter(Boolean), ids = [...new Set(a.map(driveId).filter(Boolean))];
+  return [...new Set(a.slice(1).concat(ids.map((id) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400`)))]; };
 const cardPic = (c, w) => c.img || (c.tph ? sized(c.tph, w) : '') || (c.photo ? pic(c.photo, w) : '');
 const SHOW = 60;
 const TEST = () => showTest(RUN_MODE);
 
 // ---------- rules (live) ----------
-// Ruh size chart (live sizeRank_): 38=M, 40=L, 42=XL, 44=2XL, 46=3XL, 48=4XL, 50=5XL
+// Ruh size chart (live sizeRan
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', 'XXXL', '4XL', '5XL', '6XL'];
 const NUM_SIZE = { 38: 'M', 40: 'L', 42: 'XL', 44: '2XL', 46: '3XL', 48: '4XL', 50: '5XL' };
 export const sizeName = (s) => NUM_SIZE[String(s).toUpperCase()] || String(s).toUpperCase();
@@ -104,20 +108,20 @@ export function sizeRank(s) {
   s = sizeName(s); const i = SIZE_ORDER.indexOf(s);
   return i > -1 ? i : /^\d+$/.test(s) ? 100 + Number(s) : 999;
 }
-/* selling price of one size: 3XL–5XL = bas */
+/* selling price of one siz */
 export const sizePrice = (base, s) => (base == null ? null : Number(base) + (['3XL', 'XXXL', '4XL', '5XL'].includes(sizeName(s)) ? 100 : 0));
-/** live designKey_: "RUH2204" → "2204", "4022B" → "4022" */
+/* live designKey_: "RUH220 */
 export function designKey(v) {
   const s = String(v || '').trim().toUpperCase(), m = s.match(/^RUH(R?\d.*)$/), k = m ? m[1] : s, n = k.match(/^(R?\d+)[A-Z]{1,2}$/);
   return n ? n[1] : k;
 }
-/* live parseSku_ (server version): RUH2204 */
+/* live parseSku_ (server v */
 export function parseSku(code) {
   code = String(code || '').trim().toUpperCase();
   const m = code.match(/^RUH(R?\d+)([A-Z]+)_([A-Z0-9]+)$/);
   return m ? { sku: code, design: m[1], colour: m[2].length >= 2 ? m[2].slice(-2) : m[2], size: m[3] } : null;
 }
-/* live extractStock: find "PRODUCT NO" / " */
+/* live extractStock: find */
 export function extractStock(aoa) {
   let asOn = '';
   aoa.slice(0, 15).forEach((r) => r.forEach((c) => { const m = String(c).match(/As on\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/i);
@@ -138,13 +142,13 @@ export function extractStock(aoa) {
   }
   return { asOn, items: Object.values(seen), ignored };
 }
-/* stock of one design by colour, sizes in Ruh order */
+/* stock of one design by c */
 export function stockOf(d, design) {
   const by = {};
   (d.skus || []).forEach(([dn, c, s, q]) => { if (dn === design) (by[c] = by[c] || []).push([s, q]); });
   const colours = Object.keys(by).sort().map((c) => {
     const sizes = by[c].sort((a, b) => sizeRank(a[0]) - sizeRank(b[0]));
-    return { c, sizes, total: sizes.reduce((t, x) => t + Math.max(0, Number(x[1]) || 0), 0) };   // Google: totals count positive stock only
+    return { c, sizes, total: sizes.reduce((t, x) => t + Math.max(0, Number(x[1]) || 0), 0) };
   });
   return { colours, total: colours.reduce((t, x) => t + x.total, 0) };
 }
@@ -153,12 +157,12 @@ function totals(d) {
   const t = {}, neg = {}; (d.skus || []).forEach(([dn, , , q]) => { q = Number(q) || 0; if (q > 0) t[dn] = (t[dn] || 0) + q; if (q < 0) neg[dn] = (neg[dn] || 0) + q; });
   return (d._tot = { pos: t, neg });
 }
-/* Stock per design for the Stock tab: [{ d */
+/* Stock per design for the */
 export function stockDesigns(d, mode = 'pos') {
   const t = totals(d)[mode === 'neg' ? 'neg' : 'pos'];
   return Object.entries(t).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => (mode === 'neg' ? a.total - b.total : b.total - a.total) || a.d.localeCompare(b.d, undefined, { numeric: true }));
 }
-/* cards; archived only by search */
+/* cards; archived only by */
 export function findCards(d, q = '', cat = '', instock = false) {
   q = q.trim().toLowerCase();
   const pos = totals(d).pos, hit = (c) => !q || [c.d, c.name, c.cat, c.fab].join(' ').toLowerCase().includes(q);
@@ -177,7 +181,7 @@ export function cardState(d, c, pipe = {}) {
   const q = pos[c.d] || 0, inFile = inf.has(String(c.d)) || q > 0, p = pipe[designKey(c.d)] || null;
   return { q, isArch: !(q > 0) && inFile, pipe: p, pipeOnly: !!(p && p.st) && !inFile };
 }
-/* Google filtered(): list (sf), category, */
+/* Google filtered(): list */
 export function listCards(d, o = {}) {
   const toks = String(o.q || '').trim().toLowerCase().split(/\s+/).filter(Boolean), sf = o.sf || 'active', pins = o.pins || [], T = o.times || {};
   const live = (d.cards || []).filter((c) => {
@@ -203,7 +207,7 @@ export function categories(d) {
 }
 const names = (d, k) => [...new Set((d.cards || []).map((c) => c[k]).filter(Boolean))].sort();
 
-// ---------- Excel / CSV reading on the phone (nothing is sent until Save) ----------
+// Excel / CSV reading on the p
 async function unzip(buf) {
   const v = new DataView(buf), u8 = new Uint8Array(buf), out = {};
   let e = buf.byteLength - 22; while (e > 0 && v.getUint32(e, true) !== 0x06054b50) e--;
@@ -275,7 +279,7 @@ function askText(title, value = '') {
 }
 
 // ---------- state ----------
-// L5 look (Ruh Look Spec): screen only — Ruh colours from ruh.css variables; no data / save change.
+// L5 look (Ruh Look Spec): scr
 const CSS = `.pl-lk{padding:16px;max-width:1100px;margin:0 auto;display:grid;gap:14px;align-content:start}
 .pl-lk input#q{text-align:left}
 .pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
@@ -312,11 +316,11 @@ button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px v
 .pl-st img{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px}
 @media(max-width:480px){.pl-st{font-size:13px}.pl-st th,.pl-st td{padding:7px 2px}}`;
 const plEmpty = (t) => `<div class="pl-empty">${t}</div>`;
-// design no. once per card: the name drops a repeated "RUH 4412" / "4412"
+// design no. once per card: th
 const plName = (c) => String(c.name || '').replace(new RegExp('(^|\\b)(ruh[\\s\\-_.]*)?' + String(c.d || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'ig'), '').replace(/^[\s\-–·,:]+|[\s\-–·,:]+$/g, '').trim();
 let state = { d: null, ver: '', q: '', cat: '', instock: false, sf: 'active', sort: lsGet('ruh.pl.sort') || 'best', view: lsGet('ruh.pl.view') || 'grid', pins: [], times: {}, tab: 'list', open: '', hist: {}, cph: {}, full: {}, msg: '', smode: 'pos', zero: null,
   pipe: {}, form: null, up: null, reqs: null, rst: 'Pending', ups: null, upOpen: '', upCh: null, mt: '', more: {}, tabs: [], tabOn: '' }, timer = null, root = null, onHome = null;
-/* usernames in normal case: ankit → Ankit (T2 12:52) */
+/* usernames in normal case */
 const who = (v) => { const t = fmtName(v); return /^[a-z][a-z0-9._-]*$/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
 function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } }
 const can = () => { const c = (state.d && state.d.can) || {}; return !TEST() && !(state.d && state.d.live) ? { download: c.download, all: c.all, super: c.super } : c; };
@@ -333,7 +337,7 @@ function priceBoxes(c) {
   const box = (k, v, dt, cur) => `<div class="card" style="padding:8px 10px;display:grid;gap:2px${cur ? ';border-color:#6B1E2E' : ''}"><span class="label">${esc(k)}</span><b style="font-size:18px">${v}</b>${dt ? `<span class="label">${fmtDate(String(dt).slice(0, 10))}</span>` : ''}</div>`;
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${c.orig != null ? box(L('origP'), rs(c.orig), c.odate) : ''}${box(L(c.prev != null ? 'updP' : 'curP'), rs(c.cur) + badges(c), c.pdate, 1)}</div>`;
 }
-/* Google "Added" and "Last change" (people who can add) */
+/* Google "Added" and "Last */
 function whoWhen(c) {
   const t = state.times[c.id]; if (!t || !(can().add || can().details || can().super)) return '';
   const row = (k, at, by, time) => at ? `<div class="pl-kv"><span>${L(k)}</span> <span>${fmtDate(at.slice(0, 10))}${time && at.length >= 16 ? ', ' + ((+at.slice(11, 13)) % 12 || 12) + ':' + at.slice(14, 16) + (+at.slice(11, 13) < 12 ? ' am' : ' pm') : ''}${by ? ' · ' + esc(who(by)) : ''}</span></div>` : '';
@@ -347,7 +351,7 @@ const noPic = '<div style="width:100%;aspect-ratio:3/4;border-radius:8px;backgro
 function cardTile(c) {
   const st = state.d.stock ? totals(state.d).pos[c.d] : 0, nm = plName(c) || c.cat || '';
   return `<button class="pl-card pl" data-open="${esc(c.d)}" data-id="${esc(c.id)}">
-    ${cardPic(c) ? `<img class="pl-ph" loading="lazy" src="${esc(cardPic(c))}" alt="">` : '<span class="pl-ph none"></span>'}
+    ${cardPic(c) ? `<img class="pl-ph" ${state.eager-- > 0 ? '' : 'loading="lazy"'} src="${esc(cardPic(c))}" data-alt="${esc(altPics(c).join(' '))}" alt="">` : '<span class="pl-ph none"></span>'}
     <span class="pl-tx"><span class="pl-d">${esc(c.d)}</span>${nm ? `<span class="pl-s">${esc(nm)}</span>` : ''}${priceLine(c)}${badges(c)}
     <span class="pl-tags">${st ? `<span class="chip">${fmtNum(st)} ${PCS(st)}</span>` : ''}${tag(c)}
       ${c.pend ? `<span class="chip">${L('waiting')}</span>` : ''}${c.test ? `<span class="chip">${L('test')}</span>` : ''}
@@ -376,15 +380,15 @@ function listView() {
     ${live.length > SHOW ? `<p class="label">+${fmtNum(live.length - SHOW)} ${L('more')}</p>` : ''}
     ${old.length ? `<h3>${L('found')}</h3>${grid(old.slice(0, 20).map(cardTile).join(''))}` : ''}`;
 }
-/* Google renderStats: four counts; a tap opens that list */
+/* Google renderStats: four */
 function statTiles(d) {
   const live = (d.cards || []).filter((c) => !c.arch), st = (c) => cardState(d, c, state.pipe), up = d.upload;
   const tile = (k, v, sf) => sf ? `<button data-sfset="${sf}" style="border:0;background:none;padding:2px 0;min-height:0;font:inherit;color:inherit;text-decoration:underline dotted"><b>${esc(String(v))}</b> ${esc(k)}</button>` : `<span><b>${esc(String(v))}</b> ${esc(k)}</span>`;
-  const t = [d.stock && tile(L('stIn'), fmtNum(live.filter((c) => st(c).q > 0).length), 'active'), d.stock && tile(L('stArch'), fmtNum(live.filter((c) => st(c).isArch).length), 'archived'),
-    can().add && d.prices ? tile(L('sf_noprice'), fmtNum(live.filter((c) => c.cur == null).length), 'noprice') : d.stock && tile(L('stPcs'), fmtNum(live.reduce((a, c) => a + st(c).q, 0))),
+  const sa = can().super, t = [d.stock && tile(L('stIn'), fmtNum(live.filter((c) => st(c).q > 0).length), 'active'), sa && d.stock && tile(L('stArch'), fmtNum(live.filter((c) => st(c).isArch).length), 'archived'),
+    sa && d.prices ? tile(L('sf_noprice'), fmtNum(live.filter((c) => c.cur == null).length), 'noprice') : d.stock && tile(L('stPcs'), fmtNum(live.reduce((a, c) => a + st(c).q, 0))),
     can().add ? tile(L('wait'), fmtNum(d.waiting || 0)) : d.stock && up && `<span>${esc(L('stAsOn'))} <b>${esc(up.asOn ? fmtDate(up.asOn) : up.at ? fmtDate(String(up.at).slice(0, 10)) : '–')}</b></span>`].filter(Boolean);
   const hb = can().super && state.health > 0 ? `<button class="card" data-health style="text-align:left;padding:8px 10px;color:#8A4B0F">⚠ ${L('chkN')}: ${fmtNum(state.health)} ›</button>` : '';
-  return t.length || hb ? `${hb}<div class="label" style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center">${t.join('<span aria-hidden="true">·</span>')}</div>` : '';
+  return t.length || hb ? `<h1 style="font-size:20px;font-weight:600;margin:0">${esc(L('list'))}</h1>${hb}<div class="label" style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center">${t.join('<span aria-hidden="true">·</span>')}</div>` : '';
 }
 /* Google chgBadge, New, pin */
 function badges(c) {
@@ -400,8 +404,9 @@ function cardRow(c) {
     ${st ? `<span class="label">${fmtNum(st)} ${PCS(st)}</span>` : ''}</button>`;
 }
 const SIZE_NUM = { M: 38, L: 40, XL: 42, '2XL': 44, '3XL': 46, '4XL': 48, '5XL': 50 };
-const colourName = (code) => (state.d && state.d.cnames && state.d.cnames[String(code).toUpperCase()]) || code;
-/* Google stockMatrix: positive only; below */
+const CNAME = { GN: 'Green', RD: 'Red', WE: 'Wine', WH: 'White', MI: 'Mehendi', MD: 'Mustard', BE: 'Blue' };
+const colourName = (code) => { const k = String(code).toUpperCase(); return (state.d && state.d.cnames && state.d.cnames[k]) || CNAME[k] || code; };
+/* Google stockMatrix: posi */
 function stockTable(s) {
   const cell = {}, neg = [];
   s.colours.forEach((c) => c.sizes.forEach(([sz, q]) => { const k = c.c + '|' + sizeName(sz); cell[k] = (cell[k] || 0) + (Number(q) || 0); }));
@@ -462,7 +467,7 @@ function detailView() {
   const items = [c.id && { attr: 'data-key="pin"', label: L(state.pins.includes(c.id) ? 'unpin' : 'pin') }, !c.arch && c.id && !c.pend && (can().ask || can().super) && { attr: 'data-key="archive"', label: L('archive') },
     can().download && src && { attr: 'data-key="dl"', label: L('dl') }, can().download && (state.path || {})[c.d] && { attr: 'data-key="dlc"', label: L('dlClean') }, src && navigator.share && { attr: 'data-key="share"', label: L('share') }];
   const nm = plName(c);
-  return `<div class="pl-det"><div>${src ? `<img id="bigpic" class="pl-big" src="${esc(src)}" alt="">` : '<span class="pl-ph none" style="border-radius:12px"></span>'}</div><div>
+  return `<div class="pl-det"><div>${src ? `<img id="bigpic" class="pl-big" src="${esc(state.full[c.d] || cardPic(c) || src)}" data-hi="${esc(src)}" alt="">` : '<span class="pl-ph none" style="border-radius:12px"></span>'}</div><div>
     <section class="pl-box"><div style="display:flex;gap:8px;align-items:center"><h2>${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}${c.test ? ` <span class="chip">${L('test')}</span>` : ''}</h2>
       ${editable ? `<button class="btn-main" id="edit">${L('edit')}</button>` : ''}${c.arch && c.id ? `<button class="btn-main" id="bring">${L('bring')}</button>` : ''}${menu('cm', items)}</div>
     ${c.pend ? `<div class="msg">${L('waiting')}: ${esc(L('t_' + c.pend.type))} · ${esc(who(c.pend.by || ''))}</div>` : ''}
@@ -478,7 +483,7 @@ function detailView() {
   </div></div>`;
 }
 
-// ---------- forms: add / edit / bring back / archive ----------
+// forms: add / edit / bring ba
 function formView() {
   const f = state.form, d = state.d, v = f.d;
   if (f.kind === 'archive') {
@@ -503,7 +508,7 @@ function formView() {
 }
 function openForm(kind, c) {
   const v = c ? { designNo: c.d, name: c.name || '', category: c.cat || '', fabric: c.fab || '', notes: c.notes || '', price: c.cur ?? '' } : { designNo: state.q.trim().toUpperCase(), name: '', category: '', fabric: '', notes: '', price: '' };
-  if (kind === 'restore') Object.assign(v, { name: '', category: '', fabric: '', notes: '', price: '' });   // only what is typed comes with it
+  if (kind === 'restore') Object.assign(v, { name: '', category: '', fabric: '', notes: '', price: '' });
   state.form = { kind, id: c && c.id, design: c && c.d, d: v, photo: '', thumb: '', reason: '' };
   draw(); scrollTo(0, 0);
 }
@@ -599,7 +604,7 @@ async function loadUploads() {
   if (!busyForm()) draw();
 }
 
-// ---------- Waiting tab (requests) ----------
+// Waiting tab (requests)
 const FIELD = { designNo: 'design', name: 'name', category: 'category', fabric: 'fabric', notes: 'notes', price: 'pr' };
 function reqView() {
   if (!state.reqs) { loadReqs(); return `<p>${L('loading')}</p>`; }
@@ -630,7 +635,7 @@ async function decide(id, decision, btn) {
     if (answer(r)) { state.reqs = null; await load(); } } catch (e) { toast(String(e.message || e), true); }
 }
 
-// ---------- More tab (Super Admin: Similar names, Roles & powers; Activity with its power) ----------
+// More tab (Super Admin: Simil
 const LEVELS = ['Super Admin', 'Admin', 'Manager', 'Employee', 'Viewer'];
 function moreView() {
   const c = can(), subs = [c.super && ['chk', L('checks')], c.super && ['sim', L('similar')], (c.act || c.super) && ['act', L('activity')], c.super && ['pow', L('powers')]].filter(Boolean);
@@ -668,6 +673,7 @@ async function diffName(i, btn) {
 
 // ---------- drawing ----------
 function draw() {
+  state.eager = 12;
   const d = state.d;
   setTitle('Price List', state.form ? 'Form' : state.open ? 'Design' : { stock: 'Stock', up: 'Upload', wait: 'Waiting', more: 'More' }[state.tab] || '');
   const me = (() => { try { return (JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).name || ''; } catch { return ''; } })();
@@ -692,7 +698,7 @@ function wire() {
     logo.onclick = () => { Object.assign(state, { tab: 'list', q: '', cat: '', instock: false, sf: 'active', tabOn: '', open: '', form: null, up: null }); draw(); scrollTo(0, 0); }; }
   const pb = $('#pb'); if (pb) pb.onclick = () => { if (state.form) state.form = null; else state.open = ''; draw(); };
   wireMenus(root, draw);
-  root.onclick = (e) => {   // ⋯ menu items (clean.js menu: data-act / data-key)
+  root.onclick = (e) => {
     const m = e.target.closest('[data-key]'); if (!m) return;
     const k = m.dataset.key, c = state.open ? cardOf(state.openId, state.open) : null;
     if (k === 'archive' && c) { state.form = { kind: 'archive', id: c.id, design: c.d, reason: '' }; draw(); }
@@ -722,7 +728,8 @@ function wire() {
   const add = $('#add'); if (add) add.onclick = () => openForm('add');
   const ed = $('#edit'); if (ed) ed.onclick = () => openForm('edit', cardOf(state.openId, state.open));
   const br = $('#bring'); if (br) br.onclick = () => openForm('restore', cardOf(state.openId, state.open));
-  const bp = $('#bigpic'); if (bp) bp.onclick = () => lightbox(cardPic(cardOf(state.openId, state.open), 1600));
+  const bp = $('#bigpic'); if (bp && bp.dataset.hi && bp.dataset.hi !== bp.getAttribute('src')) { const hi = new Image(); hi.onload = () => { if (bp.isConnected) bp.src = hi.src; }; hi.src = bp.dataset.hi; }
+  if (bp) bp.onclick = () => lightbox(cardPic(cardOf(state.openId, state.open), 1600));
   // form
   $$('[data-f]').forEach((i) => i.oninput = () => { state.form.d[i.dataset.f] = i.value; });
   $$('[data-ph]').forEach((b) => b.onclick = () => takePhoto(b.dataset.ph === '1'));
@@ -745,14 +752,14 @@ function wire() {
   $$('[data-no]').forEach((b) => b.onclick = (e) => decide(b.dataset.no, 'reject', e.currentTarget));
   $$('[data-wd]').forEach((b) => b.onclick = (e) => decide(b.dataset.wd, 'withdraw', e.currentTarget));
 }
-/* Google pins: per person, same on every phone */
+/* Google pins: per person, */
 async function togglePin(id) {
   const was = state.pins.slice(); state.pins = was.includes(id) ? was.filter((x) => x !== id) : [id].concat(was); draw();
   try { const r = await save('ruh_pl_pins_set', { p: { ids: state.pins } }); if (r && Array.isArray(r.pins)) state.pins = r.pins; } catch (e) { state.pins = was; draw(); toast(String(e.message || e), true); }
 }
 async function loadExtras(newVer) {
   if (newVer) try { const t = await rpc('ruh_pl_times_t', { p_test: TEST() }); if (t && typeof t === 'object' && !Array.isArray(t)) state.times = t; } catch { /* sort falls back to design no. */ }
-  if (newVer && state.d && state.d.live && !TEST()) rpc('ruh_pl_autocards').catch(() => { });   /* Google ensureCards_: only when real saves are on */
+  if (newVer && state.d && state.d.live && !TEST()) rpc('ruh_pl_autocards').catch(() => { });   /* Google ensureCards_: onl */
   if (newVer && state.d && state.d.can && state.d.can.super) try { const r = await rpc('ruh_pl_checks', { p_test: TEST() }); state.health = Array.isArray(r) ? r.filter((x) => x.count > 0).length : 0; } catch { /* checks are extra */ }
   if (!state.pinsRead) try { const p = await rpc('ruh_pl_pins_get'); if (Array.isArray(p)) { state.pins = p.map(String); state.pinsRead = true; } } catch { /* pins are extra */ }
 }
@@ -781,7 +788,7 @@ function exportStock() {
   csvDownload(rows, 'Ruh-Stock-' + { all: 'All', pos: 'InStock', neg: 'Negative', zero: 'Zero' }[state.smode]); logEv('export_stock', '', state.smode);
 }
 /* colour photo dots */
-/* server photo (sb:): full size by signed link */
+/* server photo (sb:): full */
 /* clean copy (H4 _clean.jpg) */
 async function downloadClean(c) {
   const p = (state.path || {})[c.d]; let u = '';
@@ -814,19 +821,19 @@ async function loadZero() {
   if (!busyForm()) draw();
 }
 async function load() {
-  if (TEST()) try { await rpc('ruh_pl_ml_carry'); } catch { /* Master Links decisions are carried next time */ }
+  if (TEST()) try { await rpc('ruh_pl_ml_carry'); } catch { /* Master Links decisions a */ }
   try {
     let d; try { d = await rpc('ruh_pl_data_t', { p_test: TEST() }); } catch { d = null; }
     if (!d || !d.cards) d = await rpc('ruh_pl_data');
     try { let tp; try { tp = await rpc('ruh_pl_tphotos_t', { p_test: TEST() }); } catch { tp = null; }
-      if ((!tp || Array.isArray(tp)) && TEST()) tp = await rpc('ruh_pl_tphotos');   /* old door has TEST photos: never in "Real only" */ (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
+      if ((!tp || Array.isArray(tp)) && TEST()) tp = await rpc('ruh_pl_tphotos');   /* old door has TEST photos */ (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
     if (Array.isArray(d.skus)) d._allsku = d.skus.map((r) => r[0]);
-    if (!(d.can && d.can.super) && Array.isArray(d.skus)) d.skus = d.skus.filter((r) => Number(r[3]) > 0);   // staff never see negative stock
+    if (!(d.can && d.can.super) && Array.isArray(d.skus)) d.skus = d.skus.filter((r) => Number(r[3]) > 0);
     const nv = d.ver !== state.ver; state.d = d; state.ver = d.ver; state.msg = ''; await loadExtras(nv); state.off = false; state.hist = {}; state.zero = null;
-    try { LS.set('ruh.pl', JSON.stringify(d)); } catch { /* too big for this phone: shown, not kept */ }
+    try { LS.set('ruh.pl', JSON.stringify(d)); } catch { /* too big for this phone: */ }
   } catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
-  try { const r = await rpc('ruh_pl_pipe'); state.pipe = r && typeof r === 'object' && !Array.isArray(r) ? r : {}; } catch { /* the tag is extra */ }
-  const q = root.querySelector('#q'); if ((q && document.activeElement === q) || busyForm()) return;   // never redraw under typing or a form
+  try { const r = await rpc('ruh_pl_pipe'); if (r && typeof r === 'object' && !Array.isArray(r)) { state.pipe = r; try { LS.set('ruh.pl.pipe', JSON.stringify(r)); } catch { /* this phone only */ } } } catch { /* the tag is extra */ }
+  const q = root.querySelector('#q'); if ((q && document.activeElement === q) || busyForm()) return;
   draw();
 }
 async function poll() {
@@ -835,8 +842,11 @@ async function poll() {
 }
 function stop() { clearInterval(timer); timer = null; }
 export function openPriceList(el, goHome) {
-  root = el; onHome = goHome; state.open = ''; state.q = ''; state.form = null; state.up = null;
-  try { state.d = JSON.parse(LS.get('ruh.pl') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
+  root = el; onHome = goHome;
+  if (!el._plImgErr) { el._plImgErr = true; el.addEventListener('error', (e) => { const i = e.target; if (!(i instanceof HTMLImageElement) || !i.dataset.alt) return;
+    const [next, ...rest] = i.dataset.alt.split(' ').filter(Boolean); i.dataset.alt = rest.join(' '); if (next) i.src = next; else i.removeAttribute('data-alt'); }, true); }
+  state.open = ''; state.q = ''; state.form = null; state.up = null;
+  try { state.d = JSON.parse(LS.get('ruh.pl') || 'null'); state.ver = state.d ? state.d.ver : ''; state.pipe = JSON.parse(LS.get('ruh.pl.pipe') || '{}') || {}; } catch { state.d = null; }
   draw(); load(); loadTabs();
   stop(); timer = setInterval(poll, 20000);
 }

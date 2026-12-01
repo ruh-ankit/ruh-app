@@ -50,7 +50,7 @@ export function openVendor(root, goHome, me) {
     return head({ title: esc(A('vendors')), note: fmtNum((S.d.vendors || []).length) }) + `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">`
       + (list.length ? list.map((v) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(v.n))}</b></span>`,
         status: v.test ? statusChip(A('test'), 'amber') : !v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''),
-        main: sa() ? `<button class="btn-main" data-pv="${esc(v.k)}">${esc(A('preview'))}</button>` : '',
+        main: sa() ? `<button class="btn-main" style="background:var(--gold-soft);color:var(--maroon);box-shadow:none" data-pv="${esc(v.k)}">${esc(A('preview'))}</button>` : '',
         menu: sa() ? menu('v:' + v.k, [real() ? null : { label: A('settings'), attr: `data-set="${esc(v.k)}"` }, { label: A('login'), attr: `data-lgn="${esc(v.k)}"` }]) : '',
         sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending && Object.keys(v.pending).length ? `${esc(A('pending'))} ${esc(typeof v.pending === 'object' ? fmtQtys(v.pending, ' + ') : fmtNum(v.pending))}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '', !real() && v.toCheck ? `⇪ ${fmtNum(v.toCheck)}` : '', !real() && v.changes ? `✎ ${fmtNum(v.changes)}` : '', sa() && S.lg && S.lg[v.k] ? `<span data-key="${S.lg[v.k].active ? 'on' : 'off'}">🔑 ${esc(S.lg[v.k].active ? A('lOn') : A('lOff'))}</span>` : '') })).join('') : none());
   };

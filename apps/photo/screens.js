@@ -105,6 +105,8 @@ button.lk-row:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px va
 .lk-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lk-choice button{min-height:128px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--sand);display:grid;justify-items:center;align-content:center;gap:10px;color:var(--ink);font-size:15px;font-weight:600;padding:12px}
 .lk-choice button svg{color:var(--maroon)}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.lk-gcell{display:grid;gap:4px;justify-items:center;padding:6px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--sand);color:var(--ink);font-size:14px;font-weight:600}
+.lk-gcell img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:var(--gold-soft)}
 .lk-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .lk-chips button{min-height:48px;border-radius:12px;background:var(--gold-soft);color:var(--ink);font-size:15px;padding:0 10px}
 .lk-chips button.on{background:var(--maroon);color:#fff}
@@ -293,9 +295,14 @@ export function openPhotos(root, goHome, me) {
       if (c) { g.font = `300 ${Math.round(H * 0.022)}px Inter, Arial, sans-serif`; g.fillText(c, m, H - m); } ok(cv.toDataURL('image/jpeg', 0.88)); };
     const lg = new Image(); lg.onload = () => { const lh = H * 0.07, lw = lg.naturalWidth * lh / lg.naturalHeight; g.globalAlpha = 0.92; g.drawImage(lg, m, m, lw, lh); g.globalAlpha = 1; txt(); };
     lg.onerror = txt; lg.src = './ruh-logo.png'; }; i.src = src; });
+  // Google: pick the design from its photo (designs that already have a Finish Goods / Production photo, newest first; typing filters)
+  const aiGrid = (q) => { const seen = new Set(), out = [];
+    D().photos.forEach((x) => { const d = String(x.d); if (x.status !== 'Active' || !/^(Finish Goods|Production)$/.test(x.kind) || seen.has(d) || (q && !d.startsWith(q))) return; seen.add(d); out.push(x); });
+    return out.slice(0, 60).map((x) => `<button class="lk-gcell" data-aipick="${esc(x.d)}">${x.thumb || x.url ? `<img src="${esc(x.thumb || small(x.url))}" alt="" loading="lazy">` : icon('camera', 20)}<span>${esc(x.d)}</span></button>`).join(''); };
   const aiHtml = () => { const a = S.ai || (S.ai = { kind: 'AI Clean', d: '', c: '' }); const cols = (D().colours[a.d] || []).filter(Boolean);
     return `${head(L('ai'))}<section class="lk-card">${seg(['AI Clean', 'AI Model', 'Both'].map((k) => [`data-aik="${k}"`, k === 'Both' ? L('both') : L(k === 'AI Clean' ? 'clean' : 'model'), (a.both ? 'Both' : a.kind) === k]))}${a.both ? `<div class="muted">${esc(L(a.kind === 'AI Clean' ? 'clean' : 'model'))} · ${a.kind === 'AI Clean' ? 1 : 2}/2</div>` : ''}
       <label class="lk-field">${esc(L('design'))}<input id="aid" inputmode="numeric" maxlength="10" value="${esc(a.d)}"></label>
+      ${!a.d ? `<div class="lk-grid" data-aigrid>${aiGrid('')}</div>` : ''}
       ${a.d && (a.kind === 'AI Clean' || a.both) && cols.length ? `<div class="lk-chips">${cols.map((c) => `<button class="${a.c === c ? 'on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       ${a.d ? `<div class="lk-pair"><button data-aicopy>${icon('file', 18)}<span>${esc(L('copy'))}</span></button><a href="https://gemini.google.com/app" target="_blank" rel="noopener">${icon('give', 18)}<span>${esc(L('gemini'))}</span></a></div>
         ${a.photo ? `<img class="lk-prev" src="${esc(a.photo)}" alt="">` : ''}
@@ -439,7 +446,11 @@ export function openPhotos(root, goHome, me) {
     on('[data-aip]', async (b) => { const k = b.dataset.aip, t = (root.querySelector('#aip-' + k) || {}).value || '';
       const r = await save('ruh_photo_prompt', { p: { kind: k, text: t } }, b); if (r && r.ok) { toast(L('save')); await load(); } else toast((r && r.msg) || 'Error', true); });
     on('[data-aik]', (b) => { const k = b.dataset.aik; S.ai.both = k === 'Both'; S.ai.kind = k === 'Both' ? 'AI Clean' : k; S.ai.photo = ''; draw(); });
-    const aid = root.querySelector('#aid'); if (aid) aid.onchange = () => { S.ai.d = aid.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); S.ai.c = ''; draw(); };
+    const aiPick = (d) => { S.ai.d = d; S.ai.c = ''; draw(); };
+    const wireGrid = () => root.querySelectorAll('[data-aipick]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); aiPick(b.dataset.aipick); });
+    wireGrid();
+    const aid = root.querySelector('#aid'); if (aid) aid.oninput = () => { const g = root.querySelector('[data-aigrid]'); if (g) { g.innerHTML = aiGrid(clean(aid.value)); wireGrid(); } };
+    if (aid) aid.onchange = () => { S.ai.d = aid.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); S.ai.c = ''; draw(); };
     on('[data-aic]', (b) => { S.ai.c = b.dataset.aic; draw(); });
     on('[data-aicopy]', async () => { try { await navigator.clipboard.writeText(live(S.ai.kind, S.ai.d, S.ai.c)); toast(L('copied')); } catch { toast(live(S.ai.kind, S.ai.d, S.ai.c)); } });
     on('[data-aiup]', async () => { const raw = await pickPhoto(false); if (!raw) return; const cut = await cropPhoto(raw); if (!cut) return;   // "Full" = Google (whole outfit), then the 4:5 frame

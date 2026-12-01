@@ -154,6 +154,20 @@ function newBlock(i, x, rows, names) {
     </div>`; }).join('')}
     ${cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
 }
+/** T1 P22 (Google Receive "Old goods"): goods given before this app, coming back now — Manager and above, Receive only.
+ *  The live code (old rows) books them against the lot; staff pick colour (and part where the stage counts parts) and type the number. */
+const canOld = () => ['Manager', 'Admin', 'Super Admin'].includes((me && me.level) || '');
+function oldBlock(i, x, names) {
+  if (S.type !== 'R' || x.sample || !x.design || !S.stage || !canOld()) return '';
+  const byParts = stageCountsParts(data, S.stage), old = x.old || [];
+  return `${old.map((o, j) => { const id = `${i}|${j}`;
+    return `<div style="display:grid;gap:6px;background:#F7F1E6;border-radius:8px;padding:8px"><b>${G('oldT')}</b>
+      <div style="display:flex;gap:8px;align-items:center"><select style="flex:1" data-olc="${id}">${opt(names['Colour'] || [], o.colour)}</select><button class="chip" data-olx="${id}">${L('remove')}</button></div>
+      ${byParts ? `<div style="display:flex;gap:8px"><select style="flex:1" data-olp="${id}">${opt(names['Part'] || [], o.part)}</select>
+        <select style="width:84px" data-olu="${id}">${UOMS.map((u) => `<option ${u === (o.uom || 'PCS') ? 'selected' : ''}>${u}</option>`).join('')}</select></div>` : ''}
+      ${cells([[G('recNow'), `<input inputmode="decimal" data-olq="${id}" value="${esc(o.qty || '')}">`], ['', ''], ['', '']])}</div>`; }).join('')}
+    <button type="button" class="gs-lnk" style="justify-self:start" data-ola="${i}">${G('oldAdd')}</button>`;
+}
 /** "To give" of a new-lot row: the actual lot for pieces; typed fabric rows have none (Google: lot × pieces per part) */
 const newTg = (n, r) => (r.uom || 'PCS') === 'PCS' && Number(n.lot) > 0 ? Number(n.lot) : 0;
 
@@ -165,7 +179,7 @@ const shortLot = (no) => String(no || '').split('/').pop();
 const lotsText = (a) => a.slice(0, 3).map(shortLot).join(', ') + (a.length > 3 ? ` +${a.length - 3}` : '');
 const onlyHas = (n, u) => L('onlyHas').replace('{n}', u ? fmtQty(n, u) : String(n)).replace('{k}', fmtName(S.karigar || ''));
 const minusIn = () => S.designs.some((x) => Object.values(x.qty || {}).some((v) => /-/.test(String(v))) || Object.values(x.hold || {}).some((h) => /-/.test(String((h || {}).qty || '')))
-  || (x.nw || []).some((n) => (n.rows || []).some((r) => /-/.test(String(r.qty || '')))));
+  || (x.nw || []).some((n) => (n.rows || []).some((r) => /-/.test(String(r.qty || '')))) || (x.old || []).some((o) => /-/.test(String(o.qty || ''))));
 const overReceive = () => S.type === 'R' ? S.designs.flatMap((x) => x.sample ? [] : Object.keys(x.qty).filter((k) => Number(x.qty[k]) > ((x.tg || {})[k] ?? Infinity)).map((k) => x.tg[k])) : [];
 const balOf = (have, v) => r3(Math.max(0, have - (Number(v) || 0)));
 /** one colour / part line: numbers of the lot, the box, balance; on Give a reason when more than "to give"; at Stitch receive the sizes */
@@ -188,7 +202,8 @@ function lineHtml(i, x, r) {
       : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">${give ? `${G('ready')}: ${r.have} ${u} · ${G('soFar')} ${r.given}` : ''}</small>
       ${use > 0 ? `<button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button>` : ''}</div>
-    ${S.type === 'R' && !x.sample && !r.part && r.sets ? `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"><small style="grid-column:1/8">${L('sizes')}</small>${SIZES.map((z, j) => `
+    ${give && !r.part && r.sets && !(x.szo || {})[key] && !Object.keys(sz).some((z) => Number(sz[z]) > 0) ? `<button type="button" class="gs-lnk" style="justify-self:start" data-szo="${k}">${G('szSplit')}</button>` : ''}
+    ${!x.sample && !r.part && r.sets && (S.type === 'R' || (x.szo || {})[key] || Object.keys(sz).some((z) => Number(sz[z]) > 0)) ? `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"><small style="grid-column:1/8">${L('sizes')}</small>${SIZES.map((z, j) => `
       <span style="text-align:center"><small>${z}/${38 + 2 * j}</small><input inputmode="numeric" style="width:100%;padding:6px 2px;text-align:center" data-sz="${k}|${z}" value="${esc(sz[z] || '')}"></span>`).join('')}
       <small style="grid-column:1/6" class="muted">${G('szTot')}: <b data-szt="${k}">${SIZES.reduce((a, z) => a + (Number(sz[z]) || 0), 0)}</b> — ${G('szFill')}</small>
       <button type="button" class="gs-lnk" style="grid-column:6/8;justify-self:end" data-szx="${k}">${G('szRm')}</button></div>` : ''}
@@ -198,13 +213,18 @@ function lineHtml(i, x, r) {
       <div class="gs-amb" data-am="${k}" style="display:${amber ? 'block' : 'none'}">⚠ ${G('short')}</div>` : ''}
     ${holdBox(i, key, x)}</div>`;
 }
+/** T1 P7 (Google Give): lines with nothing ready to give are hidden (unless a number is typed) — "N lines are hidden … Show" */
+const hideRow = (x, r) => S.type === 'I' && !x.sample && !x.showAll && !(r.have > 0) && !(Number(x.qty[r.colour + '|' + r.part]) > 0);
+const shownRows = (x, rows) => rows.filter((r) => !hideRow(x, r));
+const hiddenNote = (i, x, rows) => { const n = rows.filter((r) => hideRow(x, r)).length;
+  return n ? `<div style="display:flex;gap:8px;align-items:center"><small class="muted" style="flex:1">${esc(G('hidN').replace('{n}', n))}</small><button type="button" class="gs-lnk" data-sha="${i}">${G('show')}</button></div>` : ''; };
 /** rows grouped by colour, in order */
 const colGroups = (rows) => { const m = new Map(); rows.forEach((r) => { const k = ENG.nameKey(r.colour); if (!m.has(k)) m.set(k, [r.colour, []]); m.get(k)[1].push(r); }); return [...m.values()]; };
 /** P4 / P19: one tap fills every line with what is ready (Give) or with the karigar (Receive) */
 const giveAllHtml = (i, rows) => rows.some((r) => r.have > 0) ? `<button type="button" class="chip" style="justify-self:start" data-ga="${i}">${S.type === 'I' ? G('giveAll') : G('allBack')}</button>` : '';
 /** P9 / P23: the bottom bar total (all boxes of the slip, new lots too) */
 const totalNow = () => r3(S.designs.reduce((a, x) => a + Object.values(x.qty || {}).reduce((b, v) => b + (Number(v) || 0), 0)
-  + (x.nw || []).reduce((b, n) => b + (n.rows || []).reduce((c, r) => c + (Number(r.qty) || 0), 0), 0), 0));
+  + (x.nw || []).reduce((b, n) => b + (n.rows || []).reduce((c, r) => c + (Number(r.qty) || 0), 0), 0) + (x.old || []).reduce((b, o) => b + (Number(o.qty) || 0), 0), 0));
 /** Receive: per stage, how many karigars have goods there; and where one karigar's goods are */
 let _due = { d: null, t: '', v: [] };
 const dueOf = (d, today) => { if (_due.d !== d || _due.t !== today) _due = { d, t: today, v: dueList(allOf(d, today), today) }; return _due.v; };
@@ -375,10 +395,10 @@ function draw() {
           <button class="chip ${x.sample ? 'on' : ''}" data-sm="${i}|1">${L('sample')}</button></div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
         ${x.design && S.stage && !x.sample && rows.length ? lotSummary(rows, x.qty) + giveAllHtml(i, rows) : ''}
-        ${x.design && S.stage ? (rows.length ? colGroups(rows).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
+        ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
-          + rs.map((r) => lineHtml(i, x, r)).join('')).join('') : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
-        ${newBlock(i, x, rows, names)}
+          + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
+        ${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}
       </div>`;
     }).join('');
     const res = S.res;
@@ -429,10 +449,21 @@ function draw() {
     e.value = e.value.replace(/[^0-9]/g, ''); x.sz = x.sz || {}; x.sz[key] = { ...(x.sz[key] || {}), [z]: e.value };
     const sum = SIZES.reduce((a, q) => a + (Number(x.sz[key][q]) || 0), 0); x.qty[key] = sum ? String(sum) : '';
     const box = root.querySelector(`[data-q="${CSS.escape(i + '|' + key)}"]`); if (box) { box.value = x.qty[key]; box.readOnly = sum > 0; }
-    const bl = root.querySelector(`[data-bl="${CSS.escape(i + '|' + key)}"]`); if (bl) bl.textContent = balOf(x.tg[key] || 0, sum);
+    const bl = root.querySelector(`[data-bl="${CSS.escape(i + '|' + key)}"]`); if (bl) bl.textContent = S.type === 'I' ? ((x.left || {})[key] == null ? '–' : r3((x.left || {})[key] - sum)) : balOf(x.tg[key] || 0, sum);
+    const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow();
     const st = root.querySelector(`[data-szt="${CSS.escape(i + '|' + key)}"]`); if (st) st.textContent = sum;
     S.res = null; draftPut(); });
-  root.querySelectorAll('[data-szx]').forEach((b) => b.onclick = () => { const [i, ...k] = b.dataset.szx.split('|'), x = S.designs[+i], key = k.join('|'); (x.sz || {})[key] = {}; x.qty[key] = ''; S.res = null; draw(); });
+  root.querySelectorAll('[data-szx]').forEach((b) => b.onclick = () => { const [i, ...k] = b.dataset.szx.split('|'), x = S.designs[+i], key = k.join('|'); (x.sz || {})[key] = {}; x.qty[key] = ''; (x.szo || {})[key] = false; S.res = null; draw(); });
+  const oldOf = (e, a) => { const [i, j] = e.dataset[a].split('|').map(Number); return S.designs[i].old[j]; };
+  root.querySelectorAll('[data-ola]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.ola]; x.old = [...(x.old || []), { colour: '', part: '', uom: 'PCS', qty: '' }]; S.res = null; draw(); });
+  root.querySelectorAll('[data-olx]').forEach((b) => b.onclick = () => { const [i, j] = b.dataset.olx.split('|').map(Number); S.designs[i].old.splice(j, 1); S.res = null; draw(); });
+  root.querySelectorAll('[data-olc]').forEach((e) => e.onchange = () => { oldOf(e, 'olc').colour = e.value; S.res = null; draftPut(); });
+  root.querySelectorAll('[data-olp]').forEach((e) => e.onchange = () => { oldOf(e, 'olp').part = e.value; S.res = null; draftPut(); });
+  root.querySelectorAll('[data-olu]').forEach((e) => e.onchange = () => { oldOf(e, 'olu').uom = e.value; S.res = null; draftPut(); });
+  root.querySelectorAll('[data-olq]').forEach((e) => e.oninput = () => { noNeg(e); e.value = e.value.replace(/[^0-9.-]/g, ''); oldOf(e, 'olq').qty = e.value; S.res = null; draftPut();
+    const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow(); });
+  root.querySelectorAll('[data-sha]').forEach((b) => b.onclick = () => { S.designs[+b.dataset.sha].showAll = true; draw(); });
+  root.querySelectorAll('[data-szo]').forEach((b) => b.onclick = () => { const [i, ...k] = b.dataset.szo.split('|'), x = S.designs[+i]; x.szo = { ...(x.szo || {}), [k.join('|')]: true }; draw(); });
   on('#sd', 'onchange', (ev) => { S.slipDate = ev.target.value; S.res = null; draftPut(); });
   on('#rm', 'oninput', (ev) => { S.remark = ev.target.value.slice(0, 300); draftPut(); });
   on('#dd', 'onclick', () => { draftClear(); S = fresh(); draw(); });
@@ -567,10 +598,11 @@ export function payload(state) {
       const hold = state.type === 'R' && !x.sample && h && Number(h.qty) > 0 ? { qty: h.qty, itype: h.itype, what: (h.what || '').trim() || h.itype, photo: '' } : null;
       const row = { colour, part, qty: x.qty[k] };
       if (hold) row.hold = hold;
-      const sz = (x.sz || {})[k]; if (state.type === 'R' && !x.sample && sz) { const o = {}; SIZES.forEach((z) => { if (Number(sz[z]) > 0) o[z] = sz[z]; }); if (Object.keys(o).length) row.sizes = o; }
+      const sz = (x.sz || {})[k]; if (!x.sample && sz) { const o = {}; SIZES.forEach((z) => { if (Number(sz[z]) > 0) o[z] = sz[z]; }); if (Object.keys(o).length) row.sizes = o; }
       if (state.type === 'I' && !x.sample) { const tg = (x.left || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; }
       return row; })
-      .concat(state.type === 'I' ? newRows(x) : []) }));
+      .concat(state.type === 'I' ? newRows(x) : [])
+      .concat(state.type === 'R' && !x.sample ? (x.old || []).filter((o) => o.colour && Number(o.qty) > 0).map((o) => ({ colour: o.colour, part: o.part || '', uom: o.part ? o.uom || 'PCS' : 'PCS', qty: o.qty, old: true })) : []) }));
   // a TEST design or TEST lot is always a TEST slip (TEST- numbers, TEST tables), whoever saves it — even on LIVE Production
   const test = designs.some((x) => /^TEST-/i.test(String(x.design || '')) || /^TEST-/i.test(String(x.lot || '')));
   return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, remark: (state.remark || '').trim(), ...(state.type === 'R' && state.slipDate ? { slipDate: state.slipDate } : {}), dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
