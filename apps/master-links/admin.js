@@ -128,7 +128,8 @@ function designList() {
       main: `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
       sub: esc(dots(r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '')) })).join('') || empty(L('none'))}</div>`}`;
 }
-const loadDesigns = (redraw) => rpc('ruh_ml_designs', { p_q: S.dq, p_arch: S.darch }).then((z) => { S.dz = z; redraw(); }).catch(() => {});
+const loadDesigns = (redraw) => rpc('ruh_ml_designs', { p_q: S.dq, p_arch: S.darch }).then((z) => { S.dz = z; redraw();
+  const q = document.getElementById('dq'); if (q && S.dq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => {});   // typing keeps going
 
 export const adminBusy = () => !!S.form || (S.sub === 'lists' && listsBusy());
 export function adminView() {

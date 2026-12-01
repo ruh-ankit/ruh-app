@@ -1,6 +1,7 @@
 // Ruh shared screen blocks for every fresh app: header with the Ruh logo, tabs (+ More ▾ when there is no room), TEST band,
 // own address per screen (refresh and the phone's Back keep the person where they were), pick lists, number boxes,
 // a small message, "Sure?" sheet and print / PDF with the logo.
+import { shareButtonHtml, shareChooser } from './share.js';
 import { esc, $, $$, todayIST } from './core.js';
 import { t, lang, setLang, LANGS } from './words.js';
 import { fmtDay as dayMonth } from './format.js';
@@ -103,11 +104,16 @@ export function sure(text) {
   });
 }
 /** Print / save as PDF: the page shows only this paper, with the Ruh logo on top. */
-export function printPaper(title, bodyHtml) {
+/** fileBase (optional): the shared file's name in English, e.g. 'Ruh JC-26-27-0145 job card' */
+export function printPaper(title, bodyHtml, fileBase) {
   const el = document.createElement('div'); el.className = 'rh-paper';
+  // Ankit 1 Dec: every paper can be shared on WhatsApp (PDF / image, made on the phone) — Share first, then Print
   el.innerHTML = `<div class="paper"><div class="paper-head"><img src="${LOGO}" alt="Ruh"><div><b>${esc(title)}</b><small>${esc(dayMonth(todayIST()))}</small></div></div>${bodyHtml}</div>
-    <div class="row2 noprint"><button class="big" data-x>${esc(t('close'))}</button><button class="big btn-main" data-p>${esc(t('print'))}</button></div>`;
+    <div class="noprint">${shareButtonHtml('data-sh style="width:100%"')}</div>
+    <div class="row2 noprint"><button class="big" data-x>${esc(t('close'))}</button><button class="big" data-p>${esc(t('print'))}</button></div>`;
   document.body.appendChild(el); document.body.classList.add('papering');
-  el.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-p')) print(); else { el.remove(); document.body.classList.remove('papering'); } };
+  el.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.closest('.rh-share-pick')) return;
+    if (b.hasAttribute('data-sh')) shareChooser(b, { getEl: () => el.querySelector('.paper'), name: fileBase || 'Ruh ' + String(title).replace(/\//g, '-'), title, text: 'Ruh · ' + title });
+    else if (b.hasAttribute('data-p')) print(); else { el.remove(); document.body.classList.remove('papering'); } };
 }
 export { $, $$ };

@@ -3,7 +3,7 @@
 // Undo, look-alikes. Parallel run: every change is a TEST row (masterlinks.test_lists) — the apps' real names are not changed.
 import { rpc } from '../../shared/auth.js';
 import { pick, t as w } from '../../shared/words.js';
-import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
+import { menu, listCard, statusChip, dots, howTo, wireMenus } from '../../shared/clean.js';
 import { skel, empty, filterBox, ic } from './look.js';
 import { save } from '../../shared/save.js';
 import { toast } from '../../shared/ui.js';
@@ -104,7 +104,8 @@ export function wireLists(root, redraw) {
   const lk = root.querySelector('#lk'); if (lk) lk.onchange = () => { S.kind = lk.value; redraw(); };
   root.querySelectorAll('[data-lf]').forEach((b) => b.onclick = () => { S.f = b.dataset.lf; redraw(); });
   const q = root.querySelector('#lq');
-  if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = listScreen(S.d); root.querySelector('[data-llist]').replaceWith(tmp.querySelector('[data-llist]')); };
+  if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = listScreen(S.d); root.querySelector('[data-llist]').replaceWith(tmp.querySelector('[data-llist]'));
+    wireLists(root, redraw); wireMenus(root, redraw); };   // the new rows need their taps again (same bug as People search)
   root.querySelectorAll('[data-luse]').forEach((b) => b.onclick = () => { const n = find(b.dataset.luse); S.screen = { kind: 'use', k: n.k }; redraw(); scrollTo(0, 0);
     rpc('ruh_ml_list_use', { p_kind: n.kind, p_value: n.v }).then((u) => { if (S.screen && S.screen.k === n.k) { S.screen.u = u; redraw(); } }).catch(() => {}); });
   root.querySelectorAll('[data-lgo]').forEach((b) => b.onclick = () => { S.screen = { kind: b.dataset.lgo, k: b.dataset.k }; redraw(); scrollTo(0, 0); });

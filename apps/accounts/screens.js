@@ -8,6 +8,7 @@ import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, stats, menu } from '../../shared/clean.js';
 import { navHtml, icon } from '../../shared/dash.js';
+import { useLook, head, row, empty, skel } from '../../shared/list_look.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
 import { toast, printPaper, sure } from '../../shared/ui.js';
@@ -114,45 +115,39 @@ export async function expandFiles(list) {
   return out;
 }
 
-// Look (L4, 1 Dec 2026, Ruh Look Spec): screen only — one title row per tab with its one main button (top-right on PC,
-// floating bottom-right on phone), underline sub-tabs (never two rows of pills), name + one grey line + one chip,
-// amounts on the right, line icons, light skeletons while loading, one short line when empty. No data or save changes.
-const IP = { up: 'M12 16V4M7 9l5-5 5 5M4 20h16', back: 'M15 6l-6 6 6 6', pin: 'M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
-  print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' };
+// Look (L4, 1 Dec 2026, Ruh Look Spec; round 2 08:25 "complete all apps"): screen only. Uses the shared list look
+// (web/shared/list_look.js, as Sales + Collections): one head per screen with its one main button (top-right on PC,
+// floating at the bottom on the phone, the shared CSS keeps room under the last row), one job per screen — every form
+// opens on its own screen with a back arrow —, rows = name + one grey line + one chip + amount, the checklist is a tick
+// list, light skeletons while loading, one short line when empty. No data or save changes: same rpc / save calls and hooks.
+const IP = { up: 'M12 16V4M7 9l5-5 5 5M4 20h16', pin: 'M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', ok: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16 10',
+  ring: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', late: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5v5.5M12 16.5h.01', chev: 'M9 6l6 6-6 6' };
 const ic = (k, s = 18) => (IP[k] ? `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[k]}"/></svg>` : icon(k, s));
-const CSS = `.acc{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:var(--gap);min-width:0}
-.acc-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;flex-wrap:wrap}
-.acc-hd h2{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
-.acc-r{display:flex;gap:8px;align-items:center}
-.acc-main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;cursor:pointer;white-space:nowrap}
-.acc-sec{font-size:15px;font-weight:600;margin-top:4px}
-.acc-form{display:grid;gap:12px}
-.acc-form>label,.acc-lbl{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-.acc .frow label{font-size:13px;color:var(--mute)}
-.acc .dtabs button{font-size:14px;min-height:42px;padding:0 14px}.acc-tbl{overflow-x:auto}.acc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.acc-tbl th,.acc-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.acc-tbl th{color:var(--mute);font-weight:500}.acc-tbl .r{text-align:right}
-.acc-amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
-.acc .lc-1{flex-wrap:wrap;row-gap:6px}.acc .lc-1>b:first-child,.acc .lc-1>.lc-t{flex:1 1 150px;min-width:0;overflow-wrap:break-word}
-.acc .dtabs button,.acc .dtabs button:hover{background:transparent}
-.acc-sm{min-height:34px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;flex:none;background:#fff;box-shadow:inset 0 0 0 1px var(--sand)}
-.acc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.acc-row:last-child{border-bottom:0}
-.acc-row>div{flex:1;min-width:0}.acc-row b{display:block;overflow-wrap:anywhere;font-weight:500}.acc-row small{display:block;color:var(--mute);font-size:13px}
-.acc-row select{max-width:52%;flex:none}
-.acc-back{width:40px;min-height:40px;padding:0;border-radius:12px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;flex:none}
-.acc-sk{height:58px;border-radius:12px;background:linear-gradient(90deg,#F3EDE6 25%,#FAF6F0 50%,#F3EDE6 75%);background-size:200% 100%;animation:acc-sk 1.2s infinite}
-@keyframes acc-sk{to{background-position:-200% 0}}
-.acc-empty{text-align:center;color:var(--mute);padding:28px 16px;display:grid;gap:12px;justify-items:center}
-.acc-ph{display:inline-flex;align-items:center;gap:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--sand)}.acc-ph.on{color:var(--green)}
-.acc-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acc-g4 label{display:grid;gap:2px;font-size:13px;color:var(--mute);min-width:0}
-.acc-g4 input{min-height:38px;padding:0 10px;min-width:0}
-.acc .lc .chips{margin-top:4px}
-.acc .howto>summary{gap:6px}
-.acc-help img{max-width:100%;border-radius:8px}
-.acc-add>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px}.acc-add>summary::-webkit-details-marker{display:none}
-.acc-add[open]>summary{margin-bottom:8px}
-.acc-sp{display:none}
-@media (max-width:899px){.acc-hd .acc-main{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 8px 24px rgba(107,30,46,.28)}.acc-sp{display:block;height:60px}}
-@media (max-width:640px){.acc-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-row select{max-width:58%}}`;
-function lookCss() { if (typeof document === 'undefined' || document.getElementById('acc-look')) return;
+const CSS = `.acc .dtabs button,.acc .dtabs button:hover{background:transparent;font-size:14px;min-height:42px;padding:0 14px}
+.acc-ck{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);min-width:0}.acc-ck:first-of-type{border-top:0;padding-top:0}
+.acc-ck>.ic{flex:none;margin-top:1px;color:var(--mute)}.acc-ck.done>.ic{color:var(--green)}.acc-ck.late>.ic{color:var(--red)}
+.acc-ck>details{flex:1;min-width:0}.acc-ck>details>summary{list-style:none;cursor:pointer;display:grid;gap:2px;min-height:0;color:var(--ink);font-size:14px}
+.acc-ck>details>summary::-webkit-details-marker{display:none}.acc-ck .sl-nm{font-size:15px}.acc-ck .sl-sub{font-size:13px;color:var(--mute)}
+.acc-ck .help{padding:8px 0 0;color:var(--mute);font-size:13px;line-height:1.5}.acc-ck .help img{max-width:100%;border-radius:8px}
+.acc-ck .where{display:inline-flex;align-items:center;gap:4px;color:var(--gold);font-size:13px}
+.acc-ck>.st,.acc-ck>button{flex:none}
+.acc-tbl{overflow-x:auto}.acc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.acc-tbl th,.acc-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.acc-tbl th{color:var(--mute);font-weight:500}.acc-tbl .r{text-align:right}
+.acc-ib{min-height:40px;width:40px;padding:0;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--maroon);flex:none}
+.acc-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.acc-g4 label{display:grid;gap:4px;font-size:13px;color:var(--mute);min-width:0}
+.acc-g4 input{min-height:48px;font-size:18px;min-width:0}
+.acc .sl-form input,.acc .sl-card>label input,.acc .sl-card select{min-height:48px;font-size:16px}
+.acc .sl-card .btn-main.big{min-height:52px;font-size:16px}
+.acc-ph{display:inline-flex;align-items:center;gap:8px;min-height:48px;background:#fff;box-shadow:inset 0 0 0 1px var(--sand)}.acc-ph.on{color:var(--green)}
+.acc-file{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.acc-file:first-of-type{border-top:0}
+.acc-file>span{flex:1;min-width:0;display:grid;gap:2px}.acc-file b{font-weight:500;overflow-wrap:anywhere}.acc-file small{color:var(--mute);font-size:13px}.acc-file select{max-width:55%;flex:none;min-height:44px}
+.acc .sl-main{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}.acc .sl-main .ic{flex:none}
+.acc-chips{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+@media (max-width:600px){.acc .sl-row{grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"lead tx chip chip chip" "lead tx amt act menu"}
+.acc .sl-row>.acc-chips{grid-area:chip;justify-self:end}.acc .sl-row>.sl-amt{grid-area:amt;justify-self:end;align-self:center}
+.acc .sl-row>a,.acc .sl-row>button:not(.sl-tx){grid-area:act}.acc .sl-row>.rmenu{grid-area:menu}}
+@media (max-width:600px){.acc-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-file{flex-wrap:wrap}.acc-file select{max-width:none;width:100%}}`;
+function lookCss() { useLook(); if (typeof document === 'undefined' || document.getElementById('acc-look')) return;
   const st = document.createElement('style'); st.id = 'acc-look'; st.textContent = CSS; document.head.appendChild(st); }
 
 export function openAccounts(root, goHome, me) {
@@ -171,140 +166,154 @@ export function openAccounts(root, goHome, me) {
     const thisMonth = at && at >= d.today.slice(0, 8) + '01';
     return thisMonth ? 'done' : (d.today > d.due && (r.freq || 'Monthly') === 'Monthly') ? 'late' : 'wait'; };
   // look helpers (screen only)
-  const head = (title, right = '', back = '') => `<div class="acc-hd"><h2>${back ? `<button class="acc-back" ${back} aria-label="${esc(L('back'))}">${ic('back', 20)}</button>` : ''}<span>${title}</span></h2>${right ? `<div class="acc-r">${right}</div>` : ''}</div>`;
-  const SK = '<div class="acc-sk"></div>'.repeat(3);
-  const EMPTY = (btn = '') => `<div class="card acc-empty"><span>${esc(L('none'))}</span>${btn}</div>`;
-  const subTabs = (list, cur, attr) => `<div class="dtabs" role="tablist">${list.map(([k, w]) => `<button class="${cur === k ? 'on' : ''}" ${attr}="${k}" role="tab" aria-selected="${cur === k}">${esc(L(w))}</button>`).join('')}</div>`;
-  const amt = (v) => `<span class="acc-amt">${M(v)}</span>`;
+  const SK = skel(3);
+  /** file names keep their own text, but a date inside reads like every other date: "Sales Register 25-11-2026.xlsx" → "Sales Register 25 Nov 2026.xlsx" (L10) */
+  const fname = (n) => String(n || '').replace(/(\d{1,2})[-_.](\d{1,2})[-_.](20\d\d)/g, (m, d, mo, y) => (+mo >= 1 && +mo <= 12 ? fmtDate(`${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`) : m));
+  const EMPTY = (btn = '') => empty(L('none'), btn);
+  const subTabs = (list, cur, attr) => `<div class="dtabs scroll-x" role="tablist">${list.map(([k, w]) => `<button class="${cur === k ? 'on' : ''}" ${attr}="${k}" role="tab" aria-selected="${cur === k}">${esc(L(w))}</button>`).join('')}</div>`;
+  const test = (x) => (x ? statusChip(L('test'), 'amber') : '');
+  /** all of a row's chips in one box, so they never sit on top of each other on a phone */
+  const chips = (...c) => { const h = c.filter(Boolean).join(''); return h ? `<span class="acc-chips">${h}</span>` : ''; };
+  /** a form screen open (expense, karigar pay, bill paid, rate, staff, one staff's salary): the 30 s refresh never redraws it */
+  const formOpen = () => (S.tab === 'exp' && S.eform) || (S.tab === 'kar' && S.kpay) || (S.tab === 'led' && S.vb) || (S.tab === 'more' && (S.rform || S.tform || S.sopen));
   const checkHtml = () => {
     const d = D(); const rs = d.reports.filter((r) => !S.late || state(r) === 'late'); const n = d.reports.filter((r) => state(r) === 'done').length;
-    return `${head(esc(L('check')), d.me.can_add ? `<label class="btn btn-main acc-main"${S.files.length ? ' hidden' : ''}>${ic('up', 20)}<span>${esc(L('upAll'))}</span>
-        <input id="af" type="file" multiple accept=".xls,.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.zip" style="display:none"></label>` : '')}
+    return `${head({ title: esc(L('check')), note: esc(fmtMonth(d.today, 'year')), main: d.me.can_add ? `<label class="btn btn-main sl-main"${S.files.length ? ' hidden' : ''}>${ic('up', 20)}<span>${esc(L('upAll'))}</span>
+        <input id="af" type="file" multiple accept=".xls,.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.zip" style="display:none"></label>` : '' })}
       ${stats([{ label: L('uploaded'), q: ofTxt(n, d.reports.length) }, { label: L('late'), q: d.reports.filter((r) => state(r) === 'late').length, tone: 'bad', go: 'late' },
         { label: L('dueBy'), q: fmtDate(d.due) }])}
-      ${S.bad && S.bad.length ? `<section class="card"><b class="bad">${esc(L('failed'))}</b>${S.bad.map((x) => `<div class="acc-row"><div><small class="bad">${esc(x)}</small></div></div>`).join('')}</section>` : ''}
-      ${S.files.length ? `<section class="card acc-form"><div class="acc-sec">${esc(L('upAll'))}</div><div>${S.files.map((f, i) => `<div class="acc-row"><div><b>${esc(f.name)}</b>
-        <small>${esc(fmtMonth(f.period, 'year'))}${f.rid ? '' : ` · <span class="bad">${esc(L('which'))}</span>`}</small></div><select data-fr="${i}" aria-label="${esc(L('which'))}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
+      ${S.bad && S.bad.length ? `<div class="sl-warn"><b>${esc(L('failed'))}</b>${S.bad.map((x) => `<span class="bad">${esc(x)}</span>`).join('')}</div>` : ''}
+      ${S.files.length ? `<section class="sl-card"><h3><span>${esc(L('upAll'))}</span><small>${fmtNum(S.files.length)}</small></h3><div>${S.files.map((f, i) => `<div class="acc-file"><span><b>${esc(fname(f.name))}</b>
+        <small>${esc(fmtMonth(f.period, 'year'))}${f.rid ? '' : ` · <span class="bad">${esc(L('which'))}</span>`}</small></span><select data-fr="${i}" aria-label="${esc(L('which'))}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
         `<option value="${esc(r.id)}"${f.rid === r.id ? ' selected' : ''}>${esc(r.report)}</option>`).join('')}</select></div>`).join('')}</div>
         <button class="btn-main big" data-fsave ${S.files.some((f) => !f.rid) ? 'disabled' : ''}>${esc(L('saveAll'))}</button>${howTo(esc(L('h2')))}</section>` : ''}
-      ${rs.map((r) => { const st = state(r); const last = r.test_last || r.last; const path = (r.last && r.last.path) || (r.test_last && r.test_last.path);
+      ${rs.length ? `<section class="sl-card">${rs.map((r) => { const st = state(r); const last = r.test_last || r.last; const path = (r.last && r.last.path) || (r.test_last && r.test_last.path);
         const where = byLang(r, 'where'), steps = r.steps ? byLang(r, 'steps').split('\n').filter(Boolean) : [], pics = String(r.pics || '').split('\n').filter(Boolean);
-        return listCard({ title: `<b>${esc(r.report)}</b>`, status: (r.test_last ? statusChip(L('test'), 'amber') : '') + statusChip(L(st), st === 'done' ? 'green' : st === 'late' ? 'red' : 'amber'),
-          main: path ? `<button class="acc-sm" data-fopen="${esc(path)}">${ic('eye', 16)}${esc(L('open'))}</button>` : '',
-          sub: dots(last ? esc(dots(last.file, fmtDate(String(last.at).slice(0, 10)))) : '', r.last && r.last.rows != null ? `${esc(L('read'))} · ${fmtNum(r.last.rows)} ${esc(L('rows'))}` : ''),
-          extra: where || steps.length ? `<details class="howto"><summary>${ic('pin', 16)} ${esc(L('where'))}</summary><div class="help acc-help">${where ? `<p>${esc(where)}</p>` : ''}${steps.map((s, i) =>
-            `<p><b>${i + 1}.</b> ${esc(s)}</p>${pics[i] ? `<img src="https://lh3.googleusercontent.com/d/${esc(pics[i])}=w800" alt="" loading="lazy">` : ''}`).join('')}</div></details>` : '' }); }).join('') || EMPTY()}
-      ${howTo(esc(L('h1')))}<div class="acc-sp"></div>`;
+        const sub = dots(last ? esc(dots(fname(last.file), fmtDate(String(last.at).slice(0, 10)))) : '', r.last && r.last.rows != null ? `${esc(L('read'))} · ${fmtNum(r.last.rows)} ${esc(L('rows'))}` : '');
+        return `<div class="acc-ck ${st}">${ic(st === 'done' ? 'ok' : st === 'late' ? 'late' : 'ring', 24)}
+          <details class="howto"><summary><span class="sl-nm">${esc(r.report)}</span>${sub ? `<span class="sl-sub">${sub}</span>` : ''}${where || steps.length ? `<span class="where">${ic('pin', 14)}${esc(L('where'))}</span>` : ''}</summary>
+            <div class="help">${where ? `<p>${esc(where)}</p>` : ''}${steps.map((s, i) => `<p><b>${i + 1}.</b> ${esc(s)}</p>${pics[i] ? `<img src="https://lh3.googleusercontent.com/d/${esc(pics[i])}=w800" alt="" loading="lazy">` : ''}`).join('')}</div></details>
+          ${test(r.test_last)}${st === 'done' ? '' : statusChip(L(st), st === 'late' ? 'red' : 'amber')}${path ? `<button class="acc-ib" data-fopen="${esc(path)}" title="${esc(L('open'))}" aria-label="${esc(L('open'))}">${ic('eye', 18)}</button>` : ''}</div>`; }).join('')}</section>` : EMPTY()}
+      ${howTo(esc(L('h1')))}`;
   };
+  const expForm = () => { const d = D();
+    return `${head({ title: esc(L('add')), back: 'data-eclose' })}<section class="sl-card">
+      <div class="sl-form"><label>${esc(L('amount'))}<input id="ea" type="number" inputmode="decimal" min="0"></label><label>${esc(L('date'))}<input id="ed" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label></div>
+      <label>${esc(L('type'))}<span class="sl-chips">${d.lists.type.map((x) => `<button class="chip${S.etype === x ? ' on' : ''}" data-et="${esc(x)}">${esc(x)}</button>`).join('')}</span></label>
+      <label>${esc(L('paidBy'))}<span class="sl-chips">${d.lists.paid_by.map((x) => `<button class="chip${S.eby === x ? ' on' : ''}" data-eb="${esc(x)}">${esc(x)}</button>`).join('')}</span></label>
+      <div class="sl-form"><label>${esc(L('paidTo'))}<input id="eto" maxlength="80"></label><label>${esc(L('bill'))}<input id="ebill" maxlength="40"></label><label>${esc(L('note'))}<input id="enote" maxlength="200"></label></div>
+      <div class="sl-acts" style="align-items:center"><button class="acc-ph${S.ephoto ? ' on' : ''}" data-ephoto>${icon(S.ephoto ? 'check' : 'camera', 20)}${esc(S.ephoto ? L('photoOn') : L('photo'))}</button>${S.ephoto ? `<img src="${S.ephoto}" alt="" data-eview style="height:52px;border-radius:8px;cursor:pointer">` : ''}</div>
+      <button class="btn-main big" data-esave>${esc(L('save'))}</button></section>`; };
   const expHtml = () => {
-    const d = D();
-    return `${head(esc(L('exp')))}${d.me.can_add ? `<section class="card acc-form"><div class="acc-sec">${esc(L('add'))}</div>
-      <div class="frow"><label>${esc(L('date'))}<input id="ed" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label><label>${esc(L('amount'))}<input id="ea" type="number" inputmode="decimal" min="0"></label></div>
-      <div class="acc-lbl">${esc(L('type'))}<div class="chips">${d.lists.type.map((x) => `<button class="chip${S.etype === x ? ' on' : ''}" data-et="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
-      <div class="acc-lbl">${esc(L('paidBy'))}<div class="chips">${d.lists.paid_by.map((x) => `<button class="chip${S.eby === x ? ' on' : ''}" data-eb="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
-      <div class="frow"><label>${esc(L('paidTo'))}<input id="eto" maxlength="80"></label><label>${esc(L('bill'))}<input id="ebill" maxlength="40"></label></div>
-      <label>${esc(L('note'))}<input id="enote" maxlength="200"></label>
-      <div class="chips" style="align-items:center"><button class="acc-ph${S.ephoto ? ' on' : ''}" data-ephoto>${icon(S.ephoto ? 'check' : 'camera', 18)}${esc(S.ephoto ? L('photoOn') : L('photo'))}</button>${S.ephoto ? `<img src="${S.ephoto}" alt="" data-eview style="height:48px;border-radius:8px;cursor:pointer">` : ''}</div>
-      <button class="btn-main big" data-esave>${esc(L('save'))}</button></section>` : ''}
-      ${d.expenses.map((e) => listCard({ title: `<b>${esc(e.type || L('exp'))}</b>`, status: (e.test ? statusChip(L('test'), 'amber') : '') + amt(e.amount),
-        main: e.photo ? `<button class="acc-sm" data-ph="${esc(e.id)}" aria-label="${esc(L('view'))}">${icon('camera', 16)}</button>` : '',
-        menu: menu('e' + e.id, [{ label: L('print'), attr: `data-eprint="${esc(e.id)}"` }]),
-        sub: esc(dots(fmtDate(e.date), e.by, e.to, e.bill, e.note)) })).join('') || EMPTY()}`;
+    const d = D(); if (S.eform && d.me.can_add) return expForm();
+    const addBtn = d.me.can_add ? `<button class="btn-main sl-main" data-enew>${icon('plus', 20)}<span>${esc(L('add'))}</span></button>` : '';
+    return `${head({ title: esc(L('exp')), main: addBtn })}${d.expenses.length ? `<div class="sl-list">${d.expenses.map((e) => row({ name: esc(e.type || L('exp')), sub: esc(dots(fmtDate(e.date), e.by, e.to, e.bill, e.note)),
+        chip: chips(test(e.test)), amt: M(e.amount), act: e.photo ? `<button class="acc-ib" data-ph="${esc(e.id)}" aria-label="${esc(L('view'))}">${icon('camera', 18)}</button>` : '',
+        menu: menu('e' + e.id, [{ label: L('print'), attr: `data-eprint="${esc(e.id)}"` }]) })).join('')}</div>` : EMPTY()}`;
   };
   const karHtml = () => {
-    const k = S.kar; if (!k) return head(esc(L('kar'))) + SK; const r = D().me.rates;
+    const k = S.kar; if (!k) return head({ title: esc(L('kar')) }) + SK; const r = D().me.rates;
+    if (S.kpay && r) { const x = k.find((y) => y.k === S.kpay) || { k: S.kpay };
+      return `${head({ title: esc(fmtName(S.kpay)), back: 'data-kclose', note: x.balance != null ? `${esc(L('bal'))} ${M(x.balance)}` : '' })}<section class="sl-card" id="kform">
+        <label>${esc(L('pay'))}<span class="sl-chips">${['Payment', 'Advance', 'Old due'].map((y) => `<button class="chip${S.kkind === y ? ' on' : ''}" data-kk="${y}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[y]))}</button>`).join('')}</span></label>
+        <label>${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></section>`; }
     const none = k.length > 0 && k.every((x) => !x.earned);   // no rate anywhere yet: one notice, not a chip on every karigar
-    return `${head(esc(L('kar')))}${none && r ? `<section class="card acc-hd"><b class="bad">${esc(L('noRates'))}</b><button class="btn-main" data-tab="more">${esc(L('addRates'))}</button></section>` : ''}
-      ${k.map((x) => listCard({ title: `<b>${esc(fmtName(x.k))}</b>`, status: (x.no_rate && !none ? statusChip(`${fmtNum(x.no_rate)} · ${L('noRate')}`, 'amber') : '') + (r ? amt(x.balance) : ''),
-        sub: dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, r ? `${esc(L('earned'))} ${M(x.earned || 0)}` : '', r ? `${esc(L('paid'))} ${M(x.paid)}` : '', r && x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : '',
-          r ? `${esc(L('bal'))} ${M(x.balance)}` : ''),
-        main: r ? `<button class="acc-sm" data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '', menu: r ? menu('k' + x.k, [{ label: L('print'), attr: `data-kprint="${esc(x.k)}"` }]) : '',
-        extra: S.kpay === x.k ? kform() : '' })).join('') || EMPTY()}`;
+    return `${head({ title: esc(L('kar')) })}${none && r ? `<div class="sl-warn"><b>${esc(L('noRates'))}</b><button class="btn-main" data-tab="more">${esc(L('addRates'))}</button></div>` : ''}
+      ${k.length ? `<div class="sl-list">${k.map((x) => row({ name: esc(fmtName(x.k)),
+        sub: dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, r ? `${esc(L('earned'))} ${M(x.earned || 0)}` : '', r ? `${esc(L('paid'))} ${M(x.paid)}` : '', r && x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : ''),
+        chip: chips(x.no_rate && !none ? statusChip(`${fmtNum(x.no_rate)} · ${L('noRate')}`, 'amber') : ''), amt: r ? M(x.balance) : '',
+        act: r ? `<button class="sl-soft" data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '', menu: r ? menu('k' + x.k, [{ label: L('print'), attr: `data-kprint="${esc(x.k)}"` }]) : '' })).join('')}</div>` : EMPTY()}`;
   };
-  const kform = () => `<div class="acc-form" id="kform" style="border-top:1px solid var(--line);padding-top:12px"><div class="chips">${['Payment', 'Advance', 'Old due'].map((x) => `<button class="chip${S.kkind === x ? ' on' : ''}" data-kk="${x}">${esc(L({ Payment: 'pay', Advance: 'adv', 'Old due': 'old' }[x]))}</button>`).join('')}</div>
-        <label class="acc-lbl">${esc(L('amount'))}<input id="ka" type="number" inputmode="decimal" min="0"></label><button class="btn-main big" data-ksave>${esc(L('save'))}</button></div>`;
   const moreHtml = () => {
-    const m = realMore(S.more); if (!m) return head(esc(L('more'))) + SK;
+    const m = realMore(S.more); if (!m) return head({ title: esc(L('more')) }) + SK;
     const sub = S.msub || 'rates';
     const tabsHtml = subTabs([['rates', 'rates'], ['salary', 'salary']], sub, 'data-msub');
-    const miss = m.missing || [];   // stages with received work and no rate yet: one box each (H5)
-    const setRates = miss.length ? `<section class="card acc-form"><div class="acc-sec">${esc(L('setRates'))}</div>${miss.map((x, i) => `<div class="acc-row"><div><b>${esc(fmtName(x.stage))}</b>
-      <small>${fmtNum(x.pcs)} ${esc(L('pcs'))} · ${fmtNum(x.karigars)} ${esc(L('karigars'))}</small></div><input data-rq="${i}" type="number" inputmode="decimal" min="0" placeholder="₹" style="max-width:110px" aria-label="${esc(L('rate'))}">
-      <button class="acc-sm" data-rqs="${i}">${esc(L('save'))}</button></div>`).join('')}</section>` : '';
-    if (sub === 'rates') return `${head(esc(L('more')))}${tabsHtml}${setRates}<section class="card acc-form"><div class="acc-sec">${esc(L('addRates'))}</div>
-      <label>${esc(L('stage'))}<select id="rs">${m.stages.map((x) => `<option value="${esc(x)}">${esc(fmtName(x))}</option>`).join('')}</select></label>
-      <div class="frow"><label>${esc(L('design'))}<select id="rd"><option value="">${esc(L('allDesigns'))}</option>${(m.designs || []).map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label><label>${esc(L('rate'))}<input id="rr" type="number" inputmode="decimal" min="0"></label></div>
-      <button class="btn-main big" data-rsave>${esc(L('save'))}</button></section>
-      ${m.rates.map((r) => listCard({ title: `<b>${esc(fmtName(r.stage))}</b>`, status: (r.test ? statusChip(L('test'), 'amber') : '') + amt(r.rate), sub: esc(r.design || 'All') })).join('') || EMPTY()}`;
+    if (sub === 'rates') {
+      if (S.rform) return `${head({ title: esc(L('addRates')), back: 'data-rclose' })}<section class="sl-card">
+        <label>${esc(L('stage'))}<select id="rs">${m.stages.map((x) => `<option value="${esc(x)}">${esc(fmtName(x))}</option>`).join('')}</select></label>
+        <div class="sl-form"><label>${esc(L('design'))}<select id="rd"><option value="">${esc(L('allDesigns'))}</option>${(m.designs || []).map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label><label>${esc(L('rate'))}<input id="rr" type="number" inputmode="decimal" min="0"></label></div>
+        <button class="btn-main big" data-rsave>${esc(L('save'))}</button></section>`;
+      const miss = m.missing || [];   // stages with received work and no rate yet: one box each (H5)
+      const setRates = miss.length ? `<section class="sl-card"><h3><span>${esc(L('setRates'))}</span></h3><div>${miss.map((x, i) => `<div class="acc-file"><span><b>${esc(fmtName(x.stage))}</b>
+        <small>${fmtNum(x.pcs)} ${esc(L('pcs'))} · ${fmtNum(x.karigars)} ${esc(L('karigars'))}</small></span><input data-rq="${i}" type="number" inputmode="decimal" min="0" placeholder="₹" style="max-width:110px;min-height:44px" aria-label="${esc(L('rate'))}">
+        <button class="sl-soft" data-rqs="${i}">${esc(L('save'))}</button></div>`).join('')}</div></section>` : '';
+      return `${head({ title: esc(L('more')), main: `<button class="btn-main sl-main" data-rnew>${icon('plus', 20)}<span>${esc(L('addRates'))}</span></button>` })}${tabsHtml}${setRates}
+        ${m.rates.length ? `<div class="sl-list">${m.rates.map((r) => row({ name: esc(fmtName(r.stage)), sub: esc(r.design || 'All'), chip: chips(test(r.test)), amt: M(r.rate) })).join('')}</div>` : EMPTY()}`; }
     const month = S.month || D().period;
-    return `${head(esc(L('more')), `<label class="acc-lbl" style="display:flex;align-items:center;gap:8px">${esc(L('month'))}<input id="sm" type="month" value="${esc(month)}" style="width:auto"></label>`)}${tabsHtml}
-      ${m.staff.map((st) => { const row = m.salary.find((x) => x.staff === st.id && x.month === month);
-        return listCard({ title: `<b>${esc(fmtName(st.name))}</b>`, status: (st.test ? statusChip(L('test'), 'amber') : '') + (row && row.paid ? statusChip(L('markPaid'), 'green') : '') + (row ? amt(row.net) : ''),
-          menu: row ? menu('s' + st.id, [!row.paid ? { label: L('markPaid'), attr: `data-spaid="${esc(row.id)}"` } : null, { label: L('print'), attr: `data-sprint="${esc(st.id)}"` }]) : '',
-          sub: dots(`${esc(L('monthly'))} ${M(st.salary)}`, row ? `${esc(L('net'))} ${M(row.net)}` : ''),
-          extra: `<div class="acc-g4"><label>${esc(L('dDays'))}<input data-sd="${esc(st.id)}" type="number" inputmode="numeric" min="0" max="31" placeholder="${esc(L('dPresent'))}" value="${row ? row.days : ''}"></label>
-            <label>${esc(L('dExtra'))}<input data-se="${esc(st.id)}" type="number" inputmode="numeric" value="${row && row.extra ? row.extra : ''}"></label>
-            <label>${esc(L('dDed'))}<input data-sx="${esc(st.id)}" type="number" inputmode="numeric" value="${row && row.ded ? row.ded : ''}"></label>
-            <label>${esc(L('dAdv'))}<input data-sa="${esc(st.id)}" type="number" inputmode="numeric" value="${row && row.adv ? row.adv : ''}"></label></div>
-            <div><button class="btn-main" data-ssave="${esc(st.id)}" data-sn="${esc(st.name)}">${esc(L('save'))}</button></div>` }); }).join('') || EMPTY()}
-      <details class="card acc-add"><summary>${icon('plus', 18)}${esc(L('addStaff'))}</summary><div class="acc-form"><div class="frow"><label>${esc(L('name'))}<input id="tn" maxlength="60"></label><label>${esc(L('monthly'))}<input id="ts" type="number" inputmode="numeric"></label></div>
-        <button class="btn-main big" data-tadd>${esc(L('addStaff'))}</button></div></details>`;
+    if (S.tform) return `${head({ title: esc(L('addStaff')), back: 'data-tclose' })}<section class="sl-card"><div class="sl-form"><label>${esc(L('name'))}<input id="tn" maxlength="60"></label><label>${esc(L('monthly'))}<input id="ts" type="number" inputmode="numeric"></label></div>
+        <button class="btn-main big" data-tadd>${esc(L('addStaff'))}</button></section>`;
+    const st = S.sopen && m.staff.find((x) => x.id === S.sopen);
+    if (st) { const r = m.salary.find((x) => x.staff === st.id && x.month === month);
+      return `${head({ title: esc(fmtName(st.name)), back: 'data-sclose', note: esc(fmtMonth(month, 'year')),
+          extra: r ? menu('s' + st.id, [!r.paid ? { label: L('markPaid'), attr: `data-spaid="${esc(r.id)}"` } : null, { label: L('print'), attr: `data-sprint="${esc(st.id)}"` }]) : '' })}
+        <section class="sl-card"><h3><span>${esc(L('monthly'))} ${M(st.salary)}</span>${test(st.test)}${r && r.paid ? statusChip(L('markPaid'), 'green') : ''}${r ? `<small>${esc(L('net'))} <b>${M(r.net)}</b></small>` : ''}</h3>
+          <div class="acc-g4"><label>${esc(L('dDays'))}<input data-sd="${esc(st.id)}" type="number" inputmode="numeric" min="0" max="31" placeholder="${esc(L('dPresent'))}" value="${r ? r.days : ''}"></label>
+            <label>${esc(L('dExtra'))}<input data-se="${esc(st.id)}" type="number" inputmode="numeric" value="${r && r.extra ? r.extra : ''}"></label>
+            <label>${esc(L('dDed'))}<input data-sx="${esc(st.id)}" type="number" inputmode="numeric" value="${r && r.ded ? r.ded : ''}"></label>
+            <label>${esc(L('dAdv'))}<input data-sa="${esc(st.id)}" type="number" inputmode="numeric" value="${r && r.adv ? r.adv : ''}"></label></div>
+          <button class="btn-main big" data-ssave="${esc(st.id)}" data-sn="${esc(st.name)}">${esc(L('save'))}</button></section>`; }
+    return `${head({ title: esc(L('more')), main: `<button class="btn-main sl-main" data-tnew>${icon('plus', 20)}<span>${esc(L('addStaff'))}</span></button>`,
+        extra: `<input id="sm" type="month" value="${esc(month)}" aria-label="${esc(L('month'))}" style="width:auto;min-height:40px">` })}${tabsHtml}
+      ${m.staff.length ? `<div class="sl-list">${m.staff.map((x) => { const r = m.salary.find((y) => y.staff === x.id && y.month === month);
+        return row({ name: esc(fmtName(x.name)), open: `data-sopen="${esc(x.id)}"`, sub: dots(`${esc(L('monthly'))} ${M(x.salary)}`, r ? `${esc(L('dDays'))} ${fmtNum(r.days)}` : ''),
+          chip: chips(test(x.test), r && r.paid ? statusChip(L('markPaid'), 'green') : ''), amt: r ? M(r.net) : '' }); }).join('')}</div>` : EMPTY()}`;
   };
   // Collection (read only): party, agent, total due, over 90 days, oldest bill, last payment — latest outstanding file
   const collHtml = (q) => { const c = S.coll; if (!c) return SK;
     const rows = c.rows.filter((r) => !q || [r.p, r.agent, r.city].some((x) => String(x || '').toLowerCase().includes(q)));
     const sum = (k) => rows.reduce((a, r) => a + (+r[k] || 0), 0);
     return `${stats([{ label: L('due'), q: M(sum('total')) }, { label: L('o90'), q: M(sum('o90')), tone: 'bad' }, { label: L('parties'), q: fmtNum(rows.length) }])}
-      <input id="lq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      ${c.as_on ? `<small class="muted">${esc(L('asOn'))} ${esc(fmtDate(c.as_on))}</small>` : ''}
-      ${rows.slice(0, 80).map((r) => listCard({ title: `<button class="lc-t" data-ck="${esc(r.key)}">${esc(fmtName(r.p))}</button>`,
-        status: (r.o90 > 0 ? statusChip(`${L('o90')} ${M(r.o90)}`, 'red') : '') + amt(r.total),
+      <input id="lq" class="sl-search" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+      ${c.as_on ? `<div class="sl-sec"><span>${esc(L('asOn'))} ${esc(fmtDate(c.as_on))}</span></div>` : ''}
+      ${rows.length ? `<div class="sl-list">${rows.slice(0, 80).map((r) => row({ name: esc(fmtName(r.p)), open: `data-ck="${esc(r.key)}"`,
+        chip: chips(r.o90 > 0 ? statusChip(`${L('o90')} ${M(r.o90)}`, 'red') : ''), amt: M(r.total),
         sub: dots(esc(dots(r.agent ? fmtName(r.agent) : '', r.city || '')),
           r.oldest ? `${esc(L('oldest'))} ${esc(fmtDate(r.oldest))} (${fmtNum(r.days)} ${esc(L('days'))})` : '',
-          r.last ? `${esc(L('lastPay'))} ${esc(fmtDate(r.last))} · ${M(r.last_amt)}` : `<span class="bad">${esc(L('noPay'))}</span>`) })).join('') || EMPTY()}`; };
+          r.last ? `${esc(L('lastPay'))} ${esc(fmtDate(r.last))} · ${M(r.last_amt)}` : `<span class="bad">${esc(L('noPay'))}</span>`) })).join('')}</div>` : EMPTY()}`; };
   // Monthly Expand figures (read only): sales, returns, received from customers, paid to suppliers; tap a month for its bills
   const monthsHtml = () => { const e = S.erp; if (!e) return SK;
-    return e.rows.map((r) => listCard({ title: `<button class="lc-t" data-em="${esc(r.m)}"><b>${esc(fmtMonth(r.m, 'year'))}</b></button>`, status: r.sale ? amt(r.sale) : '',
-      sub: dots(r.sale ? `${esc(L('sales'))} ${M(r.sale)} · ${fmtNum(r.sale_pcs)} ${esc(L('pcs'))}` : '', r.ret ? `${esc(L('ret'))} ${M(r.ret)}` : '',
-        r.got ? `${esc(L('got'))} ${M(r.got)}` : '', r.paid ? `${esc(L('paidOut'))} ${M(r.paid)}` : '') })).join('') || EMPTY(); };
+    return e.rows.length ? `<div class="sl-list">${e.rows.map((r) => row({ name: esc(fmtMonth(r.m, 'year')), open: `data-em="${esc(r.m)}"`, amt: r.sale ? M(r.sale) : '',
+      sub: dots(r.sale ? `${fmtNum(r.sale_pcs)} ${esc(L('pcs'))}` : '', r.ret ? `${esc(L('ret'))} ${M(r.ret)}` : '',
+        r.got ? `${esc(L('got'))} ${M(r.got)}` : '', r.paid ? `${esc(L('paidOut'))} ${M(r.paid)}` : '') })).join('')}</div>` : EMPTY(); };
   /** one month's bills (its own screen: back + month, one row of sub-tabs) */
   const monthHtml = () => { const lst = S.elist; const kinds = [['sales', 'sales'], ['returns', 'ret'], ['got', 'got'], ['paid', 'paidOut']];
-    return `${head(esc(fmtMonth(S.em, 'year')), '', 'data-eback')}${subTabs(kinds, S.ev, 'data-ev')}
-      ${!lst ? SK : lst.map((x) => listCard({ title: `<b>${esc(fmtName(x.party || ''))}</b>`, status: amt(x.amount),
+    return `${head({ title: esc(fmtMonth(S.em, 'year')), back: 'data-eback' })}${subTabs(kinds, S.ev, 'data-ev')}
+      ${!lst ? SK : lst.length ? `<div class="sl-list">${lst.map((x) => row({ name: esc(fmtName(x.party || '')), amt: M(x.amount),
         sub: esc(dots(fmtDate(x.date), x.bill || x.voucher, x.ch && x.ch !== 'B2B' ? x.ch : '', x.against ? '↩ ' + x.against : '', x.reason,
-          x.pcs != null ? `${fmtNum(x.pcs)} ${L('pcs')}` : '', x.bills > 1 ? `${fmtNum(x.bills)} ${L('vouchers')}` : '')) })).join('') || EMPTY()}`; };
+          x.pcs != null ? `${fmtNum(x.pcs)} ${L('pcs')}` : '', x.bills > 1 ? `${fmtNum(x.bills)} ${L('vouchers')}` : '')) })).join('')}</div>` : EMPTY()}`; };
   // Vendor bills "Ready to pay" (PO app) → Mark paid (TEST line); vendor invoices / debit notes from the Vendor App (read only)
   const billsHtml = () => { const v = realBills(S.bills); if (!v) return SK; const d = D();
     const open = v.bills.filter((b) => !b.paid && !b.waiting);   // bills PO has not passed yet are shown, not counted (H5)
     return `${stats([{ label: L('ready'), q: M(open.reduce((a, b) => a + (+b.amount || 0), 0)) }, { label: L('bills2'), q: fmtNum(open.length) }])}
-      ${v.bills.map((b) => listCard({ title: `<b>${esc(fmtName(b.v))}</b>`,
-        status: (b.test || b.paid_test ? statusChip(L('test'), 'amber') : '') + (b.paid ? statusChip(`${L('paidOn')} ${fmtDate(b.paid)}`, 'green') : b.waiting ? statusChip(L('poCheck'), 'amber') : '') + amt(b.amount),
-        main: b.paid || b.waiting ? '' : `<button class="acc-sm" data-vb="${esc(b.id)}">${esc(L('markPay'))}</button>`,
-        sub: esc(dots(b.no, fmtDate(b.date), (b.pos || []).join(', '), (b.grn_rows || []).map((g) => dots(g.grn, g.qty != null ? fmtNum(g.qty) : '', g.challan)).join(' · ') || b.grns, b.diff ? `${L('diff')} ${M(b.diff)}` : '', b.paid_by)),
-        extra: S.vb === b.id ? `<div class="acc-form" style="border-top:1px solid var(--line);padding-top:12px"><div class="acc-lbl">${esc(L('paidBy'))}<div class="chips">${d.lists.paid_by.map((x) => `<button class="chip${S.vby === x ? ' on' : ''}" data-vby="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
-          <div class="frow"><label>${esc(L('date'))}<input id="vd" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label><label>${esc(L('ref'))}<input id="vr" maxlength="40"></label></div>
-          <button class="btn-main big" data-vsave>${esc(L('save'))}</button></div>` : '' })).join('') || EMPTY()}
-      <div class="acc-sec">${esc(L('vdocs'))}</div>
-      ${v.docs.map((x) => listCard({ title: `<b>${esc(fmtName(x.v || ''))}</b>`, status: (x.test ? statusChip(L('test'), 'amber') : '') + (x.kind ? statusChip(x.kind) : ''),
-        main: x.test ? `<button class="acc-sm" data-vf="${esc(x.id)}">${ic('eye', 16)}${esc(L('view'))}</button>` : x.file ? `<a class="btn acc-sm" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${esc(x.file)}/view">${ic('eye', 16)}${esc(L('view'))}</a>` : '',
-        sub: esc(dots(fmtDate(String(x.at || '').slice(0, 10)), x.po, x.name, x.status)) })).join('') || EMPTY()}`; };
+      ${v.bills.length ? `<div class="sl-list">${v.bills.map((b) => row({ name: esc(fmtName(b.v)), sub: esc(dots(b.no, fmtDate(b.date), (b.pos || []).join(', '), (b.grn_rows || []).map((g) => dots(g.grn, g.qty != null ? fmtNum(g.qty) : '', g.challan)).join(' · ') || b.grns, b.diff ? `${L('diff')} ${M(b.diff)}` : '', b.paid_by)),
+        chip: chips(test(b.test || b.paid_test), b.paid ? statusChip(`${L('paidOn')} ${fmtDate(b.paid)}`, 'green') : b.waiting ? statusChip(L('poCheck'), 'amber') : ''), amt: M(b.amount),
+        act: b.paid || b.waiting ? '' : `<button class="sl-soft" data-vb="${esc(b.id)}">${esc(L('markPay'))}</button>` })).join('')}</div>` : EMPTY()}
+      <div class="sl-sec"><span>${esc(L('vdocs'))}</span></div>
+      ${v.docs.length ? `<div class="sl-list">${v.docs.map((x) => row({ name: esc(fmtName(x.v || '')), sub: esc(dots(x.kind, fmtDate(String(x.at || '').slice(0, 10)), x.po, x.name, x.status)), chip: chips(test(x.test)),
+        act: x.test ? `<button class="acc-ib" data-vf="${esc(x.id)}" aria-label="${esc(L('view'))}">${ic('eye', 18)}</button>` : x.file ? `<a class="btn acc-ib" target="_blank" rel="noopener" aria-label="${esc(L('view'))}" href="https://drive.google.com/file/d/${esc(x.file)}/view">${ic('eye', 18)}</a>` : '' })).join('')}</div>` : EMPTY()}`; };
+  /** mark one vendor bill paid: its own screen */
+  const billPayHtml = () => { const v = realBills(S.bills) || { bills: [] }; const b = v.bills.find((x) => x.id === S.vb) || {}; const d = D();
+    return `${head({ title: esc(fmtName(b.v || '')), back: 'data-vclose', note: esc(dots(b.no, M(b.amount))) })}<section class="sl-card">
+      <label>${esc(L('paidBy'))}<span class="sl-chips">${d.lists.paid_by.map((x) => `<button class="chip${S.vby === x ? ' on' : ''}" data-vby="${esc(x)}">${esc(x)}</button>`).join('')}</span></label>
+      <div class="sl-form"><label>${esc(L('date'))}<input id="vd" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label><label>${esc(L('ref'))}<input id="vr" maxlength="40"></label></div>
+      <button class="btn-main big" data-vsave>${esc(L('save'))}</button></section>`; };
   // one party's ledger (view only): Expand month by month with running balance (main), then bills & payments, open bills — H5
   const bal = (v) => { const n = Math.round(+v || 0); return `${M(Math.abs(n))} ${n >= 0 ? 'Dr' : 'Cr'}`; };
   const partyHtml = () => { const g = S.lg, p = S.pdata, side = S.party.side || S.side;
-    const top = head(esc(fmtName(S.party.p)), `<button class="acc-sm" data-lpdf>${esc(L('pdf'))}</button><button class="acc-sm" data-lxls>${esc(L('excel'))}</button>`, 'data-back');
-    const filt = `<div class="frow"><label>${esc(L('from'))}<input id="lf" type="date" value="${esc((g && g.from) || '')}"></label><label>${esc(L('to'))}<input id="lt" type="date" value="${esc((g && g.to) || '')}"></label></div>`;
+    const top = head({ title: esc(fmtName(S.party.p)), back: 'data-back', extra: `<button class="sl-soft" data-lpdf>${esc(L('pdf'))}</button><button class="sl-soft" data-lxls>${esc(L('excel'))}</button>` });
+    const filt = `<div class="sl-form" style="grid-template-columns:1fr 1fr"><label>${esc(L('from'))}<input id="lf" type="date" value="${esc((g && g.from) || '')}"></label><label>${esc(L('to'))}<input id="lt" type="date" value="${esc((g && g.to) || '')}"></label></div>`;
     if (!g) return top + filt + SK;
     const diff = Math.round((+g.closing || 0) - (+g.books_balance || 0));
     const mrows = (g.months || []).map((x) => `<tr><td>${esc(fmtMonth(x.m, 'year'))}</td><td class="r">${x.dr ? M(x.dr) : ''}</td><td class="r">${x.cr ? M(x.cr) : ''}</td><td class="r"><b>${bal(x.bal)}</b></td></tr>`).join('');
     const erows = (g.entries || []).map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(dots(x.kind === 'Bill' ? L('bill') : x.kind, x.ref))}</td><td class="r">${+x.dr ? M(x.dr) : ''}</td><td class="r">${+x.cr ? M(x.cr) : ''}</td><td class="r">${bal(x.bal)}</td></tr>`).join('');
     return `${top}${filt}${stats([{ label: L('opening'), q: bal(g.opening) }, { label: L('closingX'), q: bal(g.books_balance) }, { label: L('openBills'), q: M(S.party.open != null ? S.party.open : S.party.total || 0) }])}
-      <section class="card"><div class="acc-sec">${esc(L('ledgerM'))}${g.books_upto ? ` · ${esc(fmtMonth(g.books_upto, 'year'))}` : ''}</div>
+      <section class="sl-card"><h3><span>${esc(L('ledgerM'))}</span>${g.books_upto ? `<small>${esc(fmtMonth(g.books_upto, 'year'))}</small>` : ''}</h3>
         ${mrows ? `<div class="acc-tbl"><table><thead><tr><th>${esc(L('month'))}</th><th class="r">Dr</th><th class="r">Cr</th><th class="r">${esc(L('balance'))}</th></tr></thead><tbody>${mrows}</tbody></table></div>` : `<p class="muted">${esc(L('none'))}</p>`}</section>
-      <section class="card"><div class="acc-sec">${esc(L('entries'))}</div>
+      <section class="sl-card"><h3><span>${esc(L('entries'))}</span></h3>
         ${erows ? `<div class="acc-tbl"><table><thead><tr><th>${esc(L('date'))}</th><th></th><th class="r">Dr</th><th class="r">Cr</th><th class="r">${esc(L('balance'))}</th></tr></thead><tbody>${erows}</tbody></table></div>` : `<p class="muted">${esc(L('none'))}</p>`}
         ${erows && Math.abs(diff) > 1 ? `<p class="muted">${esc(L('diffNote'))}: ${bal(diff)}</p>` : ''}</section>
-      ${p && side === 'Debtor' ? `<section class="card"><div class="acc-sec">${esc(L('openBills'))}</div>${p.bills.map((b) =>
-        `<div class="acc-row"><div><b>${esc(b.bill || '')}</b><small>${esc(fmtDate(b.date))}</small></div>${statusChip(`${fmtNum(b.days)} ${L('days')}`, b.days > 90 ? 'red' : '')}${amt(b.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>` : ''}`; };
+      ${p && side === 'Debtor' ? `<section class="sl-card"><h3><span>${esc(L('openBills'))}</span></h3><div>${p.bills.map((b) =>
+        `<div class="sl-li"><span>${esc(b.bill || '')}<br><small>${esc(fmtDate(b.date))}</small></span>${statusChip(`${fmtNum(b.days)} ${L('days')}`, b.days > 90 ? 'red' : '')}<b class="sl-amt">${M(b.amount)}</b></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div></section>` : ''}`; };
   const loadLedger = async () => { const f = (document.getElementById('lf') || {}).value || '', t = (document.getElementById('lt') || {}).value || ''; S.lg = null; draw();
     try { S.lg = await rpc('ruh_acc_ledger', { p_side: S.party.side || S.side, p_key: S.party.key, p_from: f || null, p_to: t || null }); } catch { S.lg = { months: [], entries: [] }; } draw(); };
   const ledgerRows = () => { const g = S.lg || {}; return [[L('month'), 'Dr', 'Cr', L('balance')], ...(g.months || []).map((x) => [x.m, x.dr || 0, x.cr || 0, Math.round(x.bal || 0)]), [],
@@ -312,20 +321,22 @@ export function openAccounts(root, goHome, me) {
   const ledHtml = () => {
     if (S.party) return partyHtml();
     if (S.side === 'Months' && S.em) return monthHtml();
+    if (S.side === 'Bills' && S.vb) return billPayHtml();
     const l = S.led; const q = S.q.trim().toLowerCase();
-    const tabsHtml = head(esc(L('led'))) + subTabs([['Debtor', 'debtors'], ['Creditor', 'creditors'], ['Coll', 'coll'], ['Months', 'months'], D().me.bills ? ['Bills', 'bills2'] : null].filter(Boolean), S.side, 'data-side');
+    const tabsHtml = head({ title: esc(L('led')) }) + subTabs([['Debtor', 'debtors'], ['Creditor', 'creditors'], ['Coll', 'coll'], ['Months', 'months'], D().me.bills ? ['Bills', 'bills2'] : null].filter(Boolean), S.side, 'data-side');
     if (S.side === 'Coll') return tabsHtml + collHtml(q);
     if (S.side === 'Months') return tabsHtml + monthsHtml();
     if (S.side === 'Bills') return tabsHtml + billsHtml();
     const tot = (l && l.totals) || {};
+    const list = l ? l.rows.filter((r) => !q || String(r.p).toLowerCase().includes(q)).slice(0, 80) : null;
     return `${tabsHtml}
       ${l ? stats([{ label: L(S.side === 'Creditor' ? 'payable' : 'receivable'), q: M(tot.total || 0) }, { label: L('over60'), q: M(tot.o60 || 0), tone: 'bad' }, { label: L('o90'), q: M(tot.o90 || 0), tone: 'bad' }, { label: L('parties'), q: fmtNum(tot.parties || 0) }]) : ''}
-      ${l && l.books_upto ? `<div class="muted">${esc(S.side === 'Creditor' ? L('payNote') : L('asOn'))} ${esc(S.side === 'Creditor' ? fmtMonth(l.books_upto, 'year') : fmtDate(l.as_on))}</div>` : ''}
-      <input id="lq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      ${!l ? SK : (l.rows.filter((r) => !q || String(r.p).toLowerCase().includes(q)).slice(0, 80).map((r) => listCard({ title: `<button class="lc-t" data-pk="${esc(r.key)}">${esc(fmtName(r.p))}</button>`,
-        status: (r.o90 > 0 ? statusChip(`>90 ${M(r.o90)}`, 'red') : '') + amt(r.total),
+      ${l && l.books_upto ? `<div class="sl-sec"><span>${esc(S.side === 'Creditor' ? L('payNote') : L('asOn'))} ${esc(S.side === 'Creditor' ? fmtMonth(l.books_upto, 'year') : fmtDate(l.as_on))}</span></div>` : ''}
+      <input id="lq" class="sl-search" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+      ${!list ? SK : list.length ? `<div class="sl-list">${list.map((r) => row({ name: esc(fmtName(r.p)), open: `data-pk="${esc(r.key)}"`, amt: M(r.total),
+        chip: chips(r.o90 > 0 ? statusChip(`>90 ${M(r.o90)}`, 'red') : ''),
         sub: esc(dots(r.bills ? `${fmtNum(r.bills)} ${L('bills')}` : '', r.open ? `${L('openBills')} ${M(r.open)}` : '', r.oldest ? `${L('oldest')} ${fmtDate(r.oldest)}` : '',
-          S.side !== 'Creditor' && r.balance != null ? `${L('balance')} ${M(r.balance)}` : '')) })).join('') || EMPTY())}`;
+          S.side !== 'Creditor' && r.balance != null ? `${L('balance')} ${M(r.balance)}` : '')) })).join('')}</div>` : EMPTY()}`;
   };
   /** every save: a server error never stays silent (one short line in the person's language) */
   const sv = async (fn, args, b) => { try { const r = await save(fn, args, b); return r || { ok: false, msg: L('err') }; } catch { return { ok: false, msg: L('err') }; } };
@@ -334,7 +345,7 @@ export function openAccounts(root, goHome, me) {
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
         { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'gear' } : null].filter(Boolean), S.tab) +
-      `<main class="rh-enter ag acc">${!S.d ? SK
+      `<main class="rh-enter ag acc sl">${!S.d ? SK
         : S.tab === 'exp' ? expHtml() : S.tab === 'kar' ? karHtml() : S.tab === 'led' ? ledHtml() : S.tab === 'more' ? moreHtml() : checkHtml()}</main>`;
     setTitle('Accounts', L({ check: 'check', exp: 'exp', kar: 'kar', led: 'led', more: 'more' }[S.tab] || 'check'));   // tab name in the person's language, not the key
     wireMenus(root, draw);
@@ -343,7 +354,7 @@ export function openAccounts(root, goHome, me) {
     const val = (id) => { const el = root.querySelector('#' + id); return el ? el.value : ''; };
     const after = async (r) => { if (r && r.ok) { toast(r.msg); await load(); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#ach', () => goHome());
-    on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.party = null; draw();
+    on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.party = null; S.eform = false; S.kpay = ''; S.vb = ''; S.rform = false; S.tform = false; S.sopen = ''; draw();
       if (S.tab === 'kar') { try { S.kar = await karRpc(); } catch { } draw(); }
       if (S.tab === 'more') { try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); }
       if (S.tab === 'led' && !S.led) { try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); } });
@@ -385,7 +396,7 @@ export function openAccounts(root, goHome, me) {
       if (S.ephoto && !S.epath) { const up = await putFile('accounts-files', `${D().me.user || (me && me.username)}/${String(val('ed') || D().today).slice(0, 7)}/bill-${Date.now()}.jpg`, dataUrlBlob(S.ephoto));
         if (!up.ok) return toast(up.msg || L('failed'), true); S.epath = up.path; }
       path = S.epath || '';
-      if (await after(await sv('ruh_acc_save', { p: { kind: 'expense', date: val('ed'), amount: val('ea'), type: S.etype || '', paid_by: S.eby || '', paid_to: val('eto'), bill: val('ebill'), note: val('enote'), photo_path: path } }, b))) { S.etype = ''; S.eby = ''; S.ephoto = ''; S.epath = ''; draw(); } };
+      if (await after(await sv('ruh_acc_save', { p: { kind: 'expense', date: val('ed'), amount: val('ea'), type: S.etype || '', paid_by: S.eby || '', paid_to: val('eto'), bill: val('ebill'), note: val('enote'), photo_path: path } }, b))) { S.etype = ''; S.eby = ''; S.ephoto = ''; S.epath = ''; S.eform = false; draw(); } };
     on('[data-fopen]', async (b) => { const u = await signedUrl('accounts-files', b.dataset.fopen); if (u) window.open(u, '_blank', 'noopener'); else toast(L('failed'), true); });
     on('[data-ph]', async (b) => { try { const ph = await rpc('ruh_acc_photo', { p_id: b.dataset.ph });
       const u = /^sb:/.test(ph || '') ? await signedUrl('accounts-files', ph.slice(3)) : ph; if (u) lightbox(u); else toast(L('failed'), true); } catch { } });
@@ -413,8 +424,15 @@ export function openAccounts(root, goHome, me) {
     on('[data-kk]', (b) => { S.kkind = b.dataset.kk; root.querySelectorAll('[data-kk]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-ksave]', async (b) => { const r = await sv('ruh_acc_save', { p: { kind: 'karigar_pay', karigar: S.kpay, kind2: S.kkind, amount: val('ka') } }, b);
       if (r && r.ok) { toast(r.msg); S.kpay = ''; try { S.kar = await karRpc(); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); });
-    const moreSave = async (p, b) => { const r = await sv('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
-    on('[data-msub]', (b) => { S.msub = b.dataset.msub; draw(); });
+    const moreSave = async (p, b) => { const r = await sv('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); S.rform = false; S.tform = false; try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
+    on('[data-msub]', (b) => { S.msub = b.dataset.msub; S.rform = false; S.tform = false; S.sopen = ''; draw(); });
+    // look only: open / close the form screens (one job per screen)
+    const ui = (sel, f) => on(sel, (b) => { f(b); draw(); window.scrollTo(0, 0); const i = root.querySelector('.sl-card input:not([type=date]):not([type=month])'); if (i && !('ontouchstart' in window)) i.focus({ preventScroll: true }); });
+    ui('[data-enew]', () => { S.eform = true; }); ui('[data-eclose]', () => { S.eform = false; });
+    ui('[data-kclose]', () => { S.kpay = ''; }); ui('[data-vclose]', () => { S.vb = ''; });
+    ui('[data-rnew]', () => { S.rform = true; }); ui('[data-rclose]', () => { S.rform = false; });
+    ui('[data-tnew]', () => { S.tform = true; }); ui('[data-tclose]', () => { S.tform = false; });
+    ui('[data-sopen]', (b) => { S.sopen = b.dataset.sopen; }); ui('[data-sclose]', () => { S.sopen = ''; });
     on('[data-rsave]', (b) => moreSave({ kind: 'rate', stage: val('rs'), design: val('rd'), rate: val('rr') }, b));
     on('[data-rqs]', (b) => { const x = ((realMore(S.more) || {}).missing || [])[+b.dataset.rqs]; const v = (root.querySelector(`[data-rq="${b.dataset.rqs}"]`) || {}).value || '';
       if (x) moreSave({ kind: 'rate', stage: x.stage, design: '', rate: v }, b); });
@@ -449,7 +467,7 @@ export function openAccounts(root, goHome, me) {
     if (lq) lq.oninput = () => { S.q = lq.value; draw(); const n = root.querySelector('#lq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const load = async () => { try { S.d = await rpc('ruh_acc_home'); LS.put('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length) draw(); };
+  const load = async () => { try { S.d = await rpc('ruh_acc_home'); LS.put('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length && !formOpen()) draw(); };
   draw(); load();
-  const timer = setInterval(() => { if (!root.querySelector('#ach')) return clearInterval(timer); if (!typing() && !S.files.length) load(); }, 30000);
+  const timer = setInterval(() => { if (!root.querySelector('#ach')) return clearInterval(timer); if (!typing() && !S.files.length && !formOpen()) load(); }, 30000);
 }

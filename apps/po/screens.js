@@ -19,7 +19,7 @@ import { openNewPO } from './new_screen.js';
 import { cards as allCards, counts as allCounts, srcLines, tabCount, VIEWS, csv as allCsv, emptyFilter, SORTS, STATUSES, PAGE_STEP } from './allpos.js';
 import { detailHtml } from './detail.js';
 import { lightbox } from '../../shared/photo.js';
-import { poImage, poPdf, saveBlob, shareFile, shareText, supplierEmail, emailPo } from './po_view.js';
+import { poImage, poPdf, saveBlob, shareFile, shareText, supplierEmail, emailPo, askKind, shareWhatsApp, swWords } from './po_view.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { openEdit, openCancel } from './change_screen.js';
 import { setTitle } from '../../shared/title.js';
@@ -121,7 +121,7 @@ function docView() {
         canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null, d.can && d.can.create ? { label: L('copyNew'), attr: `id="vcp" data-copy="${esc(state.doc)}"` } : null,
         canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...poActs(d, state.doc)])}<button id="db">← ${L('back')}</button></span></header>
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
-    <div class="noprint bar po-dact" style="justify-content:flex-end">${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp" class="btn-main">${L('print')}</button>`}
+    <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>
     <div class="noprint">${detailHtml(dd, state.doc)}</div>
     ${state.msg ? `<div class="msg noprint">${esc(state.msg)}</div>` : ''}${state.ok ? `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
@@ -137,6 +137,7 @@ async function docAct(kind) {
   try {
     if (kind === 'img') saveBlob(...Object.values(await poImage(d, po)));
     else if (kind === 'pdf') saveBlob(...Object.values(await poPdf(d, po)));
+    else if (kind === 'wa-pdf' || kind === 'wa-img') { await shareWhatsApp(d, po, kind === 'wa-pdf' ? 'pdf' : 'img', lang()); }
     else if (kind === 'share') { const r = await shareFile(await poImage(d, po), L('po') + ' ' + po, shareText(d, po)); state.ok = r === 'saved' ? A('savedImg') : ''; state.busy = false; draw(); return; }
     else if (kind === 'mail') { const m = state.mail; if (!m.to.trim()) { state.busy = false; state.ok = ''; state.msg = A('needTo'); draw(); return; }
       const r = await emailPo(d, po, { to: m.to.trim(), cc: m.cc.trim(), msg: m.msg }); if (r !== 'cancelled') state.mail = null; }
@@ -252,6 +253,7 @@ function draw() {
     on('#vrc', () => { stop(); const po = state.doc; state.doc = ''; openGrn(root, state.d, () => openPO(root, onHome), () => load(true), po); });
     root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
     wireDash(root, () => {}); wireActs(); wireMenus(root, draw);
+    on('#vwa', async () => { const k = await askKind(lang()); if (k) docAct(k === 'pdf' ? 'wa-pdf' : 'wa-img'); });
     on('#vsh', () => docAct('share')); on('#vim', () => docAct('img')); on('#vpd', () => docAct('pdf'));
     on('#vml', () => { state.mail = state.mail ? null : { to: supplierEmail(state.d, state.doc), cc: '', msg: '' }; state.msg = ''; draw(); });
     on('#mx', () => { state.mail = null; draw(); });

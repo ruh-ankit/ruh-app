@@ -11,12 +11,13 @@ import { signedUrl } from '../../shared/storage.js';
 import { RUN_MODE, showTest } from '../../shared/config.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtTime } from '../../shared/format.js';
 
+import { navHtml, icon } from '../../shared/dash.js';
 const W = {
   en: { title: 'Price List', list: 'Price list', stock: 'Stock', upload: 'Upload', wait: 'Waiting', search: 'Design no., name, category', all: 'All',
     back: 'Back', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', none: 'Nothing here.',
     noPrice: 'Price not set', since: 'since', hist: 'Price history', pcs: 'pcs', noStock: 'No stock in the latest file', found: 'Found in other lists',
     archived: 'Archived', fabric: 'Fabric', notes: 'Notes', asOn: 'Stock as on', designs: 'designs', more: 'more – type to search', colour: 'Colour',
-    ready: 'ready', inStockN: 'In stock', total: 'Total', short: 'Shortage / to check', inStock: 'In stock', neg: 'Negative', zero: 'Zero', coming: 'Coming', inProd: 'In production', exp: 'expected', test: 'TEST', waiting: 'Waiting',
+    ready: 'ready', inStockN: 'In stock', total: 'Total', short: 'Shortage / to check', inStock: 'In stock', neg: 'Negative', zero: 'Zero', coming: 'Coming', inProd: 'In production', exp: 'expected', test: 'Test', eList: 'No design matches. Try another search.', eNoD: 'No designs yet.', eStock: 'No stock for this search.', eWait: 'No requests waiting. All done.', eUps: 'No stock file uploaded yet.', eAct: 'No activity yet.', eSim: 'No similar names. All clean.', waiting: 'Waiting',
     add: '+ Add', edit: 'Edit', archive: 'Archive', bring: 'Bring back', dl: 'Download photo', share: 'Share', exportX: 'Export to Excel',
     design: 'Design no.', name: 'Name', category: 'Category', price: 'Price ₹', pr: 'Price', photo: '📷 Photo', photoOn: '✓ Photo', camera: 'Camera', gallery: 'Gallery',
     save: 'Save', cancel: 'Cancel', reason: 'Reason', why: 'Why?', send: 'Send', bigSize: '3XL–5XL', addTitle: 'New design', editTitle: 'Edit',
@@ -36,7 +37,7 @@ const W = {
     back: 'वापस', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
     noPrice: 'दाम नहीं लिखा', since: 'से', hist: 'दाम का इतिहास', pcs: 'पीस', noStock: 'नई फ़ाइल में स्टॉक नहीं', found: 'दूसरी लिस्ट में मिला',
     archived: 'पुराना', fabric: 'कपड़ा', notes: 'नोट', asOn: 'स्टॉक की तारीख', designs: 'डिज़ाइन', more: 'और – खोजने के लिए लिखें', colour: 'रंग',
-    ready: 'तैयार', inStockN: 'स्टॉक में', total: 'कुल', short: 'कमी / जाँचें', inStock: 'स्टॉक में', neg: 'माइनस', zero: 'शून्य', coming: 'आने वाला', inProd: 'बन रहा है', exp: 'उम्मीद', test: 'TEST', waiting: 'रुका',
+    ready: 'तैयार', inStockN: 'स्टॉक में', total: 'कुल', short: 'कमी / जाँचें', inStock: 'स्टॉक में', neg: 'माइनस', zero: 'शून्य', coming: 'आने वाला', inProd: 'बन रहा है', exp: 'उम्मीद', test: 'टेस्ट', eList: 'कोई डिज़ाइन नहीं मिला। दूसरा खोजें।', eNoD: 'अभी कोई डिज़ाइन नहीं।', eStock: 'इस खोज में स्टॉक नहीं।', eWait: 'कोई रिक्वेस्ट बाकी नहीं। सब पूरा।', eUps: 'अभी कोई स्टॉक फ़ाइल अपलोड नहीं हुई।', eAct: 'अभी कोई काम नहीं।', eSim: 'कोई मिलते-जुलते नाम नहीं।', waiting: 'रुका',
     add: '+ नया', edit: 'बदलें', archive: 'पुराने में डालें', bring: 'वापस लाएँ', dl: 'फ़ोटो डाउनलोड', share: 'शेयर', exportX: 'Excel में निकालें',
     design: 'डिज़ाइन नंबर', name: 'नाम', category: 'कैटेगरी', price: 'दाम ₹', pr: 'दाम', photo: '📷 फ़ोटो', photoOn: '✓ फ़ोटो', camera: 'कैमरा', gallery: 'गैलरी',
     save: 'सेव', cancel: 'रहने दें', reason: 'कारण', why: 'क्यों?', send: 'भेजें', bigSize: '3XL–5XL', addTitle: 'नया डिज़ाइन', editTitle: 'बदलें',
@@ -56,7 +57,7 @@ const W = {
     back: 'ফিরে যান', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
     noPrice: 'দাম লেখা নেই', since: 'থেকে', hist: 'দামের ইতিহাস', pcs: 'পিস', noStock: 'নতুন ফাইলে স্টক নেই', found: 'অন্য লিস্টে পাওয়া গেছে',
     archived: 'পুরনো', fabric: 'কাপড়', notes: 'নোট', asOn: 'স্টকের তারিখ', designs: 'ডিজাইন', more: 'আরও – খুঁজতে লিখুন', colour: 'রং',
-    ready: 'তৈরি', inStockN: 'স্টকে আছে', total: 'মোট', short: 'ঘাটতি / দেখুন', inStock: 'স্টকে আছে', neg: 'মাইনাস', zero: 'শূন্য', coming: 'আসছে', inProd: 'তৈরি হচ্ছে', exp: 'আশা', test: 'TEST', waiting: 'অপেক্ষায়',
+    ready: 'তৈরি', inStockN: 'স্টকে আছে', total: 'মোট', short: 'ঘাটতি / দেখুন', inStock: 'স্টকে আছে', neg: 'মাইনাস', zero: 'শূন্য', coming: 'আসছে', inProd: 'তৈরি হচ্ছে', exp: 'আশা', test: 'টেস্ট', eList: 'কোনো ডিজাইন মেলেনি। অন্যভাবে খুঁজুন।', eNoD: 'এখনও কোনো ডিজাইন নেই।', eStock: 'এই খোঁজে স্টক নেই।', eWait: 'কোনো রিকোয়েস্ট বাকি নেই। সব শেষ।', eUps: 'এখনও কোনো স্টক ফাইল আপলোড হয়নি।', eAct: 'এখনও কোনো কাজ নেই।', eSim: 'কোনো মিল থাকা নাম নেই।', waiting: 'অপেক্ষায়',
     add: '+ নতুন', edit: 'বদলান', archive: 'পুরনোতে রাখুন', bring: 'ফিরিয়ে আনুন', dl: 'ছবি ডাউনলোড', share: 'শেয়ার', exportX: 'Excel-এ নিন',
     design: 'ডিজাইন নম্বর', name: 'নাম', category: 'ক্যাটাগরি', price: 'দাম ₹', pr: 'দাম', photo: '📷 ছবি', photoOn: '✓ ছবি', camera: 'ক্যামেরা', gallery: 'গ্যালারি',
     save: 'সেভ', cancel: 'থাক', reason: 'কারণ', why: 'কেন?', send: 'পাঠান', bigSize: '3XL–5XL', addTitle: 'নতুন ডিজাইন', editTitle: 'বদলান',
@@ -237,6 +238,45 @@ function askText(title, value = '') {
 }
 
 // ---------- state ----------
+// L5 look (Ruh Look Spec): screen only — Ruh colours from ruh.css variables; no data / save change.
+const CSS = `.pl-lk{padding:16px;max-width:1100px;margin:0 auto;display:grid;gap:14px;align-content:start}
+.pl-lk input#q{text-align:left}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+@media(max-width:600px){.pl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.pl-card{display:grid;align-content:start;padding:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow);overflow:hidden;text-align:left;color:var(--ink);font-weight:400;min-width:0}
+button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
+.pl-ph{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--gold-soft) url(./ruh-logo.png) center/36px no-repeat;display:block}
+.pl-ph.none{background-size:40px;opacity:.6}
+.pl-tx{padding:10px 12px 12px;display:grid;gap:3px;min-width:0}
+.pl-d{font-size:15px;font-weight:600}
+.pl-s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-pr{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.pl-pr s{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px}
+.pl-pr.no{font-size:13px;font-weight:400;color:var(--mute)}
+.pl-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}.pl-tags .chip,.pl-tags .st{font-size:12px;min-height:0;height:auto;padding:2px 8px;line-height:1.4}
+.pl-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px 10px 10px;min-height:64px;width:100%;text-align:left;color:var(--ink);font-weight:400;min-width:0}
+.pl-row img,.pl-row .pl-nopic{width:44px;height:56px;border-radius:8px;object-fit:cover;background:var(--gold-soft);flex:none}
+.pl-row .pl-tx{padding:0;flex:1}
+.pl-n{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.pl-n small{font-size:12px;font-weight:400;color:var(--mute);margin-left:4px}
+.pl-empty{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:26px 16px;text-align:center;color:var(--mute)}
+.pl-list{display:grid;gap:8px}
+.pl-lk .langs{flex-wrap:nowrap;overflow-x:auto}
+.pl-det{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.pl-det{grid-template-columns:minmax(0,1fr)}}
+.pl-det>div{display:grid;gap:14px;min-width:0}
+.pl-box{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:16px;display:grid;gap:10px;min-width:0}
+.pl-box h2{font-size:20px;font-weight:600;margin:0;flex:1}.pl-box h3{font-size:15px;font-weight:600;margin:0}
+.pl-big{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:var(--gold-soft);display:block;cursor:zoom-in}
+.pl-kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.pl-kv>span:first-child{color:var(--mute)}
+.pl-st{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.pl-st th,.pl-st td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
+.pl-st th{font-size:12px;font-weight:500;color:var(--mute);line-height:1.2;vertical-align:bottom}.pl-st th small{display:block;font-size:11px;opacity:.8}
+.pl-st th:first-child,.pl-st td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+.pl-st tr:last-child td{border-bottom:0;font-weight:600}.pl-st td.z{color:var(--sand)}.pl-st td.t{font-weight:600}
+.pl-st img{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px}
+@media(max-width:480px){.pl-st{font-size:13px}.pl-st th,.pl-st td{padding:7px 2px}}`;
+const plEmpty = (t) => `<div class="pl-empty">${t}</div>`;
+// design no. once per card: the name drops a repeated "RUH 4412" / "4412"
+const plName = (c) => String(c.name || '').replace(new RegExp('(^|\\b)(ruh[\\s\\-_.]*)?' + String(c.d || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'ig'), '').replace(/^[\s\-–·,:]+|[\s\-–·,:]+$/g, '').trim();
 let state = { d: null, ver: '', q: '', cat: '', instock: false, tab: 'list', open: '', hist: {}, cph: {}, full: {}, msg: '', smode: 'pos', zero: null,
   pipe: {}, form: null, up: null, reqs: null, rst: 'Pending', ups: null, upOpen: '', upCh: null, mt: '', more: {}, tabs: [], tabOn: '' }, timer = null, root = null, onHome = null;
 const can = () => { const c = (state.d && state.d.can) || {}; return !TEST() && !(state.d && state.d.live) ? { download: c.download, all: c.all, super: c.super } : c; };   // H8 06:26: real view while Price List real saves are OFF = view only (no Add / Edit / Upload)
@@ -249,24 +289,24 @@ function tag(c) {
 }
 function priceLine(c) {
   if (!state.d.prices) return '';
-  return c.cur != null ? `<b style="font-size:16px">${rs(c.cur)}</b>${c.prev != null ? ` <s class="label">${rs(c.prev)}</s>` : ''}` : `<span class="label">${L('noPrice')}</span>`;
+  return c.cur != null ? `<span class="pl-pr">${rs(c.cur)}${c.prev != null ? `<s>${rs(c.prev)}</s>` : ''}</span>` : `<span class="pl-pr no">${L('noPrice')}</span>`;
 }
 const noPic = '<div style="width:100%;aspect-ratio:3/4;border-radius:8px;background:#f3eee6;display:grid;place-items:center"><img src="./ruh-logo.png" alt="" style="height:36px;opacity:.35"></div>';
 function cardTile(c) {
-  const st = state.d.stock ? totals(state.d).pos[c.d] : 0;
-  return `<button class="card pl" data-open="${esc(c.d)}" data-id="${esc(c.id)}" style="text-align:left;padding:8px;display:grid;gap:4px">
-    ${cardPic(c) ? `<img loading="lazy" src="${esc(cardPic(c))}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#f3eee6 url(./ruh-logo.png) center/36px no-repeat">` : noPic}
-    <b style="font-size:16px">${esc(c.d)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${priceLine(c)}
-    <span style="display:flex;gap:4px;flex-wrap:wrap">${st ? `<span class="chip" style="font-size:12px;min-height:0;height:auto;padding:2px 8px;line-height:1.4;align-self:center">${fmtNum(st)} ${PCS(st)}</span>` : ''}${tag(c)}
-      ${c.pend ? `<span class="chip" style="font-size:12px">${L('waiting')}</span>` : ''}${c.test ? `<span class="chip" style="font-size:12px">${L('test')}</span>` : ''}
-      ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</span></button>`;
+  const st = state.d.stock ? totals(state.d).pos[c.d] : 0, nm = plName(c) || c.cat || '';
+  return `<button class="pl-card pl" data-open="${esc(c.d)}" data-id="${esc(c.id)}">
+    ${cardPic(c) ? `<img class="pl-ph" loading="lazy" src="${esc(cardPic(c))}" alt="">` : '<span class="pl-ph none"></span>'}
+    <span class="pl-tx"><span class="pl-d">${esc(c.d)}</span>${nm ? `<span class="pl-s">${esc(nm)}</span>` : ''}${priceLine(c)}
+    <span class="pl-tags">${st ? `<span class="chip">${fmtNum(st)} ${PCS(st)}</span>` : ''}${tag(c)}
+      ${c.pend ? `<span class="chip">${L('waiting')}</span>` : ''}${c.test ? `<span class="chip">${L('test')}</span>` : ''}
+      ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</span></span></button>`;
 }
 const empty = (t) => `<div class="card" style="text-align:center;padding:24px 12px;display:grid;gap:8px;justify-items:center"><img src="./ruh-logo.png" alt="" style="height:28px;opacity:.4"><span class="label">${t}</span></div>`;
 const sub = (on, attr, t) => `<button ${attr} style="border:0;background:none;padding:6px 2px;min-height:0;font:inherit;color:${on ? 'inherit' : '#8A8178'};font-weight:${on ? 600 : 400};border-bottom:2px solid ${on ? 'currentColor' : 'transparent'}">${t}</button>`;
-const grid = (list) => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${list}</div>`;
+const grid = (list) => `<div class="pl-grid">${list}</div>`;
 function listView() {
   const d = state.d, cats0 = categories(d), liveN = (d.cards || []).filter((c) => !c.arch).length, cats = cats0.length >= 2 && cats0.reduce((t, c) => t + c.count, 0) >= liveN * 0.05 ? cats0 : [], { live, old } = findCards(d, state.q, state.cat, state.instock);
-  return `<div style="display:flex;gap:8px"><input id="q" placeholder="${L('search')}" value="${esc(state.q)}" style="flex:1">
+  return `<div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="${L('search')}" value="${esc(state.q)}" style="flex:1;min-width:0">
       ${can().add ? `<button class="btn-main" id="add">${L('add')}</button>` : ''}
       ${menu('lm', [{ attr: 'data-key="my-tab"', label: L('myTab') }, state.tabOn && { attr: 'data-key="rm-tab"', label: L('rmTab') },
         can().download && { attr: 'data-key="export-list"', label: L('exportX') }])}</div>
@@ -274,7 +314,7 @@ function listView() {
       ${state.tabs.map((t) => `<button class="chip ${state.tabOn === t.id ? 'on' : ''}" data-mytab="${esc(t.id)}">${esc(t.name)}</button>`).join('')}
       ${d.stock ? `<button class="chip ${state.instock ? 'on' : ''}" data-instock>${L('inStock')}</button>` : ''}
       ${cats.map((c) => `<button class="chip ${state.cat === c.name ? 'on' : ''}" data-cat="${esc(c.name)}">${esc(c.name)} ${c.count}</button>`).join('')}</div>
-    ${grid(live.slice(0, SHOW).map(cardTile).join('') || empty(L('none')))}
+    ${live.length ? grid(live.slice(0, SHOW).map(cardTile).join('')) : plEmpty(L(liveN ? 'eList' : 'eNoD'))}
     ${live.length > SHOW ? `<p class="label">+${fmtNum(live.length - SHOW)} ${L('more')}</p>` : ''}
     ${old.length ? `<h3>${L('found')}</h3>${grid(old.slice(0, 20).map(cardTile).join(''))}` : ''}`;
 }
@@ -288,18 +328,16 @@ function stockTable(s) {
   s.colours.forEach((c) => all.forEach((z) => { const v = cell[c.c + '|' + z]; if (v < 0) neg.push(`${colourName(c.c)} ${z} ${fmtNum(v)}`); }));
   const sizes = all.filter((z) => s.colours.some((c) => cell[c.c + '|' + z] > 0)), rows = s.colours.filter((c) => c.total > 0);
   const short = neg.length && can().super ? `<div class="label" style="color:#8A8178;margin-top:4px">${L('short')}: ${esc(neg.join(' · '))}</div>` : '';
-  if (!rows.length) return empty(L('noStock')) + short;
-  const pos = (v) => Math.max(0, v || 0), td = (v, b) => `<td style="text-align:right;padding:6px 3px${b ? ';font-weight:600' : ''}">${pos(v) ? fmtNum(pos(v)) : '<span style="color:#cfc6bb">–</span>'}</td>`;
-  const th = (t) => `<th style="text-align:right;padding:6px 3px;font-weight:600;line-height:1.2">${t}</th>`;
+  if (!rows.length) return plEmpty(L('noStock')) + short;
+  const pos = (v) => Math.max(0, v || 0), td = (v, b) => `<td class="${pos(v) ? '' : 'z'}${b ? ' t' : ''}">${pos(v) ? fmtNum(pos(v)) : '–'}</td>`;
+  const th = (z) => `<th>${esc(z)}${SIZE_NUM[z] ? `<small>${SIZE_NUM[z]}</small>` : ''}</th>`;
   const ph = state.cph[state.open] || {}, dot = (code) => { const u = ph[String(code).toUpperCase()] || ph[String(colourName(code)).toUpperCase()];
-    return u && /^(https:|data:image\/)/.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">` : ''; };
-  return `<div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px">
-    <tr style="border-bottom:1px solid #EDE6DD"><th style="text-align:left;padding:6px 6px;font-weight:600">${L('colour')}</th>
-      ${sizes.map((z) => th(esc(z) + (SIZE_NUM[z] ? '/<wbr>' + SIZE_NUM[z] : ''))).join('')}${th(L('total'))}</tr>
-    ${rows.map((c) => `<tr style="border-bottom:1px solid #EDE6DD"><td style="padding:6px 6px;white-space:nowrap">${dot(c.c)}${esc(colourName(c.c))}</td>
-      ${sizes.map((z) => td(cell[c.c + '|' + z])).join('')}${td(c.total, true)}</tr>`).join('')}
-    <tr><td style="padding:6px 6px;font-weight:600">${L('total')}</td>${sizes.map((z) => td(rows.reduce((t, c) => t + pos(cell[c.c + '|' + z]), 0), true)).join('')}${td(s.total, true)}</tr>
-  </table></div></div>${short}`;
+    return u && /^(https:|data:image\/)/.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy">` : ''; };
+  return `<div style="overflow-x:auto"><table class="pl-st">
+    <tr><th>${L('colour')}</th>${sizes.map(th).join('')}<th>${L('total')}</th></tr>
+    ${rows.map((c) => `<tr><td>${dot(c.c)}${esc(colourName(c.c))}</td>${sizes.map((z) => td(cell[c.c + '|' + z])).join('')}${td(c.total, true)}</tr>`).join('')}
+    ${rows.length > 1 ? `<tr><td>${L('total')}</td>${sizes.map((z) => td(rows.reduce((t, c) => t + pos(cell[c.c + '|' + z]), 0), true)).join('')}${td(s.total, true)}</tr>` : ''}
+  </table></div>${short}`;
 }
 function stockView() {
   const d = state.d, q = state.q.trim().toUpperCase(), byD = {}; (d.cards || []).forEach((c) => { if (!byD[c.d] || byD[c.d].arch) byD[c.d] = c; });
@@ -310,7 +348,7 @@ function stockView() {
     if (!state.zero) { loadZero(); rows = `<p class="label">${L('loading')}</p>`; }
     else { const z = {}; state.zero.forEach(([dn, c, s]) => { if (!q || dn.toUpperCase().includes(q)) (z[dn] = z[dn] || []).push(`${c} ${sizeName(s)}`); });
       const ks = Object.keys(z).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-      rows = ks.slice(0, SHOW).map((dn) => `<button class="card" data-open="${esc(dn)}" style="text-align:left;padding:8px"><b>${esc(dn)}</b> <span class="label">${esc(z[dn].join(', '))}</span></button>`).join('') || empty(L('none')); }
+      rows = ks.length ? `<div class="pl-list">${ks.slice(0, SHOW).map((dn) => `<button class="pl-row" data-open="${esc(dn)}"><span class="pl-tx"><span class="pl-d">${esc(dn)}</span><span class="pl-s">${esc(z[dn].join(', '))}</span></span></button>`).join('')}</div>` : plEmpty(L('eStock')); }
   } else {
     let list;
     if (state.smode === 'all') {   // every design in the latest file: net stock (zero ones come with the Zero list)
@@ -319,13 +357,14 @@ function stockView() {
       list = Object.entries(net).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => a.d.localeCompare(b.d, undefined, { numeric: true }));
     } else list = stockDesigns(d, state.smode);
     list = list.filter((x) => !q || x.d.toUpperCase().includes(q));
-    rows = list.slice(0, SHOW).map((x) => `<button class="card" data-open="${esc(x.d)}" style="text-align:left;display:flex;gap:10px;align-items:center;padding:8px">
-      ${byD[x.d] && cardPic(byD[x.d], 120) ? `<img loading="lazy" src="${esc(cardPic(byD[x.d], 120))}" alt="" style="width:48px;height:64px;object-fit:cover;border-radius:6px">` : ''}
-      <b style="font-size:16px;flex:1">${esc(x.d)}</b><b style="font-size:16px${x.total < 0 ? ';color:#b00020' : ''}">${fmtNum(x.total)}</b> <span class="label">${PCS(x.total)}</span></button>`).join('') || empty(L('none'));
+    rows = list.length ? `<div class="pl-list">${list.slice(0, SHOW).map((x) => { const c = byD[x.d], nm = c ? plName(c) || c.cat || '' : '';
+      return `<button class="pl-row" data-open="${esc(x.d)}">${c && cardPic(c, 120) ? `<img loading="lazy" src="${esc(cardPic(c, 120))}" alt="">` : '<span class="pl-nopic"></span>'}
+      <span class="pl-tx"><span class="pl-d">${esc(x.d)}</span>${nm ? `<span class="pl-s">${esc(nm)}</span>` : ''}</span>
+      <span class="pl-n"${x.total < 0 ? ' style="color:var(--red)"' : ''}>${fmtNum(x.total)}<small>${PCS(x.total)}</small></span></button>`; }).join('')}</div>` : plEmpty(L('eStock'));
     if (list.length > SHOW) rows += `<p class="label">+${fmtNum(list.length - SHOW)} ${L('more')}</p>`;
   }
   return `${d.upload ? `<div class="label">${L('asOn')} ${fmtDate(d.upload.asOn)}${d.upload.test ? ' · ' + L('test') : ''}</div>` : ''}
-    <div style="display:flex;gap:8px"><input id="q" placeholder="${L('search')}" value="${esc(state.q)}" style="flex:1">${menu('sm', [can().download && { attr: 'data-key="export-stock"', label: L('exportX') }])}</div>
+    <div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="${L('search')}" value="${esc(state.q)}" style="flex:1;min-width:0">${menu('sm', [can().download && { attr: 'data-key="export-stock"', label: L('exportX') }])}</div>
     <div class="langs" style="justify-content:flex-start">${modes.map(([k, n]) => `<button class="chip ${state.smode === k ? 'on' : ''}" data-smode="${k}">${n}</button>`).join('')}</div>${rows}`;
 }
 function pipeLine(c) {
@@ -341,18 +380,21 @@ function detailView() {
   const editable = !c.arch && !c.pend && c.id && (TEST() || (state.d && state.d.live)) && (can().details || can().ask || can().super);
   const items = [!c.arch && c.id && !c.pend && (can().ask || can().super) && { attr: 'data-key="archive"', label: L('archive') },
     can().download && src && { attr: 'data-key="dl"', label: L('dl') }, src && navigator.share && { attr: 'data-key="share"', label: L('share') }];
-  return `<div class="card" style="display:grid;gap:8px">
-    ${src ? `<img id="bigpic" src="${esc(src)}" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;cursor:zoom-in">` : ''}
-    <div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;flex:1">${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}${c.test ? ` <span class="chip">${L('test')}</span>` : ''}</h2>
+  const nm = plName(c);
+  return `<div class="pl-det"><div>${src ? `<img id="bigpic" class="pl-big" src="${esc(src)}" alt="">` : '<span class="pl-ph none" style="border-radius:12px"></span>'}</div><div>
+    <section class="pl-box"><div style="display:flex;gap:8px;align-items:center"><h2>${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}${c.test ? ` <span class="chip">${L('test')}</span>` : ''}</h2>
       ${editable ? `<button class="btn-main" id="edit">${L('edit')}</button>` : ''}${c.arch && c.id ? `<button class="btn-main" id="bring">${L('bring')}</button>` : ''}${menu('cm', items)}</div>
     ${c.pend ? `<div class="msg">${L('waiting')}: ${esc(L('t_' + c.pend.type))} · ${esc(fmtName(c.pend.by || ''))}</div>` : ''}
-    ${c.name ? `<div style="font-size:16px">${esc(c.name)}</div>` : ''}${c.cat ? `<div class="label">${esc(c.cat)}</div>` : ''}
-    ${c.fab ? `<div>${L('fabric')}: ${esc(c.fab)}</div>` : ''}${c.notes ? `<div>${L('notes')}: ${esc(c.notes)}</div>` : ''}
-    ${d.prices ? `<div>${priceLine(c)}${c.cur != null ? ` <span class="label">·</span> ${L('bigSize')} <b>${rs(sizePrice(c.cur, '3XL'))}</b>` : ''}${c.pdate ? ` <span class="label">${L('since')} ${fmtDate(c.pdate)}</span>` : ''}</div>` : ''}
-    ${pipeLine(c)}</div>
-    ${d.stock ? `<h3>${L('inStockN')}: ${fmtNum(s.total)} ${PCS(s.total)}</h3>${stockTable(s)}` : ''}
-    ${d.prices && h && h.length ? `<h3>${L('hist')}</h3><div class="card">${h.map((x) =>
-      `<div>${fmtDate(String(x.at).slice(0, 10))} · ${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b>${x.by ? ` <span class="label">${esc(fmtName(x.by))}</span>` : ''}${x.test ? ` <span class="label">${L('test')}</span>` : ''}</div>`).join('')}</div>` : ''}`;
+    ${nm ? `<div style="font-size:15px">${esc(nm)}</div>` : ''}
+    ${d.prices ? `<div>${priceLine(c)}${c.pdate ? ` <span class="label">${L('since')} ${fmtDate(c.pdate)}</span>` : ''}</div>` : ''}
+    <div>${c.cat ? `<div class="pl-kv"><span>${L('category')}</span> <span>${esc(c.cat)}</span></div>` : ''}${c.fab ? `<div class="pl-kv"><span>${L('fabric')}</span> <span>${esc(c.fab)}</span></div>` : ''}
+      ${c.notes ? `<div class="pl-kv"><span>${L('notes')}</span> <span>${esc(c.notes)}</span></div>` : ''}
+      ${d.prices && c.cur != null ? `<div class="pl-kv"><span>${L('bigSize')}</span> <span><b>${rs(sizePrice(c.cur, '3XL'))}</b></span></div>` : ''}</div>
+    ${pipeLine(c)}</section>
+    ${d.stock ? `<section class="pl-box"><h3>${L('inStockN')}: ${fmtNum(s.total)} ${PCS(s.total)}</h3>${stockTable(s)}</section>` : ''}
+    ${d.prices && h && h.length ? `<section class="pl-box"><h3>${L('hist')}</h3><div>${h.map((x) =>
+      `<div class="pl-kv"><span>${fmtDate(String(x.at).slice(0, 10))}${x.by ? ' · ' + esc(fmtName(x.by)) : ''}${x.test ? ' · ' + L('test') : ''}</span> <span>${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b></span></div>`).join('')}</div></section>` : ''}
+  </div></div>`;
 }
 
 // ---------- forms: add / edit / bring back / archive ----------
@@ -451,7 +493,7 @@ function upView() {
     <h3>${L('uploads')}</h3>${(ups || []).map((x) => `<button class="card" data-up="${esc(x.id)}" style="text-align:left;padding:8px;display:grid;gap:2px">
       <span><b>${fmtDate(String(x.asOn || '').slice(0, 10))}</b> · ${esc(x.file || '')}${x.test ? ` <span class="chip">${L('test')}</span>` : ''}</span>
       <span class="label">${fmtNum(x.total)} ${L('skus')} · ${L('newSku')} ${fmtNum(x.added)} · ${L('changed')} ${fmtNum(x.changed)} · ${L('newDes')} ${fmtNum(x.newDesigns)} · ${esc(fmtName(x.by || ''))}</span>
-      ${state.upOpen === x.id ? `<span>${state.upCh ? state.upCh.slice(0, 300).map(([sku, ch, o, n]) => `<div>${esc(sku)} · ${o == null ? esc(ch) : fmtNum(o) + ' → '}<b>${fmtNum(n)}</b></div>`).join('') || L('none') : L('loading')}</span>` : ''}</button>`).join('') || (ups ? `<p>${L('none')}</p>` : '')}`;
+      ${state.upOpen === x.id ? `<span>${state.upCh ? state.upCh.slice(0, 300).map(([sku, ch, o, n]) => `<div>${esc(sku)} · ${o == null ? esc(ch) : fmtNum(o) + ' → '}<b>${fmtNum(n)}</b></div>`).join('') || L('none') : L('loading')}</span>` : ''}</button>`).join('') || (ups ? plEmpty(L('eUps')) : '')}`;
 }
 async function onFile(file) {
   state.up = { busy: true }; draw();
@@ -490,8 +532,9 @@ function reqView() {
       ${q.img ? `<div><img src="${esc(q.img)}" alt="" style="height:96px;border-radius:6px"> <span class="label">${L('newPhoto')}</span></div>` : ''}
       ${q.reason ? `<div class="label">${esc(q.reason)}</div>` : ''}
       <div class="label">${esc(fmtName(q.by || ''))} · ${fmtDate(String(q.at).slice(0, 10))} ${fmtTime(q.at)}${q.rby ? ` · ${esc(fmtName(q.rby))}${q.note ? ': ' + esc(q.note) : ''}` : ''}</div>
-      ${q.status === 'Pending' ? `<div style="display:flex;gap:8px">${sup ? `<button class="btn-main big" data-ok="${esc(q.id)}">${L('approve')}</button><button class="big" data-no="${esc(q.id)}">${L('reject')}</button>` : ''}
-        ${q.by === me ? `<button class="big" data-wd="${esc(q.id)}">${L('withdraw')}</button>` : ''}</div>` : ''}</div>`).join('') || empty(L('none'))}`;
+      ${q.status === 'Pending' ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${sup ? `<button class="btn-main big" data-ok="${esc(q.id)}">${L('approve')}</button><button class="big" data-no="${esc(q.id)}">${L('reject')}</button>` : ''}
+        ${q.by === me ? `<button class="big" data-wd="${esc(q.id)}">${L('withdraw')}</button>` : ''}</div>` : ''}</div>`)
+.join('') || plEmpty(L('eWait'))}`;
 }
 async function loadReqs() {
   let r; try { r = await rpc('ruh_pl_requests_t', { p_status: state.rst, p_test: TEST() }); } catch { r = null; }
@@ -516,14 +559,14 @@ function moreView() {
   let body = v === undefined ? `<p>${L('loading')}</p>` : '';
   if (v !== undefined && state.mt === 'sim') body = (v || []).map((x, i) => `<div class="card" style="padding:10px;display:grid;gap:6px"><span class="label">${esc(x.field === 'Fabric' ? L('fabric') : L('category'))}</span>
       ${!TEST() ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="big" data-same="${i}" data-keep="a">${L('keep')} “${esc(x.a)}” (${fmtNum(x.an)})</button>
-      <button class="big" data-same="${i}" data-keep="b">${L('keep')} “${esc(x.b)}” (${fmtNum(x.bn)})</button><button class="big" data-diff="${i}">${L('diffN')}</button></div>`}</div>`).join('') || empty(L('none'));
+      <button class="big" data-same="${i}" data-keep="b">${L('keep')} “${esc(x.b)}” (${fmtNum(x.bn)})</button><button class="big" data-diff="${i}">${L('diffN')}</button></div>`}</div>`).join('') || plEmpty(L('eSim'));
   if (v !== undefined && state.mt === 'chk') { const bad = (v || []).filter((x) => x.count > 0);
     body = bad.length ? bad.map((x) => `<div class="card" style="padding:10px"><b>${esc(L('c_' + x.check))}</b> · ${fmtNum(x.count)}<div class="label">${esc((x.list || []).join(', '))}</div></div>`).join('') : `<p>${L('allOk')}</p>`; }
   if (v !== undefined && state.mt === 'act') body = `<div class="card">${(v || []).map((x) => `<div style="padding:4px 0;border-bottom:1px solid var(--sand,#ECE5DB)">
       <span class="label">${fmtDate(String(x.at).slice(0, 10))} ${fmtTime(x.at)}</span> · ${esc(fmtName(x.who || ''))} · ${esc(L('w_' + x.what) || x.what)}
-      ${x.d ? ` · <b>${esc(x.d)}</b>` : ''}${x.type ? ' · ' + esc(L('t_' + x.type)) : ''}${x.st ? ' · ' + esc(L('st_' + x.st) || x.st) : ''}${x.file ? ' · ' + esc(x.file) : ''}</div>`).join('') || L('none')}</div>`;
+      ${x.d ? ` · <b>${esc(x.d)}</b>` : ''}${x.type ? ' · ' + esc(L('t_' + x.type)) : ''}${x.st ? ' · ' + esc(L('st_' + x.st) || x.st) : ''}${x.file ? ' · ' + esc(x.file) : ''}</div>`).join('') || L('eAct')}</div>`;
   if (v !== undefined && state.mt === 'pow') body = v ? `<div class="label">${L('inML')}</div><div style="overflow-x:auto"><table class="tbl"><tr><th></th>${LEVELS.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
-      ${(v.powers || []).map((x) => `<tr><td>${esc(x.power.replace(/_/g, ' '))}</td>${LEVELS.map((l) => `<td style="text-align:center">${x.levels[l] ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}</table></div>
+      ${(v.powers || []).map((x) => `<tr><td>${esc(x.power.replace(/_/g, ' ').toLowerCase().replace(/^./, (m) => m.toUpperCase()))}</td>${LEVELS.map((l) => `<td style="text-align:center">${x.levels[l] ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}</table></div>
       ${v.work ? `<div class="card">${LEVELS.filter((l) => v.work[l]).map((l) => `<div><b>${esc(l)}</b>: ${esc(v.work[l])}</div>`).join('')}</div>` : ''}` : `<p>${L('none')}</p>`;
   return `<div class="langs" style="justify-content:flex-start;gap:16px">${subs.map(([k, n]) => sub(state.mt === k, `data-mt="${k}"`, n)).join('')}</div>${body}`;
 }
@@ -550,15 +593,14 @@ function draw() {
   const head = topBar({ title: L('title'), me, live: !state.off, homeId: 'h' });
   if (!d) { root.innerHTML = `${head}<main class="card" style="margin:16px">${esc(state.msg || L('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; wireMenus(root, draw); return; }
   const c = can(), waitN = d.waiting || 0;
-  const tabs = [['list', L('list')]].concat(d.stock ? [['stock', L('stock')]] : [], c.upload ? [['up', L('upload')]] : [],
-    c.ask || c.details || c.all || c.super ? [['wait', `${L('wait')}${waitN ? ' ' + fmtNum(waitN) : ''}`]] : [], c.super || c.act ? [['more', L('more2')]] : []);
+  const tabs = [['list', L('list'), 'rupee']].concat(d.stock ? [['stock', L('stock'), 'box']] : [], c.upload ? [['up', L('upload'), 'inbox']] : [],
+    c.ask || c.details || c.all || c.super ? [['wait', L('wait'), 'clock', waitN]] : [], c.super || c.act ? [['more', L('more2'), 'more']] : []);
   if (!tabs.some(([k]) => k === state.tab)) state.tab = 'list';
   const body = state.form ? formView() : state.open ? detailView()
-    : `<div class="langs" style="justify-content:flex-start">${tabs.map(([k, n]) => `<button class="chip ${state.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
-      ${state.tab === 'stock' ? stockView() : state.tab === 'up' ? upView() : state.tab === 'wait' ? reqView() : state.tab === 'more' ? moreView() : listView()}`;
-  root.innerHTML = `${head}
-    <main style="padding:12px 12px 72px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">
-      ${state.open || state.form ? `<div class="bar"><button id="pb">← ${L('back')}</button></div>` : ''}
+    : `${state.tab === 'stock' ? stockView() : state.tab === 'up' ? upView() : state.tab === 'wait' ? reqView() : state.tab === 'more' ? moreView() : listView()}`;
+  root.innerHTML = `${head}${tabs.length > 1 && !state.form ? navHtml(tabs.map(([key, name, ic, n]) => ({ key, name, ic, n })), state.open || state.form ? '' : state.tab) : ''}<style>${CSS}</style>
+    <main class="pl-lk">
+      ${state.open || state.form ? `<button id="pb" style="justify-self:start;min-height:36px;padding:0 10px;color:var(--mute)">← ${L('back')}</button>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}${body}</main>`;
   wire();
 }
@@ -580,7 +622,7 @@ function wire() {
     if (k === 'export-list') exportList();
     if (k === 'export-stock') exportStock();
   };
-  $$('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.q = ''; if (state.tab === 'wait') state.reqs = null; if (state.tab === 'up') state.ups = null; if (state.tab === 'more') state.more = {}; draw(); });
+  $$('[data-tab]').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; state.q = ''; state.open = ''; if (state.tab === 'wait') state.reqs = null; if (state.tab === 'up') state.ups = null; if (state.tab === 'more') state.more = {}; draw(); });
   $$('[data-cat]').forEach((b) => b.onclick = () => { state.cat = b.dataset.cat; state.tabOn = ''; if (!b.dataset.cat) { state.instock = false; state.q = ''; } draw(); });
   $$('[data-mytab]').forEach((b) => b.onclick = () => { const t = state.tabs.find((x) => x.id === b.dataset.mytab); if (!t) return;
     state.tabOn = t.id; state.cat = t.cat || ''; state.q = t.q || ''; state.instock = !!t.instock; draw(); });

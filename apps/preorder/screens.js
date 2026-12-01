@@ -11,16 +11,16 @@ import { fmtMoney, fmtDate, fmtNum, fmtName } from '../../shared/format.js';
 
 const W = {
   en: { title: 'Pre-orders', pre: 'Pre-ordered', prod: 'In production', short: 'Short', due: 'Due', none: 'No pre-orders yet', grade: 'Grade',
-    noGrade: 'Set grade', adv: 'Advance due', advOk: 'Advance paid', up: '↑', down: '↓', pcs: 'pcs', filled: 'filled', off: 'Advance: off', add: 'New pre-order', party: 'Customer', design: 'Design', colour: 'Colour', size: 'Size', save: 'Save', cancel: 'Cancel', noOpen: 'No design open for pre-order', qty: 'Pieces' },
+    noGrade: 'Set grade', adv: 'Advance due', advOk: 'Advance paid', up: '↑', down: '↓', pcs: 'pcs', filled: 'filled', off: 'Advance: off', add: 'New pre-order', party: 'Customer', design: 'Design', colour: 'Colour', size: 'Size', save: 'Save', cancel: 'Cancel', noOpen: 'No design open for pre-order', qty: 'Pieces', anyway: 'Book anyway', sizes: 'Sizes', cxl: 'Cancels' },
   hi: { title: 'प्री-ऑर्डर', pre: 'प्री-ऑर्डर', prod: 'बन रहा', short: 'कम', due: 'तारीख', none: 'अभी कोई प्री-ऑर्डर नहीं', grade: 'ग्रेड',
-    noGrade: 'ग्रेड लगाएँ', adv: 'एडवांस बाकी', advOk: 'एडवांस आया', up: '↑', down: '↓', pcs: 'पीस', filled: 'भरा', off: 'एडवांस: बंद', add: 'नया प्री-ऑर्डर', party: 'ग्राहक', design: 'डिज़ाइन', colour: 'रंग', size: 'साइज़', save: 'सेव', cancel: 'रद्द', noOpen: 'प्री-ऑर्डर के लिए कोई डिज़ाइन नहीं', qty: 'पीस' },
+    noGrade: 'ग्रेड लगाएँ', adv: 'एडवांस बाकी', advOk: 'एडवांस आया', up: '↑', down: '↓', pcs: 'पीस', filled: 'भरा', off: 'एडवांस: बंद', add: 'नया प्री-ऑर्डर', party: 'ग्राहक', design: 'डिज़ाइन', colour: 'रंग', size: 'साइज़', save: 'सेव', cancel: 'रद्द', noOpen: 'प्री-ऑर्डर के लिए कोई डिज़ाइन नहीं', qty: 'पीस', anyway: 'फिर भी बुक करें', sizes: 'साइज़', cxl: 'रद्द' },
   bn: { title: 'প্রি-অর্ডার', pre: 'প্রি-অর্ডার', prod: 'তৈরি হচ্ছে', short: 'কম', due: 'তারিখ', none: 'এখনও প্রি-অর্ডার নেই', grade: 'গ্রেড',
-    noGrade: 'গ্রেড দিন', adv: 'অ্যাডভান্স বাকি', advOk: 'অ্যাডভান্স এসেছে', up: '↑', down: '↓', pcs: 'পিস', filled: 'ভরা', off: 'অ্যাডভান্স: বন্ধ', add: 'নতুন প্রি-অর্ডার', party: 'গ্রাহক', design: 'ডিজাইন', colour: 'রং', size: 'সাইজ', save: 'সেভ', cancel: 'বাতিল', noOpen: 'প্রি-অর্ডারের জন্য কোনো ডিজাইন নেই', qty: 'পিস' },
+    noGrade: 'গ্রেড দিন', adv: 'অ্যাডভান্স বাকি', advOk: 'অ্যাডভান্স এসেছে', up: '↑', down: '↓', pcs: 'পিস', filled: 'ভরা', off: 'অ্যাডভান্স: বন্ধ', add: 'নতুন প্রি-অর্ডার', party: 'গ্রাহক', design: 'ডিজাইন', colour: 'রং', size: 'সাইজ', save: 'সেভ', cancel: 'বাতিল', noOpen: 'প্রি-অর্ডারের জন্য কোনো ডিজাইন নেই', qty: 'পিস', anyway: 'তবুও বুক করুন', sizes: 'সাইজ', cxl: 'বাতিল' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const SIZES = ['M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];   // Ruh size chart (M–5XL = 38–50)
+const SIZES = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];   // Ruh size chart (M–5XL = 38–50)
 
 // New pre-order (H17, 1 Dec): Super Admin / Sales. One step at a time: customer → design → colour → size → pcs → Save.
 // The server decides TEST / real and who may save (ruh_preorder_add); its answer is shown as it comes.
@@ -44,13 +44,24 @@ function newForm(box, open, done) {
       <div class="rp-row"><button class="btn-main" data-ok>${esc(L('save'))}</button><button data-x>${esc(L('cancel'))}</button></div></section>`;
     wireNumbers(box);
     box.querySelector('[data-x]').onclick = done;
-    box.querySelector('[data-ok]').onclick = async (e) => {
-      const pcs = Number(box.querySelector('[name=pcs]').value || 0);
-      const r = await save('ruh_preorder_add', { p: { party: f.party, party_name: f.partyName, design: f.design, colour: f.colour, size: f.size, pcs } }, e.currentTarget)
+    const ok = box.querySelector('[data-ok]'), inp = box.querySelector('[name=pcs]');
+    ok.disabled = true; inp.addEventListener('input', () => { ok.disabled = !(Number(inp.value) > 0); });
+    const send = async (btn, confirm) => {
+      const pcs = Number(inp.value || 0);
+      const r = await save('ruh_preorder_add', { p: { party: f.party, party_name: f.partyName, design: f.design, colour: f.colour, size: f.size, pcs, ...(confirm ? { confirm: true } : {}) } }, btn)
         .catch(() => ({ ok: false, msg: '✕' }));
+      if (r && r.need_confirm) {          // more than production: ask in the card (no browser pop-up)
+        box.querySelector('.pre-new').insertAdjacentHTML('beforeend', `<div class="card pre-ask"><span class="bad">${esc(r.msg)}</span>
+          <div class="rp-row"><button class="btn-main" data-yes>${esc(L('anyway'))}</button><button data-no>${esc(L('cancel'))}</button></div></div>`);
+        ok.hidden = true;
+        box.querySelector('[data-yes]').onclick = (e) => send(e.currentTarget, true);
+        box.querySelector('[data-no]').onclick = done;
+        return;
+      }
       toast(r && r.msg ? r.msg : '✓', !(r && r.ok));
       if (r && r.ok) done(true);
     };
+    ok.onclick = (e) => send(e.currentTarget, false);
   };
   step();
 }
@@ -64,13 +75,13 @@ export function openPreorders(root, goHome, me) {
         <div class="stats ag-cards"><div class="stat"><span>${esc(L('pre'))}</span><b>${fmtNum(x.preordered)}</b></div>
           <div class="stat"><span>${esc(L('prod'))}</span><b>${fmtNum(x.in_production)}</b>${x.due ? `<i>${esc(L('due'))} ${esc(fmtDate(x.due))}</i>` : ''}</div>
           <div class="stat"><span>${esc(L('short'))}</span><b class="${x.short > 0 ? 'bad' : ''}">${fmtNum(x.short)}</b></div></div>
-        <div class="muted">${esc(Object.entries(x.sizes || {}).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · '))}</div>
+        <div class="muted">${esc(L('sizes'))}: ${esc(Object.entries(x.sizes || {}).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · '))}</div>
         ${lines.filter((l) => l.design === x.design && l.colour === x.colour).map((l, i) => listCard({
           title: `<b>${fmtNum(i + 1)}. ${esc(fmtName(l.party))}</b>`,
           status: statusChip(l.grade ? `${L('grade')} ${l.grade}` : L('noGrade'), l.grade ? '' : 'amber') + (l.test ? statusChip('TEST', 'red') : ''),
           sub: dots(`${esc(l.size)} · ${fmtNum(l.pcs)} ${esc(L('pcs'))}`, l.filled ? `${fmtNum(l.filled)} ${esc(L('filled'))}` : '', l.salesman || '',
             l.advance_due ? (l.advance_received >= l.advance_due ? `${esc(L('advOk'))}` : `<span class="bad">${esc(L('adv'))} ${fmtMoney(l.advance_due)}</span>`) : '',
-            l.cancel_rate ? `${fmtNum(l.cancel_rate)}% ✕` : ''),
+            l.cancel_rate ? `${esc(L('cxl'))} ${fmtNum(l.cancel_rate)}%` : ''),
           main: `<span class="rp-row"><button data-mv="${esc(l.id)}" data-by="-1" aria-label="Up">${L('up')}</button><button data-mv="${esc(l.id)}" data-by="1" aria-label="Down">${L('down')}</button></span>` })).join('')}
       </section>`).join('');
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'preh' }) +

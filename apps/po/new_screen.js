@@ -10,6 +10,7 @@ import { save as saveOnce, saveDoor, poTest } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
+import { askKind, shareWhatsApp, swWords } from './po_view.js';
 import { find, key } from '../../shared/find.js';
 import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
@@ -292,7 +293,7 @@ function draw() {
   if (S.saved) {
     body = `<div style="color:var(--green);font-weight:600;font-size:16px">✓ ${L('saved')}: ${esc(S.saved.poNo)}</div>
       <style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${poDocHtml(data, S.saved.poNo) || ''}</div>
-      <button id="np" class="btn-main big noprint" style="width:100%">${L('print')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
+      <button id="nw" class="btn-main big noprint" style="width:100%" ${S.sharing ? 'disabled' : ''}>${S.sharing ? '…' : swWords(lang())[0]}</button><button id="np" class="big noprint" style="width:100%">${L('print')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
     body = `${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
       <label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
@@ -413,6 +414,8 @@ function bind() {
   if (S.focusLQ != null) { const e = root.querySelector(`[data-ln="qty"][data-li="${S.focusLQ}"]`); S.focusLQ = null; if (e) e.focus(); }
   on('#nv', 'onclick', save);
   on('#np', 'onclick', () => window.print());
+  on('#nw', 'onclick', async () => { const k = await askKind(lang()); if (!k || S.sharing) return; S.sharing = true; draw();
+    try { await shareWhatsApp(data, S.saved.poNo, k, lang()); } catch (e) { S.err = String((e && e.message) || e); } S.sharing = false; draw(); });
   on('#nn', 'onclick', () => { S = fresh(); draw(); });
   if (S.focusQty) { const e = root.querySelector(`[data-n="qty"][data-k="${S.focusQty}"]`); S.focusQty = ''; if (e) e.focus(); }
 }

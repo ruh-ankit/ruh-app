@@ -12,6 +12,7 @@ import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
 import { fn } from '../../shared/auth.js';
 import { SUPA_URL } from '../../shared/config.js';
+import { shareButtonHtml, shareChooser } from '../../shared/share.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
@@ -301,8 +302,10 @@ function draw() {
       <button id="sv" class="btn-main big" style="width:100%" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button>`;
   }
   if (S.saved) {
+    // Ankit 1 Dec: Share on WhatsApp is the main button after a save, then Print
     body = `<div style="color:var(--green);font-weight:600">✓ ${L('saved')}</div>${slipView(S.saved)}
-      <button id="pr" class="btn-main big noprint" style="width:100%">${L('print')}</button>
+      <div class="noprint">${shareButtonHtml('id="sh" style="width:100%"')}</div>
+      <button id="pr" class="big noprint" style="width:100%">${L('print')}</button>
       <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>`;
   }
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
@@ -362,6 +365,10 @@ function draw() {
   lotIn('lp', 'po'); lotIn('le', 'exp'); lotIn('lw', 'why');
   on('#sa', 'onclick', () => save(true));
   on('#pr', 'onclick', () => window.print());
+  on('#sh', 'onclick', (e) => { const x = (S.saved && S.saved.slip) || {}, lot = ((x.lines || []).find((l) => l.lot) || {}).lot || x.doc || '';
+    const kind = x.type === 'R' ? 'receive slip' : 'give slip';
+    shareChooser(e.currentTarget, { getEl: () => root.querySelector('.slip'), name: `Ruh ${String(lot).replace(/\//g, '-')} ${kind}`,
+      title: `${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''}`, text: `Ruh · ${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''} · ${fmtName(x.karigar || '')} · ${dmy(x.date)}` }); });
   on('#ns', 'onclick', () => { draftClear(); S = fresh(); draw(); });
   root.querySelectorAll('[data-lot]').forEach((b) => b.onclick = () => { const [dz, no] = b.dataset.lot.split('|');
     S.designs.forEach((x) => { if (x.design === dz) x.lot = no; }); S.ask = null; save(true); });

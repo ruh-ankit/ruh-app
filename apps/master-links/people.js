@@ -4,7 +4,7 @@
 // (masterlinks.test_*); the Google Master Links stays the real one. Passwords and PINs are never shown — only Reset.
 import { rpc } from '../../shared/auth.js';
 import { pick, lang, t as w } from '../../shared/words.js';
-import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
+import { menu, listCard, statusChip, dots, howTo, wireMenus } from '../../shared/clean.js';
 import { skel, empty, seg, ic, av } from './look.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
@@ -16,21 +16,21 @@ const W = {
   en: { people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
     Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', checklist: 'Checklist', sop: 'SOP', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
     edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
-    ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', own: 'Ask for own password',
+    ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', noAnswer: 'No answer from the server. Check the internet and tap Save again.', own: 'Ask for own password',
     swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
     sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
     showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
   hi: { people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
     Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
     edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
-    ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', own: 'खुद पासवर्ड बनवाएँ',
+    ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', noAnswer: 'सर्वर से जवाब नहीं आया। इंटरनेट देखें और फिर से सेव दबाएँ।', own: 'खुद पासवर्ड बनवाएँ',
     swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
     sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
     showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
   bn: { people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
     Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
     edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
-    ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
+    ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', noAnswer: 'সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার সেভ চাপুন।', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
     swOff: 'বন্ধ করুন', swOn: 'চালু করুন', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', saved: 'সেভ · টেস্ট', test: 'টেস্ট', last: 'শেষ লগইন',
     sureReset: 'পাসওয়ার্ড রিসেট করবেন?', sureOwn: 'পরের বার নিজে পাসওয়ার্ড বানাতে বলবেন?', sureOff: 'এই লোককে বন্ধ করবেন?', sureArch: 'এই লোককে আর্কাইভ করবেন?',
     showArch: 'আর্কাইভ', howPeople: 'বদল টেস্ট কপি। আসল Google অ্যাপই।', noneLvl: '—' },
@@ -38,9 +38,9 @@ const W = {
 export const L = pick(W);
 const LANGS = ['English', 'Hindi', 'Bengali'];
 /** screen version: the server refuses saves from a screen older than masterlinks.config min_cv, and index.js updates an old screen on open */
-export const ML_CV = 3;
+export const ML_CV = 4;
 const APP_LEVELS = ['None', 'Super Admin', 'Owner', 'General Manager', 'Department Head', 'Staff', 'Viewer'];
-const P = { who: 'role', q: '', arch: false, edit: null, d: null };
+const P = { who: 'role', q: '', arch: false, edit: null, d: null, opened: 0 };
 
 /** a person as shown: the TEST copy over the real row ("Real only" view = the real row) */
 export function shown(p) {
@@ -130,8 +130,13 @@ function readForm(root, isNew) {
   // send an app only when it has a level now or had one before ("None" after a level = remove that app); None → None is left out
   const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { if (s.value !== 'None' || s.dataset.was !== 'None') apps[s.dataset.app] = s.value; });
   return { u: v('u').trim(), name: v('name'), level: v('level'), dept: v('dept'), more: set('more'), heads: set('heads'), ticks: set('ticks'),
-    lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew, cv: ML_CV };   // cv = screen version: the server refuses access removals from an old screen (C1 05:05)
+    lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew, cv: ML_CV, t: P.opened };   // cv = screen version: the server refuses access removals from an old screen (C1 05:05)
 }
+
+/** a save that never answers must not leave Save dead (Ankit 08:53, "edit not happening"): after 20 s the person gets a plain
+ *  message and the next tap can try again. Each opening of the editor is its own entry (t), so one stuck save never blocks the next. */
+const NO_ANSWER = 20000;
+function within(p) { let tm; return Promise.race([p, new Promise((_, no) => { tm = setTimeout(() => no(new Error(L('noAnswer'))), NO_ANSWER); })]).finally(() => clearTimeout(tm)); }
 
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */
 export function peopleView(m, isSuper) {
@@ -150,10 +155,11 @@ export function wirePeople(root, isSuper, redraw) {
     if (P.who === 'people' && isSuper && !P.d) loadPeople().then(redraw).catch(() => {}); });
   if (!isSuper) return;
   const q = root.querySelector('#pq');
-  if (q) q.oninput = () => { P.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = superList(P.d); root.querySelector('[data-plist]').replaceWith(tmp.querySelector('[data-plist]')); };
+  if (q) q.oninput = () => { P.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = superList(P.d); root.querySelector('[data-plist]').replaceWith(tmp.querySelector('[data-plist]'));
+    wirePeople(root, isSuper, redraw); wireMenus(root, redraw); };   // the new rows need their Edit / ⋯ taps again (Ankit 08:53: Edit did nothing after a search)
   const ar = root.querySelector('[data-parch]'); if (ar) ar.onclick = () => { P.arch = !P.arch; redraw(); };
-  const ad = root.querySelector('[data-padd]'); if (ad) ad.onclick = () => { P.edit = '+'; redraw(); scrollTo(0, 0); };
-  root.querySelectorAll('[data-pedit]').forEach((b) => b.onclick = () => { P.edit = b.dataset.pedit; redraw(); scrollTo(0, 0); });
+  const ad = root.querySelector('[data-padd]'); if (ad) ad.onclick = () => { P.edit = '+'; P.opened = Date.now(); redraw(); scrollTo(0, 0); };
+  root.querySelectorAll('[data-pedit]').forEach((b) => b.onclick = () => { P.edit = b.dataset.pedit; P.opened = Date.now(); redraw(); scrollTo(0, 0); });
   const bk = root.querySelector('[data-pback]'); if (bk) bk.onclick = () => { P.edit = null; redraw(); };
   root.querySelectorAll('[data-set] .chip').forEach((b) => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });
   const sv = root.querySelector('[data-psave]');
@@ -161,16 +167,16 @@ export function wirePeople(root, isSuper, redraw) {
     try {
       const form = readForm(root, P.edit === '+'), gone = Object.entries(form.apps).filter(([a, l]) => l === 'None').map(([a]) => a);
       if (gone.length && !(await sure(`${L('remove')}: ${gone.join(', ')}?`))) return;   // removing access always asks once, naming the apps
-      const r = await save('ruh_ml_person_save', { p: form }, sv);
+      const r = await within(save('ruh_ml_person_save', { p: form }, sv));
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
       toast(r.real ? w('saved') : L('saved')); P.edit = null; await loadPeople(); redraw();
-    } catch (e) { toast(String(e.message || e), true); }
+    } catch (e) { P.opened = Date.now(); if (sv.isConnected) { sv.disabled = false; sv.removeAttribute('aria-busy'); sv.textContent = L('save'); } toast(String(e.message || e), true); }   // never a silent Save: the reason shows, the next tap is a fresh try
   };
   root.querySelectorAll('[data-pact]').forEach((b) => b.onclick = async () => {
     const act = b.dataset.pact, ask = { reset: 'sureReset', own: 'sureOwn', off: 'sureOff', archive: 'sureArch' }[act];
     if (ask && !(await sure(L(ask)))) return;
     try {
-      const r = await save('ruh_ml_person_act', { p_u: b.dataset.u, p_act: act });
+      const r = await within(save('ruh_ml_person_act', { p_u: b.dataset.u, p_act: act }));
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
       toast(r.real ? w('saved') : L('saved')); await loadPeople(); redraw();
     } catch (e) { toast(String(e.message || e), true); }

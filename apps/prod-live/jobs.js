@@ -96,7 +96,7 @@ export function jobCardHtml(b) {
 
 /** print / PDF of one job card (shared paper: Ruh logo on top) */
 export function printJob(b) {
-  printPaper(`${L('job')} ${b.job.no}`, `<p>${L('design')} <b>${esc(b.job.design)}</b> · ${L('date')} ${esc(fmtDay(b.job.date))} · ${esc((L('st'))[b.res.status] || b.res.status)}</p>` + jobCardHtml(b).replace(/<button[^>]*data-jp[^>]*>.*?<\/button>/, ''));
+  printPaper(`${L('job')} ${b.job.no}`, `<p>${L('design')} <b>${esc(b.job.design)}</b> · ${L('date')} ${esc(fmtDay(b.job.date))} · ${esc((L('st'))[b.res.status] || b.res.status)}</p>` + jobCardHtml(b).replace(/<button[^>]*data-jp[^>]*>.*?<\/button>/, ''), `Ruh ${String(b.job.no).replace(/\//g, '-')} job card`);
 }
 
 /** Today's slips (rulebook: Manager+, evening check): every ISS / RCV of the day, one card per slip number, never a rate.

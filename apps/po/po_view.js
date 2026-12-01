@@ -122,3 +122,40 @@ export async function emailPo(d, po, { to, cc, msg }) {
   location.href = 'mailto:' + encodeURIComponent(to || '') + '?' + q;
   return 'mail';
 }
+
+// ── Share on WhatsApp (Ankit 1 Dec 08:48): PDF or Image → phone share sheet (pick WhatsApp + vendor yourself).
+// Nothing is sent by itself. PC / no file share: the file is saved and WhatsApp opens with a short text.
+const SW = { en: ['Share on WhatsApp', 'PDF', 'Image', 'Cancel', 'File ready – tap to share', 'Share'],
+  hi: ['WhatsApp पर भेजें', 'PDF', 'फोटो', 'रहने दें', 'फ़ाइल तैयार – भेजने के लिए दबाएँ', 'भेजें'],
+  bn: ['WhatsApp-এ পাঠান', 'PDF', 'ছবি', 'বাদ দিন', 'ফাইল তৈরি – পাঠাতে চাপুন', 'পাঠান'] };
+export const swWords = (lg) => SW[lg] || SW.en;
+function sheet(html, pickFn) {
+  return new Promise((res) => {
+    const el = document.createElement('div'); el.className = 'rh-sheet'; el.innerHTML = `<div class="card" style="display:grid;gap:10px">${html}</div>`;
+    document.body.appendChild(el);
+    el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; el.remove(); res(pickFn(b)); };
+  });
+}
+/** asks PDF or Image; returns 'pdf' | 'img' | null */
+export const askKind = (lg) => { const w = swWords(lg);
+  return sheet(`<b>${w[0]}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="big btn-main" data-k="pdf">${w[1]}</button><button class="big btn-main" data-k="img">${w[2]}</button></div><button class="big" data-k="">${w[3]}</button>`,
+    (b) => (b && b.dataset.k) || null); };
+export const waName = (po, ext) => 'Ruh PO ' + String(po).replace(/[\\/:*?"<>|]+/g, '-') + '.' + ext;
+export const waText = (po) => `Ruh PO ${po} - please find attached`;
+/** make the file, then the share sheet; returns 'shared' | 'cancelled' | 'saved' */
+export async function shareWhatsApp(d, po, kind, lg) {
+  const f = kind === 'pdf' ? await poPdf(d, po) : await poImage(d, po), name = waName(po, kind === 'pdf' ? 'pdf' : 'png');
+  const file = new File([f.blob], name, { type: f.blob.type }), text = waText(po), data = { files: [file], title: 'Ruh PO ' + po, text };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share(data); return 'shared'; } catch (e) {
+      if (e && e.name === 'AbortError') return 'cancelled';
+      if (e && e.name === 'NotAllowedError') {        // the file took long to make: one more tap opens the share sheet
+        const w = swWords(lg), go = await sheet(`<b>${w[4]}</b><button class="big btn-main" data-go="1">${w[5]}</button><button class="big">${w[3]}</button>`, (b) => !!(b && b.dataset.go));
+        if (go) { try { await navigator.share(data); return 'shared'; } catch (e2) { if (e2 && e2.name === 'AbortError') return 'cancelled'; } } else return 'cancelled';
+      }
+    }
+  }
+  saveBlob(f.blob, name);
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  return 'saved';
+}

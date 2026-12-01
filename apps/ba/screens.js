@@ -95,6 +95,9 @@ const HGO = { growth: 'sal', ret: 'sal', paid: 'money', stockdays: 'des', ontime
 const gTone = (g) => (g === 'A+' || g === 'A' ? 'green' : g === 'B' ? 'amber' : g === 'C' ? 'red' : '');
 const z = (v) => (Number(v) ? fmtNum(v) : '–');
 const ym = (m) => `${fmtMonth(m)} '${String(m).slice(2, 4)}`;
+// sizes on screen as the Ruh size chart (M–5XL = 38–50; T4 08:47); Free and others stay as they are
+const RSZ = { M: '38', L: '40', XL: '42', XXL: '44', '2XL': '44', '3XL': '46', XXXL: '46', '4XL': '48', '5XL': '50' };
+const sz = (v) => RSZ[String(v || '').toUpperCase()] || String(v ?? '');
 const isPhone = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 899px)').matches;
 
 // ---------- look (L9, 1 Dec 2026): Ruh Look Spec — cream page, white 12 px cards, maroon only for the one main action and the charts,
@@ -301,7 +304,7 @@ export function openBA(root, goHome, me) {
     if (sub === 'c') return top + tbl([[L('ch')], [L('amt'), 1], [L('qty'), 1], [L('ret'), 1], [L('retPct'), 1], [L('parties'), 1]],
       (s.channels || []).map((x) => [esc(x.ch), M(x.amt), z(x.qty), z(x.rqty), `${fmtNum(pct(x.ramt, x.amt))}%`, z(x.parties)]), L('byCh'), 'truck');
     if (sub === 's') return top + tbl([[L('size')], [L('qty'), 1], [L('d90'), 1], [L('ret'), 1], [L('retPct'), 1], [L('amt'), 1]],
-      (s.sizes || []).map((x) => [esc(x.sz), z(x.qty), z(x.q90), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.amt)]), L('bySize'), 'chart');
+      (s.sizes || []).map((x) => [esc(sz(x.sz)), z(x.qty), z(x.q90), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.amt)]), L('bySize'), 'chart');
     if (sub === 'o') return top + tbl([[L('colour')], [L('qty'), 1], [L('d90'), 1], [L('ret'), 1], [L('retPct'), 1], [L('amt'), 1]],
       (s.colours || []).map((x) => [esc(x.co), z(x.qty), z(x.q90), z(x.rqty), `${fmtNum(pct(x.rqty, x.qty))}%`, M(x.amt)]), L('byCol'), 'box');
     return top + tbl([[L('design')], [L('qty'), 1], [L('ret'), 1], [L('retPct'), 1], [L('amt'), 1]],
@@ -327,7 +330,8 @@ export function openBA(root, goHome, me) {
       <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 120).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>${x.in_job ? statusChip(L('inJob')) : ''}`),
       status: (x.amt ? amt(M(x.amt)) : '') + (x.neg ? statusChip(L('checkStock'), 'amber') : x.act === 'make' ? statusChip(L('make'), 'green') : x.act === 'clear' ? statusChip(L('clear'), 'red') : ''),
       sub: dots(`${esc(L('sold'))} <b>${fmtNum(x.qty)}</b>`, `${esc(L('stock'))} <b>${fmtNum(Math.max(0, x.stock || 0))}</b>`, x.cover != null && x.qty ? esc(L('cover').replace('%n', fmtNum(x.cover))) : '', x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}` : ''),
-      extra: x.sizes ? `<div class="lc-2">${esc(Object.entries(x.sizes).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · '))}${x.colours ? ' | ' + esc(Object.entries(x.colours).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · ')) : ''}</div>` : '' })).join(''))}</div>`;
+      extra: x.sizes ? `<div class="lc-2">${esc(Object.entries(x.sizes).sort((a, b) => b[1] - a[1]).slice(0, 7)
+        .map(([s, q]) => `${sz(s)} ${fmtNum(q)}`).join(' · '))}${x.colours ? ' | ' + esc(Object.entries(x.colours).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, q]) => `${s} ${fmtNum(q)}`).join(' · ')) : ''}</div>` : '' })).join(''))}</div>`;
   };
 
   // ---------- Grades: suggestions, Super Admin approves (TEST saves) ----------
@@ -416,7 +420,7 @@ export function openBA(root, goHome, me) {
     if (sub === 'm') return top + tbl([[L('month')], [L('ch')], [L('orders'), 1], [L('ret'), 1], [L('rto'), 1], [L('can'), 1], [L('amt'), 1]],
       (k.months || []).slice().reverse().map((x) => [`${esc(ym(x.m))}${part(x.m) ? `<small>${esc(part(x.m).slice(3))}</small>` : ''}`, esc(x.ch), z(x.n), z(x.ret), z(x.rto), z(x.can), x.amt ? M(x.amt) : '–']), L('byMonth'), 'clock');
     if (sub === 's') { const sz = k.sizes || [], mx = Math.max(1, ...sz.map((x) => x.n));
-      return top + (sz.length ? box('chart', L('bySize'), `<div class="ba-bars">${sz.map((x) => hbar(`<b>${esc(x.sz)}</b> <small>· ${esc(L('ret'))} ${fmtNum(x.ret)} · ${esc(L('rto'))} ${fmtNum(x.rto)} · ${fmtNum(pct(x.ret + x.rto, x.n))}%</small>`,
+      return top + (sz.length ? box('chart', L('bySize'), `<div class="ba-bars">${sz.map((x) => hbar(`<b>${esc(sz(x.sz))}</b> <small>· ${esc(L('ret'))} ${fmtNum(x.ret)} · ${esc(L('rto'))} ${fmtNum(x.rto)} · ${fmtNum(pct(x.ret + x.rto, x.n))}%</small>`,
         `${fmtNum(x.n)} <small>${esc(L('orders'))}</small>`, x.n, mx)).join('')}</div>`) : emptyCard()); }
     if (sub === 'd') return top + tbl([[L('design')], [L('orders'), 1], [L('ret'), 1], [L('rto'), 1], [L('amt'), 1]],
       (k.designs || []).map((x) => [`<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)}</span></span>`, z(x.n), z(x.ret), z(x.rto), x.amt ? M(x.amt) : '–']), L('des'), 'box');
@@ -460,7 +464,7 @@ export function openBA(root, goHome, me) {
     const tidy = (t) => String(t || '').replace(/party\(ies\)/g, L('partiesW')).replace(/agent\(s\)/g, L('ag'));
     return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`${ibox('file')}<b>${esc(/seller_returns/i.test(u.file || '') ? L('retReport') : u.report || '')}</b>`),
       status: u.status ? statusChip(u.status, /fail|error|not/i.test(u.status) ? 'red' : 'green') : '',
-      sub: dots(esc(u.file || ''), u.at ? esc(fmtDate(String(u.at).slice(0, 10))) : '', u.rows != null ? `${fmtNum(u.rows)} ${esc(L('rows'))}` : '',
+      sub: dots(u.at ? esc(fmtDate(u.at)) : '', u.rows != null ? `${fmtNum(u.rows)} ${esc(L('rows'))}` : '',
         u.note && tidy(u.note) !== u.status && !String(u.status || '').includes(u.note) ? esc(tidy(u.note)) : '') })).join(''))}</div>`; };
 
   const VIEW = { home: homeHtml, sal: salHtml, cust: custHtml, des: desHtml, gr: grHtml, buy: buyHtml, ag: agHtml, mkt: mktHtml, money: moneyHtml, up: upHtml };
