@@ -14,7 +14,7 @@ import { fmtMoney, fmtDate, fmtNum, fmtName, fmtTime } from '../../shared/format
 import { navHtml, icon } from '../../shared/dash.js';
 const W = {
   en: { sfL: 'List', soL: 'Sort', sf_active: 'In stock', sf_pinned: 'Pinned', sf_archived: 'Archived (stock below 1)', sf_coming: 'Coming / in production', sf_all: 'All designs', sf_noprice: 'Price not set', sf_photo: 'With photo', sf_nophoto: 'No photo',
-    so_best: 'Ready first', searchS: 'Design no. or name', so_updated: 'Recently updated', so_added: 'Recently added', so_dno: 'Design no.', so_plow: 'Price: low to high', so_phigh: 'Price: high to low', so_stock: 'Most stock', so_change: 'Biggest price change',
+    so_best: 'Ready first', searchS: 'Design no.', so_updated: 'Recently updated', so_added: 'Recently added', so_dno: 'Design no.', so_plow: 'Price: low to high', so_phigh: 'Price: high to low', so_stock: 'Most stock', so_change: 'Biggest price change',
     dlClean: 'Download without label', noClean: 'No copy without label — the labelled photo is downloaded.', origP: 'Original price', updP: 'Updated price', curP: 'Current price', addedW: 'Added', lastCh: 'Last change', stIn: 'Designs in stock', stArch: 'Archived', stPcs: 'Pcs in stock', stAsOn: 'Stock as on', newB: 'New', pin: 'Pin', unpin: 'Unpin', vList: 'List view', vGrid: 'Photo view',
     title: 'Price List', list: 'Price list', stock: 'Stock', upload: 'Upload', wait: 'Waiting', search: 'Design no., name, category', all: 'All',
     back: 'Back', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', none: 'Nothing here.',
@@ -37,7 +37,7 @@ const W = {
     how_edit: 'Empty boxes are saved at once. Changing a filled box goes to the Super Admin for approval.',
     how_up: 'Pick the Stock Valuation Excel from Expand. Only RUH SKUs and the closing qty are read. Check the counts, then Save.' },
   hi: { sfL: 'लिस्ट', soL: 'क्रम', sf_active: 'स्टॉक में', sf_pinned: 'पिन किए', sf_archived: 'पुराने (स्टॉक 1 से कम)', sf_coming: 'आने वाले / बन रहे', sf_all: 'सभी डिज़ाइन', sf_noprice: 'दाम नहीं', sf_photo: 'फ़ोटो वाले', sf_nophoto: 'फ़ोटो नहीं',
-    so_best: 'तैयार पहले', searchS: 'डिज़ाइन नंबर या नाम', so_updated: 'हाल में बदले', so_added: 'हाल में जुड़े', so_dno: 'डिज़ाइन नंबर', so_plow: 'दाम: कम से ज़्यादा', so_phigh: 'दाम: ज़्यादा से कम', so_stock: 'सबसे ज़्यादा स्टॉक', so_change: 'सबसे ज़्यादा दाम बदला',
+    so_best: 'तैयार पहले', searchS: 'डिज़ाइन नंबर', so_updated: 'हाल में बदले', so_added: 'हाल में जुड़े', so_dno: 'डिज़ाइन नंबर', so_plow: 'दाम: कम से ज़्यादा', so_phigh: 'दाम: ज़्यादा से कम', so_stock: 'सबसे ज़्यादा स्टॉक', so_change: 'सबसे ज़्यादा दाम बदला',
     dlClean: 'बिना लेबल डाउनलोड', noClean: 'बिना लेबल की कॉपी नहीं — लेबल वाली फ़ोटो डाउनलोड हुई।', origP: 'पहला दाम', updP: 'नया दाम', curP: 'अभी का दाम', addedW: 'जोड़ा', lastCh: 'आख़िरी बदलाव', stIn: 'स्टॉक वाले डिज़ाइन', stArch: 'पुराने', stPcs: 'स्टॉक पीस', stAsOn: 'स्टॉक की तारीख', newB: 'नया', pin: 'पिन करें', unpin: 'पिन हटाएँ', vList: 'लिस्ट', vGrid: 'फ़ोटो',
     title: 'प्राइस लिस्ट', list: 'प्राइस लिस्ट', stock: 'स्टॉक', upload: 'अपलोड', wait: 'रुके हुए', search: 'डिज़ाइन नंबर, नाम, कैटेगरी', all: 'सब',
     back: 'वापस', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
@@ -60,7 +60,7 @@ const W = {
     how_edit: 'खाली डिब्बे तुरंत सेव होते हैं। भरा हुआ बदलने पर सुपर एडमिन की मंज़ूरी चाहिए।',
     how_up: 'Expand की स्टॉक वैल्यूएशन Excel चुनें। सिर्फ़ RUH SKU और क्लोज़िंग पढ़ी जाती है। गिनती देखें, फिर सेव।' },
   bn: { sfL: 'তালিকা', soL: 'ক্রম', sf_active: 'স্টকে আছে', sf_pinned: 'পিন করা', sf_archived: 'পুরনো (স্টক ১-এর কম)', sf_coming: 'আসছে / তৈরি হচ্ছে', sf_all: 'সব ডিজাইন', sf_noprice: 'দাম নেই', sf_photo: 'ছবি আছে', sf_nophoto: 'ছবি নেই',
-    so_best: 'তৈরি আগে', searchS: 'ডিজাইন নম্বর বা নাম', so_updated: 'সম্প্রতি বদলানো', so_added: 'সম্প্রতি যোগ', so_dno: 'ডিজাইন নম্বর', so_plow: 'দাম: কম থেকে বেশি', so_phigh: 'দাম: বেশি থেকে কম', so_stock: 'সবচেয়ে বেশি স্টক', so_change: 'সবচেয়ে বেশি দাম বদল',
+    so_best: 'তৈরি আগে', searchS: 'ডিজাইন নম্বর', so_updated: 'সম্প্রতি বদলানো', so_added: 'সম্প্রতি যোগ', so_dno: 'ডিজাইন নম্বর', so_plow: 'দাম: কম থেকে বেশি', so_phigh: 'দাম: বেশি থেকে কম', so_stock: 'সবচেয়ে বেশি স্টক', so_change: 'সবচেয়ে বেশি দাম বদল',
     dlClean: 'লেবেল ছাড়া ডাউনলোড', noClean: 'লেবেল ছাড়া কপি নেই — লেবেল সহ ছবি ডাউনলোড হলো।', origP: 'প্রথম দাম', updP: 'নতুন দাম', curP: 'এখনকার দাম', addedW: 'যোগ', lastCh: 'শেষ বদল', stIn: 'স্টকে থাকা ডিজাইন', stArch: 'পুরনো', stPcs: 'স্টক পিস', stAsOn: 'স্টকের তারিখ', newB: 'নতুন', pin: 'পিন করুন', unpin: 'পিন সরান', vList: 'তালিকা', vGrid: 'ছবি',
     title: 'প্রাইস লিস্ট', list: 'প্রাইস লিস্ট', stock: 'স্টক', upload: 'আপলোড', wait: 'অপেক্ষায়', search: 'ডিজাইন নম্বর, নাম, ক্যাটাগরি', all: 'সব',
     back: 'ফিরে যান', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
@@ -384,8 +384,9 @@ function listView() {
 function statTiles(d) {
   const live = (d.cards || []).filter((c) => !c.arch), st = (c) => cardState(d, c, state.pipe), up = d.upload;
   const tile = (k, v, sf) => sf ? `<button data-sfset="${sf}" style="border:0;background:none;padding:2px 0;min-height:0;font:inherit;color:inherit;text-decoration:underline dotted"><b>${esc(String(v))}</b> ${esc(k)}</button>` : `<span><b>${esc(String(v))}</b> ${esc(k)}</span>`;
-  const sa = can().super, t = [d.stock && tile(L('stIn'), fmtNum(live.filter((c) => st(c).q > 0).length), 'active'), sa && d.stock && tile(L('stArch'), fmtNum(live.filter((c) => st(c).isArch).length), 'archived'),
-    sa && d.prices ? tile(L('sf_noprice'), fmtNum(live.filter((c) => c.cur == null).length), 'noprice') : d.stock && tile(L('stPcs'), fmtNum(live.reduce((a, c) => a + st(c).q, 0))),
+  const n = (sf) => fmtNum(listCards(d, { sf, pins: state.pins, pipe: state.pipe }).length);   // same counts as the List
+  const sa = can().super, t = [d.stock && tile(L('sf_active'), n('active'), 'active'), sa && d.stock && tile(L('stArch'), n('archived'), 'archived'),
+    sa && d.prices ? tile(L('sf_noprice'), n('noprice'), 'noprice') : d.stock && tile(L('stPcs'), fmtNum(live.reduce((a, c) => a + st(c).q, 0))),
     can().add ? tile(L('wait'), fmtNum(d.waiting || 0)) : d.stock && up && `<span>${esc(L('stAsOn'))} <b>${esc(up.asOn ? fmtDate(up.asOn) : up.at ? fmtDate(String(up.at).slice(0, 10)) : '–')}</b></span>`].filter(Boolean);
   const hb = can().super && state.health > 0 ? `<button class="card" data-health style="text-align:left;padding:8px 10px;color:#8A4B0F">⚠ ${L('chkN')}: ${fmtNum(state.health)} ›</button>` : '';
   return t.length || hb ? `<h1 style="font-size:20px;font-weight:600;margin:0">${esc(L('list'))}</h1>${hb}<div class="label" style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center">${t.join('<span aria-hidden="true">·</span>')}</div>` : '';

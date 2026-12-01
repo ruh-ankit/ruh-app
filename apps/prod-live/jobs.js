@@ -51,9 +51,9 @@ export function jobsHtml(list, f, photo) {
   const q = (f.q || '').trim().toLowerCase();
   const base = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q));
   const count = (k) => base.filter((j) => k === 'run' ? RUN.includes(j.status) : k === 'done' ? j.status === 'Completed' : k === 'shut' ? SHUT.includes(j.status) : k === 'prob' ? Object.keys(j.fl).length : true).length;
-  const fk = f.filter || 'run';
+  const fk = q ? 'all' : f.filter || 'run';   // T1 13:40: while searching, "All" is picked so its count = the cards shown
   // T1 13:05: a search looks through every job card (a finished or closed lot was hidden behind "Running" → "No job cards")
-  const rows = q ? base.slice() : base.filter((j) => fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
+  const rows = base.filter((j) => fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
   const so = f.sort || 'new';
   rows.sort((a, c) => so === 'old' ? String(a.date).localeCompare(String(c.date)) || String(a.no).localeCompare(String(c.no))
     : so === 'pend' ? c.pend - a.pend : so === 'late' ? c.late - a.late

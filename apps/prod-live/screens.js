@@ -32,13 +32,13 @@ const phOf = (d, c) => { const k = String(d || '').toUpperCase(); return PH[k + 
 const phImg = (d, c, w = 40) => { const u = phOf(d, c); return u ? `<img class="pz" loading="lazy" src="${esc(u)}" alt="" onerror="this.remove()" style="width:${w}px;height:${Math.round(w * 4 / 3)}px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">` : ''; };
 
 const W = {
-  en: { home: 'Home', stageW: 'Stage', stmt: 'Statement', stmtT: 'Karigar statement', qcChk: 'QC check', today: "Today's slips", lvp: 'Lot vs PO', more: 'More', fab: 'Fabric', day: 'My day', act: 'Activity', kGive: 'Give', kBack: 'Receive', jobs: 'Jobs', made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Approvals & quality', kg: { due: 'Due', complete: 'All given ✓', lot1: 'lot with him', lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotOpen1: 'open lot', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
+  en: { home: 'Home', stageW: 'Stage', stmt: 'Statement', stmtT: 'Karigar statement', qcChk: 'QC check', today: "Today's slips", lvp: 'Lot vs PO', more: 'More', fab: 'Fabric', day: 'My day', act: 'Activity', kGive: 'Give', kBack: 'Receive', jobs: 'Jobs', made: 'Made each month (pcs)', reqs: 'Requests', quality: 'Approvals & quality', atW: 'At', waitFab: 'Waiting for fabric', kg: { due: 'Due', complete: 'All given ✓', lot1: 'lot with him', lots: 'lots with him', pcs: 'pcs', fab: 'fabric with him', avg: 'avg days', on: 'on time', rej: 'rejected', rank: 'rank', of: 'of', done: 'done', stage: 'Stage', from: 'since' }, slip: 'Give / Receive', designs: 'Designs', lotOpen1: 'open lot', lotsOpen: 'open lots', lotPcs: 'lot', withK: 'with karigars', status: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },  title: 'Production', due: 'Due list', karigars: 'Karigars', inHand: 'in hand', late: 'late', days: 'days', given: 'Given', back: 'Received',
     since: 'Given on', dueBack: 'Receive by', search: 'Search name or design', none: 'Nothing pending.', all: 'All', lateOnly: 'Late only',
     job: 'Job', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Production. Ask Ankit.', home: 'Home', dups: 'Duplicates', lines: 'lots', line1: 'lot', filter: 'Filter', close: 'Close', kWork: 'Karigars', lateLots: 'Late', inHandT: 'In hand', moreT: 'More screens' },
-  hi: { home: 'होम', stageW: 'स्टेज', stmt: 'विवरण', stmtT: 'कारीगर विवरण', qcChk: 'QC जाँच', today: 'आज की स्लिप', lvp: 'लॉट बनाम PO', more: 'और', fab: 'कपड़ा', day: 'मेरा दिन', act: 'गतिविधि', kGive: 'देना', kBack: 'प्राप्त करें', jobs: 'जॉब', made: 'हर महीने बने (पीस)', reqs: 'अनुरोध', quality: 'मंज़ूरी और क्वालिटी', kg: { due: 'बाकी', complete: 'सब दिया ✓', lots: 'लॉट उसके पास', pcs: 'पीस', fab: 'उसके पास कपड़ा', avg: 'औसत दिन', on: 'समय पर', rej: 'रिजेक्ट', rank: 'रैंक', of: 'में से', done: 'पूरे', stage: 'स्टेज', from: 'से' }, slip: 'देना / प्राप्त करें', designs: 'डिज़ाइन', lotOpen1: 'खुला लॉट', lotsOpen: 'खुले लॉट', lotPcs: 'लॉट', withK: 'कारीगरों के पास', status: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },  title: 'प्रोडक्शन', due: 'बाकी सूची', karigars: 'कारीगर', inHand: 'हाथ में', late: 'देर', days: 'दिन', given: 'दिया', back: 'प्राप्त हुआ',
+  hi: { home: 'होम', stageW: 'स्टेज', stmt: 'विवरण', stmtT: 'कारीगर विवरण', qcChk: 'QC जाँच', today: 'आज की स्लिप', lvp: 'लॉट बनाम PO', more: 'और', fab: 'कपड़ा', day: 'मेरा दिन', act: 'गतिविधि', kGive: 'देना', kBack: 'प्राप्त करें', jobs: 'जॉब', made: 'हर महीने बने (पीस)', reqs: 'अनुरोध', quality: 'मंज़ूरी और क्वालिटी', atW: '', waitFab: 'कपड़े का इंतज़ार', kg: { due: 'बाकी', complete: 'सब दिया ✓', lots: 'लॉट उसके पास', pcs: 'पीस', fab: 'उसके पास कपड़ा', avg: 'औसत दिन', on: 'समय पर', rej: 'रिजेक्ट', rank: 'रैंक', of: 'में से', done: 'पूरे', stage: 'स्टेज', from: 'से' }, slip: 'देना / प्राप्त करें', designs: 'डिज़ाइन', lotOpen1: 'खुला लॉट', lotsOpen: 'खुले लॉट', lotPcs: 'लॉट', withK: 'कारीगरों के पास', status: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },  title: 'प्रोडक्शन', due: 'बाकी सूची', karigars: 'कारीगर', inHand: 'हाथ में', late: 'देर', days: 'दिन', given: 'दिया', back: 'प्राप्त हुआ',
     since: 'दिया', dueBack: 'प्राप्ति की तारीख', search: 'नाम या डिज़ाइन खोजें', none: 'कुछ बाकी नहीं।', all: 'सब', lateOnly: 'सिर्फ़ देर वाले',
     job: 'जॉब', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्रोडक्शन नहीं है। अंकित से पूछें।', home: 'होम', dups: 'दोहरी एंट्री', lines: 'लॉट', line1: 'लॉट', filter: 'फ़िल्टर', close: 'बंद करें', kWork: 'कारीगर', lateLots: 'देर', inHandT: 'हाथ में', moreT: 'और स्क्रीन' },
-  bn: { home: 'হোম', stageW: 'স্টেজ', stmt: 'বিবরণ', stmtT: 'কারিগর বিবরণ', qcChk: 'QC যাচাই', today: 'আজকের স্লিপ', lvp: 'লট বনাম PO', more: 'আরও', fab: 'কাপড়', day: 'আমার দিন', act: 'কার্যকলাপ', kGive: 'দেওয়া', kBack: 'গ্রহণ', jobs: 'জব', made: 'প্রতি মাসে তৈরি (পিস)', reqs: 'অনুরোধ', quality: 'অনুমোদন ও কোয়ালিটি', kg: { due: 'বাকি', complete: 'সব দেওয়া ✓', lots: 'লট তার কাছে', pcs: 'পিস', fab: 'তার কাছে কাপড়', avg: 'গড় দিন', on: 'সময়ে', rej: 'বাতিল', rank: 'র‍্যাংক', of: 'এর মধ্যে', done: 'শেষ', stage: 'স্টেজ', from: 'থেকে' }, slip: 'দেওয়া / গ্রহণ', designs: 'ডিজাইন', lotOpen1: 'খোলা লট', lotsOpen: 'খোলা লট', lotPcs: 'লট', withK: 'কারিগরদের কাছে', status: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },  title: 'প্রোডাকশন', due: 'বাকি তালিকা', karigars: 'কারিগর', inHand: 'হাতে', late: 'দেরি', days: 'দিন', given: 'দেওয়া', back: 'গ্রহণ হয়েছে',
+  bn: { home: 'হোম', stageW: 'স্টেজ', stmt: 'বিবরণ', stmtT: 'কারিগর বিবরণ', qcChk: 'QC যাচাই', today: 'আজকের স্লিপ', lvp: 'লট বনাম PO', more: 'আরও', fab: 'কাপড়', day: 'আমার দিন', act: 'কার্যকলাপ', kGive: 'দেওয়া', kBack: 'গ্রহণ', jobs: 'জব', made: 'প্রতি মাসে তৈরি (পিস)', reqs: 'অনুরোধ', quality: 'অনুমোদন ও কোয়ালিটি', atW: '', waitFab: 'কাপড়ের অপেক্ষা', kg: { due: 'বাকি', complete: 'সব দেওয়া ✓', lots: 'লট তার কাছে', pcs: 'পিস', fab: 'তার কাছে কাপড়', avg: 'গড় দিন', on: 'সময়ে', rej: 'বাতিল', rank: 'র‍্যাংক', of: 'এর মধ্যে', done: 'শেষ', stage: 'স্টেজ', from: 'থেকে' }, slip: 'দেওয়া / গ্রহণ', designs: 'ডিজাইন', lotOpen1: 'খোলা লট', lotsOpen: 'খোলা লট', lotPcs: 'লট', withK: 'কারিগরদের কাছে', status: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },  title: 'প্রোডাকশন', due: 'বাকি তালিকা', karigars: 'কারিগর', inHand: 'হাতে', late: 'দেরি', days: 'দিন', given: 'দেওয়া', back: 'গ্রহণ হয়েছে',
     since: 'দেওয়া হয়েছে', dueBack: 'গ্রহণের তারিখ', search: 'নাম বা ডিজাইন খুঁজুন', none: 'কিছু বাকি নেই।', all: 'সব', lateOnly: 'শুধু দেরি',
     job: 'জব', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রোডাকশন নেই। অঙ্কিতকে জিজ্ঞেস করুন।', home: 'হোম', dups: 'দুবার এন্ট্রি', lines: 'লট', line1: 'লট', filter: 'ফিল্টার', close: 'বন্ধ', kWork: 'কারিগর', lateLots: 'দেরি', inHandT: 'হাতে', moreT: 'আরও স্ক্রিন' },
 };
@@ -90,13 +90,14 @@ function designCards(q) {
   bundles().forEach((b) => {
     // closed lots (force closed / cancelled) show greyed at the end so they can be reopened; a design with only closed lots shows when searched
     const shut = ['Force Closed', 'Cancelled'].includes(b.res.status);
-    const g = (by[b.job.design] = by[b.job.design] || { design: b.job.design, lots: [], late: 0, hand: {}, open: 0 });
+    const g = (by[b.job.design] = by[b.job.design] || { design: b.job.design, lots: [], late: 0, hand: {}, open: 0, at: new Set(), wait: 0 });
     const pcs = b.cols.reduce((a, c) => a + (c.lot || 0), 0);
     g.lots.push({ no: b.job.no, date: b.job.date, status: b.res.status, late: shut ? 0 : b.res.late || 0, pcs, shut, cols: b.cols.map((c) => `${c.name} ${c.lot || 0}`).join(', ') });
     if (!shut) g.open++;
     if (b.res.late && !shut) g.late++;
+    if (!shut && b.res.status !== 'Completed' && !(b.moves || []).some((m) => m.type === 'I' && Number(m.qty) > 0)) g.wait++;
   });
-  due.forEach((r) => { const g = by[r.design]; if (g) g.hand[r.uom] = (g.hand[r.uom] || 0) + r.pending; });
+  due.forEach((r) => { const g = by[r.design]; if (g) { g.hand[r.uom] = (g.hand[r.uom] || 0) + r.pending; g.at.add(r.stage); } });
   Object.values(by).forEach((g) => g.lots.sort((a, c) => a.shut - c.shut));
   return Object.values(by).filter((g) => (q ? String(g.design).toLowerCase().includes(q) : g.open > 0))
     .sort((a, b) => b.late - a.late || String(a.design).localeCompare(String(b.design), undefined, { numeric: true }));
@@ -132,8 +133,8 @@ function draw() {
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
       ${searchable ? `<div class="pr-find"><span class="pr-s">${icon('search', 18)}<input id="pq" type="search" placeholder="${L('search')}" value="${esc(state.q)}"></span>
-        ${filterable ? `<button class="pr-fb${state.late || state.fo ? ' on' : ''}" data-fo="1">${icon('list', 18)}<span>${L('filter')}</span>${state.late ? '<i></i>' : ''}</button>` : ''}</div>` : ''}
-      ${filterable && (state.fo || state.late) ? `<div class="chips pr-fr"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
+        ${filterable ? `<button class="pr-fb${state.late || state.fo || (tab === 'des' && state.df) ? ' on' : ''}" data-fo="1">${icon('list', 18)}<span>${L('filter')}</span>${state.late || (tab === 'des' && state.df) ? '<i></i>' : ''}</button>` : ''}</div>` : ''}
+      ${filterable && tab !== 'des' && (state.fo || state.late) ? `<div class="chips pr-fr"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>` : ''}
       <section class="pr-body pr-${tab}">${body}</section>
     </main>
@@ -160,6 +161,7 @@ function draw() {
   root.querySelectorAll('.kz').forEach((b) => b.onclick = () => { state.open = state.open === 'K|' + b.dataset.k ? '' : 'K|' + b.dataset.k; draw(); });
   root.querySelectorAll('img.pz').forEach((i) => i.onclick = (e) => { e.stopPropagation(); lightbox(i.src.replace(/=w\d+$/, '=w1200')); });
   root.querySelectorAll('.dz').forEach((b) => b.onclick = () => { state.open = state.open === 'D|' + b.dataset.d ? '' : 'D|' + b.dataset.d; draw(); });
+  root.querySelectorAll('[data-df]').forEach((b) => b.onclick = () => { state.df = b.dataset.df; state.open = ''; draw(); });
   root.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { state.late = b.dataset.l === '1'; draw(); });
   root.querySelectorAll('.kr').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
   if (state.tab === 'qc') bindQuality(root, draw, () => load());
@@ -243,12 +245,20 @@ function outputHtml() {
   return `<div class="card" id="pout"><small class="label">${L('made')}</small><div style="display:flex;gap:6px;align-items:flex-end;margin-top:6px">${m.map((k) => `
     <div style="flex:1;text-align:center"><b>${fmtNum(Math.round(outMemo.res[k]))}</b><div style="height:${Math.max(4, Math.round(36 * outMemo.res[k] / max))}px;background:var(--gold,#B08D57);border-radius:4px 4px 0 0;margin:3px 4px 0"></div><small>${esc(name(k))}</small></div>`).join('')}</div></div>`;
 }
+/** T1 P24 (Google Designs): filter chips with counts — All · Late · At <stage> · Waiting for fabric (open lot, nothing given yet) */
+const dfOk = (g, f) => !f || (f === 'late' ? g.late > 0 : f === 'wait' ? g.wait > 0 : f.startsWith('st:') ? g.at.has(f.slice(3)) : true);
+function desChips(all) {
+  if (!state.fo && !state.df) return '';   // look spec: filters closed until "Filter" is tapped (or one is picked)
+  const f = state.df || '', stages = ((state.d && state.d.stages) || []).slice().sort((a, b) => (a.sort || 0) - (b.sort || 0)).map((x) => x.stage);
+  const c = (k, t) => { const n = all.filter((g) => dfOk(g, k)).length; return k && !n ? '' : `<button class="chip ${f === k ? 'on' : ''}" data-df="${esc(k)}">${esc(t)} ${fmtNum(n)}</button>`; };
+  return `<div class="chips pr-fr">${c('', L('all'))}${c('late', L('late'))}${stages.map((x) => c('st:' + x, `${L('atW') ? L('atW') + ' ' : ''}${stageName(x)}`)).join('')}${c('wait', L('waitFab'))}</div>`;
+}
 function designHtml(q) {
   const st = (x) => (L('status') || {})[x] || x;
-  const cards = designCards(q);
+  const all = designCards(q), cards = all.filter((g) => dfOk(g, state.df || ''));
   const mine = (q ? '' : outputHtml()) + (isSA() ? '' : requestsHtml(state.d, false));
-  if (!cards.length) return mine + emptyHtml();
-  return mine + cards.map((g) => `<div class="lc pr-g${state.open === 'D|' + g.design ? ' open' : ''}"><div class="lc-1">${phImg(g.design, '', 44)}<button class="dz lc-t" data-d="${esc(g.design)}"><b>${esc(g.design)}</b></button>
+  if (!cards.length) return mine + (all.length ? desChips(all) : '') + emptyHtml();
+  return mine + desChips(all) + cards.map((g) => `<div class="lc pr-g${state.open === 'D|' + g.design ? ' open' : ''}"><div class="lc-1">${phImg(g.design, '', 44)}<button class="dz lc-t" data-d="${esc(g.design)}"><b>${esc(g.design)}</b></button>
       ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
       <div class="lc-2">${dots(plural(g.open, L('lotOpen1'), L('lotsOpen')), Object.keys(g.hand).length ? Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : '')}</div>
     ${state.open === 'D|' + g.design ? g.lots.map((l) => { const b = bundleOf(l.no);   // Ankit 09:28: one simple lot view (lot_view.js)
