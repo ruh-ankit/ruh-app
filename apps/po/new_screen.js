@@ -224,7 +224,7 @@ function colourHtml(d, di, c, ci) {
     ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><small class="label">${L('qty')}</small><small class="label">${L('uom')}</small><small class="label" style="text-align:right">${L('rate')}</small>
         <input inputmode="decimal" placeholder="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
-        <select data-u="${di}:${ci}:${ii}">${uoms().map((u) => `<option value="${esc(u)}" ${it.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
+        <select data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
         <input inputmode="decimal" placeholder="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}"></div>
       <div style="display:flex;gap:6px"><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="flex:1">
         ${c.items.length > 1 ? `<button class="chip" data-xi="${di}:${ci}:${ii}">${L('del')}</button>` : ''}</div></div>`).join('')}
@@ -266,7 +266,7 @@ function lineHtml(l, i) {
     ${box(`sc:${i}`, L('colour'))}${box(`si:${i}`, L('item'))}
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
       <input inputmode="decimal" placeholder="${L('qty')}" data-ln="qty" data-li="${i}" value="${esc(l.qty)}">
-      <select data-lu="${i}">${uoms().map((u) => `<option value="${esc(u)}" ${l.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
+      <select data-lu="${i}">${uoms(l.uom).map((u) => `<option value="${esc(u)}" ${l.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
       <input inputmode="decimal" placeholder="${L('rate')}" data-ln="rate" data-li="${i}" value="${esc(l.rate)}"></div>
     <div style="display:flex;gap:8px;align-items:center"><input placeholder="${L('remark')}" data-lr="${i}" value="${esc(l.remark)}" style="flex:1">
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" data-lm="${i}" ${l.main ? 'checked' : ''} style="width:24px;height:24px"> ${L('main')}</label></div>
@@ -283,7 +283,7 @@ function itemsHtml() {
       <div class="card"><b>${L('lotTotal')}:</b> <b data-lsum="po">${fmtQty(lotSum(S.designs.flatMap((d) => d.colours)), 'pcs')}</b><br>
         <b>${L('poTotal')}:</b> <span class="tot" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</span></div>`;
 }
-const uoms = () => { const u = (data.form || {}).uoms || []; return [...new Set(['PCS', 'MTR', 'SETS', ...u])]; };
+const uoms = (cur) => [...new Set(['PCS', 'MTR', ...(cur && !['PCS', 'MTR'].includes(String(cur).toUpperCase()) ? [cur] : [])])];   // Ankit 20:34: only pcs + mtr; an old row keeps its own unit
 
 function draw() {
   setTitle('PO', 'New PO');

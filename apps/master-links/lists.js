@@ -13,7 +13,7 @@ import { esc } from '../../shared/core.js';
 
 const W = {
   en: { items: 'Items', suppliers: 'Suppliers', colours: 'Colours', fabrics: 'Fabrics', parts: 'Parts', karigars: 'Karigars', units: 'Units',
-    slips: 'Slip types', sizes: 'Sizes', categories: 'Categories', common: 'Common stock', issues: 'Quality issues', stages: 'Stages', search: 'Search', all: 'All', active: 'Active', inactive: 'Inactive', look: 'Look-alikes',
+    slips: 'Slip types', sizes: 'Sizes', categories: 'Categories', common: 'Stock items', more: 'More lists', issues: 'Quality issues', stages: 'Stages', search: 'Search', all: 'All', active: 'Active', inactive: 'Inactive', look: 'Look-alikes',
     used: 'Where used', edit: 'Edit', merge: 'Merge', mkIn: 'Make inactive', mkAct: 'Make active', archive: 'Archive', undo: 'Undo', back: 'Back',
     newName: 'New name', into: 'Merge into', save: 'Save', none: 'Nothing here', loading: 'Loading…', use1: 'use', useN: 'uses', last: 'last',
     willChange: 'entries will change', saved: 'Saved · TEST', test: 'TEST', Archived: 'Archived', Rename: 'Renamed', Merge: 'Merged', Inactive: 'Inactive', Active: 'Active',
@@ -21,7 +21,7 @@ const W = {
     add: 'Add name', details: 'Details', code: 'Short code', notes: 'Notes', dot: 'Dot colour', New: 'New', Duplicate: 'Duplicate', useIn: 'use', added: 'Added', name: 'Name', type: 'Type',
     t_sizes: 'Chest (inches)', t_suppliers: 'PO start no.', t_parts: 'Full name', t_karigars: 'Stage work', t_stages: 'Order · mode', t_items: 'Type' },
   hi: { items: 'आइटम', suppliers: 'सप्लायर', colours: 'रंग', fabrics: 'कपड़ा', parts: 'पार्ट', karigars: 'कारीगर', units: 'यूनिट',
-    slips: 'स्लिप टाइप', sizes: 'साइज़', categories: 'कैटेगरी', common: 'कॉमन स्टॉक', issues: 'क्वालिटी दिक्कत', stages: 'स्टेज', search: 'खोजें', all: 'सब', active: 'चालू', inactive: 'बंद', look: 'मिलते-जुलते',
+    slips: 'स्लिप टाइप', sizes: 'साइज़', categories: 'कैटेगरी', common: 'स्टॉक आइटम', more: 'और लिस्ट', issues: 'क्वालिटी दिक्कत', stages: 'स्टेज', search: 'खोजें', all: 'सब', active: 'चालू', inactive: 'बंद', look: 'मिलते-जुलते',
     used: 'कहाँ इस्तेमाल', edit: 'बदलें', merge: 'जोड़ें', mkIn: 'बंद करें', mkAct: 'चालू करें', archive: 'आर्काइव', undo: 'वापस', back: 'वापस',
     newName: 'नया नाम', into: 'किसमें जोड़ें', save: 'सेव', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', use1: 'बार', useN: 'बार', last: 'आखिरी',
     willChange: 'एंट्री बदलेंगी', saved: 'सेव · टेस्ट', test: 'टेस्ट', Archived: 'आर्काइव', Rename: 'नाम बदला', Merge: 'जोड़ा', Inactive: 'बंद', Active: 'चालू',
@@ -29,7 +29,7 @@ const W = {
     add: 'नाम जोड़ें', details: 'जानकारी', code: 'छोटा कोड', notes: 'नोट', dot: 'डॉट रंग', New: 'नया', Duplicate: 'दोहरा', useIn: 'इस्तेमाल करें', added: 'जोड़ा', name: 'नाम', type: 'टाइप',
     t_sizes: 'छाती (इंच)', t_suppliers: 'PO शुरू नं.', t_parts: 'पूरा नाम', t_karigars: 'स्टेज काम', t_stages: 'क्रम · तरीका', t_items: 'टाइप' },
   bn: { items: 'আইটেম', suppliers: 'সাপ্লায়ার', colours: 'রং', fabrics: 'কাপড়', parts: 'পার্ট', karigars: 'কারিগর', units: 'ইউনিট',
-    slips: 'স্লিপ টাইপ', sizes: 'সাইজ', categories: 'ক্যাটাগরি', common: 'কমন স্টক', issues: 'কোয়ালিটি সমস্যা', stages: 'স্টেজ', search: 'খুঁজুন', all: 'সব', active: 'চালু', inactive: 'বন্ধ', look: 'একই রকম',
+    slips: 'স্লিপ টাইপ', sizes: 'সাইজ', categories: 'ক্যাটাগরি', common: 'স্টক আইটেম', more: 'আরও তালিকা', issues: 'কোয়ালিটি সমস্যা', stages: 'স্টেজ', search: 'খুঁজুন', all: 'সব', active: 'চালু', inactive: 'বন্ধ', look: 'একই রকম',
     used: 'কোথায় ব্যবহার', edit: 'বদলান', merge: 'জুড়ুন', mkIn: 'বন্ধ করুন', mkAct: 'চালু করুন', archive: 'আর্কাইভ', undo: 'ফেরান', back: 'ফিরে যান',
     newName: 'নতুন নাম', into: 'কিসে জুড়বেন', save: 'সেভ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', use1: 'বার', useN: 'বার', last: 'শেষ',
     willChange: 'এন্ট্রি বদলাবে', saved: 'সেভ · টেস্ট', test: 'টেস্ট', Archived: 'আর্কাইভ', Rename: 'নাম বদল', Merge: 'জোড়া', Inactive: 'বন্ধ', Active: 'চালু',
@@ -39,6 +39,9 @@ const W = {
 };
 const L = pick(W);
 export const KINDS = ['items', 'suppliers', 'colours', 'fabrics', 'parts', 'karigars', 'units', 'sizes', 'slips', 'issues', 'stages', 'categories', 'common'];
+// Simpler lists (Ankit 19:51): Categories + Common stock show as ONE list; the fixed lists Units / Sizes / Slip types sit under 'More'.
+const JOIN = { common: ['common', 'categories'] }, FIXED = ['units', 'sizes', 'slips'];
+const inKind = (n, kind) => (JOIN[kind] || [kind]).includes(n.kind);
 const S = { kind: 'items', f: 'all', q: '', d: null, screen: null, info: { info: {}, test: [] } };
 const typeWord = (kind) => (W.en['t_' + kind] ? L('t_' + kind) : L('type'));
 /** Google Lists parity (Ankit 09:43): code, type, notes, status and dot colour of a name; TEST details over the real ones */
@@ -60,7 +63,7 @@ export function state(n) {
 /** names of one kind for the chips All / Active / Inactive / Look-alikes and search */
 export function names(list, kind, f = 'all', q = '') {
   const k = q.trim().toLowerCase();
-  let l = list.filter((n) => n.kind === kind && (!k || n.v.toLowerCase().includes(k)));
+  let l = list.filter((n) => inKind(n, kind) && (!k || n.v.toLowerCase().includes(k)));
   if (f === 'active') l = l.filter((n) => state(n).active);
   if (f === 'inactive') l = l.filter((n) => !state(n).active);
   if (f === 'look') { const by = {}; l.forEach((n) => (by[lookKey(n.v)] = by[lookKey(n.v)] || []).push(n)); l = Object.values(by).filter((g) => g.length > 1).flat(); }
@@ -70,8 +73,8 @@ const uses = (n) => (n === 1 ? `1 ${L('use1')}` : `${fmtNum(n)} ${L('useN')}`);
 
 function listScreen(d) {
   const l = names(d, S.kind, S.f, S.q);
-  const kc = KINDS.map((k) => [k, d.filter((n) => n.kind === k).length]).filter(([, c]) => c);
-  return `<div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(L(k))} · ${fmtNum(c)}</option>`).join('')}</select>
+  const kc = KINDS.filter((k) => k !== 'categories' && (S.more || S.kind === k || !FIXED.includes(k))).map((k) => [k, d.filter((n) => inKind(n, k)).length]).filter(([, c]) => c);
+  return `<div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(L(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
     <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}"></div>
     <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['active', L('active')], ['inactive', L('inactive')], ['look', L('look')]].map(([k, n]) =>
       `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
@@ -125,16 +128,16 @@ export async function loadLists() {
 }
 export function listsView() {
   if (!S.d) return skel();
-  const sc = S.screen, n = sc && S.d.find((x) => x.kind === S.kind && x.k === sc.k);
+  const sc = S.screen, n = sc && S.d.find((x) => inKind(x, S.kind) && x.k === sc.k);
   if (sc && sc.kind === 'add') return detScreen(null);
   if (sc && n) return sc.kind === 'use' ? useScreen(n, sc.u) : sc.kind === 'det' ? detScreen(n) : changeScreen(n, sc.kind, S.d);
   return listScreen(S.d);
 }
 export function wireLists(root, redraw) {
   if (!S.d) { loadLists().then(redraw).catch(() => {}); return; }
-  const find = (k) => S.d.find((x) => x.kind === S.kind && x.k === k);
+  const find = (k) => S.d.find((x) => inKind(x, S.kind) && x.k === k);
   root.querySelectorAll('[data-lk]').forEach((b) => b.onclick = () => { S.kind = b.dataset.lk; redraw(); });
-  const lk = root.querySelector('#lk'); if (lk) lk.onchange = () => { S.kind = lk.value; redraw(); };
+  const lk = root.querySelector('#lk'); if (lk) lk.onchange = () => { if (lk.value === '+more') S.more = true; else S.kind = lk.value; redraw(); };
   root.querySelectorAll('[data-lf]').forEach((b) => b.onclick = () => { S.f = b.dataset.lf; redraw(); });
   const q = root.querySelector('#lq');
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = listScreen(S.d); root.querySelector('[data-llist]').replaceWith(tmp.querySelector('[data-llist]'));
