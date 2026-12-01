@@ -305,7 +305,7 @@ export function openAccounts(root, goHome, me) {
     const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager'].includes(d.me.level);
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
-        { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'rupee' } : null].filter(Boolean), S.tab) +
+        { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'gear' } : null].filter(Boolean), S.tab) +
       `<main class="rh-enter ag acc">${!S.d ? SK
         : S.tab === 'exp' ? expHtml() : S.tab === 'kar' ? karHtml() : S.tab === 'led' ? ledHtml() : S.tab === 'more' ? moreHtml() : checkHtml()}</main>`;
     setTitle('Accounts', L({ check: 'check', exp: 'exp', kar: 'kar', led: 'led', more: 'more' }[S.tab] || 'check'));   // tab name in the person's language, not the key
