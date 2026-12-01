@@ -124,7 +124,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     status: (c.test ? statusChip(L('test'), 'amber') : '') + (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : statusChip(L('off'), 'red')),
     sub: esc(dots(fmtName(c.city || ''), c.agent || '')) });
   const findCust = (k) => (S.clients || []).filter((c) => !k || `${c.n} ${c.city || ''} ${c.agent || ''}`.toLowerCase().includes(k));
-  const pickHtml = () => `<h3>${esc(L('pick'))}</h3><input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
+  const pickHtml = () => `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('pick'))}</h2><input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
     <div data-clist>${findCust(S.cq.trim().toLowerCase()).filter((c) => c.active).slice(0, 60).map((c) => custRow(c, 'data-cust')).join('') || none()}</div>`;
 
   const colName = (c) => (S.set.colours && S.set.colours[String(c).toUpperCase()]) || c;

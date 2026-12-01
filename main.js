@@ -55,7 +55,44 @@ function shell() {
   installProblemButton(signedIn, document.getElementById('rh-testbar'));
 }
 let shellQ = 0;   // the ⚑ lives in each screen's header now, so watch the whole screen (one run per frame)
-new MutationObserver(() => { if (shellQ) return; shellQ = requestAnimationFrame(() => { shellQ = 0; shell(); }); }).observe(app, { childList: true, subtree: true });
+new MutationObserver(() => { if (shellQ) return; shellQ = requestAnimationFrame(() => { shellQ = 0; shell(); routeSync(); }); }).observe(app, { childList: true, subtree: true });
+
+// ---------- Address = the exact screen (Ankit 13:21: "refreshing takes us to the previous page") ----------
+// #<app>/<tab>/<item…>  e.g. #pricelist/designs/4005, #production/designs/4072. The tab is read from the app's own menu
+// (.rh-nav button.on[data-tab]); an open item comes from the screen's [data-route="design/4005"] (apps add it on their detail
+// screens and listen for the 'ruh:route' event to open one). Every screen change writes the address (a new history step, so the
+// phone's Back goes back one screen); refresh / reopening the app opens that same screen — never the previous one or another app.
+const routeParts = () => { try { return location.hash.replace(/^#/, '').split('/').filter(Boolean).map(decodeURIComponent); } catch { return []; } };
+let routeOpen = '', routePend = null;   // the app now open (go / back) · a screen still to restore after a refresh or Back
+function routeSync() {
+  const k = routeOpen;
+  if (!k || k === 'production-new' || app.querySelector('[data-home]') || app.querySelector('.login')) return;
+  if (routePend) {
+    if (Date.now() > routePend.until || (routePend.sent && Date.now() > routePend.t0 + 3000)) routePend = null;
+    else {
+      const p = routePend;
+      const nav = app.querySelector('.rh-nav'); if (!nav && Date.now() < p.t0 + 2500) return;   // menu not drawn yet (data loading)
+      const b = p.tab && p.tab !== '-' && nav ? app.querySelector(`.rh-nav [data-tab="${CSS.escape(p.tab)}"]`) : null;   // a tab this person does not have: skip it
+      if (b) { const on = app.querySelector('.rh-nav button.on[data-tab]'); if ((!on && !p.sent) || (on && on.dataset.tab !== p.tab)) {   // no 'on' after the item opened = the item screen: leave it
+        if ((p.clicked || 0) < 3) { p.clicked = (p.clicked || 0) + 1; b.click(); } return; } }
+      if (!p.sent) { p.sent = 1; dispatchEvent(new CustomEvent('ruh:route', { detail: { app: k, tab: p.tab, item: p.item } })); }   // apps open (or close) the item
+      if (Date.now() < p.t0 + 3000) return;   // an app that jumps to its own first tab once its data arrives is put back (first 3 s)
+      routePend = null;
+      return;
+    }
+  }
+  const on = app.querySelector('.rh-nav button.on[data-tab]'), r = app.querySelector('[data-route]'); if (!on && !r) return;
+  const item = r ? String(r.dataset.route || '').split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } }) : [];
+  const cur0 = routeParts(), tab = on ? on.dataset.tab : (cur0[0] === k && cur0[1]) || '-';   // an open item hides the menu's "on": keep the tab
+  const h = '#' + [k, tab, ...item].map(encodeURIComponent).join('/');
+  if (h === location.hash) return;
+  const cur = routeParts();
+  if (cur[0] === k && cur.length > 1 && routeTap > routeWrote) history.pushState(null, '', h); else history.replaceState(null, '', h);   // first screen of an app / the app moving by itself: no extra step
+  routeWrote = Date.now();
+}
+let routeTap = 0, routeWrote = 0;   // a screen change right after the person's own tap = a new Back step; the app moving by itself (data arrived) = same step
+addEventListener('click', (e) => { if (!e.isTrusted) return; routeTap = Date.now(); if (e.target.closest && e.target.closest('.rh-nav, [data-tab], [data-open], button')) routePend = null; }, true);   // the person's own tap wins
+const routeRestore = () => { const p = routeParts(); routePend = p[1] ? { tab: p[1], item: p.slice(2), t0: Date.now(), until: Date.now() + 8000 } : null; };
 addEventListener('hashchange', () => shell());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
@@ -297,8 +334,8 @@ function homeBody(me) {
 let homeTimer = null;
 function openMLAt(tab) {   // Master Links straight at a tab (Approvals / My requests / Apps); its Home = this Ruh home
   const me = JSON.parse(LS.get('ruh.me') || 'null') || {};
-  if (location.hash !== '#links') history.pushState(null, '', '#links'); loadConfig('links');
-  openMasterLinks(app, () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, tab);
+  if (appKey() !== 'links') history.pushState(null, '', '#links'); routeOpen = 'links'; routePend = null; loadConfig('links');
+  openMasterLinks(app, () => { routeOpen = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, tab);
 }
 try { window.__ruhOpenML = openMLAt; } catch { }
 // the shared bell in any app header (data-gbell) opens Master Links → Approvals, like the Home bell
@@ -322,8 +359,8 @@ function drawHome(me, quiet) {
     homeTimer = setInterval(() => { if (!app.querySelector('[data-home]')) return clearInterval(homeTimer); if (!document.hidden) refreshNumbers(me, sa || !!(A.Sales || A.Accounts)); }, 60000); }
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
-  const back = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
-  const go = (h, f) => () => { if (location.hash !== '#' + h) history.pushState(null, '', '#' + h); loadConfig(h); f(); };
+  const back = () => { routeOpen = ''; routePend = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
+  const go = (h, f) => () => { if (appKey() !== h) { routePend = null; history.pushState(null, '', '#' + h); } routeOpen = h; loadConfig(h); f(); };   // #po/arc stays #po/arc on a refresh
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
@@ -346,8 +383,9 @@ function drawHome(me, quiet) {
   const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => openPreorders(app, back, me));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
-  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': ub, '#vendor': vb, '#sales': lsb, '#accounts': acb, '#parcels': pcb }[location.hash];
-  if (want) want.click();
+  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': ub, '#vendor': vb, '#sales': lsb, '#accounts': acb, '#parcels': pcb }['#' + appKey()];
+  if (want) { routeRestore(); want.click(); }
+  else if (appKey() && !location.hash.startsWith('#production-new')) history.replaceState(null, '', location.pathname + location.search);   // an app this person cannot open (e.g. #links below GM): stay on Home, never another app
   else if (me.apps && Object.keys(me.apps).length === 1 && !sessionStorage.getItem('ruh.homeSeen')) {   // one app only → straight into it (Master Links rule)
     sessionStorage.setItem('ruh.homeSeen', '1');
     const only = { Agent: gb, Production: pb, 'Purchase Order': ob, 'Price List': lb, Tasks: tb, 'Photo Upload': hb, 'Business Analysis': ab, 'Customer App': ub, Sales: lsb, Accounts: acb, Parcels: pcb }[Object.keys(me.apps)[0]]; if (only) only.click(); }
@@ -392,7 +430,13 @@ async function home() {
 }
 
 // Phone Back button: from an app back to Home (signed in only)
-addEventListener('popstate', () => { const me = JSON.parse(LS.get('ruh.me') || 'null'); if (me && !location.hash && !app.querySelector('[data-home]')) drawHome(me); });
+// Phone Back / forward: one screen at a time. Empty address → Home; same app → its tab / item; another app → open that app.
+addEventListener('popstate', () => { const me = JSON.parse(LS.get('ruh.me') || 'null'); if (!me) return;
+  const k = appKey();
+  if (!k) { routeOpen = ''; routePend = null; if (!app.querySelector('[data-home]')) drawHome(me); return; }
+  if (k === routeOpen && !app.querySelector('[data-home]')) { routeRestore(); if (!routePend) { const f = app.querySelector('.rh-nav button[data-tab]'); if (f && !f.classList.contains('on')) f.click(); } routeSync(); return; }
+  if (!k.startsWith('production-new')) { routeOpen = ''; drawHome(me); }   // drawHome opens the app named in the address and restores its screen
+});
 
 // A PIN sign-in on the team phone locks itself after 10 minutes with no use.
 ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => { if (kind() === 'pin') token(); }, { passive: true }));

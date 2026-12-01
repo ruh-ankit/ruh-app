@@ -86,7 +86,7 @@ export function openPreorders(root, goHome, me) {
       </section>`).join('');
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'preh' }) +
       `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">
-        <div class="rp-row"><button class="btn-main" data-new>${esc(L('add'))}</button></div><div data-form></div>
+        <div class="rp-row" style="align-items:center"><h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('title'))}</h2><button class="btn-main" data-new style="margin-left:auto">${esc(L('add'))}</button></div><div data-form></div>
         ${d && d.advance && d.advance.on !== 'ON' ? `<div class="muted">${esc(L('off'))}</div>` : ''}
         ${d && d.no_grade && d.no_grade.length ? `<div class="card"><b>${esc(L('noGrade'))}</b>: ${esc(d.no_grade.map(fmtName).join(', '))}</div>` : ''}${body}</main>`;
     setTitle('Pre-orders', 'List');

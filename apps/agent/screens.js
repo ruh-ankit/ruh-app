@@ -218,7 +218,7 @@ export async function openAgents(el, goHome, me) {
       + `<section class="card"><h3>${esc(L('log'))}</h3>${d.log.length ? `<div class="tbl"><table><tbody>${d.log.slice(0, 50).map((v) =>
           `<tr><td>${esc(fmtDate(String(v.at).slice(0, 10)))} ${esc(fmtTime(v.at))}</td><td>${esc(v.agent)}</td><td>${esc(fmtName(v.party))}</td><td>${esc(v.what === 'pdf' ? 'PDF' : L('ledger'))}${v.super ? ' · ' + esc(L('viewAs')) : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted">${esc(L('none'))}</div>`}</section>`;
     root.innerHTML = topBar({ title: L('agents'), me: me && me.name, homeId: 'agh' }) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`;
+      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${a ? '' : `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('agents'))}</h2>`}${body}</main>`;
     if ((a ? a.id : '') !== scr2) { scr2 = a ? a.id : ''; window.scrollTo(0, 0); }
     setTitle('Agents', a ? a.name : 'List');
     wireMenus(root, draw2);

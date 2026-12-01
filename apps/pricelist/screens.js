@@ -687,7 +687,7 @@ function draw() {
   const body = state.form ? formView() : state.open ? detailView()
     : `${state.tab === 'stock' ? stockView() : state.tab === 'up' ? upView() : state.tab === 'wait' ? reqView() : state.tab === 'more' ? moreView() : listView()}`;
   root.innerHTML = `${head}${tabs.length > 1 && !state.form ? navHtml(tabs.map(([key, name, ic, n]) => ({ key, name, ic, n })), state.open || state.form ? '' : state.tab) : ''}<style>${CSS}</style>
-    <main class="pl-lk">
+    <main class="pl-lk">${state.open && !state.form ? `<i hidden data-route="design/${esc(encodeURIComponent(state.open))}"></i>` : ''}
       ${state.open || state.form ? `<button id="pb" style="justify-self:start;min-height:36px;padding:0 10px;color:var(--mute)">← ${L('back')}</button>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}${body}</main>`;
   wire();
@@ -842,7 +842,14 @@ async function poll() {
   try { const v = await rpc('ruh_pl_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
 }
 function stop() { clearInterval(timer); timer = null; }
+// address of the open design (shell router, Ankit 13:21): #pricelist/<tab>/design/<design>; refresh / Back open or close it
+let routeOn = false;
+function onRoute(e) { const r = e.detail || {}; if (r.app !== 'pricelist' || !root) return; const it = r.item || [];
+  if (it[0] === 'design' && it[1]) { const d = it[1]; if (state.open === d) return;
+    if (state.d) openCard(d); else { let n = 0; const t0 = setInterval(() => { if (state.d || ++n > 40) { clearInterval(t0); if (state.d) openCard(d); } }, 150); } }
+  else if (state.open) { state.open = ''; draw(); } }
 export function openPriceList(el, goHome) {
+  if (!routeOn) { routeOn = true; addEventListener('ruh:route', onRoute); }
   root = el; onHome = goHome;
   if (!el._plImgErr) { el._plImgErr = true; el.addEventListener('error', (e) => { const i = e.target; if (!(i instanceof HTMLImageElement) || !i.dataset.alt) return;
     const [next, ...rest] = i.dataset.alt.split(' ').filter(Boolean); i.dataset.alt = rest.join(' '); if (next) i.src = next; else i.removeAttribute('data-alt'); }, true); }
