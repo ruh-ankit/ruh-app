@@ -17,23 +17,37 @@ const W = {
     used: 'Where used', edit: 'Edit', merge: 'Merge', mkIn: 'Make inactive', mkAct: 'Make active', archive: 'Archive', undo: 'Undo', back: 'Back',
     newName: 'New name', into: 'Merge into', save: 'Save', none: 'Nothing here', loading: 'Loading…', use1: 'use', useN: 'uses', last: 'last',
     willChange: 'entries will change', saved: 'Saved · TEST', test: 'TEST', Archived: 'Archived', Rename: 'Renamed', Merge: 'Merged', Inactive: 'Inactive', Active: 'Active',
-    howLists: 'Changes are TEST. Names in the apps stay as they are.', first30: 'First 30' },
+    howLists: 'Changes are TEST. Names in the apps stay as they are.', first30: 'First 30',
+    add: 'Add name', details: 'Details', code: 'Short code', notes: 'Notes', dot: 'Dot colour', New: 'New', Duplicate: 'Duplicate', useIn: 'use', added: 'Added', name: 'Name', type: 'Type',
+    t_sizes: 'Chest (inches)', t_suppliers: 'PO start no.', t_parts: 'Full name', t_karigars: 'Stage work', t_stages: 'Order · mode', t_items: 'Type' },
   hi: { items: 'आइटम', suppliers: 'सप्लायर', colours: 'रंग', fabrics: 'कपड़ा', parts: 'पार्ट', karigars: 'कारीगर', units: 'यूनिट',
     slips: 'स्लिप टाइप', sizes: 'साइज़', categories: 'कैटेगरी', common: 'कॉमन स्टॉक', issues: 'क्वालिटी दिक्कत', stages: 'स्टेज', search: 'खोजें', all: 'सब', active: 'चालू', inactive: 'बंद', look: 'मिलते-जुलते',
     used: 'कहाँ इस्तेमाल', edit: 'बदलें', merge: 'जोड़ें', mkIn: 'बंद करें', mkAct: 'चालू करें', archive: 'आर्काइव', undo: 'वापस', back: 'वापस',
     newName: 'नया नाम', into: 'किसमें जोड़ें', save: 'सेव', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', use1: 'बार', useN: 'बार', last: 'आखिरी',
     willChange: 'एंट्री बदलेंगी', saved: 'सेव · टेस्ट', test: 'टेस्ट', Archived: 'आर्काइव', Rename: 'नाम बदला', Merge: 'जोड़ा', Inactive: 'बंद', Active: 'चालू',
-    howLists: 'बदलाव टेस्ट हैं। ऐप में नाम वैसे ही रहेंगे।', first30: 'पहले 30' },
+    howLists: 'बदलाव टेस्ट हैं। ऐप में नाम वैसे ही रहेंगे।', first30: 'पहले 30',
+    add: 'नाम जोड़ें', details: 'जानकारी', code: 'छोटा कोड', notes: 'नोट', dot: 'डॉट रंग', New: 'नया', Duplicate: 'दोहरा', useIn: 'इस्तेमाल करें', added: 'जोड़ा', name: 'नाम', type: 'टाइप',
+    t_sizes: 'छाती (इंच)', t_suppliers: 'PO शुरू नं.', t_parts: 'पूरा नाम', t_karigars: 'स्टेज काम', t_stages: 'क्रम · तरीका', t_items: 'टाइप' },
   bn: { items: 'আইটেম', suppliers: 'সাপ্লায়ার', colours: 'রং', fabrics: 'কাপড়', parts: 'পার্ট', karigars: 'কারিগর', units: 'ইউনিট',
     slips: 'স্লিপ টাইপ', sizes: 'সাইজ', categories: 'ক্যাটাগরি', common: 'কমন স্টক', issues: 'কোয়ালিটি সমস্যা', stages: 'স্টেজ', search: 'খুঁজুন', all: 'সব', active: 'চালু', inactive: 'বন্ধ', look: 'একই রকম',
     used: 'কোথায় ব্যবহার', edit: 'বদলান', merge: 'জুড়ুন', mkIn: 'বন্ধ করুন', mkAct: 'চালু করুন', archive: 'আর্কাইভ', undo: 'ফেরান', back: 'ফিরে যান',
     newName: 'নতুন নাম', into: 'কিসে জুড়বেন', save: 'সেভ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', use1: 'বার', useN: 'বার', last: 'শেষ',
     willChange: 'এন্ট্রি বদলাবে', saved: 'সেভ · টেস্ট', test: 'টেস্ট', Archived: 'আর্কাইভ', Rename: 'নাম বদল', Merge: 'জোড়া', Inactive: 'বন্ধ', Active: 'চালু',
-    howLists: 'বদল টেস্ট। অ্যাপে নাম যেমন আছে থাকবে।', first30: 'প্রথম ৩০' },
+    howLists: 'বদল টেস্ট। অ্যাপে নাম যেমন আছে থাকবে।', first30: 'প্রথম ৩০',
+    add: 'নাম যোগ', details: 'তথ্য', code: 'ছোট কোড', notes: 'নোট', dot: 'ডট রং', New: 'নতুন', Duplicate: 'ডুপ্লিকেট', useIn: 'ব্যবহার করুন', added: 'যোগ হয়েছে', name: 'নাম', type: 'টাইপ',
+    t_sizes: 'বুক (ইঞ্চি)', t_suppliers: 'PO শুরু নং', t_parts: 'পুরো নাম', t_karigars: 'স্টেজ কাজ', t_stages: 'ক্রম · ধরন', t_items: 'টাইপ' },
 };
 const L = pick(W);
 export const KINDS = ['items', 'suppliers', 'colours', 'fabrics', 'parts', 'karigars', 'units', 'sizes', 'slips', 'issues', 'stages', 'categories', 'common'];
-const S = { kind: 'items', f: 'all', q: '', d: null, screen: null };
+const S = { kind: 'items', f: 'all', q: '', d: null, screen: null, info: { info: {}, test: [] } };
+const typeWord = (kind) => (W.en['t_' + kind] ? L('t_' + kind) : L('type'));
+/** Google Lists parity (Ankit 09:43): code, type, notes, status and dot colour of a name; TEST details over the real ones */
+function det(n) {
+  const r = S.info.info[n.kind + '|' + n.k] || {}, t = viewReal() ? null : S.info.test.find((x) => x.kind === n.kind && lookKeyN(x.v) === n.k);
+  return { ...r, ...(t ? { code: t.code, type: t.type, notes: t.notes, hex: t.hex, tkey: t.key, tnew: t.new } : {}) };
+}
+const lookKeyN = (v) => String(v || '').trim().toUpperCase().replace(/\s+/g, ' ');
+const dotOf = (hex) => (hex ? `<i class="ml-dot" style="background:${esc(hex)}"></i>` : '');
 
 /** look-alike key (rulebook): letters and digits only, double letters once, no vowels (DUPIAN = DUPION) */
 export const lookKey = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.)\1+/g, '$1').replace(/[AEIOU]/g, '');
@@ -61,16 +75,17 @@ function listScreen(d) {
     <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}"></div>
     <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['active', L('active')], ['inactive', L('inactive')], ['look', L('look')]].map(([k, n]) =>
       `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
-    ${howTo(esc(L('howLists')))}</div>
-    <div class="list" data-llist>${l.map((n) => { const s = state(n);
-      return listCard({ title: `${ic('list')}<b>${esc(fmtName(n.v))}</b>`,
-        status: (s.t ? statusChip(`${L('test')} · ${L(s.t.a)}${s.t.to ? ' → ' + fmtName(s.t.to) : ''}`, 'amber') : (s.active ? '' : statusChip(L('inactive'), 'red'))),
+    <button class="btn-main" data-lgo="add" data-k="">+ ${L('add')}</button>${howTo(esc(L('howLists')))}</div>
+    <div class="list" data-llist>${l.map((n) => { const s = state(n), x = det(n);
+      return listCard({ title: `${x.hex ? dotOf(x.hex) : ic('list')}<b>${esc(fmtName(n.v))}</b>`,
+        status: (s.t ? statusChip(`${L('test')} · ${L(s.t.a)}${s.t.to ? ' → ' + fmtName(s.t.to) : ''}`, 'amber') : n.added ? statusChip(`${L('test')} · ${L('added')}`, 'amber')
+          : x.st === 'New' ? statusChip(L('New'), 'amber') : x.st === 'Duplicate' ? statusChip(`${L('Duplicate')}${x.use ? ' → ' + fmtName(x.use) : ''}`, 'red') : (s.active ? '' : statusChip(L('inactive'), 'red'))),
         main: `<button class="btn-main" data-luse="${esc(n.k)}">${L('used')}</button>`,
-        menu: menu('ll:' + n.kind + n.k, [{ label: L('edit'), attr: `data-lgo="rename" data-k="${esc(n.k)}"` }, { label: L('merge'), attr: `data-lgo="merge" data-k="${esc(n.k)}"` },
+        menu: menu('ll:' + n.kind + n.k, [{ label: L('details'), attr: `data-lgo="det" data-k="${esc(n.k)}"` }, { label: L('edit'), attr: `data-lgo="rename" data-k="${esc(n.k)}"` }, { label: L('merge'), attr: `data-lgo="merge" data-k="${esc(n.k)}"` },
           s.active ? { label: L('mkIn'), attr: `data-lset="Inactive" data-k="${esc(n.k)}"` } : { label: L('mkAct'), attr: `data-lset="Active" data-k="${esc(n.k)}"` },
           n.uses ? null : { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
-          s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null]),
-        sub: esc(dots(uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
+          s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null, x.tkey ? { label: `${L('undo')} · ${L('details')}`, attr: `data-ldundo="${esc(x.tkey)}"` } : null]),
+        sub: esc(dots(x.code || '', x.type ? `${typeWord(n.kind)} ${x.type}` : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
 }
 function useScreen(n, u) {
   const top = `<div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${esc(fmtName(n.v))}</b></div>`;
@@ -89,12 +104,30 @@ function changeScreen(n, kind, d) {
     <button class="btn-main big" data-lsave="${kind === 'rename' ? 'Rename' : 'Merge'}">${L(kind === 'rename' ? 'save' : 'merge')}</button></section>`;
 }
 
+function detScreen(n, kind) {
+  const x = n ? det(n) : {}, k = n ? n.kind : S.kind;
+  const f = (name, label, val, attrs = '') => `<label style="display:grid;gap:4px"><span class="label">${esc(label)}</span><input name="${name}" value="${esc(val || '')}" autocomplete="off"${attrs}></label>`;
+  return `<section class="card" data-lform style="display:grid;gap:12px">
+    <div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${n ? esc(fmtName(n.v)) : `${L('add')} · ${esc(L(k))}`}</b></div>
+    ${n ? '' : f('name', L('name'), '')}
+    ${f('code', L('code'), x.code)}
+    ${f('type', typeWord(k), x.type, k === 'sizes' ? ' inputmode="numeric"' : '')}
+    ${k === 'colours' ? `<label style="display:grid;gap:4px"><span class="label">${L('dot')}</span><input name="hex" type="color" value="${esc(x.hex || '#8C837B')}"></label>` : ''}
+    ${f('notes', L('notes'), x.notes && !/^From /.test(x.notes) ? x.notes : '')}
+    <button class="btn-main big" data-ldsave>${L('save')}</button></section>`;
+}
 export const listsBusy = () => !!(S.screen && S.screen.kind !== 'use');
-export async function loadLists() { S.d = await rpc('ruh_ml_lists'); return S.d; }
+export async function loadLists() {
+  const [d, i] = await Promise.all([rpc('ruh_ml_lists'), rpc('ruh_ml_list_info').catch(() => null)]);
+  S.info = i && i.info ? i : { info: {}, test: [] };
+  (viewReal() ? [] : S.info.test.filter((x) => x.new)).forEach((x) => { if (!d.some((n) => n.kind === x.kind && n.k === lookKeyN(x.v))) d.push({ kind: x.kind, k: lookKeyN(x.v), v: x.v, apps: [], active: true, uses: 0, added: true }); });
+  S.d = d; return S.d;
+}
 export function listsView() {
   if (!S.d) return skel();
   const sc = S.screen, n = sc && S.d.find((x) => x.kind === S.kind && x.k === sc.k);
-  if (sc && n) return sc.kind === 'use' ? useScreen(n, sc.u) : changeScreen(n, sc.kind, S.d);
+  if (sc && sc.kind === 'add') return detScreen(null);
+  if (sc && n) return sc.kind === 'use' ? useScreen(n, sc.u) : sc.kind === 'det' ? detScreen(n) : changeScreen(n, sc.kind, S.d);
   return listScreen(S.d);
 }
 export function wireLists(root, redraw) {
@@ -119,6 +152,16 @@ export function wireLists(root, redraw) {
   };
   root.querySelectorAll('[data-lset]').forEach((b) => b.onclick = () => { const n = find(b.dataset.k); send({ kind: n.kind, v: n.v, a: b.dataset.lset }, b); });
   root.querySelectorAll('[data-lundo]').forEach((b) => b.onclick = () => send({ a: 'Undo', id: b.dataset.lundo }, b));
+  const ds = root.querySelector('[data-ldsave]');
+  if (ds) ds.onclick = async () => {
+    const fm = root.querySelector('[data-lform]'), g = (k) => { const e = fm.querySelector(`[name="${k}"]`); return e ? e.value : ''; };
+    const n = S.screen.k ? find(S.screen.k) : null, hex = fm.querySelector('[name="hex"]');
+    const args = { kind: n ? n.kind : S.kind, name: n ? n.v : g('name'), old: n ? n.v : '', code: g('code'), type: g('type'), notes: g('notes'), hex: hex && hex.value !== '#8c837b' ? hex.value : '' };
+    try { const r = await save('ruh_ml_list_add', { p: args }, ds); if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(L('saved')); S.screen = null; await loadLists(); redraw(); } catch (e) { toast(String(e.message || e), true); }
+  };
+  root.querySelectorAll('[data-ldundo]').forEach((b) => b.onclick = async () => {
+    try { await save('ruh_ml_list_add', { p: { kind: S.kind, undo: 'true', key: b.dataset.ldundo } }, b); toast(L('saved')); await loadLists(); redraw(); } catch (e) { toast(String(e.message || e), true); } });
   const sv = root.querySelector('[data-lsave]');
   if (sv) sv.onclick = () => { const n = find(S.screen.k); send({ kind: n.kind, v: n.v, a: sv.dataset.lsave, to: root.querySelector('[data-lform] [name="to"]').value }, sv); };
 }

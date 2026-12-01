@@ -500,6 +500,8 @@ function slipCore_(u, p) {
     var label = (part || (mode === 'A' ? 'full sets' : 'pieces')) + ' (' + colour + ')';
     var qty = checkQty_(r.qty, uom, 'quantity of ' + label, true);
     if (!qty) return;
+    // Ankit 1 Dec (Google Give parity): giving more than "To give" is a red flag and must carry a reason — the server forces it too
+    if (type === 'I' && num_(r.toGive) > 0 && qty > num_(r.toGive) + 0.0005 && !s_(r.flag)) fail_(label + ': giving ' + qty + ' but To give is ' + num_(r.toGive) + '. Please pick why (Wastage, Damaged, Bigger size, Karigar asked, Other).');
     var rate = 0;   // karigar rates are never typed on slips: Accounts takes them from its Rates list (26 Nov 2026)
     var left = qty, mine = [];
     (x && !p._forceFresh ? x.chunks : []).forEach(function (c) {

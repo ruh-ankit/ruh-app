@@ -9,7 +9,7 @@ import { fmtNum } from '../../shared/format.js';
 
 export const ML_CSS = `<style>
 .ml{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);padding:16px;max-width:1100px;margin:0 auto}
-.ml .chip.def{opacity:.75;border-style:dashed} .ml-pw{margin:-2px 0 6px} .ml-pw summary{cursor:pointer;font-size:13px;color:var(--muted,#8a7f78);padding:4px 0} .ml-pw .chips{margin:6px 0} .ml-bellsum{margin:0 0 8px;color:var(--muted,#8a7f78)} .ml-old{display:grid;gap:12px;place-items:center;padding:48px 16px;text-align:center}
+.ml .chip.def{opacity:.75;border-style:dashed} .ml-dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);vertical-align:middle;margin-right:6px} .ml-pw{margin:-2px 0 6px} .ml-pw summary{cursor:pointer;font-size:13px;color:var(--muted,#8a7f78);padding:4px 0} .ml-pw .chips{margin:6px 0} .ml-bellsum{margin:0 0 8px;color:var(--muted,#8a7f78)} .ml-old{display:grid;gap:12px;place-items:center;padding:48px 16px;text-align:center}
 .ml>*{min-width:0}
 .ml .list{display:grid;gap:8px}
 .ml .list:empty{display:none}

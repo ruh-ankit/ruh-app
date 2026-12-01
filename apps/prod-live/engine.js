@@ -280,7 +280,7 @@ export const ENG = (function () {
               ready = lo ? Math.max(0, lo.G) : n(l.qty); ext = true;
             }
             add(ck + '|' + nameKey(l.part), { ck: ck, pk: nameKey(l.part), colour: c.name, part: l.part, fabric: l.fabric || '', uom: l.uom || 'PCS', sets: false },
-              { no: b.job.no, date: b.job.date, cid: c.id, lid: l.id, ready: r(ready), ext: ext, K: o ? o.K : {}, I: o ? o.I : 0, G: o ? o.G : 0 });
+              { no: b.job.no, date: b.job.date, cid: c.id, lid: l.id, ready: r(ready), ext: ext, K: o ? o.K : {}, I: o ? o.I : 0, G: o ? o.G : 0, need: o && o.need !== undefined ? n(o.need) : n(l.qty) });
           });
         }
         if (mode !== 'P') {
@@ -294,7 +294,7 @@ export const ENG = (function () {
             sready = po ? Math.max(0, po.G) : n(c.lot); sext = true;
           }
           add(ck + '|', { ck: ck, pk: '', colour: c.name, part: '', fabric: '', uom: 'PCS', sets: true },
-            { no: b.job.no, date: b.job.date, cid: c.id, lid: '', ready: r(sready), ext: sext, K: so ? so.K : {}, I: so ? so.I : 0, Ip: so ? (so.Ip !== undefined ? so.Ip : so.I) : 0, G: so ? so.G : 0 });
+            { no: b.job.no, date: b.job.date, cid: c.id, lid: '', ready: r(sready), ext: sext, K: so ? so.K : {}, I: so ? so.I : 0, Ip: so ? (so.Ip !== undefined ? so.Ip : so.I) : 0, G: so ? so.G : 0, need: so && so.need !== undefined ? n(so.need) : n(c.lot) });
         }
       });
     });

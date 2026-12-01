@@ -336,7 +336,7 @@ function stockTable(s) {
   return `<div style="overflow-x:auto"><table class="pl-st">
     <tr><th>${L('colour')}</th>${sizes.map(th).join('')}<th>${L('total')}</th></tr>
     ${rows.map((c) => `<tr><td>${dot(c.c)}${esc(colourName(c.c))}</td>${sizes.map((z) => td(cell[c.c + '|' + z])).join('')}${td(c.total, true)}</tr>`).join('')}
-    ${rows.length > 1 ? `<tr><td>${L('total')}</td>${sizes.map((z) => td(rows.reduce((t, c) => t + pos(cell[c.c + '|' + z]), 0), true)).join('')}${td(s.total, true)}</tr>` : ''}
+    <tr><td>${L('total')}</td>${sizes.map((z) => td(rows.reduce((t, c) => t + pos(cell[c.c + '|' + z]), 0), true)).join('')}${td(s.total, true)}</tr>
   </table></div>${short}`;
 }
 function stockView() {

@@ -23,7 +23,12 @@ const W = {
     test: 'Test', removeAsk: 'Remove request', step: 'Step', inStock: 'In stock', ai: 'AI Photo', clean: 'Clean', model: 'Model', copy: 'Copy instruction', copied: 'Copied', gemini: 'Open Gemini', aiUp: 'Upload result',
     edit: 'Edit', redo: 'Redo', secret: 'Hidden from sales', needD: 'Type the design no.', noD: 'Design not found', upFail: 'Photo did not upload. Try again.', arch: 'Archive', restore: 'Restore', pairs: 'Same photo on two designs', old: 'Now', neu: 'New',
     noEdit: 'Cannot open this photo. Take a new one.', more: 'More', drv: 'Google Drive copy', drvAsk: 'Google script asks to connect', drvOn: 'Connected', approve2: 'Approve', off: 'Turn off', waitingN: 'Waiting', copiedN: 'Copied', failedN: 'Failed', retry: 'Try again', inDrive: 'Drive ✓', notDrive: 'Not in Drive yet', drvNone: 'No Google script has asked yet.', act: 'Activity', set: 'Settings', lists: 'Lists', powers: 'Roles & powers', people: 'People', g: 'Change these in Google during the parallel run.', yes: 'Yes', no: 'No',
-    h1: 'One photo per design and colour. A new photo replaces the old one after approval.' },
+    h1: 'One photo per design and colour. A new photo replaces the old one after approval.',
+    today: 'Today', recent: 'Recent', newD: 'New design no. — not in any Ruh app yet', pin: 'Pin', unpin: 'Unpin', pinned: 'Pinned', sNew: 'Newest', sOld: 'Oldest', sAZ: 'A–Z', sZA: 'Z–A',
+    showMore: 'Show more', sameD: 'More photos – same design', replFG: 'One photo per colour: this one replaces the current photo.', replPR: 'One photo per design: this one replaces the current photo.',
+    apprFirst: 'It goes for approval first.', dark: 'Photo is dark. Take again?', blurry: 'Photo is blurry. Take again?', done: 'Done', nextD: 'Next design', saved: 'Photo saved', sent: 'Sent for approval',
+    withdraw: 'Withdraw', why: 'What is wrong?', r1: 'Wrong design no.', r2: 'Wrong colour', r3: 'Blurry or bad photo', r4: 'Same photo twice', r5: 'Other', cancel: 'Cancel', allT: 'All',
+    h2: 'Search the design no. Tap a photo to see it big. ⋯ = download, share, pin, edit or remove.', h3: 'Approve or reject. Your own request: Withdraw.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', todoNav: 'फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
     back: 'वापस', mine: 'मेरी', everyone: 'सबकी', download: 'डाउनलोड', share: 'शेयर', remove: 'हटाएँ', approve: 'मंज़ूर', reject: 'मना',
@@ -31,7 +36,12 @@ const W = {
     test: 'टेस्ट', removeAsk: 'हटाने की रिक्वेस्ट', step: 'कदम', inStock: 'स्टॉक में', ai: 'AI फोटो', clean: 'साफ़', model: 'मॉडल', copy: 'निर्देश कॉपी', copied: 'कॉपी हुआ', gemini: 'Gemini खोलें', aiUp: 'नतीजा अपलोड',
     edit: 'बदलें', redo: 'फिर से', secret: 'सेल्स से छुपा', needD: 'डिज़ाइन नंबर लिखें', noD: 'डिज़ाइन नहीं मिला', upFail: 'फोटो अपलोड नहीं हुई। फिर से करें।', arch: 'पुरानी', restore: 'वापस लाएँ', pairs: 'दो डिज़ाइन पर एक फोटो', old: 'अभी', neu: 'नई',
     noEdit: 'यह फोटो नहीं खुली। नई फोटो लें।', more: 'और', drv: 'Google Drive कॉपी', drvAsk: 'Google स्क्रिप्ट जुड़ना चाहती है', drvOn: 'जुड़ा है', approve2: 'मंज़ूर', off: 'बंद करें', waitingN: 'बाकी', copiedN: 'कॉपी हुई', failedN: 'नहीं हुई', retry: 'फिर कोशिश', inDrive: 'Drive ✓', notDrive: 'अभी Drive में नहीं', drvNone: 'अभी कोई Google स्क्रिप्ट नहीं जुड़ी।', act: 'काम का हिसाब', set: 'सेटिंग', lists: 'लिस्ट', powers: 'अधिकार', people: 'लोग', g: 'साथ-साथ चलने के समय ये Google में बदलें।', yes: 'हाँ', no: 'नहीं',
-    h1: 'हर डिज़ाइन और रंग की एक फोटो। नई फोटो मंज़ूरी के बाद पुरानी की जगह लेती है।' },
+    h1: 'हर डिज़ाइन और रंग की एक फोटो। नई फोटो मंज़ूरी के बाद पुरानी की जगह लेती है।',
+    today: 'आज', recent: 'हाल के', newD: 'नया डिज़ाइन नं. — अभी किसी ऐप में नहीं', pin: 'पिन', unpin: 'पिन हटाएँ', pinned: 'पिन किए', sNew: 'नए पहले', sOld: 'पुराने पहले', sAZ: 'A–Z', sZA: 'Z–A',
+    showMore: 'और दिखाएँ', sameD: 'और फोटो – यही डिज़ाइन', replFG: 'हर रंग की एक फोटो: यह पुरानी की जगह लेगी।', replPR: 'हर डिज़ाइन की एक फोटो: यह पुरानी की जगह लेगी।',
+    apprFirst: 'पहले मंज़ूरी के लिए जाएगी।', dark: 'फोटो अँधेरी है। फिर से खींचें?', blurry: 'फोटो धुंधली है। फिर से खींचें?', done: 'हो गया', nextD: 'अगला डिज़ाइन', saved: 'फोटो सेव हो गई', sent: 'मंज़ूरी के लिए भेजा',
+    withdraw: 'वापस लें', why: 'क्या गलत है?', r1: 'गलत डिज़ाइन नं.', r2: 'गलत रंग', r3: 'धुंधली या खराब फोटो', r4: 'एक ही फोटो दो बार', r5: 'और कुछ', cancel: 'रद्द', allT: 'सभी',
+    h2: 'डिज़ाइन नं. खोजें। बड़ा देखने के लिए फोटो दबाएँ। ⋯ = डाउनलोड, शेयर, पिन, बदलें या हटाएँ।', h3: 'मंज़ूर या मना करें। अपनी रिक्वेस्ट: वापस लें।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', todoNav: 'ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
     back: 'ফিরে যান', mine: 'আমার', everyone: 'সবার', download: 'ডাউনলোড', share: 'শেয়ার', remove: 'সরান', approve: 'মঞ্জুর', reject: 'না',
@@ -39,7 +49,12 @@ const W = {
     test: 'টেস্ট', removeAsk: 'সরানোর অনুরোধ', step: 'ধাপ', inStock: 'স্টকে', ai: 'AI ছবি', clean: 'পরিষ্কার', model: 'মডেল', copy: 'নির্দেশ কপি', copied: 'কপি হয়েছে', gemini: 'Gemini খুলুন', aiUp: 'ফল আপলোড',
     edit: 'বদলান', redo: 'আবার', secret: 'সেলস থেকে লুকানো', needD: 'ডিজাইন নম্বর লিখুন', noD: 'ডিজাইন পাওয়া যায়নি', upFail: 'ছবি আপলোড হয়নি। আবার করুন।', arch: 'পুরনো', restore: 'ফেরান', pairs: 'দুই ডিজাইনে একই ছবি', old: 'এখন', neu: 'নতুন',
     noEdit: 'ছবিটা খোলা গেল না। নতুন ছবি তুলুন।', more: 'আরও', drv: 'Google Drive কপি', drvAsk: 'Google স্ক্রিপ্ট যুক্ত হতে চায়', drvOn: 'যুক্ত আছে', approve2: 'মঞ্জুর', off: 'বন্ধ করুন', waitingN: 'বাকি', copiedN: 'কপি হয়েছে', failedN: 'হয়নি', retry: 'আবার চেষ্টা', inDrive: 'Drive ✓', notDrive: 'এখনও Drive-এ নেই', drvNone: 'এখনও কোনো Google স্ক্রিপ্ট যুক্ত হয়নি।', act: 'কাজের হিসাব', set: 'সেটিং', lists: 'তালিকা', powers: 'অধিকার', people: 'লোক', g: 'একসাথে চলার সময় এগুলো Google-এ বদলান।', yes: 'হ্যাঁ', no: 'না',
-    h1: 'প্রতি ডিজাইন ও রঙে একটি ছবি। অনুমোদনের পর নতুন ছবি পুরনোটির জায়গা নেয়।' },
+    h1: 'প্রতি ডিজাইন ও রঙে একটি ছবি। অনুমোদনের পর নতুন ছবি পুরনোটির জায়গা নেয়।',
+    today: 'আজ', recent: 'সাম্প্রতিক', newD: 'নতুন ডিজাইন নং — এখনও কোনো অ্যাপে নেই', pin: 'পিন', unpin: 'পিন সরান', pinned: 'পিন করা', sNew: 'নতুন আগে', sOld: 'পুরনো আগে', sAZ: 'A–Z', sZA: 'Z–A',
+    showMore: 'আরও দেখান', sameD: 'আরও ছবি – একই ডিজাইন', replFG: 'প্রতি রঙে একটি ছবি: এটি পুরনোটির জায়গা নেবে।', replPR: 'প্রতি ডিজাইনে একটি ছবি: এটি পুরনোটির জায়গা নেবে।',
+    apprFirst: 'আগে অনুমোদনের জন্য যাবে।', dark: 'ছবি অন্ধকার। আবার তুলবেন?', blurry: 'ছবি ঝাপসা। আবার তুলবেন?', done: 'হয়ে গেছে', nextD: 'পরের ডিজাইন', saved: 'ছবি সেভ হয়েছে', sent: 'অনুমোদনের জন্য পাঠানো হয়েছে',
+    withdraw: 'ফিরিয়ে নিন', why: 'কী ভুল?', r1: 'ভুল ডিজাইন নং', r2: 'ভুল রং', r3: 'ঝাপসা বা খারাপ ছবি', r4: 'একই ছবি দুবার', r5: 'অন্য কিছু', cancel: 'বাতিল', allT: 'সব',
+    h2: 'ডিজাইন নং খুঁজুন। বড় দেখতে ছবি টিপুন। ⋯ = ডাউনলোড, শেয়ার, পিন, বদলান বা সরান।', h3: 'মঞ্জুর বা বাতিল করুন। নিজের অনুরোধ: ফিরিয়ে নিন।' },
 };
 const L = pick(W);
 
@@ -117,14 +132,16 @@ export function openPhotos(root, goHome, me) {
     if (!w.path) { const code = o.kind === 'Production' ? 'PR' : /^AI/.test(o.kind) ? 'AI' : 'FG', d = String(o.design).toUpperCase();
       const t = new Date(), ts = `${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}-${String(t.getHours()).padStart(2, '0')}${String(t.getMinutes()).padStart(2, '0')}${String(t.getSeconds()).padStart(2, '0')}`;
       const up = await putFile('photos', `${d}/${safeName(`${d}_${code}${o.colour ? '_' + o.colour : ''}_${ts}.jpg`)}`, dataUrlBlob(o.photo));
-      if (!up.ok) throw new Error(up.msg || 'Upload failed'); w.path = up.path; }
-    const { photo, ...rest } = o; return { ...rest, path: w.path }; };
+      if (!up.ok) throw new Error(up.msg || 'Upload failed'); w.path = up.path;
+      // the unlabelled copy next to it (Google "_Originals (no label)"): Edit re-crops from it; a failed copy never stops the save
+      w.cpath = ''; if (o.clean) { try { const cu = await putFile('photos', up.path.replace(/\.jpg$/i, '_clean.jpg'), dataUrlBlob(o.clean)); if (cu && cu.ok) w.cpath = cu.path; } catch { /* label copy is enough */ } } }
+    const { photo, clean, ...rest } = o; return { ...rest, path: w.path, clean_path: w.cpath || '' }; };
   // one save: upload first when real saves are on; if the server says "upload first" (switch turned on since this screen loaded),
   // upload and send the same save again once. An upload error is shown with its reason.
   const send = async (o, w, b) => {
     let real = !!D().me.real;
     for (let i = 0; i < 2; i++) {
-      let p = o;
+      let p = (({ clean, ...x }) => x)(o);   // TEST rows keep only the labelled photo (database space)
       if (real) { try { p = await body(o, w); } catch (e) { toast(`${L('upFail')} (${String((e && e.message) || e)})`, true); return null; } }
       const r = await save('ruh_photo_save', { p }, b);
       if (r && r.upload && !real) { real = true; if (S.d && S.d.me) S.d.me.real = true; continue; }
@@ -137,6 +154,36 @@ export function openPhotos(root, goHome, me) {
   const small = (u) => /googleusercontent\.com\/d\/[^=/?]+$/.test(u || '') ? u + '=w240' : u;
   const img = (x) => x.thumb || x.url ? `<img class="lk-pic ph-th" src="${esc(x.thumb || small(x.url))}" alt="" loading="lazy" data-view="${esc(x.id)}">` : `<span class="lk-pic">${icon('camera', 20)}</span>`;
   const kindName = (k) => (k === 'Production' ? L('prod') : k === 'PO' ? 'PO' : /^AI/.test(k || '') ? L('ai') : L('fg'));
+  // Google parity (1 Dec 2026): today's count, the design's photo while typing, suggestions + recent designs, pins, sort,
+  // dark / blurry check after the crop, a reason for a removal, a "done" step with Next design
+  const istDay = (v) => { const t = new Date(v); return isNaN(+t) ? '' : new Date(t.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };
+  const todayN = () => { const t = istDay(Date.now()), mine = { 'Finish Goods': 0, Production: 0 }, who = {};
+    D().photos.forEach((x) => { if (!x.at || istDay(x.at) !== t || !/^(Finish Goods|Production)$/.test(x.kind)) return; if (x.mine) mine[x.kind]++; who[x.by || '–'] = (who[x.by || '–'] || 0) + 1; });
+    return { mine, who }; };
+  const live1 = (d, k, c) => D().photos.find((x) => String(x.d) === String(d) && x.status === 'Active' && (!k || x.kind === k) && (c === undefined || (x.c || '') === c));
+  const refPic = (d) => live1(d, 'Finish Goods') || live1(d, 'Production');
+  const known = () => { const k = new Set(); D().photos.forEach((x) => k.add(String(x.d))); D().todo.forEach((x) => k.add(String(x.d))); Object.keys(D().colours || {}).forEach((x) => k.add(x)); return k; };
+  const recent = () => LS.json('ruh.photo.recent') || [];
+  const remember = (d) => LS.put('ruh.photo.recent', [d, ...recent().filter((x) => x !== d)].slice(0, 8));
+  const pins = () => LS.json('ruh.photo.pins') || [];
+  const clean = (v) => String(v || '').trim().toUpperCase().replace(/^RUH[\s\-_.]*/, '');
+  const quality = (url) => new Promise((ok) => { const i = new Image(); i.onerror = () => ok('');
+    i.onload = () => { try { if (i.naturalWidth < 120) return ok('');   // not a camera photo (icon / test image)
+      const w = 160, h = Math.max(1, Math.round(i.naturalHeight * 160 / i.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.drawImage(i, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data, y = new Float32Array(w * h); let sum = 0;
+      for (let k = 0; k < w * h; k++) { y[k] = px[k * 4] * 0.299 + px[k * 4 + 1] * 0.587 + px[k * 4 + 2] * 0.114; sum += y[k]; }
+      if (sum / (w * h) < 55) return ok('dark');
+      let m = 0, v = 0, n = 0; for (let r = 1; r < h - 1; r++) for (let q = 1; q < w - 1; q++) { const k = r * w + q, l = 4 * y[k] - y[k - 1] - y[k + 1] - y[k - w] - y[k + w]; m += l; v += l * l; n++; }
+      m /= n; ok(v / n - m * m < 40 ? 'blurry' : ''); } catch { ok(''); } };
+    i.src = url; });
+  /** pick → crop → dark / blurry check ("Take again?" yes = pick again) */
+  const shoot = async (camera) => { for (;;) { const raw = await pickPhoto(camera); if (!raw) return ''; const cut = await cropPhoto(raw); if (!cut) return '';
+    const q = await quality(cut); if (q && await sure(L(q))) continue; return cut; } };
+  const pickOne = (title, items) => new Promise((res) => { const el = document.createElement('div'); el.className = 'rh-sheet';
+    el.innerHTML = `<div class="card"><p>${esc(title)}</p><div class="lk-chips">${items.map((t, i) => `<button data-i="${i}">${esc(t)}</button>`).join('')}</div><button class="big lk-wide" data-x>${esc(L('cancel'))}</button></div>`;
+    document.body.appendChild(el);
+    el.onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === el) { el.remove(); res(null); } return; } el.remove(); res(b.hasAttribute('data-x') ? null : items[+b.dataset.i]); }; });
+  const fname = (x) => `Ruh_DNo_${x.d}_${x.kind === 'Production' ? 'ProductionImages' : 'FinishGoodsImages'}${x.c ? '_' + x.c : ''}_${istDay(x.at || Date.now())}.jpg`;
   const upBtn = (cls) => D().me.can_up ? `<button class="btn-main ${cls}" data-new>${icon('plus', 18)}<span>${esc(L('up'))}</span></button>` : '';
 
   const todoHtml = () => {
@@ -152,44 +199,71 @@ export function openPhotos(root, goHome, me) {
   // one chip per row (the one that needs action first); the rest goes in the grey line
   const chipOf = (x) => x.status === 'Redo' ? ['redo', 'red'] : x.status === 'Waiting' ? ['waiting', 'amber'] : isSecret(x.d) ? ['secret', ''] : x.test ? ['test', 'amber'] : null;
   const photosHtml = () => {
-    const all = D().photos.filter((x) => S.who === 'everyone' || x.mine);
-    const list = all.filter((x) => !S.q || String(x.d).toUpperCase().includes(S.q.trim().toUpperCase())).slice(0, 80);
+    const all = D().photos.filter((x) => S.who === 'everyone' || x.mine), pn = pins(), ty = S.ty || 'all', so = LS.json('ruh.photo.sort') || 'new';
+    const n = { all: all.length, fg: all.filter((x) => x.kind === 'Finish Goods').length, prod: all.filter((x) => x.kind === 'Production').length, pin: all.filter((x) => pn.includes(String(x.id))).length };
+    const q = S.q.trim().toUpperCase().replace(/^RUH/, '');
+    const hit = all.filter((x) => (ty === 'all' || (ty === 'fg' ? x.kind === 'Finish Goods' : ty === 'prod' ? x.kind === 'Production' : pn.includes(String(x.id))))
+      && (!q || `${x.d} ${x.c || ''} ${x.by || ''}`.toUpperCase().includes(q)));
+    const by = { new: (a, b) => String(b.at || '').localeCompare(String(a.at || '')), old: (a, b) => String(a.at || '').localeCompare(String(b.at || '')),
+      az: (a, b) => String(a.d).localeCompare(String(b.d), undefined, { numeric: true }), za: (a, b) => String(b.d).localeCompare(String(a.d), undefined, { numeric: true }) }[so] || (() => 0);
+    hit.sort((a, b) => (pn.includes(String(b.id)) - pn.includes(String(a.id))) || by(a, b));
+    const list = hit.slice(0, S.lim || 80);
     return `${head(L('photos'), all.length, all.length ? upBtn('lk-cta') : '')}
       ${seg(['mine', 'everyone'].map((k) => [`data-who="${k}"`, L(k), S.who === k]))}
       ${all.length ? search('pq', S.q, L('search'), true) : ''}
+      ${all.length ? `<div class="lk-tags">${seg([['all', 'allT'], ['fg', 'fg'], ['prod', 'prod'], n.pin ? ['pin', 'pinned'] : null].filter(Boolean).map(([k, w]) => [`data-ty="${k}"`, `${k === 'pin' ? '★ ' : ''}${L(w)} ${fmtNum(n[k])}`, ty === k]))}
+        <select id="psort" aria-label="Sort">${[['new', 'sNew'], ['old', 'sOld'], ['az', 'sAZ'], ['za', 'sZA']].map(([k, w]) => `<option value="${k}"${so === k ? ' selected' : ''}>${esc(L(w))}</option>`).join('')}</select></div>` : ''}
       <div class="lk-list" data-plist>${list.map((x) => { const c = chipOf(x);
-        return row({ pic: img(x), t: esc(x.d), chip: c ? statusChip(L(c[0]), c[1]) : '',
+        return row({ pic: img(x), t: `${pn.includes(String(x.id)) ? '★ ' : ''}${esc(x.d)}`, chip: c ? statusChip(L(c[0]), c[1]) : '',
           s: dots(esc(kindName(x.kind)), esc(x.c || x.stage || ''), esc(x.by || ''), x.at ? esc(fmtDate(x.at)) : '', x.status === 'Redo' ? esc(x.note || '') : '',
             c && c[0] !== 'secret' && isSecret(x.d) ? esc(L('secret')) : '', c && c[0] !== 'test' && x.test ? esc(L('test')) : '',
             x.drive === true ? esc(L('inDrive')) : x.drive === false ? esc(L('notDrive')) : ''),
           menu: menu('p' + x.id, [{ label: L('download'), attr: `data-dl="${esc(x.id)}"` }, { label: L('share'), attr: `data-share="${esc(x.id)}"` },
+            { label: pn.includes(String(x.id)) ? L('unpin') : L('pin'), attr: `data-pin="${esc(x.id)}"` },
+            x.status === 'Active' && D().me.can_up && /^(Finish Goods|Production)$/.test(x.kind) ? { label: L('sameD'), attr: `data-samed="${esc(x.id)}"` } : null,
             x.status === 'Active' && D().me.can_up && /^(Finish Goods|Production)$/.test(x.kind) ? { label: L('edit'), attr: `data-edit="${esc(x.id)}"` } : null,
             !x.po && (x.test || D().me.real) && x.status === 'Active' && D().me.can_up ? { label: D().me.sa ? L('remove') : L('removeAsk'), attr: `data-rm="${esc(x.id)}"`, bad: true } : null]) }); }).join('')
-        || (all.length ? empty(L('eFind')) : empty(L('ePh'), upBtn('lk-btn')))}</div>`;
+        || (all.length ? empty(L('eFind')) : empty(L('ePh'), upBtn('lk-btn')))}</div>
+      ${hit.length > list.length ? `<button class="lk-back" data-lim>${esc(L('showMore'))} (${fmtNum(hit.length - list.length)})</button>` : ''}${howTo(esc(L('h2')))}`;
   };
   const was = (r) => r.old ? `<img class="lk-pic lk-old ph-th" src="${esc(r.old)}" alt="${esc(L('old'))}" title="${esc(L('old'))}" loading="lazy"><span class="lk-to">→</span>` : '';
   const reqHtml = () => `${head(L('req'), D().requests.length)}<div class="lk-list">${D().requests.map((r) => row({ pic: was(r) + img(r), t: esc(r.d),
     chip: statusChip(r.remove ? L('remove') : L('waiting'), r.remove ? 'red' : 'amber'),
     s: dots(esc(kindName(r.kind)), esc(r.c || L('all')), esc(r.by || ''), esc(r.level || ''), esc(r.reason || ''), isSecret(r.d) ? esc(L('secret')) : ''),
-    act: r.can ? `<button class="lk-act" data-ok="${esc(r.id)}">${esc(L('approve'))}</button>` : '',
+    act: r.can ? `<button class="lk-act" data-ok="${esc(r.id)}">${esc(L('approve'))}</button>` : r.mine ? `<button class="lk-act" data-wd-req="${esc(r.id)}">${esc(L('withdraw'))}</button>` : '',
     menu: r.can ? menu('r' + r.id, [!r.remove ? { label: L('redo'), attr: `data-redo="${esc(r.id)}"` } : null, { label: L('reject'), attr: `data-no="${esc(r.id)}"`, bad: true }, !D().me.sa ? { label: L('up2'), attr: `data-up="${esc(r.id)}"` } : null]) : '' })).join('')
-    || empty(L('eReq'))}</div>`;
+    || empty(L('eReq'))}</div>${howTo(esc(L('h3')))}`;
+  const doneHtml = () => { const w = S.w;
+    return `${head(L('done'))}<section class="lk-card"><div class="lk-empty"><b>✓ ${esc(w.msg)}</b><div class="lk-tags">${[kindName(w.kind), w.d, w.c].filter(Boolean).map((t) => statusChip(t)).join('')}</div></div>
+      <button class="btn-main big lk-wide" data-nextd>${icon('plus', 18)}<span>${esc(L('nextD'))}</span></button><button class="big lk-wide" data-back>${esc(L('done'))}</button></section>`; };
   // the wizard: 1 type → 2 design no. → 3 colour / stage → 4 photo → 5 crop (shared) → save
   const wizHtml = () => {
     const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
+    if (w.done) return doneHtml();
+    const stages = D().stages || [];
     if (w.kind === 'Finish Goods' && w.d && w.c === undefined && cols.length <= 1) w.c = cols[0] || '';
+    if (w.kind === 'Production' && w.d && w.c === undefined && !stages.length) w.c = '';   // Google: stage list off = one photo per design, no stage
     const step = !w.kind ? 1 : !w.d ? 2 : w.c === undefined ? 3 : 4;
-    const tags = [w.kind ? kindName(w.kind) : '', w.d || '', step === 4 ? (w.c || w.stage || L('all')) : ''].filter(Boolean);
+    const mid = w.kind === 'Production' ? stages.length > 0 : w.kind ? cols.length > 1 || (!w.d) : true, tot = mid ? 4 : 3, shown = !mid && step === 4 ? 3 : step;
+    const tags = [w.kind ? kindName(w.kind) : '', w.d || '', step === 4 && mid ? (w.c || w.stage || L('all')) : ''].filter(Boolean);
+    const tn = step === 1 ? todayN() : null, has = (c) => !!live1(w.d, 'Finish Goods', c);
+    const rec = recent();
     return `<button class="lk-back" data-back>← ${esc(L('back'))}</button>
-      <div class="lk-head"><h1>${esc(L('up'))}<small>${esc(L('step'))} ${step}/4</small></h1></div>
-      <div class="lk-steps">${[1, 2, 3, 4].map((i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="lk-head"><h1>${esc(L('up'))}<small>${esc(L('step'))} ${shown}/${tot}</small></h1></div>
+      <div class="lk-steps">${Array.from({ length: tot }, (_, i) => `<i class="${i < shown ? 'on' : ''}"></i>`).join('')}</div>
       <section class="lk-card">${tags.length ? `<div class="lk-tags">${tags.map((t) => statusChip(t)).join('')}</div>` : ''}
-      ${step === 1 ? `<div class="lk-choice">${D().me.up_fg !== false ? `<button data-kind="Finish Goods">${icon('box', 30)}<span>${esc(L('fg'))}</span></button>` : ''}${D().me.up_pr !== false ? `<button data-kind="Production">${icon('scissors', 30)}<span>${esc(L('prod'))}</span></button>` : ''}</div>` : ''}
-      ${step === 2 ? `<label class="lk-field">${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus></label><button class="btn-main big lk-wide" data-wd>${esc(L('next'))}</button>` : ''}
+      ${step === 1 ? `<div class="lk-choice">${D().me.up_fg !== false ? `<button data-kind="Finish Goods">${icon('box', 30)}<span>${esc(L('fg'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine['Finish Goods'])}</small></button>` : ''}${D().me.up_pr !== false ? `<button data-kind="Production">${icon('scissors', 30)}<span>${esc(L('prod'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine.Production)}</small></button>` : ''}</div>
+        ${D().me.admin && Object.keys(tn.who).length ? `<div class="muted">${esc(L('today'))}: ${Object.keys(tn.who).map((k) => `${esc(k)} ${fmtNum(tn.who[k])}`).join(' · ')}</div>` : ''}` : ''}
+      ${step === 2 ? `<label class="lk-field">${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus value="${esc(w.dv || '')}"></label>
+        <div class="lk-tags">${['A', 'B', 'C', 'D', 'E', 'R'].map((c) => `<button class="lk-pill" data-key="${c}">${c}</button>`).join('')}</div>
+        <div data-sug></div>
+        ${rec.length ? `<div class="lk-field">${esc(L('recent'))}<div class="lk-tags">${rec.map((d) => `<button class="lk-pill" data-pickd="${esc(d)}">${esc(d)}</button>`).join('')}</div></div>` : ''}
+        <button class="btn-main big lk-wide" data-wd>${esc(L('next'))}</button>` : ''}
       ${step === 3 ? (w.kind === 'Production'
         ? `<div class="lk-field">${esc(L('stage'))}</div><div class="lk-chips">${D().stages.map((s) => `<button data-stage="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
-        : `<div class="lk-field">${esc(L('colour'))}</div><div class="lk-chips"><button data-col="">${esc(L('all'))}</button>${cols.map((c) => `<button data-col="${esc(c)}">${esc(c)}</button>`).join('')}</div>`) : ''}
-      ${step === 4 ? `${w.photo ? `<img class="lk-prev" src="${esc(w.photo)}" alt="">` : ''}
+        : `<div class="lk-field">${esc(L('colour'))}</div><div class="lk-chips"><button data-col="">${esc(L('all'))}${has('') ? ' ✓' : ''}</button>${cols.map((c) => `<button data-col="${esc(c)}">${esc(c)}${has(c) ? ' ✓' : ''}</button>`).join('')}</div>`) : ''}
+      ${step === 4 ? `${(w.kind === 'Production' ? live1(w.d, 'Production') : live1(w.d, 'Finish Goods', w.c || '')) ? `<div class="muted">${esc(L(w.kind === 'Production' ? 'replPR' : 'replFG'))}${D().me.sa ? '' : ' ' + esc(L('apprFirst'))}</div>` : ''}
+        ${w.photo ? `<img class="lk-prev" src="${esc(w.photo)}" alt="">` : ''}
         <div class="lk-pair"><button class="${w.photo ? '' : 'btn-main'}" data-cam="1">${icon('camera', 18)}<span>${esc(L('camera'))}</span></button><button data-cam="0">${icon('file', 18)}<span>${esc(L('gallery'))}</span></button></div>
         ${w.same ? `<div class="lk-warn bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}${w.nod ? `<div class="lk-warn bad">${esc(L('noD'))}: ${esc(w.nod)}</div>` : ''}
         ${w.photo ? `<button class="btn-main big lk-cta" data-wsave>${esc(w.same || w.nod ? L('saveAnyway') : L('save'))}</button>` : ''}` : ''}</section>`;
@@ -268,35 +342,55 @@ export function openPhotos(root, goHome, me) {
     const actq = root.querySelector('#actq'); if (actq) actq.onchange = () => { S.actq = actq.value.trim(); loadMore(); };
     on('[data-who]', (b) => { S.who = b.dataset.who; draw(); });
     on('[data-new]', () => { S.w = {}; draw(); });
-    on('[data-snap]', (b) => { S.w = { kind: 'Finish Goods', d: b.dataset.snap }; draw(); });
+    on('[data-snap]', (b) => { S.w = { kind: 'Finish Goods', d: b.dataset.snap, todo: true }; draw(); });
+    on('[data-nextd]', () => { const w = S.w; if (w.todo) { S.w = null; S.tab = 'todo'; } else S.w = { kind: w.kind }; draw(); });
+    on('[data-pickd]', (b) => { S.w.d = b.dataset.pickd; draw(); });
+    // design no. box: the design's photo, matching design numbers and "new design" while typing; letter keys for 2204A etc.
+    const wd = root.querySelector('#wd'), sug = root.querySelector('[data-sug]');
+    const hint = () => { if (!wd || !sug) return; const v = clean(wd.value); S.w.dv = v; const k = known(), ref = v && refPic(v);
+      const m = v ? [...k].filter((x) => x !== v && x.startsWith(v)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).slice(0, 8) : [];
+      sug.innerHTML = `${ref ? row({ pic: img(ref), t: esc(v), s: esc(kindName(ref.kind)) }) : ''}${m.length ? `<div class="lk-tags">${m.map((d) => `<button class="lk-pill" data-pickd="${esc(d)}">${esc(d)}</button>`).join('')}</div>` : ''}
+        ${v.length >= 3 && k.size && !k.has(v) ? `<div class="lk-warn">${esc(L('newD'))}</div>` : ''}`;
+      sug.querySelectorAll('[data-pickd]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); S.w.d = b.dataset.pickd; draw(); }); };
+    if (wd) { wd.oninput = hint; wd.onkeydown = (e) => { if (e.key === 'Enter') { const n = root.querySelector('[data-wd]'); if (n) n.click(); } }; hint(); }
+    on('[data-key]', (b) => { if (!wd) return; wd.value = clean(wd.value) + b.dataset.key; hint(); wd.focus(); });
     on('[data-back]', () => { S.w = null; draw(); });
     on('[data-kind]', (b) => { S.w.kind = b.dataset.kind; draw(); });
-    on('[data-wd]', () => { const v = String((root.querySelector('#wd') || {}).value || '').trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); if (!v) { toast(L('needD'), true); return; } S.w.d = v; draw(); });
+    on('[data-wd]', () => { const v = clean((root.querySelector('#wd') || {}).value); if (!/^R?\d{2,6}[A-Z]{0,2}$/.test(v)) { toast(L('needD'), true); return; } S.w.d = v; draw(); });
     on('[data-col]', (b) => { S.w.c = b.dataset.col; draw(); });
     on('[data-stage]', (b) => { S.w.c = ''; S.w.stage = b.dataset.stage; draw(); });
     on('[data-cam]', async (b) => {
-      const raw = await pickPhoto(b.dataset.cam === '1'); if (!raw) return;
-      const cut = await cropPhoto(raw); if (!cut) return;
+      const cut = await shoot(b.dataset.cam === '1'); if (!cut) return;
       const th = await thumbAndHash(cut);
-      S.w.photo = await stampDesign(cut, S.w.d, S.w.c); S.w.thumb = th.thumb; S.w.hash = th.hash; S.w.same = ''; S.w.path = ''; draw();
+      S.w.raw = cut; S.w.photo = await stampDesign(cut, S.w.d, S.w.c); S.w.thumb = th.thumb; S.w.hash = th.hash; S.w.same = ''; S.w.path = ''; draw();
     });
     const warned = (w, r) => { if (r && ((r.same && !w.same) || (r.nodesign && !w.nod))) { if (r.same) w.same = r.same; if (r.nodesign) w.nod = r.nodesign; draw();
       const sb = root.querySelector('[data-wsave],[data-esave]'); if (sb) { sb.disabled = true; setTimeout(() => { sb.disabled = false; }, 700); } return true; } return false; };
     const held = (w) => w.busy;
     on('[data-wsave]', async (b) => {
       const w = S.w; if (held(w)) return; w.busy = true;
-      const r = await send({ kind: w.kind, design: w.d, colour: w.c || '', stage: w.stage || '', photo: w.photo, thumb: w.thumb, hash: w.hash, force: !!w.same, force_new: !!w.nod }, w, b).finally(() => { w.busy = false; }); if (!r) return;
+      const r = await send({ kind: w.kind, design: w.d, colour: w.c || '', stage: w.stage || '', photo: w.photo, clean: w.raw, thumb: w.thumb, hash: w.hash, force: !!w.same, force_new: !!w.nod }, w, b).finally(() => { w.busy = false; }); if (!r) return;
       if (warned(w, r)) return;
-      if (await after(r)) { S.w = null; S.tab = 'photos'; S.who = 'mine'; draw(); }
+      if (r.ok) { remember(w.d); S.w = { done: true, kind: w.kind, d: w.d, c: w.c || w.stage || '', todo: w.todo, msg: r.waiting ? L('sent') : L('saved') }; draw(); load(); }
+      else await after(r);
     });
     on('[data-ok]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.ok, do: 'approve' } }, b)); draw(); });
     on('[data-no]', async (b) => { if (await sure()) { await after(await save('ruh_photo_decide', { p: { id: b.dataset.no, do: 'reject' } }, b)); draw(); } });
-    on('[data-redo]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.redo, do: 'redo' } }, b)); draw(); });
+    on('[data-redo]', async (b) => { const note = (window.prompt(L('why')) || '').trim(); if (note.length < 3) return;   // Google: Redo needs a note
+      await after(await save('ruh_photo_decide', { p: { id: b.dataset.redo, do: 'redo', note } }, b)); draw(); });
+    on('[data-wd-req]', async (b) => { if (await sure()) { await after(await save('ruh_photo_decide', { p: { id: b.dataset.wdReq, do: 'withdraw' } }, b)); draw(); } });
+    on('[data-ty]', (b) => { S.ty = b.dataset.ty; S.lim = 80; draw(); });
+    on('[data-lim]', () => { S.lim = (S.lim || 80) + 120; draw(); });
+    on('[data-pin]', (b) => { const id = b.dataset.pin, l = pins(); LS.put('ruh.photo.pins', l.includes(id) ? l.filter((x) => x !== id) : [id, ...l].slice(0, 200)); draw(); });
+    on('[data-samed]', (b) => { const x = D().photos.find((p) => String(p.id) === b.dataset.samed); if (x) { S.w = { kind: x.kind, d: x.d, c: x.c || '', stage: x.stage || '' }; draw(); } });
+    const ps = root.querySelector('#psort'); if (ps) ps.onchange = () => { LS.put('ruh.photo.sort', ps.value); draw(); };
     on('[data-restore]', async (b) => { if (await sure()) { if (await after(await save('ruh_photo_restore', { p: { id: b.dataset.restore } }, b))) loadArch(); } });
     const aq = root.querySelector('#aq'); if (aq) aq.onchange = () => { S.arch = { ...(S.arch || {}), q: aq.value.trim() }; loadArch(); };
     // Edit = re-crop the saved photo; it replaces the old one after approval (Super Admin: at once)
-    on('[data-edit]', async (b) => { const x = D().photos.find((p) => String(p.id) === b.dataset.edit); if (!x) return; const f = await full(x.id);
-      let src = ''; try { const blob = await (await fetch(f.src, { mode: 'cors' })).blob(); src = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(blob); }); } catch { src = ''; }
+    on('[data-edit]', async (b) => { const x = D().photos.find((p) => String(p.id) === b.dataset.edit); if (!x) return;
+      const cu = x.path ? await signedUrl('photos', x.path.replace(/\.jpg$/i, '_clean.jpg')).catch(() => '') : '';   // Google: re-crop from the unlabelled copy
+      let f = cu ? { src: cu } : await full(x.id);
+      let src = ''; try { let res = await fetch(f.src, { mode: 'cors' }); if (!res.ok && cu) { f = await full(x.id); res = await fetch(f.src, { mode: 'cors' }); } const blob = await res.blob(); src = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(blob); }); } catch { src = ''; }
       if (!src) { toast(L('noEdit'), true); return; }
       const cut = await cropPhoto(src); if (!cut) return; const th = await thumbAndHash(cut);
       S.w = { isEdit: true, from: x, kind: x.kind, d: x.d, c: x.c || '', stage: x.stage || '', raw: cut, thumb: th.thumb, hash: th.hash, photo: await stampDesign(cut, x.d, x.c) }; draw(); });
@@ -304,13 +398,17 @@ export function openPhotos(root, goHome, me) {
     on('[data-ek]', (b) => { S.w.kind = b.dataset.ek; if (S.w.kind !== 'Finish Goods') S.w.c = ''; restamp(); });
     on('[data-ec]', (b) => { S.w.c = b.dataset.ec; restamp(); });
     const ed = root.querySelector('#ed'); if (ed) ed.onchange = () => { const v = ed.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); if (v) { S.w.d = v; S.w.c = ''; S.w.nod = ''; restamp(); } };
-    on('[data-esave]', async (b) => { const w = S.w, x = w.from; if (held(w)) return; w.busy = true;
-      const r = await send({ kind: w.kind, design: w.d, colour: w.kind === 'Finish Goods' ? w.c : '', stage: w.stage, photo: w.photo, thumb: w.thumb, hash: w.hash,
+    on('[data-esave]', async (b) => { const w = S.w, x = w.from; if (held(w)) return;
+      if (!D().me.sa && !w.reason) { w.reason = await pickOne(L('why'), REASONS.map((k) => L(k))); if (!w.reason) return; }
+      w.busy = true;
+      const r = await send({ reason: w.reason || '', clean: w.raw, kind: w.kind, design: w.d, colour: w.kind === 'Finish Goods' ? w.c : '', stage: w.stage, photo: w.photo, thumb: w.thumb, hash: w.hash,
         force: !!w.same, force_new: !!w.nod, edit: x.test ? x.id : '', edit_real: x.test ? '' : x.id }, w, b).finally(() => { w.busy = false; }); if (!r) return;
       if (warned(w, r)) return;
       if (await after(r)) { S.w = null; draw(); } });
     on('[data-up]', async (b) => { await after(await save('ruh_photo_decide', { p: { id: b.dataset.up, do: 'up' } }, b)); draw(); });
-    on('[data-rm]', async (b) => { if (await sure()) { await after(await save('ruh_photo_save', { p: { remove: b.dataset.rm } }, b)); draw(); } });
+    const REASONS = ['r1', 'r2', 'r3', 'r4', 'r5'];
+    on('[data-rm]', async (b) => { const why = await pickOne(L('why'), REASONS.map((k) => L(k))); if (!why) return;   // Google: a reason is a must
+      await after(await save('ruh_photo_save', { p: { remove: b.dataset.rm, reason: why } }, b)); draw(); });
     on('[data-aik]', (b) => { S.ai.kind = b.dataset.aik; S.ai.photo = ''; draw(); });
     const aid = root.querySelector('#aid'); if (aid) aid.onchange = () => { S.ai.d = aid.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); S.ai.c = ''; draw(); };
     on('[data-aic]', (b) => { S.ai.c = b.dataset.aic; draw(); });
@@ -322,9 +420,9 @@ export function openPhotos(root, goHome, me) {
       const r = await send({ kind: a.kind, design: a.d, colour: a.kind === 'AI Clean' ? a.c : '', photo: a.photo, thumb: a.thumb, hash: a.hash, force: true }, a, b).finally(() => { a.busy = false; }); if (!r) return;
       if (await after(r)) { S.ai = null; S.tab = 'photos'; draw(); } });
     const full = async (id) => { const x = D().photos.find((p) => String(p.id) === id) || D().requests.find((p) => String(p.id) === id) || {};
-      if (x.url) return { src: x.url, name: `${x.d}${x.c ? '_' + x.c : ''}.jpg` };
-      if (x.path) return { src: (await signedUrl('photos', x.path)) || x.thumb, name: x.path.split('/').pop() };
-      const g = await rpc('ruh_photo_get', { p_id: id }); return { src: g && g.photo, name: `${x.d}_${x.kind === 'Production' ? 'PR' : 'FG'}${x.c ? '_' + x.c : ''}.jpg` }; };
+      if (x.url) return { src: x.url, name: fname(x) };
+      if (x.path) return { src: (await signedUrl('photos', x.path)) || x.thumb, name: fname(x) };
+      const g = await rpc('ruh_photo_get', { p_id: id }); return { src: g && g.photo, name: fname(x) }; };
     on('[data-view]', async (b) => { const f = await full(b.dataset.view); lightbox(f.src); });
     on('[data-dl]', async (b) => { const f = await full(b.dataset.dl); const a = document.createElement('a'); a.href = f.src; a.download = f.name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); });
     on('[data-share]', async (b) => { const f = await full(b.dataset.share);

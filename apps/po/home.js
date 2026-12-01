@@ -91,8 +91,9 @@ export function overview(d, f = {}, today) {
       by: (CANCEL_TYPES.includes(r.type) && r.cancelBy) || r.by || '' }; });
   return {
     sups, quick: { open: all.filter((l) => l.pend > 0).length, over: all.filter((l) => isOverdue(l, today)).length, flag: all.filter((l) => (l.flags || []).length).length },
-    pos: pos.size + (withArc ? arc.pos : 0), posOpen: pos.size, posArc: withArc ? arc.pos : 0, lines: a.length, supCount: new Set(a.map((l) => l.sup)).size,
-    value: val + (withArc ? Number(arc.value) || 0 : 0), valOpen: val, recVal, penVal, withArc,
+    // Google Home (1 Dec, T1): Total POs and PO value count the open POs only; archived POs show only in the month chart
+    pos: pos.size, posOpen: pos.size, posArc: withArc ? arc.pos : 0, lines: a.length, supCount: new Set(a.map((l) => l.sup)).size,
+    value: val, valOpen: val, recVal, penVal, withArc: false,
     lotQty: sortU(L.qty), lotRec: sortU(L.rec), lotPen: sortU(L.pen), ord: sortU(Y.ord), rec: sortU(Y.rec), pen: sortU(Y.pen), hold: sortU(Y.hold),
     ful, open: st.Pending + st.Partial + st['Under Review'], st, over, months, supBars, items, overdue, recent,
   };

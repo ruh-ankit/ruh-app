@@ -1,9 +1,4 @@
-// Parcels (rulebook "Rulebook – Parcels"; server build 30 Nov 2026 night, parallel run = TEST; parity with the Google app).
-// To send / To receive (On the way · Late · Done · Returned / Lost · All, search, one tap = tracking page with the number copied)
-// · Add parcel: slip photo (read where the phone can) → courier (top 6, More, + Add courier) → tracking no. → party (customer / supplier /
-//   other) → order (Send, packed TEST customer orders) or open PO (Receive) → boxes, date, note · Delivered / Received in one tap,
-//   Returned / Lost with a reason · Details with history · Report mistake → Super Admin approves · Super Admin: edit, re-open, archive /
-//   restore, couriers list. Every save is TEST (dispatch.test_*). The customer's view is public.ruh_parcels_of (Customer App).
+// Parcels — parity with the Google app (docs/PARITY.md §7). Saves go to dispatch.test_* unless real saves are on for Parcels.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick } from '../../shared/words.js';
@@ -23,7 +18,7 @@ const W = {
     look: 'To check', orderS: 'Order', pin: 'Pin', unpin: 'Unpin', search: 'Search', slip: 'Slip photo', camera: 'Camera', gallery: 'Gallery',
     courier: 'Courier', more: 'More', addc: 'Add courier', no: 'Tracking no.', party: 'Party', Customer: 'Customer', Supplier: 'Supplier', Other: 'Other',
     city: 'City', ref: 'Bill / PO no.', po: 'Open PO', order: 'Order', none: 'None', boxes: 'Boxes', box: 'box', bxs: 'boxes', date: 'Date', today: 'Today', yday: 'Yesterday', note: 'Note',
-    save: 'Save', back: 'Back', track: 'Track', copied: 'Number copied', exp: 'Expected', days: 'days', details: 'Details', fix: 'Report mistake', edit: 'Edit',
+    save: 'Save', back: 'Back', track: 'Track', copy: 'Copy no.', rnote: 'Note', needWhy: 'Type the reason', copied: 'Number copied', exp: 'Expected', days: 'days', details: 'Details', fix: 'Report mistake', edit: 'Edit',
     reopen: 'On the way again', archive: 'Archive', restore: 'Restore', why: 'Why?', 'Wrong address': 'Wrong address', Refused: 'Refused', 'Not collected': 'Not collected',
     'Courier lost it': 'Courier lost it', Damaged: 'Damaged', 'On the way': 'On the way', Delivered: 'Delivered', Received: 'Received', Returned: 'Returned', Lost: 'Lost',
     same: 'Already saved – save again?', read: 'Read from the slip', noread: 'Type the number', empty: 'Nothing here', test: 'TEST', what: 'What is wrong?',
@@ -39,7 +34,7 @@ const W = {
     look: 'देखना है', orderS: 'ऑर्डर', pin: 'पिन करें', unpin: 'पिन हटाएँ', search: 'खोजें', slip: 'स्लिप फोटो', camera: 'कैमरा', gallery: 'गैलरी',
     courier: 'कूरियर', more: 'और', addc: 'कूरियर जोड़ें', no: 'ट्रैकिंग नं.', party: 'पार्टी', Customer: 'ग्राहक', Supplier: 'सप्लायर', Other: 'और कोई',
     city: 'शहर', ref: 'बिल / PO नं.', po: 'खुला PO', order: 'ऑर्डर', none: 'कोई नहीं', boxes: 'डिब्बे', box: 'डिब्बा', bxs: 'डिब्बे', date: 'तारीख', today: 'आज', yday: 'कल', note: 'नोट',
-    save: 'सेव', back: 'वापस', track: 'ट्रैक', copied: 'नंबर कॉपी हुआ', exp: 'अनुमानित', days: 'दिन', details: 'पूरा देखें', fix: 'गलती बताएँ', edit: 'बदलें',
+    save: 'सेव', back: 'वापस', track: 'ट्रैक', copy: 'नंबर कॉपी', rnote: 'नोट', needWhy: 'कारण लिखें', copied: 'नंबर कॉपी हुआ', exp: 'अनुमानित', days: 'दिन', details: 'पूरा देखें', fix: 'गलती बताएँ', edit: 'बदलें',
     reopen: 'फिर रास्ते में', archive: 'आर्काइव', restore: 'वापस लाएँ', why: 'क्यों?', 'Wrong address': 'गलत पता', Refused: 'लेने से मना', 'Not collected': 'किसी ने नहीं लिया',
     'Courier lost it': 'कूरियर ने खोया', Damaged: 'टूटा-फूटा', 'On the way': 'रास्ते में', Delivered: 'पहुँच गया', Received: 'मिल गया', Returned: 'वापस आया', Lost: 'खो गया',
     same: 'पहले से सेव है – फिर सेव करें?', read: 'स्लिप से पढ़ा', noread: 'नंबर लिखें', empty: 'कुछ नहीं', test: 'TEST', what: 'क्या गलत है?',
@@ -55,7 +50,7 @@ const W = {
     look: 'দেখতে হবে', orderS: 'অর্ডার', pin: 'পিন করুন', unpin: 'পিন সরান', search: 'খুঁজুন', slip: 'স্লিপের ছবি', camera: 'ক্যামেরা', gallery: 'গ্যালারি',
     courier: 'কুরিয়ার', more: 'আরও', addc: 'কুরিয়ার যোগ', no: 'ট্র্যাকিং নং', party: 'পার্টি', Customer: 'গ্রাহক', Supplier: 'সাপ্লায়ার', Other: 'অন্য',
     city: 'শহর', ref: 'বিল / PO নং', po: 'খোলা PO', order: 'অর্ডার', none: 'কিছু না', boxes: 'বাক্স', box: 'বাক্স', bxs: 'বাক্স', date: 'তারিখ', today: 'আজ', yday: 'গতকাল', note: 'নোট',
-    save: 'সেভ', back: 'ফিরে যান', track: 'ট্র্যাক', copied: 'নম্বর কপি হয়েছে', exp: 'আনুমানিক', days: 'দিন', details: 'বিস্তারিত', fix: 'ভুল জানান', edit: 'বদলান',
+    save: 'সেভ', back: 'ফিরে যান', track: 'ট্র্যাক', copy: 'নম্বর কপি', rnote: 'নোট', needWhy: 'কারণ লিখুন', copied: 'নম্বর কপি হয়েছে', exp: 'আনুমানিক', days: 'দিন', details: 'বিস্তারিত', fix: 'ভুল জানান', edit: 'বদলান',
     reopen: 'আবার পথে', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', why: 'কেন?', 'Wrong address': 'ভুল ঠিকানা', Refused: 'নিতে অস্বীকার', 'Not collected': 'কেউ নেয়নি',
     'Courier lost it': 'কুরিয়ার হারিয়েছে', Damaged: 'ক্ষতিগ্রস্ত', 'On the way': 'পথে', Delivered: 'পৌঁছেছে', Received: 'পেয়েছি', Returned: 'ফেরত', Lost: 'হারিয়েছে',
     same: 'আগেই সেভ আছে – আবার সেভ?', read: 'স্লিপ থেকে পড়া', noread: 'নম্বর লিখুন', empty: 'কিছু নেই', test: 'TEST', what: 'কী ভুল?',
@@ -191,7 +186,8 @@ export function openParcels(root, goHome, me) {
       ${howTo(esc(L('h1')))}`;
   };
   const card = (p) => { const url = trackUrl(C(p.courier), p), on = open(p) && canAct(p);
-    const items = [url && on ? { label: L('track'), attr: `data-a="track" data-id="${esc(p.id)}"` } : null, { label: L('details'), attr: `data-a="view" data-id="${esc(p.id)}"` },
+    const items = [url && on ? { label: L('track'), attr: `data-a="track" data-id="${esc(p.id)}"` } : null, !url && p.no ? { label: L('copy'), attr: `data-a="copyno" data-id="${esc(p.id)}"` } : null,
+      { label: L('details'), attr: `data-a="view" data-id="${esc(p.id)}"` },
       { label: (pinned(p) ? '☆ ' + L('unpin') : '★ ' + L('pin')), attr: `data-a="pin" data-id="${esc(p.id)}"` },
       ...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
       ...(p.test || D().me.live ? adminItems(p) : [])];
@@ -294,7 +290,7 @@ export function openParcels(root, goHome, me) {
       menu: r.st === 'Pending' && sa() ? menu('r' + r.id, [{ label: L('reject'), attr: `data-a="rq" data-v="reject" data-id="${esc(r.id)}"`, bad: 1 }, { label: L('withdraw'), attr: `data-a="rq" data-v="withdraw" data-id="${esc(r.id)}"` }]) : '',
       // the action sits on the grey line so the name keeps the whole first row
       extra: `<div class="lk-l2"><span class="lc-2">${dots(esc(L(r.f) || r.f) + (r.f === 'Archive' ? '' : `: ${esc(rv(r.f, r.old))} → ${esc(rv(r.f, r.new))}`),
-        r.why ? esc(r.why) : '', esc(r.by || ''), esc(fmtDate(r.at)), r.rby ? `${esc(r.rby)}${r.note ? ' · ' + esc(r.note) : ''}` : '')}</span>${r.st === 'Pending' ? (sa() ? `<button class="lk-q" data-a="rq" data-v="approve" data-id="${esc(r.id)}">${esc(L('approve'))}</button>`
+        r.why ? esc(r.why) : '', esc(r.by || ''), esc(fmtDate(r.at)), r.rby ? `${esc(r.rby)}${r.note ? ' · ' + esc(r.note) : ''}` : '')}</span>${r.st === 'Pending' && sa() ? `<input id="rn_${esc(r.id)}" maxlength="200" placeholder="${esc(L('rnote'))}" style="flex:1 1 120px;min-width:0">` : ''}${r.st === 'Pending' ? (sa() ? `<button class="lk-q" data-a="rq" data-v="approve" data-id="${esc(r.id)}">${esc(L('approve'))}</button>`
         : `<button class="lk-q" data-a="rq" data-v="withdraw" data-id="${esc(r.id)}">${esc(L('withdraw'))}</button>`) : ''}</div>` })).join('') || empty(L('empty')));
 
   // ---------- Super Admin: couriers, archive ----------
@@ -361,6 +357,7 @@ export function openParcels(root, goHome, me) {
     tidy: async (b) => { await done(await save('ruh_parcel_tidy', {}, b)); loadX(); },
     slip: async (b) => { try { const v = await rpc('ruh_parcel_slip', { p_id: b.dataset.id });
       const m = /^sb:([^/]+)\/(.+)$/.exec(v || ''); const u = m ? await signedUrl(m[1], m[2]) : v; if (u) lightbox(u); } catch { } },
+    copyno: (b) => { const p = P(b.dataset.id); if (p && p.no) copy(p.no); },
     track: (b) => { const p = P(b.dataset.id), u = p && trackUrl(C(p.courier), p); if (!u) return; copy(p.no); window.open(u, '_blank', 'noopener'); },
     mark: async (b) => { const p = P(b.dataset.id); if (!(await sure(`${L(b.dataset.s)}? ${p ? fmtName(p.party) : ''}`))) return; await done(await save('ruh_parcel_save', { p: { do: 'mark', id: b.dataset.id, status: b.dataset.s } }, b)); },
     markwhy: (b) => { S.m = { id: b.dataset.id, s: b.dataset.s }; draw(); },
@@ -375,7 +372,9 @@ export function openParcels(root, goHome, me) {
     fix: (b) => { S.fx = { id: b.dataset.id }; draw(); },
     fxf: (b) => { S.fx.field = b.dataset.v; draw(); },
     fxsave: async (b) => { const x = S.fx; await done(await save('ruh_parcel_fix', { p: { id: x.id, field: x.field, value: val('xv'), why: val('xw') } }, b), () => { S.fx = null; }); },
-    rq: async (b) => { if (b.dataset.v === 'reject' && !(await sure(`${L('reject')}?`))) return; await done(await save('ruh_parcel_fix', { p: { do: b.dataset.v, id: b.dataset.id } }, b)); },
+    rq: async (b) => { const note = (val('rn_' + b.dataset.id) || '').trim();
+      if (b.dataset.v === 'reject' && note.length < 2) { toast(L('needWhy'), true); const n = root.querySelector('#rn_' + CSS.escape(b.dataset.id)); if (n) n.focus(); return; }
+      if (b.dataset.v === 'reject' && !(await sure(`${L('reject')}?`))) return; await done(await save('ruh_parcel_fix', { p: { do: b.dataset.v, id: b.dataset.id, note } }, b)); },
     fdir: (b) => { keep(); S.f.dir = b.dataset.v; S.f.ptype = b.dataset.v === 'Receive' ? 'Supplier' : 'Customer'; S.f.order = S.f.po = ''; draw(); },
     fc: (b) => { keep(); S.f.courier = b.dataset.v; draw(); },
     allc: () => { keep(); S.f.allc = true; draw(); },
@@ -420,7 +419,8 @@ export function openParcels(root, goHome, me) {
     const f = act[t.dataset.a]; if (f) { e.preventDefault(); f(t); }
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const load = async () => { try { S.d = await rpc('ruh_parcels_home', { p_real: viewReal() }); LS.put('ruh.parcels', S.d); } catch { } if (!typing() || !formOpen()) draw(); loadX(); };
+  let daily = false;   // first open of the day runs the archive (once a day)
+  const load = async () => { if (!daily) { daily = true; rpc('ruh_parcel_daily', {}).catch(() => { }); } try { S.d = await rpc('ruh_parcels_home', { p_real: viewReal() }); LS.put('ruh.parcels', S.d); } catch { } if (!typing() || !formOpen()) draw(); loadX(); };
   const loadX = async () => { if (!admin()) return; try { S.x = await rpc('ruh_parcel_extra', {}); } catch { } if (!formOpen()) draw(); };
   const loadAdm = async () => { if (!sa()) return; try { S.adm = await rpc('ruh_parcel_admin', { p_q: S.aq }); } catch { } if (!formOpen()) { draw(); if (S.sub === 'Arch') refocus('#aq'); } };
   draw(); load();
