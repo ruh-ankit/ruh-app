@@ -189,7 +189,9 @@ function lineHtml(i, x, r) {
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">${give ? `${G('ready')}: ${r.have} ${u} · ${G('soFar')} ${r.given}` : ''}</small>
       ${use > 0 ? `<button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button>` : ''}</div>
     ${S.type === 'R' && !x.sample && !r.part && r.sets ? `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"><small style="grid-column:1/8">${L('sizes')}</small>${SIZES.map((z, j) => `
-      <span style="text-align:center"><small>${z}/${38 + 2 * j}</small><input inputmode="numeric" style="width:100%;padding:6px 2px;text-align:center" data-sz="${k}|${z}" value="${esc(sz[z] || '')}"></span>`).join('')}</div>` : ''}
+      <span style="text-align:center"><small>${z}/${38 + 2 * j}</small><input inputmode="numeric" style="width:100%;padding:6px 2px;text-align:center" data-sz="${k}|${z}" value="${esc(sz[z] || '')}"></span>`).join('')}
+      <small style="grid-column:1/6" class="muted">${G('szTot')}: <b data-szt="${k}">${SIZES.reduce((a, z) => a + (Number(sz[z]) || 0), 0)}</b> — ${G('szFill')}</small>
+      <button type="button" class="gs-lnk" style="grid-column:6/8;justify-self:end" data-szx="${k}">${G('szRm')}</button></div>` : ''}
     ${S.type === 'R' && !x.sample ? `<div data-rx="${k}" style="display:${Number(v) > r.have ? 'block' : 'none'};background:#FDECEC;border-radius:8px;padding:6px 8px;color:var(--red)"><b>${esc(onlyHas(r.have, r.uom))}</b></div>` : ''}
     ${give ? `<div data-fx="${k}" style="display:${over ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${over}</span> ${L('over')}</b>
       <select style="flex:1" data-fl="${k}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, j) => `<option value="${esc(w)}" ${(x.flag || {})[key] === w ? 'selected' : ''}>${esc(fl[j])}</option>`).join('')}</select></div>
@@ -345,7 +347,8 @@ function draw() {
       </div>`;
     }).join('');
     const res = S.res;
-    body = `<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>
+    body = `${S.fromDraft ? `<div class="gs-amb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${G('unsaved')} — ${S.type === 'I' ? L('give') : L('back')} · ${S.designs.filter((x) => x.design).length} ${G('designs')}</b>
+        <button type="button" class="chip" id="dk">${G('cont')}</button><button type="button" class="chip" id="dd">${G('discard')}</button></div>` : ''}<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>
       <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => ({ v: x, t: stageName(x) })), S.stage, { max: 12 })}
       <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : topKgs(data, S.stage, S.date, me && me.username)).map((k) => ({ v: k, t: fmtName(k) })), S.karigar) : ''}
       ${hisHtml()}
@@ -355,6 +358,7 @@ function draw() {
         <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
         <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
       ${blocks}<button id="ad">${L('addDesign')}</button>
+      <label class="label">${G('remark')}</label><input id="rm" maxlength="300" value="${esc(S.remark || '')}">
       ${res ? `<div class="card">${!res.ok && res.msg ? `<div class="msg">${esc(res.msg)}</div>` : ''}
         ${(res.warnings || []).length ? `<b>${L('warn')}</b><ul>${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
         ${(res.designs || [res]).filter((x) => x && x.plan).map((x) => `<div><b>${esc(x.design)}</b>${x.plan.map((p) => `<div>${esc(p.label)}: <b>${p.qty}</b> → ${esc(p.no)}</div>`).join('')}
@@ -389,8 +393,13 @@ function draw() {
     e.value = e.value.replace(/[^0-9]/g, ''); x.sz = x.sz || {}; x.sz[key] = { ...(x.sz[key] || {}), [z]: e.value };
     const sum = SIZES.reduce((a, q) => a + (Number(x.sz[key][q]) || 0), 0); x.qty[key] = sum ? String(sum) : '';
     const box = root.querySelector(`[data-q="${CSS.escape(i + '|' + key)}"]`); if (box) { box.value = x.qty[key]; box.readOnly = sum > 0; }
-    const bl = root.querySelector(`[data-bl="${CSS.escape(i + '|' + key)}"]`); if (bl) bl.textContent = `${L('stillOut')} ${balOf(x.tg[key] || 0, sum)}`;
+    const bl = root.querySelector(`[data-bl="${CSS.escape(i + '|' + key)}"]`); if (bl) bl.textContent = balOf(x.tg[key] || 0, sum);
+    const st = root.querySelector(`[data-szt="${CSS.escape(i + '|' + key)}"]`); if (st) st.textContent = sum;
     S.res = null; draftPut(); });
+  root.querySelectorAll('[data-szx]').forEach((b) => b.onclick = () => { const [i, ...k] = b.dataset.szx.split('|'), x = S.designs[+i], key = k.join('|'); (x.sz || {})[key] = {}; x.qty[key] = ''; S.res = null; draw(); });
+  on('#rm', 'oninput', (ev) => { S.remark = ev.target.value.slice(0, 300); draftPut(); });
+  on('#dd', 'onclick', () => { draftClear(); S = fresh(); draw(); });
+  on('#dk', 'onclick', () => { S.fromDraft = false; draw(); });
   on('#bk', 'onclick', () => { if (S.type) { draftClear(); S = fresh(); draw(); } else { root.oninput = root.onchange = null; onBack(); } });
   bindChips(root);
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
@@ -519,7 +528,7 @@ export function payload(state) {
       .concat(state.type === 'I' ? newRows(x) : []) }));
   // a TEST design or TEST lot is always a TEST slip (TEST- numbers, TEST tables), whoever saves it — even on LIVE Production
   const test = designs.some((x) => /^TEST-/i.test(String(x.design || '')) || /^TEST-/i.test(String(x.lot || '')));
-  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
+  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, remark: (state.remark || '').trim(), dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
 }
 
 /** Ankit 1 Dec (saves under 2 s): wake the server's Give / Receive function before Save is tapped — a plain GET, no data, at most once a minute */
@@ -529,6 +538,6 @@ export function openSlip(el, d, person, goBack, saved, preset) {
   warmSlip();
   root = el; data = d; me = person; onBack = goBack; onSaved = saved || null;
   const dr = draftGet();   // a half-filled slip always wins over a shortcut (never lose typed work)
-  S = !dr && preset ? { ...fresh(), ...preset, dueBack: preset.type === 'I' ? plusDays(todayIST(), 12) : '' } : dr ? { ...fresh(), ...dr, designs: (dr.designs || []).map((x) => ({ hold: {}, colLots: {}, qty: {}, nw: [], sz: {}, flag: {}, tg: {}, ...x })) } : fresh();
+  S = !dr && preset ? { ...fresh(), ...preset, dueBack: preset.type === 'I' ? plusDays(todayIST(), 12) : '' } : dr ? { ...fresh(), ...dr, fromDraft: !!dr.type, designs: (dr.designs || []).map((x) => ({ hold: {}, colLots: {}, qty: {}, nw: [], sz: {}, flag: {}, tg: {}, ...x })) } : fresh();
   draw();
 }

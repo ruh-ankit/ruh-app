@@ -178,9 +178,10 @@ export function openAccounts(root, goHome, me) {
   const formOpen = () => !!S.fix || !!S.rep || (S.tab === 'exp' && S.eform) || (S.tab === 'kar' && S.kpay) || (S.tab === 'led' && S.vb) || (S.tab === 'more' && (S.rform || S.tform || S.sopen));
   // Google parity (H5, Ankit 09:38): approvals, filters, correction requests, switch off / on, upload history, reports setup
   const isSA = () => D().me.level === 'Super Admin';
+  const can = (k) => (D().me[k] === undefined ? isSA() || k === 'fix' || k === 'up' || k === 'pay' : !!D().me[k]);   // ALLOT: hidden when the power is off (server checks too)
   const stChip = (st) => (st === 'Waiting' ? statusChip(L('wWait'), 'amber') : st === 'Rejected' ? statusChip(L('wRejd'), 'red') : '');
   const KIND = { expense: 'exp', karigar_pay: 'kar', salary: 'salary' };
-  const apprHtml = () => { const w = (S.d && S.d.waiting) || []; if (!isSA() || !w.length) return '';
+  const apprHtml = () => { const w = (S.d && S.d.waiting) || []; if (!can('approve') || !w.length) return '';
     return `<section class="sl-card"><h3><span>${esc(L('wToApp'))}</span><small>${fmtNum(w.length)}</small></h3><div class="sl-list">${w.map((x) => row({ name: esc(dots(L(KIND[x.kind] || 'exp'), x.what)),
       sub: esc(dots(fmtDate(x.date), x.sub, x.by)), chip: chips(test(x.test)), amt: M(x.amount),
       act: `<button class="sl-soft" data-dec="${esc(x.kind)}|${esc(x.id)}|approve">${esc(L('wApp'))}</button>`,
@@ -224,7 +225,7 @@ export function openAccounts(root, goHome, me) {
     if (S.cv === 'hist') return histHtml();
     if (S.cv === 'setup') return setupHtml();
     const d = D(); const rs = d.reports.filter((r) => !S.late || state(r) === 'late'); const n = d.reports.filter((r) => state(r) === 'done').length;
-    return `${head({ title: esc(L('check')), note: esc(fmtMonth(d.today, 'year')), extra: isSA() ? `<button class="sl-soft" data-cv="hist">${esc(L('wHist'))}</button><button class="sl-soft" data-cv="setup">${esc(L('wSetup'))}</button>` : '', main: d.me.can_add ? `<label class="btn btn-main sl-main"${S.files.length ? ' hidden' : ''}>${ic('up', 20)}<span>${esc(L('upAll'))}</span>
+    return `${head({ title: esc(L('check')), note: esc(fmtMonth(d.today, 'year')), extra: (isSA() ? `<button class="sl-soft" data-cv="hist">${esc(L('wHist'))}</button>` : '') + (can('setup') ? `<button class="sl-soft" data-cv="setup">${esc(L('wSetup'))}</button>` : ''), main: can('up') ? `<label class="btn btn-main sl-main"${S.files.length ? ' hidden' : ''}>${ic('up', 20)}<span>${esc(L('upAll'))}</span>
         <input id="af" type="file" multiple accept=".xls,.xlsx,.csv,.pdf,.jpg,.jpeg,.png,.zip" style="display:none"></label>` : '' })}
       ${stats([{ label: L('uploaded'), q: ofTxt(n, d.reports.length) }, { label: L('late'), q: d.reports.filter((r) => state(r) === 'late').length, tone: 'bad', go: 'late' },
         { label: L('dueBy'), q: fmtDate(d.due) }])}
@@ -257,13 +258,13 @@ export function openAccounts(root, goHome, me) {
     const list = d.expenses.filter((e) => !ef || (ef === 'wait' ? e.status === 'Waiting' : ef === 'month' ? String(e.date).slice(0, 7) === mon : String(e.who || '').toLowerCase() === String(d.me.user || '').toLowerCase()));
     const nWait = d.expenses.filter((e) => e.status === 'Waiting').length;
     const addBtn = d.me.can_add ? `<button class="btn-main sl-main" data-enew>${icon('plus', 20)}<span>${esc(L('add'))}</span></button>` : '';
-    return `${head({ title: esc(L('exp')), main: addBtn, extra: `<button class="sl-soft" data-reqs>${esc(L('wReqs'))}</button>` })}${apprHtml()}
+    return `${head({ title: esc(L('exp')), main: addBtn, extra: can('fix') || can('approve') ? `<button class="sl-soft" data-reqs>${esc(L('wReqs'))}</button>` : '' })}${apprHtml()}
       ${stats([{ label: L('wSpent'), q: M(d.spent_m || 0) }, { label: L('wToApp'), q: nWait, tone: nWait ? 'bad' : '', go: 'ewait' }])}
       <div class="dtabs scroll-x" role="tablist">${[['', 'wAll'], ['wait', 'wWait'], ['month', 'wMonth'], ['mine', 'wMine']].map(([k, w]) => `<button class="${ef === k ? 'on' : ''}" data-ef="${k}">${esc(L(w))}</button>`).join('')}</div>
       ${list.length ? `<div class="sl-list">${list.map((e) => row({ name: esc(e.type || L('exp')), sub: esc(dots(fmtDate(e.date), e.by, e.to, e.bill, e.note)),
         chip: chips(test(e.test), stChip(e.status)), amt: M(e.amount), act: e.photo ? `<button class="acc-ib" data-ph="${esc(e.id)}" aria-label="${esc(L('view'))}">${icon('camera', 18)}</button>` : '',
         menu: menu('e' + e.id, [e.status !== 'Waiting' ? { label: L('print'), attr: `data-eprint="${esc(e.id)}"` } : null,
-          { label: L(isSA() ? 'wChange' : 'wFix'), attr: `data-efix="${esc(e.id)}"` }].filter(Boolean)) })).join('')}</div>` : EMPTY()}`;
+          can('fix') ? { label: L(isSA() ? 'wChange' : 'wFix'), attr: `data-efix="${esc(e.id)}"` } : null].filter(Boolean)) })).join('')}</div>` : EMPTY()}`;
   };
   const karHtml = () => {
     const k = S.kar; if (!k) return head({ title: esc(L('kar')) }) + SK; const r = D().me.rates;
@@ -279,7 +280,7 @@ export function openAccounts(root, goHome, me) {
       ${k.length ? `<div class="sl-list">${k.map((x) => row({ name: esc(fmtName(x.k)),
         sub: dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, x.pcs_m ? `${esc(L('wMonth'))} ${fmtNum(x.pcs_m)}` : '', r ? `${esc(L('earned'))} ${M(x.earned || 0)}` : '', r ? `${esc(L('paid'))} ${M(x.paid)}` : '', r && x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : ''),
         chip: chips(x.no_rate && !none ? statusChip(`${fmtNum(x.no_rate)} · ${L('noRate')}`, 'amber') : '', x.waiting ? statusChip(`${fmtNum(x.waiting)} · ${L('wWait')}`, 'amber') : ''), amt: r ? M(x.balance) : '',
-        act: r ? `<button class="sl-soft" data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '', menu: r ? menu('k' + x.k, [{ label: L('print'), attr: `data-kprint="${esc(x.k)}"` }]) : '' })).join('')}</div>` : EMPTY()}`;
+        act: r && can('pay') ? `<button class="sl-soft" data-kp="${esc(x.k)}">${esc(L('pay'))}</button>` : '', menu: r ? menu('k' + x.k, [{ label: L('print'), attr: `data-kprint="${esc(x.k)}"` }]) : '' })).join('')}</div>` : EMPTY()}`;
   };
   const moreHtml = () => {
     const m = realMore(S.more); if (!m) return head({ title: esc(L('more')) }) + SK;
