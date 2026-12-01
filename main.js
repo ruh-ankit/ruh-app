@@ -2,7 +2,9 @@
 // Screens: Sign in (username + password) · Team phone (name tiles → PIN pad) · Home.
 // Order on open: show the saved person at once, then check with the server quietly.
 import { t, setLang, lang } from './shared/words.js';
-import { loadCan } from './shared/can.js';   // one permission check (Ankit 1 Dec): apps use can(app, action) from it
+import { loadCan } from './shared/can.js';
+import { installPhotoFallback } from './shared/photo.js';   // broken picture → Ruh-logo placeholder, every app (1 Dec 14:53)
+installPhotoFallback();   // one permission check (Ankit 1 Dec): apps use can(app, action) from it
 try { window.__ruhCan = loadCan; } catch { }
 import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './shared/auth.js';
 import { openProduction } from './apps/prod-live/screens.js';

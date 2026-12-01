@@ -1,3 +1,4 @@
+import { rpc } from './auth.js';
 // Design photo (parity with the live PO app, Ankit 29 Nov 2026 23:55): camera or gallery → crop (Portrait / Square / Free)
 // and ⟳ rotate → Ruh logo + design no. stamped at the bottom → small JPEG. Also a lightbox (tap anywhere to close).
 import { lang, pick } from './words.js';
@@ -111,4 +112,20 @@ export async function thumbAndHash(src) {
   const avg = gray.reduce((a, b) => a + b, 0) / 64; let hex = '';
   for (let i = 0; i < 64; i += 4) hex += ((gray[i] > avg) << 3 | (gray[i + 1] > avg) << 2 | (gray[i + 2] > avg) << 1 | (gray[i + 3] > avg)).toString(16);
   return { thumb: t.toDataURL('image/jpeg', 0.7), hash: hex };
+}
+
+// ---- One photo rule for every app (coordinator 1 Dec 14:53, PHOTO GAP) ----
+// Server: ruh_design_photos([design numbers]) → { design: url } (core.design_photos: Finish Goods first, then other real photos,
+// then old design-card ids, then a Production colour photo). Read-only. Broken pictures → small Ruh-logo placeholder.
+export const PH = './ruh-logo.png';
+const cache = new Map();
+export async function designPhotos(list) {
+  const want = [...new Set((list || []).map((d) => String(d || '').trim()).filter((d) => d && !cache.has(d)))].slice(0, 300);
+  if (want.length) { try { const r = await rpc('ruh_design_photos', { p_designs: want }); want.forEach((d) => cache.set(d, (r && r[d]) || '')); } catch { } }
+  const out = {}; (list || []).forEach((d) => { const u = cache.get(String(d || '').trim()); if (u) out[d] = u; }); return out;
+}
+export function installPhotoFallback() {
+  document.addEventListener('error', (e) => { const t = e.target;
+    if (t && t.tagName === 'IMG' && !t.dataset.ph && !String(t.src).endsWith('ruh-logo.png')) {
+      t.dataset.ph = '1'; t.classList.add('ph-logo'); t.src = PH; } }, true);
 }

@@ -442,3 +442,6 @@ header.top > img[alt="Ruh"] { cursor: pointer; }
   body:has(.rh-nav) header.top { padding-left: 100px; }
   body:has(.rh-nav) main { padding-left: 104px !important; }
 }
+
+/* missing design photo → small Ruh logo, never a broken icon (1 Dec 14:53) */
+img.ph-logo { object-fit: contain !important; padding: 18%; background: #F4E9EC; opacity: .55; }
