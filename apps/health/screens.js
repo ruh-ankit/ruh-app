@@ -1,60 +1,294 @@
-// Health Check — server side (rulebook "Rulebook – Health Check"; 30 Nov 2026 night). Super Admins only, read-only.
-// Sync of every sheet (last look, last copy, red runs, rows sheet vs server), timed jobs, open ⚑ problems, duplicates, speed.
+// Health Check — server side (rulebook "Rulebook – Health Check"; H16, 30 Nov 2026 night). Super Admins only.
+// Report (7 am) · Problems (owner + status) · Sync · Jobs · Speed. The night check (health.run) fills everything; this screen only
+// reads saved results, so it opens fast. Changes: owner / status / note on a problem (Super Admin, through ruh_save).
 import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
-import { topBar, wireMenus, statusChip, listCard, dots, howTo } from '../../shared/clean.js';
-import { navHtml, card, grid, rows, wireDash } from '../../shared/dash.js';
+import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
+import { navHtml, icon, wireDash } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
+import { toast, printPaper } from '../../shared/ui.js';
+import { save } from '../../shared/save.js';
 import { fmtNum, fmtTime, fmtDate } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
 
 const W = {
-  en: { title: 'Health Check', apps: 'Sync', jobs: 'Jobs', speed: 'Speed', probs: 'Problems', ok: 'OK', red: 'Red', late: 'Late', looked: 'Looked',
-    copied: 'Copied', tabs: 'tabs', diff: 'Rows differ', dups: 'Possible copies', open: 'Open', fails: 'Failed 24 h', check: 'Check now', ms: 'ms',
-    none: 'Nothing here', h1: 'Green = fine. Red = needs a look. The Google Health Check still watches the Google apps.' },
-  hi: { title: 'हेल्थ चेक', apps: 'सिंक', jobs: 'जॉब', speed: 'स्पीड', probs: 'समस्याएँ', ok: 'ठीक', red: 'लाल', late: 'देर', looked: 'देखा',
-    copied: 'कॉपी', tabs: 'टैब', diff: 'लाइन अलग', dups: 'शायद दोहराए', open: 'खुले', fails: '24 घं. में फ़ेल', check: 'अभी जाँचें', ms: 'ms',
-    none: 'कुछ नहीं', h1: 'हरा = ठीक। लाल = देखना है। Google हेल्थ चेक Google ऐप देखता रहता है।' },
-  bn: { title: 'হেলথ চেক', apps: 'সিঙ্ক', jobs: 'জব', speed: 'স্পিড', probs: 'সমস্যা', ok: 'ঠিক', red: 'লাল', late: 'দেরি', looked: 'দেখা',
-    copied: 'কপি', tabs: 'ট্যাব', diff: 'লাইন আলাদা', dups: 'হয়তো কপি', open: 'খোলা', fails: '২৪ ঘণ্টায় ফেল', check: 'এখন দেখুন', ms: 'ms',
-    none: 'কিছু নেই', h1: 'সবুজ = ঠিক। লাল = দেখতে হবে। Google হেলথ চেক Google অ্যাপ দেখে চলে।' },
+  en: { title: 'Health Check', auto: 'Automatic', look: 'Needs a look', blip: 'Google did not answer, will retry', notCopied: 'Some tabs not copied', noPerm: 'No permission to read the sheet', todoServer: 'tell the server team', lateTodo: 'Not checked for 9 hours — tell the server team', daily: 'daily', weekly: 'some days', every: 'every', hourly: 'every hour', filter: 'Filter', all: 'All', upd: 'Updated', rep: 'Report', probs: 'Problems', apps: 'Sync', jobs: 'Timers', speed: 'Speed', red: 'Red', amber: 'Amber',
+    ok: 'OK', late: 'Late', looked: 'Looked', copied: 'Copied', tabs: 'sheets', fails: 'Failed 24 h', check: 'Check now', ms: 'sec', none: 'Nothing here',
+    allok: 'All OK', fixedN: 'Fixed', newN: 'New', staff: 'Stops staff work', newL: 'New since yesterday', owners: 'Who has what', slow: 'Slow screens',
+    night: 'Night check', noRep: 'No report yet', make: 'Make report', share: 'Share', print: 'Print', open: 'Open', doing: 'Doing',
+    fixed: 'Fixed', ignored: 'Not a problem', reopen: 'Open again', owner: 'Owner', note: 'Note', saveB: 'Save', saved: 'Saved', off: 'Off', diff: 'Lines not matching', runs: 'Checks', k: { night: 'Night', quick: 'Quick', speed: 'Speed' }, found: 'found', closed: 'closed',
+    h1: 'The night check runs at 2:40 am and the report is ready at 7 am. Green = fine. Red = stops staff work. Fixed problems close by themselves when the next check does not find them.',
+    a: { Sync: 'Sync', Jobs: 'Jobs', Reports: 'Staff reports', Copies: 'Copies', Speed: 'Speed', Data: 'Data', Photos: 'Photos', Parties: 'Parties', 'App check': 'App checks' },
+    c: { sync_red: 'Sync failed', sync_late: 'Sync late', rows_diff: 'Lines not matching sheet / server', job_failed: 'Timer failed', job_off: 'Timer off',
+      timer_missing: 'Health timer missing', staff_reports: 'Staff reported problems', dups: 'Possible copies', slow: 'Slow screen (over 1 s)', breaks: 'Screen breaks',
+      recv_over_given: 'Received more than given', po_over: 'Received more than ordered', amt_ne: 'Amount is not qty × rate', rcpt_orphan: 'Receipt without PO line',
+      move_orphan: 'Slip without job card', stock_neg: 'Stock below zero', design_not_plain: 'Design numbers not plain', photo_job: 'Open jobs without photo',
+      photo_po: 'Open PO lines without photo', party_agent: 'Agent parties not matched', party_os: 'Dues parties not matched', party_supplier: 'Suppliers not matched', app_check: 'App check' } },
+  hi: { title: 'हेल्थ चेक', auto: 'अपने आप', look: 'देखना है', blip: 'Google ने जवाब नहीं दिया, फिर कोशिश होगी', notCopied: 'कुछ टैब कॉपी नहीं हुए', noPerm: 'शीट पढ़ने की अनुमति नहीं', todoServer: 'सर्वर टीम को बताएँ', lateTodo: '9 घंटे से जाँच नहीं — सर्वर टीम को बताएँ', daily: 'रोज़', weekly: 'कुछ दिन', every: 'हर', hourly: 'हर घंटे', filter: 'फ़िल्टर', all: 'सभी', upd: 'अपडेट', rep: 'रिपोर्ट', probs: 'समस्याएँ', apps: 'सिंक', jobs: 'टाइमर', speed: 'स्पीड', red: 'लाल', amber: 'पीला',
+    ok: 'ठीक', late: 'देर', looked: 'देखा', copied: 'कॉपी', tabs: 'शीट', fails: '24 घं. में फ़ेल', check: 'अभी जाँचें', ms: 'सेकंड', none: 'कुछ नहीं',
+    allok: 'सब ठीक', fixedN: 'ठीक हुए', newN: 'नए', staff: 'स्टाफ़ का काम रुका', newL: 'कल से नए', owners: 'किसके पास क्या', slow: 'धीमी स्क्रीन',
+    night: 'रात की जाँच', noRep: 'अभी रिपोर्ट नहीं', make: 'रिपोर्ट बनाएँ', share: 'भेजें', print: 'प्रिंट', open: 'खुला', doing: 'चल रहा',
+    fixed: 'ठीक हुआ', ignored: 'समस्या नहीं', reopen: 'फिर खोलें', owner: 'ज़िम्मेदार', note: 'नोट', saveB: 'सेव', saved: 'सेव हुआ', off: 'बंद', diff: 'लाइन मेल नहीं', runs: 'जाँच', k: { night: 'रात', quick: 'जल्दी', speed: 'स्पीड' }, found: 'मिलीं', closed: 'बंद',
+    h1: 'रात 2:40 बजे जाँच चलती है, सुबह 7 बजे रिपोर्ट तैयार। हरा = ठीक। लाल = स्टाफ़ का काम रुका। अगली जाँच में न मिले तो समस्या अपने आप बंद।',
+    a: { Sync: 'सिंक', Jobs: 'जॉब', Reports: 'स्टाफ़ रिपोर्ट', Copies: 'कॉपी', Speed: 'स्पीड', Data: 'डेटा', Photos: 'फ़ोटो', Parties: 'पार्टी', 'App check': 'ऐप जाँच' },
+    c: { sync_red: 'सिंक फ़ेल', sync_late: 'सिंक देर से', rows_diff: 'शीट / सर्वर लाइन मेल नहीं', job_failed: 'टाइमर फ़ेल', job_off: 'टाइमर बंद',
+      timer_missing: 'हेल्थ टाइमर नहीं', staff_reports: 'स्टाफ़ ने बताई समस्या', dups: 'शायद दोहराए', slow: 'धीमी स्क्रीन (1 s से ज़्यादा)', breaks: 'स्क्रीन टूटी',
+      recv_over_given: 'दिए से ज़्यादा मिला', po_over: 'ऑर्डर से ज़्यादा मिला', amt_ne: 'रकम ≠ मात्रा × रेट', rcpt_orphan: 'PO लाइन बिना रसीद',
+      move_orphan: 'जॉब कार्ड बिना स्लिप', stock_neg: 'स्टॉक शून्य से कम', design_not_plain: 'डिज़ाइन नंबर साफ़ नहीं', photo_job: 'खुले जॉब बिना फ़ोटो',
+      photo_po: 'खुली PO लाइन बिना फ़ोटो', party_agent: 'एजेंट पार्टी नहीं मिली', party_os: 'बकाया पार्टी नहीं मिली', party_supplier: 'सप्लायर नहीं मिला', app_check: 'ऐप जाँच' } },
+  bn: { title: 'হেলথ চেক', auto: 'নিজে থেকে', look: 'দেখা দরকার', blip: 'Google উত্তর দেয়নি, আবার চেষ্টা হবে', notCopied: 'কিছু ট্যাব কপি হয়নি', noPerm: 'শিট পড়ার অনুমতি নেই', todoServer: 'সার্ভার টিমকে জানান', lateTodo: '9 ঘণ্টা দেখা হয়নি — সার্ভার টিমকে জানান', daily: 'রোজ', weekly: 'কিছু দিন', every: 'প্রতি', hourly: 'প্রতি ঘণ্টা', filter: 'ফিল্টার', all: 'সব', upd: 'আপডেট', rep: 'রিপোর্ট', probs: 'সমস্যা', apps: 'সিঙ্ক', jobs: 'টাইমার', speed: 'স্পিড', red: 'লাল', amber: 'হলুদ',
+    ok: 'ঠিক', late: 'দেরি', looked: 'দেখা', copied: 'কপি', tabs: 'শিট', fails: '২৪ ঘণ্টায় ফেল', check: 'এখন দেখুন', ms: 'সেকেন্ড', none: 'কিছু নেই',
+    allok: 'সব ঠিক', fixedN: 'ঠিক হয়েছে', newN: 'নতুন', staff: 'স্টাফের কাজ আটকে', newL: 'কাল থেকে নতুন', owners: 'কার কাছে কী', slow: 'ধীর স্ক্রিন',
+    night: 'রাতের চেক', noRep: 'এখনও রিপোর্ট নেই', make: 'রিপোর্ট বানান', share: 'পাঠান', print: 'প্রিন্ট', open: 'খোলা', doing: 'চলছে',
+    fixed: 'ঠিক হয়েছে', ignored: 'সমস্যা নয়', reopen: 'আবার খুলুন', owner: 'দায়িত্বে', note: 'নোট', saveB: 'সেভ', saved: 'সেভ হয়েছে', off: 'বন্ধ', diff: 'লাইন মিলছে না', runs: 'চেক', k: { night: 'রাত', quick: 'দ্রুত', speed: 'স্পিড' }, found: 'পাওয়া', closed: 'বন্ধ',
+    h1: 'রাত 2:40-এ চেক চলে, সকাল 7টায় রিপোর্ট তৈরি। সবুজ = ঠিক। লাল = স্টাফের কাজ আটকে। পরের চেকে না পেলে সমস্যা নিজে বন্ধ হয়।',
+    a: { Sync: 'সিঙ্ক', Jobs: 'জব', Reports: 'স্টাফ রিপোর্ট', Copies: 'কপি', Speed: 'স্পিড', Data: 'ডেটা', Photos: 'ছবি', Parties: 'পার্টি', 'App check': 'অ্যাপ চেক' },
+    c: { sync_red: 'সিঙ্ক ফেল', sync_late: 'সিঙ্ক দেরিতে', rows_diff: 'শিট / সার্ভার লাইন মিলছে না', job_failed: 'টাইমার ফেল', job_off: 'টাইমার বন্ধ',
+      timer_missing: 'হেলথ টাইমার নেই', staff_reports: 'স্টাফ সমস্যা জানিয়েছে', dups: 'হয়তো কপি', slow: 'ধীর স্ক্রিন (1 s-এর বেশি)', breaks: 'স্ক্রিন ভাঙা',
+      recv_over_given: 'দেওয়ার চেয়ে বেশি এসেছে', po_over: 'অর্ডারের চেয়ে বেশি এসেছে', amt_ne: 'টাকা ≠ পরিমাণ × রেট', rcpt_orphan: 'PO লাইন ছাড়া রসিদ',
+      move_orphan: 'জব কার্ড ছাড়া স্লিপ', stock_neg: 'স্টক শূন্যের নিচে', design_not_plain: 'ডিজাইন নম্বর পরিষ্কার নয়', photo_job: 'খোলা জব ছবি ছাড়া',
+      photo_po: 'খোলা PO লাইন ছবি ছাড়া', party_agent: 'এজেন্ট পার্টি মেলেনি', party_os: 'বকেয়া পার্টি মেলেনি', party_supplier: 'সাপ্লায়ার মেলেনি', app_check: 'অ্যাপ চেক' } },
 };
 const L = pick(W);
-const when = (t) => (t ? `${fmtDate(String(t).slice(0, 10))} ${fmtTime(t)}` : '—');
+const CK = (k) => L('c')[k] || k;
+const AR = (k) => L('a')[k] || k;
+// H16 (T4 02:52): the DAY in India time too; plain names / reasons / timer words for staff (class 6–10)
+const istDay = (t) => { const d = new Date(t); return isNaN(d) ? '' : new Date(d.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };
+const when = (t) => (t ? `${fmtDate(istDay(t))} ${fmtTime(t)}` : '—');
+const APPN = { purchase: 'PO', 'agent-map': 'Agent Map', 'master-links': 'Master Links', 'business-analysis': 'Business Analysis', 'photo-upload': 'Photo Upload',
+  'price-list': 'Price List', 'ba-refresh': 'Business Analysis refresh', 'prod-check': 'Production check', 'sync-complete-check': 'Sync check',
+  'preorder-not-taken': 'Pre-orders not taken', 'task-repeats': 'Repeat tasks', 'health-night': 'Health night check', 'health-report': 'Health 7 am report' };
+const appName = (a) => APPN[a] || String(a || '').replace(/[-_]+/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+const jobName = (j) => { const m = String(j || '').replace(/^ruh-/, ''); return /^sync-/.test(m) && !APPN[m] ? `Sync · ${appName(m.slice(5))}` : appName(m); };
+const doorName = (d) => String(d || '').replace(/^ruh_(acc|agent|ba|collect|cust|ml|parcels|photo|pl|po|prod|sales|tasks?|vendor)_?/, '').replace(/_/g, ' ') || 'home';
+const plainErr = (m) => { const t = String(m || '');
+  if (/\b503\b|unavailable|timed? ?out|rate limit|try again|deadline/i.test(t)) return L('blip');
+  if (/not copied/i.test(t)) return L('notCopied');
+  if (/permission|forbidden|\b403\b/i.test(t)) return L('noPerm');
+  return t.replace(/\{.*\}/s, '').replace(/^\([^)]*\)\s*·?\s*/, '').replace(/Error:\s*/i, '').trim().slice(0, 80) || L('look'); };
+const hm = (t) => { const H = Math.floor(t / 60), M = String(t % 60).padStart(2, '0'); return `${H % 12 || 12}:${M} ${H < 12 ? 'am' : 'pm'}`; };
+const cronText = (c) => { const [mi, ho, dm, mo, dw] = String(c || '').trim().split(/\s+/); if (!mi || dm !== '*' || mo !== '*') return c || '';
+  const ms = mi.split(',').map(Number), hs = ho === '*' ? null : ho.split(',').map(Number); if (ms.some(isNaN) || (hs && hs.some(isNaN))) return c;
+  if (!hs) return ms.length > 1 ? `${L('every')} ${60 / ms.length} min` : L('hourly');
+  return `${dw === '*' ? L('daily') : L('weekly')} ${hs.flatMap((h) => ms.map((m) => (h * 60 + m + 330) % 1440)).sort((a, b) => a - b).map(hm).join(', ')}`; };
+const plainDet = (p) => (/^(sync_red|job_failed|breaks)$/.test(p.check_name || p.check) ? plainErr(p.details) : String(p.details || ''));
+const what = (p) => (p.check_name === 'app_check' ? p.ref : CK(p.check_name || p.check));
+const secs = (ms) => `${fmtNum(Math.round((Number(ms) || 0) / 100) / 10)} ${L('ms')}`;   // 1361 ms → '1.4 sec' (plain words)
+const STATUS = { Open: 'open', Doing: 'doing', Fixed: 'fixed', Ignored: 'ignored' };
+
+/** the 7 am report as plain lines (share / print use the same words as the screen) */
+function reportLines(r) {
+  const b = r.body || {}, out = [`Ruh ${L('title')} · ${fmtDate(r.day)}`, `${L('red')} ${fmtNum(b.red)} · ${L('amber')} ${fmtNum(b.amber)} · ${L('fixedN')} ${fmtNum(b.fixed_n)}`];
+  const sec = (head, list, f) => { if (list && list.length) { out.push('', head); list.forEach((x) => out.push('- ' + f(x))); } };
+  sec(L('staff'), b.staff, (x) => dots(appName(x.app), x.check === 'app_check' ? x.ref : CK(x.check), plainDet(x)));
+  sec(L('newL'), b.new, (x) => dots(appName(x.app), x.check === 'app_check' ? x.ref : CK(x.check), fmtNum(x.count)));
+  sec(L('owners'), b.owners, (x) => dots(x.owner, `${L('red')} ${fmtNum(x.red)}`, `${L('amber')} ${fmtNum(x.amber)}`));
+  sec(L('slow'), b.slow, (x) => dots(appName(x.app), doorName(x.door), secs(x.ms)));
+  return out;
+}
+
+
+// ---------- look (L9, 1 Dec 2026): Ruh Look Spec — cream page, white 12 px cards, one number per card, one row of tabs,
+// filters behind one button, one main button (top-right on PC, sticky bottom on phone), Share / Print in the ⋯ menu. Screen only. ----------
+const CSS = `<style>
+.hc-main{padding:16px 12px 24px;max-width:1100px;margin:0 auto;display:grid;gap:16px;align-content:start;min-width:0}
+@media(min-width:900px){.hc-main{max-width:1100px;padding:20px 24px 40px}}
+.hc-h{display:flex;align-items:center;gap:10px;min-height:40px;flex-wrap:wrap}
+.hc-h h2{font-size:20px;font-weight:600;flex:1;min-width:0;margin:0}
+.hc-h h2::after{content:'';display:block;width:28px;height:2px;border-radius:2px;background:#B08D57;margin-top:8px}
+.hc-ic{width:34px;height:34px;border-radius:10px;background:#F4E9EC;color:var(--maroon);display:inline-grid;place-items:center;flex:none;font:600 14px var(--sans)}
+.hc-ic .ic{color:inherit}.hc-ic.rd{background:#F7E4E4;color:var(--red)}.hc-ic.am{background:#F6EEDC;color:var(--amber)}.hc-ic.gr{background:#E8F0E5;color:var(--green)}
+.hc-lead{display:flex;align-items:center;gap:12px;min-width:0}
+.hc-main .lc-1>.hc-tt{display:flex;align-items:center;gap:12px}
+.hc-h .rmenu>summary{min-height:40px}
+.hc-sub{font-size:13px;color:var(--mute);margin-top:-8px}
+.hc-sub b{color:var(--ink);font-weight:600}
+.hc-seg{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--sand);flex:1;min-width:0}
+.hc-seg::-webkit-scrollbar{display:none}
+.hc-seg button{min-height:40px;padding:0 14px;border-radius:0;color:var(--mute);font-size:14px;white-space:nowrap;flex:none;background:transparent}
+.hc-seg button.on{color:var(--maroon);box-shadow:inset 0 -2px 0 var(--maroon);font-weight:600}
+.hc-tools{display:flex;gap:8px;align-items:flex-end;min-width:0}
+.hc-filter{position:relative;flex:none}
+.hc-filter>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:var(--shadow);color:var(--ink);cursor:pointer;white-space:nowrap;font-size:14px}
+.hc-filter>summary::-webkit-details-marker{display:none}
+.hc-filter>summary b{color:var(--maroon);font-weight:600}
+.hc-filter>div{position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(43,36,33,.14);padding:12px;display:flex;flex-wrap:wrap;gap:8px;width:max-content;max-width:min(320px,88vw)}
+.hc-filter .chip{flex:none;min-height:36px}
+.hc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.hc-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.hc-kpi{background:#fff;position:relative;border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:4px;align-content:start;text-align:left;min-height:0;height:auto;color:var(--ink);min-width:0}
+button.hc-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
+.hc-kpi span{font-size:13px;color:var(--mute)}
+.hc-kpi b{font:600 26px/1.15 var(--sans);font-variant-numeric:tabular-nums}
+.hc-kpi span{display:flex;align-items:center;gap:10px}.hc-kpi b{margin-top:6px}.hc-kpi i{font-style:normal;font-size:12px;color:var(--mute)}
+.hc-kpi.red b{color:var(--red)}.hc-kpi.amber b{color:var(--amber)}.hc-kpi.zero b{color:#C9BFB4}
+.hc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.hc-grid>.wide{grid-column:1/-1}
+@media(max-width:899px){.hc-grid{grid-template-columns:minmax(0,1fr)}}
+.hc-card{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;min-width:0;align-content:start}
+.hc-card>h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px;margin:0}
+.hc-card>h3 em{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.hc-card.hc-red{box-shadow:inset 3px 0 0 var(--red),var(--shadow)}
+@media(max-width:640px){.hc-card{padding:16px}}
+.hc-rows{display:grid}
+.hc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.hc-row:first-child{padding-top:0}.hc-row:last-child{border-bottom:0;padding-bottom:0}
+.hc-row>div{min-width:0;font-size:14px;overflow-wrap:anywhere}
+.hc-row>div b{font-weight:600}
+.hc-row>span{display:flex;gap:6px;align-items:center;justify-content:flex-end;font:600 14px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hc-row>p{grid-column:1/-1;margin:0;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.hc-bar{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:#F1ECE5;overflow:hidden}
+.hc-bar>i{display:block;height:100%;background:var(--maroon);border-radius:3px}
+.hc-main .lc{border-radius:12px;padding:14px 16px}
+.hc-tt{flex:1;min-width:0;overflow-wrap:anywhere}
+.hc-tt b{font-weight:600}
+.hc-q{min-height:34px;padding:0 14px;border:1px solid var(--maroon);color:var(--maroon);background:#fff;white-space:nowrap;font-size:13px}
+.hc-list{display:grid;gap:10px}
+@media(max-width:899px){.hc-h .btn-main{display:none}.hc-foot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4}.hc-foot .btn-main{width:100%;box-shadow:0 6px 20px rgba(107,30,50,.25)}}
+@media(min-width:900px){.hc-foot{display:none}}
+.hc-empty{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mute);font-size:14px;padding:28px 12px;text-align:center}
+.hc-empty .ic{color:#C9BFB4;flex:none}
+.hc-ok{display:grid;justify-items:center;gap:8px;padding:28px 12px;color:var(--green);font-size:15px;font-weight:600}
+.hc-sk{display:grid;gap:12px}
+.hc-sk i{display:block;height:84px;border-radius:12px;background:linear-gradient(90deg,#F3EEE7 0,#FBF8F4 50%,#F3EEE7 100%);background-size:200% 100%;animation:hc-sh 1.2s linear infinite}
+.hc-sk i:first-child{height:40px;width:40%}
+@keyframes hc-sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.hc-sheet .card{max-width:560px;margin:12px auto;width:calc(100% - 24px)}
+.hc-sheet input{width:100%}
+</style>`;
+const ibx = (k, tone = '', sz = 18) => `<span class="hc-ic ${tone}">${icon(k, sz)}</span>`;   // maroon-tinted rounded icon (Ankit 02:43)
+const hav = (name) => `<span class="hc-ic">${esc(String(name || '?').trim().slice(0, 1).toUpperCase())}</span>`;
+const AIC = { Sync: 'list', Jobs: 'clock', Reports: 'flag', Copies: 'file', Speed: 'chart', Data: 'box', Photos: 'camera', Parties: 'users', 'App check': 'check' };
+const hEmpty = (t = L('none')) => `<div class="hc-empty">${ibx('inbox', '', 20)}<span>${esc(t)}</span></div>`;
+const hEmptyCard = (t) => `<section class="hc-card">${hEmpty(t)}</section>`;
+const hSkel = () => '<div class="hc-sk"><i></i><i></i><i></i></div>';
+const hHead = (title, right = '') => `<div class="hc-h"><h2>${esc(title)}</h2>${right}</div>`;
+const hBox = (ic, title, body, o = {}) => `<section class="hc-card${o.cls ? ' ' + o.cls : ''}"><h3>${ibx(ic, o.tone || '')}<span>${esc(title)}</span>${o.note != null ? `<em>${o.note}</em>` : ''}</h3>${body}</section>`;
+const hKpi = (label, n, tone, go, ic = 'flag', st = '') => `<${go ? `button data-go="${esc(go)}"` : 'div'} class="hc-kpi ${n ? tone || '' : 'zero'}"><span>${ibx(ic, n ? ({ red: 'rd', amber: 'am', green: 'gr' })[tone] || '' : '', 16)}${esc(label)}</span><b>${fmtNum(n || 0)}</b>${st ? `<i>${st}</i>` : ''}</${go ? 'button' : 'div'}>`;
+const hRow = (left, right, sub = '', lead = '') => `<div class="hc-row"><div${lead ? ' class="hc-lead"' : ''}>${lead}${lead ? `<span style="min-width:0">${left}</span>` : left}</div><span>${right}</span>${sub ? `<p>${sub}</p>` : ''}</div>`;
 
 export function openHealth(root, goHome, me) {
-  const S = { d: LS.json('ruh.hc'), tab: 'apps', speed: null };
-  const D = () => S.d || { apps: [], jobs: [], problems: [], dups: [], mismatch: [] };
-  const appsHtml = () => {
-    const d = D(); const red = d.apps.filter((a) => a.red24 || a.late).length;
-    return `${grid([card('sum', 'chart', L('apps'), rows([{ n: d.apps.length - red, label: L('ok'), go: 'apps' }, { n: red, label: L('red'), go: 'apps', tone: red ? 'rose' : '' },
-        { n: d.jobs.filter((j) => j.fails24).length, label: L('fails'), go: 'jobs', tone: d.jobs.some((j) => j.fails24) ? 'rose' : '' },
-        { n: d.problems.reduce((a, p) => a + p.open, 0), label: L('probs'), go: 'probs' }]))])}
-      ${d.apps.map((a) => listCard({ title: `<b>${esc(a.app)}</b>`, status: statusChip(a.red24 ? L('red') : a.late ? L('late') : L('ok'), a.red24 || a.late ? 'red' : 'green'),
-        sub: dots(`${fmtNum(a.tabs)} ${esc(L('tabs'))}`, `${esc(L('looked'))} ${esc(when(a.looked))}`, `${esc(L('copied'))} ${esc(when(a.copied))}`, a.diff ? `${esc(L('diff'))} ${fmtNum(a.diff)}` : ''),
-        extra: a.last_red && a.red24 ? `<div class="lc-2 bad">${esc(dots(a.last_red.tab, a.last_red.note))}</div>` : '' })).join('')}${howTo(esc(L('h1')))}`;
+  const S = { d: LS.json('ruh.hc'), tab: 'rep', probs: LS.json('ruh.hc.p'), show: 'open', area: '', speed: null, sheet: null };
+  const D = () => S.d || { apps: [], jobs: [], areas: [], open: {}, people: [] };
+
+  const repHtml = () => {
+    const d = D(), r = d.report, b = (r && r.body) || {}, o = d.open || {}, n = d.night;
+    const kpis = `<div class="hc-kpis">${hKpi(L('red'), o.red || 0, 'red', 'probs', 'alert', (b.staff || []).length ? esc(`${L('staff')} ${fmtNum(b.staff.length)}`) : '')}${hKpi(L('amber'), o.amber || 0, 'amber', 'probs', 'flag', esc(L('open')))}${hKpi(L('fixedN'), b.fixed_n || 0, 'green', '', 'check', esc(L('closed')))}${hKpi(L('newN'), (b.new || []).length, '', '', 'bell', esc(L('newL')))}</div>`;
+    const nightTxt = n ? esc(dots(L('night'), when(n.started_at), n.ms != null ? secs(n.ms) : '')) : '';
+    if (!r) return `${hHead(L('rep'), `<button class="btn-main" data-make>${esc(L('make'))}</button>`)}${nightTxt ? `<div class="hc-sub">${nightTxt}</div>` : ''}${kpis}
+      ${hEmptyCard(L('noRep'))}<div class="hc-foot"><button class="btn-main big" data-make>${esc(L('make'))}</button></div>`;
+    const more = menu('hc-rep', [{ label: L('share'), attr: 'data-share' }, { label: L('print'), attr: 'data-print' }]);
+    const sMax = Math.max(Number(d.slow_ms) || 1000, ...(b.slow || []).map((x) => Number(x.ms) || 0));
+    const cards = [
+      b.staff && b.staff.length ? hBox('alert', L('staff'), `<div class="hc-rows">${b.staff.map((x) => hRow(`<b>${esc(appName(x.app))}</b> · ${esc(x.check === 'app_check' ? x.ref : CK(x.check))}${x.details ? `<br><small class="muted">${esc(x.details)}</small>` : ''}`,
+        statusChip(L('red'), 'red'), '', hav(x.app))).join('')}</div>`, { cls: 'hc-red wide', tone: 'rd', note: fmtNum(b.staff.length) }) : '',
+      b.new && b.new.length ? hBox('flag', L('newL'), `<div class="hc-rows">${b.new.map((x) => hRow(`<b>${esc(appName(x.app))}</b> · ${esc(x.check === 'app_check' ? x.ref : CK(x.check))}${x.owner ? `<br><small class="muted">${esc(x.owner)}</small>` : ''}`,
+        fmtNum(x.count), '', hav(x.app))).join('')}</div>`, { note: fmtNum(b.new.length) }) : '',
+      b.owners && b.owners.length ? hBox('users', L('owners'), `<div class="hc-rows">${b.owners.map((x) => hRow(`<b>${esc(x.owner)}</b>`,
+        `${x.red ? statusChip(`${L('red')} ${fmtNum(x.red)}`, 'red') : ''}${x.amber ? statusChip(`${L('amber')} ${fmtNum(x.amber)}`, 'amber') : ''}${!x.red && !x.amber ? statusChip(L('ok'), 'green') : ''}`, '', hav(x.owner))).join('')}</div>`) : '',
+      b.slow && b.slow.length ? hBox('clock', L('slow'), `<div class="hc-rows">${b.slow.map((x) => `<div class="hc-row"><div><b>${esc(appName(x.app))}</b> · ${esc(doorName(x.door))}</div><span>${esc(secs(x.ms))}</span>
+        <em class="hc-bar"><i style="width:${Math.max(2, Math.round((Number(x.ms) || 0) / sMax * 100))}%"></i></em></div>`).join('')}</div>`) : ''].filter(Boolean);
+    return `${hHead(L('rep'), `<button class="btn-main" data-quick>${esc(L('check'))}</button>${more}`)}
+      <div class="hc-sub"><b>${esc(fmtDate(r.day))}</b>${nightTxt ? ' · ' + nightTxt : ''}</div>${kpis}
+      ${cards.length ? `<div class="hc-grid">${cards.join('')}</div>` : `<section class="hc-card"><div class="hc-ok">${ibx('check', 'gr', 22)}<span>${esc(L('allok'))}</span></div></section>`}
+      <div class="hc-foot"><button class="btn-main big" data-quick>${esc(L('check'))}</button></div>${howTo(esc(L('h1')))}`;
   };
-  const jobsHtml = () => D().jobs.map((j) => listCard({ title: `<b>${esc(j.job)}</b>`, status: statusChip(!j.active ? '—' : j.fails24 ? L('red') : L('ok'), !j.active ? '' : j.fails24 ? 'red' : 'green'),
-    sub: dots(esc(j.schedule), j.last ? esc(when(j.last.at)) : '', j.last ? esc(j.last.status) : '', j.fails24 ? `${esc(L('fails'))} ${fmtNum(j.fails24)}` : ''),
-    extra: j.fails24 && j.last && j.last.msg ? `<div class="lc-2 bad">${esc(j.last.msg)}</div>` : '' })).join('') || `<div class="card muted">${esc(L('none'))}</div>`;
-  const probsHtml = () => `<section class="card"><h3>${esc(L('probs'))}</h3>${D().problems.map((p) => `<div class="ag-todo">${esc(p.app)} · ${fmtNum(p.open)} ${esc(L('open'))}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
-    <section class="card"><h3>${esc(L('dups'))}</h3>${D().dups.map((p) => `<div class="ag-todo">${esc(p.app)} · ${fmtNum(p.open)} ${esc(L('open'))}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
-    <section class="card"><h3>${esc(L('diff'))}</h3>${D().mismatch.slice(0, 40).map((m) => `<div class="ag-todo">${esc(dots(m.app, m.table, `${fmtNum(m.sheet)} / ${fmtNum(m.server)}`))}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`;
-  const speedHtml = () => `<button class="btn-main big" data-speed>${esc(L('check'))}</button>${(S.speed || []).map((s) => listCard({ title: `<b>${esc(s.door)}</b>`,
-    status: statusChip(`${fmtNum(s.ms)} ${L('ms')}`, !s.ok || s.ms > 1000 ? 'red' : s.ms > 300 ? 'amber' : 'green'), sub: s.msg ? esc(s.msg) : '' })).join('')}`;
+
+  const probCard = (p) => {
+    const tone = p.status === 'Doing' ? 'amber' : p.status === 'Fixed' ? 'green' : p.status === 'Ignored' ? '' : p.severity === 'red' ? 'red' : 'amber';
+    const chip = statusChip(p.status === 'Open' ? (p.severity === 'red' ? L('red') : L('amber')) : L(STATUS[p.status]), tone);
+    const main = p.status === 'Open' ? `<button class="hc-q" data-set="${esc(p.id)}|Doing">${esc(L('doing'))}</button>`
+      : p.status === 'Doing' ? `<button class="hc-q" data-set="${esc(p.id)}|Fixed">${esc(L('fixed'))}</button>`
+        : `<button class="hc-q" data-set="${esc(p.id)}|Open">${esc(L('reopen'))}</button>`;
+    const m = menu('hp' + p.id, [p.status !== 'Fixed' && { label: L('fixed'), attr: `data-set="${esc(p.id)}|Fixed"` },
+      p.status !== 'Ignored' && { label: L('ignored'), attr: `data-set="${esc(p.id)}|Ignored"` },
+      { label: L('owner'), attr: `data-owner="${esc(p.id)}"` }, { label: L('note'), attr: `data-note="${esc(p.id)}"` }]);
+    return listCard({ title: `<span class="hc-tt">${ibx(AIC[p.area] || 'flag', tone === 'red' ? 'rd' : tone === 'amber' ? 'am' : tone === 'green' ? 'gr' : '')}<span><b>${esc(appName(p.app))}</b> · ${esc(what(p))}</span></span>`, status: chip, main, menu: m, attr: ` data-pid="${esc(p.id)}"`,
+      sub: esc(dots(p.owner, p.count > 1 ? fmtNum(p.count) : '', p.check_name === 'app_check' ? '' : p.ref, fmtDate(istDay(p.first_seen)), plainDet(p))),
+      extra: p.note ? `<div class="lc-2"><b>${esc(L('note'))}:</b> ${esc(p.note)}</div>` : '' });
+  };
+  const probsHtml = () => {
+    const all = S.probs || [], areas = [...new Set(all.map((p) => p.area))];
+    const list = all.filter((p) => !S.area || p.area === S.area);
+    const chip = (attr, on, txt) => `<button class="chip${on ? ' on' : ''}" ${attr}>${esc(txt)}</button>`;
+    const filter = areas.length > 1 ? `<details class="hc-filter"><summary>${icon('list', 16)}${esc(L('filter'))}${S.area ? ` · <b>${esc(AR(S.area))}</b>` : ''}</summary><div>
+      ${chip('data-area=""', !S.area, `${L('all')} ${fmtNum(all.length)}`)}${areas.map((a) => chip(`data-area="${esc(a)}"`, S.area === a, `${AR(a)} ${fmtNum(all.filter((p) => p.area === a).length)}`)).join('')}</div></details>` : '';
+    return `${hHead(L('probs'))}<div class="hc-tools"><div class="hc-seg">${['open', 'fixed', 'ignored'].map((k) => `<button class="${S.show === k ? 'on' : ''}" data-show="${k}">${esc(L(k))}</button>`).join('')}</div>${filter}</div>
+      ${S.probs === null ? hSkel() : `<div class="hc-list">${list.map(probCard).join('') || hEmptyCard()}</div>`}`;
+  };
+
+  const appsSum = () => { const A = D().apps || [], lk = A.filter((a) => a.red24).length, lt = A.filter((a) => !a.red24 && a.late).length;
+    return `<div class="hc-kpis">${hKpi(L('look'), lk, 'red', '', 'alert')}${hKpi(L('late'), lt, 'red', '', 'clock')}${hKpi(L('ok'), A.length - lk - lt, 'green', '', 'list')}</div>`; };
+  const appsHtml = () => hHead(L('apps')) + appsSum() + `<div class="hc-list">${D().apps.map((a) => listCard({ title: `<span class="hc-tt">${ibx('list', a.red24 || a.late ? 'rd' : '')}<b>${esc(appName(a.app))}</b></span>`, status: statusChip(a.red24 ? L('look') : a.late ? L('late') : L('ok'), a.red24 || a.late ? 'red' : 'green'),
+    sub: dots(`${fmtNum(a.tabs)} ${esc(L('tabs'))}`, `${esc(L('looked'))} ${esc(when(a.looked))}`, `${esc(L('copied'))} ${esc(when(a.copied))}`, a.diff ? `<span class="bad">${esc(L('diff'))} ${fmtNum(a.diff)}</span>` : ''),
+    extra: a.red24 ? `<div class="lc-2 bad">${esc(a.last_red ? plainErr(a.last_red.note) : L('look'))} — ${esc(L('todoServer'))}</div>`
+      : a.late ? `<div class="lc-2 bad">${esc(L('lateTodo'))}</div>` : '' })).join('') || hEmptyCard()}</div>`;
+  const runsHtml = () => ((D().runs || []).length ? hBox('clock', L('runs'), `<div class="hc-rows">${D().runs.map((r) => hRow(`<b>${esc((L('k') || {})[r.kind] || r.kind)}</b> · ${esc(when(r.started_at))}`,
+    r.red != null ? `${r.red ? statusChip(`${L('red')} ${fmtNum(r.red)}`, 'red') : ''}${r.amber ? statusChip(`${L('amber')} ${fmtNum(r.amber)}`, 'amber') : ''}${!r.red && !r.amber ? statusChip(L('ok'), 'green') : ''}` : '…',
+    esc(dots(r.finished_at ? (r.ms != null ? secs(r.ms) : '') : '…', (/^(timer|cron|system)$/i.test(r.by_who || '') ? L('auto') : r.by_who), r.fixed ? `${L('closed')} ${fmtNum(r.fixed)}` : '')))).join('')}</div>`) : '');
+  const jobsHtml = () => hHead(L('jobs')) + runsHtml() + `<div class="hc-list">${D().jobs.map((j) => listCard({ title: `<span class="hc-tt">${ibx('clock', j.active && j.fails24 ? 'rd' : '')}<b style="overflow-wrap:anywhere">${esc(jobName(j.job))}</b></span>`, status: statusChip(!j.active ? L('off') : j.fails24 ? L('red') : L('ok'), !j.active ? '' : j.fails24 ? 'red' : 'green'),
+    sub: dots(esc(cronText(j.schedule)), j.last ? esc(when(j.last.at)) : '', j.fails24 ? `<span class="bad">${esc(L('fails'))} ${fmtNum(j.fails24)}</span>` : ''),
+    extra: j.fails24 && j.last ? `<div class="lc-2 bad">${esc(plainErr(j.last.msg))} — ${esc(L('todoServer'))}</div>` : '' })).join('') || hEmptyCard()}</div>`;
+  const slowMs = () => Number(D().slow_ms) || 1000;
+  const speedHtml = () => { const sp = S.speed || [], mx = Math.max(slowMs(), ...sp.map((s) => Number(s.ms) || 0));
+    return `${hHead(L('speed'), `<button class="btn-main" data-speed>${esc(L('check'))}</button>`)}
+    ${S.speed === null ? hSkel() : sp.length ? `<div class="hc-list">${sp.map((s) => listCard({ title: `<span class="hc-tt">${ibx('chart', !s.ok || s.ms > slowMs() ? 'rd' : '')}<span><b>${esc(appName(s.app))}</b> · ${esc(doorName(s.door))}</span></span>`,
+      status: statusChip(secs(s.ms), !s.ok || s.ms > slowMs() ? 'red' : s.ms > slowMs() * 0.3 ? 'amber' : 'green'),
+      sub: esc(dots(s.ok ? '' : plainErr(s.msg), s.at ? when(s.at) : '')), extra: `<em class="hc-bar"><i style="width:${Math.max(2, Math.round((Number(s.ms) || 0) / mx * 100))}%"></i></em>` })).join('')}</div>` : hEmptyCard()}
+    <div class="hc-foot"><button class="btn-main big" data-speed>${esc(L('check'))}</button></div>`; };
+
+  const sheetHtml = () => {
+    const sh = S.sheet; if (!sh) return '';
+    const p = (S.probs || []).find((x) => x.id === sh.id) || {};
+    const body = sh.kind === 'owner'
+      ? `<div class="chips">${(D().people || []).map((n) => `<button class="chip${p.owner === n ? ' on' : ''}" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>`
+      : `<input id="hc-note" maxlength="300" value="${esc(p.note || '')}"><button class="btn-main big" data-savenote>${esc(L('saveB'))}</button>`;
+    return `<div class="rh-sheet hc-sheet" data-sheetbg><div class="card"><h3>${esc(L(sh.kind))} · ${esc(p.app || '')}</h3>${body}</div></div>`;
+  };
+
   const draw = () => {
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'hch' }) +
-      navHtml([{ key: 'apps', name: L('apps'), ic: 'chart' }, { key: 'jobs', name: L('jobs'), ic: 'clock' }, { key: 'probs', name: L('probs'), ic: 'flag' }, { key: 'speed', name: L('speed'), ic: 'bell' }], S.tab) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:960px;margin:0 auto;display:grid;gap:var(--gap)">${!S.d ? '<div class="card muted">…</div>' : { apps: appsHtml, jobs: jobsHtml, probs: probsHtml, speed: speedHtml }[S.tab]()}</main>`;
+    root.innerHTML = CSS + topBar({ title: L('title'), me: me && me.name, homeId: 'hch' }) +
+      navHtml([{ key: 'rep', name: L('rep'), ic: 'file' }, { key: 'probs', name: L('probs'), ic: 'flag', n: (D().open || {}).red || 0 }, { key: 'apps', name: L('apps'), ic: 'list' },
+        { key: 'jobs', name: L('jobs'), ic: 'clock' }, { key: 'speed', name: L('speed'), ic: 'chart' }], S.tab) +
+      `<main class="rh-enter ag hc-main">${!S.d ? hSkel()
+        : { rep: repHtml, probs: probsHtml, apps: appsHtml, jobs: jobsHtml, speed: speedHtml }[S.tab]()}</main>${sheetHtml()}`;
     setTitle('Health Check', S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     on('#hch', () => goHome());
-    on('[data-tab]', (b) => { S.tab = b.dataset.tab; draw(); });
-    on('[data-speed]', async (b) => { b.disabled = true; try { S.speed = await rpc('ruh_hc_speed'); } catch { } draw(); });
-    wireDash(root, (go) => { S.tab = go; draw(); });
+    on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.sheet = null; draw(); scrollTo(0, 0); if (S.tab === 'probs') loadProbs(); if (S.tab === 'speed' && !S.speed) loadSpeeds(); });
+    on('[data-go]', (b) => { S.tab = b.dataset.go; S.sheet = null; draw(); scrollTo(0, 0); if (S.tab === 'probs') loadProbs(); });
+    on('[data-show]', (b) => { S.show = b.dataset.show; S.area = ''; S.probs = null; draw(); loadProbs(); });
+    on('[data-area]', (b) => { S.area = b.dataset.area; draw(); });
+    on('[data-set]', (b) => { const [id, status] = b.dataset.set.split('|'); setOne({ id, status }, b); });
+    on('[data-owner]', (b) => { S.sheet = { kind: 'owner', id: b.dataset.owner }; draw(); });
+    on('[data-note]', (b) => { S.sheet = { kind: 'note', id: b.dataset.note }; draw(); });
+    on('[data-pick]', (b) => { const id = S.sheet.id; S.sheet = null; setOne({ id, owner: b.dataset.pick }, b); });
+    on('[data-savenote]', (b) => { const id = S.sheet.id, note = root.querySelector('#hc-note').value; S.sheet = null; setOne({ id, note }, b); });
+    const bg = root.querySelector('[data-sheetbg]'); if (bg) bg.onclick = (e) => { if (e.target === bg) { S.sheet = null; draw(); } };
+    on('[data-speed]', async (b) => { b.disabled = true; try { S.speed = await rpc('ruh_hc_speed'); } catch { toast(L('none'), true); } draw(); });
+    on('[data-quick]', async (b) => { const r = await save('ruh_hc_run', { p_kind: 'quick' }, b).catch(() => null); if (r && r.ok === false) toast(r.msg, true); await load(); });
+    on('[data-make]', async (b) => { await save('ruh_hc_report_now', {}, b).catch(() => null); await load(); });
+    on('[data-share]', async () => { const txt = reportLines(D().report).join('\n');
+      try { if (navigator.share) { await navigator.share({ title: L('title'), text: txt }); return; } } catch { return; }
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); });
+    on('[data-print]', () => printPaper(`${L('title')} · ${L('rep')}`, reportLines(D().report).slice(1).map((l) => (l ? `<div>${esc(l)}</div>` : '<br>')).join('')));
+    wireDash(root, (go) => { S.tab = go; draw(); if (go === 'probs') loadProbs(); });
   };
-  const load = async () => { try { S.d = await rpc('ruh_hc_home'); LS.put('ruh.hc', S.d); } catch { } draw(); };
+  async function setOne(p, btn) {
+    const r = await save('ruh_hc_set', { p }, btn).catch(() => null);
+    if (!r || r.ok === false) { toast((r && r.msg) || L('none'), true); return; }
+    toast(L('saved')); await loadProbs(); load();
+  }
+  async function loadProbs() {
+    try { S.probs = await rpc('ruh_hc_problems', { p_show: S.show }); if (S.show === 'open') LS.put('ruh.hc.p', S.probs); } catch { S.probs = S.probs || []; }
+    if (S.tab === 'probs' && !S.sheet && !root.querySelector('details.rmenu[open]')) draw();
+  }
+  async function loadSpeeds() { try { S.speed = await rpc('ruh_hc_speeds'); } catch { } if (S.tab === 'speed') draw(); }
+  async function load() {
+    try { S.d = await rpc('ruh_hc_home'); LS.put('ruh.hc', S.d); } catch { }
+    if (!S.sheet && !root.querySelector('details.rmenu[open]')) draw();
+  }
   draw(); load();
-  const timer = setInterval(() => { if (!root.querySelector('#hch')) return clearInterval(timer); load(); }, 60000);
+  const timer = setInterval(() => { if (!root.querySelector('#hch')) return clearInterval(timer); load(); if (S.tab === 'probs') loadProbs(); }, 30000);
 }
