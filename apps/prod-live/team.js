@@ -11,7 +11,7 @@ import { dots, listCard, statusChip } from '../../shared/clean.js';
 const W = {
   en: { late: 'Late lots', called: 'Called', call: 'Called?', check: 'My checklist', problem: 'Report a problem', open: 'Open problems', solved: 'Solved',
     lot: 'Lot (if any)', note: 'A few words', send: 'Send', close: 'Close the day', closed: 'Day closed ✓', none: 'Nothing here.', notReady: 'My day is not ready on the server yet.',
-    days: 'days', saved: 'Saved', pick: 'Pick…', ok: 'OK', wrong: 'Wrong', whatWrong: 'What is wrong?', sendWrong: 'Send to Ankit',
+    days: 'days', saved: 'Saved', pick: 'Pick…', ok: 'OK', wrong: 'Wrong', sentSA: 'sent to the Super Admin', openAp: 'Open approvals', whatWrong: 'What is wrong?', sendWrong: 'Send to Ankit',
     items: { 'Opened due list in the morning': 'Opened due list in the morning', 'Called all late karigars': 'Called all late karigars', 'Every give has a slip photo': 'Every give has a slip photo',
       'Every receive counted good / reject / rework': 'Every receive counted good / reject / rework', 'Faults reported in PROBLEM': 'Faults reported in PROBLEM', 'Leftover fabric noted': 'Leftover fabric noted',
       "Made today's give plan": "Made today's give plan", 'Checked every slip of the day': 'Checked every slip of the day', 'Solved open problems or marked them for Ankit': 'Solved open problems or marked them for Ankit',
@@ -19,7 +19,7 @@ const W = {
     reasons: { 'Karigar late': 'Karigar late', 'Short pieces': 'Short pieces', 'Bad work': 'Bad work', 'Fabric short': 'Fabric short', Other: 'Other' } },
   hi: { late: 'देर वाले लॉट', called: 'फ़ोन किया', call: 'फ़ोन किया?', check: 'मेरी चेकलिस्ट', problem: 'खराबी बताएँ', open: 'खुली खराबियाँ', solved: 'हल हुआ',
     lot: 'लॉट (अगर हो)', note: 'कुछ शब्द', send: 'भेजें', close: 'दिन बंद करें', closed: 'दिन बंद ✓', none: 'यहाँ कुछ नहीं।', notReady: 'मेरा दिन अभी सर्वर पर तैयार नहीं।',
-    days: 'दिन', saved: 'सेव हो गया', pick: 'चुनें…', ok: 'ठीक', wrong: 'गलत', whatWrong: 'क्या गलत है?', sendWrong: 'अंकित को भेजें',
+    days: 'दिन', saved: 'सेव हो गया', pick: 'चुनें…', ok: 'ठीक', wrong: 'गलत', sentSA: 'सुपर एडमिन को भेजा', openAp: 'मंज़ूरी खोलो', whatWrong: 'क्या गलत है?', sendWrong: 'अंकित को भेजें',
     items: { 'Opened due list in the morning': 'सुबह बाकी सूची खोली', 'Called all late karigars': 'सभी देर वाले कारीगरों को फ़ोन किया', 'Every give has a slip photo': 'हर देने की स्लिप फ़ोटो है',
       'Every receive counted good / reject / rework': 'हर प्राप्ति में अच्छा / रिजेक्ट / दोबारा गिना', 'Faults reported in PROBLEM': 'खराबी PROBLEM में बताई', 'Leftover fabric noted': 'बचा कपड़ा लिखा',
       "Made today's give plan": 'आज का देने का प्लान बनाया', 'Checked every slip of the day': 'दिन की हर स्लिप जाँची', 'Solved open problems or marked them for Ankit': 'खुली खराबियाँ हल कीं या अंकित को दीं',
@@ -27,7 +27,7 @@ const W = {
     reasons: { 'Karigar late': 'कारीगर देर', 'Short pieces': 'पीस कम', 'Bad work': 'खराब काम', 'Fabric short': 'कपड़ा कम', Other: 'और कुछ' } },
   bn: { late: 'দেরি হওয়া লট', called: 'ফোন করা হয়েছে', call: 'ফোন করেছেন?', check: 'আমার চেকলিস্ট', problem: 'সমস্যা জানান', open: 'খোলা সমস্যা', solved: 'সমাধান হয়েছে',
     lot: 'লট (থাকলে)', note: 'কয়েকটি শব্দ', send: 'পাঠান', close: 'দিন বন্ধ করুন', closed: 'দিন বন্ধ ✓', none: 'এখানে কিছু নেই।', notReady: 'আমার দিন এখনও সার্ভারে তৈরি নয়।',
-    days: 'দিন', saved: 'সেভ হয়েছে', pick: 'বাছুন…', ok: 'ঠিক', wrong: 'ভুল', whatWrong: 'কী ভুল?', sendWrong: 'অঙ্কিতকে পাঠান',
+    days: 'দিন', saved: 'সেভ হয়েছে', pick: 'বাছুন…', ok: 'ঠিক', wrong: 'ভুল', sentSA: 'সুপার অ্যাডমিনকে পাঠানো', openAp: 'অনুমোদন খোলো', whatWrong: 'কী ভুল?', sendWrong: 'অঙ্কিতকে পাঠান',
     items: { 'Opened due list in the morning': 'সকালে বাকি তালিকা খুলেছি', 'Called all late karigars': 'সব দেরি করা কারিগরকে ফোন করেছি', 'Every give has a slip photo': 'প্রতিটি দেওয়ার স্লিপের ছবি আছে',
       'Every receive counted good / reject / rework': 'প্রতিটি গ্রহণে ভালো / বাতিল / আবার কাজ গোনা', 'Faults reported in PROBLEM': 'ভুল PROBLEM-এ জানানো', 'Leftover fabric noted': 'বাকি কাপড় লেখা',
       "Made today's give plan": 'আজকের দেওয়ার পরিকল্পনা করেছি', 'Checked every slip of the day': 'দিনের প্রতিটি স্লিপ দেখেছি', 'Solved open problems or marked them for Ankit': 'খোলা সমস্যা সমাধান বা অঙ্কিতকে দেওয়া',
@@ -78,7 +78,8 @@ export function teamHtml(kards, openLots, photo) {
 export function slipCheckHtml(doc, job) {
   if (!T || T.err || !(T.can || {}).mgr) return '';
   const st = (T.checked || {})[doc];
-  if (st) return statusChip(st === 'OK' ? L('ok') : L('wrong'), st === 'OK' ? 'green' : 'red');
+  // T1 13:05: "Wrong" goes to the Super Admin as a correction — say so, and the Super Admin gets one tap to Approvals
+  if (st) return st === 'OK' ? statusChip(L('ok'), 'green') : `${statusChip(L('wrong'), 'red')} <small class="muted">${L('sentSA')}</small> <button data-hg="qc">${L('openAp')}</button>`;
   if (wrongDoc === doc) return `<div style="display:grid;gap:6px;margin-top:6px"><input data-tw maxlength="300" placeholder="${L('whatWrong')}"><button class="btn-main" data-twd="${esc(doc)}" data-j="${esc(job)}">${L('sendWrong')}</button></div>`;
   return `<span style="display:inline-flex;gap:6px"><button data-tok="${esc(doc)}">${L('ok')}</button><button data-twr="${esc(doc)}">${L('wrong')}</button></span>`;
 }

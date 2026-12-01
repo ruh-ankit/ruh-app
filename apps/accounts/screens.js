@@ -168,7 +168,7 @@ export function openAccounts(root, goHome, me) {
   // look helpers (screen only)
   const SK = skel(3);
   /** file names keep their own text, but a date inside reads like every other date: "Sales Register 25-11-2026.xlsx" → "Sales Register 25 Nov 2026.xlsx" (L10) */
-  const fname = (n) => String(n || '').replace(/(\d{1,2})[-_.](\d{1,2})[-_.](20\d\d)/g, (m, d, mo, y) => (+mo >= 1 && +mo <= 12 ? fmtDate(`${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`) : m));
+  const fname = (n) => String(n || '').replace(/(?<![\d-])(\d{1,2})[-_.](\d{1,2})[-_.](20\d\d)(?![-\d])/g, (m, d, mo, y) => (+mo >= 1 && +mo <= 12 ? fmtDate(`${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`) : m));
   const EMPTY = (btn = '') => empty(L('none'), btn);
   const subTabs = (list, cur, attr) => `<div class="dtabs scroll-x" role="tablist">${list.map(([k, w]) => `<button class="${cur === k ? 'on' : ''}" ${attr}="${k}" role="tab" aria-selected="${cur === k}">${esc(L(w))}</button>`).join('')}</div>`;
   const test = (x) => (x ? statusChip(L('test'), 'amber') : '');

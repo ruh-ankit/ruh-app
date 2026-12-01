@@ -14,7 +14,7 @@ import { fmtMoney, fmtDate, fmtNum, fmtName, fmtTime } from '../../shared/format
 import { navHtml, icon } from '../../shared/dash.js';
 const W = {
   en: { sfL: 'List', soL: 'Sort', sf_active: 'In stock', sf_pinned: 'Pinned', sf_archived: 'Archived (stock below 1)', sf_coming: 'Coming / in production', sf_all: 'All designs', sf_noprice: 'Price not set', sf_photo: 'With photo', sf_nophoto: 'No photo',
-    so_updated: 'Recently updated', so_added: 'Recently added', so_dno: 'Design no.', so_plow: 'Price: low to high', so_phigh: 'Price: high to low', so_stock: 'Most stock', so_change: 'Biggest price change',
+    so_best: 'Ready first', searchS: 'Design no. or name', so_updated: 'Recently updated', so_added: 'Recently added', so_dno: 'Design no.', so_plow: 'Price: low to high', so_phigh: 'Price: high to low', so_stock: 'Most stock', so_change: 'Biggest price change',
     dlClean: 'Download without label', noClean: 'No copy without label — the labelled photo is downloaded.', origP: 'Original price', updP: 'Updated price', curP: 'Current price', addedW: 'Added', lastCh: 'Last change', stIn: 'Designs in stock', stArch: 'Archived', stPcs: 'Pcs in stock', stAsOn: 'Stock as on', newB: 'New', pin: 'Pin', unpin: 'Unpin', vList: 'List view', vGrid: 'Photo view',
     title: 'Price List', list: 'Price list', stock: 'Stock', upload: 'Upload', wait: 'Waiting', search: 'Design no., name, category', all: 'All',
     back: 'Back', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', none: 'Nothing here.',
@@ -37,7 +37,7 @@ const W = {
     how_edit: 'Empty boxes are saved at once. Changing a filled box goes to the Super Admin for approval.',
     how_up: 'Pick the Stock Valuation Excel from Expand. Only RUH SKUs and the closing qty are read. Check the counts, then Save.' },
   hi: { sfL: 'लिस्ट', soL: 'क्रम', sf_active: 'स्टॉक में', sf_pinned: 'पिन किए', sf_archived: 'पुराने (स्टॉक 1 से कम)', sf_coming: 'आने वाले / बन रहे', sf_all: 'सभी डिज़ाइन', sf_noprice: 'दाम नहीं', sf_photo: 'फ़ोटो वाले', sf_nophoto: 'फ़ोटो नहीं',
-    so_updated: 'हाल में बदले', so_added: 'हाल में जुड़े', so_dno: 'डिज़ाइन नंबर', so_plow: 'दाम: कम से ज़्यादा', so_phigh: 'दाम: ज़्यादा से कम', so_stock: 'सबसे ज़्यादा स्टॉक', so_change: 'सबसे ज़्यादा दाम बदला',
+    so_best: 'तैयार पहले', searchS: 'डिज़ाइन नंबर या नाम', so_updated: 'हाल में बदले', so_added: 'हाल में जुड़े', so_dno: 'डिज़ाइन नंबर', so_plow: 'दाम: कम से ज़्यादा', so_phigh: 'दाम: ज़्यादा से कम', so_stock: 'सबसे ज़्यादा स्टॉक', so_change: 'सबसे ज़्यादा दाम बदला',
     dlClean: 'बिना लेबल डाउनलोड', noClean: 'बिना लेबल की कॉपी नहीं — लेबल वाली फ़ोटो डाउनलोड हुई।', origP: 'पहला दाम', updP: 'नया दाम', curP: 'अभी का दाम', addedW: 'जोड़ा', lastCh: 'आख़िरी बदलाव', stIn: 'स्टॉक वाले डिज़ाइन', stArch: 'पुराने', stPcs: 'स्टॉक पीस', stAsOn: 'स्टॉक की तारीख', newB: 'नया', pin: 'पिन करें', unpin: 'पिन हटाएँ', vList: 'लिस्ट', vGrid: 'फ़ोटो',
     title: 'प्राइस लिस्ट', list: 'प्राइस लिस्ट', stock: 'स्टॉक', upload: 'अपलोड', wait: 'रुके हुए', search: 'डिज़ाइन नंबर, नाम, कैटेगरी', all: 'सब',
     back: 'वापस', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
@@ -60,7 +60,7 @@ const W = {
     how_edit: 'खाली डिब्बे तुरंत सेव होते हैं। भरा हुआ बदलने पर सुपर एडमिन की मंज़ूरी चाहिए।',
     how_up: 'Expand की स्टॉक वैल्यूएशन Excel चुनें। सिर्फ़ RUH SKU और क्लोज़िंग पढ़ी जाती है। गिनती देखें, फिर सेव।' },
   bn: { sfL: 'তালিকা', soL: 'ক্রম', sf_active: 'স্টকে আছে', sf_pinned: 'পিন করা', sf_archived: 'পুরনো (স্টক ১-এর কম)', sf_coming: 'আসছে / তৈরি হচ্ছে', sf_all: 'সব ডিজাইন', sf_noprice: 'দাম নেই', sf_photo: 'ছবি আছে', sf_nophoto: 'ছবি নেই',
-    so_updated: 'সম্প্রতি বদলানো', so_added: 'সম্প্রতি যোগ', so_dno: 'ডিজাইন নম্বর', so_plow: 'দাম: কম থেকে বেশি', so_phigh: 'দাম: বেশি থেকে কম', so_stock: 'সবচেয়ে বেশি স্টক', so_change: 'সবচেয়ে বেশি দাম বদল',
+    so_best: 'তৈরি আগে', searchS: 'ডিজাইন নম্বর বা নাম', so_updated: 'সম্প্রতি বদলানো', so_added: 'সম্প্রতি যোগ', so_dno: 'ডিজাইন নম্বর', so_plow: 'দাম: কম থেকে বেশি', so_phigh: 'দাম: বেশি থেকে কম', so_stock: 'সবচেয়ে বেশি স্টক', so_change: 'সবচেয়ে বেশি দাম বদল',
     dlClean: 'লেবেল ছাড়া ডাউনলোড', noClean: 'লেবেল ছাড়া কপি নেই — লেবেল সহ ছবি ডাউনলোড হলো।', origP: 'প্রথম দাম', updP: 'নতুন দাম', curP: 'এখনকার দাম', addedW: 'যোগ', lastCh: 'শেষ বদল', stIn: 'স্টকে থাকা ডিজাইন', stArch: 'পুরনো', stPcs: 'স্টক পিস', stAsOn: 'স্টকের তারিখ', newB: 'নতুন', pin: 'পিন করুন', unpin: 'পিন সরান', vList: 'তালিকা', vGrid: 'ছবি',
     title: 'প্রাইস লিস্ট', list: 'প্রাইস লিস্ট', stock: 'স্টক', upload: 'আপলোড', wait: 'অপেক্ষায়', search: 'ডিজাইন নম্বর, নাম, ক্যাটাগরি', all: 'সব',
     back: 'ফিরে যান', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
@@ -104,20 +104,20 @@ export function sizeRank(s) {
   s = sizeName(s); const i = SIZE_ORDER.indexOf(s);
   return i > -1 ? i : /^\d+$/.test(s) ? 100 + Number(s) : 999;
 }
-/** selling price of one size: 3XL–5XL = base + ₹100 (Ruh size chart) */
+/* selling price of one size: 3XL–5XL = bas */
 export const sizePrice = (base, s) => (base == null ? null : Number(base) + (['3XL', 'XXXL', '4XL', '5XL'].includes(sizeName(s)) ? 100 : 0));
 /** live designKey_: "RUH2204" → "2204", "4022B" → "4022" */
 export function designKey(v) {
   const s = String(v || '').trim().toUpperCase(), m = s.match(/^RUH(R?\d.*)$/), k = m ? m[1] : s, n = k.match(/^(R?\d+)[A-Z]{1,2}$/);
   return n ? n[1] : k;
 }
-/** live parseSku_ (server version): RUH2204GN_38 → 2204 / GN / 38; RUH3356ABE_XL → 3356 / BE / XL */
+/* live parseSku_ (server version): RUH2204 */
 export function parseSku(code) {
   code = String(code || '').trim().toUpperCase();
   const m = code.match(/^RUH(R?\d+)([A-Z]+)_([A-Z0-9]+)$/);
   return m ? { sku: code, design: m[1], colour: m[2].length >= 2 ? m[2].slice(-2) : m[2], size: m[3] } : null;
 }
-/** live extractStock: find "PRODUCT NO" / "SKU" and "CLOSING" (qty under it), "As on dd-mm-yyyy" at the top */
+/* live extractStock: find "PRODUCT NO" / " */
 export function extractStock(aoa) {
   let asOn = '';
   aoa.slice(0, 15).forEach((r) => r.forEach((c) => { const m = String(c).match(/As on\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/i);
@@ -153,7 +153,7 @@ function totals(d) {
   const t = {}, neg = {}; (d.skus || []).forEach(([dn, , , q]) => { q = Number(q) || 0; if (q > 0) t[dn] = (t[dn] || 0) + q; if (q < 0) neg[dn] = (neg[dn] || 0) + q; });
   return (d._tot = { pos: t, neg });
 }
-/** Stock per design for the Stock tab: [{ d, total }] biggest first; mode pos / neg */
+/* Stock per design for the Stock tab: [{ d */
 export function stockDesigns(d, mode = 'pos') {
   const t = totals(d)[mode === 'neg' ? 'neg' : 'pos'];
   return Object.entries(t).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => (mode === 'neg' ? a.total - b.total : b.total - a.total) || a.d.localeCompare(b.d, undefined, { numeric: true }));
@@ -169,7 +169,7 @@ export function findCards(d, q = '', cat = '', instock = false) {
   live.sort((a, b) => exact(a) - exact(b) || rich(a) - rich(b) || String(b.d).localeCompare(String(a.d), undefined, { numeric: true }));
   return { live, old };
 }
-const SFS = ['active', 'pinned', 'archived', 'coming', 'all', 'noprice', 'photo', 'nophoto'], SORTS = ['updated', 'added', 'dno', 'plow', 'phigh', 'stock', 'change'];
+const SFS = ['active', 'pinned', 'archived', 'coming', 'all', 'noprice', 'photo', 'nophoto'], SORTS = ['best', 'updated', 'added', 'dno', 'plow', 'phigh', 'stock', 'change'];
 const hasPic = (c) => !!(c.photo || c.tph || c.img);
 /* Google buildStockIndex */
 export function cardState(d, c, pipe = {}) {
@@ -177,7 +177,7 @@ export function cardState(d, c, pipe = {}) {
   const q = pos[c.d] || 0, inFile = inf.has(String(c.d)) || q > 0, p = pipe[designKey(c.d)] || null;
   return { q, isArch: !(q > 0) && inFile, pipe: p, pipeOnly: !!(p && p.st) && !inFile };
 }
-/* Google filtered(): list (sf), category, search words, then sort */
+/* Google filtered(): list (sf), category, */
 export function listCards(d, o = {}) {
   const toks = String(o.q || '').trim().toLowerCase().split(/\s+/).filter(Boolean), sf = o.sf || 'active', pins = o.pins || [], T = o.times || {};
   const live = (d.cards || []).filter((c) => {
@@ -190,10 +190,11 @@ export function listCards(d, o = {}) {
   });
   const t = (c, i) => (T[c.id] || [])[i] || '', pv = (c, x) => (c.cur != null ? Number(c.cur) : x), chg = (c) => (c.cur != null && c.orig ? Math.abs(c.cur - c.orig) / c.orig : 0);
   const num = (a, b) => String(a.d).localeCompare(String(b.d), undefined, { numeric: true }), pos = totals(d).pos;
-  const by = { updated: (a, b) => t(b, 0).localeCompare(t(a, 0)) || num(b, a), added: (a, b) => t(b, 1).localeCompare(t(a, 1)) || num(b, a), dno: num,
+  const ready = (c) => (hasPic(c) ? 0 : 1) + (c.cur != null ? 0 : 1);
+  const by = { best: (a, b) => ready(a) - ready(b) || (pos[b.d] > 0) - (pos[a.d] > 0) || t(b, 0).localeCompare(t(a, 0)) || num(b, a), updated: (a, b) => t(b, 0).localeCompare(t(a, 0)) || num(b, a), added: (a, b) => t(b, 1).localeCompare(t(a, 1)) || num(b, a), dno: num,
     plow: (a, b) => pv(a, Infinity) - pv(b, Infinity), phigh: (a, b) => pv(b, -Infinity) - pv(a, -Infinity), stock: (a, b) => (pos[b.d] || 0) - (pos[a.d] || 0), change: (a, b) => chg(b) - chg(a) };
   const q1 = toks.join(' '), exact = (c) => (q1 && String(c.d).toLowerCase() === q1 ? 0 : 1);
-  live.sort((a, b) => exact(a) - exact(b) || (by[o.sort] || by.updated)(a, b));
+  live.sort((a, b) => exact(a) - exact(b) || (by[o.sort] || by.best)(a, b));
   return live;
 }
 export function categories(d) {
@@ -313,10 +314,12 @@ button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px v
 const plEmpty = (t) => `<div class="pl-empty">${t}</div>`;
 // design no. once per card: the name drops a repeated "RUH 4412" / "4412"
 const plName = (c) => String(c.name || '').replace(new RegExp('(^|\\b)(ruh[\\s\\-_.]*)?' + String(c.d || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'ig'), '').replace(/^[\s\-–·,:]+|[\s\-–·,:]+$/g, '').trim();
-let state = { d: null, ver: '', q: '', cat: '', instock: false, sf: 'active', sort: lsGet('ruh.pl.sort') || 'updated', view: lsGet('ruh.pl.view') || 'grid', pins: [], times: {}, tab: 'list', open: '', hist: {}, cph: {}, full: {}, msg: '', smode: 'pos', zero: null,
+let state = { d: null, ver: '', q: '', cat: '', instock: false, sf: 'active', sort: lsGet('ruh.pl.sort') || 'best', view: lsGet('ruh.pl.view') || 'grid', pins: [], times: {}, tab: 'list', open: '', hist: {}, cph: {}, full: {}, msg: '', smode: 'pos', zero: null,
   pipe: {}, form: null, up: null, reqs: null, rst: 'Pending', ups: null, upOpen: '', upCh: null, mt: '', more: {}, tabs: [], tabOn: '' }, timer = null, root = null, onHome = null;
+/* usernames in normal case: ankit → Ankit (T2 12:52) */
+const who = (v) => { const t = fmtName(v); return /^[a-z][a-z0-9._-]*$/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
 function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } }
-const can = () => { const c = (state.d && state.d.can) || {}; return !TEST() && !(state.d && state.d.live) ? { download: c.download, all: c.all, super: c.super } : c; };   // H8 06:26: real view while Price List real saves are OFF = view only (no Add / Edit / Upload)
+const can = () => { const c = (state.d && state.d.can) || {}; return !TEST() && !(state.d && state.d.live) ? { download: c.download, all: c.all, super: c.super } : c; };
 const busyForm = () => !!state.form || !!(state.up && state.up.preview);
 
 function tag(c) {
@@ -333,7 +336,7 @@ function priceBoxes(c) {
 /* Google "Added" and "Last change" (people who can add) */
 function whoWhen(c) {
   const t = state.times[c.id]; if (!t || !(can().add || can().details || can().super)) return '';
-  const row = (k, at, by, time) => at ? `<div class="pl-kv"><span>${L(k)}</span> <span>${fmtDate(at.slice(0, 10))}${time && at.length >= 16 ? ', ' + ((+at.slice(11, 13)) % 12 || 12) + ':' + at.slice(14, 16) + (+at.slice(11, 13) < 12 ? ' am' : ' pm') : ''}${by ? ' · ' + esc(fmtName(by)) : ''}</span></div>` : '';
+  const row = (k, at, by, time) => at ? `<div class="pl-kv"><span>${L(k)}</span> <span>${fmtDate(at.slice(0, 10))}${time && at.length >= 16 ? ', ' + ((+at.slice(11, 13)) % 12 || 12) + ':' + at.slice(14, 16) + (+at.slice(11, 13) < 12 ? ' am' : ' pm') : ''}${by ? ' · ' + esc(who(by)) : ''}</span></div>` : '';
   return row('addedW', t[1], t[3]) + row('lastCh', t[0], t[2], 1);
 }
 function priceLine(c) {
@@ -358,13 +361,14 @@ function listView() {
   const o = { q: state.q, cat: state.cat, sf: state.sf, sort: state.sort, pins: state.pins, times: state.times, pipe: state.pipe }, live = listCards(d, o), old = findCards(d, state.q).old;
   const sfs = SFS.filter((k) => (d.stock || !['active', 'archived'].includes(k)) && (d.prices || k !== 'noprice')), n = (k) => listCards(d, { ...o, q: '', sf: k }).length;
   const opt = (k, t, on) => `<option value="${k}" ${on ? 'selected' : ''}>${esc(t)}</option>`;
-  return `${statTiles(d)}<div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="${L('search')}" value="${esc(state.q)}" style="flex:1;min-width:0">
+  return `${statTiles(d)}<div style="display:flex;gap:8px;align-items:center"><input id="q" type="search" placeholder="${L('searchS')}" value="${esc(state.q)}" style="flex:1;min-width:0">
+      <button class="chip" data-view="${state.view === 'list' ? 'grid' : 'list'}" aria-label="${L(state.view === 'list' ? 'vGrid' : 'vList')}" title="${L(state.view === 'list' ? 'vGrid' : 'vList')}" style="min-width:44px">${state.view === 'list' ? '▦' : '☰'}</button>
       ${can().add ? `<button class="btn-main" id="add">${L('add')}</button>` : ''}
       ${menu('lm', [{ attr: 'data-key="my-tab"', label: L('myTab') }, state.tabOn && { attr: 'data-key="rm-tab"', label: L('rmTab') },
         can().download && { attr: 'data-key="export-list"', label: L('exportX') }])}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="sf" aria-label="${L('sfL')}" style="flex:1;min-width:150px">${sfs.map((k) => opt(k, `${L('sf_' + k)} ${fmtNum(n(k))}`, state.sf === k)).join('')}</select>
-      <select id="sort" aria-label="${L('soL')}" style="flex:1;min-width:150px">${SORTS.filter((k) => d.prices || !['plow', 'phigh', 'change'].includes(k)).map((k) => opt(k, L('so_' + k), state.sort === k)).join('')}</select>
-      <button class="chip" data-view="${state.view === 'list' ? 'grid' : 'list'}">${L(state.view === 'list' ? 'vGrid' : 'vList')}</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="sf" aria-label="${L('sfL')}" style="min-width:0;width:100%;font-size:14px">${sfs.map((k) => opt(k, `${L('sf_' + k)} ${fmtNum(n(k))}`, state.sf === k)).join('')}</select>
+      <select id="sort" aria-label="${L('soL')}" style="min-width:0;width:100%;font-size:14px">${SORTS.filter((k) => d.prices || !['plow', 'phigh', 'change'].includes(k)).map((k) => opt(k, L('so_' + k), state.sort === k)).join('')}</select>
+</div>
     <div class="langs scroll-x" style="justify-content:flex-start"><button class="chip ${state.cat || state.tabOn ? '' : 'on'}" data-cat="">${L('all')}</button>
       ${state.tabs.map((t) => `<button class="chip ${state.tabOn === t.id ? 'on' : ''}" data-mytab="${esc(t.id)}">${esc(t.name)}</button>`).join('')}
       ${cats.map((c) => `<button class="chip ${state.cat === c.name ? 'on' : ''}" data-cat="${esc(c.name)}">${esc(c.name)} ${c.count}</button>`).join('')}</div>
@@ -375,12 +379,12 @@ function listView() {
 /* Google renderStats: four counts; a tap opens that list */
 function statTiles(d) {
   const live = (d.cards || []).filter((c) => !c.arch), st = (c) => cardState(d, c, state.pipe), up = d.upload;
-  const tile = (k, v, sf) => `<button class="card" ${sf ? `data-sfset="${sf}"` : ''} style="padding:8px 10px;text-align:left;display:grid;gap:2px"><span class="label">${esc(k)}</span><b style="font-size:18px">${esc(String(v))}</b></button>`;
+  const tile = (k, v, sf) => sf ? `<button data-sfset="${sf}" style="border:0;background:none;padding:2px 0;min-height:0;font:inherit;color:inherit;text-decoration:underline dotted"><b>${esc(String(v))}</b> ${esc(k)}</button>` : `<span><b>${esc(String(v))}</b> ${esc(k)}</span>`;
   const t = [d.stock && tile(L('stIn'), fmtNum(live.filter((c) => st(c).q > 0).length), 'active'), d.stock && tile(L('stArch'), fmtNum(live.filter((c) => st(c).isArch).length), 'archived'),
     can().add && d.prices ? tile(L('sf_noprice'), fmtNum(live.filter((c) => c.cur == null).length), 'noprice') : d.stock && tile(L('stPcs'), fmtNum(live.reduce((a, c) => a + st(c).q, 0))),
-    can().add ? tile(L('wait'), fmtNum(d.waiting || 0)) : d.stock && up && tile(L('stAsOn'), up.asOn ? fmtDate(up.asOn) : up.at ? fmtDate(String(up.at).slice(0, 10)) : '–')].filter(Boolean);
+    can().add ? tile(L('wait'), fmtNum(d.waiting || 0)) : d.stock && up && `<span>${esc(L('stAsOn'))} <b>${esc(up.asOn ? fmtDate(up.asOn) : up.at ? fmtDate(String(up.at).slice(0, 10)) : '–')}</b></span>`].filter(Boolean);
   const hb = can().super && state.health > 0 ? `<button class="card" data-health style="text-align:left;padding:8px 10px;color:#8A4B0F">⚠ ${L('chkN')}: ${fmtNum(state.health)} ›</button>` : '';
-  return t.length || hb ? `${hb}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${t.join('')}</div>` : '';
+  return t.length || hb ? `${hb}<div class="label" style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center">${t.join('<span aria-hidden="true">·</span>')}</div>` : '';
 }
 /* Google chgBadge, New, pin */
 function badges(c) {
@@ -397,7 +401,7 @@ function cardRow(c) {
 }
 const SIZE_NUM = { M: 38, L: 40, XL: 42, '2XL': 44, '3XL': 46, '4XL': 48, '5XL': 50 };
 const colourName = (code) => (state.d && state.d.cnames && state.d.cnames[String(code).toUpperCase()]) || code;
-/* Google stockMatrix: positive only; below 0 = grey Shortage line, Super Admin only */
+/* Google stockMatrix: positive only; below */
 function stockTable(s) {
   const cell = {}, neg = [];
   s.colours.forEach((c) => c.sizes.forEach(([sz, q]) => { const k = c.c + '|' + sizeName(sz); cell[k] = (cell[k] || 0) + (Number(q) || 0); }));
@@ -428,7 +432,7 @@ function stockView() {
       rows = ks.length ? `<div class="pl-list">${ks.slice(0, SHOW).map((dn) => `<button class="pl-row" data-open="${esc(dn)}"><span class="pl-tx"><span class="pl-d">${esc(dn)}</span><span class="pl-s">${esc(z[dn].join(', '))}</span></span></button>`).join('')}</div>` : plEmpty(L('eStock')); }
   } else {
     let list;
-    if (state.smode === 'all') {   // every design in the latest file: net stock (zero ones come with the Zero list)
+    if (state.smode === 'all') {
       if (!state.zero) loadZero();
       const net = {}; (d.skus || []).forEach(([dn, , , qq]) => { net[dn] = (net[dn] || 0) + (Number(qq) || 0); }); (state.zero || []).forEach(([dn]) => { if (!(dn in net)) net[dn] = 0; });
       list = Object.entries(net).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => a.d.localeCompare(b.d, undefined, { numeric: true }));
@@ -461,7 +465,7 @@ function detailView() {
   return `<div class="pl-det"><div>${src ? `<img id="bigpic" class="pl-big" src="${esc(src)}" alt="">` : '<span class="pl-ph none" style="border-radius:12px"></span>'}</div><div>
     <section class="pl-box"><div style="display:flex;gap:8px;align-items:center"><h2>${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}${c.test ? ` <span class="chip">${L('test')}</span>` : ''}</h2>
       ${editable ? `<button class="btn-main" id="edit">${L('edit')}</button>` : ''}${c.arch && c.id ? `<button class="btn-main" id="bring">${L('bring')}</button>` : ''}${menu('cm', items)}</div>
-    ${c.pend ? `<div class="msg">${L('waiting')}: ${esc(L('t_' + c.pend.type))} · ${esc(fmtName(c.pend.by || ''))}</div>` : ''}
+    ${c.pend ? `<div class="msg">${L('waiting')}: ${esc(L('t_' + c.pend.type))} · ${esc(who(c.pend.by || ''))}</div>` : ''}
     ${nm ? `<div style="font-size:15px">${esc(nm)}</div>` : ''}
     ${d.prices ? priceBoxes(c) : ''}
     <div>${c.cat ? `<div class="pl-kv"><span>${L('category')}</span> <span>${esc(c.cat)}</span></div>` : ''}${c.fab ? `<div class="pl-kv"><span>${L('fabric')}</span> <span>${esc(c.fab)}</span></div>` : ''}
@@ -470,7 +474,7 @@ function detailView() {
     ${pipeLine(c)}</section>
     ${d.stock ? `<section class="pl-box"><h3>${L('inStockN')}: ${fmtNum(s.total)} ${PCS(s.total)}</h3>${stockTable(s)}</section>` : ''}
     ${d.prices && h && h.length ? `<section class="pl-box"><h3>${L('hist')}</h3><div>${h.map((x) =>
-      `<div class="pl-kv"><span>${fmtDate(String(x.at).slice(0, 10))}${x.by ? ' · ' + esc(fmtName(x.by)) : ''}${x.test ? ' · ' + L('test') : ''}</span> <span>${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b></span></div>`).join('')}</div></section>` : ''}
+      `<div class="pl-kv"><span>${fmtDate(String(x.at).slice(0, 10))}${x.by ? ' · ' + esc(who(x.by)) : ''}${x.test ? ' · ' + L('test') : ''}</span> <span>${x.old != null ? rs(x.old) + ' → ' : ''}<b>${rs(x.new)}</b></span></div>`).join('')}</div></section>` : ''}
   </div></div>`;
 }
 
@@ -507,7 +511,7 @@ async function takePhoto(camera) {
   const f = state.form; const src = await pickPhoto(camera); if (!src) return;
   const cut = await cropPhoto(src); if (!cut) return;
   const design = designKey(f.d.designNo || f.design || '');
-  const { hash } = await thumbAndHash(cut);          // fingerprint before the label is stamped (same as Photo Upload)
+  const { hash } = await thumbAndHash(cut);
   const stamped = await stampDesign(cut, design, '');
   const { thumb } = await thumbAndHash(stamped);
   if (state.form !== f) return;
@@ -564,12 +568,12 @@ function upView() {
   }
   const ups = state.ups;
   if (!ups) loadUploads();
-  return `<div class="card" style="display:grid;gap:8px">${lu ? `<div>${L('asOn')} <b>${fmtDate(lu.asOn)}</b> · ${esc(fmtName(lu.by || ''))}${lu.test ? ' · ' + L('test') : ''}</div>` : ''}
-    ${u.busy ? `<p>${L('reading')}</p>` : `<label class="btn-main big" style="text-align:center">${L('pick')}<input id="uf" type="file" accept=".xls,.xlsx,.csv" style="display:none"></label>`}
+  return `<div class="card" style="display:grid;gap:8px">${lu ? `<div>${L('asOn')} <b>${fmtDate(lu.asOn)}</b> · ${esc(who(lu.by || ''))}${lu.test ? ' · ' + L('test') : ''}</div>` : ''}
+    ${u.busy ? `<p>${L('reading')}</p>` : `<label class="btn-main big" style="display:flex;align-items:center;justify-content:center;text-align:center">${L('pick')}<input id="uf" type="file" accept=".xls,.xlsx,.csv" style="display:none"></label>`}
     ${howTo(esc(L('how_up')))}</div>
     <h3>${L('uploads')}</h3>${(ups || []).map((x) => `<button class="card" data-up="${esc(x.id)}" style="text-align:left;padding:8px;display:grid;gap:2px">
       <span><b>${fmtDate(String(x.asOn || '').slice(0, 10))}</b> · ${esc(x.file || '')}${x.test ? ` <span class="chip">${L('test')}</span>` : ''}</span>
-      <span class="label">${fmtNum(x.total)} ${L('skus')} · ${L('newSku')} ${fmtNum(x.added)} · ${L('changed')} ${fmtNum(x.changed)} · ${L('newDes')} ${fmtNum(x.newDesigns)} · ${esc(fmtName(x.by || ''))}</span>
+      <span class="label">${fmtNum(x.total)} ${L('skus')} · ${L('newSku')} ${fmtNum(x.added)} · ${L('changed')} ${fmtNum(x.changed)} · ${L('newDes')} ${fmtNum(x.newDesigns)} · ${esc(who(x.by || ''))}</span>
       ${state.upOpen === x.id ? `<span>${state.upCh ? state.upCh.slice(0, 300).map(([sku, ch, o, n]) => `<div>${esc(sku)} · ${o == null ? esc(ch) : fmtNum(o) + ' → '}<b>${fmtNum(n)}</b></div>`).join('') || L('none') : L('loading')}</span>` : ''}</button>`).join('') || (ups ? plEmpty(L('eUps')) : '')}`;
 }
 async function onFile(file) {
@@ -608,7 +612,7 @@ function reqView() {
       ${Object.keys(q.changes || {}).map((k) => `<div>${esc(L(FIELD[k] || k))}: ${q.before && q.before[k] ? `<s class="label">${esc(k === 'price' ? rs(q.before[k]) : q.before[k])}</s> → ` : ''}<b>${esc(k === 'price' && q.changes[k] ? rs(q.changes[k]) : q.changes[k])}</b></div>`).join('')}
       ${q.img ? `<div><img src="${esc(q.img)}" alt="" style="height:96px;border-radius:6px"> <span class="label">${L('newPhoto')}</span></div>` : ''}
       ${q.reason ? `<div class="label">${esc(q.reason)}</div>` : ''}
-      <div class="label">${esc(fmtName(q.by || ''))} · ${fmtDate(String(q.at).slice(0, 10))} ${fmtTime(q.at)}${q.rby ? ` · ${esc(fmtName(q.rby))}${q.note ? ': ' + esc(q.note) : ''}` : ''}</div>
+      <div class="label">${esc(who(q.by || ''))} · ${fmtDate(String(q.at).slice(0, 10))} ${fmtTime(q.at)}${q.rby ? ` · ${esc(who(q.rby))}${q.note ? ': ' + esc(q.note) : ''}` : ''}</div>
       ${q.status === 'Pending' ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${sup ? `<button class="btn-main big" data-ok="${esc(q.id)}">${L('approve')}</button><button class="big" data-no="${esc(q.id)}">${L('reject')}</button>` : ''}
         ${q.by === me ? `<button class="big" data-wd="${esc(q.id)}">${L('withdraw')}</button>` : ''}</div>` : ''}</div>`)
 .join('') || plEmpty(L('eWait'))}`;
@@ -640,7 +644,7 @@ function moreView() {
   if (v !== undefined && state.mt === 'chk') { const bad = (v || []).filter((x) => x.count > 0);
     body = bad.length ? bad.map((x) => `<div class="card" style="padding:10px"><b>${esc(L('c_' + x.check))}</b> · ${fmtNum(x.count)}<div class="label">${esc((x.list || []).join(', '))}</div></div>`).join('') : `<p>${L('allOk')}</p>`; }
   if (v !== undefined && state.mt === 'act') body = `<div class="card">${(v || []).map((x) => `<div style="padding:4px 0;border-bottom:1px solid var(--sand,#ECE5DB)">
-      <span class="label">${fmtDate(String(x.at).slice(0, 10))} ${fmtTime(x.at)}</span> · ${esc(fmtName(x.who || ''))} · ${esc(L('w_' + x.what) || x.what)}
+      <span class="label">${fmtDate(String(x.at).slice(0, 10))} ${fmtTime(x.at)}</span> · ${esc(who(x.who || ''))} · ${esc(L('w_' + x.what) || x.what)}
       ${x.d ? ` · <b>${esc(x.d)}</b>` : ''}${x.type ? ' · ' + esc(L('t_' + x.type)) : ''}${x.st ? ' · ' + esc(L('st_' + x.st) || x.st) : ''}${x.file ? ' · ' + esc(x.file) : ''}</div>`).join('') || L('eAct')}</div>`;
   if (v !== undefined && state.mt === 'pow') body = v ? `<div class="label">${L('inML')}</div><div style="overflow-x:auto"><table class="tbl"><tr><th></th>${LEVELS.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
       ${(v.powers || []).map((x) => `<tr><td>${esc(x.power.replace(/_/g, ' ').toLowerCase().replace(/^./, (m) => m.toUpperCase()))}</td>${LEVELS.map((l) => `<td style="text-align:center">${x.levels[l] ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}</table></div>
@@ -813,7 +817,7 @@ async function load() {
   if (TEST()) try { await rpc('ruh_pl_ml_carry'); } catch { /* Master Links decisions are carried next time */ }
   try {
     let d; try { d = await rpc('ruh_pl_data_t', { p_test: TEST() }); } catch { d = null; }
-    if (!d || !d.cards) d = await rpc('ruh_pl_data');   // the TEST-view door is not there yet: the real-only door
+    if (!d || !d.cards) d = await rpc('ruh_pl_data');
     try { let tp; try { tp = await rpc('ruh_pl_tphotos_t', { p_test: TEST() }); } catch { tp = null; }
       if ((!tp || Array.isArray(tp)) && TEST()) tp = await rpc('ruh_pl_tphotos');   /* old door has TEST photos: never in "Real only" */ (d.cards || []).forEach((c) => { const k = String(c.d || '').toUpperCase(); if (tp && tp[k]) c.tph = tp[k]; }); } catch { /* Photo Upload photos are extra */ }
     if (Array.isArray(d.skus)) d._allsku = d.skus.map((r) => r[0]);
