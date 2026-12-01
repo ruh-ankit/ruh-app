@@ -33,7 +33,7 @@ const W = {
     'Send photos': 'Send photos', 'Send rates': 'Send rates', 'Follow up order': 'Follow up order', 'Solve complaint': 'Solve complaint', Visit: 'Visit', Payment: 'Payment', 'Call back': 'Call back',
     Retailer: 'Retailer', Wholesaler: 'Wholesaler', Boutique: 'Boutique', Online: 'Online', archived: 'Archived', sure: 'Archive this client?',
     o90: 'Over 90 days', s12: '12 months', hold: 'On hold', lastOrder: 'Last order', bought: 'bought before', share: 'Share on WhatsApp', sent: 'Sent', ordered: 'Ordered', rate: 'Rate', bis: 'Back in stock',
-    tg: 'Targets', perDay: 'Calls a day', month: 'Month target', sold: 'Sold this month', set: 'Set', tried: 'Tried', talked: 'Talked', real: 'Real talks', connect: 'Connect',
+    book: 'Book pre-order', dsg: 'Design', col: 'Colour', siz: 'Size', pcs: 'Pcs', noOpen: 'No design open for pre-order', tg: 'Targets', perDay: 'Calls a day', month: 'Month target', sold: 'Sold this month', set: 'Set', tried: 'Tried', talked: 'Talked', real: 'Real talks', connect: 'Connect',
     p_today: 'Today', p_week: '7 days', p_month: 'This month', avg: 'Avg talk', conv: 'Orders after talk', lateA: 'A clients late', given: 'Clients', h1: 'Tap Call. After the call, tap what happened.', moreT: 'More', flt: 'Filter' },
   hi: { title: 'सेल्स', today: 'आज', clients: 'क्लाइंट', tasks: 'फ़ॉलो-अप', team: 'टीम', req: 'सुधार', call: 'कॉल', wa: 'व्हाट्सऐप',
     callback: 'वापस कॉल', retry: 'फिर कोशिश', waTry: 'व्हाट्सऐप करें', due: 'बाकी', done: 'आज हो गए', what: 'क्या हुआ?', said: 'उन्होंने क्या कहा?', when: 'कब कॉल करें?',
@@ -49,7 +49,7 @@ const W = {
     'Send photos': 'फोटो भेजें', 'Send rates': 'रेट भेजें', 'Follow up order': 'ऑर्डर पूछें', 'Solve complaint': 'शिकायत सुलझाएँ', Visit: 'मिलने जाएँ', Payment: 'पेमेंट', 'Call back': 'वापस कॉल',
     Retailer: 'रिटेलर', Wholesaler: 'होलसेलर', Boutique: 'बुटीक', Online: 'ऑनलाइन', archived: 'आर्काइव', sure: 'क्लाइंट आर्काइव करें?',
     o90: '90 दिन से ऊपर', s12: '12 महीने', hold: 'रुका है', lastOrder: 'आख़िरी ऑर्डर', bought: 'पहले खरीदा', share: 'व्हाट्सऐप पर भेजें', sent: 'भेजा', ordered: 'ऑर्डर आया', rate: 'रेट', bis: 'फिर स्टॉक में',
-    tg: 'लक्ष्य', perDay: 'रोज़ कॉल', month: 'महीने का लक्ष्य', sold: 'इस महीने बिका', set: 'बदलें', tried: 'कोशिश', talked: 'बात', real: 'असली बात', connect: 'जुड़े',
+    book: 'प्री-ऑर्डर बुक करें', dsg: 'डिज़ाइन', col: 'रंग', siz: 'साइज़', pcs: 'पीस', noOpen: 'अभी कोई डिज़ाइन प्री-ऑर्डर के लिए नहीं', tg: 'लक्ष्य', perDay: 'रोज़ कॉल', month: 'महीने का लक्ष्य', sold: 'इस महीने बिका', set: 'बदलें', tried: 'कोशिश', talked: 'बात', real: 'असली बात', connect: 'जुड़े',
     p_today: 'आज', p_week: '7 दिन', p_month: 'इस महीने', avg: 'औसत बात', conv: 'बात के बाद ऑर्डर', lateA: 'A क्लाइंट देर से', given: 'क्लाइंट', h1: 'कॉल दबाएँ। कॉल के बाद बताएँ क्या हुआ।', moreT: 'और', flt: 'फ़िल्टर' },
   bn: { title: 'সেলস', today: 'আজ', clients: 'ক্লায়েন্ট', tasks: 'ফলো-আপ', team: 'টিম', req: 'সংশোধন', call: 'কল', wa: 'হোয়াটসঅ্যাপ',
     callback: 'আবার কল', retry: 'আবার চেষ্টা', waTry: 'হোয়াটসঅ্যাপ করুন', due: 'বাকি', done: 'আজ হয়ে গেছে', what: 'কী হল?', said: 'ওঁরা কী বললেন?', when: 'কবে কল করবেন?',
@@ -65,7 +65,7 @@ const W = {
     'Send photos': 'ছবি পাঠান', 'Send rates': 'রেট পাঠান', 'Follow up order': 'অর্ডারের খোঁজ', 'Solve complaint': 'অভিযোগ মেটান', Visit: 'দেখা করুন', Payment: 'পেমেন্ট', 'Call back': 'আবার কল',
     Retailer: 'রিটেলার', Wholesaler: 'হোলসেলার', Boutique: 'বুটিক', Online: 'অনলাইন', archived: 'আর্কাইভ', sure: 'ক্লায়েন্ট আর্কাইভ করবেন?',
     o90: '৯০ দিনের বেশি', s12: '১২ মাস', hold: 'আটকে', lastOrder: 'শেষ অর্ডার', bought: 'আগে কিনেছে', share: 'হোয়াটসঅ্যাপে পাঠান', sent: 'পাঠানো', ordered: 'অর্ডার এসেছে', rate: 'রেট', bis: 'আবার স্টকে',
-    tg: 'লক্ষ্য', perDay: 'দিনে কল', month: 'মাসের লক্ষ্য', sold: 'এই মাসে বিক্রি', set: 'বদলান', tried: 'চেষ্টা', talked: 'কথা', real: 'আসল কথা', connect: 'সংযোগ',
+    book: 'প্রি-অর্ডার বুক করুন', dsg: 'ডিজাইন', col: 'রং', siz: 'সাইজ', pcs: 'পিস', noOpen: 'এখন কোনো ডিজাইন প্রি-অর্ডারের জন্য নেই', tg: 'লক্ষ্য', perDay: 'দিনে কল', month: 'মাসের লক্ষ্য', sold: 'এই মাসে বিক্রি', set: 'বদলান', tried: 'চেষ্টা', talked: 'কথা', real: 'আসল কথা', connect: 'সংযোগ',
     p_today: 'আজ', p_week: '৭ দিন', p_month: 'এই মাসে', avg: 'গড় কথা', conv: 'কথার পরে অর্ডার', lateA: 'A ক্লায়েন্ট দেরি', given: 'ক্লায়েন্ট', h1: 'কল চাপুন। কলের পরে কী হল চাপুন।', moreT: 'আরও', flt: 'ফিল্টার' },
 };
 const L = pick(W);
@@ -140,7 +140,7 @@ export function openSales(root, goHome, me) {
     const c = { ...r0, ...((k && k.client) || {}) }, ph = c.phones || [r0.phone].filter(Boolean);
     const sec = (h, rows, n) => `<section class="sl-card"><h3><span>${esc(h)}</span>${n ? `<small>${fmtNum(n)}</small>` : ''}</h3>${rows || `<span class="muted">${esc(L('none'))}</span>`}</section>`;
     const chip = c.status === 'Archived' ? statusChip(L('archived'), 'red') : r0.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '';
-    return head({ ...back(), title: esc(fmtName(c.n || '')), extra: chip + menu('card', [D().me.calls ? { label: L('addFu'), attr: 'data-fform' } : null, D().me.calls ? { label: L('fix'), attr: 'data-xform' } : null,
+    return head({ ...back(), title: esc(fmtName(c.n || '')), extra: chip + menu('card', [D().me.calls ? { label: L('addFu'), attr: 'data-fform' } : null, D().me.calls ? { label: L('fix'), attr: 'data-xform' } : null, D().me.calls ? { label: L('book'), attr: 'data-poform' } : null,
         k && k.can_edit ? { label: L('edit'), attr: 'data-cedit' } : null, k && k.can_edit ? { label: c.status === 'Archived' ? L('restore') : L('archive'), attr: 'data-carch', bad: c.status !== 'Archived' } : null]) })
       + `<section class="sl-card"><div class="sl-sub">${esc(dots(r0.grade || '', fmtName(c.city || ''), c.type ? L(c.type) : '', c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '',
         `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</div>${c.note ? `<div class="sl-sub">${esc(c.note)}</div>` : ''}
@@ -173,6 +173,14 @@ export function openSales(root, goHome, me) {
       ${d.me.super ? `${box('f_acc', L('accounts'), v.accounts)}<label>${esc(L('grade'))}<select id="f_grade">${opt('', L('auto'), v.grade_override)}${['A', 'B', 'C', 'New', 'Dormant'].map((g) => opt(g, g, v.grade_override)).join('')}</select></label>
         ${box('f_every', `${L('every')} (${L('days')})`, v.every, 'text', ' inputmode="numeric"')}${box('f_note', L('note'), v.note)}` : ''}</div>
       ${f.similar ? `<div class="sl-warn"><b>${esc(L('looks'))}: ${esc(fmtName(f.similar))}</b><div class="sl-acts"><button class="sl-soft" data-open="${esc(f.similar_id)}">${esc(fmtName(f.similar))}</button><button class="btn-main" data-csave="1">${esc(L('anyway'))}</button></div></div>` : ''}</section>`;
+    if (f.kind === 'po') { const ds = (S.pre && S.pre.designs) || [], cur = ds.find((x) => x.design === f.design) || {};
+      return head({ back: 'data-fback', backText: L('back'), title: esc(L('book')), note: esc(fmtName(nameOf(f.client))),
+        main: `<button class="btn-main sl-main" data-posave${f.design && f.colour && f.size ? '' : ' disabled'}>${esc(L('save'))}</button>` })
+      + `<section class="sl-card">${!S.pre ? skel(2) : !ds.length ? `<div class="sl-sub">${esc(L('noOpen'))}</div>` : `<div class="sl-form">
+        <label>${esc(L('dsg'))}<select id="po_d">${opt('', '–', f.design)}${ds.map((x) => opt(x.design, `${x.design}${x.due ? ' · ' + fmtDate(x.due) : ''}`, f.design)).join('')}</select></label></div>
+        ${f.design ? `<div class="sl-sub">${esc(L('col'))}</div><div class="sl-chips">${(cur.colours || []).map((c) => `<button class="chip${f.colour === c ? ' on' : ''}" data-pocol="${esc(c)}">${esc(fmtName(c))}</button>`).join('')}</div>` : ''}
+        <div class="sl-sub">${esc(L('siz'))}</div><div class="sl-chips">${['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'].map((z) => `<button class="chip${f.size === z ? ' on' : ''}" data-posize="${z}">${z}</button>`).join('')}</div>
+        <div class="sl-form">${box('po_pcs', L('pcs'), f.pcs || '', 'number', ' inputmode="numeric" min="1" max="9999"')}</div>`}</section>`; }
     if (f.kind === 'fu') return head({ back: 'data-fback', backText: L('back'), title: esc(L('addFu')), note: esc(fmtName(nameOf(f.client))),
         main: `<button class="btn-main sl-main" data-fsave${f.type ? '' : ' disabled'}>${esc(L('save'))}</button>` })
       + `<section class="sl-card"><div class="sl-chips">${(d.task_types || []).map((t) => `<button class="chip${f.type === t ? ' on' : ''}" data-ftype="${esc(t)}">${esc(L(t) || t)}</button>`).join('')}</div>
@@ -282,6 +290,14 @@ export function openSales(root, goHome, me) {
       await after(r, async () => { S.form = null; await Promise.all([load(true), reloadCard()]); }); });
     on('[data-tdone]', async (b) => { const r = await save('ruh_sales_task_done', { p: { id: b.dataset.tdone } }, b).catch(() => null);
       await after(r, async () => { await Promise.all([load(true), reloadCard(), S.tab === 'tasks' ? loadTasks() : null]); }); });
+    on('[data-poform]', async () => { const r0 = (S.clients || []).find((x) => x.id === S.open) || {}; S.form = { kind: 'po', client: S.open, key: r0.key || '' }; draw();
+      if (!S.pre) { try { S.pre = await rpc('ruh_preorder_open'); } catch { S.pre = { designs: [] }; } draw(); } });
+    const pd = root.querySelector('#po_d'); if (pd) pd.onchange = () => { S.form.design = pd.value; S.form.colour = ''; S.form.pcs = val('po_pcs'); draw(); };
+    on('[data-pocol]', (b) => { S.form.colour = b.dataset.pocol; S.form.pcs = val('po_pcs'); draw(); });
+    on('[data-posize]', (b) => { S.form.size = b.dataset.posize; S.form.pcs = val('po_pcs'); draw(); });
+    on('[data-posave]', async (b) => { const f = S.form;
+      const r = await save('ruh_preorder_add', { p: { party: f.key, design: f.design, colour: f.colour, size: f.size, pcs: val('po_pcs') } }, b).catch(() => null);
+      await after(r, async () => { S.form = null; draw(); }); });
     on('[data-xform]', () => { S.form = { kind: 'fix', client: S.open }; draw(); });
     on('[data-xfield]', (b) => { S.form.field = b.dataset.xfield; draw(); });
     on('[data-xsave]', async (b) => { const r = await save('ruh_sales_fix', { p: { client: S.form.client, field: S.form.field, value: val('x_val'), reason: val('x_why') } }, b).catch(() => null);

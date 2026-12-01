@@ -151,6 +151,7 @@ export function sums(items) {
 const allItems = (d) => d.colours.flatMap((c) => c.items);
 function totTxt(items) {
   const { q, a } = sums(items), qs = Object.keys(q).map((u) => fmtQty(q[u], u)).join(' & ');
+  if (!qs && !a) return '';   // Ankit 1 Dec: no "0 · ₹0" under an empty item
   return (qs || '0') + (data.rates ? ' · ' + fmtMoney(a) : '');
 }
 
@@ -201,7 +202,7 @@ const box = (k, ph, big) => `<div class="ts"><input data-ts="${k}" autocomplete=
   value="${esc(shown(k, slot(k).get()))}" style="${big ? 'font-size:16px;font-weight:700' : ''}"><div class="tsl" data-tsl="${k}" hidden></div></div>`;
 
 // ---- drawing -----------------------------------------------------------------------------------------------
-const CSS = `<style>.ts{position:relative}.tsl{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--sand);
+const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;text-align:center;white-space:normal;line-height:1.2}.ts{position:relative}.tsl{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--sand);
   border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.15);max-height:340px;overflow:auto}.tso{display:flex;gap:10px;align-items:center;width:100%;
   min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:15px;border-radius:0}
   .tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
@@ -227,9 +228,8 @@ function colourHtml(d, di, c, ci) {
       <div style="display:flex;gap:6px"><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="flex:1">
         ${c.items.length > 1 ? `<button class="chip" data-xi="${di}:${ci}:${ii}">${L('del')}</button>` : ''}</div></div>`).join('')}
     <div class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="big" data-ai="${di}:${ci}">${L('addItem')}</button>
-      <button class="big" data-rc="${di}:${ci}">${L('repeat')}</button></div>
-    <button class="chip" data-ae="${di}:${ci}" style="justify-self:start">${L('extra')}</button></div>`;
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
+      <button class="chip po-act" data-rc="${di}:${ci}">${L('repeat')}</button></div></div>`;
 }
 function newDesignHtml(d, di) {
   const n = d.nd;
@@ -253,8 +253,7 @@ function designHtml(d, di) {
     ${d.design && !d.nd ? photoRow(photoOf(d.design), `${di}`) : ''}
     ${d.photoMsg ? `<small style="color:var(--green)">✓ ${esc(d.photoMsg)}</small>` : ''}
     ${d.colours.map((c, ci) => colourHtml(d, di, c, ci)).join('')}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="big" data-ac="${di}">${L('addColour')}</button>
-      ${S.designs.length > 1 ? `<button class="big" data-xd="${di}">${L('delDesign')}</button>` : ''}</div></div>`;
+    ${S.designs.length > 1 ? `<button class="big" data-xd="${di}" style="justify-self:start">${L('delDesign')}</button>` : ''}</div>`;
 }
 /** Single items (live "simple" mode): one card per line — design, colour, item, qty, unit, Main, rate, note */
 function lineHtml(l, i) {

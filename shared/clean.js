@@ -65,14 +65,14 @@ const w = (k) => (W[lang()] || W.en)[k];
 /** ONE header for every app and Home (lead 03:40): logo + app name (both go Home) | bell | avatar menu.
  *  Menu: name, All apps (homeId — the app's own way back), Report a problem, o.more items, languages. A small "Practice" chip under
  *  the name only while the app is in practice; "Offline" the same way when there is no connection. No "?" and no Live pill. */
-// one shared bell (coordinator 05:22): an app with no bell of its own shows Home's Approvals count; tap opens Master Links → Approvals
+// one shared bell (coordinator 05:22; L1 08:40: staff too, also where the app passed bell: ''): every staff app header shows Home's Approvals count; tap opens Master Links → Approvals
 const gbellN = () => { try { return Number((JSON.parse(localStorage.getItem('ruh.home.sum') || '{}') || {}).wait) || 0; } catch { return 0; } };
 const gbellOk = () => { try { const m = JSON.parse(localStorage.getItem('ruh.me') || 'null'); return !!(m && m.apps && Object.keys(m.apps).length); } catch { return false; } };   // staff only (never customers / vendors / agents)
 export const topBar = (o) => { const hid = esc(o.homeId || 'oh'), practice = o.practice ?? (RUN_MODE === 'test' && !isLive());
   const ini = String(o.me || 'R').trim().split(/\s+/).map((x) => x[0] || '').slice(0, 2).join('').toUpperCase();
   return `<header class="top rh-top"><button class="rh-home" data-gohome="${hid}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh"></button>
   <span class="rh-name" data-gohome="${hid}"><span class="ttl rh-ttl">${esc(o.title)}</span>${o.live === false ? `<small class="rh-chip off">${w('off')}</small>` : practice ? `<small class="rh-chip">${w('practice')}</small>` : ''}</span>
-  <span class="rh-right">${(o = o.bell === '' || !gbellOk() || (o.bell && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
+  <span class="rh-right">${(o = !gbellOk() || (o.bell !== undefined && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
   ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(o.me || '')}</b>${o.level ? `<small>${esc(o.level)}</small>` : ''}</span>` }, { label: w('apps'), attr: `id="${hid}"` },
     ...(o.more || []), { label: w('report'), attr: 'data-report' },
     { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],

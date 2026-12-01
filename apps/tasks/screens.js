@@ -26,7 +26,7 @@ const W = {
     dueToday: 'Due today', teamLate: 'Team late', leaveWait: 'Leave waiting', wellDone: 'Nothing for today. Well done!',
     tasksN: 'tasks', task1: 'task', meetN: 'meetings', meet1: 'meeting', lateN: 'late', allDone: 'All done. Mark done?', closeHelp: 'Close help', asked: 'asked to help',
     whatNeed: 'What do you need?', askCancel: 'Ask to cancel', cancelAsked: 'Cancel asked', summary: 'Morning summary', notSent: 'Not sent in TEST',
-    soon: 'Coming up', reopen: 'Reopen', headTold: 'Head told', gmTold: 'GM told', invites: 'Invites (held)', settings: 'Settings',
+    soon: 'Coming up', past: 'Past', reopen: 'Reopen', headTold: 'Head told', gmTold: 'GM told', invites: 'Invites (held)', settings: 'Settings',
     h3: 'Tap a number to see those tasks.', h4: 'Tap a day to see it. New meeting: name, day, time, guests.',
     h5: 'Write the task, pick the person and day. Add steps to the checklist.', h6: 'Pick what is wrong, give the right value, send. The Super Admin approves.',
     h7: 'Requests wait for the Super Admin. You can withdraw your own.', more: 'More', reqs: 'Requests', pending: 'Pending', activity: 'Activity', people: 'People', archive: 'Archive', restore: 'Restore',
@@ -44,7 +44,7 @@ const W = {
     dueToday: 'आज करना है', teamLate: 'टीम में देर', leaveWait: 'छुट्टी रुकी', wellDone: 'आज के लिए कुछ नहीं। बहुत अच्छे!',
     tasksN: 'काम', task1: 'काम', meetN: 'मीटिंग', meet1: 'मीटिंग', lateN: 'देर', allDone: 'सब हो गया। पूरा करें?', closeHelp: 'मदद बंद करें', asked: 'से मदद माँगी',
     whatNeed: 'आपको क्या चाहिए?', askCancel: 'रद्द करने को कहें', cancelAsked: 'रद्द माँगा', summary: 'सुबह का सारांश', notSent: 'TEST में नहीं भेजा',
-    soon: 'आगे', reopen: 'फिर खोलें', headTold: 'प्रमुख को बताया', gmTold: 'GM को बताया', invites: 'न्योते (रुके)', settings: 'सेटिंग',
+    soon: 'आगे', past: 'पुराने', reopen: 'फिर खोलें', headTold: 'प्रमुख को बताया', gmTold: 'GM को बताया', invites: 'न्योते (रुके)', settings: 'सेटिंग',
     h3: 'वे काम देखने के लिए संख्या छुएँ।', h4: 'दिन देखने के लिए छुएँ। नई मीटिंग: नाम, दिन, समय, लोग।',
     h5: 'काम लिखें, व्यक्ति और दिन चुनें। चेकलिस्ट में कदम जोड़ें।', h6: 'क्या गलत है चुनें, सही जानकारी दें, भेजें। सुपर एडमिन मंज़ूर करेंगे।',
     h7: 'अनुरोध सुपर एडमिन के पास रुकते हैं। अपना अनुरोध वापस ले सकते हैं।', more: 'और', reqs: 'अनुरोध', pending: 'रुका', activity: 'गतिविधि', people: 'लोग', archive: 'आर्काइव', restore: 'वापस लाएँ',
@@ -62,7 +62,7 @@ const W = {
     dueToday: 'আজ করতে হবে', teamLate: 'দলে দেরি', leaveWait: 'ছুটি অপেক্ষায়', wellDone: 'আজকের জন্য কিছু নেই। খুব ভালো!',
     tasksN: 'কাজ', task1: 'কাজ', meetN: 'মিটিং', meet1: 'মিটিং', lateN: 'দেরি', allDone: 'সব হয়ে গেছে। শেষ করবেন?', closeHelp: 'সাহায্য বন্ধ', asked: 'কাছে সাহায্য চাওয়া',
     whatNeed: 'আপনার কী দরকার?', askCancel: 'বাতিল করতে বলুন', cancelAsked: 'বাতিল চাওয়া', summary: 'সকালের সারাংশ', notSent: 'TEST-এ পাঠানো হয়নি',
-    soon: 'আসছে', reopen: 'আবার খুলুন', headTold: 'প্রধানকে জানানো', gmTold: 'GM-কে জানানো', invites: 'আমন্ত্রণ (আটকে)', settings: 'সেটিং',
+    soon: 'আসছে', past: 'পুরনো', reopen: 'আবার খুলুন', headTold: 'প্রধানকে জানানো', gmTold: 'GM-কে জানানো', invites: 'আমন্ত্রণ (আটকে)', settings: 'সেটিং',
     h3: 'সেই কাজ দেখতে সংখ্যা ছুঁয়ে দিন।', h4: 'দিন দেখতে ছুঁয়ে দিন। নতুন মিটিং: নাম, দিন, সময়, লোক।',
     h5: 'কাজ লিখুন, ব্যক্তি আর দিন বাছুন। চেকলিস্টে ধাপ যোগ করুন।', h6: 'কী ভুল বাছুন, সঠিক তথ্য দিন, পাঠান। সুপার অ্যাডমিন মঞ্জুর করবেন।',
     h7: 'অনুরোধ সুপার অ্যাডমিনের কাছে থাকে। নিজেরটা ফিরিয়ে নিতে পারেন।', more: 'আরও', reqs: 'অনুরোধ', pending: 'অপেক্ষা', activity: 'কাজকর্ম', people: 'লোক', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন',
@@ -324,7 +324,8 @@ export function openTasks(root, goHome, me) {
       <div class="lk-seg">${[['Full', 'full'], ['First half', 'half1'], ['Second half', 'half2']].map(([v, k]) => `<button class="chip${(S.part || 'Full') === v ? ' on' : ''}" data-part="${v}">${esc(L(k))}</button>`).join('')}</div>
       <label>${esc(L('reason'))}<input id="lr" maxlength="300" value="${esc((S.lvf || {}).r || '')}"></label>${howTo(esc(L('h2')))}
       <div class="lk-foot"><button data-lclose>${esc(L('cancel'))}</button><button class="btn-main big" data-lask>${esc(L('send'))}</button></div></section>`}
-      ${d.leave.map(row).join('') || empty(L('none'))}`;
+      ${(() => { const now = d.leave.filter((l) => isWaiting(l.status) || (l.status === 'Approved' && l.to >= d.today)), past = d.leave.filter((l) => !now.includes(l));
+        return (now.map(row).join('') || empty(L('none'))) + (past.length ? `<details class="card" data-k="lpast"><summary><b>${esc(L('past'))} · ${fmtNum(past.length)}</b></summary>${past.map(row).join('')}</details>` : ''); })()}`;
   };
   const listFor = () => S.form === 'task' ? taskForm(null) : S.form === 'edit' ? taskForm(D().tasks.find((x) => x.id === S.open)) : S.form === 'meet' ? meetForm()
     : S.form === 'fix' ? fixForm() : S.open ? taskOpen() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'cal' ? calHtml() : S.tab === 'leave' ? leaveHtml() : S.tab === 'more' ? moreHtml() : dayHtml();

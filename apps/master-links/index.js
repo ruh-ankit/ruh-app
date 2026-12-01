@@ -20,7 +20,7 @@ import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from 
 import { adminView, wireAdmin, adminBusy } from './admin.js';
 
 const W = {
-  en: { title: 'Master Links', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
+  en: { title: 'Master Links', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
@@ -32,7 +32,7 @@ const W = {
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back' },
-  hi: { title: 'मास्टर लिंक', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'नामंज़ूर, आगे भेजें, देखा असली हैं · मंज़ूर अभ्यास है', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
+  hi: { title: 'मास्टर लिंक', poReal: 'PO · असली', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'नामंज़ूर, आगे भेजें, देखा असली हैं · मंज़ूर अभ्यास है', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
@@ -44,7 +44,7 @@ const W = {
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें' },
-  bn: { title: 'মাস্টার লিংক', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'বাতিল, এগিয়ে দেওয়া, দেখা আসল · অনুমোদন অনুশীলন', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
+  bn: { title: 'মাস্টার লিংক', poReal: 'PO · আসল', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'বাতিল, এগিয়ে দেওয়া, দেখা আসল · অনুমোদন অনুশীলন', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
@@ -167,6 +167,14 @@ function appsView(d) {
     <div data-list>${body ? `<div class="list">${body}</div>` : empty(L('none'))}</div>`;
 }
 function waitCard(a, sup) {
+  if (a.po) {   // Purchase Order request: decided by PO's own door (real when PO is LIVE, H1) — not a TEST step
+    const goods = a.po === 'ruh_po_issue';
+    return listCard({ title: head(a), status: a.test ? statusChip(L('test'), 'amber') : masterMap()['Purchase Order'] ? statusChip(L('poReal'), 'green') : '',
+      main: `<button class="btn-main" data-podec="${esc(a.id)}" data-ok="1">${L(goods ? 'accept' : 'approve')}</button>`,
+      menu: menu('ap:' + a.id, goods ? [{ label: L('ret'), attr: `data-rej="${esc(a.id)}" data-act="Returned"`, bad: true }, { label: L('cancel'), attr: `data-rej="${esc(a.id)}" data-act="Cancelled"`, bad: true }]
+        : [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }]),
+      sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
+  }
   const t = td(a);
   return listCard({ title: head(a),
     status: t ? statusChip(`${L('test')} · ${L(t.d)}`, TONE[t.d] || 'amber') : (a.test ? statusChip(L('test'), 'amber') : ''),
@@ -183,7 +191,7 @@ function rejectView(d) {
 }
 function allView(d) {
   const cut = S.allAt || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 16);
-  const lim = Date.parse(cut + ':00+05:30'), n = openWaiting(d).filter((a) => !a.test && Date.parse(a.at) <= lim).slice(0, 50).length;
+  const lim = Date.parse(cut + ':00+05:30'), n = openWaiting(d).filter((a) => !a.test && !a.po && Date.parse(a.at) <= lim).slice(0, 50).length;   // PO is decided one by one
   return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-aback>← ${L('back')}</button><b style="align-self:center">${L('allBtn')}</b></div>
     <label style="display:grid;gap:4px"><span class="label">${L('upTo')}</span><input id="acut" type="datetime-local" value="${esc(cut)}"></label>
     <p><b>${n}</b> ${L('count')}</p><button class="btn-main big" data-asave data-n="${n}" ${n ? '' : 'disabled'}>${L('allBtn')} · ${n}</button></section>`;
@@ -230,6 +238,24 @@ function helpView(d) {
 }
 
 const loadMore = () => rpc('ruh_ml_more').then((m) => { S.m = m; draw(); }).catch(() => {});
+/** PO requests and goods-with-issue rows waiting for the Super Admin (ruh_po_ml_waiting, H1) — shown in Waiting with the rest */
+async function loadPo() {
+  if (!S.d || !S.d.me.super) return;
+  try {
+    const l = await rpc('ruh_po_ml_waiting', { p_test: !viewReal() });
+    const items = (l || []).map((x) => ({ id: 'po:' + x.id, poId: x.id, po: x.decide, app: 'Purchase Order', what: x.what, ref: x.po, by: x.by, at: x.at, test: !!x.test }));
+    S.d = { ...S.d, waiting: [...(S.d.waiting || []).filter((a) => !a.po), ...items] }; draw();
+  } catch { /* PO not reachable: Master Links still works */ }
+}
+async function poDecide(id, ok, note, act, btn) {
+  const a = (S.d.waiting || []).find((x) => x.id === id); if (!a) return;
+  const args = a.po === 'ruh_po_issue' ? { p_id: a.poId, p_action: ok ? 'Accepted' : act || 'Returned', p_remark: note || null } : { p_id: a.poId, p_approve: ok, p_note: note || null };
+  try {
+    const r = await save(a.po, args, btn);
+    if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+    toast(a.test ? L('saved') : w('saved')); S.rej = null; S.rejAct = null; loadPo();
+  } catch (e) { toast(String(e.message || e), true); }
+}
 async function decide(id, decision, note, btn) {
   try {
     const r = await save('ruh_ml_decide', { p_id: id, p_decision: decision, p_note: note || null }, btn);
@@ -273,7 +299,7 @@ function wireApps() {
 }
 
 function draw() {
-  if (!root) return;
+  if (!root || S.old) return;
   const d = S.d, sup = !!(d && d.me.super);
   setTitle('Master Links', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
   const nav = [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
@@ -303,9 +329,13 @@ function draw() {
   root.querySelectorAll('[data-goto]').forEach((b) => b.onclick = () => { S.tab = 'appr'; S.sub = b.dataset.goto; draw(); });
   root.querySelectorAll('[data-app]').forEach((b) => b.onclick = () => openApp(b.dataset.app));
   root.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => decide(b.dataset.id, b.dataset.dec, null, b));
-  root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; draw(); });
+  root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejAct = b.dataset.act || null; draw(); });
+  root.querySelectorAll('[data-podec]').forEach((b) => b.onclick = () => poDecide(b.dataset.podec, true, null, null, b));
   const rb = root.querySelector('[data-rback]'); if (rb) rb.onclick = () => { S.rej = null; draw(); };
-  const rs = root.querySelector('[data-rsave]'); if (rs) rs.onclick = () => decide(S.rej, 'Rejected', root.querySelector('#rr').value, rs);
+  const rs = root.querySelector('[data-rsave]');
+  if (rs) rs.onclick = () => { const note = root.querySelector('#rr').value;
+    if (String(S.rej).startsWith('po:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return poDecide(S.rej, false, note, S.rejAct, rs); }
+    decide(S.rej, 'Rejected', note, rs); };
   const al = root.querySelector('[data-all]'); if (al) al.onclick = () => { S.all = true; S.allAt = null; draw(); };
   const ab = root.querySelector('[data-aback]'); if (ab) ab.onclick = () => { S.all = false; draw(); };
   const ac = root.querySelector('#acut'); if (ac) ac.onchange = () => { S.allAt = ac.value; draw(); };
@@ -345,6 +375,7 @@ async function newestScreen() {
   } catch { return true; }
 }
 function oldScreen() {
+  S.old = true;   // nothing else draws over this screen
   root.innerHTML = `<main class="ml-old"><p>${esc(L('oldScreen'))}</p><button class="btn-main big" data-upd>${esc(L('update'))}</button></main>`;
   root.querySelector('[data-upd]').onclick = () => { sessionStorage.removeItem('ruh.ml.upd'); location.reload(); };
 }
@@ -356,7 +387,7 @@ export function openMasterLinks(el, goHome, tab) {
   live && live.stop();
   const typing = () => { const a = document.activeElement; return !!(a && root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
   live = liveData({ key: 'ruh.ml.data', load: () => rpc('ruh_ml_data'), version: () => rpc('ruh_ml_ver'),
-    onData: (d) => { S.d = d; S.off = false; draw(); }, onLive: (ok) => { if (S.off === ok) { S.off = !ok; draw(); } },
+    onData: (d) => { S.d = d; S.off = false; draw(); loadPo(); }, onLive: (ok) => { if (S.off === ok) { S.off = !ok; draw(); } },
     busy: () => typing() || !!S.rej || S.all || S.newTab || peopleBusy() || adminBusy() });
   return live;
 }

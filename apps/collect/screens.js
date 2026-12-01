@@ -4,12 +4,12 @@
 // Holds are SHOWN only; nothing is blocked until Ankit switches them on. Over 365 days: "Decision needed" for Ankit.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { pick } from '../../shared/words.js';
+import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, dots } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName } from '../../shared/format.js';
 import { viewReal } from '../../shared/config.js';
-import { printPaper } from '../../shared/ui.js';
+import { printPaper, toast } from '../../shared/ui.js';
 import { useLook, head, row, empty, skel, nums } from '../../shared/list_look.js';
 
 const W = {
@@ -79,7 +79,7 @@ export function openCollections(root, goHome, me) {
         <div class="sl-acts"><button class="sl-soft" data-pdf>${esc(L('pdf'))}</button>
         ${rem ? `<a class="sl-soft" target="_blank" rel="noopener" href="https://wa.me/${esc(String(rem.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}?text=${encodeURIComponent(rem.text)}">${esc(L('remind'))} · ${fmtNum(rem.step)}+</a>` : ''}</div></section>
       ${!p ? skel(2) : `<section class="sl-card"><h3><span>${esc(L('bills'))}</span><small>${fmtNum(p.bills.length)}</small></h3><div class="tbl"><table class="ag-led sl-tbl"><tbody>${p.bills.map((b) =>
-        `<tr><td class="m">${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td class="n">${fmtMoney(b.amount)}</td><td class="n ${b.days > 90 ? 'bad' : 'm'}">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table></div></section>
+        `<tr><td class="m">${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}${b.test ? ' ' + statusChip(L('test'), 'amber') : ''}</td><td class="n">${fmtMoney(b.amount)}</td><td class="n ${b.days > 90 ? 'bad' : 'm'}">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table></div></section>
       <section class="sl-card"><h3><span>${esc(L('follow'))}</span></h3>
         <div class="sl-chips">${['call', 'visit', 'wa', 'promise'].map((k) => `<button class="chip${S.kind === W.en[k] ? ' on' : ''}" data-k="${esc(W.en[k])}">${esc(L(k))}</button>`).join('')}</div>
         ${S.kind === 'Promise' ? `<div class="sl-form"><label>${esc(L('date'))}<input type="date" id="cd"></label><label>${esc(L('amount'))}<input type="number" inputmode="numeric" id="ca"></label></div>` : ''}
@@ -102,7 +102,7 @@ export function openCollections(root, goHome, me) {
     on('[data-fsave]', async (e) => {
       const d = root.querySelector('#cd'), a = root.querySelector('#ca');
       const r = await save('ruh_collect_followup', { p: { party: S.open, kind: S.kind, date: d ? d.value : '', amount: a ? a.value : '' } }, e.currentTarget);
-      if (r && r.ok) { S.party = await rpc('ruh_collect_party', { p_party: S.open, p_real: R() }); draw(); } else alertLine(r);
+      if (r && r.ok) { toast(r['msg_' + lang()] || r.msg || L('save')); S.party = await rpc('ruh_collect_party', { p_party: S.open, p_real: R() }); draw(); } else alertLine(r);
     });
     on('[data-dec]', async (e) => { const b = e.currentTarget, r = await save('ruh_collect_decide', { p: { party: b.dataset.dec, choice: b.dataset.ch } }, b).catch(() => null);
       if (r && r.ok) b.classList.add('btn-main'); else if (r && r.msg) b.insertAdjacentHTML('afterend', `<div class="bad">${esc(r.msg)}</div>`); });

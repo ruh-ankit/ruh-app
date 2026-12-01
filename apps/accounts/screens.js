@@ -26,7 +26,7 @@ const W = {
     h2: 'During the test, also upload the real file in the Google Accounts app.', coll: 'Collection', months: 'Monthly', o90: 'Over 90 days', oldest: 'Oldest bill',
     lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills', photo: 'Bill photo', photoOn: 'Photo added', print: 'Print', bills2: 'Bills to pay', ready: 'Ready to pay',
     paidOn: 'Paid', markPay: 'Mark paid', ref: 'Ref. no.', vdocs: 'Vendor invoices', supplier: 'Supplier', slip: 'Slip', karSlip: 'Karigar pay',
-    salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', poCheck: 'Waiting for PO check', setRates: 'Set rates', karigars: 'karigars', allDesigns: 'All designs', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
+    salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', poCheck: 'Waiting for PO check', setRates: 'Set rates', pdf: 'PDF', excel: 'Excel', from: 'From', to: 'To', opening: 'Opening', closingX: 'Balance (Expand)', openBills: 'Open bills', ledgerM: 'Ledger (Expand)', entries: 'Bills & payments', diffNote: 'Not in the bill-to-payment file', balance: 'Balance', payable: 'Payable', receivable: 'Receivable', over60: 'Over 60 days', payNote: 'From the Expand ledger, up to', ledger: 'Ledger', karigars: 'karigars', allDesigns: 'All designs', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
   hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड',
     done: 'अपलोड हुआ', late: 'देर', wait: 'बाकी', read: 'बिज़नेस एनालिसिस ने पढ़ा', rows: 'लाइन', where: 'कहाँ मिलेगी', show: 'दिखाएँ', which: 'यह कौन सी रिपोर्ट है?',
     save: 'सेव', saveAll: 'सब सेव', notSure: 'पता नहीं', date: 'तारीख', type: 'प्रकार', amount: 'रकम ₹', paidBy: 'किसने दिया', paidTo: 'किसको', bill: 'बिल नं.',
@@ -37,7 +37,7 @@ const W = {
     h2: 'टेस्ट के दौरान असली फ़ाइल Google अकाउंट्स ऐप में भी डालें।', coll: 'वसूली', months: 'महीनेवार', o90: '90 दिन से ऊपर', oldest: 'सबसे पुराना बिल',
     lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल', photo: 'बिल फोटो', photoOn: 'फोटो लगी', print: 'प्रिंट', bills2: 'देने वाले बिल', ready: 'देने को तैयार',
     paidOn: 'दिया', markPay: 'दिया लिखें', ref: 'रेफ़ नं.', vdocs: 'वेंडर बिल', supplier: 'सप्लायर', slip: 'पर्ची', karSlip: 'कारीगर भुगतान',
-    salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', poCheck: 'PO जाँच बाकी', setRates: 'रेट डालें', karigars: 'कारीगर', allDesigns: 'सभी डिज़ाइन', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
+    salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', poCheck: 'PO जाँच बाकी', setRates: 'रेट डालें', pdf: 'PDF', excel: 'Excel', from: 'से', to: 'तक', opening: 'शुरुआती', closingX: 'बाकी (Expand)', openBills: 'खुले बिल', ledgerM: 'खाता (Expand)', entries: 'बिल और भुगतान', diffNote: 'बिल-से-भुगतान फ़ाइल में नहीं', balance: 'बाकी', payable: 'देना है', receivable: 'लेना है', over60: '60 दिन से ऊपर', payNote: 'Expand खाते से, तक', ledger: 'खाता', karigars: 'कारीगर', allDesigns: 'सभी डिज़ाइन', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
   bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড',
     done: 'আপলোড হয়েছে', late: 'দেরি', wait: 'বাকি', read: 'বিজনেস অ্যানালিসিস পড়েছে', rows: 'লাইন', where: 'কোথায় পাবেন', show: 'দেখান', which: 'এটা কোন রিপোর্ট?',
     save: 'সেভ', saveAll: 'সব সেভ', notSure: 'জানি না', date: 'তারিখ', type: 'ধরন', amount: 'টাকা ₹', paidBy: 'কে দিল', paidTo: 'কাকে', bill: 'বিল নং',
@@ -48,7 +48,7 @@ const W = {
     h2: 'টেস্টের সময় আসল ফাইল Google অ্যাকাউন্টস অ্যাপেও দিন।', coll: 'আদায়', months: 'মাসওয়ারি', o90: '৯০ দিনের বেশি', oldest: 'সবচেয়ে পুরনো বিল',
     lastPay: 'শেষ পেমেন্ট', noPay: 'পেমেন্ট নেই', parties: 'পার্টি', sales: 'বিক্রি', ret: 'ফেরত', got: 'পাওয়া', paidOut: 'দেওয়া', asOn: 'তারিখ', vouchers: 'বিল', photo: 'বিলের ছবি', photoOn: 'ছবি দেওয়া', print: 'প্রিন্ট', bills2: 'দেওয়ার বিল', ready: 'দেওয়ার জন্য তৈরি',
     paidOn: 'দেওয়া', markPay: 'দেওয়া লিখুন', ref: 'রেফ নং', vdocs: 'ভেন্ডর বিল', supplier: 'সাপ্লায়ার', slip: 'স্লিপ', karSlip: 'কারিগর পেমেন্ট',
-    salSlip: 'বেতন স্লিপ', expSlip: 'খরচ', sign: 'সই', diff: 'পার্থক্য', view: 'দেখুন', replace: 'পুরনো ফাইল বদলাবেন?', sending: 'আপলোড হচ্ছে', failed: 'আপলোড হয়নি', open: 'খুলুন', noRates: 'এখনও কোনো রেট নেই', addRates: 'রেট দিন', poCheck: 'PO যাচাই বাকি', setRates: 'রেট দিন', karigars: 'কারিগর', allDesigns: 'সব ডিজাইন', err: 'সেভ হয়নি, আবার করুন।', needPhoto: 'বিলের ছবি দিন', dDays: 'দিন', dExtra: 'অতিরিক্ত ₹', dDed: 'কাটা ₹', dAdv: 'অ্যাডভান্স ₹' },
+    salSlip: 'বেতন স্লিপ', expSlip: 'খরচ', sign: 'সই', diff: 'পার্থক্য', view: 'দেখুন', replace: 'পুরনো ফাইল বদলাবেন?', sending: 'আপলোড হচ্ছে', failed: 'আপলোড হয়নি', open: 'খুলুন', noRates: 'এখনও কোনো রেট নেই', addRates: 'রেট দিন', poCheck: 'PO যাচাই বাকি', setRates: 'রেট দিন', pdf: 'PDF', excel: 'Excel', from: 'থেকে', to: 'পর্যন্ত', opening: 'শুরুর', closingX: 'বাকি (Expand)', openBills: 'খোলা বিল', ledgerM: 'খাতা (Expand)', entries: 'বিল ও পেমেন্ট', diffNote: 'বিল-থেকে-পেমেন্ট ফাইলে নেই', balance: 'বাকি', payable: 'দিতে হবে', receivable: 'পেতে হবে', over60: '৬০ দিনের বেশি', payNote: 'Expand খাতা থেকে, পর্যন্ত', ledger: 'খাতা', karigars: 'কারিগর', allDesigns: 'সব ডিজাইন', err: 'সেভ হয়নি, আবার করুন।', needPhoto: 'বিলের ছবি দিন', dDays: 'দিন', dExtra: 'অতিরিক্ত ₹', dDed: 'কাটা ₹', dAdv: 'অ্যাডভান্স ₹' },
 };
 const L = pick(W);
 const M = (v) => fmtMoney(v);
@@ -129,7 +129,7 @@ const CSS = `.acc{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:v
 .acc-form{display:grid;gap:12px}
 .acc-form>label,.acc-lbl{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .acc .frow label{font-size:13px;color:var(--mute)}
-.acc .dtabs button{font-size:14px;min-height:42px;padding:0 14px}
+.acc .dtabs button{font-size:14px;min-height:42px;padding:0 14px}.acc-tbl{overflow-x:auto}.acc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.acc-tbl th,.acc-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.acc-tbl th{color:var(--mute);font-weight:500}.acc-tbl .r{text-align:right}
 .acc-amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
 .acc .lc-1{flex-wrap:wrap;row-gap:6px}.acc .lc-1>b:first-child,.acc .lc-1>.lc-t{flex:1 1 150px;min-width:0;overflow-wrap:break-word}
 .acc .dtabs button,.acc .dtabs button:hover{background:transparent}
@@ -288,21 +288,44 @@ export function openAccounts(root, goHome, me) {
       ${v.docs.map((x) => listCard({ title: `<b>${esc(fmtName(x.v || ''))}</b>`, status: (x.test ? statusChip(L('test'), 'amber') : '') + (x.kind ? statusChip(x.kind) : ''),
         main: x.test ? `<button class="acc-sm" data-vf="${esc(x.id)}">${ic('eye', 16)}${esc(L('view'))}</button>` : x.file ? `<a class="btn acc-sm" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${esc(x.file)}/view">${ic('eye', 16)}${esc(L('view'))}</a>` : '',
         sub: esc(dots(fmtDate(String(x.at || '').slice(0, 10)), x.po, x.name, x.status)) })).join('') || EMPTY()}`; };
+  // one party's ledger (view only): Expand month by month with running balance (main), then bills & payments, open bills — H5
+  const bal = (v) => { const n = Math.round(+v || 0); return `${M(Math.abs(n))} ${n >= 0 ? 'Dr' : 'Cr'}`; };
+  const partyHtml = () => { const g = S.lg, p = S.pdata, side = S.party.side || S.side;
+    const top = head(esc(fmtName(S.party.p)), `<button class="acc-sm" data-lpdf>${esc(L('pdf'))}</button><button class="acc-sm" data-lxls>${esc(L('excel'))}</button>`, 'data-back');
+    const filt = `<div class="frow"><label>${esc(L('from'))}<input id="lf" type="date" value="${esc((g && g.from) || '')}"></label><label>${esc(L('to'))}<input id="lt" type="date" value="${esc((g && g.to) || '')}"></label></div>`;
+    if (!g) return top + filt + SK;
+    const diff = Math.round((+g.closing || 0) - (+g.books_balance || 0));
+    const mrows = (g.months || []).map((x) => `<tr><td>${esc(fmtMonth(x.m, 'year'))}</td><td class="r">${x.dr ? M(x.dr) : ''}</td><td class="r">${x.cr ? M(x.cr) : ''}</td><td class="r"><b>${bal(x.bal)}</b></td></tr>`).join('');
+    const erows = (g.entries || []).map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(dots(x.kind === 'Bill' ? L('bill') : x.kind, x.ref))}</td><td class="r">${+x.dr ? M(x.dr) : ''}</td><td class="r">${+x.cr ? M(x.cr) : ''}</td><td class="r">${bal(x.bal)}</td></tr>`).join('');
+    return `${top}${filt}${stats([{ label: L('opening'), q: bal(g.opening) }, { label: L('closingX'), q: bal(g.books_balance) }, { label: L('openBills'), q: M(S.party.open != null ? S.party.open : S.party.total || 0) }])}
+      <section class="card"><div class="acc-sec">${esc(L('ledgerM'))}${g.books_upto ? ` · ${esc(fmtMonth(g.books_upto, 'year'))}` : ''}</div>
+        ${mrows ? `<div class="acc-tbl"><table><thead><tr><th>${esc(L('month'))}</th><th class="r">Dr</th><th class="r">Cr</th><th class="r">${esc(L('balance'))}</th></tr></thead><tbody>${mrows}</tbody></table></div>` : `<p class="muted">${esc(L('none'))}</p>`}</section>
+      <section class="card"><div class="acc-sec">${esc(L('entries'))}</div>
+        ${erows ? `<div class="acc-tbl"><table><thead><tr><th>${esc(L('date'))}</th><th></th><th class="r">Dr</th><th class="r">Cr</th><th class="r">${esc(L('balance'))}</th></tr></thead><tbody>${erows}</tbody></table></div>` : `<p class="muted">${esc(L('none'))}</p>`}
+        ${erows && Math.abs(diff) > 1 ? `<p class="muted">${esc(L('diffNote'))}: ${bal(diff)}</p>` : ''}</section>
+      ${p && side === 'Debtor' ? `<section class="card"><div class="acc-sec">${esc(L('openBills'))}</div>${p.bills.map((b) =>
+        `<div class="acc-row"><div><b>${esc(b.bill || '')}</b><small>${esc(fmtDate(b.date))}</small></div>${statusChip(`${fmtNum(b.days)} ${L('days')}`, b.days > 90 ? 'red' : '')}${amt(b.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>` : ''}`; };
+  const loadLedger = async () => { const f = (document.getElementById('lf') || {}).value || '', t = (document.getElementById('lt') || {}).value || ''; S.lg = null; draw();
+    try { S.lg = await rpc('ruh_acc_ledger', { p_side: S.party.side || S.side, p_key: S.party.key, p_from: f || null, p_to: t || null }); } catch { S.lg = { months: [], entries: [] }; } draw(); };
+  const ledgerRows = () => { const g = S.lg || {}; return [[L('month'), 'Dr', 'Cr', L('balance')], ...(g.months || []).map((x) => [x.m, x.dr || 0, x.cr || 0, Math.round(x.bal || 0)]), [],
+    [L('date'), L('entries'), 'Dr', 'Cr', L('balance')], ...(g.entries || []).map((x) => [x.date, dots(x.kind, x.ref), x.dr || 0, x.cr || 0, Math.round(x.bal || 0)])]; };
   const ledHtml = () => {
-    if (S.party) { const p = S.pdata;
-      return `${head(esc(fmtName(S.party.p)), '', 'data-back')}${!p ? SK : `<section class="card"><div class="acc-sec">${esc(L('bills'))}</div>${p.bills.map((b) =>
-        `<div class="acc-row"><div><b>${esc(b.bill || '')}</b><small>${esc(fmtDate(b.date))}</small></div>${statusChip(`${fmtNum(b.days)} ${L('days')}`, b.days > 90 ? 'red' : '')}${amt(b.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>
-        <section class="card"><div class="acc-sec">${esc(L('pays'))}</div>${p.paid.map((x) => `<div class="acc-row"><div><b>${esc(x.type || L('pay'))}</b><small>${esc(dots(fmtDate(x.date), x.bill))}</small></div>${amt(x.amount)}</div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</section>`}`; }
+    if (S.party) return partyHtml();
     if (S.side === 'Months' && S.em) return monthHtml();
     const l = S.led; const q = S.q.trim().toLowerCase();
     const tabsHtml = head(esc(L('led'))) + subTabs([['Debtor', 'debtors'], ['Creditor', 'creditors'], ['Coll', 'coll'], ['Months', 'months'], D().me.bills ? ['Bills', 'bills2'] : null].filter(Boolean), S.side, 'data-side');
     if (S.side === 'Coll') return tabsHtml + collHtml(q);
     if (S.side === 'Months') return tabsHtml + monthsHtml();
     if (S.side === 'Bills') return tabsHtml + billsHtml();
+    const tot = (l && l.totals) || {};
     return `${tabsHtml}
+      ${l ? stats([{ label: L(S.side === 'Creditor' ? 'payable' : 'receivable'), q: M(tot.total || 0) }, { label: L('over60'), q: M(tot.o60 || 0), tone: 'bad' }, { label: L('o90'), q: M(tot.o90 || 0), tone: 'bad' }, { label: L('parties'), q: fmtNum(tot.parties || 0) }]) : ''}
+      ${l && l.books_upto ? `<div class="muted">${esc(S.side === 'Creditor' ? L('payNote') : L('asOn'))} ${esc(S.side === 'Creditor' ? fmtMonth(l.books_upto, 'year') : fmtDate(l.as_on))}</div>` : ''}
       <input id="lq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
       ${!l ? SK : (l.rows.filter((r) => !q || String(r.p).toLowerCase().includes(q)).slice(0, 80).map((r) => listCard({ title: `<button class="lc-t" data-pk="${esc(r.key)}">${esc(fmtName(r.p))}</button>`,
-        status: amt(r.total), sub: esc(dots(`${fmtNum(r.bills)} ${L('bills')}`, r.oldest ? `${L('oldest')} ${fmtDate(r.oldest)}` : '')) })).join('') || EMPTY())}`;
+        status: (r.o90 > 0 ? statusChip(`>90 ${M(r.o90)}`, 'red') : '') + amt(r.total),
+        sub: esc(dots(r.bills ? `${fmtNum(r.bills)} ${L('bills')}` : '', r.open ? `${L('openBills')} ${M(r.open)}` : '', r.oldest ? `${L('oldest')} ${fmtDate(r.oldest)}` : '',
+          S.side !== 'Creditor' && r.balance != null ? `${L('balance')} ${M(r.balance)}` : '')) })).join('') || EMPTY())}`;
   };
   /** every save: a server error never stays silent (one short line in the person's language) */
   const sv = async (fn, args, b) => { try { const r = await save(fn, args, b); return r || { ok: false, msg: L('err') }; } catch { return { ok: false, msg: L('err') }; } };
@@ -411,7 +434,16 @@ export function openAccounts(root, goHome, me) {
     on('[data-em]', (b) => { S.em = b.dataset.em; S.ev = 'sales'; eload(); });
     on('[data-ev]', (b) => { S.ev = b.dataset.ev; eload(); });
     on('[data-eback]', () => { S.em = ''; draw(); });
-    on('[data-pk]', async (b) => { S.party = (S.led.rows || []).find((r) => r.key === b.dataset.pk); S.pdata = null; draw(); try { S.pdata = await rpc('ruh_acc_party', { p_side: S.side, p_key: S.party.key }); } catch { } draw(); });
+    on('[data-pk]', async (b) => { S.party = { ...(S.led.rows || []).find((r) => r.key === b.dataset.pk), side: S.side }; S.pdata = null; S.lg = null; draw();
+      loadLedger(); try { S.pdata = await rpc('ruh_acc_party', { p_side: S.side, p_key: S.party.key }); } catch { } draw(); });
+    root.querySelectorAll('#lf, #lt').forEach((x) => { x.onchange = () => loadLedger(); });
+    on('[data-lpdf]', () => { const g = S.lg; if (!g) return; const rows = ledgerRows();
+      printPaper(`${L('ledger')} · ${fmtName(g.p || S.party.p)} · ${fmtDate(g.from)} – ${fmtDate(g.to)}`, `<table style="width:100%;border-collapse:collapse;font-size:12px">${rows.map((r) =>
+        `<tr>${r.map((c, i) => `<td style="padding:3px 6px;border-bottom:1px solid #eee;${i >= r.length - 3 && typeof c === 'number' ? 'text-align:right' : ''}">${esc(typeof c === 'number' ? fmtNum(c) : String(c ?? ''))}</td>`).join('')}</tr>`).join('')}</table>
+        <p style="font-size:12px">${esc(L('closingX'))}: ${esc(bal(g.books_balance))}</p>`); });
+    on('[data-lxls]', () => { const g = S.lg; if (!g) return; const csv = [['Ruh — ' + L('ledger'), g.p || S.party.p, g.from + ' to ' + g.to], [], ...ledgerRows(), [], [L('closingX'), '', '', '', Math.round(g.books_balance || 0)]]
+        .map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = `Ruh ledger ${String(g.p || S.party.p).replace(/[^\w -]/g, '')}.csv`; a.click(); });
     on('[data-back]', () => { S.party = null; draw(); });
     const lq = root.querySelector('#lq');
     if (lq) lq.oninput = () => { S.q = lq.value; draw(); const n = root.querySelector('#lq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
