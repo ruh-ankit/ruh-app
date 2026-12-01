@@ -4,7 +4,7 @@
 // 30 Nov 2026 (offline test at app.ruh.org.in): files that the browser served from its own short cache never reached this
 // worker, so the offline store held only 3 files. Now every app file is stored when the worker is installed: the list is
 // read from index.html (the preload list that scripts/check.mjs writes), so a new file is never forgotten.
-const CACHE = 'ruh-app-v126';
+const CACHE = 'ruh-app-v127';
 const BASE = ['./', './index.html', './main.js', './shared/ruh.css', './ruh-logo.png', './manifest.webmanifest'];
 async function fillAll() {
   const c = await caches.open(CACHE);

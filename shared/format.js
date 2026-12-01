@@ -63,7 +63,8 @@ export const fmtTime = (d) => { const t = new Date((d ? new Date(d) : new Date()
 const CLOCK_LOC = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' };
 export function fmtClock(lg = 'en', d = new Date()) {
   const l = CLOCK_LOC[lg] || 'en-IN';
+  const wd = d.toLocaleDateString(l, { weekday: 'short' });   // day of the week (Ankit 16:42): 'Tue, 1 Dec 2026 · 4:42 pm'
   const dm = d.toLocaleDateString(l, { day: 'numeric', month: 'short' }), y = d.toLocaleDateString(l, { year: 'numeric' });
   const t = d.toLocaleTimeString(l, { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?(AM|PM)$/i, (m) => ' ' + m.trim().toLowerCase());
-  return `<span class="rh-dm">${dm}</span><span class="rh-y"> ${y}</span> · ${t}`;
+  return `<span class="rh-wd">${wd}, </span><span class="rh-dm">${dm}</span><span class="rh-y"> ${y}</span> · ${t}`;
 }
