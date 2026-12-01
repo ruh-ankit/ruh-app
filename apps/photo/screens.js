@@ -143,7 +143,7 @@ export function openPhotos(root, goHome, me) {
     return `${head(L('todo'), t.length, t.length ? upBtn('lk-cta') : '')}
       ${t.length ? search('pq', S.q, L('search'), true) : ''}
       <div class="lk-list" data-plist>${list.map((x) => row({ btn: D().me.can_up ? `data-snap="${esc(x.d)}"` : '', pic: `<span class="lk-pic">${icon('camera', 20)}</span>`, t: esc(x.d),
-        s: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(L('pcs'))}`, esc((x.cols || []).join(', ')), x.last ? esc(fmtDate(x.last)) : ''),
+        s: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(Number(x.qty) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : L('pcs'))}`, esc((x.cols || []).join(', ')), x.last ? esc(fmtDate(x.last)) : ''),
         act: D().me.can_up ? `<span class="lk-pill">${icon('camera', 16)}<span>${esc(L('up'))}</span></span>` : '' })).join('')
         || empty(L('none'), t.length ? '' : upBtn('lk-btn'))}</div>${howTo(esc(L('h1')))}`;
   };
