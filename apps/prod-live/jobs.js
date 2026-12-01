@@ -12,15 +12,15 @@ const W = {
   en: { filter: 'Filter', jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
     lot: 'lot', ready: 'ready', withK: 'with karigars', stage: 'Stage', given: 'Given', back: 'Received', out: 'With karigars', toGive: 'To give', poLot: 'PO lot', none: 'No job cards.', noPo: 'No PO lot yet. It is filled when giving a new lot.',
     print: 'Print / PDF', readOnly: 'Read only. Use Give / Receive.', flags: 'Red flags', st: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },
-    fl: { excess: 'Excess', short: 'Short', reject: 'Reject', extra: 'Extra', hold: 'On hold', stock: 'Stock short' }, days: 'days late', job: 'Job card', design: 'Design', date: 'Date', karigars: 'Karigars', noSlips: 'No slips today.', stock: 'Stock', sizes: 'Sizes', noAct: 'Activity could not be read.' },
+    fl: { excess: 'Excess received', short: 'Short received', reject: 'Rejected', extra: 'Extra fabric given', hold: 'On hold', stock: 'Stock short' }, csv: 'Export CSV', days: 'days late', job: 'Job card', design: 'Design', date: 'Date', karigars: 'Karigars', noSlips: 'No slips today.', stock: 'Stock', sizes: 'Sizes', noAct: 'Activity could not be read.' },
   hi: { filter: 'फ़िल्टर', jobs: 'जॉब', running: 'चालू', done: 'पूरे', closed: 'बंद', problems: 'खराबी', all: 'सब', newest: 'नए पहले', oldest: 'पुराने पहले', pend: 'सबसे ज़्यादा बाकी', late: 'सबसे ज़्यादा देर',
     lot: 'लॉट', ready: 'तैयार', withK: 'कारीगरों के पास', stage: 'स्टेज', given: 'दिया', back: 'प्राप्त', out: 'कारीगरों के पास', toGive: 'देना है', poLot: 'PO लॉट', none: 'कोई जॉब कार्ड नहीं।', noPo: 'अभी किसी लॉट में PO लॉट नहीं है। नया लॉट देते समय भरा जाता है।',
     print: 'प्रिंट / PDF', readOnly: 'सिर्फ़ देखें। देना / प्राप्त करें से भरें।', flags: 'लाल निशान', st: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },
-    fl: { excess: 'ज़्यादा', short: 'कम', reject: 'रिजेक्ट', extra: 'एक्स्ट्रा', hold: 'रोके गए', stock: 'स्टॉक कम' }, days: 'दिन देर', job: 'जॉब कार्ड', design: 'डिज़ाइन', date: 'तारीख', karigars: 'कारीगर', noSlips: 'आज कोई स्लिप नहीं।', stock: 'स्टॉक', sizes: 'साइज़', noAct: 'गतिविधि पढ़ी नहीं जा सकी।' },
+    fl: { excess: 'ज़्यादा आया', short: 'कम आया', reject: 'रिजेक्ट', extra: 'ज़्यादा कपड़ा दिया', hold: 'रोके गए', stock: 'स्टॉक कम' }, csv: 'CSV डाउनलोड', days: 'दिन देर', job: 'जॉब कार्ड', design: 'डिज़ाइन', date: 'तारीख', karigars: 'कारीगर', noSlips: 'आज कोई स्लिप नहीं।', stock: 'स्टॉक', sizes: 'साइज़', noAct: 'गतिविधि पढ़ी नहीं जा सकी।' },
   bn: { filter: 'ফিল্টার', jobs: 'জব', running: 'চলছে', done: 'শেষ', closed: 'বন্ধ', problems: 'সমস্যা', all: 'সব', newest: 'নতুন আগে', oldest: 'পুরোনো আগে', pend: 'সবচেয়ে বেশি বাকি', late: 'সবচেয়ে বেশি দেরি',
     lot: 'লট', ready: 'তৈরি', withK: 'কারিগরদের কাছে', stage: 'স্টেজ', given: 'দেওয়া', back: 'গ্রহণ', out: 'কারিগরদের কাছে', toGive: 'দিতে হবে', poLot: 'PO লট', none: 'কোনো জব কার্ড নেই।', noPo: 'এখনও কোনো লটে PO লট নেই। নতুন লট দেওয়ার সময় ভরা হয়।',
     print: 'প্রিন্ট / PDF', readOnly: 'শুধু দেখা। দেওয়া / গ্রহণ দিয়ে লিখুন।', flags: 'লাল চিহ্ন', st: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },
-    fl: { excess: 'বেশি', short: 'কম', reject: 'বাতিল', extra: 'এক্সট্রা', hold: 'আটকে', stock: 'স্টক কম' }, days: 'দিন দেরি', job: 'জব কার্ড', design: 'ডিজাইন', date: 'তারিখ', karigars: 'কারিগর', noSlips: 'আজ কোনো স্লিপ নেই।', stock: 'স্টক', sizes: 'সাইজ', noAct: 'কার্যকলাপ পড়া যায়নি।' },
+    fl: { excess: 'বেশি এসেছে', short: 'কম এসেছে', reject: 'বাতিল', extra: 'বেশি কাপড় দেওয়া', hold: 'আটকে', stock: 'স্টক কম' }, csv: 'CSV ডাউনলোড', days: 'দিন দেরি', job: 'জব কার্ড', design: 'ডিজাইন', date: 'তারিখ', karigars: 'কারিগর', noSlips: 'আজ কোনো স্লিপ নেই।', stock: 'স্টক', sizes: 'সাইজ', noAct: 'কার্যকলাপ পড়া যায়নি।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -28,6 +28,18 @@ const r3 = (v) => Math.round(v * 1000) / 1000;
 const PROB = ['excess', 'short', 'reject', 'extra', 'hold', 'stock'];
 const RUN = ['Open', 'In Progress'], SHUT = ['Force Closed', 'Cancelled'];
 
+/** T1 P27 (Google Jobs "Export CSV"): the job cards on screen as a CSV file (opens in Excel / Google Sheets) */
+export function jobsCsv(list, f) {
+  const q = (f.q || '').trim().toLowerCase(), st = L('st'), fl = L('fl');
+  const fk = q ? 'all' : f.filter || 'run';
+  const rows = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q))
+    .filter((j) => fk.startsWith('f:') ? (j.fl[fk.slice(2)] || 0) > 0 : fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
+  const cell = (v) => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const head = ['Job no', 'Design', 'Date', 'Status', 'Lot pcs', 'Ready pcs', 'With karigars', 'To give', 'Days late', 'Problems'];
+  const body = rows.map((j) => [j.no, j.design, j.date, st[j.status] || j.status, j.lot, j.ready, qtys(j.out), qtys(j.give), j.late || '',
+    Object.keys(j.fl).map((k) => `${fl[k] || k} ${j.fl[k]}`).join('; ')].map(cell).join(','));
+  return '\ufeff' + [head.join(',')].concat(body).join('\r\n');
+}
 /** numbers of one job card from the engine result (worked out once per data version by the caller's memo) */
 export function jobSummary(b) {
   const U = b.res.units, out = {}, give = {};
@@ -50,18 +62,21 @@ export function jobsHtml(list, f, photo) {
   const st = L('st'), fl = L('fl');
   const q = (f.q || '').trim().toLowerCase();
   const base = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q));
-  const count = (k) => base.filter((j) => k === 'run' ? RUN.includes(j.status) : k === 'done' ? j.status === 'Completed' : k === 'shut' ? SHUT.includes(j.status) : k === 'prob' ? Object.keys(j.fl).length : true).length;
+  const isF = (j, k) => k.startsWith('f:') ? (j.fl[k.slice(2)] || 0) > 0 : null;   // T1 P27: one chip per problem (Excess / Short / Reject / Extra fabric)
+  const count = (k) => base.filter((j) => k.startsWith('f:') ? isF(j, k) : k === 'run' ? RUN.includes(j.status) : k === 'done' ? j.status === 'Completed' : k === 'shut' ? SHUT.includes(j.status) : k === 'prob' ? Object.keys(j.fl).length : true).length;
   const fk = q ? 'all' : f.filter || 'run';   // T1 13:40: while searching, "All" is picked so its count = the cards shown
   // T1 13:05: a search looks through every job card (a finished or closed lot was hidden behind "Running" → "No job cards")
-  const rows = base.filter((j) => fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
+  const rows = base.filter((j) => fk.startsWith('f:') ? isF(j, fk) : fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
   const so = f.sort || 'new';
   rows.sort((a, c) => so === 'old' ? String(a.date).localeCompare(String(c.date)) || String(a.no).localeCompare(String(c.no))
     : so === 'pend' ? c.pend - a.pend : so === 'late' ? c.late - a.late
     : String(c.date).localeCompare(String(a.date)) || String(c.no).localeCompare(String(a.no)));
   const chip = (k, label) => `<button class="chip ${fk === k ? 'on' : ''}" data-jf="${k}">${esc(label)} · ${fmtNum(count(k))}</button>`;
   // look spec: filters closed by default — one "Filter" button shows what is picked; open = one row of chips + sort
-  const fname = { run: L('running'), prob: L('problems'), done: L('done'), shut: L('closed'), all: L('all') }[fk];
-  const head = `<details class="pr-flt"${f.fo ? ' open' : ''}><summary>${L('filter')} · <b>${esc(fname)} ${fmtNum(count(fk))}</b></summary><div class="bar" style="flex-wrap:wrap">${chip('run', L('running'))}${chip('prob', L('problems'))}${chip('done', L('done'))}${chip('shut', L('closed'))}${chip('all', L('all'))}
+  const fname = fk.startsWith('f:') ? (L('fl') || {})[fk.slice(2)] || fk : { run: L('running'), prob: L('problems'), done: L('done'), shut: L('closed'), all: L('all') }[fk];
+  const flc = ['excess', 'short', 'reject', 'extra'].filter((t) => count('f:' + t) > 0).map((t) => chip('f:' + t, (L('fl') || {})[t] || t)).join('');
+  const head = `<details class="pr-flt"${f.fo ? ' open' : ''}><summary>${L('filter')} · <b>${esc(fname)} ${fmtNum(count(fk))}</b></summary><div class="bar" style="flex-wrap:wrap">${chip('run', L('running'))}${chip('prob', L('problems'))}${chip('done', L('done'))}${chip('shut', L('closed'))}${chip('all', L('all'))}${flc}
+    <button type="button" class="chip" data-jcsv="1">${esc(L('csv'))}</button>
     <select id="jso" style="width:auto;margin-left:auto">${[['new', L('newest')], ['old', L('oldest')], ['pend', L('pend')], ['late', L('late')]].map(([v, t]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div></details>`;
   if (!rows.length) return head + `<p>${L('none')}</p>`;
   return head + rows.slice(0, f.more || 60).map((j) => listCard({
