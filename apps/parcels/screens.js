@@ -397,7 +397,8 @@ export function openParcels(root, goHome, me) {
         const like = D().parties.find((x) => squash(x.n) === squash(typed) || lev(x.n.toLowerCase(), tl) <= (typed.length >= 8 ? 2 : 1));
         if (like) { if (await sure(`“${typed}” = “${like.n}”?`)) { f.party = like.n; f.ptype = like.t; f.key = like.key || ''; } f.likeOk = true; } }
       const r = await save('ruh_parcel_save', { p: { dir: f.dir, party: f.party, ptype: f.ptype, key: f.key || '', city: f.city, courier: f.courier, no: f.no, ref: f.ref, boxes: f.boxes,
-        sent: f.sent, note: f.note, order: f.order || '', po: f.po || '', slip: f.slip || '', thumb: f.thumb || '', force: !!f.same } }, b);
+        sent: f.sent, note: f.note, order: f.order || '', po: f.po || '', slip: f.slip || '', thumb: f.thumb || '', force: !!f.same, like_ok: !!f.likeOk } }, b);
+      if (r && r.like && !f.likeOk) { f.likeOk = true; if (await sure(`“${typed}” = “${r.like}”?`)) { const m = D().parties.find((x) => x.n === r.like); f.party = r.like; const el = document.getElementById('fp'); if (el) el.value = r.like; if (m) { f.ptype = m.t; f.key = m.key || ''; } } return act.fsave(b); }
       if (r && r.same && !f.same) { f.same = true; draw(); return; }
       await done(r, () => { S.f = null; S.tab = f.dir; S.st = 'way'; }); },
     newc: () => { keep(); S.nc = {}; draw(); },

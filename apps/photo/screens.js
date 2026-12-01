@@ -28,7 +28,7 @@ const W = {
     showMore: 'Show more', sameD: 'More photos – same design', replFG: 'One photo per colour: this one replaces the current photo.', replPR: 'One photo per design: this one replaces the current photo.',
     apprFirst: 'It goes for approval first.', dark: 'Photo is dark. Take again?', blurry: 'Photo is blurry. Take again?', done: 'Done', nextD: 'Next design', saved: 'Photo saved', sent: 'Sent for approval',
     withdraw: 'Withdraw', why: 'What is wrong?', r1: 'Wrong design no.', r2: 'Wrong colour', r3: 'Blurry or bad photo', r4: 'Same photo twice', r5: 'Other', cancel: 'Cancel', allT: 'All',
-    approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn', both: 'Both', chk: 'Check: {n} to look at', chkOk: 'All checks passed',
+    myAi: 'My AI photos', prompts: 'Ready instructions', approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn', both: 'Both', chk: 'Check: {n} to look at', chkOk: 'All checks passed',
     h2: 'Search the design no. Tap a photo to see it big. ⋯ = download, share, pin, edit or remove.', h3: 'Approve or reject. Your own request: Withdraw.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', todoNav: 'फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
@@ -42,7 +42,7 @@ const W = {
     showMore: 'और दिखाएँ', sameD: 'और फोटो – यही डिज़ाइन', replFG: 'हर रंग की एक फोटो: यह पुरानी की जगह लेगी।', replPR: 'हर डिज़ाइन की एक फोटो: यह पुरानी की जगह लेगी।',
     apprFirst: 'पहले मंज़ूरी के लिए जाएगी।', dark: 'फोटो अँधेरी है। फिर से खींचें?', blurry: 'फोटो धुंधली है। फिर से खींचें?', done: 'हो गया', nextD: 'अगला डिज़ाइन', saved: 'फोटो सेव हो गई', sent: 'मंज़ूरी के लिए भेजा',
     withdraw: 'वापस लें', why: 'क्या गलत है?', r1: 'गलत डिज़ाइन नं.', r2: 'गलत रंग', r3: 'धुंधली या खराब फोटो', r4: 'एक ही फोटो दो बार', r5: 'और कुछ', cancel: 'रद्द', allT: 'सभी',
-    approved: 'मंज़ूर', rejected: 'मना', withdrawn: 'वापस लिया', both: 'दोनों', chk: 'जाँच: {n} बातें देखनी हैं', chkOk: 'सब जाँच ठीक',
+    myAi: 'मेरी AI फोटो', prompts: 'तैयार निर्देश', approved: 'मंज़ूर', rejected: 'मना', withdrawn: 'वापस लिया', both: 'दोनों', chk: 'जाँच: {n} बातें देखनी हैं', chkOk: 'सब जाँच ठीक',
     h2: 'डिज़ाइन नं. खोजें। बड़ा देखने के लिए फोटो दबाएँ। ⋯ = डाउनलोड, शेयर, पिन, बदलें या हटाएँ।', h3: 'मंज़ूर या मना करें। अपनी रिक्वेस्ट: वापस लें।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', todoNav: 'ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
@@ -56,7 +56,7 @@ const W = {
     showMore: 'আরও দেখান', sameD: 'আরও ছবি – একই ডিজাইন', replFG: 'প্রতি রঙে একটি ছবি: এটি পুরনোটির জায়গা নেবে।', replPR: 'প্রতি ডিজাইনে একটি ছবি: এটি পুরনোটির জায়গা নেবে।',
     apprFirst: 'আগে অনুমোদনের জন্য যাবে।', dark: 'ছবি অন্ধকার। আবার তুলবেন?', blurry: 'ছবি ঝাপসা। আবার তুলবেন?', done: 'হয়ে গেছে', nextD: 'পরের ডিজাইন', saved: 'ছবি সেভ হয়েছে', sent: 'অনুমোদনের জন্য পাঠানো হয়েছে',
     withdraw: 'ফিরিয়ে নিন', why: 'কী ভুল?', r1: 'ভুল ডিজাইন নং', r2: 'ভুল রং', r3: 'ঝাপসা বা খারাপ ছবি', r4: 'একই ছবি দুবার', r5: 'অন্য কিছু', cancel: 'বাতিল', allT: 'সব',
-    approved: 'মঞ্জুর', rejected: 'বাতিল', withdrawn: 'ফিরিয়ে নেওয়া', both: 'দুটোই', chk: 'পরীক্ষা: {n}টি বিষয় দেখার', chkOk: 'সব পরীক্ষা ঠিক',
+    myAi: 'আমার AI ছবি', prompts: 'তৈরি নির্দেশ', approved: 'মঞ্জুর', rejected: 'বাতিল', withdrawn: 'ফিরিয়ে নেওয়া', both: 'দুটোই', chk: 'পরীক্ষা: {n}টি বিষয় দেখার', chkOk: 'সব পরীক্ষা ঠিক',
     h2: 'ডিজাইন নং খুঁজুন। বড় দেখতে ছবি টিপুন। ⋯ = ডাউনলোড, শেয়ার, পিন, বদলান বা সরান।', h3: 'মঞ্জুর বা বাতিল করুন। নিজের অনুরোধ: ফিরিয়ে নিন।' },
 };
 const L = pick(W);
@@ -299,7 +299,11 @@ export function openPhotos(root, goHome, me) {
       ${a.d && (a.kind === 'AI Clean' || a.both) && cols.length ? `<div class="lk-chips">${cols.map((c) => `<button class="${a.c === c ? 'on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       ${a.d ? `<div class="lk-pair"><button data-aicopy>${icon('file', 18)}<span>${esc(L('copy'))}</span></button><a href="https://gemini.google.com/app" target="_blank" rel="noopener">${icon('give', 18)}<span>${esc(L('gemini'))}</span></a></div>
         ${a.photo ? `<img class="lk-prev" src="${esc(a.photo)}" alt="">` : ''}
-        <button class="big lk-wide${a.photo ? '' : ' btn-main'}" data-aiup>${esc(L('aiUp'))}</button>${a.photo ? `<button class="btn-main big lk-cta" data-aisave>${esc(L('save'))}</button>` : ''}` : ''}</section>`; };
+        <button class="big lk-wide${a.photo ? '' : ' btn-main'}" data-aiup>${esc(L('aiUp'))}</button>${a.photo ? `<button class="btn-main big lk-cta" data-aisave>${esc(L('save'))}</button>` : ''}` : ''}</section>
+      ${(() => { const mine = [...D().requests.filter((r) => r.ai && r.mine).map((r) => ({ ...r, st: 'Waiting' })), ...D().photos.filter((x) => x.mine && x.status === 'Redo' && /^AI/.test(x.kind || '')).map((x) => ({ ...x, st: 'Redo' }))];
+        return mine.length ? `<section class="lk-card"><h3>${esc(L('myAi'))}</h3><div class="lk-list">${mine.map((x) => row({ pic: img(x), t: esc(x.d), chip: statusChip(L(x.st === 'Redo' ? 'redo' : 'waiting'), x.st === 'Redo' ? 'red' : 'amber'),
+          s: dots(esc(kindName(x.kind)), esc(x.c || ''), esc(x.note || '')) })).join('')}</div></section>` : ''; })()}
+      ${D().me.sa ? `<details class="lk-card"><summary>${esc(L('prompts'))}</summary>${[['clean', 'AI Prompt Clean'], ['model', 'AI Prompt Model']].map(([k, key]) => `<label class="lk-field">${esc(L(k))}<textarea id="aip-${k}" rows="5">${esc((D().prompts || {})[key] || '')}</textarea></label><button class="lk-pill" data-aip="${k}">${esc(L('save'))}</button>`).join('')}</details>` : ''}`; };
   const editHtml = () => { const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
     return `<button class="lk-back" data-back>← ${esc(L('back'))}</button>${head(L('edit'))}<section class="lk-card">
       ${seg([['Finish Goods', 'fg', 'up_fg'], ['Production', 'prod', 'up_pr']].filter((k) => D().me[k[2]] !== false).map((k) => [`data-ek="${k[0]}"`, L(k[1]), w.kind === k[0]]))}
@@ -431,6 +435,8 @@ export function openPhotos(root, goHome, me) {
     const REASONS = ['r1', 'r2', 'r3', 'r4', 'r5'];
     on('[data-rm]', async (b) => { const why = await pickOne(L('why'), REASONS.map((k) => L(k))); if (!why) return;   // Google: a reason is a must
       await after(await save('ruh_photo_save', { p: { remove: b.dataset.rm, reason: why } }, b)); draw(); });
+    on('[data-aip]', async (b) => { const k = b.dataset.aip, t = (root.querySelector('#aip-' + k) || {}).value || '';
+      const r = await save('ruh_photo_prompt', { p: { kind: k, text: t } }, b); if (r && r.ok) { toast(L('save')); await load(); } else toast((r && r.msg) || 'Error', true); });
     on('[data-aik]', (b) => { const k = b.dataset.aik; S.ai.both = k === 'Both'; S.ai.kind = k === 'Both' ? 'AI Clean' : k; S.ai.photo = ''; draw(); });
     const aid = root.querySelector('#aid'); if (aid) aid.onchange = () => { S.ai.d = aid.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); S.ai.c = ''; draw(); };
     on('[data-aic]', (b) => { S.ai.c = b.dataset.aic; draw(); });

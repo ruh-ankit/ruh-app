@@ -364,7 +364,8 @@ function draw() {
       <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : topKgs(data, S.stage, S.date, me && me.username)).map((k) => { const c = S.type === 'R' ? (chipCounts(data, S.date).kg[kn(S.stage) + '|' + kn(k)] || 0) : 0; return { v: k, t: fmtName(k) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.karigar) : ''}
       ${hisHtml()}
       <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-        <span style="min-width:0${S.type === 'I' ? '' : ';grid-column:1/3'}"><label class="label">${L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
+        <span style="min-width:0"><label class="label">${S.type === 'R' ? G('recDate') : L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
+        ${S.type === 'R' ? `<span style="min-width:0"><label class="label">${G('slipDate')}</label><input id="sd" type="date" max="${esc(S.date || todayIST())}" value="${esc(S.slipDate || '')}" style="width:100%"></span>` : ''}
         ${S.type === 'I' ? `<span style="min-width:0"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}" style="width:100%"></span>` : ''}
         <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
         <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
@@ -408,6 +409,7 @@ function draw() {
     const st = root.querySelector(`[data-szt="${CSS.escape(i + '|' + key)}"]`); if (st) st.textContent = sum;
     S.res = null; draftPut(); });
   root.querySelectorAll('[data-szx]').forEach((b) => b.onclick = () => { const [i, ...k] = b.dataset.szx.split('|'), x = S.designs[+i], key = k.join('|'); (x.sz || {})[key] = {}; x.qty[key] = ''; S.res = null; draw(); });
+  on('#sd', 'onchange', (ev) => { S.slipDate = ev.target.value; S.res = null; draftPut(); });
   on('#rm', 'oninput', (ev) => { S.remark = ev.target.value.slice(0, 300); draftPut(); });
   on('#dd', 'onclick', () => { draftClear(); S = fresh(); draw(); });
   on('#dk', 'onclick', () => { S.fromDraft = false; draw(); });
@@ -415,7 +417,7 @@ function draw() {
   bindChips(root);
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
   on('#kg', 'onchange', (e) => { S.karigar = e.target.value; S.res = null; draw(); });
-  on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });
+  on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.slipDate && S.slipDate > S.date) S.slipDate = ''; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });
   on('#sty', 'onchange', (e) => { S.slipType = e.target.value; });
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
   on('#ad', 'onclick', () => { S.designs.push({ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }); draw(); });
@@ -539,7 +541,7 @@ export function payload(state) {
       .concat(state.type === 'I' ? newRows(x) : []) }));
   // a TEST design or TEST lot is always a TEST slip (TEST- numbers, TEST tables), whoever saves it — even on LIVE Production
   const test = designs.some((x) => /^TEST-/i.test(String(x.design || '')) || /^TEST-/i.test(String(x.lot || '')));
-  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, remark: (state.remark || '').trim(), dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
+  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, remark: (state.remark || '').trim(), ...(state.type === 'R' && state.slipDate ? { slipDate: state.slipDate } : {}), dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
 }
 
 /** Ankit 1 Dec (saves under 2 s): wake the server's Give / Receive function before Save is tapped — a plain GET, no data, at most once a minute */
