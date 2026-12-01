@@ -28,7 +28,7 @@ const W = {
     showMore: 'Show more', sameD: 'More photos – same design', replFG: 'One photo per colour: this one replaces the current photo.', replPR: 'One photo per design: this one replaces the current photo.',
     apprFirst: 'It goes for approval first.', dark: 'Photo is dark. Take again?', blurry: 'Photo is blurry. Take again?', done: 'Done', nextD: 'Next design', saved: 'Photo saved', sent: 'Sent for approval',
     withdraw: 'Withdraw', why: 'What is wrong?', r1: 'Wrong design no.', r2: 'Wrong colour', r3: 'Blurry or bad photo', r4: 'Same photo twice', r5: 'Other', cancel: 'Cancel', allT: 'All',
-    both: 'Both', chk: 'Check: {n} to look at', chkOk: 'All checks passed',
+    approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn', both: 'Both', chk: 'Check: {n} to look at', chkOk: 'All checks passed',
     h2: 'Search the design no. Tap a photo to see it big. ⋯ = download, share, pin, edit or remove.', h3: 'Approve or reject. Your own request: Withdraw.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', todoNav: 'फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
@@ -42,7 +42,7 @@ const W = {
     showMore: 'और दिखाएँ', sameD: 'और फोटो – यही डिज़ाइन', replFG: 'हर रंग की एक फोटो: यह पुरानी की जगह लेगी।', replPR: 'हर डिज़ाइन की एक फोटो: यह पुरानी की जगह लेगी।',
     apprFirst: 'पहले मंज़ूरी के लिए जाएगी।', dark: 'फोटो अँधेरी है। फिर से खींचें?', blurry: 'फोटो धुंधली है। फिर से खींचें?', done: 'हो गया', nextD: 'अगला डिज़ाइन', saved: 'फोटो सेव हो गई', sent: 'मंज़ूरी के लिए भेजा',
     withdraw: 'वापस लें', why: 'क्या गलत है?', r1: 'गलत डिज़ाइन नं.', r2: 'गलत रंग', r3: 'धुंधली या खराब फोटो', r4: 'एक ही फोटो दो बार', r5: 'और कुछ', cancel: 'रद्द', allT: 'सभी',
-    both: 'दोनों', chk: 'जाँच: {n} बातें देखनी हैं', chkOk: 'सब जाँच ठीक',
+    approved: 'मंज़ूर', rejected: 'मना', withdrawn: 'वापस लिया', both: 'दोनों', chk: 'जाँच: {n} बातें देखनी हैं', chkOk: 'सब जाँच ठीक',
     h2: 'डिज़ाइन नं. खोजें। बड़ा देखने के लिए फोटो दबाएँ। ⋯ = डाउनलोड, शेयर, पिन, बदलें या हटाएँ।', h3: 'मंज़ूर या मना करें। अपनी रिक्वेस्ट: वापस लें।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', todoNav: 'ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
@@ -56,7 +56,7 @@ const W = {
     showMore: 'আরও দেখান', sameD: 'আরও ছবি – একই ডিজাইন', replFG: 'প্রতি রঙে একটি ছবি: এটি পুরনোটির জায়গা নেবে।', replPR: 'প্রতি ডিজাইনে একটি ছবি: এটি পুরনোটির জায়গা নেবে।',
     apprFirst: 'আগে অনুমোদনের জন্য যাবে।', dark: 'ছবি অন্ধকার। আবার তুলবেন?', blurry: 'ছবি ঝাপসা। আবার তুলবেন?', done: 'হয়ে গেছে', nextD: 'পরের ডিজাইন', saved: 'ছবি সেভ হয়েছে', sent: 'অনুমোদনের জন্য পাঠানো হয়েছে',
     withdraw: 'ফিরিয়ে নিন', why: 'কী ভুল?', r1: 'ভুল ডিজাইন নং', r2: 'ভুল রং', r3: 'ঝাপসা বা খারাপ ছবি', r4: 'একই ছবি দুবার', r5: 'অন্য কিছু', cancel: 'বাতিল', allT: 'সব',
-    both: 'দুটোই', chk: 'পরীক্ষা: {n}টি বিষয় দেখার', chkOk: 'সব পরীক্ষা ঠিক',
+    approved: 'মঞ্জুর', rejected: 'বাতিল', withdrawn: 'ফিরিয়ে নেওয়া', both: 'দুটোই', chk: 'পরীক্ষা: {n}টি বিষয় দেখার', chkOk: 'সব পরীক্ষা ঠিক',
     h2: 'ডিজাইন নং খুঁজুন। বড় দেখতে ছবি টিপুন। ⋯ = ডাউনলোড, শেয়ার, পিন, বদলান বা সরান।', h3: 'মঞ্জুর বা বাতিল করুন। নিজের অনুরোধ: ফিরিয়ে নিন।' },
 };
 const L = pick(W);
@@ -232,12 +232,17 @@ export function openPhotos(root, goHome, me) {
       ${hit.length > list.length ? `<button class="lk-back" data-lim>${esc(L('showMore'))} (${fmtNum(hit.length - list.length)})</button>` : ''}${howTo(esc(L('h2')))}`;
   };
   const was = (r) => r.old ? `<img class="lk-pic lk-old ph-th" src="${esc(r.old)}" alt="${esc(L('old'))}" title="${esc(L('old'))}" loading="lazy"><span class="lk-to">→</span>` : '';
-  const reqHtml = () => `${head(L('req'), D().requests.length)}<div class="lk-list">${D().requests.map((r) => row({ pic: was(r) + img(r), t: esc(r.d),
+  // Google: Pending / Approved / Rejected / All — decided ones come from ruh_photo_history (read only)
+  const REQSEG = [['Waiting', 'waiting'], ['Approved', 'approved'], ['Rejected', 'rejected'], ['All', 'allT']];
+  const histHtml = () => `<div class="lk-list">${(S.hist || []).map((r) => row({ pic: img(r), t: esc(r.d),
+    chip: statusChip(L(({ Approved: 'approved', Rejected: 'rejected', Redo: 'redo', Withdrawn: 'withdrawn' })[r.status] || 'waiting'), r.status === 'Approved' ? 'green' : r.status === 'Withdrawn' ? '' : 'red'),
+    s: dots(esc(kindName(r.kind)), esc(r.c || L('all')), esc(r.by || ''), r.dec_by ? esc(r.dec_by) : '', r.at ? esc(fmtDate(r.at)) : '', esc(r.note || '')) })).join('') || empty(L('none'))}</div>`;
+  const reqHtml = () => `${head(L('req'), D().requests.length)}${seg(REQSEG.map(([k, w]) => [`data-rs="${k}"`, L(w), (S.rs || 'Waiting') === k]))}${(S.rs || 'Waiting') !== 'Waiting' ? histHtml() : `<div class="lk-list">${D().requests.map((r) => row({ pic: was(r) + img(r), t: esc(r.d),
     chip: statusChip(r.remove ? L('remove') : L('waiting'), r.remove ? 'red' : 'amber'),
     s: dots(esc(kindName(r.kind)), esc(r.c || L('all')), esc(r.by || ''), esc(r.level || ''), esc(r.reason || ''), isSecret(r.d) ? esc(L('secret')) : ''),
     act: r.can ? `<button class="lk-act" data-ok="${esc(r.id)}">${esc(L('approve'))}</button>` : r.mine ? `<button class="lk-act" data-wd-req="${esc(r.id)}">${esc(L('withdraw'))}</button>` : '',
     menu: r.can ? menu('r' + r.id, [!r.remove ? { label: L('redo'), attr: `data-redo="${esc(r.id)}"` } : null, { label: L('reject'), attr: `data-no="${esc(r.id)}"`, bad: true }, !D().me.sa ? { label: L('up2'), attr: `data-up="${esc(r.id)}"` } : null]) : '' })).join('')
-    || empty(L('eReq'))}</div>${howTo(esc(L('h3')))}`;
+    || empty(L('eReq'))}</div>`}${howTo(esc(L('h3')))}`;
   const doneHtml = () => { const w = S.w;
     return `${head(L('done'))}<section class="lk-card"><div class="lk-empty"><b>✓ ${esc(w.msg)}</b><div class="lk-tags">${[kindName(w.kind), w.d, w.c].filter(Boolean).map((t) => statusChip(t)).join('')}</div></div>
       <button class="btn-main big lk-wide" data-nextd>${icon('plus', 18)}<span>${esc(L('nextD'))}</span></button><button class="big lk-wide" data-back>${esc(L('done'))}</button></section>`; };
@@ -350,6 +355,7 @@ export function openPhotos(root, goHome, me) {
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     const after = async (r) => { if (r && r.ok) { toast(r.msg || L('save')); await load(); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#pho', () => goHome());
+    on('[data-rs]', async (b) => { S.rs = b.dataset.rs; S.hist = null; draw(); if (S.rs !== 'Waiting') { try { S.hist = await rpc('ruh_photo_history', { p_status: S.rs, p_real: viewReal() }); } catch (e) { toast(String(e.message || e), true); S.hist = []; } if (S.tab === 'req' && !S.w) draw(); } });
     on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.w = null; S.q = ''; draw(); if (S.tab === 'more') loadMore(); });
     on('[data-dk-ok]', async (b) => { if (await sure()) { const r = await save('ruh_photo_drive', { p: { do: 'approve', id: b.dataset.dkOk } }, b); if (r && r.ok) { S.drv = r; draw(); } } });
     on('[data-dk-off]', async (b) => { if (await sure()) { const r = await save('ruh_photo_drive', { p: { do: 'off', id: b.dataset.dkOff } }, b); if (r && r.ok) { S.drv = r; draw(); } } });

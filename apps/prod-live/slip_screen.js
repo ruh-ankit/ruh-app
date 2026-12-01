@@ -16,7 +16,7 @@ import { SUPA_URL } from '../../shared/config.js';
 import { shareButtonHtml, shareChooser } from '../../shared/share.js';
 import { chipRow, bindChips, CHIPS_CSS } from '../../shared/chips.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtDate, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
+import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
 
 const W = {
@@ -308,6 +308,17 @@ function stageOpts(stages) {
   return `<option value="">${L('pick')}</option>` + stages.map((x) => { const c = (n[kn(x)] || new Set()).size;
     return `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}${c ? ` · ${esc(plural(c, L('kgAt1'), L('kgsAt')))}` : ''}</option>`; }).join('');
 }
+/** T1 P11 / P15 (Google chips): Give — designs ready at each stage; Receive — pieces pending at each stage and with each karigar there */
+let _cc = { d: null, t: '', v: null };
+function chipCounts(d, today) {
+  if (_cc.d === d && _cc.t === today) return _cc.v;
+  const ready = {}, pend = {}, kg = {}, seen = {};
+  allOf(d, today).forEach((b) => { if (['Completed', 'Force Closed', 'Cancelled'].includes(b.job.status)) return;
+    Object.values(b.res.units || {}).forEach((u) => { const k = kn(u.stage);
+      if (!u.closed && u.toIssue > 0 && !seen[k + '|' + b.job.design]) { seen[k + '|' + b.job.design] = 1; ready[k] = (ready[k] || 0) + 1; } }); });
+  dueOf(d, today).forEach((r) => { if (r.uom !== 'PCS') return; const k = kn(r.stage); pend[k] = (pend[k] || 0) + r.pending; kg[k + '|' + kn(r.karigar)] = (kg[k + '|' + kn(r.karigar)] || 0) + r.pending; });
+  return (_cc = { d, t: today, v: { ready, pend, kg } }).v;
+}
 /** Receive: the karigar has nothing at this stage (or no stage yet) → one tap to the stage where his goods are */
 function hisHtml() {
   if (S.type !== 'R' || !S.karigar) return '';
@@ -349,8 +360,8 @@ function draw() {
     const res = S.res;
     body = `${S.fromDraft ? `<div class="gs-amb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${G('unsaved')} — ${S.type === 'I' ? L('give') : L('back')} · ${S.designs.filter((x) => x.design).length} ${G('designs')}</b>
         <button type="button" class="chip" id="dk">${G('cont')}</button><button type="button" class="chip" id="dd">${G('discard')}</button></div>` : ''}<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>
-      <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => ({ v: x, t: stageName(x) })), S.stage, { max: 12 })}
-      <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : topKgs(data, S.stage, S.date, me && me.username)).map((k) => ({ v: k, t: fmtName(k) })), S.karigar) : ''}
+      <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => { const c = chipCounts(data, S.date)[S.type === 'R' ? 'pend' : 'ready'][kn(x)]; return { v: x, t: stageName(x) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.stage, { max: 12 })}
+      <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : topKgs(data, S.stage, S.date, me && me.username)).map((k) => { const c = S.type === 'R' ? (chipCounts(data, S.date).kg[kn(S.stage) + '|' + kn(k)] || 0) : 0; return { v: k, t: fmtName(k) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.karigar) : ''}
       ${hisHtml()}
       <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
         <span style="min-width:0${S.type === 'I' ? '' : ';grid-column:1/3'}"><label class="label">${L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>

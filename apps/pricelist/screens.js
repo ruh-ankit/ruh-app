@@ -15,7 +15,7 @@ import { navHtml, icon } from '../../shared/dash.js';
 const W = {
   en: { sfL: 'List', soL: 'Sort', sf_active: 'In stock', sf_pinned: 'Pinned', sf_archived: 'Archived (stock below 1)', sf_coming: 'Coming / in production', sf_all: 'All designs', sf_noprice: 'Price not set', sf_photo: 'With photo', sf_nophoto: 'No photo',
     so_updated: 'Recently updated', so_added: 'Recently added', so_dno: 'Design no.', so_plow: 'Price: low to high', so_phigh: 'Price: high to low', so_stock: 'Most stock', so_change: 'Biggest price change',
-    origP: 'Original price', updP: 'Updated price', curP: 'Current price', addedW: 'Added', lastCh: 'Last change', stIn: 'Designs in stock', stArch: 'Archived', stPcs: 'Pcs in stock', stAsOn: 'Stock as on', newB: 'New', pin: 'Pin', unpin: 'Unpin', vList: 'List view', vGrid: 'Photo view',
+    dlClean: 'Download without label', noClean: 'No copy without label — the labelled photo is downloaded.', origP: 'Original price', updP: 'Updated price', curP: 'Current price', addedW: 'Added', lastCh: 'Last change', stIn: 'Designs in stock', stArch: 'Archived', stPcs: 'Pcs in stock', stAsOn: 'Stock as on', newB: 'New', pin: 'Pin', unpin: 'Unpin', vList: 'List view', vGrid: 'Photo view',
     title: 'Price List', list: 'Price list', stock: 'Stock', upload: 'Upload', wait: 'Waiting', search: 'Design no., name, category', all: 'All',
     back: 'Back', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', none: 'Nothing here.',
     noPrice: 'Price not set', since: 'since', hist: 'Price history', pcs: 'pcs', noStock: 'No stock in the latest file', found: 'Found in other lists',
@@ -38,7 +38,7 @@ const W = {
     how_up: 'Pick the Stock Valuation Excel from Expand. Only RUH SKUs and the closing qty are read. Check the counts, then Save.' },
   hi: { sfL: 'लिस्ट', soL: 'क्रम', sf_active: 'स्टॉक में', sf_pinned: 'पिन किए', sf_archived: 'पुराने (स्टॉक 1 से कम)', sf_coming: 'आने वाले / बन रहे', sf_all: 'सभी डिज़ाइन', sf_noprice: 'दाम नहीं', sf_photo: 'फ़ोटो वाले', sf_nophoto: 'फ़ोटो नहीं',
     so_updated: 'हाल में बदले', so_added: 'हाल में जुड़े', so_dno: 'डिज़ाइन नंबर', so_plow: 'दाम: कम से ज़्यादा', so_phigh: 'दाम: ज़्यादा से कम', so_stock: 'सबसे ज़्यादा स्टॉक', so_change: 'सबसे ज़्यादा दाम बदला',
-    origP: 'पहला दाम', updP: 'नया दाम', curP: 'अभी का दाम', addedW: 'जोड़ा', lastCh: 'आख़िरी बदलाव', stIn: 'स्टॉक वाले डिज़ाइन', stArch: 'पुराने', stPcs: 'स्टॉक पीस', stAsOn: 'स्टॉक की तारीख', newB: 'नया', pin: 'पिन करें', unpin: 'पिन हटाएँ', vList: 'लिस्ट', vGrid: 'फ़ोटो',
+    dlClean: 'बिना लेबल डाउनलोड', noClean: 'बिना लेबल की कॉपी नहीं — लेबल वाली फ़ोटो डाउनलोड हुई।', origP: 'पहला दाम', updP: 'नया दाम', curP: 'अभी का दाम', addedW: 'जोड़ा', lastCh: 'आख़िरी बदलाव', stIn: 'स्टॉक वाले डिज़ाइन', stArch: 'पुराने', stPcs: 'स्टॉक पीस', stAsOn: 'स्टॉक की तारीख', newB: 'नया', pin: 'पिन करें', unpin: 'पिन हटाएँ', vList: 'लिस्ट', vGrid: 'फ़ोटो',
     title: 'प्राइस लिस्ट', list: 'प्राइस लिस्ट', stock: 'स्टॉक', upload: 'अपलोड', wait: 'रुके हुए', search: 'डिज़ाइन नंबर, नाम, कैटेगरी', all: 'सब',
     back: 'वापस', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
     noPrice: 'दाम नहीं लिखा', since: 'से', hist: 'दाम का इतिहास', pcs: 'पीस', noStock: 'नई फ़ाइल में स्टॉक नहीं', found: 'दूसरी लिस्ट में मिला',
@@ -61,7 +61,7 @@ const W = {
     how_up: 'Expand की स्टॉक वैल्यूएशन Excel चुनें। सिर्फ़ RUH SKU और क्लोज़िंग पढ़ी जाती है। गिनती देखें, फिर सेव।' },
   bn: { sfL: 'তালিকা', soL: 'ক্রম', sf_active: 'স্টকে আছে', sf_pinned: 'পিন করা', sf_archived: 'পুরনো (স্টক ১-এর কম)', sf_coming: 'আসছে / তৈরি হচ্ছে', sf_all: 'সব ডিজাইন', sf_noprice: 'দাম নেই', sf_photo: 'ছবি আছে', sf_nophoto: 'ছবি নেই',
     so_updated: 'সম্প্রতি বদলানো', so_added: 'সম্প্রতি যোগ', so_dno: 'ডিজাইন নম্বর', so_plow: 'দাম: কম থেকে বেশি', so_phigh: 'দাম: বেশি থেকে কম', so_stock: 'সবচেয়ে বেশি স্টক', so_change: 'সবচেয়ে বেশি দাম বদল',
-    origP: 'প্রথম দাম', updP: 'নতুন দাম', curP: 'এখনকার দাম', addedW: 'যোগ', lastCh: 'শেষ বদল', stIn: 'স্টকে থাকা ডিজাইন', stArch: 'পুরনো', stPcs: 'স্টক পিস', stAsOn: 'স্টকের তারিখ', newB: 'নতুন', pin: 'পিন করুন', unpin: 'পিন সরান', vList: 'তালিকা', vGrid: 'ছবি',
+    dlClean: 'লেবেল ছাড়া ডাউনলোড', noClean: 'লেবেল ছাড়া কপি নেই — লেবেল সহ ছবি ডাউনলোড হলো।', origP: 'প্রথম দাম', updP: 'নতুন দাম', curP: 'এখনকার দাম', addedW: 'যোগ', lastCh: 'শেষ বদল', stIn: 'স্টকে থাকা ডিজাইন', stArch: 'পুরনো', stPcs: 'স্টক পিস', stAsOn: 'স্টকের তারিখ', newB: 'নতুন', pin: 'পিন করুন', unpin: 'পিন সরান', vList: 'তালিকা', vGrid: 'ছবি',
     title: 'প্রাইস লিস্ট', list: 'প্রাইস লিস্ট', stock: 'স্টক', upload: 'আপলোড', wait: 'অপেক্ষায়', search: 'ডিজাইন নম্বর, নাম, ক্যাটাগরি', all: 'সব',
     back: 'ফিরে যান', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
     noPrice: 'দাম লেখা নেই', since: 'থেকে', hist: 'দামের ইতিহাস', pcs: 'পিস', noStock: 'নতুন ফাইলে স্টক নেই', found: 'অন্য লিস্টে পাওয়া গেছে',
@@ -89,7 +89,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 const rs = (n) => fmtMoney(n);
 const pic = (id, w = 400) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
-/** the card's photo: TEST photo on the card, a newer Photo Upload photo (tph), or the Finish Goods photo in Drive */
+/* card photo */
 const sized = (u, w) => (/^https:\/\/lh3\.googleusercontent\.com\//.test(u) ? u.replace(/=w\d+$/, '') + '=w' + (w || 400) : u);
 const cardPic = (c, w) => c.img || (c.tph ? sized(c.tph, w) : '') || (c.photo ? pic(c.photo, w) : '');
 const SHOW = 60;
@@ -158,7 +158,7 @@ export function stockDesigns(d, mode = 'pos') {
   const t = totals(d)[mode === 'neg' ? 'neg' : 'pos'];
   return Object.entries(t).map(([dn, total]) => ({ d: dn, total })).sort((a, b) => (mode === 'neg' ? a.total - b.total : b.total - a.total) || a.d.localeCompare(b.d, undefined, { numeric: true }));
 }
-/** Cards for the list: active cards in the chosen category; archived ones only when the search finds them (live "Found in other lists") */
+/* cards; archived only by search */
 export function findCards(d, q = '', cat = '', instock = false) {
   q = q.trim().toLowerCase();
   const pos = totals(d).pos, hit = (c) => !q || [c.d, c.name, c.cat, c.fab].join(' ').toLowerCase().includes(q);
@@ -171,7 +171,7 @@ export function findCards(d, q = '', cat = '', instock = false) {
 }
 const SFS = ['active', 'pinned', 'archived', 'coming', 'all', 'noprice', 'photo', 'nophoto'], SORTS = ['updated', 'added', 'dno', 'plow', 'phigh', 'stock', 'change'];
 const hasPic = (c) => !!(c.photo || c.tph || c.img);
-/* Google buildStockIndex: in stock = pcs above 0; "archived" = in the stock file but below 1; no stock row yet = stays in view */
+/* Google buildStockIndex */
 export function cardState(d, c, pipe = {}) {
   const pos = totals(d).pos, inf = d._inf || (d._inf = new Set((Array.isArray(d.infile) ? d.infile : d._allsku || []).map(String)));
   const q = pos[c.d] || 0, inFile = inf.has(String(c.d)) || q > 0, p = pipe[designKey(c.d)] || null;
@@ -239,7 +239,7 @@ function readCsv(text) {
       else if (ch === '"') q = true; else if (ch === ',') { r.push(cur); cur = ''; } else cur += ch; }
     r.push(cur); return r; });
 }
-/** old .xls (binary): the same Excel reader the live app loads, only when such a file is picked */
+/* old .xls */
 function loadSheetJs() {
   return new Promise((ok, no) => { if (globalThis.XLSX) return ok();
     const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -258,7 +258,7 @@ function csvDownload(rows, name) {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
-/** one-line question in the app (never a native browser prompt): resolves with the text, or null on Cancel */
+/* in-app question */
 function askText(title, value = '') {
   return new Promise((done) => {
     const ov = document.createElement('div'); ov.className = 'rp-ov noprint';
@@ -324,7 +324,7 @@ function tag(c) {
   return (p.st ? `<span class="chip" style="font-size:12px">${p.st === 'production' ? L('inProd') : L('coming')}${p.lot ? ' · ' + fmtNum(p.lot) : ''}</span>` : '')
     + (p.fin ? `<span class="chip" style="font-size:12px">${fmtNum(p.fin)} ${L('ready')}</span>` : '');
 }
-/* Google design screen: "Original price" (date) and "Updated / Current price" (▲▼ %, date) */
+/* Google price boxes */
 function priceBoxes(c) {
   if (c.cur == null) return `<div class="pl-pr no">${L('noPrice')}</div>`;
   const box = (k, v, dt, cur) => `<div class="card" style="padding:8px 10px;display:grid;gap:2px${cur ? ';border-color:#6B1E2E' : ''}"><span class="label">${esc(k)}</span><b style="font-size:18px">${v}</b>${dt ? `<span class="label">${fmtDate(String(dt).slice(0, 10))}</span>` : ''}</div>`;
@@ -382,7 +382,7 @@ function statTiles(d) {
   const hb = can().super && state.health > 0 ? `<button class="card" data-health style="text-align:left;padding:8px 10px;color:#8A4B0F">⚠ ${L('chkN')}: ${fmtNum(state.health)} ›</button>` : '';
   return t.length || hb ? `${hb}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${t.join('')}</div>` : '';
 }
-/* Google chgBadge (▲ / ▼ % since the first price), "New" (added in the last 7 days), ★ pinned */
+/* Google chgBadge, New, pin */
 function badges(c) {
   const t = (state.times[c.id] || [])[1], nw = t && Date.now() - new Date(t).getTime() < 7 * 864e5;
   const v = c.prev != null && c.cur != null && c.orig && c.cur !== c.orig ? (c.cur - c.orig) / c.orig * 100 : 0;
@@ -456,7 +456,7 @@ function detailView() {
   const d = state.d, c = cardOf(state.openId, state.open), s = stockOf(d, c.d), h = state.hist[c.d], src = state.full[c.d] || cardPic(c, 800);
   const editable = !c.arch && !c.pend && c.id && (TEST() || (state.d && state.d.live)) && (can().details || can().ask || can().super);
   const items = [c.id && { attr: 'data-key="pin"', label: L(state.pins.includes(c.id) ? 'unpin' : 'pin') }, !c.arch && c.id && !c.pend && (can().ask || can().super) && { attr: 'data-key="archive"', label: L('archive') },
-    can().download && src && { attr: 'data-key="dl"', label: L('dl') }, src && navigator.share && { attr: 'data-key="share"', label: L('share') }];
+    can().download && src && { attr: 'data-key="dl"', label: L('dl') }, can().download && (state.path || {})[c.d] && { attr: 'data-key="dlc"', label: L('dlClean') }, src && navigator.share && { attr: 'data-key="share"', label: L('share') }];
   const nm = plName(c);
   return `<div class="pl-det"><div>${src ? `<img id="bigpic" class="pl-big" src="${esc(src)}" alt="">` : '<span class="pl-ph none" style="border-radius:12px"></span>'}</div><div>
     <section class="pl-box"><div style="display:flex;gap:8px;align-items:center"><h2>${esc(c.d)}${c.arch ? ` <span class="label">${L('archived')}</span>` : ''}${c.test ? ` <span class="chip">${L('test')}</span>` : ''}</h2>
@@ -696,6 +696,7 @@ function wire() {
     if (k === 'dl' && c) { const a = document.createElement('a'); a.href = cardPic(c, 1600); a.download = `RUH${c.d}.jpg`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
     if (k === 'share' && c) navigator.share({ title: `RUH ${c.d}`, text: [`RUH ${c.d}`, c.name, state.d.prices && c.cur != null ? rs(c.cur) : ''].filter(Boolean).join(' · '), url: cardPic(c, 1600) }).catch(() => { });
     if (k === 'pin' && c) togglePin(c.id);
+    if (k === 'dlc' && c) downloadClean(c);
     if (k === 'my-tab') addTab();
     if (k === 'rm-tab') saveTabs(state.tabs.filter((t) => t.id !== state.tabOn));
     if (k === 'export-list') exportList();
@@ -761,7 +762,7 @@ async function addTab() {
   saveTabs(state.tabs.concat([{ id, name, cat: state.cat, q: state.q, instock: state.sf === 'active' }]).slice(-12)).then(() => { state.tabOn = id; draw(); });
 }
 async function loadTabs() { try { const r = await rpc('ruh_pl_tabs_get'); if (Array.isArray(r)) { state.tabs = r; if (!busyForm()) draw(); } } catch { /* tabs are extra */ } }
-/* Google logEvent: exports, share and download go to the Activity list (never blocks the action) */
+/* Google logEvent */
 function logEv(action, d, detail) { rpc('ruh_pl_log', { p: { action, d, detail } }).catch(() => { }); }
 function exportList() {
   const d = state.d, live = listCards(d, { q: state.q, cat: state.cat, sf: state.sf, sort: state.sort, pins: state.pins, times: state.times, pipe: state.pipe }), pos = totals(d).pos;
@@ -775,11 +776,19 @@ function exportStock() {
   if (state.smode !== 'zero') (d.skus || []).filter((r) => (state.smode === 'all' ? true : state.smode === 'neg' ? r[3] < 0 : r[3] > 0)).forEach(([dn, c, s, q]) => rows.push([dn, c, s, sizeName(s), q]));
   csvDownload(rows, 'Ruh-Stock-' + { all: 'All', pos: 'InStock', neg: 'Negative', zero: 'Zero' }[state.smode]); logEv('export_stock', '', state.smode);
 }
-/** small photo dot per colour in the stock table (Photo Upload / PO photos; extra, never blocks the card) */
+/* colour photo dots */
 /* server photo (sb:): full size by signed link */
+/* clean copy (H4 _clean.jpg) */
+async function downloadClean(c) {
+  const p = (state.path || {})[c.d]; let u = '';
+  if (p) try { u = await signedUrl('photos', p.replace(/\.jpe?g$/i, '') + '_clean.jpg'); } catch { u = ''; }
+  if (!u) toast(L('noClean'));
+  const a = document.createElement('a'); a.href = u || state.full[c.d] || cardPic(c, 1600); a.download = `RUH${c.d}${u ? '_clean' : ''}.jpg`; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove(); logEv('download', c.d, u ? 'clean' : 'labelled');
+}
 async function fullPhoto(k) {
   state.full[k] = '';
-  try { const path = await rpc('ruh_pl_photo_path', { p_design: k }); if (typeof path === 'string' && path) state.full[k] = await signedUrl('photos', path); } catch { /* the thumb stays */ }
+  try { const path = await rpc('ruh_pl_photo_path', { p_design: k }); if (typeof path === 'string' && path) { state.path = { ...(state.path || {}), [k]: path }; state.full[k] = await signedUrl('photos', path); } } catch { /* the thumb stays */ }
   if (state.full[k] && state.open === k && !state.form) draw();
 }
 async function colourPhotos(k) {
