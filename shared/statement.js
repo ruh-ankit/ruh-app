@@ -64,8 +64,10 @@ export function statementHtml(s, mode = 'full', name = '') {
   return head + (mode !== 'led' ? out : '') + (mode !== 'out' ? led : '');
 }
 
+/** the statement's styles on the page (once) — for a screen that shows the paper inline */
+export function statementLook() { if (!document.getElementById('st-css')) { const st = document.createElement('style'); st.id = 'st-css'; st.textContent = CSS; document.head.appendChild(st); } }
 export async function openStatement({ side = 'customer', name = '', load }) {
-  if (!document.getElementById('st-css')) { const st = document.createElement('style'); st.id = 'st-css'; st.textContent = CSS; document.head.appendChild(st); }
+  statementLook();
   const el = document.createElement('div'); el.className = 'st-wrap'; let mode = 'full', s = null;
   const draw = (msg) => { el.innerHTML = `<div class="st-bar noprint"><button data-st-close>← ${esc(L('close'))}</button></div>${s ? `<div class="st-bar noprint">${[['full', L('full')], ['led', L('led')], ['out', L('out')]].map(([k, n]) =>
       `<button class="chip${mode === k ? ' on' : ''}" data-st-mode="${k}">${esc(n)}</button>`).join('')}</div>

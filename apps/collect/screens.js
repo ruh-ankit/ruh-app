@@ -11,21 +11,22 @@ import { fmtMoney, fmtDate, fmtNum, fmtName } from '../../shared/format.js';
 import { viewReal } from '../../shared/config.js';
 import { printPaper, toast } from '../../shared/ui.js';
 import { useLook, head, row, empty, skel, nums } from '../../shared/list_look.js';
+import { openStatement, statementHtml, statementLook } from '../../shared/statement.js';
 
 const W = {
-  en: { due: 'Due', lateB: 'Late', hist: 'Bills, returns, payments', Bill: 'Bill', Return: 'Return', Payment: 'Payment', TDS: 'TDS', oldList: 'Old list — upload new debtors file', decs: 'Decisions', toPay: 'To pay', title: 'Collections', card: 'Cash to collect', total: 'Total due', o90: 'Over 90 days', o180: 'Over 180', week: 'Collected this week',
+  en: { find: 'Search client name', stmt: 'Statement', due: 'Due', lateB: 'Late', hist: 'Bills, returns, payments', Bill: 'Bill', Return: 'Return', Payment: 'Payment', TDS: 'TDS', oldList: 'Old list — upload new debtors file', decs: 'Decisions', toPay: 'To pay', title: 'Collections', card: 'Cash to collect', total: 'Total due', o90: 'Over 90 days', o180: 'Over 180', week: 'Collected this week',
     target: 'Target today', goal: 'Goal 31 Jan', top: 'Top 20', all: 'All parties', decide: 'Decision needed', days: 'days', oldest: 'Oldest',
     paid: 'Last paid', never: 'Never', hold: 'On hold', limit: 'Over limit', notLive: 'Holds not live yet', back: 'Back', bills: 'Bills due',
     follow: 'Follow-ups', call: 'Call', visit: 'Visit', wa: 'WhatsApp', promise: 'Promise', date: 'Date', amount: '₹', save: 'Save',
     remind: 'WhatsApp reminder', pdf: 'Dues PDF', broken: 'Promise broken', next: 'Next step', none: 'Nothing here',
     fn: 'Final notice', settle: 'Settle', legal: 'Legal', wo: 'Write-off proposal', asOn: 'As on', agent: 'Agent', salesman: 'Salesman', noPhone: 'No phone', addPhone: 'Add phone', notIn: 'Not in the Sales list — add the client in Sales', sentSA: 'Sent to Super Admin', test: 'TEST' },
-  hi: { due: 'तारीख़', lateB: 'देर', hist: 'बिल, वापसी, पेमेंट', Bill: 'बिल', Return: 'वापसी', Payment: 'पेमेंट', TDS: 'TDS', oldList: 'पुरानी लिस्ट — नई देनदार फ़ाइल डालें', decs: 'फ़ैसले', toPay: 'देना है', title: 'वसूली', card: 'वसूलना है', total: 'कुल बाकी', o90: '90 दिन से ऊपर', o180: '180 से ऊपर', week: 'इस हफ़्ते आया',
+  hi: { find: 'ग्राहक का नाम खोजें', stmt: 'स्टेटमेंट', due: 'तारीख़', lateB: 'देर', hist: 'बिल, वापसी, पेमेंट', Bill: 'बिल', Return: 'वापसी', Payment: 'पेमेंट', TDS: 'TDS', oldList: 'पुरानी लिस्ट — नई देनदार फ़ाइल डालें', decs: 'फ़ैसले', toPay: 'देना है', title: 'वसूली', card: 'वसूलना है', total: 'कुल बाकी', o90: '90 दिन से ऊपर', o180: '180 से ऊपर', week: 'इस हफ़्ते आया',
     target: 'आज का लक्ष्य', goal: '31 जन लक्ष्य', top: 'टॉप 20', all: 'सभी पार्टियाँ', decide: 'फ़ैसला चाहिए', days: 'दिन', oldest: 'सबसे पुराना',
     paid: 'आख़िरी भुगतान', never: 'कभी नहीं', hold: 'रुका है', limit: 'लिमिट से ऊपर', notLive: 'रोक अभी चालू नहीं', back: 'वापस', bills: 'बाकी बिल',
     follow: 'फ़ॉलो-अप', call: 'फ़ोन', visit: 'मिलने गए', wa: 'व्हाट्सऐप', promise: 'वादा', date: 'तारीख', amount: '₹', save: 'सेव',
     remind: 'व्हाट्सऐप याद', pdf: 'बाकी PDF', broken: 'वादा टूटा', next: 'अगला कदम', none: 'कुछ नहीं',
     fn: 'आख़िरी नोटिस', settle: 'समझौता', legal: 'कानूनी', wo: 'छोड़ने का प्रस्ताव', asOn: 'तक', agent: 'एजेंट', salesman: 'सेल्समैन', noPhone: 'फ़ोन नहीं', addPhone: 'फ़ोन जोड़ें', notIn: 'सेल्स लिस्ट में नहीं — सेल्स में क्लाइंट जोड़ें', sentSA: 'सुपर एडमिन को भेजा', test: 'TEST' },
-  bn: { due: 'তারিখ', lateB: 'দেরি', hist: 'বিল, ফেরত, পেমেন্ট', Bill: 'বিল', Return: 'ফেরত', Payment: 'পেমেন্ট', TDS: 'TDS', oldList: 'পুরনো তালিকা — নতুন দেনাদার ফাইল দিন', decs: 'সিদ্ধান্ত', toPay: 'দিতে হবে', title: 'আদায়', card: 'আদায় বাকি', total: 'মোট বাকি', o90: '৯০ দিনের বেশি', o180: '১৮০-র বেশি', week: 'এই সপ্তাহে এসেছে',
+  bn: { find: 'ক্লায়েন্টের নাম খুঁজুন', stmt: 'স্টেটমেন্ট', due: 'তারিখ', lateB: 'দেরি', hist: 'বিল, ফেরত, পেমেন্ট', Bill: 'বিল', Return: 'ফেরত', Payment: 'পেমেন্ট', TDS: 'TDS', oldList: 'পুরনো তালিকা — নতুন দেনাদার ফাইল দিন', decs: 'সিদ্ধান্ত', toPay: 'দিতে হবে', title: 'আদায়', card: 'আদায় বাকি', total: 'মোট বাকি', o90: '৯০ দিনের বেশি', o180: '১৮০-র বেশি', week: 'এই সপ্তাহে এসেছে',
     target: 'আজকের লক্ষ্য', goal: '৩১ জানু লক্ষ্য', top: 'টপ ২০', all: 'সব পার্টি', decide: 'সিদ্ধান্ত দরকার', days: 'দিন', oldest: 'সবচেয়ে পুরনো',
     paid: 'শেষ পেমেন্ট', never: 'কখনও না', hold: 'আটকে', limit: 'লিমিটের বেশি', notLive: 'আটকানো এখনও চালু নয়', back: 'ফিরে যান', bills: 'বাকি বিল',
     follow: 'ফলো-আপ', call: 'ফোন', visit: 'দেখা', wa: 'হোয়াটসঅ্যাপ', promise: 'কথা দিয়েছে', date: 'তারিখ', amount: '₹', save: 'সেভ',
@@ -55,12 +56,14 @@ export function openCollections(root, goHome, me) {
       r.hold && r.broken_promise ? `<span class="amber">${esc(L(r.hold === 'On hold' ? 'hold' : 'limit'))}</span>` : '') });
   const listHtml = () => {
     if (!S.list) return head({ title: esc(L('title')) }) + skel(5);
-    const rows = (S.list.rows || []).filter((r) => !S.np || r.no_phone);
-    const shown = S.all || S.np ? rows : rows.slice(0, 20);
+    const k = (S.q || '').trim().toLowerCase();
+    const rows = (S.list.rows || []).filter((r) => (!S.np || r.no_phone) && (!k || `${r.party || ''} ${r.city || ''}`.toLowerCase().includes(k)));
+    const shown = S.all || S.np || k ? rows : rows.slice(0, 20);
     const old = rows.filter((r) => r.over365 > 0);
     return head({ title: esc(L('title')), note: S.card ? `${esc(L('asOn'))} ${esc(fmtDate(S.card.as_on))}` : '', extra: (S.card && S.card.as_on && Date.now() - Date.parse(S.card.as_on) > 10 * 864e5 ? statusChip(L('oldList'), 'red') : '') + (S.list.holds_live !== 'ON' ? statusChip(L('notLive'), 'amber') : '') })
       + cardHtml(S.card)
       + `<div class="sl-sec"><span>${esc(S.all ? L('all') : L('top'))} · ${fmtNum(rows.length)}</span>${!S.all && !S.np && rows.length > 20 ? `<button data-all>${esc(L('all'))}</button>` : ''}${S.list.no_phone ? `<button class="chip${S.np ? ' on' : ''}" data-np>${esc(L('noPhone'))} · ${fmtNum(S.list.no_phone)}</button>` : ''}</div>`
+      + `<input id="colq" type="search" placeholder="${esc(L('find'))}" value="${esc(S.q || '')}" autocomplete="off" style="width:100%;min-height:44px;margin:6px 0">`
       + (shown.length ? `<div class="sl-list">${shown.map(one).join('')}</div>` : empty(L('none')))
       + (old.length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('decide'))}</b></span>${statusChip(fmtNum(old.length), 'red')}</summary>${old.map((r) =>
         `<div class="sl-li" style="display:grid;gap:8px"><span>${esc(fmtName(r.party))} <small>${esc(dots(money(r.over365), `${fmtNum(r.oldest_days)} ${L('days')}`))}</small></span>
@@ -80,8 +83,9 @@ export function openCollections(root, goHome, me) {
           { label: L('paid'), v: r.last_paid ? `${money(r.last_paid_amt)}<small>${esc(fmtDate(r.last_paid))}</small>` : esc(L('never')) }])}
         ${p && !p.phone ? (p.client_id ? `<div class="sl-form"><label>${esc(L('addPhone'))}<input id="np" type="tel" inputmode="numeric" maxlength="14"></label><button class="sl-soft" data-npsave="${esc(p.client_id)}">${esc(L('save'))}</button></div>`
           : `<div class="sl-sub">${esc(L('noPhone'))} · ${esc(L('notIn'))}</div>`) : ''}
-        <div class="sl-acts"><button class="sl-soft" data-pdf>${esc(L('pdf'))}</button>
+        <div class="sl-acts"><button class="btn-main" data-stmt>${esc(L('stmt'))}</button><button class="sl-soft" data-pdf>${esc(L('pdf'))}</button>
         ${rem ? `<a class="sl-soft" target="_blank" rel="noopener" href="https://wa.me/${esc(String(rem.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}?text=${encodeURIComponent(rem.text)}">${esc(L('remind'))} · ${fmtNum(rem.step)}+</a>` : ''}</div></section>
+      ${S.stmt && S.stmt.party_key === S.open ? `<div class="st-paper" style="margin:10px 0">${statementHtml(S.stmt, 'out', r.party || '')}</div>` : ''}
       ${!p ? skel(2) : `<section class="sl-card"><h3><span>${esc(L('bills'))}</span><small>${fmtNum(p.bills.length)}</small></h3><div class="tbl"><table class="ag-led sl-tbl"><tbody>${p.bills.map((b) =>
         `<tr><td class="m">${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}${b.test ? ' ' + statusChip(L('test'), 'amber') : ''}</td><td class="n">${fmtMoney(b.amount)}</td><td class="m">${b.due ? `${esc(L('due'))} ${esc(fmtDate(b.due))}` : ''}${b.due && b.due < today() ? ' ' + statusChip(L('lateB'), 'red') : ''}</td><td class="n ${b.days > 90 ? 'bad' : 'm'}">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table></div></section>
       ${(p.decisions || []).length ? `<section class="sl-card"><h3><span>${esc(L('decs'))}</span></h3>${p.decisions.map((x) => `<div class="sl-li"><span>${esc(L(DEC[x.choice] || '') || x.choice)} <small>${esc(x.by_username || '')}</small>${x.test ? ' ' + statusChip(L('test'), 'amber') : ''}</span><span class="n">${esc(fmtDate(istDay(x.at)))}</span></div>`).join('')}</section>` : ''}
@@ -103,7 +107,11 @@ export function openCollections(root, goHome, me) {
     on('[data-all]', () => { S.all = true; draw(); });
     on('[data-p]', async (e) => { e.stopPropagation(); S.open = e.currentTarget.dataset.p; S.party = null; S.hist = null; draw();
       const [p, rem] = await Promise.all([rpc('ruh_collect_party', { p_party: S.open, p_real: R() }), S.rem ? S.rem : rpc('ruh_collect_reminders')]); S.party = p; S.rem = rem; draw();
-      try { S.hist = await rpc('ruh_collect_history', { p_party: S.open }); } catch { S.hist = []; } draw(); });
+      try { S.hist = await rpc('ruh_collect_history', { p_party: S.open }); } catch { S.hist = []; } draw();
+      try { statementLook(); const st = await rpc('ruh_collect_statement', { p_party: S.open }); S.stmt = st && st.party_key === S.open ? st : null; } catch { S.stmt = null; } draw(); });
+    on('[data-stmt]', () => { const key = S.open, r = ((S.list && S.list.rows) || []).find((x) => x.party_key === key) || {};
+      openStatement({ side: 'customer', name: r.party || '', load: (f, t) => rpc('ruh_collect_statement', { p_party: key, p_from: f, p_to: t }) }); });
+    const cq = root.querySelector('#colq'); if (cq) cq.oninput = () => { S.q = cq.value; draw(); const n = root.querySelector('#colq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
     on('[data-back]', () => { S.open = ''; draw(); });
     on('[data-k]', (e) => { S.kind = e.currentTarget.dataset.k; draw(); });
     on('[data-fsave]', async (e) => {
