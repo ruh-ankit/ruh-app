@@ -231,6 +231,8 @@ export function wirePeople(root, isSuper, redraw) {
   };
   root.querySelectorAll('[data-pact]').forEach((b) => b.onclick = async () => {
     const act = b.dataset.pact, ask = { reset: 'sureReset', own: 'sureOwn', off: 'sureOff', archive: 'sureArch' }[act];
+    // Ankit 1 Dec 16:48: the real password reset is not live yet (PR #239 after 18:00) — say so, never a false "Saved"
+    if (act === 'reset' || act === 'own') return toast(({ hi: 'जल्द आ रहा है', bn: 'শীঘ্রই আসছে' })[lang()] || 'Coming soon');
     if (ask && !(await sure(L(ask)))) return;
     try {
       const r = await within(save('ruh_ml_person_act', { p_u: b.dataset.u, p_act: act }));
