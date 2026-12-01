@@ -2,6 +2,8 @@
 // Screens: Sign in (username + password) · Team phone (name tiles → PIN pad) · Home.
 // Order on open: show the saved person at once, then check with the server quietly.
 import { t, setLang, lang } from './shared/words.js';
+import { loadCan } from './shared/can.js';   // one permission check (Ankit 1 Dec): apps use can(app, action) from it
+try { window.__ruhCan = loadCan; } catch { }
 import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './shared/auth.js';
 import { openProduction } from './apps/prod-live/screens.js';
 import { openPO } from './apps/po/screens.js';
@@ -354,7 +356,20 @@ function drawHome(me, quiet) {
 // REAL MODE switch per app (C1 cutover): read from the server on open and every 30 s; redraw the bar only if it changed
 async function liveSync() { try { const m = await rpc('ruh_live'); if (m && typeof m === 'object') { const j = JSON.stringify(m);
   if (j !== LS.get('ruh.live')) { LS.set('ruh.live', j); shell(); } } } catch { } }
-setInterval(() => { if (signedIn()) liveSync(); }, 30000);
+// Ankit's rule (1 Dec 09:10): a change in Master Links (apps / levels / ticks) shows on the next refresh, within 30 s.
+// Apps added → Home redraws; an app taken away while the person is inside an app → back to Home (its server doors refuse anyway).
+async function meSync() {
+  try {
+    const me = await rpc('ruh_me'); if (!me || typeof me !== 'object') return;
+    const was = JSON.parse(LS.get('ruh.me') || 'null'); const j = JSON.stringify(me);
+    if (was && JSON.stringify(was) === j) return;
+    LS.set('ruh.me', j);
+    const lost = was && was.apps ? Object.keys(was.apps).filter((a) => !(me.apps || {})[a]) : [];
+    if (app.querySelector('[data-home]')) drawHome(me);
+    else if (lost.length && !isSuper()) { location.hash = ''; home(); }
+  } catch { }
+}
+setInterval(() => { if (signedIn()) { liveSync(); meSync(); } }, 30000);
 async function home() {
   liveSync();
   const saved = JSON.parse(LS.get('ruh.me') || 'null');
