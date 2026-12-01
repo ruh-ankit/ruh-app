@@ -244,7 +244,7 @@ function askText(title, value = '') {
 // ---------- state ----------
 let state = { d: null, ver: '', q: '', cat: '', instock: false, tab: 'list', open: '', hist: {}, cph: {}, msg: '', smode: 'pos', zero: null,
   pipe: {}, form: null, up: null, reqs: null, rst: 'Pending', ups: null, upOpen: '', upCh: null, mt: '', more: {}, tabs: [], tabOn: '' }, timer = null, root = null, onHome = null;
-const can = () => (state.d && state.d.can) || {};
+const can = () => { const c = (state.d && state.d.can) || {}; return !TEST() && !(state.d && state.d.live) ? { download: c.download, all: c.all, super: c.super } : c; };   // H8 06:26: real view while Price List real saves are OFF = view only (no Add / Edit / Upload)
 const busyForm = () => !!state.form || !!(state.up && state.up.preview);
 
 function tag(c) {
@@ -343,7 +343,7 @@ function cardOf(id, design) {
 }
 function detailView() {
   const d = state.d, c = cardOf(state.openId, state.open), s = stockOf(d, c.d), h = state.hist[c.d], src = cardPic(c, 800);
-  const editable = !c.arch && !c.pend && c.id && (can().details || can().ask || can().super);
+  const editable = !c.arch && !c.pend && c.id && (TEST() || (state.d && state.d.live)) && (can().details || can().ask || can().super);
   const items = [!c.arch && c.id && !c.pend && (can().ask || can().super) && { attr: 'data-key="archive"', label: L('archive') },
     can().download && src && { attr: 'data-key="dl"', label: L('dl') }, src && navigator.share && { attr: 'data-key="share"', label: L('share') }];
   return `<div class="card" style="display:grid;gap:8px">
