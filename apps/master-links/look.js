@@ -20,6 +20,7 @@ export const ML_CSS = `<style>
 .ml .lc-1 .btn-main{background:var(--gold-soft);color:var(--maroon);box-shadow:none;font-weight:600;min-height:40px;padding:0 16px}
 .ml .lc-1 .btn-main:hover{background:#EBDCC4}
 .ml .card .list>.lc,.ml .dcard .list>.lc{box-shadow:none;border-top:1px solid var(--line);border-radius:0;padding-left:0;padding-right:0}.ml .card .list,.ml .dcard .list{gap:0}
+.ml .card .list>.lc:has(.ml-ic),.ml .dcard .list>.lc:has(.ml-ic){padding-left:56px}.ml .card .lc .ml-ic,.ml .dcard .lc .ml-ic{left:0}
 .ml .list .ag-todo,.ml .card .ag-todo{padding:8px 0;border-top:1px solid var(--sand)}
 .ml .card h3+.ag-todo{border-top:0}
 .ml-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

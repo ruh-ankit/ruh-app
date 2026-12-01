@@ -152,7 +152,7 @@ export function openParcels(root, goHome, me) {
   const late = (p) => open(p) && p.exp && p.exp < D().today;
   const age = (p) => Math.max(0, daysBetween(p.sent, open(p) ? D().today : p.done || D().today));
   const doneWord = (p) => (p.dir === 'Receive' ? 'Received' : 'Delivered');
-  const canAct = (p) => p.test && D().me.can_add;
+  const canAct = (p) => (p.test || !!D().me.live) && D().me.can_add;   // real parcels change only when real saves are on (C1's switch)
   const sa = () => !!D().me.sa;
   const admin = () => ['Super Admin', 'Admin'].includes(D().me.level);
   const pinned = (p) => S.pins.includes(p.id);
@@ -193,7 +193,7 @@ export function openParcels(root, goHome, me) {
     const items = [url && on ? { label: L('track'), attr: `data-a="track" data-id="${esc(p.id)}"` } : null, { label: L('details'), attr: `data-a="view" data-id="${esc(p.id)}"` },
       { label: (pinned(p) ? '☆ ' + L('unpin') : '★ ' + L('pin')), attr: `data-a="pin" data-id="${esc(p.id)}"` },
       ...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
-      ...(p.test ? adminItems(p) : [])];
+      ...(p.test || D().me.live ? adminItems(p) : [])];
     // slip photo (or a tinted icon) + name + one grey line + one chip; the quick action stays one tap, the rest is in ⋯
     return listCard({
       title: `${p.thumb ? `<img class="lk-thumb" src="${esc(p.thumb)}" alt="" data-a="slip" data-id="${esc(p.id)}">` : tile(p.dir === 'Receive' ? 'receive' : 'give', late(p) ? 'red' : !open(p) && p.status === doneWord(p) ? 'green' : '')}<b data-a="view" data-id="${esc(p.id)}" style="cursor:pointer">${pinned(p) ? '★ ' : ''}${esc(fmtName(p.party))}</b>`,
@@ -213,7 +213,7 @@ export function openParcels(root, goHome, me) {
       : p.hist ? String(p.hist).split('\n').reverse().map((l) => `<div class="lk-row"><span><small>${esc(l)}</small></span></div>`).join('') : '';
     const url = trackUrl(C(p.courier), p), on = open(p) && canAct(p);
     const vmenu = menu('v' + p.id, [...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
-      ...(p.test ? adminItems(p) : [])]);
+      ...(p.test || D().me.live ? adminItems(p) : [])]);
     return `${back()}<div class="lk-h"><div class="lk-hd">${tile(p.dir === 'Receive' ? 'receive' : 'give', late(p) ? 'red' : '')}<div><h2>${esc(fmtName(p.party))}</h2><small>${esc(dots(L(p.dir), p.test ? L('test') : ''))}</small></div></div>
       <span style="display:flex;align-items:center;gap:6px;flex:none">${statusChip(late(p) ? L('late') : L(p.status), late(p) ? 'red' : open(p) ? '' : p.status === doneWord(p) ? 'green' : 'amber')}${vmenu}</span></div>
       <section class="card">${p.slip ? `<button data-a="slip" data-id="${esc(p.id)}" style="justify-self:start;padding:0;min-height:0;border-radius:8px">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" style="max-width:140px;max-height:180px;border-radius:8px;display:block">` : esc(L('slip'))}</button>` : ''}

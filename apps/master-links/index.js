@@ -14,13 +14,13 @@ import { esc, LS } from '../../shared/core.js';
 import { liveData } from '../../shared/live.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
-import { viewReal } from '../../shared/config.js';
-import { peopleView, wirePeople, peopleBusy } from './people.js';
+import { viewReal, masterMap } from '../../shared/config.js';
+import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
 import { adminView, wireAdmin, adminBusy } from './admin.js';
 
 const W = {
-  en: { title: 'Master Links', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
+  en: { title: 'Master Links', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
@@ -32,7 +32,7 @@ const W = {
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back' },
-  hi: { title: 'मास्टर लिंक', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
+  hi: { title: 'मास्टर लिंक', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'नामंज़ूर, आगे भेजें, देखा असली हैं · मंज़ूर अभ्यास है', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
@@ -44,7 +44,7 @@ const W = {
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें' },
-  bn: { title: 'মাস্টার লিংক', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
+  bn: { title: 'মাস্টার লিংক', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'বাতিল, এগিয়ে দেওয়া, দেখা আসল · অনুমোদন অনুশীলন', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
@@ -204,11 +204,14 @@ function apprView(d) {
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
   return `<div class="ml-bar">${seg('sub', subs, S.sub)}
       ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="btn-main" data-all>${L('allBtn')}</button>` : ''}</div>
-    ${statusChip(L('testDec'), 'amber')}${howTo(L('howAppr'))}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
+    ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${howTo(L('howAppr'))}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
 }
+/** the bell count in plain words: N waiting for you · N answers to my requests (7 days) · N notes "for your information" */
+export function bellParts(d) { const c = { wait: 0, answer: 0, info: 0 }; bellItems(d).forEach((x) => c[x.kind]++); return c; }
 function bellView(d) {
-  const items = bellItems(d);
-  return `<div class="list">${items.map(({ kind, a }) => listCard({ title: head(a),
+  const items = bellItems(d), c = bellParts(d);
+  const line = [[c.wait, L('bWait')], [c.answer, L('bAnswer')], [c.info, L('bInfo')]].filter(([n]) => n).map(([n, w]) => `<b>${n}</b> ${esc(w)}`).join(' · ');
+  return `${line ? `<p class="ml-bellsum">${line}</p>` : ''}<div class="list">${items.map(({ kind, a }) => listCard({ title: head(a),
     status: kind === 'wait' ? statusChip(L('wait'), 'amber') : kind === 'info' ? statusChip(L('Info'), 'red') : statusChip(L(a.status) || a.status, TONE[a.status] || ''),
     main: `<button class="btn-main" data-goto="${kind === 'wait' ? 'wait' : kind === 'info' ? 'info' : 'mine'}">${L('open')}</button>`,
     sub: esc(dots(fmtDate(a.dat || a.at), fmtTime(a.dat || a.at))) })).join('')}</div>${items.length ? '' : empty(L('none'))}`;
@@ -330,8 +333,24 @@ function draw() {
 }
 
 /** Opens Ruh home (Master Links) inside el; goHome goes back to the app list. */
+/** an old screen never stays: on open ask the server's minimum screen version; when this screen is older, update once and reload
+ *  (C1 05:05 / Ankit 08:26). If the update cannot load (offline), the save door still refuses old screens ("Please refresh"). */
+async function newestScreen() {
+  try {
+    const min = await rpc('ruh_ml_min_cv'); if (!(Number(min) > ML_CV)) return true;
+    if (sessionStorage.getItem('ruh.ml.upd') === String(min)) return false;   // tried once this visit: show the button, no loop
+    sessionStorage.setItem('ruh.ml.upd', String(min));
+    const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()); if (reg) await reg.update().catch(() => {});
+    location.reload(); return false;
+  } catch { return true; }
+}
+function oldScreen() {
+  root.innerHTML = `<main class="ml-old"><p>${esc(L('oldScreen'))}</p><button class="btn-main big" data-upd>${esc(L('update'))}</button></main>`;
+  root.querySelector('[data-upd]').onclick = () => { sessionStorage.removeItem('ruh.ml.upd'); location.reload(); };
+}
 export function openMasterLinks(el, goHome, tab) {
   root = el; onHome = goHome;
+  newestScreen().then((ok) => { if (!ok && root === el) { live && live.stop(); oldScreen(); } });
   if (tab) { const [t, sub] = String(tab).split(':'); S.tab = t; if (sub) S.sub = sub; S.rej = null; S.all = false; }   // Ruh home → straight to Approvals / My requests
   draw();
   live && live.stop();

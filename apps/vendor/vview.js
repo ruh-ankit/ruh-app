@@ -3,7 +3,8 @@
 // Everything shown comes from the server already cut to this vendor's rows (vendor.data). Vendors do not sign in yet: the
 // Super Admin opens this in "Preview as vendor" and its buttons save TEST only.
 import { pick, lang } from '../../shared/words.js';
-import { statusChip, listCard, dots, stats, howTo } from '../../shared/clean.js';
+import { statusChip, listCard, dots, stats, howTo, menu } from '../../shared/clean.js';
+import { head, empty, filter } from '../../shared/list_look.js';
 import { fmtDate, fmtNum, fmtMoney, unitText, fmtMonth } from '../../shared/format.js';
 import { printPaper } from '../../shared/ui.js';
 import { esc } from '../../shared/core.js';
@@ -12,8 +13,8 @@ import { VW } from './words.js';
 const L = pick(VW);
 const Lv = (k, o) => { let s = L(k) || k; if (o) Object.keys(o).forEach((x) => { s = s.replace('{' + x + '}', o[x]); }); return s; };
 export const vTabs = () => [{ key: 'pend', name: L('pend'), ic: 'list' }, { key: 'old', name: L('old'), ic: 'archive' }, { key: 'diff', name: L('diff'), ic: 'alert' },
-  { key: 'led', name: L('led'), ic: 'rupee' }, { key: 'ups', name: L('ups'), ic: 'file' }, { key: 'ins', name: L('ins'), ic: 'chart' }, { key: 'more', name: L('more'), ic: 'more' }];
-const none = () => `<div class="card muted">${esc(L('none'))}</div>`;
+  { key: 'led', name: L('led'), ic: 'rupee' }, { key: 'ups', name: L('ups'), ic: 'file' }, { key: 'ins', name: L('ins'), ic: 'chart' }, { key: 'more', name: L('details'), ic: 'users' }];
+const none = (btn) => empty(L('none'), btn);
 const due = (P) => (P.dueIn == null ? '' : P.dueIn < 0 ? statusChip(Lv('lateBy', { n: -P.dueIn }), 'red') : P.dueIn === 0 ? statusChip(L('today'), 'amber')
   : statusChip(Lv('dueIn', { n: P.dueIn }), P.dueIn <= 3 ? 'amber' : ''));
 const qty = (n, u) => `${fmtNum(n)} ${esc(unitText(u))}`;
@@ -32,7 +33,7 @@ const S = {
       return `<section class="card"><div class="lc-1"><b>${esc(L('po'))} ${esc(P.no)}</b><span class="muted">${esc(fmtDate(P.date))}</span><span style="flex:1"></span>${due(P)}</div>
         <div class="lc-2">${esc(dots(`${L('due')} ${fmtDate(P.exp)}`, `${L('left')} ${fmtNum(P.left)}`))}</div>${lines(P, false)}
         ${rp ? `<div class="lc-2">${esc(rp.reply === 'Accepted' ? L('accepted') : `${L('queried')}: ${rp.note || ''}`)}${rp.answer ? `<br><b>${esc(L('answer'))}:</b> ${esc(rp.answer)}` : ''}</div>` : ''}
-        ${can ? `<div class="row2"><button class="btn-main" data-acc="${esc(P.no)}">${esc(L('accept'))}</button><button data-qry="${esc(P.no)}">${esc(L('query'))}</button></div>` : ''}</section>`;
+        ${can ? `<div class="lc-1"><button class="btn-main" data-acc="${esc(P.no)}">${esc(L('accept'))}</button>${menu('q:' + P.no, [{ label: L('query'), attr: `data-qry="${esc(P.no)}"` }])}</div>` : ''}</section>`;
     }).join('') : none()),
   old: (D) => (D.old.length ? D.old.map((P) => `<section class="card"><div class="lc-1"><b>${esc(L('po'))} ${esc(P.no)}</b><span class="muted">${esc(fmtDate(P.date))}</span></div>${lines(P, true)}</section>`).join('') : none()),
   diff: (D, act, staff) => (D.diffs.length ? D.diffs.map((x) => listCard({
@@ -47,15 +48,16 @@ const S = {
         ${act ? `<div class="row2"><button class="btn-main" data-lok>${esc(L('lok'))}</button><button data-lnot>${esc(L('lnot'))}</button></div>` : ''}</section>`
       + (G.schedule.length ? `<section class="card"><span class="label">${esc(L('sched'))}</span><table class="tbl ag-led"><tbody>${G.schedule.map((s) => `<tr><td>${esc(L('bill'))} ${esc(s.no)}<br><small class="muted">${esc(fmtDate(s.date))}</small></td>
           <td class="n">${fmtMoney(s.left)}</td><td class="n"${s.late ? ' style="color:var(--red)"' : ''}>${esc(L('nextpay'))} ${esc(fmtDate(s.due))}</td></tr>`).join('')}</tbody></table></section>` : '')
-      + `<section class="card"><div class="lc-1"><label>${esc(L('from'))} <input type="date" data-lf value="${esc(D._lf || '')}"></label><label>${esc(L('to'))} <input type="date" data-lt value="${esc(D._lt || '')}"></label>
+      + `<section class="card"><div class="lc-1">${filter(L('filter'), `<div class="row2"><label class="label">${esc(L('from'))}<input type="date" data-lf value="${esc(D._lf || '')}"></label>
+          <label class="label">${esc(L('to'))}<input type="date" data-lt value="${esc(D._lt || '')}"></label></div>`).replace('<details', `<details${D._lf || D._lt ? ' open' : ''}`)}
           <span style="flex:1"></span><button data-pdf>${esc(L('pdf'))}</button></div>${ledTable(D)}</section>`;
   },
   ups: (D, act) => (act ? `<section class="card"><label class="label">${esc(L('kind'))}</label><select data-uk>${[['Tracking slip', 'slip'], ['Invoice', 'inv'], ['Debit note', 'dn'], ['Other', 'other']]
       .map(([v, k]) => `<option value="${v}">${esc(L(k))}</option>`).join('')}</select>
-      <div class="chips"><button class="chip on" data-uf="PO">${esc(L('forpo'))}</button><button class="chip" data-uf="Sample">${esc(L('sample'))}</button></div>
+      <span class="label">${esc(L('forpo'))} / ${esc(L('sample'))}</span><div class="chips"><button class="chip on" data-uf="PO">${esc(L('forpo'))}</button><button class="chip" data-uf="Sample">${esc(L('sample'))}</button></div>
       <select data-up><option value="">${esc(L('po'))}</option>${D.pending.concat(D.old.slice(0, 30)).map((P) => `<option>${esc(P.no)}</option>`).join('')}</select>
-      <div data-slip class="row2"><input data-uc placeholder="${esc(L('courier'))}"><input data-ud inputmode="numeric" placeholder="${esc(L('docket'))}"></div>
-      <input type="file" data-ufile accept=".pdf,.xls,.xlsx,image/*"><button class="btn-main big" data-upl>${esc(L('upload'))}</button></section>` : '')
+      <div data-slip class="row2"><label class="label">${esc(L('courier'))}<input data-uc></label><label class="label">${esc(L('docket'))}<input data-ud inputmode="numeric"></label></div>
+      <label class="label">${esc(L('file'))}<input type="file" data-ufile accept=".pdf,.xls,.xlsx,image/*"></label><button class="btn-main big" data-upl>${esc(L('upload'))}</button></section>` : '')
     + (D.uploads.length ? D.uploads.map((u) => listCard({ title: `<span class="lc-t"><b>${esc(u.kind)}</b> · ${esc(u.po ? `${L('po')} ${u.po}` : u.for)}</span>`,
       status: statusChip(u.status === 'Checked' ? L('st_chk') : L('st_recv'), u.status === 'Checked' ? 'green' : ''),
       main: act && u.status !== 'Checked' ? `<button data-rep="${esc(u.id)}">${esc(L('replace'))}</button>` : '',
@@ -88,7 +90,7 @@ function ledTable(D) {
       <td class="n">${r.dr ? fmtMoney(r.dr) : '–'}</td><td class="n">${fmtMoney(r.bal)}</td></tr>`).join('') : `<tr><td colspan="5" class="muted">${esc(L('none'))}</td></tr>`}</tbody></table>`;
 }
 /** the body of one vendor tab; act = the vendor's buttons are shown (TEST), staff = Ruh staff extras (note for vendor) */
-export const vendorBody = (D, tab, act, staff) => `<div class="card" style="padding:10px 16px"><b>${esc(D.me.name)}</b>${howTo(esc(L('h_prev')))}</div>${(S[tab] || S.pend)(D, act, staff)}`;
+export const vendorBody = (D, tab, act, staff, top = '') => `${head({ title: esc(D.me.name), note: esc((vTabs().find((x) => x.key === tab) || {}).name || ''), extra: top })}${howTo(esc(L('h_prev')))}${(S[tab] || S.pend)(D, act, staff)}`;
 
 /** a small sheet with fields + Send */
 export function sheet(title, fields, btn) {

@@ -37,6 +37,8 @@ const W = {
 };
 export const L = pick(W);
 const LANGS = ['English', 'Hindi', 'Bengali'];
+/** screen version: the server refuses saves from a screen older than masterlinks.config min_cv, and index.js updates an old screen on open */
+export const ML_CV = 3;
 const APP_LEVELS = ['None', 'Super Admin', 'Owner', 'General Manager', 'Department Head', 'Staff', 'Viewer'];
 const P = { who: 'role', q: '', arch: false, edit: null, d: null };
 
@@ -128,7 +130,7 @@ function readForm(root, isNew) {
   // send an app only when it has a level now or had one before ("None" after a level = remove that app); None → None is left out
   const apps = {}; f.querySelectorAll('[data-app]').forEach((s) => { if (s.value !== 'None' || s.dataset.was !== 'None') apps[s.dataset.app] = s.value; });
   return { u: v('u').trim(), name: v('name'), level: v('level'), dept: v('dept'), more: set('more'), heads: set('heads'), ticks: set('ticks'),
-    lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew, cv: 2 };   // cv = screen version: the server refuses access removals from an old screen (C1 05:05)
+    lang: v('lang'), email: v('email'), note: v('note'), apps, new: !!isNew, cv: ML_CV };   // cv = screen version: the server refuses access removals from an old screen (C1 05:05)
 }
 
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */

@@ -26,7 +26,7 @@ const W = {
     h2: 'During the test, also upload the real file in the Google Accounts app.', coll: 'Collection', months: 'Monthly', o90: 'Over 90 days', oldest: 'Oldest bill',
     lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills', photo: 'Bill photo', photoOn: 'Photo added', print: 'Print', bills2: 'Bills to pay', ready: 'Ready to pay',
     paidOn: 'Paid', markPay: 'Mark paid', ref: 'Ref. no.', vdocs: 'Vendor invoices', supplier: 'Supplier', slip: 'Slip', karSlip: 'Karigar pay',
-    salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
+    salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', poCheck: 'Waiting for PO check', setRates: 'Set rates', karigars: 'karigars', allDesigns: 'All designs', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
   hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड',
     done: 'अपलोड हुआ', late: 'देर', wait: 'बाकी', read: 'बिज़नेस एनालिसिस ने पढ़ा', rows: 'लाइन', where: 'कहाँ मिलेगी', show: 'दिखाएँ', which: 'यह कौन सी रिपोर्ट है?',
     save: 'सेव', saveAll: 'सब सेव', notSure: 'पता नहीं', date: 'तारीख', type: 'प्रकार', amount: 'रकम ₹', paidBy: 'किसने दिया', paidTo: 'किसको', bill: 'बिल नं.',
@@ -37,7 +37,7 @@ const W = {
     h2: 'टेस्ट के दौरान असली फ़ाइल Google अकाउंट्स ऐप में भी डालें।', coll: 'वसूली', months: 'महीनेवार', o90: '90 दिन से ऊपर', oldest: 'सबसे पुराना बिल',
     lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल', photo: 'बिल फोटो', photoOn: 'फोटो लगी', print: 'प्रिंट', bills2: 'देने वाले बिल', ready: 'देने को तैयार',
     paidOn: 'दिया', markPay: 'दिया लिखें', ref: 'रेफ़ नं.', vdocs: 'वेंडर बिल', supplier: 'सप्लायर', slip: 'पर्ची', karSlip: 'कारीगर भुगतान',
-    salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
+    salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', poCheck: 'PO जाँच बाकी', setRates: 'रेट डालें', karigars: 'कारीगर', allDesigns: 'सभी डिज़ाइन', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
   bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড',
     done: 'আপলোড হয়েছে', late: 'দেরি', wait: 'বাকি', read: 'বিজনেস অ্যানালিসিস পড়েছে', rows: 'লাইন', where: 'কোথায় পাবেন', show: 'দেখান', which: 'এটা কোন রিপোর্ট?',
     save: 'সেভ', saveAll: 'সব সেভ', notSure: 'জানি না', date: 'তারিখ', type: 'ধরন', amount: 'টাকা ₹', paidBy: 'কে দিল', paidTo: 'কাকে', bill: 'বিল নং',
@@ -48,7 +48,7 @@ const W = {
     h2: 'টেস্টের সময় আসল ফাইল Google অ্যাকাউন্টস অ্যাপেও দিন।', coll: 'আদায়', months: 'মাসওয়ারি', o90: '৯০ দিনের বেশি', oldest: 'সবচেয়ে পুরনো বিল',
     lastPay: 'শেষ পেমেন্ট', noPay: 'পেমেন্ট নেই', parties: 'পার্টি', sales: 'বিক্রি', ret: 'ফেরত', got: 'পাওয়া', paidOut: 'দেওয়া', asOn: 'তারিখ', vouchers: 'বিল', photo: 'বিলের ছবি', photoOn: 'ছবি দেওয়া', print: 'প্রিন্ট', bills2: 'দেওয়ার বিল', ready: 'দেওয়ার জন্য তৈরি',
     paidOn: 'দেওয়া', markPay: 'দেওয়া লিখুন', ref: 'রেফ নং', vdocs: 'ভেন্ডর বিল', supplier: 'সাপ্লায়ার', slip: 'স্লিপ', karSlip: 'কারিগর পেমেন্ট',
-    salSlip: 'বেতন স্লিপ', expSlip: 'খরচ', sign: 'সই', diff: 'পার্থক্য', view: 'দেখুন', replace: 'পুরনো ফাইল বদলাবেন?', sending: 'আপলোড হচ্ছে', failed: 'আপলোড হয়নি', open: 'খুলুন', noRates: 'এখনও কোনো রেট নেই', addRates: 'রেট দিন', err: 'সেভ হয়নি, আবার করুন।', needPhoto: 'বিলের ছবি দিন', dDays: 'দিন', dExtra: 'অতিরিক্ত ₹', dDed: 'কাটা ₹', dAdv: 'অ্যাডভান্স ₹' },
+    salSlip: 'বেতন স্লিপ', expSlip: 'খরচ', sign: 'সই', diff: 'পার্থক্য', view: 'দেখুন', replace: 'পুরনো ফাইল বদলাবেন?', sending: 'আপলোড হচ্ছে', failed: 'আপলোড হয়নি', open: 'খুলুন', noRates: 'এখনও কোনো রেট নেই', addRates: 'রেট দিন', poCheck: 'PO যাচাই বাকি', setRates: 'রেট দিন', karigars: 'কারিগর', allDesigns: 'সব ডিজাইন', err: 'সেভ হয়নি, আবার করুন।', needPhoto: 'বিলের ছবি দিন', dDays: 'দিন', dExtra: 'অতিরিক্ত ₹', dDed: 'কাটা ₹', dAdv: 'অ্যাডভান্স ₹' },
 };
 const L = pick(W);
 const M = (v) => fmtMoney(v);
@@ -166,7 +166,8 @@ export function openAccounts(root, goHome, me) {
   const realBills = (v) => (!v || !viewReal() ? v : { bills: v.bills.filter((b) => !b.test).map((b) => (b.paid_test ? { ...b, paid: null, paid_by: null, paid_test: false } : b)),
     docs: v.docs.filter((x) => !x.test) });
   const karRpc = () => (viewReal() ? rpc('ruh_acc_karigar_v', { p_real: true }) : rpc('ruh_acc_karigar'));
-  const state = (r) => { const d = D(); const last = r.test_last || r.last; const at = last && String(last.at).slice(0, 10);
+  const state = (r) => { if (r.st) return viewReal() ? r.st : (r.st_all || r.st);   // server works it out (Google rule, per report frequency) — H5
+    const d = D(); const last = r.test_last || r.last; const at = last && String(last.at).slice(0, 10);
     const thisMonth = at && at >= d.today.slice(0, 8) + '01';
     return thisMonth ? 'done' : (d.today > d.due && (r.freq || 'Monthly') === 'Monthly') ? 'late' : 'wait'; };
   // look helpers (screen only)
@@ -226,9 +227,13 @@ export function openAccounts(root, goHome, me) {
     const m = realMore(S.more); if (!m) return head(esc(L('more'))) + SK;
     const sub = S.msub || 'rates';
     const tabsHtml = subTabs([['rates', 'rates'], ['salary', 'salary']], sub, 'data-msub');
-    if (sub === 'rates') return `${head(esc(L('more')))}${tabsHtml}<section class="card acc-form"><div class="acc-sec">${esc(L('addRates'))}</div>
+    const miss = m.missing || [];   // stages with received work and no rate yet: one box each (H5)
+    const setRates = miss.length ? `<section class="card acc-form"><div class="acc-sec">${esc(L('setRates'))}</div>${miss.map((x, i) => `<div class="acc-row"><div><b>${esc(fmtName(x.stage))}</b>
+      <small>${fmtNum(x.pcs)} ${esc(L('pcs'))} · ${fmtNum(x.karigars)} ${esc(L('karigars'))}</small></div><input data-rq="${i}" type="number" inputmode="decimal" min="0" placeholder="₹" style="max-width:110px" aria-label="${esc(L('rate'))}">
+      <button class="acc-sm" data-rqs="${i}">${esc(L('save'))}</button></div>`).join('')}</section>` : '';
+    if (sub === 'rates') return `${head(esc(L('more')))}${tabsHtml}${setRates}<section class="card acc-form"><div class="acc-sec">${esc(L('addRates'))}</div>
       <label>${esc(L('stage'))}<select id="rs">${m.stages.map((x) => `<option value="${esc(x)}">${esc(fmtName(x))}</option>`).join('')}</select></label>
-      <div class="frow"><label>${esc(L('design'))}<input id="rd" inputmode="numeric" maxlength="10"></label><label>${esc(L('rate'))}<input id="rr" type="number" inputmode="decimal" min="0"></label></div>
+      <div class="frow"><label>${esc(L('design'))}<select id="rd"><option value="">${esc(L('allDesigns'))}</option>${(m.designs || []).map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label><label>${esc(L('rate'))}<input id="rr" type="number" inputmode="decimal" min="0"></label></div>
       <button class="btn-main big" data-rsave>${esc(L('save'))}</button></section>
       ${m.rates.map((r) => listCard({ title: `<b>${esc(fmtName(r.stage))}</b>`, status: (r.test ? statusChip(L('test'), 'amber') : '') + amt(r.rate), sub: esc(r.design || 'All') })).join('') || EMPTY()}`;
     const month = S.month || D().period;
@@ -270,12 +275,12 @@ export function openAccounts(root, goHome, me) {
           x.pcs != null ? `${fmtNum(x.pcs)} ${L('pcs')}` : '', x.bills > 1 ? `${fmtNum(x.bills)} ${L('vouchers')}` : '')) })).join('') || EMPTY()}`; };
   // Vendor bills "Ready to pay" (PO app) → Mark paid (TEST line); vendor invoices / debit notes from the Vendor App (read only)
   const billsHtml = () => { const v = realBills(S.bills); if (!v) return SK; const d = D();
-    const open = v.bills.filter((b) => !b.paid);
+    const open = v.bills.filter((b) => !b.paid && !b.waiting);   // bills PO has not passed yet are shown, not counted (H5)
     return `${stats([{ label: L('ready'), q: M(open.reduce((a, b) => a + (+b.amount || 0), 0)) }, { label: L('bills2'), q: fmtNum(open.length) }])}
       ${v.bills.map((b) => listCard({ title: `<b>${esc(fmtName(b.v))}</b>`,
-        status: (b.test || b.paid_test ? statusChip(L('test'), 'amber') : '') + (b.paid ? statusChip(`${L('paidOn')} ${fmtDate(b.paid)}`, 'green') : '') + amt(b.amount),
-        main: b.paid ? '' : `<button class="acc-sm" data-vb="${esc(b.id)}">${esc(L('markPay'))}</button>`,
-        sub: esc(dots(b.no, fmtDate(b.date), b.grns, b.diff ? `${L('diff')} ${M(b.diff)}` : '', b.paid_by)),
+        status: (b.test || b.paid_test ? statusChip(L('test'), 'amber') : '') + (b.paid ? statusChip(`${L('paidOn')} ${fmtDate(b.paid)}`, 'green') : b.waiting ? statusChip(L('poCheck'), 'amber') : '') + amt(b.amount),
+        main: b.paid || b.waiting ? '' : `<button class="acc-sm" data-vb="${esc(b.id)}">${esc(L('markPay'))}</button>`,
+        sub: esc(dots(b.no, fmtDate(b.date), (b.pos || []).join(', '), (b.grn_rows || []).map((g) => dots(g.grn, g.qty != null ? fmtNum(g.qty) : '', g.challan)).join(' · ') || b.grns, b.diff ? `${L('diff')} ${M(b.diff)}` : '', b.paid_by)),
         extra: S.vb === b.id ? `<div class="acc-form" style="border-top:1px solid var(--line);padding-top:12px"><div class="acc-lbl">${esc(L('paidBy'))}<div class="chips">${d.lists.paid_by.map((x) => `<button class="chip${S.vby === x ? ' on' : ''}" data-vby="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
           <div class="frow"><label>${esc(L('date'))}<input id="vd" type="date" value="${esc(d.today)}" max="${esc(d.today)}"></label><label>${esc(L('ref'))}<input id="vr" maxlength="40"></label></div>
           <button class="btn-main big" data-vsave>${esc(L('save'))}</button></div>` : '' })).join('') || EMPTY()}
@@ -388,6 +393,8 @@ export function openAccounts(root, goHome, me) {
     const moreSave = async (p, b) => { const r = await sv('ruh_acc_more_save', { p }, b); if (r && r.ok) { toast(r.msg); try { S.more = await rpc('ruh_acc_more'); } catch { } draw(); } else toast((r && r.msg) || 'Error', true); };
     on('[data-msub]', (b) => { S.msub = b.dataset.msub; draw(); });
     on('[data-rsave]', (b) => moreSave({ kind: 'rate', stage: val('rs'), design: val('rd'), rate: val('rr') }, b));
+    on('[data-rqs]', (b) => { const x = ((realMore(S.more) || {}).missing || [])[+b.dataset.rqs]; const v = (root.querySelector(`[data-rq="${b.dataset.rqs}"]`) || {}).value || '';
+      if (x) moreSave({ kind: 'rate', stage: x.stage, design: '', rate: v }, b); });
     on('[data-tadd]', (b) => moreSave({ kind: 'staff', name: val('tn'), salary: val('ts') }, b));
     on('[data-ssave]', (b) => { const id = b.dataset.ssave; const g = (a) => (root.querySelector(`[data-${a}="${id}"]`) || {}).value || '';
       moreSave({ kind: 'salary', month: S.month || D().period, staff: id, name: b.dataset.sn, days: g('sd'), extra: g('se'), ded: g('sx'), adv: g('sa') }, b); });

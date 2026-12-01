@@ -16,7 +16,7 @@ import { esc, LS } from '../../shared/core.js';
 import { putFile, dataUrlBlob, signedUrl, safeName } from '../../shared/storage.js';
 
 const W = {
-  en: { title: 'Photo Upload', todo: 'No photo yet', up: 'Upload', photos: 'Photos', req: 'Requests', fg: 'Finish Goods', prod: 'Production',
+  en: { title: 'Photo Upload', todo: 'No photo yet', todoNav: 'No photo', up: 'Upload', photos: 'Photos', req: 'Requests', fg: 'Finish Goods', prod: 'Production',
     design: 'Design no.', colour: 'Colour', all: 'All colours', stage: 'Stage', camera: 'Camera', gallery: 'Gallery', save: 'Save', next: 'Next',
     back: 'Back', mine: 'Mine', everyone: 'Everyone', download: 'Download', share: 'Share', remove: 'Remove', approve: 'Approve', reject: 'Reject',
     up2: 'Send to Super Admin', waiting: 'Waiting', none: 'Nothing here', pcs: 'pcs', search: 'Search design', same: 'Same photo already on', saveAnyway: 'Save anyway',
@@ -24,7 +24,7 @@ const W = {
     edit: 'Edit', redo: 'Redo', secret: 'Hidden from sales', needD: 'Type the design no.', noD: 'Design not found', upFail: 'Photo did not upload. Try again.', arch: 'Archive', restore: 'Restore', pairs: 'Same photo on two designs', old: 'Now', neu: 'New',
     noEdit: 'Cannot open this photo. Take a new one.', more: 'More', drv: 'Google Drive copy', drvAsk: 'Google script asks to connect', drvOn: 'Connected', approve2: 'Approve', off: 'Turn off', waitingN: 'Waiting', copiedN: 'Copied', failedN: 'Failed', retry: 'Try again', inDrive: 'Drive ✓', notDrive: 'Not in Drive yet', drvNone: 'No Google script has asked yet.', act: 'Activity', set: 'Settings', lists: 'Lists', powers: 'Roles & powers', people: 'People', g: 'Change these in Google during the parallel run.', yes: 'Yes', no: 'No',
     h1: 'One photo per design and colour. A new photo replaces the old one after approval.' },
-  hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
+  hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', todoNav: 'फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
     back: 'वापस', mine: 'मेरी', everyone: 'सबकी', download: 'डाउनलोड', share: 'शेयर', remove: 'हटाएँ', approve: 'मंज़ूर', reject: 'मना',
     up2: 'सुपर एडमिन को भेजें', waiting: 'रुका', none: 'कुछ नहीं', pcs: 'पीस', search: 'डिज़ाइन खोजें', same: 'यही फोटो पहले से', saveAnyway: 'फिर भी सेव',
@@ -32,7 +32,7 @@ const W = {
     edit: 'बदलें', redo: 'फिर से', secret: 'सेल्स से छुपा', needD: 'डिज़ाइन नंबर लिखें', noD: 'डिज़ाइन नहीं मिला', upFail: 'फोटो अपलोड नहीं हुई। फिर से करें।', arch: 'पुरानी', restore: 'वापस लाएँ', pairs: 'दो डिज़ाइन पर एक फोटो', old: 'अभी', neu: 'नई',
     noEdit: 'यह फोटो नहीं खुली। नई फोटो लें।', more: 'और', drv: 'Google Drive कॉपी', drvAsk: 'Google स्क्रिप्ट जुड़ना चाहती है', drvOn: 'जुड़ा है', approve2: 'मंज़ूर', off: 'बंद करें', waitingN: 'बाकी', copiedN: 'कॉपी हुई', failedN: 'नहीं हुई', retry: 'फिर कोशिश', inDrive: 'Drive ✓', notDrive: 'अभी Drive में नहीं', drvNone: 'अभी कोई Google स्क्रिप्ट नहीं जुड़ी।', act: 'काम का हिसाब', set: 'सेटिंग', lists: 'लिस्ट', powers: 'अधिकार', people: 'लोग', g: 'साथ-साथ चलने के समय ये Google में बदलें।', yes: 'हाँ', no: 'नहीं',
     h1: 'हर डिज़ाइन और रंग की एक फोटो। नई फोटो मंज़ूरी के बाद पुरानी की जगह लेती है।' },
-  bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
+  bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', todoNav: 'ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
     back: 'ফিরে যান', mine: 'আমার', everyone: 'সবার', download: 'ডাউনলোড', share: 'শেয়ার', remove: 'সরান', approve: 'মঞ্জুর', reject: 'না',
     up2: 'সুপার অ্যাডমিনকে পাঠান', waiting: 'অপেক্ষা', none: 'কিছু নেই', pcs: 'পিস', search: 'ডিজাইন খুঁজুন', same: 'একই ছবি আগে থেকে', saveAnyway: 'তবুও সেভ',
@@ -157,7 +157,7 @@ export function openPhotos(root, goHome, me) {
       ${all.length ? search('pq', S.q, L('search'), true) : ''}
       <div class="lk-list" data-plist>${list.map((x) => { const c = chipOf(x);
         return row({ pic: img(x), t: esc(x.d), chip: c ? statusChip(L(c[0]), c[1]) : '',
-          s: dots(esc(kindName(x.kind)), esc(x.c || x.stage || ''), esc(x.by || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '', x.status === 'Redo' ? esc(x.note || '') : '',
+          s: dots(esc(kindName(x.kind)), esc(x.c || x.stage || ''), esc(x.by || ''), x.at ? esc(fmtDate(x.at)) : '', x.status === 'Redo' ? esc(x.note || '') : '',
             c && c[0] !== 'secret' && isSecret(x.d) ? esc(L('secret')) : '', c && c[0] !== 'test' && x.test ? esc(L('test')) : '',
             x.drive === true ? esc(L('inDrive')) : x.drive === false ? esc(L('notDrive')) : ''),
           menu: menu('p' + x.id, [{ label: L('download'), attr: `data-dl="${esc(x.id)}"` }, { label: L('share'), attr: `data-share="${esc(x.id)}"` },
@@ -222,7 +222,7 @@ export function openPhotos(root, goHome, me) {
         <div class="lk-tags">${statusChip(`${L('waitingN')} ${fmtNum(dv.waiting || 0)}`, dv.waiting ? 'amber' : '')}${statusChip(`${L('copiedN')} ${fmtNum(dv.copied || 0)}`, 'green')}${dv.failed ? statusChip(`${L('failedN')} ${fmtNum(dv.failed)}`, 'red') : ''}</div>
         ${dv.last_err ? `<div class="lk-warn bad">${esc(dv.last_err)}</div>` : ''}
         ${(dv.keys || []).map((k) => row({ t: esc(k.status === 'Active' ? L('drvOn') : L('drvAsk')), chip: statusChip(k.status, k.status === 'Active' ? 'green' : 'amber'),
-          s: dots(esc(k.script || ''), k.at ? esc(fmtDate(String(k.at).slice(0, 10))) : '', k.seen ? esc(fmtDate(String(k.seen).slice(0, 10))) : ''),
+          s: dots(esc(k.script || ''), k.at ? esc(fmtDate(k.at)) : '', k.seen ? esc(fmtDate(k.seen)) : ''),
           act: k.status === 'Pending' ? `<button class="lk-act" data-dk-ok="${esc(k.id)}">${esc(L('approve2'))}</button>` : k.status === 'Active' ? `<button class="lk-act" data-dk-off="${esc(k.id)}">${esc(L('off'))}</button>` : '' })).join('') || `<div class="muted">${esc(L('drvNone'))}</div>`}
         ${dv.failed ? `<button class="lk-back" data-dk-retry>${esc(L('retry'))}</button>` : ''}</section>`;
       return sub + drvCard + `<div class="muted">${esc(L('g'))}</div>
@@ -233,14 +233,14 @@ export function openPhotos(root, goHome, me) {
         <section class="lk-card"><h3>${esc(L('people'))}</h3><div>${(a.people || []).map((x) => kv(`<b>${esc(x.u)}</b>`, esc(x.l))).join('')}</div></section>`; }
     return sub + `<label class="lk-search">${icon('search', 18)}<input id="actq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.actq || '')}"></label>
       <div class="lk-list">${(S.act || []).map((x) => row({ t: esc(x.what || ''), chip: x.test ? statusChip(L('test'), 'amber') : '',
-        s: dots(esc(x.who || ''), esc(x.detail || ''), x.at ? esc(fmtDate(String(x.at).slice(0, 10))) : '') })).join('') || empty(L('none'))}</div>`; };
+        s: dots(esc(x.who || ''), esc(x.detail || ''), x.at ? esc(fmtDate(x.at)) : '') })).join('') || empty(L('none'))}</div>`; };
   const loadMore = async () => { const m = S.more || (D().me.act ? 'act' : 'arch'); S.more = m;
     try { if (m === 'arch') return loadArch(); if (m === 'set') { const [a, dv] = await Promise.all([rpc('ruh_photo_admin', {}), rpc('ruh_photo_drive', { p: {} }).catch(() => null)]); S.adm = a; S.drv = dv; } else S.act = await rpc('ruh_photo_activity', { p_q: S.actq || '' }); }
     catch (e) { toast(String(e.message || e), true); } if (S.tab === 'more' && !S.w) draw(); };
   const archHtml = () => { const a = S.arch || {};
     return `${search('aq', a.q, L('search'), true)}
       <div class="lk-list">${(a.rows || []).map((x) => row({ pic: img(x), t: esc(x.d), chip: statusChip(x.why || L('arch'), ''),
-        s: dots(esc(kindName(x.kind)), esc(x.c || L('all')), esc(x.by || ''), x.when ? esc(fmtDate(String(x.when).slice(0, 10))) : ''),
+        s: dots(esc(kindName(x.kind)), esc(x.c || L('all')), esc(x.by || ''), x.when ? esc(fmtDate(x.when)) : ''),
         act: /^AI /.test(x.kind) ? '' : `<button class="lk-act" data-restore="${esc(x.id)}">${esc(L('restore'))}</button>` })).join('') || empty(L('none'))}</div>
       ${(a.pairs || []).length ? `<section class="lk-card"><h3>${esc(L('pairs'))}</h3><div class="lk-list">${a.pairs.map((x) => row({ pic: `<img class="lk-pic" src="${esc(x.ua)}" alt=""><span class="lk-to">=</span><img class="lk-pic" src="${esc(x.ub)}" alt="">`, t: `${esc(x.a)} = ${esc(x.b)}` })).join('')}</div></section>` : ''}`; };
   const loadArch = async () => { const q = (S.arch && S.arch.q) || '';
@@ -249,7 +249,7 @@ export function openPhotos(root, goHome, me) {
   const draw = () => {
     const d = D();
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pho' }) +
-      navHtml([{ key: 'todo', name: L('todo'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
+      navHtml([{ key: 'todo', name: L('todoNav'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
         d.me.admin || d.requests.length ? { key: 'req', name: L('req'), ic: 'check', n: d.requests.filter((r) => r.can).length } : null,
         d.me.ai ? { key: 'ai', name: L('ai'), ic: 'camera' } : null, d.me.sa || d.me.act ? { key: 'more', name: L('more'), ic: 'list' } : null].filter(Boolean), S.tab) +
       `<style>${CSS}</style><main class="rh-enter ag lk">${!S.d ? skel : S.w ? (S.w.isEdit ? editHtml() : wizHtml()) : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : S.tab === 'more' ? moreHtml() : todoHtml()}</main>`;

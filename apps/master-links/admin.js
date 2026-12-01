@@ -13,19 +13,19 @@ import { esc } from '../../shared/core.js';
 import { listsView, wireLists, listsBusy } from './lists.js';
 
 const W = {
-  en: { sheet: 'Sheet', lists: 'Lists', depts: 'Departments', kpi: 'KPI & Checklists', arch: 'Archive', add: 'Add', edit: 'Edit', save: 'Save', back: 'Back', undo: 'Undo TEST',
+  en: { designs: 'Designs', howDesigns: 'Archive hides a design. Restore brings it back. Nothing is deleted.', savedReal: 'Saved', sheet: 'Sheet', lists: 'Lists', depts: 'Departments', kpi: 'KPI & Checklists', arch: 'Archive', add: 'Add', edit: 'Edit', save: 'Save', back: 'Back', undo: 'Undo TEST',
     archive: 'Archive', restore: 'Restore', none: 'Nothing here', loading: 'Loading…', test: 'TEST', saved: 'Saved · TEST', name: 'Name', type: 'Type',
     what: 'What it does', url: 'Web link', sheetUrl: 'Sheet link', script: 'Script link', images: 'Image folder', phone: 'Works on phone', yes: 'Yes', no: 'No',
     apps: 'Apps', allApps: 'All apps', allLinks: 'All links', kind: 'Kind', dept: 'Department', staff: 'Staff', when: 'When', item: 'Line', hi: 'Hindi', bn: 'Bengali',
     target: 'Target', points: 'Points', public: 'Make public', on: 'On', off: 'Off', people: 'People', all: 'All', total: 'Total points',
     kpiL: 'KPI', checklist: 'Checklist', sop: 'SOP', sureArch: 'Move to Archive?', howSetup: 'Changes are TEST copies. The Google app stays the real one.' },
-  hi: { sheet: 'शीट', lists: 'लिस्ट', depts: 'विभाग', kpi: 'KPI और चेकलिस्ट', arch: 'आर्काइव', add: 'जोड़ें', edit: 'बदलें', save: 'सेव', back: 'वापस', undo: 'टेस्ट हटाएँ',
+  hi: { designs: 'डिज़ाइन', howDesigns: 'आर्काइव से डिज़ाइन छिपता है। वापस लाएँ से लौटता है। कुछ मिटता नहीं।', savedReal: 'सेव', sheet: 'शीट', lists: 'लिस्ट', depts: 'विभाग', kpi: 'KPI और चेकलिस्ट', arch: 'आर्काइव', add: 'जोड़ें', edit: 'बदलें', save: 'सेव', back: 'वापस', undo: 'टेस्ट हटाएँ',
     archive: 'आर्काइव', restore: 'वापस लाएँ', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', test: 'टेस्ट', saved: 'सेव · टेस्ट', name: 'नाम', type: 'टाइप',
     what: 'क्या करता है', url: 'वेब लिंक', sheetUrl: 'शीट लिंक', script: 'स्क्रिप्ट लिंक', images: 'फोटो फ़ोल्डर', phone: 'फ़ोन पर चलता है', yes: 'हाँ', no: 'नहीं',
     apps: 'ऐप', allApps: 'सभी ऐप', allLinks: 'सभी लिंक', kind: 'किस्म', dept: 'विभाग', staff: 'स्टाफ़', when: 'कब', item: 'लाइन', hi: 'हिंदी', bn: 'बांग्ला',
     target: 'लक्ष्य', points: 'पॉइंट', public: 'सबको दिखाएँ', on: 'चालू', off: 'बंद', people: 'लोग', all: 'सब', total: 'कुल पॉइंट',
     kpiL: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', sureArch: 'आर्काइव करें?', howSetup: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।' },
-  bn: { sheet: 'শিট', lists: 'তালিকা', depts: 'বিভাগ', kpi: 'KPI ও চেকলিস্ট', arch: 'আর্কাইভ', add: 'যোগ', edit: 'বদলান', save: 'সেভ', back: 'ফিরে যান', undo: 'টেস্ট সরান',
+  bn: { designs: 'ডিজাইন', howDesigns: 'আর্কাইভে ডিজাইন লুকায়। ফিরিয়ে আনুন দিলে ফেরে। কিছু মোছে না।', savedReal: 'সেভ', sheet: 'শিট', lists: 'তালিকা', depts: 'বিভাগ', kpi: 'KPI ও চেকলিস্ট', arch: 'আর্কাইভ', add: 'যোগ', edit: 'বদলান', save: 'সেভ', back: 'ফিরে যান', undo: 'টেস্ট সরান',
     archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', test: 'টেস্ট', saved: 'সেভ · টেস্ট', name: 'নাম', type: 'টাইপ',
     what: 'কী করে', url: 'ওয়েব লিংক', sheetUrl: 'শিট লিংক', script: 'স্ক্রিপ্ট লিংক', images: 'ছবির ফোল্ডার', phone: 'ফোনে চলে', yes: 'হ্যাঁ', no: 'না',
     apps: 'অ্যাপ', allApps: 'সব অ্যাপ', allLinks: 'সব লিংক', kind: 'ধরন', dept: 'বিভাগ', staff: 'স্টাফ', when: 'কখন', item: 'লাইন', hi: 'হিন্দি', bn: 'বাংলা',
@@ -35,7 +35,7 @@ const W = {
 const L = pick(W);
 const TYPES = ['App', 'Doc', 'Folder', 'Link', 'Background'];
 const KINDS = ['kpi', 'checklist', 'sop'];
-const S = { sub: 'lists', d: null, form: null, dept: '' };
+const S = { sub: 'lists', d: null, form: null, dept: '', dz: null, dq: '', darch: false, la: null };
 
 /** the rows of one kind with their TEST copies laid over (and new TEST rows added); "Real only" = the real rows */
 export function rowsOf(d, kind) {
@@ -78,7 +78,7 @@ function kpiList(d) {
     <button class="chip${pub ? ' on' : ''}" data-apub="${pub ? 0 : 1}">${L('public')}: ${pub ? L('on') : L('off')}</button><button class="btn-main" data-aadd="role">+ ${L('add')}</button></div>
     ${pts ? `<p class="muted">${L('total')}: <b>${fmtNum(pts)}</b></p>` : ''}
     ${KINDS.map((k) => { const g = l.filter((r) => r.kind === k); return g.length ? `<section class="card"><h3 class="keepcase">${esc(kindName(k))}</h3><div class="list">${g.map((r) => listCard({
-      title: ic(r.kind === 'kpi' ? 'chart' : r.kind === 'checklist' ? 'check' : 'file') + `<span class="lc-t">${esc((lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item || '')}</span>`, status: testChip(r) + (r.points ? statusChip(`${fmtNum(r.points)} ${L('points')}`) : ''),
+      title: ic(r.kind === 'kpi' ? 'chart' : r.kind === 'checklist' ? 'check' : 'file') + `<span class="lc-t">${esc((lang() === 'hi' && r.hi) || (lang() === 'bn' && r.bn) || r.item || '')}</span>`, status: testChip(r) + (r.points ? statusChip(`${fmtNum(r.points)} ${lang() === 'en' ? 'points' : L('points')}`) : ''),
       menu: rowMenu('role', r), sub: esc(dots(r.dept || '', r.staff ? fmtName(r.staff) : '', r.when || '', r.target ? `${L('target')} ${r.target}` : '')) })).join('')}</div></section>` : ''; }).join('')
     || empty(L('none'))}`;
 }
@@ -89,7 +89,8 @@ function archList(d) {
   const out = grp(L('apps'), 'link', rowsOf(d, 'link').filter((r) => r.archived), (r) => fmtName(r.name || ''))
     + grp(L('depts'), 'dept', rowsOf(d, 'dept').filter((r) => r.archived), (r) => r.name || '')
     + grp(L('kpi'), 'role', rowsOf(d, 'role').filter((r) => r.archived), (r) => r.item || '')
-    + grp(L('people'), 'person', d.people || [], (r) => fmtName(r.n || r.u));
+    + grp(L('people'), 'person', d.people || [], (r) => fmtName(r.n || r.u))
+    + grp(L('lists'), 'list', (S.la || []).filter((r) => viewReal() || !r.t).map((r) => ({ ...r, id: r.kind + '|' + r.v })), (r) => `${fmtName(r.v)} · ${r.kind}`);
   return out || empty(L('none'));
 }
 function form(d) {
@@ -117,11 +118,24 @@ function readForm(root) {
   return data;
 }
 
+// Designs (one design list): search, Archive / Restore — real when Master Links is LIVE, TEST otherwise; never deleted
+function designList() {
+  const z = S.dz, shown = (r) => (!viewReal() && r.t ? r.t.archived : r.archived);
+  const rows = z ? z.rows.filter((r) => shown(r) === S.darch) : [];
+  return `<div class="ml-bar"><input id="dq" type="search" placeholder="${L('search')}" value="${esc(S.dq)}">${seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
+    ${!z ? skel() : `<p class="muted">${fmtNum(rows.length)}${z.rows.length >= 200 ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-dlist>${rows.map((r) => listCard({
+      title: `${ic('box')}<b>${esc(r.no)}</b>${r.name ? ` <span class="muted">${esc(r.name)}</span>` : ''}`, status: r.t && !viewReal() ? statusChip(L('test'), 'amber') : '',
+      main: `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
+      sub: esc(dots(r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '')) })).join('') || empty(L('none'))}</div>`}`;
+}
+const loadDesigns = (redraw) => rpc('ruh_ml_designs', { p_q: S.dq, p_arch: S.darch }).then((z) => { S.dz = z; redraw(); }).catch(() => {});
+
 export const adminBusy = () => !!S.form || (S.sub === 'lists' && listsBusy());
 export function adminView() {
-  const subs = [['lists', L('lists')], ['sheet', L('sheet')], ['depts', L('depts')], ['kpi', L('kpi')], ['arch', L('arch')]];
+  const subs = [['lists', L('lists')], ['designs', L('designs')], ['sheet', L('sheet')], ['depts', L('depts')], ['kpi', L('kpi')], ['arch', L('arch')]];
   const chips = seg('asub', subs, S.sub);
   if (S.sub === 'lists') return chips + listsView();
+  if (S.sub === 'designs') return chips + howTo(esc(L('howDesigns'))) + designList();
   if (!S.d) return chips + skel();
   if (S.form) return form(S.d);
   return `${chips}${howTo(esc(L('howSetup')))}${{ sheet: sheetList, depts: deptList, kpi: kpiList, arch: archList }[S.sub](S.d)}`;
@@ -130,12 +144,26 @@ export async function loadAdmin() { S.d = await rpc('ruh_ml_admin'); return S.d;
 export function wireAdmin(root, redraw) {
   root.querySelectorAll('[data-asub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.asub; redraw(); });
   if (S.sub === 'lists') return wireLists(root, redraw);
+  if (S.sub === 'designs') {
+    if (!S.dz) return loadDesigns(redraw);
+    const q = root.querySelector('#dq'); let tm;
+    if (q) q.oninput = () => { S.dq = q.value; clearTimeout(tm); tm = setTimeout(() => loadDesigns(redraw), 350); };
+    root.querySelectorAll('[data-darch]').forEach((b) => b.onclick = () => { S.darch = b.dataset.darch === '1'; S.dz = null; redraw(); });
+    root.querySelectorAll('[data-dset]').forEach((b) => b.onclick = async () => {
+      const on = b.dataset.a === '1'; if (on && !(await sure(L('sureArch')))) return;
+      try { const r = await save('ruh_ml_design_set', { p_id: b.dataset.dset, p_archive: on }, b);
+        if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+        toast(r.real ? L('savedReal') : L('saved')); loadDesigns(redraw);
+      } catch (e) { toast(String(e.message || e), true); } });
+    return;
+  }
   if (!S.d) { loadAdmin().then(redraw).catch(() => {}); return; }
+  if (S.sub === 'arch' && !S.la) { rpc('ruh_ml_lists_archived').then((l) => { S.la = l; redraw(); }).catch(() => { S.la = []; }); }
   const send = async (fn, args, btn) => {
     try {
       const r = await save(fn, args, btn);
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-      toast(L('saved')); S.form = null; await loadAdmin(); redraw();   // Setup saves stay TEST (links, departments, KPI)
+      toast(r.real ? L('savedReal') : L('saved')); S.form = null; S.la = null; await loadAdmin(); redraw();   // links, departments, KPI stay TEST
     } catch (e) { toast(String(e.message || e), true); }
   };
   const kindOf = { sheet: 'link', depts: 'dept', kpi: 'role' };
@@ -150,6 +178,7 @@ export function wireAdmin(root, redraw) {
     const on = b.dataset.aarch === '1';
     if (on && !(await sure(L('sureArch')))) return;
     if (b.dataset.kind === 'person') return send('ruh_ml_person_act', { p_u: b.dataset.key, p_act: 'restore' }, b);
+    if (b.dataset.kind === 'list') { const [k, ...v] = b.dataset.key.split('|'); return send('ruh_ml_list_restore', { p_kind: k, p_value: v.join('|') }, b); }
     send('ruh_ml_edit_save', { p: { kind: b.dataset.kind, key: b.dataset.key, archived: on } }, b);
   });
   root.querySelectorAll('[data-aundo]').forEach((b) => b.onclick = () => send('ruh_ml_edit_save', { p: { kind: b.dataset.kind, key: b.dataset.aundo, undo: 'true' } }, b));

@@ -6,7 +6,7 @@ import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick, lang, setLang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
-import { navHtml } from '../../shared/dash.js';
+import { useLook, head, empty, skel, nav } from '../../shared/list_look.js';
 import { setTitle } from '../../shared/title.js';
 import { liveData } from '../../shared/live.js';
 import { toast } from '../../shared/ui.js';
@@ -28,12 +28,13 @@ const TABS = () => (real() ? [{ key: 'vendors', name: A('vendors'), ic: 'users' 
 const realOnly = (D) => ({ ...D, pending: D.pending.map((P) => ({ ...P, reply: null })), old: D.old.map((P) => ({ ...P, reply: null })),
   diffs: D.diffs.map((x) => ({ ...x, note: null, open: true })), notices: [], samples: [], uploads: [], details: {}, waiting: [],
   ledgerCheck: { quarter: D.ledgerCheck.quarter } });
-const none = () => `<div class="card muted">${esc(A('none'))}</div>`;
+const none = (btn = '') => empty(A('none'), btn);
 const T = () => statusChip('TEST', 'amber');   // every row on these tabs is a TEST entry during the parallel run
 const answer = (r, okMsg) => { if (r && r.ok) { toast(okMsg || r.msg || '✓'); return true; } toast((r && r.msg) || '?', true); return false; };
 
 export function openVendor(root, goHome, me) {
-  const S = { d: null, tab: 'vendors', q: '', prev: null, ptab: 'pend', live: true };
+  const S = { d: null, tab: 'vendors', q: '', prev: null, ptab: 'pend', live: true, more: false, arc: null };
+  useLook();
   const sa = () => !!(S.d && S.d.me.sa), rank = () => (S.d ? S.d.me.rank : 0);
   const busy = () => !!document.querySelector('.rh-sheet') || !!document.body.dataset.saving;
   let feed = null;
@@ -46,37 +47,41 @@ export function openVendor(root, goHome, me) {
   }
   const vendorsHtml = () => {
     const k = S.q.trim().toLowerCase(), list = (S.d.vendors || []).filter((v) => !k || v.n.toLowerCase().includes(k));
-    return `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">`
+    return head({ title: esc(A('vendors')), note: fmtNum((S.d.vendors || []).length) }) + `<input type="search" data-q placeholder="${esc(A('search'))}" value="${esc(S.q)}">`
       + (list.length ? list.map((v) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(v.n))}</b></span>`,
-        status: (v.test ? statusChip(A('test'), 'amber') : '') +  (!v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''))
-          + (!real() && v.toCheck ? statusChip(`⇪ ${v.toCheck}`, 'amber') : '') + (!real() && v.changes ? statusChip(`✎ ${v.changes}`, 'amber') : ''),
+        status: v.test ? statusChip(A('test'), 'amber') : !v.in_app ? statusChip(A('notIn')) : statusChip(v.active ? A('on') : A('off'), v.active ? 'green' : ''),
         main: sa() ? `<button class="btn-main" data-pv="${esc(v.k)}">${esc(A('preview'))}</button>` : '',
         menu: sa() ? menu('v:' + v.k, [real() ? null : { label: A('settings'), attr: `data-set="${esc(v.k)}"` }, { label: A('login'), attr: `data-lgn="${esc(v.k)}"` }]) : '',
-        sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending && Object.keys(v.pending).length ? `${esc(A('pending'))} ${esc(typeof v.pending === 'object' ? fmtQtys(v.pending, ' + ') : fmtNum(v.pending))}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '', sa() && S.lg && S.lg[v.k] ? `<span data-key="${S.lg[v.k].active ? 'on' : 'off'}">🔑 ${esc(S.lg[v.k].active ? A('lOn') : A('lOff'))}</span>` : '') })).join('') : none());
+        sub: dots(`${fmtNum(v.open)} ${esc(A('open'))}`, v.pending && Object.keys(v.pending).length ? `${esc(A('pending'))} ${esc(typeof v.pending === 'object' ? fmtQtys(v.pending, ' + ') : fmtNum(v.pending))}` : '', v.in_app && !v.mobile ? esc(A('noMobile')) : '', !real() && v.toCheck ? `⇪ ${fmtNum(v.toCheck)}` : '', !real() && v.changes ? `✎ ${fmtNum(v.changes)}` : '', sa() && S.lg && S.lg[v.k] ? `<span data-key="${S.lg[v.k].active ? 'on' : 'off'}">🔑 ${esc(S.lg[v.k].active ? A('lOn') : A('lOff'))}</span>` : '') })).join('') : none());
   };
   const B = {
     vendors: vendorsHtml,
-    uploads: () => (S.d.uploads.length ? S.d.uploads.map((u) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(u.v || ''))}</b> · ${esc(dots(u.kind, u.po ? 'PO ' + u.po : u.for))}</span>`,
+    uploads: () => head({ title: esc(A('uploads')), note: fmtNum(S.d.uploads.length) }) + (S.d.uploads.length ? S.d.uploads.map((u) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(u.v || ''))}</b> · ${esc(dots(u.kind, u.po ? 'PO ' + u.po : u.for))}</span>`,
       status: T() + (u.status === 'Checked' ? statusChip(`✓ ${u.by || ''}`, 'green') : ''),
       main: u.status !== 'Checked' && rank() >= 2 ? `<button class="btn-main" data-chk="${esc(u.id)}">${esc(A('checked'))}</button>` : '',
       menu: menu('u:' + u.id, [{ label: A('viewFile'), attr: `data-file="${esc(u.id)}"` }]),
       sub: dots(esc(fmtDate(u.at)), esc(u.name || ''), esc(dots(u.courier, u.docket)), u.parcel ? `${esc(A('parcel'))} ${esc(u.parcel)}` : '') })).join('') : none()),
-    queries: () => `<h3>${esc(A('changes'))}</h3>` + (S.d.changes.length ? S.d.changes.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.field)}</span>`, status: T(),
+    queries: () => head({ title: esc(A('queries')) }) + `<div class="sl-sec"><span>${esc(A('changes'))}</span></div>` + (S.d.changes.length ? S.d.changes.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.field)}</span>`, status: T(),
         main: sa() ? `<button class="btn-main" data-dec="${esc(c.id)}" data-yes="1">${esc(A('approve'))}</button>` : '',
         menu: sa() ? menu('c:' + c.id, [{ label: A('reject'), attr: `data-dec="${esc(c.id)}" data-yes="0"`, bad: true }]) : '',
         sub: `${esc(c.old || '—')} → <b>${esc(c.val || '')}</b>` })).join('') : none())
-      + `<h3>${esc(A('replies'))}</h3>` + (S.d.replies.length ? S.d.replies.map((r) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(r.v || ''))}</b> · PO ${esc(r.po)}</span>`,
+      + `<div class="sl-sec"><span>${esc(A('replies'))}</span></div>` + (S.d.replies.length ? S.d.replies.map((r) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(r.v || ''))}</b> · PO ${esc(r.po)}</span>`,
         status: T() + statusChip(r.reply === 'Query' ? (r.status === 'Open' ? L('query') : L('sorted')) : L('accepted'), r.reply === 'Query' && r.status === 'Open' ? 'amber' : 'green'),
         main: r.reply === 'Query' && r.status === 'Open' && rank() >= 3 ? `<button class="btn-main" data-ans="${esc(r.id)}">${esc(A('answer'))}</button>` : '',
         sub: dots(esc(fmtDate(r.at)), esc(r.note || '')), extra: r.answer ? `<div class="lc-2">Ruh: ${esc(r.answer)}</div>` : '' })).join('') : none()),
-    samples: () => (rank() >= 2 ? `<button class="btn-main" data-sam="">${esc(A('news'))}</button>` : '') + (S.d.samples.length ? S.d.samples.map((s) => listCard({
+    samples: () => head({ title: esc(A('samples')), note: fmtNum(S.d.samples.length), main: rank() >= 2 ? `<button class="btn-main sl-main" data-sam="">${esc(A('news'))}</button>` : '' })
+      + (S.d.samples.length ? S.d.samples.map((s) => listCard({
       title: `<span class="lc-t"><b>${esc(fmtName(s.v || ''))}</b> · ${esc(dots(s.d, s.what))}</span>`, status: T() + statusChip(s.status, { Approved: 'green', Rejected: 'red' }[s.status] || ''),
-      main: rank() >= 2 ? `<button data-sam="${esc(s.id)}">✎</button>` : '', sub: dots(esc(fmtDate(s.sent)), esc(fmtDate(s.recd)), esc(s.docket || '')) })).join('') : none()),
-    notices: () => (sa() ? `<button class="btn-main" data-ntc="">${esc(A('newn'))}</button>` : '') + (S.d.notices.length ? S.d.notices.map((n) => listCard({
+      menu: rank() >= 2 ? menu('s:' + s.id, [{ label: A('edit'), attr: `data-sam="${esc(s.id)}"` }, sa() ? { label: A('arch'), attr: `data-arc="${esc(s.id)}"`, bad: true } : null]) : '',
+      sub: dots(esc(fmtDate(s.sent)), esc(fmtDate(s.recd)), esc(s.docket || '')) })).join('') : none())
+      + (sa() && S.arc && S.arc.samples.length ? `<details class="sl-flt"><summary>${esc(A('archived'))} · ${fmtNum(S.arc.samples.length)}</summary><div class="sl-list">${S.arc.samples.map((s) => listCard({
+        title: `<span class="lc-t"><b>${esc(fmtName(s.v || ''))}</b> · ${esc(dots(s.d, s.what))}</span>`, status: T(), main: `<button data-unarc="${esc(s.id)}">${esc(A('restore'))}</button>`,
+        sub: dots(esc(fmtDate(s.at)), esc(s.by || '')) })).join('')}</div></details>` : ''),
+    notices: () => head({ title: esc(A('notices')), note: fmtNum(S.d.notices.length), main: sa() ? `<button class="btn-main sl-main" data-ntc="">${esc(A('newn'))}</button>` : '' }) + (S.d.notices.length ? S.d.notices.map((n) => listCard({
       title: `<span class="lc-t"><b>${esc(n.title)}</b></span>`, status: T() + statusChip(n.active ? A('on') : A('off'), n.active ? 'green' : ''),
-      main: sa() ? `<button data-ntc="${esc(n.id)}">✎</button>` : '', sub: dots(esc(n.for), n.from ? esc(fmtDate(n.from)) : '', n.to ? esc(fmtDate(n.to)) : ''),
+      menu: sa() ? menu('n:' + n.id, [{ label: A('edit'), attr: `data-ntc="${esc(n.id)}"` }]) : '', sub: dots(esc(n.for), n.from ? esc(fmtDate(n.from)) : '', n.to ? esc(fmtDate(n.to)) : ''),
       extra: `<div class="lc-2">${esc(n.text)}</div>` })).join('') : none()),
-    checks: () => (S.health && S.health.length ? `<section class="card"><span class="label">${esc(A('look'))}</span>${S.health.map((h) => `<div class="lc-1">${statusChip(A(h.kind), 'amber')}<span>${esc(fmtName(h.v || ''))}</span></div>`).join('')}</section>` : '')
+    checks: () => head({ title: esc(A('checks')) }) + (S.health && S.health.length ? `<section class="card"><span class="label">${esc(A('look'))}</span>${S.health.map((h) => `<div class="lc-1">${statusChip(A(h.kind), 'amber')}<span>${esc(fmtName(h.v || ''))}</span></div>`).join('')}</section>` : '')
       + (real() ? '' : S.d.checks.length ? S.d.checks.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(fmtName(c.v || ''))}</b> · ${esc(c.q)}</span>`,
       status: T() + statusChip(c.reply === 'OK' ? L('lok') : L('lnot'), c.reply === 'OK' ? 'green' : 'red'), sub: dots(esc(fmtDate(c.at)), esc(c.note || '')) })).join('') : none()),
   };
@@ -89,16 +94,18 @@ export function openVendor(root, goHome, me) {
     if (real() && !TABS().some((x) => x.key === S.tab)) S.tab = 'vendors';
     const PV = P && real() ? (S.pr && S.pr.src === P ? S.pr.v : (S.pr = { src: P, v: realOnly(P) }).v) : P;   // one copy, so the ledger dates stay
     root.innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P || real() ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P || real() ? 0 : wq + wu })
-      + navHtml(P ? vTabs() : TABS(), P ? S.ptab : S.tab)
-      + `<main class="rh-enter" style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">`
+      + nav(P ? vTabs() : TABS(), P ? S.ptab : S.tab, P ? L('moreT') : A('moreT'), S.more)
+      + `<main class="rh-enter sl">`
       + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
           .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${real() ? vendorBody(PV, S.ptab, false, false) : vendorBody(P, S.ptab, sa(), rank() >= 2)}`
-        : !S.d ? '<div class="card muted">…</div>' : `${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}${B[S.tab]()}`) + '</main>';
+        : !S.d ? head({ title: esc(A('vendors')) }) + skel(4) : `${B[S.tab]()}${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}`) + '</main>';
     setTitle('Vendor App', P ? `${P.me.name} - ${S.ptab}` : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }; });
     on('#vnh', () => { if (feed) feed.stop(); goHome(); });
-    on('[data-tab]', (b) => { if (S.prev) S.ptab = b.dataset.tab; else S.tab = b.dataset.tab; draw(); window.scrollTo(0, 0);
+    on('[data-slmore]', () => { S.more = !S.more; draw(); });
+    on('[data-tab]', (b) => { S.more = false; if (S.prev) S.ptab = b.dataset.tab; else S.tab = b.dataset.tab; draw(); window.scrollTo(0, 0);
+      if (!S.prev && S.tab === 'samples' && sa()) loadArc();
       if (!S.prev && S.tab === 'checks') rpc('ruh_vendor_health').then((h) => { S.health = h; if (S.tab === 'checks' && !S.prev && !busy()) draw(); }).catch(() => {}); });
     on('[data-back]', () => { S.prev = null; if (S.lang0 && lang() !== S.lang0) setLang(S.lang0); S.lang0 = null; draw(); });
     // the vendor's screens also in Gujarati (vendors' 4th language); staff screens go back to the staff language on Back
@@ -113,6 +120,9 @@ export function openVendor(root, goHome, me) {
     on('[data-ans]', (b) => { const s = sheet(A('answer'), '<textarea data-t></textarea>', A('save'));
       s.querySelector('[data-ok]').onclick = async (e) => { if (await staff({ do: 'answer', id: b.dataset.ans, answer: s.querySelector('[data-t]').value }, e.currentTarget)) s.remove(); }; });
     on('[data-sam]', (b) => sampleSheet(b.dataset.sam));
+    // archive / restore one TEST sample (Super Admin): the row is kept, only hidden; nothing is deleted
+    on('[data-arc]', (b) => staffDo('ruh_vendor_archive', { tab: 'sample', id: b.dataset.arc }, b, A('archived')));
+    on('[data-unarc]', (b) => staffDo('ruh_vendor_archive', { tab: 'sample', id: b.dataset.unarc, undo: true }, b, '✓'));
     on('[data-ntc]', (b) => noticeSheet(b.dataset.ntc));
     const q = root.querySelector('[data-q]');
     if (q) q.oninput = () => { S.q = q.value; draw(); const n = root.querySelector('[data-q]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
@@ -123,6 +133,8 @@ export function openVendor(root, goHome, me) {
       say: (m) => toast(m, true),
     }, draw);
   }
+  const loadArc = () => rpc('ruh_vendor_archived').then((a) => { S.arc = a; if (S.tab === 'samples' && !S.prev && !busy()) draw(); }).catch(() => {});
+  const staffDo = (fn, p, btn, msg) => save(fn, { p }, btn).then((r) => { if (answer(r, msg)) { loadArc(); reload(); } }).catch(() => toast('?', true));
   async function openFile(id) {
     try { const f = await rpc('ruh_vendor_file', { p_id: id }); if (!f || !f.data) return toast(A('none'), true);
       const a = document.createElement('a'); a.href = f.data; a.download = f.name || 'file'; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); } catch { toast('?', true); }
@@ -190,13 +202,14 @@ export function openVendor(root, goHome, me) {
 /** The vendor's own app (vendor sign-in — built, OFF until Ankit switches it on). Same screens as "Preview as vendor"; the
  *  server takes the vendor from the sign-in (vendor.my_key), never from this page, and every save is still TEST. */
 export function openVendorSelf(root, onOut) {
-  const V = { d: null, tab: 'pend', live: true };
+  const V = { d: null, tab: 'pend', live: true, more: false }; useLook();
   const load = () => rpc('ruh_vendor_me').then((d) => { V.d = d; V.live = true; draw(); }).catch(() => { V.live = false; draw(); });
   function draw() {
-    root.innerHTML = topBar({ title: L('app'), me: V.d ? V.d.me.name : '', homeId: 'vout', live: V.live }) + navHtml(vTabs(), V.tab)
-      + `<main class="rh-enter" style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:var(--gap)">${V.d ? vendorBody(V.d, V.tab, true, false) : '<div class="card muted">…</div>'}</main>`;
+    root.innerHTML = topBar({ title: L('app'), me: V.d ? V.d.me.name : '', homeId: 'vout', live: V.live }) + nav(vTabs(), V.tab, L('moreT'), V.more)
+      + `<main class="rh-enter sl">${V.d ? vendorBody(V.d, V.tab, true, false) : skel(3)}</main>`;
     setTitle('Vendor App', V.tab); wireMenus(root, draw);
-    root.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { V.tab = b.dataset.tab; draw(); window.scrollTo(0, 0); }; });
+    root.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { V.tab = b.dataset.tab; V.more = false; draw(); window.scrollTo(0, 0); }; });
+    const mo = root.querySelector('[data-slmore]'); if (mo) mo.onclick = () => { V.more = !V.more; draw(); };
     const out = root.querySelector('#vout'); if (out) out.onclick = () => onOut && onOut();
     if (V.d) wireVendor(root, V.d, { act: (p, btn) => save('ruh_vendor_act', { p }, btn).then((r) => { const ok = answer(r, L('saved')); if (ok) load(); return ok; }).catch(() => { toast('?', true); return false; }),
       note: () => {}, say: (m) => toast(m, true) }, draw);
