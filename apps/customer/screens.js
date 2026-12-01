@@ -8,7 +8,7 @@
 // Super Admin: Logins (live now, recent), sign-ups (TEST only while closed), New TEST shop. Send PIN: Manager and up (TEST shops only while closed).
 import { rpc } from '../../shared/auth.js';
 import { save, plain } from '../../shared/save.js';
-import { pick } from '../../shared/words.js';
+import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu, stats } from '../../shared/clean.js';
 import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
@@ -56,29 +56,33 @@ const W2 = {
   en: { cancel: 'Cancel', Cancelled: 'Cancelled', chPin: 'Change PIN', oldPin: 'Current PIN', newPin: 'New PIN (4 numbers)', growth: 'This year vs last', avgM: 'Each month (average)',
     buy: 'Bought', unpaid: 'Unpaid', counter: 'Counter sales', upload: 'Upload counter sales', upHelp: 'Excel or CSV with SKU (or design), pcs and date', returned: 'Most returned',
     asks: 'Requests', ask: 'Ask Super Admin', 'Status back': 'Step back', 'Switch off': 'Switch off', Other: 'Other', why: 'Why?', Pending: 'Waiting', Withdrawn: 'Withdrawn', withdraw: 'Withdraw',
-    photoSoon: 'Photo coming', kept: 'Kept', sold: 'Sold', withYou: 'With you', toShop: 'Go to shop', size: 'Size', unpaidOld: 'oldest', perMonth: 'a month', noRows: 'No rows found', note: 'Note' },
+    photoSoon: 'Photo coming', kept: 'Kept', sold: 'Sold', withYou: 'With you', toShop: 'Go to shop', size: 'Size', unpaidOld: 'oldest', perMonth: 'a month', noRows: 'No rows found', note: 'Note', 'Parcel no. coming': 'Parcel no. coming', ord: 'Order', toApprove: 'To approve', toPack: 'To pack', toDispatch: 'To dispatch', closed: 'Closed', sortNew: 'Newest', sortOld: 'Oldest', sortBig: 'Most pcs', sortAz: 'A–Z', sortLow: 'Price low', sortHigh: 'Price high', sortDno: 'Design no.', sortLogin: 'Last sign-in', designs: 'designs', inCart: 'in cart', soldOut: 'Sold out', onlyLeft: 'Only {n} left', noteUs: 'Note for us (optional)', sent: 'Order sent', confirmSoon: 'We will confirm it soon.', history: 'History', orderPdf: 'Order PDF', bookedBy: 'Booked by', withAccess: 'With access', noMob: 'No mobile', swOffd: 'Switched off', lastIn: 'Last sign-in', never: 'Never signed in', inCartN: 'pcs in cart', locked: 'Locked', copyMsg: 'Copy message', wa: 'Send on WhatsApp', copied: 'Copied', late: 'Late', expected: 'Expected', asOn: 'As on', dueOn: 'Due', statement: 'Bills, returns and payments', Bill: 'Bill', Return: 'Return', Payment: 'Payment', TDS: 'TDS', settings: 'Settings', checks: 'Checks', showPrices: 'Show prices', minOrder: 'Smallest order (₹)', fewAt: 'Few left at', autoDisp: 'Dispatch by itself from Parcels', shopNote: 'Shop note', colourNames: 'Colour names (GN = Green, one a line)', allClear: 'All checks passed', wait2: 'Orders waiting for approval more than 2 days', stuck5: 'Approved orders not dispatched after 5 days', nomob: 'Customers without a mobile', req7: 'Requests waiting more than 7 days', oldledger: 'Debtors list in Business Analysis is old' },
   hi: { cancel: 'रद्द करें', Cancelled: 'रद्द', chPin: 'PIN बदलें', oldPin: 'अभी का PIN', newPin: 'नया PIN (4 अंक)', growth: 'इस साल बनाम पिछला', avgM: 'हर महीने (औसत)',
     buy: 'ख़रीदा', unpaid: 'बाकी', counter: 'काउंटर बिक्री', upload: 'काउंटर बिक्री डालें', upHelp: 'Excel या CSV: SKU (या डिज़ाइन), पीस, तारीख', returned: 'सबसे ज़्यादा लौटे',
     asks: 'माँग', ask: 'सुपर एडमिन से माँगें', 'Status back': 'एक कदम पीछे', 'Switch off': 'बंद करें', Other: 'और कुछ', why: 'क्यों?', Pending: 'बाकी', Withdrawn: 'वापस लिया', withdraw: 'वापस लें',
-    photoSoon: 'फ़ोटो जल्द', kept: 'रखे', sold: 'बिके', withYou: 'आपके पास', toShop: 'दुकान पर जाएँ', size: 'साइज़', unpaidOld: 'सबसे पुराना', perMonth: 'हर महीने', noRows: 'कोई लाइन नहीं', note: 'सूचना' },
+    photoSoon: 'फ़ोटो जल्द', kept: 'रखे', sold: 'बिके', withYou: 'आपके पास', toShop: 'दुकान पर जाएँ', size: 'साइज़', unpaidOld: 'सबसे पुराना', perMonth: 'हर महीने', noRows: 'कोई लाइन नहीं', note: 'सूचना', 'Parcel no. coming': 'पार्सल नंबर आ रहा है', ord: 'ऑर्डर', toApprove: 'मंज़ूरी बाकी', toPack: 'पैक बाकी', toDispatch: 'भेजना बाकी', closed: 'बंद', sortNew: 'नए', sortOld: 'पुराने', sortBig: 'ज़्यादा पीस', sortAz: 'A–Z', sortLow: 'कम दाम', sortHigh: 'ज़्यादा दाम', sortDno: 'डिज़ाइन नं.', sortLogin: 'आख़िरी साइन इन', designs: 'डिज़ाइन', inCart: 'कार्ट में', soldOut: 'ख़त्म', onlyLeft: 'सिर्फ़ {n} बचे', noteUs: 'हमारे लिए नोट (ज़रूरी नहीं)', sent: 'ऑर्डर भेजा', confirmSoon: 'हम जल्द पक्का करेंगे।', history: 'इतिहास', orderPdf: 'ऑर्डर PDF', bookedBy: 'बुक किया', withAccess: 'चालू', noMob: 'मोबाइल नहीं', swOffd: 'बंद', lastIn: 'आख़िरी साइन इन', never: 'कभी साइन इन नहीं', inCartN: 'पीस कार्ट में', locked: 'लॉक', copyMsg: 'मैसेज कॉपी', wa: 'WhatsApp पर भेजें', copied: 'कॉपी हुआ', late: 'देर', expected: 'पहुँचेगा', asOn: 'तारीख़', dueOn: 'देय', statement: 'बिल, रिटर्न और भुगतान', Bill: 'बिल', Return: 'रिटर्न', Payment: 'भुगतान', TDS: 'TDS', settings: 'सेटिंग', checks: 'जाँच', showPrices: 'दाम दिखाएँ', minOrder: 'सबसे छोटा ऑर्डर (₹)', fewAt: 'कुछ ही बचे जब', autoDisp: 'पार्सल से अपने आप भेजा', shopNote: 'दुकान की सूचना', colourNames: 'रंग के नाम (GN = Green, एक लाइन में एक)', allClear: 'सब ठीक', wait2: '2 दिन से ज़्यादा मंज़ूरी बाकी', stuck5: '5 दिन से मंज़ूर पर भेजा नहीं', nomob: 'बिना मोबाइल ग्राहक', req7: '7 दिन से बाकी माँग', oldledger: 'बिज़नेस एनालिसिस में बकाया सूची पुरानी' },
   bn: { cancel: 'বাতিল করুন', Cancelled: 'বাতিল', chPin: 'PIN বদলান', oldPin: 'এখনকার PIN', newPin: 'নতুন PIN (৪ সংখ্যা)', growth: 'এই বছর বনাম গত বছর', avgM: 'প্রতি মাসে (গড়)',
     buy: 'কেনা', unpaid: 'বাকি', counter: 'কাউন্টার বিক্রি', upload: 'কাউন্টার বিক্রি দিন', upHelp: 'Excel বা CSV: SKU (বা ডিজাইন), পিস, তারিখ', returned: 'সবচেয়ে বেশি ফেরত',
     asks: 'অনুরোধ', ask: 'সুপার অ্যাডমিনকে বলুন', 'Status back': 'এক ধাপ পিছনে', 'Switch off': 'বন্ধ করুন', Other: 'অন্য কিছু', why: 'কেন?', Pending: 'অপেক্ষায়', Withdrawn: 'ফেরত নেওয়া', withdraw: 'ফেরত নিন',
-    photoSoon: 'ছবি আসছে', kept: 'রাখা', sold: 'বিক্রি', withYou: 'আপনার কাছে', toShop: 'দোকানে যান', size: 'সাইজ', unpaidOld: 'সবচেয়ে পুরনো', perMonth: 'প্রতি মাসে', noRows: 'কোনো লাইন নেই', note: 'নোটিশ' },
+    photoSoon: 'ছবি আসছে', kept: 'রাখা', sold: 'বিক্রি', withYou: 'আপনার কাছে', toShop: 'দোকানে যান', size: 'সাইজ', unpaidOld: 'সবচেয়ে পুরনো', perMonth: 'প্রতি মাসে', noRows: 'কোনো লাইন নেই', note: 'নোটিশ', 'Parcel no. coming': 'পার্সেল নম্বর আসছে', ord: 'অর্ডার', toApprove: 'মঞ্জুরি বাকি', toPack: 'প্যাক বাকি', toDispatch: 'পাঠানো বাকি', closed: 'বন্ধ', sortNew: 'নতুন', sortOld: 'পুরনো', sortBig: 'বেশি পিস', sortAz: 'A–Z', sortLow: 'কম দাম', sortHigh: 'বেশি দাম', sortDno: 'ডিজাইন নং', sortLogin: 'শেষ সাইন ইন', designs: 'ডিজাইন', inCart: 'কার্টে', soldOut: 'শেষ', onlyLeft: 'মাত্র {n} বাকি', noteUs: 'আমাদের জন্য নোট (দরকার নেই)', sent: 'অর্ডার পাঠানো হয়েছে', confirmSoon: 'আমরা শীঘ্রই নিশ্চিত করব।', history: 'ইতিহাস', orderPdf: 'অর্ডার PDF', bookedBy: 'বুক করেছেন', withAccess: 'চালু', noMob: 'মোবাইল নেই', swOffd: 'বন্ধ', lastIn: 'শেষ সাইন ইন', never: 'কখনও সাইন ইন হয়নি', inCartN: 'পিস কার্টে', locked: 'লক', copyMsg: 'মেসেজ কপি', wa: 'WhatsApp-এ পাঠান', copied: 'কপি হয়েছে', late: 'দেরি', expected: 'পৌঁছবে', asOn: 'তারিখ', dueOn: 'দেয়', statement: 'বিল, রিটার্ন ও পেমেন্ট', Bill: 'বিল', Return: 'রিটার্ন', Payment: 'পেমেন্ট', TDS: 'TDS', settings: 'সেটিং', checks: 'চেক', showPrices: 'দাম দেখান', minOrder: 'সবচেয়ে ছোট অর্ডার (₹)', fewAt: 'অল্প বাকি যখন', autoDisp: 'পার্সেল থেকে নিজে পাঠানো', shopNote: 'দোকানের নোটিশ', colourNames: 'রঙের নাম (GN = Green, এক লাইনে একটা)', allClear: 'সব ঠিক', wait2: '২ দিনের বেশি মঞ্জুরি বাকি', stuck5: '৫ দিন মঞ্জুর, পাঠানো হয়নি', nomob: 'মোবাইল ছাড়া গ্রাহক', req7: '৭ দিনের বেশি অনুরোধ বাকি', oldledger: 'বিজনেস অ্যানালিসিসে বকেয়া তালিকা পুরনো' },
 };
 Object.keys(W2).forEach((k) => Object.assign(W[k], W2[k]));
 W.en.custN = 'Customers';
 const L = pick(W);
 // look (Ruh Look Spec): photo on top, chips under it, one chip row per colour, stepper in the cart, skeletons while loading
-const CSS = `.cu-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+const CSS = `.cu-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .cu-d{background:var(--card,#fff);border-radius:var(--r,14px);box-shadow:var(--shadow);overflow:hidden;display:grid;align-content:start}
-.cu-ph{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;display:block;background:var(--gold-soft);cursor:zoom-in}
-.cu-ph.none{aspect-ratio:auto;height:64px;display:grid;place-items:center;color:var(--mute);font-size:13px;cursor:default;background:var(--ivory)}
+.cu-ph{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:var(--ivory);cursor:zoom-in}
+.cu-ph.none{display:grid;place-items:center;align-content:center;gap:6px;color:var(--mute);font-size:12px;cursor:default;background:var(--ivory)}.cu-ph.none img{width:44px;height:auto;opacity:.35}
+.cu-c .chips,.cu-in .chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}.cu-c .chip{min-height:36px;padding:4px 10px;font-size:13px}.cu-in{min-width:0}
+input.cu-q,#oq,#cq{text-align:left!important;direction:ltr;padding-left:38px!important;background:var(--card,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238C837B' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m17 17-4.5-4.5'/%3E%3C/svg%3E") no-repeat 12px center!important}
+.cu-as{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--gold-soft);border-radius:10px;font-size:14px}.cu-as button{min-height:32px;padding:2px 12px;font-size:13px}
+.cu-cartbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);font-weight:600}.cu-cartbtn svg{width:20px;height:20px}
 .cu-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cu-top b{flex:1 1 auto;min-width:0}.cu-top .btn-main{margin-left:auto}
 .cu-q{text-align:left}
 .cu-in{padding:12px 14px 14px;display:grid;gap:8px}.cu-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cu-t b{font-size:16px}
 .cu-s{font-size:13px;color:var(--mute)}.cu-c{display:grid;gap:6px}.cu-c>span{font-size:12px;color:var(--mute)}.cu-c .chips{gap:6px}
-.cu-c .chip{min-height:40px;font-variant-numeric:tabular-nums}
+.cu-c .chip{font-variant-numeric:tabular-nums}
 .cu-l{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .cu-l img,.cu-l .thumb{width:48px;height:60px;border-radius:10px;object-fit:cover;background:var(--gold-soft)}
 .cu-step{display:inline-flex;align-items:center;gap:4px}.cu-step button{min-width:40px;min-height:40px;padding:0;font-size:18px}
@@ -88,12 +92,19 @@ const CSS = `.cu-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fi
 .cu-sk{height:96px;border-radius:var(--r,14px);background:linear-gradient(90deg,var(--ivory) 25%,var(--gold-soft) 50%,var(--ivory) 75%);background-size:200% 100%;animation:cu-sk 1.2s linear infinite}
 @keyframes cu-sk{to{background-position:-200% 0}}
 .cu-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
-.cu-row:last-child{border-bottom:0}.cu-row span:last-child{text-align:right}`;
+.cu-row:last-child{border-bottom:0}.cu-row span:last-child{text-align:right}
+.cu-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cu-bar input{flex:1 1 160px;min-width:0}.cu-sel{min-height:44px;max-width:160px}
+.cu-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.cu-chips .chip{white-space:nowrap;flex:none}.cu-chips small{opacity:.7;margin-left:4px}
+.cu-tag{position:absolute;top:8px;left:8px;background:var(--maroon);color:#fff;border-radius:999px;font-size:12px;padding:2px 8px}.cu-tag.out{background:var(--ink)}.cu-d{position:relative}
+.cu-hist{white-space:pre-line;font-size:12px;color:var(--mute)}.cu-pin{font-size:34px;font-weight:600;text-align:center}
+.cu-ta{width:100%;min-height:90px}`;
 const skel = (n = 3) => `<div style="display:grid;gap:10px">${'<div class="cu-sk"></div>'.repeat(n)}</div>`;
 const M = (v) => fmtMoney(v);
 // a saved time (UTC) → its day in India (IST, Asia/Kolkata): 00:26 IST on 1 Dec is 1 Dec, not 30 Nov
 const istDay = (ts) => { const t = Date.parse(ts); return isNaN(t) ? String(ts || '').slice(0, 10) : new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10); };
 const photoUrl = (id) => (id ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w400` : '');
+const picOf = (x) => (x && (x.img || photoUrl(x.photo))) || '';
+const NOPIC = (t) => `<div class="cu-ph none"><img src="./ruh-logo.png" alt="Ruh"><span>${t}</span></div>`;
 const none = () => `<div class="card muted">${esc(L('none'))}</div>`;
 const RANK = { 'Super Admin': 5, Admin: 4, Manager: 3, Employee: 2 };
 const BIG = /^(3XL|4XL|5XL|46|48|50)$/i;
@@ -122,11 +133,19 @@ export function openCustomer(root, goHome, me, opt = {}) {
 
   const custRow = (c, attr) => listCard({ title: `<button class="lc-t" ${attr}="${esc(c.id)}">${esc(fmtName(c.n))}</button>`,
     status: (c.test ? statusChip(L('test'), 'amber') : '') + (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : statusChip(L('off'), 'red')),
-    sub: esc(dots(fmtName(c.city || ''), c.agent || '')) });
-  const findCust = (k) => (S.clients || []).filter((c) => !k || `${c.n} ${c.city || ''} ${c.agent || ''}`.toLowerCase().includes(k));
+    sub: esc(dots(fmtName(c.city || ''), c.mobile || '', c.agent || '', c.last ? `${L('lastIn')} ${fmtDate(istDay(c.last))}` : c.mobile ? L('never') : '', c.cart ? `${fmtNum(c.cart)} ${L('inCartN')}` : '')) + (c.locked ? ' ' + statusChip(L('locked'), 'red') : '') });
+  const findCust = (k) => (S.clients || []).filter((c) => !k || `${c.n} ${c.city || ''} ${c.agent || ''} ${c.mobile || ''}`.toLowerCase().includes(k));
   const pickHtml = () => `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('pick'))}</h2><input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
     <div data-clist>${findCust(S.cq.trim().toLowerCase()).filter((c) => c.active).slice(0, 60).map((c) => custRow(c, 'data-cust')).join('') || none()}</div>`;
 
+  // Google size label: M/38 (sizes are kept as 38 … 50)
+  const SZN = { 38: 'M', 40: 'L', 42: 'XL', 44: '2XL', 46: '3XL', 48: '4XL', 50: '5XL' };
+  const szL = (s) => (SZN[s] ? `${SZN[s]}/${s}` : s || '');
+  const T = (k, n) => L(k).replace('{n}', n);
+  const sel = (id, val, opts) => `<select id="${id}" class="cu-sel">${opts.map(([v, k]) => `<option value="${v}"${v === val ? ' selected' : ''}>${esc(L(k))}</option>`).join('')}</select>`;
+  const cartQty = (d) => S.cart.filter((l) => l.d === d).reduce((a, l) => a + l.qty, 0);
+  const freeOf = (d, c, s) => { const x = (S.shop || []).find((y) => y.d === d), v = x && (x.stock || []).find((y) => y.c === c && y.s === s);
+    return v ? Math.max(0, (Number(v.q) || 0) - (viewReal() ? 0 : Number(v.t) || 0)) : 0; };
   const colName = (c) => (S.set.colours && S.set.colours[String(c).toUpperCase()]) || c;
   const dash = (v, f) => (v === null || v === undefined || v === '' ? '–' : f(v));
   const designCard = (x) => {
@@ -134,40 +153,49 @@ export function openCustomer(root, goHome, me, opt = {}) {
     // q = real stock; t = pieces held by TEST orders (shown apart in TEST view, never taken off the real number)
     const tv = !viewReal(), fr = (s) => Math.max(0, (Number(s.q) || 0) - (tv ? Number(s.t) || 0 : 0));
     const isFew = sizes.some((s) => fr(s) > 0 && fr(s) <= few), pre = x.state === 'preorder', preOk = pre && S.set.pre_live === true;
-    const ph = x.photo ? `<img class="cu-ph" src="${esc(photoUrl(x.photo))}" alt="" loading="lazy" data-big="${esc(x.photo)}">` : `<div class="cu-ph none">${esc(L('photoSoon'))}</div>`;
-    return `<section class="cu-d" data-dcard="${esc(x.d)}">${ph}<div class="cu-in">
+    const ph = picOf(x) ? `<img class="cu-ph" src="${esc(picOf(x))}" alt="" loading="lazy" decoding="async" data-big="${esc(x.photo || '')}" data-nopic="${esc(L('photoSoon'))}">` : NOPIC(esc(L('photoSoon')));
+    const inC = cartQty(x.d), anyFree = pre || sizes.some((s) => fr(s) > 0);
+    return `<section class="cu-d" data-dcard="${esc(x.d)}">${ph}${inC ? `<span class="cu-tag">${fmtNum(inC)} ${esc(L('inCart'))}</span>` : anyFree ? '' : `<span class="cu-tag out">${esc(L('soldOut'))}</span>`}<div class="cu-in">
       <div class="cu-t"><b>${esc(x.d)}</b>${pre ? statusChip(L('inProd'), 'amber') : isFew ? statusChip(L('few'), 'amber') : ''}</div>
       <div class="cu-s">${esc(dots(fmtName(x.name || ''), x.cat || '', showPrice() ? (x.rate ? M(x.rate) : L('askPrice')) : ''))}</div>
       ${pre ? `<div class="cu-s">${esc(dots(`${L('ready')} ${fmtDate(x.due)}`, preOk ? '' : L('preSoon')))}</div>` : ''}
       ${!pre ? cols.map((c) => `<div class="cu-c"><span>${esc(colName(c))}</span><div class="chips">${sizes.filter((s) => s.c === c).map((s) =>
-        `<button class="chip" data-sz="${esc(x.d)}|${esc(c)}|${esc(s.s)}" ${fr(s) > 0 ? '' : 'disabled'}>${esc(s.s)} · ${fmtNum(s.q)}${tv && s.t ? ` (${fmtNum(s.t)} ${esc(L('test'))})` : ''}</button>`).join('')}</div></div>`).join('')
+        `<button class="chip" data-sz="${esc(x.d)}|${esc(c)}|${esc(s.s)}" ${fr(s) > 0 ? '' : 'disabled'}>${esc(szL(s.s))} · ${fmtNum(s.q)}${tv && s.t ? ` (${fmtNum(s.t)} ${esc(L('test'))})` : ''}</button>`).join('')}</div></div>`).join('')
         : `<div class="chips">${(x.production || []).map((p) => `<button class="chip" data-sz="${esc(x.d)}|${esc(p.colour)}|" ${preOk ? '' : 'disabled'}>${esc(colName(p.colour))} · ${fmtNum(p.pcs)}</button>`).join('')}</div>`}
       </div></section>`;
   };
   const shopHtml = () => {
     const k = S.q.trim().toUpperCase();
-    const list = (S.shop || []).filter((x) => !k || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k)).slice(0, 40);
-    return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}
-      <button class="btn-main" data-tocart>${esc(L('cart'))} · ${fmtNum(S.cart.length)}</button></div>
-      <input id="sq" class="cu-q" type="search" inputmode="numeric" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
+    const all = S.shop || [], cats = {}; all.forEach((x) => { if (x.cat) cats[x.cat] = (cats[x.cat] || 0) + 1; });
+    const by = S.ssort || 'new', num = (d) => parseInt(String(d).replace(/\D/g, ''), 10) || 0;
+    const rows = all.filter((x) => (!S.cat || x.cat === S.cat) && (!k || String(x.d).startsWith(k.replace(/^RUH\s*/, '')) || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k)))
+      .sort((a, b) => by === 'low' ? (a.rate || 0) - (b.rate || 0) : by === 'high' ? (b.rate || 0) - (a.rate || 0) : by === 'dno' ? num(a.d) - num(b.d) : String(b.t || '').localeCompare(String(a.t || '')) || num(b.d) - num(a.d));
+    const list = rows.slice(0, 60);
+    return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}</div>
+      <div class="cu-bar"><input id="sq" class="cu-q" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${sel('ssort', by, [['new', 'sortNew'], ['low', 'sortLow'], ['high', 'sortHigh'], ['dno', 'sortDno']])}</div>
+      <div class="cu-chips"><button class="chip${!S.cat ? ' on' : ''}" data-cat="">${esc(L('all'))}<small>${all.length}</small></button>${Object.keys(cats).sort().map((c) => `<button class="chip${S.cat === c ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}<small>${cats[c]}</small></button>`).join('')}</div>
+      <div class="cu-s" data-scount>${fmtNum(rows.length)} ${esc(L('designs'))}</div>
       <div data-slist class="cu-grid">${list.map(designCard).join('') || none()}</div>${howTo(esc(L('h1')))}`;
   };
   const cartHtml = () => { const tot = cartTotal(), min = Number(S.set.min) || 0;
     return `<button data-tocart="0">← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
     ${S.cart.map((l, i) => { const x = (S.shop || []).find((y) => y.d === l.d) || {};
-      return `<div class="cu-l">${x.photo ? `<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">` : '<span class="thumb"></span>'}
-      <div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), l.s ? `${L('size')} ${l.s}` : L('pre')))}${lineRate(l) && showPrice() ? ' · ' + M(lineRate(l) * l.qty) : ''}</div></div>
-      <div class="cu-step"><button data-cstep="${i}" data-by="-1" aria-label="-">−</button><input type="number" inputmode="numeric" min="0" step="1" data-cq="${i}" value="${l.qty}"><button data-cstep="${i}" data-by="1" aria-label="+">+</button>
+      return `<div class="cu-l">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" loading="lazy" data-nopic="">` : '<span class="thumb"></span>'}
+      <div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), l.s ? `${L('size')} ${szL(l.s)}` : L('pre')))}${l.s && l.qty > freeOf(l.d, l.c, l.s) ? ` <span class="bad">${esc(T('onlyLeft', freeOf(l.d, l.c, l.s)))}</span>` : ''}${lineRate(l) && showPrice() ? ' · ' + M(lineRate(l) * l.qty) : ''}</div></div>
+      <div class="cu-step"><button data-cstep="${i}" data-by="-1" aria-label="-">−</button><input type="number" inputmode="numeric" min="0" step="1" data-cq="${i}" value="${l.qty}"><button data-cstep="${i}" data-by="1" aria-label="+" ${l.s && l.qty >= freeOf(l.d, l.c, l.s) ? 'disabled' : ''}>+</button>
       <button data-cdel="${i}" aria-label="x">✕</button></div></div>`; }).join('') || `<div class="cu-empty"><p class="muted">${esc(L('empty'))}</p><button class="btn-main" data-tocart="0">${esc(L('toShop'))}</button></div>`}
     ${showPrice() ? `<div><b>${esc(L('total'))} ${M(tot)}</b>${min && tot < min ? ` <span class="bad">${esc(L('min'))} ${M(min)}</span>` : ''}</div>` : ''}
-    ${S.cart.length ? `<button class="btn-main big" data-place>${esc(L('place'))}</button>` : ''}</section>`; };
+    ${S.cart.length ? `<label class="cu-s">${esc(L('noteUs'))}<input id="onote" maxlength="300" value="${esc(S.onote || '')}"></label><button class="btn-main big" data-place ${showPrice() && min && tot < min ? 'disabled' : ''}>${esc(L('place'))}</button>` : ''}</section>`; };
 
   const ordersHtml = (only) => {
-    const real = viewReal(), list = (S.orders || []).filter((o) => (!real || !o.test) && (only ? o.shop === only : true) && (only || S.st === 'all' || ['Placed', 'Approved', 'Packed'].includes(o.status)));
-    const staff = !only;
+    const real = viewReal(), staff = !only, q = (S.oq || '').trim().toLowerCase(), by = S.osort || 'new';
+    const list = (S.orders || []).filter((o) => (!real || !o.test) && (only ? o.shop === only : true) && (only || stOk(o, S.st))
+        && (!staff || !q || `${o.no || ''} ${o.shop || ''} ${o.city || ''} ${(o.lines || []).map((l) => l.d).join(' ')}`.toLowerCase().includes(q)))
+      .sort((a, b) => by === 'old' ? String(a.at).localeCompare(String(b.at)) : by === 'big' ? (b.pcs || 0) - (a.pcs || 0) : by === 'az' ? String(a.shop).localeCompare(String(b.shop)) : String(b.at).localeCompare(String(a.at)));
     if (staff && S.st === 'asks') return `${orderChips()}${asksHtml()}`;
     const canCancel = (o) => o.status === 'Placed' && (self || sa || o.mine || (S.as && sa));
-    return `${staff ? orderChips() : ''}
+    return `${staff ? orderChips() + `<div class="cu-bar"><input id="oq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.oq || '')}">${sel('osort', by, [['new', 'sortNew'], ['old', 'sortOld'], ['big', 'sortBig'], ['az', 'sortAz']])}</div>
+        <div class="cu-s">${fmtNum(list.length)} · ${fmtNum(list.reduce((a, o) => a + (Number(o.pcs) || 0), 0))} ${esc(L('pcs'))}</div>${sa ? checksHtml() : ''}` : ''}
       ${list.map((o) => { const next = o.status === 'Placed' && sa ? ['approve', 'Approved'] : o.status === 'Approved' && canBook ? ['pack', 'Packed'] : o.status === 'Packed' && canBook ? ['dispatch', 'Dispatched'] : null;
         const opened = S.open === o.id, edit = staff && o.status === 'Placed' && sa;
         return listCard({ attr: ` data-oid="${esc(o.id)}"`, title: `<button class="lc-t" data-oopen="${esc(o.id)}">${esc(only ? fmtDate(istDay(o.at)) : fmtName(o.shop))}</button>`,
@@ -178,12 +206,21 @@ export function openCustomer(root, goHome, me, opt = {}) {
             canCancel(o) ? { label: L('cancel'), attr: `data-oset="${esc(o.id)}" data-do="cancel"`, bad: true } : null,
             !sa && canBook ? { label: L('ask'), attr: `data-ask="${esc(o.id)}" data-kind="order"` } : null]) : '',
           sub: dots(only ? '' : esc(fmtDate(istDay(o.at))), o.no && !o.test ? esc(o.no) : '', o.hold ? esc(L('hold')) : '', `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
-            showPrice() ? M(o.total) : '', S.as ? '' : esc(o.by || ''), o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : ''),
-          extra: opened ? `<div class="lc-2">${(o.lines || []).map((l) => `<div>${esc(dots(l.d, l.c, l.s))} · ${edit ? `<input type="number" inputmode="numeric" min="0" step="1" data-lq="${esc(l.id)}" value="${l.q}" style="width:64px">` : fmtNum(l.q)} ${esc(L('pcs'))}${showPrice() ? ' · ' + M(l.rate) : ''}</div>`).join('')}</div>` : '' }); }).join('')
+            showPrice() ? M(o.total) : '', S.as || !o.by || o.by === 'customer' ? '' : `${esc(L('bookedBy'))} ${esc(o.by)}`, o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
+            + `<div>${esc(summary(o))}</div>` + (o.reason && o.status === 'Rejected' ? `<div class="bad">${esc(o.reason)}</div>` : ''),
+          extra: opened ? `<div class="lc-2">${(o.lines || []).map((l) => `<div>${esc(dots(l.d, colName(l.c), szL(l.s)))} · ${edit ? `<input type="number" inputmode="numeric" min="0" step="1" data-lq="${esc(l.id)}" value="${l.q}" style="width:64px">` : fmtNum(l.q)} ${esc(L('pcs'))}${showPrice() ? ' · ' + M(l.rate) : ''}</div>`).join('')}${o.history ? `<div class="cu-hist"><b>${esc(L('history'))}</b>\n${esc(o.history)}</div>` : ''}<button data-opdf="${esc(o.id)}">${esc(L('orderPdf'))}</button></div>` : '' }); }).join('')
         || none()}`;
   };
 
-  const orderChips = () => `<div class="rp-row">${['open', 'all', canBook ? 'asks' : ''].filter(Boolean).map((k) => `<button class="chip${S.st === k ? ' on' : ''}" data-st="${k}">${esc(L(k))}${k === 'asks' && S.asks && S.asks.filter((q) => q.act).length ? ` · ${S.asks.filter((q) => q.act).length}` : ''}</button>`).join('')}</div>`;
+  // Google order filters: To approve · To pack · To dispatch · Dispatched · Closed · All (+ Open, Requests)
+  const ST_OF = { open: ['Placed', 'Approved', 'Packed'], Placed: ['Placed'], Approved: ['Approved'], Packed: ['Packed'], Dispatched: ['Dispatched'], closed: ['Rejected', 'Cancelled'] };
+  const stOk = (o, k) => k === 'all' || !ST_OF[k] || ST_OF[k].includes(o.status);
+  const summary = (o) => { const m = {}; (o.lines || []).forEach((l) => { if (Number(l.q) > 0) m[l.d] = (m[l.d] || 0) + Number(l.q); }); return Object.keys(m).map((d) => `${d} × ${m[d]}`).join(' · '); };
+  const orderChips = () => { const all = (S.orders || []).filter((o) => !viewReal() || !o.test), n = (k) => all.filter((o) => stOk(o, k)).length;
+    return `<div class="cu-chips">${[['open', 'open'], ['Placed', 'toApprove'], ['Approved', 'toPack'], ['Packed', 'toDispatch'], ['Dispatched', 'Dispatched'], ['closed', 'closed'], ['all', 'all'], canBook ? ['asks', 'asks'] : null].filter(Boolean)
+      .map(([k, w]) => `<button class="chip${S.st === k ? ' on' : ''}" data-st="${k}">${esc(L(w))}<small>${k === 'asks' ? (S.asks ? S.asks.filter((q) => q.act).length : '') : n(k)}</small></button>`).join('')}</div>`; };
+  const checksHtml = () => { const c = (S.checks || []).filter((x) => Number(x.n) > 0); if (!S.checks) return '';
+    return c.length ? `<section class="card" data-checks><h3>${esc(L('checks'))}</h3>${c.map((x) => `<div class="cu-row"><span>${esc(L(x.k))}${x.list ? `<div class="cu-s">${esc(x.list)}</div>` : ''}</span><span><b>${fmtNum(x.n)}</b></span></div>`).join('')}</section>` : ''; };
   const asksHtml = () => !S.asks ? skel() : S.asks.map((q) => listCard({ title: `<span class="lc-t">${esc(q.info || q.ref)}</span>`,
     status: statusChip(L(q.status) || q.status, q.status === 'Approved' ? 'green' : q.status === 'Rejected' ? 'red' : q.status === 'Pending' ? 'amber' : ''),
     main: q.act ? `<button class="btn-main" data-qd="${esc(q.id)}" data-do="approve">${esc(L('approve'))}</button>` : '',
@@ -193,16 +230,18 @@ export function openCustomer(root, goHome, me, opt = {}) {
   // one customer: the same parts the customer sees (Shop only when viewing as them)
   const lines = (rows, f) => rows && rows.length ? rows.map(f).join('') : `<p class="muted">${esc(L('none'))}</p>`;
   const acctHtml = () => { const a = S.acct; if (!a) return skel();
-    return `${stats([{ label: L('due'), q: M(a.due || 0) }, { label: L('bills'), q: (a.bills || []).length }])}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
+    return `${stats([{ label: L('due'), q: M(a.due || 0) }, { label: L('bills'), q: (a.bills || []).length }])}${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
       <div class="rp-row"><button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
-      <section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill))} · ${M(b.amount)} · <span class="${b.days > 90 ? 'bad' : ''}">${fmtNum(b.days)} ${esc(L('days'))}</span></div>`)}</section>
+      <section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="cu-row"><span>${esc(dots(fmtDate(b.date), b.bill))}<div class="cu-s ${b.late ? 'bad' : ''}">${esc(dots(b.due ? `${L('dueOn')} ${fmtDate(b.due)}` : '', `${fmtNum(b.days)} ${L('days')}`, b.late ? L('late') : ''))}</div></span><span>${M(b.amount)}</span></div>`)}</section>
+      ${(a.entries || []).length ? `<section class="card"><h3>${esc(L('statement'))}</h3>${a.entries.slice(0, 120).map((e) => `<div class="cu-row"><span>${esc(dots(fmtDate(e.date), L(e.type) || e.type, e.no || '', e.pcs ? `${fmtNum(e.pcs)} ${L('pcs')}` : ''))}</span><span class="${e.cr ? 'ok' : ''}">${e.dr ? M(e.dr) : '− ' + M(e.cr)}</span></div>`).join('')}</section>` : ''}
       <section class="card"><h3>${esc(L('allBills'))}</h3>${lines(a.all_bills, (b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill, `${fmtNum(b.pcs)} ${L('pcs')}`))} · ${M(b.amount)}</div>`)}</section>
       <section class="card"><h3>${esc(L('rets'))}</h3>${lines(a.returns, (b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill, `${fmtNum(b.pcs)} ${L('pcs')}`))} · ${M(b.amount)}</div>`)}</section>
       <section class="card"><h3>${esc(L('paid'))}</h3>${lines(a.paid, (p) => `<div class="ag-todo">${esc(fmtDate(p.date))} · ${M(p.amount)}</div>`)}</section>`; };
   const parcelsHtml = () => !S.parcels ? skel() : S.parcels.map((p) => listCard({
-    title: `<span class="lc-t">${esc(dots(p.courier || '', p.no || ''))}</span>`, status: (p.test ? statusChip(L('test'), 'amber') : '') + statusChip(p.status || '', p.done ? 'green' : ''),
+    title: `<span class="lc-t">${esc(p.waiting ? `${L('ord')} ${p.order || ''}` : dots(p.courier || '', p.no || ''))}</span>`,
+    status: (p.test ? statusChip(L('test'), 'amber') : '') + (!p.done && !p.waiting && p.exp && p.exp < istDay(new Date().toISOString()) ? statusChip(L('late'), 'red') : '') + statusChip(L(p.status) || p.status || '', p.done ? 'green' : p.waiting ? 'amber' : ''),
     main: p.track ? `<a class="btn-main" href="${esc(p.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '',
-    sub: esc(dots(fmtDate(p.sent), p.exp ? `${L('ready')} ${fmtDate(p.exp)}` : '', p.boxes ? `${fmtNum(p.boxes)} box` : '')) })).join('') || none();
+    sub: esc(dots(fmtDate(p.sent), !p.waiting && p.order ? `${L('ord')} ${p.order}` : '', p.exp && !p.done ? `${L('expected')} ${fmtDate(p.exp)}` : '', p.boxes ? `${fmtNum(p.boxes)} box` : '')) })).join('') || none();
   const insHtml = () => { const i = S.ins; if (!i) return skel();
     const yr = i.years || [], mo = (i.months || []).slice(0, 12), sz = Object.entries(i.sizes || {}).sort((a, b) => b[1] - a[1]), g = i.growth || {}, av = i.avg || {}, ct = i.counter || {};
     const amt = (o) => o.bv != null ? o.bv : o.amt, pq = (o) => o.bq != null ? o.bq : o.pcs, money = (v) => (showPrice() ? M(v || 0) : '');
@@ -227,11 +266,18 @@ export function openCustomer(root, goHome, me, opt = {}) {
       ${(ct.designs || []).length || up ? `<section class="card"><h3>${esc(L('counter'))}</h3>${ct.from ? `<div class="cu-s">${esc(dots(fmtDate(ct.from), fmtDate(ct.to), `${L('sold')} ${fmtNum(ct.sold)} ${L('pcs')}`))}</div>` : ''}
         ${(ct.designs || []).slice(0, 30).map((x) => row(esc(x.d), esc(dots(`${L('kept')} ${fmtNum(x.kept)}`, `${L('sold')} ${fmtNum(x.sold)}`, `${L('withYou')} ${fmtNum(x.with)}`)))).join('')}
         ${up ? `<label class="btn-main" style="justify-self:start;cursor:pointer">${esc(L('upload'))}<input type="file" data-counter accept=".xlsx,.csv,text/csv" hidden></label><div class="cu-s">${esc(L('upHelp'))}</div>` : ''}</section>` : ''}`; };
+  // Google WhatsApp text for a new PIN (staff send it themselves; nothing is sent by the app)
+  const WA = { en: `Namaste {name}! Your Ruh Customer App is ready. See our designs, place orders, check your account and parcels.\nOpen: {url}\nMobile: {mobile}\nPIN: {pin}`,
+    hi: `नमस्ते {name}! आपका Ruh ग्राहक ऐप तैयार है। हमारे डिज़ाइन देखें, ऑर्डर दें, अपना खाता और पार्सल देखें।\nखोलें: {url}\nमोबाइल: {mobile}\nपिन: {pin}`,
+    bn: `নমস্কার {name}! আপনার Ruh গ্রাহক অ্যাপ তৈরি। আমাদের ডিজাইন দেখুন, অর্ডার দিন, খাতা ও পার্সেল দেখুন।\nখুলুন: {url}\nমোবাইল: {mobile}\nপিন: {pin}` };
+  const waText = (c, x) => (WA[lang()] || WA.en).replace('{name}', fmtName(c.n || '')).replace('{url}', location.origin + location.pathname).replace('{mobile}', x.mobile || '').replace('{pin}', x.pin || '');
   const custHtml = () => {
     const c = byId(S.see), subs = [S.as ? 'shop' : '', 'orders', canAcct ? 'acct' : '', 'parcels', canAcct ? 'ins' : ''].filter(Boolean);
     if (!subs.includes(S.sub)) S.sub = subs[0];
-    const pinCard = S.pinShow && S.pinShow.id === c.id ? `<div class="card"><b>${esc(L('pinIs'))}: ${esc(S.pinShow.pin)}</b> · ${esc(S.pinShow.mobile)} ${S.pinShow.test ? statusChip(L('test'), 'amber') : ''}</div>` : '';
-    const head = self ? '' : S.as ? `<div class="card rp-row" style="background:var(--gold-soft)"><b>${esc(L('viewing'))} ${esc(fmtName(c.n || ''))}</b><button data-exitas>${esc(L('exit'))}</button></div>`
+    const waMsg = S.pinShow ? waText(c, S.pinShow) : '';
+    const pinCard = S.pinShow && S.pinShow.id === c.id ? `<div class="card" data-pincard><b>${esc(L('pinIs'))}</b>${S.pinShow.test ? statusChip(L('test'), 'amber') : ''}<div class="cu-pin">${esc(S.pinShow.pin)}</div><div class="cu-s">${esc(S.pinShow.mobile)}</div>
+      <div class="cu-hist">${esc(waMsg)}</div><div class="rp-row"><button data-copy>${esc(L('copyMsg'))}</button>${S.pinShow.test ? '' : `<a class="btn-main" href="https://wa.me/91${esc(S.pinShow.mobile)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">${esc(L('wa'))}</a>`}</div></div>` : '';
+    const head = self ? '' : S.as ? `<div class="cu-as" data-asbar><span>${esc(L('viewing'))} <b>${esc(fmtName(c.n || ''))}</b></span><button data-exitas>${esc(L('exit'))}</button></div>`
       : `<button data-unsee>← ${esc(L('back'))}</button>${listCard({ title: `<b class="lc-t">${esc(fmtName(c.n || ''))}</b>`,
         status: (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : statusChip(L('off'), 'red')),
         main: canBook && c.active ? `<button class="btn-main" data-cust="${esc(c.id)}">${esc(L('book'))}</button>` : '',
@@ -241,10 +287,15 @@ export function openCustomer(root, goHome, me, opt = {}) {
         sub: esc(dots(fmtName(c.city || ''), c.agent || '')) })}${pinCard}`;
     const body = S.sub === 'shop' ? (S.tab === 'cart' ? cartHtml() : !S.shop ? skel() : shopHtml())
       : S.sub === 'acct' ? acctHtml() : S.sub === 'parcels' ? parcelsHtml() : S.sub === 'ins' ? insHtml() : ordersHtml(c.n);
-    return `${head}${self ? '' : `<div class="rp-row">${subs.map((k) => `<button class="chip${S.sub === k ? ' on' : ''}" data-sub="${k}">${esc(L(k))}</button>`).join('')}</div>`}${body}`;
+    return `${head}${self || S.as ? '' : `<div class="rp-row">${subs.map((k) => `<button class="chip${S.sub === k ? ' on' : ''}" data-sub="${k}">${esc(L(k))}</button>`).join('')}</div>`}${body}`;
   };
-  const custsHtml = () => S.see ? custHtml() : `<input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
-    <div data-clist>${findCust(S.cq.trim().toLowerCase()).slice(0, 60).map((c) => custRow(c, 'data-see')).join('') || none()}</div>`;
+  const CF = { on: (c) => c.active, nomob: (c) => !c.mobile, off: (c) => !c.active && !!c.mobile, '': () => true };
+  const custsHtml = () => { if (S.see) return custHtml();
+    const all = S.clients || [], f = CF[S.cf || ''] || CF[''], by = S.csort || 'az';
+    const rows = findCust(S.cq.trim().toLowerCase()).filter(f).sort((a, b) => by === 'login' ? String(b.last || '').localeCompare(String(a.last || '')) : by === 'new' ? String(b.added || '').localeCompare(String(a.added || '')) : String(a.n).localeCompare(String(b.n)));
+    return `<div class="cu-chips">${[['on', 'withAccess'], ['nomob', 'noMob'], ['off', 'swOffd'], ['', 'all']].map(([k, w]) => `<button class="chip${(S.cf || '') === k ? ' on' : ''}" data-cf="${k}">${esc(L(w))}<small>${all.filter(CF[k]).length}</small></button>`).join('')}</div>
+    <div class="cu-bar"><input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">${sel('csort', by, [['az', 'sortAz'], ['login', 'sortLogin'], ['new', 'sortNew']])}</div>
+    <div data-clist>${rows.slice(0, 100).map((c) => custRow(c, 'data-see')).join('') || none()}</div>`; };
   const balHtml = () => { if (!S.bal) return skel();
     const k = S.cq.trim().toLowerCase(), list = S.bal.filter((b) => !k || `${b.n} ${b.city || ''}`.toLowerCase().includes(k));
     return `${stats([{ label: L('due'), q: M(S.bal.reduce((a, b) => a + (Number(b.due) || 0), 0)) }, { label: L('custN'), q: S.bal.length },
@@ -254,8 +305,16 @@ export function openCustomer(root, goHome, me, opt = {}) {
         status: (b.in_app === false ? statusChip(L('notInApp')) : '') + (b.grade ? statusChip(`${L('grade')} ${b.grade}`) : '') + (b.hold ? statusChip(L('hold'), 'amber') : ''), main: `<b>${M(b.due)}</b>`,
         sub: esc(dots(fmtName(b.city || ''), b.old ? `${L('oldest')} ${fmtNum(b.old)} ${L('days')}` : '', b.paid ? `${L('paid')} ${fmtDate(b.paid)}` : '')) })).join('') || none()}</div>`; };
 
-  const loginsHtml = () => `<div class="rp-row">${['live', 'signups', 'newShop'].map((k) => `<button class="chip${S.sup === k ? ' on' : ''}" data-sup="${k}">${esc(L(k))}</button>`).join('')}</div>
-    ${S.sup === 'newShop' ? `<section class="card" data-newshop><input name="name" placeholder="${esc(L('shopName'))}"><input name="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="${esc(L('mobile'))}">
+  const setHtml = () => { const s = S.set || {}, cn = Object.entries(s.colours || {}).map(([k, v]) => `${k} = ${v}`).join('\n');
+    return `<section class="card" data-setform><label class="rp-row"><input type="checkbox" name="Show Prices" ${s.prices !== false ? 'checked' : ''}> ${esc(L('showPrices'))}</label>
+      <label class="rp-row"><input type="checkbox" name="Auto Dispatch" ${s.auto !== false ? 'checked' : ''}> ${esc(L('autoDisp'))}</label>
+      <label class="cu-s">${esc(L('minOrder'))}<input name="Minimum Order Amount" inputmode="numeric" value="${esc(String(s.min || 0))}"></label>
+      <label class="cu-s">${esc(L('fewAt'))}<input name="Few Left At" inputmode="numeric" value="${esc(String(s.few || 3))}"></label>
+      <label class="cu-s">${esc(L('shopNote'))}<input name="Shop Note" maxlength="200" value="${esc(s.note || '')}"></label>
+      <label class="cu-s">${esc(L('colourNames'))}<textarea class="cu-ta" name="Colour Names">${esc(cn)}</textarea></label>
+      <button class="btn-main big" data-setsave>${esc(L('saveB'))}</button></section>`; };
+  const loginsHtml = () => `<div class="cu-chips">${['live', 'signups', 'newShop', 'settings', 'checks'].map((k) => `<button class="chip${S.sup === k ? ' on' : ''}" data-sup="${k}">${esc(L(k))}</button>`).join('')}</div>
+    ${S.sup === 'settings' ? setHtml() : S.sup === 'checks' ? (!S.checks ? skel() : (S.checks.filter((x) => Number(x.n) > 0).length ? checksHtml() : `<div class="card">${esc(L('allClear'))}</div>`)) : S.sup === 'newShop' ? `<section class="card" data-newshop><input name="name" placeholder="${esc(L('shopName'))}"><input name="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="${esc(L('mobile'))}">
       <input name="city" placeholder="${esc(L('city'))}"><button class="btn-main big" data-mkshop>${esc(L('saveB'))}</button></section>`
     : S.sup === 'signups' ? (!S.sups ? skel() : S.sups.map((g) => listCard({ title: `<span class="lc-t">${esc(fmtName(g.shop))}</span>`,
         status: (g.test ? statusChip(L('test'), 'amber') : '') + statusChip(g.status === 'Waiting' ? L('waiting') : g.status, g.status === 'Approved' ? 'green' : g.status === 'Rejected' ? 'red' : ''),
@@ -268,20 +327,25 @@ export function openCustomer(root, goHome, me, opt = {}) {
         x.secs ? `${fmtNum(Math.round(x.secs / 60))} ${L('mins')}` : ''))}</div>`).join('') || none()}`}`;
 
   const draw = () => {
-    const nav = self ? [['shop', 'plus'], ['orders', 'box'], ['acct', 'rupee'], ['parcels', 'truck'], ['ins', 'chart']].map(([k, ic]) => ({ key: k, name: L(k), ic, n: k === 'shop' ? S.cart.length : 0 }))
+    const custNav = self || S.as;
+    const nav = custNav ? [['shop', 'plus'], ['orders', 'box'], ['acct', 'rupee'], ['parcels', 'truck'], ['ins', 'chart']].map(([k, ic]) => ({ key: k, name: L(k), ic }))
       : [{ key: 'book', name: L('book'), ic: 'plus' }, { key: 'orders', name: L('orders'), ic: 'box', n: (S.orders || []).filter((o) => o.status === 'Placed').length },
       { key: 'custs', name: L('custs'), ic: 'users' }, canAcct ? { key: 'bal', name: L('bal'), ic: 'rupee' } : null, sa ? { key: 'logins', name: L('logins'), ic: 'user' } : null].filter(Boolean);
     const inCust = S.tab === 'custs' || (S.tab === 'cart' && S.as);
     const myName = self ? (S.set.me && S.set.me.n) || '' : me && me.name;
-    root.innerHTML = topBar({ title: self ? fmtName(myName) || 'Ruh' : L('title'), me: myName, homeId: 'cuh' }) + navHtml(nav, self ? S.sub : S.tab === 'cart' ? (S.as ? 'custs' : 'book') : S.tab) +
+    const shopping = (custNav && S.sub === 'shop') || (!custNav && (S.tab === 'book' || S.tab === 'cart') && S.cust);
+    const cartBtn = shopping ? `<button class="cu-cartbtn" data-tocart aria-label="${esc(L('cart'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>${fmtNum(S.cart.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</button>` : '';
+    root.innerHTML = topBar({ title: self ? fmtName(myName) || 'Ruh' : L('title'), me: myName, homeId: 'cuh' }).replace('<span class="rh-right">', `<span class="rh-right">${cartBtn}`) + navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab) +
       `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:960px;margin:0 auto;display:grid;gap:var(--gap)">${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
         : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
     setTitle('Customer App', S.tab);
     wireMenus(root, draw);
+    root.querySelectorAll('img[data-nopic]').forEach((i) => { const bad = () => { if (i.classList.contains('cu-ph')) i.outerHTML = NOPIC(esc(i.dataset.nopic)); else i.outerHTML = '<span class="thumb"></span>'; };
+      if (i.complete && i.naturalWidth === 0 && i.src) bad(); else i.onerror = bad; });
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     const after = async (r) => { if (r && r.ok) { toast(r.msg || 'OK'); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#cuh', () => goHome());
-    if (self) on('[data-tab]', (b) => { S.sub = b.dataset.tab; S.tab = 'custs'; ping(); draw(); });
+    if (custNav) on('[data-tab]', (b) => { S.sub = b.dataset.tab; S.tab = 'custs'; if (self) ping(); else if (S.sub !== 'shop') loadCust(); draw(); });
     else on('[data-tab]', (b) => { S.tab = b.dataset.tab; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); });
     on('[data-cust]', (b) => { S.tab = 'book'; S.see = ''; S.as = false; pickCust(b.dataset.cust); });
     on('[data-uncust]', () => { S.cust = null; S.cart = []; draw(); });
@@ -291,16 +355,26 @@ export function openCustomer(root, goHome, me, opt = {}) {
       const now = Date.now(); if (b.dataset.sz === lastSz.k && now - lastSz.t < 450) return; lastSz = { k: b.dataset.sz, t: now };   // a quick double tap adds 1, not 2
       const [d, c, s] = b.dataset.sz.split('|'); const cur = S.cart.find((l) => l.d === d && l.c === c && l.s === s);
       if (cur) cur.qty += 1; else S.cart.push({ d, c, s, qty: 1 });
-      cartSave(); toast(`${d} ${c} ${s} · ${L('add')}`); const t = root.querySelector('[data-tocart]'); if (t) t.textContent = `${L('cart')} · ${S.cart.length}`;
+      cartSave(); toast(`${d} ${c} ${s} · ${L('add')}`); const t = root.querySelector('.cu-cartbtn'); if (t && t.lastChild) t.lastChild.textContent = fmtNum(S.cart.reduce((a, l) => a + (Number(l.qty) || 0), 0));
     });
     root.querySelectorAll('[data-cq]').forEach((i) => i.onchange = () => { S.cart[+i.dataset.cq].qty = Math.max(0, Math.round(Number(i.value) || 0)); cartSave(); draw(); });
     on('[data-cdel]', (b) => { S.cart.splice(+b.dataset.cdel, 1); cartSave(); draw(); });
     on('[data-cstep]', (b) => { const l = S.cart[+b.dataset.cstep]; if (!l) return; l.qty = Math.max(0, l.qty + Number(b.dataset.by)); cartSave(); draw(); });
     on('[data-place]', async (b) => { clearTimeout(cartTimer);
-      const r = await save('ruh_cust_order', { p: { customer: S.cust, test: !viewReal() || undefined, lines: S.cart.filter((l) => l.qty > 0).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty })) } }, b);
-      if (await after(r)) { S.cart = []; if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else S.tab = 'orders'; ping(); await Promise.all([loadOrders(), loadShop()]); draw(); }
+      const r = await save('ruh_cust_order', { p: { customer: S.cust, test: !viewReal() || undefined, note: S.onote || undefined, lines: S.cart.filter((l) => l.qty > 0).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty })) } }, b);
+      if (await after(r)) { S.cart = []; S.onote = ''; if (r.no) toast(`${L('sent')} · ${r.no} · ${L('confirmSoon')}`); if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else S.tab = 'orders'; ping(); await Promise.all([loadOrders(), loadShop()]); draw(); }
     });
     on('[data-st]', (b) => { S.st = b.dataset.st; if (S.st === 'asks') loadAsks(); draw(); });
+    on('[data-cat]', (b) => { S.cat = b.dataset.cat; draw(); });
+    on('[data-cf]', (b) => { S.cf = b.dataset.cf; draw(); });
+    [['ssort', 'ssort'], ['osort', 'osort'], ['csort', 'csort']].forEach(([id, k]) => { const el = root.querySelector('#' + id); if (el) el.onchange = () => { S[k] = el.value; draw(); }; });
+    const nt = root.querySelector('#onote'); if (nt) nt.oninput = () => { S.onote = nt.value; };
+    on('[data-copy]', () => { const c = byId(S.see); try { navigator.clipboard.writeText(S.pinShow ? waText(c, S.pinShow) : ''); toast(L('copied')); } catch { } });
+    on('[data-setsave]', async (b) => { const f = root.querySelector('[data-setform]'), v = (n) => f.querySelector(`[name="${n}"]`);
+      const cn = {}; v('Colour Names').value.split('\n').forEach((ln) => { const m = ln.match(/^\s*([A-Za-z]{1,3})\s*[=:-]\s*(.+)$/); if (m) cn[m[1].toUpperCase()] = m[2].trim(); });
+      const r = await save('ruh_cust_settings_save', { p: { 'Show Prices': v('Show Prices').checked ? 'Yes' : 'No', 'Auto Dispatch': v('Auto Dispatch').checked ? 'Yes' : 'No',
+        'Minimum Order Amount': v('Minimum Order Amount').value.trim() || '0', 'Few Left At': v('Few Left At').value.trim() || '3', 'Shop Note': v('Shop Note').value, 'Colour Names': JSON.stringify(cn) } }, b);
+      if (await after(r)) { try { const s = await rpc('ruh_cust_settings'); if (s && 'pre_live' in s) { S.set = s; LS.put('ruh.cust.set', s); } } catch { } draw(); } });
     on('[data-qd]', async (b) => { if (b.dataset.do !== 'approve' && !(await sure())) return;
       if (await after(await save('ruh_cust_request_decide', { p: { id: b.dataset.qd, do: b.dataset.do } }, b))) { await Promise.all([loadAsks(), loadOrders(), loadClients()]); draw(); } });
     on('[data-ask]', async (b) => { const r = await askSheet(b.dataset.kind); if (!r) return;
@@ -341,11 +415,16 @@ export function openCustomer(root, goHome, me, opt = {}) {
     on('[data-pdf]', () => { const c = byId(S.see), a = S.acct || {};
       printPaper(`${fmtName(c.n || '')} · ${L('acct')}`, `<p><b>${esc(L('due'))} ${M(a.due || 0)}</b></p><table><tbody>${(a.bills || []).map((x) =>
         `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.bill)}</td><td style="text-align:right">${M(x.amount)}</td><td style="text-align:right">${fmtNum(x.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table>
-        <h3>${esc(L('paid'))}</h3><table><tbody>${(a.paid || []).map((p) => `<tr><td>${esc(fmtDate(p.date))}</td><td style="text-align:right">${M(p.amount)}</td></tr>`).join('')}</tbody></table>`); });
+        <h3>${esc(L('statement'))}</h3><table><tbody>${(a.entries || []).map((e) => `<tr><td>${esc(fmtDate(e.date))}</td><td>${esc(e.type)}</td><td>${esc(e.no || '')}</td><td style="text-align:right">${e.pcs || ''}</td><td style="text-align:right">${e.dr ? M(e.dr) : ''}</td><td style="text-align:right">${e.cr ? M(e.cr) : ''}</td></tr>`).join('')}</tbody></table>
+        ${a.as_on ? `<p>${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</p>` : ''}`); });
+    on('[data-opdf]', (b) => { const o = (S.orders || []).find((x) => x.id === b.dataset.opdf); if (!o) return;
+      printPaper(`${L('ord')} ${o.no || o.id}`, `<p><b>${esc(fmtName(o.shop || ''))}</b> · ${esc(fmtName(o.city || ''))}<br>${esc(L('ord'))} <b>${esc(o.no || o.id)}</b> · ${esc(fmtDate(istDay(o.at)))} · ${esc(L(o.status) || o.status)}${o.note ? `<br>${esc(o.note)}` : ''}</p>
+        <table><tbody>${(o.lines || []).filter((l) => Number(l.q) > 0).map((l) => `<tr><td>${esc(l.d)}</td><td>${esc(colName(l.c))}</td><td>${esc(szL(l.s))}</td><td style="text-align:right">${fmtNum(l.q)} ${esc(L('pcs'))}</td>${showPrice() ? `<td style="text-align:right">${M(l.rate)}</td><td style="text-align:right">${M((l.rate || 0) * l.q)}</td>` : ''}</tr>`).join('')}
+        <tr><td colspan="3"><b>${esc(L('total'))}</b></td><td style="text-align:right"><b>${fmtNum(o.pcs)} ${esc(L('pcs'))}</b></td>${showPrice() ? `<td></td><td style="text-align:right"><b>${M(o.total)}</b></td>` : ''}</tr></tbody></table>`); });
     const live = (id) => { const el = root.querySelector('#' + id); if (!el) return;
-      el.oninput = () => { if (id === 'sq') S.q = el.value; else S.cq = el.value; draw();
+      el.oninput = () => { if (id === 'sq') S.q = el.value; else if (id === 'oq') S.oq = el.value; else S.cq = el.value; draw();
         const n = root.querySelector('#' + id); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; };
-    live('sq'); live('cq');
+    live('sq'); live('cq'); live('oq');
   };
   // Dispatched: pick the parcel from the Parcels app (recent parcels to this customer); "No parcel yet" dispatches without one; tap outside = cancel
   const pickParcel = async (id) => { let list = []; try { list = (await rpc('ruh_cust_order_parcels', { p_id: id })) || []; } catch { }
@@ -384,7 +463,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const [a, i, p] = await Promise.all([canAcct ? rpc('ruh_cust_account', { p_key: c.key }).catch(() => null) : null,
       canAcct ? rpc('ruh_cust_insights', { p_key: c.key }).catch(() => null) : null, rpc('ruh_cust_parcels', { p_key: c.key }).catch(() => [])]);
     if (S.see !== c.id) return; S.acct = a; S.ins = i; S.parcels = Array.isArray(p) ? p : []; draw(); };
-  const loadLogins = async () => { try { if (S.sup === 'signups') S.sups = await rpc('ruh_cust_signups'); else if (S.sup === 'live') S.live = await rpc('ruh_cust_live'); } catch { }
+  const loadChecks = async () => { if (!sa) return; try { const c = await rpc('ruh_cust_checks'); S.checks = Array.isArray(c) ? c : []; } catch { S.checks = S.checks || []; } };
+  const loadLogins = async () => { if (S.sup === 'checks') { await loadChecks(); if (S.tab === 'logins' && !typing()) draw(); return; } try { if (S.sup === 'signups') S.sups = await rpc('ruh_cust_signups'); else if (S.sup === 'live') S.live = await rpc('ruh_cust_live'); } catch { }
     if (S.tab === 'logins' && !typing()) draw(); };
   // customer's own app: which screen is open (live now), 15 min with no use signs out unless "Keep me signed in"
   let lastUse = Date.now(), keepIn = false;
@@ -396,7 +476,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       S.clients = [{ id: m.id, n: m.n, city: m.city, key: m.key, active: true }]; S.see = m.id; S.cust = m.id; ping();
       await Promise.all([loadShop(), pickCust(m.id)]); return loadCust(); }
     await loadClients(); draw();
-    await Promise.all([loadShop(), loadOrders()]); if (!typing()) draw(); })();
+    await Promise.all([loadShop(), loadOrders(), loadChecks()]); if (!typing()) draw(); })();
   const timer = setInterval(async () => { if (!root.querySelector('#cuh')) return clearInterval(timer);
     if (self) { if (!keepIn && Date.now() - lastUse > 15 * 60000) { clearInterval(timer); return goHome(); } ping(); }
     if (typing() || S.tab === 'cart') return;

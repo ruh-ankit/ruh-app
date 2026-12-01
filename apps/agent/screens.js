@@ -9,7 +9,7 @@ import { lang, pick } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
-import { printPaper, LOGO, pickList } from '../../shared/ui.js';
+import { printPaper, LOGO, pickList, toast } from '../../shared/ui.js';
 
 const W = {
   en: { dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
@@ -22,7 +22,7 @@ const W = {
     pendingK: 'Pending', note: 'Note', debit: 'Debit', credit: 'Credit', bal: 'Balance', days: 'days', ordered: 'Ordered', got: 'Received',
     prepared: 'Prepared for {a} on {d}', viewAs: 'View as', confirm: 'Confirm', remove: 'Remove', suggested: 'To confirm', confirmed: 'Confirmed',
     ledgerOk: 'Ledger', money: 'Show vendor payments', log: 'Views and downloads', add: 'Add party', draft: 'Draft', active: 'Active',
-    test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party', mine: 'My account', groups: 'Groups', lOn: 'Login on', lOff: 'Login off', swOn: 'Switch on', swOff: 'Switch off', lockd: 'Agent logins are off', d90: '90 days', more: 'More', total: 'Total', ownDue: 'Clear dues – {a}, {d} days', ownIdle: 'No order in {d} days', ownDown: 'Business down {x}%', ownRet: '{x}% returned' },
+    test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party', mine: 'My account', groups: 'Groups', lOn: 'Login on', lOff: 'Login off', swOn: 'Switch on', swOff: 'Switch off', lockd: 'Agent logins are off', logins: 'Logins', makePin: 'Make PIN', resetPin: 'Reset PIN', turnOff: 'Turn off', turnOn: 'Turn on', mobile: 'Mobile', pinOnce: 'Hand over in person. Shown once.', pilot: 'Pilot', noLogin: 'No login', locked: 'Locked', lastIn: 'Last sign-in', d90: '90 days', more: 'More', total: 'Total', ownDue: 'Clear dues – {a}, {d} days', ownIdle: 'No order in {d} days', ownDown: 'Business down {x}%', ownRet: '{x}% returned' },
   hi: { dues: 'वसूली बाकी', o90: '90 दिन से ऊपर', broken: 'वादा टूटा', hold: 'रुका है', collected: 'इस महीने आया', title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
     todo: 'यह करें', score: 'स्कोर', parties: 'पार्टियाँ', updated: 'अपडेट', none: 'कुछ नहीं', back: 'वापस',
     collect: '{p} से वसूली – {a}, {d} दिन से बाकी', call: '{p} को फ़ोन – {d} दिन से ऑर्डर नहीं', push: '{p} पर ज़ोर – {x}% कम',
@@ -33,7 +33,7 @@ const W = {
     pendingK: 'बाकी', note: 'नोट', debit: 'नाम', credit: 'जमा', bal: 'बाकी', days: 'दिन', ordered: 'ऑर्डर', got: 'आया',
     prepared: '{a} के लिए, {d}', viewAs: 'उनकी नज़र से देखें', confirm: 'पक्का करें', remove: 'हटाएँ', suggested: 'पक्का करना है', confirmed: 'पक्का',
     ledgerOk: 'खाता', money: 'वेंडर भुगतान दिखाएँ', log: 'देखा और डाउनलोड', add: 'पार्टी जोड़ें', draft: 'ड्राफ़्ट', active: 'चालू',
-    test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं', mine: 'मेरा खाता', groups: 'ग्रुप', lOn: 'लॉगिन चालू', lOff: 'लॉगिन बंद', swOn: 'चालू करें', swOff: 'बंद करें', lockd: 'एजेंट लॉगिन बंद हैं', d90: '90 दिन', more: 'और', total: 'कुल', ownDue: 'बकाया चुकाएँ – {a}, {d} दिन', ownIdle: '{d} दिन से ऑर्डर नहीं', ownDown: 'कारोबार {x}% कम', ownRet: '{x}% वापस' },
+    test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं', mine: 'मेरा खाता', groups: 'ग्रुप', lOn: 'लॉगिन चालू', lOff: 'लॉगिन बंद', swOn: 'चालू करें', swOff: 'बंद करें', lockd: 'एजेंट लॉगिन बंद हैं', logins: 'लॉगिन', makePin: 'पिन बनाएँ', resetPin: 'नया पिन', turnOff: 'बंद करें', turnOn: 'चालू करें', mobile: 'मोबाइल', pinOnce: 'खुद जाकर दें। एक बार दिखेगा।', pilot: 'पायलट', noLogin: 'लॉगिन नहीं', locked: 'लॉक', lastIn: 'आखिरी साइन इन', d90: '90 दिन', more: 'और', total: 'कुल', ownDue: 'बकाया चुकाएँ – {a}, {d} दिन', ownIdle: '{d} दिन से ऑर्डर नहीं', ownDown: 'कारोबार {x}% कम', ownRet: '{x}% वापस' },
   bn: { dues: 'আদায় বাকি', o90: '৯০ দিনের বেশি', broken: 'কথা রাখেনি', hold: 'আটকে', collected: 'এই মাসে এসেছে', title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
     todo: 'এটা করুন', score: 'স্কোর', parties: 'পার্টি', updated: 'আপডেট', none: 'কিছু নেই', back: 'ফিরে যান',
     collect: '{p} থেকে আদায় – {a}, {d} দিন বাকি', call: '{p} কে ফোন – {d} দিন অর্ডার নেই', push: '{p} তে জোর – {x}% কম',
@@ -44,7 +44,7 @@ const W = {
     pendingK: 'বাকি', note: 'নোট', debit: 'ডেবিট', credit: 'ক্রেডিট', bal: 'বাকি', days: 'দিন', ordered: 'অর্ডার', got: 'এসেছে',
     prepared: '{a} এর জন্য, {d}', viewAs: 'ওঁর চোখে দেখুন', confirm: 'পাকা করুন', remove: 'সরান', suggested: 'পাকা করতে হবে', confirmed: 'পাকা',
     ledgerOk: 'খাতা', money: 'ভেন্ডর পেমেন্ট দেখান', log: 'দেখা ও ডাউনলোড', add: 'পার্টি যোগ', draft: 'খসড়া', active: 'চালু',
-    test: 'টেস্ট', unmatched: 'মেলেনি', shop: 'এক দোকান', accounts: 'খাতা', together: 'মোট (১২ মাস)', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', pcs: 'পিস', noLedger: 'এই পার্টির খাতা খোলা নেই', mine: 'আমার খাতা', groups: 'গ্রুপ', lOn: 'লগইন চালু', lOff: 'লগইন বন্ধ', swOn: 'চালু করুন', swOff: 'বন্ধ করুন', lockd: 'এজেন্ট লগইন বন্ধ', d90: '৯০ দিন', more: 'আরও', total: 'মোট', ownDue: 'বকেয়া মেটান – {a}, {d} দিন', ownIdle: '{d} দিন অর্ডার নেই', ownDown: 'ব্যবসা {x}% কম', ownRet: '{x}% ফেরত' },
+    test: 'টেস্ট', unmatched: 'মেলেনি', shop: 'এক দোকান', accounts: 'খাতা', together: 'মোট (১২ মাস)', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', pcs: 'পিস', noLedger: 'এই পার্টির খাতা খোলা নেই', mine: 'আমার খাতা', groups: 'গ্রুপ', lOn: 'লগইন চালু', lOff: 'লগইন বন্ধ', swOn: 'চালু করুন', swOff: 'বন্ধ করুন', lockd: 'এজেন্ট লগইন বন্ধ', logins: 'লগইন', makePin: 'পিন তৈরি', resetPin: 'নতুন পিন', turnOff: 'বন্ধ করুন', turnOn: 'চালু করুন', mobile: 'মোবাইল', pinOnce: 'নিজে হাতে দিন। একবারই দেখাবে।', pilot: 'পাইলট', noLogin: 'লগইন নেই', locked: 'লক', lastIn: 'শেষ সাইন ইন', d90: '৯০ দিন', more: 'আরও', total: 'মোট', ownDue: 'বকেয়া মেটান – {a}, {d} দিন', ownIdle: '{d} দিন অর্ডার নেই', ownDown: 'ব্যবসা {x}% কম', ownRet: '{x}% ফেরত' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -191,7 +191,7 @@ export function openAgent(el, goHome, me, agentId) {
 // ---------- Super Admin: Agents ----------
 export async function openAgents(el, goHome, me) {
   root = el; onHome = goHome;
-  let d = LS.get('ruh.agents'), open = '', um = null, gr = null, lg = { on: false }, scr2 = null;
+  let d = LS.get('ruh.agents'), open = '', um = null, gr = null, lg = { on: false, list: [] }, scr2 = null, shown = null;   // shown = the PIN just made, kept in memory only
   const draw2 = () => {
     const list = d ? d.agents : [];
     const a = list.find((x) => x.id === open);
@@ -208,7 +208,14 @@ export async function openAgents(el, goHome, me) {
       ${a.links.map((l) => listCard({ title: `<b>${esc(fmtName(l.name))}</b>`, status: statusChip(L(l.status === 'Confirmed' ? 'confirmed' : 'suggested'), l.status === 'Confirmed' ? 'green' : ''),
         sub: `<label class="ag-tick"><input type="checkbox" data-lt="${l.id}" ${l.ledger ? 'checked' : ''}> ${esc(L('ledgerOk'))}</label>`,
         main: l.status === 'Confirmed' ? `<button data-lk="${l.id}" data-st="Removed">${esc(L('remove'))}</button>` : `<button class="btn-main" data-lk="${l.id}" data-st="Confirmed">${esc(L('confirm'))}</button>` })).join('')}`;
-    else body = list.map((x) => listCard({ attr: ` data-ag="${x.id}"`, title: `<button class="lc-t" data-ag="${x.id}"><b>${esc(x.name)}</b></button>`,
+    else body = ((lg.list || []).length ? `<section class="card ag-logins"><h3>${esc(L('logins'))} ${statusChip(L(lg.on ? 'lOn' : 'lOff'), lg.on ? 'green' : '')}</h3>${lg.list.map((x) => {
+        const st = !x.mobile ? statusChip(L('noLogin')) : x.locked ? statusChip(L('locked'), 'red') : statusChip(L(x.active ? 'lOn' : 'lOff'), x.active ? 'green' : '');
+        const pin = shown && shown.id === x.id ? `<div class="card ag-pin"><b style="font-size:28px">${esc(shown.pin)}</b><div class="muted">${esc(shown.mobile)} · ${esc(L('pinOnce'))}</div></div>` : '';
+        return `<div class="ag-lg" data-lgid="${x.id}"><div><b>${esc(x.name)}</b> ${x.test ? statusChip(L('test'), 'red') : statusChip(L('pilot'), 'amber')} ${st}</div>
+          <div class="lc-2">${esc(dots(x.mobile || '', x.last ? `${L('lastIn')} ${fmtDate(String(x.last).slice(0, 10))}` : ''))}</div>
+          ${x.mobile ? `<div class="rp-row"><button data-lgdo="reset">${esc(L('resetPin'))}</button><button data-lgdo="${x.active ? 'off' : 'on'}">${esc(L(x.active ? 'turnOff' : 'turnOn'))}</button></div>`
+            : `<div class="rp-row"><input data-lgm type="tel" inputmode="numeric" maxlength="14" placeholder="${esc(L('mobile'))}" style="max-width:180px"><button class="btn-main" data-lgdo="make">${esc(L('makePin'))}</button></div>`}${pin}</div>`; }).join('')}</section>` : '')
+      + list.map((x) => listCard({ attr: ` data-ag="${x.id}"`, title: `<button class="lc-t" data-ag="${x.id}"><b>${esc(x.name)}</b></button>`,
         status: (x.test ? statusChip(L('test'), 'red') : '') + statusChip(L(x.status === 'Active' ? 'active' : 'draft'), x.status === 'Active' ? 'green' : ''),
         sub: dots(L(x.side === 'Customer' ? 'cust' : 'vend'), `${x.links.filter((l) => l.status === 'Confirmed').length}/${x.links.length} ${L('confirmed')}`,
           x.year ? `${L('ty')} ${x.side === 'Customer' || x.money ? fmtMoney(x.year.v, { short: true }) : fmtNum(x.year.v) + ' ' + L('pcs')}` : '', x.score ? `${L('score')} ${x.score}` : '') })).join('')
@@ -224,7 +231,7 @@ export async function openAgents(el, goHome, me) {
     wireMenus(root, draw2);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
     on('#agh', () => onHome());
-    on('[data-ag]', (e) => { e.stopPropagation(); open = e.currentTarget.dataset.ag; draw2(); });
+    on('[data-ag]', (e) => { e.stopPropagation(); open = e.currentTarget.dataset.ag; shown = null; draw2(); });
     on('[data-back]', () => { open = ''; draw2(); });
     on('[data-sw]', async (e) => { await save('ruh_agent_set', { p: { do: 'status', id: open, status: e.currentTarget.dataset.sw } }, e.currentTarget); load2(); });
     on('[data-add]', async () => {
@@ -233,6 +240,16 @@ export async function openAgents(el, goHome, me) {
       const list = (await rpc('ruh_agent_party_list', { p_side: a2.side })).filter((x) => !have.has(x.key));
       pickList(box, list.map((x) => ({ value: x.key, label: fmtName(x.name) })), async (x) => {
         await save('ruh_agent_set', { p: { do: 'add_link', agent: open, key: x.value, name: list.find((y) => y.key === x.value).name } }); load2(); }, { search: true });
+    });
+    on('[data-lgdo]', async (e) => {
+      const b = e.currentTarget, row = b.closest('[data-lgid]'), id = row.dataset.lgid, d0 = b.dataset.lgdo;
+      const mob = row.querySelector('[data-lgm]'); b.disabled = true;
+      let r; try { r = await rpc('ruh_agent_login', { p: { id, do: d0, ...(mob ? { mobile: mob.value } : {}) } }); } catch { r = null; }
+      b.disabled = false;
+      if (!r || !r.ok) return toast((r && (r[`msg_${lang()}`] || r.msg)) || '✕', true);
+      shown = r.pin ? { id, pin: r.pin, mobile: r.mobile } : null;
+      if (!r.pin) toast('✓');
+      try { lg = await rpc('ruh_agent_logins'); } catch { /* keep */ } draw2();
     });
     on('[data-viewas]', (e) => openAgent(root, () => openAgents(el, goHome, me), me, e.currentTarget.dataset.viewas));
     on('[data-lk]', async (e) => { await save('ruh_agent_set', { p: { do: 'link', id: e.currentTarget.dataset.lk, status: e.currentTarget.dataset.st } }, e.currentTarget); load2(); });
