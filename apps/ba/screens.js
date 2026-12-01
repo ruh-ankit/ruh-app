@@ -101,7 +101,7 @@ const isPhone = () => typeof matchMedia !== 'undefined' && matchMedia('(max-widt
 // soft greys, one number per card, one row of tabs, filters closed behind one button. Screen only: no data or save changes. ----------
 const CSS = `<style>
 .ba-main{padding:16px 12px 24px;max-width:1100px;margin:0 auto;display:grid;gap:16px;align-content:start;min-width:0}
-@media(min-width:900px){.ba-main{max-width:1196px;padding:20px 24px 40px}}
+@media(min-width:900px){.ba-main{max-width:1100px;padding:20px 24px 40px}}
 .ba-h{display:flex;align-items:center;gap:12px;min-height:40px;flex-wrap:wrap}
 .ba-h h2{font-size:20px;font-weight:600;flex:1;min-width:0;margin:0}
 .ba-h h2::after{content:'';display:block;width:28px;height:2px;border-radius:2px;background:#B08D57;margin-top:8px}
