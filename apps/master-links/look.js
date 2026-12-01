@@ -30,6 +30,7 @@ export const ML_CSS = `<style>
 .ml-bar>.ml-seg{flex:0 1 auto;min-width:0}
 .ml-seg{display:flex;gap:4px;padding:4px;background:#fff;border-radius:999px;box-shadow:inset 0 0 0 1px var(--sand);overflow-x:auto;scrollbar-width:none;max-width:100%}
 .ml-seg::-webkit-scrollbar{display:none}
+.ml-pg{overflow-x:auto;margin-top:8px}.ml-pg table{border-collapse:collapse;min-width:100%}.ml-pg th,.ml-pg td{padding:6px 4px;border-bottom:1px solid var(--sand);text-align:center;font-size:13px}.ml-pg tbody th{text-align:left;font-weight:500;min-width:140px}.ml-pg .pg-t{min-width:44px;min-height:44px;border-radius:10px;font-size:18px;color:var(--maroon);background:#fff}.ml-pg .pg-t.on{color:#fff;background:var(--maroon)}.ml-pg .pg-t:disabled{opacity:.6}
 .ml-seg>button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:transparent;color:var(--mute);font-size:13px;font-weight:500;white-space:nowrap}
 .ml-seg>button.on{background:var(--gold-soft);color:var(--maroon)}
 .ml-seg>button b{font-weight:600;margin-left:4px}

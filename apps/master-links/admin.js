@@ -18,21 +18,21 @@ const W = {
     what: 'What it does', url: 'Web link', sheetUrl: 'Sheet link', script: 'Script link', images: 'Image folder', phone: 'Works on phone', yes: 'Yes', no: 'No',
     apps: 'Apps', allApps: 'All apps', allLinks: 'All links', kind: 'Kind', dept: 'Department', staff: 'Staff', when: 'When', item: 'Line', hi: 'Hindi', bn: 'Bengali',
     target: 'Target', points: 'Points', public: 'Make public', on: 'On', off: 'Off', people: 'People', all: 'All', total: 'Total points',
-    kpiL: 'KPI', checklist: 'Checklist', sop: 'SOP', sureArch: 'Move to Archive?', howSetup: 'Changes are TEST copies. The Google app stays the real one.',
+    kpiL: 'KPI', checklist: 'Checklist', sop: 'SOP', sureArch: 'Move to Archive?', pwHow: 'Tap a box to give ✓ or take ✕ a power. Super Admin always has all. Saves at once.', pwNone: 'No powers for this app yet.', lvWork: 'Work', howSetup: 'Changes are TEST copies. The Google app stays the real one.',
     levels: 'Levels', check: 'Nightly check', work: 'Work', powers: 'Powers', allGood: 'All good — nothing to look at.', c_twice: 'App listed twice', c_nolink: 'No web link yet', c_nodept: 'No valid department', c_old: 'Waiting more than 7 days', c_nosa: 'There is no active Super Admin', checked: 'Checked', howCheck: 'Same checks as the 2 am Google check. Nothing is changed.' },
   hi: { designs: 'डिज़ाइन', howDesigns: 'आर्काइव से डिज़ाइन छिपता है। वापस लाएँ से लौटता है। कुछ मिटता नहीं।', savedReal: 'सेव', sheet: 'शीट', lists: 'लिस्ट', depts: 'विभाग', kpi: 'KPI और चेकलिस्ट', arch: 'आर्काइव', add: 'जोड़ें', edit: 'बदलें', save: 'सेव', back: 'वापस', undo: 'टेस्ट हटाएँ',
     archive: 'आर्काइव', restore: 'वापस लाएँ', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', test: 'टेस्ट', saved: 'सेव · टेस्ट', name: 'नाम', type: 'टाइप',
     what: 'क्या करता है', url: 'वेब लिंक', sheetUrl: 'शीट लिंक', script: 'स्क्रिप्ट लिंक', images: 'फोटो फ़ोल्डर', phone: 'फ़ोन पर चलता है', yes: 'हाँ', no: 'नहीं',
     apps: 'ऐप', allApps: 'सभी ऐप', allLinks: 'सभी लिंक', kind: 'किस्म', dept: 'विभाग', staff: 'स्टाफ़', when: 'कब', item: 'लाइन', hi: 'हिंदी', bn: 'बांग्ला',
     target: 'लक्ष्य', points: 'पॉइंट', public: 'सबको दिखाएँ', on: 'चालू', off: 'बंद', people: 'लोग', all: 'सब', total: 'कुल पॉइंट',
-    kpiL: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', sureArch: 'आर्काइव करें?', howSetup: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।',
+    kpiL: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', sureArch: 'आर्काइव करें?', pwHow: 'अधिकार देने ✓ या हटाने ✕ के लिए बॉक्स छुएँ। सुपर एडमिन के पास सब है। तुरंत सेव।', pwNone: 'इस ऐप के अधिकार अभी नहीं हैं।', lvWork: 'काम', howSetup: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।',
     levels: 'लेवल', check: 'रात की जाँच', work: 'काम', powers: 'अधिकार', allGood: 'सब ठीक — देखने को कुछ नहीं।', c_twice: 'ऐप दो बार लिखा है', c_nolink: 'वेब लिंक नहीं है', c_nodept: 'सही विभाग नहीं', c_old: '7 दिन से ज़्यादा से बाकी', c_nosa: 'कोई चालू सुपर एडमिन नहीं', checked: 'जाँचा', howCheck: 'रात 2 बजे की Google जाँच जैसी। कुछ बदलता नहीं।' },
   bn: { designs: 'ডিজাইন', howDesigns: 'আর্কাইভে ডিজাইন লুকায়। ফিরিয়ে আনুন দিলে ফেরে। কিছু মোছে না।', savedReal: 'সেভ', sheet: 'শিট', lists: 'তালিকা', depts: 'বিভাগ', kpi: 'KPI ও চেকলিস্ট', arch: 'আর্কাইভ', add: 'যোগ', edit: 'বদলান', save: 'সেভ', back: 'ফিরে যান', undo: 'টেস্ট সরান',
     archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', test: 'টেস্ট', saved: 'সেভ · টেস্ট', name: 'নাম', type: 'টাইপ',
     what: 'কী করে', url: 'ওয়েব লিংক', sheetUrl: 'শিট লিংক', script: 'স্ক্রিপ্ট লিংক', images: 'ছবির ফোল্ডার', phone: 'ফোনে চলে', yes: 'হ্যাঁ', no: 'না',
     apps: 'অ্যাপ', allApps: 'সব অ্যাপ', allLinks: 'সব লিংক', kind: 'ধরন', dept: 'বিভাগ', staff: 'স্টাফ', when: 'কখন', item: 'লাইন', hi: 'হিন্দি', bn: 'বাংলা',
     target: 'লক্ষ্য', points: 'পয়েন্ট', public: 'সবাইকে দেখান', on: 'চালু', off: 'বন্ধ', people: 'লোক', all: 'সব', total: 'মোট পয়েন্ট',
-    kpiL: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', sureArch: 'আর্কাইভ করবেন?', howSetup: 'বদল টেস্ট কপি। আসল Google অ্যাপই।',
+    kpiL: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', sureArch: 'আর্কাইভ করবেন?', pwHow: 'ক্ষমতা দিতে ✓ বা সরাতে ✕ বাক্স ছুঁন। সুপার অ্যাডমিনের সব আছে। সঙ্গে সঙ্গে সেভ।', pwNone: 'এই অ্যাপের ক্ষমতা এখনো নেই।', lvWork: 'কাজ', howSetup: 'বদল টেস্ট কপি। আসল Google অ্যাপই।',
     levels: 'লেভেল', check: 'রাতের যাচাই', work: 'কাজ', powers: 'ক্ষমতা', allGood: 'সব ঠিক — দেখার কিছু নেই।', c_twice: 'অ্যাপ দুবার লেখা', c_nolink: 'ওয়েব লিংক নেই', c_nodept: 'সঠিক বিভাগ নেই', c_old: '৭ দিনের বেশি বাকি', c_nosa: 'কোনো চালু সুপার অ্যাডমিন নেই', checked: 'যাচাই', howCheck: 'রাত ২টার Google যাচাইয়ের মতো। কিছু বদলায় না।' },
 };
 const L = pick(W);
@@ -147,11 +147,20 @@ function checkView() {
   const it = S.ck.items || [];
   return `<p class="muted">${L('checked')} ${esc(fmtDate(S.ck.at))}</p>${it.length ? `<div class="list">${it.map((x) => listCard({ title: `${ic('alert')}<b>${esc(L('c_' + x.w))}</b>`, sub: esc(fmtName(x.n || '')) })).join('')}</div>` : empty(L('allGood'))}`;
 }
+/* Powers editor (Ankit 20:01): app chips, tick grid power × level, one set of level names. Super Admin column is always ✓. Each tap saves (logged). */
+function powersGrid() {
+  if (!S.pg) return skel();
+  const apps = Object.keys(S.pg).sort(), app = S.pgApp && S.pg[S.pgApp] ? S.pgApp : apps[0], rows = S.pg[app] || [], lv = (S.lv || []).map((x) => x.level);
+  return `${seg('pgapp', apps.map((a) => [a, a]), app)}${rows.length ? `<div class="ml-pg"><table><thead><tr><th></th>${lv.map((l) => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r) => `<tr><th>${esc(r.a)}</th>${lv.map((l) => { const on = l === 'Super Admin' || (r.d || {})[l];
+      return `<td><button class="pg-t${on ? ' on' : ''}" data-pgt="${esc(r.a)}" data-pgl="${esc(l)}"${l === 'Super Admin' ? ' disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">${on ? '✓' : '✕'}</button></td>`; }).join('')}</tr>`).join('')
+  }</tbody></table></div>` : empty(L('pwNone'))}`;
+}
 export const adminBusy = () => !!S.form || !!S.lvEdit || (S.sub === 'lists' && listsBusy());
 export function adminView() {
   const subs = [['lists', L('lists')], ['designs', L('designs')], ['sheet', L('sheet')], ['depts', L('depts')], ['levels', L('levels')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
   const chips = seg('asub', subs, S.sub);
-  if (S.sub === 'levels') return chips + howTo(esc(L('howSetup'))) + levelsView();
+  if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
   if (S.sub === 'check') return chips + howTo(esc(L('howCheck'))) + checkView();
   if (S.sub === 'lists') return chips + listsView();
   if (S.sub === 'designs') return chips + howTo(esc(L('howDesigns'))) + designList();
@@ -166,6 +175,18 @@ export function wireAdmin(root, redraw) {
   if (S.sub === 'check') { if (!S.ck) rpc('ruh_ml_checks').then((c) => { S.ck = c; redraw(); }).catch(() => { S.ck = { items: [] }; }); return; }
   if (S.sub === 'levels') {
     if (!S.lv) { rpc('ruh_ml_levels').then((l) => { S.lv = l; redraw(); }).catch(() => { S.lv = []; }); return; }
+    root.querySelectorAll('[data-lvsub]').forEach((b) => b.onclick = () => { S.lvSub = b.dataset.lvsub; redraw(); });
+    if ((S.lvSub || 'powers') === 'powers') {
+      if (!S.pg) { rpc('ruh_ml_powers').then((g) => { S.pg = g; redraw(); }).catch(() => { S.pg = {}; redraw(); }); return; }
+      root.querySelectorAll('[data-pgapp]').forEach((b) => b.onclick = () => { S.pgApp = b.dataset.pgapp; redraw(); });
+      root.querySelectorAll('[data-pgt]').forEach((b) => b.onclick = async () => {
+        const app = S.pgApp && S.pg[S.pgApp] ? S.pgApp : Object.keys(S.pg).sort()[0], on = b.getAttribute('aria-pressed') !== 'true';
+        try { const r = await save('ruh_ml_level_power_save', { p_app: app, p_power: b.dataset.pgt, p_level: b.dataset.pgl, p_on: on }, b);
+          if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+          const row = (S.pg[app] || []).find((x) => x.a === b.dataset.pgt); if (row) (row.d = row.d || {})[b.dataset.pgl] = !!r.can;
+          toast(L('savedReal')); redraw(); } catch (e) { toast(String(e.message || e), true); } });
+      return;
+    }
     root.querySelectorAll('[data-lved]').forEach((b) => b.onclick = () => { S.lvEdit = b.dataset.lved; redraw(); });
     root.querySelectorAll('[data-lvsave]').forEach((b) => b.onclick = async () => {
       try { const r = await save('ruh_ml_level_work', { p_level: b.dataset.lvsave, p_work: root.querySelector('[data-lvwork]').value }, b);
