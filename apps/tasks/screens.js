@@ -25,7 +25,7 @@ const W = {
     h1: 'Tap a task to open it. Tick the checklist; the first tick starts it.', h2: 'Leave counts working days only.',
     dueToday: 'Due today', teamLate: 'Team late', leaveWait: 'Leave waiting', wellDone: 'Nothing for today. Well done!',
     tasksN: 'tasks', task1: 'task', meetN: 'meetings', meet1: 'meeting', lateN: 'late', allDone: 'All done. Mark done?', closeHelp: 'Close help', asked: 'asked to help',
-    whatNeed: 'What do you need?', askCancel: 'Ask to cancel', cancelAsked: 'Cancel asked', summary: 'Morning summary', notSent: 'Not sent in TEST',
+    whatNeed: 'What do you need?', askCancel: 'Ask to cancel', cancelAsked: 'Cancel asked', summary: 'Morning summary', notSent: 'Not sent in TEST', notSentR: 'Not sent yet',
     soon: 'Coming up', past: 'Past', reopen: 'Reopen', headTold: 'Head told', gmTold: 'GM told', invites: 'Invites (held)', settings: 'Settings',
     h3: 'Tap a number to see those tasks.', h4: 'Tap a day to see it. New meeting: name, day, time, guests.',
     h5: 'Write the task, pick the person and day. Add steps to the checklist.', h6: 'Pick what is wrong, give the right value, send. The Super Admin approves.',
@@ -43,7 +43,7 @@ const W = {
     h1: 'काम खोलने के लिए छुएँ। चेकलिस्ट पर टिक करें।', h2: 'छुट्टी में केवल कामकाजी दिन गिने जाते हैं।',
     dueToday: 'आज करना है', teamLate: 'टीम में देर', leaveWait: 'छुट्टी रुकी', wellDone: 'आज के लिए कुछ नहीं। बहुत अच्छे!',
     tasksN: 'काम', task1: 'काम', meetN: 'मीटिंग', meet1: 'मीटिंग', lateN: 'देर', allDone: 'सब हो गया। पूरा करें?', closeHelp: 'मदद बंद करें', asked: 'से मदद माँगी',
-    whatNeed: 'आपको क्या चाहिए?', askCancel: 'रद्द करने को कहें', cancelAsked: 'रद्द माँगा', summary: 'सुबह का सारांश', notSent: 'TEST में नहीं भेजा',
+    whatNeed: 'आपको क्या चाहिए?', askCancel: 'रद्द करने को कहें', cancelAsked: 'रद्द माँगा', summary: 'सुबह का सारांश', notSent: 'TEST में नहीं भेजा', notSentR: 'अभी नहीं भेजा',
     soon: 'आगे', past: 'पुराने', reopen: 'फिर खोलें', headTold: 'प्रमुख को बताया', gmTold: 'GM को बताया', invites: 'न्योते (रुके)', settings: 'सेटिंग',
     h3: 'वे काम देखने के लिए संख्या छुएँ।', h4: 'दिन देखने के लिए छुएँ। नई मीटिंग: नाम, दिन, समय, लोग।',
     h5: 'काम लिखें, व्यक्ति और दिन चुनें। चेकलिस्ट में कदम जोड़ें।', h6: 'क्या गलत है चुनें, सही जानकारी दें, भेजें। सुपर एडमिन मंज़ूर करेंगे।',
@@ -61,7 +61,7 @@ const W = {
     h1: 'কাজ খুলতে ছুঁয়ে দিন। চেকলিস্টে টিক দিন।', h2: 'ছুটিতে শুধু কাজের দিন গোনা হয়।',
     dueToday: 'আজ করতে হবে', teamLate: 'দলে দেরি', leaveWait: 'ছুটি অপেক্ষায়', wellDone: 'আজকের জন্য কিছু নেই। খুব ভালো!',
     tasksN: 'কাজ', task1: 'কাজ', meetN: 'মিটিং', meet1: 'মিটিং', lateN: 'দেরি', allDone: 'সব হয়ে গেছে। শেষ করবেন?', closeHelp: 'সাহায্য বন্ধ', asked: 'কাছে সাহায্য চাওয়া',
-    whatNeed: 'আপনার কী দরকার?', askCancel: 'বাতিল করতে বলুন', cancelAsked: 'বাতিল চাওয়া', summary: 'সকালের সারাংশ', notSent: 'TEST-এ পাঠানো হয়নি',
+    whatNeed: 'আপনার কী দরকার?', askCancel: 'বাতিল করতে বলুন', cancelAsked: 'বাতিল চাওয়া', summary: 'সকালের সারাংশ', notSent: 'TEST-এ পাঠানো হয়নি', notSentR: 'এখনও পাঠানো হয়নি',
     soon: 'আসছে', past: 'পুরনো', reopen: 'আবার খুলুন', headTold: 'প্রধানকে জানানো', gmTold: 'GM-কে জানানো', invites: 'আমন্ত্রণ (আটকে)', settings: 'সেটিং',
     h3: 'সেই কাজ দেখতে সংখ্যা ছুঁয়ে দিন।', h4: 'দিন দেখতে ছুঁয়ে দিন। নতুন মিটিং: নাম, দিন, সময়, লোক।',
     h5: 'কাজ লিখুন, ব্যক্তি আর দিন বাছুন। চেকলিস্টে ধাপ যোগ করুন।', h6: 'কী ভুল বাছুন, সঠিক তথ্য দিন, পাঠান। সুপার অ্যাডমিন মঞ্জুর করবেন।',
@@ -188,7 +188,7 @@ export function openTasks(root, goHome, me) {
       ${help.map((t) => helpOf(t).map((h) => `<button class="card lk-row" data-open="${esc(t.id)}">${tile('users')}<span><b style="font-weight:500">${esc(t.title)}</b><br><small>${esc(person(h.by))}: “${esc(h.msg || '')}”</small></span></button>`).join('')).join('')}
       ${list.filter((t) => !help.includes(t)).length ? list.filter((t) => !help.includes(t)).map(taskRow).join('') : help.length ? '' : empty(L('wellDone'))}${up.length ? `<div class="lk-sec">${esc(L('teamLate'))}</div>${up.map(taskRow).join('')}` : ''}
       ${howTo(esc(L('h3')))}
-      ${D().me.sa ? `<details class="card" data-sum data-k="sum"><summary class="lk-hd" style="cursor:pointer">${tile('clock', '', 16)}<b style="flex:1">${esc(L('summary'))}</b> ${statusChip(L('notSent'), 'amber')}</summary>
+      ${D().me.sa ? `<details class="card" data-sum data-k="sum"><summary class="lk-hd" style="cursor:pointer">${tile('clock', '', 16)}<b style="flex:1">${esc(L('summary'))}</b> ${statusChip(L(viewReal() ? 'notSentR' : 'notSent'), 'amber')}</summary>
         ${S.sum ? S.sum.map((x) => `<div class="lk-row" style="align-items:flex-start">${tile('user')}<span><b style="font-weight:500">${esc(x.n || person(x.u))}</b><br><small>${esc(dots( x.today ? plural(x.today, L('task1'), L('tasksN')) : '', x.meet ? plural(x.meet, L('meet1'), L('meetN')) : '',
           x.late ? `${fmtNum(x.late)} ${L('lateN')}` : '', x.help ? `${fmtNum(x.help)} ${L('help')}` : '', x.team_late ? `${fmtNum(x.team_late)} ${L('teamLate')}` : ''))}</small>
           ${(x.items || []).map((i) => `<br><small>· ${esc(i.t)}${i.late ? ` <span class="bad">${esc(L('late'))} ${esc(plural(i.late, L('day1'), L('days')))}</span>` : ''}</small>`).join('')}</span></div>`).join('')
@@ -318,7 +318,7 @@ export function openTasks(root, goHome, me) {
       ${sa && (m.checks || []).length ? box('chk', 'alert', L('checks'), m.checks.length, m.checks.map((c) => row('alert', esc(`${c.check} · ${fmtNum(c.count)}`), esc(c.details || ''))).join('')) : ''}
       ${sa ? box('act', 'list', L('activity'), null, (m.activity || []).map((a) => row('clock', esc(dots(person(a.who), a.action)), esc(dots(fmtDate(String(a.at || '').slice(0, 10)), a.at ? fmtTime(a.at) : '', a.what || '')))).join(''))
         + box('ppl', 'users', L('people'), (m.people || []).filter((x) => x.on).length, (m.people || []).map((x) => row('user', esc(x.n), esc(dots(x.d || '', x.l || '', x.login ? `${L('login')} ${fmtDate(String(x.login).slice(0, 10))}` : '')), x.on ? (x.locked ? statusChip(L('locked'), 'amber') : '') : statusChip(L('offP'), 'red'))).join(''))
-        + box('inv', 'users', L('invites'), (m.invites || []).length, (m.invites || []).map((i) => row('users', esc(i.title), esc(dots(i.action, i.kind, fmtDate(i.date) + (i.to && i.to !== i.date ? ' – ' + fmtDate(i.to) : ''), i.start || '', i.guests || '')))).join(''), statusChip(L('notSent'), 'amber'))
+        + box('inv', 'users', L('invites'), (m.invites || []).length, (m.invites || []).map((i) => row('users', esc(i.title), esc(dots(i.action, i.kind, fmtDate(i.date) + (i.to && i.to !== i.date ? ' – ' + fmtDate(i.to) : ''), i.start || '', i.guests || '')))).join(''), statusChip(L(viewReal() ? 'notSentR' : 'notSent'), 'amber'))
         + box('set', 'list', L('settings'), null, (m.settings || []).map((x) => { const opts = { 'Default Language': ['English', 'Hindi', 'Bengali'], 'Google Calendar': ['On', 'Off'], 'Morning Summary': ['On', 'Off'] }[x.k];
             return row('list', esc(x.k), '', opts ? `<select data-set="${esc(x.k)}">${opts.map((o) => `<option${o === x.v ? ' selected' : ''}>${o}</option>`).join('')}</select>`
               : `<input data-set="${esc(x.k)}" value="${esc(x.v || '')}" maxlength="200" style="max-width:160px"${x.k === 'Archive After Days' ? ' inputmode="numeric"' : ''}>`); }).join(''))
@@ -385,7 +385,7 @@ export function openTasks(root, goHome, me) {
     const row = (l) => listCard({ attr: ' data-pc', title: `${tile('user', l.status === 'Approved' ? 'green' : l.status === 'Rejected' ? 'red' : '')}<b>${esc(person(l.u))}</b>`, status: l.cancel_ask && l.status === 'Approved' ? statusChip(L('cancelAsked'), 'amber')
         : statusChip(L(lvName[l.status] || '') || l.status, l.status === 'Approved' ? 'green' : l.status === 'Rejected' ? 'red' : 'amber'),
       extra: `<div class="lk-l2"><span class="lc-2">${dots(l.from === l.to ? esc(fmtDate(l.from)) : `${esc(fmtDate(l.from))} – ${esc(fmtDate(l.to))}`, esc(nDays(l.days)), l.part && !/^Full/.test(l.part) ? esc(L(l.part === 'First half' ? 'half1' : 'half2')) : '', l.reason ? esc(L(l.reason) || l.reason) : '', esc(l.notes || ''), l.by && !isWaiting(l.status) ? esc(`${person(l.by)}${l.note ? ': ' + l.note : ''}`) : '', l.test ? esc(L('test')) : '')}</span>
-        ${!canTouch(l.id) ? '' : l.can_decide ? `<input data-lnote="${esc(l.id)}" maxlength="300" placeholder="${esc(L('note'))}" style="max-width:120px;min-height:34px"><button class="lk-q" data-lok="${esc(l.id)}">${esc(L('approve'))}</button>` : l.mine && isWaiting(l.status) ? `<button class="lk-q" data-lwd="${esc(l.id)}">${esc(L('withdraw'))}</button>`
+        ${!canTouch(l.id) ? '' : l.can_decide ? `</div><div class="lk-l2"><input data-lnote="${esc(l.id)}" maxlength="300" placeholder="${esc(L('note'))}" style="flex:1;min-width:0;min-height:38px"><button class="lk-q" data-lok="${esc(l.id)}">${esc(L('approve'))}</button>` : l.mine && isWaiting(l.status) ? `<button class="lk-q" data-lwd="${esc(l.id)}">${esc(L('withdraw'))}</button>`
         : (l.can_ask ?? (l.mine && l.status === 'Approved' && l.to >= d.today && !d.me.sa)) && !l.cancel_ask ? `<button class="lk-q" data-lask2="${esc(l.id)}">${esc(L('askCancel'))}</button>` : ''}</div>`,
       menu: !canTouch(l.id) ? '' : menu('l' + l.id, [l.can_decide ? { label: L('reject'), attr: `data-lno="${esc(l.id)}"`, bad: true } : null, d.me.sa && l.status === 'Approved' ? { label: L('cancel'), attr: `data-lcan="${esc(l.id)}"`, bad: true } : null]) });
     // "Ask leave" is the one main button; the form opens only when tapped

@@ -30,7 +30,7 @@ import { buyHtml, wireBuy, loadBuy, B as BUY } from './purchase.js';
 import { fmtNum, fmtDay, fmtDate as dmy, fmtQty, fmtMoney, unitText, fmtName, plural, fmtTime } from '../../shared/format.js';
 import { stats, menu, listCard, statusChip, dots, topBar, wireMenus, howTo } from '../../shared/clean.js';
 import { dupsHtml, loadDups, wireDups } from '../../shared/dups.js';
-import { askBtn, wireAsk } from './ask.js';
+import { askItem, wireAsk } from './ask.js';
 import { sure } from '../../shared/ui.js';
 
 const W = {
@@ -358,8 +358,8 @@ function draw() {
   }
   const sa = d && d.can && d.can.super, mineBell = !sa && d && (d.mine || []).length;
   if (state.tab !== 'mine') state.fresh = null;
-  root.innerHTML = `${PO_CSS}${topBar({ title: L('title'), me: myName(), live: !state.off, bell: sa ? 'data-bell="wait"' : mineBell ? 'data-bell="mine"' : '', n: sa ? waiting(d).n : mineBell ? unseen(d).length : 0 })
-    .replace('<span class="rh-right">', '<span class="rh-right">' + askBtn() + (sa && !practice() && PO_LIVE() ? `<button class="chip" data-practice="1" style="margin-right:6px">${L('prOn')}</button>` : ''))}${practice() ? `<div class="rh-testbar" style="position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:#FBE9E9;color:#A3302B;font-weight:600">${L('prBar')} <button class="chip" data-practice="0">${L('prOff')}</button></div>` : ''}
+  root.innerHTML = `${PO_CSS}${topBar({ title: L('title'), me: myName(), live: !state.off, bell: sa ? 'data-bell="wait"' : mineBell ? 'data-bell="mine"' : '', n: sa ? waiting(d).n : mineBell ? unseen(d).length : 0,
+    more: [askItem(), sa && !practice() && PO_LIVE() ? { label: L('prOn') + ' (TEST)', attr: 'data-practice="1"' } : null].filter(Boolean) })}${practice() ? `<div class="rh-testbar" style="position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:#FBE9E9;color:#A3302B;font-weight:600">${L('prBar')} <button class="chip" data-practice="0">${L('prOff')}</button></div>` : ''}
     <main class="po-main" style="padding:16px;max-width:${['home', 'all', 'pend'].includes(state.tab) ? 1100 : 860}px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)">
       
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}

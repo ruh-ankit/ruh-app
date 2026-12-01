@@ -247,6 +247,7 @@ export function openPhotos(root, goHome, me) {
     if (w.done) return doneHtml();
     const stages = D().stages || [];
     if (w.kind === 'Finish Goods' && w.d && w.c === undefined && cols.length <= 1) w.c = cols[0] || '';
+    if (w.kind === 'Production' && w.d && w.c === undefined) w.c = '';   // Ankit 10:47 "like Google": Production photos have no stage
     if (w.kind === 'Production' && w.d && w.c === undefined && !stages.length) w.c = '';   // Google: stage list off = one photo per design, no stage
     const step = !w.kind ? 1 : !w.d ? 2 : w.c === undefined ? 3 : 4;
     const mid = w.kind === 'Production' ? stages.length > 0 : w.kind ? cols.length > 1 || (!w.d) : true, tot = mid ? 4 : 3, shown = !mid && step === 4 ? 3 : step;

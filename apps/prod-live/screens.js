@@ -9,6 +9,7 @@ import { openSlip } from './slip_screen.js';
 import { karigarCards } from './sheets.js';
 import { qualityList, qualityHtml, bindQuality } from './quality.js';
 import { homeData, homeHtml, HOME_CSS } from './home.js';
+import { lotViewHtml, LOT_CSS, bindLotView } from './lot_view.js';
 import { entriesHtml, requestsHtml, bindCancel } from './cancel.js';
 import { closeHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
@@ -20,7 +21,7 @@ import { icon } from '../../shared/dash.js';
 import { PR_CSS } from './look.js';
 import { dupsHtml, loadDups, wireDups, dupCount } from '../../shared/dups.js';
 import { lightbox } from '../../shared/photo.js';
-import { jobSummary, jobsHtml, jobCardHtml, printJob, todayHtml, lotVsPoHtml, lotStripHtml, activityHtml } from './jobs.js';
+import { jobSummary, jobsHtml, jobCardHtml, printJob, todayHtml, lotVsPoHtml, activityHtml } from './jobs.js';
 import { qcHtml, bindQc, loadQc, qcFormOpen, qcHomeCounts } from './qc.js';
 import { fabricHtml, bindFabric, loadFabric, fabricFormOpen } from './fabric.js';
 import { pickNames } from './sheets.js';
@@ -136,7 +137,7 @@ function draw() {
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>` : ''}
       <section class="pr-body pr-${tab}">${body}</section>
     </main>
-    ${state.more ? moreSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS : ''}</style>`;
+    ${state.more ? moreSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS : ''}${tab === 'des' ? LOT_CSS : ''}</style>`;
   const qi = root.querySelector('#pq');
   if (qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   if (qi) qi.oninput = () => { state.q = qi.value; draw(); };
@@ -164,6 +165,7 @@ function draw() {
   if (state.tab === 'qc') bindQuality(root, draw, () => load());
   if (state.tab === 'qc' || state.tab === 'des' || state.tab === 'job') bindCancel(root, draw, () => load());
   if (state.tab === 'des' || state.tab === 'job') bindClose(root, draw, () => load());
+  if (state.tab === 'des') bindLotView(root);
   root.querySelectorAll('.jz').forEach((b) => b.onclick = () => { if (b.dataset.go === 'job') { state.tab = 'job'; state.jf = { ...state.jf, filter: 'all' }; state.open = 'J|' + b.dataset.j; draw(); return; }
     state.open = state.open === 'J|' + b.dataset.j ? '' : 'J|' + b.dataset.j; draw(); });
   root.querySelectorAll('[data-jf]').forEach((b) => b.onclick = () => { state.jf = { ...state.jf, filter: b.dataset.jf, more: 60 }; state.open = ''; draw(); });
@@ -249,9 +251,9 @@ function designHtml(q) {
   return mine + cards.map((g) => `<div class="lc pr-g${state.open === 'D|' + g.design ? ' open' : ''}"><div class="lc-1">${phImg(g.design, '', 44)}<button class="dz lc-t" data-d="${esc(g.design)}"><b>${esc(g.design)}</b></button>
       ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
       <div class="lc-2">${dots(plural(g.open, L('lotOpen1'), L('lotsOpen')), Object.keys(g.hand).length ? Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : '')}</div>
-    ${state.open === 'D|' + g.design ? g.lots.map((l) => `<div class="pr-row1${l.late ? ' late' : ''}${l.shut ? ' shut' : ''}">
-      <b>${esc(l.no)}</b> · ${dm(l.date)} · ${esc(st(l.status))}${l.late ? ` · <b style="color:var(--red)">${l.late} ${L('days')} ${L('late')}</b>` : ''}<br>
-      <small>${L('lotPcs')}: ${esc(l.cols)}</small>${bundleOf(l.no) ? lotStripHtml(bundleOf(l.no)) : ''}${l.shut ? '' : entriesHtml(bundleOf(l.no), isSA())}${closeHtml(bundleOf(l.no), isSA(), state.d.level !== 'Viewer', isMgr())}</div>`).join('') : ''}</div>`).join('');
+    ${state.open === 'D|' + g.design ? g.lots.map((l) => { const b = bundleOf(l.no);   // Ankit 09:28: one simple lot view (lot_view.js)
+      return b ? lotViewHtml(b, { photo: phImg(g.design, (b.cols[0] || {}).name || '', 84), isSA: isSA(), canWrite: state.d.level !== 'Viewer', canLot: isMgr() })
+        : `<div class="pr-row1"><b>${esc(l.no)}</b> · ${dm(l.date)} · ${esc(st(l.status))}</div>`; }).join('') : ''}</div>`).join('');
 }
 /** Home numbers, worked out once per data version (and again when the QC data comes) */
 let homeQcAsked = false, hmemo = { k: '', h: null };

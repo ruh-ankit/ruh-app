@@ -132,7 +132,7 @@ export function lotVsPoHtml(bundles, q) {
       <td><small class="muted">${esc(r.why || '')}</small></td></tr>`; }).join('')}</table></div>`;
 }
 
-/** Design card: one strip per lot (rulebook b Designs): every stage of the lot with a dot — green done, yellow now, red late (lot late
+/** Job card: one strip for the lot (rulebook b): every stage of the lot with a dot — green done, yellow now, red late (lot late
  *  and still at this stage), grey not started — the karigars who have goods there, and the Stitch size split from the receive slips. */
 export function lotStripHtml(b) {
   const U = b.res.units, st = {};

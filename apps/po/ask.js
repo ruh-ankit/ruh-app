@@ -15,8 +15,8 @@ const W = {
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** the "?" button for the PO bar */
-export const askBtn = () => `<button id="oask" class="chip" title="${esc(L('ask'))}" aria-label="${esc(L('ask'))}" style="min-width:38px">?</button>`;
+/** avatar-menu line (Look Spec: help in the avatar menu, not the header) */
+export const askItem = () => ({ label: '? ' + L('ask'), attr: 'id="oask"' });
 
 /** wire the "?" button: opens the panel over the screen; the screen behind is never redrawn, so nothing typed there is lost */
 export function wireAsk(root, call = rpc) {

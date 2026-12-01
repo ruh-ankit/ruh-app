@@ -11,19 +11,19 @@ import { stageName } from './stage_words.js';
 const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
 const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
 const W = {
-  en: { whichSz: 'Which sizes?', szSum: 'Sizes add up to {s}, not {q}.', hst: { 'On Hold': 'On hold', Rework: 'Rework – back to karigar', Rejected: 'Rejected', Accepted: 'Accepted', Cancelled: 'Cancelled' }, entries: 'Entries', askFix: 'Ask to fix', give: 'Given', back: 'Received', cancel: 'Cancel', howMany: 'How many to cancel? (blank = all)', why: 'Why?', words: 'A few words',
+  en: { gaveTo: 'gave {q} to {k}', gotFrom: 'got back {q} from {k}', showC: 'Show cancelled ({n})', whichSz: 'Which sizes?', szSum: 'Sizes add up to {s}, not {q}.', hst: { 'On Hold': 'On hold', Rework: 'Rework – back to karigar', Rejected: 'Rejected', Accepted: 'Accepted', Cancelled: 'Cancelled' }, entries: 'Entries', askFix: 'Ask to fix', give: 'Given', back: 'Received', cancel: 'Cancel', howMany: 'How many to cancel? (blank = all)', why: 'Why?', words: 'A few words',
     save: 'Save', saveAsk: 'Send to Super Admin', close: 'Back', pick: 'Pick the reason', write: 'Write a few words', sent: 'Sent to the Super Admin.', done: 'Cancelled.',
     reqs: 'Requests', noReqs: 'No request waiting.', approve: 'Approve', reject: 'Reject', mine: 'My requests', st: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' },
     cancelled: 'cancelled', err: 'Could not save. Please try again.',
     why_: { 'Wrong entry': 'Wrong entry', 'Entered twice': 'Entered twice', 'Wrong karigar': 'Wrong karigar', 'Wrong quantity': 'Wrong quantity', Other: 'Other',
       'Not a mistake': 'Not a mistake', 'Ask again with details': 'Ask again with details' } },
-  hi: { whichSz: 'कौन से साइज़?', szSum: 'साइज़ का जोड़ {s} है, {q} नहीं।', hst: { 'On Hold': 'रोका गया', Rework: 'दोबारा काम – कारीगर को वापस', Rejected: 'रिजेक्ट', Accepted: 'मंज़ूर', Cancelled: 'रद्द' }, entries: 'एंट्री', askFix: 'ठीक करवाएँ', give: 'दिया', back: 'प्राप्त हुआ', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
+  hi: { gaveTo: '{k} को {q} दिया', gotFrom: '{k} से {q} वापस आया', showC: 'रद्द दिखाओ ({n})', whichSz: 'कौन से साइज़?', szSum: 'साइज़ का जोड़ {s} है, {q} नहीं।', hst: { 'On Hold': 'रोका गया', Rework: 'दोबारा काम – कारीगर को वापस', Rejected: 'रिजेक्ट', Accepted: 'मंज़ूर', Cancelled: 'रद्द' }, entries: 'एंट्री', askFix: 'ठीक करवाएँ', give: 'दिया', back: 'प्राप्त हुआ', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
     save: 'सेव', saveAsk: 'सुपर एडमिन को भेजें', close: 'वापस', pick: 'कारण चुनें', write: 'थोड़ा लिखें', sent: 'सुपर एडमिन को भेज दिया।', done: 'रद्द हो गया।',
     reqs: 'अनुरोध', noReqs: 'कोई अनुरोध बाकी नहीं।', approve: 'मंज़ूर', reject: 'नामंज़ूर', mine: 'मेरे अनुरोध', st: { Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर' },
     cancelled: 'रद्द', err: 'सेव नहीं हुआ। फिर से कोशिश करें।',
     why_: { 'Wrong entry': 'गलत एंट्री', 'Entered twice': 'दो बार एंट्री', 'Wrong karigar': 'गलत कारीगर', 'Wrong quantity': 'गलत गिनती', Other: 'और कुछ',
       'Not a mistake': 'गलती नहीं है', 'Ask again with details': 'पूरी बात के साथ फिर पूछें' } },
-  bn: { whichSz: 'কোন সাইজ?', szSum: 'সাইজের যোগফল {s}, {q} নয়।', hst: { 'On Hold': 'আটকে রাখা', Rework: 'আবার কাজ – কারিগরকে ফেরত', Rejected: 'বাতিল', Accepted: 'গ্রহণযোগ্য', Cancelled: 'বাতিল' }, entries: 'এন্ট্রি', askFix: 'ঠিক করতে বলুন', give: 'দেওয়া', back: 'গ্রহণ হয়েছে', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
+  bn: { gaveTo: '{k}-কে {q} দেওয়া', gotFrom: '{k}-র থেকে {q} ফেরত', showC: 'বাতিল দেখাও ({n})', whichSz: 'কোন সাইজ?', szSum: 'সাইজের যোগফল {s}, {q} নয়।', hst: { 'On Hold': 'আটকে রাখা', Rework: 'আবার কাজ – কারিগরকে ফেরত', Rejected: 'বাতিল', Accepted: 'গ্রহণযোগ্য', Cancelled: 'বাতিল' }, entries: 'এন্ট্রি', askFix: 'ঠিক করতে বলুন', give: 'দেওয়া', back: 'গ্রহণ হয়েছে', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
     save: 'সেভ', saveAsk: 'সুপার অ্যাডমিনকে পাঠান', close: 'ফিরে যান', pick: 'কারণ বাছুন', write: 'একটু লিখুন', sent: 'সুপার অ্যাডমিনকে পাঠানো হয়েছে।', done: 'বাতিল হয়েছে।',
     reqs: 'অনুরোধ', noReqs: 'কোনো অনুরোধ বাকি নেই।', approve: 'মঞ্জুর', reject: 'নামঞ্জুর', mine: 'আমার অনুরোধ', st: { Pending: 'বাকি', Approved: 'মঞ্জুর', Rejected: 'নামঞ্জুর' },
     cancelled: 'বাতিল', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
@@ -47,20 +47,10 @@ function holdsHtml(b, col, line) {
     return `<div style="border-top:1px solid var(--sand);padding:6px 0"><b style="color:var(--red)">⚠ ${esc(H[h.st] || h.st)}</b> · ${esc(stageName(h.stage))} · ${esc(fmtName(h.k))}<br>
       <small>${esc(col[h.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(h.qty)} ${esc(unitText(ln ? ln.uom : 'PCS'))}</b> · ${esc(fmtName(h.itype))}</small></div>`; }).join('');
 }
-export function entriesHtml(b, isSA) {
-  const col = {}, line = {};
-  b.cols.forEach((c) => { col[c.id] = c.name; });
-  b.lines.forEach((l) => { line[l.id] = l; });
-  const list = b.moves.slice().sort((a, c) => String(c.date).localeCompare(String(a.date)) || String(c.doc).localeCompare(String(a.doc)));
-  if (!list.length && !(b.holds || []).length) return '';
+/** the cancel / ask-to-fix form of one entry (both entry views) */
+function formHtml(m, isSA) {
   const R = L('why_');
-  return `<div style="margin-top:6px"><b>${L('entries')}</b>${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}
-    ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = !(Number(m.qty) > 0.0005) || m.status === 'Cancelled';   // T1: a fully cancelled entry never offers Cancel again
-      return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
-        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(stageName(m.stage))} · ${esc(fmtName(m.k))}<br>
-          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${gone ? `<b>${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b> (${r3(m.cq || m.q0)} ${esc(unitText(u))})` : `<b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}`}</small></div>
-          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
-        ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
+  return `<div style="display:grid;gap:8px;margin-top:6px">
           <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>
           ${m.sizes ? `<div><small>${L('whichSz')}</small><div style="display:flex;gap:6px;flex-wrap:wrap">${String(m.sizes).split(',').map((x) => x.split(':').map((y) => y.trim())).filter((x) => x[0]).map(([z, n]) => `
             <span style="text-align:center;width:56px"><small>${esc(z)} (${esc(n)})</small><input inputmode="numeric" data-csz="${esc(z)}" style="width:100%;padding:6px 2px;text-align:center" value="${esc((F.sizes || {})[z] || '')}"></span>`).join('')}</div></div>` : ''}
@@ -69,7 +59,36 @@ export function entriesHtml(b, isSA) {
           ${F.why === 'Other' ? `<input id="mvn" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}
           ${F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}
           <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
-            <button class="btn-main mvs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${isSA ? L('save') + ' – ' + L('cancel') : L('saveAsk')}</button></div></div>` : ''}
+            <button class="btn-main mvs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${isSA ? L('save') + ' – ' + L('cancel') : L('saveAsk')}</button></div></div>`;
+}
+/** Ankit 09:28 (lot detail, look only): one plain line per entry ("31 Oct — got back 108 pcs from Musaraf"), "Ask to fix" / Cancel
+ *  in a ⋯ menu, cancelled entries folded under "Show cancelled (n)". Same buttons (.mvc in [data-mv]) so bindCancel works unchanged. */
+function plainEntries(b, isSA, col, line, list) {
+  const one = (m) => { const ln = line[m.lid], u = esc(unitText(ln ? ln.uom : 'PCS')), gone = !(Number(m.qty) > 0.0005) || m.status === 'Cancelled';
+    const q = `${r3(gone ? (m.cq || m.q0) : m.qty)} ${u}`, k = esc(fmtName(m.k));
+    return `<div data-mv="${esc(m.id)}" class="lv-e${gone ? ' gone' : ''}"><div class="lv-e1"><span><b>${dm(m.date)}</b> — ${(m.type === 'I' ? L('gaveTo') : L('gotFrom')).replace('{q}', `<b>${q}</b>`).replace('{k}', k)}${!gone && m.cq ? ` <small>(${r3(m.cq)} ${L('cancelled')})</small>` : ''}<br>
+      <small class="muted">${esc(stageName(m.stage))} · ${esc(fmtName(col[m.cid] || ''))}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${esc(m.doc)}</small></span>
+      ${gone || F.id === m.id ? '' : `<details class="lv-dots"><summary aria-label="More">⋯</summary><button class="mvc"${isSA ? ' style="color:var(--red);border-color:var(--red)"' : ''}>${isSA ? L('cancel') : L('askFix')}</button></details>`}</div>
+      ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : ''}</div>`; };
+  const live = list.filter((m) => Number(m.qty) > 0.0005 && m.status !== 'Cancelled'), gone = list.filter((m) => !live.includes(m));
+  return `${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}${live.map(one).join('')}
+    ${gone.length ? `<details class="lv-gone"><summary>${L('showC').replace('{n}', gone.length)}</summary>${gone.map(one).join('')}</details>` : ''}${holdsHtml(b, col, line)}`;
+}
+export function entriesHtml(b, isSA, plain) {
+  const col = {}, line = {};
+  b.cols.forEach((c) => { col[c.id] = c.name; });
+  b.lines.forEach((l) => { line[l.id] = l; });
+  const list = b.moves.slice().sort((a, c) => String(c.date).localeCompare(String(a.date)) || String(c.doc).localeCompare(String(a.doc)));
+  if (!list.length && !(b.holds || []).length) return '';
+  if (plain) return plainEntries(b, isSA, col, line, list);
+  const R = L('why_');
+  return `<div style="margin-top:6px"><b>${L('entries')}</b>${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}
+    ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = !(Number(m.qty) > 0.0005) || m.status === 'Cancelled';   // T1: a fully cancelled entry never offers Cancel again
+      return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
+        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(stageName(m.stage))} · ${esc(fmtName(m.k))}<br>
+          <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${gone ? `<b>${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b> (${r3(m.cq || m.q0)} ${esc(unitText(u))})` : `<b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}`}</small></div>
+          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
+        ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : ''}
       </div>`; }).join('')}${holdsHtml(b, col, line)}</div>`;
 }
 
