@@ -14,6 +14,7 @@ import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
+import { openStatement } from '../../shared/statement.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName } from '../../shared/design_card.js';
@@ -272,7 +273,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const lines = (rows, f) => rows && rows.length ? rows.map(f).join('') : `<p class="muted">${esc(L('none'))}</p>`;
   const acctHtml = () => { const a = S.acct; if (!a) return skel();
     return `${stats([{ label: L('due'), q: M(a.due || 0) }, { label: L('bills'), q: (a.bills || []).length }])}${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
-      <div class="rp-row"><button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
+      <div class="rp-row"><button class="btn-main" data-stmt>${esc(L('statement'))}</button><button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
       <section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="cu-row"><span>${esc(dots(fmtDate(b.date), b.bill))}<div class="cu-s ${b.late ? 'bad' : ''}">${esc(dots(b.due ? `${L('dueOn')} ${fmtDate(b.due)}` : '', `${fmtNum(b.days)} ${L('days')}`, b.late ? L('late') : ''))}</div></span><span>${M(b.amount)}</span></div>`)}</section>
       ${(a.entries || []).length ? `<section class="card"><h3>${esc(L('statement'))}</h3>${a.entries.slice(0, 120).map((e) => `<div class="cu-row"><span>${esc(dots(fmtDate(e.date), L(e.type) || e.type, e.no || '', e.pcs ? `${fmtNum(e.pcs)} ${L('pcs')}` : ''))}</span><span class="${e.cr ? 'ok' : ''}">${e.dr ? M(e.dr) : '− ' + M(e.cr)}</span></div>`).join('')}</section>` : ''}
       <section class="card"><h3>${esc(L('allBills'))}</h3>${lines(a.all_bills, (b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill, `${fmtNum(b.pcs)} ${L('pcs')}`))} · ${M(b.amount)}</div>`)}</section>
@@ -476,6 +477,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(r)) { await loadClients(); S.tab = 'custs'; S.see = r.id; S.sub = 'orders'; loadCust(); } });
     on('[data-sw]', async (b) => { const off = b.dataset.sw === 'off'; if (!(await sure())) return;
       if (await after(await save('ruh_cust_switch', { p: { id: S.see, off } }, b))) { await loadClients(); draw(); } });
+    on('[data-stmt]', () => { const c = byId(S.see) || {}; openStatement({ side: 'customer', name: c.n || '', load: (f, t) => rpc('ruh_cust_statement', { p_key: c.key || null, p_from: f, p_to: t }) }); });
     on('[data-pdf]', () => { const c = byId(S.see), a = S.acct || {};
       printPaper(`${fmtName(c.n || '')} · ${L('acct')}`, `<p><b>${esc(L('due'))} ${M(a.due || 0)}</b></p><table><tbody>${(a.bills || []).map((x) =>
         `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.bill)}</td><td style="text-align:right">${M(x.amount)}</td><td style="text-align:right">${fmtNum(x.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table>
