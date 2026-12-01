@@ -3,7 +3,7 @@
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
 import { toast } from '../../shared/ui.js';
 import { howTo } from '../../shared/clean.js';
-import { save as saveOnce, saveDoor } from '../../shared/save.js';
+import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';

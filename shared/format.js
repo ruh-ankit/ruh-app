@@ -24,7 +24,8 @@ const KEEP = new Set(['PO', 'GRN', 'GST', 'GSTIN', 'HSN', 'LLP', 'ID', 'XL', 'XX
 const SPECIAL = { 'COMMON STOCK': 'Common stock', 'NO UOM': 'Others' };
 export const fmtName = (v) => { const s = String(v ?? '').trim().replace(/\s+/g, ' '); if (!s || /[a-z]/.test(s)) return s;
   if (SPECIAL[s]) return SPECIAL[s];
-  return s.split(' ').map((w) => (/\d/.test(w) || KEEP.has(w.replace(/[^A-Z]/g, '')) || /^[A-Z]\.?$/.test(w) ? w
+  // a short word with no vowel is an initial / short form and stays in capitals: NH Mondal, SK Jabid, SKC, MD (H2, Ankit 1 Dec)
+  return s.split(' ').map((w) => (/\d/.test(w) || KEEP.has(w.replace(/[^A-Z]/g, '')) || /^[A-Z]\.?$/.test(w) || /^[B-DF-HJ-NP-TV-XZ]{2,4}\.?$/.test(w) ? w
     : w.toLowerCase().replace(/(^|[-/(&'.])([a-z\u00C0-\u024F])/g, (m, a, b) => a + b.toUpperCase()))).join(' '); };
 /** "1 line" / "2 lines" (rule 2) */
 export const plural = (n, one, many) => fmtNum(n) + ' ' + (Number(n) === 1 ? one : many);

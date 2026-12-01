@@ -4,7 +4,7 @@
 // Cancel: all pending or some (number), who stopped it and why are picked from lists. Staff send a request; the Super Admin's save is final.
 // During the pilot everything goes to the server's TEST rows.
 import { orderByList } from './allpos.js';
-import { save as saveOnce, saveDoor } from '../../shared/save.js';
+import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';

@@ -10,17 +10,17 @@ import { fmtDay, fmtNum, fmtName, plural } from '../../shared/format.js';
 import { statusChip, dots, listCard } from '../../shared/clean.js';
 
 const W = {
-  en: { due: 'QC due', none: 'No QC due.', check: 'Check', other: 'Check another lot', pickLot: 'Pick a finished lot…', karigar: 'Karigar', colour: 'Colour', all: 'All colours',
+  en: { sure: 'Sure? Tap again', due: 'QC due', none: 'No QC due.', check: 'Check', other: 'Check another lot', pickLot: 'Pick a finished lot…', karigar: 'Karigar', colour: 'Colour', all: 'All colours',
     checked: 'Pieces checked', rejected: 'Rejected', reason: 'Why rejected?', sizes: 'Sizes', note: 'Note (if needed)', save: 'Save', cancel: 'Back', saved: 'Saved',
     rework: 'Rework out', back: 'Rework back', history: 'Checks', pass: 'pass', rej: 'rejected', out: 'out', notReady: 'QC is not ready on the server yet.', cannot: 'You can look only.',
     cancelChk: 'Cancel check', why: 'Why cancel?', pick: 'Pick…', st: { Done: 'Done', Cancelled: 'Cancelled' }, lot1: 'lot', lots: 'lots', karigars: 'By karigar',
     reasons: ['Stitching fault', 'Measurement', 'Stain / damage', 'Embroidery fault', 'Colour mismatch', 'Other'], cwhy: ['Wrong entry', 'Entered twice', 'Other'] },
-  hi: { due: 'QC बाकी', none: 'कोई QC बाकी नहीं।', check: 'जाँचें', other: 'और लॉट जाँचें', pickLot: 'पूरा लॉट चुनें…', karigar: 'कारीगर', colour: 'रंग', all: 'सब रंग',
+  hi: { sure: 'पक्का? फिर दबाएँ', due: 'QC बाकी', none: 'कोई QC बाकी नहीं।', check: 'जाँचें', other: 'और लॉट जाँचें', pickLot: 'पूरा लॉट चुनें…', karigar: 'कारीगर', colour: 'रंग', all: 'सब रंग',
     checked: 'जाँचे गए पीस', rejected: 'रिजेक्ट', reason: 'रिजेक्ट क्यों?', sizes: 'साइज़', note: 'नोट (ज़रूरत हो तो)', save: 'सेव', cancel: 'वापस', saved: 'सेव हो गया',
     rework: 'रीवर्क बाहर', back: 'रीवर्क वापस', history: 'जाँच', pass: 'पास', rej: 'रिजेक्ट', out: 'बाहर', notReady: 'QC अभी सर्वर पर तैयार नहीं।', cannot: 'आप सिर्फ़ देख सकते हैं।',
     cancelChk: 'जाँच रद्द करें', why: 'रद्द क्यों?', pick: 'चुनें…', st: { Done: 'हो गया', Cancelled: 'रद्द' }, lot1: 'लॉट', lots: 'लॉट', karigars: 'कारीगर अनुसार',
     reasons: ['सिलाई में खराबी', 'नाप', 'दाग / नुकसान', 'कढ़ाई में खराबी', 'रंग मेल नहीं', 'और कुछ'], cwhy: ['गलत एंट्री', 'दो बार एंट्री', 'और कुछ'] },
-  bn: { due: 'QC বাকি', none: 'কোনো QC বাকি নেই।', check: 'যাচাই', other: 'অন্য লট যাচাই', pickLot: 'শেষ হওয়া লট বাছুন…', karigar: 'কারিগর', colour: 'রং', all: 'সব রং',
+  bn: { sure: 'নিশ্চিত? আবার চাপুন', due: 'QC বাকি', none: 'কোনো QC বাকি নেই।', check: 'যাচাই', other: 'অন্য লট যাচাই', pickLot: 'শেষ হওয়া লট বাছুন…', karigar: 'কারিগর', colour: 'রং', all: 'সব রং',
     checked: 'যাচাই করা পিস', rejected: 'বাতিল', reason: 'বাতিল কেন?', sizes: 'সাইজ', note: 'নোট (দরকার হলে)', save: 'সেভ', cancel: 'ফিরে যান', saved: 'সেভ হয়েছে',
     rework: 'রিওয়ার্ক বাইরে', back: 'রিওয়ার্ক ফেরত', history: 'যাচাই', pass: 'পাস', rej: 'বাতিল', out: 'বাইরে', notReady: 'QC এখনও সার্ভারে তৈরি নয়।', cannot: 'আপনি শুধু দেখতে পারেন।',
     cancelChk: 'যাচাই বাতিল', why: 'বাতিল কেন?', pick: 'বাছুন…', st: { Done: 'হয়েছে', Cancelled: 'বাতিল' }, lot1: 'লট', lots: 'লট', karigars: 'কারিগর অনুযায়ী',
@@ -83,7 +83,7 @@ function formHtml(lots, photo) {
   const rs = L('reasons'), szOn = +F.rejected > 0;
   return `<div class="card" style="display:grid;gap:8px">
     <div>${photo(l.design)}<b>${esc(shortLot(l.no))}</b> · ${esc(l.design)} · ${esc(fmtName(l.karigar))}</div>
-    <label class="label">${L('colour')}</label><select data-qf="colour"><option value="">${L('all')}</option>${l.cols.map((c) => `<option ${F.colour === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <label class="label">${L('colour')}</label><select data-qf="colour"><option value="">${L('all')}</option>${l.cols.map((c) => `<option value="${esc(c)}" ${F.colour === c ? 'selected' : ''}>${esc(fmtName(c))}</option>`).join('')}</select>
     <div class="row2"><span><label class="label">${L('checked')}</label><input inputmode="numeric" data-qf="checked" value="${esc(F.checked)}"></span>
       <span><label class="label">${L('rejected')}</label><input inputmode="numeric" data-qf="rejected" value="${esc(F.rejected)}"></span></div>
     ${szOn ? `<label class="label">${L('reason')}</label><select data-qf="reason"><option value="">${L('pick')}</option>${EN.reasons.map((r, i) => `<option value="${esc(r)}" ${F.reason === r ? 'selected' : ''}>${esc(rs[i])}</option>`).join('')}</select>
@@ -106,9 +106,9 @@ export function qcHtml(bundles, isSA, photo) {
       main: can ? `<button class="btn-main" data-qc="${esc(l.no)}">${L('check')}</button>` : '',
       sub: dots(esc(fmtName(l.karigar)), fmtDay(l.day), `${fmtNum(l.ready)} pcs`) })).join('') : `<p>${L('none')}</p>`}
     ${can && lots.length ? `<select id="qco"><option value="">${L('other')}</option>${lots.slice().reverse().slice(0, 200).map((l) => `<option value="${esc(l.no)}">${esc(shortLot(l.no))} · ${esc(l.design)} · ${esc(fmtName(l.karigar))}</option>`).join('')}</select>` : ''}
-    ${outs.length ? `<b>${L('rework')}</b>` + outs.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(shortLot(c.rwk))}</b> · ${esc(c.design)}</span>`,
+    ${outs.length ? `<b>${L('rework')}</b>` + outs.map((c) => listCard({ title: `<span class="lc-t"><b>${esc(shortLot(c.job))}</b> · ${esc(c.design)}</span>`,   // T1: the lot, not the rework slip no.
       main: can ? `<button data-qb="${esc(c.id)}">${L('back')}</button>` : '',
-      sub: dots(esc(fmtName(c.karigar)), `${fmtNum((+c.rejected || 0) - (+c.back || 0))} pcs ${L('out')}`, esc(c.reason || '')) })).join('') : ''}
+      sub: dots(esc(fmtName(c.karigar)), `${fmtNum((+c.rejected || 0) - (+c.back || 0))} pcs ${L('out')}`, esc(fmtName(c.reason || '')), esc(c.rwk || '')) })).join('') : ''}
     ${Object.keys(st).length ? `<b>${L('karigars')}</b><div class="card">${Object.values(st).sort((a, c) => c.rejPct - a.rejPct).map((s) => `<div>${esc(fmtName(s.name))}
       <small class="muted">${dots(plural(s.jobs.size, L('lot1'), L('lots')), `${fmtNum(s.pcs)} pcs`, s.pass !== null ? `${s.pass}% ${L('pass')}` : '', `${s.rejPct}% ${L('rej')}`, s.out ? `${fmtNum(s.out)} ${L('out')}` : '')}</small></div>`).join('')}</div>` : ''}
     ${(Q.checks || []).length ? `<b>${L('history')}</b>` + Q.checks.slice(0, 40).map((c) => listCard({
@@ -136,6 +136,8 @@ export function bindQc(root, redraw, bundles) {
     } catch (e) { err = String(e.message || e); }
     busy = false; redraw(); };
   root.querySelectorAll('[data-qb]').forEach((b) => b.onclick = async () => {
+    // T1: "Rework back" asks "Sure?" first (one tap shows it, the second saves)
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = L('sure'); b.classList.add('btn-main'); return; }
     const r = await save('ruh_prod_qc_save', { p: { do: 'back', id: b.dataset.qb } }, b);
     if (r && r.ok) { msg = L('saved'); await loadQc(() => {}); } else err = (r && r.msg) || '…';
     redraw(); });

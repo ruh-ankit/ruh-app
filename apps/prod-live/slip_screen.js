@@ -2,6 +2,8 @@
 // Every check and every split across lots is the live app's own code (live_slip.js via sheets.js), run on the phone.
 // Save sends the same slip to the server, which runs the same live code again inside one transaction (TEST rows during the pilot)
 // and gives back the slip to print (Ruh logo, slip number, every line with its lot).
+import { icon } from '../../shared/dash.js';
+import { PR_CSS } from './look.js';
 import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { computeAll, dueList, partsFor, stageCountsParts } from './data.js';
@@ -9,8 +11,10 @@ import { ENG } from './engine.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
 import { fn } from '../../shared/auth.js';
+import { SUPA_URL } from '../../shared/config.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
+import { stageName } from './stage_words.js';
 
 const W = {
   en: { lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -208,7 +212,9 @@ function lotBoxes(x) {
 /** T1: the printed slip also shows the sizes and the pieces put on hold of each line (from what was sent; one row per colour / part) */
 function extraOf(sent, l) {
   const d = ((sent && sent.designs) || []).find((x) => ENG.nameKey(ENG.tidyDesign(x.design)) === ENG.nameKey(ENG.tidyDesign(l.design)));
-  const row = d && (d.rows || []).find((x) => ENG.nameKey(x.colour) === ENG.nameKey(l.colour) && ENG.nameKey(x.part || '') === ENG.nameKey(l.part || ''));
+  // full pieces: the server names the part "Pieces", the phone sends no part (T1: sizes / held pieces missing on the Receive slip)
+  const pk = (v) => { const k = ENG.nameKey(v || ''); return k === ENG.nameKey('Pieces') ? '' : k; };
+  const row = d && (d.rows || []).find((x) => ENG.nameKey(x.colour) === ENG.nameKey(l.colour) && pk(x.part) === pk(l.part));
   if (!row) return '';
   const sz = row.sizes ? SIZES.filter((z) => Number(row.sizes[z]) > 0).map((z) => `${z} ${row.sizes[z]}`).join(' · ') : '';
   return (sz ? `<br><small>${esc(sz)}</small>` : '') + (row.hold && Number(row.hold.qty) > 0 ? `<br><small style="color:var(--red)">${esc(row.hold.qty)} ${esc(L('held'))} · ${esc(fmtName(row.hold.itype))}</small>` : '');
@@ -221,10 +227,10 @@ function slipView(r) {
     <div style="display:flex;align-items:center;gap:12px;margin:8px 0"><img src="./ruh-logo.png" alt="Ruh" style="height:44px">
       <div style="flex:1"><div class="ttl" style="font-size:16px">${x.type === 'R' ? L('backSlip') : L('giveSlip')}</div><b style="font-size:16px">${esc(x.doc)}</b></div>
       <div style="text-align:right">${L('date')}: <b>${dmy(x.date)}</b></div></div>
-    <div>${L('stage2')}: <b>${esc(fmtName(x.stage))}</b> · ${L('karigar2')}: <b>${esc(fmtName(x.karigar))}</b>${x.slipNo ? ` · ${esc(x.slipType)} ${L('slip')} <b>${esc(x.slipNo)}</b>` : ''}</div>
+    <div>${L('stage2')}: <b>${esc(stageName(x.stage))}</b> · ${L('karigar2')}: <b>${esc(fmtName(x.karigar))}</b>${x.slipNo ? ` · ${esc(x.slipType)} ${L('slip')} <b>${esc(x.slipNo)}</b>` : ''}</div>
     <table style="margin-top:10px"><tr><th>${L('designH')}</th><th>${L('lotH')}</th><th>${L('colourH')}</th><th>${L('partH')}</th><th class="n">${L('qtyH')}</th></tr>
       ${(x.lines || []).map((l) => `<tr><td>${esc(l.design)}</td><td>${l.sample ? L('sample') : esc(l.lot)}</td><td>${esc(fmtName(l.colour))}</td><td>${esc(fmtName(l.part))}</td>
-        <td class="n"><b>${l.qty}</b> ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(l.flag)}</small>` : ''}${extraOf(r.sent, l)}</td></tr>`).join('')}</table>
+        <td class="n"><b>${l.qty}</b> ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</td></tr>`).join('')}</table>
     <div style="margin-top:12px;display:flex;justify-content:space-between"><small>${L('by')}: ${esc(fmtName(x.by))}</small><small>Ruh</small></div></div>`;
 }
 
@@ -232,7 +238,7 @@ function slipView(r) {
 function stageOpts(stages) {
   const n = stageKgs(data, S.date);
   return `<option value="">${L('pick')}</option>` + stages.map((x) => { const c = (n[kn(x)] || new Set()).size;
-    return `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(fmtName(x))}${c ? ` · ${esc(plural(c, L('kgAt1'), L('kgsAt')))}` : ''}</option>`; }).join('');
+    return `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}${c ? ` · ${esc(plural(c, L('kgAt1'), L('kgsAt')))}` : ''}</option>`; }).join('');
 }
 /** Receive: the karigar has nothing at this stage (or no stage yet) → one tap to the stage where his goods are */
 function hisHtml() {
@@ -248,8 +254,8 @@ function draw() {
   const stages = (data.stages || []).filter((s) => s.active !== false).sort((a, b) => (a.sort || 0) - (b.sort || 0)).map((s) => s.stage);
   let body = '';
   if (!S.type) {
-    body = `<button class="btn-main big" data-t="I" style="width:100%;height:72px">${L('give')}</button>
-            <button class="btn-main big" data-t="R" style="width:100%;height:72px">${L('back')}</button>`;
+    body = `<div class="pr-pick"><button data-t="I">${icon('give', 28)}<b>${L('give')}</b></button>
+            <button data-t="R">${icon('receive', 28)}<b>${L('back')}</b></button></div>`;
   } else {
     const C = candidates(data, S.stage, S.type, S.karigar, S.date);
     const allD = cleanList(names['Design']), haveD = new Set(C.designs.map((x) => ENG.nameKey(x)));
@@ -270,8 +276,8 @@ function draw() {
       </div>`;
     }).join('');
     const res = S.res;
-    body = `<div class="label">${S.type === 'I' ? L('give') : L('back')}</div>
-      <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : opt(stages, S.stage)}</select>
+    body = `<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>
+      <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>
       <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>
       ${hisHtml()}
       <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
@@ -299,8 +305,8 @@ function draw() {
       <button id="pr" class="btn-main big noprint" style="width:100%">${L('print')}</button>
       <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>`;
   }
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="bk">${L('back2')}</button></header>
-    <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${body}</main>`;
+  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
+    <main class="pr-slip" style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)
   root.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { S.type = b.dataset.t; if (S.type === 'I' && !S.dueBack) S.dueBack = plusDays(S.date, 12); draw(); });
@@ -345,7 +351,7 @@ function draw() {
   root.querySelectorAll('[data-np]').forEach((e) => e.onchange = () => { if (!e.value) return; const [i, j] = nk(e, 'np'); S.designs[i].nw[j].rows.push({ part: e.value, uom: 'PCS', qty: '' }); S.res = null; draw(); });
   root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
   root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); e.value = e.value.replace(/[^0-9.-]/g, ''); S.designs[i].nw[j].rows[k].qty = e.value; S.res = null; draftPut(); });
-  on('#ck', 'onclick', () => { if (minusIn()) { S.err = L('noNeg'); draw(); return; } S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
+  on('#ck', 'onclick', () => { warmSlip(); if (minusIn()) { S.err = L('noNeg'); draw(); return; } S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
     if (o.length) { S.err = onlyHas(o[0], ''); S.res = null; } draw(); }); // H8 00:45: no 'All right' summary under an over-receive
   on('#sv', 'onclick', () => save(false));
   const lotIn = (attr, field) => root.querySelectorAll(`[data-${attr}]`).forEach((e) => {
@@ -417,7 +423,11 @@ export function payload(state) {
   return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
 }
 
+/** Ankit 1 Dec (saves under 2 s): wake the server's Give / Receive function before Save is tapped — a plain GET, no data, at most once a minute */
+let warmAt = 0;
+export function warmSlip() { if (Date.now() - warmAt < 60e3) return; warmAt = Date.now(); try { fetch(SUPA_URL + '/functions/v1/production?do=warm').catch(() => {}); } catch (_) { /* best effort */ } }
 export function openSlip(el, d, person, goBack, saved, preset) {
+  warmSlip();
   root = el; data = d; me = person; onBack = goBack; onSaved = saved || null;
   const dr = draftGet();   // a half-filled slip always wins over a shortcut (never lose typed work)
   S = !dr && preset ? { ...fresh(), ...preset, dueBack: preset.type === 'I' ? plusDays(todayIST(), 12) : '' } : dr ? { ...fresh(), ...dr, designs: (dr.designs || []).map((x) => ({ hold: {}, colLots: {}, qty: {}, nw: [], sz: {}, flag: {}, tg: {}, ...x })) } : fresh();

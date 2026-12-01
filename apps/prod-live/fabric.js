@@ -86,7 +86,7 @@ export function fabricHtml(bundles, names, q) {
       sub: dots(inPo ? `${L('ordered')} ${fmtNum(r.ordered)}` : L('noPo'), inPo ? (rec > 0 ? `${L('received')} ${fmtNum(rec)}` : L('noGrn')) : '',
         `${L('given')} ${fmtNum(u.given || 0)}`, rec > 0 ? `${L('left')} ${fmtNum(left)} mtr` : '') }); }).join('');
   return `${msg ? `<div class="msg ok" style="color:var(--green)">✓ ${esc(msg)}</div>` : ''}
-    <div class="bar"><b style="flex:1">${L('per')}</b>${F.can ? `<button class="btn-main" id="ffn">${L('set')}</button>` : ''}</div>
+    <div class="bar"><b style="flex:1">${L('per')}</b>${F.can ? `<button class="pr-sub" id="ffn">${L('set')}</button>` : ''}</div>
     ${perRows || `<p>${L('none')}</p>`}
     <b>${L('po')}</b>${poRows || `<p>${L('none')}</p>`}`;
 }

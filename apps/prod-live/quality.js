@@ -5,6 +5,7 @@ import { save as saveOnce } from '../../shared/save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { fmtDay, unitText, fmtName } from '../../shared/format.js';
+import { stageName } from './stage_words.js';
 
 const REASONS = ['Karigar will fix it', 'We will fix it', 'Cannot be used', 'Karigar will pay', 'Other'];
 // T1 (30 Nov): Rework shows only fix reasons, Reject only reject reasons
@@ -50,7 +51,7 @@ export function qualityHtml(d, q) {
   if (!list.length) return `<p>${L('none')}</p>`;
   const R = L('reasons');
   return list.map((c) => `<div class="card" data-hold="${esc(c.id)}">
-      <b style="font-size:15px">${esc(c.design)}</b> · ${esc(fmtName(c.colour))}${c.part ? ' · ' + esc(fmtName(c.part)) : ''} · ${esc(fmtName(c.stage))}<br>
+      <b style="font-size:15px">${esc(c.design)}</b> · ${esc(fmtName(c.colour))}${c.part ? ' · ' + esc(fmtName(c.part)) : ''} · ${esc(stageName(c.stage))}<br>
       <b style="font-size:16px">${c.qty} ${esc(unitText(c.uom))}</b> · ${esc(fmtName(c.karigar))}<br>
       <small>${L('wrong')}: ${esc(c.issue)}${c.wrong && c.wrong !== 'NA' ? ' – ' + esc(c.wrong) : ''} · ${L('slip')} ${esc(c.doc)} · ${L('held')} ${dm(c.held)}</small>
       ${Q.id === c.id && Q.dec && Q.dec !== 'Accepted' ? `<div style="display:grid;gap:8px;margin-top:8px">

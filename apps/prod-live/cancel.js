@@ -6,6 +6,7 @@ import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { fn } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { fmtDay, unitText, fmtName } from '../../shared/format.js';
+import { stageName } from './stage_words.js';
 
 const WHY = ['Wrong entry', 'Entered twice', 'Wrong karigar', 'Wrong quantity', 'Other'];
 const NO_WHY = ['Not a mistake', 'Ask again with details', 'Other'];
@@ -43,7 +44,7 @@ const reset = () => { F = { id: '', kind: '', qty: '', why: '', note: '', busy: 
 function holdsHtml(b, col, line) {
   const H = L('hst');
   return (b.holds || []).map((h) => { const ln = line[h.lid];
-    return `<div style="border-top:1px solid var(--sand);padding:6px 0"><b style="color:var(--red)">⚠ ${esc(H[h.st] || h.st)}</b> · ${esc(fmtName(h.stage))} · ${esc(fmtName(h.k))}<br>
+    return `<div style="border-top:1px solid var(--sand);padding:6px 0"><b style="color:var(--red)">⚠ ${esc(H[h.st] || h.st)}</b> · ${esc(stageName(h.stage))} · ${esc(fmtName(h.k))}<br>
       <small>${esc(col[h.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(h.qty)} ${esc(unitText(ln ? ln.uom : 'PCS'))}</b> · ${esc(fmtName(h.itype))}</small></div>`; }).join('');
 }
 export function entriesHtml(b, isSA) {
@@ -54,11 +55,11 @@ export function entriesHtml(b, isSA) {
   if (!list.length && !(b.holds || []).length) return '';
   const R = L('why_');
   return `<div style="margin-top:6px"><b>${L('entries')}</b>${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}
-    ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = m.qty <= 0;
+    ${list.map((m) => { const ln = line[m.lid], u = ln ? ln.uom : 'PCS', gone = !(Number(m.qty) > 0.0005) || m.status === 'Cancelled';   // T1: a fully cancelled entry never offers Cancel again
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
-        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(fmtName(m.stage))} · ${esc(fmtName(m.k))}<br>
+        <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(stageName(m.stage))} · ${esc(fmtName(m.k))}<br>
           <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · <b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}</small></div>
-          ${gone || F.id === m.id ? '' : (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
+          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
         ${F.id === m.id && F.kind === 'cancel' ? `<div style="display:grid;gap:8px;margin-top:6px">
           <label>${L('howMany')}<input id="mvq" inputmode="decimal" pattern="[0-9.]*" placeholder="${r3(m.qty)}" value="${esc(F.qty)}"></label>
           ${m.sizes ? `<div><small>${L('whichSz')}</small><div style="display:flex;gap:6px;flex-wrap:wrap">${String(m.sizes).split(',').map((x) => x.split(':').map((y) => y.trim())).filter((x) => x[0]).map(([z, n]) => `

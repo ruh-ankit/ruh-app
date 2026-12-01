@@ -5,6 +5,7 @@ import { pick } from '../../shared/words.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { fmtDay, fmtName, fmtQty } from '../../shared/format.js';
+import { stageName } from './stage_words.js';
 import { dots, listCard, statusChip } from '../../shared/clean.js';
 
 const W = {
@@ -60,7 +61,7 @@ export function teamHtml(kards, openLots, photo) {
     ${late.length ? late.slice(0, 40).map((r) => listCard({ title: `${photo(r.d)}<span class="lc-t"><b>${esc(fmtName(r.k))}</b> · ${esc(r.d)}</span>`,
       status: statusChip(`${r.days} ${L('days')}`, 'red'),
       main: T.called[r.ref] ? statusChip(`${L('called')} · ${fmtName(T.called[r.ref])}`, 'green') : can.write ? `<button data-tc="${esc(r.ref)}">${L('call')}</button>` : '',
-      sub: dots(esc(fmtName(r.stage)), esc(String(r.job).split('/').pop()), u(r.out)) })).join('') : `<p>${L('none')}</p>`}
+      sub: dots(esc(stageName(r.stage)), esc(String(r.job).split('/').pop()), u(r.out)) })).join('') : `<p>${L('none')}</p>`}
     <b>${L('check')}</b><div class="card" style="display:grid;gap:6px">${(T.checks || []).map((x) => `<label style="display:flex;gap:10px;align-items:center;min-height:40px">
       <input type="checkbox" data-tk="${esc(x)}" ${T.ticks[x] ? 'checked' : ''} ${can.write ? '' : 'disabled'} style="width:22px;height:22px">${esc(items[x] || x)}</label>`).join('')}</div>
     ${can.write ? `<b>${L('problem')}</b><div class="card" style="display:grid;gap:8px">

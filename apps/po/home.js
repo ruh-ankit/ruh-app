@@ -3,9 +3,9 @@
 // Same rules and numbers as the live renderOverview / ovCascade / lotOf / archStats_; only the code is new.
 // overview() decides (pure, tested), homeHtml() draws.
 import { enrich, poStatus, isOverdue } from './allpos.js';
-import { mainIndexes } from './po_doc.js';
+import { mainIndexes, photoFor } from './po_doc.js';
 import { qtyBlock, howTo } from '../../shared/clean.js';
-import { card, grid, quick, tints, rows, tabs, visibleCards } from '../../shared/dash.js';
+import { card, tints, rows, icon } from '../../shared/dash.js';
 import { settingNum } from '../../shared/settings.js';
 import { fmtNum, fmtMoney, fmtDate, fmtMonth, fmtQty, unitText, fmtName } from '../../shared/format.js';
 
@@ -83,7 +83,7 @@ export function overview(d, f = {}, today) {
   items.forEach((x) => { const u = x.u.toLowerCase(); maxU[u] = Math.max(maxU[u] || 1, x.v); });
   items.forEach((x) => { x.w = x.v / maxU[x.u.toLowerCase()]; });
   const overdue = a.filter((l) => isOverdue(l, today)).sort((x, y) => (x.exp < y.exp ? -1 : x.exp > y.exp ? 1 : 0)).slice(0, 10)
-    .map((l) => ({ id: l.id, po: l.po, sup: l.sup, design: l.design, colour: l.colour, pend: l.pend, uom: l.uom, exp: l.exp, late: daysBetween(l.exp, today) }));
+    .map((l) => ({ id: l.id, po: l.po, sup: l.sup, design: l.design, colour: l.colour, img: photoFor(l), pend: l.pend, uom: l.uom, exp: l.exp, late: daysBetween(l.exp, today) }));
   // recent activity: the last 10 receive / cancel entries of these lines (newest first)
   const byId = {}; a.forEach((l) => { byId[l.id] = l; });
   const recent = (d.receipts || []).filter((r) => byId[r.line]).slice(-10).reverse()
@@ -100,21 +100,21 @@ export function overview(d, f = {}, today) {
 
 // ---------- dashboard cards (Ankit 30 Nov 2026 10:50: Expand-style grid of small cards; every number opens its list) ----------
 const DW = {
-  en: { quick: 'Quick access', newPo: 'New PO', recv: 'Receive', pend: 'Pending', all: 'All POs', arc: 'Archive', sups: 'Suppliers',
+  en: { attn: 'Needs attention', allClear: 'All clear — nothing waiting', moreFig: 'All figures and charts', overTop: 'Late lines', quick: 'Quick access', newPo: 'New PO', recv: 'Receive', pend: 'Pending', all: 'All POs', arc: 'Archive', sups: 'Suppliers',
     over: 'Overview', open: 'Open POs', due7: 'Due this week', late: 'Late lines', wait: 'Waiting approval', mine: 'My requests waiting',
     appr: 'Pending approvals', edits: 'Edits', cancels: 'Cancels', closes: 'Close / dispute', issues: 'Goods with a problem', other: 'Other',
     act: 'Activity', toRecv: 'Lines to receive', partial: 'POs partly received', review: 'Lines under review', recvWeek: 'Receipts this week',
     flags: 'Red flags', bySup: 'Supplier', byLine: 'Lines', pay: 'Payments', excess: 'Excess received', short: 'Short closed', dispute: 'Closed with dispute',
     flagLines: 'Lines with a red flag', lateSup: 'late lines', payLater: 'Vendor bills come with the Purchase tab.',
     need: 'Needs action', lateN: 'Late more than {n} days', noExp: 'Open lines without expected date', holdN: 'Goods kept on hold', noneHere: 'Nothing here' },
-  hi: { quick: 'जल्दी काम', newPo: 'नया PO', recv: 'माल आया', pend: 'बाकी', all: 'सभी PO', arc: 'पुराने', sups: 'सप्लायर',
+  hi: { attn: 'ध्यान दें', allClear: 'सब ठीक — कुछ बाकी नहीं', moreFig: 'सारे आँकड़े और चार्ट', overTop: 'देर वाली लाइनें', quick: 'जल्दी काम', newPo: 'नया PO', recv: 'माल आया', pend: 'बाकी', all: 'सभी PO', arc: 'पुराने', sups: 'सप्लायर',
     over: 'एक नज़र', open: 'खुले PO', due7: 'इस हफ़्ते आना है', late: 'देर वाली लाइनें', wait: 'मंज़ूरी बाकी', mine: 'मेरी अर्ज़ी बाकी',
     appr: 'मंज़ूरी के लिए', edits: 'बदलाव', cancels: 'कैंसल', closes: 'बंद / विवाद', issues: 'खराब माल', other: 'और',
     act: 'काम', toRecv: 'आने वाली लाइनें', partial: 'कुछ आए PO', review: 'जाँच में लाइनें', recvWeek: 'इस हफ़्ते माल आया',
     flags: 'गड़बड़ी', bySup: 'सप्लायर', byLine: 'लाइनें', pay: 'भुगतान', excess: 'ज़्यादा आया', short: 'कम में बंद', dispute: 'विवाद से बंद',
     flagLines: 'गड़बड़ी वाली लाइनें', lateSup: 'देर वाली लाइनें', payLater: 'सप्लायर बिल परचेज़ टैब के साथ आएँगे।',
     need: 'ध्यान दें', lateN: '{n} दिन से ज़्यादा देर', noExp: 'बिना आने की तारीख वाली लाइनें', holdN: 'रोका हुआ माल', noneHere: 'कुछ नहीं' },
-  bn: { quick: 'দ্রুত কাজ', newPo: 'নতুন PO', recv: 'মাল এল', pend: 'বাকি', all: 'সব PO', arc: 'পুরনো', sups: 'সাপ্লায়ার',
+  bn: { attn: 'নজর দিন', allClear: 'সব ঠিক — কিছু বাকি নেই', moreFig: 'সব হিসাব আর চার্ট', overTop: 'দেরির লাইন', quick: 'দ্রুত কাজ', newPo: 'নতুন PO', recv: 'মাল এল', pend: 'বাকি', all: 'সব PO', arc: 'পুরনো', sups: 'সাপ্লায়ার',
     over: 'এক নজরে', open: 'খোলা PO', due7: 'এই সপ্তাহে আসার কথা', late: 'দেরির লাইন', wait: 'অনুমতি বাকি', mine: 'আমার অনুরোধ বাকি',
     appr: 'অনুমতির জন্য', edits: 'বদল', cancels: 'বাতিল', closes: 'বন্ধ / বিবাদ', issues: 'খারাপ মাল', other: 'অন্য',
     act: 'কাজ', toRecv: 'আসা বাকি লাইন', partial: 'কিছু এসেছে এমন PO', review: 'যাচাইয়ে লাইন', recvWeek: 'এই সপ্তাহে মাল এল',
@@ -144,30 +144,28 @@ export function dashHtml(d, lg, today) {
   const supRows = Object.keys(lateBySup).sort((a, b) => lateBySup[b] - lateBySup[a]).slice(0, 5).map((s) => ({ n: lateBySup[s], label: fmtName(s) + ' · ' + t('lateSup'), go: 'sup:' + s, tone: 'red' }));
   const pos = (f) => new Set(all.filter(f).map((l) => l.po)).size;
   const can = d.can || {}, lv = d.level || 'Viewer';
-  const cards = [
-    card('quick', 'plus', t('quick'), quick([can.create && { ic: 'plus', word: t('newPo'), attr: 'id="on" data-go="act:new"', main: true },
-      lv !== 'Viewer' && { ic: 'receive', word: t('recv'), attr: 'id="hgrn" data-go="act:grn"', main: !can.create },
-      { ic: 'clock', word: t('pend'), go: 'tab:pend' }, { ic: 'list', word: t('all'), go: 'tab:all' },
-      can.arc && { ic: 'archive', word: t('arc'), go: 'tab:arc' }, d.vendors && { ic: 'users', word: t('sups'), go: 'tab:sup' }])),
-    card('overview', 'chart', t('over'), tints([{ n: openPos, label: t('open'), tone: 'mist', go: 'st:Open' }, { n: due7, label: t('due7'), tone: 'sand', go: 'st:Due7' },
-      { n: late.length, label: t('late'), tone: 'rose', go: 'st:Overdue' },
-      sa ? { n: reqs.length + held.length, label: t('wait'), tone: 'sage', go: 'tab:wait' } : { n: mineWait, label: t('mine'), tone: 'sage', go: 'tab:mine' }])),
-    sa ? Object.assign(card('approvals', 'check', t('appr'), rows([{ n: kindN(/edit/i), label: t('edits'), go: 'tab:wait' }, { n: kindN(/cancel|short/i), label: t('cancels'), go: 'tab:wait' },
-      { n: kindN(/close|dispute/i), label: t('closes'), go: 'tab:wait' }, { n: held.length, label: t('issues'), go: 'tab:wait', tone: held.length ? 'amber' : '' },
-      { n: reqs.length - kindN(/edit|cancel|short|close|dispute/i), label: t('other'), go: 'tab:wait' }])), { min: 'Super Admin' }) : null,
-    card('activity', 'list', t('act'), rows([{ n: open.filter((l) => l.pend > 0).length, label: t('toRecv'), go: 'st:Open' }, { n: due7, label: t('due7'), go: 'st:Due7' },
-      { n: partialPos, label: t('partial'), go: 'st:Partial' }, { n: all.filter((l) => (l.hold || 0) > 0).length, label: t('review'), go: 'st:Under Review', tone: 'amber' },
-      { n: recvWeek, label: t('recvWeek'), go: 'tab:all', tone: 'green' }])),
-    card('flags', 'flag', t('flags'), tabs('flags', [{ key: 'sup', name: t('bySup'), html: rows(supRows, t('noneHere')) },
-      { key: 'line', name: t('byLine'), html: rows([{ n: pos((l) => l.excess > 0), label: t('excess'), go: 'view:excess', tone: 'red' },
-        { n: pos((l) => l.short > 0), label: t('short'), go: 'view:short', tone: 'amber' }, { n: pos((l) => l.forced > 0 || !!closed[l.po]), label: t('dispute'), go: 'view:dispute', tone: 'red' },
-        { n: all.filter((l) => (l.flags || []).length).length, label: t('flagLines'), go: 'st:Flag', tone: 'red' }]) },
-      { key: 'pay', name: t('pay'), html: `<p class="muted">${esc(t('payLater'))}</p>` }])),
-    card('need', 'alert', t('need'), rows([{ n: late.filter((l) => days(l.exp, today) > redDays).length, label: t('lateN', redDays), go: 'st:Overdue|late', tone: 'red' },
-      { n: all.filter((l) => l.pend > 0 && !l.exp).length, label: t('noExp'), go: 'st:NoExp', tone: 'amber' },
-      { n: held.length, label: t('holdN'), go: sa ? 'tab:wait' : 'st:Under Review', tone: 'amber' }])),
-  ].filter(Boolean).map((c) => ({ ...c, min: c.min || (c.id === 'approvals' ? 'Super Admin' : 'Viewer') }));
-  return grid(visibleCards(cards, lv === 'Super Admin' || sa ? 'Super Admin' : lv));
+  // Home (Ankit 08:26, Look Spec): one title row with ONE main button, 4 key numbers, one "Needs attention" list (only what is not zero).
+  // Every number keeps its old data-go hook; the Activity counts move into the "All figures" fold.
+  const hero = `<div class="ph-hero">${can.create ? `<button class="btn-main" id="on" data-go="act:new">${icon('plus', 18)} ${esc(t('newPo'))}</button>` : ''}
+    ${lv !== 'Viewer' ? `<button class="${can.create ? 'ph-soft' : 'btn-main'}" id="hgrn" data-go="act:grn">${icon('receive', 18)} ${esc(t('recv'))}</button>` : ''}</div>`;
+  const strip = tints([{ n: openPos, label: t('open'), tone: 'mist', go: 'st:Open' }, { n: due7, label: t('due7'), tone: 'sand', go: 'st:Due7' },
+    { n: late.length, label: t('late'), tone: 'rose', go: 'st:Overdue' },
+    sa ? { n: reqs.length + held.length, label: t('wait'), tone: 'sage', go: 'tab:wait' } : { n: mineWait, label: t('mine'), tone: 'sage', go: 'tab:mine' }]);
+  const attnRows = [
+    ...(sa ? [{ n: kindN(/edit/i), label: t('edits'), go: 'tab:wait' }, { n: kindN(/cancel|short/i), label: t('cancels'), go: 'tab:wait' },
+      { n: kindN(/close|dispute/i), label: t('closes'), go: 'tab:wait' }, { n: reqs.length - kindN(/edit|cancel|short|close|dispute/i), label: t('other'), go: 'tab:wait' }] : []),
+    { n: held.length, label: t('holdN'), go: sa ? 'tab:wait' : 'st:Under Review', tone: 'amber' },
+    { n: late.filter((l) => days(l.exp, today) > redDays).length, label: t('lateN', redDays), go: 'st:Overdue|late', tone: 'red' },
+    { n: pos((l) => l.excess > 0), label: t('excess'), go: 'view:excess', tone: 'red' }, { n: pos((l) => l.short > 0), label: t('short'), go: 'view:short', tone: 'amber' },
+    { n: pos((l) => l.forced > 0 || !!closed[l.po]), label: t('dispute'), go: 'view:dispute', tone: 'red' },
+    { n: all.filter((l) => (l.flags || []).length).length, label: t('flagLines'), go: 'st:Flag', tone: 'red' },
+    { n: all.filter((l) => l.pend > 0 && !l.exp).length, label: t('noExp'), go: 'st:NoExp', tone: 'amber' },
+    ...supRows].filter((r) => r.n);
+  const attn = card('flags', 'flag', t('attn'), attnRows.length ? rows(attnRows) : `<p class="muted">✓ ${esc(t('allClear'))}</p>`).html;
+  const activity = card('activity', 'list', t('act'), rows([{ n: open.filter((l) => l.pend > 0).length, label: t('toRecv'), go: 'st:Open' }, { n: due7, label: t('due7'), go: 'st:Due7' },
+    { n: partialPos, label: t('partial'), go: 'st:Partial' }, { n: all.filter((l) => (l.hold || 0) > 0).length, label: t('review'), go: 'st:Under Review', tone: 'amber' },
+    { n: recvWeek, label: t('recvWeek'), go: 'tab:all', tone: 'green' }])).html;
+  return { hero, strip, attn, activity, t };
 }
 
 // ---------- drawing ----------
@@ -222,7 +220,7 @@ const dmy = (s) => fmtDate(s);
 const ST_CLS = { Pending: '#C9A227', Partial: '#5B8DB8', 'Under Review': '#B7791F', Received: '#2E7D32', Closed: '#7A7A7A', 'Closed ⚑': '#B3261E', Dispute: '#8E244D', Cancelled: '#BDB5AA' };
 const C = { done: '#2E7D32', pend: '#C9A227', hold: '#B7791F', can: '#BDB5AA' };
 
-export const HOME_CSS = `.ovq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovq button{height:auto;min-height:74px;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r)}
+export const HOME_CSS = `.ph-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.ph-hero{display:flex;gap:10px;align-items:center}.ph-hero button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;font-weight:600}.ph-soft{background:#F4E9EC;color:var(--maroon);border:0}.ph .dtints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ph .dtints .dt{min-height:96px;padding:16px 18px;border-radius:16px;align-items:flex-start;justify-content:space-between}.ph .dtints .dt b{font-size:30px;line-height:1}.ph-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}.ph-two .dcard{margin:0}.ph-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line,#EDE6DD)}.ph-row:first-of-type{border-top:0}.ph-row img{width:44px;height:54px;object-fit:cover;border-radius:10px;flex:none}.ph-m{display:grid;gap:3px;min-width:0;flex:1}.ph-m small,.ph-q small{font-size:12px;color:var(--mute)}.ph-q{display:grid;gap:4px;justify-items:end;text-align:right;white-space:nowrap}.ph-q small.ovbad{color:var(--red)}.ph-link{background:none;border:0;color:var(--maroon);font-weight:600;padding:10px 0 0;min-height:0}.ph-more{background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(43,36,33,.05),0 4px 16px rgba(43,36,33,.05);padding:14px 18px}.ph-more>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:600;min-height:32px}.ph-more>summary::-webkit-details-marker{display:none}.ph-more>summary .ic{color:var(--maroon);background:#F4E9EC;border-radius:10px;padding:6px;box-sizing:content-box}.ph-more>summary i{margin-left:auto;font-style:normal;color:var(--mute);transition:transform .15s}.ph-more[open]>summary i{transform:rotate(90deg)}@media (max-width:760px){.ph .dtints{grid-template-columns:1fr 1fr}.ph .dtints .dt{min-height:80px}.ph .dtints .dt b{font-size:26px}.ph-two{grid-template-columns:1fr}.ph-hero #on{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:7;box-shadow:0 6px 16px rgba(107,30,50,.28)}.ph-hero #hgrn{display:none}.ph{padding-bottom:72px}}.ovq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovq button{height:auto;min-height:74px;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r)}
 .ovq b{font-size:15px}.ovq small{font-size:12px;color:var(--gold)}.ovq .n{font-size:16px;font-weight:700}.ovq .red .n{color:var(--red)}
 .ovf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}.ovf label{display:grid;gap:2px;font-size:12px;color:var(--mute);min-width:0}.ovf input,.ovf select{min-width:0;min-height:36px}
 .ovk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ovk .card{padding:10px 12px}.ovk .v{font-size:16px;font-weight:700;line-height:1.25}.ovk .s{font-size:11.5px;color:#6b625a}
@@ -250,8 +248,17 @@ export function homeHtml(o, d, f, lg, stName, name) {
     return `<span class="ovtag">${esc(base)}</span>${fl}`; };
   const S = o.posOpen || 1, M = Math.max(1, ...o.months.map((x) => x.v)), V = Math.max(1, ...o.supBars.map((x) => x.o));
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  return `<div style="display:grid;gap:10px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:18px">${esc(name || '')}</b></div></div>
-  ${dashHtml(d, lg, f.today)}
+  const D = dashHtml(d, lg, f.today), fon = !!(f.sup || f.from || f.to);
+  const late5 = o.overdue.slice(0, 5).map((x) => `<div class="ph-row">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}<span class="ph-m"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}</span>
+      <small>${vendors ? esc(fmtName(x.sup)) + ' · ' : ''}${esc(t('hExp'))} ${dmy(x.exp)}</small></span>
+    <span class="ph-q"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${d.level !== 'Viewer' ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('');
+  return `<div class="ph" style="display:grid;gap:14px;min-width:0">
+  <div class="ph-top"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:22px">${esc(name || '')}</b></div>${D.hero}</div>
+  ${D.strip}
+  <div class="ph-two">${D.attn}<section class="dcard" data-card="late"><h4>${icon('clock', 18)}<span>${esc(D.t('overTop'))}</span></h4>${late5 || `<p class="muted">✓ ${esc(t('noOver'))}</p>`}
+    ${o.overdue.length > 5 ? `<button class="ph-link" data-go="st:Overdue">${esc(D.t('all'))} (${o.overdue.length}) ›</button>` : ''}</section></div>
+  <details class="ph-more" id="hmore"${fon ? ' open' : ''}><summary>${icon('chart', 18)}<span>${esc(D.t('moreFig'))}</span><i>›</i></summary><div style="display:grid;gap:10px;margin-top:10px">
+  ${D.activity}
   <details class="ovfw"${(f.sup || f.from || f.to) ? ' open' : ''}><summary><span class="label">${esc(t('summary'))}</span><span class="chip${(f.sup || f.from || f.to) ? ' on' : ''}">${esc(t('filter'))}${(f.sup || f.from || f.to) ? ' · ' + [f.sup, f.from, f.to].filter(Boolean).length : ''}</span></summary>
   <div class="card ovf">
     ${vendors ? `<label>${esc(t('sup'))}<select data-hf="sup"><option value="">${esc(t('allSup'))}</option>${o.sups.map((s) => `<option value="${esc(s.name)}"${f.sup === s.name ? ' selected' : ''}>${esc(fmtName(s.name))} (${s.n})</option>`).join('')}</select></label>` : '<span></span>'}
@@ -296,5 +303,5 @@ export function homeHtml(o, d, f, lg, stName, name) {
         <td class="num">${fmtQty(x.qty, x.uom)}</td><td>${esc(fmtName(x.by))}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div>
       <div class="ovsm">${o.recent.length ? o.recent.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)}<small>${dmy(x.date)} · ${esc(fmtName(x.by))}</small></span>
         <span class="num"><b>${fmtQty(x.qty, x.uom)}</b><small>${tyName(x)}</small></span></div>`).join('') : `<p class="muted">${esc(t('noAct'))}</p>`}</div></div>
-  </div></div><style>${HOME_CSS}</style>`;
+  </div></div></details></div><style>${HOME_CSS}</style>`;
 }

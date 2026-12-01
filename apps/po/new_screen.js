@@ -6,7 +6,7 @@
 // design + colour + item (live submitPO payload), so Production, Receive and the Vendor App keep working.
 // During the pilot the server writes TEST rows only (TEST-AG/422); the live sheet and the copied tables are never touched.
 import { howTo } from '../../shared/clean.js';
-import { save as saveOnce, saveDoor } from '../../shared/save.js';
+import { save as saveOnce, saveDoor, poTest } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
@@ -16,7 +16,6 @@ import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.
 import { setPhotos } from './po_doc.js';
 import { orderByList } from './allpos.js';
 import { sure } from '../../shared/ui.js';
-import { PO_MODE, showTest } from '../../shared/config.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 
 const W = {
@@ -495,7 +494,7 @@ export function openNewPO(el, d, goBack, saved, copy) {
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }
   setPhotos(PH);
-  rpc('ruh_po_photos', { p_test: showTest(PO_MODE) }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; setPhotos(PH); try { localStorage.setItem(LSP, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
+  rpc('ruh_po_photos', { p_test: poTest() }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; setPhotos(PH); try { localStorage.setItem(LSP, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
   draw();
   // the design list with photos: saved copy shows at once, fresh copy quietly after
   rpc('ruh_po_designs').then((x) => { if (Array.isArray(x)) { DES = x; try { localStorage.setItem(LSK, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});

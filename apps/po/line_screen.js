@@ -5,7 +5,7 @@
 // Server: public.ruh_po_receive_line (TEST rows only during the pilot). A Viewer sees the numbers and the history only.
 import { toast } from '../../shared/ui.js';
 import { howTo } from '../../shared/clean.js';
-import { save as saveOnce, saveDoor } from '../../shared/save.js';
+import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';

@@ -49,7 +49,7 @@ function formHtml(isSA) {
   return `<div style="display:grid;gap:8px;margin-top:6px;padding:8px;border:1px solid var(--sand);border-radius:10px">
     ${list ? `<b>${L('why')}</b><div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${list.map((w) =>
       `<button class="chip clw ${F.why === w ? 'on' : ''}" data-w="${esc(w)}" style="height:44px">${esc(R[w])}</button>`).join('')}</div>
-      ${F.why === 'Other' ? `<input id="cln" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}` : `<b>${L('sure')}</b>`}
+      ${F.why === 'Other' ? `<input id="cln" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}<b>${L('sure')}</b>` : `<b>${L('sure')}</b>`}
     ${F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}
     <div style="display:flex;gap:8px"><button class="clb" style="flex:1;height:52px">${L('back')}</button>
       <button class="btn-main cls" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${isSA ? L('save') : L('saveAsk')}</button></div></div>`;

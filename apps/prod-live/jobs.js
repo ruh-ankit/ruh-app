@@ -4,19 +4,20 @@
 // Job cards are read only: they are made and changed by slips (Give / Receive). Every number comes from the live engine.
 import { pick } from '../../shared/words.js';
 import { fmtDay, fmtNum, fmtQty, fmtName, unitText } from '../../shared/format.js';
+import { stageName } from './stage_words.js';
 import { statusChip, dots, listCard } from '../../shared/clean.js';
 import { printPaper } from '../../shared/ui.js';
 
 const W = {
-  en: { jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
+  en: { filter: 'Filter', jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
     lot: 'lot', ready: 'ready', withK: 'with karigars', stage: 'Stage', given: 'Given', back: 'Received', out: 'With karigars', toGive: 'To give', poLot: 'PO lot', none: 'No job cards.', noPo: 'No PO lot yet. It is filled when giving a new lot.',
     print: 'Print / PDF', readOnly: 'Read only. Use Give / Receive.', flags: 'Red flags', st: { Open: 'Open', 'In Progress': 'In progress', Completed: 'Done', 'Force Closed': 'Force closed', Cancelled: 'Cancelled' },
     fl: { excess: 'Excess', short: 'Short', reject: 'Reject', extra: 'Extra', hold: 'On hold', stock: 'Stock short' }, days: 'days late', job: 'Job card', design: 'Design', date: 'Date', karigars: 'Karigars', noSlips: 'No slips today.', stock: 'Stock', sizes: 'Sizes', noAct: 'Activity could not be read.' },
-  hi: { jobs: 'जॉब', running: 'चालू', done: 'पूरे', closed: 'बंद', problems: 'खराबी', all: 'सब', newest: 'नए पहले', oldest: 'पुराने पहले', pend: 'सबसे ज़्यादा बाकी', late: 'सबसे ज़्यादा देर',
+  hi: { filter: 'फ़िल्टर', jobs: 'जॉब', running: 'चालू', done: 'पूरे', closed: 'बंद', problems: 'खराबी', all: 'सब', newest: 'नए पहले', oldest: 'पुराने पहले', pend: 'सबसे ज़्यादा बाकी', late: 'सबसे ज़्यादा देर',
     lot: 'लॉट', ready: 'तैयार', withK: 'कारीगरों के पास', stage: 'स्टेज', given: 'दिया', back: 'प्राप्त', out: 'कारीगरों के पास', toGive: 'देना है', poLot: 'PO लॉट', none: 'कोई जॉब कार्ड नहीं।', noPo: 'अभी किसी लॉट में PO लॉट नहीं है। नया लॉट देते समय भरा जाता है।',
     print: 'प्रिंट / PDF', readOnly: 'सिर्फ़ देखें। देना / प्राप्त करें से भरें।', flags: 'लाल निशान', st: { Open: 'खुला', 'In Progress': 'चालू', Completed: 'पूरा', 'Force Closed': 'ज़बरदस्ती बंद', Cancelled: 'रद्द' },
     fl: { excess: 'ज़्यादा', short: 'कम', reject: 'रिजेक्ट', extra: 'एक्स्ट्रा', hold: 'रोके गए', stock: 'स्टॉक कम' }, days: 'दिन देर', job: 'जॉब कार्ड', design: 'डिज़ाइन', date: 'तारीख', karigars: 'कारीगर', noSlips: 'आज कोई स्लिप नहीं।', stock: 'स्टॉक', sizes: 'साइज़', noAct: 'गतिविधि पढ़ी नहीं जा सकी।' },
-  bn: { jobs: 'জব', running: 'চলছে', done: 'শেষ', closed: 'বন্ধ', problems: 'সমস্যা', all: 'সব', newest: 'নতুন আগে', oldest: 'পুরোনো আগে', pend: 'সবচেয়ে বেশি বাকি', late: 'সবচেয়ে বেশি দেরি',
+  bn: { filter: 'ফিল্টার', jobs: 'জব', running: 'চলছে', done: 'শেষ', closed: 'বন্ধ', problems: 'সমস্যা', all: 'সব', newest: 'নতুন আগে', oldest: 'পুরোনো আগে', pend: 'সবচেয়ে বেশি বাকি', late: 'সবচেয়ে বেশি দেরি',
     lot: 'লট', ready: 'তৈরি', withK: 'কারিগরদের কাছে', stage: 'স্টেজ', given: 'দেওয়া', back: 'গ্রহণ', out: 'কারিগরদের কাছে', toGive: 'দিতে হবে', poLot: 'PO লট', none: 'কোনো জব কার্ড নেই।', noPo: 'এখনও কোনো লটে PO লট নেই। নতুন লট দেওয়ার সময় ভরা হয়।',
     print: 'প্রিন্ট / PDF', readOnly: 'শুধু দেখা। দেওয়া / গ্রহণ দিয়ে লিখুন।', flags: 'লাল চিহ্ন', st: { Open: 'খোলা', 'In Progress': 'চলছে', Completed: 'শেষ', 'Force Closed': 'জোর করে বন্ধ', Cancelled: 'বাতিল' },
     fl: { excess: 'বেশি', short: 'কম', reject: 'বাতিল', extra: 'এক্সট্রা', hold: 'আটকে', stock: 'স্টক কম' }, days: 'দিন দেরি', job: 'জব কার্ড', design: 'ডিজাইন', date: 'তারিখ', karigars: 'কারিগর', noSlips: 'আজ কোনো স্লিপ নেই।', stock: 'স্টক', sizes: 'সাইজ', noAct: 'কার্যকলাপ পড়া যায়নি।' },
@@ -57,12 +58,14 @@ export function jobsHtml(list, f, photo) {
     : so === 'pend' ? c.pend - a.pend : so === 'late' ? c.late - a.late
     : String(c.date).localeCompare(String(a.date)) || String(c.no).localeCompare(String(a.no)));
   const chip = (k, label) => `<button class="chip ${fk === k ? 'on' : ''}" data-jf="${k}">${esc(label)} · ${fmtNum(count(k))}</button>`;
-  const head = `<div class="bar" style="flex-wrap:wrap">${chip('run', L('running'))}${chip('prob', L('problems'))}${chip('done', L('done'))}${chip('shut', L('closed'))}${chip('all', L('all'))}
-    <select id="jso" style="width:auto;margin-left:auto">${[['new', L('newest')], ['old', L('oldest')], ['pend', L('pend')], ['late', L('late')]].map(([v, t]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+  // look spec: filters closed by default — one "Filter" button shows what is picked; open = one row of chips + sort
+  const fname = { run: L('running'), prob: L('problems'), done: L('done'), shut: L('closed'), all: L('all') }[fk];
+  const head = `<details class="pr-flt"${f.fo ? ' open' : ''}><summary>${L('filter')} · <b>${esc(fname)} ${fmtNum(count(fk))}</b></summary><div class="bar" style="flex-wrap:wrap">${chip('run', L('running'))}${chip('prob', L('problems'))}${chip('done', L('done'))}${chip('shut', L('closed'))}${chip('all', L('all'))}
+    <select id="jso" style="width:auto;margin-left:auto">${[['new', L('newest')], ['old', L('oldest')], ['pend', L('pend')], ['late', L('late')]].map(([v, t]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div></details>`;
   if (!rows.length) return head + `<p>${L('none')}</p>`;
   return head + rows.slice(0, f.more || 60).map((j) => listCard({
     attr: ` data-jo="${esc(j.no)}"`,
-    title: `${photo(j.design)}<button class="jz lc-t" data-j="${esc(j.no)}"><b>${esc(String(j.no).split('/').pop())}</b> · ${esc(j.design)}</button>`,
+    title: `${photo(j.design)}<button class="jz lc-t" data-j="${esc(j.no)}"><b>${esc(j.no)}</b> · ${esc(j.design)}</button>`,
     status: statusChip(st[j.status] || j.status, tone(j.status)) + (j.late ? statusChip(`${j.late} ${L('days')}`, 'red') : ''),
     sub: dots(fmtDay(j.date), `${L('lot')} ${fmtNum(j.lot)}`, j.ready ? `${fmtNum(j.ready)} ${L('ready')}` : '', Object.keys(j.out).length ? `${qtys(j.out)} ${L('withK')}` : '',
       Object.keys(j.fl).map((k) => `<b style="color:var(--red)">${esc(fl[k])} ${fmtNum(j.fl[k])}</b>`).join(' · ')),
@@ -79,7 +82,7 @@ export function jobCardHtml(b) {
     return `<div>${esc(fmtName(c.name))} · ${L('lot')} <b>${fmtNum(c.lot)}</b>${c.poLot && c.poLot !== c.lot ? ` <small class="muted">(${L('poLot')} ${fmtNum(c.poLot)})</small>` : ''}${r.ready ? ` · <b>${fmtNum(r.ready)}</b> ${L('ready')}` : ''}${c.status && c.status !== 'Open' ? ' · ' + esc(c.status) : ''}</div>`; }).join('');
   const rows = (b.res.order || []).map((k) => U[k]).filter((u) => u && (u.I || u.G || u.toIssue || u.pend)).map((u) => {
     const unit = unitText(u.lid ? (u.uom || 'PCS') : 'PCS');
-    return `<tr${u.closed ? ' style="opacity:.6"' : ''}><td>${esc(fmtName(u.stage))}</td><td>${esc(fmtName((col[u.cid] || {}).name))}${u.lid ? ' · ' + esc(fmtName((part[u.lid] || {}).part)) : ''}</td>
+    return `<tr${u.closed ? ' style="opacity:.6"' : ''}><td>${esc(stageName(u.stage))}</td><td>${esc(fmtName((col[u.cid] || {}).name))}${u.lid ? ' · ' + esc(fmtName((part[u.lid] || {}).part)) : ''}</td>
       <td class="n">${u.I ? fmtNum(u.I) : '–'}</td><td class="n">${u.G ? fmtNum(u.G) : '–'}</td><td class="n">${u.pend ? `<b>${fmtNum(u.pend)}</b>` : '–'}</td><td class="n">${u.toIssue ? `${fmtNum(u.toIssue)} <small>${esc(unit)}</small>` : '–'}</td></tr>`; }).join('');
   const flags = (b.res.flags || []).filter((f) => PROB.includes(f.t) || f.t === 'closed');
   return `<div class="jcard" data-jc="${esc(b.job.no)}" style="display:grid;gap:8px;border-top:1px solid var(--sand);padding-top:8px">
@@ -109,7 +112,7 @@ export function todayHtml(bundles, day, check) {
   return list.map((g) => listCard({
     title: `<span class="lc-t"><b>${esc(g.doc)}</b> · ${esc(g.type === 'R' ? L('back') : L('given'))}</span>`,
     main: check ? check(g.doc, (g.lines[0] || {}).job || '') : '',
-    sub: dots(esc(fmtName(g.stage)), esc(fmtName(g.k)), esc(g.slip)),
+    sub: dots(esc(stageName(g.stage)), esc(fmtName(g.k)), esc(g.slip)),
     extra: g.lines.map((l) => `<div style="border-top:1px solid var(--sand);padding:6px 0;${l.cancelled ? 'opacity:.55;text-decoration:line-through' : ''}">
       <button class="jz" data-j="${esc(l.job)}" data-go="job" style="all:unset;cursor:pointer"><b>${esc(String(l.job).split('/').pop())}</b> · ${esc(l.design)}</button>
       · ${esc(fmtName(l.colour))}${l.part ? ' · ' + esc(fmtName(l.part)) : ''} · <b>${esc(fmtQty(l.qty, l.uom))}</b></div>`).join('') })).join('');
