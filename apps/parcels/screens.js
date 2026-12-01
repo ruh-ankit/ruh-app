@@ -290,7 +290,7 @@ export function openParcels(root, goHome, me) {
       menu: r.st === 'Pending' && sa() ? menu('r' + r.id, [{ label: L('reject'), attr: `data-a="rq" data-v="reject" data-id="${esc(r.id)}"`, bad: 1 }, { label: L('withdraw'), attr: `data-a="rq" data-v="withdraw" data-id="${esc(r.id)}"` }]) : '',
       // the action sits on the grey line so the name keeps the whole first row
       extra: `<div class="lk-l2"><span class="lc-2">${dots(esc(L(r.f) || r.f) + (r.f === 'Archive' ? '' : `: ${esc(rv(r.f, r.old))} → ${esc(rv(r.f, r.new))}`),
-        r.why ? esc(r.why) : '', esc(r.by || ''), esc(fmtDate(r.at)), r.rby ? `${esc(r.rby)}${r.note ? ' · ' + esc(r.note) : ''}` : '')}</span>${r.st === 'Pending' && sa() ? `<input id="rn_${esc(r.id)}" maxlength="200" placeholder="${esc(L('rnote'))}" style="flex:1 1 120px;min-width:0">` : ''}${r.st === 'Pending' ? (sa() ? `<button class="lk-q" data-a="rq" data-v="approve" data-id="${esc(r.id)}">${esc(L('approve'))}</button>`
+        r.why ? esc(r.why) : '', esc(r.by || ''), esc(fmtDate(r.at)), r.rby ? `${esc(r.rby)}${r.note ? ' · ' + esc(r.note) : ''}` : '')}</span>${r.st === 'Pending' && sa() ? `</div><div class="lk-l2"><input id="rn_${esc(r.id)}" maxlength="200" placeholder="${esc(L('rnote'))}" style="flex:1;min-width:0;min-height:38px">` : ''}${r.st === 'Pending' ? (sa() ? `<button class="lk-q" data-a="rq" data-v="approve" data-id="${esc(r.id)}">${esc(L('approve'))}</button>`
         : `<button class="lk-q" data-a="rq" data-v="withdraw" data-id="${esc(r.id)}">${esc(L('withdraw'))}</button>`) : ''}</div>` })).join('') || empty(L('empty')));
 
   // ---------- Super Admin: couriers, archive ----------

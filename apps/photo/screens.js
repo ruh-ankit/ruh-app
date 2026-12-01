@@ -28,6 +28,7 @@ const W = {
     showMore: 'Show more', sameD: 'More photos – same design', replFG: 'One photo per colour: this one replaces the current photo.', replPR: 'One photo per design: this one replaces the current photo.',
     apprFirst: 'It goes for approval first.', dark: 'Photo is dark. Take again?', blurry: 'Photo is blurry. Take again?', done: 'Done', nextD: 'Next design', saved: 'Photo saved', sent: 'Sent for approval',
     withdraw: 'Withdraw', why: 'What is wrong?', r1: 'Wrong design no.', r2: 'Wrong colour', r3: 'Blurry or bad photo', r4: 'Same photo twice', r5: 'Other', cancel: 'Cancel', allT: 'All',
+    both: 'Both', chk: 'Check: {n} to look at', chkOk: 'All checks passed',
     h2: 'Search the design no. Tap a photo to see it big. ⋯ = download, share, pin, edit or remove.', h3: 'Approve or reject. Your own request: Withdraw.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', todoNav: 'फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
@@ -41,6 +42,7 @@ const W = {
     showMore: 'और दिखाएँ', sameD: 'और फोटो – यही डिज़ाइन', replFG: 'हर रंग की एक फोटो: यह पुरानी की जगह लेगी।', replPR: 'हर डिज़ाइन की एक फोटो: यह पुरानी की जगह लेगी।',
     apprFirst: 'पहले मंज़ूरी के लिए जाएगी।', dark: 'फोटो अँधेरी है। फिर से खींचें?', blurry: 'फोटो धुंधली है। फिर से खींचें?', done: 'हो गया', nextD: 'अगला डिज़ाइन', saved: 'फोटो सेव हो गई', sent: 'मंज़ूरी के लिए भेजा',
     withdraw: 'वापस लें', why: 'क्या गलत है?', r1: 'गलत डिज़ाइन नं.', r2: 'गलत रंग', r3: 'धुंधली या खराब फोटो', r4: 'एक ही फोटो दो बार', r5: 'और कुछ', cancel: 'रद्द', allT: 'सभी',
+    both: 'दोनों', chk: 'जाँच: {n} बातें देखनी हैं', chkOk: 'सब जाँच ठीक',
     h2: 'डिज़ाइन नं. खोजें। बड़ा देखने के लिए फोटो दबाएँ। ⋯ = डाउनलोड, शेयर, पिन, बदलें या हटाएँ।', h3: 'मंज़ूर या मना करें। अपनी रिक्वेस्ट: वापस लें।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', todoNav: 'ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
@@ -54,6 +56,7 @@ const W = {
     showMore: 'আরও দেখান', sameD: 'আরও ছবি – একই ডিজাইন', replFG: 'প্রতি রঙে একটি ছবি: এটি পুরনোটির জায়গা নেবে।', replPR: 'প্রতি ডিজাইনে একটি ছবি: এটি পুরনোটির জায়গা নেবে।',
     apprFirst: 'আগে অনুমোদনের জন্য যাবে।', dark: 'ছবি অন্ধকার। আবার তুলবেন?', blurry: 'ছবি ঝাপসা। আবার তুলবেন?', done: 'হয়ে গেছে', nextD: 'পরের ডিজাইন', saved: 'ছবি সেভ হয়েছে', sent: 'অনুমোদনের জন্য পাঠানো হয়েছে',
     withdraw: 'ফিরিয়ে নিন', why: 'কী ভুল?', r1: 'ভুল ডিজাইন নং', r2: 'ভুল রং', r3: 'ঝাপসা বা খারাপ ছবি', r4: 'একই ছবি দুবার', r5: 'অন্য কিছু', cancel: 'বাতিল', allT: 'সব',
+    both: 'দুটোই', chk: 'পরীক্ষা: {n}টি বিষয় দেখার', chkOk: 'সব পরীক্ষা ঠিক',
     h2: 'ডিজাইন নং খুঁজুন। বড় দেখতে ছবি টিপুন। ⋯ = ডাউনলোড, শেয়ার, পিন, বদলান বা সরান।', h3: 'মঞ্জুর বা বাতিল করুন। নিজের অনুরোধ: ফিরিয়ে নিন।' },
 };
 const L = pick(W);
@@ -189,7 +192,9 @@ export function openPhotos(root, goHome, me) {
   const todoHtml = () => {
     const t = D().todo, q = S.q.trim().toUpperCase();
     const list = t.filter((x) => !q || String(x.d).includes(q)).slice(0, 80);
-    return `${head(L('todo'), t.length, t.length ? upBtn('lk-cta') : '')}
+    const ck = S.chk && S.chk.issues && S.chk.issues.length ? S.chk.issues : null;
+    return `${ck ? `<details class="lk-warn"><summary>⚠ ${esc(L('chk').replace('{n}', ck.length))}</summary>${ck.map((i) => `<div><b>${esc(i.check)}</b> · ${fmtNum(i.count)}${i.details ? `<div class="muted">${esc(i.details)}</div>` : ''}</div>`).join('')}</details>` : ''}
+      ${head(L('todo'), t.length, t.length ? upBtn('lk-cta') : '')}
       ${t.length ? search('pq', S.q, L('search'), true) : ''}
       <div class="lk-list" data-plist>${list.map((x) => row({ btn: D().me.can_up ? `data-snap="${esc(x.d)}"` : '', pic: `<span class="lk-pic">${icon('camera', 20)}</span>`, t: esc(x.d),
         s: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(Number(x.qty) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : L('pcs'))}`, esc((x.cols || []).join(', ')), x.last ? esc(fmtDate(x.last)) : ''),
@@ -272,10 +277,20 @@ export function openPhotos(root, goHome, me) {
   const live = (k, d, c) => { const t = (D().prompts || {})[k === 'AI Clean' ? 'AI Prompt Clean' : 'AI Prompt Model']; return t ? `${t} (Ruh design ${d}${c ? ', colour ' + c : ''})` : PROMPT0[k](d, c); };
   const PROMPT0 = { 'AI Clean': (d, c) => `Make a clean catalogue photo of this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}): plain light background, soft even light, full garment visible, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.`,
     'AI Model': (d, c) => `Show this Indian ethnic outfit (Ruh design ${d}${c ? ', colour ' + c : ''}) worn by an Indian woman model, full length, plain studio background, natural light, keep the exact colours, embroidery and print, no text, no logo, portrait 4:5.` };
+  // Google AI photo: portrait 4:5 on soft off-white, Ruh logo top left, "RUH <design>" and the colour bottom left (made on the phone)
+  const aiFrame = (src, d, c) => new Promise((ok) => { const i = new Image(); i.onerror = () => ok(src); i.onload = () => {
+    const W2 = 1600, H = 2000, cv = document.createElement('canvas'); cv.width = W2; cv.height = H; const g = cv.getContext('2d');
+    g.fillStyle = '#F7F4EF'; g.fillRect(0, 0, W2, H); const r = i.naturalWidth / i.naturalHeight;
+    const k = Math.abs(r - 0.8) < 0.04 ? Math.max(W2 / i.naturalWidth, H / i.naturalHeight) : Math.min(W2 / i.naturalWidth, H / i.naturalHeight);
+    const dw = i.naturalWidth * k, dh = i.naturalHeight * k; g.drawImage(i, (W2 - dw) / 2, (H - dh) / 2, dw, dh);
+    const m = W2 * 0.045, txt = () => { g.fillStyle = 'rgba(31,26,23,0.86)'; g.font = `300 ${Math.round(H * 0.03)}px Inter, Arial, sans-serif`; g.fillText('RUH ' + d, m, H - m - H * 0.034);
+      if (c) { g.font = `300 ${Math.round(H * 0.022)}px Inter, Arial, sans-serif`; g.fillText(c, m, H - m); } ok(cv.toDataURL('image/jpeg', 0.88)); };
+    const lg = new Image(); lg.onload = () => { const lh = H * 0.07, lw = lg.naturalWidth * lh / lg.naturalHeight; g.globalAlpha = 0.92; g.drawImage(lg, m, m, lw, lh); g.globalAlpha = 1; txt(); };
+    lg.onerror = txt; lg.src = './ruh-logo.png'; }; i.src = src; });
   const aiHtml = () => { const a = S.ai || (S.ai = { kind: 'AI Clean', d: '', c: '' }); const cols = (D().colours[a.d] || []).filter(Boolean);
-    return `${head(L('ai'))}<section class="lk-card">${seg(['AI Clean', 'AI Model'].map((k) => [`data-aik="${k}"`, L(k === 'AI Clean' ? 'clean' : 'model'), a.kind === k]))}
+    return `${head(L('ai'))}<section class="lk-card">${seg(['AI Clean', 'AI Model', 'Both'].map((k) => [`data-aik="${k}"`, k === 'Both' ? L('both') : L(k === 'AI Clean' ? 'clean' : 'model'), (a.both ? 'Both' : a.kind) === k]))}${a.both ? `<div class="muted">${esc(L(a.kind === 'AI Clean' ? 'clean' : 'model'))} · ${a.kind === 'AI Clean' ? 1 : 2}/2</div>` : ''}
       <label class="lk-field">${esc(L('design'))}<input id="aid" inputmode="numeric" maxlength="10" value="${esc(a.d)}"></label>
-      ${a.d && a.kind === 'AI Clean' && cols.length ? `<div class="lk-chips">${cols.map((c) => `<button class="${a.c === c ? 'on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      ${a.d && (a.kind === 'AI Clean' || a.both) && cols.length ? `<div class="lk-chips">${cols.map((c) => `<button class="${a.c === c ? 'on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       ${a.d ? `<div class="lk-pair"><button data-aicopy>${icon('file', 18)}<span>${esc(L('copy'))}</span></button><a href="https://gemini.google.com/app" target="_blank" rel="noopener">${icon('give', 18)}<span>${esc(L('gemini'))}</span></a></div>
         ${a.photo ? `<img class="lk-prev" src="${esc(a.photo)}" alt="">` : ''}
         <button class="big lk-wide${a.photo ? '' : ' btn-main'}" data-aiup>${esc(L('aiUp'))}</button>${a.photo ? `<button class="btn-main big lk-cta" data-aisave>${esc(L('save'))}</button>` : ''}` : ''}</section>`; };
@@ -409,23 +424,24 @@ export function openPhotos(root, goHome, me) {
     const REASONS = ['r1', 'r2', 'r3', 'r4', 'r5'];
     on('[data-rm]', async (b) => { const why = await pickOne(L('why'), REASONS.map((k) => L(k))); if (!why) return;   // Google: a reason is a must
       await after(await save('ruh_photo_save', { p: { remove: b.dataset.rm, reason: why } }, b)); draw(); });
-    on('[data-aik]', (b) => { S.ai.kind = b.dataset.aik; S.ai.photo = ''; draw(); });
+    on('[data-aik]', (b) => { const k = b.dataset.aik; S.ai.both = k === 'Both'; S.ai.kind = k === 'Both' ? 'AI Clean' : k; S.ai.photo = ''; draw(); });
     const aid = root.querySelector('#aid'); if (aid) aid.onchange = () => { S.ai.d = aid.value.trim().toUpperCase().replace(/^RUH[\s\-_.]*/, ''); S.ai.c = ''; draw(); };
     on('[data-aic]', (b) => { S.ai.c = b.dataset.aic; draw(); });
     on('[data-aicopy]', async () => { try { await navigator.clipboard.writeText(live(S.ai.kind, S.ai.d, S.ai.c)); toast(L('copied')); } catch { toast(live(S.ai.kind, S.ai.d, S.ai.c)); } });
-    on('[data-aiup]', async () => { const raw = await pickPhoto(false); if (!raw) return; const cut = await cropPhoto(raw); if (!cut) return;
-      const th = await thumbAndHash(cut); S.ai.photo = await stampDesign(cut, S.ai.d, S.ai.c); S.ai.thumb = th.thumb; S.ai.hash = th.hash; S.ai.path = ''; draw(); });
+    on('[data-aiup]', async () => { const raw = await pickPhoto(false); if (!raw) return; const cut = await cropPhoto(raw); if (!cut) return;   // "Full" = Google (whole outfit), then the 4:5 frame
+      const fr = await aiFrame(cut, S.ai.d, S.ai.kind === 'AI Clean' ? S.ai.c : ''); const th = await thumbAndHash(fr); S.ai.photo = fr; S.ai.thumb = th.thumb; S.ai.hash = th.hash; S.ai.path = ''; draw(); });
     on('[data-aisave]', async (b) => { const a = S.ai;
       if (a.busy) return; a.busy = true;
       const r = await send({ kind: a.kind, design: a.d, colour: a.kind === 'AI Clean' ? a.c : '', photo: a.photo, thumb: a.thumb, hash: a.hash, force: true }, a, b).finally(() => { a.busy = false; }); if (!r) return;
-      if (await after(r)) { S.ai = null; S.tab = 'photos'; draw(); } });
+      if (await after(r)) { if (a.both && a.kind === 'AI Clean') { S.ai = { ...a, kind: 'AI Model', photo: '', path: '', busy: false }; draw(); } else { S.ai = null; S.tab = 'photos'; draw(); } } });
     const full = async (id) => { const x = D().photos.find((p) => String(p.id) === id) || D().requests.find((p) => String(p.id) === id) || {};
       if (x.url) return { src: x.url, name: fname(x) };
       if (x.path) return { src: (await signedUrl('photos', x.path)) || x.thumb, name: fname(x) };
       const g = await rpc('ruh_photo_get', { p_id: id }); return { src: g && g.photo, name: fname(x) }; };
     on('[data-view]', async (b) => { const f = await full(b.dataset.view); lightbox(f.src); });
-    on('[data-dl]', async (b) => { const f = await full(b.dataset.dl); const a = document.createElement('a'); a.href = f.src; a.download = f.name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); });
-    on('[data-share]', async (b) => { const f = await full(b.dataset.share);
+    const logIt = (k, id) => { const x = D().photos.find((p) => String(p.id) === id) || {}; save('ruh_photo_log', { p: { do: k, id, kind: x.kind || '', d: x.d || '', c: x.c || '' } }).catch(() => {}); };
+    on('[data-dl]', async (b) => { logIt('download', b.dataset.dl); const f = await full(b.dataset.dl); const a = document.createElement('a'); a.href = f.src; a.download = f.name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); });
+    on('[data-share]', async (b) => { logIt('share', b.dataset.share); const f = await full(b.dataset.share);
       try { const blob = await (await fetch(f.src)).blob(); const file = new File([blob], f.name, { type: 'image/jpeg' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Ruh ' + f.name }); else window.open(f.src, '_blank', 'noopener');
       } catch { window.open(f.src, '_blank', 'noopener'); } });
@@ -440,6 +456,6 @@ export function openPhotos(root, goHome, me) {
       if (r && r.same) return; S.d = { ...r, real: viewReal() }; LS.put('ruh.photo', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
     if (!S.w && !root.querySelector('details.rmenu[open]') && !document.querySelector('.rh-sheet') && (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) draw();
   };
-  draw(); load();
+  draw(); load().then(async () => { if (D().me.sa) { try { S.chk = await rpc('ruh_photo_checks', {}); if (!S.w && S.tab === 'todo') draw(); } catch { /* checks are extra */ } } });
   const timer = setInterval(() => { if (!root.querySelector('#pho')) return clearInterval(timer); if (!S.w) load(); }, 20000);
 }

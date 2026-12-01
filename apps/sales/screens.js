@@ -19,7 +19,7 @@ const CHIPS = ['Wants photos', 'Wants rates', 'Check stock', 'Will order', 'Comp
 const DAYS = [['Tomorrow', 1], ['2 days', 2], ['1 week', 7], ['2 weeks', 14], ['1 month', 30]];
 const FIX = ['Name', 'City', 'Phone 1', 'Phone 2', 'Phone 3', 'Contact Person', 'Agent', 'Other'];
 const W = {
-  en: { title: 'Sales', today: 'Today', clients: 'Clients', tasks: 'Follow-ups', team: 'Team', req: 'Corrections', call: 'Call', wa: 'WhatsApp',
+  en: { otherC: '+ Other call', sort: 'Sort', az: 'A–Z', za: 'Z–A', dueF: 'Due first', talkF: 'Last talk', gradeS: 'Grade', pinned: 'Pinned', showMore: 'Show more', lateD: 'days late', never: 'Never talked', ago: 'days ago', outC: 'Outgoing call', next: 'Next call', feed: 'Latest calls', hot: 'Hot leads', compl: 'Complaints', digest: 'Daily digest', needs: 'Needs', promised: 'Promised', coaching: 'Coaching', score: 'Score', convd: 'Order came', checks: 'Checks', act: 'Activity', rules: 'Call rules', ruleNote: 'Changed in the Google app for now', coming: 'Coming', todayG: 'Today', note2: 'Note', catalogue: 'Ruh – new designs: ', Hot: 'Hot', Warm: 'Warm', Cold: 'Cold', title: 'Sales', today: 'Today', clients: 'Clients', tasks: 'Follow-ups', team: 'Team', req: 'Corrections', call: 'Call', wa: 'WhatsApp',
     callback: 'Call back', retry: 'Try again', waTry: 'Try WhatsApp', due: 'Due', done: 'Done today', what: 'What happened?', said: 'What did they say?', when: 'Call back when?',
     Talked: 'Talked', 'No answer': 'No answer', Busy: 'Busy', 'Switched off': 'Switched off', 'Call later': 'Call later', 'Wrong number': 'Wrong number',
     'Wants photos': 'Wants photos', 'Wants rates': 'Wants rates', 'Check stock': 'Check stock', 'Will order': 'Will order', Complaint: 'Complaint', 'Visit planned': 'Visit planned', 'Not now': 'Not now',
@@ -35,7 +35,7 @@ const W = {
     o90: 'Over 90 days', s12: '12 months', hold: 'On hold', lastOrder: 'Last order', bought: 'bought before', share: 'Share on WhatsApp', sent: 'Sent', ordered: 'Ordered', rate: 'Rate', bis: 'Back in stock',
     book: 'Book pre-order', dsg: 'Design', col: 'Colour', siz: 'Size', pcs: 'Pcs', noOpen: 'No design open for pre-order', tg: 'Targets', perDay: 'Calls a day', month: 'Month target', sold: 'Sold this month', set: 'Set', tried: 'Tried', talked: 'Talked', real: 'Real talks', connect: 'Connect',
     p_today: 'Today', p_week: '7 days', p_month: 'This month', avg: 'Avg talk', conv: 'Orders after talk', lateA: 'A clients late', given: 'Clients', h1: 'Tap Call. After the call, tap what happened.', moreT: 'More', flt: 'Filter' },
-  hi: { title: 'सेल्स', today: 'आज', clients: 'क्लाइंट', tasks: 'फ़ॉलो-अप', team: 'टीम', req: 'सुधार', call: 'कॉल', wa: 'व्हाट्सऐप',
+  hi: { otherC: '+ दूसरी कॉल', sort: 'क्रम', az: 'A–Z', za: 'Z–A', dueF: 'पहले बाकी', talkF: 'आख़िरी बात', gradeS: 'ग्रेड', pinned: 'पिन किए', showMore: 'और दिखाएँ', lateD: 'दिन देर', never: 'कभी बात नहीं', ago: 'दिन पहले', outC: 'की हुई कॉल', next: 'अगली कॉल', feed: 'हाल की कॉल', hot: 'पक्के ग्राहक', compl: 'शिकायतें', digest: 'रोज़ की रिपोर्ट', needs: 'ज़रूरत', promised: 'वादा', coaching: 'सुधार', score: 'स्कोर', convd: 'ऑर्डर आया', checks: 'जाँच', act: 'गतिविधि', rules: 'कॉल नियम', ruleNote: 'अभी Google ऐप में बदलें', coming: 'आगे', todayG: 'आज', note2: 'नोट', catalogue: 'Ruh – नए डिज़ाइन: ', Hot: 'पक्का', Warm: 'शायद', Cold: 'ठंडा', title: 'सेल्स', today: 'आज', clients: 'क्लाइंट', tasks: 'फ़ॉलो-अप', team: 'टीम', req: 'सुधार', call: 'कॉल', wa: 'व्हाट्सऐप',
     callback: 'वापस कॉल', retry: 'फिर कोशिश', waTry: 'व्हाट्सऐप करें', due: 'बाकी', done: 'आज हो गए', what: 'क्या हुआ?', said: 'उन्होंने क्या कहा?', when: 'कब कॉल करें?',
     Talked: 'बात हुई', 'No answer': 'नहीं उठाया', Busy: 'बिज़ी', 'Switched off': 'बंद', 'Call later': 'बाद में', 'Wrong number': 'गलत नंबर',
     'Wants photos': 'फोटो चाहिए', 'Wants rates': 'रेट चाहिए', 'Check stock': 'स्टॉक देखें', 'Will order': 'ऑर्डर देगा', Complaint: 'शिकायत', 'Visit planned': 'मिलने जाना', 'Not now': 'अभी नहीं',
@@ -51,7 +51,7 @@ const W = {
     o90: '90 दिन से ऊपर', s12: '12 महीने', hold: 'रुका है', lastOrder: 'आख़िरी ऑर्डर', bought: 'पहले खरीदा', share: 'व्हाट्सऐप पर भेजें', sent: 'भेजा', ordered: 'ऑर्डर आया', rate: 'रेट', bis: 'फिर स्टॉक में',
     book: 'प्री-ऑर्डर बुक करें', dsg: 'डिज़ाइन', col: 'रंग', siz: 'साइज़', pcs: 'पीस', noOpen: 'अभी कोई डिज़ाइन प्री-ऑर्डर के लिए नहीं', tg: 'लक्ष्य', perDay: 'रोज़ कॉल', month: 'महीने का लक्ष्य', sold: 'इस महीने बिका', set: 'बदलें', tried: 'कोशिश', talked: 'बात', real: 'असली बात', connect: 'जुड़े',
     p_today: 'आज', p_week: '7 दिन', p_month: 'इस महीने', avg: 'औसत बात', conv: 'बात के बाद ऑर्डर', lateA: 'A क्लाइंट देर से', given: 'क्लाइंट', h1: 'कॉल दबाएँ। कॉल के बाद बताएँ क्या हुआ।', moreT: 'और', flt: 'फ़िल्टर' },
-  bn: { title: 'সেলস', today: 'আজ', clients: 'ক্লায়েন্ট', tasks: 'ফলো-আপ', team: 'টিম', req: 'সংশোধন', call: 'কল', wa: 'হোয়াটসঅ্যাপ',
+  bn: { otherC: '+ অন্য কল', sort: 'ক্রম', az: 'A–Z', za: 'Z–A', dueF: 'আগে বাকি', talkF: 'শেষ কথা', gradeS: 'গ্রেড', pinned: 'পিন করা', showMore: 'আরও দেখান', lateD: 'দিন দেরি', never: 'কখনও কথা হয়নি', ago: 'দিন আগে', outC: 'করা কল', next: 'পরের কল', feed: 'সাম্প্রতিক কল', hot: 'গরম খদ্দের', compl: 'অভিযোগ', digest: 'রোজকার রিপোর্ট', needs: 'প্রয়োজন', promised: 'কথা দেওয়া', coaching: 'উন্নতি', score: 'স্কোর', convd: 'অর্ডার এসেছে', checks: 'চেক', act: 'কার্যকলাপ', rules: 'কলের নিয়ম', ruleNote: 'এখন Google অ্যাপে বদলান', coming: 'আসছে', todayG: 'আজ', note2: 'নোট', catalogue: 'Ruh – নতুন ডিজাইন: ', Hot: 'গরম', Warm: 'হয়তো', Cold: 'ঠান্ডা', title: 'সেলস', today: 'আজ', clients: 'ক্লায়েন্ট', tasks: 'ফলো-আপ', team: 'টিম', req: 'সংশোধন', call: 'কল', wa: 'হোয়াটসঅ্যাপ',
     callback: 'আবার কল', retry: 'আবার চেষ্টা', waTry: 'হোয়াটসঅ্যাপ করুন', due: 'বাকি', done: 'আজ হয়ে গেছে', what: 'কী হল?', said: 'ওঁরা কী বললেন?', when: 'কবে কল করবেন?',
     Talked: 'কথা হয়েছে', 'No answer': 'ধরেনি', Busy: 'ব্যস্ত', 'Switched off': 'বন্ধ', 'Call later': 'পরে', 'Wrong number': 'ভুল নম্বর',
     'Wants photos': 'ছবি চায়', 'Wants rates': 'রেট চায়', 'Check stock': 'স্টক দেখুন', 'Will order': 'অর্ডার দেবে', Complaint: 'অভিযোগ', 'Visit planned': 'দেখা করতে যাবে', 'Not now': 'এখন নয়',
@@ -77,18 +77,20 @@ const msgOf = (r) => (r && (r['msg_' + lang()] || r.msg)) || 'Error';
 const opt = (v, label, cur) => `<option value="${esc(v)}"${String(v) === String(cur ?? '') ? ' selected' : ''}>${esc(label)}</option>`;
 const box = (id, label, v = '', type = 'text', extra = '') => `<label>${esc(label)}<input id="${id}" type="${type}" value="${esc(v ?? '')}"${extra}></label>`;
 const LB = 'text-decoration:none;display:inline-flex;align-items:center;justify-content:center';   // link buttons: label in the middle
+const G = { A: 0, B: 1, New: 2, C: 3, Dormant: 4 };
+const ago = (iso) => (iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 864e5)) : null);
 const istDay = (v) => { const t = new Date(v); return isNaN(t) ? String(v || '').slice(0, 10) : new Date(t.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };   // dates in India time
 const plusDays = (n) => new Date(Date.now() + 5.5 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
 
 export function openSales(root, goHome, me) {
   const R = () => viewReal(), K = (k) => k + (R() ? '.real' : '');   // Real only view: no TEST rows anywhere; own saved copy per view
   const S = { d: LS.json(K('ruh.sales')), clients: LS.json(K('ruh.sales.clients')), tab: 'today', q: '', open: '', card: null, team: null, tg: null, setU: '',
-    call: LS.json('ruh.sales.calling'), out: '', chips: [], cb: '', showDone: false, inc: false, form: null, sel: null, who: '', tasks: null, reqs: null, nudges: null, range: 'today' };
+    call: LS.json('ruh.sales.calling'), x: LS.json(K('ruh.sales.x')), cf: 'ALL', sort: LS.get('ruh.sales.sort') || 'az', lim: 60, feed: null, cfeed: null, acts: null, rq: 'Pending', showMore: false, incDir: 'In', out: '', chips: [], cb: '', showDone: false, inc: false, form: null, sel: null, who: '', tasks: null, reqs: null, nudges: null, range: 'today' };
   if (S.call && Date.now() - S.call.at > 3 * 3600e3) { S.call = null; LS.put('ruh.sales.calling', null); }
   const D = () => S.d || { me: {}, list: [], tasks: [], done: [], people: [], types: [], task_types: [] };
   const allC = () => [...(D().list || []), ...(D().done || []), ...(S.clients || [])];
   const nameOf = (id) => (allC().find((c) => c.id === id) || {}).n || id;
-  const startCall = (id, phone, wa) => { S.call = { id, phone, at: Date.now(), dir: S.inc ? 'In' : 'Out', wa: !!wa }; S.out = ''; S.chips = []; S.cb = ''; S.inc = false; LS.put('ruh.sales.calling', S.call); };
+  const startCall = (id, phone, wa) => { S.call = { id, phone, at: Date.now(), dir: S.inc ? S.incDir : 'Out', wa: !!wa }; S.out = ''; S.chips = []; S.cb = ''; S.inc = false; LS.put('ruh.sales.calling', S.call); };
   const why = (x) => (x.why === 'callback' ? statusChip(L('callback'), 'amber') : x.why === 'retry' ? statusChip(`${L('retry')} ${x.tries}/${D().max_tries || 3}`, 'amber')
     : x.why === 'wa' ? statusChip(L('waTry'), 'red') : '');
   // look (Ruh Look Spec 1 Dec, L7): row calls are soft buttons; only one maroon main button per screen
@@ -109,46 +111,72 @@ export function openSales(root, goHome, me) {
       + `<section class="sl-card"><div class="sl-sub">${esc(dots(c.phone, fmtTime(new Date(c.at)), `${mins} ${L('min')}`, c.dir === 'In' ? L('inc') : ''))}${S.out ? ' · ' + esc(L(S.out)) : ''}</div>${body}</section>`;
   };
   // ---------- Clients (rows are also the pick list for an incoming call) ----------
-  const clientRows = (main) => { const q = S.q.trim().toLowerCase();
+  const pins = () => (S.x && S.x.pins) || [];
+  const talkTxt = (iso) => { const n = ago(iso); return n == null ? L('never') : n < 1 ? L('today') : `${n} ${L('ago')}`; };
+  const clientRows = (main) => { const q = S.q.trim().toLowerCase(), me0 = String(D().me.u || '').toLowerCase();
     if (!S.clients) return skel(4);
-    const rows = S.clients.filter((c) => !q || `${c.n} ${c.city || ''} ${c.phone || ''} ${c.agent || ''}`.toLowerCase().includes(q)).slice(0, 60).map((c) => row({
+    let list = main ? S.clients : S.cf === 'ARCH' ? (S.x && S.x.archived) || [] : S.clients.filter((c) => S.cf === 'ALL' || (S.cf === 'MINE' ? String(c.to || '').toLowerCase() === me0
+      : S.cf === 'FREE' ? !c.to : S.cf === 'PIN' ? pins().includes(c.id) : c.grade === S.cf));
+    list = list.filter((c) => !q || `${c.n} ${c.city || ''} ${c.phone || ''} ${c.agent || ''} ${c.id} ${c.to || ''}`.toLowerCase().includes(q));
+    if (!main) { const by = { za: (a, b) => String(b.n).localeCompare(a.n), due: (a, b) => String(a.due || '9').localeCompare(String(b.due || '9')),
+        talk: (a, b) => String(b.last_talk || '').localeCompare(String(a.last_talk || '')), grade: (a, b) => (G[a.grade] ?? 5) - (G[b.grade] ?? 5) || String(a.n).localeCompare(b.n) }[S.sort] || ((a, b) => String(a.n).localeCompare(b.n));
+      list = [...list].sort((a, b) => (pins().includes(b.id) - pins().includes(a.id)) || by(a, b)); }
+    const shown = list.slice(0, main ? 60 : S.lim), on = (id) => pins().includes(id);
+    const rows = shown.map((c) => row({
       lead: S.sel ? `<input type="checkbox" class="sl-ck" data-pick="${esc(c.id)}"${S.sel.has(c.id) ? ' checked' : ''}>` : '',
       open: S.sel || main ? '' : `data-open="${esc(c.id)}"`, name: esc(fmtName(c.n)),
-      chip: c.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '', act: main ? main(c) : '',
+      chip: (c.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '') + (main || S.sel ? '' : `<span class="st"><button class="sl-pin${on(c.id) ? ' on' : ''}" data-pin="${esc(c.id)}" aria-label="${esc(L('pinned'))}" style="flex:none;border:0;background:none;font-size:20px;line-height:1;padding:6px;color:${on(c.id) ? '#B08D57' : '#B8AFA6'}">${on(c.id) ? '★' : '☆'}</button></span>`), act: main ? main(c) : !S.sel && D().me.calls && c.phone && S.cf !== 'ARCH' ? callBtn(c.id, c.phone) : '',
       sub: dots(c.grade ? esc(c.grade) : '', esc(fmtName(c.city || '')), c.agent ? `${esc(L('agent'))} ${esc(fmtName(c.agent))}` : '', c.to ? esc(fmtName(c.to)) : '', c.s12 ? M(c.s12) : '',
-        c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '', c.due ? `${esc(L('due'))} ${esc(fmtDate(c.due))}` : '') }));
-    return rows.length ? `<div class="sl-list">${rows.join('')}</div>` : none(); };
+        c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '', main || S.cf === 'ARCH' ? '' : esc(talkTxt(c.last_talk))) }));
+    return rows.length ? `${main ? '' : `<div class="sl-sub" style="margin:4px 2px">${fmtNum(list.length)} / ${fmtNum((S.clients || []).length)}</div>`}<div class="sl-list">${rows.join('')}</div>`
+      + (!main && list.length > shown.length ? `<div class="sl-acts" style="justify-content:center"><button class="sl-soft" data-lim>${esc(L('showMore'))} · ${fmtNum(list.length - shown.length)}</button></div>` : '') : none(); };
   const search = () => `<input id="sq" class="sl-search" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">`;
   // ---------- Today ----------
   const todayHtml = () => {
-    if (S.inc) return head({ ...back(), title: esc(L('inc')) }) + search() + clientRows((c) => `<button class="sl-soft" data-incpick="${esc(c.id)}">${esc(L('call'))}</button>`);
-    const d = D(), done = d.done || [], list = d.list || [];
-    return head({ title: esc(L('today')), note: esc(fmtDate(d.today || plusDays(0))), extra: d.me.calls ? `<button class="sl-soft" data-inc>${esc(L('inc'))}</button>` : '' })
+    if (S.inc) return head({ ...back(), title: esc(L(S.incDir === 'In' ? 'inc' : 'outC')), extra: `<span class="sl-seg">${['In', 'Out'].map((k) => `<button class="${S.incDir === k ? 'on' : ''}" data-idir="${k}">${esc(L(k === 'In' ? 'inc' : 'outC'))}</button>`).join('')}</span>` })
+      + search() + clientRows((c) => `<button class="sl-soft" data-incpick="${esc(c.id)}">${esc(L('call'))}</button>`)
+      + (D().me.calls ? `<div class="sl-acts" style="justify-content:center"><button class="sl-soft" data-cform>${esc(L('add'))}</button></div>` : '');
+    const d = D(), done = d.done || [], list = d.list || [], today = d.today || plusDays(0), me0 = String(d.me.u || '').toLowerCase();
+    const byId = new Map((S.clients || []).map((c) => [c.id, c])), seen = new Set([...list, ...done].map((x) => x.id));
+    const lateC = (x) => (x.why === 'due' && x.due && x.due < today ? statusChip(`${fmtNum(Math.round((Date.parse(today) - Date.parse(x.due)) / 864e5))} ${L('lateD')}`, 'red') : '');
+    const more = d.me.calls ? (S.clients || []).filter((c) => c.due && c.due <= today && !seen.has(c.id) && (!c.to || String(c.to).toLowerCase() === me0))
+      .sort((a, b) => (String(b.to || '').toLowerCase() === me0) - (String(a.to || '').toLowerCase() === me0) || (G[a.grade] ?? 5) - (G[b.grade] ?? 5) || String(a.due).localeCompare(String(b.due))) : [];
+    const ck = (S.x && S.x.checks) || [];
+    return head({ title: esc(L('today')), note: esc(fmtDate(d.today || plusDays(0))), extra: d.me.calls ? `<button class="sl-soft" data-inc>${esc(L('otherC'))}</button>` : '' })
+      + (ck.length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('checks'))}</b></span>${statusChip(fmtNum(ck.length), 'red')}</summary>${ck.map((c) => `<div class="sl-li"><span>${esc(c.check)}<br><small>${esc(c.details || '')}</small></span><span class="n">${fmtNum(c.count)}</span></div>`).join('')}</details>` : '')
       + `<div class="stats"><div class="stat"><span>${esc(L('calls'))}</span><b>${fmtNum(d.calls_today || 0)} <small>/ ${fmtNum(d.target || 10)}</small></b>${(d.calls_today || 0) >= (d.target || 10) ? `<i>${statusChip(L('met'), 'green')}</i>` : ''}</div>
         <div class="stat"><span>${esc(L('due'))}</span><b>${fmtNum(list.length)}</b></div></div>`
-      + (list.length ? `<div class="sl-list">${list.map((x) => row({ name: esc(fmtName(x.n)), chip: why(x),
+      + (list.length ? `<div class="sl-list">${list.map((x) => row({ name: esc(fmtName(x.n)), chip: why(x) || lateC(x),
         act: x.why === 'wa' ? (waBtn(x.id, x.phone, x.n, true) || callBtn(x.id, x.phone)) : callBtn(x.id, x.phone),
         menu: menu('t' + x.id, [x.why === 'wa' && x.phone ? { html: callBtn(x.id, x.phone, false) } : null, x.phone2 ? { html: callBtn(x.id, x.phone2, false) } : null,
           x.phone3 ? { html: callBtn(x.id, x.phone3, false) } : null, x.why !== 'wa' && x.phone ? { html: waBtn(x.id, x.phone, x.n) } : null]),
-        sub: dots(x.grade ? esc(x.grade) : '', esc(fmtName(x.city || '')), x.agent ? `${esc(L('agent'))} ${esc(fmtName(x.agent))}` : '', x.s12 ? M(x.s12) : '', x.last_order ? `${esc(L('lastOrder'))} ${esc(fmtDate(x.last_order))}` : '') })).join('')}</div>` : none())
+        sub: dots(x.grade ? esc(x.grade) : '', esc(fmtName(x.city || '')), x.agent ? `${esc(L('agent'))} ${esc(fmtName(x.agent))}` : '', x.s12 ? M(x.s12) : '', x.last_order ? `${esc(L('lastOrder'))} ${esc(fmtDate(x.last_order))}` : '', esc(talkTxt((byId.get(x.id) || {}).last_talk))) })).join('')}</div>` : none())
+      + (more.length ? (S.showMore ? `<div class="sl-list">${more.slice(0, 300).map((c) => row({ name: esc(fmtName(c.n)), chip: lateC({ why: 'due', due: c.due }), act: callBtn(c.id, c.phone),
+          sub: dots(c.grade ? esc(c.grade) : '', esc(fmtName(c.city || '')), esc(talkTxt(c.last_talk))) })).join('')}</div>`
+        : `<div class="sl-acts" style="justify-content:center"><button class="sl-soft" data-smore>${esc(L('showMore'))} · ${fmtNum(more.length)}</button></div>`) : '')
       + (done.length ? `<div class="sl-sec"><span>${esc(L('done'))} · ${fmtNum(done.length)}</span><button data-showdone>${S.showDone ? '▴' : '▾'}</button></div>
         ${S.showDone ? `<div class="sl-list">${done.map((x) => row({ name: esc(fmtName(x.n)), sub: dots(x.grade ? esc(x.grade) : '', esc(fmtName(x.city || ''))), menu: menu('d' + x.id, [x.phone ? { html: callBtn(x.id, x.phone, false) } : null]) })).join('')}</div>` : ''}` : '')
       + howTo(esc(L('h1')));
   };
+  // one call with the AI notes Google writes (needs, promises, complaint, order chance, score); also used on Team → Latest calls
+  const callLi = (x, who) => `<div class="sl-li"><span>${who ? `<button class="sl-link" data-open="${esc(x.client_id || '')}">${esc(fmtName(x.client || ''))}</button> · ` : ''}${esc(L(x.outcome) || x.outcome)}${(x.chips || []).length ? ` · ${esc((x.chips || []).map((h) => L(h)).join(', '))}` : ''}
+      ${x.chance && x.chance !== 'None' ? statusChip(L(x.chance) || x.chance, x.chance === 'Hot' ? 'red' : 'amber') : ''}${x.converted === 'Yes' ? statusChip(L('convd'), 'green') : ''}${x.summary ? `<br><small>${esc(x.summary)}</small>` : ''}
+      ${x.needs ? `<br><small><b>${esc(L('needs'))}:</b> ${esc(x.needs)}</small>` : ''}${x.promises ? `<br><small><b>${esc(L('promised'))}:</b> ${esc(x.promises)}</small>` : ''}${x.complaint ? `<br><small class="bad"><b>${esc(L('compl'))}:</b> ${esc(x.complaint)}</small>` : ''}
+      <br><small>${esc(dots(x.by, x.sec ? `${Math.round(x.sec / 60)} ${L('min')}` : '', x.score ? `${L('score')} ${x.score}/10` : ''))}</small></span>${x.test ? statusChip(L('test'), 'amber') : ''}<span class="n">${esc(fmtDate(istDay(x.at)))}</span></div>`;
   const cardHtml = () => {
     const r0 = (S.clients || []).find((x) => x.id === S.open) || {}, k = S.card && S.card.ok !== false ? S.card : null, A = (x) => x || [];
     const c = { ...r0, ...((k && k.client) || {}) }, ph = c.phones || [r0.phone].filter(Boolean);
     const sec = (h, rows, n) => `<section class="sl-card"><h3><span>${esc(h)}</span>${n ? `<small>${fmtNum(n)}</small>` : ''}</h3>${rows || `<span class="muted">${esc(L('none'))}</span>`}</section>`;
     const chip = c.status === 'Archived' ? statusChip(L('archived'), 'red') : r0.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '';
     return head({ ...back(), title: esc(fmtName(c.n || '')), extra: chip + menu('card', [D().me.calls ? { label: L('addFu'), attr: 'data-fform' } : null, D().me.calls ? { label: L('fix'), attr: 'data-xform' } : null, D().me.calls ? { label: L('book'), attr: 'data-poform' } : null,
+        ...ph.slice(1).map((p) => ({ html: `<a class="btn" style="${LB}" target="_blank" rel="noopener" href="${esc(waLink(p, hello(c.n)))}">${esc(L('wa'))} ${esc(p)}</a>` })),
         k && k.can_edit ? { label: L('edit'), attr: 'data-cedit' } : null, k && k.can_edit ? { label: c.status === 'Archived' ? L('restore') : L('archive'), attr: 'data-carch', bad: c.status !== 'Archived' } : null]) })
       + `<section class="sl-card"><div class="sl-sub">${esc(dots(r0.grade || '', fmtName(c.city || ''), c.type ? L(c.type) : '', c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '',
         `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</div>${c.note ? `<div class="sl-sub">${esc(c.note)}</div>` : ''}
-        ${nums([{ label: L('s12'), v: M(r0.s12 || 0) }, r0.o90 ? { label: L('o90'), v: M(r0.o90), bad: true } : null, r0.last_order ? { label: L('lastOrder'), v: esc(fmtDate(r0.last_order)) } : null])}
+        ${nums([{ label: L('s12'), v: M(r0.s12 || 0) }, r0.o90 ? { label: L('o90'), v: M(r0.o90), bad: true } : null, r0.last_order ? { label: L('lastOrder'), v: esc(fmtDate(r0.last_order)) } : null, r0.due ? { label: L('next'), v: esc(fmtDate(r0.due)) } : null])}
         ${ph.length ? `<div class="sl-acts">${ph.map((p, i) => (i === 0 ? callBtn(c.id, p, 'main') : `<a class="sl-soft" style="${LB}" href="${esc(tel(p))}" data-dial="${esc(c.id)}|${esc(p)}">${esc(p)}</a>`)).join('')}${ph[0] ? waBtn(c.id, ph[0], c.n, true) : ''}</div>` : statusChip(L('noPhone'), 'red')}</section>
-      ${!S.card ? skel(2) : k ? sec(L('tasks'), A(k.tasks).map((t) => `<div class="sl-li"><span>${esc(L(t.title) || t.title)} <small>${esc(fmtName(t.owner || ''))}</small></span><span class="n">${esc(fmtDate(t.due))}</span>${t.test ? `<button class="sl-soft" data-tdone="${esc(t.id)}">${esc(L('ok'))}</button>` : ''}</div>`).join(''), A(k.tasks).length)
-        + sec(L('callsH'), A(k.calls).map((x) => `<div class="sl-li"><span>${esc(L(x.outcome) || x.outcome)}${(x.chips || []).length ? ` · ${esc((x.chips || []).map((h) => L(h)).join(', '))}` : ''}${x.summary ? `<br><small>${esc(x.summary)}</small>` : ''}
-          <br><small>${esc(dots(x.by, x.sec ? `${Math.round(x.sec / 60)} ${L('min')}` : ''))}</small></span>${x.test ? statusChip(L('test'), 'amber') : ''}<span class="n">${esc(fmtDate(istDay(x.at)))}</span></div>`).join(''), A(k.calls).length)
+      ${!S.card ? skel(2) : k ? sec(L('tasks'), A(k.tasks).map((t) => `<div class="sl-li"><span>${esc(L(t.title) || t.title)} <small>${esc(fmtName(t.owner || ''))}</small></span><span class="n">${esc(fmtDate(t.due))}</span>${t.test || D().real_saves ? `<button class="sl-soft" data-tdone="${esc(t.id)}">${esc(L('ok'))}</button>` : ''}</div>`).join(''), A(k.tasks).length)
+        + sec(L('callsH'), (Array.isArray(S.cfeed) ? S.cfeed : A(k.calls)).map(callLi).join(''), (Array.isArray(S.cfeed) ? S.cfeed : A(k.calls)).length)
         + sec(L('bills'), A(k.bills).length ? `<table class="sl-tbl"><tbody>${A(k.bills).map((b) => `<tr><td class="m">${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td class="n m">${fmtNum(b.qty)} pcs</td><td class="n">${M(b.amount)}</td></tr>`).join('')}</tbody></table>` : '', A(k.bills).length)
         + (A(k.app_orders).length ? sec(L('app'), A(k.app_orders).map((o) => `<div class="sl-li"><span>${esc(o.no)} <small>${esc(dots(o.pcs ? fmtNum(o.pcs) + ' pcs' : '', o.status))}</small></span><span class="n">${esc(fmtDate(istDay(o.date)))}</span></div>`).join(''), A(k.app_orders).length) : '') : ''}`;
   };
@@ -157,6 +185,12 @@ export function openSales(root, goHome, me) {
       extra: d.me.assign ? (S.sel ? `<button class="sl-soft" data-selmode>${esc(L('cancel'))}</button>` : menu('cl', [{ label: L('select'), attr: 'data-selmode' }])) : '',
       main: d.me.calls && !S.sel ? `<button class="btn-main sl-main" data-cform>${esc(L('add'))}</button>` : '' })
       + search()
+      + (() => { const all = S.clients || [], me0 = String(d.me.u || '').toLowerCase(), cnt = (f) => all.filter(f).length;
+        const ch = (k, label, n) => `<button class="chip${S.cf === k ? ' on' : ''}" data-cf="${k}">${esc(label)}${n != null ? ` <small>${fmtNum(n)}</small>` : ''}</button>`;
+        return `<div class="sl-chips">${ch('ALL', L('all'), all.length)}${['A', 'B', 'C', 'New', 'Dormant'].map((g) => ch(g, g, cnt((c) => c.grade === g))).join('')}
+          ${d.me.calls ? ch('MINE', L('mine'), cnt((c) => String(c.to || '').toLowerCase() === me0)) : ''}${d.me.assign ? ch('FREE', L('free'), cnt((c) => !c.to)) : ''}
+          ${ch('PIN', '★ ' + L('pinned'), pins().length)}${S.x && S.x.archived ? ch('ARCH', L('archived'), S.x.archived.length) : ''}
+          <select id="csort" aria-label="${esc(L('sort'))}" style="max-width:150px">${[['az', 'az'], ['za', 'za'], ['due', 'dueF'], ['talk', 'talkF'], ['grade', 'gradeS']].map(([v, k]) => opt(v, L(k), S.sort)).join('')}</select></div>`; })()
       + (S.sel ? `<section class="sl-card"><div class="sl-acts" style="align-items:center"><b style="font-size:18px">${fmtNum(S.sel.size)}</b><select id="giveto" style="flex:1;min-width:160px">${opt('', L('free'))}${(d.people || []).map((p) => opt(p.u, fmtName(p.n))).join('')}</select>
         <button class="btn-main" data-give${S.sel.size ? '' : ' disabled'}>${esc(L('give'))}</button></div></section>` : '') + clientRows(); };
   // ---------- forms ----------
@@ -165,7 +199,7 @@ export function openSales(root, goHome, me) {
     if (f.kind === 'client') return head({ back: 'data-fback', backText: L('back'), title: esc(v.id ? L('edit') : L('add')),
         main: f.similar ? '' : `<button class="btn-main sl-main" data-csave="">${esc(L('save'))}</button>` })
       + `<section class="sl-card"><div class="sl-form">
-      ${box('f_name', L('name'), v.n)}${box('f_p1', L('phone1'), (v.phones || [])[0], 'tel', ' inputmode="numeric"')}${box('f_city', L('city'), v.city)}
+      ${box('f_name', L('name'), v.n)}${box('f_p1', L('phone1'), (v.phones || [])[0], 'tel', ' inputmode="numeric"')}${box('f_city', L('city'), v.city, 'text', ' list="slcity"')}<datalist id="slcity">${((S.x && S.x.cities) || []).map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
       <label>${esc(L('type'))}<select id="f_type">${opt('', '–', v.type)}${(d.types || []).map((t) => opt(t, L(t) || t, v.type)).join('')}</select></label>
       ${box('f_contact', L('contact'), v.contact)}${box('f_p2', L('phone2'), (v.phones || [])[1], 'tel', ' inputmode="numeric"')}${box('f_p3', L('phone3'), (v.phones || [])[2], 'tel', ' inputmode="numeric"')}
       ${box('f_agent', L('agent'), v.agent)}
@@ -192,18 +226,25 @@ export function openSales(root, goHome, me) {
       <div class="sl-form">${box('x_val', L('right'), '')}${box('x_why', L('reason'), '')}</div></section>`;
   };
   // ---------- Follow-ups, Corrections, Team, Back in stock ----------
-  const tasksHtml = () => { const d = D(), rows = Array.isArray(S.tasks) ? S.tasks : d.tasks || [];
+  const tasksHtml = () => { const d = D(), rows = Array.isArray(S.tasks) ? S.tasks : d.tasks || [], today = plusDays(0);
+    const one = (t) => { const test = String(t.id).startsWith('TEST-'), cat = t.title === 'Send photos' && S.x && S.x.catalogue ? L('catalogue') + S.x.catalogue : hello(t.client);
+      return row({ name: esc(L(t.title) || t.title), chip: test ? statusChip(L('test'), 'amber') : '',
+        act: test || d.real_saves ? `<button class="sl-soft" data-tdone="${esc(t.id)}">${esc(L('ok'))}</button>` : '',
+        menu: t.phone ? menu('k' + t.id, [{ html: callBtn(t.client_id, t.phone, false) }, { html: `<a class="btn" style="${LB}" target="_blank" rel="noopener" href="${esc(waLink(t.phone, cat))}">${esc(L('wa'))}</a>` }]) : '',
+        sub: dots(`<button class="sl-link" data-open="${esc(t.client_id || '')}">${esc(fmtName(t.client || ''))}</button>`, t.owner && S.who ? esc(fmtName(t.owner)) : '', esc(fmtDate(t.due))) }); };
+    const grp = [['late', rows.filter((t) => t.late || (t.due && t.due < today))], ['todayG', rows.filter((t) => !t.late && t.due === today)], ['coming', rows.filter((t) => !t.late && (!t.due || t.due > today))]];
     return head({ title: esc(L('tasks')), note: rows.length ? fmtNum(rows.length) : '',
         extra: d.me.all ? filter(L('flt'), `<select id="who">${opt('', L('mine'), S.who)}${opt('ALL', L('all'), S.who)}${(d.people || []).map((p) => opt(p.u, fmtName(p.n), S.who)).join('')}</select>`) : '' })
-      + (rows.length ? `<div class="sl-list">${rows.map((t) => row({ name: esc(L(t.title) || t.title), chip: t.late ? statusChip(L('late'), 'red') : String(t.id).startsWith('TEST-') ? statusChip(L('test'), 'amber') : '',
-        act: String(t.id).startsWith('TEST-') ? `<button class="sl-soft" data-tdone="${esc(t.id)}">${esc(L('ok'))}</button>` : '', menu: t.phone ? menu('k' + t.id, [{ html: callBtn(t.client_id, t.phone, false) }]) : '',
-        sub: dots(`<button class="sl-link" data-open="${esc(t.client_id || '')}">${esc(fmtName(t.client || ''))}</button>`, t.owner && S.who ? esc(fmtName(t.owner)) : '', esc(fmtDate(t.due))) })).join('')}</div>` : none()); };
-  const reqHtml = () => { const rs = Array.isArray(S.reqs) ? S.reqs : null;
-    return head({ title: esc(L('req')) }) + (!rs ? skel(2) : rs.length ? `<div class="sl-list">${rs.map((r) => row({ name: esc(fmtName(r.client)),
+      + (rows.length ? grp.filter(([, l]) => l.length).map(([k, l]) => `<div class="sl-sec"><span>${esc(L(k))} · ${fmtNum(l.length)}</span></div><div class="sl-list">${l.map(one).join('')}</div>`).join('') : none()); };
+  const reqHtml = () => { const all = Array.isArray(S.reqs) ? S.reqs : null, rs = all && all.filter((r) => S.rq === 'All' || r.status === S.rq);
+    return head({ title: esc(L('req')) }) + `<div class="sl-chips">${['Pending', 'Approved', 'Rejected', 'All'].map((k) => `<button class="chip${S.rq === k ? ' on' : ''}" data-rq="${k}">${esc(L(k === 'All' ? 'all' : k))}</button>`).join('')}</div>`
+      + (!rs ? skel(2) : rs.length ? `<div class="sl-list">${rs.map((r) => row({ name: esc(fmtName(r.client)),
       chip: statusChip(L(r.status) || r.status, r.status === 'Pending' ? 'amber' : r.status === 'Approved' ? 'green' : ''),
-      act: r.can_act ? `<button class="sl-soft" data-rv="${esc(r.id)}|approve">${esc(L('approve'))}</button>` : '',
+      act: r.can_act ? `<input id="n_${esc(r.id)}" placeholder="${esc(L('note2'))}" maxlength="300" style="max-width:160px"><button class="sl-soft" data-rv="${esc(r.id)}|approve">${esc(L('approve'))}</button>` : '',
       menu: menu('r' + r.id, [r.can_act ? { label: L('reject'), attr: `data-rv="${esc(r.id)}|reject"`, bad: true } : null, r.can_withdraw ? { label: L('withdraw'), attr: `data-rv="${esc(r.id)}|withdraw"` } : null]),
-      sub: esc(dots(L(r.field) || r.field, `${r.old || '–'} → ${r.new || '–'}`, r.reason, fmtName(r.by), fmtDate(istDay(r.at)))) })).join('')}</div>` : none()); };
+      sub: esc(dots(L(r.field) || r.field, `${r.old || '–'} → ${r.new || '–'}`, r.reason, fmtName(r.by), fmtDate(istDay(r.at)), r.note ? `“${r.note}”` : '')) })).join('')}</div>` : none()); };
+  const actHtml = () => head({ title: esc(L('act')) }) + (!Array.isArray(S.acts) ? skel(3) : S.acts.length ? `<div class="sl-list">${S.acts.map((a) => row({ name: esc(dots(fmtName(a.who || ''), a.what)),
+      chip: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(dots(fmtName(a.details || ''), `${fmtDate(istDay(a.at))} ${fmtTime(new Date(a.at))}`)) })).join('')}</div>` : none());
   const tgHtml = () => `<section class="sl-card"><h3><span>${esc(L('tg'))}</span></h3>${!S.tg ? skel(1) : S.tg.map((r) => S.setU === r.u
       ? `<div class="sl-li" style="display:grid;gap:10px"><b>${esc(fmtName(r.name))}</b><div class="sl-form"><label>${esc(L('perDay'))}<input id="tgd" type="number" inputmode="numeric" min="1" max="200" value="${esc(String(r.day || ''))}"></label>
          <label>${esc(L('month'))}<input id="tgm" type="number" inputmode="numeric" min="0" value="${esc(r.month == null ? '' : String(r.month))}"></label></div>
@@ -219,8 +260,14 @@ export function openSales(root, goHome, me) {
           { label: L('talked'), v: fmtNum(r.talked) }, { label: L('real'), v: fmtNum(r.real) }, { label: L('connect'), v: `${fmtNum(r.connect)}<small>%</small>` }, r.real ? { label: L('avg'), v: `${mmss(r.avg_sec)}<small>${esc(L('min'))}</small>` } : null,
           { label: L('conv'), v: `${fmtNum(r.converted)}<small>${fmtNum(r.ratio)}%</small>` }, r.value ? { label: L('sold'), v: M(r.value) } : null, { label: L('tasks'), v: fmtNum(r.tasks_open) }])}</section>`).join('') || none()}
       ${T.late_a.length ? `<section class="sl-card"><h3><span>${esc(L('lateA'))}</span><small>${fmtNum(T.late_a.length)}</small></h3>${T.late_a.map((x) => `<div class="sl-li"><span><button class="sl-link" data-open="${esc(x.id)}">${esc(fmtName(x.n))}</button> <small>${esc(x.to ? fmtName(x.to) : L('free'))}</small></span><span class="n">${fmtNum(x.days)} ${esc(L('days'))}</span></div>`).join('')}</section>` : ''}`)
+      + (() => { const f = Array.isArray(S.feed) ? S.feed : [], x = S.x || {}, hot = f.filter((k) => k.chance === 'Hot'), cp = f.filter((k) => k.complaint);
+        const secC = (t, l) => (l.length ? `<section class="sl-card"><h3><span>${esc(t)}</span><small>${fmtNum(l.length)}</small></h3>${l.slice(0, 30).map((k) => callLi(k, true)).join('')}</section>` : '');
+        return secC(L('hot'), hot) + secC(L('compl'), cp) + secC(L('feed'), f)
+          + ((x.digest || []).length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('digest'))}</b></span><small>${esc(fmtDate(x.digest[0].date))}</small></summary><div class="sl-sub" style="white-space:pre-wrap">${esc(x.digest[0].text)}</div></details>` : '')
+          + ((x.rules || []).length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('rules'))}</b></span></summary>${x.rules.map((r) => `<div class="sl-li"><span>${esc(r.k)}</span><span class="n">${esc(r.v || '–')}</span></div>`).join('')}<div class="sl-sub">${esc(L('ruleNote'))}</div></details>` : ''); })()
       + tgHtml(); };
-  const loadTeam = async () => { try { [S.team, S.tg] = await Promise.all([rpc('ruh_sales_team_range', { p_range: S.range, p_real: R() }), rpc('ruh_sales_targets', { p_real: R() })]); } catch { } if (S.tab === 'team') draw(); };
+  const loadTeam = async () => { try { [S.team, S.tg] = await Promise.all([rpc('ruh_sales_team_range', { p_range: S.range, p_real: R() }), rpc('ruh_sales_targets', { p_real: R() })]); } catch { }
+    try { S.feed = await rpc('ruh_sales_feed', { p: { range: S.range, real: R() } }); } catch { } if (S.tab === 'team') draw(); };
   const bisHtml = () => head({ title: esc(L('bis')) }) + (!S.nudges ? skel(2) : S.nudges.map((x) => `<section class="sl-card"><div style="display:flex;gap:12px;align-items:center">
       ${x.photo ? `<img class="sl-thumb" loading="lazy" alt="" src="https://lh3.googleusercontent.com/d/${esc(x.photo)}=w200" onerror="this.remove()">` : ''}
       <div style="display:grid;gap:2px;min-width:0"><span class="sl-big">D.No ${esc(x.d)}</span><span class="sl-sub">${esc(dots(fmtNum(x.qty) + ' pcs', x.rate ? L('rate') + ' ' + M(x.rate) : '', fmtDate(x.since)))}</span></div></div>
@@ -235,10 +282,10 @@ export function openSales(root, goHome, me) {
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && !d.real && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
       nav([{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
         { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, !d.real && (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
-        d.me.all ? { key: 'team', name: L('team'), ic: 'chart' } : null], S.tab, L('moreT'), S.more) +
+        d.me.all ? { key: 'team', name: L('team'), ic: 'chart' } : null, d.me.all && d.me.level !== 'Viewer' ? { key: 'act', name: L('act'), ic: 'list' } : null], S.tab, L('moreT'), S.more) +
       `<main class="rh-enter ag sl">${!S.d ? head({ title: esc(L('today')) }) + skel(4)
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
-        : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : todayHtml()}</main>`;
+        : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'act' ? actHtml() : todayHtml()}</main>`;
     setTitle('Sales', S.call ? 'Call' : S.form ? S.form.kind : S.open ? 'Client' : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { f(e.currentTarget, e); });
@@ -249,7 +296,8 @@ export function openSales(root, goHome, me) {
     on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.more = false; S.open = ''; S.form = null; S.inc = false; S.sel = null; draw();
       if (S.tab === 'team') loadTeam();
       if (S.tab === 'tasks') { loadTasks(); load(true); }
-      if (S.tab === 'req') loadReqs(); });
+      if (S.tab === 'req') loadReqs();
+      if (S.tab === 'act') { try { S.acts = await rpc('ruh_sales_activity', { p_real: R() }); } catch { S.acts = []; } draw(); } });
     on('[data-dial]', (b) => { const [id, p] = b.dataset.dial.split('|'); startCall(id, p); setTimeout(draw, 300); });   // the dialer opens; when the person comes back the outcome buttons are waiting
     on('[data-wa]', (b) => { const [id, p] = b.dataset.wa.split('|'); startCall(id, p, true); setTimeout(draw, 600); });
     on('[data-out]', (b) => { S.out = b.dataset.out; if (S.out === 'Talked' || S.out === 'Call later') draw(); else saveCall(b); });
@@ -263,7 +311,17 @@ export function openSales(root, goHome, me) {
     on('[data-inc]', () => { S.inc = true; S.q = ''; draw(); });
     on('[data-incpick]', (b) => { const c = (S.clients || []).find((x) => x.id === b.dataset.incpick) || {}; S.inc = true; startCall(c.id, c.phone || ''); draw(); });
     on('[data-back]', () => { if (S.inc) S.inc = false; else { S.open = ''; S.card = null; } draw(); });
-    on('[data-open]', async (b) => { if (!b.dataset.open) return; S.open = b.dataset.open; S.form = null; S.card = null; draw(); try { S.card = await rpc('ruh_sales_client', { p_id: S.open, p_real: R() }); } catch { } draw(); });
+    on('[data-open]', async (b) => { if (!b.dataset.open) return; S.open = b.dataset.open; S.form = null; S.card = null; S.cfeed = null; S.inc = false; draw();
+      try { [S.card, S.cfeed] = await Promise.all([rpc('ruh_sales_client', { p_id: S.open, p_real: R() }), rpc('ruh_sales_feed', { p: { client: S.open, real: R() } }).catch(() => null)]); } catch { } draw(); });
+    on('[data-cf]', (b) => { S.cf = b.dataset.cf; S.lim = 60; draw(); });
+    on('[data-lim]', () => { S.lim += 150; draw(); });
+    on('[data-smore]', () => { S.showMore = true; draw(); });
+    on('[data-idir]', (b) => { S.incDir = b.dataset.idir; draw(); });
+    on('[data-rq]', (b) => { S.rq = b.dataset.rq; draw(); });
+    on('[data-pin]', (b) => { const id = b.dataset.pin, x = S.x || (S.x = { pins: [] }), was = (x.pins || []).includes(id);
+      x.pins = was ? x.pins.filter((v) => v !== id) : [id, ...(x.pins || [])]; draw();
+      save('ruh_sales_pin', { p: { id, on: !was } }).then((r) => { if (!r || !r.ok) { toast(msgOf(r), true); loadX(); } }).catch(() => loadX()); });
+    const cs = root.querySelector('#csort'); if (cs) cs.onchange = () => { S.sort = cs.value; LS.set('ruh.sales.sort', S.sort); draw(); };
     on('[data-nsent]', (b) => { const [d2, client] = b.dataset.nsent.split('|'); save('ruh_sales_nudge_sent', { p: { d: d2, client } }).then(() => rpc('ruh_sales_nudges')).then((n) => { S.nudges = n; draw(); }).catch(() => {}); });
     // clients: add / edit / archive / give to
     on('[data-cform]', () => { S.form = { kind: 'client', v: {} }; draw(); });
@@ -274,7 +332,7 @@ export function openSales(root, goHome, me) {
       Object.assign(v, { n: p.name, phones: [p.phone1, p.phone2, p.phone3], city: p.city, type: p.type, contact: p.contact, agent: p.agent, to: p.assigned, accounts: p.accounts, grade_override: p.grade, every: p.every, note: p.note });
       const r = await save('ruh_sales_client_save', { p, force: !!b.dataset.csave }, b).catch(() => null);
       if (r && r.similar) { f.similar = r.similar; f.similar_id = r.similar_id; draw(); return; }
-      await after(r, async () => { S.form = null; S.open = r.id; S.card = null; await loadClients(); try { S.card = await rpc('ruh_sales_client', { p_id: r.id, p_real: R() }); } catch { } draw(); }); });
+      await after(r, async () => { S.form = null; S.inc = false; S.open = r.id; S.card = null; await loadClients(); try { S.card = await rpc('ruh_sales_client', { p_id: r.id, p_real: R() }); } catch { } draw(); }); });
     on('[data-carch]', async (b) => { const c = S.card.client, back = c.status === 'Archived'; if (!back && !(await sure(L('sure')))) return;
       const r = await save('ruh_sales_archive', { p: { id: c.id, restore: back } }, b).catch(() => null);
       await after(r, async () => { S.open = ''; S.card = null; await loadClients(); draw(); }); });
@@ -303,7 +361,7 @@ export function openSales(root, goHome, me) {
     on('[data-xsave]', async (b) => { const r = await save('ruh_sales_fix', { p: { client: S.form.client, field: S.form.field, value: val('x_val'), reason: val('x_why') } }, b).catch(() => null);
       await after(r, async () => { S.form = null; await load(true); }); });
     on('[data-fback]', () => { S.form = null; draw(); });
-    on('[data-rv]', async (b) => { const [id, decision] = b.dataset.rv.split('|'); const r = await save('ruh_sales_review', { p: { id, decision } }, b).catch(() => null);
+    on('[data-rv]', async (b) => { const [id, decision] = b.dataset.rv.split('|'), nb = root.querySelector(`[id="n_${id}"]`); const r = await save('ruh_sales_review', { p: { id, decision, note: nb ? nb.value : '' } }, b).catch(() => null);
       await after(r, async () => { await Promise.all([loadReqs(), load(true), loadClients()]); }); });
     // targets
     on('[data-range]', (b) => { S.range = b.dataset.range; S.team = null; draw(); loadTeam(); });
@@ -327,8 +385,9 @@ export function openSales(root, goHome, me) {
   const loadTasks = async () => { try { S.tasks = await rpc('ruh_sales_tasks', { p_who: S.who, p_real: R() }); } catch { } if (S.tab === 'tasks' && !S.form) draw(); };
   const loadReqs = async () => { try { S.reqs = await rpc('ruh_sales_requests'); } catch { } if (S.tab === 'req') draw(); };
   const reloadCard = async () => { if (S.open) { try { S.card = await rpc('ruh_sales_client', { p_id: S.open, p_real: R() }); } catch { } } draw(); };
-  draw(); load();
+  const loadX = async () => { try { S.x = await rpc('ruh_sales_extra', { p_real: R() }); LS.put(K('ruh.sales.x'), S.x); } catch { } if (quiet()) draw(); };
+  draw(); load(); loadX();
   rpc('ruh_sales_nudges').then((n) => { S.nudges = n; if (quiet()) draw(); }).catch(() => {});
-  loadClients().then(() => { if ((S.tab === 'clients' || S.call) && quiet()) draw(); });
+  loadClients().then(() => { if ((S.tab === 'clients' || S.tab === 'today' || S.call) && quiet()) draw(); });
   const timer = setInterval(() => { if (!root.querySelector('#slh')) return clearInterval(timer); if (quiet()) load(); }, 30000);
 }

@@ -69,6 +69,21 @@ const W = {
     inGoogle: 'Google অ্যাপে বদলান', inPractice: 'অনুশীলনের: বদলাতে Practice বাছুন', google: 'Google অ্যাপ', fTitle: 'নাম', fNotes: 'নোট', fOther: 'অন্য', reasonW: 'কারণ', search: 'খুঁজুন',
     dept: 'বিভাগ', filter: 'ফিল্টার', clear: 'মুছুন', offP: 'বন্ধ', fixSent: 'মঞ্জুরির জন্য পাঠানো', wday: 'দিন', dom: 'মাসের তারিখ', prev: 'আগে', next: 'পরে', wk: ['সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি', 'রবি'] },
 };
+// Google parity words (1 Dec 10:30): notes, meeting types, leave reasons, sort, calendar filters, checks, settings
+const W2 = {
+  en: { notes: 'Notes', kind: 'Type', Meeting: 'Meeting', Visit: 'Visit', Shoot: 'Shoot', Other: 'Other', Sick: 'Sick', Personal: 'Personal', Family: 'Family', Festival: 'Festival',
+    sort: 'Sort', sDue: 'Due first', sNew: 'Newest', sOld: 'Oldest', sUrg: 'Urgent first', sAz: 'A–Z', month: 'Month', list: 'List', whose: 'Whose calendar?', everyone: 'Everyone',
+    made: 'Made by', changed: 'Last change', checks: 'Checks', askChange: 'Ask to change', time: 'Time', allDay: 'All day', newL: 'Leave', fDate: 'Date', fPlace: 'Place', fCancel: 'Cancel meeting',
+    open: 'Open', priv2: 'Private', pub: 'Open to all', login: 'Last sign-in', locked: 'Locked', tasksF: 'Tasks', hol: 'Holiday', by: 'by', asks: 'asks' },
+  hi: { notes: 'नोट', kind: 'प्रकार', Meeting: 'मीटिंग', Visit: 'विज़िट', Shoot: 'शूट', Other: 'अन्य', Sick: 'बीमार', Personal: 'निजी', Family: 'परिवार', Festival: 'त्योहार',
+    sort: 'क्रम', sDue: 'पहले वाले', sNew: 'सबसे नया', sOld: 'सबसे पुराना', sUrg: 'ज़रूरी पहले', sAz: 'A–Z', month: 'महीना', list: 'सूची', whose: 'किसका कैलेंडर?', everyone: 'सब लोग',
+    made: 'किसने बनाया', changed: 'आख़िरी बदलाव', checks: 'जाँच', askChange: 'बदलाव माँगें', time: 'समय', allDay: 'पूरा दिन', newL: 'छुट्टी', fDate: 'दिन', fPlace: 'जगह', fCancel: 'मीटिंग रद्द',
+    open: 'खोलें', priv2: 'निजी', pub: 'सबको दिखाएँ', login: 'आख़िरी साइन इन', locked: 'लॉक', tasksF: 'काम', hol: 'छुट्टी का दिन', by: '', asks: 'ने माँगा' },
+  bn: { notes: 'নোট', kind: 'ধরন', Meeting: 'মিটিং', Visit: 'ভিজিট', Shoot: 'শুট', Other: 'অন্য', Sick: 'অসুস্থ', Personal: 'ব্যক্তিগত', Family: 'পরিবার', Festival: 'উৎসব',
+    sort: 'ক্রম', sDue: 'আগে যাদের', sNew: 'সবচেয়ে নতুন', sOld: 'সবচেয়ে পুরনো', sUrg: 'জরুরি আগে', sAz: 'A–Z', month: 'মাস', list: 'তালিকা', whose: 'কার ক্যালেন্ডার?', everyone: 'সবাই',
+    made: 'কে বানালেন', changed: 'শেষ বদল', checks: 'চেক', askChange: 'বদল চান', time: 'সময়', allDay: 'সারাদিন', newL: 'ছুটি', fDate: 'দিন', fPlace: 'জায়গা', fCancel: 'মিটিং বাতিল',
+    open: 'খুলুন', priv2: 'ব্যক্তিগত', pub: 'সবাইকে দেখান', login: 'শেষ সাইন ইন', locked: 'লক', tasksF: 'কাজ', hol: 'ছুটির দিন', by: '', asks: 'চেয়েছেন' } };
+for (const k of Object.keys(W2)) Object.assign(W[k], W2[k]);
 const L = pick(W);
 const nDays = (n) => `${fmtNum(n)} ${Number(n) === 1 && L('days') === 'days' ? 'day' : L('days')}`;   // "1 day" (Hindi / Bengali use one word)
 // Look (Ruh Look Spec 1 Dec 2026, L6): screen only. Page head = title + the one main button (top-right on PC, sticky bottom on phone),
@@ -135,7 +150,7 @@ export function openTasks(root, goHome, me) {
   const person = (u) => { const p = D().people.find((x) => String(x.u).toLowerCase() === String(u || '').toLowerCase()); return p ? p.n : fmtName(u || ''); };
   const isMine = (t) => String(t.to || '').toLowerCase() === String(D().me.username || '').toLowerCase();
   const viewer = () => D().me.level === 'Viewer';
-  const ppl = (sel = '') => D().people.map((p) => `<option value="${esc(p.u)}"${String(p.u).toLowerCase() === String(sel).toLowerCase() ? ' selected' : ''}>${esc(p.n)}</option>`).join('');
+  const ppl = (sel = '', only) => D().people.filter((p) => !only || p.a || String(p.u).toLowerCase() === String(sel).toLowerCase()).map((p) => `<option value="${esc(p.u)}"${String(p.u).toLowerCase() === String(sel).toLowerCase() ? ' selected' : ''}>${esc(p.n)}</option>`).join('');
 
   const taskRow = (t) => listCard({ attr: ` data-open="${esc(t.id)}"`,
     title: `${tile(t.status === 'Done' ? 'check' : t.late ? 'alert' : t.pri === 'Urgent' ? 'flag' : t.status === 'Working' ? 'clock' : 'list', t.status === 'Done' ? 'green' : t.late || t.pri === 'Urgent' ? 'red' : '')}<button class="lc-t" data-open="${esc(t.id)}">${esc(t.title)}</button>`,
@@ -143,7 +158,7 @@ export function openTasks(root, goHome, me) {
     status: t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${nDays(t.late)}`, 'red') : t.pri === 'Urgent' && t.status !== 'Done' ? statusChip(L('urgent'), 'red')
       : statusChip(stName(t.status), t.status === 'Done' ? 'green' : t.status === 'Working' ? 'amber' : ''),
     sub: dots(esc(person(t.to)), t.due ? esc(fmtDate(t.due)) : '', t.status !== 'Done' && t.late >= 3 ? esc(L('gmTold')) : t.status !== 'Done' && t.late >= 2 ? esc(L('headTold')) : '', t.check.length ? `${icon('check', 12)} ${t.check.filter((c) => c.d).length}/${t.check.length}` : '',
-      (t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length ? `${icon('edit', 12)} ${fmtNum((t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length)}` : '', t.private ? esc(L('priv')) : '', t.app && t.app !== 'Tasks' ? esc(t.app) : '', t.test ? esc(L('test')) : '') });
+      (t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length ? `${icon('edit', 12)} ${fmtNum((t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length)}` : '', t.repeat ? esc(L(String(t.repeat).toLowerCase())) : '', t.private ? esc(L('priv')) : '', t.app && t.app !== 'Tasks' ? esc(t.app) : '', t.test ? esc(L('test')) : '') });
 
   const helpOf = (t) => (t.help || []).filter((h) => String(h.to).toLowerCase() === String(D().me.username || '').toLowerCase());
   // late work goes up: day 2 the Head, day 3 GM / Owner
@@ -153,7 +168,7 @@ export function openTasks(root, goHome, me) {
     const d = D(), today = d.today;
     const mine = d.tasks.filter((t) => isMine(t) && t.status !== 'Done');
     const dueToday = mine.filter((t) => t.due === today), late = mine.filter((t) => t.late);
-    const meets = d.events.filter((e) => e.date === today && e.status !== 'Cancelled');
+    const meets = d.events.filter((e) => e.date === today && e.status !== 'Cancelled' && e.mine);
     const off = d.leave.filter((l) => l.status === 'Approved' && l.from <= today && l.to >= today);
     const help = d.tasks.filter((t) => helpOf(t).length && t.status !== 'Done');
     const wait = d.leave.filter((l) => l.can_decide), up = upLate();
@@ -168,7 +183,10 @@ export function openTasks(root, goHome, me) {
     const list = [...help, ...late.filter((t) => !help.includes(t)), ...dueToday.filter((t) => !t.late && !help.includes(t))];
     return `${head(L('day'), esc(dots(fmtDate(today), line)), viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}${sums}
       ${agenda ? `<section class="card">${hd('clock', L('today'))}<div>${agenda}</div></section>` : ''}
-      ${list.length ? list.map(taskRow).join('') : empty(L('wellDone'))}${up.length ? `<div class="lk-sec">${esc(L('teamLate'))}</div>${up.map(taskRow).join('')}` : ''}
+      ${viewer() ? '' : `<div class="lk-wrap"><button class="chip" data-newm>+ ${esc(L('meet1'))}</button><button class="chip" data-lgo>+ ${esc(L('newL'))}</button></div>`}
+      ${d.me.sa && d.me.checks ? `<button class="card lk-row" data-tab="more" style="color:#A3302B">${tile('alert', 'red')}<span>${esc(L('checks'))} · ${fmtNum(d.me.checks)}</span></button>` : ''}
+      ${help.map((t) => helpOf(t).map((h) => `<button class="card lk-row" data-open="${esc(t.id)}">${tile('users')}<span><b style="font-weight:500">${esc(t.title)}</b><br><small>${esc(person(h.by))}: “${esc(h.msg || '')}”</small></span></button>`).join('')).join('')}
+      ${list.filter((t) => !help.includes(t)).length ? list.filter((t) => !help.includes(t)).map(taskRow).join('') : help.length ? '' : empty(L('wellDone'))}${up.length ? `<div class="lk-sec">${esc(L('teamLate'))}</div>${up.map(taskRow).join('')}` : ''}
       ${howTo(esc(L('h3')))}
       ${D().me.sa ? `<details class="card" data-sum data-k="sum"><summary class="lk-hd" style="cursor:pointer">${tile('clock', '', 16)}<b style="flex:1">${esc(L('summary'))}</b> ${statusChip(L('notSent'), 'amber')}</summary>
         ${S.sum ? S.sum.map((x) => `<div class="lk-row" style="align-items:flex-start">${tile('user')}<span><b style="font-weight:500">${esc(x.n || person(x.u))}</b><br><small>${esc(dots( x.today ? plural(x.today, L('task1'), L('tasksN')) : '', x.meet ? plural(x.meet, L('meet1'), L('meetN')) : '',
@@ -179,33 +197,41 @@ export function openTasks(root, goHome, me) {
   const tasksHtml = () => {
     const d = D(), w = S.who;
     const q = S.q || '';
-    const list = d.tasks.filter((t) => w === 'mine' ? isMine(t) : w === 'team' ? !isMine(t) : w === 'today' ? t.due === d.today && t.status !== 'Done'
-      : w === 'late' ? !!t.late : w === 'done' ? t.status === 'Done' : true)
-      .filter((t) => (!S.fp || String(t.to).toLowerCase() === S.fp.toLowerCase()) && (!S.fd || t.dept === S.fd) && (!q || score(q, t.title + ' ' + person(t.to)) >= 0));
+    const F = { mine: (t) => isMine(t) && t.status !== 'Done', team: (t) => !isMine(t) && t.status !== 'Done', today: (t) => t.due === d.today && t.status !== 'Done',
+      late: (t) => !!t.late && t.status !== 'Done', done: (t) => t.status === 'Done' };
+    const SO = { due: (a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999')), new: (a, b) => String(b.at || '').localeCompare(String(a.at || '')),
+      old: (a, b) => String(a.at || '').localeCompare(String(b.at || '')), urgent: (a, b) => (b.pri === 'Urgent') - (a.pri === 'Urgent') || String(a.due || '9999').localeCompare(String(b.due || '9999')),
+      az: (a, b) => String(a.title).localeCompare(String(b.title)) };
+    const list = d.tasks.filter(F[w] || F.mine)
+      .filter((t) => (!S.fp || String(t.to).toLowerCase() === S.fp.toLowerCase()) && (!S.fd || t.dept === S.fd) && (!q || score(q, [t.title, person(t.to), t.notes || '', t.dept || ''].join(' ')) >= 0))
+      .sort(SO[S.sort || 'due'] || SO.due);
     const depts = [...new Set(d.tasks.map((t) => t.dept).filter(Boolean))].sort();
     const groups = w === 'done' ? ['Done'] : w === 'today' || w === 'late' ? ['To Do', 'Working'] : ['To Do', 'Working', 'Done'];
     return `${head(L('tasks'), '', viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}
-      <div class="lk-seg scroll-x">${['mine', 'team', 'today', 'late', 'done'].map((k) => `<button class="chip${w === k ? ' on' : ''}" data-who="${k}">${esc(L(k))}</button>`).join('')}</div>
-      <details data-k="flt"${S.fp || S.fd || q ? ' open' : ''}><summary class="label">${esc(L('filter'))}</summary><div style="display:grid;gap:8px;padding-top:8px">
+      <div class="lk-seg scroll-x">${['mine', 'team', 'today', 'late', 'done'].map((k) => `<button class="chip${w === k ? ' on' : ''}" data-who="${k}">${esc(L(k))} <small>${fmtNum(d.tasks.filter(F[k]).length)}</small></button>`).join('')}</div>
+      <details data-k="flt"${S.fp || S.fd || q || (S.sort && S.sort !== 'due') ? ' open' : ''}><summary class="label">${esc(L('filter'))}</summary><div style="display:grid;gap:8px;padding-top:8px">
         <input id="fq" maxlength="60" placeholder="${esc(L('search'))}" value="${esc(q)}">
         <div class="frow"><select id="fp"><option value="">${esc(L('who'))}</option>${ppl(S.fp || '')}</select>
         <select id="fd"><option value="">${esc(L('dept'))}</option>${depts.map((x) => `<option${x === S.fd ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>
+        <select id="fs" aria-label="${esc(L('sort'))}">${[['due', 'sDue'], ['new', 'sNew'], ['old', 'sOld'], ['urgent', 'sUrg'], ['az', 'sAz']].map(([v, k]) => `<option value="${v}"${(S.sort || 'due') === v ? ' selected' : ''}>${esc(L(k))}</option>`).join('')}</select>
         <button class="chip" data-fclear>${esc(L('clear'))}</button></div></div></details>
       ${groups.map((s) => { const l = list.filter((t) => (ST[t.status] || 'todo') === ST[s]); return l.length ? `<div class="lk-sec">${esc(stName(s))} · ${fmtNum(l.length)}</div>${l.map(taskRow).join('')}` : ''; }).join('')
         || empty(L('none'))}
       ${d.repeats.length ? `<details class="card" data-k="reps"><summary><b>${esc(L('repeat'))} · ${fmtNum(d.repeats.length)}</b></summary>${d.repeats.map((r) =>
         `<div class="lk-row">${tile('clock')}<span>${esc(r.title)}<br><small>${esc(dots(person(r.to), L((r.every || '').toLowerCase()) || r.every, r.legal ? L('legal') + ' ' + r.legal : ''))}</small></span>
-          ${(d.me.top || d.me.sa) && canTouch(r.id) ? `<button data-rstop="${esc(r.id)}">${esc(L('stop'))}</button>` : ''}</div>`).join('')}</details>` : ''}
+          ${r.can_stop && canTouch(r.id) ? `<button data-rstop="${esc(r.id)}">${esc(L('stop'))}</button>` : ''}</div>`).join('')}</details>` : ''}
       ${howTo(esc(L('h1')))}`;
   };
   const taskForm = (t) => {
     const x = t || { title: '', to: D().me.username, due: D().today, pri: 'Normal', check: [], notes: '', private: false };
+    const full = !t || D().me.sa;   // Google: the maker / their Head change only title, due day and checklist; the Super Admin all
     S.chk = S.chk.length || !t ? S.chk : x.check.map((c) => c.t);
     return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button><section class="card">${hd(t ? 'edit' : 'plus', t ? L('edit') : L('newT'))}
-      <label>${esc(L('what'))}<input id="tt" maxlength="200" value="${esc(x.title)}"></label>
-      <div class="frow"><label>${esc(L('who'))}<select id="tw">${ppl(x.to)}</select></label><label>${esc(L('due'))}<input id="td" type="date" value="${esc(x.due || '')}"></label></div>
-      <div class="lk-seg scroll-x">${['Normal', 'Urgent'].map((p) => `<button class="chip${(S.pri || x.pri) === p ? ' on' : ''}" data-pri="${p}" aria-pressed="${(S.pri || x.pri) === p}">${esc(L(p.toLowerCase()))}</button>`).join('')}
+      <label>${esc(L('what'))}<input id="tt" maxlength="120" value="${esc(x.title)}"></label>
+      <div class="frow">${full ? `<label>${esc(L('who'))}<select id="tw">${ppl(x.to, !D().me.sa)}</select></label>` : ''}<label>${esc(L('due'))}<input id="td" type="date" value="${esc(x.due || '')}"></label></div>
+      ${full ? `<div class="lk-seg scroll-x">${['Normal', 'Urgent'].map((p) => `<button class="chip${(S.pri || x.pri) === p ? ' on' : ''}" data-pri="${p}" aria-pressed="${(S.pri || x.pri) === p}">${esc(L(p.toLowerCase()))}</button>`).join('')}
         ${D().me.owner ? `<button class="chip${S.priv ? ' on' : ''}" data-priv aria-pressed="${!!S.priv}">${icon('lock', 14)} ${esc(L('priv'))}</button>` : ''}</div>
+      <label>${esc(L('notes'))}<textarea id="tx" maxlength="1000" rows="2">${esc(x.notes || '')}</textarea></label>` : ''}
       <div><div class="label">${esc(L('check'))}</div>${S.chk.map((c, i) => `<div class="lk-row"><i class="lk-box"></i><span>${esc(c)}</span><button data-cdel="${i}" aria-label="✕">${icon('x', 16)}</button></div>`).join('')}
       <div class="frow"><input id="tc" maxlength="120" style="flex:1;min-width:0"><button data-cadd>+ ${esc(L('add'))}</button></div></div>
       ${!t ? `<details data-k="rep"${S.every ? ' open' : ''}><summary class="label">${esc(L('repeat'))}</summary><div class="lk-seg scroll-x">${['Daily', 'Weekly', 'Monthly'].map((e) => `<button class="chip${S.every === e ? ' on' : ''}" data-every="${e}">${esc(L(e.toLowerCase()))}</button>`).join('')}</div>
@@ -216,32 +242,47 @@ export function openTasks(root, goHome, me) {
   };
   const taskOpen = () => {
     const t = D().tasks.find((x) => x.id === S.open); if (!t) { S.open = ''; return listFor(); }
-    const locked = !canTouch(t.id), can = !viewer() && !locked && t.status !== 'Done';
+    const locked = !canTouch(t.id), can = !viewer() && !locked && t.status !== 'Done', mv = can && t.can_move !== false, me = String(D().me.username || '').toLowerCase();
     const next = t.status === 'Working' ? 'Done' : 'Working';
     const chip = t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${nDays(t.late)}`, 'red') : statusChip(stName(t.status), t.status === 'Done' ? 'green' : t.status === 'Working' ? 'amber' : '');
     return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button>
       <div class="lk-h"><div><h2>${esc(t.title)}</h2><small>${esc(dots(person(t.to), t.due ? fmtDate(t.due) : '', t.pri === 'Urgent' ? L('urgent') : '', t.test ? L('test') : '', locked ? L(D().me.live ? 'inPractice' : 'inGoogle') : ''))}</small></div>
-        <span style="display:flex;align-items:center;gap:6px;flex:none">${chip}${can ? menu('tm', [t.can_edit ? { label: L('edit'), attr: 'data-edit' } : null, t.status !== 'To Do' ? { label: L('todo'), attr: 'data-move="To Do"' } : null,
-            !D().me.sa ? { label: L('fix'), attr: 'data-fixform' } : null, D().me.sa ? { label: L('archive'), attr: 'data-tarch', bad: true } : null]) : ''}
-          ${!locked && !viewer() && t.status === 'Done' ? (D().me.sa ? menu('td', [{ label: L('reopen'), attr: 'data-move="Working"' }, { label: L('archive'), attr: 'data-tarch', bad: true }]) : `<button class="chip" data-fixform>${esc(L('fix'))}</button>`) : ''}
-          ${can ? `<button class="btn-main" data-move="${next}">${esc(next === 'Done' ? L('finish') : L('start'))}</button>` : ''}</span></div>
+        <span style="display:flex;align-items:center;gap:6px;flex:none">${chip}${can ? menu('tm', [t.can_edit ? { label: L('edit'), attr: 'data-edit' } : null, mv && t.status !== 'To Do' ? { label: L('todo'), attr: 'data-move="To Do"' } : null,
+            !t.can_edit ? { label: L('fix'), attr: 'data-fixform' } : null, D().me.sa ? { label: L('archive'), attr: 'data-tarch', bad: true } : null]) : ''}
+          ${!locked && !viewer() && t.status === 'Done' ? menu('td', [t.can_move !== false ? { label: L('reopen'), attr: 'data-move="To Do"' } : null, D().me.sa ? { label: L('edit'), attr: 'data-edit' } : { label: L('fix'), attr: 'data-fixform' },
+            D().me.sa ? { label: L('archive'), attr: 'data-tarch', bad: true } : null]) : ''}
+          ${mv ? `<button class="btn-main" data-move="${next}">${esc(next === 'Done' ? L('finish') : L('start'))}</button>` : ''}</span></div>
       ${t.notes || (t.help || []).length || t.check.length ? `<section class="card">${t.notes ? `<p style="margin:0">${esc(t.notes)}</p>` : ''}
       ${(t.help || []).map((h) => `<div class="lk-row">${tile('users')}<span>${esc(person(h.to) + ' ' + L('asked'))}<br><small>${esc(h.msg || '')}</small></span>
-        ${!viewer() && !locked && (String(h.by).toLowerCase() === String(D().me.username).toLowerCase() || D().me.sa) ? `<button data-hclose="${esc(h.id)}">${esc(L('closeHelp'))}</button>` : ''}</div>`).join('')}
+        ${!viewer() && !locked && (String(h.by).toLowerCase() === me || String(h.to).toLowerCase() === me || D().me.sa) ? `<button data-hclose="${esc(h.id)}">${esc(L('closeHelp'))}</button>` : ''}</div>`).join('')}
       ${t.check.length ? `<div>${t.check.map((c, i) => `<button class="lk-row" data-tick="${i}" ${can ? '' : 'disabled'}><i class="lk-box${c.d ? ' on' : ''}">${c.d ? icon('check', 14) : ''}</i><span${c.d ? ' class="muted"' : ''}>${esc(c.t)}</span></button>`).join('')}</div>` : ''}
 </section>` : ''}
       ${viewer() || locked ? '' : `<section class="card">${hd('edit', L('note'))}<textarea id="tn" maxlength="500" rows="2"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip" data-note>${esc(L('send'))}</button></div>
         ${(t.help || []).length || t.status === 'Done' ? '' : `<details data-k="help"><summary class="label">${esc(L('needHelp'))}</summary><div style="display:grid;gap:8px;padding-top:8px"><select id="th"><option value="">—</option>${ppl()}</select>
           <input id="thm" maxlength="300" placeholder="${esc(L('whatNeed'))}"><button class="chip" data-help>${esc(L('send'))}</button></div></details>`}</section>`}
-      <section class="card">${hd('clock', L('timeline'))}<div>${(t.log || []).map((u) => `<div class="lk-row"><span>${esc(u.msg || u.type || '')}<br><small>${esc(dots(fmtDate(String(u.at).slice(0, 10)), person(u.by), u.type === 'Note' || u.type === u.msg ? '' : u.type))}</small></span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div></section>`;
+      <section class="card">${hd('clock', L('timeline'))}<div>${(t.log || []).map((u) => `<div class="lk-row"><span>${esc(u.msg || u.type || '')}<br><small>${esc(dots(fmtDate(String(u.at).slice(0, 10)), person(u.by), ['Note', 'Status', 'System', 'Made', 'Changed', u.msg].includes(u.type) ? '' : u.type === 'Help' ? L('needHelp') : u.type, u.at ? fmtTime(u.at) : ''))}</small></span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div>
+        <small class="muted">${esc(dots(`${L('made')} ${person(t.by)}`, t.at ? fmtDate(String(t.at).slice(0, 10)) : '', t.upd_by ? `${L('changed')} ${person(t.upd_by)}` : '', t.upd_at ? fmtDate(String(t.upd_at).slice(0, 10)) : ''))}</small></section>`;
   };
-  // Calendar: month view (meetings, holidays, approved leave); tap a day to see it
-  const dayItems = (k) => { const d = D(), out = [];
-    d.holidays.filter((h) => h.date === k).forEach((h) => out.push({ hol: true, title: h.name, id: h.id }));
-    d.events.filter((e) => e.date === k).forEach((e) => out.push(e));
-    d.leave.filter((l) => l.status === 'Approved' && l.from <= k && l.to >= k).forEach((l) => out.push({ off: true, title: person(l.u) + ' · ' + L('off') }));
+  // Calendar (Google): meetings, holidays, leave (waiting = dashed), tasks by due day; filter All / Mine / Tasks / Meetings / Leave / Holidays; "Whose calendar?" for leaders
+  const calF = (k) => (S.cf || 'all') === 'all' || S.cf === k;
+  const dayItems = (k) => { const d = D(), out = [], who = S.cwho ? String(S.cwho).toLowerCase() : '', mineOnly = S.cf === 'mine', meU = String(d.me.username || '').toLowerCase();
+    const mineP = (u) => String(u || '').toLowerCase() === (who || meU);
+    if ((calF('hol') || mineOnly) && !mineOnly) d.holidays.filter((h) => h.date === k).forEach((h) => out.push({ hol: true, title: h.name, id: h.id }));
+    if (calF('meet') || mineOnly) d.events.filter((e) => e.date === k && (!who && !mineOnly ? true : who ? String(e.by).toLowerCase() === who || new RegExp(`(^|[,;] *)${who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( *[,;]|$)`, 'i').test(e.people || '') : e.mine)).forEach((e) => out.push(e));
+    if (calF('leave') || mineOnly) d.leave.filter((l) => (l.status === 'Approved' || isWaiting(l.status)) && l.from <= k && l.to >= k && (!who && !mineOnly || mineP(l.u)))
+      .forEach((l) => out.push({ off: true, wait: isWaiting(l.status), id: l.id, title: person(l.u) + ' · ' + L('off') + (l.part && !/^Full/.test(l.part) ? ' · ½' : '') + (isWaiting(l.status) ? ' · ' + L('waiting') : '') }));
+    if (calF('task') || mineOnly) d.tasks.filter((t) => t.due === k && (!who && !mineOnly || mineP(t.to))).forEach((t) => out.push({ task: true, id: t.id, title: t.title, done: t.status === 'Done', sub: person(t.to) }));
     return out; };
+  const calRow = (e, d) => {
+    const ic = tile(e.hol ? 'flag' : e.off ? 'user' : e.task ? 'check' : 'users', e.off ? 'green' : e.task && e.done ? 'green' : '');
+    const sub = e.task ? dots(e.sub, e.done ? L('done') : '') : e.off || e.hol ? (e.hol ? L('hol') : '') : dots(L(e.kind || 'Meeting'), e.start ? e.start + (e.end ? '–' + e.end : '') : L('allDay'), e.place || '', e.people || '', e.by ? `${L('made')} ${person(e.by)}` : '', e.private ? L('priv2') : '', e.test ? L('test') : '');
+    const mt = !e.hol && !e.off && !e.task && canTouch(e.id) && e.status !== 'Cancelled' && !viewer();
+    return `<div class="lk-row"${e.wait ? ' style="opacity:.75;border-bottom-style:dashed"' : ''}>${ic}<span>${e.task ? `<button class="lc-t" data-open="${esc(e.id)}" style="padding:0;min-height:0;text-align:left">${esc(e.title)}</button>` : esc(e.title)}${sub ? `<br><small>${esc(sub)}</small>` : ''}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ''}</span>
+        ${e.status === 'Cancelled' ? statusChip(L('cancel'), 'red') : ''}
+        ${mt ? menu('m' + e.id, [d.me.sa ? { label: L('edit'), attr: `data-medit="${esc(e.id)}"` } : null, d.me.owner ? { label: e.private ? L('pub') : L('priv2'), attr: `data-mpriv="${esc(e.id)}"` } : null,
+          !d.me.sa ? { label: L('askChange'), attr: `data-mfix="${esc(e.id)}"` } : null, d.me.sa ? { label: L('cancel'), attr: `data-mcancel="${esc(e.id)}"`, bad: true } : null]) : ''}
+        ${d.me.sa && e.hol && canTouch(e.id) ? menu('h' + e.id, [{ label: L('cancel'), attr: `data-hoff="${esc(e.id)}"`, bad: true }]) : ''}</div>`; };
   // correction (Google "Requests"): pick what is wrong, give the right value; the Super Admin approves
   const fixForm = () => {
     const t = D().tasks.find((x) => x.id === S.open); if (!t) { S.form = ''; return listFor(); }
@@ -259,8 +300,8 @@ export function openTasks(root, goHome, me) {
   const moreHtml = () => {
     const m = S.more; if (!m) return skel();
     const st = S.rs || 'Pending', sa = D().me.sa;
-    const fl = (r) => L((FIX.find(([k]) => k === r.field) || [])[1] || 'fOther');
-    const val = (r, v) => r.field === 'Person' ? person(v) : r.field === 'Due' ? fmtDate(v) : v || '';
+    const fl = (r) => L((FIX.find(([k]) => k === r.field) || [])[1] || { Date: 'fDate', Time: 'time', Place: 'fPlace', Cancel: 'fCancel' }[r.field] || 'fOther');
+    const val = (r, v) => r.field === 'Person' ? person(v) : r.field === 'Due' || r.field === 'Date' ? (v ? fmtDate(v) : '') : v || '';
     const reqs = (m.requests || []).filter((r) => st === 'All' || r.status === st);
     // one title, one row of choices, requests as rows (action on the grey line); Super Admin extras as closed cards with an icon
     const row = (ic, a, b, end = '') => `<div class="lk-row">${tile(ic)}<span>${a}${b ? `<br><small>${b}</small>` : ''}</span>${end}</div>`;
@@ -270,14 +311,20 @@ export function openTasks(root, goHome, me) {
       ${reqs.map((r) => listCard({ attr: ' data-pc', title: `${tile('edit', r.status === 'Approved' ? 'green' : r.status === 'Rejected' ? 'red' : '')}<b>${esc(r.title)}</b>`,
         status: statusChip(L(lvName[r.status] || '') || r.status, r.status === 'Approved' ? 'green' : r.status === 'Rejected' ? 'red' : 'amber'),
         menu: sa && r.status === 'Pending' ? menu('r' + r.id, [{ label: L('reject'), attr: `data-rno="${esc(r.id)}"`, bad: true }]) : '',
-        extra: `<div class="lk-l2"><span class="lc-2">${dots(esc(fl(r)), r.field === 'Archive' ? '' : `${esc(val(r, r.old))} → ${esc(val(r, r.new))}`, esc(r.reason || ''), esc(person(r.by)), r.at ? esc(fmtDate(String(r.at).slice(0, 10))) : '', esc(L('test')))}</span>
+        extra: `<div class="lk-l2"><span class="lc-2">${dots(esc(fl(r)), r.field === 'Archive' || r.field === 'Cancel' ? '' : `${esc(val(r, r.old))} → ${esc(val(r, r.new))}`, esc(r.reason || ''), esc(person(r.by)), r.at ? esc(fmtDate(String(r.at).slice(0, 10))) : '',
+            r.rby && r.status !== 'Pending' ? esc(`${person(r.rby)}${r.note ? ': ' + r.note : ''}`) : '', r.test ? esc(L('test')) : '')}</span>
           ${sa && r.status === 'Pending' ? `<button class="lk-q" data-rok="${esc(r.id)}">${esc(L('approve'))}</button>` : r.mine && r.status === 'Pending' ? `<button class="lk-q" data-rwd="${esc(r.id)}">${esc(L('withdraw'))}</button>` : ''}</div>` })).join('') || empty(L('none'))}
       ${(m.google || []).length ? box('greq', 'file', L('google'), m.google.length, m.google.map((r) => row('file', esc(r.title), esc(dots(r.field, r.new ? '→ ' + r.new : '', person(r.by), r.status, fmtDate(String(r.at || '').slice(0, 10)))))).join('')) : ''}
+      ${sa && (m.checks || []).length ? box('chk', 'alert', L('checks'), m.checks.length, m.checks.map((c) => row('alert', esc(`${c.check} · ${fmtNum(c.count)}`), esc(c.details || ''))).join('')) : ''}
       ${sa ? box('act', 'list', L('activity'), null, (m.activity || []).map((a) => row('clock', esc(dots(person(a.who), a.action)), esc(dots(fmtDate(String(a.at || '').slice(0, 10)), a.at ? fmtTime(a.at) : '', a.what || '')))).join(''))
-        + box('ppl', 'users', L('people'), (m.people || []).filter((x) => x.on).length, (m.people || []).map((x) => row('user', esc(x.n), esc(dots(x.d || '', x.l || '')), x.on ? '' : statusChip(L('offP'), 'red'))).join(''))
+        + box('ppl', 'users', L('people'), (m.people || []).filter((x) => x.on).length, (m.people || []).map((x) => row('user', esc(x.n), esc(dots(x.d || '', x.l || '', x.login ? `${L('login')} ${fmtDate(String(x.login).slice(0, 10))}` : '')), x.on ? (x.locked ? statusChip(L('locked'), 'amber') : '') : statusChip(L('offP'), 'red'))).join(''))
         + box('inv', 'users', L('invites'), (m.invites || []).length, (m.invites || []).map((i) => row('users', esc(i.title), esc(dots(i.action, i.kind, fmtDate(i.date) + (i.to && i.to !== i.date ? ' – ' + fmtDate(i.to) : ''), i.start || '', i.guests || '')))).join(''), statusChip(L('notSent'), 'amber'))
-        + box('set', 'list', L('settings'), null, (m.settings || []).map((x) => row('list', esc(x.k), esc(x.v))).join(''))
-        + box('arc', 'archive', L('archive'), (m.archive || []).length, (m.archive || []).map((x) => row('archive', esc(x.title), esc(dots(person(x.to), fmtDate(String(x.at || '').slice(0, 10)), x.why || '')), x.test ? `<button class="lk-q" data-trest="${esc(x.id)}">${esc(L('restore'))}</button>` : '')).join('')) : ''}
+        + box('set', 'list', L('settings'), null, (m.settings || []).map((x) => { const opts = { 'Default Language': ['English', 'Hindi', 'Bengali'], 'Google Calendar': ['On', 'Off'], 'Morning Summary': ['On', 'Off'] }[x.k];
+            return row('list', esc(x.k), '', opts ? `<select data-set="${esc(x.k)}">${opts.map((o) => `<option${o === x.v ? ' selected' : ''}>${o}</option>`).join('')}</select>`
+              : `<input data-set="${esc(x.k)}" value="${esc(x.v || '')}" maxlength="200" style="max-width:160px"${x.k === 'Archive After Days' ? ' inputmode="numeric"' : ''}>`); }).join(''))
+        + box('arc', 'archive', L('archive'), (m.archive || []).length, `<input id="aq" maxlength="60" placeholder="${esc(L('search'))}" value="${esc(S.aq || '')}">`
+          + (m.archive || []).filter((x) => !S.aq || score(S.aq, `${x.title} ${person(x.to)}`) >= 0).slice(0, 100).map((x) => row('archive', esc(x.title), esc(dots(person(x.to), x.status ? stName(x.status) : '', fmtDate(String(x.at || '').slice(0, 10)), x.why || '')),
+            canTouch(x.id) ? `<button class="lk-q" data-trest="${esc(x.id)}">${esc(L('restore'))}</button>` : '')).join('')) : ''}
       ${howTo(esc(L('h7')))}`;
   };
   const calHtml = () => {
@@ -286,51 +333,73 @@ export function openTasks(root, goHome, me) {
     const pad = (first.getUTCDay() + 6) % 7, cells = [];
     for (let i = 0; i < pad; i++) cells.push('<span></span>');
     for (let i = 1; i <= days; i++) {
-      const k = `${ym}-${String(i).padStart(2, '0')}`, it = dayItems(k), live = it.filter((e) => e.status !== 'Cancelled');
-      // small dots under the day: maroon = meeting, gold = holiday, green = someone on leave
-      const dts = [live.some((e) => !e.hol && !e.off) ? '<i></i>' : '', live.some((e) => e.hol) ? '<i class="h"></i>' : '', live.some((e) => e.off) ? '<i class="o"></i>' : ''].join('');
+      const k = `${ym}-${String(i).padStart(2, '0')}`, it = dayItems(k).filter((e) => e.status !== 'Cancelled');
+      // small dots under the day: maroon = meeting / task, gold = holiday, green = someone on leave
+      const dts = [it.some((e) => !e.hol && !e.off) ? '<i></i>' : '', it.some((e) => e.hol) ? '<i class="h"></i>' : '', it.some((e) => e.off) ? '<i class="o"></i>' : ''].join('');
       cells.push(`<button class="${k === sel ? 'on' : ''}${k === d.today ? ' td' : ''}" data-day="${k}">${i}<span class="lk-dots">${dts}</span></button>`);
     }
+    const leaders = d.me.leader ? d.people.filter((p) => ['Super Admin', 'Owner', 'General Manager', 'Department Head', 'Admin', 'Manager'].includes(p.l)) : [];
+    const chips = `<div class="lk-seg scroll-x">${[['all', 'all'], ['mine', 'mine'], ['task', 'tasksF'], ['meet', 'meet'], ['leave', 'leave'], ['hol', 'holidays']].map(([k, w]) => `<button class="chip${(S.cf || 'all') === k ? ' on' : ''}" data-cf="${k}">${esc(L(w))}</button>`).join('')}
+      ${[['month', 'month'], ['list', 'list']].map(([k, w]) => `<button class="chip${(S.cv || 'month') === k ? ' on' : ''}" data-cv="${k}">${esc(L(w))}</button>`).join('')}</div>
+      ${leaders.length > 1 ? `<select id="cwho" aria-label="${esc(L('whose'))}"><option value="">${esc(L('whose'))} · ${esc(L('everyone'))}</option>${leaders.map((p) => `<option value="${esc(p.u)}"${String(S.cwho || '') === p.u ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select>` : ''}`;
+    const headH = head(L('cal'), S.cwho ? esc(person(S.cwho)) : '', viewer() ? '' : `<button class="btn-main" data-newm>${esc(L('newM'))}</button>`);
+    if (S.cv === 'list') {   // List: the next 60 days, day by day (Google agenda)
+      const start = sel > d.today ? sel : d.today, rows = [];
+      for (let i = 0; i < 60; i++) { const k = new Date(Date.parse(start + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10), it = dayItems(k); if (it.length) rows.push(`<div class="lk-sec">${esc(k === d.today ? L('today') : fmtDay(k))}</div><section class="card">${it.map((e) => calRow(e, d)).join('')}</section>`); }
+      return `${headH}${chips}${rows.join('') || empty(L('none'))}`;
+    }
     const it = dayItems(sel);
-    const ic = (e) => tile(e.hol ? 'flag' : e.off ? 'user' : 'users', e.off ? 'green' : '');
-    // next meetings and holidays after the picked day (up to 6)
-    const soon = [...d.events.filter((e) => e.date > sel && e.status !== 'Cancelled'), ...d.holidays.filter((h) => h.date > sel).map((h) => ({ date: h.date, title: h.name, hol: true }))]
-      .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 6);
-    return `${head(L('cal'), '', viewer() ? '' : `<button class="btn-main" data-newm>${esc(L('newM'))}</button>`)}
+    return `${headH}${chips}
       <section class="card"><div class="lk-mon"><button data-mon="-1" aria-label="${esc(L('prev'))}">‹</button><b>${esc(fmtMonth(ym))} ${y}</b><button data-mon="1" aria-label="${esc(L('next'))}">›</button></div>
         <div class="lk-cal">${L('wk').map((n) => `<small>${esc(n)}</small>`).join('')}${cells.join('')}</div></section>
-      <section class="card">${hd('clock', fmtDate(sel))}<div>${it.map((e) => `<div class="lk-row">${ic(e)}<span>${esc(e.title)}${e.start || e.place || e.people ? `<br><small>${esc(dots(e.start || '', e.place || '', e.people || '', e.test ? L('test') : ''))}</small>` : ''}</span>
-        ${e.status === 'Cancelled' ? statusChip(L('cancel'), 'red') : ''}
-        ${d.me.sa && canTouch(e.id) && !e.hol && e.status !== 'Cancelled' ? menu('m' + e.id, [{ label: L('cancel'), attr: `data-mcancel="${esc(e.id)}"`, bad: true }]) : ''}
-        ${d.me.sa && e.hol && canTouch(e.id) ? menu('h' + e.id, [{ label: L('cancel'), attr: `data-hoff="${esc(e.id)}"`, bad: true }]) : ''}</div>`).join('') || `<p class="muted" style="margin:0">${esc(L('none'))}</p>`}</div></section>
-      ${soon.length ? `<section class="card">${hd('flag', L('soon'))}<div>${soon.map((e) => `<button class="lk-row" data-day="${esc(e.date)}">${ic(e)}<span>${esc(e.title)}<br><small>${esc(dots(fmtDay(e.date), e.start || '', e.place || ''))}</small></span></button>`).join('')}</div></section>` : ''}
-      ${d.me.sa ? `<details class="card" data-k="hol"><summary><b>${esc(L('holidays'))}</b></summary><div class="frow"><input id="hd" type="date" value="${esc(sel)}"><input id="hn" maxlength="100" placeholder="${esc(L('name'))}"><button class="chip" data-hadd>+ ${esc(L('add'))}</button></div></details>` : ''}`;
+      <section class="card">${hd('clock', fmtDate(sel))}<div>${it.map((e) => calRow(e, d)).join('') || `<p class="muted" style="margin:0">${esc(L('none'))}</p>`}</div>
+        ${viewer() ? '' : `<div class="lk-wrap"><button class="chip" data-newm>+ ${esc(L('meet1'))}</button><button class="chip" data-lgo="${esc(sel)}">+ ${esc(L('newL'))}</button></div>`}</section>
+      ${(() => { const soon = [...d.events.filter((e) => e.date > sel && e.status !== 'Cancelled' && calF('meet')), ...d.holidays.filter((h) => h.date > sel && calF('hol')).map((h) => ({ date: h.date, title: h.name, hol: true }))]
+          .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 6);   // the next meetings and holidays after the picked day
+        return soon.length ? `<section class="card">${hd('flag', L('soon'))}<div>${soon.map((e) => `<button class="lk-row" data-day="${esc(e.date)}">${tile(e.hol ? 'flag' : 'users')}<span>${esc(e.title)}<br><small>${esc(dots(fmtDay(e.date), e.start || '', e.place || ''))}</small></span></button>`).join('')}</div></section>` : ''; })()}
+      ${d.me.sa ? `<details class="card" data-k="hol"><summary><b>${esc(L('holidays'))}</b></summary><div class="frow"><input id="hd" type="date" value="${esc(sel)}"><input id="hn" maxlength="80" placeholder="${esc(L('name'))}"><button class="chip" data-hadd>+ ${esc(L('add'))}</button></div></details>` : ''}`;
   };
-  const meetForm = () => `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button><section class="card">${hd('users', L('newM'))}
-    <label>${esc(L('name'))}<input id="mt" maxlength="200"></label>
-    <div class="frow"><label>${esc(L('date'))}<input id="md" type="date" value="${esc(S.day || D().today)}"></label><label>${esc(L('from'))}<input id="ms" type="time"></label><label>${esc(L('to'))}<input id="me" type="time"></label></div>
-    <label>${esc(L('place'))}<input id="mp" maxlength="120"></label>
-    <label>${esc(L('guests'))}<select id="mg" multiple size="5" style="height:auto;padding:6px">${ppl()}</select></label>
-    <div class="lk-foot"><button class="btn-main big" data-msave>${esc(L('save'))}</button></div></section>`;
+  // meeting form (Google): name, type, day, from / to (to = +1 hour when empty), place, guests, notes, private (Owner / Super Admin); the Super Admin also changes a saved one
+  const meetForm = () => { const e = S.medit ? D().events.find((x) => x.id === S.medit) : null, ps = String((e && e.people) || '').toLowerCase().split(/\s*[,;]\s*/);
+    const kd = S.mkind || (e && e.kind) || 'Meeting';
+    return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button><section class="card">${hd('users', e ? L('edit') : L('newM'))}
+    <label>${esc(L('name'))}<input id="mt" maxlength="120" value="${esc(e ? e.title : '')}"></label>
+    <div class="lk-seg scroll-x">${['Meeting', 'Visit', 'Shoot', 'Other'].map((k) => `<button class="chip${kd === k ? ' on' : ''}" data-mkind="${k}">${esc(L(k))}</button>`).join('')}</div>
+    <div class="frow"><label>${esc(L('date'))}<input id="md" type="date" value="${esc(e ? e.date : S.day || D().today)}"></label><label>${esc(L('from'))}<input id="ms" type="time" value="${esc((e && e.start) || '')}"></label><label>${esc(L('to'))}<input id="me" type="time" value="${esc((e && e.end) || '')}"></label></div>
+    <label>${esc(L('place'))}<input id="mp" maxlength="120" value="${esc((e && e.place) || '')}"></label>
+    <label>${esc(L('guests'))}<select id="mg" multiple size="5" style="height:auto;padding:6px">${D().people.map((p) => `<option value="${esc(p.u)}"${ps.includes(String(p.u).toLowerCase()) ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>
+    <label>${esc(L('notes'))}<textarea id="mn" maxlength="1000" rows="2">${esc((e && e.notes) || '')}</textarea></label>
+    ${D().me.owner ? `<button class="chip${S.mpriv ? ' on' : ''}" data-mpv aria-pressed="${!!S.mpriv}">${icon('lock', 14)} ${esc(L('priv'))}</button>` : ''}
+    <div class="lk-foot"><button class="btn-main big" data-msave>${esc(L('save'))}</button></div></section>`; };
+  // ask to change a meeting (Google requestEventFix): Day / Time / Place / Title / Cancel / Other → the Super Admin approves
+  const meetFix = () => { const e = D().events.find((x) => x.id === S.mfix); if (!e) { S.form = ''; return listFor(); }
+    const f = S.mff || 'Date';
+    const box = f === 'Date' ? `<input id="mfv" type="date" value="${esc(e.date)}">` : f === 'Time' ? `<div class="frow"><input id="mfs" type="time" value="${esc(e.start || '')}"><input id="mfe" type="time" value="${esc(e.end || '')}"></div>`
+      : f === 'Place' ? `<input id="mfv" maxlength="120" value="${esc(e.place || '')}">` : f === 'Title' ? `<input id="mfv" maxlength="120" value="${esc(e.title)}">` : f === 'Other' ? `<input id="mfv" maxlength="300">` : '';
+    return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button><section class="card">${hd('edit', `${L('askChange')} · ${e.title}`)}
+      <div class="lk-wrap">${[['Date', 'fDate'], ['Time', 'time'], ['Place', 'fPlace'], ['Title', 'fTitle'], ['Cancel', 'fCancel'], ['Other', 'fOther']].map(([k, w]) => `<button class="chip${f === k ? ' on' : ''}" data-mff="${k}">${esc(L(w))}</button>`).join('')}</div>
+      ${box ? `<label>${box}</label>` : ''}<label>${esc(L('reasonW'))}<input id="mfr" maxlength="300"></label>
+      <div class="lk-foot"><button class="btn-main big" data-mfsend>${esc(L('send'))}</button></div></section>`; };
   const leaveHtml = () => {
     const d = D();
     const row = (l) => listCard({ attr: ' data-pc', title: `${tile('user', l.status === 'Approved' ? 'green' : l.status === 'Rejected' ? 'red' : '')}<b>${esc(person(l.u))}</b>`, status: l.cancel_ask && l.status === 'Approved' ? statusChip(L('cancelAsked'), 'amber')
         : statusChip(L(lvName[l.status] || '') || l.status, l.status === 'Approved' ? 'green' : l.status === 'Rejected' ? 'red' : 'amber'),
-      extra: `<div class="lk-l2"><span class="lc-2">${dots(l.from === l.to ? esc(fmtDate(l.from)) : `${esc(fmtDate(l.from))} – ${esc(fmtDate(l.to))}`, esc(nDays(l.days)), esc(l.reason || ''), l.test ? esc(L('test')) : '')}</span>
-        ${!canTouch(l.id) ? '' : l.can_decide ? `<button class="lk-q" data-lok="${esc(l.id)}">${esc(L('approve'))}</button>` : l.mine && isWaiting(l.status) ? `<button class="lk-q" data-lwd="${esc(l.id)}">${esc(L('withdraw'))}</button>`
-        : l.mine && l.status === 'Approved' && l.to >= d.today && !l.cancel_ask && !d.me.sa ? `<button class="lk-q" data-lask2="${esc(l.id)}">${esc(L('askCancel'))}</button>` : ''}</div>`,
+      extra: `<div class="lk-l2"><span class="lc-2">${dots(l.from === l.to ? esc(fmtDate(l.from)) : `${esc(fmtDate(l.from))} – ${esc(fmtDate(l.to))}`, esc(nDays(l.days)), l.part && !/^Full/.test(l.part) ? esc(L(l.part === 'First half' ? 'half1' : 'half2')) : '', l.reason ? esc(L(l.reason) || l.reason) : '', esc(l.notes || ''), l.by && !isWaiting(l.status) ? esc(`${person(l.by)}${l.note ? ': ' + l.note : ''}`) : '', l.test ? esc(L('test')) : '')}</span>
+        ${!canTouch(l.id) ? '' : l.can_decide ? `<input data-lnote="${esc(l.id)}" maxlength="300" placeholder="${esc(L('note'))}" style="max-width:120px;min-height:34px"><button class="lk-q" data-lok="${esc(l.id)}">${esc(L('approve'))}</button>` : l.mine && isWaiting(l.status) ? `<button class="lk-q" data-lwd="${esc(l.id)}">${esc(L('withdraw'))}</button>`
+        : (l.can_ask ?? (l.mine && l.status === 'Approved' && l.to >= d.today && !d.me.sa)) && !l.cancel_ask ? `<button class="lk-q" data-lask2="${esc(l.id)}">${esc(L('askCancel'))}</button>` : ''}</div>`,
       menu: !canTouch(l.id) ? '' : menu('l' + l.id, [l.can_decide ? { label: L('reject'), attr: `data-lno="${esc(l.id)}"`, bad: true } : null, d.me.sa && l.status === 'Approved' ? { label: L('cancel'), attr: `data-lcan="${esc(l.id)}"`, bad: true } : null]) });
     // "Ask leave" is the one main button; the form opens only when tapped
     return `${head(L('leave'), '', viewer() || S.lform ? '' : `<button class="btn-main" data-lform>${esc(L('ask'))}</button>`)}
       ${viewer() || !S.lform ? '' : `<section class="card">${hd('user', L('ask'))}
       <div class="frow"><label>${esc(L('from'))}<input id="lf" type="date" value="${esc((S.lvf || {}).f || d.today)}"></label><label>${esc(L('to'))}<input id="lt" type="date" value="${esc((S.lvf || {}).t || d.today)}"></label></div>
       <div class="lk-seg scroll-x">${[['Full', 'full'], ['First half', 'half1'], ['Second half', 'half2']].map(([v, k]) => `<button class="chip${(S.part || 'Full') === v ? ' on' : ''}" data-part="${v}">${esc(L(k))}</button>`).join('')}</div>
-      <label>${esc(L('reason'))}<input id="lr" maxlength="300" value="${esc((S.lvf || {}).r || '')}"></label>${howTo(esc(L('h2')))}
+      <div><div class="label">${esc(L('reason'))}</div><div class="lk-wrap">${['Sick', 'Personal', 'Family', 'Festival', 'Other'].map((k) => `<button class="chip${(S.lrs || '') === k ? ' on' : ''}" data-lrs="${k}">${esc(L(k))}</button>`).join('')}</div></div>
+      <label>${esc(L('note'))}<input id="lr" maxlength="300" value="${esc((S.lvf || {}).r || '')}"></label>${howTo(esc(L('h2')))}
       <div class="lk-foot"><button data-lclose>${esc(L('cancel'))}</button><button class="btn-main big" data-lask>${esc(L('send'))}</button></div></section>`}
       ${(() => { const now = d.leave.filter((l) => isWaiting(l.status) || (l.status === 'Approved' && l.to >= d.today)), past = d.leave.filter((l) => !now.includes(l));
         return (now.map(row).join('') || empty(L('none'))) + (past.length ? `<details class="card" data-k="lpast"><summary><b>${esc(L('past'))} · ${fmtNum(past.length)}</b></summary>${past.map(row).join('')}</details>` : ''); })()}`;
   };
-  const listFor = () => S.form === 'task' ? taskForm(null) : S.form === 'edit' ? taskForm(D().tasks.find((x) => x.id === S.open)) : S.form === 'meet' ? meetForm()
+  const listFor = () => S.form === 'task' ? taskForm(null) : S.form === 'edit' ? taskForm(D().tasks.find((x) => x.id === S.open)) : S.form === 'meet' ? meetForm() : S.form === 'mfix' ? meetFix()
     : S.form === 'fix' ? fixForm() : S.open ? taskOpen() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'cal' ? calHtml() : S.tab === 'leave' ? leaveHtml() : S.tab === 'more' ? moreHtml() : dayHtml();
 
   const draw = () => {
@@ -361,9 +430,11 @@ export function openTasks(root, goHome, me) {
     on('[data-tarch]', async (b) => { if (await ask()) { if (await after(await save('ruh_task_archive', { p: { do: 'archive', id: S.open } }, b))) { S.open = ''; S.more = null; draw(); } } });
     on('[data-trest]', async (b) => { if (await after(await save('ruh_task_archive', { p: { do: 'restore', id: b.dataset.trest } }, b))) loadMore(); });
     on('[data-rs]', (b) => { S.rs = b.dataset.rs; draw(); });
+    root.querySelectorAll('[data-set]').forEach((x) => x.onchange = async () => { if (await after(await save('ruh_task_settings', { p: { key: x.dataset.set, value: x.value } }, x))) loadMore(); });
+    const aq = root.querySelector('#aq'); if (aq) aq.oninput = () => { clearTimeout(S.aqt); S.aqt = setTimeout(() => { S.aq = aq.value; draw(); const n = root.querySelector('#aq'); if (n) { n.focus(); n.setSelectionRange(99, 99); } }, 250); };
     const rq = (k, d) => on(`[data-${k}]`, async (b) => { if (d !== 'approve' && !(await ask())) return; if (await after(await save('ruh_task_fix', { p: { do: d, rid: b.dataset[k] } }, b))) loadMore(); });
     rq('rok', 'approve'); rq('rno', 'reject'); rq('rwd', 'withdraw');
-    on('[data-back]', () => { if (S.form === 'edit' || S.form === 'fix') S.form = ''; else { S.form = ''; S.open = ''; } S.chk = []; draw(); });
+    on('[data-back]', () => { if (S.form === 'edit' || S.form === 'fix') S.form = ''; else { S.form = ''; S.open = ''; S.medit = ''; } S.chk = []; draw(); });
     on('[data-open]', (b) => { S.open = b.dataset.open; draw(); });
     on('[data-who]', (b) => { S.who = b.dataset.who; draw(); });
     on('[data-new]', () => { S.form = 'task'; S.chk = []; S.pri = 'Normal'; S.priv = false; S.every = ''; draw(); });
@@ -374,12 +445,13 @@ export function openTasks(root, goHome, me) {
     on('[data-wday]', (b) => { S.wday = +b.dataset.wday; root.querySelectorAll('[data-wday]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-cadd]', () => { const v = val('tc').trim(); if (v) { S.chk.push(v); keep(); draw(); } });
     on('[data-cdel]', (b) => { S.chk.splice(+b.dataset.cdel, 1); keep(); draw(); });
-    const keep = () => { S.keep = { tt: val('tt'), tw: val('tw'), td: val('td') }; };
+    const keep = () => { S.keep = { tt: val('tt'), tw: val('tw'), td: val('td'), tx: val('tx') }; };
     if (S.keep) { for (const k of Object.keys(S.keep)) { const el = root.querySelector('#' + k); if (el && S.keep[k]) el.value = S.keep[k]; } S.keep = null; }
     on('[data-tsave]', async (b) => {
-      const p = { title: val('tt'), to: val('tw'), due: val('td'), pri: S.pri || 'Normal', check: S.chk.map((t) => ({ t, d: false })),
-        private: !!S.priv };
-      if (S.form === 'edit') { const t = D().tasks.find((x) => x.id === S.open); p.id = t.id; p.check = S.chk.map((x) => ({ t: x, d: !!(t.check.find((c) => c.t === x) || {}).d })); p.notes = t.notes; }
+      const full = S.form !== 'edit' || D().me.sa;
+      const p = { title: val('tt'), due: val('td'), check: S.chk.map((t) => ({ t, d: false })) };
+      if (full) Object.assign(p, { to: val('tw'), pri: S.pri || 'Normal', private: !!S.priv, notes: val('tx') });
+      if (S.form === 'edit') { const t = D().tasks.find((x) => x.id === S.open); p.id = t.id; p.check = S.chk.map((x) => ({ t: x, d: !!(t.check.find((c) => c.t === x) || {}).d })); }
       const day = S.every === 'Weekly' ? String(S.wday || 1) : S.every === 'Monthly' ? val('tm') : '';
       const r = S.every && S.form === 'task' ? await save('ruh_repeat_save', { p: { ...p, every: S.every, day, legal: val('tl') } }, b) : await save('ruh_task_save', { p }, b);
       if (await after(r)) { S.form = ''; S.chk = []; if (r.id && !S.every) S.open = r.id; draw(); }
@@ -395,21 +467,39 @@ export function openTasks(root, goHome, me) {
       await after(await save('ruh_task_note', { p: { id: S.open, msg: val('thm'), help: val('th') } }, b)); draw(); });
     on('[data-hclose]', async (b) => { if (await ask()) { await after(await save('ruh_task_note', { p: { id: S.open, do: 'closehelp', help_id: b.dataset.hclose } }, b)); draw(); } });
     on('[data-rstop]', async (b) => { if (await ask()) { await after(await save('ruh_repeat_save', { p: { do: 'stop', id: b.dataset.rstop } }, b)); draw(); } });
-    on('[data-newm]', () => { S.form = 'meet'; draw(); });
+    on('[data-newm]', () => { S.form = 'meet'; S.medit = ''; S.mkind = ''; S.mpriv = false; S.open = ''; draw(); });
+    on('[data-medit]', (b) => { const e = D().events.find((x) => x.id === b.dataset.medit) || {}; S.form = 'meet'; S.medit = b.dataset.medit; S.mkind = e.kind || 'Meeting'; S.mpriv = !!e.private; draw(); });
+    on('[data-mkind]', (b) => { S.mkind = b.dataset.mkind; root.querySelectorAll('[data-mkind]').forEach((x) => x.classList.toggle('on', x === b)); });
+    on('[data-mpv]', (b) => { S.mpriv = !S.mpriv; b.classList.toggle('on', S.mpriv); b.setAttribute('aria-pressed', String(S.mpriv)); });
+    on('[data-mpriv]', async (b) => { const e = D().events.find((x) => x.id === b.dataset.mpriv) || {}; await after(await save('ruh_meeting_save', { p: { do: 'private', id: b.dataset.mpriv, private: !e.private } }, b)); draw(); });
+    on('[data-mfix]', (b) => { S.form = 'mfix'; S.mfix = b.dataset.mfix; S.mff = 'Date'; draw(); });
+    on('[data-mff]', (b) => { S.mff = b.dataset.mff; draw(); });
+    on('[data-mfsend]', async (b) => { const f = S.mff || 'Date', v = f === 'Time' ? `${val('mfs')}-${val('mfe')}` : val('mfv');
+      if (await after(await save('ruh_task_fix', { p: { do: 'ask', id: S.mfix, field: f, value: v, reason: val('mfr') } }, b))) { toast(L('fixSent')); S.form = ''; S.more = null; draw(); } });
+    on('[data-cf]', (b) => { S.cf = b.dataset.cf; draw(); });
+    on('[data-cv]', (b) => { S.cv = b.dataset.cv; draw(); });
+    const cw = root.querySelector('#cwho'); if (cw) cw.onchange = () => { S.cwho = cw.value; draw(); };
+    const fs = root.querySelector('#fs'); if (fs) fs.onchange = () => { S.sort = fs.value; draw(); };
     on('[data-day]', (b) => { S.day = b.dataset.day; S.mon = S.day.slice(0, 7); draw(); });
     on('[data-mon]', (b) => { const [y, m] = (S.mon || D().today.slice(0, 7)).split('-').map(Number), n = new Date(Date.UTC(y, m - 1 + +b.dataset.mon, 1));
       S.mon = n.toISOString().slice(0, 7); S.day = S.mon === D().today.slice(0, 7) ? D().today : S.mon + '-01'; draw(); });
     on('[data-msave]', async (b) => {
       const g = Array.from((root.querySelector('#mg') || { selectedOptions: [] }).selectedOptions).map((o) => o.value);
-      if (await after(await save('ruh_meeting_save', { p: { title: val('mt'), date: val('md'), start: val('ms'), end: val('me'), place: val('mp'), people: g } }, b))) { S.form = ''; S.tab = 'cal'; draw(); }
+      const mp = { title: val('mt'), kind: S.mkind || 'Meeting', date: val('md'), start: val('ms'), end: val('me'), place: val('mp'), notes: val('mn'), people: g, private: !!S.mpriv };
+      if (S.medit) Object.assign(mp, { do: 'edit', id: S.medit });
+      if (await after(await save('ruh_meeting_save', { p: mp }, b))) { S.form = ''; S.medit = ''; S.tab = 'cal'; draw(); }
     });
     on('[data-mcancel]', async (b) => { if (await ask()) { await after(await save('ruh_meeting_save', { p: { do: 'cancel', id: b.dataset.mcancel } }, b)); draw(); } });
     on('[data-hadd]', async (b) => { await after(await save('ruh_holiday_save', { p: { date: val('hd'), name: val('hn') } }, b)); draw(); });
     on('[data-hoff]', async (b) => { if (await ask()) { await after(await save('ruh_holiday_save', { p: { do: 'off', id: b.dataset.hoff } }, b)); draw(); } });
     on('[data-part]', (b) => { S.part = b.dataset.part; root.querySelectorAll('[data-part]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-lask]', async (b) => { S.lvf = { f: val('lf'), t: val('lt'), r: val('lr') };
-      if (await after(await save('ruh_leave_save', { p: { do: 'ask', from: S.lvf.f, to: S.lvf.t, part: S.part || 'Full', reason: S.lvf.r } }, b))) { S.lvf = null; S.lform = false; } draw(); });
-    const lv = (k, d) => on(`[data-${k}]`, async (b) => { if (d !== 'approve' && !(await ask())) return; await after(await save('ruh_leave_save', { p: { do: d, id: b.dataset[k] } }, b)); draw(); });
+      if (!S.lrs) return toast(L('reason'), true);
+      if (await after(await save('ruh_leave_save', { p: { do: 'ask', from: S.lvf.f, to: S.lvf.t, part: S.lvf.f === S.lvf.t ? S.part || 'Full' : 'Full', reason: S.lrs, notes: S.lvf.r } }, b))) { S.lvf = null; S.lform = false; S.lrs = ''; } draw(); });
+    on('[data-lrs]', (b) => { S.lvf = { f: val('lf'), t: val('lt'), r: val('lr') }; S.lrs = b.dataset.lrs; draw(); });
+    on('[data-lgo]', (b) => { S.tab = 'leave'; S.lform = true; S.open = ''; S.form = ''; if (b.dataset.lgo) S.lvf = { f: b.dataset.lgo, t: b.dataset.lgo, r: '' }; draw(); });
+    const lv = (k, d) => on(`[data-${k}]`, async (b) => { if (d !== 'approve' && !(await ask())) return; const nb = root.querySelector(`[data-lnote="${b.dataset[k]}"]`);
+      await after(await save('ruh_leave_save', { p: { do: d, id: b.dataset[k], ...(nb && nb.value.trim() ? { note: nb.value.trim() } : {}) } }, b)); draw(); });
     lv('lok', 'approve'); lv('lno', 'reject'); lv('lwd', 'withdraw'); lv('lcan', 'cancel'); lv('lask2', 'askcancel');
     on('.lk-stats [data-go]', (b) => { const go = b.dataset.go; if (go === 'help') return; if (go === 'leavewait') S.tab = 'leave'; else { S.tab = 'tasks'; S.who = go === 'teamlate' ? 'team' : go === 'today' || go === 'late' ? go : 'mine'; } draw(); });
     const sum = root.querySelector('[data-sum]');
