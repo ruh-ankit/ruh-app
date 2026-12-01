@@ -407,7 +407,8 @@ export function openPhotos(root, goHome, me) {
     on('[data-wd-req]', async (b) => { if (await sure()) { await after(await save('ruh_photo_decide', { p: { id: b.dataset.wdReq, do: 'withdraw' } }, b)); draw(); } });
     on('[data-ty]', (b) => { S.ty = b.dataset.ty; S.lim = 80; draw(); });
     on('[data-lim]', () => { S.lim = (S.lim || 80) + 120; draw(); });
-    on('[data-pin]', (b) => { const id = b.dataset.pin, l = pins(); LS.put('ruh.photo.pins', l.includes(id) ? l.filter((x) => x !== id) : [id, ...l].slice(0, 200)); draw(); });
+    on('[data-pin]', (b) => { const id = b.dataset.pin, l = pins(), n = l.includes(id) ? l.filter((x) => x !== id) : [id, ...l].slice(0, 200);
+      LS.put('ruh.photo.pins', n); draw(); save('ruh_photo_pins', { p: { ids: n } }).catch(() => {}); });   // Google: pins belong to the person (every phone)
     on('[data-samed]', (b) => { const x = D().photos.find((p) => String(p.id) === b.dataset.samed); if (x) { S.w = { kind: x.kind, d: x.d, c: x.c || '', stage: x.stage || '' }; draw(); } });
     const ps = root.querySelector('#psort'); if (ps) ps.onchange = () => { LS.put('ruh.photo.sort', ps.value); draw(); };
     on('[data-restore]', async (b) => { if (await sure()) { if (await after(await save('ruh_photo_restore', { p: { id: b.dataset.restore } }, b))) loadArch(); } });
@@ -469,6 +470,7 @@ export function openPhotos(root, goHome, me) {
       if (r && r.same) return; S.d = { ...r, real: viewReal() }; LS.put('ruh.photo', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
     if (!S.w && !root.querySelector('details.rmenu[open]') && !document.querySelector('.rh-sheet') && (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) draw();
   };
+  rpc('ruh_photo_pins', {}).then((r) => { if (r && Array.isArray(r.ids)) { LS.put('ruh.photo.pins', r.ids); if (S.tab === 'photos' && !S.w) draw(); } }).catch(() => {});
   draw(); load().then(async () => { if (D().me.sa) { try { S.chk = await rpc('ruh_photo_checks', {}); if (!S.w && S.tab === 'todo') draw(); } catch { /* checks are extra */ } } });
   const timer = setInterval(() => { if (!root.querySelector('#pho')) return clearInterval(timer); if (!S.w) load(); }, 20000);
 }

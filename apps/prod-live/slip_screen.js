@@ -308,6 +308,29 @@ function stageOpts(stages) {
   return `<option value="">${L('pick')}</option>` + stages.map((x) => { const c = (n[kn(x)] || new Set()).size;
     return `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}${c ? ` · ${esc(plural(c, L('kgAt1'), L('kgsAt')))}` : ''}</option>`; }).join('');
 }
+/** T1 P13 / P17 (Google design picker): type the design no. on the slip → cards with photo, open lots, what is ready / pending; ★ first */
+let PH = null, STAR = null;
+const photoOf = (d) => { if (!PH) { try { PH = JSON.parse(localStorage.getItem('ruh.prod.ph') || '{}') || {}; } catch { PH = {}; } }
+  const k = String(d || '').toUpperCase(); return PH[k] || PH[Object.keys(PH).find((x) => x.startsWith(k + '|')) || ''] || ''; };
+const stars = () => { if (!STAR) { try { STAR = new Set(JSON.parse(localStorage.getItem('ruh.prod.star') || '[]')); } catch { STAR = new Set(); } } return STAR; };
+function openLots(d, today) {
+  const n = {}; allOf(d, today).forEach((b) => { if (!['Completed', 'Force Closed', 'Cancelled'].includes(b.job.status)) { const k = ENG.nameKey(b.job.design); n[k] = (n[k] || 0) + 1; } });
+  return n;
+}
+function dsCards(i, q, C, allD) {
+  const k = String(q || '').trim().toLowerCase().replace(/\s+/g, ''), st = stars();
+  const pool = [...new Set(S.type === 'R' ? C.designs : C.designs.concat(allD))];
+  const list = pool.filter((d) => !k || String(d).toLowerCase().replace(/\s+/g, '').includes(k))
+    .sort((a, b) => (st.has(b) ? 1 : 0) - (st.has(a) ? 1 : 0)).slice(0, k ? 8 : Math.min(8, [...st].length + 4));
+  if (!list.length) return k ? `<small class="muted">${esc(L('none'))}</small>` : '';
+  const lots = openLots(data, S.date);
+  return `<div class="ds-list">${list.map((d) => { const rows = slipRows(data, d, S.stage, S.type, S.karigar, S.date).filter((r) => r.have > 0), ph = photoOf(d);
+    const sum = rows.slice(0, 3).map((r) => `${r.part ? esc(fmtName(r.part)) : G('sets')} ${fmtNum(r.have)}${r.uom !== 'PCS' ? ' ' + esc(unitText(r.uom)) : ''}`).join(', ');
+    const n = lots[ENG.nameKey(d)] || 0;
+    return `<div class="ds-c"><button type="button" class="ds-p" data-dsp="${i}|${esc(d)}">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : '<span class="ds-i"></span>'}
+      <span><b>${esc(d)}</b><br><small class="muted">${n ? `${n} ${G('openLots')}` : ''}${sum ? `${n ? ' · ' : ''}${S.type === 'R' ? G('pendW') : G('ready')}: ${sum}` : ''}</small></span></button>
+      <button type="button" class="ds-s${st.has(d) ? ' on' : ''}" data-dss="${esc(d)}" aria-label="★">${st.has(d) ? '★' : '☆'}</button></div>`; }).join('')}</div>`;
+}
 /** T1 P11 / P15 (Google chips): Give — designs ready at each stage; Receive — pieces pending at each stage and with each karigar there */
 let _cc = { d: null, t: '', v: null };
 function chipCounts(d, today) {
@@ -346,7 +369,8 @@ function draw() {
     const blocks = S.designs.map((x, i) => {
       const rows = slipRows(data, x.design, S.stage, S.type, S.karigar, S.date);
       return `<div class="card" style="display:grid;gap:8px">
-        <label class="label">${L('design')}</label><select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? chipRow(`[data-dz="${i}"]`, S.type === 'R' ? C.designs : [...new Set([...C.designs, ...topDesigns(data, S.stage, S.date, S.karigar)])], x.design) : ''}${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
+        <label class="label">${L('design')}</label>${S.stage && !x.design ? `<input class="ds-q" data-dsq="${i}" placeholder="${esc(G('dsFind'))}" value="${esc(x.q || '')}" autocomplete="off">
+          <div data-dsl="${i}">${dsCards(i, x.q || '', C, allD)}</div>` : ''}<select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? chipRow(`[data-dz="${i}"]`, S.type === 'R' ? C.designs : [...new Set([...C.designs, ...topDesigns(data, S.stage, S.date, S.karigar)])], x.design) : ''}${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
         <div class="langs" style="justify-content:flex-start"><button class="chip ${x.sample ? '' : 'on'}" data-sm="${i}|0">${L('lot')}</button>
           <button class="chip ${x.sample ? 'on' : ''}" data-sm="${i}|1">${L('sample')}</button></div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
@@ -422,6 +446,14 @@ function draw() {
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
   on('#ad', 'onclick', () => { S.designs.push({ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }); draw(); });
   root.querySelectorAll('[data-dz]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.dz] = { ...S.designs[+e.dataset.dz], design: e.value, qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
+  root.querySelectorAll('[data-dsq]').forEach((e) => e.oninput = () => { const i = +e.dataset.dsq, x = S.designs[i]; x.q = e.value;
+    const C = candidates(data, S.stage, S.type, S.karigar, S.date), box = root.querySelector(`[data-dsl="${i}"]`);
+    if (box) { box.innerHTML = dsCards(i, x.q, C, cleanList(pickNames(data)['Design'])); bindDs(); } });
+  const bindDs = () => {
+    root.querySelectorAll('[data-dsp]').forEach((b) => b.onclick = () => { const [i, ...d] = b.dataset.dsp.split('|'); S.designs[+i] = { ...S.designs[+i], design: d.join('|'), q: '', qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
+    root.querySelectorAll('[data-dss]').forEach((b) => b.onclick = () => { const st = stars(), d = b.dataset.dss; if (st.has(d)) st.delete(d); else st.add(d);
+      try { localStorage.setItem('ruh.prod.star', JSON.stringify([...st])); } catch { /* full */ } b.classList.toggle('on', st.has(d)); b.textContent = st.has(d) ? '★' : '☆'; }); };
+  bindDs();
   root.querySelectorAll('[data-sm]').forEach((b) => b.onclick = () => { const [i, v] = b.dataset.sm.split('|'); S.designs[+i].sample = v === '1'; S.res = null; draw(); });
   root.querySelectorAll('[data-q]').forEach((e) => e.oninput = () => { const [i, ...k] = e.dataset.q.split('|');
     noNeg(e); e.value = e.value.replace(/[^0-9.-]/g, ''); const x = S.designs[+i], key = k.join('|'); x.qty[key] = e.value; S.res = null; S.ask = null; draftPut();
