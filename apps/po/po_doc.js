@@ -46,70 +46,61 @@ export function mainIndexes(lines) {
 }
 const qtyTxt = (m) => Object.keys(m).map((u) => q3(m[u]) + (u === '-' ? '' : ' ' + esc(unitText(u)))).join(' &amp; ');
 
-/** the PO as HTML (one .po-doc block). d = PO data from the server, po = PO number */
+/** the PO as HTML (one .po-doc block). d = PO data from the server, po = PO number.
+ *  Format approved by Ankit 1 Dec 2026 (sample NB/400 v5): cream page, gold double frame, small header, 4-cell info strip, one block per
+ *  design → colour (photo, colour name, colour subtotal, its items), one total row, short terms, 3 signatures. Not printed: lot pieces, remarks. */
+const DOT = { RED: '#b3261e', MAROON: '#5e1828', CHERRY: '#8e1b2f', MUSTARD: '#c99a1d', YELLOW: '#e0b72b', BLACK: '#222', WHITE: '#f4f1ea', BLUE: '#2a4d8f', NAVY: '#1c2b4a', GREEN: '#2f6b46', PINK: '#d9779a', ORANGE: '#d2691e', PURPLE: '#6d4aa8', GREY: '#8c837b', BROWN: '#6b4a2f', BEIGE: '#d8c7a3', WINE: '#5e1828', TEAL: '#1f6f73' };
+const dotOf = (c) => { const k = String(c || '').toUpperCase(); const hit = Object.keys(DOT).find((n) => k.includes(n)); return hit ? DOT[hit] : '#a8875a'; };
 export function poDocHtml(d, po) {
   const rows = (d.lines || []).filter((l) => l.po === po);
   if (!rows.length) return '';
   const h = rows[0], rates = d.rates && rows.some((l) => l.rate != null);
-  const info = (d.supplierInfo || []).find((s) => String(s.name).toUpperCase() === String(h.sup).toUpperCase()) || {};
-  const supTxt = [info.address, info.gstin ? 'GSTIN: ' + info.gstin : '', [info.contact, info.phone].filter(Boolean).join(' · ')].filter(Boolean)
-    .map((s) => `<div class="pd-s">${esc(s)}</div>`).join('');
-  const m0 = (n) => (rates ? money(n) : '');
-  const img = (l, w, ht) => (photoFor(l) ? `<img src="${esc(photoFor(l))}" alt="" style="width:${w}px;height:${ht}px;object-fit:cover;border-radius:4px">` : '');
-  const all = {}; let amt = 0, body = '', tot = '';
-  const add = (m, u, q) => { u = String(u || '').trim() || '-'; m[u] = (m[u] || 0) + q; };
-  const isLot = rows.some((l) => Number(l.lotPcs) > 0);
-  if (isLot) {
-    const groups = [], gi = {};
-    rows.forEach((l) => { const k = String(l.design).toUpperCase() + '|' + String(l.colour).toUpperCase();
-      if (!(k in gi)) { gi[k] = groups.length; groups.push({ rows: [], lot: 0 }); } const g = groups[gi[k]]; g.rows.push(l); g.lot = Math.max(g.lot, Number(l.lotPcs) || 0); });
-    let n = 0;
-    groups.forEach((g) => {
-      const gAmt = g.rows.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
-      body += `<tbody class="pd-g"><tr class="pd-gh"><td class="pd-pic" rowspan="${g.rows.length + 1}">${g.rows.map((l) => img(l, 96, 120)).find(Boolean) || ''}</td>
-        <td colspan="5"><b class="pd-gt">${esc(g.rows[0].design)} · ${esc(fmtName(g.rows[0].colour))}</b> ${g.rows.length} item${g.rows.length > 1 ? 's' : ''}</td>
-        <td class="r">${rates && gAmt ? money(gAmt) : ''}</td></tr>`;
-      g.rows.forEach((l) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
-        body += `<tr><td class="c">${++n}</td><td><b>${esc(fmtName(l.item))}</b></td><td>${esc(l.remark || '')}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>
-          <td class="r">${rates ? m0(l.rate) + ' / ' + m0(a) : ''}</td></tr>`; });
-      body += '</tbody>';
-    });
-    tot = `<tr class="pd-t"><td colspan="4" class="r">Total</td><td colspan="3" class="r">${qtyTxt(all)}</td></tr>`;
-  } else {
-    const mi = mainIndexes(rows);
-    body = rows.map((l, i) => { const q = Number(l.qty) || 0, a = q * (Number(l.rate) || 0); add(all, l.uom, q); amt += a;
-      return `<tr><td class="c">${i + 1}</td><td class="c">${img(l, 72, 90)}</td><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
-        <td><b>${esc(fmtName(l.item))}</b>${mi.includes(i) ? ' <b style="color:#a07a3c">(Main)</b>' : ''}</td><td>${esc(l.remark || '')}</td>
-        <td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${m0(l.rate)}</td><td class="r">${m0(a)}</td></tr>`; }).join('');
-    const tr = (lb, q) => `<tr class="pd-t"><td colspan="6" class="r">${lb}</td><td colspan="2" class="r">${q}</td><td></td><td></td></tr>`;
-    tot = tr('Total', qtyTxt(all));
-  }
-  return `<div class="po-doc">
-    <table class="pd-head"><tr><td style="width:70px"><img src="./ruh-logo.png" alt="Ruh" style="width:60px;height:60px;object-fit:contain"></td>
-      <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)}<br><b>GSTIN:</b> ${esc(COMPANY.gstin)}</div>
-        <div style="margin-top:6px;font-weight:bold;">Purchase order</div></td>
-      <td style="text-align:right"><div class="pd-no">${esc(po)}</div><div class="pd-s">PO Date: ${dmy(h.date)}</div></td></tr></table>
-    <div class="pd-bar"></div>
-    <table class="pd-meta"><tr><td class="k">Supplier</td><td class="v">${esc(fmtName(h.sup))}${supTxt}</td><td class="k">Expected Delivery</td><td class="v">${dmy(h.exp)}</td></tr>
-      <tr><td class="k">PO No.</td><td class="v">${esc(po)}</td><td class="k">Created By</td><td class="v">${esc(fmtName(h.by || ''))}</td></tr>
-      ${h.orderBy ? `<tr><td class="k">Order By</td><td class="v">${esc(fmtName(h.orderBy))}</td><td></td><td></td></tr>` : ''}</table>
-    <table class="pd-items">${isLot ? '<thead><tr><th>Photo</th><th class="c">#</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">' + (rates ? 'Rate / Amount' : '') + '</th></tr></thead>'
-      : `<tr><th class="c">#</th><th>Image</th><th>Design No</th><th>Colour</th><th>Item</th><th>Remark</th><th class="r">Qty</th><th>UOM</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr>`}
-      ${body}<tbody>${tot}${rates ? `<tr class="pd-t"><td colspan="${isLot ? 4 : 6}" class="r">Total amount</td><td colspan="${isLot ? 3 : 4}" class="r">${money(amt)}</td></tr>` : ''}</tbody></table>
-    ${rates ? `<div class="pd-words"><span>Amount in words:</span> ${esc(amountInWords(amt))}</div>` : ''}
-    <div class="pd-terms"><b>Terms &amp; Conditions</b><ol>${PO_TERMS.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>
-    <table class="pd-sign"><tr><td><div class="ln"></div>Prepared by: ${esc(fmtName(h.by || ''))}</td><td><div class="ln"></div>Supplier Acceptance</td>
-      <td><div class="ln"></div>Authorised Signatory<br><span style="color:#777">for ${esc(COMPANY.name)}</span></td></tr></table></div>`;
+  const all = {}; let amt = 0, n = 0;
+  const add = (m, u, q) => { u = String(unitText(u || '') || '').trim() || '-'; m[u] = (m[u] || 0) + q; };
+  const designs = [], di = {};
+  rows.forEach((l) => { const dk = String(l.design).toUpperCase(), ck = String(l.colour).toUpperCase();
+    if (!(dk in di)) { di[dk] = designs.length; designs.push({ design: l.design, cols: [], ci: {} }); }
+    const g = designs[di[dk]]; if (!(ck in g.ci)) { g.ci[ck] = g.cols.length; g.cols.push({ colour: l.colour, rows: [] }); } g.cols[g.ci[ck]].rows.push(l); });
+  const body = designs.map((g) => `<div class="pd-d"><span class="pd-lb">Design</span> <b class="pd-dn">${esc(g.design)}</b></div>
+    <table class="pd-items"><thead><tr><th style="width:96px">Colour</th><th class="c" style="width:22px">#</th><th>Item</th><th class="r">Qty</th><th>Unit</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr></thead>
+    ${g.cols.map((c) => { const sub = {}; let cAmt = 0;
+      c.rows.forEach((l) => { const q = Number(l.qty) || 0; add(sub, l.uom, q); add(all, l.uom, q); cAmt += q * (Number(l.rate) || 0); }); amt += cAmt;
+      const pic = c.rows.map((l) => photoFor(l)).find(Boolean) || PHOTOS[String(g.design).toUpperCase()] || '';
+      return `<tbody class="pd-g"><tr><td class="pd-pic" rowspan="${c.rows.length + 1}">${pic ? `<img src="${esc(pic)}" alt="">` : ''}</td>
+        <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
+          <span class="pd-sub">${qtyTxt(sub)}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
+        ${c.rows.map((l) => { const q = Number(l.qty) || 0;
+          return `<tr><td class="c">${++n}</td><td>${esc(fmtName(l.item))}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? money(l.rate) : ''}</td><td class="r">${rates ? money(q * (Number(l.rate) || 0)) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
+  return `<div class="po-doc"><div class="pd-frame"><img class="pd-wm" src="./ruh-logo.png" alt="">
+    <table class="pd-head"><tr><td style="width:54px"><img src="./ruh-logo.png" alt="Ruh" style="width:44px;height:44px;object-fit:contain"></td>
+      <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</div></td>
+      <td style="text-align:right"><div class="pd-lb">Purchase order</div><div class="pd-no">${esc(po)}</div><div class="pd-s">${dmy(h.date)}</div></td></tr></table>
+    <table class="pd-meta"><tr>${[['Supplier', fmtName(h.sup)], ['Deliver by', dmy(h.exp)], ['Order by', fmtName(h.orderBy || '') || '-'], ['Made by', fmtName(h.by || '') || '-']]
+      .map(([k, v]) => `<td><span class="pd-lb">${k}</span><b>${esc(v)}</b></td>`).join('')}</tr></table>
+    ${body}
+    <table class="pd-tot"><tr><td><span class="pd-lb">Total quantity</span><b>${qtyTxt(all)}</b></td>
+      <td>${rates ? `<span class="pd-lb">Amount in words</span><span class="pd-w">${esc(amountInWords(amt))}</span>` : ''}</td>
+      <td class="r">${rates ? `<span class="pd-lb">Total amount</span><b class="pd-amt">${money(amt)}</b>` : ''}</td></tr></table>
+    <div class="pd-terms">${PO_TERMS.map((t, i) => `<div>${i + 1}. ${esc(t)}</div>`).join('')}</div>
+    <table class="pd-sign"><tr><td><div class="ln"></div>Prepared by · ${esc(fmtName(h.by || ''))}</td><td><div class="ln"></div>Supplier acceptance</td>
+      <td><div class="ln"></div>Authorised signatory · for ${esc(COMPANY.name)}</td></tr></table>
+    <div class="pd-foot">RUH</div></div></div>`;
 }
-export const PO_DOC_CSS = `.po-doc{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#222;background:#fff;padding:14px;border-radius:8px;overflow-x:auto}
+export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;font-size:11px;color:#2b2421;background:#fffcf6;padding:10px;border-radius:8px;overflow-x:auto}
+.pd-frame{position:relative;border:3px double #a8875a;padding:16px 18px}.pd-wm{position:absolute;right:18px;bottom:40px;width:170px;opacity:.035;pointer-events:none}
 .po-doc table{width:100%;border-collapse:collapse}.po-doc td,.po-doc th{text-align:left;vertical-align:top;padding:0}
-.pd-h1{font-size:16px}.pd-s{color:#555;font-size:10px;line-height:1.5;margin-top:2px}
-.pd-no{font-size:15px;font-weight:bold;color:#a07a3c}.pd-bar{border-top:3px solid #1F1A17;margin:10px 0 12px}
-.pd-meta td{padding:3px 5px}.pd-meta .k{color:#777;width:100px}.pd-meta .v{font-weight:bold}
-.pd-items{margin-top:10px}.pd-items th{background:#1F1A17;color:#fff;padding:5px;font-size:10px}.pd-items td{border-bottom:1px solid #ddd;padding:5px;vertical-align:middle}
-.po-doc .r{text-align:right}.po-doc .c{text-align:center}.pd-t td{font-weight:bold;background:#f6f3ee;padding:6px 5px}
-.pd-gh td{background:#f6f3ee}.pd-gt{font-size:12px;margin-right:8px}.pd-pic{width:104px;padding:6px!important;background:#fff}
-.pd-nopic{width:96px;height:120px;border:1px dashed #ccc;border-radius:4px;color:#aaa;display:flex;align-items:center;justify-content:center;font-size:10px}
-.pd-words{margin-top:8px;font-weight:bold}.pd-words span{color:#777;font-weight:normal}
-.pd-terms{margin-top:8px;padding:8px 10px;border:1px solid #e3ded3;border-radius:6px;font-size:10px;color:#444}.pd-terms ol{margin:4px 0 0 16px;padding:0}
-.pd-sign{margin-top:30px}.pd-sign td{width:33%;text-align:center;font-size:10px;padding:0 8px}.pd-sign .ln{border-top:1px solid #999;margin-bottom:4px}`;
+.pd-h1,.pd-no,.pd-dn,.pd-amt,.pd-w{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
+.pd-h1{font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:#5e1828}.pd-s{color:#6f655d;font-size:9.5px;line-height:1.5;margin-top:2px}
+.pd-lb{display:block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#8c7a5e}.pd-no{font-size:24px;font-weight:600;color:#5e1828;line-height:1.1}
+.pd-meta{margin:12px 0;border-top:1px solid #a8875a;border-bottom:1px solid #a8875a}.pd-meta td{padding:7px 8px 7px 0;width:25%}.pd-meta b{font-size:12px}
+.pd-d{margin-top:10px}.pd-d .pd-lb{display:inline}.pd-dn{font-size:20px;color:#5e1828;margin-left:6px}
+.pd-items{margin-top:4px}.pd-items th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#8c7a5e;font-weight:500;padding:5px;border-bottom:1px solid #a8875a}
+.pd-items td{padding:4px 5px;vertical-align:middle}.pd-g{border-bottom:1px solid #e6dccb}.po-doc .r{text-align:right}.po-doc .c{text-align:center}
+.pd-pic{width:96px;padding:6px 8px 6px 0!important;vertical-align:top!important}.pd-pic img{width:84px;height:105px;object-fit:cover;border:1px solid #a8875a;padding:2px;background:#fff}
+.pd-ch{padding-top:8px!important}.pd-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pd-cn{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#5e1828}.pd-sub{float:right;color:#6f655d;font-size:10px}
+.pd-tot{margin-top:12px;border-top:1px solid #a8875a;border-bottom:1px solid #a8875a}.pd-tot td{padding:8px 6px 8px 0;vertical-align:middle}.pd-tot b{font-size:12px}
+.pd-w{font-style:italic;font-size:13px}.pd-amt{font-size:22px!important;color:#5e1828}
+.pd-terms{margin-top:10px;font-size:9.5px;color:#6f655d;line-height:1.6}
+.pd-sign{margin-top:34px}.pd-sign td{width:33%;text-align:center;font-size:9.5px;padding:0 8px}.pd-sign .ln{border-top:1px solid #8c7a5e;margin-bottom:4px}
+.pd-foot{text-align:center;margin-top:14px;letter-spacing:.5em;font-size:10px;color:#a8875a}`;

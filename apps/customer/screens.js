@@ -15,6 +15,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { openStatement } from '../../shared/statement.js';
+import { openCard } from './card.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName } from '../../shared/design_card.js';
@@ -22,7 +23,7 @@ import { readSheet, sheetRows } from './sheet.js';
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)
 
 const W = {
-  en: { title: 'Customer App', book: 'Book', orders: 'Orders', custs: 'Customers', bal: 'Balances', cart: 'Cart', pick: 'Pick customer', search: 'Search',
+  en: { card: 'Customer card', title: 'Customer App', book: 'Book', orders: 'Orders', custs: 'Customers', bal: 'Balances', cart: 'Cart', pick: 'Pick customer', search: 'Search',
     add: 'Add', place: 'Place order', pre: 'Pre-order', inProd: 'In production', ready: 'Ready by', preSoon: 'Pre-order opens soon', pcs: 'pcs', total: 'Total', empty: 'Cart is empty',
     Placed: 'Placed', Approved: 'Approved', Packed: 'Packed', Dispatched: 'Dispatched', Rejected: 'Rejected', approve: 'Approve', reject: 'Reject',
     pack: 'Packed', dispatch: 'Dispatched', back: 'Back', stepBack: 'Step back', hold: 'On hold', holdOff: 'Holds not live yet', bills: 'Open bills', allBills: 'Bills', rets: 'Returns',
@@ -32,7 +33,7 @@ const W = {
     sendPin: 'Send PIN', pinIs: 'New PIN', logins: 'Logins', live: 'Live now', signups: 'Sign-ups', newShop: 'New TEST shop', shopName: 'Shop name', mobile: 'Mobile', city: 'City', saveB: 'Save',
     mins: 'min', waiting: 'Waiting', signOut: 'Sign out', recent: 'Recent', askPrice: 'Price on request', pickParcel: 'Which parcel?', noParcel: 'No parcel yet', onOrder: 'on order', notInApp: 'Not in app',
     h1: 'Tap a size to add 1 pc. Change pcs in the cart. Stock and price are checked when you place the order.' },
-  hi: { title: 'कस्टमर ऐप', book: 'बुक', orders: 'ऑर्डर', custs: 'ग्राहक', bal: 'बाकी', cart: 'कार्ट', pick: 'ग्राहक चुनें', search: 'खोजें',
+  hi: { card: 'ग्राहक कार्ड', title: 'कस्टमर ऐप', book: 'बुक', orders: 'ऑर्डर', custs: 'ग्राहक', bal: 'बाकी', cart: 'कार्ट', pick: 'ग्राहक चुनें', search: 'खोजें',
     add: 'जोड़ें', place: 'ऑर्डर करें', pre: 'प्री-ऑर्डर', inProd: 'बन रहा है', ready: 'तैयार', preSoon: 'प्री-ऑर्डर जल्द', pcs: 'पीस', total: 'कुल', empty: 'कार्ट खाली है',
     Placed: 'दिया', Approved: 'मंज़ूर', Packed: 'पैक', Dispatched: 'भेजा', Rejected: 'मना', approve: 'मंज़ूर', reject: 'मना',
     pack: 'पैक हुआ', dispatch: 'भेज दिया', back: 'वापस', stepBack: 'एक कदम पीछे', hold: 'रुका है', holdOff: 'रोक अभी चालू नहीं', bills: 'खुले बिल', allBills: 'बिल', rets: 'रिटर्न',
@@ -42,7 +43,7 @@ const W = {
     sendPin: 'PIN भेजें', pinIs: 'नया PIN', logins: 'लॉगिन', live: 'अभी चालू', signups: 'नए खाते', newShop: 'नई TEST दुकान', shopName: 'दुकान का नाम', mobile: 'मोबाइल', city: 'शहर', saveB: 'सेव',
     mins: 'मिनट', waiting: 'बाकी', signOut: 'बाहर निकलें', recent: 'हाल के', askPrice: 'दाम पूछें', pickParcel: 'कौन सा पार्सल?', noParcel: 'पार्सल अभी नहीं', onOrder: 'ऑर्डर पर', notInApp: 'ऐप में नहीं',
     h1: 'साइज़ छुएँ = 1 पीस। पीस कार्ट में बदलें। ऑर्डर पर स्टॉक और दाम जाँचे जाते हैं।' },
-  bn: { title: 'কাস্টমার অ্যাপ', book: 'বুক', orders: 'অর্ডার', custs: 'গ্রাহক', bal: 'বাকি', cart: 'কার্ট', pick: 'গ্রাহক বাছুন', search: 'খুঁজুন',
+  bn: { card: 'কাস্টমার কার্ড', title: 'কাস্টমার অ্যাপ', book: 'বুক', orders: 'অর্ডার', custs: 'গ্রাহক', bal: 'বাকি', cart: 'কার্ট', pick: 'গ্রাহক বাছুন', search: 'খুঁজুন',
     add: 'যোগ', place: 'অর্ডার দিন', pre: 'প্রি-অর্ডার', inProd: 'তৈরি হচ্ছে', ready: 'তৈরি', preSoon: 'প্রি-অর্ডার শীঘ্রই', pcs: 'পিস', total: 'মোট', empty: 'কার্ট খালি',
     Placed: 'দেওয়া', Approved: 'মঞ্জুর', Packed: 'প্যাক', Dispatched: 'পাঠানো', Rejected: 'না', approve: 'মঞ্জুর', reject: 'না',
     pack: 'প্যাক হয়েছে', dispatch: 'পাঠানো হয়েছে', back: 'ফিরে যান', stepBack: 'এক ধাপ পিছনে', hold: 'আটকে', holdOff: 'আটকানো এখনও চালু নয়', bills: 'খোলা বিল', allBills: 'বিল', rets: 'রিটার্ন',
@@ -273,7 +274,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const lines = (rows, f) => rows && rows.length ? rows.map(f).join('') : `<p class="muted">${esc(L('none'))}</p>`;
   const acctHtml = () => { const a = S.acct; if (!a) return skel();
     return `${stats([{ label: L('due'), q: M(a.due || 0) }, { label: L('bills'), q: (a.bills || []).length }])}${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
-      <div class="rp-row"><button class="btn-main" data-stmt>${esc(L('statement'))}</button><button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
+      <div class="rp-row"><button class="btn-main" data-stmt>${esc(L('statement'))}</button>${self ? '' : `<button data-card>${esc(L('card'))}</button>`}<button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
       <section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="cu-row"><span>${esc(dots(fmtDate(b.date), b.bill))}<div class="cu-s ${b.late ? 'bad' : ''}">${esc(dots(b.due ? `${L('dueOn')} ${fmtDate(b.due)}` : '', `${fmtNum(b.days)} ${L('days')}`, b.late ? L('late') : ''))}</div></span><span>${M(b.amount)}</span></div>`)}</section>
       ${(a.entries || []).length ? `<section class="card"><h3>${esc(L('statement'))}</h3>${a.entries.slice(0, 120).map((e) => `<div class="cu-row"><span>${esc(dots(fmtDate(e.date), L(e.type) || e.type, e.no || '', e.pcs ? `${fmtNum(e.pcs)} ${L('pcs')}` : ''))}</span><span class="${e.cr ? 'ok' : ''}">${e.dr ? M(e.dr) : '− ' + M(e.cr)}</span></div>`).join('')}</section>` : ''}
       <section class="card"><h3>${esc(L('allBills'))}</h3>${lines(a.all_bills, (b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill, `${fmtNum(b.pcs)} ${L('pcs')}`))} · ${M(b.amount)}</div>`)}</section>
@@ -477,6 +478,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(r)) { await loadClients(); S.tab = 'custs'; S.see = r.id; S.sub = 'orders'; loadCust(); } });
     on('[data-sw]', async (b) => { const off = b.dataset.sw === 'off'; if (!(await sure())) return;
       if (await after(await save('ruh_cust_switch', { p: { id: S.see, off } }, b))) { await loadClients(); draw(); } });
+    on('[data-card]', () => { const c = byId(S.see) || {}; if (c.key) openCard({ key: c.key, name: c.n || '' }); });
     on('[data-stmt]', () => { const c = byId(S.see) || {}; openStatement({ side: 'customer', name: c.n || '', load: (f, t) => rpc('ruh_cust_statement', { p_key: c.key || null, p_from: f, p_to: t }) }); });
     on('[data-pdf]', () => { const c = byId(S.see), a = S.acct || {};
       printPaper(`${fmtName(c.n || '')} · ${L('acct')}`, `<p><b>${esc(L('due'))} ${M(a.due || 0)}</b></p><table><tbody>${(a.bills || []).map((x) =>
