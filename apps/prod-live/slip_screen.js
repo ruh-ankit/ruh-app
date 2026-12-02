@@ -11,7 +11,7 @@ import { ENG } from './engine.js';
 import { G, fabOf, poAvail, poLot, lotSummary, cells, GIVE_CSS } from './give_cols.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
-import { fn } from '../../shared/auth.js';
+import { fn, rpc } from '../../shared/auth.js';
 import { SUPA_URL } from '../../shared/config.js';
 import { shareButtonHtml, shareChooser } from '../../shared/share.js';
 import { chipRow, bindChips, CHIPS_CSS } from '../../shared/chips.js';
@@ -20,7 +20,7 @@ import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared
 import { stageName } from './stage_words.js';
 
 const W = {
-  en: { lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
+  en: { sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', findIn: 'Type to search', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
     date: 'Date', lot: 'Lot', sample: 'Sample', ready: 'ready', has: 'has', check: 'Check', save: 'Save',
     goes: 'Goes to', newLot: 'New lot', whichLot: 'Add the new pieces to which lot?', lotSize: 'Lot size (pcs)', warn: 'Please check', none: 'Nothing to give or receive here.', otherDesigns: 'Other designs (new lot)', otherKg: 'Others (nothing with them here)', nothingHere: 'Nobody has goods at this stage.', stageFirst: 'Pick the stage first.',
     back2: 'Back', addDesign: '+ Design', sampleNote: 'Sample lines do not touch lots.', ok: 'All right.', title: 'Give / Receive',
@@ -28,7 +28,7 @@ const W = {
     by: 'Entered by', qtyH: 'Qty', partH: 'Part', colourH: 'Colour', lotH: 'Lot', designH: 'Design', err: 'Could not save. Please try again.',
     signin: 'Please sign in again.', stage2: 'Stage', karigar2: 'Karigar',
     problem: 'Problem?', holdQty: 'Pcs with problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
-  hi: { lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
+  hi: { sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', findIn: 'खोजने के लिए लिखें', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
     date: 'तारीख', lot: 'लॉट', sample: 'सैंपल', ready: 'तैयार', has: 'के पास', check: 'जाँचें', save: 'सेव',
     goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या प्राप्त करने को कुछ नहीं।', otherDesigns: 'बाकी डिज़ाइन (नया लॉट)', otherKg: 'बाकी (इनके पास यहाँ कुछ नहीं)', nothingHere: 'इस स्टेज पर किसी के पास माल नहीं।', stageFirst: 'पहले स्टेज चुनें।',
     back2: 'वापस', addDesign: '+ डिज़ाइन', sampleNote: 'सैंपल लाइन लॉट को नहीं छूती।', ok: 'सब ठीक।', title: 'देना / प्राप्त करें',
@@ -36,7 +36,7 @@ const W = {
     by: 'किसने भरा', qtyH: 'मात्रा', partH: 'पार्ट', colourH: 'रंग', lotH: 'लॉट', designH: 'डिज़ाइन', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
     signin: 'फिर से साइन इन करें।', stage2: 'स्टेज', karigar2: 'कारीगर',
     problem: 'खराबी?', holdQty: 'खराब पीस', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
-  bn: { lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
+  bn: { sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', findIn: 'খুঁজতে লিখুন', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
     date: 'তারিখ', lot: 'লট', sample: 'স্যাম্পল', ready: 'তৈরি', has: 'এর কাছে', check: 'যাচাই', save: 'সেভ',
     goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা গ্রহণের কিছু নেই।', otherDesigns: 'অন্য ডিজাইন (নতুন লট)', otherKg: 'অন্যরা (এখানে কিছু নেই)', nothingHere: 'এই স্টেজে কারও কাছে মাল নেই।', stageFirst: 'আগে স্টেজ বাছুন।',
     back2: 'ফিরে যান', addDesign: '+ ডিজাইন', sampleNote: 'স্যাম্পল লাইন লটে যায় না।', ok: 'সব ঠিক।', title: 'দেওয়া / গ্রহণ',
@@ -121,10 +121,7 @@ function newBlock(i, x, rows, names) {
   const cols = (names['Colour'] || []).filter((c) => !used.has(ENG.nameKey(c)));
   // P6 (Google Give): whose fabric this lot uses — this design (default) or another design's PO — and what each PO still has
   const src = x.fabricFrom || x.design, fab = nw.length ? fabOf(src, draw) : null, fl = FLAGS[lang()] || FLAGS.en, why = WHY[lang()] || WHY.en;
-  const designs = cleanList(names['Design']);
-  return `${nw.length ? `<div style="display:grid;gap:4px"><label class="label">${G('fabFrom')}</label>
-      <select data-ff="${i}"><option value="">${G('same')} (${esc(x.design)})</option>${designs.filter((d) => ENG.nameKey(d) !== ENG.nameKey(x.design)).map((d) => `<option value="${esc(d)}" ${d === x.fabricFrom ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
-      ${fab && !(fab.lines || []).length ? `<small class="muted">${esc(G('noPo').replace('{d}', src))}</small>` : ''}</div>` : ''}
+  return `${nw.length && fab && !(fab.lines || []).length ? `<small class="muted">${esc(G('noPo').replace('{d}', src))}</small>` : ''}
     ${nw.map((n, j) => {
     const taken = new Set(nw.filter((m, q) => q !== j).map((m) => ENG.nameKey(m.colour)));
     const list = cols.filter((c) => !taken.has(ENG.nameKey(c)));
@@ -148,9 +145,9 @@ function newBlock(i, x, rows, names) {
         <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
         <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div></div>`; }).join('') : ''}
-      ${n.colour && byParts ? `<select data-np="${i}|${j}"><option value="">${L('addPart')}</option>${(names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => `<option>${esc(p)}</option>`).join('')}</select>` : ''}
-      ${poRows.length ? `<select data-npf="${i}|${j}"><option value="">${G('addPo')}</option>${poRows.map((l) => `<option value="${esc(l.fabric)}|${esc(l.uom)}">${esc(l.fabric)} · ${esc(l.po)} · ${G('avl')} ${l.avail} ${esc(l.uom)}</option>`).join('')}</select>` : ''}
-      ${comRows.length ? `<select data-npf="${i}|${j}"><option value="">${G('addCom')}</option>${comRows.map((l) => `<option value="${esc(l.fabric)}|${esc(l.uom)}">${esc(l.fabric)} · ${G('avl')} ${l.avail} ${esc(l.uom)}</option>`).join('')}</select>` : ''}
+      ${n.colour && byParts ? `${findBox((names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).length)}<select data-np="${i}|${j}"><option value="">${L('addPart')}</option>${(names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => `<option>${esc(p)}</option>`).join('')}</select>` : ''}
+      ${poRows.length ? `${findBox(poRows.length)}<select data-npf="${i}|${j}"><option value="">${G('addPo')}</option>${poRows.map((l) => `<option value="${esc(l.fabric)}|${esc(l.uom)}">${esc(l.fabric)} · ${esc(l.po)} · ${G('avl')} ${l.avail} ${esc(l.uom)}</option>`).join('')}</select>` : ''}
+      ${comRows.length ? `${findBox(comRows.length)}<select data-npf="${i}|${j}"><option value="">${G('addCom')}</option>${comRows.map((l) => `<option value="${esc(l.fabric)}|${esc(l.uom)}">${esc(l.fabric)} · ${G('avl')} ${l.avail} ${esc(l.uom)}</option>`).join('')}</select>` : ''}
     </div>`; }).join('')}
     ${cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
 }
@@ -307,21 +304,56 @@ function extraOf(sent, l) {
   const sz = row.sizes ? SIZES.filter((z) => Number(row.sizes[z]) > 0).map((z) => `${z} ${row.sizes[z]}`).join(' · ') : '';
   return (sz ? `<br><small>${esc(sz)}</small>` : '') + (row.hold && Number(row.hold.qty) > 0 ? `<br><small style="color:var(--red)">${esc(row.hold.qty)} ${esc(L('held'))} · ${esc(fmtName(row.hold.itype))}</small>` : '');
 }
-/** the printed slip (Ruh logo, number, every line with its lot); window.print() makes the PDF */
-function slipView(r) {
-  const x = r.slip || {};
-  return `<div class="slip">
-    
-    <div style="display:flex;align-items:center;gap:12px;margin:8px 0"><img src="./ruh-logo.png" alt="Ruh" style="height:44px">
-      <div style="flex:1"><div class="ttl" style="font-size:16px">${x.type === 'R' ? L('backSlip') : L('giveSlip')}</div><b style="font-size:16px">${esc(x.doc)}</b></div>
-      <div style="text-align:right">${L('date')}: <b>${dmy(x.date)}</b></div></div>
-    <div>${L('stage2')}: <b>${esc(stageName(x.stage))}</b> · ${L('karigar2')}: <b>${esc(fmtName(x.karigar))}</b>${x.slipNo ? ` · ${esc(x.slipType)} ${L('slip')} <b>${esc(x.slipNo)}</b>` : ''}</div>
-    <table style="margin-top:10px"><tr><th>${L('designH')}</th><th>${L('lotH')}</th><th>${L('colourH')}</th><th>${L('partH')}</th><th class="n">${L('qtyH')}</th></tr>
-      ${(x.lines || []).map((l) => `<tr><td>${esc(l.design)}</td><td>${l.sample ? L('sample') : esc(l.lot)}</td><td>${esc(fmtName(l.colour))}</td><td>${esc(fmtName(l.part))}</td>
-        <td class="n"><b>${l.qty}</b> ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</td></tr>`).join('')}</table>
-    <div style="margin-top:12px;display:flex;justify-content:space-between"><small>${L('by')}: ${esc(fmtName(x.by))}</small><small>Ruh</small></div></div>`;
+/** the printed slip (Ankit 2 Dec 19:08, approved mockup): a coloured band says the ACTION (Give / Receive) in big letters and the SLIP TYPE (BKC / SKC) beside it —
+ *  BKC·Give maroon, SKC·Give brown, Receive green, each with its own edge so a black-and-white print still differs. Lines are grouped by design with a
+ *  design-wise subtotal and a grand total; sample pieces are shown on their own and never added to the lot total. window.print() makes the PDF. */
+export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-radius:14px;overflow:hidden;color:#2a2320;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps-band{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;color:#fff;background:#6a1b2d;border-bottom:6px solid #3d0f1a}
+.ps.skc-give .ps-band{background:#8a5a10;border-bottom:6px double #fff}.ps.recv .ps-band{background:#1e5438;border-bottom:6px dashed #fff}
+.ps-logo{height:34px;background:#fff;border-radius:8px;padding:3px}.ps-act{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
+.ps-big{font-size:24px;font-weight:800;line-height:1}.ps-chip{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:#fff;color:#2a2320}
+.ps-r{text-align:right}.ps-r b{font-size:14px}.ps-r small{display:block;margin-top:3px;opacity:.95}
+.ps-meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 14px;font-size:12.5px;color:#5f554e;border-bottom:1px solid #eadfd4}.ps-meta b{color:#2a2320}
+.ps-body{padding:4px 14px}.ps-d{padding:9px 0;border-bottom:1px solid #eadfd4}.ps-d:last-child{border-bottom:0}
+.ps-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.ps-dh b{font-size:15px}.ps-dh small{color:#8c7f76;text-align:right}
+.ps-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;font-size:13.5px;padding:4px 0;border-top:1px solid #f3ece3;align-items:baseline}
+.ps-row.h{font-size:11px;color:#8c7f76;border-top:0;padding:2px 0}.ps-q{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ps-row.smp{color:#8a6a2f}.ps-tag{display:block;width:max-content;max-width:100%;font-size:10px;font-weight:700;border:1px dashed #d9c08a;border-radius:6px;padding:0 6px;margin-top:2px}
+.ps-dt{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:12.5px}.ps-dt span{color:#8c7f76}.ps-dt b{font-variant-numeric:tabular-nums}
+.ps-grand{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;background:#f5e7ea}.ps.recv .ps-grand{background:#e6efe9}.ps.skc-give .ps-grand{background:#f7edd9}
+.ps-grand b{font-size:16px;font-weight:800}.ps-grand small{color:#8a6a2f;font-weight:600}.ps-foot{display:flex;justify-content:space-between;padding:8px 14px;font-size:11.5px;color:#8c7f76}`;
+const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
+export function slipView(r) {
+  const x = r.slip || {}, recv = x.type === 'R', skc = /^skc$/i.test(String(x.slipType || '').trim());
+  const groups = [], gi = {}, all = {}, smpAll = {};
+  (x.lines || []).forEach((l) => { const k = ENG.nameKey(ENG.tidyDesign(l.design || '')); if (!(k in gi)) { gi[k] = groups.length; groups.push({ design: l.design, lines: [] }); } groups[gi[k]].lines.push(l); });
+  const body = groups.map((g) => { const sub = {}, lots = [...new Set(g.lines.filter((l) => !l.sample && l.lot).map((l) => l.lot))];
+    g.lines.forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(), q = Number(l.qty) || 0; if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else { sub[u] = (sub[u] || 0) + q; all[u] = (all[u] || 0) + q; } });
+    return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)}</b><small>${lots.length ? `${L('lotH')} ${lots.map(esc).join(', ')}` : ''}</small></div>
+      <div class="ps-row h"><span>${L('colourH')}</span><span>${L('partH')}</span><span class="ps-q">${L('qtyH')}</span></div>
+      ${g.lines.map((l) => `<div class="ps-row${l.sample ? ' smp' : ''}"><span>${esc(fmtName(l.colour))}${l.sample ? `<span class="ps-tag">${L('sSample')}${recv ? '' : ' · ' + L('sRet')}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
+        <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>`).join('')}
+      ${Object.keys(sub).length ? `<div class="ps-dt"><span>${esc(g.design)} ${recv ? L('sRecTot') : L('sLotTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div>` : ''}</div>`; }).join('');
+  const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]);
+  return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
+    <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
+        <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType ? `<span class="ps-chip">${esc(x.slipType)}</span>` : ''}</div></div>
+      <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small></div></div>
+    <div class="ps-meta"><span>${L('stage2')}: <b>${esc(stageName(x.stage))}</b></span><span>${L('karigar2')}: <b>${esc(fmtName(x.karigar))}</b></span>${x.slipNo ? `<span>${esc(x.slipType)} ${L('slip')}: <b>${esc(x.slipNo)}</b></span>` : ''}</div>
+    <div class="ps-body">${body}</div>
+    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
+    <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
 
+/** A1 (Ankit 2 Dec 19:08): the karigars who do the picked stage (Master Links › Lists › Karigars › Type), as chips. Any karigar can still be picked from the list. */
+let KT = null, ktAt = 0;
+function loadKT() { if (Date.now() - ktAt < 300e3) return; ktAt = Date.now();
+  try { KT = KT || JSON.parse(localStorage.getItem('ruh.prod.kt') || 'null'); } catch { /* no saved copy */ }
+  rpc('ruh_prod_karigar_types').then((r) => { if (r && typeof r === 'object' && !Array.isArray(r) && r.ok === undefined) { KT = r; try { localStorage.setItem('ruh.prod.kt', JSON.stringify(r)); } catch { /* full */ } if (root && root.isConnected && S && S.type && !S.saved && !S.karigar) draw(); } }).catch(() => { /* chips fall back to the usual ones */ }); }
+export function stageKarigars(types, stage, all) { const k = ENG.nameKey(stage || ''), o = {}; Object.keys(types || {}).forEach((n) => { o[ENG.nameKey(n)] = types[n]; });
+  return k ? (all || []).filter((n) => (o[ENG.nameKey(n)] || []).some((t) => ENG.nameKey(t) === k)) : []; }
+/** A4: a type-to-search box over a long pick list (Part / PO fabric / From common stock) */
+const findBox = (n) => (n > 6 ? `<input class="ds-q" data-flt placeholder="${esc(L('findIn'))}" autocomplete="off">` : '');
 /** Receive: "Dye · 3 karigars" so the person sees where goods are waiting */
 function stageOpts(stages) {
   const n = stageKgs(data, S.date);
@@ -369,7 +401,11 @@ function hisHtml() {
   if (!at.length || at.some((x) => kn(x) === kn(S.stage))) return '';
   return `<div class="langs" style="justify-content:flex-start;flex-wrap:wrap"><small>${L('hisGoods')}</small>${at.map((x) => `<button class="chip" data-hs="${esc(x)}">${esc(fmtName(x))}</button>`).join('')}</div>`;
 }
+/** A5: an SKC slip has ONE date — the slip date is always the receive / give date */
+const oneDate = (st = S) => /^skc$/i.test(String(st.slipType || '').trim());
 function draw() {
+  if (S.type === 'R' && oneDate()) S.slipDate = S.date;
+  loadKT();
   draftPut();
   setTitle('Production', S.type === 'I' ? 'Give' : S.type === 'R' ? 'Receive' : 'Give / Receive');
   const names = pickNames(data);
@@ -388,11 +424,15 @@ function draw() {
       ? optG(C.kgs, kgList.filter((x) => !C.kgs.includes(x)), S.karigar, L('otherKg')) : opt(kgList, S.karigar);
     const blocks = S.designs.map((x, i) => {
       const rows = slipRows(data, x.design, S.stage, S.type, S.karigar, S.date);
+      const ffOn = S.type === 'I' && x.design && S.stage, dsAll = cleanList(names['Design']);
       return `<div class="card" style="display:grid;gap:8px">
+        <div style="display:grid;grid-template-columns:${ffOn ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)'};gap:8px;align-items:start"><div style="display:grid;gap:6px;min-width:0">
         <label class="label">${L('design')}</label>${S.stage && !x.design ? `<input class="ds-q" data-dsq="${i}" placeholder="${esc(G('dsFind'))}" value="${esc(x.q || '')}" autocomplete="off">
-          <div data-dsl="${i}">${dsCards(i, x.q || '', C, allD)}</div>` : ''}<select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? chipRow(`[data-dz="${i}"]`, S.type === 'R' ? C.designs : [...new Set([...C.designs, ...topDesigns(data, S.stage, S.date, S.karigar)])], x.design) : ''}${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
-        <div class="langs" style="justify-content:flex-start"><button class="chip ${x.sample ? '' : 'on'}" data-sm="${i}|0">${L('lot')}</button>
-          <button class="chip ${x.sample ? 'on' : ''}" data-sm="${i}|1">${L('sample')}</button></div>
+          <div data-dsl="${i}">${dsCards(i, x.q || '', C, allD)}</div>` : ''}<select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
+</div>${ffOn ? `<div style="display:grid;gap:6px;min-width:0"><label class="label">${G('fabFrom')}</label>
+          <select data-ff="${i}" style="width:100%"><option value="">${G('same')} (${esc(x.design)})</option>${dsAll.filter((d) => ENG.nameKey(d) !== ENG.nameKey(x.design)).map((d) => `<option value="${esc(d)}" ${d === x.fabricFrom ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>` : ''}</div>
+        <div class="langs" style="justify-content:flex-start"><button class="chip ${x.sample ? '' : 'on'}" data-sm="${i}|0">${S.type === 'R' ? L('recLot') : L('lot')}</button>
+          <button class="chip ${x.sample ? 'on' : ''}" data-sm="${i}|1">${S.type === 'R' ? L('recSample') : L('sample')}</button></div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
         ${x.design && S.stage && !x.sample && rows.length ? lotSummary(rows, x.qty) + giveAllHtml(i, rows) : ''}
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
@@ -405,11 +445,11 @@ function draw() {
     body = `${S.fromDraft ? `<div class="gs-amb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${G('unsaved')} — ${S.type === 'I' ? L('give') : L('back')} · ${S.designs.filter((x) => x.design).length} ${G('designs')}</b>
         <button type="button" class="chip" id="dk">${G('cont')}</button><button type="button" class="chip" id="dd">${G('discard')}</button></div>` : ''}<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>
       <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => { const c = chipCounts(data, S.date)[S.type === 'R' ? 'pend' : 'ready'][kn(x)]; return { v: x, t: stageName(x) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.stage, { max: 12 })}
-      <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : topKgs(data, S.stage, S.date, me && me.username)).map((k) => { const c = S.type === 'R' ? (chipCounts(data, S.date).kg[kn(S.stage) + '|' + kn(k)] || 0) : 0; return { v: k, t: fmtName(k) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.karigar) : ''}
+      <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : (stageKarigars(KT, S.stage, kgList).length ? stageKarigars(KT, S.stage, kgList) : topKgs(data, S.stage, S.date, me && me.username))).map((k) => { const c = S.type === 'R' ? (chipCounts(data, S.date).kg[kn(S.stage) + '|' + kn(k)] || 0) : 0; return { v: k, t: fmtName(k) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.karigar, { max: 40 }) : ''}
       ${hisHtml()}
       <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
         <span style="min-width:0"><label class="label">${S.type === 'R' ? G('recDate') : L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
-        ${S.type === 'R' ? `<span style="min-width:0"><label class="label">${G('slipDate')}</label><input id="sd" type="date" max="${esc(S.date || todayIST())}" value="${esc(S.slipDate || '')}" style="width:100%"></span>` : ''}
+        ${S.type === 'R' && !oneDate() ? `<span style="min-width:0"><label class="label">${G('slipDate')}</label><input id="sd" type="date" max="${esc(S.date || todayIST())}" value="${esc(S.slipDate || '')}" style="width:100%"></span>` : ''}
         ${S.type === 'I' ? `<span style="min-width:0"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}" style="width:100%"></span>` : ''}
         <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
         <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
@@ -438,7 +478,7 @@ function draw() {
       <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>`;
   }
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
-    <main class="pr-slip" style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}</style>`;
+    <main class="pr-slip" style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)
   root.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { S.type = b.dataset.t; if (S.type === 'I' && !S.dueBack) S.dueBack = plusDays(S.date, 12); draw(); });
@@ -473,7 +513,7 @@ function draw() {
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
   on('#kg', 'onchange', (e) => { S.karigar = e.target.value; S.res = null; draw(); });
   on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.slipDate && S.slipDate > S.date) S.slipDate = ''; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });
-  on('#sty', 'onchange', (e) => { S.slipType = e.target.value; });
+  on('#sty', 'onchange', (e) => { const was = oneDate(); S.slipType = e.target.value; if (S.type === 'R' && was !== oneDate()) draw(); });
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
   on('#ad', 'onclick', () => { S.designs.push({ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }); draw(); });
   root.querySelectorAll('[data-dz]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.dz] = { ...S.designs[+e.dataset.dz], design: e.value, qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
@@ -518,6 +558,8 @@ function draw() {
     S.res = null; draw(); });
   root.querySelectorAll('[data-np]').forEach((e) => e.onchange = () => { if (!e.value) return; const [i, j] = nk(e, 'np'); S.designs[i].nw[j].rows.push({ part: e.value, uom: 'PCS', qty: '' }); S.res = null; draw(); });
   root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
+  root.querySelectorAll('[data-flt]').forEach((e) => { const sel = e.nextElementSibling; if (!sel || sel.tagName !== 'SELECT') return; const all = [...sel.options].map((o) => [o.value, o.textContent]);
+    e.oninput = () => { const k = e.value.trim().toLowerCase(); sel.innerHTML = ''; all.filter(([v, t], q) => q === 0 || !k || t.toLowerCase().includes(k)).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }); }; });
   root.querySelectorAll('[data-ff]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.ff].fabricFrom = e.value; S.res = null; draw(); });
   root.querySelectorAll('[data-nl]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'nl'); e.value = e.value.replace(/[^0-9]/g, ''); S.designs[i].nw[j].lot = e.value; S.res = null; draw(); });
   root.querySelectorAll('[data-nfl]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nfl'); S.designs[i].nw[j].rows[k].flag = e.value; S.err = ''; S.res = null; });
@@ -605,7 +647,7 @@ export function payload(state) {
       .concat(state.type === 'R' && !x.sample ? (x.old || []).filter((o) => o.colour && Number(o.qty) > 0).map((o) => ({ colour: o.colour, part: o.part || '', uom: o.part ? o.uom || 'PCS' : 'PCS', qty: o.qty, old: true })) : []) }));
   // a TEST design or TEST lot is always a TEST slip (TEST- numbers, TEST tables), whoever saves it — even on LIVE Production
   const test = designs.some((x) => /^TEST-/i.test(String(x.design || '')) || /^TEST-/i.test(String(x.lot || '')));
-  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, remark: (state.remark || '').trim(), ...(state.type === 'R' && state.slipDate ? { slipDate: state.slipDate } : {}), dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
+  return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, remark: (state.remark || '').trim(), ...(state.type === 'R' && (oneDate(state) ? state.date : state.slipDate) ? { slipDate: oneDate(state) ? state.date : state.slipDate } : {}), dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
 }
 
 /** Ankit 1 Dec (saves under 2 s): wake the server's Give / Receive function before Save is tapped — a plain GET, no data, at most once a minute */

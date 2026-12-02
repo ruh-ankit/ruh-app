@@ -9,6 +9,7 @@ import { fmtName, fmtDay, unitText } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
 import { entriesHtml } from './cancel.js';
 import { closeHtml } from './close.js';
+import { designNumsHtml, stageOut, N, CN_CSS } from './clear_nums.js';
 
 const W = {
   en: { inLot: 'pcs in lot', back: 'back', hold: 'on hold', holdW: 'On hold', withK: 'with', decide: 'Decide', given: 'given', got: 'back', ready: 'Ready',
@@ -53,7 +54,8 @@ export function lotViewHtml(b, opts) {
   const now = cur && cur.any ? cur : last, late = (b.res.late || 0) > 0, ready = b.res.status === 'Completed';
   const unit = (s) => esc(unitText(s.uom));
   // 1 top card
-  const line1 = [lot ? `<b>${lot}</b> ${L('inLot')}` : '', now && now.R ? `<b>${r3(now.R - now.H)}</b> ${L('back')}` : '', now && now.H ? `<b style="color:var(--red)">${now.H}</b> ${L('hold')}` : ''].filter(Boolean).join(' · ');
+  // Ankit 2 Dec 19:08: no bare '459 in lot · 116 back' — the labelled block below the top card says Lot total / Received back / Still with karigars
+  const line1 = now && now.H ? `<b style="color:var(--red)">${now.H}</b> ${L('hold')}` : '', SO = stageOut(b);
   const menu = opts.canWrite ? closeHtml(b, opts.isSA, opts.canWrite, opts.canLot) : '';
   const top = `<div class="lv-top">${opts.photo || ''}<div class="lv-t"><b class="lv-d">${esc(b.job.design)}</b><small class="muted">${esc(b.job.no)} · ${fmtDay(b.job.date)}${b.cols.length ? ' · ' + b.cols.map((c) => `${esc(fmtName(c.name))} ${Number(c.lot) || 0}`).join(', ') : ''}${late ? ` · <b style="color:var(--red)">${b.res.late} ${L('days')} ${L('late')}</b>` : ''}</small>
       <div>${line1 || '&nbsp;'}</div></div>${menu ? `<details class="lv-dots lv-menu"${/▴|class="msg"/.test(menu) ? ' open' : ''}><summary aria-label="${L('more')}">⋯</summary><div class="lv-pop">${menu}</div></details>` : ''}</div>`;
@@ -64,8 +66,9 @@ export function lotViewHtml(b, opts) {
   // 3 journey
   const chip = (s) => { const isCur = cur && s.stage === cur.stage && s.any, red = isCur && late;
     const who = s.kg.length === 1 ? esc(s.kg[0]) + ': ' : s.kg.length ? esc(s.kg.join(', ')) + ': ' : '';
-    const nums = !s.any ? L('notYet') : s.done && !s.H ? `${s.I} ${unit(s)}` : `${L('given')} ${s.I}, ${L('got')} ${r3(s.R - s.H)}${s.H ? `, <b style="color:var(--red)">${s.H} ${L('hold')}</b>` : ''}`;
-    return `<div class="lv-s${s.done ? ' done' : ''}${isCur ? ' cur' : ''}${red ? ' late' : ''}"><b>${s.done ? '✓ ' : ''}${esc(stageName(s.stage))}</b><small>${s.any ? who : ''}${nums}</small></div>`; };
+    const out = SO[s.stage] || 0, fin = s.done && !out;   // a stage is Done only when nothing is still out
+    const nums = !s.any ? L('notYet') : `${N('given')} ${s.I} · ${N('back')} ${r3(s.R - s.H)} · ${N('out')} ${out}${s.H ? ` · <b style="color:var(--red)">${s.H} ${L('hold')}</b>` : ''}`;
+    return `<div class="lv-s${fin ? ' done' : ''}${isCur || (s.any && !fin && !cur) ? ' cur' : ''}${red ? ' late' : ''}"><b>${fin ? '✓ ' : ''}${esc(stageName(s.stage))}</b><small>${s.any ? who : ''}${nums}</small></div>`; };
   const journey = `<div class="lv-j">${S.map(chip).join('<i>→</i>')}<i>→</i><div class="lv-s${ready ? ' done' : ''}"><b>${ready ? '✓ ' : ''}${L('ready')}</b></div></div>`;
   // 4 sizes as chips (Stitch receive slips)
   const sizes = {}; b.moves.filter((m) => m.type === 'R' && m.sizes && m.status !== 'Cancelled').forEach((m) => String(m.sizes).split(',').forEach((x) => {
@@ -75,10 +78,10 @@ export function lotViewHtml(b, opts) {
   // 5 history (folded)
   const hist = entriesHtml(b, opts.isSA, true);
   const open = OPEN.has(b.job.no) || /id="mvq"|class="msg"/.test(hist) ? ' open' : '';
-  return `<div class="lv">${top}${act}${journey}${sz}${hist.trim() ? `<details class="lv-h" data-no="${esc(b.job.no)}"${open}><summary>${L('hist')} (${b.moves.length})</summary>${hist}</details>` : ''}</div>`;
+  return `<div class="lv">${top}${designNumsHtml(b)}${act}${journey}${sz}${hist.trim() ? `<details class="lv-h" data-no="${esc(b.job.no)}"${open}><summary>${L('hist')} (${b.moves.length})</summary>${hist}</details>` : ''}</div>`;
 }
 
-export const LOT_CSS = `.lv{display:grid;gap:8px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
+export const LOT_CSS = CN_CSS + `.lv{display:grid;gap:8px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
 .lv-top{display:flex;gap:10px;align-items:flex-start;position:relative}.lv-top img,.lv-top .ph{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none}
 .lv-t{flex:1;min-width:0;display:grid;gap:2px}.lv-d{font-size:20px}
 .lv-dots{position:relative}.lv-dots>summary{list-style:none;cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center;font-size:22px;border-radius:10px}
