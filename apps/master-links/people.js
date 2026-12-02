@@ -13,21 +13,21 @@ import { fmtName, fmtDate } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
 
 const W = {
-  en: { people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
+  en: { pinBtn: 'Reset PIN / Set new PIN', pinNew: 'New PIN (6 or more). Empty = make one', pinSet: 'Set PIN', pinDone: 'New PIN is working now', pinTell: 'Tell the person yourself. Nothing is sent.', pinOnce: 'Shown once', pinClose: 'Done', people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
     Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', checklist: 'Checklist', sop: 'SOP', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
     edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
     ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', powers: 'Powers', byLevel: 'from the level', pwHelp: 'Tap: ✓ yes · ✕ no · tap again = from the level (·).', viewAs: 'View as', openOnly: 'Open only', noApps: 'No apps',  noAnswer: 'No answer from the server. Check the internet and tap Save again.', own: 'Ask for own password',
     swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
     sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
     showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
-  hi: { people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
+  hi: { pinBtn: 'पिन रीसेट / नया पिन', pinNew: 'नया पिन (6 या ज़्यादा)। खाली = अपने आप बनेगा', pinSet: 'पिन सेट करें', pinDone: 'नया पिन अब चालू है', pinTell: 'व्यक्ति को खुद बताएँ। कुछ भेजा नहीं जाता।', pinOnce: 'एक बार दिखेगा', pinClose: 'हो गया', people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
     Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
     edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
     ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', powers: 'अधिकार', byLevel: 'लेवल से', pwHelp: 'छुएँ: ✓ हाँ · ✕ नहीं · फिर छुएँ = लेवल से (·)।', viewAs: 'उसकी नज़र से देखें', openOnly: 'सिर्फ़ खोलना', noApps: 'कोई ऐप नहीं',  noAnswer: 'सर्वर से जवाब नहीं आया। इंटरनेट देखें और फिर से सेव दबाएँ।', own: 'खुद पासवर्ड बनवाएँ',
     swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
     sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
     showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
-  bn: { people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
+  bn: { pinBtn: 'পিন রিসেট / নতুন পিন', pinNew: 'নতুন পিন (৬ বা বেশি)। ফাঁকা = নিজে তৈরি হবে', pinSet: 'পিন সেট করুন', pinDone: 'নতুন পিন এখন চালু', pinTell: 'ব্যক্তিকে নিজে জানান। কিছু পাঠানো হয় না।', pinOnce: 'একবার দেখাবে', pinClose: 'হয়ে গেছে', people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
     Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
     edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
     ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', powers: 'অধিকার', byLevel: 'লেভেল থেকে', pwHelp: 'ছুঁন: ✓ হ্যাঁ · ✕ না · আবার ছুঁলে = লেভেল থেকে (·)।', viewAs: 'তার চোখে দেখুন', openOnly: 'শুধু খোলা', noApps: 'কোনো অ্যাপ নেই',  noAnswer: 'সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার সেভ চাপুন।', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
@@ -146,6 +146,7 @@ function editor(d) {
     ${field(L('note'), `<input name="note" value="${esc(p.note || '')}" autocomplete="off">`)}
     <div style="display:grid;gap:6px"><span class="label">${L('apps')}</span>${apps.map((a) =>
       `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-lvl="${esc(a)}" data-was="${esc((p0.apps || {})[a] || 'None')}">${levelOpts((p.apps || {})[a] || 'None')}</select></div>${powersBox(a, (p.apps || {})[a])}`).join('')}</div>
+    ${P.edit && P.edit !== '+' ? `<button class="chip" style="width:100%;min-height:48px;justify-content:center;font-weight:600" data-pact="reset" data-u="${esc(P.edit)}">${L('pinBtn')}</button>` : ''}
     <button class="btn-main big" data-psave>${L('save')}</button></section>`;
 }
 function readForm(root, isNew) {
@@ -232,7 +233,8 @@ export function wirePeople(root, isSuper, redraw) {
   root.querySelectorAll('[data-pact]').forEach((b) => b.onclick = async () => {
     const act = b.dataset.pact, ask = { reset: 'sureReset', own: 'sureOwn', off: 'sureOff', archive: 'sureArch' }[act];
     // Ankit 1 Dec 16:48: the real password reset is not live yet (PR #239 after 18:00) — say so, never a false "Saved"
-    if (act === 'reset' || act === 'own') return toast(({ hi: 'जल्द आ रहा है', bn: 'শীঘ্রই আসছে' })[lang()] || 'Coming soon');
+    if (act === 'reset') return pinBox(b.dataset.u);
+    if (act === 'own') return toast(({ hi: 'जल्द आ रहा है', bn: 'শীঘ্রই আসছে' })[lang()] || 'Coming soon');
     if (ask && !(await sure(L(ask)))) return;
     try {
       const r = await within(save('ruh_ml_person_act', { p_u: b.dataset.u, p_act: act }));
@@ -242,3 +244,21 @@ export function wirePeople(root, isSuper, redraw) {
   });
 }
 export const peopleBusy = () => !!P.edit;
+
+/** Ankit 2 Dec 08:04: Super Admin sets or resets any staff PIN. Works at once. The PIN goes straight to the server (never through the save log),
+ *  a made PIN shows once on this screen only, and nothing is sent to the person — the Super Admin tells them himself. */
+function pinBox(u) {
+  const el = document.createElement('div'); el.className = 'ml-pin';
+  el.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(31,26,23,.55);display:grid;place-items:center;padding:16px';
+  const draw = (r) => { el.innerHTML = `<div class="card" style="max-width:360px;width:100%;display:grid;gap:10px"><b>${esc(L('pinBtn'))} · ${esc(fmtName(u))}</b>${r
+    ? `<div>✓ ${esc(L('pinDone'))}</div>${r.pin ? `<b data-pinshow style="font-size:32px;text-align:center">${esc(r.pin)}</b><small>${esc(L('pinOnce'))}</small>` : ''}<small>${esc(L('pinTell'))}</small><button class="btn-main big" data-pinx>${esc(L('pinClose'))}</button>`
+    : `<input data-pinin type="text" autocomplete="off" autocapitalize="off" maxlength="60" placeholder="${esc(L('pinNew'))}" style="min-height:48px;font-size:16px">
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="big" data-pinx>${esc(L('pinClose'))}</button><button class="btn-main big" data-pingo>${esc(L('pinSet'))}</button></div>`}</div>`; };
+  el.onclick = async (e) => { const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-pinx')) return el.remove();
+    if (b.hasAttribute('data-pingo')) { b.disabled = true; const v = el.querySelector('[data-pinin]').value.trim();
+      try { const r = await rpc('ruh_ml_pw_set', { p_u: u, p_new: v || null });
+        if (!r || r.ok === false) { b.disabled = false; return toast((r && r.msg) || 'Error', true); } draw(r); }
+      catch (err) { b.disabled = false; toast(String(err.message || err), true); } } };
+  draw(null); document.body.appendChild(el);
+}
