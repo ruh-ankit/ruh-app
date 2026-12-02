@@ -467,3 +467,9 @@ img.ph-logo { object-fit: contain !important; padding: 18%; background: #F4E9EC;
 .cr-t.Payment, .cr-t.TDS { background: #e6f2ea; color: #1f7a4d; } .cr-t.Return { background: #f7edd9; color: #8a5a10; } .cr-t.Credit { background: #ece6f6; color: #5a3d91; }
 .cr-mon { font-size: 11.5px; font-weight: 600; background: #f6f1ea; padding: 3px 6px; margin-top: 4px; border-radius: 4px; }
 .cr.cr-tot { border-top: 1px solid #6b1d2f; border-bottom: 0; font-weight: 600; }
+
+/* three labelled money blocks (Collections, Sales, Returns): 4 tiles, 2 × 2 on phones, nothing cut at 360px */
+.ag-blk { margin: 10px 0; } .ag-blk h3 { margin: 0 0 6px; font-size: 15px; color: var(--maroon); }
+.ag-b4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .ag-b4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ag-b4 .stat { padding: 8px 10px; } .ag-b4 .stat b { font-size: 16px; } }
+.ag-b4 .stat span { white-space: normal; overflow: visible; line-height: 1.25; } .ag-b4 .stat b, .ag-b4 .stat i { overflow: visible; }

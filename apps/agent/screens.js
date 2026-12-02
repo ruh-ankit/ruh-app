@@ -12,7 +12,7 @@ import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../sha
 import { printPaper, LOGO, pickList, toast } from '../../shared/ui.js';
 
 const W = {
-  en: { dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
+  en: { bColl: 'Collections', bSales: 'Sales', bRet: 'Returns', bAll: 'Whole business', dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
     todo: 'Do this', score: 'Score', parties: 'Parties', updated: 'Updated', none: 'Nothing here', back: 'Back',
     collect: 'Collect from {p} – {a} due {d} days', call: 'Call {p} – no order in {d} days', push: 'Push {p} – down {x}%',
     returns: 'Check returns at {p} – {x}% returned', late: 'Push {p} – {n} late deliveries', pending: 'Follow up {p} – {n} pcs pending',
@@ -23,7 +23,7 @@ const W = {
     prepared: 'Prepared for {a} on {d}', viewAs: 'View as', confirm: 'Confirm', remove: 'Remove', suggested: 'To confirm', confirmed: 'Confirmed',
     ledgerOk: 'Ledger', money: 'Show vendor payments', log: 'Views and downloads', add: 'Add party', draft: 'Draft', active: 'Active',
     test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party', mine: 'My account', groups: 'Groups', lOn: 'Login on', lOff: 'Login off', swOn: 'Switch on', swOff: 'Switch off', lockd: 'Agent logins are off', logins: 'Logins', makePin: 'Make PIN', resetPin: 'Reset PIN', turnOff: 'Turn off', turnOn: 'Turn on', mobile: 'Mobile', pinOnce: 'Hand over in person. Shown once.', pilot: 'Pilot', noLogin: 'No login', locked: 'Locked', lastIn: 'Last sign-in', d90: '90 days', more: 'More', total: 'Total', ownDue: 'Clear dues – {a}, {d} days', ownIdle: 'No order in {d} days', ownDown: 'Business down {x}%', ownRet: '{x}% returned' },
-  hi: { dues: 'वसूली बाकी', o90: '90 दिन से ऊपर', broken: 'वादा टूटा', hold: 'रुका है', collected: 'इस महीने आया', title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
+  hi: { bColl: 'वसूली', bSales: 'बिक्री', bRet: 'रिटर्न', bAll: 'पूरा कारोबार', dues: 'वसूली बाकी', o90: '90 दिन से ऊपर', broken: 'वादा टूटा', hold: 'रुका है', collected: 'इस महीने आया', title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
     todo: 'यह करें', score: 'स्कोर', parties: 'पार्टियाँ', updated: 'अपडेट', none: 'कुछ नहीं', back: 'वापस',
     collect: '{p} से वसूली – {a}, {d} दिन से बाकी', call: '{p} को फ़ोन – {d} दिन से ऑर्डर नहीं', push: '{p} पर ज़ोर – {x}% कम',
     returns: '{p} के रिटर्न देखें – {x}% वापस', late: '{p} पर ज़ोर – {n} डिलीवरी लेट', pending: '{p} से पूछें – {n} पीस बाकी',
@@ -34,7 +34,7 @@ const W = {
     prepared: '{a} के लिए, {d}', viewAs: 'उनकी नज़र से देखें', confirm: 'पक्का करें', remove: 'हटाएँ', suggested: 'पक्का करना है', confirmed: 'पक्का',
     ledgerOk: 'खाता', money: 'वेंडर भुगतान दिखाएँ', log: 'देखा और डाउनलोड', add: 'पार्टी जोड़ें', draft: 'ड्राफ़्ट', active: 'चालू',
     test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं', mine: 'मेरा खाता', groups: 'ग्रुप', lOn: 'लॉगिन चालू', lOff: 'लॉगिन बंद', swOn: 'चालू करें', swOff: 'बंद करें', lockd: 'एजेंट लॉगिन बंद हैं', logins: 'लॉगिन', makePin: 'पिन बनाएँ', resetPin: 'नया पिन', turnOff: 'बंद करें', turnOn: 'चालू करें', mobile: 'मोबाइल', pinOnce: 'खुद जाकर दें। एक बार दिखेगा।', pilot: 'पायलट', noLogin: 'लॉगिन नहीं', locked: 'लॉक', lastIn: 'आखिरी साइन इन', d90: '90 दिन', more: 'और', total: 'कुल', ownDue: 'बकाया चुकाएँ – {a}, {d} दिन', ownIdle: '{d} दिन से ऑर्डर नहीं', ownDown: 'कारोबार {x}% कम', ownRet: '{x}% वापस' },
-  bn: { dues: 'আদায় বাকি', o90: '৯০ দিনের বেশি', broken: 'কথা রাখেনি', hold: 'আটকে', collected: 'এই মাসে এসেছে', title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
+  bn: { bColl: 'আদায়', bSales: 'বিক্রি', bRet: 'রিটার্ন', bAll: 'পুরো ব্যবসা', dues: 'আদায় বাকি', o90: '৯০ দিনের বেশি', broken: 'কথা রাখেনি', hold: 'আটকে', collected: 'এই মাসে এসেছে', title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
     todo: 'এটা করুন', score: 'স্কোর', parties: 'পার্টি', updated: 'আপডেট', none: 'কিছু নেই', back: 'ফিরে যান',
     collect: '{p} থেকে আদায় – {a}, {d} দিন বাকি', call: '{p} কে ফোন – {d} দিন অর্ডার নেই', push: '{p} তে জোর – {x}% কম',
     returns: '{p} এর রিটার্ন দেখুন – {x}% ফেরত', late: '{p} তে জোর – {n} ডেলিভারি দেরি', pending: '{p} কে জিজ্ঞেস – {n} পিস বাকি',
@@ -79,6 +79,10 @@ function oneDues(h) {
 // Growing needs real sales: zero / minus in the last 90 days is never Growing
 const healthOf = (p) => p.health === 'Growing' && Number(p.last90 ?? p.this_month) <= 0 ? 'Steady' : p.health;
 
+/** Ankit 07:52: three labelled blocks, always in this order — Collections, Sales, Returns — each with its four period figures. No unlabelled money tile. */
+const okBlocks = (b) => b && ['collections', 'sales', 'returns'].every((k) => Array.isArray(b[k]));
+const blocksHtml = (b) => [['collections', 'bColl'], ['sales', 'bSales'], ['returns', 'bRet']].map(([k, w]) => `<section class="ag-blk" data-blk="${k}"><h3>${esc(L(w))}</h3>
+  <div class="stats ag-b4">${b[k].map((c) => `<div class="stat"><span>${esc(L(w))} · ${esc(L(c.k))}</span><b>${c.k === 'ly' && !c.v ? '—' : fmtMoney(c.v, { short: true })}</b><i>${pct(c.pct)}</i></div>`).join('')}</div></section>`).join('');
 function homeHtml(h0) {
   const h = oneDues(h0);
   const cards = h.cards.map((c) => `<div class="stat"><span>${esc(L(c.k))}</span><b>${c.k === 'ly' && !c.v ? '—' : val(c.v)}</b><i>${pct(c.pct)}</i></div>`).join('');   // no data a year ago: a dash, not ₹0
@@ -98,7 +102,7 @@ function homeHtml(h0) {
   return `<div class="ag-head"><div><b>${esc(h.agent.name)}</b> ${h.agent.test ? statusChip(L('test'), 'red') : ''}
       <div class="muted">${esc(L(h.agent.side === 'Customer' ? 'cust' : 'vend'))} · ${esc(L('updated'))} ${esc(fmtDate(String(h.updated).slice(0, 10)))}, ${esc(fmtTime(h.updated))}</div></div>
       <div class="ag-score s-${esc(h.score)}" title="${esc(L('score'))}"><small>${esc(L('score'))}</small>${esc(h.score)}</div></div>
-    <div class="stats ag-cards">${cards}</div>
+    ${okBlocks(h.blocks) ? blocksHtml(h.blocks) : `<div class="stats ag-cards">${cards}</div>`}
     <section class="card"><h3>${esc(L('todo'))}</h3>${todo}</section>
     ${h.arath ? '' : duesHtml(h)}
     ${h.arath ? '' : `<h3>${esc(L('parties'))} · ${fmtNum(h.parties.length)}</h3>`}${parties || `<div class="card muted">${esc(L('none'))}</div>`}`;
@@ -179,6 +183,7 @@ async function load() {
   try { const h = await rpc('ruh_agent_home', { p_agent: S.as || null }); S.h = h; LS.set('ruh.agent.' + (S.as || 'me'), h); }
   catch { /* saved copy stays on screen */ }
   try { if (S.h && S.h.agent.side === 'Customer') S.col = await rpc('ruh_agent_collect', { p_agent: S.as || null }); } catch { /* dues are extra */ }
+  try { if (S.h && S.h.agent.side === 'Customer') { const b = await rpc('ruh_agent_blocks', { p_agent: S.as || null }); if (okBlocks(b)) S.h.blocks = b; } } catch { /* fail closed: no blocks */ }
   draw();
 }
 
@@ -191,7 +196,7 @@ export function openAgent(el, goHome, me, agentId) {
 // ---------- Super Admin: Agents ----------
 export async function openAgents(el, goHome, me) {
   root = el; onHome = goHome;
-  let d = LS.get('ruh.agents'), open = '', um = null, gr = null, lg = { on: false, list: [] }, scr2 = null, shown = null;   // shown = the PIN just made, kept in memory only
+  let d = LS.get('ruh.agents'), ob = null, open = '', um = null, gr = null, lg = { on: false, list: [] }, scr2 = null, shown = null;   // shown = the PIN just made, kept in memory only
   const draw2 = () => {
     const list = d ? d.agents : [];
     const a = list.find((x) => x.id === open);
@@ -208,7 +213,7 @@ export async function openAgents(el, goHome, me) {
       ${a.links.map((l) => listCard({ title: `<b>${esc(fmtName(l.name))}</b>`, status: statusChip(L(l.status === 'Confirmed' ? 'confirmed' : 'suggested'), l.status === 'Confirmed' ? 'green' : ''),
         sub: `<label class="ag-tick"><input type="checkbox" data-lt="${l.id}" ${l.ledger ? 'checked' : ''}> ${esc(L('ledgerOk'))}</label>`,
         main: l.status === 'Confirmed' ? `<button data-lk="${l.id}" data-st="Removed">${esc(L('remove'))}</button>` : `<button class="btn-main" data-lk="${l.id}" data-st="Confirmed">${esc(L('confirm'))}</button>` })).join('')}`;
-    else body = ((lg.list || []).length ? `<section class="card ag-logins"><h3>${esc(L('logins'))} ${statusChip(L(lg.on ? 'lOn' : 'lOff'), lg.on ? 'green' : '')}</h3>${lg.list.map((x) => {
+    else body = (okBlocks(ob) ? `<section class="card"><h3>${esc(L('bAll'))}</h3>${blocksHtml(ob)}</section>` : '') + ((lg.list || []).length ? `<section class="card ag-logins"><h3>${esc(L('logins'))} ${statusChip(L(lg.on ? 'lOn' : 'lOff'), lg.on ? 'green' : '')}</h3>${lg.list.map((x) => {
         const st = !x.mobile ? statusChip(L('noLogin')) : x.locked ? statusChip(L('locked'), 'red') : statusChip(L(x.active ? 'lOn' : 'lOff'), x.active ? 'green' : '');
         const pin = shown && shown.id === x.id ? `<div class="card ag-pin"><b style="font-size:28px">${esc(shown.pin)}</b><div class="muted">${esc(shown.mobile)} · ${esc(L('pinOnce'))}</div></div>` : '';
         return `<div class="ag-lg" data-lgid="${x.id}"><div><b>${esc(x.name)}</b> ${x.test ? statusChip(L('test'), 'red') : statusChip(L('pilot'), 'amber')} ${st}</div>
@@ -257,6 +262,7 @@ export async function openAgents(el, goHome, me) {
     const m = root.querySelector('[data-money]'); if (m) m.onchange = async () => { await save('ruh_agent_set', { p: { do: 'money', id: open, on: m.checked } }); load2(); };
   };
   const load2 = async () => { try { [d, um] = await Promise.all([rpc('ruh_agents'), rpc('ruh_agent_unmatched')]); LS.set('ruh.agents', d); } catch { }
-    try { [gr, lg] = await Promise.all([rpc('ruh_agent_groups'), rpc('ruh_agent_logins')]); } catch { /* extras */ } draw2(); };
+    try { [gr, lg] = await Promise.all([rpc('ruh_agent_groups'), rpc('ruh_agent_logins')]); } catch { /* extras */ }
+    try { const b = await rpc('ruh_owner_blocks'); ob = okBlocks(b) ? b : null; } catch { ob = null; /* owner only: others see nothing */ } draw2(); };
   draw2(); load2();
 }
