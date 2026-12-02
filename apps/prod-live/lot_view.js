@@ -9,7 +9,7 @@ import { fmtName, fmtDay, unitText } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
 import { entriesHtml } from './cancel.js';
 import { closeHtml } from './close.js';
-import { designNumsHtml, stageOut, N, CN_CSS } from './clear_nums.js';
+import { designNumsHtml, stageTotals, N, CN_CSS } from './clear_nums.js';
 
 const W = {
   en: { inLot: 'pcs in lot', back: 'back', hold: 'on hold', holdW: 'On hold', withK: 'with', decide: 'Decide', given: 'given', got: 'back', ready: 'Ready',
@@ -55,7 +55,7 @@ export function lotViewHtml(b, opts) {
   const unit = (s) => esc(unitText(s.uom));
   // 1 top card
   // Ankit 2 Dec 19:08: no bare '459 in lot · 116 back' — the labelled block below the top card says Lot total / Received back / Still with karigars
-  const line1 = now && now.H ? `<b style="color:var(--red)">${now.H}</b> ${L('hold')}` : '', SO = stageOut(b);
+  const line1 = now && now.H ? `<b style="color:var(--red)">${now.H}</b> ${L('hold')}` : '', ST = stageTotals(b);
   const menu = opts.canWrite ? closeHtml(b, opts.isSA, opts.canWrite, opts.canLot) : '';
   const top = `<div class="lv-top">${opts.photo || ''}<div class="lv-t"><b class="lv-d">${esc(b.job.design)}</b><small class="muted">${esc(b.job.no)} · ${fmtDay(b.job.date)}${b.cols.length ? ' · ' + b.cols.map((c) => `${esc(fmtName(c.name))} ${Number(c.lot) || 0}`).join(', ') : ''}${late ? ` · <b style="color:var(--red)">${b.res.late} ${L('days')} ${L('late')}</b>` : ''}</small>
       <div>${line1 || '&nbsp;'}</div></div>${menu ? `<details class="lv-dots lv-menu"${/▴|class="msg"/.test(menu) ? ' open' : ''}><summary aria-label="${L('more')}">⋯</summary><div class="lv-pop">${menu}</div></details>` : ''}</div>`;
@@ -66,8 +66,9 @@ export function lotViewHtml(b, opts) {
   // 3 journey
   const chip = (s) => { const isCur = cur && s.stage === cur.stage && s.any, red = isCur && late;
     const who = s.kg.length === 1 ? esc(s.kg[0]) + ': ' : s.kg.length ? esc(s.kg.join(', ')) + ': ' : '';
-    const out = SO[s.stage] || 0, fin = s.done && !out;   // a stage is Done only when nothing is still out
-    const nums = !s.any ? L('notYet') : `${N('given')} ${s.I} · ${N('back')} ${r3(s.R - s.H)} · ${N('out')} ${out}${s.H ? ` · <b style="color:var(--red)">${s.H} ${L('hold')}</b>` : ''}`;
+    // stage totals (all colours, all karigars) so the chip reconciles with the table: Given = Back + Still out. Done only when Still out = 0.
+    const t = ST[s.stage] || { g: s.I, b: r3(s.R - s.H), o: r3(Math.max(0, s.I - s.R)) }, fin = s.any && s.done && !t.o;
+    const nums = !s.any ? L('notYet') : `${fin ? '' : `<b>${N('prog')} · ${t.o} ${N('stillOutN')}</b><br>`}${N('given')} ${t.g} · ${N('back')} ${t.b} · ${N('out')} ${t.o}${s.H ? ` · <b style="color:var(--red)">${s.H} ${L('hold')}</b>` : ''}`;
     return `<div class="lv-s${fin ? ' done' : ''}${isCur || (s.any && !fin && !cur) ? ' cur' : ''}${red ? ' late' : ''}"><b>${fin ? '✓ ' : ''}${esc(stageName(s.stage))}</b><small>${s.any ? who : ''}${nums}</small></div>`; };
   const journey = `<div class="lv-j">${S.map(chip).join('<i>→</i>')}<i>→</i><div class="lv-s${ready ? ' done' : ''}"><b>${ready ? '✓ ' : ''}${L('ready')}</b></div></div>`;
   // 4 sizes as chips (Stitch receive slips)

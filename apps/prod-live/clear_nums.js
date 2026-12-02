@@ -8,11 +8,11 @@ import { ENG } from './engine.js';
 
 const W = {
   en: { lotTot: 'Lot total', recBack: 'Received back', stillK: 'Still with karigars', stillHim: 'Still with him', returned: 'Returned', given: 'Given', back: 'Back', out: 'Still out', him: 'With him',
-    colour: 'Colour', total: 'Total', notGiven: 'Not yet given', done: 'Done', stillOutN: 'still out', lot: 'lot' },
+    colour: 'Colour', total: 'Total', notGiven: 'Not yet given', done: 'Done', stillOutN: 'still out', lot: 'lot', prog: 'In progress' },
   hi: { lotTot: 'लॉट कुल', recBack: 'वापस मिला', stillK: 'कारीगरों के पास बाकी', stillHim: 'इनके पास बाकी', returned: 'लौटाया', given: 'दिया', back: 'वापस', out: 'अभी बाहर', him: 'इनके पास',
-    colour: 'रंग', total: 'कुल', notGiven: 'अभी दिया नहीं', done: 'पूरा', stillOutN: 'अभी बाहर', lot: 'लॉट' },
+    colour: 'रंग', total: 'कुल', notGiven: 'अभी दिया नहीं', done: 'पूरा', stillOutN: 'अभी बाहर', lot: 'लॉट', prog: 'काम चालू' },
   bn: { lotTot: 'লট মোট', recBack: 'ফেরত এসেছে', stillK: 'কারিগরদের কাছে বাকি', stillHim: 'ওনার কাছে বাকি', returned: 'ফেরত দিয়েছেন', given: 'দেওয়া', back: 'ফেরত', out: 'এখনো বাইরে', him: 'ওনার কাছে',
-    colour: 'রং', total: 'মোট', notGiven: 'এখনো দেওয়া হয়নি', done: 'শেষ', stillOutN: 'এখনো বাইরে', lot: 'লট' },
+    colour: 'রং', total: 'মোট', notGiven: 'এখনো দেওয়া হয়নি', done: 'শেষ', stillOutN: 'এখনো বাইরে', lot: 'লট', prog: 'কাজ চলছে' },
 };
 export const N = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -58,8 +58,15 @@ export function designNumsHtml(b) {
     ${notYet ? `<small class="muted">${N('notGiven')} · ${esc(stageName(curStage))}: <b>${fmtNum(notYet)}</b></small>` : ''}
     ${B.map((x) => `<div class="cn-b"><div class="cn-bh"><b>${esc(stageName(x.stage))} · ${esc(fmtName(x.k))}</b><span class="${x.o ? 'a' : 'g'}">${x.o ? `${fmtNum(x.o)} ${N('stillOutN')}` : `✓ ${N('done')}`}</span></div>${gbsTable(x)}</div>`).join('')}</div>`;
 }
-/** still out per stage of a lot (a stage is Done only at 0) */
-export const stageOut = (b) => { const o = {}; gbsBlocks(b).forEach((x) => { o[x.stage] = r3((o[x.stage] || 0) + x.o); }); return o; };
+/** stage totals of a lot { stage: { g, b, o } } — the stage chip uses these (all colours, all karigars), so it reconciles with the table; Done only at o = 0 */
+export const stageTotals = (b) => { const o = {}; gbsBlocks(b).forEach((x) => { const t = (o[x.stage] = o[x.stage] || { g: 0, b: 0, o: 0 }); t.g = r3(t.g + x.g); t.b = r3(t.b + x.b); t.o = r3(t.o + x.o); }); return o; };
+export const stageOut = (b) => { const t = stageTotals(b), o = {}; Object.keys(t).forEach((k) => { o[k] = t[k].o; }); return o; };
+/** D (Ankit 2 Dec 19:49): one karigar, one stage, across all his lots — a karigar who works at several stages gets one block per stage, never mixed */
+export function karigarStageHtml(list, karigar, stage) {
+  const t = { g: 0, b: 0, o: 0 }; let uom = 'PCS';
+  list.forEach((b) => gbsBlocks(b, karigar).filter((x) => x.stage === stage).forEach((x) => { t.g = r3(t.g + x.g); t.b = r3(t.b + x.b); t.o = r3(t.o + x.o); uom = x.uom; }));
+  return `<div class="cn-sh" data-cn-stage="${esc(stage)}"><b>${esc(stageName(stage))}</b><span>${N('given')} <b>${fmtNum(t.g)}</b> · ${N('back')} <b class="g">${fmtNum(t.b)}</b> · ${N('him')} <b class="a">${fmtNum(t.o)}</b> ${esc(unitText(uom))}</span></div>`;
+}
 /** Karigar card, one lot at one stage: lot total, Returned, Still with him, colour-wise */
 export function karigarNumsHtml(b, karigar, stage) {
   const x = gbsBlocks(b, karigar).find((y) => y.stage === stage); if (!x) return '';
@@ -73,4 +80,4 @@ export const CN_CSS = `.cn{display:grid;gap:8px}.cn-l{display:flex;justify-conte
 .cn-b{border-top:1px solid var(--sand,#eadfd4);padding-top:8px;display:grid;gap:4px}.cn-bh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
 .cn-bh span{font-size:12px;font-weight:700;white-space:nowrap}.cn .a{color:#a2651f}.cn .g{color:#1e5438}.cn .m{color:var(--muted,#8c7f76)}
 .cn-r{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 70px;gap:6px;font-size:13.5px;padding:4px 0;border-top:1px solid #f3ece3;font-variant-numeric:tabular-nums}
-.cn-r.h{font-size:11px;color:var(--muted,#8c7f76);border-top:0;padding:2px 0}.cn-r.t{font-weight:800;border-top:2px solid var(--sand,#eadfd4)}.cn-n{text-align:right;white-space:nowrap}.cn-n.a,.cn-n.g{font-weight:600}`;
+.cn-r.h{font-size:11px;color:var(--muted,#8c7f76);border-top:0;padding:2px 0}.cn-r.t{font-weight:800;border-top:2px solid var(--sand,#eadfd4)}.cn-n{text-align:right;white-space:nowrap}.cn-sh{display:grid;gap:2px;background:#F7F1E6;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}.cn-sh>b{font-size:15px}.cn-n.a,.cn-n.g{font-weight:600}`;

@@ -20,7 +20,7 @@ import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared
 import { stageName } from './stage_words.js';
 
 const W = {
-  en: { sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', findIn: 'Type to search', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
+  en: { sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
     date: 'Date', lot: 'Lot', sample: 'Sample', ready: 'ready', has: 'has', check: 'Check', save: 'Save',
     goes: 'Goes to', newLot: 'New lot', whichLot: 'Add the new pieces to which lot?', lotSize: 'Lot size (pcs)', warn: 'Please check', none: 'Nothing to give or receive here.', otherDesigns: 'Other designs (new lot)', otherKg: 'Others (nothing with them here)', nothingHere: 'Nobody has goods at this stage.', stageFirst: 'Pick the stage first.',
     back2: 'Back', addDesign: '+ Design', sampleNote: 'Sample lines do not touch lots.', ok: 'All right.', title: 'Give / Receive',
@@ -28,7 +28,7 @@ const W = {
     by: 'Entered by', qtyH: 'Qty', partH: 'Part', colourH: 'Colour', lotH: 'Lot', designH: 'Design', err: 'Could not save. Please try again.',
     signin: 'Please sign in again.', stage2: 'Stage', karigar2: 'Karigar',
     problem: 'Problem?', holdQty: 'Pcs with problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
-  hi: { sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', findIn: 'खोजने के लिए लिखें', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
+  hi: { sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', fsFind: 'पार्ट या कपड़ा खोजें', fsPart: 'पार्ट', fsPo: 'PO का कपड़ा', fsCom: 'कॉमन स्टॉक', oneD: 'तारीख', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
     date: 'तारीख', lot: 'लॉट', sample: 'सैंपल', ready: 'तैयार', has: 'के पास', check: 'जाँचें', save: 'सेव',
     goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या प्राप्त करने को कुछ नहीं।', otherDesigns: 'बाकी डिज़ाइन (नया लॉट)', otherKg: 'बाकी (इनके पास यहाँ कुछ नहीं)', nothingHere: 'इस स्टेज पर किसी के पास माल नहीं।', stageFirst: 'पहले स्टेज चुनें।',
     back2: 'वापस', addDesign: '+ डिज़ाइन', sampleNote: 'सैंपल लाइन लॉट को नहीं छूती।', ok: 'सब ठीक।', title: 'देना / प्राप्त करें',
@@ -36,7 +36,7 @@ const W = {
     by: 'किसने भरा', qtyH: 'मात्रा', partH: 'पार्ट', colourH: 'रंग', lotH: 'लॉट', designH: 'डिज़ाइन', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
     signin: 'फिर से साइन इन करें।', stage2: 'स्टेज', karigar2: 'कारीगर',
     problem: 'खराबी?', holdQty: 'खराब पीस', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
-  bn: { sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', findIn: 'খুঁজতে লিখুন', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
+  bn: { sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', fsFind: 'পার্ট বা কাপড় খুঁজুন', fsPart: 'পার্ট', fsPo: 'PO-র কাপড়', fsCom: 'কমন স্টক', oneD: 'তারিখ', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
     date: 'তারিখ', lot: 'লট', sample: 'স্যাম্পল', ready: 'তৈরি', has: 'এর কাছে', check: 'যাচাই', save: 'সেভ',
     goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা গ্রহণের কিছু নেই।', otherDesigns: 'অন্য ডিজাইন (নতুন লট)', otherKg: 'অন্যরা (এখানে কিছু নেই)', nothingHere: 'এই স্টেজে কারও কাছে মাল নেই।', stageFirst: 'আগে স্টেজ বাছুন।',
     back2: 'ফিরে যান', addDesign: '+ ডিজাইন', sampleNote: 'স্যাম্পল লাইন লটে যায় না।', ok: 'সব ঠিক।', title: 'দেওয়া / গ্রহণ',
@@ -145,9 +145,12 @@ function newBlock(i, x, rows, names) {
         <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
         <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div></div>`; }).join('') : ''}
-      ${n.colour && byParts ? `${findBox((names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).length)}<select data-np="${i}|${j}"><option value="">${L('addPart')}</option>${(names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => `<option>${esc(p)}</option>`).join('')}</select>` : ''}
-      ${poRows.length ? `${findBox(poRows.length)}<select data-npf="${i}|${j}"><option value="">${G('addPo')}</option>${poRows.map((l) => `<option value="${esc(l.fabric)}|${esc(l.uom)}">${esc(l.fabric)} · ${esc(l.po)} · ${G('avl')} ${l.avail} ${esc(l.uom)}</option>`).join('')}</select>` : ''}
-      ${comRows.length ? `${findBox(comRows.length)}<select data-npf="${i}|${j}"><option value="">${G('addCom')}</option>${comRows.map((l) => `<option value="${esc(l.fabric)}|${esc(l.uom)}">${esc(l.fabric)} · ${G('avl')} ${l.avail} ${esc(l.uom)}</option>`).join('')}</select>` : ''}
+      ${(() => { if (!n.colour) return '';   // Ankit 2 Dec 19:49: ONE searchable list — Part + PO fabric + From common stock — one search box filters all of it
+        const it = (byParts ? (names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => ['P', p, fmtName(p), L('fsPart')]) : [])
+          .concat(poRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${l.fabric} · ${l.po} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsPo')]))
+          .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${l.fabric} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom')]));
+        return it.length ? `<div class="fs-box"><input class="ds-q" data-fsq="${i}|${j}" placeholder="${esc(L('fsFind'))}" autocomplete="off">
+          <div class="fs-list" data-fsl="${i}|${j}">${it.map(([k, v, t, w]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
     </div>`; }).join('')}
     ${cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
 }
@@ -352,8 +355,6 @@ function loadKT() { if (Date.now() - ktAt < 300e3) return; ktAt = Date.now();
   rpc('ruh_prod_karigar_types').then((r) => { if (r && typeof r === 'object' && !Array.isArray(r) && r.ok === undefined) { KT = r; try { localStorage.setItem('ruh.prod.kt', JSON.stringify(r)); } catch { /* full */ } if (root && root.isConnected && S && S.type && !S.saved && !S.karigar) draw(); } }).catch(() => { /* chips fall back to the usual ones */ }); }
 export function stageKarigars(types, stage, all) { const k = ENG.nameKey(stage || ''), o = {}; Object.keys(types || {}).forEach((n) => { o[ENG.nameKey(n)] = types[n]; });
   return k ? (all || []).filter((n) => (o[ENG.nameKey(n)] || []).some((t) => ENG.nameKey(t) === k)) : []; }
-/** A4: a type-to-search box over a long pick list (Part / PO fabric / From common stock) */
-const findBox = (n) => (n > 6 ? `<input class="ds-q" data-flt placeholder="${esc(L('findIn'))}" autocomplete="off">` : '');
 /** Receive: "Dye · 3 karigars" so the person sees where goods are waiting */
 function stageOpts(stages) {
   const n = stageKgs(data, S.date);
@@ -374,6 +375,7 @@ function dsCards(i, q, C, allD) {
   const pool = [...new Set(S.type === 'R' ? C.designs : C.designs.concat(allD))];
   const list = pool.filter((d) => !k || String(d).toLowerCase().replace(/\s+/g, '').includes(k))
     .sort((a, b) => (st.has(b) ? 1 : 0) - (st.has(a) ? 1 : 0)).slice(0, k ? 8 : Math.min(8, [...st].length + 4));
+  if (!k) return '';   // Ankit 2 Dec 19:49: no suggested design numbers — only what staff type
   if (!list.length) return k ? `<small class="muted">${esc(L('none'))}</small>` : '';
   const lots = openLots(data, S.date);
   return `<div class="ds-list">${list.map((d) => { const rows = slipRows(data, d, S.stage, S.type, S.karigar, S.date).filter((r) => r.have > 0), ph = photoOf(d);
@@ -401,8 +403,8 @@ function hisHtml() {
   if (!at.length || at.some((x) => kn(x) === kn(S.stage))) return '';
   return `<div class="langs" style="justify-content:flex-start;flex-wrap:wrap"><small>${L('hisGoods')}</small>${at.map((x) => `<button class="chip" data-hs="${esc(x)}">${esc(fmtName(x))}</button>`).join('')}</div>`;
 }
-/** A5: an SKC slip has ONE date — the slip date is always the receive / give date */
-const oneDate = (st = S) => /^skc$/i.test(String(st.slipType || '').trim());
+/** Ankit 2 Dec 19:49: on Receive the receive date and the slip date are the same day — one date only (Give keeps Date + Receive by) */
+const oneDate = (st = S) => st.type === 'R';
 function draw() {
   if (S.type === 'R' && oneDate()) S.slipDate = S.date;
   loadKT();
@@ -448,8 +450,7 @@ function draw() {
       <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : (stageKarigars(KT, S.stage, kgList).length ? stageKarigars(KT, S.stage, kgList) : topKgs(data, S.stage, S.date, me && me.username))).map((k) => { const c = S.type === 'R' ? (chipCounts(data, S.date).kg[kn(S.stage) + '|' + kn(k)] || 0) : 0; return { v: k, t: fmtName(k) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.karigar, { max: 40 }) : ''}
       ${hisHtml()}
       <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-        <span style="min-width:0"><label class="label">${S.type === 'R' ? G('recDate') : L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
-        ${S.type === 'R' && !oneDate() ? `<span style="min-width:0"><label class="label">${G('slipDate')}</label><input id="sd" type="date" max="${esc(S.date || todayIST())}" value="${esc(S.slipDate || '')}" style="width:100%"></span>` : ''}
+        <span style="min-width:0"><label class="label">${S.type === 'R' ? L('oneD') : L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
         ${S.type === 'I' ? `<span style="min-width:0"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}" style="width:100%"></span>` : ''}
         <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
         <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
@@ -504,7 +505,6 @@ function draw() {
     const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow(); });
   root.querySelectorAll('[data-sha]').forEach((b) => b.onclick = () => { S.designs[+b.dataset.sha].showAll = true; draw(); });
   root.querySelectorAll('[data-szo]').forEach((b) => b.onclick = () => { const [i, ...k] = b.dataset.szo.split('|'), x = S.designs[+i]; x.szo = { ...(x.szo || {}), [k.join('|')]: true }; draw(); });
-  on('#sd', 'onchange', (ev) => { S.slipDate = ev.target.value; S.res = null; draftPut(); });
   on('#rm', 'oninput', (ev) => { S.remark = ev.target.value.slice(0, 300); draftPut(); });
   on('#dd', 'onclick', () => { draftClear(); S = fresh(); draw(); });
   on('#dk', 'onclick', () => { S.fromDraft = false; draw(); });
@@ -513,7 +513,7 @@ function draw() {
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
   on('#kg', 'onchange', (e) => { S.karigar = e.target.value; S.res = null; draw(); });
   on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.slipDate && S.slipDate > S.date) S.slipDate = ''; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });
-  on('#sty', 'onchange', (e) => { const was = oneDate(); S.slipType = e.target.value; if (S.type === 'R' && was !== oneDate()) draw(); });
+  on('#sty', 'onchange', (e) => { S.slipType = e.target.value; });
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
   on('#ad', 'onclick', () => { S.designs.push({ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }); draw(); });
   root.querySelectorAll('[data-dz]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.dz] = { ...S.designs[+e.dataset.dz], design: e.value, qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
@@ -556,15 +556,15 @@ function draw() {
     n.colour = e.value;
     if (!n.rows || !n.rows.length) n.rows = stageCountsParts(data, S.stage) ? partsFor(data, x.design, S.stage).map((p) => ({ part: p.part, uom: p.uom, qty: '' })) : [{ part: '', uom: 'PCS', qty: '' }];
     S.res = null; draw(); });
-  root.querySelectorAll('[data-np]').forEach((e) => e.onchange = () => { if (!e.value) return; const [i, j] = nk(e, 'np'); S.designs[i].nw[j].rows.push({ part: e.value, uom: 'PCS', qty: '' }); S.res = null; draw(); });
-  root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
-  root.querySelectorAll('[data-flt]').forEach((e) => { const sel = e.nextElementSibling; if (!sel || sel.tagName !== 'SELECT') return; const all = [...sel.options].map((o) => [o.value, o.textContent]);
-    e.oninput = () => { const k = e.value.trim().toLowerCase(); sel.innerHTML = ''; all.filter(([v, t], q) => q === 0 || !k || t.toLowerCase().includes(k)).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }); }; });
+  root.querySelectorAll('[data-fsq]').forEach((e) => e.oninput = () => { const k = e.value.trim().toLowerCase(), box = root.querySelector(`[data-fsl="${CSS.escape(e.dataset.fsq)}"]`);
+    if (box) box.querySelectorAll('[data-fsp]').forEach((b) => { b.hidden = !!k && !b.textContent.toLowerCase().includes(k); }); });
+  root.querySelectorAll('[data-fsp]').forEach((b) => b.onclick = () => { const [i, j, kind, ...rest] = b.dataset.fsp.split('|'), n = S.designs[+i].nw[+j], v = rest.join('|');
+    if (kind === 'P') n.rows.push({ part: v, uom: 'PCS', qty: '' }); else { const [f, u] = v.split('|'); n.rows.push({ part: f, fabric: f, uom: UOMS.includes(u) ? u : 'MTR', qty: '' }); }
+    S.res = null; draw(); });
   root.querySelectorAll('[data-ff]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.ff].fabricFrom = e.value; S.res = null; draw(); });
+  root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
   root.querySelectorAll('[data-nl]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'nl'); e.value = e.value.replace(/[^0-9]/g, ''); S.designs[i].nw[j].lot = e.value; S.res = null; draw(); });
   root.querySelectorAll('[data-nfl]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nfl'); S.designs[i].nw[j].rows[k].flag = e.value; S.err = ''; S.res = null; });
-  root.querySelectorAll('[data-npf]').forEach((e) => e.onchange = () => { if (!e.value) return; const [i, j] = nk(e, 'npf'), [f, u] = e.value.split('|');
-    S.designs[i].nw[j].rows.push({ part: f, fabric: f, uom: UOMS.includes(u) ? u : 'MTR', qty: '' }); S.res = null; draw(); });
   root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); e.value = e.value.replace(/[^0-9.-]/g, ''); S.designs[i].nw[j].rows[k].qty = e.value; S.res = null; draftPut();
     const n = S.designs[i].nw[j], tg = newTg(n, n.rows[k]), q = Number(e.value) || 0, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(e.dataset.nq)}"]`);
     const d = Q('nd'); if (d) d.textContent = tg ? r3(tg - q) : '–';
