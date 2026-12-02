@@ -13,21 +13,21 @@ import { fmtName, fmtDate } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
 
 const W = {
-  en: { pinBtn: 'Reset PIN / Set new PIN', pinNew: 'New PIN (6 or more). Empty = make one', pinSet: 'Set PIN', pinDone: 'New PIN is working now', pinTell: 'Tell the person yourself. Nothing is sent.', pinOnce: 'Shown once', pinClose: 'Done', people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
+  en: { mgTitle: 'Managing people', mgCan: 'Can manage people', mgHow: 'ON = may manage people below, inside the scope.', mgScope: 'Scope', mgAll: 'All departments', mgOwn: 'Own department', mgJob: 'Title', pinBtn: 'Reset PIN / Set new PIN', pinNew: 'New PIN (6 or more). Empty = make one', pinSet: 'Set PIN', pinDone: 'New PIN is working now', pinTell: 'Tell the person yourself. Nothing is sent.', pinOnce: 'Shown once', pinClose: 'Done', people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
     Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', checklist: 'Checklist', sop: 'SOP', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
     edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
     ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', powers: 'Powers', byLevel: 'from the level', pwHelp: 'Tap: ✓ yes · ✕ no · tap again = from the level (·).', viewAs: 'View as', openOnly: 'Open only', noApps: 'No apps',  noAnswer: 'No answer from the server. Check the internet and tap Save again.', own: 'Ask for own password',
     swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
     sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
     showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
-  hi: { pinBtn: 'पिन रीसेट / नया पिन', pinNew: 'नया पिन (6 या ज़्यादा)। खाली = अपने आप बनेगा', pinSet: 'पिन सेट करें', pinDone: 'नया पिन अब चालू है', pinTell: 'व्यक्ति को खुद बताएँ। कुछ भेजा नहीं जाता।', pinOnce: 'एक बार दिखेगा', pinClose: 'हो गया', people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
+  hi: { mgTitle: 'लोगों को सँभालना', mgCan: 'लोगों को सँभाल सकते हैं', mgHow: 'चालू = अपने से नीचे और दायरे के लोगों को सँभाल सकते हैं।', mgScope: 'दायरा', mgAll: 'सभी विभाग', mgOwn: 'अपना विभाग', mgJob: 'पद', pinBtn: 'पिन रीसेट / नया पिन', pinNew: 'नया पिन (6 या ज़्यादा)। खाली = अपने आप बनेगा', pinSet: 'पिन सेट करें', pinDone: 'नया पिन अब चालू है', pinTell: 'व्यक्ति को खुद बताएँ। कुछ भेजा नहीं जाता।', pinOnce: 'एक बार दिखेगा', pinClose: 'हो गया', people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
     Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
     edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
     ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', powers: 'अधिकार', byLevel: 'लेवल से', pwHelp: 'छुएँ: ✓ हाँ · ✕ नहीं · फिर छुएँ = लेवल से (·)।', viewAs: 'उसकी नज़र से देखें', openOnly: 'सिर्फ़ खोलना', noApps: 'कोई ऐप नहीं',  noAnswer: 'सर्वर से जवाब नहीं आया। इंटरनेट देखें और फिर से सेव दबाएँ।', own: 'खुद पासवर्ड बनवाएँ',
     swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
     sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
     showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
-  bn: { pinBtn: 'পিন রিসেট / নতুন পিন', pinNew: 'নতুন পিন (৬ বা বেশি)। ফাঁকা = নিজে তৈরি হবে', pinSet: 'পিন সেট করুন', pinDone: 'নতুন পিন এখন চালু', pinTell: 'ব্যক্তিকে নিজে জানান। কিছু পাঠানো হয় না।', pinOnce: 'একবার দেখাবে', pinClose: 'হয়ে গেছে', people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
+  bn: { mgTitle: 'লোক পরিচালনা', mgCan: 'লোক পরিচালনা করতে পারেন', mgHow: 'চালু = নিজের নিচের ও আওতার লোকদের পরিচালনা করতে পারেন।', mgScope: 'আওতা', mgAll: 'সব বিভাগ', mgOwn: 'নিজের বিভাগ', mgJob: 'পদ', pinBtn: 'পিন রিসেট / নতুন পিন', pinNew: 'নতুন পিন (৬ বা বেশি)। ফাঁকা = নিজে তৈরি হবে', pinSet: 'পিন সেট করুন', pinDone: 'নতুন পিন এখন চালু', pinTell: 'ব্যক্তিকে নিজে জানান। কিছু পাঠানো হয় না।', pinOnce: 'একবার দেখাবে', pinClose: 'হয়ে গেছে', people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
     Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
     edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
     ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', powers: 'অধিকার', byLevel: 'লেভেল থেকে', pwHelp: 'ছুঁন: ✓ হ্যাঁ · ✕ না · আবার ছুঁলে = লেভেল থেকে (·)।', viewAs: 'তার চোখে দেখুন', openOnly: 'শুধু খোলা', noApps: 'কোনো অ্যাপ নেই',  noAnswer: 'সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার সেভ চাপুন।', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
@@ -126,6 +126,16 @@ function viewAs() {
   return `<section class="card" style="display:grid;gap:10px">${head}${v.active ? '' : statusChip(L('off'), 'red')}
     ${v.apps.length ? v.apps.map((a) => `<div class="ag-todo"><b>${esc(a.app)}</b> · ${esc(a.level)}<div class="chips">${(a.can || []).map((c) => `<span class="chip on">${esc(pwName(c))}</span>`).join('') || `<span class="muted">${L('openOnly')}</span>`}</div></div>`).join('') : empty(L('noApps'))}</section>`;
 }
+/** Ankit 2 Dec 08:36: Level (above) + Scope + 'Can manage people'. Each tap saves at once; the server checks ladder + scope. */
+function manageBox(d, p) {
+  const sc = p.scope || [], all = sc.includes('*'), allOk = !!d.super || (d.my_scope || []).includes('*');
+  return `<div class="card" data-mg style="display:grid;gap:8px;background:var(--cream, #fbf9f5)"><b>${L('mgTitle')}</b>${p.job ? `<small class="muted">${L('mgJob')}: <b>${esc(p.job)}</b></small>` : ''}
+    <label style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600"><input type="checkbox" data-mgcan ${p.can_manage ? 'checked' : ''} style="width:26px;height:26px"> ${L('mgCan')}</label>
+    <small class="muted">${L('mgHow')}</small><span class="label">${L('mgScope')}</span>
+    <div class="chips">${allOk || all ? `<button type="button" class="chip${all ? ' on' : ''}" data-mgsc="*" ${allOk ? '' : 'disabled'}>${L('mgAll')}</button>` : ''}
+      ${(d.depts || []).map((x) => `<button type="button" class="chip${!all && sc.includes(x) ? ' on' : ''}" data-mgsc="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    ${!all && !sc.length ? `<small class="muted">${L('mgOwn')}: ${esc(p.dept || '—')}</small>` : ''}</div>`;
+}
 function editor(d) {
   const p0 = P.edit === '+' ? { u: '', n: '', level: 'Staff', dept: '', more: [], heads: [], ticks: [], lang: 'English', email: '', note: '', apps: {}, new: true }
     : shown(d.people.find((x) => x.u === P.edit) || {});
@@ -146,6 +156,7 @@ function editor(d) {
     ${field(L('note'), `<input name="note" value="${esc(p.note || '')}" autocomplete="off">`)}
     <div style="display:grid;gap:6px"><span class="label">${L('apps')}</span>${apps.map((a) =>
       `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-lvl="${esc(a)}" data-was="${esc((p0.apps || {})[a] || 'None')}">${levelOpts((p.apps || {})[a] || 'None')}</select></div>${powersBox(a, (p.apps || {})[a])}`).join('')}</div>
+    ${P.edit && P.edit !== '+' ? manageBox(d, p0) : ''}
     ${P.edit && P.edit !== '+' ? `<button class="chip" style="width:100%;min-height:48px;justify-content:center;font-weight:600" data-pact="reset" data-u="${esc(P.edit)}">${L('pinBtn')}</button>` : ''}
     <button class="btn-main big" data-psave>${L('save')}</button></section>`;
 }
@@ -213,6 +224,15 @@ export function wirePeople(root, isSuper, redraw) {
   if (va) va.onclick = () => { keepForm(root); P.view = undefined; redraw(); rpc('ruh_ml_view_as', { p_u: va.dataset.viewas }).then((v) => { if (P.view === undefined) { P.view = v; redraw(); } }).catch(() => {}); };
   const vb = root.querySelector('[data-vback]'); if (vb) vb.onclick = () => { P.view = null; redraw(); };
   root.querySelectorAll('[data-set] .chip').forEach((b) => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });
+  const mg = root.querySelector('[data-mg]');
+  if (mg) { const person = () => (P.d.people || []).find((x) => x.u === P.edit) || {};
+    const put = async (can, scope) => { try { const r = await rpc('ruh_ml_manage_set', { p_u: P.edit, p_can: can, p_scope: scope });
+        if (!r || r.ok === false) { toast((r && r.msg) || 'Error', true); return redraw(); }
+        const x = person(); x.can_manage = can; x.scope = scope; toast(w('saved')); keepForm(root); redraw(); } catch (e) { toast(String(e.message || e), true); redraw(); } };
+    const cb = mg.querySelector('[data-mgcan]'); if (cb) cb.onchange = () => put(cb.checked, person().scope || []);
+    mg.querySelectorAll('[data-mgsc]').forEach((b) => b.onclick = () => { const x = person(), cur = x.scope || [], v = b.dataset.mgsc;
+      const next = v === '*' ? (cur.includes('*') ? [] : ['*']) : (cur.includes(v) ? cur.filter((y) => y !== v) : [...cur.filter((y) => y !== '*'), v]);
+      put(!!x.can_manage, next); }); }
   const sv = root.querySelector('[data-psave]');
   if (sv) sv.onclick = async () => {
     try {

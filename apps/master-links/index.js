@@ -303,13 +303,15 @@ function draw() {
   const d = S.d, sup = !!(d && d.me.super);
   setTitle('Master Links', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
   // Ankit 09:25: below Super Admin / Owner / General Manager only Approvals + notifications (from the bell / My requests); Home = Ruh home
-  const full = canSeeMasterLinks(); if (!full && !['appr', 'bell'].includes(S.tab)) S.tab = 'appr';
+  // Ankit 2 Dec 08:36: a senior with 'Can manage people' ON also gets People (the server shows only people below, inside the scope)
+  const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
+  const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people'] : [])].includes(S.tab)) S.tab = 'appr';
   const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
     { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 },
     { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean)
-    : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }];
+    : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
-    people: () => peopleView(S.m, sup), setup: () => (sup ? adminView() : '') };
+    people: () => peopleView(S.m, mgr), setup: () => (sup ? adminView() : '') };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], sup ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
@@ -355,7 +357,7 @@ function draw() {
     window.open(b.dataset.url, '_blank', 'noopener'); if (b.dataset.open) rpc('ruh_ml_open', { p_name: b.dataset.open }).catch(() => {}); };
   const q = root.querySelector('#mq');
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = appsView(S.d); root.querySelector('[data-list]').replaceWith(tmp.querySelector('[data-list]')); wireApps(); wireMenus(root, draw); };
-  if (S.tab === 'people') wirePeople(root, sup, draw);
+  if (S.tab === 'people') wirePeople(root, sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })(), draw);
   if (S.tab === 'setup' && sup) wireAdmin(root, draw);
   if (S.tab === 'apps') wireApps();
   const go = (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (tab === 'help') S.hsub = sub; else if (sub) S.sub = sub; draw(); };
