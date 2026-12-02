@@ -22,7 +22,7 @@ import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shar
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
     next: 'PO number will be', poDate: 'PO date', exp: 'Expected delivery', orderBy: 'Order by',
-    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)',
+    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs',
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
@@ -34,7 +34,7 @@ const W = {
     modeLot: 'Lot order (by colour)', modeOne: 'Single items', oneHelp: 'One line for each colour or item. ⧉ repeats a line. Main = the line that counts as the lot.', line: 'Line', main: 'Main', copyLine: '⧉ Copy line', addLine: '+ Add another line', lot: 'Lot', amt: 'Amount', copied: 'Copied from', copiedNote: 'change what you need. A new PO number is made when you save.', noSup: 'supplier not found – please pick one' },
   hi: { title: 'नया PO', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
     next: 'PO नंबर होगा', poDate: 'PO की तारीख', exp: 'माल आने की तारीख', orderBy: 'किसने ऑर्डर दिया',
-    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)',
+    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)',
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
@@ -46,7 +46,7 @@ const W = {
     modeLot: 'लॉट ऑर्डर (रंग अनुसार)', modeOne: 'अलग आइटम', oneHelp: 'हर रंग या आइटम की एक लाइन। ⧉ लाइन दोहराता है। मेन = जो लाइन लॉट गिनी जाए।', line: 'लाइन', main: 'मेन', copyLine: '⧉ लाइन कॉपी', addLine: '+ एक और लाइन', lot: 'लॉट', amt: 'रकम', copied: 'कॉपी किया', copiedNote: 'जो बदलना है बदलें। सेव करने पर नया PO नंबर बनेगा।', noSup: 'सप्लायर नहीं मिला – चुनें' },
   bn: { title: 'নতুন PO', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
     next: 'PO নম্বর হবে', poDate: 'PO-র তারিখ', exp: 'মাল আসার তারিখ', orderBy: 'কে অর্ডার দিল',
-    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)',
+    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)',
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
@@ -209,25 +209,31 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   .tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
   justify-content:center;font-size:11px;font-weight:700;color:var(--maroon)}.blk{border-left:4px solid var(--maroon)}.cblk{background:#fbf9f5;border:1px solid var(--sand);
   border-radius:10px;padding:10px;display:grid;gap:8px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
-  .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}</style>`;
+  .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}
+  .po-cl{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:start}.po-ir{display:grid;grid-template-columns:minmax(0,1.6fr) 72px 64px 84px minmax(70px,auto) 36px;gap:6px;align-items:center}
+  .po-ir input,.po-ir select{min-width:0;width:100%}.po-un{padding:0 4px;border-radius:999px;background:var(--gold-soft);color:var(--maroon);font-weight:600}.po-am{text-align:right;font-variant-numeric:tabular-nums}
+  .po-bt{display:flex;justify-content:space-between;gap:12px;align-items:flex-end}.po-bt span{display:grid}.po-bt small{color:var(--mute)}.po-btr{text-align:right}.po-big{font-size:20px;color:var(--maroon)}
+  .po-x{min-width:36px;padding:0}.po-nt summary{color:var(--mute);font-size:13px;cursor:pointer;min-height:28px}
+  @media(max-width:560px){.po-ir{grid-template-columns:1fr 64px 1fr minmax(64px,auto) 36px}.po-in{grid-column:1/-1}}</style>`;
 
 const photoRow = (src, at, small) => `<div style="display:flex;gap:8px;align-items:center">${src ? `<img src="${esc(src)}" alt="" data-lb="${esc(at)}" style="width:${small ? 48 : 72}px;height:${small ? 60 : 90}px;object-fit:cover;border-radius:6px;cursor:zoom-in">` : ''}
-  <button class="chip" data-cam="${at}">${L('camera')}</button><button class="chip" data-gal="${at}">${L('gallery')}</button></div>`;
+  <button class="chip" data-gal="${at}" aria-label="${L('camera')} / ${L('gallery')}" title="${L('camera')} / ${L('gallery')}">📷</button></div>`;
 function colourHtml(d, di, c, ci) {
   if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
     <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</span> ▸</span></div></div>`;
   return `<div class="cblk"><div class="hd"><span class="label">${L('colour')}</span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
-    ${box(`c:${di}:${ci}`, L('colour'))}
+    <div class="po-cl"><div>${box(`c:${di}:${ci}`, L('colour'))}</div>
+      <input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}"></div>
     ${d.design && c.colour ? photoRow(photoOf(d.design, c.colour), `${di}:${ci}`, true) : ''}
-    <label class="label">${L('lotPcs')}</label><input inputmode="numeric" placeholder="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}">
-    ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><small class="label">${L('qty')}</small><small class="label">${L('uom')}</small><small class="label" style="text-align:right">${L('rate')}</small>
-        <input inputmode="decimal" placeholder="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
-        <select data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
-        <input inputmode="decimal" placeholder="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}"></div>
-      <div style="display:flex;gap:6px"><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="flex:1">
-        ${c.items.length > 1 ? `<button class="chip" data-xi="${di}:${ci}:${ii}">${L('del')}</button>` : ''}</div></div>`).join('')}
+    ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}
+      <div class="po-ir"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
+        <input inputmode="decimal" placeholder="${L('qty')}" aria-label="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
+        <select class="po-un" aria-label="${L('uom')}" data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
+        <input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}">
+        <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>
+        ${c.items.length > 1 ? `<button class="chip po-x" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span></span>'}</div>
+      <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details></div>`).join('')}
     <div class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
       <button class="chip po-act" data-rc="${di}:${ci}">${L('repeat')}</button></div></div>`;
@@ -280,8 +286,8 @@ function itemsHtml() {
         <b>${L('poTotal')}:</b> <span class="tot" data-tot="sl">${totTxt(S.lines)}</span></div>`;
   return `${S.designs.map(designHtml).join('')}
       <button id="ad" class="big" style="width:100%">${L('addDesign')}</button>
-      <div class="card"><b>${L('lotTotal')}:</b> <b data-lsum="po">${fmtQty(lotSum(S.designs.flatMap((d) => d.colours)), 'pcs')}</b><br>
-        <b>${L('poTotal')}:</b> <span class="tot" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</span></div>`;
+      <div class="card po-bt"><span><small>${L('lotTotal')}</small><b data-lsum="po">${fmtQty(lotSum(S.designs.flatMap((d) => d.colours)), 'pcs')}</b></span>
+        <span class="po-btr"><small>${L('poTotal')}</small><b class="po-big" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</b></span></div>`;
 }
 const uoms = (cur) => [...new Set(['PCS', 'MTR', ...(cur && !['PCS', 'MTR'].includes(String(cur).toUpperCase()) ? [cur] : [])])];   // Ankit 20:34: only pcs + mtr; an old row keeps its own unit
 
@@ -326,6 +332,8 @@ function reviewHtml() {
       <button id="nv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('create')}</button></div></div>`;
 }
 function updTotals() {
+  root.querySelectorAll('[data-amt]').forEach((e) => { const [a, b, c] = e.dataset.amt.split(':').map(Number), it = ((S.designs[a] || {}).colours || [])[b] && S.designs[a].colours[b].items[c];
+    if (it) e.textContent = fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0)); });
   root.querySelectorAll('[data-tot]').forEach((e) => {
     const [t, a, b] = e.dataset.tot.split(':'), d = S.designs[Number(a)];
     if (t === 'sl') { e.textContent = totTxt(S.lines); return; }
@@ -351,7 +359,29 @@ function afterPick(k) {
   const d = S.designs[Number(a)];
   if (t === 'd' && !d.colours[0].colour) S.focus = `c:${a}:0`;
   else if (t === 'c' && !d.colours[Number(b)].items[0].item) S.focus = `i:${a}:${b}:0`;
-  else if (t === 'i') S.focusQty = `${a}:${b}:${c}`;
+  else if (t === 'i') { S.focusQty = `${a}:${b}:${c}`; fromLast(d.colours[Number(b)], d.colours[Number(b)].items[Number(c)]); }
+}
+/** part 2 (Ankit 07:42): unit + rate from the last PO of this item; pcs qty = lot pcs; mtr qty = per-piece × lot pcs. Staff can change every one. */
+export function lotQty(c, it) {
+  const n = Number(c.lotPcs); if (!(n > 0) || it.qtyHand) return false;
+  if (String(it.uom).toUpperCase() === 'PCS') { it.qty = String(n); return true; }
+  if (Number(it.perPc) > 0) { it.qty = String(Math.round(it.perPc * n * 100) / 100); return true; }
+  return false;
+}
+async function fromLast(c, it) {
+  const name = it.item; if (!name) return;
+  try { const r = await rpc('ruh_po_item_last', { p_item: name, p_sup: S.supplier || null });
+    if (!r || typeof r !== 'object' || it.item !== name || !root) return;
+    const di = S.designs.findIndex((d) => d.colours.includes(c)); if (di < 0) return;
+    const k = `${di}:${S.designs[di].colours.indexOf(c)}:${c.items.indexOf(it)}`, el = (q) => root.querySelector(q);
+    const qEl = el(`[data-n="qty"][data-k="${k}"]`), rEl = el(`[data-n="rate"][data-k="${k}"]`), uEl = el(`[data-u="${k}"]`);
+    if (!qEl || !rEl || !uEl) return;   // the row is not on screen any more: change nothing
+    if (['PCS', 'MTR'].includes(r.uom) && !it.qtyHand) { it.uom = r.uom; uEl.value = r.uom; }
+    if (r.rate != null && !rEl.value.trim()) { it.rate = String(r.rate); rEl.value = it.rate; }
+    if (Number(r.per_pc) > 0) it.perPc = Number(r.per_pc);
+    if (!qEl.value.trim() && lotQty(c, it)) qEl.value = it.qty;
+    updTotals();
+  } catch (_) { /* no last PO: staff type as before */ }
 }
 function bind() {
   const $ = (s) => root.querySelector(s), on = (s, ev, fn) => { const e = $(s); if (e) e[ev] = fn; }, all = (s, fn) => root.querySelectorAll(s).forEach(fn);
@@ -371,11 +401,12 @@ function bind() {
       const s = slot(e.dataset.ts), m = matches(e.dataset.ts, e.value)[0], v = m && (m.d || m);
       if (v && key(v) === key(e.value) && s.get() !== v) { s.set(v); draw(); } else if (key(e.value) !== key(s.get())) e.value = shown(e.dataset.ts, s.get()); }, 150);
   });
-  all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); S.designs[a].colours[b].items[c][e.dataset.n] = e.value; updTotals(); });
+  all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); const it = S.designs[a].colours[b].items[c]; it[e.dataset.n] = e.value; if (e.dataset.n === 'qty') it.qtyHand = !!e.value; updTotals(); });
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
   all('[data-lot]', (e) => e.oninput = () => { e.value = e.value.replace(/\D/g, ''); const [a, b] = ix(e.dataset.lot), c = S.designs[a].colours[b]; c.lotPcs = e.value;
-    if (scaleColour(c)) c.items.forEach((x, ii) => { const q = root.querySelector(`[data-n="qty"][data-k="${a}:${b}:${ii}"]`); if (q) q.value = x.qty; });
+    let ch = scaleColour(c); if (!ch) c.items.forEach((x) => { if (lotQty(c, x)) ch = true; });
+    if (ch) c.items.forEach((x, ii) => { const q = root.querySelector(`[data-n="qty"][data-k="${a}:${b}:${ii}"]`); if (q) q.value = x.qty; });
     updTotals(); });
   all('[data-ae]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ae), its = S.designs[a].colours[c].items;
     its.push({ ...item(its[its.length - 1].uom), extra: true }); S.focus = `i:${a}:${c}:${its.length - 1}`; draw(); });
