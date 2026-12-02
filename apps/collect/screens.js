@@ -71,8 +71,8 @@ export function openCollections(root, goHome, me) {
   };
   const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const DEC = Object.fromEntries(['fn', 'settle', 'legal', 'wo'].map((k) => [W.en[k], k]));
-  const histTable = (h) => `<div class="tbl"><table class="ag-led sl-tbl"><tbody>${h.map((e) => `<tr><td class="m">${esc(fmtDate(e.date))}</td><td>${esc(L(e.kind) || e.kind)} <small>${esc(e.no || '')}</small></td>
-      <td class="n m">${e.pcs ? fmtNum(e.pcs) + ' pcs' : ''}</td><td class="n">${e.dr ? fmtMoney(e.dr) : ''}</td><td class="n ok">${e.cr ? fmtMoney(e.cr) : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  const histTable = (h) => `<div class="ag-led">${h.map((e) => `<div class="cr"><span class="cr-d">${esc(fmtDate(e.date))}</span><span class="cr-m"><span class="cr-t ${esc(e.kind || '')}">${esc(L(e.kind) || e.kind)}</span>${esc(e.no || '')}${e.pcs ? ` <small>${fmtNum(e.pcs)} pcs</small>` : ''}</span>
+      <span class="cr-a${e.cr ? ' g' : ''}">${e.cr ? '− ' + fmtMoney(e.cr) : fmtMoney(e.dr || 0)}</span></div>`).join('')}</div>`;
   const partyHtml = () => {
     const r = ((S.list && S.list.rows) || []).find((x) => x.party_key === S.open) || {};
     const p = S.party;
@@ -86,8 +86,9 @@ export function openCollections(root, goHome, me) {
         <div class="sl-acts"><button class="btn-main" data-stmt>${esc(L('stmt'))}</button><button class="sl-soft" data-pdf>${esc(L('pdf'))}</button>
         ${rem ? `<a class="sl-soft" target="_blank" rel="noopener" href="https://wa.me/${esc(String(rem.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}?text=${encodeURIComponent(rem.text)}">${esc(L('remind'))} · ${fmtNum(rem.step)}+</a>` : ''}</div></section>
       ${S.stmt && S.stmt.party_key === S.open ? `<div class="st-paper" style="margin:10px 0">${statementHtml(S.stmt, 'out', r.party || '')}</div>` : ''}
-      ${!p ? skel(2) : `<section class="sl-card"><h3><span>${esc(L('bills'))}</span><small>${fmtNum(p.bills.length)}</small></h3><div class="tbl"><table class="ag-led sl-tbl"><tbody>${p.bills.map((b) =>
-        `<tr><td class="m">${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}${b.test ? ' ' + statusChip(L('test'), 'amber') : ''}</td><td class="n">${fmtMoney(b.amount)}</td><td class="m">${b.due ? `${esc(L('due'))} ${esc(fmtDate(b.due))}` : ''}${b.due && b.due < today() ? ' ' + statusChip(L('lateB'), 'red') : ''}</td><td class="n ${b.days > 90 ? 'bad' : 'm'}">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}</tbody></table></div></section>
+      ${!p ? skel(2) : `${S.stmt && S.stmt.party_key === S.open ? '' : `<section class="sl-card"><h3><span>${esc(L('bills'))}</span><small>${fmtNum(p.bills.length)}</small></h3><div class="ag-led">${p.bills.map((b) =>
+        `<div class="cr"><span class="cr-d">${esc(fmtDate(b.date))}</span><span class="cr-m">${esc(b.bill)}${b.test ? ' ' + statusChip(L('test'), 'amber') : ''}${b.due ? ` <small>${esc(L('due'))} ${esc(fmtDate(b.due))}</small>` : ''}${b.due && b.due < today() ? ' ' + statusChip(L('lateB'), 'red') : ''}</span>
+          <span class="cr-a${b.days > 90 ? ' old' : ''}">${fmtMoney(b.amount)}<small>${fmtNum(b.days)} ${esc(L('days'))}</small></span></div>`).join('')}</div></section>`}
       ${(p.decisions || []).length ? `<section class="sl-card"><h3><span>${esc(L('decs'))}</span></h3>${p.decisions.map((x) => `<div class="sl-li"><span>${esc(L(DEC[x.choice] || '') || x.choice)} <small>${esc(x.by_username || '')}</small>${x.test ? ' ' + statusChip(L('test'), 'amber') : ''}</span><span class="n">${esc(fmtDate(istDay(x.at)))}</span></div>`).join('')}</section>` : ''}
       ${Array.isArray(S.hist) && S.hist.length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('hist'))}</b></span><small>${fmtNum(S.hist.length)}</small></summary>${histTable(S.hist)}</details>` : ''}
       <section class="sl-card"><h3><span>${esc(L('follow'))}</span></h3>

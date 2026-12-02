@@ -25,17 +25,17 @@ const W = {
     note: 'ডেবিট = বিল। ক্রেডিট = পেমেন্ট, ফেরত ও ক্রেডিট নোট।', wait: 'ফাইল তৈরি হচ্ছে…', fail: 'ফাইল তৈরি হল না। আবার চেষ্টা করুন।', period: 'সময়', loading: 'খুলছে…' } };
 const L = pick(W);
 const M = (v) => fmtMoney(v);
-const CSS = `.st-wrap{position:fixed;inset:0;z-index:60;background:#f6f1ea;overflow:auto;padding:12px}.st-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 auto 10px;max-width:760px}
+const CSS = `.st-wrap{position:fixed;inset:0;z-index:60;background:#f6f1ea;overflow-y:auto;overflow-x:hidden;padding:12px}.st-paper,.st-bar{box-sizing:border-box;min-width:0}.st-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 auto 10px;max-width:760px}
 .st-bar button{min-height:44px;flex:1}.st-paper{background:#fff;max-width:760px;margin:0 auto;padding:18px;border-radius:12px;color:#2B2421;font-variant-numeric:tabular-nums}
 .st-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #6b1d2f;padding-bottom:10px}.st-head img{height:44px}.st-head b{font-size:16px}
 .st-t{color:#6b1d2f;font-size:24px;margin:12px 0 2px}.st-p{font-size:20px;margin:0}
-.st-hero{display:flex;gap:12px;flex-wrap:wrap;background:#6b1d2f;color:#fff;border-radius:12px;padding:14px;margin:12px 0}.st-hero>div{flex:1;min-width:130px}.st-hero big{display:block;font-size:28px;font-weight:700}
+.st-hero{display:flex;gap:12px;flex-wrap:wrap;background:#6b1d2f;color:#fff;border-radius:12px;padding:14px;margin:12px 0}.st-hero>div{flex:1;min-width:0}.st-hero big{display:block;font-size:26px;font-weight:700;white-space:nowrap}.st-hero .st-f{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.st-hero .st-f span{white-space:nowrap}
 .st-hero small{opacity:.85}.st-b4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.st-b4>div{border:1px solid #e7ddd0;border-radius:10px;padding:8px;text-align:center}
 .st-b4 small{display:block;color:#8c837b}.st-age{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eee}.st-age i{display:block}
 .st-paper table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.st-paper th,.st-paper td{padding:6px 4px;border-bottom:1px solid #eee4d8;text-align:left}
 .st-paper .r{text-align:right}.st-paper .g{color:#1f7a4d}.st-mon td{background:#f6f1ea;font-weight:600}.st-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;color:#fff;background:#6b1d2f}
 .st-pill.Payment,.st-pill.TDS{background:#1f7a4d}.st-pill.Return{background:#b7791f}.st-pill.Credit{background:#6d4aa8}.st-note{color:#8c837b;font-size:12px;margin-top:10px}
-@media(max-width:480px){.st-b4{grid-template-columns:repeat(2,1fr)}.st-paper{padding:12px}}`;
+@media(max-width:480px){.st-b4{grid-template-columns:repeat(2,1fr)}.st-paper{padding:12px}.st-hero{display:grid;gap:8px;padding:12px}.st-wrap{padding:8px}.st-bar button{padding-left:8px;padding-right:8px}}`;
 
 /** the paper for one choice: 'full' | 'led' | 'out' (also used by tests) */
 export function statementHtml(s, mode = 'full', name = '') {
@@ -46,20 +46,22 @@ export function statementHtml(s, mode = 'full', name = '') {
     <small>${esc(L('asOn'))} ${esc(fmtDate(s.as_on))}${mode !== 'out' ? ` · ${esc(L('period'))} ${esc(fmtDate(s.from))} – ${esc(fmtDate(s.to))}` : ''}</small>`;
   const seg = [['d0_30', '0–30', '#1f7a4d'], ['d31_60', '31–60', '#b7791f'], ['d61_90', '61–90', '#c2410c'], ['d90', '90+', '#6b1d2f']];
   const out = `<div class="st-hero"><div><small>${esc(L(vend ? 'weOwe' : 'toPay'))}</small><big>${M(s.closing || 0)}</big></div>
-      <div><small>${esc(L('bills'))}</small><b> ${fmtNum(ob.length)}</b><br><small>${esc(L('oldest'))}</small><b> ${fmtNum(old)} ${esc(L('days'))}</b><br><small>${esc(L('over60'))}</small><b> ${M(o60)}</b></div></div>
+      <div class="st-f"><span>${esc(L('bills'))} <b>${fmtNum(ob.length)}</b></span><span>${esc(L('oldest'))} <b>${fmtNum(old)} ${esc(L('days'))}</b></span><span>${esc(L('over60'))} <b>${M(o60)}</b></span></div></div>
     <b>${esc(L('how'))}</b><div class="st-age">${seg.map(([k, , c]) => `<i style="width:${(100 * Number(b[k] || 0) / tot).toFixed(1)}%;background:${c}"></i>`).join('')}</div>
     <div class="st-b4">${seg.map(([k, n]) => `<div><small>${n} ${esc(L('days'))}</small><b>${M(b[k] || 0)}</b></div>`).join('')}</div>
     ${Number(s.unused_credits) ? `<p>${esc(L('unused'))}: <b class="g">${M(s.unused_credits)}</b></p>` : ''}
-    ${ob.length ? `<table><thead><tr><th>${esc(L('date'))}</th><th>${esc(L('no'))}</th><th class="r">${esc(L('age'))}</th><th class="r">${esc(L('amount'))}</th></tr></thead><tbody>${
-      ob.map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.no || '')}</td><td class="r">${fmtNum(x.days)}</td><td class="r">${M(x.amount)}</td></tr>`).join('')}</tbody></table>` : `<p>${esc(L('none'))}</p>`}`;
+    ${ob.length ? `<div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>${
+      ob.map((x) => `<div class="cr"><span class="cr-d">${esc(fmtDate(x.date))}</span><span class="cr-m">${esc(x.no || '')}</span><span class="cr-a${Number(x.days) > 90 ? ' old' : ''}">${M(x.amount)}<small>${fmtNum(x.days)} ${esc(L('days'))}</small></span></div>`).join('')}` : `<p>${esc(L('none'))}</p>`}`;
   let bal = Number(s.opening || 0), mon = ''; const sign = vend ? -1 : 1;
   const rows = (s.ledger || []).map((e) => { const m = String(e.date || '').slice(0, 7); bal += sign * (Number(e.dr || 0) - Number(e.cr || 0));
-    const band = m !== mon ? `<tr class="st-mon"><td colspan="6">${esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</td></tr>` : ''; mon = m;
-    return `${band}<tr><td>${esc(fmtDate(e.date))}</td><td><span class="st-pill ${esc(e.type)}">${esc(L(e.type) || e.type)}</span></td><td>${esc(e.no || '')}</td>
-      <td class="r">${Number(e.dr) ? M(e.dr) : ''}</td><td class="r g">${Number(e.cr) ? M(e.cr) : ''}</td><td class="r">${M(bal)}</td></tr>`; }).join('');
-  const led = `<table><thead><tr><th>${esc(L('date'))}</th><th>${esc(L('type'))}</th><th>${esc(L('no'))}</th><th class="r">${esc(L('dr'))}</th><th class="r">${esc(L('cr'))}</th><th class="r">${esc(L('bal'))}</th></tr></thead>
-    <tbody><tr><td colspan="5"><b>${esc(L('opening'))}</b></td><td class="r"><b>${M(s.opening || 0)}</b></td></tr>${rows}
-    <tr><td colspan="3"><b>${esc(L('total'))}</b></td><td class="r"><b>${M(s.dr || 0)}</b></td><td class="r g"><b>${M(s.cr || 0)}</b></td><td class="r"><b>${M(s.closing || 0)}</b></td></tr></tbody></table>
+    const band = m !== mon ? `<div class="cr-mon">${esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</div>` : ''; mon = m; const cr = Number(e.cr) > 0;
+    return `${band}<div class="cr"><span class="cr-d">${esc(fmtDate(e.date))}</span><span class="cr-m"><span class="cr-t ${esc(e.type)}">${esc(L(e.type) || e.type)}</span>${esc(e.no || '')}</span>
+      <span class="cr-a${cr ? ' g' : ''}">${cr ? '− ' + M(e.cr) : M(e.dr || 0)}<small>${esc(L('bal'))} ${M(bal)}</small></span></div>`; }).join('');
+  const led = `<div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('type'))} · ${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>
+    <div class="cr"><span></span><span class="cr-m"><b>${esc(L('opening'))}</b></span><span class="cr-a">${M(s.opening || 0)}</span></div>${rows}
+    <div class="cr cr-tot"><span></span><span class="cr-m">${esc(L('dr'))}</span><span class="cr-a">${M(s.dr || 0)}</span></div>
+    <div class="cr"><span></span><span class="cr-m">${esc(L('cr'))}</span><span class="cr-a g">− ${M(s.cr || 0)}</span></div>
+    <div class="cr cr-tot" data-st-closing><span></span><span class="cr-m">${esc(L('closing'))}</span><span class="cr-a">${M(s.closing || 0)}</span></div>
     <p class="st-note">${esc(L('note'))}</p>`;
   return head + (mode !== 'led' ? out : '') + (mode !== 'out' ? led : '');
 }

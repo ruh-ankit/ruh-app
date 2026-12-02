@@ -16,6 +16,7 @@ import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/forma
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { openStatement } from '../../shared/statement.js';
 import { openCard } from './card.js';
+import { openScan } from '../../shared/scan.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName } from '../../shared/design_card.js';
@@ -23,7 +24,7 @@ import { readSheet, sheetRows } from './sheet.js';
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)
 
 const W = {
-  en: { card: 'Customer card', title: 'Customer App', book: 'Book', orders: 'Orders', custs: 'Customers', bal: 'Balances', cart: 'Cart', pick: 'Pick customer', search: 'Search',
+  en: { scan: 'Scan tag', scanNo: 'not found in stock', scanNoShop: 'not in the shop list', scanErr: 'Could not check. Try again.', card: 'Customer card', title: 'Customer App', book: 'Book', orders: 'Orders', custs: 'Customers', bal: 'Balances', cart: 'Cart', pick: 'Pick customer', search: 'Search',
     add: 'Add', place: 'Place order', pre: 'Pre-order', inProd: 'In production', ready: 'Ready by', preSoon: 'Pre-order opens soon', pcs: 'pcs', total: 'Total', empty: 'Cart is empty',
     Placed: 'Placed', Approved: 'Approved', Packed: 'Packed', Dispatched: 'Dispatched', Rejected: 'Rejected', approve: 'Approve', reject: 'Reject',
     pack: 'Packed', dispatch: 'Dispatched', back: 'Back', stepBack: 'Step back', hold: 'On hold', holdOff: 'Holds not live yet', bills: 'Open bills', allBills: 'Bills', rets: 'Returns',
@@ -33,7 +34,7 @@ const W = {
     sendPin: 'Send PIN', pinIs: 'New PIN', logins: 'Logins', live: 'Live now', signups: 'Sign-ups', newShop: 'New TEST shop', shopName: 'Shop name', mobile: 'Mobile', city: 'City', saveB: 'Save',
     mins: 'min', waiting: 'Waiting', signOut: 'Sign out', recent: 'Recent', askPrice: 'Price on request', pickParcel: 'Which parcel?', noParcel: 'No parcel yet', onOrder: 'on order', notInApp: 'Not in app',
     h1: 'Tap a size to add 1 pc. Change pcs in the cart. Stock and price are checked when you place the order.' },
-  hi: { card: 'ग्राहक कार्ड', title: 'कस्टमर ऐप', book: 'बुक', orders: 'ऑर्डर', custs: 'ग्राहक', bal: 'बाकी', cart: 'कार्ट', pick: 'ग्राहक चुनें', search: 'खोजें',
+  hi: { scan: 'टैग स्कैन करें', scanNo: 'स्टॉक में नहीं मिला', scanNoShop: 'दुकान की लिस्ट में नहीं', scanErr: 'जाँच नहीं हुई। फिर कोशिश करें।', card: 'ग्राहक कार्ड', title: 'कस्टमर ऐप', book: 'बुक', orders: 'ऑर्डर', custs: 'ग्राहक', bal: 'बाकी', cart: 'कार्ट', pick: 'ग्राहक चुनें', search: 'खोजें',
     add: 'जोड़ें', place: 'ऑर्डर करें', pre: 'प्री-ऑर्डर', inProd: 'बन रहा है', ready: 'तैयार', preSoon: 'प्री-ऑर्डर जल्द', pcs: 'पीस', total: 'कुल', empty: 'कार्ट खाली है',
     Placed: 'दिया', Approved: 'मंज़ूर', Packed: 'पैक', Dispatched: 'भेजा', Rejected: 'मना', approve: 'मंज़ूर', reject: 'मना',
     pack: 'पैक हुआ', dispatch: 'भेज दिया', back: 'वापस', stepBack: 'एक कदम पीछे', hold: 'रुका है', holdOff: 'रोक अभी चालू नहीं', bills: 'खुले बिल', allBills: 'बिल', rets: 'रिटर्न',
@@ -43,7 +44,7 @@ const W = {
     sendPin: 'PIN भेजें', pinIs: 'नया PIN', logins: 'लॉगिन', live: 'अभी चालू', signups: 'नए खाते', newShop: 'नई TEST दुकान', shopName: 'दुकान का नाम', mobile: 'मोबाइल', city: 'शहर', saveB: 'सेव',
     mins: 'मिनट', waiting: 'बाकी', signOut: 'बाहर निकलें', recent: 'हाल के', askPrice: 'दाम पूछें', pickParcel: 'कौन सा पार्सल?', noParcel: 'पार्सल अभी नहीं', onOrder: 'ऑर्डर पर', notInApp: 'ऐप में नहीं',
     h1: 'साइज़ छुएँ = 1 पीस। पीस कार्ट में बदलें। ऑर्डर पर स्टॉक और दाम जाँचे जाते हैं।' },
-  bn: { card: 'কাস্টমার কার্ড', title: 'কাস্টমার অ্যাপ', book: 'বুক', orders: 'অর্ডার', custs: 'গ্রাহক', bal: 'বাকি', cart: 'কার্ট', pick: 'গ্রাহক বাছুন', search: 'খুঁজুন',
+  bn: { scan: 'ট্যাগ স্ক্যান করুন', scanNo: 'স্টকে পাওয়া যায়নি', scanNoShop: 'দোকানের তালিকায় নেই', scanErr: 'দেখা গেল না। আবার চেষ্টা করুন।', card: 'কাস্টমার কার্ড', title: 'কাস্টমার অ্যাপ', book: 'বুক', orders: 'অর্ডার', custs: 'গ্রাহক', bal: 'বাকি', cart: 'কার্ট', pick: 'গ্রাহক বাছুন', search: 'খুঁজুন',
     add: 'যোগ', place: 'অর্ডার দিন', pre: 'প্রি-অর্ডার', inProd: 'তৈরি হচ্ছে', ready: 'তৈরি', preSoon: 'প্রি-অর্ডার শীঘ্রই', pcs: 'পিস', total: 'মোট', empty: 'কার্ট খালি',
     Placed: 'দেওয়া', Approved: 'মঞ্জুর', Packed: 'প্যাক', Dispatched: 'পাঠানো', Rejected: 'না', approve: 'মঞ্জুর', reject: 'না',
     pack: 'প্যাক হয়েছে', dispatch: 'পাঠানো হয়েছে', back: 'ফিরে যান', stepBack: 'এক ধাপ পিছনে', hold: 'আটকে', holdOff: 'আটকানো এখনও চালু নয়', bills: 'খোলা বিল', allBills: 'বিল', rets: 'রিটার্ন',
@@ -221,7 +222,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       <div data-slist class="pl-grid">${list.map(designCard).join('') || none()}</div>${howTo(esc(L('h1')))}`;
   };
   const cartHtml = () => { const tot = cartTotal(), min = Number(S.set.min) || 0;
-    return `<button data-tocart="0">← ${esc(L('back'))}</button><section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
+    return `<button data-tocart="0">← ${esc(L('back'))}</button>${self ? '' : ` <button class="btn-main" data-scan>${esc(L('scan'))}</button>`}<section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
     ${S.cart.map((l, i) => { const x = (S.shop || []).find((y) => y.d === l.d) || {};
       return `<div class="cu-l">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" loading="lazy" data-nopic="">` : '<span class="thumb"></span>'}
       <div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), l.s ? `${L('size')} ${szL(l.s)}` : L('pre')))}${l.s && l.qty > freeOf(l.d, l.c, l.s) ? ` <span class="bad">${esc(T('onlyLeft', freeOf(l.d, l.c, l.s)))}</span>` : ''}${lineRate(l) && showPrice() ? ' · ' + M(lineRate(l) * l.qty) : ''}</div></div>
@@ -478,6 +479,14 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(r)) { await loadClients(); S.tab = 'custs'; S.see = r.id; S.sub = 'orders'; loadCust(); } });
     on('[data-sw]', async (b) => { const off = b.dataset.sw === 'off'; if (!(await sure())) return;
       if (await after(await save('ruh_cust_switch', { p: { id: S.see, off } }, b))) { await loadClients(); draw(); } });
+    on('[data-scan]', () => openScan({ onCode: async (code) => {
+      let r = null; try { r = await rpc('ruh_cust_scan', { p_code: code }); } catch { return { text: L('scanErr'), bad: true }; }
+      if (!r || !r.ok) return { text: `${code} — ${L('scanNo')}`, bad: true };
+      const { d, c, s: sz } = r; if (!(S.shop || []).some((y) => y.d === d)) return { text: `${d} — ${L('scanNoShop')}`, bad: true };
+      const cur = S.cart.find((l) => l.d === d && l.c === c && l.s === sz), want = (cur ? cur.qty : 0) + 1;
+      if (sz && want > freeOf(d, c, sz)) return { text: `${d} ${colName(c)} ${szL(sz)} — ${T('onlyLeft', freeOf(d, c, sz))}`, bad: true };
+      if (cur) cur.qty = want; else S.cart.push({ d, c, s: sz, qty: 1 });
+      cartSave(); draw(); return { text: `✓ ${d} ${colName(c)} ${szL(sz)} · ${want} ${L('pcs')}` }; } }));
     on('[data-card]', () => { const c = byId(S.see) || {}; if (c.key) openCard({ key: c.key, name: c.n || '' }); });
     on('[data-stmt]', () => { const c = byId(S.see) || {}; openStatement({ side: 'customer', name: c.n || '', load: (f, t) => rpc('ruh_cust_statement', { p_key: c.key || null, p_from: f, p_to: t }) }); });
     on('[data-pdf]', () => { const c = byId(S.see), a = S.acct || {};
