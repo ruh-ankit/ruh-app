@@ -123,15 +123,17 @@ function duesHtml(h) {
 function partyHtml(p) {
   const cust = p.side === 'Customer';
   const all = p.rows, show = all.slice(0, S.n || 30);
+  const row = (d, m, v) => `<div class="cr"><span class="cr-d">${esc(fmtDate(d))}</span><span class="cr-m">${m}</span><span class="cr-a">${v}</span></div>`;
   const rows = show.map((r) => cust
-    ? `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.kind === 'Return' ? `${L('ret')} ${r.no || ''}` : r.no)}</td><td class="n">${fmtNum(r.pcs)}</td><td class="n">${fmtMoney(r.amt)}</td></tr>`
-    : `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.no)}</td><td>${esc(r.design || '')}</td><td>${esc(r.kind === 'Pending' ? L('pendingK') : r.kind === 'Cancel' || /close/i.test(r.kind) ? L('cancel') : L('rec'))}</td><td class="n">${fmtNum(r.pcs)}</td></tr>`).join('');
+    ? row(r.date, `${r.kind === 'Return' ? `<span class="cr-t Return">${esc(L('ret'))}</span>` : ''}${esc(r.no || '')} <small>${fmtNum(r.pcs)} ${esc(L('pcs'))}</small>`, fmtMoney(r.amt))
+    : row(r.date, `<span class="cr-t${r.kind === 'Pending' ? ' Return' : ''}">${esc(r.kind === 'Pending' ? L('pendingK') : r.kind === 'Cancel' || /close/i.test(r.kind) ? L('cancel') : L('rec'))}</span>${esc(dots(r.no, r.design))}`,
+      `${fmtNum(r.pcs)} <small>${esc(L('pcs'))}</small>`)).join('');
   const ok = (S.h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok;
   return `<button data-back>← ${esc(L('back'))}</button>
     <section class="card"><h3>${esc(fmtName(p.party))}</h3><div class="muted">${esc(L('trend'))}</div>${trendSvg(p.trend)}
       ${ok ? `<button class="btn-main big" data-ledger>${esc(L('ledger'))}</button>` : `<div class="muted">${esc(L('noLedger'))}</div>`}</section>
     <section class="card"><h3>${esc(L(cust ? 'bills' : 'deliveries'))}</h3>
-      <div class="tbl"><table><tbody>${rows || `<tr><td>${esc(L('none'))}</td></tr>`}</tbody></table></div>
+      <div class="ag-rows">${rows || `<div class="muted">${esc(L('none'))}</div>`}</div>
       ${all.length > show.length ? `<button data-more>${esc(L('more'))} · ${fmtNum(all.length - show.length)}</button>` : ''}</section>`;
 }
 
@@ -227,8 +229,9 @@ export async function openAgents(el, goHome, me) {
       + (um && um.length ? `<details class="card"><summary><b>${esc(L('unmatched'))} · ${fmtNum(um.length)}</b></summary><div class="tbl"><table><tbody>${um.map((u) =>
           `<tr><td>${fmtNum(u.row)}</td><td>${esc(u.agent)}</td><td>${esc(u.party)}</td><td>${esc(u.city || '')}</td><td>${esc(u.portal || '')}</td></tr>`).join('')}</tbody></table></div></details>` : '')
       + (gr && gr.length ? `<section class="card"><h3>${esc(L('groups'))}</h3>${gr.map((g) => `<div class="lc-2">${esc(g.name)} · <span class="muted">${esc(L(g.side === 'Customer' ? 'cust' : 'vend'))} · ${fmtNum(g.parties)} ${esc(L('parties'))}</span></div>`).join('')}</section>` : '')
-      + `<section class="card"><h3>${esc(L('log'))}</h3>${d.log.length ? `<div class="tbl"><table><tbody>${d.log.slice(0, 50).map((v) =>
-          `<tr><td>${esc(fmtDate(String(v.at).slice(0, 10)))} ${esc(fmtTime(v.at))}</td><td>${esc(v.agent)}</td><td>${esc(fmtName(v.party))}</td><td>${esc(v.what === 'pdf' ? 'PDF' : L('ledger'))}${v.super ? ' · ' + esc(L('viewAs')) : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted">${esc(L('none'))}</div>`}</section>`;
+      + `<section class="card"><h3>${esc(L('log'))}</h3>${d.log.length ? `<div class="ag-rows">${d.log.slice(0, 50).map((v) =>
+          `<div class="cr"><span class="cr-d">${esc(fmtDate(String(v.at).slice(0, 10)))}</span><span class="cr-m">${esc(fmtName(v.party))} <small>${esc(dots(v.agent, v.super ? L('viewAs') : ''))}</small></span>
+            <span class="cr-a">${esc(v.what === 'pdf' ? 'PDF' : L('ledger'))}<small>${esc(fmtTime(v.at))}</small></span></div>`).join('')}</div>` : `<div class="muted">${esc(L('none'))}</div>`}</section>`;
     root.innerHTML = topBar({ title: L('agents'), me: me && me.name, homeId: 'agh' }) +
       `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${a ? '' : `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('agents'))}</h2>`}${body}</main>`;
     if ((a ? a.id : '') !== scr2) { scr2 = a ? a.id : ''; window.scrollTo(0, 0); }
