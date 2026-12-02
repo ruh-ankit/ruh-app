@@ -70,7 +70,7 @@ export function poDocHtml(d, po) {
         <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
           <span class="pd-sub">${qtyTxt(sub)}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
         ${c.rows.map((l) => { const q = Number(l.qty) || 0;
-          return `<tr><td class="c">${++n}</td><td>${esc(fmtName(l.item))}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? money(l.rate) : ''}</td><td class="r">${rates ? money(q * (Number(l.rate) || 0)) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
+          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? money(l.rate) : ''}</td><td class="r">${rates ? money(q * (Number(l.rate) || 0)) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
   return `<div class="po-doc"><div class="pd-frame"><img class="pd-wm" src="./ruh-logo.png" alt="">
     <table class="pd-head"><tr><td style="width:54px"><img src="./ruh-logo.png" alt="Ruh" style="width:44px;height:44px;object-fit:contain"></td>
       <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</div></td>
@@ -103,4 +103,16 @@ export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;
 .pd-w{font-style:italic;font-size:13px}.pd-amt{font-size:22px!important;color:#5e1828}
 .pd-terms{margin-top:10px;font-size:9.5px;color:#6f655d;line-height:1.6}
 .pd-sign{margin-top:34px}.pd-sign td{width:33%;text-align:center;font-size:9.5px;padding:0 8px}.pd-sign .ln{border-top:1px solid #8c7a5e;margin-bottom:4px}
-.pd-foot{text-align:center;margin-top:14px;letter-spacing:.5em;font-size:10px;color:#a8875a}`;
+.pd-foot{text-align:center;margin-top:14px;letter-spacing:.5em;font-size:10px;color:#a8875a}
+.po-doc{container-type:inline-size;container-name:po}.pd-frame{min-width:min-content;box-sizing:border-box}.pd-items td,.pd-items th{white-space:nowrap}.pd-items .pd-it,.pd-items .pd-ch{white-space:normal;overflow-wrap:anywhere}
+.pd-items .r,.pd-tot .r,.pd-sub{white-space:nowrap;font-variant-numeric:tabular-nums}.pd-items td:last-child,.pd-items th:last-child{padding-right:4px}
+@container po (max-width:560px){.pd-frame{padding:10px 10px 12px;border-width:3px}.pd-wm{width:110px;right:10px}
+.pd-head,.pd-head tbody,.pd-head tr{display:block}.pd-head td{display:inline-block;vertical-align:top}.pd-head td:nth-child(2){width:calc(100% - 60px)}
+.pd-head td:last-child{display:block;text-align:left!important;margin-top:8px}.pd-h1{font-size:14px;letter-spacing:.12em}.pd-no{font-size:20px}
+.pd-meta tr{display:grid;grid-template-columns:1fr 1fr}.pd-meta td{width:auto;padding:5px 6px 5px 0}.pd-meta b{font-size:11px}
+.pd-items{font-size:10px}.pd-items th{font-size:7.5px;letter-spacing:.06em;padding:4px 3px}.pd-items td{padding:3px 3px}
+.pd-items .c{display:none}.pd-pic{width:40px;padding:5px 5px 5px 0!important}.pd-pic img{width:34px;height:43px;padding:1px}.pd-items th:first-child{width:40px!important}
+.pd-ch{padding-top:6px!important}.pd-cn{font-size:9.5px;letter-spacing:.08em}.pd-sub{float:none;display:block;text-align:right;font-size:9.5px;margin-top:2px}
+.pd-dn{font-size:17px}.pd-tot,.pd-tot tbody,.pd-tot tr{display:block}.pd-tot td{display:block;padding:5px 0}.pd-tot td.r{text-align:right}.pd-w{font-size:12px}.pd-amt{font-size:20px!important}
+.pd-sign{margin-top:26px}.pd-sign td{font-size:8px;padding:0 3px}.pd-terms{font-size:9px}}
+@media print{.po-doc{container-type:normal}}`;
