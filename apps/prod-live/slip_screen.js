@@ -118,16 +118,17 @@ function newBlock(i, x, rows, names) {
   if (S.type !== 'I' || !x.design || !S.stage) return '';
   const used = new Set(rows.map((r) => ENG.nameKey(r.colour))), byParts = stageCountsParts(data, S.stage);
   const nw = x.nw || [];
-  const cols = (names['Colour'] || []).filter((c) => !used.has(ENG.nameKey(c)));
+  // Ankit 3 Dec 08:10: a colour can be picked any number of times for the same design + lot (e.g. given in 2 parts) — no 'already used' exclusion
+  const cols = names['Colour'] || [];
   // P6 (Google Give): whose fabric this lot uses — this design (default) or another design's PO — and what each PO still has
   const src = x.fabricFrom || x.design, fab = nw.length ? fabOf(src, draw) : null, fl = FLAGS[lang()] || FLAGS.en, why = WHY[lang()] || WHY.en;
   return `${nw.length && fab && !(fab.lines || []).length ? `<small class="muted">${esc(G('noPo').replace('{d}', src))}</small>` : ''}
     ${nw.map((n, j) => {
-    const taken = new Set(nw.filter((m, q) => q !== j).map((m) => ENG.nameKey(m.colour)));
-    const list = cols.filter((c) => !taken.has(ENG.nameKey(c)));
+    const list = cols;
     const have = new Set((n.rows || []).map((r) => ENG.nameKey(r.part)));
     const ck = ENG.nameKey(n.colour || ''), exp = n.colour ? poLot(fab, n.colour) : 0, act = Number(n.lot) || 0, cl = x.colLots[ck] || {};
-    if (n.colour) x.colLots[ck] = { ...cl, colour: n.colour, po: exp ? String(exp) : cl.po || '', exp: act ? String(act) : cl.exp || '' };
+    // a repeat line of a colour (already on the lot, or picked again above) never changes that colour's expected lot
+    if (n.colour && !used.has(ck) && nw.findIndex((m) => ENG.nameKey(m.colour || '') === ck) === j) x.colLots[ck] = { ...cl, colour: n.colour, po: exp ? String(exp) : cl.po || '', exp: act ? String(act) : cl.exp || '' };
     const poRows = n.colour ? ((fab && fab.lines) || []).filter((l) => ENG.nameKey(l.colour) === ck && !have.has(ENG.nameKey(l.fabric))) : [];
     const comRows = n.colour ? ((fab && fab.common) || []).filter((l) => !have.has(ENG.nameKey(l.fabric))) : [];
     return `<div style="display:grid;gap:6px;background:#F7F1E6;border-radius:8px;padding:8px">
@@ -623,7 +624,13 @@ export function newRows(x) {
   const out = [];
   (x.nw || []).forEach((n) => { if (!n.colour) return; (n.rows || []).forEach((r) => { if (r.qty !== '' && r.qty != null) { const tg = newTg(n, r);
     out.push({ colour: n.colour, part: r.part || '', uom: r.uom || 'PCS', qty: r.qty, ...(r.fabric ? { fabric: r.fabric } : {}), ...(tg ? { toGive: String(tg) } : {}), ...(r.flag ? { flag: r.flag } : {}) }); } }); });
-  return out;
+  // repeat lines of one colour: the same colour + part + unit typed twice goes as ONE line with the quantities added (the save refuses the same colour and part twice)
+  const by = {}, merged = [];
+  out.forEach((r) => { const k = `${ENG.nameKey(r.colour)}|${ENG.nameKey(r.part)}|${r.uom}`, a = by[k];
+    if (!a) { by[k] = { ...r }; merged.push(by[k]); return; }
+    const sum = Number(a.qty) + Number(r.qty); a.qty = Number.isFinite(sum) ? String(Math.round(sum * 1000) / 1000) : a.qty;
+    if (a.toGive && r.toGive) a.toGive = String(Number(a.toGive) + Number(r.toGive)); });
+  return merged;
 }
 /** the slip as the live saveSlip expects it (the same body for the check and for the save) */
 /** T1 03:10: a minus sign is never dropped silently — it stays in the box with "Cannot be minus." under it; Check / Save refuse it */
