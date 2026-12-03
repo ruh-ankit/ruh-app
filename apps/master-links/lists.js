@@ -40,9 +40,17 @@ const W = {
 const L = pick(W);
 export const KINDS = ['items', 'suppliers', 'colours', 'fabrics', 'parts', 'karigars', 'units', 'sizes', 'slips', 'issues', 'stages', 'categories', 'common'];
 // Simpler lists (Ankit 19:51): Categories + Common stock show as ONE list; the fixed lists Units / Sizes / Slip types sit under 'More'.
-const JOIN = { common: ['common', 'categories'] }, FIXED = ['units', 'sizes', 'slips'];
+// Ankit 4 Dec 00:29: Items, Fabrics, Parts and Stock items show as ONE list "Item / Fabric" (each name keeps a small tag of where it lives,
+// so every app keeps reading its own names and nothing is moved or lost). Sort: A-Z, Z-A, most used, last used.
+const JOIN = { items: ['items', 'fabrics', 'parts', 'common', 'categories'] }, HIDDEN = ['fabrics', 'parts', 'common', 'categories'], FIXED = ['units', 'sizes', 'slips'];
+const XW = { en: { itemFab: 'Item / Fabric', sort: 'Sort', az: 'A to Z', za: 'Z to A', most: 'Most used', last: 'Last used', kindOf: 'Kind', pickSt: 'Tap every stage he works on' },
+  hi: { itemFab: 'आइटम / फैब्रिक', sort: 'क्रम', az: 'A से Z', za: 'Z से A', most: 'सबसे ज़्यादा इस्तेमाल', last: 'आख़िरी इस्तेमाल', kindOf: 'किस्म', pickSt: 'जिन स्टेज पर काम करता है, सब चुनें' },
+  bn: { itemFab: 'আইটেম / ফ্যাব্রিক', sort: 'ক্রম', az: 'A থেকে Z', za: 'Z থেকে A', most: 'সবচেয়ে বেশি ব্যবহার', last: 'শেষ ব্যবহার', kindOf: 'ধরন', pickSt: 'যে যে স্টেজে কাজ করে, সব বাছুন' } };
+const X = pick(XW), kindName = (k) => (k === 'items' ? X('itemFab') : L(k)), tagName = (k) => L(k === 'categories' ? 'common' : k);
+export const sortNames = (l, how) => { const by = { az: (a, b) => a.v.localeCompare(b.v, undefined, { numeric: true, sensitivity: 'base' }), za: (a, b) => b.v.localeCompare(a.v, undefined, { numeric: true, sensitivity: 'base' }),
+  most: (a, b) => (b.uses || 0) - (a.uses || 0) || a.v.localeCompare(b.v), last: (a, b) => String(b.last || '').localeCompare(String(a.last || '')) || a.v.localeCompare(b.v) }; return [...l].sort(by[how] || by.az); };
 const inKind = (n, kind) => (JOIN[kind] || [kind]).includes(n.kind);
-const S = { kind: 'items', f: 'all', q: '', d: null, screen: null, info: { info: {}, test: [] } };
+const S = { kind: 'items', f: 'all', q: '', sort: 'az', d: null, screen: null, info: { info: {}, test: [] } };
 const typeWord = (kind) => (W.en['t_' + kind] ? L('t_' + kind) : L('type'));
 /** Google Lists parity (Ankit 09:43): code, type, notes, status and dot colour of a name; TEST details over the real ones */
 function det(n) {
@@ -72,10 +80,11 @@ export function names(list, kind, f = 'all', q = '') {
 const uses = (n) => (n === 1 ? `1 ${L('use1')}` : `${fmtNum(n)} ${L('useN')}`);
 
 function listScreen(d) {
-  const l = names(d, S.kind, S.f, S.q);
-  const kc = KINDS.filter((k) => k !== 'categories' && (S.more || S.kind === k || !FIXED.includes(k))).map((k) => [k, d.filter((n) => inKind(n, k)).length]).filter(([, c]) => c);
-  return `<div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(L(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
-    <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}"></div>
+  const l = sortNames(names(d, S.kind, S.f, S.q), S.sort), joined = !!JOIN[S.kind];
+  const kc = KINDS.filter((k) => !HIDDEN.includes(k) && (S.more || S.kind === k || !FIXED.includes(k))).map((k) => [k, d.filter((n) => inKind(n, k)).length]).filter(([, c]) => c);
+  return `<div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(kindName(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
+    <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
+    <select id="lsort" aria-label="${esc(X('sort'))}" style="flex:none;width:auto">${['az', 'za', 'most', 'last'].map((k) => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${esc(X('sort'))}: ${esc(X(k))}</option>`).join('')}</select></div>
     <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['active', L('active')], ['inactive', L('inactive')], ['look', L('look')]].map(([k, n]) =>
       `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
     <button class="btn-main" data-lgo="add" data-k="">+ ${L('add')}</button>${howTo(esc(L('howLists')))}</div>
@@ -88,7 +97,7 @@ function listScreen(d) {
           s.active ? { label: L('mkIn'), attr: `data-lset="Inactive" data-k="${esc(n.k)}"` } : { label: L('mkAct'), attr: `data-lset="Active" data-k="${esc(n.k)}"` },
           n.uses ? null : { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
           s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null, x.tkey ? { label: `${L('undo')} · ${L('details')}`, attr: `data-ldundo="${esc(x.tkey)}"` } : null]),
-        sub: esc(dots(x.code || '', x.type ? `${typeWord(n.kind)} ${x.type}` : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
+        sub: esc(dots(joined ? tagName(n.kind) : '', x.code || '', x.type ? `${typeWord(n.kind)} ${x.type}` : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
 }
 function useScreen(n, u) {
   const top = `<div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${esc(fmtName(n.v))}</b></div>`;
@@ -107,14 +116,23 @@ function changeScreen(n, kind, d) {
     <button class="btn-main big" data-lsave="${kind === 'rename' ? 'Rename' : 'Merge'}">${L(kind === 'rename' ? 'save' : 'merge')}</button></section>`;
 }
 
+/** Karigar › Stage work (Ankit 4 Dec 00:34): pick from the Stages list, more than one allowed — never typed (a typing slip like "Stict" matched nothing) */
+function stagePick(val) {
+  const have = String(val || '').split(',').map((v) => lookKeyN(v)).filter(Boolean), st = sortNames((S.d || []).filter((n) => n.kind === 'stages' && state(n).active), 'az');
+  const extra = have.filter((h) => !st.some((n) => n.k === h));   // an old typed value that is not a stage: shown so it can be un-ticked
+  return `<div style="display:grid;gap:6px"><span class="label">${typeWord('karigars')}</span><small class="muted">${X('pickSt')}</small>
+    <div class="chips" data-stpick>${st.map((n) => [n.k, n.v]).concat(extra.map((h) => [h, h])).map(([k, v]) => `<button type="button" class="chip${have.includes(k) ? ' on' : ''}" data-stv="${esc(v)}">${esc(fmtName(v))}</button>`).join('')}</div>
+    <input type="hidden" name="type" value="${esc(String(val || ''))}"></div>`;
+}
 function detScreen(n, kind) {
   const x = n ? det(n) : {}, k = n ? n.kind : S.kind;
   const f = (name, label, val, attrs = '') => `<label style="display:grid;gap:4px"><span class="label">${esc(label)}</span><input name="${name}" value="${esc(val || '')}" autocomplete="off"${attrs}></label>`;
   return `<section class="card" data-lform style="display:grid;gap:12px">
-    <div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${n ? esc(fmtName(n.v)) : `${L('add')} · ${esc(L(k))}`}</b></div>
+    <div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${n ? esc(fmtName(n.v)) : `${L('add')} · ${esc(kindName(k))}`}</b></div>
     ${n ? '' : f('name', L('name'), '')}
+    ${!n && JOIN[k] ? `<label style="display:grid;gap:4px"><span class="label">${X('kindOf')}</span><select name="kind">${JOIN[k].filter((q) => q !== 'categories').map((q) => `<option value="${q}">${esc(tagName(q))}</option>`).join('')}</select></label>` : ''}
     ${f('code', L('code'), x.code)}
-    ${f('type', typeWord(k), x.type, k === 'sizes' ? ' inputmode="numeric"' : '')}
+    ${k === 'karigars' ? stagePick(x.type) : f('type', typeWord(k), x.type, k === 'sizes' ? ' inputmode="numeric"' : '')}
     ${k === 'colours' ? `<label style="display:grid;gap:4px"><span class="label">${L('dot')}</span><input name="hex" type="color" value="${esc(x.hex || '#8C837B')}"></label>` : ''}
     ${f('notes', L('notes'), x.notes && !/^From /.test(x.notes) ? x.notes : '')}
     <button class="btn-main big" data-ldsave>${L('save')}</button></section>`;
@@ -139,6 +157,10 @@ export function wireLists(root, redraw) {
   root.querySelectorAll('[data-lk]').forEach((b) => b.onclick = () => { S.kind = b.dataset.lk; redraw(); });
   const lk = root.querySelector('#lk'); if (lk) lk.onchange = () => { if (lk.value === '+more') S.more = true; else S.kind = lk.value; redraw(); };
   root.querySelectorAll('[data-lf]').forEach((b) => b.onclick = () => { S.f = b.dataset.lf; redraw(); });
+  const so = root.querySelector('#lsort'); if (so) so.onchange = () => { S.sort = so.value; redraw(); };
+  const sp = root.querySelector('[data-stpick]');
+  if (sp) sp.querySelectorAll('[data-stv]').forEach((b) => b.onclick = () => { b.classList.toggle('on');
+    sp.parentElement.querySelector('[name="type"]').value = [...sp.querySelectorAll('.chip.on')].map((c) => c.dataset.stv).join(', '); });
   const q = root.querySelector('#lq');
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = listScreen(S.d); root.querySelector('[data-llist]').replaceWith(tmp.querySelector('[data-llist]'));
     wireLists(root, redraw); wireMenus(root, redraw); };   // the new rows need their taps again (same bug as People search)
@@ -159,7 +181,7 @@ export function wireLists(root, redraw) {
   if (ds) ds.onclick = async () => {
     const fm = root.querySelector('[data-lform]'), g = (k) => { const e = fm.querySelector(`[name="${k}"]`); return e ? e.value : ''; };
     const n = S.screen.k ? find(S.screen.k) : null, hex = fm.querySelector('[name="hex"]');
-    const args = { kind: n ? n.kind : S.kind, name: n ? n.v : g('name'), old: n ? n.v : '', code: g('code'), type: g('type'), notes: g('notes'), hex: hex && hex.value !== '#8c837b' ? hex.value : '' };
+    const args = { kind: n ? n.kind : (g('kind') || S.kind), name: n ? n.v : g('name'), old: n ? n.v : '', code: g('code'), type: g('type'), notes: g('notes'), hex: hex && hex.value !== '#8c837b' ? hex.value : '' };
     try { const r = await save('ruh_ml_list_add', { p: args }, ds); if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
       toast(L('saved')); S.screen = null; await loadLists(); redraw(); } catch (e) { toast(String(e.message || e), true); }
   };

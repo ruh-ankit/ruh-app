@@ -125,13 +125,14 @@ function readForm(root) {
 function designList() {
   const z = S.dz, shown = (r) => (!viewReal() && r.t ? r.t.archived : r.archived);
   const rows = z ? z.rows.filter((r) => shown(r) === S.darch) : [];
-  return `<div class="ml-bar"><input id="dq" type="search" placeholder="${L('search')}" value="${esc(S.dq)}">${seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
+  const SW = { en: ['Search design', 'Sort', 'Small to big', 'Big to small', 'Newest first', 'Oldest first'], hi: ['डिज़ाइन खोजें', 'क्रम', 'छोटे से बड़ा', 'बड़े से छोटा', 'सबसे नया पहले', 'सबसे पुराना पहले'], bn: ['ডিজাইন খুঁজুন', 'ক্রম', 'ছোট থেকে বড়', 'বড় থেকে ছোট', 'নতুন আগে', 'পুরনো আগে'] }[lang()] || [];
+  return `<div class="ml-bar"><input id="dq" type="search" placeholder="${esc(SW[0] || 'Search design')}" value="${esc(S.dq)}"><select id="dsort" aria-label="${esc(SW[1] || 'Sort')}" style="flex:none;width:auto">${['az', 'za', 'new', 'old'].map((k, i) => `<option value="${k}"${(S.dsort || 'az') === k ? ' selected' : ''}>${esc(SW[1] || 'Sort')}: ${esc(SW[i + 2] || k)}</option>`).join('')}</select>${seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
     ${!z ? skel() : `<p class="muted">${fmtNum(rows.length)}${z.rows.length >= 200 ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-dlist>${rows.map((r) => listCard({
       title: `${ic('box')}<b>${esc(r.no)}</b>${r.name ? ` <span class="muted">${esc(r.name)}</span>` : ''}`, status: r.t && !viewReal() ? statusChip(L('test'), 'amber') : '',
       main: `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
       sub: esc(dots(r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '')) })).join('') || empty(L('none'))}</div>`}`;
 }
-const loadDesigns = (redraw) => rpc('ruh_ml_designs', { p_q: S.dq, p_arch: S.darch }).then((z) => { S.dz = z; redraw();
+const loadDesigns = (redraw) => rpc('ruh_ml_designs2', { p_q: S.dq, p_arch: S.darch, p_sort: S.dsort || 'az' }).then((z) => { S.dz = z; redraw();
   const q = document.getElementById('dq'); if (q && S.dq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => {});   // typing keeps going
 
 /* Google parity (Ankit 09:43): Roles & powers (what each level does; Super Admin edits the work line, TEST) and the nightly check */
@@ -198,6 +199,7 @@ export function wireAdmin(root, redraw) {
     if (!S.dz) return loadDesigns(redraw);
     const q = root.querySelector('#dq'); let tm;
     if (q) q.oninput = () => { S.dq = q.value; clearTimeout(tm); tm = setTimeout(() => loadDesigns(redraw), 350); };
+    const dso = root.querySelector('#dsort'); if (dso) dso.onchange = () => { S.dsort = dso.value; loadDesigns(redraw); };
     root.querySelectorAll('[data-darch]').forEach((b) => b.onclick = () => { S.darch = b.dataset.darch === '1'; S.dz = null; redraw(); });
     root.querySelectorAll('[data-dset]').forEach((b) => b.onclick = async () => {
       const on = b.dataset.a === '1'; if (on && !(await sure(L('sureArch')))) return;
