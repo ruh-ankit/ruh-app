@@ -586,8 +586,10 @@ function slipCore_(u, p) {
       var ck = nameKey_(f.colour), c = colIds[ck];
       if (!c) { c = { id: uid_('C'), name: f.colour, lot: 0, isNew: true }; colIds[ck] = c; sortC++; cRows.push({ 'Job No': target.job.no, 'Colour ID': c.id, 'Colour': f.colour, 'Lot Pcs': 0, 'Sort': sortC, 'Status': 'Open', _c: c }); }
       if (!f.part) { colUpd[c.id] = (colUpd[c.id] || 0) + f.qty; alloc.push({ no: target.job.no, cid: c.id, lid: '', ext: false, qty: f.qty, rate: f.rate, label: f.label, sizes: f.sizes || null }); return; }
-      if (f.uom === 'PCS') colUpd[c.id] = Math.max(colUpd[c.id] || 0, c.isNew ? f.qty : 0);
       var same = target.lines.filter(function (l) { return l.cid === c.id && nameKey_(l.part) === nameKey_(f.part) && l.route[0] === stage && l.uom === f.uom; })[0];
+      // Ankit 3 Dec 09:40: more pieces given than the lot size → the lot size grows by itself (it never shows a minus "Balance to give").
+      // A colour already on the lot grows to the part's new total; parts of one colour are the same pieces, so the biggest part counts (never added).
+      if (f.uom === 'PCS') colUpd[c.id] = Math.max(colUpd[c.id] || 0, c.isNew ? f.qty : Math.max(0, r3_((same ? same.qty : 0) + f.qty - num_(c.lot))));
       if (same) {
         var lr = target.lineRows.filter(function (r) { return s_(r['Line ID']) === same.id; })[0];
         updateRow_(T.L, lr, { 'Qty': r3_(same.qty + f.qty) });
