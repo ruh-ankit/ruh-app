@@ -331,7 +331,13 @@ function moveCore_(u, p) {
       var mode = ENG.modeOf(SI, stage);
       var karigar = canonKarigar_(checkText_(p.karigar, 'karigar / unit', 80, true).replace(/\s+/g, ' '), T);
       var date = checkDate_(s_(p.date) || todayStr_(), type === 'R' ? 'receive date' : 'issue date', { required: true, notFuture: true });
-      if (date < b.job.date) fail_('The ' + word + ' date cannot be before the job card date (' + b.job.date.split('-').reverse().join('/') + ').');
+      // Ankit 3 Dec 09:22 (back-entry of old challans): a give / receive takes the date on the paper slip, in any order — never blocked.
+      // A job card cannot start after its own first handover, so its date moves back to that earliest slip date (logged).
+      if (date < b.job.date) {
+        var wasJd = b.job.date;
+        if (b.row) { updateRow_(T.J, b.row, { 'Job Date': date }); log_(u.u, 'Job card date moved back', b.job.no, fmtD_(wasJd) + ' → ' + fmtD_(date) + ' (' + word + ' slip dated ' + fmtD_(date) + ')'); }
+        b.job.date = date;
+      }
       var slip = checkText_(p.slip, 'slip no.', 40, false);
       var stypes = dropdowns_()['Slip Type'] || [];
       if (!stypes.length) stypes = ['BKC', 'SKC', 'Stitch Copy'];
