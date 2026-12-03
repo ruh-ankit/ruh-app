@@ -225,12 +225,29 @@ function karigarStatement(name) {
   const st = Object.keys(k.st).filter((s2) => k.st[s2].done).map((s2) => { const S = k.st[s2]; return `${esc(stageName(s2))}: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on ?? 0}% ${K.on}, ${Number(S.rejPct) || 0}% ${K.rej}`; }).join('<br>');
   printPaper(`${L('stmtT')} · ${fmtName(name)}`, `<table class="ptab"><tr><th>${L('job')}</th><th>${L('designs')}</th><th>${L('stageW')}</th><th>${K.from}</th><th class="n">${L('inHand')}</th><th class="n">${K.due}</th></tr>${rows}</table>${st ? `<p><small>${st}</small></p>` : ''}`, `Ruh ${name} karigar statement`);
 }
+/** Alter / rework still with a karigar (Ankit 3 Dec 10:01): shown on his card as "Alter due", with the designs when the card is open.
+ *  A karigar who has only alter goods (no lot) also gets a card. */
+let ALT = [], altAt = 0;
+const ALTW = { en: 'Alter due', hi: 'ऑल्टर बाकी', bn: 'অল্টার বাকি' };
+const altKey = (n) => String(n || '').replace(/\s+/g, ' ').trim().toUpperCase();
+function loadAlt(force) { if (!force && Date.now() - altAt < 20e3) return; altAt = Date.now();
+  try { if (!ALT.length) ALT = JSON.parse(LS.get('ruh.prod.alt') || '[]') || []; } catch { /* no saved copy */ }
+  rpc('ruh_prod_alter_out').then((r) => { if (!Array.isArray(r)) return; const was = JSON.stringify(ALT); ALT = r; LS.set('ruh.prod.alt', JSON.stringify(r));
+    if (was !== JSON.stringify(r) && state.tab === 'kar') draw(); }).catch(() => { /* keep the saved copy */ }); }
+export const altFor = (list, name) => (list || []).filter((a) => altKey(a.karigar) === altKey(name));
+export function altDueHtml(items) { if (!items.length) return '';
+  const w = ALTW[lang()] || ALTW.en, n = items.reduce((a, x) => a + (Number(x.out) || 0), 0);
+  return `<div class="pr-row1" data-alt-due style="background:#FFF6E5;border-radius:8px;padding:6px 8px"><b>${esc(w)}: ${fmtQty(n, 'PCS')}</b>
+    ${items.map((a) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span style="min-width:0"><b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}${a.since ? ` <small>· ${dm(a.since)}</small>` : ''}</span><b>${fmtNum(a.out)}</b></div>`).join('')}</div>`; }
 /** Karigar tab (live karigarView / kgBuild_, run word for word on the phone): busiest first, late lots in red, open a card for his lots and stages */
 function karigarHtml(q) {
   const K = L('kg'), out = kards(), u = (o) => { const p = {}; Object.keys(o || {}).forEach((x) => { const k = x === 'SETS' ? 'PCS' : x; p[k] = (p[k] || 0) + o[x]; }); return Object.keys(p).map((x) => qty(p[x], x)).join(' · '); };
   // T1 P26 (Google Karigars): filter chips with counts (All · Late · Has work · Free), initials with a red dot when late, tiles on PC
   const kf = state.kf || '', kOk = (k, f) => !f || (f === 'late' ? k.late > 0 : f === 'work' ? k.inHand > 0 : f === 'free' ? !(k.inHand > 0) : true);
-  const base = out.list.filter((k) => !q || k.n.toLowerCase().includes(q) || k.lots.some((x) => String(x.d).toLowerCase().includes(q)));
+  loadAlt();
+  const altN = (n) => altFor(ALT, n).reduce((a, x) => a + (Number(x.out) || 0), 0), have = new Set(out.list.map((k) => altKey(k.n)));
+  const only = [...new Map(ALT.filter((a) => !have.has(altKey(a.karigar))).map((a) => [altKey(a.karigar), a.karigar])).values()].map((n) => ({ n, lots: [], fab: {}, st: {}, inHand: 0, pcs: 0, late: 0, avg: null, on: null, rejPct: 0 }));
+  const base = out.list.concat(only).filter((k) => !q || k.n.toLowerCase().includes(q) || k.lots.some((x) => String(x.d).toLowerCase().includes(q)));
   const chip = (f, t) => { const n = base.filter((k) => kOk(k, f)).length; return f && !n ? '' : `<button class="chip ${kf === f ? 'on' : ''}" data-kf="${f}">${esc(t)} ${fmtNum(n)}</button>`; };
   const chips = state.fo || kf ? `<div class="chips pr-fr">${chip('', L('all'))}${chip('late', L('late'))}${chip('work', K.hasWork)}${chip('free', K.free)}${chip('load', K.load)}</div>` : '';
   // T1 P26 (Google "Workload chart"): pieces with each karigar, most first, one bar each; a tap opens that karigar
@@ -241,10 +258,10 @@ function karigarHtml(q) {
   if (!list.length) return chips + emptyHtml();
   const ini = (n) => esc(String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
   return chips + '<div class="kg-grid">' + list.map((k) => `<div class="lc pr-g${state.open === 'K|' + k.n ? ' open' : ''}"><div class="lc-1"><span class="kg-av">${ini(k.n)}${k.late ? '<i></i>' : ''}</span><button class="kz lc-t" data-k="${esc(k.n)}"><b>${esc(fmtName(k.n))}</b></button>
-      ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}</div>
+      ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}${altN(k.n) ? statusChip(`${ALTW[lang()] || ALTW.en} ${fmtNum(altN(k.n))}`, 'amber') : ''}</div>
       <div class="lc-2">${dots(k.pcs ? `${NUM('stillHim')}: <b>${fmtQty(k.pcs, 'pcs')}</b>` : '', plural(k.inHand, K.lot1 || K.lots, K.lots), Object.keys(k.fab).length ? u(k.fab) : '')}</div>
       ${state.open === 'K|' + k.n ? `<div class="lc-2">${dots(k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', (Number(k.rejPct) || 0) + '% ' + K.rej)}</div>` : ''}
-    ${state.open === 'K|' + k.n ? kgButtons(k.n) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
+    ${state.open === 'K|' + k.n ? kgButtons(k.n) + altDueHtml(altFor(ALT, k.n)) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
         ? karigarStageHtml(arr.filter((y) => y.stage === x.stage).map((y) => bundleOf(y.job)).filter(Boolean), k.n, x.stage) : ''}<div class="pr-row1${x.late ? ' late' : ''}">
         ${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(stageName(x.stage))}${x.due === 0 ? ' ' + statusChip(K.complete, 'green') : x.due ? ' ' + statusChip(`${K.due} ${fmtQty(x.due, 'PCS')}`, 'amber') : ''}<br>
         <small>${L('job')} ${esc(x.job)} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}</small>
@@ -317,7 +334,7 @@ function homeMemo() {
 async function load(quiet) {
   try {
     const d = await rpc(overlay() ? 'ruh_prod_test_data' : 'ruh_prod_data');
-    state.d = d; state.ver = d.ver; state.msg = ''; state.off = false;
+    state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; altAt = 0;
     // Ankit 1 Dec: Manager / Dept Head / Super Admin land on Home; staff keep their Due list + Give / Receive
     if (!state.landed) { state.landed = true; if (['Manager', 'Admin', 'Super Admin'].includes(d.level) && state.tab === 'due') state.tab = 'hom'; }
     LS.set('ruh.prod', JSON.stringify(d));
@@ -330,6 +347,7 @@ async function load(quiet) {
 }
 async function poll() {
   if (document.hidden || qcFormOpen() || fabricFormOpen() || teamFormOpen()) return;   // never refresh while a form is being filled
+  if (state.tab === 'kar') loadAlt();
   try { const v = await rpc('ruh_prod_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
 }
 function stop() { clearInterval(timer); timer = null; }
