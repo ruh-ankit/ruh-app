@@ -579,7 +579,6 @@ function draw() {
         <button class="chip" data-lot="${esc(x.design)}|new">${L('newLot')}</button></div></div>`).join('') : ''}
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       <div class="gs-bar"><span><small>${S.type === 'I' ? G('givingNow') : G('recNow')}</small><br><b id="gtot">${totalNow()}</b></span>
-        <button id="ck" class="big">${G('check')}</button>
         <button id="sv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button>
         <button id="svn" class="big" style="grid-column:1/-1;min-height:40px" ${S.saving ? 'disabled' : ''}>${NX('sn')}</button></div>`;
   }
@@ -713,8 +712,7 @@ function draw() {
     // To give fills Given now while Given now is empty (or was filled by itself)
     if (rr.qty === '' || rr.qty == null || rr.qAuto) { rr.qty = e.value; rr.qAuto = true; delete rr.bkr; const g = root.querySelector(`[data-nq="${CSS.escape(e.dataset.ntg)}"]`); if (g) g.value = e.value; bkShow('n' + e.dataset.ntg, bkRead(e.value)); }
     S.res = null; draftPut(); nUpd(e.dataset.ntg); });
-  on('#ck', 'onclick', () => { warmSlip(); if (minusIn()) { S.err = L('noNeg'); draw(); return; } S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
-    if (o.length) { S.err = onlyHas(o[0], ''); S.res = null; } draw(); }); // H8 00:45: no 'All right' summary under an over-receive
+  // Ankit 3 Dec 12:39: the Check button is gone — Save runs the same rules and says what is wrong
   on('#sv', 'onclick', () => { S.nextAfter = false; save(false); });
   const lotIn = (attr, field) => root.querySelectorAll(`[data-${attr}]`).forEach((e) => {
     const [i, c] = e.dataset[attr === 'lp' ? 'lp' : attr === 'le' ? 'le' : 'lw'].split('|'), k = ENG.nameKey(c), x = S.designs[+i];
