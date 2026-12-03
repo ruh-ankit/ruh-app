@@ -270,6 +270,15 @@ const DK = () => 'ruh.slipDraft.' + ((me && me.username) || '');
 const draftGet = () => { try { const x = JSON.parse(localStorage.getItem(DK()) || 'null'); return x && x.day === todayIST() ? x.s : null; } catch { return null; } };
 const draftPut = () => { try { if (S && S.type && !S.saved) localStorage.setItem(DK(), JSON.stringify({ day: todayIST(), s: { ...S, res: null, ask: null, saving: false, err: '' } })); } catch { } };
 const draftClear = () => { try { localStorage.removeItem(DK()); } catch { } };
+/** Save + next slip (Ankit 3 Dec 12:32): several BKC / SKC for one karigar on one day. The slip is saved, and a new one opens with
+ *  the same Give / Receive, stage, karigar, dates and slip type; the paper slip no. moves to the next number. Goods are never copied. */
+const NW = { en: { sn: 'Save + next slip', same: 'Next slip · same karigar' }, hi: { sn: 'सेव + अगली स्लिप', same: 'अगली स्लिप · वही कारीगर' }, bn: { sn: 'সেভ + পরের স্লিপ', same: 'পরের স্লিপ · একই কারিগর' } };
+const NX = (k) => (NW[lang()] || NW.en)[k];
+export const nextSlipNo = (v) => (/\d+$/.test(String(v || '')) ? String(v).replace(/(\d+)$/, (m) => String(Number(m) + 1).padStart(m.length, '0')) : '');
+function carryOn(sent, saved) { const p = sent || {};
+  S = { ...fresh(), type: p.type || '', stage: p.stage || '', karigar: p.karigar || '', date: p.date || todayIST(), dueBack: p.dueBack || '', slipDate: p.slipDate || '',
+    slipType: p.slipType || '', slip: nextSlipNo(p.slip), last: saved || null };
+  draftPut(); draw(); window.scrollTo(0, 0); }
 const fresh = () => ({ type: '', stage: '', karigar: '', date: todayIST(), dueBack: '', slip: '', slipType: '', designs: [{ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }], alter: [], altBack: {}, res: null,
   ask: null, saving: false, saved: null, err: '' });
 const dmy = (d) => fmtDate(d);
@@ -571,15 +580,22 @@ function draw() {
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       <div class="gs-bar"><span><small>${S.type === 'I' ? G('givingNow') : G('recNow')}</small><br><b id="gtot">${totalNow()}</b></span>
         <button id="ck" class="big">${G('check')}</button>
-        <button id="sv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button></div>`;
+        <button id="sv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button>
+        <button id="svn" class="big" style="grid-column:1/-1;min-height:40px" ${S.saving ? 'disabled' : ''}>${NX('sn')}</button></div>`;
   }
   if (S.saved) {
     // Ankit 1 Dec: Share on WhatsApp is the main button after a save, then Print
     body = `<div style="color:var(--green);font-weight:600">✓ ${L('saved')}</div>${slipView(S.saved)}
       <div class="noprint">${shareButtonHtml('id="sh" style="width:100%"')}</div>
       <button id="pr" class="big noprint" style="width:100%">${L('print')}</button>
+      <button id="nsk" class="big noprint" style="width:100%">${NX('same')}</button>
       <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>`;
   }
+  // the slip saved just before this one (Save + next): one green line on top, with Print; a tap shows that slip
+  if (S.peek) body = `<button type="button" id="pb" class="chip noprint">‹ ${L('newSlip')}</button>${slipView(S.peek)}
+      <div class="noprint">${shareButtonHtml('id="sh" style="width:100%"')}</div><button id="pr" class="big noprint" style="width:100%">${L('print')}</button>`;
+  else if (!S.saved && !S.find && S.type && S.last && S.last.slip) body = `<div data-last style="display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--green);font-weight:600"><span style="min-width:0;overflow-wrap:anywhere">✓ ${L('saved')} ${esc(S.last.slip.doc || '')}</span>
+      <button type="button" id="lp" class="chip">${L('print')}</button></div>` + body;
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
     <main class="pr-slip" style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
@@ -610,7 +626,7 @@ function draw() {
   on('#rm', 'oninput', (ev) => { S.remark = ev.target.value.slice(0, 300); draftPut(); });
   on('#dd', 'onclick', () => { draftClear(); S = fresh(); draw(); });
   on('#dk', 'onclick', () => { S.fromDraft = false; draw(); });
-  on('#bk', 'onclick', () => { if (S.find && S.find.open) { S.find.open = null; draw(); } else if (S.find && !S.find.ext) { S.find = null; draw(); } else if (S.find) { root.oninput = root.onchange = null; onBack(); } else if (S.type) { draftClear(); S = fresh(); draw(); } else { root.oninput = root.onchange = null; onBack(); } });
+  on('#bk', 'onclick', () => { if (S.peek) { S.peek = null; draw(); } else if (S.find && S.find.open) { S.find.open = null; draw(); } else if (S.find && !S.find.ext) { S.find = null; draw(); } else if (S.find) { root.oninput = root.onchange = null; onBack(); } else if (S.type) { draftClear(); S = fresh(); draw(); } else { root.oninput = root.onchange = null; onBack(); } });
   bindChips(root);
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
   on('#kg', 'onchange', (e) => { S.karigar = e.target.value; S.res = null; draw(); });
@@ -699,7 +715,7 @@ function draw() {
     S.res = null; draftPut(); nUpd(e.dataset.ntg); });
   on('#ck', 'onclick', () => { warmSlip(); if (minusIn()) { S.err = L('noNeg'); draw(); return; } S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
     if (o.length) { S.err = onlyHas(o[0], ''); S.res = null; } draw(); }); // H8 00:45: no 'All right' summary under an over-receive
-  on('#sv', 'onclick', () => save(false));
+  on('#sv', 'onclick', () => { S.nextAfter = false; save(false); });
   const lotIn = (attr, field) => root.querySelectorAll(`[data-${attr}]`).forEach((e) => {
     const [i, c] = e.dataset[attr === 'lp' ? 'lp' : attr === 'le' ? 'le' : 'lw'].split('|'), k = ENG.nameKey(c), x = S.designs[+i];
     const set = () => { x.colLots[k] = { ...(x.colLots[k] || { why: '' }), colour: c, [field]: field === 'why' ? e.value : e.value.replace(/[^0-9]/g, '') }; };
@@ -714,11 +730,15 @@ function draw() {
   on('#fq', 'oninput', (e) => { S.find.q = e.target.value; findRun(); });
   on('#fb', 'onclick', () => { S.find.open = null; draw(); });
   if (S.find && !S.find.open) findList();
-  on('#sh', 'onclick', (e) => { const x = (S.find && S.find.open) || (S.saved && S.saved.slip) || {}, lot = ((x.lines || []).find((l) => l.lot) || {}).lot || x.doc || '';
+  on('#sh', 'onclick', (e) => { const x = (S.peek && S.peek.slip) || (S.find && S.find.open) || (S.saved && S.saved.slip) || {}, lot = ((x.lines || []).find((l) => l.lot) || {}).lot || x.doc || '';
     const kind = x.type === 'R' ? 'receive slip' : 'give slip';
     shareChooser(e.currentTarget, { getEl: () => root.querySelector('.slip'), name: `Ruh ${String(lot).replace(/\//g, '-')} ${kind}`,
       title: `${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''}`, text: `Ruh · ${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''} · ${fmtName(x.karigar || '')} · ${dmy(x.date)}` }); });
   on('#ns', 'onclick', () => { draftClear(); S = fresh(); draw(); });
+  on('#nsk', 'onclick', () => carryOn(S.saved && S.saved.sent, null));
+  on('#svn', 'onclick', () => { S.nextAfter = true; save(false); });
+  on('#lp', 'onclick', () => { S.peek = S.last; draw(); window.scrollTo(0, 0); });
+  on('#pb', 'onclick', () => { S.peek = null; draw(); });
   root.querySelectorAll('[data-lot]').forEach((b) => b.onclick = () => { const [dz, no] = b.dataset.lot.split('|');
     S.designs.forEach((x) => { if (x.design === dz) x.lot = no; }); S.ask = null; save(true); });
 }
@@ -750,7 +770,9 @@ async function save(confirm, again) {
   try {
     const r = await saveDoor('production', 'slip', { ...payload(S), confirm: !!confirm });
     S.saving = false;
-    if (r.ok) { S.saved = { ...r, sent: payload(S) }; S.ask = null; S.res = null; draftClear(); altAt = 0; draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
+    if (r.ok) { const sentNow = payload(S), goNext = !!S.nextAfter; S.saved = { ...r, sent: sentNow }; S.ask = null; S.res = null; draftClear(); altAt = 0;
+      if (goNext) carryOn(sentNow, { ...r, sent: sentNow }); else draw();
+      if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
     if (r.needConfirm) S.ask = { warnings: r.warnings || [] };
     else if (r.needLot) { const ask = r.designs || [{ design: (S.designs[0] || {}).design, lots: r.lots || [] }];
       // one open lot only: there is nothing to choose — take it and save (never a second question for a short give)
