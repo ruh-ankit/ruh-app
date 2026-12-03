@@ -13,21 +13,21 @@ import { esc } from '../../shared/core.js';
 import { listsView, wireLists, listsBusy } from './lists.js';
 
 const W = {
-  en: { designs: 'Designs', howDesigns: 'Archive hides a design. Restore brings it back. Nothing is deleted.', savedReal: 'Saved', sheet: 'Sheet', lists: 'Lists', depts: 'Departments', kpi: 'KPI & Checklists', arch: 'Archive', add: 'Add', edit: 'Edit', save: 'Save', back: 'Back', undo: 'Undo TEST',
+  en: { designs: 'Designs', howDesigns: 'Add design makes a new design card. Archive hides a design. Restore brings it back. Nothing is deleted.', savedReal: 'Saved', sheet: 'Sheet', lists: 'Lists', depts: 'Departments', kpi: 'KPI & Checklists', arch: 'Archive', add: 'Add', edit: 'Edit', save: 'Save', back: 'Back', undo: 'Undo TEST',
     archive: 'Archive', restore: 'Restore', none: 'Nothing here', loading: 'Loading…', test: 'TEST', saved: 'Saved · TEST', name: 'Name', type: 'Type',
     what: 'What it does', url: 'Web link', sheetUrl: 'Sheet link', script: 'Script link', images: 'Image folder', phone: 'Works on phone', yes: 'Yes', no: 'No',
     apps: 'Apps', allApps: 'All apps', allLinks: 'All links', kind: 'Kind', dept: 'Department', staff: 'Staff', when: 'When', item: 'Line', hi: 'Hindi', bn: 'Bengali',
     target: 'Target', points: 'Points', public: 'Make public', on: 'On', off: 'Off', people: 'People', all: 'All', total: 'Total points',
     kpiL: 'KPI', checklist: 'Checklist', sop: 'SOP', sureArch: 'Move to Archive?', pwHow: 'Tap a box to give ✓ or take ✕ a power. Super Admin always has all. Saves at once.', pwNone: 'No powers for this app yet.', lvWork: 'Work', howSetup: 'Changes are TEST copies. The Google app stays the real one.',
     levels: 'Levels', check: 'Nightly check', work: 'Work', powers: 'Powers', allGood: 'All good — nothing to look at.', c_twice: 'App listed twice', c_nolink: 'No web link yet', c_nodept: 'No valid department', c_old: 'Waiting more than 7 days', c_nosa: 'There is no active Super Admin', checked: 'Checked', howCheck: 'Same checks as the 2 am Google check. Nothing is changed.' },
-  hi: { designs: 'डिज़ाइन', howDesigns: 'आर्काइव से डिज़ाइन छिपता है। वापस लाएँ से लौटता है। कुछ मिटता नहीं।', savedReal: 'सेव', sheet: 'शीट', lists: 'लिस्ट', depts: 'विभाग', kpi: 'KPI और चेकलिस्ट', arch: 'आर्काइव', add: 'जोड़ें', edit: 'बदलें', save: 'सेव', back: 'वापस', undo: 'टेस्ट हटाएँ',
+  hi: { designs: 'डिज़ाइन', howDesigns: 'डिज़ाइन जोड़ें से नया डिज़ाइन कार्ड बनता है। आर्काइव से डिज़ाइन छिपता है। वापस लाएँ से लौटता है। कुछ मिटता नहीं।', savedReal: 'सेव', sheet: 'शीट', lists: 'लिस्ट', depts: 'विभाग', kpi: 'KPI और चेकलिस्ट', arch: 'आर्काइव', add: 'जोड़ें', edit: 'बदलें', save: 'सेव', back: 'वापस', undo: 'टेस्ट हटाएँ',
     archive: 'आर्काइव', restore: 'वापस लाएँ', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', test: 'टेस्ट', saved: 'सेव · टेस्ट', name: 'नाम', type: 'टाइप',
     what: 'क्या करता है', url: 'वेब लिंक', sheetUrl: 'शीट लिंक', script: 'स्क्रिप्ट लिंक', images: 'फोटो फ़ोल्डर', phone: 'फ़ोन पर चलता है', yes: 'हाँ', no: 'नहीं',
     apps: 'ऐप', allApps: 'सभी ऐप', allLinks: 'सभी लिंक', kind: 'किस्म', dept: 'विभाग', staff: 'स्टाफ़', when: 'कब', item: 'लाइन', hi: 'हिंदी', bn: 'बांग्ला',
     target: 'लक्ष्य', points: 'पॉइंट', public: 'सबको दिखाएँ', on: 'चालू', off: 'बंद', people: 'लोग', all: 'सब', total: 'कुल पॉइंट',
     kpiL: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', sureArch: 'आर्काइव करें?', pwHow: 'अधिकार देने ✓ या हटाने ✕ के लिए बॉक्स छुएँ। सुपर एडमिन के पास सब है। तुरंत सेव।', pwNone: 'इस ऐप के अधिकार अभी नहीं हैं।', lvWork: 'काम', howSetup: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।',
     levels: 'लेवल', check: 'रात की जाँच', work: 'काम', powers: 'अधिकार', allGood: 'सब ठीक — देखने को कुछ नहीं।', c_twice: 'ऐप दो बार लिखा है', c_nolink: 'वेब लिंक नहीं है', c_nodept: 'सही विभाग नहीं', c_old: '7 दिन से ज़्यादा से बाकी', c_nosa: 'कोई चालू सुपर एडमिन नहीं', checked: 'जाँचा', howCheck: 'रात 2 बजे की Google जाँच जैसी। कुछ बदलता नहीं।' },
-  bn: { designs: 'ডিজাইন', howDesigns: 'আর্কাইভে ডিজাইন লুকায়। ফিরিয়ে আনুন দিলে ফেরে। কিছু মোছে না।', savedReal: 'সেভ', sheet: 'শিট', lists: 'তালিকা', depts: 'বিভাগ', kpi: 'KPI ও চেকলিস্ট', arch: 'আর্কাইভ', add: 'যোগ', edit: 'বদলান', save: 'সেভ', back: 'ফিরে যান', undo: 'টেস্ট সরান',
+  bn: { designs: 'ডিজাইন', howDesigns: 'ডিজাইন যোগ দিলে নতুন ডিজাইন কার্ড হয়। আর্কাইভে ডিজাইন লুকায়। ফিরিয়ে আনুন দিলে ফেরে। কিছু মোছে না।', savedReal: 'সেভ', sheet: 'শিট', lists: 'তালিকা', depts: 'বিভাগ', kpi: 'KPI ও চেকলিস্ট', arch: 'আর্কাইভ', add: 'যোগ', edit: 'বদলান', save: 'সেভ', back: 'ফিরে যান', undo: 'টেস্ট সরান',
     archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', test: 'টেস্ট', saved: 'সেভ · টেস্ট', name: 'নাম', type: 'টাইপ',
     what: 'কী করে', url: 'ওয়েব লিংক', sheetUrl: 'শিট লিংক', script: 'স্ক্রিপ্ট লিংক', images: 'ছবির ফোল্ডার', phone: 'ফোনে চলে', yes: 'হ্যাঁ', no: 'না',
     apps: 'অ্যাপ', allApps: 'সব অ্যাপ', allLinks: 'সব লিংক', kind: 'ধরন', dept: 'বিভাগ', staff: 'স্টাফ', when: 'কখন', item: 'লাইন', hi: 'হিন্দি', bn: 'বাংলা',
@@ -126,7 +126,11 @@ function designList() {
   const z = S.dz, shown = (r) => (!viewReal() && r.t ? r.t.archived : r.archived);
   const rows = z ? z.rows.filter((r) => shown(r) === S.darch) : [];
   const SW = { en: ['Search design', 'Sort', 'Small to big', 'Big to small', 'Newest first', 'Oldest first'], hi: ['डिज़ाइन खोजें', 'क्रम', 'छोटे से बड़ा', 'बड़े से छोटा', 'सबसे नया पहले', 'सबसे पुराना पहले'], bn: ['ডিজাইন খুঁজুন', 'ক্রম', 'ছোট থেকে বড়', 'বড় থেকে ছোট', 'নতুন আগে', 'পুরনো আগে'] }[lang()] || [];
-  return `<div class="ml-bar"><input id="dq" type="search" placeholder="${esc(SW[0] || 'Search design')}" value="${esc(S.dq)}"><select id="dsort" aria-label="${esc(SW[1] || 'Sort')}" style="flex:none;width:auto">${['az', 'za', 'new', 'old'].map((k, i) => `<option value="${k}"${(S.dsort || 'az') === k ? ' selected' : ''}>${esc(SW[1] || 'Sort')}: ${esc(SW[i + 2] || k)}</option>`).join('')}</select>${seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
+  const AW = { en: ['Add design', 'Design number', 'Name (optional)', 'Design added'], hi: ['डिज़ाइन जोड़ें', 'डिज़ाइन नंबर', 'नाम (ज़रूरी नहीं)', 'डिज़ाइन जुड़ गया'], bn: ['ডিজাইন যোগ', 'ডিজাইন নম্বর', 'নাম (ঐচ্ছিক)', 'ডিজাইন যোগ হয়েছে'] }[lang()] || [];
+  const addBox = S.darch ? '' : S.dadd
+    ? `<div class="card" data-dform style="display:grid;gap:10px;margin:0 0 12px"><label>${esc(AW[1] || 'Design number')}<input id="dno" autocomplete="off" maxlength="30"></label><label>${esc(AW[2] || 'Name (optional)')}<input id="dnm" autocomplete="off" maxlength="80"></label><div style="display:flex;gap:8px"><button class="btn-main" id="dsave" data-ok="${esc(AW[3] || 'Design added')}" style="flex:1">${L('save')}</button><button id="dcancel">${L('back')}</button></div></div>`
+    : `<div class="ml-bar"><button class="btn-main" id="dadd">+ ${esc(AW[0] || 'Add design')}</button></div>`;
+  return `${addBox}<div class="ml-bar"><input id="dq" type="search" placeholder="${esc(SW[0] || 'Search design')}" value="${esc(S.dq)}"><select id="dsort" aria-label="${esc(SW[1] || 'Sort')}" style="flex:none;width:auto">${['az', 'za', 'new', 'old'].map((k, i) => `<option value="${k}"${(S.dsort || 'az') === k ? ' selected' : ''}>${esc(SW[1] || 'Sort')}: ${esc(SW[i + 2] || k)}</option>`).join('')}</select>${seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
     ${!z ? skel() : `<p class="muted">${fmtNum(rows.length)}${z.rows.length >= 200 ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-dlist>${rows.map((r) => listCard({
       title: `${ic('box')}<b>${esc(r.no)}</b>${r.name ? ` <span class="muted">${esc(r.name)}</span>` : ''}`, status: r.t && !viewReal() ? statusChip(L('test'), 'amber') : '',
       main: `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
@@ -201,6 +205,15 @@ export function wireAdmin(root, redraw) {
     if (q) q.oninput = () => { S.dq = q.value; clearTimeout(tm); tm = setTimeout(() => loadDesigns(redraw), 350); };
     const dso = root.querySelector('#dsort'); if (dso) dso.onchange = () => { S.dsort = dso.value; loadDesigns(redraw); };
     root.querySelectorAll('[data-darch]').forEach((b) => b.onclick = () => { S.darch = b.dataset.darch === '1'; S.dz = null; redraw(); });
+    const da = root.querySelector('#dadd'); if (da) da.onclick = () => { S.dadd = true; redraw(); const i = document.getElementById('dno'); if (i) i.focus(); };
+    const dc = root.querySelector('#dcancel'); if (dc) dc.onclick = () => { S.dadd = false; redraw(); };
+    const dsv = root.querySelector('#dsave'); if (dsv) dsv.onclick = async () => {
+      const no = root.querySelector('#dno').value.trim(), nm = root.querySelector('#dnm').value.trim();
+      if (!no) return root.querySelector('#dno').focus();
+      try { const r = await save('ruh_ml_design_add', { p_no: no, p_name: nm }, dsv);
+        if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+        toast(dsv.dataset.ok + ' · ' + (r.no || no)); S.dadd = false; S.dq = r.no || no; loadDesigns(redraw);
+      } catch (e) { toast(String(e.message || e), true); } };
     root.querySelectorAll('[data-dset]').forEach((b) => b.onclick = async () => {
       const on = b.dataset.a === '1'; if (on && !(await sure(L('sureArch')))) return;
       try { const r = await save('ruh_ml_design_set', { p_id: b.dataset.dset, p_archive: on }, b);
