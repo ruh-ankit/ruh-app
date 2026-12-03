@@ -85,7 +85,7 @@ function listScreen(d) {
   return `<div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(kindName(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
     <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
     <select id="lsort" aria-label="${esc(X('sort'))}" style="flex:none;width:auto">${['az', 'za', 'most', 'last'].map((k) => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${esc(X('sort'))}: ${esc(X(k))}</option>`).join('')}</select></div>
-    <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['active', L('active')], ['inactive', L('inactive')], ['look', L('look')]].map(([k, n]) =>
+    <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['look', L('look')]].map(([k, n]) =>
       `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
     <button class="btn-main" data-lgo="add" data-k="">+ ${L('add')}</button>${howTo(esc(L('howLists')))}</div>
     <div class="list" data-llist>${l.map((n) => { const s = state(n), x = det(n);
@@ -94,8 +94,8 @@ function listScreen(d) {
           : x.st === 'New' ? statusChip(L('New'), 'amber') : x.st === 'Duplicate' ? statusChip(`${L('Duplicate')}${x.use ? ' → ' + fmtName(x.use) : ''}`, 'red') : (s.active ? '' : statusChip(L('inactive'), 'red'))),
         main: `<button class="btn-main" data-luse="${esc(n.k)}">${L('used')}</button>`,
         menu: menu('ll:' + n.kind + n.k, [{ label: L('details'), attr: `data-lgo="det" data-k="${esc(n.k)}"` }, { label: L('edit'), attr: `data-lgo="rename" data-k="${esc(n.k)}"` }, { label: L('merge'), attr: `data-lgo="merge" data-k="${esc(n.k)}"` },
-          s.active ? { label: L('mkIn'), attr: `data-lset="Inactive" data-k="${esc(n.k)}"` } : { label: L('mkAct'), attr: `data-lset="Active" data-k="${esc(n.k)}"` },
-          n.uses ? null : { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
+          // Ankit 4 Dec 01:23: ONE action — Archive — on every name, used or not (old records keep the name; Restore is in Setup › Archive). "Make inactive" is gone.
+          { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
           s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null, x.tkey ? { label: `${L('undo')} · ${L('details')}`, attr: `data-ldundo="${esc(x.tkey)}"` } : null]),
         sub: esc(dots(joined ? tagName(n.kind) : '', x.code || '', x.type ? `${typeWord(n.kind)} ${x.type}` : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
 }
