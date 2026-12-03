@@ -592,8 +592,20 @@ function draw() {
     S.designs.forEach((x) => { if (x.design === dz) x.lot = no; }); S.ask = null; save(true); });
 }
 
+/** Ankit 3 Dec 08:23 — work is never blocked: a Give of more than is available (stock short, or stock not set yet) saves at once.
+ *  The line is marked with the amber 'Stock short' flag, and the lot is picked by itself: the lot the line belongs to, or the design's only open lot.
+ *  Only when a design has several open lots and the line fits none of them does the form still ask "which lot?" — shown right at the Save button. */
+export const SHORT_FLAG = 'Stock short';
+export function shortFix(state = S, d = data) {
+  if (state.type !== 'I' || !state.stage) return;
+  state.designs.forEach((x) => { if (!x.design || x.sample) return;
+    const rows = slipRows(d, x.design, state.stage, 'I', state.karigar, state.date), lots = new Set(), all = new Set(); x.short = {};
+    rows.forEach((r) => { (r.lots || []).forEach((n) => all.add(n)); const k = `${r.colour}|${r.part}`, q = Number(x.qty[k]) || 0;
+      if (q > (Number(r.have) || 0)) { x.short[k] = 1; (r.lots || []).forEach((n) => lots.add(n)); } });
+    if (!x.lot && Object.keys(x.short).length) { const pickFrom = lots.size ? lots : all; if (pickFrom.size === 1) x.lot = [...pickFrom][0]; } });
+}
 /** Save: the server runs the same live code; it may ask "save anyway?" (warnings) or "which lot?" first */
-async function save(confirm) {
+async function save(confirm, again) {
   if (S.saving) return;
   // Receive never more than the karigar has (rulebook "No double saves"; the database refuses it too) — say it now, not after Save
   if (minusIn()) { S.err = L('noNeg'); draw(); return; }
@@ -601,16 +613,21 @@ async function save(confirm) {
   if (over.length) { S.err = onlyHas(over[0], ''); draw(); return; }
   if (S.type === 'I' && S.designs.some((x) => !x.sample && (x.nw || []).some((n) => (n.rows || []).some((r) => { const t = newTg(n, r); return t && Number(r.qty) > t && !r.flag; })))) { S.err = L('pickWhy'); draw(); return; }
   if (S.type === 'I' && S.designs.some((x) => !x.sample && Object.keys(x.qty).some((k) => Number(x.qty[k]) > ((x.left || {})[k] ?? Infinity) && !(x.flag || {})[k]))) { S.err = L('pickWhy'); draw(); return; }
+  shortFix();
   S.saving = true; S.err = ''; draw();
   try {
     const r = await saveDoor('production', 'slip', { ...payload(S), confirm: !!confirm });
     S.saving = false;
     if (r.ok) { S.saved = { ...r, sent: payload(S) }; S.ask = null; S.res = null; draftClear(); draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
     if (r.needConfirm) S.ask = { warnings: r.warnings || [] };
-    else if (r.needLot) S.ask = { lots: r.designs || [{ design: (S.designs[0] || {}).design, lots: r.lots || [] }] };
+    else if (r.needLot) { const ask = r.designs || [{ design: (S.designs[0] || {}).design, lots: r.lots || [] }];
+      // one open lot only: there is nothing to choose — take it and save (never a second question for a short give)
+      if (!again && ask.length && ask.every((a) => (a.lots || []).length === 1)) { ask.forEach((a) => S.designs.forEach((x) => { if (x.design === a.design && !x.lot) x.lot = a.lots[0].no; })); return save(confirm, true); }
+      S.ask = { lots: ask }; }
     else S.err = r.msg || L('err');
   } catch (e) { S.saving = false; S.err = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
   draw();
+  const see = root && (root.querySelector('#askc') || root.querySelector('[data-lot]') || root.querySelector('.msg')); if (see && see.scrollIntoView) see.scrollIntoView({ block: 'center' });
 }
 
 /** the live preview (nothing is saved) */
@@ -648,7 +665,7 @@ export function payload(state) {
       const row = { colour, part, qty: x.qty[k] };
       if (hold) row.hold = hold;
       const sz = (x.sz || {})[k]; if (!x.sample && sz) { const o = {}; SIZES.forEach((z) => { if (Number(sz[z]) > 0) o[z] = sz[z]; }); if (Object.keys(o).length) row.sizes = o; }
-      if (state.type === 'I' && !x.sample) { const tg = (x.left || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; }
+      if (state.type === 'I' && !x.sample) { const tg = (x.left || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; else if ((x.short || {})[k]) row.flag = SHORT_FLAG; }
       return row; })
       .concat(state.type === 'I' ? newRows(x) : [])
       .concat(state.type === 'R' && !x.sample ? (x.old || []).filter((o) => o.colour && Number(o.qty) > 0).map((o) => ({ colour: o.colour, part: o.part || '', uom: o.part ? o.uom || 'PCS' : 'PCS', qty: o.qty, old: true })) : []) }));
