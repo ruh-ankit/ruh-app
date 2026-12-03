@@ -174,7 +174,8 @@ function oldBlock(i, x, names) {
 /** "To give" of a new-lot row: the actual lot for pieces; typed fabric rows have none (Google: lot × pieces per part) */
 // To give for a new line (Ankit 3 Dec 10:55): what staff typed in "To give" wins; else the colour's Actual lot (pieces only).
 // Typing in To give fills Given now, and typing in Given now fills To give — until the other box is changed by hand.
-const newTg = (n, r) => (Number(r.tg) > 0 ? Number(r.tg) : (r.uom || 'PCS') === 'PCS' && Number(n.lot) > 0 ? Number(n.lot) : 0);
+// r.tgOff: staff wiped the To give box by hand — the Actual lot no longer fills it; what is typed in Given now does (Ankit 3 Dec 13:43)
+const newTg = (n, r) => (Number(r.tg) > 0 ? Number(r.tg) : !r.tgOff && (r.uom || 'PCS') === 'PCS' && Number(n.lot) > 0 ? Number(n.lot) : 0);
 // Give numbers (mock approved 3 Dec 11:10): Available · To give · Given now · Due on ONE line, same height, Given now the widest
 const cells4 = (list) => `<div class="gs-1l">${list.map(([l, h]) => `<span><small>${esc(l)}</small>${h}</span>`).join('')}</div>`;
 const dueHtml = (attr, v) => `<b ${attr} style="${Number(v) < 0 ? 'color:var(--red)' : ''}">${v}</b>`;
@@ -679,7 +680,7 @@ function draw() {
   root.querySelectorAll('[data-nx]').forEach((b) => b.onclick = () => { const [i, j] = nk(b, 'nx'); S.designs[i].nw.splice(j, 1); S.res = null; draw(); });
   // Ankit 3 Dec 10:25: Copy a colour block — same parts, units and pieces; only the colour is left to pick (pieces can be changed)
   root.querySelectorAll('[data-ncp]').forEach((b) => b.onclick = () => { const [i, j] = nk(b, 'ncp'), x = S.designs[i], n = x.nw[j];
-    x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: r.qty, ...(Number(r.tg) > 0 ? { tg: r.tg, tgAuto: r.tgAuto } : {}), ...(r.bkr ? { bkr: r.bkr } : {}), ...(r.fabric ? { fabric: r.fabric } : {}) })) });
+    x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: r.qty, ...(Number(r.tg) > 0 ? { tg: r.tg, tgAuto: r.tgAuto } : {}), ...(r.tgOff ? { tgOff: true } : {}), ...(r.bkr ? { bkr: r.bkr } : {}), ...(r.fabric ? { fabric: r.fabric } : {}) })) });
     S.res = null; draw(); const sel = root.querySelector(`[data-ncs="${i}|${j + 1}"]`); if (sel) { sel.scrollIntoView({ block: 'center' }); sel.focus(); } });
   root.querySelectorAll('[data-ncs]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'ncs'), x = S.designs[i], n = x.nw[j];
     n.colour = e.value;
@@ -706,9 +707,9 @@ function draw() {
   root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); const bk = bkRead(e.value); e.value = bk.raw;
     const n = S.designs[i].nw[j], rr = n.rows[k]; rr.qty = bk.qty; rr.qAuto = false; if (bk.raw.includes('+')) rr.bkr = bk.raw; else delete rr.bkr; bkShow('n' + e.dataset.nq, bk);
     // Given now fills To give while To give is empty (or was filled by itself) and the Actual lot does not already set it
-    if ((!(Number(rr.tg) > 0) || rr.tgAuto) && !((rr.uom || 'PCS') === 'PCS' && Number(n.lot) > 0)) { rr.tg = Number(bk.qty) > 0 ? bk.qty : ''; rr.tgAuto = true; const t = root.querySelector(`[data-ntg="${CSS.escape(e.dataset.nq)}"]`); if (t) t.value = rr.tg; }
+    if ((!(Number(rr.tg) > 0) || rr.tgAuto) && (rr.tgOff || !((rr.uom || 'PCS') === 'PCS' && Number(n.lot) > 0))) { rr.tg = Number(bk.qty) > 0 ? bk.qty : ''; rr.tgAuto = true; const t = root.querySelector(`[data-ntg="${CSS.escape(e.dataset.nq)}"]`); if (t) t.value = rr.tg; }
     S.res = null; draftPut(); nUpd(e.dataset.nq); });
-  root.querySelectorAll('[data-ntg]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'ntg'); e.value = e.value.replace(/[^0-9.]/g, ''); const rr = S.designs[i].nw[j].rows[k]; rr.tg = e.value; rr.tgAuto = false;
+  root.querySelectorAll('[data-ntg]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'ntg'); e.value = e.value.replace(/[^0-9.]/g, ''); const rr = S.designs[i].nw[j].rows[k]; rr.tg = e.value; rr.tgAuto = false; rr.tgOff = e.value === '';
     // To give fills Given now while Given now is empty (or was filled by itself)
     if (rr.qty === '' || rr.qty == null || rr.qAuto) { rr.qty = e.value; rr.qAuto = true; delete rr.bkr; const g = root.querySelector(`[data-nq="${CSS.escape(e.dataset.ntg)}"]`); if (g) g.value = e.value; bkShow('n' + e.dataset.ntg, bkRead(e.value)); }
     S.res = null; draftPut(); nUpd(e.dataset.ntg); });
