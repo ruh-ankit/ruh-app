@@ -231,6 +231,7 @@ function karigarStatement(name) {
 let ALT = [], altAt = 0;
 const FSW = { en: 'Old slips', hi: 'पुरानी स्लिप', bn: 'পুরনো স্লিপ' };
 const ALTW = { en: 'Alter due', hi: 'ऑल्टर बाकी', bn: 'অল্টার বাকি' };
+const REFW = { en: 'Reference due', hi: 'रेफरेंस बाकी', bn: 'রেফারেন্স বাকি' }, REFT = { en: 'Reference', hi: 'रेफरेंस', bn: 'রেফারেন্স' };
 const altKey = (n) => String(n || '').replace(/\s+/g, ' ').trim().toUpperCase();
 function loadAlt(force) { if (!force && Date.now() - altAt < 20e3) return; altAt = Date.now();
   try { if (!ALT.length) ALT = JSON.parse(LS.get('ruh.prod.alt') || '[]') || []; } catch { /* no saved copy */ }
@@ -238,16 +239,16 @@ function loadAlt(force) { if (!force && Date.now() - altAt < 20e3) return; altAt
     if (was !== JSON.stringify(r) && state.tab === 'kar') draw(); }).catch(() => { /* keep the saved copy */ }); }
 export const altFor = (list, name) => (list || []).filter((a) => altKey(a.karigar) === altKey(name));
 export function altDueHtml(items) { if (!items.length) return '';
-  const w = ALTW[lang()] || ALTW.en, n = items.reduce((a, x) => a + (Number(x.out) || 0), 0);
-  return `<div class="pr-row1" data-alt-due style="background:#FFF6E5;border-radius:8px;padding:6px 8px"><b>${esc(w)}: ${fmtQty(n, 'PCS')}</b>
-    ${items.map((a) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span style="min-width:0"><b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}${a.since ? ` <small>· ${dm(a.since)}</small>` : ''}</span><b>${fmtNum(a.out)}</b></div>`).join('')}</div>`; }
+  const sum = (l) => l.reduce((a, x) => a + (Number(x.out) || 0), 0), al = items.filter((x) => x.kind !== 'ref'), rf = items.filter((x) => x.kind === 'ref');
+  return `<div class="pr-row1" data-alt-due style="background:#FFF6E5;border-radius:8px;padding:6px 8px"><b>${[al.length ? `${esc(ALTW[lang()] || ALTW.en)}: ${fmtQty(sum(al), 'PCS')}` : '', rf.length ? `${esc(REFW[lang()] || REFW.en)}: ${fmtQty(sum(rf), 'PCS')}` : ''].filter(Boolean).join(' · ')}</b>
+    ${items.map((a) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span style="min-width:0">${a.kind === 'ref' ? `<small>${esc(REFT[lang()] || REFT.en)}${a.for ? ' → ' + esc(a.for) : ''}</small> ` : ''}<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}${a.since ? ` <small>· ${dm(a.since)}</small>` : ''}</span><b>${fmtNum(a.out)}</b></div>`).join('')}</div>`; }
 /** Karigar tab (live karigarView / kgBuild_, run word for word on the phone): busiest first, late lots in red, open a card for his lots and stages */
 function karigarHtml(q) {
   const K = L('kg'), out = kards(), u = (o) => { const p = {}; Object.keys(o || {}).forEach((x) => { const k = x === 'SETS' ? 'PCS' : x; p[k] = (p[k] || 0) + o[x]; }); return Object.keys(p).map((x) => qty(p[x], x)).join(' · '); };
   // T1 P26 (Google Karigars): filter chips with counts (All · Late · Has work · Free), initials with a red dot when late, tiles on PC
   const kf = state.kf || '', kOk = (k, f) => !f || (f === 'late' ? k.late > 0 : f === 'work' ? k.inHand > 0 : f === 'free' ? !(k.inHand > 0) : true);
   loadAlt();
-  const altN = (n) => altFor(ALT, n).reduce((a, x) => a + (Number(x.out) || 0), 0), have = new Set(out.list.map((k) => altKey(k.n)));
+  const altN = (n) => altFor(ALT, n).filter((x) => x.kind !== 'ref').reduce((a, x) => a + (Number(x.out) || 0), 0), refN = (n) => altFor(ALT, n).filter((x) => x.kind === 'ref').reduce((a, x) => a + (Number(x.out) || 0), 0), have = new Set(out.list.map((k) => altKey(k.n)));
   const only = [...new Map(ALT.filter((a) => !have.has(altKey(a.karigar))).map((a) => [altKey(a.karigar), a.karigar])).values()].map((n) => ({ n, lots: [], fab: {}, st: {}, inHand: 0, pcs: 0, late: 0, avg: null, on: null, rejPct: 0 }));
   const base = out.list.concat(only).filter((k) => !q || k.n.toLowerCase().includes(q) || k.lots.some((x) => String(x.d).toLowerCase().includes(q)));
   const chip = (f, t) => { const n = base.filter((k) => kOk(k, f)).length; return f && !n ? '' : `<button class="chip ${kf === f ? 'on' : ''}" data-kf="${f}">${esc(t)} ${fmtNum(n)}</button>`; };
@@ -260,7 +261,7 @@ function karigarHtml(q) {
   if (!list.length) return chips + emptyHtml();
   const ini = (n) => esc(String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
   return chips + '<div class="kg-grid">' + list.map((k) => `<div class="lc pr-g${state.open === 'K|' + k.n ? ' open' : ''}"><div class="lc-1"><span class="kg-av">${ini(k.n)}${k.late ? '<i></i>' : ''}</span><button class="kz lc-t" data-k="${esc(k.n)}"><b>${esc(fmtName(k.n))}</b></button>
-      ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}${altN(k.n) ? statusChip(`${ALTW[lang()] || ALTW.en} ${fmtNum(altN(k.n))}`, 'amber') : ''}</div>
+      ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}${altN(k.n) ? statusChip(`${ALTW[lang()] || ALTW.en} ${fmtNum(altN(k.n))}`, 'amber') : ''}${refN(k.n) ? statusChip(`${REFW[lang()] || REFW.en} ${fmtNum(refN(k.n))}`, 'amber') : ''}</div>
       <div class="lc-2">${dots(k.pcs ? `${NUM('stillHim')}: <b>${fmtQty(k.pcs, 'pcs')}</b>` : '', plural(k.inHand, K.lot1 || K.lots, K.lots), Object.keys(k.fab).length ? u(k.fab) : '')}</div>
       ${state.open === 'K|' + k.n ? `<div class="lc-2">${dots(k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', (Number(k.rejPct) || 0) + '% ' + K.rej)}</div>` : ''}
     ${state.open === 'K|' + k.n ? kgButtons(k.n) + altDueHtml(altFor(ALT, k.n)) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage

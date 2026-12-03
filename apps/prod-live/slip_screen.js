@@ -370,14 +370,14 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
 export function slipView(r) {
   const x = r.slip || {}, recv = x.type === 'R', skc = /^skc$/i.test(String(x.slipType || '').trim());
-  const groups = [], gi = {}, all = {}, smpAll = {}, altAll = {};
+  const groups = [], gi = {}, all = {}, smpAll = {}, altAll = {}, refAll = {};
   // a line counted in pieces while metres went out: the slip shows the pieces, with the metres behind them in small
   (x.lines || []).map((l0) => (Number(l0.altQty) > 0 && l0.altUom ? { ...l0, qty: Number(l0.altQty), uom: l0.altUom, nat: `${Number(l0.qty) || 0} ${unitText(l0.uom)}` } : l0)).forEach((l) => { const k = ENG.nameKey(ENG.tidyDesign(l.design || '')); if (!(k in gi)) { gi[k] = groups.length; groups.push({ design: l.design, lines: [] }); } groups[gi[k]].lines.push(l); });
   const body = groups.map((g) => { const sub = {}, lots = [...new Set(g.lines.filter((l) => !l.sample && l.lot).map((l) => l.lot))];
-    g.lines.forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(), q = Number(l.qty) || 0; if (l.alter) altAll[u] = (altAll[u] || 0) + q; else if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else { sub[u] = (sub[u] || 0) + q; all[u] = (all[u] || 0) + q; } });
+    g.lines.forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(), q = Number(l.qty) || 0; if (l.ref) refAll[u] = (refAll[u] || 0) + q; else if (l.alter) altAll[u] = (altAll[u] || 0) + q; else if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else { sub[u] = (sub[u] || 0) + q; all[u] = (all[u] || 0) + q; } });
     return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? `${L('lotH')} ${lots.map(esc).join(', ')}` : ''}</small></div>
       <div class="ps-row h"><span>${L('colourH')}</span><span>${L('partH')}</span><span class="ps-q">${L('qtyH')}</span></div>
-      ${g.lines.map((l) => `<div class="ps-row${l.sample ? ' smp' : ''}"><span>${esc(fmtName(l.colour))}${l.sample ? `<span class="ps-tag">${l.alter ? A('tag') : L('sSample')}${recv ? '' : ' · ' + L('sRet')}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
+      ${g.lines.map((l) => `<div class="ps-row${l.sample ? ' smp' : ''}"><span>${esc(fmtName(l.colour))}${l.sample ? `<span class="ps-tag">${l.ref ? FR('ref') + (l.refFor ? ' → ' + esc(l.refFor) : '') : l.alter ? A('tag') : L('sSample')}${recv ? '' : ' · ' + L('sRet')}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
         <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`).join('')}
       ${Object.keys(sub).length ? `<div class="ps-dt"><span>${esc(g.design)} ${recv ? L('sRecTot') : L('sLotTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div>` : ''}</div>`; }).join('');
   const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]), lumpsAll = (x.lines || []).reduce((a, l) => a + (l.breakup ? String(l.breakup).split('+').length : 0), 0);
@@ -386,7 +386,7 @@ export function slipView(r) {
         <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType || x.slipNo ? `<span class="ps-chip" data-ps-no>${esc([x.slipType, x.slipNo].filter(Boolean).join(' '))}</span>` : ''}</div></div>
       <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small><b class="ps-kg" data-ps-kg>${esc(fmtName(x.karigar))}</b></div></div>
     ${r.dup ? `<div class="ps-dup" data-ps-dup>${F('dup')} · ${dmy(todayIST())}</div>` : ''}<div class="ps-body">${body}</div>
-    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${lumpsAll ? `<small data-ps-lumps>${lumpsAll} ${lumpW()}</small>` : ''}${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
+    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${lumpsAll ? `<small data-ps-lumps>${lumpsAll} ${lumpW()}</small>` : ''}${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(refAll).some((u) => refAll[u]) ? `<small data-ps-ref>+ ${FR('ref')} ${sumTxt(refAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
 
@@ -441,7 +441,22 @@ let ALT = null, altAt = 0;
 function loadAlt(force) { if (!force && Date.now() - altAt < 30e3) return; altAt = Date.now();
   rpc('ruh_prod_alter_out').then((r) => { if (!Array.isArray(r)) return; const was = JSON.stringify(ALT); ALT = r;
     if (was !== JSON.stringify(r) && root && root.isConnected && S && S.type === 'R' && !S.saved && !S.saving) draw(); }).catch(() => { /* the card simply stays hidden */ }); }
-export const altKey = (a) => [a.design, a.part, a.colour || ''].join('|');
+export const altKey = (a) => [a.design, a.part, a.colour || ''].concat(a.kind === 'ref' ? ['ref'] : []).join('|');
+/** Reference piece given with a sample (Ankit 3 Dec 14:33): another design's top / front handed over to copy from. Noted with the sample,
+ *  no lot, no pay, and DUE with the karigar until it comes back — Receive reminds (amber) but never blocks. */
+const FRW = { en: { ref: 'Reference', add: '+ Reference sample', due: 'Reference still with him', note: 'Given to copy from. To be returned.' },
+  hi: { ref: 'रेफरेंस', add: '+ रेफरेंस सैंपल', due: 'रेफरेंस अभी इनके पास है', note: 'देखकर बनाने के लिए दिया। वापस लेना है।' },
+  bn: { ref: 'রেফারেন্স', add: '+ রেফারেন্স স্যাম্পল', due: 'রেফারেন্স এখনো এঁর কাছে', note: 'দেখে বানানোর জন্য দেওয়া। ফেরত নিতে হবে।' } };
+const FR = (k) => (FRW[lang()] || FRW.en)[k];
+export function refHtml(i, x, names) { if (S.type !== 'I' || !x.sample || !x.design) return '';
+  const items = [...new Set(ALTER_ITEMS.concat(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase())))];
+  return `<div data-refs="${i}" style="display:grid;gap:6px;border-top:1px solid var(--sand);padding-top:8px">${(x.refs || []).length ? `<small class="muted"><b>${FR('ref')}</b> · ${FR('note')}</small>` : ''}
+    ${(x.refs || []).map((a, j) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 58px 34px;gap:6px;align-items:center">
+      <input data-rfd="${i}|${j}" inputmode="numeric" placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
+      <select data-rfi="${i}|${j}" style="width:100%;min-width:0">${items.map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
+      <input data-rfq="${i}|${j}" inputmode="numeric" placeholder="${A('pcs')}" value="${esc(a.qty || '')}" style="width:100%;min-width:0">
+      <button type="button" class="chip" data-rfx="${i}|${j}" style="padding:4px 0">✕</button></div>`).join('')}
+    <button type="button" class="chip" style="justify-self:start" data-rfa="${i}">${FR('add')}</button></div>`; }
 export const alterOf = (list, karigar) => (karigar ? (list || []).filter((a) => ENG.nameKey(a.karigar) === ENG.nameKey(karigar)) : []);
 export function alterHtml(state, names, list) {
   if (state.type === 'I') { if (!state.stage) return '';
@@ -455,15 +470,18 @@ export function alterHtml(state, names, list) {
       <button type="button" id="aa">${A('add')}</button></div>`; }
   const mine = alterOf(list, state.karigar);
   if (state.type !== 'R' || !mine.length) return '';
-  return `<div class="card" data-alt="R" style="display:grid;gap:8px"><b>${A('withK')} ${esc(fmtName(state.karigar))}</b><small>${A('note')}</small>
+  const refs = mine.filter((a) => a.kind === 'ref');
+  return `<div class="card" data-alt="R" style="display:grid;gap:8px">${refs.length ? `<div class="gs-amb" data-ref-due style="display:block">⚠ ${FR('due')}: ${refs.map((a) => `<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))} · ${fmtNum(a.out)}`).join(', ')}</div>` : ''}
+    <b>${A('withK')} ${esc(fmtName(state.karigar))}</b><small>${A('note')}</small>
     ${mine.map((a) => { const k = altKey(a), v = (state.altBack || {})[k] || '';
-      return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;align-items:center"><span style="min-width:0"><b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}
+      return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;align-items:center"><span style="min-width:0">${a.kind === 'ref' ? `<span class="chip" style="padding:0 8px;min-height:0;font-size:11px;background:#FFF6E5;color:#8a5a10">${FR('ref')}${a.for ? ' → ' + esc(a.for) : ''}</span> ` : ''}<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}
         <br><small>${A('has')} <b>${fmtNum(a.out)}</b></small></span><input data-ar="${esc(k)}" inputmode="numeric" placeholder="0" value="${esc(v)}" style="width:100%;min-width:0"></div>`; }).join('')}</div>`;
 }
 /** the alter lines a slip sends: Give = the typed rows; Receive = what came back, never more than is out */
 export function alterLines(state, list) {
-  if (state.type === 'I') return (state.alter || []).filter((a) => String(a.design || '').trim() && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, rows: [{ part: a.item || ALTER_ITEMS[0], qty: String(a.qty) }] }));
-  return alterOf(list, state.karigar).filter((a) => Number((state.altBack || {})[altKey(a)]) > 0).map((a) => ({ design: a.design, alter: true, rows: [{ part: a.part, colour: a.colour || '', qty: String(state.altBack[altKey(a)]) }] }));
+  if (state.type === 'I') return (state.alter || []).filter((a) => String(a.design || '').trim() && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, rows: [{ part: a.item || ALTER_ITEMS[0], qty: String(a.qty) }] }))
+    .concat(state.designs.filter((x) => x.sample && x.design).flatMap((x) => (x.refs || []).filter((a) => String(a.design || '').trim() && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, ref: true, refFor: x.design, rows: [{ part: a.item || 'TOP', qty: String(a.qty) }] }))));
+  return alterOf(list, state.karigar).filter((a) => Number((state.altBack || {})[altKey(a)]) > 0).map((a) => ({ design: a.design, alter: true, ...(a.kind === 'ref' ? { ref: true, refFor: a.for || '' } : {}), rows: [{ part: a.part, colour: a.colour || '', qty: String(state.altBack[altKey(a)]) }] }));
 }
 const alterOver = () => S.type === 'R' && alterOf(ALT, S.karigar).some((a) => Number((S.altBack || {})[altKey(a)]) > Number(a.out));
 
@@ -571,7 +589,7 @@ function draw() {
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
           + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
-        ${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}
+        ${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
       </div>`;
     }).join('');
     const res = S.res;
@@ -653,6 +671,13 @@ function draw() {
   on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.slipDate && S.slipDate > S.date) S.slipDate = ''; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });
   on('#sty', 'onchange', (e) => { S.slipType = e.target.value; });
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
+  const rf = (e, a) => { const [i, j] = e.dataset[a].split('|').map(Number); return [S.designs[i], j]; };
+  root.querySelectorAll('[data-rfa]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.rfa]; x.refs = (x.refs || []).concat([{ design: '', item: 'TOP', qty: '1' }]); S.res = null; draw();
+    const all = root.querySelectorAll(`[data-rfd^="${+b.dataset.rfa}|"]`); if (all.length) all[all.length - 1].focus(); });
+  root.querySelectorAll('[data-rfd]').forEach((e) => e.oninput = () => { const [x, j] = rf(e, 'rfd'); x.refs[j].design = e.value; S.err = ''; draftPut(); });
+  root.querySelectorAll('[data-rfi]').forEach((e) => e.onchange = () => { const [x, j] = rf(e, 'rfi'); x.refs[j].item = e.value; draftPut(); });
+  root.querySelectorAll('[data-rfq]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); const [x, j] = rf(e, 'rfq'); x.refs[j].qty = e.value; draftPut(); });
+  root.querySelectorAll('[data-rfx]').forEach((b) => b.onclick = () => { const [x, j] = rf(b, 'rfx'); x.refs.splice(j, 1); draw(); });
   on('#aa', 'onclick', () => { S.alter = (S.alter || []).concat([{ design: '', item: ALTER_ITEMS[0], qty: '1' }]); S.res = null; draw(); const b = root.querySelectorAll('[data-ad]'); if (b.length) b[b.length - 1].focus(); });
   root.querySelectorAll('[data-ad]').forEach((e) => e.oninput = () => { S.alter[+e.dataset.ad].design = e.value; S.res = null; S.err = ''; });
   root.querySelectorAll('[data-ai]').forEach((e) => e.onchange = () => { S.alter[+e.dataset.ai].item = e.value; S.res = null; });

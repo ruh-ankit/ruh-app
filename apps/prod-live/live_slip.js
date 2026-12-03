@@ -84,7 +84,9 @@ function pxSlipAlterRows_(alt) {
     var dn = ENG.tidyDesign(checkText_(d.design, 'design no.', 60, true));
     (d.rows || []).forEach(function (r) {
       if (!(num_(r.qty) > 0)) return;
-      out.push({ d: dn, c: s_(r.colour) ? canonName_('Colour', checkText_(r.colour, 'colour', 60, false)) : '', p: canonName_('Part', checkText_(r.part, 'alter item', 80, true)), qty: checkQty_(r.qty, 'PCS', 'quantity', true), uom: 'PCS', alter: true });
+      out.push({ d: dn, c: s_(r.colour) ? canonName_('Colour', checkText_(r.colour, 'colour', 60, false)) : '', p: canonName_('Part', checkText_(r.part, 'alter item', 80, true)), qty: checkQty_(r.qty, 'PCS', 'quantity', true), uom: 'PCS', alter: !d.ref, ref: !!d.ref,
+        // a reference piece given with a sample (Ankit 3 Dec 14:33): noted against that sample's design, due until it comes back
+        forD: d.ref && s_(d.refFor) ? ENG.tidyDesign(checkText_(d.refFor, 'sample design', 60, false)) : '' });
     });
   });
   if (out.length > 40) fail_('One slip can hold up to 40 alter lines.');
@@ -109,7 +111,7 @@ function canonKarigar_(name, T) {
   return c1;
 }
 function pxSampleWarn_(p, rows) {
-  rows = rows.filter(function (r) { return !r.alter; });
+  rows = rows.filter(function (r) { return !r.alter && !r.ref; });
   if (p.type !== 'R' || !rows.length) return [];
   var out = pxSamplesOut_(), T = loadAll_(), stage = canonStage_(p.stage), karigar = canonKarigar_(s_(p.karigar).replace(/\s+/g, ' '), T), warns = [];
   rows.forEach(function (r) {
@@ -162,10 +164,10 @@ function pxSampleWrite_(u, p, rows, doc) {
   doc = doc || nextNo_('SMP', date);
   var at = stamp_(), sh = tmSheet_(PX_SAMPLES_), t = /^[=+\-@]/, clean = function (v) { return s_(v).replace(t, "'$&"); };
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, TM_HEAD_[PX_SAMPLES_].length).setValues(rows.map(function (r) {
-    return [uid_('SM'), doc, (r.alter ? 'Alter ' : '') + (type === 'R' ? 'Back' : 'Give'), r.d, stage, karigar, r.c, r.p, r.qty, r.uom || 'PCS', clean(p.slipType).slice(0, 20), clean(p.slip).slice(0, 40), date, clean(p.remark).slice(0, 300), 'Active', u.u, at, u.n || u.u];
+    return [uid_('SM'), doc, (r.alter ? 'Alter ' : r.ref ? 'Ref ' : '') + (type === 'R' ? 'Back' : 'Give'), r.d, stage, karigar, r.c, r.p, r.qty, r.uom || 'PCS', clean(p.slipType).slice(0, 20), clean(p.slip).slice(0, 40), date, r.ref ? clean('Ref for ' + (r.forD || '')).slice(0, 300) : clean(p.remark).slice(0, 300), 'Active', u.u, at, u.n || u.u];
   }));
-  [false, true].forEach(function (al) { var part = rows.filter(function (r) { return !!r.alter === al; }); if (!part.length) return;
-    log_(u.u, (al ? 'Alter ' : 'Sample ') + (type === 'R' ? 'back' : 'given'), '', doc + ' · ' + stage + ' · ' + karigar + ' · ' + part.map(function (r) { return r.d + ' ' + (al ? r.p : r.c) + ' ' + r.qty; }).join(', ')); });
+  ['', 'alter', 'ref'].forEach(function (kd) { var al = !!kd, part = rows.filter(function (r) { return (r.alter ? 'alter' : r.ref ? 'ref' : '') === kd; }); if (!part.length) return;
+    log_(u.u, (kd === 'alter' ? 'Alter ' : kd === 'ref' ? 'Reference ' : 'Sample ') + (type === 'R' ? 'back' : 'given'), '', doc + ' · ' + stage + ' · ' + karigar + ' · ' + part.map(function (r) { return r.d + ' ' + (al ? r.p : r.c) + ' ' + r.qty; }).join(', ')); });
   try { CacheService.getScriptCache().removeAll(['TMDAY', 'KGV_', 'KGV_R', 'PXK_', 'PXK_R']); } catch (e) { }
   sheetChanged_();
   return doc;
