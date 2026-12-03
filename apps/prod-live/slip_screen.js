@@ -108,7 +108,7 @@ function candidates(d, stage, type, karigar, today) {
   return (_cand = out);
 }
 const cleanList = (a) => (a || []).filter((x) => /[0-9A-Za-z]/.test(x) && !/^['\-–]/.test(x));
-const optG = (first, rest, v, head2) => `<option value="">${L('pick')}</option>` + first.map((x) => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(fmtName(x))}</option>`).join('')
+const optG = (first, rest, v, head2) => `<option value="">${L('pick')}</option>` + (v && !first.includes(v) && !rest.includes(v) ? `<option value="${esc(v)}" selected>${esc(fmtName(v))}</option>` : '') + first.map((x) => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(fmtName(x))}</option>`).join('')
   + (rest.length ? `<optgroup label="${esc(head2)}">${rest.map((x) => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(fmtName(x))}</option>`).join('')}</optgroup>` : '');
 
 const UOMS = ['PCS', 'MTR', 'SETS'];
@@ -415,14 +415,17 @@ function dsCards(i, q, C, allD) {
   const list = pool.filter((d) => !k || String(d).toLowerCase().replace(/\s+/g, '').includes(k))
     .sort((a, b) => (st.has(b) ? 1 : 0) - (st.has(a) ? 1 : 0)).slice(0, k ? 8 : Math.min(8, [...st].length + 4));
   if (!k) return '';   // Ankit 2 Dec 19:49: no suggested design numbers — only what staff type
-  if (!list.length) return k ? `<small class="muted">${esc(L('none'))}</small>` : '';
+  // Ankit 3 Dec 10:10: a design number that is nowhere yet can still be given — one tap makes it (its design card is made on Save)
+  const typed = ENG.tidyDesign(String(q || '').trim()), isNew = S.type === 'I' && typed && !pool.some((d) => ENG.nameKey(d) === ENG.nameKey(typed));
+  const newBtn = isNew ? `<button type="button" class="ds-p" data-dsp="${i}|${esc(typed)}" data-dsn style="border:1px dashed var(--gold,#B08D57);border-radius:10px;padding:8px 10px;width:100%;text-align:left"><b>+ ${esc(({ en: 'New design', hi: 'नया डिज़ाइन', bn: 'নতুন ডিজাইন' })[lang()] || 'New design')} ${esc(typed)}</b></button>` : '';
+  if (!list.length) return newBtn || `<small class="muted">${esc(L('none'))}</small>`;
   const lots = openLots(data, S.date);
   return `<div class="ds-list">${list.map((d) => { const rows = slipRows(data, d, S.stage, S.type, S.karigar, S.date).filter((r) => r.have > 0), ph = photoOf(d);
     const sum = rows.slice(0, 3).map((r) => `${r.part ? esc(fmtName(r.part)) : G('sets')} ${fmtNum(r.have)}${r.uom !== 'PCS' ? ' ' + esc(unitText(r.uom)) : ''}`).join(', ');
     const n = lots[ENG.nameKey(d)] || 0;
     return `<div class="ds-c"><button type="button" class="ds-p" data-dsp="${i}|${esc(d)}">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : '<span class="ds-i"></span>'}
       <span><b>${esc(d)}</b><br><small class="muted">${n ? `${n} ${G('openLots')}` : ''}${sum ? `${n ? ' · ' : ''}${S.type === 'R' ? G('pendW') : G('ready')}: ${sum}` : ''}</small></span></button>
-      <button type="button" class="ds-s${st.has(d) ? ' on' : ''}" data-dss="${esc(d)}" aria-label="★">${st.has(d) ? '★' : '☆'}</button></div>`; }).join('')}</div>`;
+      <button type="button" class="ds-s${st.has(d) ? ' on' : ''}" data-dss="${esc(d)}" aria-label="★">${st.has(d) ? '★' : '☆'}</button></div>`; }).join('')}</div>${newBtn}`;
 }
 /** T1 P11 / P15 (Google chips): Give — designs ready at each stage; Receive — pieces pending at each stage and with each karigar there */
 let _cc = { d: null, t: '', v: null };
