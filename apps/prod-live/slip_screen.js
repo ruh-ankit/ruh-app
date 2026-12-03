@@ -134,7 +134,7 @@ function newBlock(i, x, rows, names) {
     return `<div style="display:grid;gap:6px;background:#F7F1E6;border-radius:8px;padding:8px">
       ${howTo(esc(L('newColNote')))}
       <div style="display:flex;gap:8px;align-items:center"><select style="flex:1" data-ncs="${i}|${j}">${opt(list, n.colour)}</select>
-        <button class="chip" data-nx="${i}|${j}">${L('remove')}</button></div>
+        ${n.colour && (n.rows || []).length ? `<button type="button" class="chip" data-ncp="${i}|${j}">${({ en: 'Copy', hi: 'कॉपी', bn: 'কপি' })[lang()] || 'Copy'}</button>` : ''}<button class="chip" data-nx="${i}|${j}">${L('remove')}</button></div>
       ${n.colour ? cells([[G('expLot'), `<b>${exp || '—'}</b>`], [G('actLot'), `<input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}">`], ['', ''], ['', '']]) : ''}
       ${n.colour && exp && act && exp !== act ? `<div class="gs-amb">${act > exp ? '+' : '−'}${Math.abs(act - exp)} · ${G('why')}
         <select data-lw="${i}|${esc(n.colour)}"><option value="">${L('pick')}</option>${WHY.en.map((w, q) => `<option value="${esc(w)}" ${cl.why === w ? 'selected' : ''}>${esc(why[q])}</option>`).join('')}</select></div>` : ''}
@@ -317,6 +317,7 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps-logo{height:34px;background:#fff;border-radius:8px;padding:3px}.ps-act{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
 .ps-big{font-size:24px;font-weight:800;line-height:1}.ps-chip{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:#fff;color:#2a2320}
 .ps-r{text-align:right;min-width:0;max-width:58%}.ps-r b{font-size:14px}.ps-r small{display:block;margin-top:3px;opacity:.95}
+.ps-dup{padding:5px 14px;font-size:12px;font-weight:800;background:#FFF6E5;color:#8a5a10;border-bottom:1px dashed #d9c08a}
 .ps-r .ps-kg{display:block;margin-top:8px;font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 .ps-meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 14px;font-size:12.5px;color:#5f554e;border-bottom:1px solid #eadfd4}.ps-meta b{color:#2a2320}
 .ps-body{padding:4px 14px}.ps-d{padding:9px 0;border-bottom:1px solid #eadfd4}.ps-d:last-child{border-bottom:0}
@@ -345,10 +346,34 @@ export function slipView(r) {
         <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType ? `<span class="ps-chip">${esc(x.slipType)}</span>` : ''}</div></div>
       <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small><b class="ps-kg" data-ps-kg>${esc(fmtName(x.karigar))}</b></div></div>
     <div class="ps-meta"><span>${L('stage2')}: <b>${esc(stageName(x.stage))}</b></span>${x.slipNo ? `<span>${esc(x.slipType)} ${L('slip')}: <b>${esc(x.slipNo)}</b></span>` : ''}</div>
-    <div class="ps-body">${body}</div>
+    ${r.dup ? `<div class="ps-dup" data-ps-dup>${F('dup')} · ${dmy(todayIST())}</div>` : ''}<div class="ps-body">${body}</div>
     <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
+
+/** Find an old slip and print it again (Ankit 3 Dec 10:20): search by karigar and design no. (or the paper / app number), newest first.
+ *  A tap opens the same coloured slip with Share and Print; every reprint is marked "Duplicate copy" with today's date. Nothing is changed. */
+const FW = { en: { find: 'Find old slip', allK: 'All karigars', no: 'Slip no.', none: 'No slip found.', dup: 'Duplicate copy', list: 'Back to list', wait: 'Looking…' },
+  hi: { find: 'पुरानी स्लिप खोजें', allK: 'सभी कारीगर', no: 'स्लिप नं.', none: 'कोई स्लिप नहीं मिली।', dup: 'डुप्लिकेट कॉपी', list: 'सूची पर वापस', wait: 'खोज रहे हैं…' },
+  bn: { find: 'পুরনো স্লিপ খুঁজুন', allK: 'সব কারিগর', no: 'স্লিপ নং', none: 'কোনো স্লিপ পাওয়া যায়নি।', dup: 'ডুপ্লিকেট কপি', list: 'তালিকায় ফিরুন', wait: 'খোঁজা হচ্ছে…' } };
+const F = (k) => (FW[lang()] || FW.en)[k];
+let findSeq = 0, findT = 0;
+function findRun(now) { clearTimeout(findT); findT = setTimeout(() => { const f = S.find; if (!f) return; const my = ++findSeq; f.busy = true; findList();
+  rpc('ruh_prod_find_slips', { p_karigar: f.karigar || '', p_design: (f.design || '').trim(), p_q: (f.q || '').trim(), p_limit: 60 })
+    .then((r) => { if (my !== findSeq || !S.find) return; S.find.busy = false; S.find.list = Array.isArray(r) ? r : []; findList(); })
+    .catch(() => { if (my !== findSeq || !S.find) return; S.find.busy = false; S.find.list = []; findList(); }); }, now ? 0 : 350); }
+export function findRowsHtml(list) {
+  return list.map((x, i) => { const pcs = {}, dz = [...new Set((x.lines || []).map((l) => l.design).filter(Boolean))];
+    (x.lines || []).forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(); pcs[u] = (pcs[u] || 0) + (Number(l.qty) || 0); });
+    return `<button type="button" class="card fs-row" data-fo="${i}" style="display:grid;gap:2px;text-align:left;width:100%;border-left:5px solid ${x.type === 'R' ? '#1e5438' : /^skc$/i.test(x.slipType || '') ? '#8a5a10' : '#6a1b2d'}">
+      <span style="display:flex;justify-content:space-between;gap:8px"><b>${x.type === 'R' ? L('sRecv') : L('sGive')}${x.slipType ? ' · ' + esc(x.slipType) : ''}${x.slipNo ? ' ' + esc(x.slipNo) : ''}</b><span>${dmy(x.date)}</span></span>
+      <span style="min-width:0;overflow-wrap:anywhere"><b>${esc(fmtName(x.karigar))}</b> · ${esc(stageName(x.stage))}</span>
+      <span style="display:flex;justify-content:space-between;gap:8px"><small style="min-width:0;overflow-wrap:anywhere">${dz.map(esc).join(', ')}</small><b style="white-space:nowrap">${sumTxt(pcs)}</b></span>
+      <small class="muted">${esc(x.doc)}</small></button>`; }).join('');
+}
+function findList() { const box = root && root.querySelector('#fl'), f = S.find; if (!box || !f) return;
+  box.innerHTML = f.busy && !f.list ? `<small class="muted">${F('wait')}</small>` : (f.list || []).length ? findRowsHtml(f.list) : `<small class="muted">${F('none')}</small>`;
+  box.querySelectorAll('[data-fo]').forEach((b) => b.onclick = () => { S.find.open = S.find.list[+b.dataset.fo]; draw(); window.scrollTo(0, 0); }); }
 
 /** Alter / rework (Ankit 3 Dec 09:51): pieces of ANY design given to ANY karigar to mend — no lot, no pay — and received back later.
  *  Give: a small card "design · item · pcs". Receive: what is still out with the picked karigar, with a box for what came back. */
@@ -457,7 +482,16 @@ function draw() {
   let body = '';
   if (!S.type) {
     body = `<div class="pr-pick"><button data-t="I">${icon('give', 28)}<b>${L('give')}</b></button>
-            <button data-t="R">${icon('receive', 28)}<b>${L('back')}</b></button></div>`;
+            <button data-t="R">${icon('receive', 28)}<b>${L('back')}</b></button></div>
+      <button type="button" id="fs" class="big" style="width:100%;margin-top:10px">${F('find')}</button>`;
+    if (S.find) { const f = S.find, kgs = cleanList(names['Karigar / Unit']);
+      body = f.open ? `<button type="button" id="fb" class="chip noprint">‹ ${F('list')}</button>${slipView({ slip: f.open, dup: true })}
+          <div class="noprint">${shareButtonHtml('id="sh" style="width:100%"')}</div><button id="pr" class="big noprint" style="width:100%">${L('print')}</button>`
+        : `<h1 class="pr-st">${F('find')}</h1>
+          <label class="label">${L('karigar')}</label><select id="fk"><option value="">${F('allK')}</option>${kgs.map((k) => `<option value="${esc(k)}" ${ENG.nameKey(k) === ENG.nameKey(f.karigar || '') ? 'selected' : ''}>${esc(fmtName(k))}</option>`).join('')}</select>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><span style="min-width:0"><label class="label">${A('dz')}</label><input id="fd" inputmode="numeric" value="${esc(f.design || '')}" autocomplete="off" style="width:100%"></span>
+            <span style="min-width:0"><label class="label">${F('no')}</label><input id="fq" value="${esc(f.q || '')}" autocomplete="off" style="width:100%"></span></div>
+          <div id="fl" style="display:grid;gap:8px;margin-top:8px"></div>`; }
   } else {
     const C = candidates(data, S.stage, S.type, S.karigar, S.date);
     const allD = cleanList(names['Design']), haveD = new Set(C.designs.map((x) => ENG.nameKey(x)));
@@ -551,7 +585,7 @@ function draw() {
   on('#rm', 'oninput', (ev) => { S.remark = ev.target.value.slice(0, 300); draftPut(); });
   on('#dd', 'onclick', () => { draftClear(); S = fresh(); draw(); });
   on('#dk', 'onclick', () => { S.fromDraft = false; draw(); });
-  on('#bk', 'onclick', () => { if (S.type) { draftClear(); S = fresh(); draw(); } else { root.oninput = root.onchange = null; onBack(); } });
+  on('#bk', 'onclick', () => { if (S.find && S.find.open) { S.find.open = null; draw(); } else if (S.find && !S.find.ext) { S.find = null; draw(); } else if (S.find) { root.oninput = root.onchange = null; onBack(); } else if (S.type) { draftClear(); S = fresh(); draw(); } else { root.oninput = root.onchange = null; onBack(); } });
   bindChips(root);
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
   on('#kg', 'onchange', (e) => { S.karigar = e.target.value; S.res = null; draw(); });
@@ -601,6 +635,10 @@ function draw() {
   const nk = (e, a) => e.dataset[a].split('|').map(Number);
   root.querySelectorAll('[data-nc]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.nc]; x.nw = [...(x.nw || []), { colour: '', rows: [] }]; draw(); });
   root.querySelectorAll('[data-nx]').forEach((b) => b.onclick = () => { const [i, j] = nk(b, 'nx'); S.designs[i].nw.splice(j, 1); S.res = null; draw(); });
+  // Ankit 3 Dec 10:25: Copy a colour block — same parts, units and pieces; only the colour is left to pick (pieces can be changed)
+  root.querySelectorAll('[data-ncp]').forEach((b) => b.onclick = () => { const [i, j] = nk(b, 'ncp'), x = S.designs[i], n = x.nw[j];
+    x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: r.qty, ...(r.fabric ? { fabric: r.fabric } : {}) })) });
+    S.res = null; draw(); const sel = root.querySelector(`[data-ncs="${i}|${j + 1}"]`); if (sel) { sel.scrollIntoView({ block: 'center' }); sel.focus(); } });
   root.querySelectorAll('[data-ncs]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'ncs'), x = S.designs[i], n = x.nw[j];
     n.colour = e.value;
     if (!n.rows || !n.rows.length) n.rows = stageCountsParts(data, S.stage) ? partsFor(data, x.design, S.stage).map((p) => ({ part: p.part, uom: p.uom, qty: '' })) : [{ part: '', uom: 'PCS', qty: '' }];
@@ -631,7 +669,13 @@ function draw() {
   lotIn('lp', 'po'); lotIn('le', 'exp'); lotIn('lw', 'why');
   on('#sa', 'onclick', () => save(true));
   on('#pr', 'onclick', () => window.print());
-  on('#sh', 'onclick', (e) => { const x = (S.saved && S.saved.slip) || {}, lot = ((x.lines || []).find((l) => l.lot) || {}).lot || x.doc || '';
+  on('#fs', 'onclick', () => { S.find = { karigar: '', design: '', q: '', list: null }; draw(); findRun(true); });
+  on('#fk', 'onchange', (e) => { S.find.karigar = e.target.value; findRun(true); });
+  on('#fd', 'oninput', (e) => { S.find.design = e.target.value; findRun(); });
+  on('#fq', 'oninput', (e) => { S.find.q = e.target.value; findRun(); });
+  on('#fb', 'onclick', () => { S.find.open = null; draw(); });
+  if (S.find && !S.find.open) findList();
+  on('#sh', 'onclick', (e) => { const x = (S.find && S.find.open) || (S.saved && S.saved.slip) || {}, lot = ((x.lines || []).find((l) => l.lot) || {}).lot || x.doc || '';
     const kind = x.type === 'R' ? 'receive slip' : 'give slip';
     shareChooser(e.currentTarget, { getEl: () => root.querySelector('.slip'), name: `Ruh ${String(lot).replace(/\//g, '-')} ${kind}`,
       title: `${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''}`, text: `Ruh · ${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''} · ${fmtName(x.karigar || '')} · ${dmy(x.date)}` }); });
@@ -730,6 +774,7 @@ export function warmSlip() { if (Date.now() - warmAt < 60e3) return; warmAt = Da
 export function openSlip(el, d, person, goBack, saved, preset) {
   warmSlip(); loadAlt(true);
   root = el; data = d; me = person; onBack = goBack; onSaved = saved || null;
+  if (preset && preset.find) { S = { ...fresh(), find: { karigar: preset.find.karigar || '', design: preset.find.design || '', q: '', list: null, ext: true } }; draw(); findRun(true); return; }
   const dr = draftGet();   // a half-filled slip always wins over a shortcut (never lose typed work)
   S = !dr && preset ? { ...fresh(), ...preset, dueBack: preset.type === 'I' ? plusDays(todayIST(), 12) : '' } : dr ? { ...fresh(), ...dr, fromDraft: !!dr.type, designs: (dr.designs || []).map((x) => ({ hold: {}, colLots: {}, qty: {}, nw: [], sz: {}, flag: {}, tg: {}, ...x })) } : fresh();
   draw();

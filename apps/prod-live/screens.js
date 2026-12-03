@@ -183,6 +183,7 @@ function draw() {
   root.querySelector('#ph').onclick = () => { stop(); onHome && onHome(); };
   wireMenus(root, draw);
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { state.tab = b.dataset.bell; state.open = ''; draw(); });
+  root.querySelectorAll('.kfs').forEach((b) => b.onclick = () => { stop(); openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true), { find: { karigar: b.dataset.fk || '', design: b.dataset.fd || '' } }); });
   root.querySelectorAll('.kst').forEach((b) => b.onclick = () => karigarStatement(b.dataset.kn));
   root.querySelectorAll('.kgo').forEach((b) => b.onclick = () => { stop(); openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true), { type: b.dataset.kt, karigar: b.dataset.kn }); });
   const pg2 = root.querySelector('[data-pg2]'); if (pg2) pg2.onclick = () => root.querySelector('#pg') && root.querySelector('#pg').click();
@@ -216,7 +217,7 @@ const skel = () => `<div class="pr-sk"></div><div class="pr-sk"></div><div class
 const emptyHtml = () => `<div class="pr-empty"><p>${L('none')}</p>${state.d && state.d.level !== 'Viewer' && !state.q && !state.late ? `<button class="btn-main" data-pg2>${L('slip')}</button>` : ''}</div>`;
 /** Give / Receive shortcuts on a karigar card (the slip opens with this karigar picked) */
 const kgButtons = (n) => (state.d && state.d.level !== 'Viewer' ? `<div class="row2" style="margin:6px 0"><button class="kgo pr-sub" data-kt="I" data-kn="${esc(n)}">${L('kGive')}</button><button class="kgo pr-sub" data-kt="R" data-kn="${esc(n)}">${L('kBack')}</button></div>` : '')
-  + `<button class="kst pr-sub" data-kn="${esc(n)}" style="margin:0 0 6px">${L('stmt')}</button>`;
+  + `<button class="kst pr-sub" data-kn="${esc(n)}" style="margin:0 0 6px">${L('stmt')}</button><button class="kfs pr-sub" data-fk="${esc(n)}" style="margin:0 0 6px">${esc(FSW[lang()] || FSW.en)}</button>`;
 /** Karigar statement (Ankit 1 Dec, share option): what he holds per lot / stage, his record — printed / shared on WhatsApp */
 function karigarStatement(name) {
   const k = kards().list.find((x) => x.n === name); if (!k) return;
@@ -228,6 +229,7 @@ function karigarStatement(name) {
 /** Alter / rework still with a karigar (Ankit 3 Dec 10:01): shown on his card as "Alter due", with the designs when the card is open.
  *  A karigar who has only alter goods (no lot) also gets a card. */
 let ALT = [], altAt = 0;
+const FSW = { en: 'Old slips', hi: 'पुरानी स्लिप', bn: 'পুরনো স্লিপ' };
 const ALTW = { en: 'Alter due', hi: 'ऑल्टर बाकी', bn: 'অল্টার বাকি' };
 const altKey = (n) => String(n || '').replace(/\s+/g, ' ').trim().toUpperCase();
 function loadAlt(force) { if (!force && Date.now() - altAt < 20e3) return; altAt = Date.now();
@@ -320,7 +322,7 @@ function designHtml(q) {
   return mine + desChips(all) + cards.map((g) => `<div class="lc pr-g${state.open === 'D|' + g.design ? ' open' : ''}"><div class="lc-1">${phImg(g.design, '', 44)}<button class="dz lc-t" data-d="${esc(g.design)}"><b>${esc(g.design)}</b></button>
       ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
       <div class="lc-2">${dots(plural(g.open, L('lotOpen1'), L('lotsOpen')), Object.keys(g.hand).length ? Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : '')}</div>
-    ${state.open === 'D|' + g.design ? g.lots.map((l) => { const b = bundleOf(l.no);   // Ankit 09:28: one simple lot view (lot_view.js)
+    ${state.open === 'D|' + g.design ? `<button class="kfs pr-sub" data-fd="${esc(g.design)}" style="margin:6px 0">${esc(FSW[lang()] || FSW.en)}</button>` + g.lots.map((l) => { const b = bundleOf(l.no);   // Ankit 09:28: one simple lot view (lot_view.js)
       return b ? lotViewHtml(b, { photo: phImg(g.design, (b.cols[0] || {}).name || '', 84), isSA: isSA(), canWrite: state.d.level !== 'Viewer', canLot: isMgr() })
         : `<div class="pr-row1"><b>${esc(l.no)}</b> · ${dm(l.date)} · ${esc(st(l.status))}</div>`; }).join('') : ''}</div>`).join('');
 }
