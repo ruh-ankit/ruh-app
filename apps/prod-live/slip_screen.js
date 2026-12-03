@@ -142,7 +142,7 @@ function newBlock(i, x, rows, names) {
         return `<div style="display:grid;gap:4px;border-top:1px solid var(--sand);padding-top:6px"><div style="display:flex;gap:8px;align-items:center">
         <span style="flex:1"><b>${esc(fmtName(n.colour))}</b> · ${r.part ? esc(fmtName(r.part)) : L('pieces')}${r.fabric && ENG.nameKey(r.fabric) !== ENG.nameKey(r.part) ? ` <small class="muted">${esc(r.fabric)}</small>` : ''}</span>
         ${r.part ? `<select style="width:84px" data-nu="${id}">${UOMS.map((u) => `<option ${u === r.uom ? 'selected' : ''}>${u}</option>`).join('')}</select>` : ''}</div>
-        ${cells([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<b>${tg || '–'}</b>`], [G('gnow'), `<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">${bkHint('n' + id, r.bkr || '')}`], [G('due'), `<b data-nd="${id}">${tg ? r3(tg - q) : '–'}</b>`]])}
+        ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id, r.bkr || '', r.uom)], [G('due'), `<b data-nd="${id}">${tg ? r3(tg - q) : '–'}</b>`]])}
         <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
         <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div></div>`; }).join('') : ''}
@@ -170,7 +170,11 @@ function oldBlock(i, x, names) {
     <button type="button" class="gs-lnk" style="justify-self:start" data-ola="${i}">${G('oldAdd')}</button>`;
 }
 /** "To give" of a new-lot row: the actual lot for pieces; typed fabric rows have none (Google: lot × pieces per part) */
-const newTg = (n, r) => (r.uom || 'PCS') === 'PCS' && Number(n.lot) > 0 ? Number(n.lot) : 0;
+// To give for a new line (Ankit 3 Dec 10:55): what staff typed in "To give" wins; else the colour's Actual lot (pieces only).
+// Typing in To give fills Given now, and typing in Given now fills To give — until the other box is changed by hand.
+const newTg = (n, r) => (Number(r.tg) > 0 ? Number(r.tg) : (r.uom || 'PCS') === 'PCS' && Number(n.lot) > 0 ? Number(n.lot) : 0);
+// Give numbers on a phone: Available · To give · Due on one line; "Given now" gets the full width under it (room for 31+21+31)
+const cells4 = (list) => cells([list[0], list[1], list[3]]) + `<span style="display:grid;gap:2px;min-width:0"><small style="font-size:12px;color:var(--muted,#6b6b6b)">${esc(list[2][0])}</small>${list[2][1]}</span>`;
 
 // Sizes at Stitch receive (Ruh size chart M–5XL); the pieces box becomes the sum of the sizes
 const SIZES = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
@@ -195,11 +199,11 @@ function lineHtml(i, x, r) {
   x.left = x.left || {}; x.left[key] = left; x.av = x.av || {}; x.av[key] = av;
   const over = give && left != null && Number(v) > left ? r3(Number(v) - left) : 0, amber = give && !over && Number(v) > av;
   const bkRaw = (x.bkr || {})[key] || '';
-  const box = `<input inputmode="decimal" style="width:100%" data-q="${k}" value="${esc(bkRaw || v)}" ${Object.keys(sz).some((z) => Number(sz[z]) > 0) ? 'readonly' : ''}>${bkHint(k, bkRaw)}`;
+  const box = bkBox(`<input inputmode="decimal" style="width:100%" data-q="${k}" value="${esc(bkRaw || v)}" ${Object.keys(sz).some((z) => Number(sz[z]) > 0) ? 'readonly' : ''}>`, k, bkRaw, r.uom);
   const use = give ? av : r.have;
   return `<div style="display:grid;gap:6px;border-top:1px solid var(--sand);padding-top:6px">
     <div><b>${esc(fmtName(r.colour))}</b>${r.part ? ' · ' + esc(fmtName(r.part)) : ''} <small class="muted">${r.lots.length ? `${L('lotNo')} ${esc(lotsText(r.lots))}${r.lot ? ` (${r.lot})` : ''} · ` : ''}${u}</small></div>
-    ${give ? cells([[G('avl'), `<b>${av}</b>`], [G('tg'), `<b>${left == null ? '–' : left}</b>`], [G('gnow'), box], [G('due'), `<b data-bl="${k}">${left == null ? '–' : r3(left - (Number(v) || 0))}</b>`]])
+    ${give ? cells4([[G('avl'), `<b>${av}</b>`], [G('tg'), `<b>${left == null ? '–' : left}</b>`], [G('gnow'), box], [G('due'), `<b data-bl="${k}">${left == null ? '–' : r3(left - (Number(v) || 0))}</b>`]])
       : S.type === 'R' && !x.sample ? cells([[G('withK'), `<b>${r.have}</b>`], [G('recNow'), box], [G('still'), `<b data-bl="${k}">${balOf(r.have, v)}</b>`]])
       : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">${give ? `${G('ready')}: ${r.have} ${u} · ${G('soFar')} ${r.given}` : ''}</small>
@@ -323,7 +327,9 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps-meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 14px;font-size:12.5px;color:#5f554e;border-bottom:1px solid #eadfd4}.ps-meta b{color:#2a2320}
 .ps-body{padding:4px 14px}.ps-d{padding:9px 0;border-bottom:1px solid #eadfd4}.ps-d:last-child{border-bottom:0}
 .ps-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.ps-dh b{font-size:15px}.ps-dh small{color:#8c7f76;text-align:right}
-.ps-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;font-size:13.5px;padding:4px 0;border-top:1px solid #f3ece3;align-items:baseline}
+.ps-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(96px,auto);gap:8px;font-size:13.5px;padding:6px 0 4px;border-top:1px solid #f3ece3;align-items:baseline}
+.ps-bk{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 6px;padding:0 0 6px;font-size:11px;color:#8c7f76;font-variant-numeric:tabular-nums}.ps-bk i{font-style:normal;border:1px solid #dccdb8;border-radius:999px;padding:0 8px;color:#5f554e;background:#fbf7f1}
+.ps-dh b small{font-weight:500;color:#8c7f76;font-size:12px}
 .ps-row.h{font-size:11px;color:#8c7f76;border-top:0;padding:2px 0}.ps-q{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ps-row.smp{color:#8a6a2f}.ps-tag{display:block;width:max-content;max-width:100%;font-size:10px;font-weight:700;border:1px dashed #d9c08a;border-radius:6px;padding:0 6px;margin-top:2px}
 .ps-dt{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:12.5px}.ps-dt span{color:#8c7f76}.ps-dt b{font-variant-numeric:tabular-nums}
@@ -336,19 +342,18 @@ export function slipView(r) {
   (x.lines || []).forEach((l) => { const k = ENG.nameKey(ENG.tidyDesign(l.design || '')); if (!(k in gi)) { gi[k] = groups.length; groups.push({ design: l.design, lines: [] }); } groups[gi[k]].lines.push(l); });
   const body = groups.map((g) => { const sub = {}, lots = [...new Set(g.lines.filter((l) => !l.sample && l.lot).map((l) => l.lot))];
     g.lines.forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(), q = Number(l.qty) || 0; if (l.alter) altAll[u] = (altAll[u] || 0) + q; else if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else { sub[u] = (sub[u] || 0) + q; all[u] = (all[u] || 0) + q; } });
-    return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)}</b><small>${lots.length ? `${L('lotH')} ${lots.map(esc).join(', ')}` : ''}</small></div>
+    return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? `${L('lotH')} ${lots.map(esc).join(', ')}` : ''}</small></div>
       <div class="ps-row h"><span>${L('colourH')}</span><span>${L('partH')}</span><span class="ps-q">${L('qtyH')}</span></div>
       ${g.lines.map((l) => `<div class="ps-row${l.sample ? ' smp' : ''}"><span>${esc(fmtName(l.colour))}${l.sample ? `<span class="ps-tag">${l.alter ? A('tag') : L('sSample')}${recv ? '' : ' · ' + L('sRet')}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
-        <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.breakup ? `<br><small data-ps-bk>${esc(l.breakup)}</small>` : ''}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>`).join('')}
+        <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`).join('')}
       ${Object.keys(sub).length ? `<div class="ps-dt"><span>${esc(g.design)} ${recv ? L('sRecTot') : L('sLotTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div>` : ''}</div>`; }).join('');
-  const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]);
+  const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]), lumpsAll = (x.lines || []).reduce((a, l) => a + (l.breakup ? String(l.breakup).split('+').length : 0), 0);
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
     <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
-        <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType ? `<span class="ps-chip">${esc(x.slipType)}</span>` : ''}</div></div>
+        <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType || x.slipNo ? `<span class="ps-chip" data-ps-no>${esc([x.slipType, x.slipNo].filter(Boolean).join(' '))}</span>` : ''}</div></div>
       <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small><b class="ps-kg" data-ps-kg>${esc(fmtName(x.karigar))}</b></div></div>
-    <div class="ps-meta"><span>${L('stage2')}: <b>${esc(stageName(x.stage))}</b></span>${x.slipNo ? `<span>${esc(x.slipType)} ${L('slip')}: <b>${esc(x.slipNo)}</b></span>` : ''}</div>
     ${r.dup ? `<div class="ps-dup" data-ps-dup>${F('dup')} · ${dmy(todayIST())}</div>` : ''}<div class="ps-body">${body}</div>
-    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
+    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${lumpsAll ? `<small data-ps-lumps>${lumpsAll} ${lumpW()}</small>` : ''}${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
 
@@ -360,9 +365,12 @@ export function bkRead(v) {
   const parts = raw.split('+').filter((x) => x !== '');
   return { raw, qty: String(r3(parts.reduce((a, x) => a + (Number(x) || 0), 0))), text: parts.length > 1 && parts.every((x) => /^\d+(\.\d+)?$/.test(x)) ? parts.join(' + ') : '' };
 }
-const bkHint = (id, raw) => { const b = bkRead(raw);   // the "+" button: phone number pads have no plus key
-  return `<span style="display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:3px"><button type="button" class="chip noprint" data-bp="${id}" style="padding:0 12px;min-height:28px;font-weight:800" aria-label="+">+</button><small data-bt="${id}" style="display:${b.text ? 'block' : 'none'};font-weight:700">= ${b.text ? b.qty : ''}</small></span>`; };
-const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text ? 'block' : 'none'; h.textContent = '= ' + b.qty; } };
+const LW = { en: 'lumps', hi: 'लंप', bn: 'লাম্প' }, lumpW = () => LW[lang()] || LW.en;
+const bkLine = (b, uom) => (b.text ? `<span>${b.text.split(' + ').length} ${lumpW()}</span><b>= ${b.qty}${uom && String(uom).toUpperCase() !== 'PCS' ? ' ' + esc(unitText(uom)) : ''}</b>` : '');
+/** the quantity box: the "+" button is joined to its right side (phone number pads have no plus key); one quiet line under it: "2 lumps   = 113.75 mtr" */
+const bkBox = (input, id, raw, uom) => { const b = bkRead(raw);
+  return `<span class="bk-g" style="display:flex;align-items:stretch;min-width:0">${input.replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ').replace(' style="width:100%"', '')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span><small data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text ? 'flex' : 'none'};justify-content:space-between;gap:6px;margin-top:2px">${bkLine(b, uom)}</small>`; };
+const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text ? 'flex' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
 
 /** Find an old slip and print it again (Ankit 3 Dec 10:20): search by karigar and design no. (or the paper / app number), newest first.
  *  A tap opens the same coloured slip with Share and Print; every reprint is marked "Duplicate copy" with today's date. Nothing is changed. */
@@ -652,7 +660,7 @@ function draw() {
   root.querySelectorAll('[data-nx]').forEach((b) => b.onclick = () => { const [i, j] = nk(b, 'nx'); S.designs[i].nw.splice(j, 1); S.res = null; draw(); });
   // Ankit 3 Dec 10:25: Copy a colour block — same parts, units and pieces; only the colour is left to pick (pieces can be changed)
   root.querySelectorAll('[data-ncp]').forEach((b) => b.onclick = () => { const [i, j] = nk(b, 'ncp'), x = S.designs[i], n = x.nw[j];
-    x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: r.qty, ...(r.bkr ? { bkr: r.bkr } : {}), ...(r.fabric ? { fabric: r.fabric } : {}) })) });
+    x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: r.qty, ...(Number(r.tg) > 0 ? { tg: r.tg, tgAuto: r.tgAuto } : {}), ...(r.bkr ? { bkr: r.bkr } : {}), ...(r.fabric ? { fabric: r.fabric } : {}) })) });
     S.res = null; draw(); const sel = root.querySelector(`[data-ncs="${i}|${j + 1}"]`); if (sel) { sel.scrollIntoView({ block: 'center' }); sel.focus(); } });
   root.querySelectorAll('[data-ncs]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'ncs'), x = S.designs[i], n = x.nw[j];
     n.colour = e.value;
@@ -667,12 +675,21 @@ function draw() {
   root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
   root.querySelectorAll('[data-nl]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'nl'); e.value = e.value.replace(/[^0-9]/g, ''); S.designs[i].nw[j].lot = e.value; S.res = null; draw(); });
   root.querySelectorAll('[data-nfl]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nfl'); S.designs[i].nw[j].rows[k].flag = e.value; S.err = ''; S.res = null; });
-  root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); const bk = bkRead(e.value); e.value = bk.raw; { const rr = S.designs[i].nw[j].rows[k]; rr.qty = bk.qty; if (bk.raw.includes('+')) rr.bkr = bk.raw; else delete rr.bkr; } bkShow('n' + e.dataset.nq, bk); S.res = null; draftPut();
-    const n = S.designs[i].nw[j], tg = newTg(n, n.rows[k]), q = Number(bk.qty) || 0, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(e.dataset.nq)}"]`);
+  // one place to redraw a new line's numbers (Due, the red "over" line, the amber "short" line, the total)
+  const nUpd = (id) => { const [i, j, k] = id.split('|').map(Number), n = S.designs[i].nw[j], r = n.rows[k], tg = newTg(n, r), q = Number(r.qty) || 0, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(id)}"]`);
     const d = Q('nd'); if (d) d.textContent = tg ? r3(tg - q) : '–';
     const f = Q('nfx'); if (f) { f.style.display = tg && q > tg ? 'flex' : 'none'; f.querySelector('span').textContent = r3(q - tg); }
     const a = Q('nam'); if (a) a.style.display = !(tg && q > tg) && a.dataset.av !== '' && q > Number(a.dataset.av) ? 'block' : 'none';
-    const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow(); });
+    const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow(); };
+  root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); const bk = bkRead(e.value); e.value = bk.raw;
+    const n = S.designs[i].nw[j], rr = n.rows[k]; rr.qty = bk.qty; rr.qAuto = false; if (bk.raw.includes('+')) rr.bkr = bk.raw; else delete rr.bkr; bkShow('n' + e.dataset.nq, bk);
+    // Given now fills To give while To give is empty (or was filled by itself) and the Actual lot does not already set it
+    if ((!(Number(rr.tg) > 0) || rr.tgAuto) && !((rr.uom || 'PCS') === 'PCS' && Number(n.lot) > 0)) { rr.tg = Number(bk.qty) > 0 ? bk.qty : ''; rr.tgAuto = true; const t = root.querySelector(`[data-ntg="${CSS.escape(e.dataset.nq)}"]`); if (t) t.value = rr.tg; }
+    S.res = null; draftPut(); nUpd(e.dataset.nq); });
+  root.querySelectorAll('[data-ntg]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'ntg'); e.value = e.value.replace(/[^0-9.]/g, ''); const rr = S.designs[i].nw[j].rows[k]; rr.tg = e.value; rr.tgAuto = false;
+    // To give fills Given now while Given now is empty (or was filled by itself)
+    if (rr.qty === '' || rr.qty == null || rr.qAuto) { rr.qty = e.value; rr.qAuto = true; delete rr.bkr; const g = root.querySelector(`[data-nq="${CSS.escape(e.dataset.ntg)}"]`); if (g) g.value = e.value; bkShow('n' + e.dataset.ntg, bkRead(e.value)); }
+    S.res = null; draftPut(); nUpd(e.dataset.ntg); });
   on('#ck', 'onclick', () => { warmSlip(); if (minusIn()) { S.err = L('noNeg'); draw(); return; } S.res = check(); S.ask = null; S.err = ''; const o = overReceive();
     if (o.length) { S.err = onlyHas(o[0], ''); S.res = null; } draw(); }); // H8 00:45: no 'All right' summary under an over-receive
   on('#sv', 'onclick', () => save(false));
@@ -761,8 +778,8 @@ export function newRows(x) {
 /** the slip as the live saveSlip expects it (the same body for the check and for the save) */
 /** T1 03:10: a minus sign is never dropped silently — it stays in the box with "Cannot be minus." under it; Check / Save refuse it */
 function noNeg(e) {
-  const neg = /-/.test(e.value), n = e.nextElementSibling, has = n && n.classList && n.classList.contains('negw');
-  if (neg && !has) { const m = document.createElement('small'); m.className = 'negw'; m.style.cssText = 'display:block;color:var(--red)'; m.textContent = L('noNeg'); e.insertAdjacentElement('afterend', m); }
+  const at = e.closest('.bk-g') || e, neg = /-/.test(e.value), n = at.nextElementSibling, has = n && n.classList && n.classList.contains('negw');
+  if (neg && !has) { const m = document.createElement('small'); m.className = 'negw'; m.style.cssText = 'display:block;color:var(--red)'; m.textContent = L('noNeg'); at.insertAdjacentElement('afterend', m); }
   if (!neg && has) n.remove();
   return neg;
 }
