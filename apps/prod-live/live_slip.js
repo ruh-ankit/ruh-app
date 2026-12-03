@@ -76,6 +76,20 @@ function pxSlipSampleRows_(smp) {
   if (out.length > 40) fail_('One slip can hold up to 40 sample lines.');
   return out;
 }
+// Alter / rework (Ankit 3 Dec 09:51): pieces of ANY design given to ANY karigar to mend, and received back later.
+// Saved beside the sample lines (Type 'Alter Give' / 'Alter Back'): never touch lots, balances or pay. Colour is optional.
+function pxSlipAlterRows_(alt) {
+  var out = [];
+  alt.forEach(function (d) {
+    var dn = ENG.tidyDesign(checkText_(d.design, 'design no.', 60, true));
+    (d.rows || []).forEach(function (r) {
+      if (!(num_(r.qty) > 0)) return;
+      out.push({ d: dn, c: s_(r.colour) ? canonName_('Colour', checkText_(r.colour, 'colour', 60, false)) : '', p: canonName_('Part', checkText_(r.part, 'alter item', 80, true)), qty: checkQty_(r.qty, 'PCS', 'quantity', true), uom: 'PCS', alter: true });
+    });
+  });
+  if (out.length > 40) fail_('One slip can hold up to 40 alter lines.');
+  return out;
+}
 function loadAll_() {
   var J = readTable_(SH.JOB), C = readTable_(SH.COL), L = readTable_(SH.LIN), M = readTable_(SH.MOV), Q = readTable_(SH.QC);
   return { J: J, C: C, L: L, M: M, Q: Q };
@@ -95,6 +109,7 @@ function canonKarigar_(name, T) {
   return c1;
 }
 function pxSampleWarn_(p, rows) {
+  rows = rows.filter(function (r) { return !r.alter; });
   if (p.type !== 'R' || !rows.length) return [];
   var out = pxSamplesOut_(), T = loadAll_(), stage = canonStage_(p.stage), karigar = canonKarigar_(s_(p.karigar).replace(/\s+/g, ' '), T), warns = [];
   rows.forEach(function (r) {
@@ -147,9 +162,10 @@ function pxSampleWrite_(u, p, rows, doc) {
   doc = doc || nextNo_('SMP', date);
   var at = stamp_(), sh = tmSheet_(PX_SAMPLES_), t = /^[=+\-@]/, clean = function (v) { return s_(v).replace(t, "'$&"); };
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, TM_HEAD_[PX_SAMPLES_].length).setValues(rows.map(function (r) {
-    return [uid_('SM'), doc, type === 'R' ? 'Back' : 'Give', r.d, stage, karigar, r.c, r.p, r.qty, r.uom || 'PCS', clean(p.slipType).slice(0, 20), clean(p.slip).slice(0, 40), date, clean(p.remark).slice(0, 300), 'Active', u.u, at, u.n || u.u];
+    return [uid_('SM'), doc, (r.alter ? 'Alter ' : '') + (type === 'R' ? 'Back' : 'Give'), r.d, stage, karigar, r.c, r.p, r.qty, r.uom || 'PCS', clean(p.slipType).slice(0, 20), clean(p.slip).slice(0, 40), date, clean(p.remark).slice(0, 300), 'Active', u.u, at, u.n || u.u];
   }));
-  log_(u.u, type === 'R' ? 'Sample back' : 'Sample given', '', doc + ' · ' + stage + ' · ' + karigar + ' · ' + rows.map(function (r) { return r.d + ' ' + r.c + ' ' + r.qty; }).join(', '));
+  [false, true].forEach(function (al) { var part = rows.filter(function (r) { return !!r.alter === al; }); if (!part.length) return;
+    log_(u.u, (al ? 'Alter ' : 'Sample ') + (type === 'R' ? 'back' : 'given'), '', doc + ' · ' + stage + ' · ' + karigar + ' · ' + part.map(function (r) { return r.d + ' ' + (al ? r.p : r.c) + ' ' + r.qty; }).join(', ')); });
   try { CacheService.getScriptCache().removeAll(['TMDAY', 'KGV_', 'KGV_R', 'PXK_', 'PXK_R']); } catch (e) { }
   sheetChanged_();
   return doc;
@@ -698,9 +714,11 @@ function slipMulti_(u, p) {
   var all = (p.designs || []).filter(function (d) { return d && s_(d.design); });
   if (!all.length) fail_('Please add at least one design.');
   // Lot or Sample is chosen per design line: sample lines never touch Movements, lot balances or lot KPIs
-  var smp = all.filter(function (d) { return d.sample; }), list = all.filter(function (d) { return !d.sample; });
-  var sRows = pxSlipSampleRows_(smp), sDone = null;
+  var alt = all.filter(function (d) { return d.alter; }), smp = all.filter(function (d) { return d.sample && !d.alter; }), list = all.filter(function (d) { return !d.sample && !d.alter; });
+  var sRows = pxSlipSampleRows_(smp), aRows = pxSlipAlterRows_(alt), sDone = null;
   if (smp.length && !sRows.length) fail_('Please type the pieces for the sample line.');
+  if (alt.length && !aRows.length) fail_('Please type the pieces for the alter line.');
+  sRows = sRows.concat(aRows);
   if (!list.length) return pxSampleSlipOnly_(u, p, sRows);
   if (list.length > 30) fail_('One slip can hold up to 30 designs.');
   var seen = {};
@@ -731,5 +749,5 @@ function slipMulti_(u, p) {
   if (sRows.length) sDone = pxSampleWrite_(u, p, sRows, doc);
   return { ok: true, doc: doc, jobs: jobs, newLots: newLots, newLot: newLots[0] || '', samples: sDone ? sRows.length : 0, ver: ver_() };
 }
-  return { slipMulti_, slipCore_, moveCore_, pxSlipSampleRows_ };
+  return { slipMulti_, slipCore_, moveCore_, pxSlipSampleRows_, pxSlipAlterRows_ };
 }

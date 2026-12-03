@@ -262,7 +262,7 @@ const DK = () => 'ruh.slipDraft.' + ((me && me.username) || '');
 const draftGet = () => { try { const x = JSON.parse(localStorage.getItem(DK()) || 'null'); return x && x.day === todayIST() ? x.s : null; } catch { return null; } };
 const draftPut = () => { try { if (S && S.type && !S.saved) localStorage.setItem(DK(), JSON.stringify({ day: todayIST(), s: { ...S, res: null, ask: null, saving: false, err: '' } })); } catch { } };
 const draftClear = () => { try { localStorage.removeItem(DK()); } catch { } };
-const fresh = () => ({ type: '', stage: '', karigar: '', date: todayIST(), dueBack: '', slip: '', slipType: '', designs: [{ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }], res: null,
+const fresh = () => ({ type: '', stage: '', karigar: '', date: todayIST(), dueBack: '', slip: '', slipType: '', designs: [{ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }], alter: [], altBack: {}, res: null,
   ask: null, saving: false, saved: null, err: '' });
 const dmy = (d) => fmtDate(d);
 
@@ -329,13 +329,13 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
 export function slipView(r) {
   const x = r.slip || {}, recv = x.type === 'R', skc = /^skc$/i.test(String(x.slipType || '').trim());
-  const groups = [], gi = {}, all = {}, smpAll = {};
+  const groups = [], gi = {}, all = {}, smpAll = {}, altAll = {};
   (x.lines || []).forEach((l) => { const k = ENG.nameKey(ENG.tidyDesign(l.design || '')); if (!(k in gi)) { gi[k] = groups.length; groups.push({ design: l.design, lines: [] }); } groups[gi[k]].lines.push(l); });
   const body = groups.map((g) => { const sub = {}, lots = [...new Set(g.lines.filter((l) => !l.sample && l.lot).map((l) => l.lot))];
-    g.lines.forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(), q = Number(l.qty) || 0; if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else { sub[u] = (sub[u] || 0) + q; all[u] = (all[u] || 0) + q; } });
+    g.lines.forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(), q = Number(l.qty) || 0; if (l.alter) altAll[u] = (altAll[u] || 0) + q; else if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else { sub[u] = (sub[u] || 0) + q; all[u] = (all[u] || 0) + q; } });
     return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)}</b><small>${lots.length ? `${L('lotH')} ${lots.map(esc).join(', ')}` : ''}</small></div>
       <div class="ps-row h"><span>${L('colourH')}</span><span>${L('partH')}</span><span class="ps-q">${L('qtyH')}</span></div>
-      ${g.lines.map((l) => `<div class="ps-row${l.sample ? ' smp' : ''}"><span>${esc(fmtName(l.colour))}${l.sample ? `<span class="ps-tag">${L('sSample')}${recv ? '' : ' · ' + L('sRet')}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
+      ${g.lines.map((l) => `<div class="ps-row${l.sample ? ' smp' : ''}"><span>${esc(fmtName(l.colour))}${l.sample ? `<span class="ps-tag">${l.alter ? A('tag') : L('sSample')}${recv ? '' : ' · ' + L('sRet')}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
         <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>`).join('')}
       ${Object.keys(sub).length ? `<div class="ps-dt"><span>${esc(g.design)} ${recv ? L('sRecTot') : L('sLotTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div>` : ''}</div>`; }).join('');
   const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]);
@@ -345,9 +345,46 @@ export function slipView(r) {
       <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small></div></div>
     <div class="ps-meta"><span>${L('stage2')}: <b>${esc(stageName(x.stage))}</b></span><span>${L('karigar2')}: <b>${esc(fmtName(x.karigar))}</b></span>${x.slipNo ? `<span>${esc(x.slipType)} ${L('slip')}: <b>${esc(x.slipNo)}</b></span>` : ''}</div>
     <div class="ps-body">${body}</div>
-    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
+    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
+
+/** Alter / rework (Ankit 3 Dec 09:51): pieces of ANY design given to ANY karigar to mend — no lot, no pay — and received back later.
+ *  Give: a small card "design · item · pcs". Receive: what is still out with the picked karigar, with a box for what came back. */
+const AW = { en: { t: 'Alter / Rework', note: 'No pay. Lots are not touched.', add: '+ Alter item', dz: 'Design no.', pcs: 'Pcs', withK: 'Alter with', has: 'with him', tag: 'Alter', over: 'More than he has for alter.' },
+  hi: { t: 'ऑल्टर / दोबारा काम', note: 'पैसा नहीं। लॉट नहीं बदलता।', add: '+ ऑल्टर आइटम', dz: 'डिज़ाइन नं.', pcs: 'पीस', withK: 'ऑल्टर इनके पास', has: 'इनके पास', tag: 'ऑल्टर', over: 'ऑल्टर में इतना इनके पास नहीं है।' },
+  bn: { t: 'অল্টার / আবার কাজ', note: 'টাকা নেই। লট বদলায় না।', add: '+ অল্টার আইটেম', dz: 'ডিজাইন নং', pcs: 'পিস', withK: 'অল্টার এঁর কাছে', has: 'এঁর কাছে', tag: 'অল্টার', over: 'অল্টারে এত এঁর কাছে নেই।' } };
+const A = (k) => (AW[lang()] || AW.en)[k];
+export const ALTER_ITEMS = ['FULL SET', 'TOP', 'BOTTOM', 'DUPATTA', 'FRONT', 'BACK', 'SLEEVE'];
+let ALT = null, altAt = 0;
+function loadAlt(force) { if (!force && Date.now() - altAt < 30e3) return; altAt = Date.now();
+  rpc('ruh_prod_alter_out').then((r) => { if (!Array.isArray(r)) return; const was = JSON.stringify(ALT); ALT = r;
+    if (was !== JSON.stringify(r) && root && root.isConnected && S && S.type === 'R' && !S.saved && !S.saving) draw(); }).catch(() => { /* the card simply stays hidden */ }); }
+export const altKey = (a) => [a.design, a.part, a.colour || ''].join('|');
+export const alterOf = (list, karigar) => (karigar ? (list || []).filter((a) => ENG.nameKey(a.karigar) === ENG.nameKey(karigar)) : []);
+export function alterHtml(state, names, list) {
+  if (state.type === 'I') { if (!state.stage) return '';
+    const items = [...new Set(ALTER_ITEMS.concat(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase())))];
+    return `<div class="card" data-alt="I" style="display:grid;gap:8px"><b>${A('t')}</b><small>${A('note')}</small>
+      ${(state.alter || []).map((a, i) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 58px 34px;gap:6px;align-items:center">
+        <input data-ad="${i}" inputmode="numeric" placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
+        <select data-ai="${i}" style="width:100%;min-width:0">${items.map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
+        <input data-aq="${i}" inputmode="numeric" placeholder="${A('pcs')}" value="${esc(a.qty || '')}" style="width:100%;min-width:0">
+        <button type="button" class="chip" data-ax="${i}" style="padding:4px 0">✕</button></div>`).join('')}
+      <button type="button" id="aa">${A('add')}</button></div>`; }
+  const mine = alterOf(list, state.karigar);
+  if (state.type !== 'R' || !mine.length) return '';
+  return `<div class="card" data-alt="R" style="display:grid;gap:8px"><b>${A('withK')} ${esc(fmtName(state.karigar))}</b><small>${A('note')}</small>
+    ${mine.map((a) => { const k = altKey(a), v = (state.altBack || {})[k] || '';
+      return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;align-items:center"><span style="min-width:0"><b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}
+        <br><small>${A('has')} <b>${fmtNum(a.out)}</b></small></span><input data-ar="${esc(k)}" inputmode="numeric" placeholder="0" value="${esc(v)}" style="width:100%;min-width:0"></div>`; }).join('')}</div>`;
+}
+/** the alter lines a slip sends: Give = the typed rows; Receive = what came back, never more than is out */
+export function alterLines(state, list) {
+  if (state.type === 'I') return (state.alter || []).filter((a) => String(a.design || '').trim() && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, rows: [{ part: a.item || ALTER_ITEMS[0], qty: String(a.qty) }] }));
+  return alterOf(list, state.karigar).filter((a) => Number((state.altBack || {})[altKey(a)]) > 0).map((a) => ({ design: a.design, alter: true, rows: [{ part: a.part, colour: a.colour || '', qty: String(state.altBack[altKey(a)]) }] }));
+}
+const alterOver = () => S.type === 'R' && alterOf(ALT, S.karigar).some((a) => Number((S.altBack || {})[altKey(a)]) > Number(a.out));
 
 /** A1 (Ankit 2 Dec 19:08): the karigars who do the picked stage (Master Links › Lists › Karigars › Type), as chips. Any karigar can still be picked from the list. */
 let KT = null, ktAt = 0;
@@ -456,6 +493,7 @@ function draw() {
         <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
         <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
       ${blocks}<button id="ad">${L('addDesign')}</button>
+      ${alterHtml(S, names, ALT)}
       <label class="label">${G('remark')}</label><input id="rm" maxlength="300" value="${esc(S.remark || '')}">
       ${res ? `<div class="card">${!res.ok && res.msg ? `<div class="msg">${esc(res.msg)}</div>` : ''}
         ${(res.warnings || []).length ? `<b>${L('warn')}</b><ul>${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
@@ -516,6 +554,12 @@ function draw() {
   on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.slipDate && S.slipDate > S.date) S.slipDate = ''; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });
   on('#sty', 'onchange', (e) => { S.slipType = e.target.value; });
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
+  on('#aa', 'onclick', () => { S.alter = (S.alter || []).concat([{ design: '', item: ALTER_ITEMS[0], qty: '1' }]); S.res = null; draw(); const b = root.querySelectorAll('[data-ad]'); if (b.length) b[b.length - 1].focus(); });
+  root.querySelectorAll('[data-ad]').forEach((e) => e.oninput = () => { S.alter[+e.dataset.ad].design = e.value; S.res = null; S.err = ''; });
+  root.querySelectorAll('[data-ai]').forEach((e) => e.onchange = () => { S.alter[+e.dataset.ai].item = e.value; S.res = null; });
+  root.querySelectorAll('[data-aq]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); S.alter[+e.dataset.aq].qty = e.value; S.res = null; });
+  root.querySelectorAll('[data-ax]').forEach((b) => b.onclick = () => { S.alter.splice(+b.dataset.ax, 1); S.res = null; draw(); });
+  root.querySelectorAll('[data-ar]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); S.altBack = S.altBack || {}; S.altBack[e.dataset.ar] = e.value; S.res = null; S.err = ''; });
   on('#ad', 'onclick', () => { S.designs.push({ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }); draw(); });
   root.querySelectorAll('[data-dz]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.dz] = { ...S.designs[+e.dataset.dz], design: e.value, qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
   root.querySelectorAll('[data-dsq]').forEach((e) => e.oninput = () => { const i = +e.dataset.dsq, x = S.designs[i]; x.q = e.value;
@@ -611,6 +655,7 @@ async function save(confirm, again) {
   if (minusIn()) { S.err = L('noNeg'); draw(); return; }
   const over = overReceive();
   if (over.length) { S.err = onlyHas(over[0], ''); draw(); return; }
+  if (alterOver()) { S.err = A('over'); draw(); return; }
   if (S.type === 'I' && S.designs.some((x) => !x.sample && (x.nw || []).some((n) => (n.rows || []).some((r) => { const t = newTg(n, r); return t && Number(r.qty) > t && !r.flag; })))) { S.err = L('pickWhy'); draw(); return; }
   if (S.type === 'I' && S.designs.some((x) => !x.sample && Object.keys(x.qty).some((k) => Number(x.qty[k]) > ((x.left || {})[k] ?? Infinity) && !(x.flag || {})[k]))) { S.err = L('pickWhy'); draw(); return; }
   shortFix();
@@ -618,7 +663,7 @@ async function save(confirm, again) {
   try {
     const r = await saveDoor('production', 'slip', { ...payload(S), confirm: !!confirm });
     S.saving = false;
-    if (r.ok) { S.saved = { ...r, sent: payload(S) }; S.ask = null; S.res = null; draftClear(); draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
+    if (r.ok) { S.saved = { ...r, sent: payload(S) }; S.ask = null; S.res = null; draftClear(); altAt = 0; draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
     if (r.needConfirm) S.ask = { warnings: r.warnings || [] };
     else if (r.needLot) { const ask = r.designs || [{ design: (S.designs[0] || {}).design, lots: r.lots || [] }];
       // one open lot only: there is nothing to choose — take it and save (never a second question for a short give)
@@ -670,6 +715,7 @@ export function payload(state) {
       .concat(state.type === 'I' ? newRows(x) : [])
       .concat(state.type === 'R' && !x.sample ? (x.old || []).filter((o) => o.colour && Number(o.qty) > 0).map((o) => ({ colour: o.colour, part: o.part || '', uom: o.part ? o.uom || 'PCS' : 'PCS', qty: o.qty, old: true })) : []) }));
   // a TEST design or TEST lot is always a TEST slip (TEST- numbers, TEST tables), whoever saves it — even on LIVE Production
+  alterLines(state, ALT).forEach((a) => designs.push(a));
   const test = designs.some((x) => /^TEST-/i.test(String(x.design || '')) || /^TEST-/i.test(String(x.lot || '')));
   return { type: state.type, stage: state.stage, karigar: state.karigar, date: state.date, remark: (state.remark || '').trim(), ...(state.type === 'R' && (oneDate(state) ? state.date : state.slipDate) ? { slipDate: oneDate(state) ? state.date : state.slipDate } : {}), dueBack: state.type === 'I' ? state.dueBack || '' : '', slip: state.slip, slipType: state.slipType, designs, ...(test ? { test: true } : {}) };
 }
@@ -678,7 +724,7 @@ export function payload(state) {
 let warmAt = 0;
 export function warmSlip() { if (Date.now() - warmAt < 60e3) return; warmAt = Date.now(); try { fetch(SUPA_URL + '/functions/v1/production?do=warm').catch(() => {}); } catch (_) { /* best effort */ } }
 export function openSlip(el, d, person, goBack, saved, preset) {
-  warmSlip();
+  warmSlip(); loadAlt(true);
   root = el; data = d; me = person; onBack = goBack; onSaved = saved || null;
   const dr = draftGet();   // a half-filled slip always wins over a shortcut (never lose typed work)
   S = !dr && preset ? { ...fresh(), ...preset, dueBack: preset.type === 'I' ? plusDays(todayIST(), 12) : '' } : dr ? { ...fresh(), ...dr, fromDraft: !!dr.type, designs: (dr.designs || []).map((x) => ({ hold: {}, colLots: {}, qty: {}, nw: [], sz: {}, flag: {}, tg: {}, ...x })) } : fresh();
