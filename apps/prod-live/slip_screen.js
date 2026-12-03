@@ -316,7 +316,8 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps.skc-give .ps-band{background:#8a5a10;border-bottom:6px double #fff}.ps.recv .ps-band{background:#1e5438;border-bottom:6px dashed #fff}
 .ps-logo{height:34px;background:#fff;border-radius:8px;padding:3px}.ps-act{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
 .ps-big{font-size:24px;font-weight:800;line-height:1}.ps-chip{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:#fff;color:#2a2320}
-.ps-r{text-align:right}.ps-r b{font-size:14px}.ps-r small{display:block;margin-top:3px;opacity:.95}
+.ps-r{text-align:right;min-width:0;max-width:58%}.ps-r b{font-size:14px}.ps-r small{display:block;margin-top:3px;opacity:.95}
+.ps-r .ps-kg{display:block;margin-top:8px;font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 .ps-meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 14px;font-size:12.5px;color:#5f554e;border-bottom:1px solid #eadfd4}.ps-meta b{color:#2a2320}
 .ps-body{padding:4px 14px}.ps-d{padding:9px 0;border-bottom:1px solid #eadfd4}.ps-d:last-child{border-bottom:0}
 .ps-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.ps-dh b{font-size:15px}.ps-dh small{color:#8c7f76;text-align:right}
@@ -342,8 +343,8 @@ export function slipView(r) {
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
     <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
         <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType ? `<span class="ps-chip">${esc(x.slipType)}</span>` : ''}</div></div>
-      <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small></div></div>
-    <div class="ps-meta"><span>${L('stage2')}: <b>${esc(stageName(x.stage))}</b></span><span>${L('karigar2')}: <b>${esc(fmtName(x.karigar))}</b></span>${x.slipNo ? `<span>${esc(x.slipType)} ${L('slip')}: <b>${esc(x.slipNo)}</b></span>` : ''}</div>
+      <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small><b class="ps-kg" data-ps-kg>${esc(fmtName(x.karigar))}</b></div></div>
+    <div class="ps-meta"><span>${L('stage2')}: <b>${esc(stageName(x.stage))}</b></span>${x.slipNo ? `<span>${esc(x.slipType)} ${L('slip')}: <b>${esc(x.slipNo)}</b></span>` : ''}</div>
     <div class="ps-body">${body}</div>
     <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
