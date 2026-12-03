@@ -17,7 +17,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
 import { printPaper } from '../../shared/ui.js';
 import { stageName } from './stage_words.js';
-import { karigarNumsHtml, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
+import { karigarLotCard, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
 import { topBar, wireMenus, statusChip, dots, stats } from '../../shared/clean.js';
 import { icon } from '../../shared/dash.js';
 import { PR_CSS } from './look.js';
@@ -264,10 +264,9 @@ function karigarHtml(q) {
       <div class="lc-2">${dots(k.pcs ? `${NUM('stillHim')}: <b>${fmtQty(k.pcs, 'pcs')}</b>` : '', plural(k.inHand, K.lot1 || K.lots, K.lots), Object.keys(k.fab).length ? u(k.fab) : '')}</div>
       ${state.open === 'K|' + k.n ? `<div class="lc-2">${dots(k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', (Number(k.rejPct) || 0) + '% ' + K.rej)}</div>` : ''}
     ${state.open === 'K|' + k.n ? kgButtons(k.n) + altDueHtml(altFor(ALT, k.n)) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
-        ? karigarStageHtml(arr.filter((y) => y.stage === x.stage).map((y) => bundleOf(y.job)).filter(Boolean), k.n, x.stage) : ''}<div class="pr-row1${x.late ? ' late' : ''}">
-        ${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(stageName(x.stage))}${x.due === 0 ? ' ' + statusChip(K.complete, 'green') : x.due ? ' ' + statusChip(`${K.due} ${fmtQty(x.due, 'PCS')}`, 'amber') : ''}<br>
-        <small>${L('job')} ${esc(x.job)} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}</small>
-        ${(() => { const bb = bundleOf(x.job), h = bb ? karigarNumsHtml(bb, k.n, x.stage) : ''; return h || `<div><b>${u(x.out)}</b> ${NUM('stillHim')}</div>`; })()}</div>`).join('')
+        ? karigarStageHtml(arr.filter((y) => y.stage === x.stage).map((y) => bundleOf(y.job)).filter(Boolean), k.n, x.stage) : ''}${(() => { const bb = bundleOf(x.job), sub = `${x.job} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}`;
+        const card = bb ? karigarLotCard(bb, k.n, x.stage, { design: x.d, sub, late: x.late, photo: phImg(x.d, '', 36) }) : '';
+        return card || `<div class="pr-row1${x.late ? ' late' : ''}">${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(stageName(x.stage))}<br><small>${L('job')} ${esc(sub)}</small><div><b>${u(x.out)}</b> ${NUM('stillHim')}</div></div>`; })()}`).join('')
       + (Object.keys(k.st).length ? `<div class="pr-row1"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
         return `<b>${esc(stageName(s))}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on ?? 0}% ${K.on}, ${Number(S.rejPct) || 0}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('') + '</div>';
 }

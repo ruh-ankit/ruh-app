@@ -53,7 +53,7 @@ export function toObjects(d) {
     return { id: s(r.move_id), doc: s(r.doc_no), type: lc(r.type).charAt(0) === 'r' ? 'R' : 'I', job: s(r.job_no), stage: st.canon(r.stage),
       k: s(r.karigar_unit), cid: s(r.colour_id), lid: s(r.line_id), q0: qty, qty: stt === 'Cancelled' ? 0 : r3(qty - cq), cq,
       slip: s(r.slip_no), stype: s(r.slip_type), sdate: iso(r.slip_date), date: iso(r.date), dueBack: iso(r.due_back), sizes: s(r.sizes),
-      status: stt, tg: stt === 'Cancelled' ? 0 : num(r.to_give), flag: s(r.flag) };
+      status: stt, tg: stt === 'Cancelled' ? 0 : num(r.to_give), flag: s(r.flag), bk: s(r.breakup), aq: stt === 'Cancelled' ? 0 : num(r.alt_qty), au: s(r.alt_uom) };
   });
   const holds = (d.holds || []).map((r) => ({ id: s(r.hold_id), mid: s(r.move_id), job: s(r.job_no), stage: st.canon(r.stage), k: s(r.karigar_unit),
     cid: s(r.colour_id), lid: s(r.line_id), qty: num(r.qty), itype: s(r.issue_type), st: pick(r.status, QC_ST, 'On Hold') }));

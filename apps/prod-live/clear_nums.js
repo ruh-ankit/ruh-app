@@ -24,14 +24,21 @@ export function gbsBlocks(b, onlyK) {
   const line = {}, col = {}, A = {}, ok = onlyK ? ENG.nameKey(onlyK) : '';
   (b.lines || []).forEach((l) => { line[l.id] = l; }); (b.cols || []).forEach((c) => { col[c.id] = c; });
   (b.moves || []).forEach((m) => { const q = Number(m.qty) || 0; if (!q || m.status === 'Cancelled' || !m.k) return; if (ok && ENG.nameKey(m.k) !== ok) return;
-    const key = m.stage + '|' + ENG.nameKey(m.k), blk = (A[key] = A[key] || { stage: m.stage, k: m.k, c: {} }), cc = (blk.c[m.cid] = blk.c[m.cid] || {}), x = (cc[m.lid || ''] = cc[m.lid || ''] || { I: 0, R: 0 });
-    x[m.type === 'R' ? 'R' : 'I'] += q; });
+    const key = m.stage + '|' + ENG.nameKey(m.k), blk = (A[key] = A[key] || { stage: m.stage, k: m.k, c: {} }), cc = (blk.c[m.cid] = blk.c[m.cid] || {}), x = (cc[m.lid || ''] = cc[m.lid || ''] || { I: 0, R: 0, bk: [], ap: 0 });
+    x[m.type === 'R' ? 'R' : 'I'] += q;
+    // lumps typed on Give (31 + 21 + 31), and pieces counted back when metres went out (Ankit 3 Dec 13:55)
+    if (m.type !== 'R' && m.bk) String(m.bk).split('+').forEach((p) => { if (p.trim()) x.bk.push(p.trim()); });
+    if (m.type === 'R' && String(m.au || '').toUpperCase() === 'PCS') x.ap += Number(m.aq) || 0; });
   const order = b.job && b.job.stages && b.job.stages.length ? b.job.stages : [];
   return Object.values(A).map((blk) => { let uom = 'PCS';
     const cols = Object.keys(blk.c).map((cid) => { const by = blk.c[cid], lids = Object.keys(by);
       let pk = by[''] && by[''].I > 0 ? '' : lids.filter((l) => l && ((line[l] || {}).uom || 'PCS') === 'PCS').sort((a, c) => by[c].I - by[a].I)[0];
       if (pk === undefined) { pk = lids.sort((a, c) => by[c].I - by[a].I)[0]; uom = (line[pk] || {}).uom || 'PCS'; }
-      const x = by[pk] || { I: 0, R: 0 }; return { c: (col[cid] || {}).name || '', sort: (col[cid] || {}).sort || 0, g: r3(x.I), b: r3(x.R), o: r3(Math.max(0, x.I - x.R)) }; })
+      const x = by[pk] || { I: 0, R: 0, bk: [], ap: 0 }, lotPcs = Number((col[cid] || {}).lot) || 0, base = Number((line[pk] || {}).qty) || x.I, o = r3(Math.max(0, x.I - x.R));
+      const lu = (line[pk] || {}).uom || 'PCS';
+      return { c: (col[cid] || {}).name || '', sort: (col[cid] || {}).sort || 0, g: r3(x.I), b: r3(x.R), o, lot: lotPcs, lumps: x.bk || [], u: lu,
+        // metres out, pieces back: what is still with him, in pieces (the same ratio the Receive screen uses)
+        op: lu !== 'PCS' && x.ap > 0 && lotPcs > 0 && base > 0 ? Math.max(0, Math.round(o * lotPcs / base)) : null, bp: x.ap || 0 }; })
       .filter((c) => c.g > 0 || c.b > 0).sort((a, c) => a.sort - c.sort);
     const sum = (f) => r3(cols.reduce((a, c) => a + c[f], 0));
     return { stage: blk.stage, k: blk.k, uom, cols, g: sum('g'), b: sum('b'), o: sum('o') }; })
@@ -67,6 +74,25 @@ export function karigarStageHtml(list, karigar, stage) {
   list.forEach((b) => gbsBlocks(b, karigar).filter((x) => x.stage === stage).forEach((x) => { t.g = r3(t.g + x.g); t.b = r3(t.b + x.b); t.o = r3(t.o + x.o); uom = x.uom; }));
   return `<div class="cn-sh" data-cn-stage="${esc(stage)}"><b>${esc(stageName(stage))}</b><span>${N('given')} <b>${fmtNum(t.g)}</b> · ${N('back')} <b class="g">${fmtNum(t.b)}</b> · ${N('him')} <b class="a">${fmtNum(t.o)}</b> ${esc(unitText(uom))}</span></div>`;
 }
+/** a small colour dot for the common colour names only (the app keeps no shade per colour) */
+const DOTS = { RANI: '#c2185b', MUSTARD: '#d4a017', BLACK: '#222222', RED: '#c62828', YELLOW: '#f2c200', RAMA: '#009688', CHERRY: '#8e1b3a', PINK: '#ec6f9c', BLUE: '#1e5fa8', NAVY: '#1a2b5c',
+  GREEN: '#2e7d32', MAROON: '#6a1b2d', ORANGE: '#ef7c1a', PURPLE: '#6a3fa0', WINE: '#5b1a2e', PEACH: '#f4b48e', GREY: '#8a8a8a', GRAY: '#8a8a8a', SKY: '#6bb6e8', BEIGE: '#d9c7a3', CREAM: '#f1e6c8',
+  BROWN: '#6d4c33', LEMON: '#f0e04a', MEHENDI: '#7a8b2a', FIROZI: '#1aa7b8', ONION: '#b8627a', MAGENTA: '#b0227a', WHITE: '#ffffff' };
+const dot = (c) => { const k = ENG.nameKey(c).toUpperCase(), h = DOTS[k] || DOTS[k.split(' ')[0]]; return h ? `<i class="kc-dot" style="background:${h}"></i>` : ''; };
+const KW = { en: { lot: 'Lot', lumps: 'lumps' }, hi: { lot: 'लॉट', lumps: 'लंप' }, bn: { lot: 'লট', lumps: 'লাম্প' } }, KL = pick(KW);
+/** Karigar card, one lot at one stage (mock approved 3 Dec 13:59): design + stage, one line "Returned x / y" with a slim bar, then one block per colour —
+ *  with him (big), Given · Back, the lot size, and the lumps given — and a total bar. meta = { design, job, since, days, late, photo, chip } */
+export function karigarLotCard(b, karigar, stage, meta = {}) {
+  const x = gbsBlocks(b, karigar).find((y) => y.stage === stage); if (!x) return '';
+  const lot = (b.cols || []).reduce((a, c) => a + (Number(c.lot) || 0), 0), u = esc(unitText(x.uom)), pct = x.g > 0 ? Math.min(100, Math.round(100 * x.b / x.g)) : 0;
+  return `<div class="kc${meta.late ? ' late' : ''}" data-cn="karigar"><div class="kc-h"><div class="kc-t">${meta.photo || ''}<span><b>${esc(meta.design || '')}</b><small>${esc(meta.sub || '')}</small></span></div><span class="kc-st">${esc(stageName(stage))}</span></div>
+    <div class="kc-pl"><small>${N('returned')} <b>${fmtNum(x.b)}</b> / ${fmtNum(x.g)} ${u}${lot ? ` · ${N('lotTot')} ${fmtNum(lot)} ${esc(unitText('PCS'))}` : ''}</small><b class="${x.o ? 'a' : 'g'}">${x.o ? `${fmtNum(x.o)} ${u} ${N('him')}` : `✓ ${N('done')}`}</b></div>
+    <div class="kc-bar"><i style="width:${Math.max(pct, x.b ? 4 : 0)}%"></i></div>
+    ${x.cols.map((c) => `<div class="kc-c"><div class="kc-c1"><b>${dot(c.c)}${esc(fmtName(c.c))}</b><b class="kc-big ${c.o ? 'a' : 'g'}">${c.o ? (c.op != null ? `${fmtNum(c.op)} <small>${esc(unitText('PCS'))}</small>` : `${fmtNum(c.o)} <small>${u}</small>`) : '0 ✓'}</b></div>
+      <div class="kc-c2"><small>${N('given')} ${fmtNum(c.g)} · ${N('back')} ${fmtNum(c.b)}${c.bp ? ` (${fmtNum(c.bp)} ${esc(unitText('PCS'))})` : ''}</small>${c.lot ? `<span class="kc-pill" data-kc-lot>${KL('lot')} ${fmtNum(c.lot)} ${esc(unitText('PCS'))}</span>` : ''}</div>
+      ${c.lumps.length > 1 ? `<div class="kc-lm" data-kc-lumps><small>${c.lumps.length} ${KL('lumps')}</small>${c.lumps.map((p) => `<span class="kc-pill">${esc(p)}</span>`).join('')}</div>` : ''}</div>`).join('')}
+    <div class="kc-f"><small>${N('total')} · ${N('given')} ${fmtNum(x.g)} · ${N('back')} ${fmtNum(x.b)}</small><b>${fmtNum(x.o)} <small>${u} ${N('him')}</small></b></div></div>`;
+}
 /** Karigar card, one lot at one stage: lot total, Returned, Still with him, colour-wise */
 export function karigarNumsHtml(b, karigar, stage) {
   const x = gbsBlocks(b, karigar).find((y) => y.stage === stage); if (!x) return '';
@@ -74,7 +100,16 @@ export function karigarNumsHtml(b, karigar, stage) {
   return `<div class="cn" data-cn="karigar"><div class="cn-l"><span>${N('lotTot')}</span><b>${lot ? fmtNum(lot) : '—'} ${esc(unitText('PCS'))}</b></div>
     ${tilesHtml(N('returned'), x.b, N('stillHim'), x.o, x.uom)}${gbsTable(x, true)}</div>`;
 }
-export const CN_CSS = `.cn{display:grid;gap:8px}.cn-l{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.cn-l span{color:var(--muted,#8c7f76)}.cn-l b{font-size:16px}
+export const CN_CSS = `.kc{border:1px solid var(--sand,#e6dccf);border-radius:14px;background:#fff;margin:10px 0;overflow:hidden}.kc.late{border-color:#e7b9b9}
+.kc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 14px 0}.kc-t{display:flex;gap:10px;align-items:center;min-width:0}.kc-t span{display:grid;min-width:0}.kc-t b{font-size:20px;line-height:1.15}
+.kc-t small{font-size:12px;color:var(--muted,#8c7f76);overflow-wrap:anywhere}.kc-st{flex:none;font-size:12px;background:#f6e8eb;color:#6a1b2d;border-radius:999px;padding:3px 12px;font-weight:600}
+.kc-pl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px 0;flex-wrap:wrap}.kc-pl small{font-size:12px;color:var(--muted,#8c7f76)}.kc-pl small b{color:var(--ink,#2a2320);font-size:13px}
+.kc-pl>b{font-size:14px}.kc .a{color:#8a5a10}.kc .g{color:#1e5438}.kc-bar{height:6px;border-radius:999px;background:#f3e6d3;margin:6px 14px 12px;overflow:hidden}.kc-bar i{display:block;height:100%;background:#1e5438;border-radius:999px}
+.kc-c{padding:10px 14px;border-top:1px solid #f1e9df;display:grid;gap:5px}.kc-c1,.kc-c2,.kc-f{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kc-c1>b:first-child{font-size:15px;min-width:0;overflow-wrap:anywhere}
+.kc-big{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}.kc-big small,.kc-f b small{font-size:12px;font-weight:500}.kc-c2 small{font-size:12px;color:var(--muted,#8c7f76);font-variant-numeric:tabular-nums}
+.kc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;border:1px solid rgba(0,0,0,.12)}.kc-pill{display:inline-block;border:1px solid #dccdb8;border-radius:999px;padding:0 9px;font-size:12px;color:#5f554e;background:#fbf7f1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kc-lm{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center}.kc-lm small{font-size:12px;color:var(--muted,#8c7f76)}.kc-f{background:#faf5ec;padding:10px 14px;border-top:1px solid #eadfd4}.kc-f small{font-size:12px;color:var(--muted,#8c7f76)}.kc-f b{font-size:17px;font-variant-numeric:tabular-nums}
+.cn{display:grid;gap:8px}.cn-l{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.cn-l span{color:var(--muted,#8c7f76)}.cn-l b{font-size:16px}
 .cn-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cn-t{border-radius:10px;padding:8px 10px;min-width:0}.cn-t small{display:block;font-size:11px;font-weight:600;color:#6b625b}
 .cn-t b{font-size:17px;font-weight:800}.cn-t.g{background:#e6efe9}.cn-t.g b{color:#1e5438}.cn-t.a{background:#fbeee0}.cn-t.a b{color:#a2651f}
 .cn-b{border-top:1px solid var(--sand,#eadfd4);padding-top:8px;display:grid;gap:4px}.cn-bh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}

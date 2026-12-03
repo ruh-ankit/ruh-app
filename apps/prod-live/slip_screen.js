@@ -191,6 +191,21 @@ const minusIn = () => S.designs.some((x) => Object.values(x.qty || {}).some((v) 
   || (x.nw || []).some((n) => (n.rows || []).some((r) => /-/.test(String(r.qty || '')))) || (x.old || []).some((o) => /-/.test(String(o.qty || ''))));
 const overReceive = () => S.type === 'R' ? S.designs.flatMap((x) => x.sample ? [] : Object.keys(x.qty).filter((k) => Number(x.qty[k]) > ((x.tg || {})[k] ?? Infinity)).map((k) => x.tg[k])) : [];
 const balOf = (have, v) => r3(Math.max(0, have - (Number(v) || 0)));
+/** Receive in pieces when metres went out (Ankit 3 Dec 13:55, mock approved 13:59). A part line given in metres (fabric) can come back as
+ *  pieces (Hand Emb) or as metres (Dye). The switch on the line opens on the stage's usual unit and remembers the last choice per stage.
+ *  The entry is still saved in the line's own unit — pieces are turned into metres by the lot's own ratio (lot pieces : metres needed), and
+ *  "all his pieces" is exactly "all his metres" — so every balance keeps working. The pieces counted go with the entry (altQty / altUom). */
+const RW = { en: { given: 'Given', lot: 'lot', lotPcs: 'Lot pieces?' }, hi: { given: 'दिया', lot: 'लॉट', lotPcs: 'लॉट के पीस?' }, bn: { given: 'দেওয়া', lot: 'লট', lotPcs: 'লটের পিস?' } };
+const RL = (k) => (RW[lang()] || RW.en)[k];
+const RU_KEY = (stage) => 'ruh.prod.ru.' + ENG.nameKey(stage || '');
+export const metreStage = (stage) => { try { const v = localStorage.getItem(RU_KEY(stage)); if (v) return v === 'NAT'; } catch { /* private mode */ } return /dye|print|wash/i.test(String(stage || '')); };
+export function recvAlt(x, key, r, stage = S && S.stage, type = S && S.type) {
+  if (type !== 'R' || x.sample || !r.part || String(r.uom || 'PCS').toUpperCase() === 'PCS') return null;
+  x.ru = x.ru || {}; if (!x.ru[key]) x.ru[key] = metreStage(stage) ? 'NAT' : 'PCS';
+  const lot = Number(r.lot) || Number((x.rl || {})[key]) || 0, base = Number(r.need) || Number(r.given) || 0;
+  return { pcs: x.ru[key] === 'PCS', lot, base, have: r.have, havePcs: lot > 0 && base > 0 ? Math.round(r.have * lot / base) : 0, ask: !(Number(r.lot) > 0) };
+}
+export const pcsToNat = (a, pcs) => (!(a.lot > 0 && a.base > 0) || !(pcs > 0) ? 0 : pcs === a.havePcs ? a.have : r3(pcs * a.base / a.lot));
 /** one colour / part line: numbers of the lot, the box, balance; on Give a reason when more than "to give"; at Stitch receive the sizes */
 function lineHtml(i, x, r) {
   const key = r.colour + '|' + r.part, k = `${i}|${esc(key)}`, v = x.qty[key] || '', u = esc(unitText(r.uom));
@@ -203,13 +218,17 @@ function lineHtml(i, x, r) {
   x.left = x.left || {}; x.left[key] = left; x.av = x.av || {}; x.av[key] = av;
   const over = give && left != null && Number(v) > left ? r3(Number(v) - left) : 0, amber = give && !over && Number(v) > av;
   const bkRaw = (x.bkr || {})[key] || '';
-  const box = bkBox(`<input inputmode="decimal" style="width:100%" data-q="${k}" value="${esc(bkRaw || v)}" ${Object.keys(sz).some((z) => Number(sz[z]) > 0) ? 'readonly' : ''}>`, k);
+  const ra = recvAlt(x, key, r); x.ra = x.ra || {}; x.ra[key] = ra; const pm = !!(ra && ra.pcs), pcsNow = pm ? Number(bkRead((x.rq || {})[key] || '').qty) || 0 : 0;
+  const box = bkBox(`<input inputmode="decimal" style="width:100%" data-q="${k}" value="${esc(pm ? (x.rq || {})[key] || '' : bkRaw || v)}" ${Object.keys(sz).some((z) => Number(sz[z]) > 0) ? 'readonly' : ''}>`, k);
   const use = give ? av : r.have;
   return `<div style="display:grid;gap:6px;border-top:1px solid var(--sand);padding-top:6px">
     <div><b>${esc(fmtName(r.colour))}</b>${r.part ? ' · ' + esc(fmtName(r.part)) : ''} <small class="muted">${r.lots.length ? `${L('lotNo')} ${esc(lotsText(r.lots))}${r.lot ? ` (${r.lot})` : ''} · ` : ''}${u}</small></div>
     ${give ? cells4([[G('avl'), `<b>${av}</b>`], [G('tg'), `<b>${left == null ? '–' : left}</b>`], [G('gnow'), box], [G('due'), dueHtml(`data-bl="${k}"`, left == null ? '–' : r3(left - (Number(v) || 0)))]])
-      : S.type === 'R' && !x.sample ? cells([[G('withK'), `<b>${r.have}</b>`], [G('recNow'), box], [G('still'), `<b data-bl="${k}">${balOf(r.have, v)}</b>`]])
-      : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}${bkHint(k, bkRaw, r.uom)}
+      : S.type === 'R' && !x.sample ? (ra ? `<div data-rub="${k}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted">${RL('given')} ${r.given} ${u}${ra.lot ? ` · ${RL('lot')} ${ra.lot} ${esc(unitText('PCS'))}` : ''}</small>
+          <span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[['PCS', unitText('PCS')], ['NAT', unitText(r.uom)]].map(([m, t]) => `<button type="button" data-ru="${k}|${m}" style="border:0;border-radius:0;min-height:30px;padding:2px 14px;font-size:13px;font-weight:600;${(ra.pcs ? 'PCS' : 'NAT') === m ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${esc(t)}</button>`).join('')}</span></div>
+          ${pm && ra.ask ? `<label style="display:flex;gap:8px;align-items:center"><small style="flex:1">${RL('lotPcs')}</small><input inputmode="numeric" data-rl="${k}" value="${esc((x.rl || {})[key] || '')}" style="width:96px;text-align:right"></label>` : ''}` : '')
+        + cells([[G('withK'), `<b>${pm ? `${ra.havePcs || '–'} ${esc(unitText('PCS'))}` : r.have}</b>`], [G('recNow'), box], [G('still'), `<b data-bl="${k}">${pm ? (ra.havePcs ? Math.max(0, ra.havePcs - pcsNow) : '–') : balOf(r.have, v)}</b>`]])
+      : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}${bkHint(k, pm ? (x.rq || {})[key] || '' : bkRaw, pm ? 'PCS' : r.uom)}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">${give ? `${G('ready')}: ${r.have} ${u} · ${G('soFar')} ${r.given}` : ''}</small>
       ${use > 0 ? `<button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button>` : ''}</div>
     ${give && !r.part && r.sets && !(x.szo || {})[key] && !Object.keys(sz).some((z) => Number(sz[z]) > 0) ? `<button type="button" class="gs-lnk" style="justify-self:start" data-szo="${k}">${G('szSplit')}</button>` : ''}
@@ -352,13 +371,14 @@ const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.l
 export function slipView(r) {
   const x = r.slip || {}, recv = x.type === 'R', skc = /^skc$/i.test(String(x.slipType || '').trim());
   const groups = [], gi = {}, all = {}, smpAll = {}, altAll = {};
-  (x.lines || []).forEach((l) => { const k = ENG.nameKey(ENG.tidyDesign(l.design || '')); if (!(k in gi)) { gi[k] = groups.length; groups.push({ design: l.design, lines: [] }); } groups[gi[k]].lines.push(l); });
+  // a line counted in pieces while metres went out: the slip shows the pieces, with the metres behind them in small
+  (x.lines || []).map((l0) => (Number(l0.altQty) > 0 && l0.altUom ? { ...l0, qty: Number(l0.altQty), uom: l0.altUom, nat: `${Number(l0.qty) || 0} ${unitText(l0.uom)}` } : l0)).forEach((l) => { const k = ENG.nameKey(ENG.tidyDesign(l.design || '')); if (!(k in gi)) { gi[k] = groups.length; groups.push({ design: l.design, lines: [] }); } groups[gi[k]].lines.push(l); });
   const body = groups.map((g) => { const sub = {}, lots = [...new Set(g.lines.filter((l) => !l.sample && l.lot).map((l) => l.lot))];
     g.lines.forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(), q = Number(l.qty) || 0; if (l.alter) altAll[u] = (altAll[u] || 0) + q; else if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else { sub[u] = (sub[u] || 0) + q; all[u] = (all[u] || 0) + q; } });
     return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? `${L('lotH')} ${lots.map(esc).join(', ')}` : ''}</small></div>
       <div class="ps-row h"><span>${L('colourH')}</span><span>${L('partH')}</span><span class="ps-q">${L('qtyH')}</span></div>
       ${g.lines.map((l) => `<div class="ps-row${l.sample ? ' smp' : ''}"><span>${esc(fmtName(l.colour))}${l.sample ? `<span class="ps-tag">${l.alter ? A('tag') : L('sSample')}${recv ? '' : ' · ' + L('sRet')}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
-        <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`).join('')}
+        <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`).join('')}
       ${Object.keys(sub).length ? `<div class="ps-dt"><span>${esc(g.design)} ${recv ? L('sRecTot') : L('sLotTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div>` : ''}</div>`; }).join('');
   const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]), lumpsAll = (x.lines || []).reduce((a, l) => a + (l.breakup ? String(l.breakup).split('+').length : 0), 0);
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
@@ -650,13 +670,18 @@ function draw() {
       try { localStorage.setItem('ruh.prod.star', JSON.stringify([...st])); } catch { /* full */ } b.classList.toggle('on', st.has(d)); b.textContent = st.has(d) ? '★' : '☆'; }); };
   bindDs();
   root.querySelectorAll('[data-sm]').forEach((b) => b.onclick = () => { const [i, v] = b.dataset.sm.split('|'); S.designs[+i].sample = v === '1'; S.res = null; draw(); });
+  root.querySelectorAll('[data-ru]').forEach((b) => b.onclick = () => { const [i, ...rest] = b.dataset.ru.split('|'), m = rest.pop(), key = rest.join('|'), x = S.designs[+i];
+    x.ru = x.ru || {}; if (x.ru[key] === m) return; x.ru[key] = m; x.qty[key] = ''; if (x.rq) delete x.rq[key]; if (x.bkr) delete x.bkr[key];
+    try { localStorage.setItem(RU_KEY(S.stage), m); } catch { /* private mode */ } S.res = null; S.err = ''; draw(); });
+  root.querySelectorAll('[data-rl]').forEach((e) => e.onchange = () => { const [i, ...k] = e.dataset.rl.split('|'), x = S.designs[+i]; x.rl = x.rl || {}; x.rl[k.join('|')] = e.value.replace(/[^0-9]/g, ''); x.qty[k.join('|')] = ''; if (x.rq) delete x.rq[k.join('|')]; draw(); });
   root.querySelectorAll('[data-bp]').forEach((b) => b.onclick = () => { const id = b.dataset.bp, e = id.charAt(0) === 'n' && root.querySelector(`[data-nq="${CSS.escape(id.slice(1))}"]`) || root.querySelector(`[data-q="${CSS.escape(id)}"]`);
     if (!e || e.readOnly || !/\d$/.test(e.value)) { if (e) e.focus(); return; } e.value += '+'; e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch { /* number pads */ } e.oninput(); });
   root.querySelectorAll('[data-q]').forEach((e) => e.oninput = () => { const [i, ...k] = e.dataset.q.split('|');
-    noNeg(e); const bk = bkRead(e.value); e.value = bk.raw; const x = S.designs[+i], key = k.join('|'), qv = bk.qty; x.qty[key] = qv; x.bkr = x.bkr || {}; if (bk.raw.includes('+')) x.bkr[key] = bk.raw; else delete x.bkr[key]; bkShow(e.dataset.q, bk); S.res = null; S.ask = null; draftPut();
+    noNeg(e); const bk = bkRead(e.value); e.value = bk.raw; const x = S.designs[+i], key = k.join('|'), ra = (x.ra || {})[key], pm = !!(ra && ra.pcs), qv = pm ? String(pcsToNat(ra, Number(bk.qty) || 0) || '') : bk.qty; x.qty[key] = qv; x.bkr = x.bkr || {}; if (bk.raw.includes('+')) x.bkr[key] = bk.raw; else delete x.bkr[key];
+    x.rq = x.rq || {}; if (pm) x.rq[key] = bk.raw; else delete x.rq[key]; bkShow(e.dataset.q, bk); S.res = null; S.ask = null; draftPut();
     const ak = root.querySelector('#askc'); if (ak) ak.remove();   // T1: an old "Save anyway" must never save changed numbers
     const tg = (x.tg || {})[key] || 0, left = (x.left || {})[key], q = Number(qv) || 0, give = S.type === 'I' && !x.sample, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(e.dataset.q)}"]`);
-    const bl = Q('bl'); if (bl) bl.textContent = give ? (left == null ? '–' : r3(left - q)) : S.type === 'R' ? balOf(tg, qv) : '';
+    const bl = Q('bl'); if (bl) bl.textContent = give ? (left == null ? '–' : r3(left - q)) : pm ? (ra.havePcs ? Math.max(0, ra.havePcs - (Number(bk.qty) || 0)) : '–') : S.type === 'R' ? balOf(tg, qv) : '';
     const am = Q('am'); if (am) am.style.display = give && !(left != null && q > left) && q > ((x.av || {})[key] ?? Infinity) ? 'block' : 'none';
     const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow();
     const ho = root.querySelector(`[data-ho="${CSS.escape(e.dataset.q)}"]`); if (ho) ho.style.display = Number(qv) > 0 ? '' : 'none';
@@ -816,7 +841,8 @@ export function payload(state) {
     rows: Object.keys(x.qty).filter((k) => x.qty[k] !== '').map((k) => { const [colour, part] = k.split('|'), h = (x.hold || {})[k];
       // hold: the live code needs "what was wrong"; staff only pick the problem, so the note defaults to the problem's name
       const hold = state.type === 'R' && !x.sample && h && Number(h.qty) > 0 ? { qty: h.qty, itype: h.itype, what: (h.what || '').trim() || h.itype, photo: '' } : null;
-      const row = { colour, part, qty: x.qty[k] }; { const b = bkRead((x.bkr || {})[k] || ''); if (b.text && b.qty === String(r3(Number(x.qty[k])))) row.breakup = b.text; }
+      const row = { colour, part, qty: x.qty[k] }; { const b = bkRead((x.bkr || {})[k] || ''), pq = state.type === 'R' && (x.ru || {})[k] === 'PCS' && (x.rq || {})[k] ? Number(bkRead(x.rq[k]).qty) || 0 : 0;
+        if (pq > 0) { row.altQty = String(pq); row.altUom = 'PCS'; if (b.text) row.breakup = b.text; } else if (b.text && b.qty === String(r3(Number(x.qty[k])))) row.breakup = b.text; }
       if (hold) row.hold = hold;
       const sz = (x.sz || {})[k]; if (!x.sample && sz) { const o = {}; SIZES.forEach((z) => { if (Number(sz[z]) > 0) o[z] = sz[z]; }); if (Object.keys(o).length) row.sizes = o; }
       if (state.type === 'I' && !x.sample) { const tg = (x.left || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; else if ((x.short || {})[k]) row.flag = SHORT_FLAG; }
