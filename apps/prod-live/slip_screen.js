@@ -141,8 +141,8 @@ function newBlock(i, x, rows, names) {
       ${n.colour ? (n.rows || []).map((r, k) => { const id = `${i}|${j}|${k}`, av = poAvail(fab, n.colour, r.fabric || r.part), tg = newTg(n, r), q = Number(r.qty) || 0;
         return `<div style="display:grid;gap:4px;border-top:1px solid var(--sand);padding-top:6px"><div style="display:flex;gap:8px;align-items:center">
         <span style="flex:1"><b>${esc(fmtName(n.colour))}</b> · ${r.part ? esc(fmtName(r.part)) : L('pieces')}${r.fabric && ENG.nameKey(r.fabric) !== ENG.nameKey(r.part) ? ` <small class="muted">${esc(r.fabric)}</small>` : ''}</span>
-        ${r.part ? `<select style="width:84px" data-nu="${id}">${UOMS.map((u) => `<option ${u === r.uom ? 'selected' : ''}>${u}</option>`).join('')}</select>` : ''}</div>
-        ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id, r.bkr || '', r.uom)], [G('due'), `<b data-nd="${id}">${tg ? r3(tg - q) : '–'}</b>`]])}
+        ${r.part ? `<select style="width:auto;min-height:30px;padding:2px 8px;border-radius:999px;font-size:13px" data-nu="${id}">${UOMS.map((u) => `<option ${u === r.uom ? 'selected' : ''}>${u}</option>`).join('')}</select>` : ''}</div>
+        ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id)], [G('due'), dueHtml(`data-nd="${id}"`, tg ? r3(tg - q) : '–')]])}${bkHint('n' + id, r.bkr || '', r.uom)}
         <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
         <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div></div>`; }).join('') : ''}
@@ -150,8 +150,10 @@ function newBlock(i, x, rows, names) {
         const it = (byParts ? (names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => ['P', p, fmtName(p), L('fsPart')]) : [])
           .concat(poRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${l.fabric} · ${l.po} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsPo')]))
           .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${l.fabric} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom')]));
-        return it.length ? `<div class="fs-box"><input class="ds-q" data-fsq="${i}|${j}" placeholder="${esc(L('fsFind'))}" autocomplete="off">
-          <div class="fs-list" data-fsl="${i}|${j}">${it.map(([k, v, t, w]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
+        // Ankit 3 Dec 11:07: no list of suggestions on the screen — it opens only when something is typed, or the arrow is tapped
+        return it.length ? `<div class="fs-box"><span style="display:flex;align-items:stretch"><input class="ds-q" data-fsq="${i}|${j}" placeholder="${esc(L('fsFind'))}" autocomplete="off" style="flex:1;min-width:0;border-top-right-radius:0;border-bottom-right-radius:0">
+            <button type="button" data-fst="${i}|${j}" aria-label="${esc(L('fsFind'))}" style="flex:none;width:40px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#fff;color:var(--muted,#6b6b6b)">▾</button></span>
+          <div class="fs-list" data-fsl="${i}|${j}" hidden>${it.map(([k, v, t, w]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
     </div>`; }).join('')}
     ${cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
 }
@@ -173,8 +175,9 @@ function oldBlock(i, x, names) {
 // To give for a new line (Ankit 3 Dec 10:55): what staff typed in "To give" wins; else the colour's Actual lot (pieces only).
 // Typing in To give fills Given now, and typing in Given now fills To give — until the other box is changed by hand.
 const newTg = (n, r) => (Number(r.tg) > 0 ? Number(r.tg) : (r.uom || 'PCS') === 'PCS' && Number(n.lot) > 0 ? Number(n.lot) : 0);
-// Give numbers on a phone: Available · To give · Due on one line; "Given now" gets the full width under it (room for 31+21+31)
-const cells4 = (list) => cells([list[0], list[1], list[3]]) + `<span style="display:grid;gap:2px;min-width:0"><small style="font-size:12px;color:var(--muted,#6b6b6b)">${esc(list[2][0])}</small>${list[2][1]}</span>`;
+// Give numbers (mock approved 3 Dec 11:10): Available · To give · Given now · Due on ONE line, same height, Given now the widest
+const cells4 = (list) => `<div class="gs-1l">${list.map(([l, h]) => `<span><small>${esc(l)}</small>${h}</span>`).join('')}</div>`;
+const dueHtml = (attr, v) => `<b ${attr} style="${Number(v) < 0 ? 'color:var(--red)' : ''}">${v}</b>`;
 
 // Sizes at Stitch receive (Ruh size chart M–5XL); the pieces box becomes the sum of the sizes
 const SIZES = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
@@ -199,13 +202,13 @@ function lineHtml(i, x, r) {
   x.left = x.left || {}; x.left[key] = left; x.av = x.av || {}; x.av[key] = av;
   const over = give && left != null && Number(v) > left ? r3(Number(v) - left) : 0, amber = give && !over && Number(v) > av;
   const bkRaw = (x.bkr || {})[key] || '';
-  const box = bkBox(`<input inputmode="decimal" style="width:100%" data-q="${k}" value="${esc(bkRaw || v)}" ${Object.keys(sz).some((z) => Number(sz[z]) > 0) ? 'readonly' : ''}>`, k, bkRaw, r.uom);
+  const box = bkBox(`<input inputmode="decimal" style="width:100%" data-q="${k}" value="${esc(bkRaw || v)}" ${Object.keys(sz).some((z) => Number(sz[z]) > 0) ? 'readonly' : ''}>`, k);
   const use = give ? av : r.have;
   return `<div style="display:grid;gap:6px;border-top:1px solid var(--sand);padding-top:6px">
     <div><b>${esc(fmtName(r.colour))}</b>${r.part ? ' · ' + esc(fmtName(r.part)) : ''} <small class="muted">${r.lots.length ? `${L('lotNo')} ${esc(lotsText(r.lots))}${r.lot ? ` (${r.lot})` : ''} · ` : ''}${u}</small></div>
-    ${give ? cells4([[G('avl'), `<b>${av}</b>`], [G('tg'), `<b>${left == null ? '–' : left}</b>`], [G('gnow'), box], [G('due'), `<b data-bl="${k}">${left == null ? '–' : r3(left - (Number(v) || 0))}</b>`]])
+    ${give ? cells4([[G('avl'), `<b>${av}</b>`], [G('tg'), `<b>${left == null ? '–' : left}</b>`], [G('gnow'), box], [G('due'), dueHtml(`data-bl="${k}"`, left == null ? '–' : r3(left - (Number(v) || 0)))]])
       : S.type === 'R' && !x.sample ? cells([[G('withK'), `<b>${r.have}</b>`], [G('recNow'), box], [G('still'), `<b data-bl="${k}">${balOf(r.have, v)}</b>`]])
-      : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}
+      : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}${bkHint(k, bkRaw, r.uom)}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">${give ? `${G('ready')}: ${r.have} ${u} · ${G('soFar')} ${r.given}` : ''}</small>
       ${use > 0 ? `<button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button>` : ''}</div>
     ${give && !r.part && r.sets && !(x.szo || {})[key] && !Object.keys(sz).some((z) => Number(sz[z]) > 0) ? `<button type="button" class="gs-lnk" style="justify-self:start" data-szo="${k}">${G('szSplit')}</button>` : ''}
@@ -366,11 +369,12 @@ export function bkRead(v) {
   return { raw, qty: String(r3(parts.reduce((a, x) => a + (Number(x) || 0), 0))), text: parts.length > 1 && parts.every((x) => /^\d+(\.\d+)?$/.test(x)) ? parts.join(' + ') : '' };
 }
 const LW = { en: 'lumps', hi: 'लंप', bn: 'লাম্প' }, lumpW = () => LW[lang()] || LW.en;
-const bkLine = (b, uom) => (b.text ? `<span>${b.text.split(' + ').length} ${lumpW()}</span><b>= ${b.qty}${uom && String(uom).toUpperCase() !== 'PCS' ? ' ' + esc(unitText(uom)) : ''}</b>` : '');
-/** the quantity box: the "+" button is joined to its right side (phone number pads have no plus key); one quiet line under it: "2 lumps   = 113.75 mtr" */
-const bkBox = (input, id, raw, uom) => { const b = bkRead(raw);
-  return `<span class="bk-g" style="display:flex;align-items:stretch;min-width:0">${input.replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ').replace(' style="width:100%"', '')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span><small data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text ? 'flex' : 'none'};justify-content:space-between;gap:6px;margin-top:2px">${bkLine(b, uom)}</small>`; };
-const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text ? 'flex' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
+const bkLine = (b, uom) => (b.text ? `${b.text.split(' + ').length} ${lumpW()} · ${L('sTot')} <b style="color:var(--ink,#2a2320)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '');
+/** the quantity box: the "+" button is joined to its right side (phone number pads have no plus key) */
+const bkBox = (input, id) => `<span class="bk-g" style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
+/** one quiet line under the numbers: "4 lumps · Total 163 pcs" */
+const bkHint = (id, raw, uom) => { const b = bkRead(raw); return `<small class="muted" data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text ? 'block' : 'none'}">${bkLine(b, uom)}</small>`; };
+const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text ? 'block' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
 
 /** Find an old slip and print it again (Ankit 3 Dec 10:20): search by karigar and design no. (or the paper / app number), newest first.
  *  A tap opens the same coloured slip with Share and Print; every reprint is marked "Duplicate copy" with today's date. Nothing is changed. */
@@ -667,7 +671,10 @@ function draw() {
     if (!n.rows || !n.rows.length) n.rows = stageCountsParts(data, S.stage) ? partsFor(data, x.design, S.stage).map((p) => ({ part: p.part, uom: p.uom, qty: '' })) : [{ part: '', uom: 'PCS', qty: '' }];
     S.res = null; draw(); });
   root.querySelectorAll('[data-fsq]').forEach((e) => e.oninput = () => { const k = e.value.trim().toLowerCase(), box = root.querySelector(`[data-fsl="${CSS.escape(e.dataset.fsq)}"]`);
-    if (box) box.querySelectorAll('[data-fsp]').forEach((b) => { b.hidden = !!k && !b.textContent.toLowerCase().includes(k); }); });
+    if (box) { box.querySelectorAll('[data-fsp]').forEach((b) => { b.hidden = !!k && !b.textContent.toLowerCase().includes(k); }); box.hidden = !k && !box.dataset.open; } });
+  root.querySelectorAll('[data-fst]').forEach((b) => b.onclick = () => { const box = root.querySelector(`[data-fsl="${CSS.escape(b.dataset.fst)}"]`), q = root.querySelector(`[data-fsq="${CSS.escape(b.dataset.fst)}"]`); if (!box) return;
+    const open = box.hidden; if (open) box.dataset.open = '1'; else { delete box.dataset.open; if (q) q.value = ''; box.querySelectorAll('[data-fsp]').forEach((x) => { x.hidden = false; }); }
+    box.hidden = !open; b.textContent = open ? '▴' : '▾'; });
   root.querySelectorAll('[data-fsp]').forEach((b) => b.onclick = () => { const [i, j, kind, ...rest] = b.dataset.fsp.split('|'), n = S.designs[+i].nw[+j], v = rest.join('|');
     if (kind === 'P') n.rows.push({ part: v, uom: 'PCS', qty: '' }); else { const [f, u] = v.split('|'); n.rows.push({ part: f, fabric: f, uom: UOMS.includes(u) ? u : 'MTR', qty: '' }); }
     S.res = null; draw(); });
@@ -677,7 +684,7 @@ function draw() {
   root.querySelectorAll('[data-nfl]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nfl'); S.designs[i].nw[j].rows[k].flag = e.value; S.err = ''; S.res = null; });
   // one place to redraw a new line's numbers (Due, the red "over" line, the amber "short" line, the total)
   const nUpd = (id) => { const [i, j, k] = id.split('|').map(Number), n = S.designs[i].nw[j], r = n.rows[k], tg = newTg(n, r), q = Number(r.qty) || 0, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(id)}"]`);
-    const d = Q('nd'); if (d) d.textContent = tg ? r3(tg - q) : '–';
+    const d = Q('nd'); if (d) { d.textContent = tg ? r3(tg - q) : '–'; d.style.color = tg && q > tg ? 'var(--red)' : ''; }
     const f = Q('nfx'); if (f) { f.style.display = tg && q > tg ? 'flex' : 'none'; f.querySelector('span').textContent = r3(q - tg); }
     const a = Q('nam'); if (a) a.style.display = !(tg && q > tg) && a.dataset.av !== '' && q > Number(a.dataset.av) ? 'block' : 'none';
     const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow(); };

@@ -68,7 +68,10 @@ export function lotSummary(rows, qty) {
 }
 /** one row of number cells: [label, inner html] pairs */
 export const cells = (list) => `<div class="gs-c${list.length}">${list.map(([l, h]) => `<span><small>${esc(l)}</small>${h}</span>`).join('')}</div>`;
-export const GIVE_CSS = `.gs-card{background:#F7F1E6;border-radius:10px;padding:8px;display:grid;gap:6px}
+export const GIVE_CSS = `.gs-1l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.9fr) minmax(0,.7fr);gap:6px;align-items:end}.gs-1l>span{display:grid;gap:3px;min-width:0}
+.gs-1l small{font-size:12px;color:var(--muted,#6b6b6b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gs-1l b{font-size:17px;min-height:40px;display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.gs-1l input{width:100%;min-width:0;min-height:40px;height:40px;padding:4px 8px;text-align:right;font-size:16px}.gs-1l .bk-g button{height:40px}
+.gs-card{background:#F7F1E6;border-radius:10px;padding:8px;display:grid;gap:6px}
 .gs-4,.gs-c4,.gs-c3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}.gs-c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gs-4 span,.gs-c4 span,.gs-c3 span{display:grid;gap:2px;min-width:0}.gs-4 small,.gs-c4 small,.gs-c3 small{font-size:12px;color:var(--muted,#6b6b6b)}
 .gs-c4 input,.gs-c3 input{width:100%;min-width:0}.gs-c4 b,.gs-c3 b{font-size:17px}.gs-t{width:100%;border-collapse:collapse;font-size:13px}.gs-t th{font-weight:500;text-align:right;color:var(--muted,#6b6b6b)}
