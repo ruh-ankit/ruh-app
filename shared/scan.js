@@ -5,9 +5,9 @@ import { pick } from './words.js';
 import { esc } from './core.js';
 
 const W = {
-  en: { title: 'Scan tag', close: 'Done', aim: 'Hold the tag in front of the camera.', type: 'Or type / scan the code here', add: 'Add', noCam: 'No camera scan on this phone. Type the code.' },
-  hi: { title: 'टैग स्कैन करें', close: 'हो गया', aim: 'टैग को कैमरे के सामने रखें।', type: 'या कोड यहाँ लिखें / स्कैन करें', add: 'जोड़ें', noCam: 'इस फ़ोन में कैमरा स्कैन नहीं है। कोड लिखें।' },
-  bn: { title: 'ট্যাগ স্ক্যান করুন', close: 'হয়ে গেছে', aim: 'ট্যাগ ক্যামেরার সামনে ধরুন।', type: 'অথবা কোড এখানে লিখুন / স্ক্যান করুন', add: 'যোগ করুন', noCam: 'এই ফোনে ক্যামেরা স্ক্যান নেই। কোড লিখুন।' } };
+  en: { title: 'Scan tag', close: 'Done', aim: 'Hold the tag in front of the camera.', type: 'Or type the design number', add: 'Add', noCam: 'No camera scan on this phone. Type the code.' },
+  hi: { title: 'टैग स्कैन करें', close: 'हो गया', aim: 'टैग को कैमरे के सामने रखें।', type: 'या डिज़ाइन नंबर लिखें', add: 'जोड़ें', noCam: 'इस फ़ोन में कैमरा स्कैन नहीं है। कोड लिखें।' },
+  bn: { title: 'ট্যাগ স্ক্যান করুন', close: 'হয়ে গেছে', aim: 'ট্যাগ ক্যামেরার সামনে ধরুন।', type: 'অথবা ডিজাইন নম্বর লিখুন', add: 'যোগ করুন', noCam: 'এই ফোনে ক্যামেরা স্ক্যান নেই। কোড লিখুন।' } };
 const L = pick(W);
 const CSS = `.sc-wrap{position:fixed;inset:0;z-index:70;background:#1f1a17;color:#fff;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:12px}
 .sc-top{display:flex;justify-content:space-between;align-items:center}.sc-top button{min-height:44px}.sc-vid{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#000;min-height:0}

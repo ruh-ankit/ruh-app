@@ -91,7 +91,7 @@ const CSS = DESIGN_CARD_CSS + `
 .cu-nav.l{left:8px}.cu-nav.r{right:8px}.cu-x{position:absolute;top:8px;right:8px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);padding:0;font-size:18px}
 .cu-pvi{padding:12px 14px 16px;display:grid;gap:10px}.cu-add{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center}.cu-add .btn-main{grid-column:1/-1}.cu-add input{text-align:center;font-size:18px}
 .cu-ds{display:grid;gap:12px;max-width:560px;margin:auto;max-height:90vh;overflow:auto}.cu-dh{display:flex;gap:12px;align-items:flex-start}.cu-dh img{width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in}
-.cu-sg{display:grid;gap:6px}.cu-sgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.cu-sgc{display:grid;gap:2px;padding:6px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--sand);font-size:13px;font-weight:500;text-align:center}.cu-sgc small{font-size:11px;color:var(--mute);font-weight:400}.cu-sgc input{min-height:40px;text-align:center;padding:0 4px;width:100%}.cu-sgc.hit{box-shadow:inset 0 0 0 2px var(--maroon);background:var(--gold-soft)}.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
+.cu-sg{display:grid;gap:6px}.cu-sgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.cu-sgc{display:grid;gap:2px;padding:6px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--sand);font-size:13px;font-weight:500;text-align:center}.cu-sgc small{font-size:11px;color:var(--mute);font-weight:400}.cu-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cu-sgs{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:2px;align-items:center}.cu-sgs button{min-width:0;min-height:40px;padding:0;font-size:18px}.cu-sgc input{min-height:40px;text-align:center;padding:0 2px;width:100%}.cu-sgc.hit{box-shadow:inset 0 0 0 2px var(--maroon);background:var(--gold-soft)}.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
 .cu-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .cu-d{background:var(--card,#fff);border-radius:var(--r,14px);box-shadow:var(--shadow);overflow:hidden;display:grid;align-content:start}
 .cu-ph{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:var(--ivory);cursor:zoom-in}
@@ -120,6 +120,14 @@ input.cu-q,#oq,#cq{text-align:left!important;direction:ltr;padding-left:38px!imp
 .cu-tag{position:absolute;top:8px;left:8px;background:var(--maroon);color:#fff;border-radius:999px;font-size:12px;padding:2px 8px}.cu-tag.out{background:var(--ink)}.cu-d{position:relative}
 .cu-hist{white-space:pre-line;font-size:12px;color:var(--mute)}.cu-pin{font-size:34px;font-weight:600;text-align:center}
 .cu-ta{width:100%;min-height:90px}`;
+// Group order (Ankit 4 Dec): branches of one customer, or several customers together — each says their own pieces per design
+const GW = { en: { scanned: 'pcs scanned. Now pick the customer or a group.', group: 'Group order', newGroup: 'New group', addMember: 'Add member', members: 'members', branch: 'Branch name (optional)', placeAll: 'Place orders', oneBill: 'One bill',
+    eachBill: 'Bill for each branch', moveTo: 'Move to', left: 'left', noMembers: 'Add the members first.', saveNext: 'Save and scan next', openGroups: 'Open groups', arch: 'Archive', who: 'Tap the name, then type pieces.', direct: 'Direct', billHow: 'How to bill the branches?' },
+  hi: { scanned: 'पीस स्कैन हुए। अब ग्राहक या ग्रुप चुनें।', group: 'ग्रुप ऑर्डर', newGroup: 'नया ग्रुप', addMember: 'सदस्य जोड़ें', members: 'सदस्य', branch: 'ब्रांच का नाम (ज़रूरी नहीं)', placeAll: 'ऑर्डर करें', oneBill: 'एक बिल',
+    eachBill: 'हर ब्रांच का अलग बिल', moveTo: 'इसे दें', left: 'बचे', noMembers: 'पहले सदस्य जोड़ें।', saveNext: 'सेव करें, अगला स्कैन', openGroups: 'खुले ग्रुप', arch: 'आर्काइव', who: 'नाम छुएँ, फिर पीस लिखें।', direct: 'सीधा', billHow: 'ब्रांच का बिल कैसे बने?' },
+  bn: { scanned: 'পিস স্ক্যান হয়েছে। এবার গ্রাহক বা গ্রুপ বাছুন।', group: 'গ্রুপ অর্ডার', newGroup: 'নতুন গ্রুপ', addMember: 'সদস্য যোগ', members: 'সদস্য', branch: 'ব্রাঞ্চের নাম (ঐচ্ছিক)', placeAll: 'অর্ডার দিন', oneBill: 'এক বিল',
+    eachBill: 'প্রতি ব্রাঞ্চে আলাদা বিল', moveTo: 'একে দিন', left: 'বাকি', noMembers: 'আগে সদস্য যোগ করুন।', saveNext: 'সেভ, পরের স্ক্যান', openGroups: 'খোলা গ্রুপ', arch: 'আর্কাইভ', who: 'নাম ছুঁয়ে পিস লিখুন।', direct: 'সরাসরি', billHow: 'ব্রাঞ্চের বিল কীভাবে হবে?' } };
+const G = (k) => (GW[lang()] || GW.en)[k] || GW.en[k];
 const skel = (n = 3) => `<div style="display:grid;gap:10px">${'<div class="cu-sk"></div>'.repeat(n)}</div>`;
 const M = (v) => fmtMoney(v);
 // a saved time (UTC) → its day in India (IST, Asia/Kolkata): 00:26 IST on 1 Dec is 1 Dec, not 30 Nov
@@ -148,16 +156,19 @@ export function openCustomer(root, goHome, me, opt = {}) {
 
   // cart on the server (same on every phone); quiet save 0.6 s after the last change
   let cartTimer = 0, lastSz = { k: '', t: 0 };
-  const cartSave = () => { clearTimeout(cartTimer); const id = S.cust, lines = S.cart.map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty }));
+  const cartSave = () => { clearTimeout(cartTimer); if (!S.cust) return; const id = S.cust, lines = S.cart.map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty }));
     cartTimer = setTimeout(() => rpc('ruh_cust_cart_put', { p: { id, lines } }).catch(() => toast('Cart not saved', true)), 600); };
-  const pickCust = async (id) => { S.cust = id; S.cart = []; S.q = ''; draw();
-    try { S.cart = ((await rpc('ruh_cust_cart', { p_id: id })) || []).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: Number(l.qty) || 0 })); } catch { } draw(); };
+  const pickCust = async (id) => { const hold = S.cust ? [] : S.cart.slice(); S.cust = id; S.cart = []; S.q = ''; draw();   // hold = pieces scanned before a customer was picked
+    try { S.cart = ((await rpc('ruh_cust_cart', { p_id: id })) || []).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: Number(l.qty) || 0 })); } catch { }
+    hold.forEach((h) => { const cur = S.cart.find((l) => l.d === h.d && l.c === h.c && l.s === h.s), q = Math.min(freeOf(h.d, h.c, h.s), (cur ? cur.qty : 0) + h.qty); if (cur) cur.qty = q; else if (q > 0) S.cart.push({ ...h, qty: q }); });
+    if (hold.length) { S.tab = 'cart'; cartSave(); } draw(); };
 
   const custRow = (c, attr) => listCard({ title: `<button class="lc-t" ${attr}="${esc(c.id)}">${esc(fmtName(c.n))}</button>`,
     status: (c.test ? statusChip(L('test'), 'amber') : '') + (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : statusChip(L('off'), 'red')),
     sub: esc(dots(fmtName(c.city || ''), c.mobile || '', c.agent || '', c.last ? `${L('lastIn')} ${fmtDate(istDay(c.last))}` : c.mobile ? L('never') : '', c.cart ? `${fmtNum(c.cart)} ${L('inCartN')}` : '')) + (c.locked ? ' ' + statusChip(L('locked'), 'red') : '') });
   const findCust = (k) => (S.clients || []).filter((c) => !k || `${c.n} ${c.city || ''} ${c.agent || ''} ${c.mobile || ''}`.toLowerCase().includes(k));
-  const pickHtml = () => `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('pick'))}</h2><input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
+  const pickHtml = () => `<div class="cu-top"><h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('pick'))}</h2>${canBook ? `<span class="rp-row" style="gap:8px"><button class="btn-main" data-scan>${esc(L('scan'))}</button><button data-gopen>${esc(G('group'))}</button></span>` : ''}</div>
+    ${!S.cust && S.cart.length ? `<div class="card" data-hold><b>${fmtNum(S.cart.reduce((a, l) => a + l.qty, 0))}</b> ${esc(G('scanned'))}</div>` : ''}<input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
     <div data-clist>${findCust(S.cq.trim().toLowerCase()).filter((c) => c.active).slice(0, 60).map((c) => custRow(c, 'data-cust')).join('') || none()}</div>`;
 
   // Google size label: M/38 (sizes are kept as 38 … 50)
@@ -215,7 +226,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const rows = all.filter((x) => (!S.cat || x.cat === S.cat) && (!k || String(x.d).startsWith(k.replace(/^RUH\s*/, '')) || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k)))
       .sort((a, b) => by === 'low' ? (a.rate || 0) - (b.rate || 0) : by === 'high' ? (b.rate || 0) - (a.rate || 0) : by === 'dno' ? num(a.d) - num(b.d) : String(b.t || '').localeCompare(String(a.t || '')) || num(b.d) - num(a.d));
     const list = rows.slice(0, 60); S.shopOrder = rows.map((x) => x.d);
-    return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}</div>
+    return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<button data-uncust>← ${esc(L('back'))}</button><b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}</div>
       <div class="cu-bar"><input id="sq" class="cu-q" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${sel('ssort', by, [['new', 'sortNew'], ['low', 'sortLow'], ['high', 'sortHigh'], ['dno', 'sortDno']])}</div>
       <div class="cu-chips"><button class="chip${!S.cat ? ' on' : ''}" data-cat="">${esc(L('all'))}<small>${all.length}</small></button>${Object.keys(cats).sort().map((c) => `<button class="chip${S.cat === c ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}<small>${cats[c]}</small></button>`).join('')}</div>
       <div class="cu-s" data-scount>${fmtNum(rows.length)} ${esc(L('designs'))}</div>
@@ -392,7 +403,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const cartBtn = shopping ? `<button class="cu-cartbtn" data-tocart aria-label="${esc(L('cart'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>${fmtNum(S.cart.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</button>` : '';
     root.innerHTML = topBar({ title: self ? fmtName(myName) || 'Ruh' : L('title'), me: myName, homeId: 'cuh' }).replace('<span class="rh-right">', `<span class="rh-right">${cartBtn}`) + navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab) +
       `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
-        : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
+        : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : S.grpOn && canBook && !S.cust ? (!S.shop ? skel() : groupHtml()) : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
     // the photo view sits on the page itself (above the bottom bar), not inside the app box
     let pv = document.getElementById('cu-pv'); if (!pv) { pv = document.createElement('div'); pv.id = 'cu-pv'; document.body.appendChild(pv); }
     pv.innerHTML = S.dopen && S.tab !== 'cart' && root.isConnected ? `<style>${CSS}</style>${designSheet()}` : '';
@@ -410,6 +421,40 @@ export function openCustomer(root, goHome, me, opt = {}) {
     else on('[data-tab]', (b) => { S.tab = b.dataset.tab; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); });
     on('[data-cust]', (b) => { S.tab = 'book'; S.see = ''; S.as = false; pickCust(b.dataset.cust); });
     on('[data-uncust]', () => { S.cust = null; S.cart = []; draw(); });
+    // group order
+    const loadGroups = async () => { try { S.grps = await rpc('ruh_cust_groups'); } catch { S.grps = S.grps || []; } };
+    on('[data-gopen]', async () => { S.grpOn = true; S.grp = null; draw(); await Promise.all([loadGroups(), S.shop ? null : loadShop()]); draw(); });
+    on('[data-gclose]', () => { S.grpOn = false; S.grp = null; draw(); });
+    on('[data-gback]', async () => { await gSaveNow(); S.grp = null; S.gsee = ''; draw(); await loadGroups(); draw(); });
+    on('[data-gnew]', () => { S.grp = { id: null, name: '', members: [], carts: {} }; S.gadd = true; S.gq = ''; draw(); });
+    on('[data-gpick]', (b) => { const x = (S.grps || []).find((y) => y.id === b.dataset.gpick); if (!x) return;
+      S.grp = { id: x.id, name: x.name || '', members: (x.members || []).map((m) => ({ k: m.k, id: m.id, label: m.label || '' })), carts: {} };
+      S.grp.members.forEach((m) => { S.grp.carts[m.k] = ((x.carts || {})[m.k] || []).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: Number(l.qty) || 0 })); }); S.gadd = false; draw(); });
+    on('[data-garch]', async (b) => { if (!(await sure())) return; if (await after(await save('ruh_cust_group_archive', { p_id: b.dataset.garch }))) { await loadGroups(); draw(); } });
+    on('[data-gadd]', () => { S.gadd = true; S.gq = ''; draw(); });
+    on('[data-gaddx]', () => { S.gadd = false; if (S.grp && !S.grp.members.length && !S.grp.id) S.grp = null; draw(); });
+    on('[data-gmem]', (b) => { const g = S.grp, n = g.members.reduce((a, m) => Math.max(a, Number(m.k.slice(1)) || 0), 0) + 1, k = 'm' + n;
+      g.members.push({ k, id: b.dataset.gmem, label: '' }); g.carts[k] = !S.cust && S.cart.length ? S.cart.splice(0) : []; S.gadd = false; S.gcur = k; if (g.members.some((m) => m.k !== k && m.id === b.dataset.gmem)) S.gsee = k; gSave(); draw(); });
+    on('[data-gsee]', (b) => { S.gsee = S.gsee === b.dataset.gsee ? '' : b.dataset.gsee; draw(); });
+    root.querySelectorAll('[data-glabel]').forEach((i) => i.oninput = () => { const m = S.grp.members.find((y) => y.k === i.dataset.glabel); if (m) { m.label = i.value.slice(0, 40); gSave(); } });
+    on('[data-gstep]', (b) => { const [k, i] = b.dataset.gstep.split('|'), l = S.grp.carts[k][Number(i)]; l.qty += Number(b.dataset.by); if (l.qty <= 0) S.grp.carts[k].splice(Number(i), 1); gSave(); draw(); });
+    on('[data-gdel]', (b) => { const [k, i] = b.dataset.gdel.split('|'); S.grp.carts[k].splice(Number(i), 1); gSave(); draw(); });
+    on('[data-gmdel]', (b) => { const g = S.grp; g.members = g.members.filter((m) => m.k !== b.dataset.gmdel); delete g.carts[b.dataset.gmdel]; S.gsee = ''; gSave(); draw(); });
+    root.querySelectorAll('[data-gmove]').forEach((x) => x.onchange = () => { if (!x.value) return; const [k, i] = x.dataset.gmove.split('|'), l = S.grp.carts[k].splice(Number(i), 1)[0], to = S.grp.carts[x.value] = S.grp.carts[x.value] || [];
+      const same = to.find((y) => y.d === l.d && y.c === l.c && y.s === l.s); if (same) same.qty += l.qty; else to.push(l); gSave(); draw(); });
+    on('[data-gscan]', () => openScan({ onCode: async (code) => {
+      const f = await scanFind(code); if (f.bad) return { text: f.bad, bad: true };
+      const n = await scanSheet(f.d, f.c, f.s, S.grp); if (n === null) return { text: `${f.d} — ${L('back')}` };
+      gSave(); draw(); return { text: `✓ ${f.d} · ${fmtNum(n)} ${L('pcs')}` }; } }));
+    on('[data-gplace]', async (b) => { const g = S.grp, live = g.members.filter((m) => gPcs(m.k)), multi = [...new Set(live.map((m) => m.id))].filter((id) => live.filter((m) => m.id === id).length > 1), bill = {};
+      if (multi.length) { const v = await sheet(`<b>${esc(G('billHow'))}</b>${multi.map((id) => `<div class="cu-s">${esc(fmtName(byId(id).n || id))}</div>${[['each', 'eachBill'], ['one', 'oneBill']].map(([val, w], i) =>
+          `<label class="rp-row"><input type="radio" name="b_${esc(id)}" value="${val}" ${i ? '' : 'checked'}> ${esc(G(w))}</label>`).join('')}`).join('')}`,
+        (el) => { multi.forEach((id) => { const r = el.querySelector(`[name="b_${id}"]:checked`); bill[id] = r ? r.value : 'each'; }); return true; });
+        if (!v) return; }
+      await gSaveNow(); if (!g.id) return toast('Group not saved', true);
+      const r = await save('ruh_cust_group_place', { p: { id: g.id, test: !viewReal() || undefined, bill } }, b);
+      if (await after(plain(r))) { S.grp = null; S.grpOn = false; S.gsee = ''; S.tab = 'orders'; await Promise.all([loadOrders(), loadShop()]); draw(); } });
+    { const gq = root.querySelector('#gq'); if (gq) gq.oninput = () => { S.gq = gq.value; draw(); const n = root.querySelector('#gq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
     on('[data-tocart]', (b) => { S.tab = b.dataset.tocart === '0' ? (S.as ? 'custs' : 'book') : 'cart'; draw(); });
     on('[data-sz]', (b) => { S.dpick = b.dataset.sz; draw(); const q = pv.querySelector('#dqty'); if (q) { q.focus(); q.select(); } });
     on('[data-dadd]', () => {
@@ -479,13 +524,10 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(r)) { await loadClients(); S.tab = 'custs'; S.see = r.id; S.sub = 'orders'; loadCust(); } });
     on('[data-sw]', async (b) => { const off = b.dataset.sw === 'off'; if (!(await sure())) return;
       if (await after(await save('ruh_cust_switch', { p: { id: S.see, off } }, b))) { await loadClients(); draw(); } });
-    on('[data-scan]', () => openScan({ onCode: async (code) => {
-      let r = null; try { r = await rpc('ruh_cust_scan', { p_code: code }); } catch { return { text: L('scanErr'), bad: true }; }
-      if (!r || !r.ok) return { text: `${code} — ${L('scanNo')}`, bad: true };
-      const { d, c, s: sz } = r; if (!(S.shop || []).some((y) => y.d === d)) return { text: `${d} — ${L('scanNoShop')}`, bad: true };
-      // Ankit 4 Dec: a scan opens the whole design — every colour and size with free pieces; the scanned one is set to +1
-      const n = await scanSheet(d, c, sz); if (n === null) return { text: `${d} — ${L('back')}` };
-      cartSave(); draw(); return { text: `✓ ${d} · ${fmtNum(cartQty(d))} ${L('inCart')}` }; } }));
+    on('[data-scan]', () => openScan({ onCode: async (code) => {   // a scan opens the whole design; with no customer yet the pieces wait for one
+      const f = await scanFind(code); if (f.bad) return { text: f.bad, bad: true };
+      const n = await scanSheet(f.d, f.c, f.s); if (n === null) return { text: `${f.d} — ${L('back')}` };
+      cartSave(); draw(); return { text: `✓ ${f.d} · ${fmtNum(cartQty(f.d))} ${L('inCart')}` }; } }));
     on('[data-card]', () => { const c = byId(S.see) || {}; if (c.key) openCard({ key: c.key, name: c.n || '' }); });
     on('[data-stmt]', () => { const c = byId(S.see) || {}; openStatement({ side: 'customer', name: c.n || '', load: (f, t) => rpc('ruh_cust_statement', { p_key: c.key || null, p_from: f, p_to: t }) }); });
     on('[data-pdf]', () => { const c = byId(S.see), a = S.acct || {};
@@ -510,23 +552,74 @@ export function openCustomer(root, goHome, me, opt = {}) {
       document.body.appendChild(el);
       let pick = null; const shut = () => { el.remove(); res(pick); }; popOpen(shut);
       el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; pick = !b || b.hasAttribute('data-par-x') ? null : b.dataset.par; popClose(shut); }; }); };
-  const scanSheet = (d, c0, s0) => new Promise((res) => { const x = (S.shop || []).find((y) => y.d === d), o = offer(x);
-    const zs = [...new Set(o.sizes.map((z) => z.s))].sort((a, b) => szRank(a) - szRank(b)), inCart = (c, z) => (S.cart.find((l) => l.d === d && l.c === c && l.s === z) || {}).qty || 0;
-    const el = document.createElement('div'); el.className = 'rh-sheet'; el.style.zIndex = '120'; el.setAttribute('data-scsheet', d);
-    el.innerHTML = `<div class="card" style="display:grid;gap:10px;max-height:92vh;overflow-y:auto"><div class="rp-row" style="gap:12px;align-items:center">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:10px">` : ''}
+  // one design, every colour and size: − number + in each box. Single customer: works on the cart. Group: a row of member names on top,
+  // tap who is speaking; "left" is shared by the whole group.
+  const scanSheet = (d, c0, s0, grp) => new Promise((res) => { const x = (S.shop || []).find((y) => y.d === d), o = offer(x);
+    const zs = [...new Set(o.sizes.map((z) => z.s))].sort((a, b) => szRank(a) - szRank(b));
+    const keys = grp ? grp.members.map((m) => m.k) : ['_'], lines = (k) => (grp ? grp.carts[k] || [] : S.cart), V = {};
+    keys.forEach((k) => { V[k] = {}; lines(k).filter((l) => l.d === d).forEach((l) => { V[k][`${l.c}|${l.s}`] = l.qty; }); });
+    let cur = grp ? (keys.includes(S.gcur) ? S.gcur : keys[0]) : '_';
+    if (!grp && c0 !== undefined) { const fr0 = freeOf(d, c0, s0), ck = `${c0}|${s0}`; V._[ck] = Math.min(fr0, (V._[ck] || 0) + 1); }
+    const others = (ck) => keys.filter((k) => k !== cur).reduce((a, k) => a + (V[k][ck] || 0), 0), mx = (v, ck) => Math.max(0, o.fr(v) - others(ck));
+    const tot = (k) => Object.values(V[k]).reduce((a, q) => a + (q || 0), 0);
+    const el = document.createElement('div'); el.className = 'rh-sheet'; el.style.zIndex = '120'; el.setAttribute('data-scsheet', d); document.body.appendChild(el);
+    const paint = () => { el.innerHTML = `<div class="card" style="display:grid;gap:10px;max-height:92vh;overflow-y:auto"><div class="rp-row" style="gap:12px;align-items:center">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:10px">` : ''}
         <span style="display:grid;gap:2px"><b style="font-size:20px">${esc(d)}</b>${showPrice() && x.rate ? `<span>${M(x.rate)}</span>` : ''}<span class="cu-s">${esc(fmtName(x.name || ''))}</span></span></div>
+      ${grp ? `<div class="cu-s">${esc(G('who'))}</div><div class="chips">${grp.members.map((m) => `<button class="chip${m.k === cur ? ' on' : ''}" data-gm="${m.k}">${esc(memName(m))}${tot(m.k) ? `<small>${fmtNum(tot(m.k))}</small>` : ''}</button>`).join('')}</div>` : ''}
       ${o.cols.map((c) => `<div class="cu-sg"><b>${esc(colName(c))}</b><div class="cu-sgr">${zs.map((z) => { const v = o.sizes.find((y) => y.c === c && y.s === z); if (!v) return '';
-        const fr = o.fr(v), hit = c === c0 && z === s0, q = Math.min(fr, inCart(c, z) + (hit ? 1 : 0));
-        return `<label class="cu-sgc${hit ? ' hit' : ''}"><span>${esc(szL(z))}</span><small>${fmtNum(fr)} ${esc(L('pcs'))}</small><input type="number" inputmode="numeric" min="0" max="${fr}" step="1" value="${q || ''}" placeholder="0" data-sq="${esc(c)}|${esc(z)}" ${fr > 0 ? '' : 'disabled'}></label>`; }).join('')}</div></div>`).join('')}
-      <button class="btn-main big" data-ok>${esc(L('addCart'))}</button><button data-x>${esc(L('back'))}</button></div>`;
-    document.body.appendChild(el);
-    el.oninput = (e) => { const i = e.target.closest('[data-sq]'); if (!i) return; const mx = Number(i.max) || 0; if (Number(i.value) > mx) i.value = mx; if (Number(i.value) < 0) i.value = ''; };
+        const ck = `${c}|${z}`, m = mx(v, ck), q = Math.min(m, V[cur][ck] || 0), hit = c === c0 && z === s0;
+        return `<div class="cu-sgc${hit ? ' hit' : ''}"><span>${esc(szL(z))}</span><small>${fmtNum(m - q)} ${esc(G('left'))}</small><div class="cu-sgs"><button type="button" data-sp="${esc(ck)}" data-by="-1" aria-label="-" ${q > 0 ? '' : 'disabled'}>−</button><input type="number" inputmode="numeric" min="0" max="${m}" step="1" value="${q || ''}" placeholder="0" data-sq="${esc(ck)}" aria-label="${esc(colName(c))} ${esc(szL(z))}" ${m > 0 ? '' : 'disabled'}><button type="button" data-sp="${esc(ck)}" data-by="1" aria-label="+" ${q < m ? '' : 'disabled'}>+</button></div></div>`; }).join('')}</div></div>`).join('')}
+      <button class="btn-main big" data-ok>${esc(grp ? G('saveNext') : L('addCart'))}</button><button data-x>${esc(L('back'))}</button></div>`; };
+    const put = (ck, q, max) => { q = Math.max(0, Math.min(max, Math.floor(Number(q) || 0))); if (q) V[cur][ck] = q; else delete V[cur][ck]; };
+    paint();
+    el.oninput = (e) => { const i = e.target.closest('[data-sq]'); if (!i) return; const m = Number(i.max) || 0; if (Number(i.value) > m) i.value = m; if (Number(i.value) < 0) i.value = '';
+      put(i.dataset.sq, i.value, m); const q = V[cur][i.dataset.sq] || 0, box = i.closest('.cu-sgc');   // no repaint while typing: only this box's "left" and − / +
+      box.querySelector('small').textContent = `${fmtNum(m - q)} ${G('left')}`; box.querySelector('[data-by="-1"]').disabled = !(q > 0); box.querySelector('[data-by="1"]').disabled = !(q < m); };
     el.onclick = (e) => { if (e.target === el || e.target.closest('[data-x]')) { el.remove(); return res(null); }
+      const keep = () => { const top = el.querySelector('.card').scrollTop; paint(); el.querySelector('.card').scrollTop = top; };
+      const sp = e.target.closest('[data-sp]'); if (sp) { const i = el.querySelector(`[data-sq="${sp.dataset.sp}"]`); put(sp.dataset.sp, (V[cur][sp.dataset.sp] || 0) + Number(sp.dataset.by), Number(i.max) || 0); return keep(); }
+      const gm = e.target.closest('[data-gm]'); if (gm) { cur = gm.dataset.gm; S.gcur = cur; return keep(); }
       if (!e.target.closest('[data-ok]')) return; let n = 0;
-      el.querySelectorAll('[data-sq]:not([disabled])').forEach((i) => { const [c, z] = i.dataset.sq.split('|'), q = Math.max(0, Math.min(Number(i.max) || 0, Math.floor(Number(i.value) || 0)));
-        const at = S.cart.findIndex((l) => l.d === d && l.c === c && l.s === z);
-        if (q && at > -1) S.cart[at].qty = q; else if (q) S.cart.push({ d, c, s: z, qty: q }); else if (at > -1) S.cart.splice(at, 1); n += q; });
+      keys.forEach((k) => { const rest = lines(k).filter((l) => l.d !== d), mine = Object.entries(V[k]).filter(([, q]) => q > 0).map(([ck, q]) => { n += q; return { d, c: ck.split('|')[0], s: ck.split('|')[1], qty: q }; });
+        if (grp) grp.carts[k] = [...rest, ...mine]; else S.cart = [...rest, ...mine]; });
       el.remove(); res(n); }; });
+  // ---------- group order ----------
+  // a scanned tag, or a design number typed by hand when the barcode will not read (Ankit 4 Dec)
+  const scanFind = async (code) => { const dn = String(code || '').toUpperCase().replace(/^RUH[\s-]*/, '').trim(), hit = (S.shop || []).find((y) => String(y.d).toUpperCase() === dn);
+    if (hit && !offer(hit).pre) return { d: hit.d };
+    let r = null; try { r = await rpc('ruh_cust_scan', { p_code: code }); } catch { return { bad: L('scanErr') }; }
+    if (!r || !r.ok) return { bad: `${code} — ${L('scanNo')}` };
+    if (!(S.shop || []).some((y) => y.d === r.d)) return { bad: `${r.d} — ${L('scanNoShop')}` };
+    return { d: r.d, c: r.c, s: r.s }; };
+  const memName = (m) => fmtName(byId(m.id).n || m.id) + (m.label ? ` · ${m.label}` : '');
+  const gPcs = (k) => ((S.grp && S.grp.carts[k]) || []).reduce((a, l) => a + l.qty, 0), gAll = () => (S.grp ? S.grp.members.reduce((a, m) => a + gPcs(m.k), 0) : 0);
+  const gUsed = (d, c, z, but) => S.grp.members.reduce((a, m) => a + ((S.grp.carts[m.k] || []).filter((l, i) => l.d === d && l.c === c && l.s === z && !(but && but[0] === m.k && but[1] === i)).reduce((b, l) => b + l.qty, 0)), 0);
+  let gChain = Promise.resolve(), gTimer = 0;
+  const gSaveNow = () => { clearTimeout(gTimer); const g = S.grp; if (!g) return gChain;
+    gChain = gChain.then(async () => { try { const r = await rpc('ruh_cust_group_save', { p: { id: g.id || null, name: g.name || '', members: g.members, carts: g.carts } }); if (r && r.ok && !g.id) g.id = r.id; else if (r && r.ok === false) toast(plain(r).msg || 'Error', true); } catch { toast('Group not saved', true); } });
+    return gChain; };
+  const gSave = () => { clearTimeout(gTimer); gTimer = setTimeout(gSaveNow, 600); };
+  const groupHtml = () => { const g = S.grp;
+    if (!g) return `<button data-gclose>← ${esc(L('back'))}</button><h2 style="font-size:20px;font-weight:600;margin:0">${esc(G('group'))}</h2><button class="btn-main big" data-gnew>+ ${esc(G('newGroup'))}</button>
+      ${!S.grps ? skel(2) : S.grps.length ? `<div class="cu-s">${esc(G('openGroups'))}</div>${S.grps.map((x) => listCard({ title: `<button class="lc-t" data-gpick="${esc(x.id)}">${esc(x.id)}</button>`,
+        sub: esc(dots((x.members || []).map(memName).slice(0, 3).join(', ') + ((x.members || []).length > 3 ? ` +${x.members.length - 3}` : ''), `${fmtNum(Object.values(x.carts || {}).flat().reduce((a, l) => a + (Number(l.qty) || 0), 0))} ${L('pcs')}`, x.by || '')),
+        menu: menu('grp:' + x.id, [{ label: G('arch'), attr: `data-garch="${esc(x.id)}"` }]) })).join('')}` : ''}`;
+    if (S.gadd) return `<button data-gaddx>← ${esc(L('back'))}</button><h2 style="font-size:20px;font-weight:600;margin:0">${esc(G('addMember'))}</h2><input id="gq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.gq || '')}">
+      <div data-gclist>${findCust((S.gq || '').trim().toLowerCase()).filter((c) => c.active).slice(0, 40).map((c) => custRow(c, 'data-gmem')).join('') || none()}</div>`;
+    return `<button data-gback>← ${esc(L('back'))}</button><div class="cu-top"><b style="font-size:20px">${esc(g.id || G('newGroup'))}</b><span class="cu-s">${fmtNum(g.members.length)} ${esc(G('members'))} · ${fmtNum(gAll())} ${esc(L('pcs'))}</span></div>
+      <div class="rp-row" style="gap:8px;flex-wrap:wrap"><button class="btn-main big" data-gscan ${g.members.length ? '' : 'disabled'}>${esc(L('scan'))}</button><button data-gadd>+ ${esc(G('addMember'))}</button></div>
+      ${g.members.length ? '' : `<div class="card muted">${esc(G('noMembers'))}</div>`}
+      ${g.members.map((m) => { const ls = g.carts[m.k] || [], open = S.gsee === m.k, c = byId(m.id);
+        return `<section class="card" data-gmrow="${m.k}" style="display:grid;gap:8px"><button class="lc-t" data-gsee="${m.k}" style="text-align:left"><b>${esc(memName(m))}</b>
+          <div class="cu-s">${esc(dots(c.agent || G('direct'), `${fmtNum(new Set(ls.map((l) => l.d)).size)} ${L('designs')}`, `${fmtNum(gPcs(m.k))} ${L('pcs')}`))}</div></button>
+          ${open ? `<input data-glabel="${m.k}" placeholder="${esc(G('branch'))}" maxlength="40" value="${esc(m.label || '')}">
+            ${ls.map((l, i) => { const mxq = freeOf(l.d, l.c, l.s) - gUsed(l.d, l.c, l.s, [m.k, i]);
+              return `<div class="cu-line" data-gline><div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), szL(l.s)))}${l.qty > mxq ? ` <span class="bad">${esc(T('onlyLeft', Math.max(0, mxq)))}</span>` : ''}</div></div>
+              <div class="cu-step"><button data-gstep="${m.k}|${i}" data-by="-1" aria-label="-">−</button><b style="min-width:28px;text-align:center">${fmtNum(l.qty)}</b><button data-gstep="${m.k}|${i}" data-by="1" aria-label="+" ${l.qty >= mxq ? 'disabled' : ''}>+</button>
+              <button data-gdel="${m.k}|${i}" aria-label="x">✕</button></div>
+              ${g.members.length > 1 ? `<select data-gmove="${m.k}|${i}" class="cu-sel" aria-label="${esc(G('moveTo'))}" style="flex-basis:100%"><option value="">${esc(G('moveTo'))}…</option>${g.members.filter((y) => y.k !== m.k).map((y) => `<option value="${y.k}">${esc(memName(y))}</option>`).join('')}</select>` : ''}</div>`; }).join('') || `<div class="cu-s">${esc(L('empty'))}</div>`}
+            ${ls.length ? '' : `<button data-gmdel="${m.k}">✕ ${esc(memName(m))}</button>`}` : ''}</section>`; }).join('')}
+      ${gAll() ? `<button class="btn-main big" data-gplace>${esc(G('placeAll'))} · ${fmtNum(g.members.filter((m) => gPcs(m.k)).length)}</button>` : ''}`; };
   const sheet = (html, onOk) => new Promise((res) => { const el = document.createElement('div'); el.className = 'rh-sheet';
     el.innerHTML = `<div class="card" style="display:grid;gap:10px">${html}<button class="btn-main big" data-ok>${esc(L('saveB'))}</button><button data-x>${esc(L('back'))}</button></div>`;
     document.body.appendChild(el);
