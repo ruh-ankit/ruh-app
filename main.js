@@ -278,6 +278,14 @@ async function refreshNumbers(me, canCollect) {
   ]);
   if (JSON.stringify(sum) !== before) { LS.set('ruh.home.sum', JSON.stringify(sum)); const h = app.querySelector('[data-home]'); if (h) drawHome(me, true); }
 }
+// Home layout (Ankit 4 Dec): each person pins their own apps; the Super Admin sets the groups for everyone. Shown at once from this phone.
+const AW = { en: ['Arrange', 'Pinned', 'Done', 'New group', 'Group name', 'Arrange apps', 'Pin', 'Group'], hi: ['जमाएँ', 'पिन किए', 'हो गया', 'नया ग्रुप', 'ग्रुप का नाम', 'ऐप जमाएँ', 'पिन', 'ग्रुप'],
+  bn: ['সাজান', 'পিন করা', 'হয়ে গেছে', 'নতুন গ্রুপ', 'গ্রুপের নাম', 'অ্যাপ সাজান', 'পিন', 'গ্রুপ'] };
+const aw = (i) => (AW[lang()] || AW.en)[i] || AW.en[i];
+const BASE_G = ['daily', 'sales', 'office'];
+let HA = null;   // Arrange mode: { lay } being edited
+const homeLay = () => { let l = null; try { l = JSON.parse(LS.get('ruh.home.lay') || 'null'); } catch { }
+  l = l && typeof l === 'object' ? l : {}; return { pins: Array.isArray(l.pins) ? l.pins : [], order: Array.isArray(l.order) ? l.order : [], names: l.names || {}, map: l.map || {} }; };
 function homeBody(me) {
   const A = me.apps || {}, sa = isSuper(), N = homeNumbers(), canCollect = sa || !!(A.Sales || A.Accounts);
   // [id, icon/word key, name, live grey line, count badge (needs action)]
@@ -323,11 +331,22 @@ function homeBody(me) {
   const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(), hi = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
   const d = new Date(Date.parse(todayIso())), dayName = (DAYS[lang()] || DAYS.en)[d.getUTCDay()];
   const anyApp = groups.some(([, l]) => l.filter(Boolean).some((x) => x.id !== 'a-ml'));
+  const lay = HA ? HA.lay : homeLay(), all = groups.flatMap(([g, l]) => l.filter(Boolean).map((x) => ({ ...x, g0: g })));
+  const order = [...new Set([...lay.order, ...BASE_G])], gname = (g) => lay.names[g] || (BASE_G.includes(g) ? hw(g) : '');
+  const gOf = (x) => (lay.map[x.id] && order.includes(lay.map[x.id]) ? lay.map[x.id] : x.g0), pins = lay.pins.filter((id) => all.some((x) => x.id === id));
+  const cols = (n) => (n <= 5 ? 5 : n === 6 ? 6 : 4), sec = (label, v, attr = '') => `<section class="hm-grp"${attr}><h2 class="hm-lbl">${label}</h2><div class="hm-grid" style="--cols:${cols(v.length)}">${v.join('')}</div></section>`;
+  const arrTile = (x) => `<div class="hm-tile hm-at"><button type="button" class="hm-star${pins.includes(x.id) ? ' on' : ''}" data-pin="${x.id}" aria-pressed="${pins.includes(x.id)}" aria-label="${esc(aw(6))}">${pins.includes(x.id) ? '★' : '☆'}</button>
+      <span class="hm-ic">${svg(x.k)}</span><span class="hm-nm">${esc(x.name)}</span>${sa ? `<select data-mv="${x.id}" aria-label="${esc(aw(7))}">${order.map((g) => `<option value="${esc(g)}"${gOf(x) === g ? ' selected' : ''}>${esc(gname(g) || aw(3))}</option>`).join('')}</select>` : ''}</div>`;
+  const tilesHtml = HA
+    ? order.map((g) => { const v = all.filter((x) => gOf(x) === g); return v.length || (sa && !BASE_G.includes(g)) ? sec(sa ? `<input data-gn="${esc(g)}" value="${esc(gname(g))}" placeholder="${esc(aw(4))}" maxlength="30" aria-label="${esc(aw(4))}">` : esc(gname(g)), v.map(arrTile)) : ''; }).join('')
+    : (pins.length ? sec('★ ' + esc(aw(1)), pins.map((id) => tile(all.find((x) => x.id === id))), ' data-pinned') : '')
+      + order.map((g) => { const v = all.filter((x) => gOf(x) === g && !pins.includes(x.id)); return v.length ? sec(esc(gname(g) || aw(3)), v.map(tile)) : ''; }).join('');
+  if (HA) return `<section class="hm-band hm-ab"><h1 class="hm-hi">${esc(aw(5))}</h1><span class="hm-abtn">${sa ? `<button type="button" id="hm-newg">+ ${esc(aw(3))}</button>` : ''}<button type="button" id="hm-done" class="btn-main">${esc(aw(2))}</button></span></section>${tilesHtml}`;
   return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div>
-      <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1></section>
+      <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1>${all.length > 1 ? `<button type="button" id="hm-arr" class="hm-arrb">${esc(aw(0))}</button>` : ''}</section>
     ${today.length ? `<section class="hm-today" aria-label="${esc(hw('today'))}"><h2 class="hm-lbl">${esc(hw('today'))}</h2><div class="hm-strip">${today.map((c) =>
       `<button class="hm-sum ${c.tone || ''}" data-go="${c.go}"><b>${esc(c.n)}</b><span>${esc(c.l)}</span></button>`).join('')}</div></section>` : ''}
-    ${groups.map(([g, l]) => { const v = l.filter(Boolean); return v.length ? `<section class="hm-grp"><h2 class="hm-lbl">${esc(hw(g))}</h2><div class="hm-grid" style="--cols:${v.length <= 5 ? 5 : v.length === 6 ? 6 : 4}">${v.map(tile).join('')}</div></section>` : ''; }).join('')}
+    ${tilesHtml}
     ${N.mine && N.mine.some(Boolean) ? `<button class="hm-req" data-go="ml:appr:mine"><span>${esc(hw('mineReq'))}</span>
       <span class="hm-req-n"><b>${fmtNum(N.mine[0])}</b> ${esc(hw('mPend'))} · <b>${fmtNum(N.mine[1])}</b> ${esc(hw('mOk'))} · <b>${fmtNum(N.mine[2])}</b> ${esc(hw('mNo'))}</span></button>` : ''}
     ${anyApp ? '' : `<p class="hm-none">${esc(t('notYet'))}</p>`}
@@ -355,6 +374,24 @@ function drawHome(me, quiet) {
     const [id, inner] = g.split('|'), x = document.getElementById(id); if (!x) return; x.click();
     if (inner) { let n = 0; const t0 = setInterval(() => { const e = app.querySelector(`[data-go="${inner}"]`); if (e || ++n > 40) { clearInterval(t0); if (e) e.click(); } }, 100); } });   // e.g. PO → late lines
   const hbell = app.querySelector('[data-hbell]'); if (hbell) hbell.onclick = () => openMLAt('appr:wait');
+  const again = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true);
+  const arb = $('#hm-arr'); if (arb) arb.onclick = () => { HA = { lay: JSON.parse(JSON.stringify(homeLay())) }; again(); };
+  if (HA) {
+    const L0 = HA.lay;
+    app.querySelectorAll('[data-pin]').forEach((b) => b.onclick = () => { const id = b.dataset.pin; L0.pins = L0.pins.includes(id) ? L0.pins.filter((x) => x !== id) : [...L0.pins, id]; again(); });
+    app.querySelectorAll('[data-mv]').forEach((x) => x.onchange = () => { L0.map[x.dataset.mv] = x.value; again(); });
+    app.querySelectorAll('[data-gn]').forEach((x) => x.oninput = () => { L0.names[x.dataset.gn] = x.value; });
+    const ng = $('#hm-newg'); if (ng) ng.onclick = () => { const id = 'g' + Date.now().toString(36); L0.order = [...new Set([...L0.order, ...BASE_G])]; L0.order.push(id); L0.names[id] = ''; again();
+      const i = app.querySelector(`[data-gn="${id}"]`); if (i) i.focus(); };
+    const dn = $('#hm-done'); if (dn) dn.onclick = () => {
+      Object.keys(L0.names).forEach((g) => { L0.names[g] = String(L0.names[g] || '').trim(); if (!L0.names[g]) delete L0.names[g]; });
+      const used = new Set(Object.values(L0.map)); L0.order = L0.order.filter((g) => BASE_G.includes(g) || (L0.names[g] && used.has(g)));
+      Object.keys(L0.map).forEach((id) => { if (!L0.order.includes(L0.map[id])) delete L0.map[id]; });
+      LS.set('ruh.home.lay', JSON.stringify(L0)); HA = null; again();
+      rpc('ruh_home_save', { p_pins: L0.pins, p_groups: sa ? { order: L0.order, names: L0.names, map: L0.map } : null }).catch(() => {}); };
+  }
+  if (!quiet && !HA) rpc('ruh_home_layout').then((l) => { if (!l || typeof l !== 'object' || HA) return; const nx = JSON.stringify({ pins: l.pins || [], order: l.order || [], names: l.names || {}, map: l.map || {} });
+    if (nx !== JSON.stringify(homeLay())) { LS.set('ruh.home.lay', nx); if (app.querySelector('[data-home]')) again(); } }).catch(() => {});
   const ht = $('#hm-top'); if (ht) ht.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   wireMenus(app, () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true));
   if (!quiet) { clearInterval(homeTimer); refreshNumbers(me, sa || !!(A.Sales || A.Accounts));
