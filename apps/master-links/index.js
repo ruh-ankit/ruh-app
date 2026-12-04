@@ -73,7 +73,7 @@ const meLocal = () => { try { return JSON.parse(LS.get('ruh.me') || 'null') || {
 /** the server apps this person may open (from ruh_me: apps with a level), in the home order */
 export function myServerApps(me = meLocal()) {
   const a = me.apps || {}, sup = me.level === 'Super Admin' || Object.values(a).includes('Super Admin');
-  return SERVER_APPS.filter(([n, , , , rule]) => (a[n] && a[n] !== 'None') || (sup && rule) || (rule === 'collect' && (a.Sales || a.Accounts)));
+  return SERVER_APPS.filter(([n, , , , rule]) => (a[n] && a[n] !== 'None') || (sup && rule));   // Collections shows only with its own access
 }
 /** a Google link as shown: the Super Admin's TEST copy laid over (none in "Real only"); archived TEST copies drop out */
 export function linkShown(a) {

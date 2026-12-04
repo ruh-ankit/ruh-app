@@ -287,7 +287,7 @@ let HA = null;   // Arrange mode: { lay } being edited
 const homeLay = () => { let l = null; try { l = JSON.parse(LS.get('ruh.home.lay') || 'null'); } catch { }
   l = l && typeof l === 'object' ? l : {}; return { pins: Array.isArray(l.pins) ? l.pins : [], order: Array.isArray(l.order) ? l.order : [], names: l.names || {}, map: l.map || {} }; };
 function homeBody(me) {
-  const A = me.apps || {}, sa = isSuper(), N = homeNumbers(), canCollect = sa || !!(A.Sales || A.Accounts);
+  const A = me.apps || {}, sa = isSuper(), N = homeNumbers(), canCollect = sa || !!(A.Collections && A.Collections !== 'None');   // Collections needs its own access (Ankit 4 Dec): Sales or Accounts access is not enough
   // [id, icon/word key, name, live grey line, count badge (needs action)]
   const line = (k, live) => live || hw('d_' + k);
   const T = (id, k, name, live, badge) => ({ id, k, name, line: line(k, live), badge });
@@ -394,8 +394,8 @@ function drawHome(me, quiet) {
     if (nx !== JSON.stringify(homeLay())) { LS.set('ruh.home.lay', nx); if (app.querySelector('[data-home]')) again(); } }).catch(() => {});
   const ht = $('#hm-top'); if (ht) ht.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   wireMenus(app, () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true));
-  if (!quiet) { clearInterval(homeTimer); refreshNumbers(me, sa || !!(A.Sales || A.Accounts));
-    homeTimer = setInterval(() => { if (!app.querySelector('[data-home]')) return clearInterval(homeTimer); if (!document.hidden) refreshNumbers(me, sa || !!(A.Sales || A.Accounts)); }, 60000); }
+  if (!quiet) { clearInterval(homeTimer); refreshNumbers(me, sa || !!(A.Collections && A.Collections !== 'None'));
+    homeTimer = setInterval(() => { if (!app.querySelector('[data-home]')) return clearInterval(homeTimer); if (!document.hidden) refreshNumbers(me, sa || !!(A.Collections && A.Collections !== 'None')); }, 60000); }
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
   const back = () => { routeOpen = ''; routePend = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
