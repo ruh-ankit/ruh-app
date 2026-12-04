@@ -198,7 +198,7 @@ function wireDesignTab(root, redraw) {
     } catch (e) { toast(String(e.message || e), true); } });
 }
 /** people with the "Add designs" tick (not Super Admin): the design list with search and Add only */
-export function designsOnlyView() { S.only = true; S.darch = false; return howTo(esc({ en: 'Add design makes a new design card. Search to check before you add.', hi: 'डिज़ाइन जोड़ें से नया डिज़ाइन कार्ड बनता है। जोड़ने से पहले खोजकर देखें।', bn: 'ডিজাইন যোগ দিলে নতুন ডিজাইন কার্ড হয়। যোগ করার আগে খুঁজে দেখুন।' }[lang()] || '')) + designList(); }
+export function designsOnlyView() { S.only = true; S.darch = false; return howTo(esc({ en: 'Add design makes a new design card. Search first to check.', hi: 'डिज़ाइन जोड़ें से नया डिज़ाइन कार्ड बनता है। जोड़ने से पहले खोजकर देखें।', bn: 'ডিজাইন যোগ দিলে নতুন ডিজাইন কার্ড হয়। যোগ করার আগে খুঁজে দেখুন।' }[lang()] || '')) + designList(); }
 export const wireDesignsOnly = (root, redraw) => wireDesignTab(root, redraw);
 export function wireAdmin(root, redraw) {
   root.querySelectorAll('[data-asub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.asub; redraw(); });
