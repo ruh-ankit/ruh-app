@@ -38,7 +38,15 @@ export function poState(rows) {
   return s.every((x) => x === 'Cancelled') ? 'Cancelled' : s.includes('Closed') ? 'Closed' : 'Received';
 }
 /** detail HTML for one PO (rows of every line of that PO), rates only when the server sent them */
-export function detailHtml(d, po) {
+// SKUs made by themselves from the PO (Ankit 4 Dec): shown on screen only, never on the vendor copy
+const SKW = { en: ['SKU', 'Colour code needed', 'Add the ERP code for this colour in Master Links.'], hi: ['SKU', 'रंग का कोड चाहिए', 'मास्टर लिंक्स में इस रंग का ERP कोड जोड़ें।'], bn: ['SKU', 'রঙের কোড দরকার', 'মাস্টার লিংকসে এই রঙের ERP কোড যোগ করুন।'] };
+export function skuHtml(skus, design, colour, lg = 'en') { const w = SKW[lg] || SKW.en, k = (v) => String(v || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  const x = (skus || []).find((y) => k(y.design) === k(design) && k(y.colour) === k(colour)); if (!x) return '';
+  if (!x.code || !(x.skus || []).length) return `<div class="po-sku need" data-sku-need><b class="amber">${esc(w[1])}</b><br><small class="muted">${esc(w[2])}</small></div>`;
+  const base = String(x.skus[0].sku).replace(/_[^_]*$/, '_');
+  return `<div class="po-sku" data-sku="${esc(base)}"><small class="muted">${esc(w[0])}</small> <span class="num">${esc(base)}</span><div class="po-sku-z">${x.skus.map((y) => `<span class="${y.stock ? 'on' : ''}">${esc(y.size)}</span>`).join('')}</div></div>`; }
+export const SKU_CSS = '<style>.po-sku{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--gold-soft);font-size:13px;line-height:1.5}.po-sku .num{font-weight:600}.po-sku-z{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.po-sku-z span{padding:1px 8px;border-radius:999px;background:#fff;font-size:12px;color:var(--mute)}.po-sku-z span.on{color:var(--green);font-weight:600}.po-sku.need{background:#FBF1DF}</style>';
+export function detailHtml(d, po, skus, lg) {
   const rows = enrich(d).filter((l) => l.po === po);
   if (!rows.length) return '';
   const h = rows[0], st = poState(rows), rates = !!d.rates, vendors = d.vendors !== false;
@@ -62,10 +70,10 @@ export function detailHtml(d, po) {
         ${ls.map((l) => `<div class="line" data-line="${esc(l.id)}" style="align-items:baseline"><span style="min-width:0">${esc(fmtName(l.item))}${l.remark ? ` <small class="muted">${esc(l.remark)}</small>` : ''}
           ${(l.flags || []).length ? `<br><small class="red">${esc(l.flags.join(' · '))}</small>` : ''}</span>
           <span class="num" style="white-space:nowrap"><b>${fmtN(l.rec || 0)}</b><span class="muted"> / ${fmtN(l.qty || 0)} ${esc(unitText(l.uom || ''))}</span>
-          ${l.pend > 0 ? `<br><small class="amber">${fmtN(l.pend)} ${L('pending').toLowerCase()}</small>` : `<br><small class="${tone(l.status)}">${esc((L('st') || {})[l.status] || l.status)}</small>`}</span></div>`).join('')}`; };
+          ${l.pend > 0 ? `<br><small class="amber">${fmtN(l.pend)} ${L('pending').toLowerCase()}</small>` : `<br><small class="${tone(l.status)}">${esc((L('st') || {})[l.status] || l.status)}</small>`}</span></div>`).join('')}${skuHtml(skus, g.design, c, lg)}`; };
     // colours as small tabs inside the card instead of a long list (one tab when there is one colour)
     const body = (img ? `<img class="photo" src="${esc(img)}" alt="" data-lb="1" style="width:100%;aspect-ratio:4/5;max-height:420px">` : '')
       + (g.order.length > 1 ? tabs('c-' + g.design, g.order.map((c, i) => ({ key: g.design + '|' + i, name: fmtName(c), html: colourHtml(c) }))) : `<b>${esc(fmtName(g.order[0]))}</b>` + colourHtml(g.order[0]));
     return card('po-d-' + g.design, 'box', g.design, body); });
-  return grid([head, figs].concat(des)) + `<div class="label" style="margin-top:6px">${L('vendorCopy')}</div>`;
+  return SKU_CSS + grid([head, figs].concat(des)) + `<div class="label" style="margin-top:6px">${L('vendorCopy')}</div>`;
 }

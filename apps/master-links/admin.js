@@ -161,15 +161,16 @@ function powersGrid() {
       return `<td><button class="pg-t${on ? ' on' : ''}" data-pgt="${esc(r.a)}" data-pgl="${esc(l)}"${l === 'Super Admin' ? ' disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">${on ? '✓' : '✕'}</button></td>`; }).join('')}</tr>`).join('')
   }</tbody></table></div>` : empty(L('pwNone'))}`;
 }
-export const adminBusy = () => !!S.form || !!S.lvEdit || (S.sub === 'lists' && listsBusy());
+export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || (S.sub === 'lists' && listsBusy());
 export function adminView() {
   S.only = false;
-  const subs = [['lists', L('lists')], ['designs', L('designs')], ['sheet', L('sheet')], ['depts', L('depts')], ['levels', L('levels')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
+  const subs = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['sheet', L('sheet')], ['depts', L('depts')], ['levels', L('levels')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
   const chips = seg('asub', subs, S.sub);
   if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
   if (S.sub === 'check') return chips + howTo(esc(L('howCheck'))) + checkView();
   if (S.sub === 'lists') return chips + listsView();
   if (S.sub === 'designs') return chips + howTo(esc(L('howDesigns'))) + designList();
+  if (S.sub === 'colours') return chips + coloursView(true);
   if (!S.d) return chips + skel();
   if (S.form) return form(S.d);
   return `${chips}${howTo(esc(L('howSetup')))}${{ sheet: sheetList, depts: deptList, kpi: kpiList, arch: archList }[S.sub](S.d)}`;
@@ -198,8 +199,40 @@ function wireDesignTab(root, redraw) {
     } catch (e) { toast(String(e.message || e), true); } });
 }
 /** people with the "Add designs" tick (not Super Admin): the design list with search and Add only */
-export function designsOnlyView() { S.only = true; S.darch = false; return howTo(esc({ en: 'Add design makes a new design card. Search first to check.', hi: 'डिज़ाइन जोड़ें से नया डिज़ाइन कार्ड बनता है। जोड़ने से पहले खोजकर देखें।', bn: 'ডিজাইন যোগ দিলে নতুন ডিজাইন কার্ড হয়। যোগ করার আগে খুঁজে দেখুন।' }[lang()] || '')) + designList(); }
-export const wireDesignsOnly = (root, redraw) => wireDesignTab(root, redraw);
+export function designsOnlyView(me = {}) { S.only = true; S.darch = false; const both = me.designs && me.colours; if (!both) S.osub = me.colours && !me.designs ? 'colours' : 'designs';
+  const sg = both ? seg('osub', [['designs', L('designs')], ['colours', cw(0)]], S.osub || 'designs') : '';
+  if ((S.osub || 'designs') === 'colours') return sg + coloursView(false);
+  return sg + howTo(esc({ en: 'Add design makes a new design card. Search first to check.', hi: 'डिज़ाइन जोड़ें से नया डिज़ाइन कार्ड बनता है। जोड़ने से पहले खोजकर देखें।', bn: 'ডিজাইন যোগ দিলে নতুন ডিজাইন কার্ড হয়। যোগ করার আগে খুঁজে দেখুন।' }[lang()] || '')) + designList(); }
+export const wireDesignsOnly = (root, redraw) => { root.querySelectorAll('[data-osub]').forEach((b) => b.onclick = () => { S.osub = b.dataset.osub; S.cedit = ''; redraw(); });
+  return (S.osub || 'designs') === 'colours' ? wireColourTab(root, redraw) : wireDesignTab(root, redraw); };
+// Colours with their ERP code (Ankit 4 Dec): the code makes the SKU (RUH + design + code + size), so it is never guessed.
+// Super Admin, or a person with the "Add colours" tick. A colour with no code shows first as "Code needed".
+const CW = { en: ['Colours', 'Add colour', 'Colour name', 'Code from the ERP', 'Code needed', 'Add code', 'Change code', 'SKUs', 'POs', 'The code must be the same as in the ERP. SKUs are made by themselves once the code is saved.'],
+  hi: ['रंग', 'रंग जोड़ें', 'रंग का नाम', 'ERP वाला कोड', 'कोड चाहिए', 'कोड जोड़ें', 'कोड बदलें', 'SKU', 'PO', 'कोड वही हो जो ERP में है। कोड सेव होते ही SKU अपने आप बनते हैं।'],
+  bn: ['রং', 'রং যোগ', 'রঙের নাম', 'ERP-র কোড', 'কোড দরকার', 'কোড যোগ', 'কোড বদলান', 'SKU', 'PO', 'কোড ERP-র মতোই হতে হবে। কোড সেভ হলেই SKU নিজে থেকে তৈরি হয়।'] };
+const cw = (i) => (CW[lang()] || CW.en)[i];
+function coloursView(sup) { const z = S.cz, ed = S.cedit;
+  const form = (name) => `<div class="card" data-cform style="display:grid;gap:10px;margin:0 0 12px">${name === '+' ? `<label>${esc(cw(2))}<input id="cnm" autocomplete="off" maxlength="40"></label>` : `<b>${esc(fmtName(name))}</b>`}
+    <label>${esc(cw(3))}<input id="ccd" autocomplete="off" autocapitalize="characters" maxlength="3" style="max-width:120px"></label><div style="display:flex;gap:8px"><button class="btn-main" id="csave" style="flex:1">${L('save')}</button><button id="ccancel">${L('back')}</button></div></div>`;
+  return `${howTo(esc(cw(9)))}${ed === '+' ? form('+') : `<div class="ml-bar"><button class="btn-main" id="cadd">+ ${esc(cw(1))}</button></div>`}
+    ${!z ? skel() : `<p class="muted">${fmtNum(z.filter((r) => !r.code).length)} ${esc(cw(4))} · ${fmtNum(z.length)}</p><div class="list" data-clist>${z.map((r) => ed === r.name ? form(r.name) : listCard({
+      title: `${ic('box')}<b>${esc(fmtName(r.name))}</b>`, status: r.code ? statusChip(r.code) : statusChip(cw(4), 'amber'),
+      main: !r.code ? `<button class="btn-main" data-ccode="${esc(r.name)}">${esc(cw(5))}</button>` : sup ? `<button data-ccode="${esc(r.name)}">${esc(cw(6))}</button>` : '',
+      sub: esc(dots(r.pos ? `${fmtNum(r.pos)} ${cw(8)}` : '', r.skus ? `${fmtNum(r.skus)} ${cw(7)}` : '')) })).join('') || empty(L('none'))}</div>`}`; }
+const loadColours = (redraw) => rpc('ruh_ml_colours').then((z) => { S.cz = Array.isArray(z) ? z : []; redraw(); }).catch(() => { S.cz = S.cz || []; });
+function wireColourTab(root, redraw) {
+  if (!S.cz) return loadColours(redraw);
+  const ca = root.querySelector('#cadd'); if (ca) ca.onclick = () => { S.cedit = '+'; redraw(); const i = document.getElementById('cnm'); if (i) i.focus(); };
+  root.querySelectorAll('[data-ccode]').forEach((b) => b.onclick = () => { S.cedit = b.dataset.ccode; redraw(); const i = document.getElementById('ccd'); if (i) i.focus(); });
+  const cc = root.querySelector('#ccancel'); if (cc) cc.onclick = () => { S.cedit = ''; redraw(); };
+  const cs = root.querySelector('#csave'); if (cs) cs.onclick = async () => { const nmI = root.querySelector('#cnm'), name = S.cedit === '+' ? (nmI ? nmI.value.trim() : '') : S.cedit, code = root.querySelector('#ccd').value.trim().toUpperCase();
+    if (!name) return nmI && nmI.focus(); if (!/^[A-Z]{1,3}$/.test(code)) return root.querySelector('#ccd').focus();
+    try { const r = await save('ruh_ml_colour_save', { p_name: name, p_code: code }, cs);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(`${fmtName(name)} · ${code}${r.skus ? ` · ${fmtNum(r.skus)} ${cw(7)}` : ''}`); S.cedit = ''; loadColours(redraw);
+    } catch (e) { toast(String(e.message || e), true); } };
+}
+export const coloursBusy = () => !!S.cedit;
 export function wireAdmin(root, redraw) {
   root.querySelectorAll('[data-asub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.asub; redraw(); });
   if (S.sub === 'lists') return wireLists(root, redraw);
@@ -226,6 +259,7 @@ export function wireAdmin(root, redraw) {
     return;
   }
   if (S.sub === 'designs') return wireDesignTab(root, redraw);
+  if (S.sub === 'colours') return wireColourTab(root, redraw);
   if (!S.d) { loadAdmin().then(redraw).catch(() => {}); return; }
   if (S.sub === 'arch' && !S.la) { rpc('ruh_ml_lists_archived').then((l) => { S.la = l; redraw(); }).catch(() => { S.la = []; }); }
   const send = async (fn, args, btn) => {

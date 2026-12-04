@@ -308,10 +308,10 @@ function draw() {
   const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people'] : [])].includes(S.tab)) S.tab = 'appr';
   const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
     { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 },
-    { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, !sup && d && d.me.designs ? { key: 'designs', name: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), ic: 'box' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean)
+    { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, !sup && d && (d.me.designs || d.me.colours) ? { key: 'designs', name: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), ic: 'box' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean)
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
-    people: () => peopleView(S.m, mgr), setup: () => (sup ? adminView() : ''), designs: () => (!sup && d.me.designs ? designsOnlyView() : '') };
+    people: () => peopleView(S.m, mgr), setup: () => (sup ? adminView() : ''), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], sup ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
@@ -359,7 +359,7 @@ function draw() {
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = appsView(S.d); root.querySelector('[data-list]').replaceWith(tmp.querySelector('[data-list]')); wireApps(); wireMenus(root, draw); };
   if (S.tab === 'people') wirePeople(root, sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })(), draw);
   if (S.tab === 'setup' && sup) wireAdmin(root, draw);
-  if (S.tab === 'designs' && !sup && d && d.me.designs) wireDesignsOnly(root, draw);
+  if (S.tab === 'designs' && !sup && d && (d.me.designs || d.me.colours)) wireDesignsOnly(root, draw);
   if (S.tab === 'apps') wireApps();
   const go = (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (tab === 'help') S.hsub = sub; else if (sub) S.sub = sub; draw(); };
   root.querySelectorAll('.ml-strip [data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));

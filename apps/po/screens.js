@@ -114,7 +114,13 @@ function markSeen(d) { const s = seenSet(); ((d && d.mine) || []).forEach((r) =>
 function closedOf(d, po) { return (d.closures || []).find((c) => c.po === po) || null; }
 /** the PO's data for View PO: open lines, or the archived lines of a flagged PO (problem tabs) */
 const docData = () => (state.d.lines || []).some((l) => l.po === state.doc) ? state.d : { ...state.d, lines: (state.arcx || []).filter((l) => l.po === state.doc) };
+// SKUs of the open PO: read once per PO (and again after 60 s), then the page is drawn again
+function loadSkus(po) { state.skus = state.skus || {}; const c = state.skus[po]; if (c && (c.busy || Date.now() - c.at < 60000)) return;
+  state.skus[po] = { ...(c || {}), busy: true, at: Date.now() };
+  rpc('ruh_po_skus', { p_po: po }).then((r) => { state.skus[po] = { rows: Array.isArray(r) ? r : [], at: Date.now() }; if (state.doc === po && JSON.stringify(r) !== JSON.stringify((c || {}).rows)) draw(); })
+    .catch(() => { state.skus[po] = { rows: (c || {}).rows || [], at: Date.now() }; }); }
 function docView() {
+  loadSkus(state.doc);
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(state.arcx || []).some((l) => l.po === state.doc);
   return `${PO_CSS}<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><span class="rh-right">${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
@@ -123,7 +129,7 @@ function docView() {
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
     <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>
-    <div class="noprint">${detailHtml(dd, state.doc)}</div>
+    <div class="noprint">${detailHtml(dd, state.doc, ((state.skus || {})[state.doc] || {}).rows, lang())}</div>
     ${state.msg ? `<div class="msg noprint">${esc(state.msg)}</div>` : ''}${state.ok ? `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
     ${m ? `<div class="card noprint" style="display:grid;gap:10px"><h3>${A('email')} · ${L('po')} ${esc(state.doc)}</h3>${howTo(esc(A('mailNote')))}
       <label class="label">${A('mailTo')}</label><input id="mto" type="email" value="${esc(m.to)}"><label class="label">${A('cc')}</label><input id="mcc" type="email" value="${esc(m.cc)}">
