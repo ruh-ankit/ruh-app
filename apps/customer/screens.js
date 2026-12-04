@@ -306,10 +306,10 @@ export function openCustomer(root, goHome, me, opt = {}) {
         return listCard({ attr: ` data-oid="${esc(o.id)}"`, title: `<button class="lc-t" data-oopen="${esc(o.id)}">${esc(only ? fmtDate(istDay(o.at)) : fmtName(o.shop))}</button>`,
           status: (o.test ? statusChip(L('test'), 'amber') : '') + statusChip(L(o.status) || o.status, o.status === 'Dispatched' ? 'green' : ['Rejected', 'Cancelled'].includes(o.status) ? 'red' : o.hold ? 'amber' : ''),
           main: next && staff ? `<button class="btn-main" data-oset="${esc(o.id)}" data-do="${next[0]}" ${next[0] === 'pack' && waitOpen(o).length ? 'disabled' : ''}>${esc(L(next[0]))}</button>` : !staff && canCancel(o) ? `<button data-oset="${esc(o.id)}" data-do="cancel">${esc(L('cancel'))}</button>` : '',
-          menu: staff ? menu('o' + o.id, [sa && ['Placed', 'Approved'].includes(o.status) ? { label: L('reject'), attr: `data-oset="${esc(o.id)}" data-do="reject"`, bad: true } : null,
+          menu: !staff ? menu('o' + o.id, [{ label: G('form'), attr: `data-opdf="${esc(o.id)}"` }]) : menu('o' + o.id, [{ label: G('form'), attr: `data-opdf="${esc(o.id)}"` }, { label: G('excel'), attr: `data-oxl="${esc(o.id)}"` }, sa && ['Placed', 'Approved'].includes(o.status) ? { label: L('reject'), attr: `data-oset="${esc(o.id)}" data-do="reject"`, bad: true } : null,
             sa && !['Placed', 'Rejected', 'Cancelled'].includes(o.status) ? { label: L('stepBack'), attr: `data-oset="${esc(o.id)}" data-do="back"` } : null,
             canCancel(o) ? { label: L('cancel'), attr: `data-oset="${esc(o.id)}" data-do="cancel"`, bad: true } : null,
-            !sa && canBook ? { label: L('ask'), attr: `data-ask="${esc(o.id)}" data-kind="order"` } : null]) : '',
+            !sa && canBook ? { label: L('ask'), attr: `data-ask="${esc(o.id)}" data-kind="order"` } : null]),
           sub: dots(waitOpen(o).length ? `<span class="pre" data-owait>${esc(G('waitSales'))}</span>` : '', only ? '' : esc(fmtDate(istDay(o.at))), o.no && !o.test ? esc(o.no) : '', o.hold ? esc(L('hold')) : '', `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
             showPrice() ? M(o.total) : '', S.as || !o.by || o.by === 'customer' ? '' : `${esc(L('bookedBy'))} ${esc(o.by)}`, o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
             + `<div>${esc(summary(o))}</div>` + (o.reason && o.status === 'Rejected' ? `<div class="bad">${esc(o.reason)}</div>` : ''),
@@ -531,7 +531,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     on('[data-cstep]', (b) => { const l = S.cart[+b.dataset.cstep]; if (!l) return; l.qty = Math.max(0, l.qty + Number(b.dataset.by)); cartSave(); draw(); });
     on('[data-place]', async (b) => { clearTimeout(cartTimer);
       const r = await save('ruh_cust_order', { p: { customer: S.cust, test: !viewReal() || undefined, note: S.onote || undefined, lines: S.cart.filter((l) => l.qty > 0).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty })), open: canOver() && openOk().length ? openOk() : undefined } }, b);
-      if (await after(r)) { S.cart = []; S.ol = []; S.onote = ''; if (r.no) toast(`${L('sent')} · ${r.no} · ${L('confirmSoon')}`); if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else S.tab = 'orders'; ping(); await Promise.all([loadOrders(), loadShop()]); draw(); }
+      if (await after(r)) { S.cart = []; S.ol = []; S.onote = ''; if (r.no) toast(`${L('sent')} · ${r.no} · ${L('confirmSoon')}`); if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else { S.tab = 'orders'; S.st = 'open'; S.oq = ''; } if (r.id) S.open = r.id; ping(); await Promise.all([loadOrders(), loadShop()]); draw(); }
     });
     on('[data-st]', (b) => { S.st = b.dataset.st; if (S.st === 'asks') loadAsks(); draw(); });
     on('[data-cat]', (b) => { S.cat = b.dataset.cat; draw(); });
