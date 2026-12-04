@@ -6,7 +6,9 @@ import { pick, lang } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
 import { skel, empty, seg, filterBox, ic, typeIc } from './look.js';
 import { save } from '../../shared/save.js';
-import { toast, sure } from '../../shared/ui.js';
+import { toast, sure, printPaper } from '../../shared/ui.js';
+import { xlsxBlob } from '../../shared/xlsx_write.js';
+import { saveBlob, fileName } from '../../shared/share.js';
 import { viewReal } from '../../shared/config.js';
 import { fmtName, fmtDate, fmtNum } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
@@ -161,16 +163,17 @@ function powersGrid() {
       return `<td><button class="pg-t${on ? ' on' : ''}" data-pgt="${esc(r.a)}" data-pgl="${esc(l)}"${l === 'Super Admin' ? ' disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">${on ? '✓' : '✕'}</button></td>`; }).join('')}</tr>`).join('')
   }</tbody></table></div>` : empty(L('pwNone'))}`;
 }
-export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || (S.sub === 'lists' && listsBusy());
+export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || !!S.kedit || (S.sub === 'lists' && listsBusy());
 export function adminView() {
   S.only = false;
-  const subs = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['sheet', L('sheet')], ['depts', L('depts')], ['levels', L('levels')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
+  const subs = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', L('sheet')], ['depts', L('depts')], ['levels', L('levels')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
   const chips = seg('asub', subs, S.sub);
   if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
   if (S.sub === 'check') return chips + howTo(esc(L('howCheck'))) + checkView();
   if (S.sub === 'lists') return chips + listsView();
   if (S.sub === 'designs') return chips + howTo(esc(L('howDesigns'))) + designList();
   if (S.sub === 'colours') return chips + coloursView(true);
+  if (S.sub === 'skus') return chips + skusView();
   if (!S.d) return chips + skel();
   if (S.form) return form(S.d);
   return `${chips}${howTo(esc(L('howSetup')))}${{ sheet: sheetList, depts: deptList, kpi: kpiList, arch: archList }[S.sub](S.d)}`;
@@ -199,12 +202,13 @@ function wireDesignTab(root, redraw) {
     } catch (e) { toast(String(e.message || e), true); } });
 }
 /** people with the "Add designs" tick (not Super Admin): the design list with search and Add only */
-export function designsOnlyView(me = {}) { S.only = true; S.darch = false; const both = me.designs && me.colours; if (!both) S.osub = me.colours && !me.designs ? 'colours' : 'designs';
-  const sg = both ? seg('osub', [['designs', L('designs')], ['colours', cw(0)]], S.osub || 'designs') : '';
+export function designsOnlyView(me = {}) { S.only = true; S.darch = false; if (!S.osub || (S.osub === 'designs' && !me.designs) || (S.osub === 'colours' && !me.colours)) S.osub = me.designs ? 'designs' : 'colours';
+  const sg = seg('osub', [me.designs ? ['designs', L('designs')] : null, me.colours ? ['colours', cw(0)] : null, ['skus', kw(0)]], S.osub || 'designs');
+  if (S.osub === 'skus') return sg + skusView();
   if ((S.osub || 'designs') === 'colours') return sg + coloursView(false);
   return sg + howTo(esc({ en: 'Add design makes a new design card. Search first to check.', hi: 'डिज़ाइन जोड़ें से नया डिज़ाइन कार्ड बनता है। जोड़ने से पहले खोजकर देखें।', bn: 'ডিজাইন যোগ দিলে নতুন ডিজাইন কার্ড হয়। যোগ করার আগে খুঁজে দেখুন।' }[lang()] || '')) + designList(); }
 export const wireDesignsOnly = (root, redraw) => { root.querySelectorAll('[data-osub]').forEach((b) => b.onclick = () => { S.osub = b.dataset.osub; S.cedit = ''; redraw(); });
-  return (S.osub || 'designs') === 'colours' ? wireColourTab(root, redraw) : wireDesignTab(root, redraw); };
+  return S.osub === 'skus' ? wireSkuTab(root, redraw) : (S.osub || 'designs') === 'colours' ? wireColourTab(root, redraw) : wireDesignTab(root, redraw); };
 // Colours with their ERP code (Ankit 4 Dec): the code makes the SKU (RUH + design + code + size), so it is never guessed.
 // Super Admin, or a person with the "Add colours" tick. A colour with no code shows first as "Code needed".
 const CW = { en: ['Colours', 'Add colour', 'Colour name', 'Code from the ERP', 'Code needed', 'Add code', 'Change code', 'SKUs', 'POs', 'The code must be the same as in the ERP. SKUs are made by themselves once the code is saved.'],
@@ -232,7 +236,40 @@ function wireColourTab(root, redraw) {
       toast(`${fmtName(name)} · ${code}${r.skus ? ` · ${fmtNum(r.skus)} ${cw(7)}` : ''}`); S.cedit = ''; loadColours(redraw);
     } catch (e) { toast(String(e.message || e), true); } };
 }
-export const coloursBusy = () => !!S.cedit;
+export const coloursBusy = () => !!S.cedit || !!S.kedit;
+// SKU list (Ankit 4 Dec): every SKU — made from POs and from the stock file — with search, Excel and PDF. Super Admin and the
+// colours tick can correct or archive a PO-made SKU; SKUs from the stock file are changed in the ERP.
+const KW = { en: ['SKUs', 'Search SKU, design or colour', 'All', 'From POs', 'From stock', 'Excel', 'PDF', 'Edit', 'in stock', 'SKU list', 'Design', 'Colour', 'Code', 'Size', 'From', 'Stock', 'First PO', 'PDF has the first 1,000 rows. Use Excel for all.'],
+  hi: ['SKU', 'SKU, डिज़ाइन या रंग खोजें', 'सभी', 'PO से', 'स्टॉक से', 'एक्सेल', 'PDF', 'बदलें', 'स्टॉक में', 'SKU लिस्ट', 'डिज़ाइन', 'रंग', 'कोड', 'साइज़', 'कहाँ से', 'स्टॉक', 'पहला PO', 'PDF में पहली 1,000 लाइनें हैं। पूरी लिस्ट के लिए एक्सेल लें।'],
+  bn: ['SKU', 'SKU, ডিজাইন বা রং খুঁজুন', 'সব', 'PO থেকে', 'স্টক থেকে', 'এক্সেল', 'PDF', 'বদলান', 'স্টকে', 'SKU তালিকা', 'ডিজাইন', 'রং', 'কোড', 'সাইজ', 'কোথা থেকে', 'স্টক', 'প্রথম PO', 'PDF-এ প্রথম ১,০০০ লাইন। সবের জন্য এক্সেল নিন।'] };
+const kw = (i) => (KW[lang()] || KW.en)[i];
+function skusView() { const z = S.kz, src = S.ksrc || 'all';
+  return `<div class="ml-bar"><input id="kq" type="search" placeholder="${esc(kw(1))}" value="${esc(S.kq || '')}">${seg('ksrc', [['all', kw(2)], ['po', kw(3)], ['stock', kw(4)]], src)}</div>
+    <div class="ml-bar"><button id="kxl" class="btn-main">${esc(kw(5))}</button><button id="kpdf">${esc(kw(6))}</button>${seg('karch', [['0', kw(0)], ['1', L('arch')]], S.karch ? '1' : '0')}</div>
+    ${!z ? skel() : `<p class="muted" data-kcount>${fmtNum(z.rows.length)}${z.total > z.rows.length ? '+' : ''} / ${fmtNum(z.total)} · ${esc(kw(3))} ${fmtNum(z.po)} · ${esc(kw(4))} ${fmtNum(z.stock)}</p><div class="list" data-klist>${z.rows.map((r) => S.kedit === r.sku
+      ? `<div class="card" data-kform style="display:grid;gap:10px"><label>SKU<input id="knew" autocomplete="off" autocapitalize="characters" maxlength="40" value="${esc(r.sku)}"></label><div style="display:flex;gap:8px"><button class="btn-main" id="ksave" style="flex:1">${L('save')}</button><button id="kcancel">${L('back')}</button></div></div>`
+      : listCard({ title: `<b class="num">${esc(r.sku)}</b>`, status: r.src === 'PO' ? statusChip('PO') : statusChip(kw(15), 'green'),
+        menu: z.can && r.src === 'PO' ? menu('sku:' + r.sku, S.karch ? [{ label: L('restore'), attr: `data-karc="${esc(r.sku)}" data-a="0"` }] : [{ label: kw(7), attr: `data-kedit="${esc(r.sku)}"` }, { label: L('archive'), attr: `data-karc="${esc(r.sku)}" data-a="1"` }]) : '',
+        sub: esc(dots(r.d, r.c ? fmtName(r.c) : r.cc, r.z, r.qty != null ? `${fmtNum(r.qty)} ${kw(8)}` : '', r.po || '')) })).join('') || empty(L('none'))}</div>`}`; }
+const loadSkus = (redraw) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: 200 }).then((z) => { S.kz = z; redraw();
+  const q = document.getElementById('kq'); if (q && S.kq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kz = S.kz || { rows: [], total: 0, po: 0, stock: 0 }; });
+const skuAll = (n) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: n });
+function wireSkuTab(root, redraw) {
+  if (!S.kz) return loadSkus(redraw);
+  const q = root.querySelector('#kq'); let tm; if (q) q.oninput = () => { S.kq = q.value; clearTimeout(tm); tm = setTimeout(() => loadSkus(redraw), 350); };
+  root.querySelectorAll('[data-ksrc]').forEach((b) => b.onclick = () => { S.ksrc = b.dataset.ksrc; S.kz = null; redraw(); });
+  root.querySelectorAll('[data-karch]').forEach((b) => b.onclick = () => { S.karch = b.dataset.karch === '1'; S.kz = null; redraw(); });
+  const head = ['SKU', kw(10), kw(11), kw(12), kw(13), kw(14), kw(15), kw(16)], line = (r) => [r.sku, String(r.d || ''), r.c ? fmtName(r.c) : '', r.cc || '', r.z || '', r.src, r.qty == null ? '' : Number(r.qty), r.po || ''];
+  const xl = root.querySelector('#kxl'); if (xl) xl.onclick = async () => { xl.disabled = true; try { const z = await skuAll(30000); saveBlob(xlsxBlob([head, ...z.rows.map(line)], 'SKUs'), fileName('Ruh SKU list', 'xlsx')); toast(`${kw(5)} ✓ ${fmtNum(z.rows.length)}`); } catch (e) { toast(String(e.message || e), true); } xl.disabled = false; };
+  const pdf = root.querySelector('#kpdf'); if (pdf) pdf.onclick = async () => { pdf.disabled = true; try { const z = await skuAll(1000);
+      printPaper(kw(9), `${z.total > z.rows.length ? `<p style="color:#8A7F76;font-size:12px">${esc(kw(17))}</p>` : ''}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head.map((h) => `<th style="text-align:left;padding:4px;border-bottom:1px solid #EDE6DC;color:#8A7F76">${esc(h)}</th>`).join('')}</tr></thead><tbody>${z.rows.map((r) => `<tr>${line(r).map((v) => `<td style="padding:4px;border-bottom:1px solid #F4EFE8">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`, 'Ruh SKU list');
+    } catch (e) { toast(String(e.message || e), true); } pdf.disabled = false; };
+  root.querySelectorAll('[data-kedit]').forEach((b) => b.onclick = () => { S.kedit = b.dataset.kedit; redraw(); const i = document.getElementById('knew'); if (i) i.focus(); });
+  const kc = root.querySelector('#kcancel'); if (kc) kc.onclick = () => { S.kedit = ''; redraw(); };
+  const act = async (args, btn) => { try { const r = await save('ruh_ml_sku_set', args, btn); if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true); toast(r.msg || L('saved')); S.kedit = ''; loadSkus(redraw); } catch (e) { toast(String(e.message || e), true); } };
+  const ks = root.querySelector('#ksave'); if (ks) ks.onclick = () => act({ p_sku: S.kedit, p_new: root.querySelector('#knew').value.trim().toUpperCase() }, ks);
+  root.querySelectorAll('[data-karc]').forEach((b) => b.onclick = async () => { const on = b.dataset.a === '1'; if (on && !(await sure(L('sureArch')))) return; act({ p_sku: b.dataset.karc, p_archive: on }, b); });
+}
 export function wireAdmin(root, redraw) {
   root.querySelectorAll('[data-asub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.asub; redraw(); });
   if (S.sub === 'lists') return wireLists(root, redraw);
@@ -260,6 +297,7 @@ export function wireAdmin(root, redraw) {
   }
   if (S.sub === 'designs') return wireDesignTab(root, redraw);
   if (S.sub === 'colours') return wireColourTab(root, redraw);
+  if (S.sub === 'skus') return wireSkuTab(root, redraw);
   if (!S.d) { loadAdmin().then(redraw).catch(() => {}); return; }
   if (S.sub === 'arch' && !S.la) { rpc('ruh_ml_lists_archived').then((l) => { S.la = l; redraw(); }).catch(() => { S.la = []; }); }
   const send = async (fn, args, btn) => {
