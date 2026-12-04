@@ -176,12 +176,14 @@ export function openCustomer(root, goHome, me, opt = {}) {
     S.cart.sort(lineSort); if (hold.length) { S.tab = 'cart'; cartSave(); } draw(); };
 
   const custRow = (c, attr) => listCard({ title: `<button class="lc-t" ${attr}="${esc(c.id)}">${esc(fmtName(c.n))}</button>`,
-    status: (c.test ? statusChip(L('test'), 'amber') : '') + (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : statusChip(L('off'), 'red')),
+    status: (c.test ? statusChip(L('test'), 'amber') : '') + (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
     sub: esc(dots(fmtName(c.city || ''), c.mobile || '', c.agent || '', c.last ? `${L('lastIn')} ${fmtDate(istDay(c.last))}` : c.mobile ? L('never') : '', c.cart ? `${fmtNum(c.cart)} ${L('inCartN')}` : '')) + (c.locked ? ' ' + statusChip(L('locked'), 'red') : '') });
+  // staff book for every customer: one with no mobile number has no app login of their own, but is still a customer. Only a switched-off one is hidden.
+  const bookable = (c) => c.active || !c.off;
   const findCust = (k) => (S.clients || []).filter((c) => !k || `${c.n} ${c.city || ''} ${c.agent || ''} ${c.mobile || ''}`.toLowerCase().includes(k));
   const pickHtml = () => `<div class="cu-top"><h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('pick'))}</h2>${canBook ? `<span class="rp-row" style="gap:8px"><button class="btn-main" data-scan>${esc(L('scan'))}</button><button data-gopen>${esc(G('group'))}</button></span>` : ''}</div>
     ${!S.cust && S.cart.length ? `<div class="card" data-hold><b>${fmtNum(S.cart.reduce((a, l) => a + l.qty, 0))}</b> ${esc(G('scanned'))}</div>` : ''}<input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
-    <div data-clist>${((rs) => rs.slice(0, lim('pick', 60)).map((c) => custRow(c, 'data-cust')).join('') + moreBtn('pick', 60, rs.length) || none())(findCust(S.cq.trim().toLowerCase()).filter((c) => c.active))}</div>`;
+    <div data-clist>${((rs) => rs.slice(0, lim('pick', 60)).map((c) => custRow(c, 'data-cust')).join('') + moreBtn('pick', 60, rs.length) || none())(findCust(S.cq.trim().toLowerCase()).filter(bookable))}</div>`;
 
   // Google size label: M/38 (sizes are kept as 38 … 50)
   const SZN = { 38: 'M', 40: 'L', 42: 'XL', 44: '2XL', 46: '3XL', 48: '4XL', 50: '5XL' };
@@ -420,8 +422,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
       <div class="cu-hist">${esc(waMsg)}</div><div class="rp-row"><button data-copy>${esc(L('copyMsg'))}</button>${S.pinShow.test ? '' : `<a class="btn-main" href="https://wa.me/91${esc(S.pinShow.mobile)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">${esc(L('wa'))}</a>`}</div></div>` : '';
     const head = self ? '' : S.as ? `<div class="cu-as" data-asbar><span>${esc(L('viewing'))} <b>${esc(fmtName(c.n || ''))}</b></span><button data-exitas>${esc(L('exit'))}</button></div>`
       : `<button data-unsee>← ${esc(L('back'))}</button>${listCard({ title: `<b class="lc-t">${esc(fmtName(c.n || ''))}</b>`,
-        status: (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : statusChip(L('off'), 'red')),
-        main: canBook && c.active ? `<button class="btn-main" data-cust="${esc(c.id)}">${esc(L('book'))}</button>` : '',
+        status: (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
+        main: canBook && bookable(c) ? `<button class="btn-main" data-cust="${esc(c.id)}">${esc(L('book'))}</button>` : '',
         menu: canAcct ? menu('c' + c.id, [sa ? { label: L('viewAs'), attr: 'data-as' } : null, { label: L('sendPin'), attr: 'data-pin' },
           sa ? { label: c.off ? L('swOn') : L('swOff'), attr: `data-sw="${c.off ? 'on' : 'off'}"`, bad: !c.off } : null,
           !sa && !c.off ? { label: L('ask'), attr: `data-ask="${esc(c.id)}" data-kind="cust"` } : null]) : '',
@@ -529,6 +531,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     else on('[data-tab]', (b) => { S.tab = b.dataset.tab; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); });
     on('[data-cust]', (b) => { S.tab = 'book'; S.see = ''; S.as = false; pickCust(b.dataset.cust); });
     on('[data-uncust]', () => { S.cust = null; S.cart = []; draw(); });
+    if (window.IntersectionObserver) { if (window.__ruhCuMore) window.__ruhCuMore.disconnect(); const io = window.__ruhCuMore = new IntersectionObserver((es) => { const e = es.find((x) => x.isIntersecting); if (e && document.contains(e.target)) { io.disconnect(); e.target.click(); } }, { rootMargin: '300px' });
+      root.querySelectorAll('[data-more]').forEach((b) => io.observe(b)); }
     on('[data-more]', (b) => { const k = b.dataset.more, f = Number(b.dataset.first) || 60, y = window.scrollY; S.lim = { ...(S.lim || {}), [k]: lim(k, f) + Math.max(200, f * 2) }; draw(); window.scrollTo(0, y); });
     // group order
     const loadGroups = async () => { try { S.grps = await rpc('ruh_cust_groups'); } catch { S.grps = S.grps || []; } };
@@ -794,7 +798,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
         sub: esc(dots((x.members || []).map(memName).slice(0, 3).join(', ') + ((x.members || []).length > 3 ? ` +${x.members.length - 3}` : ''), `${fmtNum(Object.values(x.carts || {}).flat().reduce((a, l) => a + (Number(l.qty) || 0), 0))} ${L('pcs')}`, x.by || '')),
         menu: menu('grp:' + x.id, [{ label: G('arch'), attr: `data-garch="${esc(x.id)}"` }]) })).join('')}` : ''}`;
     if (S.gadd) return `<button data-gaddx>← ${esc(L('back'))}</button><h2 style="font-size:20px;font-weight:600;margin:0">${esc(G('addMember'))}</h2><input id="gq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.gq || '')}">
-      <div data-gclist>${((rs) => rs.slice(0, lim('gadd', 40)).map((c) => custRow(c, 'data-gmem')).join('') + moreBtn('gadd', 40, rs.length) || none())(findCust((S.gq || '').trim().toLowerCase()).filter((c) => c.active))}</div>`;
+      <div data-gclist>${((rs) => rs.slice(0, lim('gadd', 40)).map((c) => custRow(c, 'data-gmem')).join('') + moreBtn('gadd', 40, rs.length) || none())(findCust((S.gq || '').trim().toLowerCase()).filter(bookable))}</div>`;
     return `<button data-gback>← ${esc(L('back'))}</button><div class="cu-top"><b style="font-size:20px">${esc(g.id || G('newGroup'))}</b><span class="cu-s">${fmtNum(g.members.length)} ${esc(G('members'))} · ${fmtNum(gAll())} ${esc(L('pcs'))}</span></div>
       <div class="rp-row" style="gap:8px;flex-wrap:wrap"><button class="btn-main big" data-gscan ${g.members.length ? '' : 'disabled'}>${esc(L('scan'))}</button><button data-gadd>+ ${esc(G('addMember'))}</button></div>
       ${g.members.length ? '' : `<div class="card muted">${esc(G('noMembers'))}</div>`}
