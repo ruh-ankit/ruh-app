@@ -91,7 +91,7 @@ const CSS = DESIGN_CARD_CSS + `
 .cu-nav.l{left:8px}.cu-nav.r{right:8px}.cu-x{position:absolute;top:8px;right:8px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);padding:0;font-size:18px}
 .cu-pvi{padding:12px 14px 16px;display:grid;gap:10px}.cu-add{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center}.cu-add .btn-main{grid-column:1/-1}.cu-add input{text-align:center;font-size:18px}
 .cu-ds{display:grid;gap:12px;max-width:560px;margin:auto;max-height:90vh;overflow:auto}.cu-dh{display:flex;gap:12px;align-items:flex-start}.cu-dh img{width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in}
-.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
+.cu-sg{display:grid;gap:6px}.cu-sgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.cu-sgc{display:grid;gap:2px;padding:6px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--sand);font-size:13px;font-weight:500;text-align:center}.cu-sgc small{font-size:11px;color:var(--mute);font-weight:400}.cu-sgc input{min-height:40px;text-align:center;padding:0 4px;width:100%}.cu-sgc.hit{box-shadow:inset 0 0 0 2px var(--maroon);background:var(--gold-soft)}.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
 .cu-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .cu-d{background:var(--card,#fff);border-radius:var(--r,14px);box-shadow:var(--shadow);overflow:hidden;display:grid;align-content:start}
 .cu-ph{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:var(--ivory);cursor:zoom-in}
@@ -483,10 +483,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
       let r = null; try { r = await rpc('ruh_cust_scan', { p_code: code }); } catch { return { text: L('scanErr'), bad: true }; }
       if (!r || !r.ok) return { text: `${code} — ${L('scanNo')}`, bad: true };
       const { d, c, s: sz } = r; if (!(S.shop || []).some((y) => y.d === d)) return { text: `${d} — ${L('scanNoShop')}`, bad: true };
-      const cur = S.cart.find((l) => l.d === d && l.c === c && l.s === sz), want = (cur ? cur.qty : 0) + 1;
-      if (sz && want > freeOf(d, c, sz)) return { text: `${d} ${colName(c)} ${szL(sz)} — ${T('onlyLeft', freeOf(d, c, sz))}`, bad: true };
-      if (cur) cur.qty = want; else S.cart.push({ d, c, s: sz, qty: 1 });
-      cartSave(); draw(); return { text: `✓ ${d} ${colName(c)} ${szL(sz)} · ${want} ${L('pcs')}` }; } }));
+      // Ankit 4 Dec: a scan opens the whole design — every colour and size with free pieces; the scanned one is set to +1
+      const n = await scanSheet(d, c, sz); if (n === null) return { text: `${d} — ${L('back')}` };
+      cartSave(); draw(); return { text: `✓ ${d} · ${fmtNum(cartQty(d))} ${L('inCart')}` }; } }));
     on('[data-card]', () => { const c = byId(S.see) || {}; if (c.key) openCard({ key: c.key, name: c.n || '' }); });
     on('[data-stmt]', () => { const c = byId(S.see) || {}; openStatement({ side: 'customer', name: c.n || '', load: (f, t) => rpc('ruh_cust_statement', { p_key: c.key || null, p_from: f, p_to: t }) }); });
     on('[data-pdf]', () => { const c = byId(S.see), a = S.acct || {};
@@ -511,6 +510,23 @@ export function openCustomer(root, goHome, me, opt = {}) {
       document.body.appendChild(el);
       let pick = null; const shut = () => { el.remove(); res(pick); }; popOpen(shut);
       el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; pick = !b || b.hasAttribute('data-par-x') ? null : b.dataset.par; popClose(shut); }; }); };
+  const scanSheet = (d, c0, s0) => new Promise((res) => { const x = (S.shop || []).find((y) => y.d === d), o = offer(x);
+    const zs = [...new Set(o.sizes.map((z) => z.s))].sort((a, b) => szRank(a) - szRank(b)), inCart = (c, z) => (S.cart.find((l) => l.d === d && l.c === c && l.s === z) || {}).qty || 0;
+    const el = document.createElement('div'); el.className = 'rh-sheet'; el.style.zIndex = '120'; el.setAttribute('data-scsheet', d);
+    el.innerHTML = `<div class="card" style="display:grid;gap:10px;max-height:92vh;overflow-y:auto"><div class="rp-row" style="gap:12px;align-items:center">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:10px">` : ''}
+        <span style="display:grid;gap:2px"><b style="font-size:20px">${esc(d)}</b>${showPrice() && x.rate ? `<span>${M(x.rate)}</span>` : ''}<span class="cu-s">${esc(fmtName(x.name || ''))}</span></span></div>
+      ${o.cols.map((c) => `<div class="cu-sg"><b>${esc(colName(c))}</b><div class="cu-sgr">${zs.map((z) => { const v = o.sizes.find((y) => y.c === c && y.s === z); if (!v) return '';
+        const fr = o.fr(v), hit = c === c0 && z === s0, q = Math.min(fr, inCart(c, z) + (hit ? 1 : 0));
+        return `<label class="cu-sgc${hit ? ' hit' : ''}"><span>${esc(szL(z))}</span><small>${fmtNum(fr)} ${esc(L('pcs'))}</small><input type="number" inputmode="numeric" min="0" max="${fr}" step="1" value="${q || ''}" placeholder="0" data-sq="${esc(c)}|${esc(z)}" ${fr > 0 ? '' : 'disabled'}></label>`; }).join('')}</div></div>`).join('')}
+      <button class="btn-main big" data-ok>${esc(L('addCart'))}</button><button data-x>${esc(L('back'))}</button></div>`;
+    document.body.appendChild(el);
+    el.oninput = (e) => { const i = e.target.closest('[data-sq]'); if (!i) return; const mx = Number(i.max) || 0; if (Number(i.value) > mx) i.value = mx; if (Number(i.value) < 0) i.value = ''; };
+    el.onclick = (e) => { if (e.target === el || e.target.closest('[data-x]')) { el.remove(); return res(null); }
+      if (!e.target.closest('[data-ok]')) return; let n = 0;
+      el.querySelectorAll('[data-sq]:not([disabled])').forEach((i) => { const [c, z] = i.dataset.sq.split('|'), q = Math.max(0, Math.min(Number(i.max) || 0, Math.floor(Number(i.value) || 0)));
+        const at = S.cart.findIndex((l) => l.d === d && l.c === c && l.s === z);
+        if (q && at > -1) S.cart[at].qty = q; else if (q) S.cart.push({ d, c, s: z, qty: q }); else if (at > -1) S.cart.splice(at, 1); n += q; });
+      el.remove(); res(n); }; });
   const sheet = (html, onOk) => new Promise((res) => { const el = document.createElement('div'); el.className = 'rh-sheet';
     el.innerHTML = `<div class="card" style="display:grid;gap:10px">${html}<button class="btn-main big" data-ok>${esc(L('saveB'))}</button><button data-x>${esc(L('back'))}</button></div>`;
     document.body.appendChild(el);
