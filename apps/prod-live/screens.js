@@ -362,7 +362,7 @@ export function openProduction(el, goHome, person) {
   if (!routeOn) { routeOn = true; addEventListener('ruh:route', onRoute); }
   root = el; onHome = goHome; me = person || me;
   try { state.d = JSON.parse(LS.get('ruh.prod') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
-  if (state.d && !state.landed) { state.landed = true; if (['Manager', 'Admin', 'Super Admin'].includes(state.d.level) && state.tab === 'due') state.tab = 'hom'; }
+  if (state.d && !state.landed) { state.landed = true; if (['Manager', 'Admin', 'Super Admin', 'Department Head', 'General Manager', 'Owner'].includes(state.d.level) && state.tab === 'due') state.tab = 'hom'; }
   draw();       // saved data at once
   load();       // then the server copy
   rpc('ruh_prod_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; try { localStorage.setItem('ruh.prod.ph', JSON.stringify(x)); } catch { /* full */ } if (root.querySelector('[data-tab]')) draw(); } }).catch(() => {});

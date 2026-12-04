@@ -866,7 +866,7 @@ async function save(confirm, again) {
 
 /** the live preview (nothing is saved) */
 export function check(state = S, d = data, user = me) {
-  const lv = { 'Super Admin': 'Super Admin', Admin: 'Admin', Manager: 'Manager', Employee: 'Employee', Viewer: 'Viewer' }[user && user.level] || 'Employee';
+  const lv = { 'Super Admin': 'Super Admin', Admin: 'Admin', 'General Manager': 'Admin', Owner: 'Admin', Manager: 'Manager', 'Department Head': 'Manager', Employee: 'Employee', Staff: 'Employee', Viewer: 'Viewer' }[user && user.level] || 'Employee';   // new level names = the same rank
   const run = liveRunner(d, { user: { u: user ? user.username : '', r: lv, n: user ? user.name : '' }, today: todayIST(), dropdowns: namesFrom(d) });
   return run.slip({ ...payload(state), preview: true });
 }

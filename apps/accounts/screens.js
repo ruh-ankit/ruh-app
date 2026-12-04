@@ -401,7 +401,7 @@ export function openAccounts(root, goHome, me) {
   /** every save: a server error never stays silent (one short line in the person's language) */
   const sv = async (fn, args, b) => { try { const r = await save(fn, args, b); return r || { ok: false, msg: L('err') }; } catch { return { ok: false, msg: L('err') }; } };
   const draw = () => {
-    const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager'].includes(d.me.level);
+    const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager', 'General Manager', 'Owner', 'Department Head'].includes(d.me.level);
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
         { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'gear' } : null].filter(Boolean), S.tab) +

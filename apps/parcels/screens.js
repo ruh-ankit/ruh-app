@@ -150,7 +150,7 @@ export function openParcels(root, goHome, me) {
   const doneWord = (p) => (p.dir === 'Receive' ? 'Received' : 'Delivered');
   const canAct = (p) => (p.test || !!D().me.live) && D().me.can_add;   // real parcels change only when real saves are on (C1's switch)
   const sa = () => !!D().me.sa;
-  const admin = () => ['Super Admin', 'Admin'].includes(D().me.level);
+  const admin = () => ['Super Admin', 'Admin', 'General Manager', 'Owner'].includes(D().me.level);
   const pinned = (p) => S.pins.includes(p.id);
   const pend = () => D().reqs.filter((r) => r.st === 'Pending').length;
   const formOpen = () => !!(S.f || S.v || S.m || S.fx || S.e || S.ce || S.nc);
