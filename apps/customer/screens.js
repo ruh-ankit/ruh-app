@@ -147,7 +147,8 @@ const photoUrl = (id) => (id ? `https://lh3.googleusercontent.com/d/${encodeURIC
 const picOf = (x) => (x && (x.img || photoUrl(x.photo))) || '';
 const NOPIC = (t) => `<div class="cu-ph none"><img src="./ruh-logo.png" alt="Ruh"><span>${t}</span></div>`;
 const none = () => `<div class="card muted">${esc(L('none'))}</div>`;
-const RANK = { 'Super Admin': 5, Admin: 4, Manager: 3, Employee: 2 };
+// old level names (Admin / Manager / Employee) and the new ones (General Manager / Department Head / Staff) — same ranks as customer.rank() on the server
+const RANK = { 'Super Admin': 5, Owner: 4, 'General Manager': 4, Admin: 4, 'Department Head': 3, Manager: 3, Staff: 2, Employee: 2 };
 const BIG = /^(3XL|4XL|5XL|46|48|50)$/i;
 
 /** The customer's own app (signed in with mobile + PIN): same parts as "View as customer"; the server keeps them to their own data. */
