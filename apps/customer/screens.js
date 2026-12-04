@@ -91,7 +91,16 @@ const CSS = DESIGN_CARD_CSS + `
 .cu-nav.l{left:8px}.cu-nav.r{right:8px}.cu-x{position:absolute;top:8px;right:8px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);padding:0;font-size:18px}
 .cu-pvi{padding:12px 14px 16px;display:grid;gap:10px}.cu-add{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center}.cu-add .btn-main{grid-column:1/-1}.cu-add input{text-align:center;font-size:18px}
 .cu-ds{display:grid;gap:12px;max-width:560px;margin:auto;max-height:90vh;overflow:auto}.cu-dh{display:flex;gap:12px;align-items:flex-start}.cu-dh img{width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in}
-.cu-sg{display:grid;gap:6px}.cu-sgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.cu-sgc{display:grid;gap:2px;padding:6px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--sand);font-size:13px;font-weight:500;text-align:center}.cu-sgc small{font-size:11px;color:var(--mute);font-weight:400}.cu-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cu-sgs{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:2px;align-items:center}.cu-sgs button{min-width:0;min-height:40px;padding:0;font-size:18px}.cu-sgc input{min-height:40px;text-align:center;padding:0 2px;width:100%}.cu-sgc.hit{box-shadow:inset 0 0 0 2px var(--maroon);background:var(--gold-soft)}.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
+.cu-sg{display:grid;gap:6px}.cu-sgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.cu-sgc{display:grid;gap:2px;padding:6px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--sand);font-size:13px;font-weight:500;text-align:center}.cu-sgc small{font-size:11px;color:var(--mute);font-weight:400}.cu-s .pre{color:var(--amber);font-weight:500}.pk-card{display:grid;gap:0;max-height:94vh;overflow-y:auto;padding:0!important}.pk-in{padding:18px 20px 6px}.pk-th{width:76px;height:98px;object-fit:cover;border-radius:14px}.pk-dn{font-size:26px;font-weight:600;line-height:1.1}.pk-pr{font-weight:600;color:var(--maroon)}
+.pk-cols,.pk-sets,.pk-mem{display:flex;gap:8px;flex-wrap:wrap}.pk-cols{margin-top:14px}.pk-col{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--sand);font-weight:500}
+.pk-col.on{color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--maroon)}.pk-col i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.pk-col em,.pk-m em{font-style:normal;font-size:12px;border-radius:999px;padding:1px 8px;font-weight:600;background:var(--maroon);color:#fff}
+.pk-lbl{font-size:12px;color:var(--gold);font-weight:600;margin:18px 0 8px}.pk-set{min-height:40px;padding:0 14px;border-radius:12px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--sand);font-size:13px;font-weight:500}.pk-set.on{background:var(--maroon);color:#fff;box-shadow:none}.pk-set small{opacity:.8;margin-left:6px}
+.pk-m{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1px var(--sand);font-size:13px;font-weight:500}.pk-m.on{background:var(--maroon);color:#fff;box-shadow:none;font-weight:600}.pk-m.on em{background:rgba(255,255,255,.22)}
+.pk-sz{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--sand)}.pk-sz b{font-size:17px;font-weight:600}.pk-sz span{display:block;font-size:12.5px;margin-top:1px}.pk-sz .k{color:var(--mute)}.pk-sz .p,.pk-bar .p{color:var(--amber);font-weight:500}.pk-sz.hit b{color:var(--maroon)}
+.pk-stp{display:inline-flex;align-items:center;background:#fff;border-radius:999px;box-shadow:inset 0 0 0 1px var(--sand);height:44px;flex:none}.pk-stp button{width:44px;min-width:0;height:44px;min-height:0;padding:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;color:var(--maroon)}.pk-stp button:disabled{color:#d8cfc5}
+.pk-stp input{width:44px;min-height:0;height:40px;padding:0;border:0;box-shadow:none;background:transparent;text-align:center;font-size:16px;font-weight:600;-moz-appearance:textfield}.pk-stp input::-webkit-outer-spin-button,.pk-stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.pk-stp.z input{font-weight:400}
+.pk-bar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;box-shadow:0 -1px 0 var(--sand)}.pk-bar b{font-size:16px}.pk-bar .k{color:var(--mute)}.pk-bar span{display:block;font-size:12.5px}.pk-bar .btn-main{flex:none;width:auto;padding:0 24px}.pk-x{margin:0 20px 14px;background:transparent;box-shadow:none;color:var(--mute)}
+.cu-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cu-sgs{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:2px;align-items:center}.cu-sgs button{min-width:0;min-height:40px;padding:0;font-size:18px}.cu-sgc input{min-height:40px;text-align:center;padding:0 2px;width:100%}.cu-sgc.hit{box-shadow:inset 0 0 0 2px var(--maroon);background:var(--gold-soft)}.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
 .cu-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .cu-d{background:var(--card,#fff);border-radius:var(--r,14px);box-shadow:var(--shadow);overflow:hidden;display:grid;align-content:start}
 .cu-ph{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:var(--ivory);cursor:zoom-in}
@@ -121,11 +130,11 @@ input.cu-q,#oq,#cq{text-align:left!important;direction:ltr;padding-left:38px!imp
 .cu-hist{white-space:pre-line;font-size:12px;color:var(--mute)}.cu-pin{font-size:34px;font-weight:600;text-align:center}
 .cu-ta{width:100%;min-height:90px}`;
 // Group order (Ankit 4 Dec): branches of one customer, or several customers together — each says their own pieces per design
-const GW = { en: { scanned: 'pcs scanned. Now pick the customer or a group.', group: 'Group order', newGroup: 'New group', addMember: 'Add member', members: 'members', branch: 'Branch name (optional)', placeAll: 'Place orders', oneBill: 'One bill',
+const GW = { en: { sets: 'Sets', sizes: 'Sizes', inStock: 'in stock', leftG: 'left for the group', preOnly: 'Pre-order only', fromStock: 'from stock', preO: 'pre-order', whoFor: 'Who is this for', scanned: 'pcs scanned. Now pick the customer or a group.', group: 'Group order', newGroup: 'New group', addMember: 'Add member', members: 'members', branch: 'Branch name (optional)', placeAll: 'Place orders', oneBill: 'One bill',
     eachBill: 'Bill for each branch', moveTo: 'Move to', left: 'left', noMembers: 'Add the members first.', saveNext: 'Save and scan next', openGroups: 'Open groups', arch: 'Archive', who: 'Tap the name, then type pieces.', direct: 'Direct', billHow: 'How to bill the branches?' },
-  hi: { scanned: 'पीस स्कैन हुए। अब ग्राहक या ग्रुप चुनें।', group: 'ग्रुप ऑर्डर', newGroup: 'नया ग्रुप', addMember: 'सदस्य जोड़ें', members: 'सदस्य', branch: 'ब्रांच का नाम (ज़रूरी नहीं)', placeAll: 'ऑर्डर करें', oneBill: 'एक बिल',
+  hi: { sets: 'सेट', sizes: 'साइज़', inStock: 'स्टॉक में', leftG: 'ग्रुप के लिए बचे', preOnly: 'सिर्फ़ प्री-ऑर्डर', fromStock: 'स्टॉक से', preO: 'प्री-ऑर्डर', whoFor: 'यह किसके लिए है', scanned: 'पीस स्कैन हुए। अब ग्राहक या ग्रुप चुनें।', group: 'ग्रुप ऑर्डर', newGroup: 'नया ग्रुप', addMember: 'सदस्य जोड़ें', members: 'सदस्य', branch: 'ब्रांच का नाम (ज़रूरी नहीं)', placeAll: 'ऑर्डर करें', oneBill: 'एक बिल',
     eachBill: 'हर ब्रांच का अलग बिल', moveTo: 'इसे दें', left: 'बचे', noMembers: 'पहले सदस्य जोड़ें।', saveNext: 'सेव करें, अगला स्कैन', openGroups: 'खुले ग्रुप', arch: 'आर्काइव', who: 'नाम छुएँ, फिर पीस लिखें।', direct: 'सीधा', billHow: 'ब्रांच का बिल कैसे बने?' },
-  bn: { scanned: 'পিস স্ক্যান হয়েছে। এবার গ্রাহক বা গ্রুপ বাছুন।', group: 'গ্রুপ অর্ডার', newGroup: 'নতুন গ্রুপ', addMember: 'সদস্য যোগ', members: 'সদস্য', branch: 'ব্রাঞ্চের নাম (ঐচ্ছিক)', placeAll: 'অর্ডার দিন', oneBill: 'এক বিল',
+  bn: { sets: 'সেট', sizes: 'সাইজ', inStock: 'স্টকে', leftG: 'গ্রুপের জন্য বাকি', preOnly: 'শুধু প্রি-অর্ডার', fromStock: 'স্টক থেকে', preO: 'প্রি-অর্ডার', whoFor: 'এটা কার জন্য', scanned: 'পিস স্ক্যান হয়েছে। এবার গ্রাহক বা গ্রুপ বাছুন।', group: 'গ্রুপ অর্ডার', newGroup: 'নতুন গ্রুপ', addMember: 'সদস্য যোগ', members: 'সদস্য', branch: 'ব্রাঞ্চের নাম (ঐচ্ছিক)', placeAll: 'অর্ডার দিন', oneBill: 'এক বিল',
     eachBill: 'প্রতি ব্রাঞ্চে আলাদা বিল', moveTo: 'একে দিন', left: 'বাকি', noMembers: 'আগে সদস্য যোগ করুন।', saveNext: 'সেভ, পরের স্ক্যান', openGroups: 'খোলা গ্রুপ', arch: 'আর্কাইভ', who: 'নাম ছুঁয়ে পিস লিখুন।', direct: 'সরাসরি', billHow: 'ব্রাঞ্চের বিল কীভাবে হবে?' } };
 const G = (k) => (GW[lang()] || GW.en)[k] || GW.en[k];
 const skel = (n = 3) => `<div style="display:grid;gap:10px">${'<div class="cu-sk"></div>'.repeat(n)}</div>`;
@@ -152,7 +161,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const client = () => byId(S.cust);
   const showPrice = () => !S.as || S.set.prices !== false;
   const lineRate = (l) => { const x = (S.shop || []).find((y) => y.d === l.d) || {}; return x.rate ? x.rate + (BIG.test(l.s || '') ? 100 : 0) : 0; };
-  const cartTotal = () => S.cart.reduce((a, l) => a + l.qty * lineRate(l), 0);
+  const cartTotal = () => S.cart.reduce((a, l) => a + (canOver() && l.s ? Math.min(l.qty, freeOf(l.d, l.c, l.s)) : l.qty) * lineRate(l), 0);   // amount = stock pieces; pre-order is billed on dispatch
 
   // cart on the server (same on every phone); quiet save 0.6 s after the last change
   let cartTimer = 0, lastSz = { k: '', t: 0 };
@@ -160,7 +169,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     cartTimer = setTimeout(() => rpc('ruh_cust_cart_put', { p: { id, lines } }).catch(() => toast('Cart not saved', true)), 600); };
   const pickCust = async (id) => { const hold = S.cust ? [] : S.cart.slice(); S.cust = id; S.cart = []; S.q = ''; draw();   // hold = pieces scanned before a customer was picked
     try { S.cart = ((await rpc('ruh_cust_cart', { p_id: id })) || []).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: Number(l.qty) || 0 })); } catch { }
-    hold.forEach((h) => { const cur = S.cart.find((l) => l.d === h.d && l.c === h.c && l.s === h.s), q = Math.min(freeOf(h.d, h.c, h.s), (cur ? cur.qty : 0) + h.qty); if (cur) cur.qty = q; else if (q > 0) S.cart.push({ ...h, qty: q }); });
+    hold.forEach((h) => { const cur = S.cart.find((l) => l.d === h.d && l.c === h.c && l.s === h.s), q = canOver() ? (cur ? cur.qty : 0) + h.qty : Math.min(freeOf(h.d, h.c, h.s), (cur ? cur.qty : 0) + h.qty); if (cur) cur.qty = q; else if (q > 0) S.cart.push({ ...h, qty: q }); });
     if (hold.length) { S.tab = 'cart'; cartSave(); } draw(); };
 
   const custRow = (c, attr) => listCard({ title: `<button class="lc-t" ${attr}="${esc(c.id)}">${esc(fmtName(c.n))}</button>`,
@@ -179,7 +188,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const cartQty = (d) => S.cart.filter((l) => l.d === d).reduce((a, l) => a + l.qty, 0);
   const freeOf = (d, c, s) => { const x = (S.shop || []).find((y) => y.d === d), v = x && (x.stock || []).find((y) => y.c === c && y.s === s);
     return v ? Math.max(0, (Number(v.q) || 0) - (viewReal() ? 0 : Number(v.t) || 0)) : 0; };
-  const colName = (c) => colourName(c, S.set.colours);   // same names as the Price List
+  const colName = (c) => colourName(c, S.set.colours);
+  const DOT = { red: '#B3262E', maroon: '#6B1E2E', pink: '#E58AA6', rani: '#C2185B', yellow: '#E0B43A', mustard: '#C99A2E', green: '#3E8E5A', blue: '#2F6FB0', navy: '#1F2F56', black: '#222', white: '#F4F1EC', grey: '#9A9A9A', gray: '#9A9A9A', orange: '#E07B2E', purple: '#7A4FA3', wine: '#6B1E2E', peach: '#F2B694', cream: '#EFE3C8', brown: '#7A5234', teal: '#2C8C8C', lavender: '#B9A3D6', sky: '#7EC0E8', beige: '#D9C7A3', cherry: '#A3122E', magenta: '#B81F7A' };
+  const dotOf = (c) => { const n = String(colName(c) || c).toLowerCase(); const k = Object.keys(DOT).find((w) => n.includes(w)); return k ? DOT[k] : '#CBBFB2'; };   // same names as the Price List
   const dash = (v, f) => (v === null || v === undefined || v === '' ? '–' : f(v));
   // shop card = the Price List card (shared/design_card.js) + customer extras: free pcs, few left / in production, in cart, price on request
   const SZ_ORDER = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '38', '40', '42', '44', '46', '48', '50'];
@@ -214,8 +225,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
         <div class="cu-s">${esc(dots(fmtName(x.name || ''), x.cat || '', o.cols.map(colName).join(', ')))}</div>
         ${o.pre ? `<div class="cu-s">${esc(dots(`${L('ready')} ${fmtDate(x.due)}`, o.preOk ? '' : L('preSoon')))}</div><div class="chips">${(x.production || []).map((q) => { const k = `${x.d}|${q.colour}|`;
             return `<button class="chip${pk === k ? ' on' : ''}" data-sz="${esc(k)}" ${o.preOk ? '' : 'disabled'}>${esc(colName(q.colour))} · ${fmtNum(q.pcs)}</button>`; }).join('')}</div>`
-          : `<div class="cu-mx"><table><thead><tr><th></th>${zs.map((z) => `<th>${esc(szL(z))}</th>`).join('')}</tr></thead><tbody>${o.cols.map((c) => `<tr><th>${esc(colName(c))}</th>${zs.map((z) => cell(c, z)).join('')}</tr>`).join('')}</tbody></table></div>`}
-        <div class="cu-add"><span class="cu-s">${pk ? esc(dots(colName(pk.split('|')[1]), szL(pk.split('|')[2]))) : esc(L('pickSize'))}</span>
+          : `<div data-pick>${szPickHtml(S.dP || (S.dP = pkNew(x)), S.dV || (S.dV = linesToV(S.cart, x.d)))}</div>${pickBar(S.dP, S.dV, null, L('addCart'))}`}
+        <div class="cu-add" ${o.pre ? '' : 'hidden'}><span class="cu-s">${pk ? esc(dots(colName(pk.split('|')[1]), szL(pk.split('|')[2]))) : esc(L('pickSize'))}</span>
           <input id="dqty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="${esc(L('qty'))}" ${pk ? '' : 'disabled'}>
           <button class="btn-main big" data-dadd ${pk ? '' : 'disabled'}>${esc(L('addCart'))}</button></div>
         ${cartQty(x.d) ? `<div class="cu-s">${fmtNum(cartQty(x.d))} ${esc(L('inCart'))}${pz ? '' : ''}</div>` : ''}</div></div></div>`; };
@@ -236,8 +247,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     return `<button data-tocart="0">← ${esc(L('back'))}</button>${self ? '' : ` <button class="btn-main" data-scan>${esc(L('scan'))}</button>`}<section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
     ${S.cart.map((l, i) => { const x = (S.shop || []).find((y) => y.d === l.d) || {};
       return `<div class="cu-l">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" loading="lazy" data-nopic="">` : '<span class="thumb"></span>'}
-      <div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), l.s ? `${L('size')} ${szL(l.s)}` : L('pre')))}${l.s && l.qty > freeOf(l.d, l.c, l.s) ? ` <span class="bad">${esc(T('onlyLeft', freeOf(l.d, l.c, l.s)))}</span>` : ''}${lineRate(l) && showPrice() ? ' · ' + M(lineRate(l) * l.qty) : ''}</div></div>
-      <div class="cu-step"><button data-cstep="${i}" data-by="-1" aria-label="-">−</button><input type="number" inputmode="numeric" min="0" step="1" data-cq="${i}" value="${l.qty}"><button data-cstep="${i}" data-by="1" aria-label="+" ${l.s && l.qty >= freeOf(l.d, l.c, l.s) ? 'disabled' : ''}>+</button>
+      <div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), l.s ? `${L('size')} ${szL(l.s)}` : L('pre')))}${l.s && l.qty > freeOf(l.d, l.c, l.s) ? (canOver() ? ` <span class="pre" data-pre>${freeOf(l.d, l.c, l.s) ? `${fmtNum(freeOf(l.d, l.c, l.s))} ${esc(G('fromStock'))} · ` : ''}${fmtNum(l.qty - freeOf(l.d, l.c, l.s))} ${esc(G('preO'))}</span>` : ` <span class="bad">${esc(T('onlyLeft', freeOf(l.d, l.c, l.s)))}</span>`) : ''}${lineRate(l) && showPrice() ? ' · ' + M(lineRate(l) * Math.min(l.qty, canOver() && l.s ? freeOf(l.d, l.c, l.s) : l.qty)) : ''}</div></div>
+      <div class="cu-step"><button data-cstep="${i}" data-by="-1" aria-label="-">−</button><input type="number" inputmode="numeric" min="0" step="1" data-cq="${i}" value="${l.qty}"><button data-cstep="${i}" data-by="1" aria-label="+" ${l.s && !canOver() && l.qty >= freeOf(l.d, l.c, l.s) ? 'disabled' : ''}>+</button>
       <button data-cdel="${i}" aria-label="x">✕</button></div></div>`; }).join('') || `<div class="cu-empty"><p class="muted">${esc(L('empty'))}</p><button class="btn-main" data-tocart="0">${esc(L('toShop'))}</button></div>`}
     ${showPrice() ? `<div><b>${esc(L('total'))} ${M(tot)}</b>${min && tot < min ? ` <span class="bad">${esc(L('min'))} ${M(min)}</span>` : ''}</div>` : ''}
     ${S.cart.length ? `<label class="cu-s">${esc(L('noteUs'))}<input id="onote" maxlength="300" value="${esc(S.onote || '')}"></label><button class="btn-main big" data-place ${showPrice() && min && tot < min ? 'disabled' : ''}>${esc(L('place'))}</button>` : ''}</section>`; };
@@ -414,7 +425,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const on = (sel, f) => [root, pv].forEach((r) => r.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }));
     const after = async (r) => { if (r && r.ok) { toast(r.msg || 'OK'); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#cuh', () => goHome());
-    on('[data-dcard]', (b) => { S.dopen = b.dataset.dcard; S.dpick = ''; draw(); popOpen(closeDesign); });
+    on('[data-dcard]', (b) => { S.dopen = b.dataset.dcard; S.dpick = ''; S.dP = null; S.dV = null; draw(); popOpen(closeDesign); });
     on('[data-dclose]', () => popClose(closeDesign));
     const sh = pv.querySelector('[data-dsheet]'); if (sh) sh.onclick = (e) => { if (e.target === sh) popClose(closeDesign); };
     if (custNav) on('[data-tab]', (b) => { S.sub = b.dataset.tab; S.tab = 'custs'; if (self) ping(); else if (S.sub !== 'shop') loadCust(); draw(); });
@@ -466,6 +477,13 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (cur) cur.qty = want; else S.cart.push({ d, c, s, qty: Number(q) });
       cartSave(); toast(`${d} ${colName(c)} ${szL(s)} · ${q} ${L('pcs')} · ${L('add')}`); draw(); });
     on('[data-dnav]', (b) => navDesign(Number(b.dataset.dnav)));
+    { const pk = pv.querySelector('[data-pick]'), bar = pv.querySelector('.pk-bar');   // photo view picker
+      if (pk && S.dP) { const again = (keep) => { const sc = pv.querySelector('.cu-pvi'), top = sc ? sc.scrollTop : 0; draw(); const n = pv.querySelector('.cu-pvi'); if (n) n.scrollTop = top;
+            if (keep) { const i = pv.querySelector(`[data-sq="${keep[0]}"]`); if (i) { i.focus(); i.value = keep[1]; try { i.setSelectionRange(keep[1].length, keep[1].length); } catch { } } } };
+        pk.onclick = (e) => { e.stopPropagation(); if (pickAct(e, S.dP, S.dV) === 'paint') again(); };
+        pk.oninput = (e) => { if (pickAct(e, S.dP, S.dV) === 'typed') again([e.target.dataset.sq, e.target.value]); };
+        if (bar) bar.querySelector('[data-ok]').onclick = (e) => { e.stopPropagation(); const d = S.dP.d, n = Object.values(S.dV).reduce((a, q) => a + (q || 0), 0);
+          S.cart = vToLines(S.cart, d, S.dV); cartSave(); toast(`${d} · ${fmtNum(n)} ${L('pcs')} · ${L('add')}`); draw(); }; } }
     const sw = pv.querySelector('[data-swipe]'); if (sw) { let x0 = null;
       sw.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
       sw.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) navDesign(dx < 0 ? 1 : -1); }, { passive: true }); }
@@ -552,37 +570,61 @@ export function openCustomer(root, goHome, me, opt = {}) {
       document.body.appendChild(el);
       let pick = null; const shut = () => { el.remove(); res(pick); }; popOpen(shut);
       el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; pick = !b || b.hasAttribute('data-par-x') ? null : b.dataset.par; popClose(shut); }; }); };
-  // one design, every colour and size: − number + in each box. Single customer: works on the cart. Group: a row of member names on top,
-  // tap who is speaking; "left" is shared by the whole group.
-  const scanSheet = (d, c0, s0, grp) => new Promise((res) => { const x = (S.shop || []).find((y) => y.d === d), o = offer(x);
-    const zs = [...new Set(o.sizes.map((z) => z.s))].sort((a, b) => szRank(a) - szRank(b));
-    const keys = grp ? grp.members.map((m) => m.k) : ['_'], lines = (k) => (grp ? grp.carts[k] || [] : S.cart), V = {};
-    keys.forEach((k) => { V[k] = {}; lines(k).filter((l) => l.d === d).forEach((l) => { V[k][`${l.c}|${l.s}`] = l.qty; }); });
+  // ---------- one size picker for the photo view, the scan sheet and the group sheet (Ankit 4 Dec) ----------
+  // colour pills → sets → sizes (− number +). Staff booking: pieces over stock become PRE-ORDER (shown in amber, subject to availability).
+  const SETS = [['M', 'L', 'XL'], ['M', 'L'], ['L', 'XL', '2XL'], ['M', 'L', 'XL', '2XL'], ['3XL', '4XL', '5XL']];
+  const szKey = (z) => SZN[z] || String(z || '').toUpperCase();
+  const canOver = () => !self && !S.as;   // customers' own login keeps to stock until Ankit opens pre-order for them
+  const pkNew = (x, c0, s0) => { const o = offer(x); return { d: x.d, col: c0 && o.cols.includes(c0) ? c0 : o.cols[0] || '', c0, s0 }; };
+  // P = { d, col, c0, s0 }; V = this person's pieces { 'c|s': qty }; other(ck) = pieces the rest of the group took
+  const pickParts = (P, V, other) => { const x = (S.shop || []).find((y) => y.d === P.d), o = offer(x), over = canOver() && !P.noOver;
+    const zs = [...new Set(o.sizes.filter((z) => z.c === P.col).map((z) => z.s))].sort((a, b) => szRank(a) - szRank(b));
+    const av = (ck) => { const [c, z] = ck.split('|'), v = o.sizes.find((y) => y.c === c && y.s === z); return Math.max(0, (v ? o.fr(v) : 0) - (other ? other(ck) : 0)); };
+    const tot = Object.values(V).reduce((a, q) => a + (q || 0), 0), pre = Object.entries(V).reduce((a, [ck, q]) => a + Math.max(0, (q || 0) - av(ck)), 0);
+    return { x, o, zs, av, over, tot, pre, max: (ck) => (over ? 999 : av(ck)) }; };
+  const szPickHtml = (P, V, other, grpLabel) => { const { o, zs, av, over, max } = pickParts(P, V, other), byKey = {}; zs.forEach((z) => { const k = szKey(z); if (!byKey[k] || av(`${P.col}|${z}`) > av(`${P.col}|${byKey[k]}`)) byKey[k] = z; });
+    const cnt = (c) => Object.entries(V).filter(([ck]) => ck.split('|')[0] === c).reduce((a, [, q]) => a + (q || 0), 0);
+    const sets = SETS.filter((st) => st.every((k) => byKey[k] && (over || av(`${P.col}|${byKey[k]}`) > 0)));
+    const setN = (st) => Math.min(...st.map((k) => V[`${P.col}|${byKey[k]}`] || 0));
+    return `<div class="pk-cols">${o.cols.map((c) => `<button type="button" class="pk-col${c === P.col ? ' on' : ''}" data-pc="${esc(c)}"><i style="background:${esc(dotOf(c))}"></i>${esc(colName(c))}${cnt(c) ? `<em>${fmtNum(cnt(c))}</em>` : ''}</button>`).join('')}</div>
+      ${sets.length ? `<div class="pk-lbl">${esc(G('sets'))}</div><div class="pk-sets">${sets.map((st) => `<button type="button" class="pk-set${setN(st) ? ' on' : ''}" data-ps="${st.map((k) => esc(byKey[k])).join(',')}">${st.join(' · ')}${setN(st) ? `<small>× ${fmtNum(setN(st))}</small>` : ''}</button>`).join('')}</div>` : ''}
+      <div class="pk-lbl">${esc(G('sizes'))}</div>
+      ${zs.map((z) => { const ck = `${P.col}|${z}`, a = av(ck), q = Math.min(max(ck), V[ck] || 0), hit = P.col === P.c0 && z === P.s0;
+        const sub = q > a ? `<span class="p">${a ? `${fmtNum(a)} ${esc(G('fromStock'))} · ` : ''}${fmtNum(q - a)} ${esc(G('preO'))}</span>` : `<span class="k">${!a && over ? esc(G('preOnly')) : `${fmtNum(grpLabel ? a - q : a)} ${esc(grpLabel ? G('leftG') : G('inStock'))}`}</span>`;
+        return `<div class="pk-sz${hit ? ' hit' : ''}" data-pz="${esc(ck)}"><div><b>${esc(szKey(z))}</b>${sub}</div><div class="pk-stp${q ? '' : ' z'}"><button type="button" data-sp="${esc(ck)}" data-by="-1" aria-label="-" ${q > 0 ? '' : 'disabled'}>−</button><input type="number" inputmode="numeric" min="0" max="${max(ck)}" step="1" value="${q || ''}" placeholder="0" data-sq="${esc(ck)}" aria-label="${esc(colName(P.col))} ${esc(szKey(z))}" ${max(ck) > 0 ? '' : 'disabled'}><button type="button" data-sp="${esc(ck)}" data-by="1" aria-label="+" ${q < max(ck) ? '' : 'disabled'}>+</button></div></div>`; }).join('')}`; };
+  const pickBar = (P, V, other, cta, head) => { const { tot, pre } = pickParts(P, V, other);
+    return `<div class="pk-bar"><div><b>${fmtNum(tot)} ${esc(L('pcs'))}</b>${head ? `<span class="k">${esc(head)}</span>` : ''}${pre ? `<span class="p">${fmtNum(tot - pre)} ${esc(G('fromStock'))} · ${fmtNum(pre)} ${esc(G('preO'))}</span>` : ''}</div><button type="button" class="btn-main big" data-ok>${esc(cta)}</button></div>`; };
+  // a tap or a typed number inside the picker; returns 'paint' when the picker must be drawn again
+  const pickAct = (e, P, V, other) => { const t = e.target, { max, zs } = pickParts(P, V, other), put = (ck, q) => { q = Math.max(0, Math.min(max(ck), Math.floor(Number(q) || 0))); if (q) V[ck] = q; else delete V[ck]; };
+    if (e.type === 'input') { const i = t.closest('[data-sq]'); if (!i) return ''; if (Number(i.value) > max(i.dataset.sq)) i.value = max(i.dataset.sq); put(i.dataset.sq, i.value); return 'typed'; }
+    const pc = t.closest('[data-pc]'); if (pc) { P.col = pc.dataset.pc; return 'paint'; }
+    const ps = t.closest('[data-ps]'); if (ps) { ps.dataset.ps.split(',').forEach((z) => put(`${P.col}|${z}`, (V[`${P.col}|${z}`] || 0) + 1)); return 'paint'; }
+    const sp = t.closest('[data-sp]'); if (sp) { put(sp.dataset.sp, (V[sp.dataset.sp] || 0) + Number(sp.dataset.by)); return 'paint'; }
+    return ''; };
+  const linesToV = (lines, d) => { const V = {}; (lines || []).filter((l) => l.d === d).forEach((l) => { V[`${l.c}|${l.s}`] = l.qty; }); return V; };
+  const vToLines = (lines, d, V) => [...(lines || []).filter((l) => l.d !== d), ...Object.entries(V).filter(([, q]) => q > 0).map(([ck, q]) => ({ d, c: ck.split('|')[0], s: ck.split('|')[1], qty: q }))];
+  // scan sheet: single customer works on the cart; group: member names on top, stock shared by the group; bag = any other list of lines (open line)
+  const scanSheet = (d, c0, s0, grp, bag) => new Promise((res) => { const x = (S.shop || []).find((y) => y.d === d), P = pkNew(x, c0, s0); if (bag) P.noOver = true;
+    const keys = grp ? grp.members.map((m) => m.k) : ['_'], lines = (k) => (grp ? grp.carts[k] || [] : bag ? bag.lines : S.cart), VV = {};
+    keys.forEach((k) => { VV[k] = linesToV(lines(k), d); });
     let cur = grp ? (keys.includes(S.gcur) ? S.gcur : keys[0]) : '_';
-    if (!grp && c0 !== undefined) { const fr0 = freeOf(d, c0, s0), ck = `${c0}|${s0}`; V._[ck] = Math.min(fr0, (V._[ck] || 0) + 1); }
-    const others = (ck) => keys.filter((k) => k !== cur).reduce((a, k) => a + (V[k][ck] || 0), 0), mx = (v, ck) => Math.max(0, o.fr(v) - others(ck));
-    const tot = (k) => Object.values(V[k]).reduce((a, q) => a + (q || 0), 0);
+    if (!grp && !bag && c0 !== undefined) { const ck = `${c0}|${s0}`; VV._[ck] = (VV._[ck] || 0) + 1; if (!canOver()) VV._[ck] = Math.min(freeOf(d, c0, s0), VV._[ck]); }
+    const other = (ck) => keys.filter((k) => k !== cur).reduce((a, k) => a + (VV[k][ck] || 0), 0), tot = (k) => Object.values(VV[k]).reduce((a, q) => a + (q || 0), 0);
     const el = document.createElement('div'); el.className = 'rh-sheet'; el.style.zIndex = '120'; el.setAttribute('data-scsheet', d); document.body.appendChild(el);
-    const paint = () => { el.innerHTML = `<div class="card" style="display:grid;gap:10px;max-height:92vh;overflow-y:auto"><div class="rp-row" style="gap:12px;align-items:center">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:10px">` : ''}
-        <span style="display:grid;gap:2px"><b style="font-size:20px">${esc(d)}</b>${showPrice() && x.rate ? `<span>${M(x.rate)}</span>` : ''}<span class="cu-s">${esc(fmtName(x.name || ''))}</span></span></div>
-      ${grp ? `<div class="cu-s">${esc(G('who'))}</div><div class="chips">${grp.members.map((m) => `<button class="chip${m.k === cur ? ' on' : ''}" data-gm="${m.k}">${esc(memName(m))}${tot(m.k) ? `<small>${fmtNum(tot(m.k))}</small>` : ''}</button>`).join('')}</div>` : ''}
-      ${o.cols.map((c) => `<div class="cu-sg"><b>${esc(colName(c))}</b><div class="cu-sgr">${zs.map((z) => { const v = o.sizes.find((y) => y.c === c && y.s === z); if (!v) return '';
-        const ck = `${c}|${z}`, m = mx(v, ck), q = Math.min(m, V[cur][ck] || 0), hit = c === c0 && z === s0;
-        return `<div class="cu-sgc${hit ? ' hit' : ''}"><span>${esc(szL(z))}</span><small>${fmtNum(m - q)} ${esc(G('left'))}</small><div class="cu-sgs"><button type="button" data-sp="${esc(ck)}" data-by="-1" aria-label="-" ${q > 0 ? '' : 'disabled'}>−</button><input type="number" inputmode="numeric" min="0" max="${m}" step="1" value="${q || ''}" placeholder="0" data-sq="${esc(ck)}" aria-label="${esc(colName(c))} ${esc(szL(z))}" ${m > 0 ? '' : 'disabled'}><button type="button" data-sp="${esc(ck)}" data-by="1" aria-label="+" ${q < m ? '' : 'disabled'}>+</button></div></div>`; }).join('')}</div></div>`).join('')}
-      <button class="btn-main big" data-ok>${esc(grp ? G('saveNext') : L('addCart'))}</button><button data-x>${esc(L('back'))}</button></div>`; };
-    const put = (ck, q, max) => { q = Math.max(0, Math.min(max, Math.floor(Number(q) || 0))); if (q) V[cur][ck] = q; else delete V[cur][ck]; };
+    const paint = () => { const box = el.querySelector('.pk-card'), top = box ? box.scrollTop : 0;
+      el.innerHTML = `<div class="card pk-card"><div class="pk-in"><div class="rp-row" style="gap:14px;align-items:center">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" class="pk-th">` : ''}
+        <span style="display:grid;gap:2px"><b class="pk-dn">${esc(d)}</b>${showPrice() && x.rate ? `<span class="pk-pr">${M(x.rate)}</span>` : ''}<span class="cu-s">${esc(fmtName(x.name || ''))}</span></span></div>
+        ${grp ? `<div class="pk-lbl">${esc(G('whoFor'))}</div><div class="pk-mem">${grp.members.map((m) => `<button type="button" class="pk-m${m.k === cur ? ' on' : ''}" data-gm="${m.k}">${esc(memName(m))}${tot(m.k) ? `<em>${fmtNum(tot(m.k))}</em>` : ''}</button>`).join('')}</div>` : ''}
+        ${szPickHtml(P, VV[cur], other, !!grp)}</div>${pickBar(P, VV[cur], other, grp ? G('saveNext') : L('addCart'), grp ? memName(grp.members.find((m) => m.k === cur)) : '')}<button data-x class="pk-x">${esc(L('back'))}</button></div>`;
+      el.querySelector('.pk-card').scrollTop = top; };
     paint();
-    el.oninput = (e) => { const i = e.target.closest('[data-sq]'); if (!i) return; const m = Number(i.max) || 0; if (Number(i.value) > m) i.value = m; if (Number(i.value) < 0) i.value = '';
-      put(i.dataset.sq, i.value, m); const q = V[cur][i.dataset.sq] || 0, box = i.closest('.cu-sgc');   // no repaint while typing: only this box's "left" and − / +
-      box.querySelector('small').textContent = `${fmtNum(m - q)} ${G('left')}`; box.querySelector('[data-by="-1"]').disabled = !(q > 0); box.querySelector('[data-by="1"]').disabled = !(q < m); };
+    el.oninput = (e) => { if (pickAct(e, P, VV[cur], other) === 'typed') { const top = el.querySelector('.pk-card').scrollTop, id = e.target.dataset.sq, v = e.target.value; paint();
+      const i = el.querySelector(`[data-sq="${id}"]`); if (i) { i.focus(); i.value = v; try { i.setSelectionRange(v.length, v.length); } catch { } } el.querySelector('.pk-card').scrollTop = top; } };
     el.onclick = (e) => { if (e.target === el || e.target.closest('[data-x]')) { el.remove(); return res(null); }
-      const keep = () => { const top = el.querySelector('.card').scrollTop; paint(); el.querySelector('.card').scrollTop = top; };
-      const sp = e.target.closest('[data-sp]'); if (sp) { const i = el.querySelector(`[data-sq="${sp.dataset.sp}"]`); put(sp.dataset.sp, (V[cur][sp.dataset.sp] || 0) + Number(sp.dataset.by), Number(i.max) || 0); return keep(); }
-      const gm = e.target.closest('[data-gm]'); if (gm) { cur = gm.dataset.gm; S.gcur = cur; return keep(); }
-      if (!e.target.closest('[data-ok]')) return; let n = 0;
-      keys.forEach((k) => { const rest = lines(k).filter((l) => l.d !== d), mine = Object.entries(V[k]).filter(([, q]) => q > 0).map(([ck, q]) => { n += q; return { d, c: ck.split('|')[0], s: ck.split('|')[1], qty: q }; });
-        if (grp) grp.carts[k] = [...rest, ...mine]; else S.cart = [...rest, ...mine]; });
-      el.remove(); res(n); }; });
+      const gm = e.target.closest('[data-gm]'); if (gm) { cur = gm.dataset.gm; S.gcur = cur; return paint(); }
+      if (e.target.closest('[data-ok]')) { let n = 0; keys.forEach((k) => { const nl = vToLines(lines(k), d, VV[k]); n += Object.values(VV[k]).reduce((a, q) => a + (q || 0), 0);
+          if (grp) grp.carts[k] = nl; else if (bag) bag.lines = nl; else S.cart = nl; }); el.remove(); return res(n); }
+      if (pickAct(e, P, VV[cur], other) === 'paint') paint(); }; });
   // ---------- group order ----------
   // a scanned tag, or a design number typed by hand when the barcode will not read (Ankit 4 Dec)
   const scanFind = async (code) => { const dn = String(code || '').toUpperCase().replace(/^RUH[\s-]*/, '').trim(), hit = (S.shop || []).find((y) => String(y.d).toUpperCase() === dn);
@@ -638,8 +680,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (!r || !r.ok) { toast((r && r.msg) || 'Error', true); return null; }
       toast(r.msg); setTimeout(() => goHome(), 1200); return r; });
   const loadAsks = async () => { try { S.asks = await rpc('ruh_cust_requests'); } catch { S.asks = S.asks || []; } if (S.tab === 'orders' && S.st === 'asks' && !typing()) draw(); };
-  const closeDesign = () => { S.dopen = ''; S.dpick = ''; draw(); };
-  const navDesign = (d) => { const ord = S.shopOrder || [], i = ord.indexOf(S.dopen), j = i + d; if (i < 0 || j < 0 || j >= ord.length) return; S.dopen = ord[j]; S.dpick = ''; draw(); };
+  const closeDesign = () => { S.dopen = ''; S.dpick = ''; S.dP = null; S.dV = null; draw(); };
+  const navDesign = (d) => { const ord = S.shopOrder || [], i = ord.indexOf(S.dopen), j = i + d; if (i < 0 || j < 0 || j >= ord.length) return; S.dopen = ord[j]; S.dpick = ''; S.dP = null; S.dV = null; draw(); };
   const POP = []; let popSkip = 0;
   const popOpen = (close) => { POP.push(close); try { history.pushState({ cuPop: POP.length }, ''); } catch { } };
   const popClose = (close) => { const i = POP.lastIndexOf(close); if (i > -1) { POP.splice(i, 1); popSkip++; try { history.back(); } catch { popSkip--; } } close(); };
