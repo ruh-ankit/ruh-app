@@ -130,10 +130,10 @@ function designList() {
   const addBox = S.darch ? '' : S.dadd
     ? `<div class="card" data-dform style="display:grid;gap:10px;margin:0 0 12px"><label>${esc(AW[1] || 'Design number')}<input id="dno" autocomplete="off" maxlength="30"></label><label>${esc(AW[2] || 'Name (optional)')}<input id="dnm" autocomplete="off" maxlength="80"></label><div style="display:flex;gap:8px"><button class="btn-main" id="dsave" data-ok="${esc(AW[3] || 'Design added')}" style="flex:1">${L('save')}</button><button id="dcancel">${L('back')}</button></div></div>`
     : `<div class="ml-bar"><button class="btn-main" id="dadd">+ ${esc(AW[0] || 'Add design')}</button></div>`;
-  return `${addBox}<div class="ml-bar"><input id="dq" type="search" placeholder="${esc(SW[0] || 'Search design')}" value="${esc(S.dq)}"><select id="dsort" aria-label="${esc(SW[1] || 'Sort')}" style="flex:none;width:auto">${['az', 'za', 'new', 'old'].map((k, i) => `<option value="${k}"${(S.dsort || 'az') === k ? ' selected' : ''}>${esc(SW[1] || 'Sort')}: ${esc(SW[i + 2] || k)}</option>`).join('')}</select>${seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
+  return `${addBox}<div class="ml-bar"><input id="dq" type="search" placeholder="${esc(SW[0] || 'Search design')}" value="${esc(S.dq)}"><select id="dsort" aria-label="${esc(SW[1] || 'Sort')}" style="flex:none;width:auto">${['az', 'za', 'new', 'old'].map((k, i) => `<option value="${k}"${(S.dsort || 'az') === k ? ' selected' : ''}>${esc(SW[1] || 'Sort')}: ${esc(SW[i + 2] || k)}</option>`).join('')}</select>${S.only ? '' : seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
     ${!z ? skel() : `<p class="muted">${fmtNum(rows.length)}${z.rows.length >= 200 ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-dlist>${rows.map((r) => listCard({
       title: `${ic('box')}<b>${esc(r.no)}</b>${r.name ? ` <span class="muted">${esc(r.name)}</span>` : ''}`, status: r.t && !viewReal() ? statusChip(L('test'), 'amber') : '',
-      main: `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
+      main: S.only ? '' : `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
       sub: esc(dots(r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '')) })).join('') || empty(L('none'))}</div>`}`;
 }
 const loadDesigns = (redraw) => rpc('ruh_ml_designs2', { p_q: S.dq, p_arch: S.darch, p_sort: S.dsort || 'az' }).then((z) => { S.dz = z; redraw();
@@ -163,6 +163,7 @@ function powersGrid() {
 }
 export const adminBusy = () => !!S.form || !!S.lvEdit || (S.sub === 'lists' && listsBusy());
 export function adminView() {
+  S.only = false;
   const subs = [['lists', L('lists')], ['designs', L('designs')], ['sheet', L('sheet')], ['depts', L('depts')], ['levels', L('levels')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
   const chips = seg('asub', subs, S.sub);
   if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
@@ -174,6 +175,31 @@ export function adminView() {
   return `${chips}${howTo(esc(L('howSetup')))}${{ sheet: sheetList, depts: deptList, kpi: kpiList, arch: archList }[S.sub](S.d)}`;
 }
 export async function loadAdmin() { S.d = await rpc('ruh_ml_admin'); return S.d; }
+function wireDesignTab(root, redraw) {
+  if (!S.dz) return loadDesigns(redraw);
+  const q = root.querySelector('#dq'); let tm;
+  if (q) q.oninput = () => { S.dq = q.value; clearTimeout(tm); tm = setTimeout(() => loadDesigns(redraw), 350); };
+  const dso = root.querySelector('#dsort'); if (dso) dso.onchange = () => { S.dsort = dso.value; loadDesigns(redraw); };
+  root.querySelectorAll('[data-darch]').forEach((b) => b.onclick = () => { S.darch = b.dataset.darch === '1'; S.dz = null; redraw(); });
+  const da = root.querySelector('#dadd'); if (da) da.onclick = () => { S.dadd = true; redraw(); const i = document.getElementById('dno'); if (i) i.focus(); };
+  const dc = root.querySelector('#dcancel'); if (dc) dc.onclick = () => { S.dadd = false; redraw(); };
+  const dsv = root.querySelector('#dsave'); if (dsv) dsv.onclick = async () => {
+    const no = root.querySelector('#dno').value.trim(), nm = root.querySelector('#dnm').value.trim();
+    if (!no) return root.querySelector('#dno').focus();
+    try { const r = await save('ruh_ml_design_add', { p_no: no, p_name: nm }, dsv);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(dsv.dataset.ok + ' · ' + (r.no || no)); S.dadd = false; S.dq = r.no || no; loadDesigns(redraw);
+    } catch (e) { toast(String(e.message || e), true); } };
+  root.querySelectorAll('[data-dset]').forEach((b) => b.onclick = async () => {
+    const on = b.dataset.a === '1'; if (on && !(await sure(L('sureArch')))) return;
+    try { const r = await save('ruh_ml_design_set', { p_id: b.dataset.dset, p_archive: on }, b);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(r.real ? L('savedReal') : L('saved')); loadDesigns(redraw);
+    } catch (e) { toast(String(e.message || e), true); } });
+}
+/** people with the "Add designs" tick (not Super Admin): the design list with search and Add only */
+export function designsOnlyView() { S.only = true; S.darch = false; return howTo(esc({ en: 'Add design makes a new design card. Search to check before you add.', hi: 'डिज़ाइन जोड़ें से नया डिज़ाइन कार्ड बनता है। जोड़ने से पहले खोजकर देखें।', bn: 'ডিজাইন যোগ দিলে নতুন ডিজাইন কার্ড হয়। যোগ করার আগে খুঁজে দেখুন।' }[lang()] || '')) + designList(); }
+export const wireDesignsOnly = (root, redraw) => wireDesignTab(root, redraw);
 export function wireAdmin(root, redraw) {
   root.querySelectorAll('[data-asub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.asub; redraw(); });
   if (S.sub === 'lists') return wireLists(root, redraw);
@@ -199,29 +225,7 @@ export function wireAdmin(root, redraw) {
         toast(L('saved')); S.lvEdit = null; S.lv = await rpc('ruh_ml_levels'); redraw(); } catch (e) { toast(String(e.message || e), true); } });
     return;
   }
-  if (S.sub === 'designs') {
-    if (!S.dz) return loadDesigns(redraw);
-    const q = root.querySelector('#dq'); let tm;
-    if (q) q.oninput = () => { S.dq = q.value; clearTimeout(tm); tm = setTimeout(() => loadDesigns(redraw), 350); };
-    const dso = root.querySelector('#dsort'); if (dso) dso.onchange = () => { S.dsort = dso.value; loadDesigns(redraw); };
-    root.querySelectorAll('[data-darch]').forEach((b) => b.onclick = () => { S.darch = b.dataset.darch === '1'; S.dz = null; redraw(); });
-    const da = root.querySelector('#dadd'); if (da) da.onclick = () => { S.dadd = true; redraw(); const i = document.getElementById('dno'); if (i) i.focus(); };
-    const dc = root.querySelector('#dcancel'); if (dc) dc.onclick = () => { S.dadd = false; redraw(); };
-    const dsv = root.querySelector('#dsave'); if (dsv) dsv.onclick = async () => {
-      const no = root.querySelector('#dno').value.trim(), nm = root.querySelector('#dnm').value.trim();
-      if (!no) return root.querySelector('#dno').focus();
-      try { const r = await save('ruh_ml_design_add', { p_no: no, p_name: nm }, dsv);
-        if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-        toast(dsv.dataset.ok + ' · ' + (r.no || no)); S.dadd = false; S.dq = r.no || no; loadDesigns(redraw);
-      } catch (e) { toast(String(e.message || e), true); } };
-    root.querySelectorAll('[data-dset]').forEach((b) => b.onclick = async () => {
-      const on = b.dataset.a === '1'; if (on && !(await sure(L('sureArch')))) return;
-      try { const r = await save('ruh_ml_design_set', { p_id: b.dataset.dset, p_archive: on }, b);
-        if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
-        toast(r.real ? L('savedReal') : L('saved')); loadDesigns(redraw);
-      } catch (e) { toast(String(e.message || e), true); } });
-    return;
-  }
+  if (S.sub === 'designs') return wireDesignTab(root, redraw);
   if (!S.d) { loadAdmin().then(redraw).catch(() => {}); return; }
   if (S.sub === 'arch' && !S.la) { rpc('ruh_ml_lists_archived').then((l) => { S.la = l; redraw(); }).catch(() => { S.la = []; }); }
   const send = async (fn, args, btn) => {
