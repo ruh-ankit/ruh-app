@@ -446,6 +446,35 @@ export function openCustomer(root, goHome, me, opt = {}) {
       <h3>${esc(L('recent'))}</h3>${S.live.logins.slice(0, 50).map((x) => `<div class="ag-todo">${esc(dots(fmtName(x.n || ''), x.screen ? L(x.screen) || x.screen : '', fmtDate(istDay(x.at)),
         x.secs ? `${fmtNum(Math.round(x.secs / 60))} ${L('mins')}` : ''))}</div>`).join('') || none()}`}`;
 
+  // phone Back goes ONE step back inside the app (Ankit 4 Dec): every inner page has its own address (#customer/book/c/<id>/cart …) through the
+  // shell's data-route, so Back walks cart → shop → pick customer, the group pages, a customer's page and "choose for an open line".
+  const enc = (v) => encodeURIComponent(String(v));
+  const routeNow = () => { if (self) return '';
+    if (S.fill) return `fill/${enc(S.fill.e.id)}`;
+    if ((S.tab === 'book' || S.tab === 'cart') && S.cust && !S.as) return `c/${enc(S.cust)}${S.tab === 'cart' ? '/cart' : ''}`;
+    if (S.tab === 'book' && S.grpOn) return 'g' + (S.grp ? `/${enc(S.grp.id || 'new')}${S.gadd ? '/add' : ''}` : '');
+    if (S.tab === 'custs' && S.see) return `see/${enc(S.see)}`;
+    return ''; };
+  const onRoute = (e) => { const r = e.detail || {}; if (r.app !== 'customer' || self || !root.isConnected) return; const it = r.item || [];
+    if (it.join('/') === routeNow().split('/').map(decodeURIComponent).join('/')) return;
+    if (it[0] === 'c' && it[1]) { if (S.cust !== it[1]) { S.tab = it[2] === 'cart' ? 'cart' : 'book'; S.grpOn = false; S.fill = null; return void pickCust(it[1]).then(() => { S.tab = it[2] === 'cart' ? 'cart' : 'book'; draw(); }); }
+      S.tab = it[2] === 'cart' ? 'cart' : 'book'; S.fill = null; return draw(); }
+    if (it[0] === 'g') { if (S.grp && it[1] !== (S.grp.id || 'new')) { gSaveNow(); S.grp = null; S.gsee = ''; }
+      if (!it[1] && S.grp) { gSaveNow(); S.grp = null; S.gsee = ''; }
+      if (it[1] && !S.grp) { const x = (S.grps || []).find((y) => y.id === it[1]); if (x) { S.grp = { id: x.id, name: x.name || '', members: (x.members || []).map((m) => ({ k: m.k, id: m.id, label: m.label || '' })), carts: {} };
+          S.grp.members.forEach((m) => { S.grp.carts[m.k] = ((x.carts || {})[m.k] || []).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: Number(l.qty) || 0 })); }); } }
+      S.grpOn = true; S.cust = null; S.cart = []; S.fill = null; S.tab = 'book'; S.gadd = !!(S.grp && it[2] === 'add'); draw();
+      if (!S.grps) rpc('ruh_cust_groups').then((g) => { S.grps = g; draw(); }).catch(() => {}); return; }
+    if (it[0] === 'see' && it[1]) { S.tab = 'custs'; S.fill = null; if (S.see !== it[1]) { S.see = it[1]; S.sub = S.sub || 'orders'; loadCust(); } return draw(); }
+    if (it[0] === 'fill' && it[1]) { if (S.fill) return; const o = (S.orders || []).find((x) => (x.extras || []).some((y) => y.id === it[1])), e2 = o && o.extras.find((y) => y.id === it[1]);
+      if (e2 && e2.status === 'Waiting') { S.fill = { o, e: e2, lines: [] }; S.tab = 'orders'; } return draw(); }
+    // no inner page in the address = the tab's first page
+    if (S.fill) S.fill = null; if (S.tab === 'cart') S.tab = S.as ? 'custs' : 'book';
+    if (S.tab === 'book') { if (S.grp) gSaveNow(); S.cust = null; S.cart = []; S.grpOn = false; S.grp = null; S.gadd = false; }
+    if (S.tab === 'custs' && S.see) { S.see = ''; S.as = false; }
+    draw(); };
+  try { if (window.__ruhCuRoute) removeEventListener('ruh:route', window.__ruhCuRoute); window.__ruhCuRoute = onRoute; } catch { }   // one listener, for the app that is open now
+  addEventListener('ruh:route', onRoute);
   const draw = () => {
     const custNav = self || S.as;
     const nav = custNav ? [['shop', 'plus'], ['orders', 'box'], ['acct', 'rupee'], ['parcels', 'truck'], ['ins', 'chart']].map(([k, ic]) => ({ key: k, name: L(k), ic }))
@@ -456,7 +485,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const shopping = (custNav && S.sub === 'shop') || (!custNav && (S.tab === 'book' || S.tab === 'cart') && S.cust);
     const cartBtn = shopping ? `<button class="cu-cartbtn" data-tocart aria-label="${esc(L('cart'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>${fmtNum(S.cart.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</button>` : '';
     root.innerHTML = topBar({ title: self ? fmtName(myName) || 'Ruh' : L('title'), me: myName, homeId: 'cuh' }).replace('<span class="rh-right">', `<span class="rh-right">${cartBtn}`) + navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab) +
-      `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
+      `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${routeNow() ? `<i hidden data-route="${esc(routeNow())}"></i>` : ''}${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
         : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : S.grpOn && canBook && !S.cust ? (!S.shop ? skel() : groupHtml()) : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
     // the photo view sits on the page itself (above the bottom bar), not inside the app box
     let pv = document.getElementById('cu-pv'); if (!pv) { pv = document.createElement('div'); pv.id = 'cu-pv'; document.body.appendChild(pv); }
