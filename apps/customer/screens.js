@@ -102,7 +102,7 @@ const CSS = DESIGN_CARD_CSS + `
 .pk-stp{display:inline-flex;align-items:center;background:#fff;border-radius:999px;box-shadow:inset 0 0 0 1px var(--sand);height:44px;flex:none}.pk-stp button{width:44px;min-width:0;height:44px;min-height:0;padding:0;border-radius:50%;background:transparent;box-shadow:none;font-size:20px;color:var(--maroon)}.pk-stp button:disabled{color:#d8cfc5}
 .pk-stp input{width:44px;min-height:0;height:40px;padding:0;border:0;box-shadow:none;background:transparent;text-align:center;font-size:16px;font-weight:600;-moz-appearance:textfield}.pk-stp input::-webkit-outer-spin-button,.pk-stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.pk-stp.z input{font-weight:400}
 .pk-bar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;box-shadow:0 -1px 0 var(--sand)}.pk-bar b{font-size:16px}.pk-bar .k{color:var(--mute)}.pk-bar span{display:block;font-size:12.5px}.pk-bar .btn-main{flex:none;width:auto;padding:0 24px}.pk-x{margin:0 20px 14px;background:transparent;box-shadow:none;color:var(--mute)}
-.ol{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--gold-soft)}.ol-sz{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ol-sz label{display:grid;gap:2px;font-size:11px;color:var(--mute);text-align:center}.ol-sz input{min-height:40px;padding:0;text-align:center;width:100%}.ol-add{justify-self:start;color:var(--maroon)}.lc-2 .pre,.cu-line .pre,.card .pre{color:var(--amber);font-weight:500}.cu-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cu-sgs{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:2px;align-items:center}.cu-sgs button{min-width:0;min-height:40px;padding:0;font-size:18px}.cu-sgc input{min-height:40px;text-align:center;padding:0 2px;width:100%}.cu-sgc.hit{box-shadow:inset 0 0 0 2px var(--maroon);background:var(--gold-soft)}.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
+.ol{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--gold-soft)}.ol-sz{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ol-sz label{display:grid;gap:2px;font-size:11px;color:var(--mute);text-align:center}.ol-sz input{min-height:40px;padding:0;text-align:center;width:100%}.ol-add{justify-self:start;color:var(--maroon)}.lc-2 .pre,.cu-line .pre,.card .pre{color:var(--amber);font-weight:500}.cu-more{display:block;width:100%;margin:12px 0 4px;min-height:48px;border-radius:999px;background:#fff;color:var(--maroon);box-shadow:inset 0 0 0 1px var(--sand);font-weight:600}.cu-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cu-sgs{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:2px;align-items:center}.cu-sgs button{min-width:0;min-height:40px;padding:0;font-size:18px}.cu-sgc input{min-height:40px;text-align:center;padding:0 2px;width:100%}.cu-sgc.hit{box-shadow:inset 0 0 0 2px var(--maroon);background:var(--gold-soft)}.cu-mx{overflow-x:auto}.cu-mx table{border-collapse:collapse;width:100%}.cu-mx th{font-size:12px;color:var(--mute);font-weight:500;padding:4px;text-align:left;white-space:nowrap}.cu-mx td{padding:3px}.cu-mx .chip{min-width:44px;min-height:40px;justify-content:center;font-variant-numeric:tabular-nums}
 .cu-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .cu-d{background:var(--card,#fff);border-radius:var(--r,14px);box-shadow:var(--shadow);overflow:hidden;display:grid;align-content:start}
 .cu-ph{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:var(--ivory);cursor:zoom-in}
@@ -132,11 +132,11 @@ input.cu-q,#oq,#cq{text-align:left!important;direction:ltr;padding-left:38px!imp
 .cu-hist{white-space:pre-line;font-size:12px;color:var(--mute)}.cu-pin{font-size:34px;font-weight:600;text-align:center}
 .cu-ta{width:100%;min-height:90px}`;
 // Group order (Ankit 4 Dec): branches of one customer, or several customers together — each says their own pieces per design
-const GW = { en: { scanS: 'Scan', weChoose: 'We choose', addOpen: 'Add open line', pieces: 'Pieces', cartons: 'Cartons', openNote: 'Note: what the customer said', openSz: 'Sizes, if given', waitSales: 'Waiting for sales', toChoose: 'To choose', choose: 'Choose designs', askSales: 'Ask sales', asked: 'Dispatch is waiting', chosen: 'Chosen', sendDisp: 'Send to dispatch', of: 'of', late: 'Late', preSub: 'subject to availability', onDisp: 'on dispatch', form: 'Order form', excel: 'Excel', bookedBy: 'Booked by', stockAmt: 'Stock amount', fromSt: 'From stock', sets: 'Sets', sizes: 'Sizes', inStock: 'in stock', leftG: 'left for the group', preOnly: 'Pre-order only', fromStock: 'from stock', preO: 'pre-order', whoFor: 'Who is this for', scanned: 'pcs scanned. Now pick the customer or a group.', group: 'Group order', newGroup: 'New group', addMember: 'Add member', members: 'members', branch: 'Branch name (optional)', placeAll: 'Place orders', oneBill: 'One bill',
+const GW = { en: { moreW: 'Show more', scanS: 'Scan', weChoose: 'We choose', addOpen: 'Add open line', pieces: 'Pieces', cartons: 'Cartons', openNote: 'Note: what the customer said', openSz: 'Sizes, if given', waitSales: 'Waiting for sales', toChoose: 'To choose', choose: 'Choose designs', askSales: 'Ask sales', asked: 'Dispatch is waiting', chosen: 'Chosen', sendDisp: 'Send to dispatch', of: 'of', late: 'Late', preSub: 'subject to availability', onDisp: 'on dispatch', form: 'Order form', excel: 'Excel', bookedBy: 'Booked by', stockAmt: 'Stock amount', fromSt: 'From stock', sets: 'Sets', sizes: 'Sizes', inStock: 'in stock', leftG: 'left for the group', preOnly: 'Pre-order only', fromStock: 'from stock', preO: 'pre-order', whoFor: 'Who is this for', scanned: 'pcs scanned. Now pick the customer or a group.', group: 'Group order', newGroup: 'New group', addMember: 'Add member', members: 'members', branch: 'Branch name (optional)', placeAll: 'Place orders', oneBill: 'One bill',
     eachBill: 'Bill for each branch', moveTo: 'Move to', left: 'left', noMembers: 'Add the members first.', saveNext: 'Save and scan next', openGroups: 'Open groups', arch: 'Archive', who: 'Tap the name, then type pieces.', direct: 'Direct', billHow: 'How to bill the branches?' },
-  hi: { scanS: 'स्कैन', weChoose: 'हम चुनेंगे', addOpen: 'ओपन लाइन जोड़ें', pieces: 'पीस', cartons: 'कार्टन', openNote: 'नोट: ग्राहक ने क्या कहा', openSz: 'साइज़, अगर बताए', waitSales: 'सेल्स का इंतज़ार', toChoose: 'चुनना बाकी', choose: 'डिज़ाइन चुनें', askSales: 'सेल्स से पूछें', asked: 'डिस्पैच इंतज़ार में है', chosen: 'चुन लिया', sendDisp: 'डिस्पैच को भेजें', of: 'में से', late: 'देर', preSub: 'उपलब्ध होने पर', onDisp: 'डिस्पैच पर', form: 'ऑर्डर फ़ॉर्म', excel: 'एक्सेल', bookedBy: 'बुक किया', stockAmt: 'स्टॉक की रकम', fromSt: 'स्टॉक से', sets: 'सेट', sizes: 'साइज़', inStock: 'स्टॉक में', leftG: 'ग्रुप के लिए बचे', preOnly: 'सिर्फ़ प्री-ऑर्डर', fromStock: 'स्टॉक से', preO: 'प्री-ऑर्डर', whoFor: 'यह किसके लिए है', scanned: 'पीस स्कैन हुए। अब ग्राहक या ग्रुप चुनें।', group: 'ग्रुप ऑर्डर', newGroup: 'नया ग्रुप', addMember: 'सदस्य जोड़ें', members: 'सदस्य', branch: 'ब्रांच का नाम (ज़रूरी नहीं)', placeAll: 'ऑर्डर करें', oneBill: 'एक बिल',
+  hi: { moreW: 'और दिखाएँ', scanS: 'स्कैन', weChoose: 'हम चुनेंगे', addOpen: 'ओपन लाइन जोड़ें', pieces: 'पीस', cartons: 'कार्टन', openNote: 'नोट: ग्राहक ने क्या कहा', openSz: 'साइज़, अगर बताए', waitSales: 'सेल्स का इंतज़ार', toChoose: 'चुनना बाकी', choose: 'डिज़ाइन चुनें', askSales: 'सेल्स से पूछें', asked: 'डिस्पैच इंतज़ार में है', chosen: 'चुन लिया', sendDisp: 'डिस्पैच को भेजें', of: 'में से', late: 'देर', preSub: 'उपलब्ध होने पर', onDisp: 'डिस्पैच पर', form: 'ऑर्डर फ़ॉर्म', excel: 'एक्सेल', bookedBy: 'बुक किया', stockAmt: 'स्टॉक की रकम', fromSt: 'स्टॉक से', sets: 'सेट', sizes: 'साइज़', inStock: 'स्टॉक में', leftG: 'ग्रुप के लिए बचे', preOnly: 'सिर्फ़ प्री-ऑर्डर', fromStock: 'स्टॉक से', preO: 'प्री-ऑर्डर', whoFor: 'यह किसके लिए है', scanned: 'पीस स्कैन हुए। अब ग्राहक या ग्रुप चुनें।', group: 'ग्रुप ऑर्डर', newGroup: 'नया ग्रुप', addMember: 'सदस्य जोड़ें', members: 'सदस्य', branch: 'ब्रांच का नाम (ज़रूरी नहीं)', placeAll: 'ऑर्डर करें', oneBill: 'एक बिल',
     eachBill: 'हर ब्रांच का अलग बिल', moveTo: 'इसे दें', left: 'बचे', noMembers: 'पहले सदस्य जोड़ें।', saveNext: 'सेव करें, अगला स्कैन', openGroups: 'खुले ग्रुप', arch: 'आर्काइव', who: 'नाम छुएँ, फिर पीस लिखें।', direct: 'सीधा', billHow: 'ब्रांच का बिल कैसे बने?' },
-  bn: { scanS: 'স্ক্যান', weChoose: 'আমরা বাছব', addOpen: 'ওপেন লাইন যোগ', pieces: 'পিস', cartons: 'কার্টন', openNote: 'নোট: গ্রাহক যা বললেন', openSz: 'সাইজ, যদি বলেন', waitSales: 'সেলসের অপেক্ষা', toChoose: 'বাছা বাকি', choose: 'ডিজাইন বাছুন', askSales: 'সেলসকে বলুন', asked: 'ডিসপ্যাচ অপেক্ষায়', chosen: 'বাছা হয়েছে', sendDisp: 'ডিসপ্যাচে পাঠান', of: 'এর মধ্যে', late: 'দেরি', preSub: 'পাওয়া গেলে', onDisp: 'ডিসপ্যাচে', form: 'অর্ডার ফর্ম', excel: 'এক্সেল', bookedBy: 'বুক করেছেন', stockAmt: 'স্টকের টাকা', fromSt: 'স্টক থেকে', sets: 'সেট', sizes: 'সাইজ', inStock: 'স্টকে', leftG: 'গ্রুপের জন্য বাকি', preOnly: 'শুধু প্রি-অর্ডার', fromStock: 'স্টক থেকে', preO: 'প্রি-অর্ডার', whoFor: 'এটা কার জন্য', scanned: 'পিস স্ক্যান হয়েছে। এবার গ্রাহক বা গ্রুপ বাছুন।', group: 'গ্রুপ অর্ডার', newGroup: 'নতুন গ্রুপ', addMember: 'সদস্য যোগ', members: 'সদস্য', branch: 'ব্রাঞ্চের নাম (ঐচ্ছিক)', placeAll: 'অর্ডার দিন', oneBill: 'এক বিল',
+  bn: { moreW: 'আরও দেখান', scanS: 'স্ক্যান', weChoose: 'আমরা বাছব', addOpen: 'ওপেন লাইন যোগ', pieces: 'পিস', cartons: 'কার্টন', openNote: 'নোট: গ্রাহক যা বললেন', openSz: 'সাইজ, যদি বলেন', waitSales: 'সেলসের অপেক্ষা', toChoose: 'বাছা বাকি', choose: 'ডিজাইন বাছুন', askSales: 'সেলসকে বলুন', asked: 'ডিসপ্যাচ অপেক্ষায়', chosen: 'বাছা হয়েছে', sendDisp: 'ডিসপ্যাচে পাঠান', of: 'এর মধ্যে', late: 'দেরি', preSub: 'পাওয়া গেলে', onDisp: 'ডিসপ্যাচে', form: 'অর্ডার ফর্ম', excel: 'এক্সেল', bookedBy: 'বুক করেছেন', stockAmt: 'স্টকের টাকা', fromSt: 'স্টক থেকে', sets: 'সেট', sizes: 'সাইজ', inStock: 'স্টকে', leftG: 'গ্রুপের জন্য বাকি', preOnly: 'শুধু প্রি-অর্ডার', fromStock: 'স্টক থেকে', preO: 'প্রি-অর্ডার', whoFor: 'এটা কার জন্য', scanned: 'পিস স্ক্যান হয়েছে। এবার গ্রাহক বা গ্রুপ বাছুন।', group: 'গ্রুপ অর্ডার', newGroup: 'নতুন গ্রুপ', addMember: 'সদস্য যোগ', members: 'সদস্য', branch: 'ব্রাঞ্চের নাম (ঐচ্ছিক)', placeAll: 'অর্ডার দিন', oneBill: 'এক বিল',
     eachBill: 'প্রতি ব্রাঞ্চে আলাদা বিল', moveTo: 'একে দিন', left: 'বাকি', noMembers: 'আগে সদস্য যোগ করুন।', saveNext: 'সেভ, পরের স্ক্যান', openGroups: 'খোলা গ্রুপ', arch: 'আর্কাইভ', who: 'নাম ছুঁয়ে পিস লিখুন।', direct: 'সরাসরি', billHow: 'ব্রাঞ্চের বিল কীভাবে হবে?' } };
 const G = (k) => (GW[lang()] || GW.en)[k] || GW.en[k];
 const skel = (n = 3) => `<div style="display:grid;gap:10px">${'<div class="cu-sk"></div>'.repeat(n)}</div>`;
@@ -181,7 +181,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const findCust = (k) => (S.clients || []).filter((c) => !k || `${c.n} ${c.city || ''} ${c.agent || ''} ${c.mobile || ''}`.toLowerCase().includes(k));
   const pickHtml = () => `<div class="cu-top"><h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('pick'))}</h2>${canBook ? `<span class="rp-row" style="gap:8px"><button class="btn-main" data-scan>${esc(L('scan'))}</button><button data-gopen>${esc(G('group'))}</button></span>` : ''}</div>
     ${!S.cust && S.cart.length ? `<div class="card" data-hold><b>${fmtNum(S.cart.reduce((a, l) => a + l.qty, 0))}</b> ${esc(G('scanned'))}</div>` : ''}<input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
-    <div data-clist>${findCust(S.cq.trim().toLowerCase()).filter((c) => c.active).slice(0, 60).map((c) => custRow(c, 'data-cust')).join('') || none()}</div>`;
+    <div data-clist>${((rs) => rs.slice(0, lim('pick', 60)).map((c) => custRow(c, 'data-cust')).join('') + moreBtn('pick', 60, rs.length) || none())(findCust(S.cq.trim().toLowerCase()).filter((c) => c.active))}</div>`;
 
   // Google size label: M/38 (sizes are kept as 38 … 50)
   const SZN = { 38: 'M', 40: 'L', 42: 'XL', 44: '2XL', 46: '3XL', 48: '4XL', 50: '5XL' };
@@ -197,6 +197,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const dash = (v, f) => (v === null || v === undefined || v === '' ? '–' : f(v));
   // shop card = the Price List card (shared/design_card.js) + customer extras: free pcs, few left / in production, in cart, price on request
   const SZ_ORDER = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '38', '40', '42', '44', '46', '48', '50'];
+  // long lists show a first part, then "Show more" brings the rest (Ankit 4 Dec: the full list must be reachable)
+  const lim = (key, first) => (S.lim && S.lim[key]) || first;
+  const moreBtn = (key, first, total) => (total > lim(key, first) ? `<button class="cu-more" data-more="${key}" data-first="${first}">${esc(G('moreW'))} · ${fmtNum(total - lim(key, first))}</button>` : '');
   const szRank = (z) => { const u = String(z).toUpperCase(); if (u === 'S') return -1; const i = SZ_ORDER.indexOf(u); return i < 0 ? 99 : i % 7; };
   // every list of order lines is kept design-wise, then colour-wise, then size-wise (Ankit 4 Dec)
   const dNum = (d) => parseInt(String(d).replace(/\D/g, ''), 10) || 0;
@@ -242,12 +245,12 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const by = S.ssort || 'new', num = (d) => parseInt(String(d).replace(/\D/g, ''), 10) || 0;
     const rows = all.filter((x) => (!S.cat || x.cat === S.cat) && (!k || String(x.d).startsWith(k.replace(/^RUH\s*/, '')) || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k)))
       .sort((a, b) => by === 'low' ? (a.rate || 0) - (b.rate || 0) : by === 'high' ? (b.rate || 0) - (a.rate || 0) : by === 'dno' ? num(a.d) - num(b.d) : String(b.t || '').localeCompare(String(a.t || '')) || num(b.d) - num(a.d));
-    const list = rows.slice(0, 60); S.shopOrder = rows.map((x) => x.d);
+    const list = rows.slice(0, lim('shop', 60)); S.shopOrder = rows.map((x) => x.d); const shopMore = moreBtn('shop', 60, rows.length);
     return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<button data-uncust>← ${esc(L('back'))}</button><b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}</div>
       <div class="cu-bar"><span class="cu-sqw${canOver() ? ' sc' : ''}"><input id="sq" class="cu-q" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${canOver() ? `<button type="button" class="cu-sqb" data-scan><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>${esc(G('scanS'))}</button>` : ''}</span>${sel('ssort', by, [['new', 'sortNew'], ['low', 'sortLow'], ['high', 'sortHigh'], ['dno', 'sortDno']])}</div>
       <div class="cu-chips"><button class="chip${!S.cat ? ' on' : ''}" data-cat="">${esc(L('all'))}<small>${all.length}</small></button>${Object.keys(cats).sort().map((c) => `<button class="chip${S.cat === c ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}<small>${cats[c]}</small></button>`).join('')}</div>
       <div class="cu-s" data-scount>${fmtNum(rows.length)} ${esc(L('designs'))}</div>
-      <div data-slist class="pl-grid">${list.map(designCard).join('') || none()}</div>${howTo(esc(L('h1')))}`;
+      <div data-slist class="pl-grid">${list.map(designCard).join('') || none()}</div>${shopMore}${howTo(esc(L('h1')))}`;
   };
   const cartHtml = () => { const tot = cartTotal(), min = Number(S.set.min) || 0;
     return `<button data-tocart="0">← ${esc(L('back'))}</button>${self ? '' : ` <button class="btn-main" data-scan>${esc(L('scan'))}</button>`}<section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
@@ -415,15 +418,15 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const rows = findCust(S.cq.trim().toLowerCase()).filter(f).sort((a, b) => by === 'login' ? String(b.last || '').localeCompare(String(a.last || '')) : by === 'new' ? String(b.added || '').localeCompare(String(a.added || '')) : String(a.n).localeCompare(String(b.n)));
     return `<div class="cu-chips">${[['on', 'withAccess'], ['nomob', 'noMob'], ['off', 'swOffd'], ['', 'all']].map(([k, w]) => `<button class="chip${(S.cf || '') === k ? ' on' : ''}" data-cf="${k}">${esc(L(w))}<small>${all.filter(CF[k]).length}</small></button>`).join('')}</div>
     <div class="cu-bar"><input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">${sel('csort', by, [['az', 'sortAz'], ['login', 'sortLogin'], ['new', 'sortNew']])}</div>
-    <div data-clist>${rows.slice(0, 100).map((c) => custRow(c, 'data-see')).join('') || none()}</div>`; };
+    <div data-clist>${rows.slice(0, lim('custs', 100)).map((c) => custRow(c, 'data-see')).join('') + moreBtn('custs', 100, rows.length) || none()}</div>`; };
   const balHtml = () => { if (!S.bal) return skel();
     const k = S.cq.trim().toLowerCase(), list = S.bal.filter((b) => !k || `${b.n} ${b.city || ''}`.toLowerCase().includes(k));
     return `${stats([{ label: L('due'), q: M(S.bal.reduce((a, b) => a + (Number(b.due) || 0), 0)) }, { label: L('custN'), q: S.bal.length },
       { label: L('over90'), q: M(S.bal.reduce((a, b) => a + (Number(b.over90) || 0), 0)), hideZero: true }])}
       <input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
-      <div data-clist>${list.slice(0, 80).map((b) => listCard({ title: b.in_app === false ? `<span class="lc-t">${esc(fmtName(b.n))}</span>` : `<button class="lc-t" data-see="${esc(b.id)}">${esc(fmtName(b.n))}</button>`,
+      <div data-clist>${list.slice(0, lim('bal', 80)).map((b) => listCard({ title: b.in_app === false ? `<span class="lc-t">${esc(fmtName(b.n))}</span>` : `<button class="lc-t" data-see="${esc(b.id)}">${esc(fmtName(b.n))}</button>`,
         status: (b.in_app === false ? statusChip(L('notInApp')) : '') + (b.grade ? statusChip(`${L('grade')} ${b.grade}`) : '') + (b.hold ? statusChip(L('hold'), 'amber') : ''), main: `<b>${M(b.due)}</b>`,
-        sub: esc(dots(fmtName(b.city || ''), b.old ? `${L('oldest')} ${fmtNum(b.old)} ${L('days')}` : '', b.paid ? `${L('paid')} ${fmtDate(b.paid)}` : '')) })).join('') || none()}</div>`; };
+        sub: esc(dots(fmtName(b.city || ''), b.old ? `${L('oldest')} ${fmtNum(b.old)} ${L('days')}` : '', b.paid ? `${L('paid')} ${fmtDate(b.paid)}` : '')) })).join('') + moreBtn('bal', 80, list.length) || none()}</div>`; };
 
   const setHtml = () => { const s = S.set || {}, cn = Object.entries(s.colours || {}).map(([k, v]) => `${k} = ${v}`).join('\n');
     return `<section class="card" data-setform><label class="rp-row"><input type="checkbox" name="Show Prices" ${s.prices !== false ? 'checked' : ''}> ${esc(L('showPrices'))}</label>
@@ -459,12 +462,12 @@ export function openCustomer(root, goHome, me, opt = {}) {
     if (it.join('/') === routeNow().split('/').map(decodeURIComponent).join('/')) return;
     if (it[0] === 'c' && it[1]) { if (S.cust !== it[1]) { S.tab = it[2] === 'cart' ? 'cart' : 'book'; S.grpOn = false; S.fill = null; return void pickCust(it[1]).then(() => { S.tab = it[2] === 'cart' ? 'cart' : 'book'; draw(); }); }
       S.tab = it[2] === 'cart' ? 'cart' : 'book'; S.fill = null; return draw(); }
-    if (it[0] === 'g') { if (S.grp && it[1] !== (S.grp.id || 'new')) { gSaveNow(); S.grp = null; S.gsee = ''; }
+    if (it[0] === 'g') { if (S.grp && it[1] && it[1] !== 'new' && S.grp.id && it[1] !== S.grp.id) { gSaveNow(); S.grp = null; S.gsee = ''; }   // "new" in the address is the group now open
       if (!it[1] && S.grp) { gSaveNow(); S.grp = null; S.gsee = ''; }
       if (it[1] && !S.grp) { const x = (S.grps || []).find((y) => y.id === it[1]); if (x) { S.grp = { id: x.id, name: x.name || '', members: (x.members || []).map((m) => ({ k: m.k, id: m.id, label: m.label || '' })), carts: {} };
           S.grp.members.forEach((m) => { S.grp.carts[m.k] = ((x.carts || {})[m.k] || []).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: Number(l.qty) || 0 })); }); } }
       S.grpOn = true; S.cust = null; S.cart = []; S.fill = null; S.tab = 'book'; S.gadd = !!(S.grp && it[2] === 'add'); draw();
-      if (!S.grps) rpc('ruh_cust_groups').then((g) => { S.grps = g; draw(); }).catch(() => {}); return; }
+      if (!S.grp) gChain.then(() => rpc('ruh_cust_groups')).then((g) => { S.grps = g; draw(); }).catch(() => {}); return; }
     if (it[0] === 'see' && it[1]) { S.tab = 'custs'; S.fill = null; if (S.see !== it[1]) { S.see = it[1]; S.sub = S.sub || 'orders'; loadCust(); } return draw(); }
     if (it[0] === 'fill' && it[1]) { if (S.fill) return; const o = (S.orders || []).find((x) => (x.extras || []).some((y) => y.id === it[1])), e2 = o && o.extras.find((y) => y.id === it[1]);
       if (e2 && e2.status === 'Waiting') { S.fill = { o, e: e2, lines: [] }; S.tab = 'orders'; } return draw(); }
@@ -506,6 +509,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     else on('[data-tab]', (b) => { S.tab = b.dataset.tab; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); });
     on('[data-cust]', (b) => { S.tab = 'book'; S.see = ''; S.as = false; pickCust(b.dataset.cust); });
     on('[data-uncust]', () => { S.cust = null; S.cart = []; draw(); });
+    on('[data-more]', (b) => { const k = b.dataset.more, f = Number(b.dataset.first) || 60, y = window.scrollY; S.lim = { ...(S.lim || {}), [k]: lim(k, f) + Math.max(200, f * 2) }; draw(); window.scrollTo(0, y); });
     // group order
     const loadGroups = async () => { try { S.grps = await rpc('ruh_cust_groups'); } catch { S.grps = S.grps || []; } };
     on('[data-gopen]', async () => { S.grpOn = true; S.grp = null; draw(); await Promise.all([loadGroups(), S.shop ? null : loadShop()]); draw(); });
@@ -527,7 +531,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     on('[data-gmdel]', (b) => { const g = S.grp; g.members = g.members.filter((m) => m.k !== b.dataset.gmdel); delete g.carts[b.dataset.gmdel]; S.gsee = ''; gSave(); draw(); });
     root.querySelectorAll('[data-gmove]').forEach((x) => x.onchange = () => { if (!x.value) return; const [k, i] = x.dataset.gmove.split('|'), l = S.grp.carts[k].splice(Number(i), 1)[0], to = S.grp.carts[x.value] = S.grp.carts[x.value] || [];
       const same = to.find((y) => y.d === l.d && y.c === l.c && y.s === l.s); if (same) same.qty += l.qty; else to.push(l); gSave(); draw(); });
-    on('[data-gscan]', () => openScan({ onCode: async (code) => {
+    on('[data-gscan]', () => scanOpen({ onCode: async (code) => {
       const f = await scanFind(code); if (f.bad) return { text: f.bad, bad: true };
       const n = await scanSheet(f.d, f.c, f.s, S.grp); if (n === null) return { text: `${f.d} — ${L('back')}` };
       gSave(); draw(); return { text: `✓ ${f.d} · ${fmtNum(n)} ${L('pcs')}` }; } }));
@@ -616,7 +620,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(r)) { await loadClients(); S.tab = 'custs'; S.see = r.id; S.sub = 'orders'; loadCust(); } });
     on('[data-sw]', async (b) => { const off = b.dataset.sw === 'off'; if (!(await sure())) return;
       if (await after(await save('ruh_cust_switch', { p: { id: S.see, off } }, b))) { await loadClients(); draw(); } });
-    on('[data-scan]', () => openScan({ onCode: async (code) => {   // a scan opens the whole design; with no customer yet the pieces wait for one
+    on('[data-scan]', () => scanOpen({ onCode: async (code) => {   // a scan opens the whole design; with no customer yet the pieces wait for one
       const f = await scanFind(code); if (f.bad) return { text: f.bad, bad: true };
       const n = await scanSheet(f.d, f.c, f.s); if (n === null) return { text: `${f.d} — ${L('back')}` };
       cartSave(); draw(); return { text: `✓ ${f.d} · ${fmtNum(cartQty(f.d))} ${L('inCart')}` }; } }));
@@ -719,6 +723,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     if (!grp && !bag && c0 !== undefined) { const ck = `${c0}|${s0}`; VV._[ck] = (VV._[ck] || 0) + 1; if (!canOver()) VV._[ck] = Math.min(freeOf(d, c0, s0), VV._[ck]); }
     const other = (ck) => keys.filter((k) => k !== cur).reduce((a, k) => a + (VV[k][ck] || 0), 0), tot = (k) => Object.values(VV[k]).reduce((a, q) => a + (q || 0), 0);
     const el = document.createElement('div'); el.className = 'rh-sheet'; el.style.zIndex = '120'; el.setAttribute('data-scsheet', d); document.body.appendChild(el);
+    const onBack = () => { el.remove(); res(null); }, fin = (v) => { const i = POP.lastIndexOf(onBack); if (i > -1) { POP.splice(i, 1); popSkip++; try { history.back(); } catch { popSkip--; } } el.remove(); res(v); };
+    popOpen(onBack);   // phone Back closes this sheet, it does not leave the page
     const paint = () => { const box = el.querySelector('.pk-card'), top = box ? box.scrollTop : 0;
       el.innerHTML = `<div class="card pk-card"><div class="pk-in"><div class="rp-row" style="gap:14px;align-items:center">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" class="pk-th">` : ''}
         <span style="display:grid;gap:2px"><b class="pk-dn">${esc(d)}</b>${showPrice() && x.rate ? `<span class="pk-pr">${M(x.rate)}</span>` : ''}<span class="cu-s">${esc(fmtName(x.name || ''))}</span></span></div>
@@ -728,12 +734,14 @@ export function openCustomer(root, goHome, me, opt = {}) {
     paint();
     el.oninput = (e) => { if (pickAct(e, P, VV[cur], other) === 'typed') { const top = el.querySelector('.pk-card').scrollTop, id = e.target.dataset.sq, v = e.target.value; paint();
       const i = el.querySelector(`[data-sq="${id}"]`); if (i) { i.focus(); i.value = v; try { i.setSelectionRange(v.length, v.length); } catch { } } el.querySelector('.pk-card').scrollTop = top; } };
-    el.onclick = (e) => { if (e.target === el || e.target.closest('[data-x]')) { el.remove(); return res(null); }
+    el.onclick = (e) => { if (e.target === el || e.target.closest('[data-x]')) return fin(null);
       const gm = e.target.closest('[data-gm]'); if (gm) { cur = gm.dataset.gm; S.gcur = cur; return paint(); }
       if (e.target.closest('[data-ok]')) { let n = 0; keys.forEach((k) => { const nl = vToLines(lines(k), d, VV[k]); n += Object.values(VV[k]).reduce((a, q) => a + (q || 0), 0);
-          if (grp) grp.carts[k] = nl; else if (bag) bag.lines = nl; else S.cart = nl; }); el.remove(); return res(n); }
+          if (grp) grp.carts[k] = nl; else if (bag) bag.lines = nl; else S.cart = nl; }); return fin(n); }
       if (pickAct(e, P, VV[cur], other) === 'paint') paint(); }; });
   // ---------- group order ----------
+  const scanOpen = (o) => { let done = false; const fn = () => { const b = document.querySelector('[data-sc-close]'); if (b) b.click(); };
+    popOpen(fn); openScan({ ...o, onClose: () => { if (done) return; done = true; const i = POP.lastIndexOf(fn); if (i > -1) { POP.splice(i, 1); popSkip++; try { history.back(); } catch { popSkip--; } } } }); };   // phone Back closes the scanner
   // a scanned tag, or a design number typed by hand when the barcode will not read (Ankit 4 Dec)
   const scanFind = async (code) => { const dn = String(code || '').toUpperCase().replace(/^RUH[\s-]*/, '').trim(), hit = (S.shop || []).find((y) => String(y.d).toUpperCase() === dn);
     if (hit && !offer(hit).pre) return { d: hit.d };
@@ -755,7 +763,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
         sub: esc(dots((x.members || []).map(memName).slice(0, 3).join(', ') + ((x.members || []).length > 3 ? ` +${x.members.length - 3}` : ''), `${fmtNum(Object.values(x.carts || {}).flat().reduce((a, l) => a + (Number(l.qty) || 0), 0))} ${L('pcs')}`, x.by || '')),
         menu: menu('grp:' + x.id, [{ label: G('arch'), attr: `data-garch="${esc(x.id)}"` }]) })).join('')}` : ''}`;
     if (S.gadd) return `<button data-gaddx>← ${esc(L('back'))}</button><h2 style="font-size:20px;font-weight:600;margin:0">${esc(G('addMember'))}</h2><input id="gq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.gq || '')}">
-      <div data-gclist>${findCust((S.gq || '').trim().toLowerCase()).filter((c) => c.active).slice(0, 40).map((c) => custRow(c, 'data-gmem')).join('') || none()}</div>`;
+      <div data-gclist>${((rs) => rs.slice(0, lim('gadd', 40)).map((c) => custRow(c, 'data-gmem')).join('') + moreBtn('gadd', 40, rs.length) || none())(findCust((S.gq || '').trim().toLowerCase()).filter((c) => c.active))}</div>`;
     return `<button data-gback>← ${esc(L('back'))}</button><div class="cu-top"><b style="font-size:20px">${esc(g.id || G('newGroup'))}</b><span class="cu-s">${fmtNum(g.members.length)} ${esc(G('members'))} · ${fmtNum(gAll())} ${esc(L('pcs'))}</span></div>
       <div class="rp-row" style="gap:8px;flex-wrap:wrap"><button class="btn-main big" data-gscan ${g.members.length ? '' : 'disabled'}>${esc(L('scan'))}</button><button data-gadd>+ ${esc(G('addMember'))}</button></div>
       ${g.members.length ? '' : `<div class="card muted">${esc(G('noMembers'))}</div>`}

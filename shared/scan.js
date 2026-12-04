@@ -13,7 +13,7 @@ const CSS = `.sc-wrap{position:fixed;inset:0;z-index:70;background:#1f1a17;color
 .sc-top{display:flex;justify-content:space-between;align-items:center}.sc-top button{min-height:44px}.sc-vid{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#000;min-height:0}
 .sc-bot{display:grid;gap:8px}.sc-row{display:flex;gap:8px}.sc-row input{flex:1;min-height:48px;font-size:16px}.sc-row button{min-height:48px}.sc-msg{min-height:24px;font-weight:600}.sc-msg.bad{color:#ffb4a8}.sc-log{max-height:96px;overflow:auto;font-size:13px;opacity:.85}`;
 
-export async function openScan({ onCode }) {
+export async function openScan({ onCode, onClose }) {
   if (!document.getElementById('sc-css')) { const st = document.createElement('style'); st.id = 'sc-css'; st.textContent = CSS; document.head.appendChild(st); }
   const el = document.createElement('div'); el.className = 'sc-wrap';
   el.innerHTML = `<div class="sc-top"><b>${esc(L('title'))}</b><button class="btn-main" data-sc-close>${esc(L('close'))}</button></div><video class="sc-vid" playsinline muted></video>
@@ -25,7 +25,7 @@ export async function openScan({ onCode }) {
   const got = async (code) => { code = String(code || '').trim(); const now = Date.now(); if (!code || busy || (code === last && now - lastAt < 2000)) return;
     last = code; lastAt = now; busy = true;
     try { const r = await onCode(code); if (r && r.text) say(r.text, r.bad); if (navigator.vibrate) navigator.vibrate(r && r.bad ? [60, 60, 60] : 60); } catch (_) { say(code, true); } busy = false; };
-  const stop = () => { on = false; if (stream) stream.getTracks().forEach((t) => t.stop()); el.remove(); };
+  const stop = () => { on = false; if (stream) stream.getTracks().forEach((t) => t.stop()); el.remove(); if (onClose) { try { onClose(); } catch (_) { } } };
   el.querySelector('[data-sc-close]').onclick = stop;
   const typed = () => { const v = inp.value; inp.value = ''; last = ''; got(v); inp.focus(); };
   el.querySelector('[data-sc-add]').onclick = typed; inp.onkeydown = (e) => { if (e.key === 'Enter') typed(); };
