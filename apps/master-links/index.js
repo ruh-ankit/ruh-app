@@ -72,7 +72,7 @@ let root = null, onHome = null, live = null;
 const meLocal = () => { try { return JSON.parse(LS.get('ruh.me') || 'null') || {}; } catch { return {}; } };
 /** the server apps this person may open (from ruh_me: apps with a level), in the home order */
 export function myServerApps(me = meLocal()) {
-  const a = me.apps || {}, sup = me.level === 'Super Admin' || Object.values(a).includes('Super Admin');
+  const a = me.apps || {}, sup = me.owner !== undefined ? !!me.owner : me.level === 'Super Admin';   // owner switch only (5 Dec): Super Admin in one app is not an owner
   return SERVER_APPS.filter(([n, , , , rule]) => (a[n] && a[n] !== 'None') || (sup && rule));   // Collections shows only with its own access
 }
 /** a Google link as shown: the Super Admin's TEST copy laid over (none in "Real only"); archived TEST copies drop out */
@@ -311,7 +311,7 @@ function draw() {
     { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, !sup && d && (d.me.designs || d.me.colours) ? { key: 'designs', name: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), ic: 'box' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean)
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
-    people: () => peopleView(S.m, mgr), setup: () => (sup ? adminView() : ''), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
+    people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], sup ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
@@ -357,7 +357,7 @@ function draw() {
     window.open(b.dataset.url, '_blank', 'noopener'); if (b.dataset.open) rpc('ruh_ml_open', { p_name: b.dataset.open }).catch(() => {}); };
   const q = root.querySelector('#mq');
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = appsView(S.d); root.querySelector('[data-list]').replaceWith(tmp.querySelector('[data-list]')); wireApps(); wireMenus(root, draw); };
-  if (S.tab === 'people') wirePeople(root, sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })(), draw);
+  if (S.tab === 'people') wirePeople(root, sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })(), draw, sup);
   if (S.tab === 'setup' && sup) wireAdmin(root, draw);
   if (S.tab === 'designs' && !sup && d && (d.me.designs || d.me.colours)) wireDesignsOnly(root, draw);
   if (S.tab === 'apps') wireApps();

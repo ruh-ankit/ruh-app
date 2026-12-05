@@ -39,7 +39,7 @@ const signedIn = () => !!LS_get('ruh.me') && !document.querySelector('#app .logi
 function LS_get(k) { try { return localStorage.getItem(k); } catch { return null; } }
 // Parallel run (Ankit 30 Nov 2026 18:20): ONE red TEST bar on every screen while the Google apps are the real system;
 // Super Admin can switch between "Real + test" and "Real only". Plus the ⚑ Report problem button on every screen.
-const isSuper = () => { try { const m = JSON.parse(LS_get('ruh.me') || 'null'); return !!m && (m.level === 'Super Admin' || Object.values(m.apps || {}).includes('Super Admin')); } catch { return false; } };
+const isSuper = () => { try { const m = JSON.parse(LS_get('ruh.me') || 'null'); return !!m && (m.owner !== undefined ? !!m.owner : m.level === 'Super Admin'); } catch { return false; } };   // owner switch only (5 Dec)
 const VW = { en: ['Real + test', 'Real only'], hi: ['असली + टेस्ट', 'सिर्फ़ असली'], bn: ['আসল + টেস্ট', 'শুধু আসল'] };
 function shell() {
   let bar = document.getElementById('rh-testbar');

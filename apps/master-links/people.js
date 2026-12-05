@@ -11,6 +11,7 @@ import { toast, sure } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
 import { fmtName, fmtDate } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
+import { accessView, wireAccess, accessBusy } from './access.js';
 
 const W = {
   en: { mgTitle: 'Managing people', mgCan: 'Can manage people', mgHow: 'ON = may manage people below, inside the scope.', mgScope: 'Scope', mgAll: 'All departments', mgOwn: 'Own department', mgJob: 'Title', pinBtn: 'Reset PIN / Set new PIN', pinNew: 'New PIN (6 or more). Empty = make one', pinSet: 'Set PIN', pinDone: 'New PIN is working now', pinTell: 'Tell the person yourself. Nothing is sent.', pinOnce: 'Shown once', pinClose: 'Done', people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
@@ -175,11 +176,14 @@ const NO_ANSWER = 20000;
 function within(p) { let tm; return Promise.race([p, new Promise((_, no) => { tm = setTimeout(() => no(new Error(L('noAnswer'))), NO_ANSWER); })]).finally(() => clearTimeout(tm)); }
 
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */
-export function peopleView(m, isSuper) {
+const ACW = { en: 'Access', hi: 'ऐक्सेस', bn: 'অ্যাক্সেস' };
+export function peopleView(m, isSuper, owner) {
   if (isSuper && P.view !== null && P.edit) return viewAs();
   if (isSuper && P.d && P.edit) return editor(P.d);
-  const tabs = [['role', L('role')], ['people', L('people')], ['team', L('team')]];
+  const tabs = [['role', L('role')], ['people', L('people')], ['team', L('team')], owner ? ['access', ACW[lang()] || ACW.en] : null];
+  if (P.who === 'access' && !owner) P.who = 'people';
   const chips = seg('who', tabs, P.who);
+  if (P.who === 'access') return (accessBusy() ? '' : chips) + accessView();
   if (P.who === 'people' && isSuper) return chips + (P.d ? superList(P.d) : skel());
   if (!m) return chips + skel();
   return chips + { role: roleView, people: readPeople, team: teamView }[P.who](m);
@@ -202,12 +206,13 @@ function keepForm(root) {
 export async function loadPeople() { P.d = await rpc('ruh_ml_people'); return P.d; }
 
 /** wires the People tab after it is drawn */
-export function wirePeople(root, isSuper, redraw) {
+export function wirePeople(root, isSuper, redraw, owner) {
   // the Edit form is a closed box: no change / key / input event from a level picker ever reaches the shell or the Home tiles (09:40)
   const ped = root.querySelector('[data-ped]');
   if (ped) ['change', 'input', 'keydown', 'keyup'].forEach((t) => ped.addEventListener(t, (e) => { if (e.target.matches('select, input')) e.stopPropagation(); }));
   root.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { P.who = b.dataset.who; redraw();
     if (P.who === 'people' && isSuper && !P.d) loadPeople().then(redraw).catch(() => {}); });
+  if (owner && P.who === 'access') return wireAccess(root, redraw);
   if (!isSuper) return;
   const q = root.querySelector('#pq');
   if (q) q.oninput = () => { P.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = superList(P.d); root.querySelector('[data-plist]').replaceWith(tmp.querySelector('[data-plist]'));
@@ -263,7 +268,7 @@ export function wirePeople(root, isSuper, redraw) {
     } catch (e) { toast(String(e.message || e), true); }
   });
 }
-export const peopleBusy = () => !!P.edit;
+export const peopleBusy = () => !!P.edit || (P.who === 'access' && accessBusy());
 
 /** Ankit 2 Dec 08:04: Super Admin sets or resets any staff PIN. Works at once. The PIN goes straight to the server (never through the save log),
  *  a made PIN shows once on this screen only, and nothing is sent to the person — the Super Admin tells them himself. */

@@ -166,7 +166,8 @@ function powersGrid() {
 export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || !!S.kedit || (S.sub === 'lists' && listsBusy());
 export function adminView() {
   S.only = false;
-  const subs = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', L('sheet')], ['depts', L('depts')], ['levels', L('levels')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
+  const subs = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', L('sheet')], ['depts', L('depts')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
+  if (S.sub === 'levels') S.sub = 'lists';
   const chips = seg('asub', subs, S.sub);
   if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
   if (S.sub === 'check') return chips + howTo(esc(L('howCheck'))) + checkView();
