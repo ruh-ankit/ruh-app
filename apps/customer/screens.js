@@ -12,7 +12,7 @@ import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu, stats } from '../../shared/clean.js';
 import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
+import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth, fmtTime, fmtStamp } from '../../shared/format.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { askBilling, billingLines } from './billing.js';
 const BLW = () => ({ hi: 'बिलिंग', bn: 'বিলিং' }[lang()] || 'Billing');
@@ -24,7 +24,7 @@ import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { saveBlob, fileName } from '../../shared/share.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
-import { DESIGN_CARD_CSS, designTile, fixPics, colourName } from '../../shared/design_card.js';
+import { DESIGN_CARD_CSS, designTile, fixPics, colourName, naTile, retryPic } from '../../shared/design_card.js';
 import { readSheet, sheetRows } from './sheet.js';
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)
 
@@ -80,6 +80,12 @@ const L = pick(W);
 // look (Ruh Look Spec): photo on top, chips under it, one chip row per colour, stepper in the cart, skeletons while loading
 const CSS = DESIGN_CARD_CSS + `
 .cu-ins{display:grid;gap:18px}.cu-ins h3{font-size:17px;font-weight:600;margin:0 0 10px}
+[data-clist]{display:grid;gap:8px}
+.cu-back{justify-self:start;min-height:36px;padding:0 10px 0 4px;font-size:14px}
+.cu-pvp:has(.pl-ph.none){background:var(--ivory,#FAF6F0)}.cu-pvp .pl-ph.none{background-size:72px;opacity:.55}.cu-pvp .pl-ph.na{opacity:1;width:100%;height:32vh;aspect-ratio:auto}.cu-pvp .pl-ph.na b{font-size:22px}
+.cu-pvb{padding-bottom:4px}
+.cu-hero.soft{background:var(--card,#fff);color:var(--ink,#221B18);box-shadow:inset 0 0 0 1px var(--line,#EDE6DC)}.cu-hero.soft .v{color:#1F6B3A;font-size:20px!important}
+.cu-o2{display:block;margin-top:2px}
 .cu-steps{display:flex;gap:4px;margin:6px 0 2px}.cu-steps i{flex:1;height:4px;border-radius:9px;background:var(--line,#EDE6DC)}.cu-steps i.d{background:var(--maroon,#6B1E2E)}
 .cu-strip{display:flex;gap:6px;flex-wrap:wrap}.cu-strip button{min-height:36px;padding:0 12px;font-size:13px;background:var(--gold-soft,#F3ECE0);border-radius:999px}.cu-strip button.on{background:var(--maroon,#6B1E2E);color:#fff}.cu-strip button small{margin-left:6px;font-weight:700}
 .cu-foot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:1px solid var(--line,#EDE6DC);border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(34,27,24,.08)}.cu-foot .t{flex:1;display:grid;font-weight:600}.cu-foot .t small{font-weight:400;color:var(--muted,#6E625A);font-size:12px}.cu-foot .btn-main{flex:none;min-height:48px;padding:0 26px}
@@ -187,7 +193,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     S.cart.sort(lineSort); if (hold.length) { S.tab = 'cart'; cartSave(); } draw(); };
 
   const custRow = (c, attr) => listCard({ title: `<button class="lc-t" ${attr}="${esc(c.id)}">${esc(fmtName(c.n))}</button>`,
-    status: (c.test ? statusChip(L('test'), 'amber') : '') + (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
+    status: (c.test ? statusChip(L('test'), 'amber') : '') + (c.grade && c.grade !== 'New' ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
     sub: esc(dots(fmtName(c.city || ''), c.mobile || '', c.agent || '', c.last ? `${L('lastIn')} ${fmtDate(istDay(c.last))}` : c.mobile ? L('never') : '', c.cart ? `${fmtNum(c.cart)} ${L('inCartN')}` : '')) + (c.locked ? ' ' + statusChip(L('locked'), 'red') : '') });
   // staff book for every customer: one with no mobile number has no app login of their own, but is still a customer. Only a switched-off one is hidden.
   const bookable = (c) => c.active || !c.off;
@@ -217,6 +223,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   // every list of order lines is kept design-wise, then colour-wise, then size-wise (Ankit 4 Dec)
   const dNum = (d) => parseInt(String(d).replace(/\D/g, ''), 10) || 0;
   const lineSort = (a, b) => dNum(a.d) - dNum(b.d) || String(a.d).localeCompare(String(b.d)) || String(colName(a.c) || '').localeCompare(String(colName(b.c) || '')) || szRank(a.s) - szRank(b.s);
+  const tintOf = (x) => { const c = ((x.stock || [])[0] || {}).c || ((x.production || [])[0] || {}).colour || ''; return c ? dotOf(c) : '#CBBFB2'; };
   const offer = (x) => {
     const sizes = x.stock || [], few = Number(S.set.few) || 3, tv = !viewReal();
     // q = real stock; t = pieces held by TEST orders (shown apart in TEST view, never taken off the real number)
@@ -226,7 +233,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       cols: pre ? (x.production || []).map((q) => q.colour) : [...new Set(sizes.map((z) => z.c))] };
   };
   const designCard = (x) => { const o = offer(x), inC = cartQty(x.d);
-    return designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), attr: `data-dcard="${esc(x.d)}"`,
+    return designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), tint: tintOf(x), attr: `data-dcard="${esc(x.d)}"`,
       price: showPrice() ? (x.rate ? `<span class="pl-pr">${M(x.rate)}</span>` : `<span class="pl-pr no">${esc(L('askPrice'))}</span>`) : '',
       corner: inC ? `${fmtNum(inC)} ${L('inCart')}` : !o.pre && !o.free ? L('soldOut') : '', cornerDark: !inC,
       tags: (o.pre ? statusChip(L('inProd'), 'amber') : `<span class="chip">${fmtNum(o.free)} ${esc(L('pcs'))}</span>${o.isFew ? statusChip(L('few'), 'amber') : ''}`)
@@ -241,7 +248,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     return `<div class="rh-sheet cu-pv" data-dsheet><div class="cu-pvb" role="dialog" aria-label="${esc(x.d)}">
       <button class="cu-x" data-dclose aria-label="${esc(L('close'))}">✕</button>
       <div class="cu-pvp" data-swipe>${at > 0 ? `<button class="cu-nav l" data-dnav="-1" aria-label="${esc(L('prev'))}">‹</button>` : ''}
-        ${picOf(x) ? `<img src="${esc(bigPic(x))}" alt="" data-nopic="">` : `<span class="pl-ph none"></span>`}
+        ${picOf(x) ? `<img src="${esc(bigPic(x))}" alt="" data-nopic="" data-tint="${esc(tintOf(x))}">` : naTile(tintOf(x))}
         ${at > -1 && at < ord.length - 1 ? `<button class="cu-nav r" data-dnav="1" aria-label="${esc(L('next'))}">›</button>` : ''}</div>
       <div class="cu-pvi"><div class="rp-row" style="justify-content:space-between"><b style="font-size:20px">${esc(x.d)}</b>${showPrice() ? `<b style="font-size:18px">${x.rate ? M(x.rate) : esc(L('askPrice'))}</b>` : ''}</div>
         <div class="cu-s">${esc(dots(fmtName(x.name || ''), x.cat || '', o.cols.map(colName).join(', ')))}</div>
@@ -266,7 +273,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       <div data-slist class="pl-grid">${list.map(designCard).join('') || none()}</div>${shopMore}${howTo(esc(L('h1')))}`;
   };
   const cartHtml = () => { const tot = cartTotal(), min = Number(S.set.min) || 0;
-    return `<button data-tocart="0">← ${esc(L('back'))}</button>${self ? '' : ` <button data-scan>${esc(L('scan'))}</button>`}<section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
+    return `<div style="display:flex;justify-content:space-between;align-items:center"><button class="cu-back" data-tocart="0">← ${esc(L('back'))}</button>${self ? '' : `<button data-scan style="min-height:36px">${esc(L('scan'))}</button>`}</div><section class="card"><h3>${esc(L('cart'))} · ${esc(fmtName(client().n || ''))}</h3>
     ${S.cart.map((l, i) => { const x = (S.shop || []).find((y) => y.d === l.d) || {};
       return `<div class="cu-l">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" loading="lazy" data-nopic="">` : '<span class="thumb"></span>'}
       <div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), l.s ? `${L('size')} ${szL(l.s)}` : L('pre')))}${l.s && l.qty > freeOf(l.d, l.c, l.s) ? (canOver() ? ` <span class="pre" data-pre>${freeOf(l.d, l.c, l.s) ? `${fmtNum(freeOf(l.d, l.c, l.s))} ${esc(G('fromStock'))} · ` : ''}${fmtNum(l.qty - freeOf(l.d, l.c, l.s))} ${esc(G('preO'))}</span>` : ` <span class="bad">${esc(T('onlyLeft', freeOf(l.d, l.c, l.s)))}</span>`) : ''}${lineRate(l) && showPrice() ? ' · ' + M(lineRate(l) * Math.min(l.qty, canOver() && l.s ? freeOf(l.d, l.c, l.s) : l.qty)) : ''}</div></div>
@@ -323,7 +330,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       ${wantSz.length ? `<div class="chips">${wantSz.map((z) => `<span class="chip${bySz(z) === Number(e.sizes[z]) ? ' on' : ''}">${z} ${fmtNum(bySz(z))}/${fmtNum(e.sizes[z])}</span>`).join('')}</div>` : ''}${e.note ? `<div class="cu-s">${esc(e.note)}</div>` : ''}
       ${F.lines.map((l, i) => `<div class="cu-line"><div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), szKey(l.s)))}</div></div><div class="cu-step"><b>${fmtNum(l.qty)}</b><button data-fdel="${i}" aria-label="x">✕</button></div></div>`).join('')}
       <button class="btn-main big" data-fsend ${okAll ? '' : 'disabled'}>${esc(G('sendDisp'))}</button></section>
-      <input id="fq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.fq || '')}"><div class="pl-grid" data-flist>${rows.map((x) => designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), attr: `data-fcard="${esc(x.d)}"`,
+      <input id="fq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.fq || '')}"><div class="pl-grid" data-flist>${rows.map((x) => designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), tint: tintOf(x), attr: `data-fcard="${esc(x.d)}"`,
         price: showPrice() && x.rate ? `<span class="pl-pr">${M(x.rate)}</span>` : '', corner: F.lines.some((l) => l.d === x.d) ? `${fmtNum(F.lines.filter((l) => l.d === x.d).reduce((a, l) => a + l.qty, 0))} ${L('pcs')}` : '', cornerDark: false, tags: `<span class="chip">${fmtNum(offer(x).free)} ${esc(L('pcs'))}</span>` })).join('') || none()}</div>`; };
   // change a booked order (customer changed their mind): the person who booked it, until it is packed. The server logs every change.
   const canEdit = (o) => canBook && !self && !S.as && (o.mine || sa) && ['Placed', 'Approved'].includes(o.status);
@@ -339,7 +346,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
         <div class="cu-step"><button data-estep="${i}" data-by="-1" aria-label="-">−</button><b style="min-width:28px;text-align:center">${fmtNum(l.qty)}</b><button data-estep="${i}" data-by="1" aria-label="+">+</button><button data-edel="${i}" aria-label="x">✕</button></div></div>`; }).join('')}
       <button class="btn-main big" data-esave ${same || !got ? 'disabled' : ''}>${esc(G('saveCh'))}</button></section>
       <b>${esc(G('addMore'))}</b><div class="cu-bar"><span class="cu-sqw sc"><input id="eq" class="cu-q" type="search" placeholder="${esc(L('search'))}" value="${esc(S.eq || '')}"><button type="button" class="cu-sqb" data-escan><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>${esc(G('scanS'))}</button></span></div>
-      <div class="pl-grid" data-elist>${cut.map((x) => { const n = E.lines.filter((l) => l.d === x.d).reduce((a, l) => a + l.qty, 0); return designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), attr: `data-ecard="${esc(x.d)}"`,
+      <div class="pl-grid" data-elist>${cut.map((x) => { const n = E.lines.filter((l) => l.d === x.d).reduce((a, l) => a + l.qty, 0); return designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), tint: tintOf(x), attr: `data-ecard="${esc(x.d)}"`,
         price: showPrice() && x.rate ? `<span class="pl-pr">${M(x.rate)}</span>` : '', corner: n ? `${fmtNum(n)} ${L('pcs')}` : '', cornerDark: false, tags: `<span class="chip">${fmtNum(offer(x).free)} ${esc(L('pcs'))}</span>` }); }).join('') || none()}</div>${moreBtn('edit', 40, rows.length)}`; };
   const editLog = (o) => (o.edits || []).length ? `<div class="cu-hist" data-elog>${o.edits.map((d) => `<b>${esc(G('editBy'))} ${esc(d.by || '')}</b> · ${esc(fmtDate(istDay(d.at)))}, ${esc(fmtTime(d.at))}\n${esc(d.what || '')}`).join('\n')}</div>` : '';
   const ordersHtml = (only) => {
@@ -363,8 +370,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
             sa && !['Placed', 'Rejected', 'Cancelled'].includes(o.status) ? { label: L('stepBack'), attr: `data-oset="${esc(o.id)}" data-do="back"` } : null,
             canCancel(o) ? { label: L('cancel'), attr: `data-oset="${esc(o.id)}" data-do="cancel"`, bad: true } : null,
             !sa && canBook ? { label: L('ask'), attr: `data-ask="${esc(o.id)}" data-kind="order"` } : null]),
-          sub: dots(waitOpen(o).length ? `<span class="pre" data-owait>${esc(G('waitSales'))}</span>` : '', (o.edits || []).length ? `<span class="pre" data-oedited>${esc(G('edited'))}</span>` : '', `<span data-stamp>${esc(only ? fmtTime(o.at) : `${fmtDate(istDay(o.at))}, ${fmtTime(o.at)}`)}</span>`, o.no && !o.test ? esc(o.no) : '', o.hold ? esc(L('hold')) : '', `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
-            (() => { const bl = billingLines((S.bill || {})[o.id]); return bl ? `<span data-obline>${esc(bl.through)}</span>` : ''; })(), showPrice() ? M(o.total) : '', S.as || !o.by || o.by === 'customer' ? '' : `${esc(L('bookedBy'))} ${esc(o.by_name || o.by)}`, o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
+          sub: `<b style="color:var(--ink);font-weight:600">${dots(`${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`, showPrice() ? M(o.total) : '')}</b>`
+            + ((t) => (t ? ' · ' + t : ''))(dots(waitOpen(o).length ? `<span class="pre" data-owait>${esc(G('waitSales'))}</span>` : '', (o.edits || []).length ? `<span class="pre" data-oedited>${esc(G('edited'))}</span>` : '', o.hold ? `<span class="pre">${esc(L('hold'))}</span>` : ''))
+            + `<span class="cu-o2">${dots(`<span data-stamp>${esc(only ? fmtTime(o.at) : fmtStamp(o.at, ''))}</span>`, S.as || !o.by || o.by === 'customer' ? '' : `<span title="${esc(L('bookedBy'))}">${esc(fmtName(o.by_name || o.by))}</span>`, (() => { const bl = billingLines((S.bill || {})[o.id]); return bl ? `<span data-obline>${esc(bl.through)}</span>` : ''; })(), o.no && !o.test ? esc(o.no) : '', o.parcel ? esc(o.parcel) : '')}</span>` + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
             + `<div>${esc(summary(o))}</div>` + stepsHtml(o) + (o.reason && o.status === 'Rejected' ? `<div class="bad">${esc(o.reason)}</div>` : ''),
           extra: opened ? `<div class="lc-2">${[...(o.lines || [])].sort(lineSort).map((l) => `<div>${esc(dots(l.d, colName(l.c), szL(l.s)))} · ${edit ? `<input type="number" inputmode="numeric" min="0" step="1" data-lq="${esc(l.id)}" value="${l.q}" style="width:64px">` : fmtNum(l.q)} ${esc(L('pcs'))}${showPrice() ? ' · ' + M(l.rate) : ''}</div>`).join('')}${extrasHtml(o)}${(() => { const bl = staff ? billingLines((S.bill || {})[o.id]) : null; return bl ? `<div class="cu-kv" data-okv>${[[BLT(0), bl.through], [BLT(1), bl.bill], [BLT(2), bl.ship], [BLT(3), bl.transport]].filter((x) => x[1]).map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>` : ''; })()}${o.history ? `<div class="cu-hist"><b>${esc(L('history'))}</b>\n${esc(o.history)}</div>` : ''}${o.test || !o.history ? editLog(o) : ''}${staff ? dAsksHtml(o) : ''}<div class="rp-row" style="gap:8px;flex-wrap:wrap">${staff && canEdit(o) ? `<button class="btn-main" data-oedit="${esc(o.id)}">${esc(G('editO'))}</button>` : ''}<button data-opdf="${esc(o.id)}">${esc(G('form'))}</button><button data-oxl="${esc(o.id)}">${esc(G('excel'))}</button>${staff && canBook && !self && ['Placed', 'Approved', 'Packed'].includes(o.status) ? `<button data-oask="${esc(o.id)}" style="flex:1 1 100%">${esc(G('askCh'))}</button>` : ''}</div></div>` : '' }); }).join('')
         || none()}`;
@@ -373,7 +381,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   // Google order filters: To approve · To pack · To dispatch · Dispatched · Closed · All (+ Open, Requests)
   const ST_OF = { open: ['Placed', 'Approved', 'Packed'], Placed: ['Placed'], Approved: ['Approved'], Packed: ['Packed'], Dispatched: ['Dispatched'], closed: ['Rejected', 'Cancelled'] };
   const stOk = (o, k) => k === 'all' || !ST_OF[k] || ST_OF[k].includes(o.status);
-  const summary = (o) => { const m = {}; (o.lines || []).forEach((l) => { if (Number(l.q) > 0) m[l.d] = (m[l.d] || 0) + Number(l.q); }); return Object.keys(m).map((d) => `${d} × ${m[d]}`).join(' · '); };
+  const summary = (o) => { const m = {}; (o.lines || []).forEach((l) => { if (Number(l.q) > 0) m[l.d] = (m[l.d] || 0) + Number(l.q); }); const k = Object.keys(m); return k.slice(0, 4).map((d) => `${d} × ${m[d]}`).join(' · ') + (k.length > 4 ? ` · +${fmtNum(k.length - 4)}` : ''); };
   const orderChips = () => { const all = (S.orders || []).filter((o) => !viewReal() || !o.test), n = (k) => all.filter((o) => stOk(o, k)).length;
     return `<div class="cu-chips">${[['open', 'open'], ['Placed', 'toApprove'], ['Approved', 'toPack'], ['Packed', 'toDispatch'], ['Dispatched', 'Dispatched'], ['closed', 'closed'], ['all', 'all'], canBook ? ['asks', 'asks'] : null].filter(Boolean)
       .map(([k, w]) => `<button class="chip${S.st === k ? ' on' : ''}" data-st="${k}">${esc(L(w))}<small>${k === 'asks' ? (S.asks ? S.asks.filter((q) => q.act).length : '') : n(k)}</small></button>`).join('')}</div>`; };
@@ -388,9 +396,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
   // one customer: the same parts the customer sees (Shop only when viewing as them)
   const lines = (rows, f) => rows && rows.length ? rows.map(f).join('') : `<p class="muted">${esc(L('none'))}</p>`;
   const acctHtml = () => { const a = S.acct; if (!a) return skel();
-    return `<div class="cu-hero" data-ahero style="padding:16px 18px"><span class="k">${esc(L('toPay'))}</span><span class="v" style="font-size:28px">${M(a.due || 0)}</span><span class="k">${fmtNum((a.bills || []).length)} ${esc(L('openBills'))}</span></div>${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
+    return `<div class="cu-hero${Number(a.due) > 0 ? '' : ' soft'}" data-ahero style="padding:16px 18px"><span class="k">${esc(L('toPay'))}</span><span class="v" style="font-size:28px">${M(a.due || 0)}</span>${(a.bills || []).length ? `<span class="k">${fmtNum(a.bills.length)} ${esc(L('openBills'))}</span>` : ''}</div>${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
       <div class="rp-row"><button class="btn-main" data-stmt>${esc(L('statement'))}</button>${self ? '' : `<button data-card>${esc(L('card'))}</button>`}<button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
-      <section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="cu-row"><span>${esc(dots(fmtDate(b.date), b.bill))}<div class="cu-s ${b.late ? 'bad' : ''}">${esc(dots(b.due ? `${L('dueOn')} ${fmtDate(b.due)}` : '', `${fmtNum(b.days)} ${L('days')}`, b.late ? L('late') : ''))}</div></span><span>${M(b.amount)}</span></div>`)}</section>
+      ${(a.bills || []).length ? `<section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="cu-row"><span>${esc(dots(fmtDate(b.date), b.bill))}<div class="cu-s ${b.late ? 'bad' : ''}">${esc(dots(b.due ? `${L('dueOn')} ${fmtDate(b.due)}` : '', `${fmtNum(b.days)} ${L('days')}`, b.late ? L('late') : ''))}</div></span><span>${M(b.amount)}</span></div>`)}</section>` : ''}
       ${(a.entries || []).length ? `<section class="card"><h3>${esc(L('statement'))}</h3>${a.entries.slice(0, 120).map((e) => `<div class="cu-row"><span>${esc(dots(fmtDate(e.date), L(e.type) || e.type, e.no || '', e.pcs ? `${fmtNum(e.pcs)} ${L('pcs')}` : ''))}</span><span class="${e.cr ? 'ok' : ''}">${e.dr ? M(e.dr) : '− ' + M(e.cr)}</span></div>`).join('')}</section>` : ''}
       ${(a.all_bills || []).length ? `<section class="card"><h3>${esc(L('allBills'))}</h3>${lines(a.all_bills, (b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill, `${fmtNum(b.pcs)} ${L('pcs')}`))} · ${M(b.amount)}</div>`)}</section>` : ''}
       ${(a.returns || []).length ? `<section class="card"><h3>${esc(L('rets'))}</h3>${lines(a.returns, (b) => `<div class="ag-todo">${esc(dots(fmtDate(b.date), b.bill, `${fmtNum(b.pcs)} ${L('pcs')}`))} · ${M(b.amount)}</div>`)}</section>` : ''}
@@ -429,7 +437,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     return `<div class="cu-ins">${top}
       ${(i.again || []).length ? `<section class="card"><h3>${esc(L('again'))}</h3><div class="chips">${i.again.map(tap).join('')}</div></section>` : ''}
       ${(i.like || []).length ? `<section class="card"><h3>${esc(L('like'))}</h3><div class="chips">${i.like.map(tap).join('')}</div></section>` : ''}
-      <section class="card"><h3>${esc(L('top'))}</h3>${lines(i.designs, (x) => row(esc(x.d), dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, showPrice() ? M(x.amt) : '') + (x.ret ? ` · <span class="bad">${esc(L('rets'))} ${fmtNum(x.ret)}</span>` : '')))}</section>
+      ${(i.designs || []).length ? `<section class="card"><h3>${esc(L('top'))}</h3>${lines(i.designs, (x) => row(esc(x.d), dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, showPrice() ? M(x.amt) : '') + (x.ret ? ` · <span class="bad">${esc(L('rets'))} ${fmtNum(x.ret)}</span>` : '')))}</section>` : ''}
       ${(i.returned || []).length ? `<section class="card"><h3>${esc(L('returned'))}</h3>${i.returned.map((x) => row(esc(x.d), `${fmtNum(x.pcs)} ${esc(L('pcs'))}`)).join('')}</section>` : ''}
       ${sz.length ? `<section class="card"><h3>${esc(L('sizes'))}</h3><div class="chips">${sz.map(([s, q]) => `<span class="chip">${esc(s)} · ${fmtNum(q)}</span>`).join('')}</div></section>` : ''}
       ${(ct.designs || []).length || up ? `<section class="card"><h3>${esc(L('counter'))}</h3>${ct.from ? `<div class="cu-s">${esc(dots(fmtDate(ct.from), fmtDate(ct.to), `${L('sold')} ${fmtNum(ct.sold)} ${L('pcs')}`))}</div>` : ''}
@@ -447,7 +455,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const pinCard = S.pinShow && S.pinShow.id === c.id ? `<div class="card" data-pincard><b>${esc(L('pinIs'))}</b>${S.pinShow.test ? statusChip(L('test'), 'amber') : ''}<div class="cu-pin">${esc(S.pinShow.pin)}</div><div class="cu-s">${esc(S.pinShow.mobile)}</div>
       <div class="cu-hist">${esc(waMsg)}</div><div class="rp-row"><button data-copy>${esc(L('copyMsg'))}</button>${S.pinShow.test ? '' : `<a class="btn-main" href="https://wa.me/91${esc(S.pinShow.mobile)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">${esc(L('wa'))}</a>`}</div></div>` : '';
     const head = self ? '' : S.as ? `<div class="cu-as" data-asbar><span>${esc(L('viewing'))} <b>${esc(fmtName(c.n || ''))}</b></span><button data-exitas>${esc(L('exit'))}</button></div>`
-      : `<button data-unsee>← ${esc(L('back'))}</button>${listCard({ title: `<b class="lc-t">${esc(fmtName(c.n || ''))}</b>`,
+      : `<button class="cu-back" data-unsee>← ${esc(L('back'))}</button>${listCard({ title: `<b class="lc-t">${esc(fmtName(c.n || ''))}</b>`,
         status: (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
         main: canBook && bookable(c) ? `<button class="btn-main" data-cust="${esc(c.id)}">${esc(L('book'))}</button>` : '',
         menu: canAcct ? menu('c' + c.id, [sa ? { label: L('viewAs'), attr: 'data-as' } : null, { label: L('sendPin'), attr: 'data-pin' },
@@ -467,11 +475,11 @@ export function openCustomer(root, goHome, me, opt = {}) {
     <div data-clist>${rows.slice(0, lim('custs', 100)).map((c) => custRow(c, 'data-see')).join('') + moreBtn('custs', 100, rows.length) || none()}</div>`; };
   const balHtml = () => { if (!S.bal) return skel();
     const k = S.cq.trim().toLowerCase(), list = S.bal.filter((b) => !k || `${b.n} ${b.city || ''}`.toLowerCase().includes(k));
-    return `${stats([{ label: L('due'), q: M(S.bal.reduce((a, b) => a + (Number(b.due) || 0), 0)) }, { label: L('custN'), q: S.bal.length },
-      { label: L('over90'), q: M(S.bal.reduce((a, b) => a + (Number(b.over90) || 0), 0)), hideZero: true }])}
+    return `${stats([{ label: L('due'), q: fmtMoney(S.bal.reduce((a, b) => a + (Number(b.due) || 0), 0), { short: true }) }, { label: L('custN'), q: S.bal.length },
+      { label: L('over90'), q: fmtMoney(S.bal.reduce((a, b) => a + (Number(b.over90) || 0), 0), { short: true }), hideZero: true }])}
       <input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
       <div data-clist>${list.slice(0, lim('bal', 80)).map((b) => listCard({ title: b.in_app === false ? `<span class="lc-t">${esc(fmtName(b.n))}</span>` : `<button class="lc-t" data-see="${esc(b.id)}">${esc(fmtName(b.n))}</button>`,
-        status: (b.in_app === false ? statusChip(L('notInApp')) : '') + (b.grade ? statusChip(`${L('grade')} ${b.grade}`) : '') + (b.hold ? statusChip(L('hold'), 'amber') : ''), main: `<b>${M(b.due)}</b>`,
+        status: (b.in_app === false ? statusChip(L('notInApp')) : '') + (b.grade && b.grade !== 'New' ? statusChip(`${L('grade')} ${b.grade}`) : '') + (b.hold ? statusChip(L('hold'), 'amber') : ''), main: `<b>${M(b.due)}</b>`,
         sub: esc(dots(fmtName(b.city || ''), b.old ? `${L('oldest')} ${fmtNum(b.old)} ${L('days')}` : '', b.paid ? `${L('paid')} ${fmtDate(b.paid)}` : '')) })).join('') + moreBtn('bal', 80, list.length) || none()}</div>`; };
 
   const setHtml = () => { const s = S.set || {}, cn = Object.entries(s.colours || {}).map(([k, v]) => `${k} = ${v}`).join('\n');
@@ -547,8 +555,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     pv.innerHTML = S.dopen && S.tab !== 'cart' && root.isConnected ? `<style>${CSS}</style>${designSheet()}` : '';
     if (!host || host.cur() === 'cu') setTitle(host ? 'Sales' : 'Customer App', S.tab);
     wireMenus(root, draw); fixPics(root); fixPics(pv);
-    root.querySelectorAll('img[data-nopic]').forEach((i) => { const bad = () => { if (i.classList.contains('cu-ph')) i.outerHTML = NOPIC(esc(i.dataset.nopic)); else i.outerHTML = '<span class="thumb"></span>'; };
-      if (i.complete && i.naturalWidth === 0 && i.src) bad(); else i.onerror = bad; });
+    [root, pv].forEach((rr) => rr.querySelectorAll('img[data-nopic]:not(.pl-ph)').forEach((i) => { const bad = () => retryPic(i, () => { if (i.classList.contains('cu-ph')) i.outerHTML = NOPIC(esc(i.dataset.nopic)); else if (i.closest('.cu-pvp')) i.outerHTML = naTile(i.dataset.tint); else i.outerHTML = '<span class="thumb"></span>'; });
+      if (i.complete && i.naturalWidth === 0 && i.src) bad(); else i.onerror = bad; }));
     const on = (sel, f) => [root, pv].forEach((r) => r.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }));
     const after = async (r) => { if (r && r.ok) { toast(r.msg || 'OK'); return true; } toast((r && r.msg) || 'Error', true); return false; };
     on('#cuh', () => goHome());

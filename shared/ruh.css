@@ -507,3 +507,15 @@ body:has(details.rmenu[open]) .pr-go, body:has(details.lv-menu[open]) .pr-go, bo
 .rmenu.up > div { top: auto; bottom: 100%; }
 /* the message bubble clears a full-width bottom button too (it used to sit on top of "+ Add") */
 @media (max-width: 899px) { body:has(.sl-head .sl-act .sl-main) #rh-toast, body:has(.ml-bar > .btn-main) #rh-toast, body:has(.lk-cta) #rh-toast { bottom: calc(136px + env(safe-area-inset-bottom)); } }
+
+/* phones (Ankit's real screens, 5 Dec): a name is never broken letter by letter or mid-word. The name stays on one line (… if too long);
+   chips, amount and button drop to the next line when they do not fit beside it, the button on the right. */
+@media (max-width: 640px) {
+  .lc-1 { flex-wrap: wrap; row-gap: 6px; }
+  .lc-1 > .lc-t { flex: 1 1 auto; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+  .lc-1 > .btn-main, .lc-1 > b:not(.lc-t) { margin-left: auto; }
+  .lc { position: relative; }
+  .lc-1:has(> details.rmenu) { padding-right: 40px; }
+  .lc-1 > details.rmenu { position: absolute; top: 8px; right: 8px; margin: 0; }
+  .lc-1:has(> .st):has(> .btn-main) > .lc-t, .lc-1:has(> .st):has(> b:not(.lc-t)) > .lc-t { flex-basis: 100%; }
+}

@@ -11,6 +11,7 @@ export const DESIGN_CARD_CSS = `.pl-grid{display:grid;grid-template-columns:repe
 button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
 .pl-ph{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--gold-soft) url(./ruh-logo.png) center/36px no-repeat;display:block}
 .pl-ph.none{background-size:40px;opacity:.6}
+.pl-ph.na{background:color-mix(in srgb,var(--na,#CBBFB2) 26%,#FAF6F0);opacity:1;display:grid;place-items:center}.pl-ph.na b{font:600 15px var(--sans);color:color-mix(in srgb,var(--na,#8A7F76) 50%,#5B5048)}
 .pl-tx{padding:10px 12px 12px;display:grid;gap:3px;min-width:0}
 .pl-d{font-size:15px;font-weight:600}
 .pl-s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -22,14 +23,27 @@ button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px v
 
 /** the card: { d, name, pic, price (html), tags (html), corner, cornerDark, attr, eager } */
 export const designTile = (o) => `<button class="pl-card pl" ${o.attr || ''}>
-    ${o.pic ? `<img class="pl-ph" ${o.eager ? '' : 'loading="lazy"'} decoding="async" src="${esc(o.pic)}" alt="" data-nopic="1">` : '<span class="pl-ph none"></span>'}
+    ${o.pic ? `<img class="pl-ph" ${o.eager ? '' : 'loading="lazy"'} decoding="async" src="${esc(o.pic)}" alt="" data-nopic="1"${o.tint ? ` data-tint="${esc(o.tint)}"` : ''}>` : naTile(o.tint)}
     ${o.corner ? `<span class="pl-corner${o.cornerDark ? ' dark' : ''}">${esc(o.corner)}</span>` : ''}
     <span class="pl-tx"><span class="pl-d">${esc(o.d)}</span>${o.name ? `<span class="pl-s">${esc(o.name)}</span>` : ''}${o.price || ''}
       ${o.tags ? `<span class="pl-tags">${o.tags}</span>` : ''}</span></button>`;
 
-/** a photo that does not open shows the Ruh logo tile instead of a broken icon */
+/** no photo: a calm "NA" tile in a light shade of the design's colour (Ankit 5 Dec) — pink design, pinkish tile */
+export const naTile = (tint, cls = '') => `<span class="pl-ph none na${cls ? ' ' + cls : ''}" style="--na:${esc(tint || '#CBBFB2')}"><b>NA</b></span>`;
+/** Google sometimes refuses a photo when many are asked for at once (the photo is there, it just did not open). Ask again, slower:
+ *  after 1.5 s, then through Google's other address after 3 s, then once more after 6 s — only then call fail(). */
+export function retryPic(i, fail) {
+  const n = Number(i.dataset.try || 0), src = i.dataset.src0 || (i.dataset.src0 = i.getAttribute('src') || '');
+  const m = src.match(/googleusercontent\.com\/d\/([A-Za-z0-9_-]{20,})(?:=w(\d+))?/);
+  if (!src || n >= 3 || /^data:/.test(src)) return fail();
+  i.dataset.try = n + 1;
+  setTimeout(() => { if (!i.isConnected) return; i.onerror = () => retryPic(i, fail);
+    const next = n === 1 && m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${m[2] || 400}` : m ? src : src + (src.includes('?') ? '&' : '?') + 'r=' + (n + 1);
+    i.removeAttribute('src'); i.src = next; }, [1500, 3000, 6000][n] + Math.round(Math.random() * 600));
+}
+/** a photo that does not open is asked for again; if it still does not open, the NA tile shows instead of a broken icon */
 export const fixPics = (root) => root.querySelectorAll('img.pl-ph[data-nopic]').forEach((i) => {
-  const bad = () => { const s = document.createElement('span'); s.className = 'pl-ph none'; i.replaceWith(s); };
+  const bad = () => retryPic(i, () => { const t = document.createElement('template'); t.innerHTML = i.dataset.tint ? naTile(i.dataset.tint) : '<span class="pl-ph none"></span>'; i.replaceWith(t.content.firstChild); });
   if (i.complete && i.naturalWidth === 0 && i.src) bad(); else i.onerror = bad;
 });
 

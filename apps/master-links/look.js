@@ -61,7 +61,7 @@ export const ML_CSS = `<style>
   .ml-bar>.btn-main{min-height:44px;white-space:nowrap}
   .ml .lc-1 .btn-main{padding:0 12px}
   .ml .lc-1{flex-wrap:wrap;row-gap:6px}
-  .ml .lc-1>.lc-t{flex:1 1 38%}
+  .ml .lc-1>.lc-t{flex:1 1 auto;white-space:normal;overflow-wrap:break-word}
 }
 .ml-top{display:grid;gap:12px;margin-bottom:4px}
 .ml-top h1{font-size:20px;font-weight:600;margin:0;flex:1;min-width:0}
