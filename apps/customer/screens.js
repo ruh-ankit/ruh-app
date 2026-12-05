@@ -510,7 +510,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
       <input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">
       <div data-clist>${list.slice(0, lim('bal', 80)).map((b) => listCard({ title: b.in_app === false ? `<span class="lc-t">${esc(fmtName(b.n))}</span>` : `<button class="lc-t" data-see="${esc(b.id)}">${esc(fmtName(b.n))}</button>`,
         status: (b.in_app === false ? statusChip(L('notInApp')) : '') + (b.grade && b.grade !== 'New' ? statusChip(`${L('grade')} ${b.grade}`) : '') + (b.hold ? statusChip(L('hold'), 'amber') : ''), main: `<b>${M(b.due)}</b>`,
-        sub: esc(dots(fmtName(b.city || ''), b.old ? `${L('oldest')} ${fmtNum(b.old)} ${L('days')}` : '', b.paid ? `${L('paid')} ${fmtDate(b.paid)}` : '')) })).join('') + moreBtn('bal', 80, list.length) || none()}</div>`; };
+        sub: esc(dots(fmtName(b.city || ''), b.old ? `${L('oldest')} ${fmtNum(b.old)} ${L('days')}` : '', b.paid ? `${L('paid')} ${fmtDate(b.paid)}` : ''))
+          // the Payment contact from the customer card (Ankit 6 Dec): who to call for money, one tap
+          + (b.pay && b.pay.name ? `<br><span data-paywho>${esc(({ en: 'Payment', hi: 'पेमेंट', bn: 'পেমেন্ট' })[lang()] || 'Payment')}: <b>${esc(fmtName(b.pay.name))}</b>${b.pay.phone ? ` <a href="tel:${esc(String(b.pay.phone).replace(/[^0-9+]/g, ''))}" style="color:var(--maroon);font-weight:600;text-decoration:none">${esc(b.pay.phone)}</a>` : ''}</span>` : '') })).join('') + moreBtn('bal', 80, list.length) || none()}</div>`; };
 
   const setHtml = () => { const s = S.set || {}, cn = Object.entries(s.colours || {}).map(([k, v]) => `${k} = ${v}`).join('\n');
     return `<section class="card" data-setform><label class="rp-row"><input type="checkbox" name="Show Prices" ${s.prices !== false ? 'checked' : ''}> ${esc(L('showPrices'))}</label>
