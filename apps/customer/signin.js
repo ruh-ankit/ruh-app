@@ -39,7 +39,7 @@ export function customerSignIn(root, onIn) {
         <input name="mobile" type="tel" inputmode="numeric" maxlength="14" placeholder="${esc(L('mobile'))}"><input name="person" placeholder="${esc(L('person'))}">
         <input name="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${esc(L('myPin'))}">
         <button class="btn-main big" data-send>${esc(L('send'))}</button></section>
-        <button data-mode="in">← ${esc(L('back'))}</button>`}</main>`;
+        <button data-goback data-mode="in">← ${esc(L('back'))}</button>`}</main>`;
     const v = (box, n) => { const el = root.querySelector(`[data-${box}] [name="${n}"]`); return el.type === 'checkbox' ? el.checked : el.value.trim(); };
     root.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => { mode = b.dataset.mode; draw(); });
     const go = root.querySelector('[data-go]');

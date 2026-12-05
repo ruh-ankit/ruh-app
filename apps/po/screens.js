@@ -129,7 +129,7 @@ function docView() {
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(state.arcx || []).some((l) => l.po === state.doc);
   return `${PO_CSS}<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><span class="rh-right">${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
         canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null, d.can && d.can.create ? { label: L('copyNew'), attr: `id="vcp" data-copy="${esc(state.doc)}"` } : null,
-        canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...poActs(d, state.doc)])}<button id="db">← ${L('back')}</button></span></header>
+        canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...poActs(d, state.doc)])}<button data-goback id="db">← ${L('back')}</button></span></header>
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
     <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>

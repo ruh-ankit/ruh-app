@@ -689,7 +689,7 @@ function draw() {
     : `${state.tab === 'stock' ? stockView() : state.tab === 'up' ? upView() : state.tab === 'wait' ? reqView() : state.tab === 'more' ? moreView() : listView()}`;
   root.innerHTML = `${head}${tabs.length > 1 && !state.form ? navHtml(tabs.map(([key, name, ic, n]) => ({ key, name, ic, n })), state.open || state.form ? '' : state.tab) : ''}<style>${CSS}</style>
     <main class="pl-lk">${state.open && !state.form ? `<i hidden data-route="design/${esc(encodeURIComponent(state.open))}"></i>` : ''}
-      ${state.open || state.form ? `<button id="pb" style="justify-self:start;min-height:36px;padding:0 10px;color:var(--mute)">← ${L('back')}</button>` : ''}
+      ${state.open || state.form ? `<button data-goback id="pb" style="justify-self:start;min-height:36px;padding:0 10px;color:var(--mute)">← ${L('back')}</button>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}${body}</main>`;
   wire();
 }

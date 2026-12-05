@@ -14,7 +14,7 @@ const W = {
   bn: { q: 'এটি সেভ হয়নি', save: 'সেভ করুন', drop: 'সেভ করবেন না', stay: 'এখানেই থাকুন' },
 };
 const L = (k) => (W[lang()] || W.en)[k];
-const SAVE_RX = /^\s*(save|सेव|সেভ)/i;
+const SAVE_RX = /^\s*(save|send|update|सेव|भेज|अपडेट|সেভ|পাঠা|আপডেট)/i;   // the button that keeps the typed work (Add / Place order are not: lists and carts keep themselves)
 const vis = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && !el.closest('[hidden]');   // (offsetParent is null for a fixed button)
 
 /** the Back control of the page on screen (a sheet's own close comes first) */
@@ -26,8 +26,8 @@ export function backBtn(root = document) {
     let kind = /(^|\s)[a-z]+-back(\s|$)/.test(cls) ? 'back' : '';
     if (!kind) for (const a of el.attributes) { const n = a.name;
       if (!n.startsWith('data-')) continue;
-      if (/^data-[a-z]*(back|unsee|exitas)$/.test(n)) { kind = 'back'; break; }
-      if (/^data-[a-z]*close$/.test(n) && a.value === '') kind = 'close'; }
+      if (/^data-[a-z-]*(back|unsee|exitas)$/.test(n)) { kind = 'back'; break; }
+      if (/^data-[a-z-]*close$/.test(n) && a.value === '') kind = 'close'; }
     if (!kind) continue;
     if (el.closest('.rh-sheet, dialog[open]')) { sheet = sheet || el; continue; }
     if (kind === 'back') back = back || el; else close = close || el;
@@ -63,7 +63,7 @@ function ask() {
   asking = new Promise((res) => {
     const el = document.createElement('div'); el.className = 'rh-sheet'; el.setAttribute('data-rbsheet', '');
     el.innerHTML = `<div class="card"><p style="font-weight:600;font-size:16px">${esc(L('q'))}</p><div style="display:grid;gap:8px">
-      ${can ? `<button class="big btn-main" data-rb="save">${esc(L('save'))}</button>` : ''}<button class="big" data-rb="drop" style="color:var(--red)">${esc(L('drop'))}</button><button class="big" data-rb="stay">${esc(L('stay'))}</button></div></div>`;
+      ${can ? `<button class="big btn-main" data-rb="save">${esc(((sb.textContent || '').trim().length <= 22 && (sb.textContent || '').trim()) || L('save'))}</button>` : ''}<button class="big" data-rb="drop" style="color:var(--red)">${esc(L('drop'))}</button><button class="big" data-rb="stay">${esc(L('stay'))}</button></div></div>`;
     document.body.appendChild(el);
     const fin = (v) => { el.remove(); asking = null; res(v); };
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-rb]'); if (b) fin(b.dataset.rb); else if (e.target === el) fin('stay'); });

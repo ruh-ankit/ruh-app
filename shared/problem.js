@@ -94,7 +94,7 @@ export async function openProblems(root, back) {
   const when = (d) => fmtDate(String(d).slice(0, 10)) + ' ' + fmtTime(d);
   const draw = () => {
     const rows = data ? data.rows : [];
-    root.innerHTML = `<header class="top"><button id="pb">←</button><span class="ttl">⚑ ${esc(L('list'))}</span>
+    root.innerHTML = `<header class="top"><button data-goback id="pb">←</button><span class="ttl">⚑ ${esc(L('list'))}</span>
         <span class="label">${data ? data.open : ''} ${esc(L('open'))}</span></header>
       <main style="padding:12px;max-width:760px;margin:0 auto;display:grid;gap:10px">
       ${!data ? '…' : rows.length ? rows.map((x) => `<div class="card lc" data-id="${x.id}">

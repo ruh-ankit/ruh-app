@@ -22,7 +22,7 @@ export function openVendorLogin(root, o) {
       <input id="vp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="${esc(L('p'))}">
       <label class="keep"><input id="vk" type="checkbox" checked> ${esc(L('keep'))}</label>
       <div class="msg">${esc(msg)}</div>
-      <button id="vgo" class="btn-main big">${esc(L('go'))}</button>${o.onBack ? `<button id="vback" class="big">${esc(L('back'))}</button>` : ''}</div>`;
+      <button id="vgo" class="btn-main big">${esc(L('go'))}</button>${o.onBack ? `<button data-goback id="vback" class="big">${esc(L('back'))}</button>` : ''}</div>`;
     root.querySelectorAll('[data-vl]').forEach((b) => { b.onclick = () => { setLang(b.dataset.vl); draw(); }; });
     const go = async () => {
       if (busy) return;

@@ -287,7 +287,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const rows = all.filter((x) => (!S.cat || x.cat === S.cat) && (!k || String(x.d).startsWith(k.replace(/^RUH\s*/, '')) || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k)))
       .sort((a, b) => by === 'low' ? (a.rate || 0) - (b.rate || 0) : by === 'high' ? (b.rate || 0) - (a.rate || 0) : by === 'dno' ? num(a.d) - num(b.d) : String(b.t || '').localeCompare(String(a.t || '')) || num(b.d) - num(a.d));
     const list = rows.slice(0, lim('shop', 60)); S.shopOrder = rows.map((x) => x.d); const shopMore = moreBtn('shop', 60, rows.length);
-    return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<button data-uncust>← ${esc(L('back'))}</button><b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}</div>
+    return `${S.set.note ? `<div class="cu-note" data-note>${esc(S.set.note)}</div>` : ''}<div class="cu-top">${S.as ? '' : `<button data-goback data-uncust>← ${esc(L('back'))}</button><b>${esc(fmtName(client().n || ''))}</b>${client().hold ? statusChip(L('hold'), 'amber') : ''}<button data-uncust>${esc(L('change'))}</button>`}</div>
       <div class="cu-bar"><span class="cu-sqw${canOver() ? ' sc' : ''}"><input id="sq" class="cu-q" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">${canOver() ? `<button type="button" class="cu-sqb" data-scan><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>${esc(G('scanS'))}</button>` : ''}</span>${sel('ssort', by, [['new', 'sortNew'], ['low', 'sortLow'], ['high', 'sortHigh'], ['dno', 'sortDno']])}</div>
       <div class="cu-chips"><button class="chip${!S.cat ? ' on' : ''}" data-cat="">${esc(L('all'))}<small>${all.length}</small></button>${Object.keys(cats).sort().map((c) => `<button class="chip${S.cat === c ? ' on' : ''}" data-cat="${esc(c)}">${esc(c)}<small>${cats[c]}</small></button>`).join('')}</div>
       <div class="cu-s" data-scount>${fmtNum(rows.length)} ${esc(L('designs'))}</div>
@@ -347,7 +347,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const okAll = got > 0 && (!need || got === need) && wantSz.every((z) => bySz(z) === Number(e.sizes[z]));
     const fits = (x) => { const o = offer(x); return !o.pre && o.sizes.some((z) => o.fr(z) > 0 && (!wantSz.length || wantSz.includes(szKey(z.s)))); };
     const rows = (S.shop || []).filter((x) => fits(x) && (!k || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k))).slice(0, 40);
-    return `<button data-fillx>← ${esc(L('back'))}</button><section class="card" data-fill style="display:grid;gap:8px"><div class="rp-row" style="justify-content:space-between"><b style="font-size:18px">${esc(fmtName(F.o.shop || ''))}</b><b class="${okAll ? '' : 'pre'}" data-fgot>${fmtNum(got)}${need ? ` ${esc(G('of'))} ${fmtNum(need)}` : ''} ${esc(L('pcs'))}</b></div>
+    return `<button data-goback data-fillx>← ${esc(L('back'))}</button><section class="card" data-fill style="display:grid;gap:8px"><div class="rp-row" style="justify-content:space-between"><b style="font-size:18px">${esc(fmtName(F.o.shop || ''))}</b><b class="${okAll ? '' : 'pre'}" data-fgot>${fmtNum(got)}${need ? ` ${esc(G('of'))} ${fmtNum(need)}` : ''} ${esc(L('pcs'))}</b></div>
       ${wantSz.length ? `<div class="chips">${wantSz.map((z) => `<span class="chip${bySz(z) === Number(e.sizes[z]) ? ' on' : ''}">${z} ${fmtNum(bySz(z))}/${fmtNum(e.sizes[z])}</span>`).join('')}</div>` : ''}${e.note ? `<div class="cu-s">${esc(e.note)}</div>` : ''}
       ${F.lines.map((l, i) => `<div class="cu-line"><div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), szKey(l.s)))}</div></div><div class="cu-step"><b>${fmtNum(l.qty)}</b><button data-fdel="${i}" aria-label="x">✕</button></div></div>`).join('')}
       <button class="btn-main big" data-fsend ${okAll ? '' : 'disabled'}>${esc(G('sendDisp'))}</button></section>
@@ -362,7 +362,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const edMax = (l) => freeOf(l.d, l.c, l.s) + (S.ed.own[`${l.d}|${l.c}|${l.s}`] || 0);
   const editHtml = () => { const E = S.ed, got = E.lines.reduce((a, l) => a + l.qty, 0), same = JSON.stringify(E.lines) === E.was, k = (S.eq || '').trim().toUpperCase();
     const rows = (S.shop || []).filter((x) => !k || `${x.d} ${x.name || ''} ${x.cat || ''}`.toUpperCase().includes(k)), cut = rows.slice(0, lim('edit', 40));
-    return `<button data-edx>← ${esc(L('back'))}</button><section class="card" data-edit style="display:grid;gap:8px"><div class="rp-row" style="justify-content:space-between;gap:8px"><span style="display:grid"><span class="cu-s">${esc(G('editT'))}</span><b style="font-size:18px">${esc(fmtName(E.o.shop || ''))}</b></span><b data-egot>${fmtNum(got)} ${esc(L('pcs'))}</b></div>
+    return `<button data-goback data-edx>← ${esc(L('back'))}</button><section class="card" data-edit style="display:grid;gap:8px"><div class="rp-row" style="justify-content:space-between;gap:8px"><span style="display:grid"><span class="cu-s">${esc(G('editT'))}</span><b style="font-size:18px">${esc(fmtName(E.o.shop || ''))}</b></span><b data-egot>${fmtNum(got)} ${esc(L('pcs'))}</b></div>
       ${E.lines.map((l, i) => { const pre = Math.max(0, l.qty - edMax(l)); return `<div class="cu-line"><div><b>${esc(l.d)}</b><div class="cu-s">${esc(dots(colName(l.c), szL(l.s)))}${pre ? ` <span class="pre">${fmtNum(pre)} ${esc(G('preO'))}</span>` : ''}</div></div>
         <div class="cu-step"><button data-estep="${i}" data-by="-1" aria-label="-">−</button><b style="min-width:28px;text-align:center">${fmtNum(l.qty)}</b><button data-estep="${i}" data-by="1" aria-label="+">+</button><button data-edel="${i}" aria-label="x">✕</button></div></div>`; }).join('')}
       <button class="btn-main big" data-esave ${same || !got ? 'disabled' : ''}>${esc(G('saveCh'))}</button></section>
@@ -841,7 +841,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const pickParcel = async (id) => { let list = []; try { list = (await rpc('ruh_cust_order_parcels', { p_id: id })) || []; } catch { }
     return new Promise((res) => { const el = document.createElement('div'); el.className = 'rh-sheet';
       el.innerHTML = `<div class="card" style="display:grid;gap:8px"><b>${esc(L('pickParcel'))}</b>${list.map((p) => `<button class="${p.used ? '' : 'btn-main'}" data-par="${esc(p.id)}" ${p.used ? 'disabled' : ''}>${esc(dots(p.courier || '', p.no || '', fmtDate(p.sent), p.used ? `${L('onOrder')} ${p.used}` : ''))}</button>`).join('')}
-        <button data-par="">${esc(L('noParcel'))}</button><button data-par-x>${esc(L('back'))}</button></div>`;
+        <button data-par="">${esc(L('noParcel'))}</button><button data-goback data-par-x>${esc(L('back'))}</button></div>`;
       document.body.appendChild(el);
       let pick = null; const shut = () => { el.remove(); res(pick); }; popOpen(shut);
       el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; pick = !b || b.hasAttribute('data-par-x') ? null : b.dataset.par; popClose(shut); }; }); };
@@ -892,7 +892,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       el.innerHTML = `<div class="card pk-card"><div class="pk-in"><div class="rp-row" style="gap:14px;align-items:center">${picOf(x) ? `<img src="${esc(picOf(x))}" alt="" class="pk-th">` : ''}
         <span style="display:grid;gap:2px"><b class="pk-dn">${esc(d)}</b>${showPrice() && x.rate ? `<span class="pk-pr">${M(x.rate)}</span>` : ''}<span class="cu-s">${esc(fmtName(x.name || ''))}</span></span></div>
         ${grp ? `<div class="pk-lbl">${esc(G('whoFor'))}</div><div class="pk-mem">${grp.members.map((m) => `<button type="button" class="pk-m${m.k === cur ? ' on' : ''}" data-gm="${m.k}">${esc(memName(m))}${tot(m.k) ? `<em>${fmtNum(tot(m.k))}</em>` : ''}</button>`).join('')}</div>` : ''}
-        ${szPickHtml(P, VV[cur], other, !!grp)}</div>${pickBar(P, VV[cur], other, grp ? G('saveNext') : L('addCart'), grp ? memName(grp.members.find((m) => m.k === cur)) : '')}<button data-x class="pk-x">${esc(L('back'))}</button></div>`;
+        ${szPickHtml(P, VV[cur], other, !!grp)}</div>${pickBar(P, VV[cur], other, grp ? G('saveNext') : L('addCart'), grp ? memName(grp.members.find((m) => m.k === cur)) : '')}<button data-goback data-x class="pk-x">${esc(L('back'))}</button></div>`;
       el.querySelector('.pk-card').scrollTop = top; };
     paint();
     el.oninput = (e) => { if (pickAct(e, P, VV[cur], other) === 'typed') { const top = el.querySelector('.pk-card').scrollTop, id = e.target.dataset.sq, v = e.target.value; paint();
@@ -925,7 +925,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       ${!S.grps ? skel(2) : S.grps.length ? `<div class="cu-s">${esc(G('openGroups'))}</div>${S.grps.map((x) => listCard({ title: `<button class="lc-t" data-gpick="${esc(x.id)}">${esc(x.id)}</button>`,
         sub: esc(dots((x.members || []).map(memName).slice(0, 3).join(', ') + ((x.members || []).length > 3 ? ` +${x.members.length - 3}` : ''), `${fmtNum(Object.values(x.carts || {}).flat().reduce((a, l) => a + (Number(l.qty) || 0), 0))} ${L('pcs')}`, x.by || '')),
         menu: menu('grp:' + x.id, [{ label: G('arch'), attr: `data-garch="${esc(x.id)}"` }]) })).join('')}` : ''}`;
-    if (S.gadd) return `<button data-gaddx>← ${esc(L('back'))}</button><h2 style="font-size:20px;font-weight:600;margin:0">${esc(G('addMember'))}</h2><input id="gq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.gq || '')}">
+    if (S.gadd) return `<button data-goback data-gaddx>← ${esc(L('back'))}</button><h2 style="font-size:20px;font-weight:600;margin:0">${esc(G('addMember'))}</h2><input id="gq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.gq || '')}">
       <div data-gclist>${((rs) => rs.slice(0, lim('gadd', 40)).map((c) => custRow(c, 'data-gmem')).join('') + moreBtn('gadd', 40, rs.length) || none())(findCust((S.gq || '').trim().toLowerCase()).filter(bookable))}</div>`;
     return `<button data-gback>← ${esc(L('back'))}</button><div class="cu-top"><b style="font-size:20px">${esc(g.id || G('newGroup'))}</b><span class="cu-s">${fmtNum(g.members.length)} ${esc(G('members'))} · ${fmtNum(gAll())} ${esc(L('pcs'))}</span></div>
       <div class="rp-row" style="gap:8px;flex-wrap:wrap"><button class="btn-main big" data-gscan ${g.members.length ? '' : 'disabled'}>${esc(L('scan'))}</button><button data-gadd>+ ${esc(G('addMember'))}</button></div>
@@ -942,7 +942,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
             ${ls.length ? '' : `<button data-gmdel="${m.k}">✕ ${esc(memName(m))}</button>`}` : ''}</section>`; }).join('')}
       ${gAll() ? `<button class="btn-main big" data-gplace>${esc(G('placeAll'))} · ${fmtNum(g.members.filter((m) => gPcs(m.k)).length)}</button>` : ''}`; };
   const sheet = (html, onOk) => new Promise((res) => { const el = document.createElement('div'); el.className = 'rh-sheet';
-    el.innerHTML = `<div class="card" style="display:grid;gap:10px">${html}<button class="btn-main big" data-ok>${esc(L('saveB'))}</button><button data-x>${esc(L('back'))}</button></div>`;
+    el.innerHTML = `<div class="card" style="display:grid;gap:10px">${html}<button class="btn-main big" data-ok>${esc(L('saveB'))}</button><button data-goback data-x>${esc(L('back'))}</button></div>`;
     document.body.appendChild(el);
     const shut = () => { el.remove(); res(null); }; popOpen(shut);
     el.onclick = async (e) => { if (e.target === el || e.target.closest('[data-x]')) return popClose(shut);

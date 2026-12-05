@@ -263,7 +263,7 @@ export function openSales(root, goHome, me, how = {}) {
   const tgHtml = () => `<section class="sl-card"><h3><span>${esc(L('tg'))}</span></h3>${!S.tg ? skel(1) : S.tg.map((r) => S.setU === r.u
       ? `<div class="sl-li" style="display:grid;gap:10px"><b>${esc(fmtName(r.name))}</b><div class="sl-form"><label>${esc(L('perDay'))}<input id="tgd" type="number" inputmode="numeric" min="1" max="200" value="${esc(String(r.day || ''))}"></label>
          <label>${esc(L('month'))}<input id="tgm" type="number" inputmode="numeric" min="0" value="${esc(r.month == null ? '' : String(r.month))}"></label></div>
-         <div class="sl-acts"><button data-tgx>${esc(L('back'))}</button><button class="btn-main" data-tgsave="${esc(r.u)}">${esc(L('save'))}</button></div></div>`
+         <div class="sl-acts"><button data-goback data-tgx>${esc(L('back'))}</button><button class="btn-main" data-tgsave="${esc(r.u)}">${esc(L('save'))}</button></div></div>`
       : `<div class="sl-li"><span>${esc(fmtName(r.name))}<br><small>${esc(L('perDay'))} ${fmtNum(r.calls)} / ${fmtNum(r.day)} · ${esc(L('sold'))} ${M(r.sold)}${r.month ? ` / ${M(r.month)}` : ''}</small></span>${D().me.super ? `<button class="sl-soft" data-tgset="${esc(r.u)}">${esc(L('set'))}</button>` : ''}</div>`).join('') || `<span class="muted">${esc(L('none'))}</span>`}</section>`;
   const teamHtml = () => { const T = S.team && !Array.isArray(S.team) ? S.team : null, g = (T && T.totals.grades) || {};
     const mmss = (v) => `${Math.floor((v || 0) / 60)}:${String((v || 0) % 60).padStart(2, '0')}`;
