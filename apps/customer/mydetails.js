@@ -63,7 +63,7 @@ export async function openMyDetails() {
         ${r && r.kind !== 'Direct' ? `<div class="md-row"><span><b>${esc(fmtName(r.account || ''))}</b><small>${esc(r.kind === 'Arat' ? L('arat') : L('agent'))}</small></span>${callBtn(r.phone)}</div>
           ${r.person ? `<div class="md-row"><span><b>${esc(fmtName(r.person))}</b><small>${esc(L('contactP'))}</small></span>${callBtn(r.person_phone)}</div>` : ''}
           ${(r.subs || []).map((x) => `<div class="md-row"><span><b>${esc(fmtName(x.name))}</b></span>${callBtn(x.phone)}</div>`).join('')}` : `<div class="md-row"><span><b>${esc(L('direct'))}</b></span></div>`}
-        ${d.sales_person ? `<div class="md-row"><span><b>${esc(fmtName(d.sales_person))}</b><small>${esc(L('ruhP'))}</small></span></div>` : ''}</div>
+        ${d.sales_person ? `<div class="md-row"><span><b>${esc(fmtName(d.sales_person))}</b><small>${esc(L('ruhP'))}</small></span>${callBtn(d.sales_phone)}</div>` : ''}</div>
       <div class="md-card" data-mdpeople><h3><span>${esc(L('people'))}</span><button class="chip" data-form="p:new">${esc(L('add'))}</button></h3>
         ${pe.map((q) => (form === 'p:' + q.id ? pform(q) : `<div class="md-row"><span><b>${esc(fmtName(q.name))}</b><small>${esc([L(q.role) || q.role, q.phone, q.birthday ? `${L('bday')} ${fmtDate(q.birthday)}` : '', q.anniversary ? `${L('anniv')} ${fmtDate(q.anniversary)}` : ''].filter(Boolean).join(' · '))}</small></span>${q.mine ? `<button class="chip" data-form="p:${esc(q.id)}">${esc(L('edit'))}</button>` : ''}</div>`)).join('') || (form === 'p:new' ? '' : `<div class="md-row"><small>${esc(L('none'))}</small></div>`)}
         ${form === 'p:new' ? pform(null) : ''}</div>
