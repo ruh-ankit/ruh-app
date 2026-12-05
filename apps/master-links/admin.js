@@ -212,23 +212,31 @@ export const wireDesignsOnly = (root, redraw) => { root.querySelectorAll('[data-
   return S.osub === 'skus' ? wireSkuTab(root, redraw) : (S.osub || 'designs') === 'colours' ? wireColourTab(root, redraw) : wireDesignTab(root, redraw); };
 // Colours with their ERP code (Ankit 4 Dec): the code makes the SKU (RUH + design + code + size), so it is never guessed.
 // Super Admin, or a person with the "Add colours" tick. A colour with no code shows first as "Code needed".
-const CW = { en: ['Colours', 'Add colour', 'Colour name', 'Code from the ERP', 'Code needed', 'Add code', 'Change code', 'SKUs', 'POs', 'The code must be the same as in the ERP. SKUs are made by themselves once the code is saved.'],
-  hi: ['रंग', 'रंग जोड़ें', 'रंग का नाम', 'ERP वाला कोड', 'कोड चाहिए', 'कोड जोड़ें', 'कोड बदलें', 'SKU', 'PO', 'कोड वही हो जो ERP में है। कोड सेव होते ही SKU अपने आप बनते हैं।'],
-  bn: ['রং', 'রং যোগ', 'রঙের নাম', 'ERP-র কোড', 'কোড দরকার', 'কোড যোগ', 'কোড বদলান', 'SKU', 'PO', 'কোড ERP-র মতোই হতে হবে। কোড সেভ হলেই SKU নিজে থেকে তৈরি হয়।'] };
+const CW = { en: ['Colours', 'Add colour', 'Colour name', 'Code from the ERP', 'Code needed', 'Add code', 'Change code', 'SKUs', 'POs', 'The code must be the same as in the ERP. SKUs are made by themselves once the code is saved.', 'Use', 'Codes in the stock file with no colour yet', 'Use all suggested codes', 'SKUs in stock', 'Suggested from the stock file. Check it is the ERP code, then tap.'],
+  hi: ['रंग', 'रंग जोड़ें', 'रंग का नाम', 'ERP वाला कोड', 'कोड चाहिए', 'कोड जोड़ें', 'कोड बदलें', 'SKU', 'PO', 'कोड वही हो जो ERP में है। कोड सेव होते ही SKU अपने आप बनते हैं।', 'लगाएँ', 'स्टॉक फ़ाइल के कोड जिनका रंग अभी नहीं है', 'सारे सुझाए कोड लगाएँ', 'SKU स्टॉक में', 'स्टॉक फ़ाइल से सुझाव। ERP कोड से मिलाएँ, फिर टैप करें।'],
+  bn: ['রং', 'রং যোগ', 'রঙের নাম', 'ERP-র কোড', 'কোড দরকার', 'কোড যোগ', 'কোড বদলান', 'SKU', 'PO', 'কোড ERP-র মতোই হতে হবে। কোড সেভ হলেই SKU নিজে থেকে তৈরি হয়।', 'বসান', 'স্টক ফাইলের কোড যার রং এখনও নেই', 'সব প্রস্তাবিত কোড বসান', 'SKU স্টকে', 'স্টক ফাইল থেকে প্রস্তাব। ERP কোডের সাথে মিলিয়ে ট্যাপ করুন।'] };
 const cw = (i) => (CW[lang()] || CW.en)[i];
-function coloursView(sup) { const z = S.cz, ed = S.cedit;
+function coloursView(sup) { const z = S.cz, ed = S.cedit, hint = (S.ch && S.ch.hint) || {}, free = (S.ch && S.ch.free) || [], nh = (z || []).filter((r) => !r.code && hint[r.name]).length;
   const form = (name) => `<div class="card" data-cform style="display:grid;gap:10px;margin:0 0 12px">${name === '+' ? `<label>${esc(cw(2))}<input id="cnm" autocomplete="off" maxlength="40"></label>` : `<b>${esc(fmtName(name))}</b>`}
     <label>${esc(cw(3))}<input id="ccd" autocomplete="off" autocapitalize="characters" maxlength="3" style="max-width:120px"></label><div style="display:flex;gap:8px"><button class="btn-main" id="csave" style="flex:1">${L('save')}</button><button id="ccancel">${L('back')}</button></div></div>`;
   return `${howTo(esc(cw(9)))}${ed === '+' ? form('+') : `<div class="ml-bar"><button class="btn-main" id="cadd">+ ${esc(cw(1))}</button></div>`}
+    ${nh && !ed ? `<div class="card" data-chints style="display:grid;gap:8px;margin:0 0 12px"><span class="muted">${esc(cw(14))}</span><button id="cuseall">${esc(cw(12))} · ${fmtNum(nh)}</button></div>` : ''}
     ${!z ? skel() : `<p class="muted">${fmtNum(z.filter((r) => !r.code).length)} ${esc(cw(4))} · ${fmtNum(z.length)}</p><div class="list" data-clist>${z.map((r) => ed === r.name ? form(r.name) : listCard({
       title: `${ic('box')}<b>${esc(fmtName(r.name))}</b>`, status: r.code ? statusChip(r.code) : statusChip(cw(4), 'amber'),
-      main: !r.code ? `<button class="btn-main" data-ccode="${esc(r.name)}">${esc(cw(5))}</button>` : sup ? `<button data-ccode="${esc(r.name)}">${esc(cw(6))}</button>` : '',
-      sub: esc(dots(r.pos ? `${fmtNum(r.pos)} ${cw(8)}` : '', r.skus ? `${fmtNum(r.skus)} ${cw(7)}` : '')) })).join('') || empty(L('none'))}</div>`}`; }
-const loadColours = (redraw) => rpc('ruh_ml_colours').then((z) => { S.cz = Array.isArray(z) ? z : []; redraw(); }).catch(() => { S.cz = S.cz || []; });
+      main: !r.code ? `${hint[r.name] ? `<button class="btn-main" data-cuse="${esc(r.name)}" data-code="${esc(hint[r.name].code)}">${esc(cw(10))} ${esc(hint[r.name].code)}</button>` : ''}<button ${hint[r.name] ? '' : 'class="btn-main" '}data-ccode="${esc(r.name)}">${esc(cw(5))}</button>` : sup ? `<button data-ccode="${esc(r.name)}">${esc(cw(6))}</button>` : '',
+      sub: esc(dots(!r.code && hint[r.name] ? `${hint[r.name].code} · ${fmtNum(hint[r.name].skus)} ${cw(13)}` : '', r.pos ? `${fmtNum(r.pos)} ${cw(8)}` : '', r.skus ? `${fmtNum(r.skus)} ${cw(7)}` : '')) })).join('') || empty(L('none'))}</div>
+      ${free.length ? `<div class="card" data-cfree style="display:grid;gap:8px;margin-top:12px"><b>${esc(cw(11))} · ${fmtNum(free.length)}</b><div style="display:flex;flex-wrap:wrap;gap:6px">${free.map((f) => `<span class="chip keepcase">${esc(f.code)} · ${fmtNum(f.skus)}</span>`).join('')}</div></div>` : ''}`}`; }
+const loadColours = (redraw) => { rpc('ruh_ml_colour_hints').then((h) => { S.ch = h || {}; redraw(); }).catch(() => { S.ch = S.ch || {}; });
+  return rpc('ruh_ml_colours').then((z) => { S.cz = Array.isArray(z) ? z : []; redraw(); }).catch(() => { S.cz = S.cz || []; }); };
 function wireColourTab(root, redraw) {
   if (!S.cz) return loadColours(redraw);
   const ca = root.querySelector('#cadd'); if (ca) ca.onclick = () => { S.cedit = '+'; redraw(); const i = document.getElementById('cnm'); if (i) i.focus(); };
   root.querySelectorAll('[data-ccode]').forEach((b) => b.onclick = () => { S.cedit = b.dataset.ccode; redraw(); const i = document.getElementById('ccd'); if (i) i.focus(); });
+  const useOne = async (name, code, b) => { const r = await save('ruh_ml_colour_save', { p_name: name, p_code: code }, b); if (!r || r.ok === false) { toast((r && (r['msg_' + lang()] || r.msg)) || 'Error', true); return false; } return true; };
+  root.querySelectorAll('[data-cuse]').forEach((b) => b.onclick = async () => { try { if (await useOne(b.dataset.cuse, b.dataset.code, b)) { toast(`${fmtName(b.dataset.cuse)} · ${b.dataset.code}`); loadColours(redraw); } } catch (e) { toast(String(e.message || e), true); } });
+  const ua = root.querySelector('#cuseall'); if (ua) ua.onclick = async () => { const h = (S.ch && S.ch.hint) || {}; let n = 0; ua.disabled = true;
+    try { for (const r of (S.cz || []).filter((x) => !x.code && h[x.name])) { if (await useOne(r.name, h[r.name].code, null)) n++; } } catch (e) { toast(String(e.message || e), true); }
+    toast(`✓ ${fmtNum(n)}`); loadColours(redraw); };
   const cc = root.querySelector('#ccancel'); if (cc) cc.onclick = () => { S.cedit = ''; redraw(); };
   const cs = root.querySelector('#csave'); if (cs) cs.onclick = async () => { const nmI = root.querySelector('#cnm'), name = S.cedit === '+' ? (nmI ? nmI.value.trim() : '') : S.cedit, code = root.querySelector('#ccd').value.trim().toUpperCase();
     if (!name) return nmI && nmI.focus(); if (!/^[A-Z]{1,3}$/.test(code)) return root.querySelector('#ccd').focus();
