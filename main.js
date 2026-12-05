@@ -308,10 +308,11 @@ function homeBody(me) {
       A['Price List'] && T('a-pl', 'pl', t('app_pl')),
     ]],
     ['sales', [
-      A.Sales && T('a-sales', 'salesApp', hw('salesApp')),
+      // ONE tile for the sales team (Ankit 5 Dec 21:49: "remove customer app from everywhere"): Sales. The old staff "Customer App" tile is gone;
+      // its screens live inside Sales. Someone with Customer App access only still gets the order screens — from this same Sales tile.
+      (A.Sales || A['Customer App']) && T('a-sales', 'salesApp', hw('salesApp'), A['Customer App'] && N.cust ? [N.cust.choose ? hw('custChoose', N.cust.choose) : '', N.cust.late ? hw('lateN', N.cust.late) : '', N.cust.asks ? hw('custAsk', N.cust.asks) : '', N.cust.edited ? hw('custSee', N.cust.edited) : ''].filter(Boolean).join(' · ') : '', A['Customer App'] && N.cust ? (N.cust.late || N.cust.asks || N.cust.edited || 0) : 0),
       canCollect && T('a-collect', 'collect', hw('collect'), N.dues != null ? hw('due', fmtMoney(N.dues, { short: true })) : ''),
       sa && T('a-pre', 'pre', hw('pre')),
-      A['Customer App'] && T('a-cust', 'cust', hw('cust'), N.cust ? [N.cust.choose ? hw('custChoose', N.cust.choose) : '', N.cust.late ? hw('lateN', N.cust.late) : '', N.cust.asks ? hw('custAsk', N.cust.asks) : '', N.cust.edited ? hw('custSee', N.cust.edited) : ''].filter(Boolean).join(' · ') : '', N.cust ? (N.cust.late || N.cust.asks || N.cust.edited || 0) : 0),
       A.Agent && T('a-agent', 'agent', hw('agent')),
       sa && T('a-agents', 'agents', hw('agents')),
     ]],
@@ -423,15 +424,16 @@ function drawHome(me, quiet) {
   const hb = $('#a-photo'); if (hb) hb.onclick = go('photos', () => openPhotos(app, back, me));
   const ab = $('#a-ba'); if (ab) ab.onclick = go('ba', () => openBA(app, back, me));
   const kb = $('#a-hc'); if (kb) kb.onclick = go('health', () => openHealth(app, back, me));
-  const ub = $('#a-cust'); if (ub) ub.onclick = go('customer', () => openCustomer(app, back, me));
   const vb = $('#a-vend'); if (vb) vb.onclick = go('vendor', () => openVendor(app, back, me));
-  const lsb = $('#a-sales'); if (lsb) lsb.onclick = go('sales', () => ((me.apps || {})['Customer App'] ? openSalesOne(app, back, me, { openSales, openCustomer, openCard: openCustCard }) : openSales(app, back, me)));   // with Customer App access too, Sales opens as the one merged app (Ankit 5 Dec)
+  const lsb = $('#a-sales'); if (lsb) { const A2 = me.apps || {};   // Sales + Customer App access = the one merged app; Sales only = Sales; Customer App only = the order screens
+    lsb.onclick = A2.Sales && A2['Customer App'] ? go('sales', () => openSalesOne(app, back, me, { openSales, openCustomer, openCard: openCustCard }))
+      : A2.Sales ? go('sales', () => openSales(app, back, me)) : go('customer', () => openCustomer(app, back, me)); }
   const acb = $('#a-acc'); if (acb) acb.onclick = go('accounts', () => openAccounts(app, back, me));
   const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => openParcels(app, back, me));
   const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => openPreorders(app, back, me));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
   $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
-  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': ub, '#vendor': vb, '#sales': lsb, '#accounts': acb, '#parcels': pcb }['#' + appKey()];
+  const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': lsb, '#vendor': vb, '#sales': lsb, '#accounts': acb, '#parcels': pcb }['#' + appKey()];
   if (want) { routeRestore(); want.click(); }
   else if (appKey() && !location.hash.startsWith('#production-new')) history.replaceState(null, '', location.pathname + location.search);   // an app this person cannot open (e.g. #links below GM): stay on Home, never another app
   else if (me.apps && Object.keys(me.apps).length === 1 && !sessionStorage.getItem('ruh.homeSeen')) {   // one app only → straight into it (Master Links rule)
