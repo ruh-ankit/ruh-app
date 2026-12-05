@@ -630,7 +630,10 @@ export function openCustomer(root, goHome, me, opt = {}) {
         if (!v) return; }
       await gSaveNow(); if (!g.id) return toast('Group not saved', true);
       const r = await save('ruh_cust_group_place', { p: { id: g.id, test: !viewReal() || undefined, bill } }, b);
-      if (await after(plain(r))) { S.grp = null; S.grpOn = false; S.gsee = ''; S.tab = 'orders'; await Promise.all([loadOrders(), loadShop()]); draw(); } });
+      const gr = plain(r);
+      if (await after(gr)) { S.grp = null; S.grpOn = false; S.gsee = ''; S.tab = 'orders'; await Promise.all([loadOrders(), loadShop()]); draw();
+        // group order: billing is asked for each order, one after another (a customer with no card is skipped)
+        const made = ((gr && gr.orders) || []).filter((x) => x && x.id); if (canBook && !self) { for (let i = 0; i < made.length; i++) await askBilling(made[i].id, null, { step: made.length > 1 ? `${fmtNum(i + 1)} / ${fmtNum(made.length)}` : '' }); if (made.length) { await loadOrders(); draw(); } } } });
     { const gq = root.querySelector('#gq'); if (gq) gq.oninput = () => { S.gq = gq.value; draw(); const n = root.querySelector('#gq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
     on('[data-tocart]', (b) => { S.tab = b.dataset.tocart === '0' ? (S.as ? 'custs' : 'book') : 'cart'; draw(); });
     on('[data-sz]', (b) => { S.dpick = b.dataset.sz; draw(); const q = pv.querySelector('#dqty'); if (q) { q.focus(); q.select(); } });
