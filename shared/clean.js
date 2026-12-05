@@ -52,6 +52,7 @@ export function wireMenus(root, redraw) {
     d.ontoggle = () => { place(); if (d.open) { openKey = d.dataset.m; root.querySelectorAll('details.rmenu[open]').forEach((x) => { if (x !== d) x.open = false; }); } else if (openKey === d.dataset.m) openKey = ''; };
     d.querySelectorAll('div > button').forEach((b) => b.addEventListener('click', () => { openKey = ''; d.open = false; }));
   });
+  try { const vs = root.querySelectorAll('[data-ver]'); if (vs.length && typeof caches !== 'undefined') caches.keys().then((ks) => { const k = ks.filter((x) => /^ruh-app-v\d+$/.test(x)).sort((x, y) => Number(y.slice(9)) - Number(x.slice(9)))[0]; const w = ({ hi: 'वर्ज़न', bn: 'ভার্সন' })[lang()] || 'Version'; vs.forEach((v) => { v.textContent = k ? `${w} ${k.slice(9)}` : ''; }); }).catch(() => {}); } catch { }
   root.querySelectorAll('[data-rlang]').forEach((b) => b.onclick = () => { setLang(b.dataset.rlang); try { localStorage.setItem('ruh.lang', b.dataset.rlang); } catch { }
     openKey = ''; redraw && redraw(); });
   if (typeof document !== 'undefined' && !document.__rmenu) {
@@ -76,7 +77,9 @@ export const topBar = (o) => { const hid = esc(o.homeId || 'oh'), practice = o.p
   <span class="rh-right"><button class="rh-rf" data-rrefresh title="${RFW()[0]}" aria-label="${RFW()[0]}">↻</button><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button>${(o = !gbellOk() || (o.bell !== undefined && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
   ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(o.me || '')}</b>${o.level ? `<small>${esc(o.level)}</small>` : ''}</span>` }, { label: w('apps'), attr: `id="${hid}"` },
     ...(o.more || []), { label: w('report'), attr: 'data-report' },
-    { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],
+    { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` },
+    // which version this phone is running, so anyone can check that an update has reached them (Ankit 5 Dec: "I see no changes")
+    { html: `<span class="muted" data-ver style="font-size:12px;min-height:28px"></span>` }],
     `<span class="rh-me" style="display:grid;place-items:center">${esc(ini || 'R')}</span>`)}</span></header>`; };
 
 // Refresh button on every app's top bar (Ankit 5 Dec 15:41): one tap picks up a new version of the app if there is one, then opens the
