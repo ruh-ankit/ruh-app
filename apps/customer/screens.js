@@ -12,7 +12,7 @@ import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu, stats } from '../../shared/clean.js';
 import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
+import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { openStatement } from '../../shared/statement.js';
 import { openCard } from './card.js';
@@ -328,7 +328,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       <b>${esc(G('addMore'))}</b><div class="cu-bar"><span class="cu-sqw sc"><input id="eq" class="cu-q" type="search" placeholder="${esc(L('search'))}" value="${esc(S.eq || '')}"><button type="button" class="cu-sqb" data-escan><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>${esc(G('scanS'))}</button></span></div>
       <div class="pl-grid" data-elist>${cut.map((x) => { const n = E.lines.filter((l) => l.d === x.d).reduce((a, l) => a + l.qty, 0); return designTile({ d: x.d, name: dots(fmtName(x.name || ''), x.cat || ''), pic: picOf(x), attr: `data-ecard="${esc(x.d)}"`,
         price: showPrice() && x.rate ? `<span class="pl-pr">${M(x.rate)}</span>` : '', corner: n ? `${fmtNum(n)} ${L('pcs')}` : '', cornerDark: false, tags: `<span class="chip">${fmtNum(offer(x).free)} ${esc(L('pcs'))}</span>` }); }).join('') || none()}</div>${moreBtn('edit', 40, rows.length)}`; };
-  const editLog = (o) => (o.edits || []).length ? `<div class="cu-hist" data-elog>${o.edits.map((d) => `<b>${esc(G('editBy'))} ${esc(d.by || '')}</b> · ${esc(fmtDate(istDay(d.at)))}\n${esc(d.what || '')}`).join('\n')}</div>` : '';
+  const editLog = (o) => (o.edits || []).length ? `<div class="cu-hist" data-elog>${o.edits.map((d) => `<b>${esc(G('editBy'))} ${esc(d.by || '')}</b> · ${esc(fmtDate(istDay(d.at)))}, ${esc(fmtTime(d.at))}\n${esc(d.what || '')}`).join('\n')}</div>` : '';
   const ordersHtml = (only) => {
     const real = viewReal(), staff = !only, q = (S.oq || '').trim().toLowerCase(), by = S.osort || 'new';
     const list = (S.orders || []).filter((o) => (!real || !o.test) && (only ? o.shop === only : true) && (only || stOk(o, S.st))
@@ -723,7 +723,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
           .of-n{color:#8A7F76;font-size:11px;margin-top:10px}.of-f{margin-top:18px;padding-top:8px;border-top:1px solid #EDE6DC;color:#8A7F76;font-size:11px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
           @media(max-width:480px){.of-m{grid-template-columns:1fr}.of-t th,.of-t td{padding:5px 3px}.of-t .sku{font-size:10px}}@media print{.of-m{grid-template-columns:1.3fr 1fr!important}}</style><div class="of">
         <div class="of-m"><div class="of-c"><small>${esc(L('custs') || 'Customer')}</small><b class="nm">${esc(fmtName(o.shop || ''))}</b><br><span>${esc(fmtName(o.city || ''))}</span></div>
-          <div class="of-c"><small>${esc(L('ord'))}</small><b>${esc(o.no || o.id)}</b><br><span>${esc(fmtDate(istDay(o.at)))}${o.by_name || o.by ? ` · ${esc(G('bookedBy'))} ${esc(o.by_name || o.by)}` : ''}</span>${ed ? `<br><span class="of-ed" data-ofed>${esc(G('editedM'))} · ${esc(fmtDate(istDay(ed.at)))}${ed.by ? ` · ${esc(ed.by)}` : ''}</span>` : ''}</div></div>
+          <div class="of-c"><small>${esc(L('ord'))}</small><b>${esc(o.no || o.id)}</b><br><span data-ofat>${esc(fmtDate(istDay(o.at)))}, ${esc(fmtTime(o.at))}${o.by_name || o.by ? ` · ${esc(G('bookedBy'))} ${esc(o.by_name || o.by)}` : ''}</span>${ed ? `<br><span class="of-ed" data-ofed>${esc(G('editedM'))} · ${esc(fmtDate(istDay(ed.at)))}, ${esc(fmtTime(ed.at))}${ed.by ? ` · ${esc(ed.by)}` : ''}</span>` : ''}</div></div>
         <div class="of-k"><div><b>${fmtNum(pcs)}</b><small>${esc(L('pcs'))}</small></div><div><b>${fmtNum(nd)}</b><small>${esc(L('design') || 'Design')}</small></div><div><b>${showPrice() ? M(amt) : fmtNum(R.length)}</b><small>${esc(showPrice() ? G('stockAmt') : 'SKU')}</small></div></div>${o.note ? `<div class="of-n">${esc(o.note)}</div>` : ''}
         ${st.length ? `<div class="of-h">${esc(G('fromSt'))}<span>${fmtNum(st.reduce((a, r) => a + r.q, 0))} ${esc(L('pcs'))}</span></div>${tbl(st, true)}` : ''}
         ${pr.length ? `<div class="of-h">${esc(G('preO').replace(/^./, (c) => c.toUpperCase()))}<span>${fmtNum(pr.reduce((a, r) => a + r.q, 0))} ${esc(L('pcs'))} · ${esc(G('preSub'))}</span></div>${tbl(pr, false)}` : ''}

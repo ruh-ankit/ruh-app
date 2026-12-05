@@ -4,7 +4,7 @@
 import { shareButtonHtml, shareChooser } from './share.js';
 import { esc, $, $$, todayIST } from './core.js';
 import { t, lang, setLang, LANGS } from './words.js';
-import { fmtDay as dayMonth } from './format.js';
+import { fmtDay as dayMonth, fmtTime, fmtName } from './format.js';
 
 export const LOGO = './ruh-logo.png';
 const phone = () => matchMedia('(max-width: 760px)').matches;
@@ -107,8 +107,12 @@ export function sure(text) {
 /** fileBase (optional): the shared file's name in English, e.g. 'Ruh JC-26-27-0145 job card' */
 export function printPaper(title, bodyHtml, fileBase) {
   const el = document.createElement('div'); el.className = 'rh-paper';
+  // Ankit 5 Dec: every paper carries its time stamp and the login it was made from — on every PDF, slip, report and label, in every app
+  let who = ''; try { const m = JSON.parse(localStorage.getItem('ruh.me') || 'null'); who = m ? fmtName(m.name || m.username || '') : ''; } catch { who = ''; }
+  const PW = { en: ['Printed', 'by'], hi: ['प्रिंट', 'द्वारा'], bn: ['প্রিন্ট', 'করেছেন'] }[lang()] || ['Printed', 'by'];
+  const stamp = `${dayMonth(todayIST())}, ${fmtTime()}`;
   // Ankit 1 Dec: every paper can be shared on WhatsApp (PDF / image, made on the phone) — Share first, then Print
-  el.innerHTML = `<div class="paper"><div class="paper-head"><img src="${LOGO}" alt="Ruh"><div><b>${esc(title)}</b><small>${esc(dayMonth(todayIST()))}</small></div></div>${bodyHtml}</div>
+  el.innerHTML = `<div class="paper"><div class="paper-head"><img src="${LOGO}" alt="Ruh"><div><b>${esc(title)}</b><small>${esc(stamp)}</small></div></div>${bodyHtml}<div class="paper-stamp" data-stamp>${esc(PW[0])}: ${esc(stamp)}${who ? ` · ${esc(PW[1])} ${esc(who)}` : ''}</div></div>
     <div class="noprint">${shareButtonHtml('data-sh style="width:100%"')}</div>
     <div class="row2 noprint"><button class="big" data-x>${esc(t('close'))}</button><button class="big" data-p>${esc(t('print'))}</button></div>`;
   document.body.appendChild(el); document.body.classList.add('papering');
