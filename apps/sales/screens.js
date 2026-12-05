@@ -288,7 +288,7 @@ export function openSales(root, goHome, me, how = {}) {
     || none());
 
   const navItems = () => { const d = D(); return [{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
-    { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, !d.real && (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
+    { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
     d.me.all ? { key: 'team', name: L('team'), ic: 'chart' } : null, d.me.all && d.me.level !== 'Viewer' ? { key: 'act', name: L('act'), ic: 'list' } : null]; };
   const openClient = async (id) => { S.open = id; S.form = null; S.card = null; S.cfeed = null; S.inc = false; draw();
     try { [S.card, S.cfeed] = await Promise.all([rpc('ruh_sales_client', { p_id: S.open, p_real: R() }), rpc('ruh_sales_feed', { p: { client: S.open, real: R() } }).catch(() => null)]); } catch { } draw(); };
@@ -300,7 +300,7 @@ export function openSales(root, goHome, me, how = {}) {
   const draw = () => {
     const d = D(), late = (d.tasks || []).filter((t) => t.late).length + (Number(d.requests) || 0);
     useLook();
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && !d.real && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
+    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
       (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : nav(navItems(), S.tab, L('moreT'), S.more)) +
       `<main class="rh-enter ag sl">${!S.d ? head({ title: esc(L('today')) }) + skel(4)
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
