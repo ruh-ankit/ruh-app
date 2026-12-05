@@ -57,11 +57,11 @@ export const ML_CSS = `<style>
 .ml>.st,.ml>.howto{justify-self:start}
 .ml>.st+.howto{margin-top:-8px}
 @media (max-width:640px){
-  .ml{padding:12px 12px 96px}
-  .ml-bar>.btn-main{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;min-height:48px;margin:0;box-shadow:0 8px 24px rgba(107,30,46,.25)}
+  .ml{padding:12px 12px 24px}
+  .ml-bar>.btn-main{min-height:44px;white-space:nowrap}
   .ml .lc-1 .btn-main{padding:0 12px}
   .ml .lc-1{flex-wrap:wrap;row-gap:6px}
-  .ml .lc-1>.lc-t{flex:1 1 44%}
+  .ml .lc-1>.lc-t{flex:1 1 38%}
 }
 .ml-top{display:grid;gap:12px;margin-bottom:4px}
 .ml-top h1{font-size:20px;font-weight:600;margin:0;flex:1;min-width:0}

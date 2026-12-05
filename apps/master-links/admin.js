@@ -222,7 +222,7 @@ function coloursView(sup) { const z = S.cz, ed = S.cedit, hint = (S.ch && S.ch.h
   return `${howTo(esc(cw(9)))}${ed === '+' ? form('+') : `<div class="ml-bar"><button class="btn-main" id="cadd">+ ${esc(cw(1))}</button></div>`}
     ${nh && !ed ? `<div class="card" data-chints style="display:grid;gap:8px;margin:0 0 12px"><span class="muted">${esc(cw(14))}</span><button id="cuseall">${esc(cw(12))} · ${fmtNum(nh)}</button></div>` : ''}
     ${!z ? skel() : `<p class="muted">${fmtNum(z.filter((r) => !r.code).length)} ${esc(cw(4))} · ${fmtNum(z.length)}</p><div class="list" data-clist>${z.map((r) => ed === r.name ? form(r.name) : listCard({
-      title: `${ic('box')}<b>${esc(fmtName(r.name))}</b>`, status: r.code ? statusChip(r.code) : statusChip(cw(4), 'amber'),
+      title: `${(S.pal || {})[String(r.name || '').toUpperCase()] ? `<i data-cshade style="flex:none;width:28px;height:28px;border-radius:50%;background:${esc(S.pal[String(r.name).toUpperCase()])};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)"></i>` : ic('box')}<b>${esc(fmtName(r.name))}</b>`, status: r.code ? statusChip(r.code) : statusChip(cw(4), 'amber'),
       main: !r.code ? `${hint[r.name] ? `<button class="btn-main" data-cuse="${esc(r.name)}" data-code="${esc(hint[r.name].code)}">${esc(cw(10))} ${esc(hint[r.name].code)}</button>` : ''}<button ${hint[r.name] ? '' : 'class="btn-main" '}data-ccode="${esc(r.name)}">${esc(cw(5))}</button>` : sup ? `<button data-ccode="${esc(r.name)}">${esc(cw(6))}</button>` : '',
       sub: esc(dots(!r.code && hint[r.name] ? `${hint[r.name].code} · ${fmtNum(hint[r.name].skus)} ${cw(13)}` : '', r.pos ? `${fmtNum(r.pos)} ${cw(8)}` : '', r.skus ? `${fmtNum(r.skus)} ${cw(7)}` : '')) })).join('') || empty(L('none'))}</div>
       ${free.length ? `<div class="card" data-cfree style="display:grid;gap:8px;margin-top:12px"><b>${esc(cw(11))} · ${fmtNum(free.length)}</b><div style="display:flex;flex-wrap:wrap;gap:6px">${free.map((f) => `<span class="chip keepcase">${esc(f.code)} · ${fmtNum(f.skus)}</span>`).join('')}</div></div>` : ''}`}`; }
@@ -230,6 +230,7 @@ const loadColours = (redraw) => { rpc('ruh_ml_colour_hints').then((h) => { S.ch 
   return rpc('ruh_ml_colours').then((z) => { S.cz = Array.isArray(z) ? z : []; redraw(); }).catch(() => { S.cz = S.cz || []; }); };
 function wireColourTab(root, redraw) {
   if (!S.cz) return loadColours(redraw);
+  if (!S.pal && !S.palAsk) { S.palAsk = 1; rpc('ruh_colour_palette').then((l) => { S.pal = {}; (Array.isArray(l) ? l : []).forEach((c) => { S.pal[String(c.n || '').toUpperCase()] = c.hex; }); redraw(); }).catch(() => { S.pal = {}; }); }   // the shade beside each colour (Ankit 5 Dec, neat look)
   const ca = root.querySelector('#cadd'); if (ca) ca.onclick = () => { S.cedit = '+'; redraw(); const i = document.getElementById('cnm'); if (i) i.focus(); };
   root.querySelectorAll('[data-ccode]').forEach((b) => b.onclick = () => { S.cedit = b.dataset.ccode; redraw(); const i = document.getElementById('ccd'); if (i) i.focus(); });
   const useOne = async (name, code, b) => { const r = await save('ruh_ml_colour_save', { p_name: name, p_code: code }, b); if (!r || r.ok === false) { toast((r && (r['msg_' + lang()] || r.msg)) || 'Error', true); return false; } return true; };

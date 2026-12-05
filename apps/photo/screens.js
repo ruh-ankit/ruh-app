@@ -71,7 +71,10 @@ const CSS = `.lk{padding:16px;max-width:920px;margin:0 auto;display:grid;gap:14p
 .lk-cta,.lk-btn,.lk-pair button,.lk-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .lk-wide{width:100%}
 @media(max-width:899px){.lk-cta{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;min-height:50px;font-size:15px}
- body:has(.rp-float) .lk-cta{left:112px}main.lk:has(.lk-cta){padding-bottom:150px!important}}
+ body:has(.rp-float) .lk-cta{left:112px}main.lk:has(.lk-cta){padding-bottom:150px!important}
+ body .lk-cta.lk-mid{left:50%;right:auto;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));z-index:8;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;box-shadow:0 6px 16px rgba(107,30,46,.3)}.lk-cta.lk-mid span{display:none}main.lk:has(.lk-mid){padding-bottom:110px!important}
+ .rh-nav .lk-gap{display:grid;align-content:end;justify-items:center;flex:1;min-width:60px;padding:0 0 9px;font-size:10px;line-height:1.1;white-space:nowrap;font-weight:600;color:var(--maroon);cursor:pointer}}
+.lk-gap{display:none}
 .lk-search{position:relative;display:block}.lk-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
 .lk-search input{padding-left:42px;text-align:left}
 .lk-list{display:grid;gap:8px}
@@ -196,7 +199,7 @@ export function openPhotos(root, goHome, me) {
     const list = t.filter((x) => !q || String(x.d).includes(q)).slice(0, 80);
     const ck = S.chk && S.chk.issues && S.chk.issues.length ? S.chk.issues : null;
     return `${ck ? `<details class="lk-warn"><summary>⚠ ${esc(L('chk').replace('{n}', ck.length))}</summary>${ck.map((i) => `<div><b>${esc(i.check)}</b> · ${fmtNum(i.count)}${i.details ? `<div class="muted">${esc(i.details)}</div>` : ''}</div>`).join('')}</details>` : ''}
-      ${head(L('todo'), t.length, t.length ? upBtn('lk-cta') : '')}
+      ${head(L('todo'), t.length, t.length ? upBtn('lk-cta lk-mid') : '')}
       ${t.length ? search('pq', S.q, L('search'), true) : ''}
       <div class="lk-list" data-plist>${list.map((x) => row({ btn: D().me.can_up ? `data-snap="${esc(x.d)}"` : '', pic: `<span class="lk-pic">${icon('camera', 20)}</span>`, t: esc(x.d),
         s: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(Number(x.qty) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : L('pcs'))}`, esc((x.cols || []).join(', ')), x.last ? esc(fmtDate(x.last)) : ''),
@@ -215,7 +218,7 @@ export function openPhotos(root, goHome, me) {
       az: (a, b) => String(a.d).localeCompare(String(b.d), undefined, { numeric: true }), za: (a, b) => String(b.d).localeCompare(String(a.d), undefined, { numeric: true }) }[so] || (() => 0);
     hit.sort((a, b) => (pn.includes(String(b.id)) - pn.includes(String(a.id))) || by(a, b));
     const list = hit.slice(0, S.lim || 80);
-    return `${head(L('photos'), all.length, all.length ? upBtn('lk-cta') : '')}
+    return `${head(L('photos'), all.length, all.length ? upBtn('lk-cta lk-mid') : '')}
       ${seg(['mine', 'everyone'].map((k) => [`data-who="${k}"`, L(k), S.who === k]))}
       ${all.length ? search('pq', S.q, L('search'), true) : ''}
       ${all.length ? `<div class="lk-tags">${seg([['all', 'allT'], ['fg', 'fg'], ['prod', 'prod'], n.pin ? ['pin', 'pinned'] : null].filter(Boolean).map(([k, w]) => [`data-ty="${k}"`, `${k === 'pin' ? '★ ' : ''}${L(w)} ${fmtNum(n[k])}`, ty === k]))}
@@ -356,11 +359,14 @@ export function openPhotos(root, goHome, me) {
       S.arch = { q, rows, pairs }; } catch (e) { toast(String(e.message || e), true); } if (S.tab === 'more' && !S.w) draw(); };
   const draw = () => {
     const d = D();
+    const mainH = !S.d ? skel : S.w ? (S.w.isEdit ? editHtml() : wizHtml()) : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : S.tab === 'more' ? moreHtml() : todoHtml();
+    const midGap = (h) => { if (!mainH.includes('lk-mid')) return h; let at = -1; for (let i = 0; i < 3; i++) at = h.indexOf('<button data-tab=', at + 1); return at > 0 ? h.slice(0, at) + `<span class="lk-gap" data-upgap aria-hidden="true">${esc(L('up'))}</span>` + h.slice(at) : h; };
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pho' }) +
-      navHtml([{ key: 'todo', name: L('todoNav'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
+      midGap(navHtml([{ key: 'todo', name: L('todoNav'), ic: 'camera', n: d.todo.length }, { key: 'photos', name: L('photos'), ic: 'file' },
         d.me.admin || d.requests.length ? { key: 'req', name: L('req'), ic: 'check', n: d.requests.filter((r) => r.can).length } : null,
-        d.me.ai ? { key: 'ai', name: L('ai'), ic: 'camera' } : null, d.me.sa || d.me.act ? { key: 'more', name: L('more'), ic: 'list' } : null].filter(Boolean), S.tab) +
-      `<style>${CSS}</style><main class="rh-enter ag lk">${!S.d ? skel : S.w ? (S.w.isEdit ? editHtml() : wizHtml()) : S.tab === 'photos' ? photosHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'ai' ? aiHtml() : S.tab === 'more' ? moreHtml() : todoHtml()}</main>`;
+        d.me.ai ? { key: 'ai', name: L('ai'), ic: 'camera' } : null, d.me.sa || d.me.act ? { key: 'more', name: L('more'), ic: 'list' } : null].filter(Boolean), S.tab)) +
+      `<style>${CSS}</style><main class="rh-enter ag lk">${mainH}</main>`;
+    { const g = root.querySelector('[data-upgap]'); if (g) g.onclick = () => { const b = root.querySelector('.lk-mid[data-new]'); if (b) b.click(); }; }
     setTitle('Photo Upload', S.w ? 'Upload' : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });

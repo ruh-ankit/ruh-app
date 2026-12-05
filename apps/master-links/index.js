@@ -141,7 +141,7 @@ function homeView(d) {
 }
 function appCard(d, a, list) {
   const pr = d.prefs || {}, pin = (pr.pins || []).includes(a.name), hid = (pr.hidden || []).includes(a.name);
-  return listCard({ title: `${typeIc(a.type)}<span class="lc-t">${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b></span>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(dots(a.what || '', a.opens ? (lang() === 'en' ? `opened ${fmtNum(a.opens)}×` : `${fmtNum(a.opens)} ${lw('opens')}`) : '')),
+  return listCard({ attr: a.url ? ' data-rowopen style="cursor:pointer"' : '', title: `${typeIc(a.type)}<span class="lc-t">${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b></span>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(dots(a.what || '', a.opens ? (lang() === 'en' ? `opened ${fmtNum(a.opens)}×` : `${fmtNum(a.opens)} ${lw('opens')}`) : '')),
     main: openBtn(a.url, a.name),
     menu: menu('ml:' + a.name, [{ label: L(pin ? 'unpin' : 'pin'), attr: `data-pf="pin" data-n="${esc(a.name)}"` },
       { label: L(hid ? 'show' : 'hide'), attr: `data-pf="hide" data-n="${esc(a.name)}"` },
@@ -156,8 +156,11 @@ function appsView(d) {
   const chips = [['all', L('all')], ['pinned', L('pinned')], ['mine', L('myApps')], ['docs', L('docs')], d.me.super ? ['notshared', L('notShared')] : null,
     ...(pr.tabs || []).map((t) => ['tab:' + t.name, t.name]), (pr.hidden || []).length ? ['hidden', L('hiddenC')] : null].filter(Boolean);
   const groups = pr.sort !== 'new' && list.some((a) => a.opens);
-  const body = groups ? ['most', 'some', 'rare'].map((g) => { const l = list.filter((a) => useGroup(a, list) === g);
-    return l.length ? `<h4 class="label">${L(g)}</h4>${l.map((a) => appCard(d, a, list)).join('')}` : ''; }).join('') : list.map((a) => appCard(d, a, list)).join('');
+  // pinned apps sit on top in their own group (Ankit 5 Dec, neat look); the rest stay grouped by how much they are used
+  const isPin = (a) => (pr.pins || []).includes(a.name), pinL = S.chip === 'pinned' ? [] : list.filter(isPin), rest = pinL.length ? list.filter((a) => !isPin(a)) : list;
+  const body = (pinL.length ? `<h4 class="label" data-pinhead>${L('pinned')}</h4>${pinL.map((a) => appCard(d, a, list)).join('')}` : '')
+    + (groups ? ['most', 'some', 'rare'].map((g) => { const l = rest.filter((a) => useGroup(a, list) === g);
+    return l.length ? `<h4 class="label">${L(g)}</h4>${l.map((a) => appCard(d, a, list)).join('')}` : ''; }).join('') : rest.map((a) => appCard(d, a, list)).join(''));
   const tab = S.chip.startsWith('tab:');
   return `<div class="ml-bar"><input id="mq" type="search" placeholder="${L('search')}" value="${esc(S.q)}"></div>
     <div class="ml-bar">${filterBox(`<div class="chips">${chips.map(([k, n]) => `<button class="chip${S.chip === k ? ' on' : ''}" data-chip="${esc(k)}">${esc(n)}</button>`).join('')}
@@ -353,7 +356,9 @@ function draw() {
       toast(`${L('saved')} · ${r.n}`); S.all = false; S.d = await rpc('ruh_ml_data'); draw();
     } catch (e) { toast(String(e.message || e), true); }
   };
-  root.onclick = (e) => { const b = e.target.closest('[data-url]'); if (!b) return;   // links open in a new tab; my Open taps feed "Used most / rarely"
+  root.onclick = (e) => { let b = e.target.closest('[data-url]');
+    if (!b && !e.target.closest('button,a,details,summary,input,select')) { const row = e.target.closest('[data-rowopen]'); b = row && row.querySelector('.lc-1 > [data-url]'); }   // a tap anywhere on an app's row opens it
+    if (!b) return;   // links open in a new tab; my Open taps feed "Used most / rarely"
     window.open(b.dataset.url, '_blank', 'noopener'); if (b.dataset.open) rpc('ruh_ml_open', { p_name: b.dataset.open }).catch(() => {}); };
   const q = root.querySelector('#mq');
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = appsView(S.d); root.querySelector('[data-list]').replaceWith(tmp.querySelector('[data-list]')); wireApps(); wireMenus(root, draw); };
