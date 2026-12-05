@@ -32,6 +32,7 @@ export function shell(o) {
       <nav class="rh-tabs">${main.map((x) => `<button class="rh-tab${x.id === o.tab ? ' on' : ''}" data-tab="${x.id}">${esc(x.label)}</button>`).join('')}
         ${extra.length ? `<button class="rh-tab${extra.some((x) => x.id === o.tab) ? ' on' : ''}" data-more>${esc((extra.find((x) => x.id === o.tab) || {}).label || t('more'))} ▾</button>` : ''}</nav>
       <span class="rh-when"><b>${esc(dayMonth(todayIST()))}</b><small><i class="dot" data-live></i> <span data-livet>${esc(t('live'))}</span></small></span>
+      <button class="rh-rf" data-rrefresh aria-label="Refresh" title="Refresh">↻</button>
       <button class="rh-me" data-me aria-label="${esc(o.me ? o.me.name : '')}">${esc(ini)}</button>
     </header>
     <div class="rh-menu" data-menu hidden></div>

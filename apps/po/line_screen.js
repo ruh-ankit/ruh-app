@@ -13,7 +13,7 @@ import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { grnFromData, grnPdf, fitGrnDoc } from './grn_doc.js';
 import { grnSlip } from './grn_screen.js';
 import { saveBlob } from './po_view.js';
-import { fmtNum, fmtDate, fmtQty, unitText, fmtName } from '../../shared/format.js';
+import { fmtNum, fmtDate, fmtQty, unitText, fmtName, fmtTime } from '../../shared/format.js';
 
 const W = {
   en: { title: 'PO line', back: 'Back', design: 'Design', ordered: 'Ordered', rec: 'Received', can: 'Cancelled', hold: 'On hold', pend: 'Pending',
@@ -90,7 +90,7 @@ function histHtml(d, line) {
   const iw = ISSUE_W[lang()] || ISSUE_W.en;
   return `<h3 class="ttl" style="margin:6px 0 0">${L('hist')}</h3><div style="overflow-x:auto"><table class="hist" style="width:100%;border-collapse:collapse">
     <tr><th>${L('hDate')}</th><th>${L('hType')}</th><th class="n">${L('hQty')}</th><th>${L('hCh')}</th><th>${L('hRem')}</th><th>${L('hBy')}</th></tr>
-    ${h.map((x) => `<tr><td>${dmy(x.date)}</td><td>${typeBadge(x)}</td><td class="n">${n2(x.qty)}</td>
+    ${h.map((x) => `<tr><td>${dmy(x.date)}${x.at ? `<br><small data-stamp>${esc(fmtTime(x.at))}</small>` : ''}</td><td>${typeBadge(x)}</td><td class="n">${n2(x.qty)}</td>
       <td>${esc(x.challan || '')}${x.chd ? `<br><small>${L('dated')} ${dmy(x.chd)}</small>` : ''}${x.grn ? `<br><button class="chip" data-grnv="${esc(x.grn)}">${esc(x.grn)}</button>` : ''}</td>
       <td>${x.reason ? `<b>${L('reason')}:</b> ${esc(x.reason)}<br>` : ''}${x.type === 'Received with Issue' ? `<b>${esc(iw[ISSUE_TYPES.indexOf(x.issue)] || x.issue || '')}</b>${x.what ? ': ' + esc(x.what) : ''}
         ${x.ph ? ` <button class="chip" data-ph="${esc(x.id)}" aria-label="photo">📷</button>` : ''}${x.apNote ? `<br><small>${esc((L('ap') || {})[x.approval] || x.approval)} · ${esc(x.apBy || '')}: ${esc(x.apNote)}</small>` : ''}<br>` : ''}${esc(x.remark || '')}</td>

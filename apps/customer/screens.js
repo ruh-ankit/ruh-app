@@ -287,7 +287,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const liveO = () => (S.orders || []).filter((o) => !viewReal() || !o.test);
   const myAsks = () => liveO().filter((o) => canBook && (o.mine || rank >= 3)).flatMap((o) => (o.asks || []).filter((k) => !k.done).map((k) => ({ o, k })));
   const toSee = () => liveO().filter((o) => canBook && ['Placed', 'Approved'].includes(o.status) && (o.edits || []).some((d) => !d.seen));
-  const askLine = (k) => dots(G('why_' + k.why), k.note || '', k.by || '', fmtDate(istDay(k.at)));
+  const askLine = (k) => dots(G('why_' + k.why), k.note || '', k.by || '', `${fmtDate(istDay(k.at))}, ${fmtTime(k.at)}`);
   const todoCards = () => { const A = myAsks(), E = toSee(), P = (S.pre || []).filter((x) => liveO().some((o) => o.id === x.o));
     return `${A.length ? `<section class="card" data-asks style="display:grid;gap:8px"><b>${esc(G('askT'))} · ${fmtNum(A.length)}</b>${A.map(({ o, k }) => `<div class="cu-line"><div><b>${esc(fmtName(o.shop || ''))}</b><div class="cu-s">${esc(askLine(k))}</div></div><div class="rp-row" style="gap:6px">${canEdit(o) ? `<button class="btn-main" data-oedit="${esc(o.id)}">${esc(G('editO'))}</button>` : ''}<button data-adone="${esc(k.id)}">${esc(G('doneB'))}</button></div></div>`).join('')}</section>` : ''}
       ${E.length ? `<section class="card" data-tosee style="display:grid;gap:8px"><b>${esc(G('toSee'))} · ${fmtNum(E.length)}</b>${E.map((o) => `<div class="cu-line"><div><b>${esc(fmtName(o.shop || ''))}</b><div class="cu-s">${esc((o.edits || []).filter((d) => !d.seen).map((d) => `${d.by || ''}: ${d.what || ''}`).join(' · '))}</div></div><button class="btn-main" data-eseen="${esc(o.id)}">${esc(G('seenB'))}</button></div>`).join('')}</section>` : ''}
@@ -350,8 +350,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
             sa && !['Placed', 'Rejected', 'Cancelled'].includes(o.status) ? { label: L('stepBack'), attr: `data-oset="${esc(o.id)}" data-do="back"` } : null,
             canCancel(o) ? { label: L('cancel'), attr: `data-oset="${esc(o.id)}" data-do="cancel"`, bad: true } : null,
             !sa && canBook ? { label: L('ask'), attr: `data-ask="${esc(o.id)}" data-kind="order"` } : null]),
-          sub: dots(waitOpen(o).length ? `<span class="pre" data-owait>${esc(G('waitSales'))}</span>` : '', (o.edits || []).length ? `<span class="pre" data-oedited>${esc(G('edited'))}</span>` : '', only ? '' : esc(fmtDate(istDay(o.at))), o.no && !o.test ? esc(o.no) : '', o.hold ? esc(L('hold')) : '', `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
-            showPrice() ? M(o.total) : '', S.as || !o.by || o.by === 'customer' ? '' : `${esc(L('bookedBy'))} ${esc(o.by)}`, o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
+          sub: dots(waitOpen(o).length ? `<span class="pre" data-owait>${esc(G('waitSales'))}</span>` : '', (o.edits || []).length ? `<span class="pre" data-oedited>${esc(G('edited'))}</span>` : '', `<span data-stamp>${esc(only ? fmtTime(o.at) : `${fmtDate(istDay(o.at))}, ${fmtTime(o.at)}`)}</span>`, o.no && !o.test ? esc(o.no) : '', o.hold ? esc(L('hold')) : '', `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
+            showPrice() ? M(o.total) : '', S.as || !o.by || o.by === 'customer' ? '' : `${esc(L('bookedBy'))} ${esc(o.by_name || o.by)}`, o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
             + `<div>${esc(summary(o))}</div>` + (o.reason && o.status === 'Rejected' ? `<div class="bad">${esc(o.reason)}</div>` : ''),
           extra: opened ? `<div class="lc-2">${[...(o.lines || [])].sort(lineSort).map((l) => `<div>${esc(dots(l.d, colName(l.c), szL(l.s)))} · ${edit ? `<input type="number" inputmode="numeric" min="0" step="1" data-lq="${esc(l.id)}" value="${l.q}" style="width:64px">` : fmtNum(l.q)} ${esc(L('pcs'))}${showPrice() ? ' · ' + M(l.rate) : ''}</div>`).join('')}${extrasHtml(o)}${o.history ? `<div class="cu-hist"><b>${esc(L('history'))}</b>\n${esc(o.history)}</div>` : ''}${o.test || !o.history ? editLog(o) : ''}${staff ? dAsksHtml(o) : ''}<div class="rp-row" style="gap:8px;flex-wrap:wrap">${staff && canEdit(o) ? `<button class="btn-main" data-oedit="${esc(o.id)}">${esc(G('editO'))}</button>` : ''}<button data-opdf="${esc(o.id)}">${esc(G('form'))}</button><button data-oxl="${esc(o.id)}">${esc(G('excel'))}</button>${staff && canBook && !self && ['Placed', 'Approved', 'Packed'].includes(o.status) ? `<button data-oask="${esc(o.id)}" style="flex:1 1 100%">${esc(G('askCh'))}</button>` : ''}</div></div>` : '' }); }).join('')
         || none()}`;
@@ -371,7 +371,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     main: q.act ? `<button class="btn-main" data-qd="${esc(q.id)}" data-do="approve">${esc(L('approve'))}</button>` : '',
     menu: q.status === 'Pending' ? menu('q' + q.id, [q.act ? { label: L('reject'), attr: `data-qd="${esc(q.id)}" data-do="reject"`, bad: true } : null,
       q.mine ? { label: L('withdraw'), attr: `data-qd="${esc(q.id)}" data-do="withdraw"` } : null]) : '',
-    sub: esc(dots(L(q.field) || q.field, q.old && q.new ? `${L(q.old) || q.old} → ${L(q.new) || q.new}` : q.new || '', q.reason || '', q.by, fmtDate(istDay(q.at)), q.note || '')) })).join('') || none();
+    sub: esc(dots(L(q.field) || q.field, q.old && q.new ? `${L(q.old) || q.old} → ${L(q.new) || q.new}` : q.new || '', q.reason || '', q.by, `${fmtDate(istDay(q.at))}, ${fmtTime(q.at)}`, q.note || '')) })).join('') || none();
   // one customer: the same parts the customer sees (Shop only when viewing as them)
   const lines = (rows, f) => rows && rows.length ? rows.map(f).join('') : `<p class="muted">${esc(L('none'))}</p>`;
   const acctHtml = () => { const a = S.acct; if (!a) return skel();
@@ -476,7 +476,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
         status: (g.test ? statusChip(L('test'), 'amber') : '') + statusChip(g.status === 'Waiting' ? L('waiting') : g.status, g.status === 'Approved' ? 'green' : g.status === 'Rejected' ? 'red' : ''),
         main: g.test && g.status === 'Waiting' ? `<button class="btn-main" data-sud="${esc(g.id)}" data-do="approve">${esc(L('approve'))}</button>` : '',
         menu: g.test && g.status === 'Waiting' ? menu('s' + g.id, [{ label: L('reject'), attr: `data-sud="${esc(g.id)}" data-do="reject"`, bad: true }]) : '',
-        sub: esc(dots(fmtName(g.city || ''), g.mobile, g.person || '', fmtDate(istDay(g.at)))) })).join('') || none())
+        sub: esc(dots(fmtName(g.city || ''), g.mobile, g.person || '', `${fmtDate(istDay(g.at))}, ${fmtTime(g.at)}`)) })).join('') || none())
     : !S.live ? skel() : `<h3>${esc(L('live'))} · ${fmtNum(S.live.live.length)}</h3>${S.live.live.map((x) => listCard({ title: `<span class="lc-t">${esc(fmtName(x.n || ''))}</span>`,
         status: statusChip(L('live'), 'green'), sub: esc(dots(x.screen ? L(x.screen) || x.screen : '', `${fmtNum(x.mins)} ${L('mins')}`)) })).join('') || none()}
       <h3>${esc(L('recent'))}</h3>${S.live.logins.slice(0, 50).map((x) => `<div class="ag-todo">${esc(dots(fmtName(x.n || ''), x.screen ? L(x.screen) || x.screen : '', fmtDate(istDay(x.at)),

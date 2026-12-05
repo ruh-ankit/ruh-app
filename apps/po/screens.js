@@ -27,7 +27,7 @@ import { setPhotos, mainIndexes, photoFor } from './po_doc.js';
 import { navHtml, wireDash, icon } from '../../shared/dash.js';
 import { overview, homeHtml } from './home.js';
 import { buyHtml, wireBuy, loadBuy, B as BUY } from './purchase.js';
-import { fmtNum, fmtDay, fmtDate as dmy, fmtQty, fmtMoney, unitText, fmtName, plural, fmtTime } from '../../shared/format.js';
+import { fmtNum, fmtDay, fmtDate as dmy, fmtQty, fmtMoney, unitText, fmtName, plural, fmtTime, fmtStamp } from '../../shared/format.js';
 import { stats, menu, listCard, statusChip, dots, topBar, wireMenus, howTo } from '../../shared/clean.js';
 import { dupsHtml, loadDups, wireDups } from '../../shared/dups.js';
 import { askItem, wireAsk } from './ask.js';
@@ -204,7 +204,7 @@ function poCardHtml(d, c, pins, today) {
   const chip = c.flagTxt ? '⚑ ' + c.flagTxt.replace('Excess', stName('Excess')).replace('Short', A('short')) : stName(c.status);
   const lot = c.lot.map((o) => `${fmtQty(o.qty, o.u)}${o.pen !== o.qty && o.rec ? ` (${n2(o.rec)} ${L('rec').toLowerCase()})` : ''}`).join(' · ');
   const sub = dots(lot ? `<b class="po-q">${lot}</b>` : '', due ? `<span class="${late ? 'red' : ''}">${L('exp')} ${dm(due)}</span>` : dmy(c.date),
-    plural(c.lines.length, L('line1'), L('lines')), d.rates && c.value ? fmtMoney(c.value) : '');
+    plural(c.lines.length, L('line1'), L('lines')), d.rates && c.value ? fmtMoney(c.value) : '', (() => { const f = c.all.find((l) => l.at) || c.all[0] || {}; const st = fmtStamp(f.at, f.by); return st ? `<span data-stamp>${esc(st)}</span>` : ''; })());
   const ph = (c.all.map(photoFor).find(Boolean)) || '';
   const title = `<span class="lc-t">${ph ? `<img class="po-th" src="${esc(ph)}" alt="" loading="lazy">` : ''}<span>${pinned ? '📌 ' : ''}<b>${esc(c.po)}</b> · ${esc(fmtName(c.sup || ''))}</span></span>`;
   return listCard({ title, status: statusChip(chip, tone), sub, attr: ` data-po-open="${esc(c.po)}" data-k="${esc(c.po)}" role="button" tabindex="0"` }).replace('<div class="lc"', '<div class="lc oc"');

@@ -486,3 +486,8 @@ img.ph-logo { object-fit: contain !important; padding: 18%; background: #F4E9EC;
 .hm-star { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; background: transparent; color: var(--mute); font-size: 24px; line-height: 1; padding: 0; }
 .hm-star.on { color: #B8862B; }
 .hm-lbl input { width: min(100%, 280px); min-height: 40px; font-size: 14px; }
+
+/* Refresh button on every top bar (Ankit 5 Dec) */
+.rh-rf { min-width: 38px; min-height: 38px; padding: 0; border-radius: 50%; background: none; border: 0; color: var(--maroon, #6B1E2E); font-size: 22px; line-height: 1; cursor: pointer; display: inline-grid; place-items: center; flex: none; }
+.rh-rf.spin { animation: rh-rfspin .9s linear infinite; } @keyframes rh-rfspin { to { transform: rotate(360deg); } }
+@media print { .rh-rf { display: none !important; } }

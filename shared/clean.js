@@ -72,11 +72,31 @@ export const topBar = (o) => { const hid = esc(o.homeId || 'oh'), practice = o.p
   const ini = String(o.me || 'R').trim().split(/\s+/).map((x) => x[0] || '').slice(0, 2).join('').toUpperCase();
   return `<header class="top rh-top"><button class="rh-home" data-gohome="${hid}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh"></button>
   <span class="rh-name" data-gohome="${hid}"><span class="ttl rh-ttl">${esc(o.title)}</span>${o.live === false ? `<small class="rh-chip off">${w('off')}</small>` : practice ? `<small class="rh-chip">${w('practice')}</small>` : ''}</span>
-  <span class="rh-right"><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button>${(o = !gbellOk() || (o.bell !== undefined && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
+  <span class="rh-right"><button class="rh-rf" data-rrefresh title="${RFW()[0]}" aria-label="${RFW()[0]}">↻</button><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button>${(o = !gbellOk() || (o.bell !== undefined && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
   ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(o.me || '')}</b>${o.level ? `<small>${esc(o.level)}</small>` : ''}</span>` }, { label: w('apps'), attr: `id="${hid}"` },
     ...(o.more || []), { label: w('report'), attr: 'data-report' },
     { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }],
     `<span class="rh-me" style="display:grid;place-items:center">${esc(ini || 'R')}</span>`)}</span></header>`; };
+
+// Refresh button on every app's top bar (Ankit 5 Dec 15:41): one tap picks up a new version of the app if there is one, then opens the
+// page again so every list comes fresh from the server. If something is being typed it asks first, so no entry is lost by mistake.
+const RFW = () => ({ en: ['Refresh', 'Refreshing…', 'Refresh now? What you typed here will be lost.', 'Refresh', 'Stay'], hi: ['रिफ़्रेश', 'रिफ़्रेश हो रहा है…', 'अभी रिफ़्रेश करें? यहाँ लिखा हुआ हट जाएगा।', 'रिफ़्रेश', 'रुकें'],
+  bn: ['রিফ্রেশ', 'রিফ্রেশ হচ্ছে…', 'এখন রিফ্রেশ করবেন? এখানে লেখা মুছে যাবে।', 'রিফ্রেশ', 'থাকুন'] }[lang()] || ['Refresh', 'Refreshing…', 'Refresh now? What you typed here will be lost.', 'Refresh', 'Stay']);
+const typing = () => [...document.querySelectorAll('input:not([type=search]):not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea')].some((i) => i.offsetParent && String(i.value || '') !== String(i.defaultValue || ''));
+const askRefresh = (R) => new Promise((res) => { const el = document.createElement('div'); el.className = 'rh-sheet'; el.dataset.rfask = '1';
+  el.innerHTML = `<div class="card"><p>${esc(R[2])}</p><div class="row2"><button class="big" data-n>${esc(R[4])}</button><button class="big btn-main" data-y>${esc(R[3])}</button></div></div>`;
+  document.body.appendChild(el); el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; el.remove(); res(!!(b && b.hasAttribute('data-y'))); }; });
+export async function refreshAll(btn) {
+  const R = RFW(); if (window.__ruhRefreshing) return; if (typing() && !(await askRefresh(R))) return;
+  window.__ruhRefreshing = 1; if (btn) { btn.disabled = true; btn.classList.add('spin'); btn.title = R[1]; }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  try { const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg) { await Promise.race([reg.update(), wait(5000)]); const nw = reg.installing || reg.waiting;   // a new version: wait until it has taken over, so the reload opens the new one
+      if (nw) await Promise.race([new Promise((r) => { nw.addEventListener('statechange', () => { if (nw.state === 'activated' || nw.state === 'redundant') r(); }); }), wait(12000)]); } } catch { /* offline: just reload */ }
+  location.reload();
+}
+if (typeof document !== 'undefined' && !window.__ruhRf) { window.__ruhRf = 1;
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rrefresh]'); if (!b) return; e.preventDefault(); e.stopPropagation(); refreshAll(b); }, true); }
 
 /** names in normal case in every pick list (rule 1): an <option> with its own value shows "Test Karigar" for "TEST KARIGAR" and
  *  "mtr" for "MTR"; the value that is saved never changes. Installed once for the whole app (main.js). */

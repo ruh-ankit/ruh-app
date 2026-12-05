@@ -59,6 +59,9 @@ export const fmtMonth = (ym, en) => { const [y, m] = String(ym || '').split('-')
 export const fmtTime = (d) => { const t = new Date((d ? new Date(d) : new Date()).getTime() + 5.5 * 3600e3), h = t.getUTCHours(), mi = String(t.getUTCMinutes()).padStart(2, '0');
   return `${h % 12 || 12}:${mi} ${h < 12 ? 'am' : 'pm'}`; };
 
+/** "5 Dec, 3:40 pm · Nupur" — the time stamp and the login of an entry, for every card and list (Ankit 5 Dec 2026: mandatory everywhere).
+ *  No time given → just the name. */
+export const fmtStamp = (at, by) => [at ? `${fmtDay(at)}, ${fmtTime(at)}` : '', by ? fmtName(by) : ''].filter(Boolean).join(' · ');
 // top-bar clock text (Ankit 1 Dec 16:16): '1 Dec 2026 · 4:16 pm' in the user's language; the year hides on phones (CSS .rh-y)
 const CLOCK_LOC = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' };
 export function fmtClock(lg = 'en', d = new Date()) {

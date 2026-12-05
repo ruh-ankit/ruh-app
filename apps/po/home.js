@@ -7,7 +7,7 @@ import { mainIndexes, photoFor } from './po_doc.js';
 import { qtyBlock, howTo } from '../../shared/clean.js';
 import { card, tints, rows, icon } from '../../shared/dash.js';
 import { settingNum } from '../../shared/settings.js';
-import { fmtNum, fmtMoney, fmtDate, fmtMonth, fmtQty, unitText, fmtName } from '../../shared/format.js';
+import { fmtNum, fmtMoney, fmtDate, fmtMonth, fmtQty, unitText, fmtName, fmtStamp, fmtTime } from '../../shared/format.js';
 
 const lotKey = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase();
 const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
@@ -87,7 +87,7 @@ export function overview(d, f = {}, today) {
   // recent activity: the last 10 receive / cancel entries of these lines (newest first)
   const byId = {}; a.forEach((l) => { byId[l.id] = l; });
   const recent = (d.receipts || []).filter((r) => byId[r.line]).slice(-10).reverse()
-    .map((r) => { const l = byId[r.line]; return { date: r.date, po: l.po, grn: r.grn || '', design: l.design, type: r.type, flag: r.flag || '', approval: r.approval || '', qty: r.qty, uom: l.uom,
+    .map((r) => { const l = byId[r.line]; return { date: r.date, at: r.at, po: l.po, grn: r.grn || '', design: l.design, type: r.type, flag: r.flag || '', approval: r.approval || '', qty: r.qty, uom: l.uom,
       by: (CANCEL_TYPES.includes(r.type) && r.cancelBy) || r.by || '' }; });
   return {
     sups, quick: { open: all.filter((l) => l.pend > 0).length, over: all.filter((l) => isOverdue(l, today)).length, flag: all.filter((l) => (l.flags || []).length).length },
@@ -300,9 +300,9 @@ export function homeHtml(o, d, f, lg, stName, name) {
         <span class="num"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${d.level !== 'Viewer' ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('') : `<p class="muted">${esc(t('noOver'))}</p>`}</div></div>
     <div class="card" id="hac" style="grid-column:1/-1"><h3>${esc(t('acT'))}</h3><div class="cs">${esc(t('acS'))}</div><div class="ovw ovpc"><table class="ovt">
       <tr><th>${esc(t('hDate'))}</th><th>${esc(t('hPo'))}</th><th>${esc(t('hDes'))}</th><th>${esc(t('hType'))}</th><th class="num">${esc(t('hQty'))}</th><th>${esc(t('hBy'))}</th></tr>
-      ${o.recent.length ? o.recent.map((x) => `<tr><td>${dmy(x.date)}</td><td><b>${esc(x.po)}</b>${x.grn ? `<br><small>${esc(x.grn)}</small>` : ''}</td><td>${esc(x.design)}</td><td>${tyName(x)}</td>
+      ${o.recent.length ? o.recent.map((x) => `<tr><td>${dmy(x.date)}${x.at ? `<br><small data-stamp>${esc(fmtTime(x.at))}</small>` : ''}</td><td><b>${esc(x.po)}</b>${x.grn ? `<br><small>${esc(x.grn)}</small>` : ''}</td><td>${esc(x.design)}</td><td>${tyName(x)}</td>
         <td class="num">${fmtQty(x.qty, x.uom)}</td><td>${esc(fmtName(x.by))}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div>
-      <div class="ovsm">${o.recent.length ? o.recent.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)}<small>${dmy(x.date)} · ${esc(fmtName(x.by))}</small></span>
+      <div class="ovsm">${o.recent.length ? o.recent.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)}<small data-stamp>${x.at ? esc(fmtStamp(x.at, x.by)) : `${dmy(x.date)} · ${esc(fmtName(x.by))}`}</small></span>
         <span class="num"><b>${fmtQty(x.qty, x.uom)}</b><small>${tyName(x)}</small></span></div>`).join('') : `<p class="muted">${esc(t('noAct'))}</p>`}</div></div>
   </div></div></details></div><style>${HOME_CSS}</style>`;
 }
