@@ -287,7 +287,7 @@ const CSS = `.pl-lk{padding:16px;max-width:1100px;margin:0 auto;display:grid;gap
 .pl-card{display:grid;align-content:start;padding:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow);overflow:hidden;text-align:left;color:var(--ink);font-weight:400;min-width:0}
 button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
 .pl-ph{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--gold-soft) url(./ruh-logo.png) center/36px no-repeat;display:block}
-.pl-ph.none{background-size:40px;opacity:.6}
+.pl-ph.none{background:#F1EADF;opacity:1;display:grid;place-items:center}.pl-ph.none::after{content:'NA';font:600 15px var(--sans);color:#8A7F76}
 .pl-tx{padding:10px 12px 12px;display:grid;gap:3px;min-width:0}
 .pl-d{font-size:15px;font-weight:600}
 .pl-s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -162,6 +162,18 @@ const M = (v) => fmtMoney(v);
 const istDay = (ts) => { const t = Date.parse(ts); return isNaN(t) ? String(ts || '').slice(0, 10) : new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10); };
 const photoUrl = (id) => (id ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w400` : '');
 const picOf = (x) => (x && (x.img || photoUrl(x.photo))) || '';
+const NEAT = `@media (max-width:640px){
+.cu-hero{padding:14px 16px;border-radius:16px;gap:2px}.cu-hero .v{font-size:26px}.cu-hero .k,.cu-hero .s{font-size:12.5px}
+.cu-hero .s{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:4px}.cu-hero .s span{white-space:nowrap}
+main .card>h3{font-size:15px;margin:0 0 8px}
+.cu-agebar{height:8px}
+.cu-age{grid-template-columns:1fr!important;gap:0;margin-top:8px}
+.cu-age>div{display:flex;justify-content:space-between;align-items:center;background:none!important;padding:7px 0!important;border-radius:0!important;border-top:1px solid var(--line,#EDE6DC)}.cu-age>div:first-child{border-top:0}
+.cu-age>div span{display:flex;align-items:center;gap:8px;font-size:13px}.cu-age>div b{font-size:14px;font-weight:600}
+.cu-glance>div{padding:6px 0;font-size:13.5px}.cu-glance>div b{font-size:14px;font-weight:600}
+.cu-bars{height:104px;gap:4px}.cu-bars i{max-width:18px;border-radius:4px 4px 1px 1px}
+.cu-kpi{gap:8px}.cu-kpi>div{padding:10px 12px!important;display:grid;align-content:start;gap:2px;min-height:0}.cu-kpi>div>span{font-size:12px}.cu-kpi>div>b{font-size:17px!important;font-weight:600;line-height:1.25}
+}`;
 const NOPIC = (t) => `<div class="cu-ph none"><img src="./ruh-logo.png" alt="Ruh"><span>${t}</span></div>`;
 const none = () => `<div class="card muted">${esc(L('none'))}</div>`;
 // old level names (Admin / Manager / Employee) and the new ones (General Manager / Department Head / Staff) — same ranks as customer.rank() on the server
@@ -419,14 +431,14 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const mx = Math.max(1, ...(u.months || []).map((m) => m.v || 0));
     const top = !S.sum ? skel(2) : !u.books ? `<div class="card">${esc(L('noBooks'))}</div>` : `
       <div class="cu-hero" data-hero><span class="k">${esc(L('toPay'))}</span><span class="v">${M(u.due || 0)}</span>
-        <span class="s">${esc(dots(u.open_bills ? `${fmtNum(u.open_bills)} ${L('openBills')}` : '', u.oldest_days ? T('oldestD', fmtNum(u.oldest_days)) : '', u.upto ? `${L('booksTo')} ${fmtMonth(u.upto, 'year')}` : ''))}</span></div>
+        <span class="s">${[u.open_bills ? `${fmtNum(u.open_bills)} ${L('openBills')}` : '', u.oldest_days ? T('oldestD', fmtNum(u.oldest_days)) : '', u.upto ? `${L('booksTo')} ${fmtMonth(u.upto, 'year')}` : ''].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</span></div>
       ${u.due > 0 ? `<section class="card"><h3>${esc(L('ageing'))}</h3><div class="cu-agebar">${AGE.map(([k, , c]) => ag[k] ? `<i style="width:${(100 * ag[k] / agT).toFixed(1)}%;background:${c}"></i>` : '').join('')}</div>
         <div class="cu-age">${AGE.map(([k, w, c]) => `<div><span><em style="background:${c}"></em>${esc(L(w))}</span><b>${M(ag[k] || 0)}</b></div>`).join('')}</div></section>` : ''}
       <section class="card" data-glance><h3>${esc(L('glance'))} · ${esc(u.fy || '')}</h3><div class="cu-glance">
         <div><span>${esc(L('opening'))}</span><b>${M(u.fy_open || 0)}</b></div><div><span>+ ${esc(L('billsW'))}</span><b>${M(u.fy_bills || 0)}</b></div>
         <div><span>− ${esc(L('returnsW'))}</span><b>${M(u.fy_returns || 0)}</b></div><div><span>− ${esc(L('paymentsW'))}</span><b>${M(u.fy_paid || 0)}</b></div>
         <div><span>= ${esc(L('closingW'))}</span><b>${M(u.fy_close || 0)}</b></div></div></section>
-      ${(u.months || []).some((m) => m.v) ? `<section class="card"><h3>${esc(L('buying12'))}</h3><div class="cu-bars" data-bars>${(u.months || []).map((m) => `<div title="${esc(fmtMonth(m.m, 'year'))} · ${M(m.v || 0)} · ${fmtNum(m.q || 0)} ${esc(L('pcs'))}"><i class="${m.v ? '' : 'z'}" style="height:${Math.max(2, Math.round(110 * (m.v || 0) / mx))}px"></i><small>${esc(fmtMonth(m.m).slice(0, 3))}</small></div>`).join('')}</div></section>` : ''}
+      ${(u.months || []).some((m) => m.v) ? `<section class="card"><h3>${esc(L('buying12'))}</h3><div class="cu-bars" data-bars>${(u.months || []).map((m) => `<div title="${esc(fmtMonth(m.m, 'year'))} · ${M(m.v || 0)} · ${fmtNum(m.q || 0)} ${esc(L('pcs'))}"><i class="${m.v ? '' : 'z'}" style="height:${Math.max(2, Math.round(74 * (m.v || 0) / mx))}px"></i><small>${esc(fmtMonth(m.m).slice(0, 3))}</small></div>`).join('')}</div></section>` : ''}
       <div class="cu-kpi">
         <div><span>${esc(L('avgBuy'))}</span><b>${dash(u.avg_month, M)}</b></div>
         <div><span>${esc(L('retPct'))}</span><b>${dash(u.ret_pct, (v) => `${fmtNum(v)}%`)}</b></div>
@@ -548,11 +560,11 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const withCart = (h) => (!cartBtn ? h : (h.includes('<button class="rh-bell"') ? h.replace('<button class="rh-bell"', cartBtn + '<button class="rh-bell"') : h.replace('<span class="rh-right">', `<span class="rh-right">${cartBtn}`)).replace('class="top rh-top"', 'class="top rh-top cu-hascart"'));
     const slim = (h) => (h.includes('cu-hascart') ? h : h.replace('class="top rh-top"', 'class="top rh-top cu-hascart"'));
     root.innerHTML = slim(withCart(topBar({ title: self ? fmtName(myName) || 'Ruh' : host ? host.title() : L('title'), me: myName, homeId: 'cuh' }))) + (host && !custNav ? host.nav('cu', inCust ? 'clients' : S.tab === 'cart' ? 'book' : S.tab) : navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab)) +
-      `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${routeNow() ? `<i hidden data-route="${esc(routeNow())}"></i>` : ''}${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
+      `<style>${CSS}${NEAT}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${routeNow() ? `<i hidden data-route="${esc(routeNow())}"></i>` : ''}${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
         : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : S.grpOn && canBook && !S.cust ? (!S.shop ? skel() : groupHtml()) : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
     // the photo view sits on the page itself (above the bottom bar), not inside the app box
     let pv = document.getElementById('cu-pv'); if (!pv) { pv = document.createElement('div'); pv.id = 'cu-pv'; document.body.appendChild(pv); }
-    pv.innerHTML = S.dopen && S.tab !== 'cart' && root.isConnected ? `<style>${CSS}</style>${designSheet()}` : '';
+    pv.innerHTML = S.dopen && S.tab !== 'cart' && root.isConnected ? `<style>${CSS}${NEAT}</style>${designSheet()}` : '';
     if (!host || host.cur() === 'cu') setTitle(host ? 'Sales' : 'Customer App', S.tab);
     wireMenus(root, draw); fixPics(root); fixPics(pv);
     [root, pv].forEach((rr) => rr.querySelectorAll('img[data-nopic]:not(.pl-ph)').forEach((i) => { const bad = () => retryPic(i, () => { if (i.classList.contains('cu-ph')) i.outerHTML = NOPIC(esc(i.dataset.nopic)); else if (i.closest('.cu-pvp')) i.outerHTML = naTile(i.dataset.tint); else i.outerHTML = '<span class="thumb"></span>'; });

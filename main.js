@@ -22,6 +22,8 @@ import { openCustomer } from './apps/customer/screens.js';
 import { openVendor } from './apps/vendor/screens.js';
 import { openSales } from './apps/sales/screens.js';
 import { openSalesOne } from './shared/sales_one.js';
+import { installPicRetry } from './shared/design_card.js';
+installPicRetry();   // a photo that fails to open is tried again, in every app
 import { openCard as openCustCard } from './apps/customer/card.js';
 import { openAccounts } from './apps/accounts/screens.js';
 import { openParcels } from './apps/parcels/screens.js';
