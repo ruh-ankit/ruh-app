@@ -203,7 +203,7 @@ const HW = {
     d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_ba: 'Reports and trends', d_hc: 'App and data checks',
     d_ml: 'People, links and approvals', d_vend: 'Supplier view',
     openPos: '{n} open POs', late: 'Late PO lines', due7: 'PO lines due this week', wait: 'Waiting approval', toApprove: '{n} to approve', photoWait: 'Photos to approve',
-    dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late' },
+    dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited' },
   hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
     acc: 'अकाउंट्स', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
     hc: 'हेल्थ चेक', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'मास्टर लिंक्स', probs: 'समस्याएँ',
@@ -212,7 +212,7 @@ const HW = {
     d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
     d_ml: 'लोग, लिंक और मंज़ूरी', d_vend: 'सप्लायर व्यू',
     openPos: '{n} खुले PO', late: 'देर वाली PO लाइनें', due7: 'इस हफ़्ते आने वाली लाइनें', wait: 'मंज़ूरी बाकी', toApprove: '{n} मंज़ूरी बाकी', photoWait: 'फोटो मंज़ूरी बाकी',
-    dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से' },
+    dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले' },
   bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
     acc: 'অ্যাকাউন্টস', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
     hc: 'হেলথ চেক', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'মাস্টার লিংকস', probs: 'সমস্যা',
@@ -221,7 +221,7 @@ const HW = {
     d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
     d_ml: 'লোক, লিংক ও অনুমোদন', d_vend: 'সাপ্লায়ার ভিউ',
     openPos: '{n} খোলা PO', late: 'দেরির PO লাইন', due7: 'এই সপ্তাহে আসার লাইন', wait: 'অনুমোদন বাকি', toApprove: '{n} অনুমোদন বাকি', photoWait: 'ছবি অনুমোদন বাকি',
-    dues: 'আদায় বাকি', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি' },
+    dues: 'আদায় বাকি', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি', custChoose: '{n} বাছতে হবে', custAsk: '{n} প্রশ্ন', custSee: '{n} বদলানো' },
 };
 const hw = (k, n) => String((HW[lang()] || HW.en)[k] ?? HW.en[k] ?? k).replace('{n}', typeof n === 'number' ? fmtNum(n) : (n ?? ''));
 const DAYS = { en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
@@ -267,6 +267,7 @@ function homeNumbers() {
   if (sum.wait != null) N.wait = sum.wait;
   if (Array.isArray(sum.mine)) N.mine = sum.mine;
   if (sum.dues != null) { N.dues = sum.dues; N.over90 = sum.over90; }
+  if (sum.cust) N.cust = sum.cust;   // Customer App to-do: open lines to choose (late after 24 hours), dispatch asks, edited orders to check
   return N;
 }
 async function refreshNumbers(me, canCollect) {
@@ -274,6 +275,7 @@ async function refreshNumbers(me, canCollect) {
   await Promise.all([
     rpc('ruh_ml_data').then((d) => { if (d && Array.isArray(d.waiting)) sum.wait = openWaiting(d).length;   // one count rule: the same as Master Links → Approvals
       if (d && Array.isArray(d.mine)) sum.mine = ['Pending', 'Approved', 'Rejected'].map((k) => d.mine.filter((m) => m.status === k).length); }).catch(() => {}),
+    me && me.apps && me.apps['Customer App'] && me.apps['Customer App'] !== 'None' ? rpc('ruh_cust_todo').then((c) => { if (c && c.choose != null) sum.cust = c; }).catch(() => {}) : null,
     canCollect ? rpc('ruh_collect_card').then((c) => { if (c && c.total != null) { sum.dues = Number(c.total) || 0; sum.over90 = Number(c.over90) || 0; } }).catch(() => {}) : null,
   ]);
   if (JSON.stringify(sum) !== before) { LS.set('ruh.home.sum', JSON.stringify(sum)); const h = app.querySelector('[data-home]'); if (h) drawHome(me, true); }
@@ -303,7 +305,7 @@ function homeBody(me) {
       A.Sales && T('a-sales', 'salesApp', hw('salesApp')),
       canCollect && T('a-collect', 'collect', hw('collect'), N.dues != null ? hw('due', fmtMoney(N.dues, { short: true })) : ''),
       sa && T('a-pre', 'pre', hw('pre')),
-      A['Customer App'] && T('a-cust', 'cust', hw('cust')),
+      A['Customer App'] && T('a-cust', 'cust', hw('cust'), N.cust ? [N.cust.choose ? hw('custChoose', N.cust.choose) : '', N.cust.late ? hw('lateN', N.cust.late) : '', N.cust.asks ? hw('custAsk', N.cust.asks) : '', N.cust.edited ? hw('custSee', N.cust.edited) : ''].filter(Boolean).join(' · ') : '', N.cust ? (N.cust.late || N.cust.asks || N.cust.edited || 0) : 0),
       A.Agent && T('a-agent', 'agent', hw('agent')),
       sa && T('a-agents', 'agents', hw('agents')),
     ]],
