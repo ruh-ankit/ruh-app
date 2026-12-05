@@ -8,6 +8,7 @@ import { setTitle } from '../../shared/title.js';
 import { toast } from '../../shared/ui.js';
 import { pickPhoto, cropPhoto, stampDesign, thumbAndHash, lightbox } from '../../shared/photo.js';
 import { signedUrl } from '../../shared/storage.js';
+import { ownPic } from '../../shared/design_card.js';
 import { RUN_MODE, showTest } from '../../shared/config.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtTime } from '../../shared/format.js';
 
@@ -88,7 +89,7 @@ const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 const rs = (n) => fmtMoney(n);
-const pic = (id, w = 400) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
+const pic = (id, w = 400) => ownPic(id, w > 600);   // our own copy first; the photo guard falls back to Google by itself
 /* card photo */
 const sized = (u, w) => (/^https:\/\/lh3\.googleusercontent\.com\//.test(u) ? u.replace(/=w\d+$/, '') + '=w' + (w || 400) : u);
 const driveId = (u) => (String(u || '').match(/\/d\/([\w-]{20,})/) || [])[1] || '';

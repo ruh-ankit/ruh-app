@@ -124,8 +124,3 @@ export async function designPhotos(list) {
   if (want.length) { try { const r = await rpc('ruh_design_photos', { p_designs: want }); want.forEach((d) => cache.set(d, (r && r[d]) || '')); } catch { } }
   const out = {}; (list || []).forEach((d) => { const u = cache.get(String(d || '').trim()); if (u) out[d] = u; }); return out;
 }
-export function installPhotoFallback() {
-  document.addEventListener('error', (e) => { const t = e.target;
-    if (t && t.tagName === 'IMG' && !t.dataset.ph && !String(t.src).endsWith('ruh-logo.png')) {
-      t.dataset.ph = '1'; t.classList.add('ph-logo'); t.src = PH; } }, true);
-}

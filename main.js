@@ -3,8 +3,8 @@
 // Order on open: show the saved person at once, then check with the server quietly.
 import { t, setLang, lang } from './shared/words.js';
 import { loadCan } from './shared/can.js';
-import { installPhotoFallback } from './shared/photo.js';   // broken picture → Ruh-logo placeholder, every app (1 Dec 14:53)
-installPhotoFallback();   // one permission check (Ankit 1 Dec): apps use can(app, action) from it
+import { installPicRetry } from './shared/design_card.js';
+installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
 try { window.__ruhCan = loadCan; } catch { }
 import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './shared/auth.js';
 import { openProduction } from './apps/prod-live/screens.js';
@@ -22,8 +22,6 @@ import { openCustomer } from './apps/customer/screens.js';
 import { openVendor } from './apps/vendor/screens.js';
 import { openSales } from './apps/sales/screens.js';
 import { openSalesOne } from './shared/sales_one.js';
-import { installPicRetry } from './shared/design_card.js';
-installPicRetry();   // a photo that fails to open is tried again, in every app
 import { openCard as openCustCard } from './apps/customer/card.js';
 import { openAccounts } from './apps/accounts/screens.js';
 import { openParcels } from './apps/parcels/screens.js';

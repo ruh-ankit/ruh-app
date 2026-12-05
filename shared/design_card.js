@@ -42,22 +42,43 @@ export function retryPic(i, fail) {
     const next = n === 1 && m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${m[2] || 400}` : m ? src : src + (src.includes('?') ? '&' : '?') + 'r=' + (n + 1);
     i.removeAttribute('src'); i.src = next; }, [1500, 3000, 6000][n] + Math.round(Math.random() * 600));
 }
-/** every app: a Google photo that fails to open is quietly asked for again (same three tries as retryPic) before the app's own
- *  "no photo" handling runs. One listener for the whole page; an app does not need to do anything. (Ankit 5 Dec: all apps) */
+/** PHOTO GUARD (Ankit 5 Dec, 22:21: "photo not showing or breaking is a very big problem — make it very strong").
+ *  One listener for the whole page; an app does not need to do anything. A photo that fails to open is asked for again from
+ *  every place it can live — our own copy first (bucket "pics"), then Google, then Google's other address, then Google once more.
+ *  If none opens, a calm "NA" tile shows. A broken-picture icon or an empty box can never stay on the screen. */
+const OWN = 'https://zswiiyhdjgjqjmpvhlxt.supabase.co/storage/v1/object/public/pics/';
+/** our own copy of a Google Drive photo (small for cards, full for the big view) */
+export const ownPic = (id, full) => `${OWN}${full ? 'f' : 't'}/${encodeURIComponent(id)}.jpg`;
+const naSvg = (tint) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120" preserveAspectRatio="xMidYMid slice"><rect width="90" height="120" fill="#F1EADF"/><rect width="90" height="120" fill="${/^#[0-9a-f]{3,8}$/i.test(tint || '') ? tint : '#CBBFB2'}" opacity=".22"/><text x="45" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600" fill="#8A7F76">NA</text></svg>`);
+const idOf = (u) => ((/googleusercontent\.com\/d\/([A-Za-z0-9_-]{20,})/.exec(u) || /drive\.google\.com\/(?:thumbnail|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]{20,})/.exec(u) || /\/pics\/[tf]\/([A-Za-z0-9_-]{20,})\.jpg/.exec(u) || [])[1]) || '';
+const skip = (i, src) => !i || i.tagName !== 'IMG' || !i.isConnected || i.dataset.na || i.hasAttribute('data-rawimg') || !src || /ruh-logo|\/icons?\/|\.svg(\?|$)/.test(src);
+function giveUp(i) {
+  if (!i.isConnected) return;
+  if (i.dataset.nopic !== undefined && i.classList.contains('pl-ph')) { const t = document.createElement('template'); t.innerHTML = naTile(i.dataset.tint); i.replaceWith(t.content.firstChild); return; }
+  i.dataset.na = '1'; i.classList.add('pic-na'); i.removeAttribute('srcset'); i.src = naSvg(i.dataset.tint);
+}
+/** start (or continue) the tries for one photo that did not open */
+export function guardPic(i) {
+  const src = i.dataset.src0 || i.getAttribute('src') || ''; if (skip(i, src)) return false;
+  if (!i._chain) { i.dataset.src0 = src; const id = idOf(src), w = Number((/=w(\d+)|sz=w(\d+)/.exec(src) || []).slice(1).find(Boolean)) || 400, big = w > 600 || /\/pics\/f\//.test(src);
+    const alt = (i.dataset.alt || '').split(' ').filter(Boolean); i.removeAttribute('data-alt');
+    const g = id ? `https://lh3.googleusercontent.com/d/${id}=w${w}` : '';
+    i._chain = /^(data|blob):/.test(src) ? [] : id
+      ? [[ownPic(id, big), 0], [g, 300], ...alt.map((u) => [u, 800]), [`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`, 1800], [ownPic(id, !big), 2500], [g, 5000]].filter(([u]) => u !== src || u === g)
+      : [...alt.map((u) => [u, 500]), [src + (src.includes('?') ? '&' : '?') + 'r=1', 1500], [src + (src.includes('?') ? '&' : '?') + 'r=2', 4500]]; }
+  const step = i._chain.shift();
+  if (!step) { giveUp(i); return true; }
+  setTimeout(() => { if (!i.isConnected || i.dataset.na) return; i.removeAttribute('src'); i.src = step[0]; }, step[1] + Math.round(Math.random() * 300));
+  return true;
+}
 export function installPicRetry() {
   if (typeof document === 'undefined' || document.__ruhPicRetry) return; document.__ruhPicRetry = 1;
-  document.addEventListener('error', (e) => { const i = e.target; if (!i || i.tagName !== 'IMG') return;
-    const n = Number(i.dataset.try || 0), src = i.dataset.src0 || i.getAttribute('src') || '';
-    const m = src.match(/googleusercontent\.com\/d\/([A-Za-z0-9_-]{20,})(?:=w(\d+))?/); if (!m || n >= 3) return;
-    e.stopImmediatePropagation(); i.dataset.src0 = src; i.dataset.try = n + 1;
-    setTimeout(() => { if (!i.isConnected) return; const next = n === 1 ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${m[2] || 400}` : src; i.removeAttribute('src'); i.src = next; }, [1500, 3000, 6000][n] + Math.round(Math.random() * 600));
-  }, true);
+  document.addEventListener('error', (e) => { const i = e.target; if (!i || i.tagName !== 'IMG') return; if (guardPic(i)) e.stopImmediatePropagation(); }, true);
+  // a photo that broke before anyone was listening, or that the phone gave up on quietly: look again every few seconds
+  setInterval(() => { if (document.hidden) return; document.querySelectorAll('img[src]').forEach((i) => { if (i.complete && i.naturalWidth === 0 && !i._chain && !i.dataset.na && i.getAttribute('src')) guardPic(i); }); }, 4000);
 }
-/** a photo that does not open is asked for again; if it still does not open, the NA tile shows instead of a broken icon */
-export const fixPics = (root) => root.querySelectorAll('img.pl-ph[data-nopic]').forEach((i) => {
-  const bad = () => retryPic(i, () => { const t = document.createElement('template'); t.innerHTML = i.dataset.tint ? naTile(i.dataset.tint) : '<span class="pl-ph none"></span>'; i.replaceWith(t.content.firstChild); });
-  if (i.complete && i.naturalWidth === 0 && i.src) bad(); else i.onerror = bad;
-});
+/** kept for the apps that call it: the guard above does the work */
+export const fixPics = (root) => root.querySelectorAll('img.pl-ph[data-nopic]').forEach((i) => { if (i.complete && i.naturalWidth === 0 && i.getAttribute('src')) guardPic(i); });
 
 const CNAME = { GN: 'Green', RD: 'Red', WE: 'Wine', WH: 'White', MI: 'Mehendi', MD: 'Mustard', BE: 'Blue' };
 export const colourName = (code, names) => { const k = String(code ?? '').toUpperCase(); return (names && names[k]) || CNAME[k] || String(code ?? ''); };
