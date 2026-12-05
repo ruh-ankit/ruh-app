@@ -13,13 +13,13 @@ import { toast } from '../../shared/ui.js';
 import { lang } from '../../shared/words.js';
 
 const W = {
-  en: { how: 'Tap a person. Then pick a level for each app.', howPw: 'Pick an app. Tick what each level can do in it.', back: 'Back', tag: 'tag only', viewAs: 'View as', every: 'Everything', lvOnly: 'Open and use the app', who: 'People', what: 'Level powers', search: 'Search a person', person: 'Person',
+  en: { how: 'Tap a person. Then pick a level for each app.', howPw: 'Pick an app. Tick what each level can do in it.', back: 'Back', rates: 'Can see cost rates', ratesHow: 'Given person by person. A level never shows rates.', tag: 'tag only', viewAs: 'View as', every: 'Everything', lvOnly: 'Open and use the app', who: 'People', what: 'Level powers', search: 'Search a person', person: 'Person',
     none: 'No access', owner: 'Owner · everything', choose: 'choose', power: 'Power', all: 'Super Admin always has everything.', noPw: 'This app has no power list yet. The level alone decides.',
     old: 'Old level. Pick Staff or Admin.', app: 'App' },
-  hi: { how: 'व्यक्ति पर टैप करें। फिर हर ऐप का लेवल चुनें।', howPw: 'ऐप चुनें। हर लेवल क्या कर सकता है, टिक करें।', back: 'वापस', tag: 'सिर्फ़ टैग', viewAs: 'इनकी तरह देखें', every: 'सब कुछ', lvOnly: 'ऐप खोलना और चलाना', who: 'लोग', what: 'लेवल की पावर', search: 'व्यक्ति खोजें', person: 'व्यक्ति',
+  hi: { how: 'व्यक्ति पर टैप करें। फिर हर ऐप का लेवल चुनें।', howPw: 'ऐप चुनें। हर लेवल क्या कर सकता है, टिक करें।', back: 'वापस', rates: 'लागत रेट देख सकते हैं', ratesHow: 'हर व्यक्ति को अलग से दिया जाता है। लेवल से रेट नहीं दिखते।', tag: 'सिर्फ़ टैग', viewAs: 'इनकी तरह देखें', every: 'सब कुछ', lvOnly: 'ऐप खोलना और चलाना', who: 'लोग', what: 'लेवल की पावर', search: 'व्यक्ति खोजें', person: 'व्यक्ति',
     none: 'ऐक्सेस नहीं', owner: 'मालिक · सब कुछ', choose: 'चुनें', power: 'पावर', all: 'सुपर एडमिन के पास हमेशा सब कुछ है।', noPw: 'इस ऐप की पावर सूची अभी नहीं है। सिर्फ़ लेवल तय करता है।',
     old: 'पुराना लेवल। स्टाफ या एडमिन चुनें।', app: 'ऐप' },
-  bn: { how: 'ব্যক্তিতে ট্যাপ করুন। তারপর প্রতিটি অ্যাপের লেভেল বাছুন।', howPw: 'অ্যাপ বাছুন। প্রতিটি লেভেল কী পারে, টিক দিন।', back: 'পিছনে', tag: 'শুধু ট্যাগ', viewAs: 'তাঁর মতো দেখুন', every: 'সব কিছু', lvOnly: 'অ্যাপ খোলা ও চালানো', who: 'লোক', what: 'লেভেলের ক্ষমতা', search: 'ব্যক্তি খুঁজুন', person: 'ব্যক্তি',
+  bn: { how: 'ব্যক্তিতে ট্যাপ করুন। তারপর প্রতিটি অ্যাপের লেভেল বাছুন।', howPw: 'অ্যাপ বাছুন। প্রতিটি লেভেল কী পারে, টিক দিন।', back: 'পিছনে', rates: 'খরচের রেট দেখতে পারেন', ratesHow: 'প্রতি জনকে আলাদা করে দেওয়া হয়। লেভেল থেকে রেট দেখা যায় না।', tag: 'শুধু ট্যাগ', viewAs: 'তাঁর মতো দেখুন', every: 'সব কিছু', lvOnly: 'অ্যাপ খোলা ও চালানো', who: 'লোক', what: 'লেভেলের ক্ষমতা', search: 'ব্যক্তি খুঁজুন', person: 'ব্যক্তি',
     none: 'অ্যাক্সেস নেই', owner: 'মালিক · সব কিছু', choose: 'বাছুন', power: 'ক্ষমতা', all: 'সুপার অ্যাডমিনের সবসময় সব আছে।', noPw: 'এই অ্যাপের ক্ষমতার তালিকা এখনও নেই। শুধু লেভেল ঠিক করে।',
     old: 'পুরনো লেভেল। স্টাফ বা অ্যাডমিন বাছুন।', app: 'অ্যাপ' },
 };
@@ -44,10 +44,12 @@ export const ACCESS_CSS = `.ac-wrap{overflow-x:auto;background:#fff;border-radiu
 .ac-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F4EFE8}.ac-line span{display:grid;font-weight:500}.ac-line small.old{color:#7A5A1E;font-weight:400;font-size:12px}.ac-line span{min-width:0}.ac-line .ac-s{flex:0 0 150px;width:150px;max-width:150px;min-width:0}
 .ac-va{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid #F4EFE8}.ac-va span{color:#5C534B;font-size:13px}.ac-card .ac-own{padding:14px 0 4px}
 .ac-p thead th{white-space:normal;padding:8px 3px}.ac-p td{padding:8px 3px}
+.ac-line small{display:block;color:#8A7F76;font-weight:400;font-size:12px}.ac-rt{background:#FAF6F0;border-radius:12px;padding:10px 12px;margin:10px 0 4px;border-bottom:0}
+.ac-sw{flex:0 0 54px;width:54px;height:32px;min-height:32px;border-radius:99px;background:#D9CFC3;border:0;padding:3px;box-shadow:none;display:flex}.ac-sw i{width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.ac-sw.on{background:#6B1E2E}.ac-sw.on i{transform:translateX(22px)}
 .ac-k{width:34px;height:34px;min-height:34px;border-radius:10px;border:1px solid #E3D9CB;background:#fff;color:#fff;padding:0;box-shadow:none}.ac-k.on{background:#6B1E2E;border-color:#6B1E2E}.ac-k[disabled]{opacity:.45}`;
 
 // Simple layout (Ankit 5 Dec 10:26): two big choices on top — People | Level powers. People = a list; tap a person = one row per app with one picker.
-const sumOf = (p) => p.owner ? L('owner') : Object.entries(p.a || {}).sort().map(([a, l]) => `${a} · ${l}`).join('   ') || L('none');
+const sumOf = (p) => p.owner ? L('owner') : (p.rates ? `₹ ${L('rates')}   ` : '') + (Object.entries(p.a || {}).sort().map(([a, l]) => `${a} · ${l}`).join('   ') || L('none'));
 function listHtml() {
   const d = A.d, k = A.q.trim().toLowerCase(), ppl = d.people.filter((p) => !k || `${p.n} ${p.u} ${p.dep || ''}`.toLowerCase().includes(k));
   return `<div class="ac-bar"><input id="acq" type="search" placeholder="${esc(L('search'))}" value="${esc(A.q)}"></div><div data-aclist>${ppl.map((p) =>
@@ -56,13 +58,14 @@ function listHtml() {
 function personHtml(p) {
   const d = A.d;
   return `<button type="button" data-acback>← ${esc(L('back'))}</button><section class="card ac-card"><div class="ac-top"><span><b class="ac-nm">${esc(fmtName(p.n))}</b><small>${esc([p.dep, p.pos].filter(Boolean).join(' · '))} · ${esc(L('tag'))}</small></span>${p.owner ? '' : `<button type="button" data-acview="${esc(p.u)}">${esc(L('viewAs'))}</button>`}</div>
+    ${p.owner ? '' : `<div class="ac-line ac-rt"><span>${esc(L('rates'))}<small>${esc(L('ratesHow'))}</small></span><button type="button" class="ac-sw${p.rates ? ' on' : ''}" data-acrates="${esc(p.u)}" role="switch" aria-checked="${!!p.rates}" aria-label="${esc(L('rates'))}"><i></i></button></div>`}
     ${p.owner ? `<div class="ac-own" data-acowner="${esc(p.u)}">${esc(L('owner'))}</div>` : d.apps.map((a) => { const cur = (p.a || {})[a] || 'None', old = cur === 'Department Head';
       return `<div class="ac-line"><span>${esc(a)}${old ? `<small class="old">${esc(L('old'))}</small>` : ''}</span><select class="ac-s keepcase ${cur === 'None' ? 'no' : CL[cur] || 'old'}" data-acu="${esc(p.u)}" data-aca="${esc(a)}" data-was="${esc(cur)}"><option value="None"${cur === 'None' ? ' selected' : ''}>${esc(L('none'))}</option>${
         LV.map((l) => `<option value="${l}"${cur === l ? ' selected' : ''}>${l}</option>`).join('')}${LV.includes(cur) || cur === 'None' ? '' : `<option value="${esc(cur)}" selected>${esc(cur)} · ${esc(L('choose'))}</option>`}</select></div>`; }).join('')}</section>
     ${A.va && A.va.u === p.u ? `<section class="card ac-card" data-acva><b>${esc(L('viewAs'))} · ${esc(fmtName(p.n))}</b>${(A.va.apps || []).length ? A.va.apps.map((x) => `<div class="ac-va"><b>${esc(x.app)} · ${esc(x.level)}</b><span>${(x.can || []).length ? esc(x.can.map(nice).join(' · ')) : esc(x.level === 'Super Admin' ? L('every') : L('lvOnly'))}</span></div>`).join('') : empty(L('none'))}</section>` : ''}`;
 }
 function powersHtml() {
-  const d = A.d, app = A.app || d.apps[0], rows = (A.pg || {})[app] || [];
+  const d = A.d, app = A.app || d.apps[0], rows = ((A.pg || {})[app] || []).filter((r) => !/^(see_)?(rates?|cost)$/i.test(r.a));
   return `<div class="ac-bar"><select id="acapp" class="keepcase" aria-label="${esc(L('app'))}">${d.apps.map((a) => `<option${a === app ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
     ${!A.pg ? skel() : !rows.length ? empty(L('noPw')) : `<div class="ac-wrap"><table class="ac-t ac-p" data-acpw="${esc(app)}"><thead><tr><th>${esc(L('power'))}</th>${PWL.map((l) => `<th>${l}</th>`).join('')}<th>Super Admin</th></tr></thead><tbody>${
       rows.map((r) => `<tr><td>${esc(nice(r.a))}</td>${PWL.map((l) => { const on = !!(r.d || {})[PWK[l]];
@@ -87,6 +90,10 @@ export function wireAccess(root, redraw) {
   root.querySelectorAll('[data-acopen]').forEach((b) => b.onclick = () => { A.u = b.dataset.acopen; A.va = null; redraw(); window.scrollTo(0, 0); });
   const bk = root.querySelector('[data-acback]'); if (bk) bk.onclick = () => { A.u = ''; A.va = null; redraw(); };
   const vw = root.querySelector('[data-acview]'); if (vw) vw.onclick = async () => { try { A.va = await rpc('ruh_ml_view_as', { p_u: vw.dataset.acview }); } catch (x) { toast(String(x.message || x), true); } redraw(); const e = root.querySelector('[data-acva]'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start' }); };
+  const rt = root.querySelector('[data-acrates]'); if (rt) rt.onclick = async () => { const u = rt.dataset.acrates, on = !rt.classList.contains('on'), p = A.d.people.find((x) => x.u === u);
+    let r = null; try { r = await save('ruh_ml_rates_set', { p_user: u, p_on: on }, rt); } catch (x) { toast(String(x.message || x), true); }
+    if (r && r.ok === false) toast(r['msg_' + lang()] || r.msg || 'Error', true); else if (r && p) { p.rates = on; toast('✓'); }
+    redraw(); };
   const ap = root.querySelector('#acapp'); if (ap) ap.onchange = (e) => { e.stopPropagation(); A.app = ap.value; redraw(); };
   root.querySelectorAll('select[data-acu]').forEach((s) => { ['input', 'keydown', 'keyup'].forEach((t) => s.addEventListener(t, (e) => e.stopPropagation()));
     s.onchange = async (e) => { e.stopPropagation(); const u = s.dataset.acu, a = s.dataset.aca, was = s.dataset.was, lv = s.value; if (lv === was) return;
