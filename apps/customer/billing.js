@@ -1,0 +1,65 @@
+// Ruh — billing of one order (Ankit 5 Dec 2026, customer structure). Staff only. After an order is booked, the sales person confirms:
+// which way the order goes (the customer's default is already picked; they may switch only among the routes on the customer's card),
+// who the bill is for, where the goods go (a branch — or the Arath's godown on an Arath order) and the transport.
+// The server allows only what is on the card. A customer with no card yet gets no sheet.
+import { rpc } from '../../shared/auth.js';
+import { lang } from '../../shared/words.js';
+import { esc } from '../../shared/core.js';
+import { save, plain } from '../../shared/save.js';
+import { toast } from '../../shared/ui.js';
+import { fmtName } from '../../shared/format.js';
+
+const W = {
+  en: { title: 'Billing for this order', through: 'Order goes through', def: 'default', Direct: 'Direct', Agent: 'Agent', Arat: 'Arath', noagent: 'No agent', bill: 'Bill to', ship: 'Send goods to', godown: 'Arath godown', tr: 'Transport', other: 'Other transport', save: 'Save', later: 'Later', arat: 'Bill goes to the Arath. The Arath pays Ruh.', packed: 'Order is packed. Billing cannot change.' },
+  hi: { title: 'इस ऑर्डर की बिलिंग', through: 'ऑर्डर किसके ज़रिए', def: 'डिफ़ॉल्ट', Direct: 'सीधा', Agent: 'एजेंट', Arat: 'आढ़त', noagent: 'कोई एजेंट नहीं', bill: 'बिल किसके नाम', ship: 'माल कहाँ भेजें', godown: 'आढ़त का गोदाम', tr: 'ट्रांसपोर्ट', other: 'दूसरा ट्रांसपोर्ट', save: 'सेव करें', later: 'बाद में', arat: 'बिल आढ़त के नाम जाएगा। आढ़त Ruh को पैसा देगी।', packed: 'ऑर्डर पैक हो गया। बिलिंग नहीं बदलेगी।' },
+  bn: { title: 'এই অর্ডারের বিলিং', through: 'অর্ডার কার মাধ্যমে', def: 'ডিফল্ট', Direct: 'সরাসরি', Agent: 'এজেন্ট', Arat: 'আড়ত', noagent: 'কোনো এজেন্ট নেই', bill: 'বিল কার নামে', ship: 'মাল কোথায় যাবে', godown: 'আড়তের গুদাম', tr: 'ট্রান্সপোর্ট', other: 'অন্য ট্রান্সপোর্ট', save: 'সেভ করুন', later: 'পরে', arat: 'বিল আড়তের নামে যাবে। আড়ত Ruh-কে টাকা দেবে।', packed: 'অর্ডার প্যাক হয়ে গেছে। বিলিং বদলাবে না।' },
+};
+const w = (k) => (W[lang()] || W.en)[k] || W.en[k];
+const CSS = `.rh-bill{position:fixed;inset:0;z-index:70;background:rgba(34,27,24,.4);display:grid;align-items:end}.rh-bill .bl-in{background:#FAF6F0;border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:92vh;overflow:auto;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.rh-bill h3{margin:0;font-size:17px;color:#6B1E2E}.rh-bill h4{margin:4px 0 0;font-size:13px;color:#6B1E2E}.rh-bill .bl-in>*{flex:0 0 auto}.rh-bill .bl-pick{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:52px;border:1.5px solid #EDE6DC;border-radius:12px;background:#fff;padding:8px 14px;font-size:16px;text-align:left}
+.rh-bill .bl-pick small{color:#8A7F76;font-size:12px}.rh-bill .bl-pick.on{border-color:#6B1E2E;background:#FBF3F4}.rh-bill .bl-pick.on small{color:#6B1E2E;font-weight:600}.rh-bill select,.rh-bill input{width:100%;min-height:48px;box-sizing:border-box}
+.rh-bill .bl-note{background:#FFFDF7;border:1px solid #B08D57;border-radius:10px;padding:8px 12px;font-size:13px;color:#7A5A1E}`;
+/** "NC Jain · Agent" / "Direct" */
+export const routeText = (kind, account) => (kind === 'Direct' ? w('Direct') : `${fmtName(account || '')} · ${w(kind) || kind}`);
+/** one line for an order card or the order form: route · bill to · goods to · transport */
+export function billingLines(b) {
+  if (!b) return null;
+  return { through: routeText(b.kind, b.account), bill: [b.bill_name ? fmtName(b.bill_name) : '', b.bill_code || ''].filter(Boolean).join(' · '),
+    ship: b.ship_kind === 'godown' ? `${w('godown')}${b.ship_name ? ' · ' + fmtName(b.ship_name) : ''}` : [b.ship_name ? fmtName(b.ship_name) : '', b.ship_code || ''].filter(Boolean).join(' · '), transport: b.transport || '' };
+}
+/** opens the billing sheet for an order; resolves true when saved */
+export async function askBilling(orderId, done) {
+  if (document.querySelector('.rh-bill')) return;
+  if (!document.getElementById('rh-billcss')) { const st = document.createElement('style'); st.id = 'rh-billcss'; st.textContent = CSS; document.head.appendChild(st); }
+  let o; try { o = await rpc('ruh_cust_bill_options_for', { p_order: orderId }); } catch { return; }
+  if (!o || !o.card || !(o.routes || []).length) return;   // no customer card yet: nothing to ask
+  if (!['Placed', 'Approved'].includes(o.status)) return toast(w('packed'), true);
+  const now = o.now || null, br = o.branches || [], here = br.find((b) => b.code === o.here) || br[0] || {};
+  const S = { route: (now && o.routes.find((r) => r.id === now.route)) ? now.route : (o.routes.find((r) => r.is_default) || o.routes[0]).id,
+    bill: (now && now.bill_code) || (br.find((b) => b.is_ho) || here).code || '', ship: now ? (now.ship_kind === 'godown' ? '@godown' : now.ship_code || here.code) : here.code || '', tr: (now && now.transport) || '', trOther: false };
+  const el = document.createElement('div'); el.className = 'rh-bill';
+  const R = () => o.routes.find((r) => r.id === S.route) || o.routes[0];
+  const shipB = () => br.find((b) => b.code === S.ship);
+  const trList = () => { const b = shipB() || here; return [...new Set([b.transport, b.alt_transport, ...br.flatMap((x) => [x.transport, x.alt_transport])].map((x) => String(x || '').trim()).filter(Boolean))]; };
+  function draw() {
+    const r = R(), arat = r.kind === 'Arat'; if (!arat && S.ship === '@godown') S.ship = here.code || '';
+    const tl = trList(); if (!S.tr && !S.trOther) S.tr = tl[0] || ''; const other = S.trOther || (S.tr && !tl.includes(S.tr));
+    el.innerHTML = `<div class="bl-in" data-billbox><h3>${esc(w('title'))}</h3><small class="muted">${esc(fmtName(o.name || ''))} · ${esc(o.card)}</small>
+      <h4>${esc(w('through'))}</h4>${o.routes.map((x) => `<button class="bl-pick${x.id === S.route ? ' on' : ''}" data-blr="${esc(x.id)}"><b>${esc(x.kind === 'Direct' ? w('Direct') : fmtName(x.account || ''))}</b><small>${esc(x.kind === 'Direct' ? w('noagent') : w(x.kind))}${x.is_default ? ' · ' + esc(w('def')) : ''}</small></button>`).join('')}
+      ${arat ? `<div class="bl-note" data-blarat><b>${esc(w('bill'))}: ${esc(fmtName(r.account || ''))}</b><br>${esc(w('arat'))}</div>` : `<h4>${esc(w('bill'))}</h4><select data-blbill>${br.map((b) => `<option value="${esc(b.code)}"${b.code === S.bill ? ' selected' : ''}>${esc(b.label || fmtName(b.name || ''))} · ${esc(b.code)}</option>`).join('')}</select>`}
+      <h4>${esc(w('ship'))}</h4><select data-blship>${br.map((b) => `<option value="${esc(b.code)}"${b.code === S.ship ? ' selected' : ''}>${esc(b.label || fmtName(b.name || ''))} · ${esc(b.code)}</option>`).join('')}${arat ? `<option value="@godown"${S.ship === '@godown' ? ' selected' : ''}>${esc(w('godown'))}${r.godown ? ' · ' + esc(r.godown) : ''}</option>` : ''}</select>
+      <h4>${esc(w('tr'))}</h4><select data-bltr>${tl.map((t) => `<option value="${esc(t)}"${!other && t === S.tr ? ' selected' : ''}>${esc(t)}</option>`).join('')}<option value="@other"${other ? ' selected' : ''}>${esc(w('other'))}</option></select>
+      ${other ? `<input data-bltro maxlength="80" autocomplete="off" placeholder="${esc(w('other'))}" value="${esc(tl.includes(S.tr) ? '' : S.tr)}">` : ''}
+      <div class="row2"><button class="big" data-bllater>${esc(w('later'))}</button><button class="big btn-main" data-blsave>${esc(w('save'))}</button></div></div>`;
+    el.querySelectorAll('[data-blr]').forEach((b) => b.onclick = () => { S.route = b.dataset.blr; draw(); });
+    const bb = el.querySelector('[data-blbill]'); if (bb) bb.onchange = () => { S.bill = bb.value; };
+    const sh = el.querySelector('[data-blship]'); sh.onchange = () => { S.ship = sh.value; S.tr = ''; S.trOther = false; draw(); };
+    const tr = el.querySelector('[data-bltr]'); tr.onchange = () => { if (tr.value === '@other') { S.trOther = true; S.tr = ''; } else { S.trOther = false; S.tr = tr.value; } draw(); };
+    const to = el.querySelector('[data-bltro]'); if (to) to.oninput = () => { S.tr = to.value; };
+    el.querySelector('[data-bllater]').onclick = () => el.remove();
+    el.querySelector('[data-blsave]').onclick = async (e) => { const godown = S.ship === '@godown';
+      try { const res = plain(await save('ruh_cust_order_billing_set', { p: { order: orderId, route: S.route, bill_to: S.bill || undefined, ship_kind: godown ? 'godown' : 'branch', ship_to: godown ? undefined : S.ship, transport: String(S.tr || '').trim() || undefined } }, e.currentTarget));
+        if (!res || res.ok === false) return toast((res && res.msg) || 'Error', true); toast(res.msg || 'OK'); el.remove(); if (done) done(); } catch (x) { toast(String(x.message || x), true); } };
+  }
+  draw(); document.body.appendChild(el);
+}

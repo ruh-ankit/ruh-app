@@ -14,6 +14,9 @@ import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
+import { askBilling, billingLines } from './billing.js';
+const BLW = () => ({ hi: 'बिलिंग', bn: 'বিলিং' }[lang()] || 'Billing');
+const BLT = (i) => ({ en: ['Order through', 'Bill to', 'Send goods to', 'Transport'], hi: ['ऑर्डर किसके ज़रिए', 'बिल किसके नाम', 'माल कहाँ भेजें', 'ट्रांसपोर्ट'], bn: ['অর্ডার কার মাধ্যমে', 'বিল কার নামে', 'মাল কোথায় যাবে', 'ট্রান্সপোর্ট'] }[lang()] || [])[i] || ['Order through', 'Bill to', 'Send goods to', 'Transport'][i];
 import { openStatement } from '../../shared/statement.js';
 import { openCard } from './card.js';
 import { openScan } from '../../shared/scan.js';
@@ -346,12 +349,12 @@ export function openCustomer(root, goHome, me, opt = {}) {
         return listCard({ attr: ` data-oid="${esc(o.id)}"`, title: `<button class="lc-t" data-oopen="${esc(o.id)}">${esc(only ? fmtDate(istDay(o.at)) : fmtName(o.shop))}</button>`,
           status: (o.test ? statusChip(L('test'), 'amber') : '') + statusChip(L(o.status) || o.status, o.status === 'Dispatched' ? 'green' : ['Rejected', 'Cancelled'].includes(o.status) ? 'red' : o.hold ? 'amber' : ''),
           main: next && staff ? `<button class="btn-main" data-oset="${esc(o.id)}" data-do="${next[0]}" ${next[0] === 'pack' && waitOpen(o).length ? 'disabled' : ''}>${esc(L(next[0]))}</button>` : !staff && canCancel(o) ? `<button data-oset="${esc(o.id)}" data-do="cancel">${esc(L('cancel'))}</button>` : '',
-          menu: !staff ? menu('o' + o.id, [{ label: G('form'), attr: `data-opdf="${esc(o.id)}"` }]) : menu('o' + o.id, [{ label: G('form'), attr: `data-opdf="${esc(o.id)}"` }, { label: G('excel'), attr: `data-oxl="${esc(o.id)}"` }, /^Group G-/.test(o.note || '') ? { label: G('grpXl'), attr: `data-gxl="${esc(o.id)}"` } : null, canEdit(o) ? { label: G('editO'), attr: `data-oedit="${esc(o.id)}"` } : null, sa && ['Placed', 'Approved'].includes(o.status) ? { label: L('reject'), attr: `data-oset="${esc(o.id)}" data-do="reject"`, bad: true } : null,
+          menu: !staff ? menu('o' + o.id, [{ label: G('form'), attr: `data-opdf="${esc(o.id)}"` }]) : menu('o' + o.id, [{ label: G('form'), attr: `data-opdf="${esc(o.id)}"` }, { label: G('excel'), attr: `data-oxl="${esc(o.id)}"` }, /^Group G-/.test(o.note || '') ? { label: G('grpXl'), attr: `data-gxl="${esc(o.id)}"` } : null, canEdit(o) ? { label: G('editO'), attr: `data-oedit="${esc(o.id)}"` } : null, canBook && ['Placed', 'Approved'].includes(o.status) ? { label: BLW(), attr: `data-obill="${esc(o.id)}"` } : null, sa && ['Placed', 'Approved'].includes(o.status) ? { label: L('reject'), attr: `data-oset="${esc(o.id)}" data-do="reject"`, bad: true } : null,
             sa && !['Placed', 'Rejected', 'Cancelled'].includes(o.status) ? { label: L('stepBack'), attr: `data-oset="${esc(o.id)}" data-do="back"` } : null,
             canCancel(o) ? { label: L('cancel'), attr: `data-oset="${esc(o.id)}" data-do="cancel"`, bad: true } : null,
             !sa && canBook ? { label: L('ask'), attr: `data-ask="${esc(o.id)}" data-kind="order"` } : null]),
           sub: dots(waitOpen(o).length ? `<span class="pre" data-owait>${esc(G('waitSales'))}</span>` : '', (o.edits || []).length ? `<span class="pre" data-oedited>${esc(G('edited'))}</span>` : '', `<span data-stamp>${esc(only ? fmtTime(o.at) : `${fmtDate(istDay(o.at))}, ${fmtTime(o.at)}`)}</span>`, o.no && !o.test ? esc(o.no) : '', o.hold ? esc(L('hold')) : '', `${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((a, l) => a + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}`,
-            showPrice() ? M(o.total) : '', S.as || !o.by || o.by === 'customer' ? '' : `${esc(L('bookedBy'))} ${esc(o.by_name || o.by)}`, o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
+            (() => { const bl = billingLines((S.bill || {})[o.id]); return bl ? `<span data-obline>${esc(bl.through)}</span>` : ''; })(), showPrice() ? M(o.total) : '', S.as || !o.by || o.by === 'customer' ? '' : `${esc(L('bookedBy'))} ${esc(o.by_name || o.by)}`, o.parcel ? esc(o.parcel) : '') + (o.track ? ` <a href="${esc(o.track)}" target="_blank" rel="noopener">${esc(L('track'))}</a>` : '')
             + `<div>${esc(summary(o))}</div>` + (o.reason && o.status === 'Rejected' ? `<div class="bad">${esc(o.reason)}</div>` : ''),
           extra: opened ? `<div class="lc-2">${[...(o.lines || [])].sort(lineSort).map((l) => `<div>${esc(dots(l.d, colName(l.c), szL(l.s)))} · ${edit ? `<input type="number" inputmode="numeric" min="0" step="1" data-lq="${esc(l.id)}" value="${l.q}" style="width:64px">` : fmtNum(l.q)} ${esc(L('pcs'))}${showPrice() ? ' · ' + M(l.rate) : ''}</div>`).join('')}${extrasHtml(o)}${o.history ? `<div class="cu-hist"><b>${esc(L('history'))}</b>\n${esc(o.history)}</div>` : ''}${o.test || !o.history ? editLog(o) : ''}${staff ? dAsksHtml(o) : ''}<div class="rp-row" style="gap:8px;flex-wrap:wrap">${staff && canEdit(o) ? `<button class="btn-main" data-oedit="${esc(o.id)}">${esc(G('editO'))}</button>` : ''}<button data-opdf="${esc(o.id)}">${esc(G('form'))}</button><button data-oxl="${esc(o.id)}">${esc(G('excel'))}</button>${staff && canBook && !self && ['Placed', 'Approved', 'Packed'].includes(o.status) ? `<button data-oask="${esc(o.id)}" style="flex:1 1 100%">${esc(G('askCh'))}</button>` : ''}</div></div>` : '' }); }).join('')
         || none()}`;
@@ -607,7 +610,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     on('[data-cstep]', (b) => { const l = S.cart[+b.dataset.cstep]; if (!l) return; l.qty = Math.max(0, l.qty + Number(b.dataset.by)); cartSave(); draw(); });
     on('[data-place]', async (b) => { clearTimeout(cartTimer);
       const r = await save('ruh_cust_order', { p: { customer: S.cust, test: !viewReal() || undefined, note: S.onote || undefined, lines: S.cart.filter((l) => l.qty > 0).sort(lineSort).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty })), open: canOver() && openOk().length ? openOk() : undefined } }, b);
-      if (await after(r)) { S.cart = []; S.ol = []; S.onote = ''; if (r.no) toast(`${L('sent')} · ${r.no} · ${L('confirmSoon')}`); if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else { S.tab = 'orders'; S.st = 'open'; S.oq = ''; } if (r.id) S.open = r.id; ping(); await Promise.all([loadOrders(), loadShop()]); draw(); }
+      if (await after(r)) { S.cart = []; S.ol = []; S.onote = ''; if (r.no) toast(`${L('sent')} · ${r.no} · ${L('confirmSoon')}`); if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else { S.tab = 'orders'; S.st = 'open'; S.oq = ''; } if (r.id) S.open = r.id; ping(); await Promise.all([loadOrders(), loadShop()]); draw();
+        if (r.id && canBook && !self) askBilling(r.id, async () => { await loadOrders(); draw(); }); }
     });
     on('[data-st]', (b) => { S.st = b.dataset.st; if (S.st === 'asks') loadAsks(); draw(); });
     on('[data-cat]', (b) => { S.cat = b.dataset.cat; draw(); });
@@ -708,6 +712,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       ...(o.extras || []).filter((e) => e.kind === 'pre' && e.status !== 'Cancelled').map((e) => ({ ...e, s: e.s })).sort(lineSort).map((e) => ({ type: 'Pre-order', sku: skuOf({ d: e.d, c: e.c, s: e.s }), d: e.d, c: e.c, s: e.s, q: Number(e.q), rate: Number(e.rate) || 0 }))];
     // Provisional Order Form (Ankit 5 Dec 15:48): title, our GSTIN, 5 terms, bank details, two signature lines. The fixed lines are a
     // server setting (core.doc_settings) that only the owners change — they type the bank details themselves, from the paper.
+    on('[data-obill]', (b) => askBilling(b.dataset.obill, async () => { await loadOrders(); draw(); }));
     const PF = { en: ['Provisional Order Form', 'Not a tax invoice', 'Terms and conditions', 'Bank details for payment', 'Account name', 'Bank', 'Account no.', 'IFSC', 'Branch', 'UPI', 'Please send the payment slip on WhatsApp after paying.', "Customer's signature", 'Authorised signatory', 'Company and bank details', 'Save', 'Back', 'Term', 'Amount before GST'],
       hi: ['प्रोविज़नल ऑर्डर फ़ॉर्म', 'टैक्स इनवॉइस नहीं', 'नियम और शर्तें', 'भुगतान के लिए बैंक जानकारी', 'खाते का नाम', 'बैंक', 'खाता नंबर', 'IFSC', 'शाखा', 'UPI', 'भुगतान के बाद स्लिप WhatsApp पर भेजें।', 'ग्राहक के हस्ताक्षर', 'अधिकृत हस्ताक्षर', 'कंपनी और बैंक जानकारी', 'सेव', 'वापस', 'शर्त', 'GST से पहले रकम'],
       bn: ['প্রভিশনাল অর্ডার ফর্ম', 'ট্যাক্স ইনভয়েস নয়', 'নিয়ম ও শর্ত', 'পেমেন্টের জন্য ব্যাংক তথ্য', 'অ্যাকাউন্টের নাম', 'ব্যাংক', 'অ্যাকাউন্ট নম্বর', 'IFSC', 'শাখা', 'UPI', 'পেমেন্টের পর স্লিপ WhatsApp-এ পাঠান।', 'গ্রাহকের সই', 'অনুমোদিত সই', 'কোম্পানি ও ব্যাংক তথ্য', 'সেভ', 'ফিরে যান', 'শর্ত', 'GST-র আগে টাকা'] };
@@ -752,6 +757,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
         ${pr.length ? `<div class="of-h">${esc(G('preO').replace(/^./, (c) => c.toUpperCase()))}<span>${fmtNum(pr.reduce((a, r) => a + r.q, 0))} ${esc(L('pcs'))} · ${esc(G('preSub'))}</span></div>${tbl(pr, false)}` : ''}
         ${op.length ? `<div class="of-h">${esc(G('weChoose'))}<span>${esc(G('onDisp'))}</span></div><table class="of-t"><tbody>${op.map((e) => `<tr><td>${esc(dots(szText(e.sizes), e.note || '') || '–')}</td><td class="r"><b>${fmtNum(e.q)}</b> ${esc(e.unit === 'cartons' ? G('cartons') : L('pcs'))}</td></tr>`).join('')}</tbody></table>` : ''}
         <div class="of-tot"><div><span>${esc(L('pcs'))}<b>${fmtNum(pcs)}</b></span>${showPrice() ? `<span>${esc(G('stockAmt'))}<b>${M(amt)}</b></span>` : ''}</div></div>
+        ${(() => { const bl = billingLines((S.bill || {})[o.id]); return bl ? `<div class="of-bx" data-ofbill style="margin-top:14px"><h4>${esc(BLW())}</h4><div class="of-bk">${bk(BLT(0), bl.through)}${bk(BLT(1), bl.bill)}${bk(BLT(2), bl.ship)}${bk(BLT(3), bl.transport)}</div></div>` : ''; })()}
         <div class="of-two">${(C.terms || []).length ? `<div class="of-bx" data-ofterms><h4>${esc(pf(2))}</h4><ol>${C.terms.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : '<span></span>'}
           ${hasBank ? `<div class="of-bx" data-ofbank><h4>${esc(pf(3))}</h4><div class="of-bk">${bk(pf(4), C.bank_acct_name)}${bk(pf(5), C.bank_name)}${bk(pf(6), C.bank_acct_no)}${bk(pf(7), C.bank_ifsc)}${bk(pf(8), C.bank_branch)}${bk(pf(9), C.upi)}</div><p>${esc(pf(10))}</p></div>` : '<span></span>'}</div>
         <div class="of-sg"><div>${esc(pf(11))}</div><div>${esc(C.company ? `${C.company} · ` : '')}${esc(pf(12))}</div></div>
@@ -911,7 +917,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const loadOrders = async () => {
     if (canBook && !self && S.set.auto !== false && Date.now() - lastAuto > 60000) { lastAuto = Date.now(); try { await rpc('ruh_cust_auto_dispatch'); } catch { } }
     try { S.orders = await rpc('ruh_cust_orders'); } catch { S.orders = S.orders || []; }
-    if (canBook && !self) { try { S.pre = await rpc('ruh_cust_pre_ready'); } catch { S.pre = S.pre || []; } } };
+    if (canBook && !self) { try { S.pre = await rpc('ruh_cust_pre_ready'); } catch { S.pre = S.pre || []; } }
+    // billing of each order (route, bill to, goods to, transport) — staff only; a customer's own login is sent nothing
+    if (canBook && !self) { try { S.bill = await rpc('ruh_cust_order_billing', { p_ids: (S.orders || []).slice(0, 400).map((o) => o.id) }) || {}; } catch { S.bill = S.bill || {}; } } };
   const loadBal = async () => { try { S.bal = await rpc('ruh_cust_balances'); } catch { S.bal = S.bal || []; } if (S.tab === 'bal' && !typing()) draw(); };
   const loadCust = async () => { const c = byId(S.see); S.acct = null; S.ins = null; S.sum = null; S.parcels = null; draw(); if (!S.orders) await loadOrders();
     if (!c.key) { S.parcels = []; return draw(); }

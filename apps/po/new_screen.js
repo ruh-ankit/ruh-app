@@ -8,6 +8,7 @@
 import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor, poTest } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
+import { openColourPick } from '../../shared/colour_scan.js';
 import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { askKind, shareWhatsApp, swWords } from './po_view.js';
@@ -238,6 +239,7 @@ function colourHtml(d, di, c, ci) {
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     <div class="po-cl"><div>${box(`c:${di}:${ci}`, L('colour'))}</div>
       <input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}"></div>
+    <button class="chip" data-cscan="${di}:${ci}" style="justify-self:start">${esc({ hi: 'रंग स्कैन करें', bn: 'রং স্ক্যান করুন' }[lang()] || 'Scan colour')}</button>
     ${skuLine(d, c)}
     ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}
       <div class="po-ir"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
@@ -432,6 +434,8 @@ function bind() {
     mode: old.mode, mainManual: old.mainManual, lines: old.lines.map((l) => ({ ...l, nd: null, photoMsg: '' })) }); draw(); nextNo(); });
   all('[data-ai]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ai), its = S.designs[a].colours[c].items;
     its.push(item(its[its.length - 1].uom)); S.focus = `i:${a}:${c}:${its.length - 1}`; draw(); });
+  // Scan colour (Ankit 5 Dec 17:43): the camera shows the nearest colours of our list; the one picked goes into this colour box
+  all('[data-cscan]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.cscan); openColourPick((col) => { const row = S.designs[a] && S.designs[a].colours[c]; if (!row) return; row.colour = String(col.n || '').toUpperCase(); S.focus = ''; draw(); }); });
   all('[data-rc]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.rc); const n = repeatColour(S.designs[a], c); S.focus = `c:${a}:${n}`; draw(); });
   all('[data-ac]', (b) => b.onclick = () => { const a = Number(b.dataset.ac), d = S.designs[a]; d.colours.forEach((c) => { c.open = false; });
     d.colours.push(colour()); S.focus = `c:${a}:${d.colours.length - 1}`; draw(); });
