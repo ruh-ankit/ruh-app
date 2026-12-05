@@ -59,7 +59,8 @@ let memo = { d: null, all: null };
 // T1 02:25: a TEST login on LIVE Production sees real + its TEST lots (TEST-9001 …); the server keeps its saves TEST (production.real_on)
 const testLogin = () => /^test/i.test(String((me && (me.username || me.name)) || ''));
 // Super Admin on LIVE: "TEST lots" chip shows the TEST-JC lots next to the real ones (saves on a TEST- lot stay TEST on the server)
-const tlOn = () => LS.get('ruh.prod.tl') === '1';
+// Ankit 5 Dec 22:40: "why TEST? the app is live" — the Super Admin TEST switch is gone; only a TEST login still sees TEST lots.
+const tlOn = () => false; try { localStorage.removeItem('ruh.prod.tl'); } catch { }
 const overlay = () => showTest(PROD_MODE) || testLogin() || (tlOn() && (!state.d || state.d.level === 'Super Admin'));
 /** Activity (T1 02:35): slip number, karigar and qty of a movement / sample the phone already has */
 function actLook(tb, ref) {
@@ -221,7 +222,7 @@ function moreSheet() {
     <div class="pr-sg">${[...NAV.filter(([k]) => ['des', 'job'].includes(k)).map(([k, ic]) => [k, ic, 'pr-ponly']), ...extraTabs()].map(([k, ic, c]) => { const n = badge(k); return `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}${c ? ' ' + c : ''}">${icon(ic, 22)}<span>${esc(tabName(k))}</span>${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}${tlBtn('')}</div></div>`;
 }
 /** Super Admin on LIVE Production: TEST switch (shows the TEST lots; entries on TEST lots stay TEST) — PC rail + phone More sheet */
-const tlBtn = (cls) => isSA() && PROD_MODE === 'live' ? `<button data-tlsw="1" class="${tlOn() ? 'on' : ''}${cls}" title="TEST">${icon('flag', 22)}<span>TEST${tlOn() ? ' ✓' : ''}</span></button>` : '';
+const tlBtn = () => '';
 const skel = () => `<div class="pr-sk"></div><div class="pr-sk"></div><div class="pr-sk"></div>`;
 /** empty = one short line + the main button */
 const emptyHtml = () => `<div class="pr-empty"><p>${L('none')}</p>${state.d && state.d.level !== 'Viewer' && !state.q && !state.late ? `<button class="btn-main" data-pg2>${L('slip')}</button>` : ''}</div>`;
