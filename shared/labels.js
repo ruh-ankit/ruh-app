@@ -6,17 +6,19 @@ import { lang } from './words.js';
 import { save } from './save.js';
 import { toast, LOGO } from './ui.js';
 import { esc } from './core.js';
-import { fmtName, fmtNum } from './format.js';
+import { fmtName, fmtNum, fmtStamp } from './format.js';
+import { xlsxBlob } from './xlsx_write.js';
+import { saveBlob, fileName } from './share.js';
 import { code128Svg, qrSvg } from './codes.js';
 
 const W = {
-  en: { find: 'Type design number', findTip: 'Type a design number. Its SKUs come here.', noSku: 'No SKU found for this.', moreSku: 'More SKUs match. Type more to narrow.', need: 'Pick the product and the set.', mrp: 'MRP ₹', mrpNeed: 'Type the MRP, or untick MRP.', title: 'Labels', bar: 'Barcode', qr: 'QR code', n: 'How many labels', edit: 'Change text', print: 'Print', close: 'Close', total: 'labels', none: 'Type how many labels.', bad: 'This code cannot print as a barcode. Use QR code.', long: 'Code is too long.',
+  en: { tabP: 'Print', tabR: 'Record', bySku: 'By SKU', made: 'Made and labels', tot: 'Labels', wm: 'With MRP', nm: 'Without MRP', mk: 'Made', df: 'Difference', xl: 'Excel', recNone: 'No labels printed yet.', madeTip: 'Made = pieces received from Stitch.', times: 'prints', find: 'Type design number', findTip: 'Type a design number. Its SKUs come here.', noSku: 'No SKU found for this.', moreSku: 'More SKUs match. Type more to narrow.', need: 'Pick the product and the set.', mrp: 'MRP ₹', mrpNeed: 'Type the MRP, or untick MRP.', title: 'Labels', bar: 'Barcode', qr: 'QR code', n: 'How many labels', edit: 'Change text', print: 'Print', close: 'Close', total: 'labels', none: 'Type how many labels.', bad: 'This code cannot print as a barcode. Use QR code.', long: 'Code is too long.',
     code: 'Code in barcode', art: 'Article no', d: 'Design no', product: 'Product', pieces: 'Set pieces', qty: 'Quantity', z: 'Size', colour: 'Colour', fixed: 'Fixed lines (all labels)', save: 'Save', nocol: 'Colour name not set. Showing code.',
     brand: 'Brand', warehouse: 'Warehouse', origin: 'Country of origin', by: 'Made by line', company: 'Company', city: 'City', email: 'E-mail', phone: 'Phone', tip: 'Printer paper size: 2 x 4 inch.', max: 'Most 500 labels for one SKU.' },
-  hi: { find: 'डिज़ाइन नंबर लिखें', findTip: 'डिज़ाइन नंबर लिखें। उसके SKU यहाँ आएँगे।', noSku: 'इसका कोई SKU नहीं मिला।', moreSku: 'और SKU मिलते हैं। थोड़ा और लिखें।', need: 'प्रोडक्ट और सेट चुनें।', mrp: 'MRP ₹', mrpNeed: 'MRP लिखें, या MRP का टिक हटाएँ।', title: 'लेबल', bar: 'बारकोड', qr: 'QR कोड', n: 'कितने लेबल', edit: 'लिखा बदलें', print: 'प्रिंट', close: 'बंद', total: 'लेबल', none: 'लिखें कितने लेबल चाहिए।', bad: 'यह कोड बारकोड में नहीं छपेगा। QR कोड चुनें।', long: 'कोड बहुत लंबा है।',
+  hi: { tabP: 'प्रिंट', tabR: 'रिकॉर्ड', bySku: 'SKU के हिसाब से', made: 'बना माल और लेबल', tot: 'लेबल', wm: 'MRP के साथ', nm: 'बिना MRP', mk: 'बना माल', df: 'फ़र्क', xl: 'Excel', recNone: 'अभी कोई लेबल नहीं छपा।', madeTip: 'बना माल = सिलाई से वापस आए पीस।', times: 'बार', find: 'डिज़ाइन नंबर लिखें', findTip: 'डिज़ाइन नंबर लिखें। उसके SKU यहाँ आएँगे।', noSku: 'इसका कोई SKU नहीं मिला।', moreSku: 'और SKU मिलते हैं। थोड़ा और लिखें।', need: 'प्रोडक्ट और सेट चुनें।', mrp: 'MRP ₹', mrpNeed: 'MRP लिखें, या MRP का टिक हटाएँ।', title: 'लेबल', bar: 'बारकोड', qr: 'QR कोड', n: 'कितने लेबल', edit: 'लिखा बदलें', print: 'प्रिंट', close: 'बंद', total: 'लेबल', none: 'लिखें कितने लेबल चाहिए।', bad: 'यह कोड बारकोड में नहीं छपेगा। QR कोड चुनें।', long: 'कोड बहुत लंबा है।',
     code: 'बारकोड का कोड', art: 'आर्टिकल नंबर', d: 'डिज़ाइन नंबर', product: 'प्रोडक्ट', pieces: 'सेट के पीस', qty: 'मात्रा', z: 'साइज़', colour: 'रंग', fixed: 'तय लाइनें (सब लेबल)', save: 'सेव', nocol: 'रंग का नाम नहीं है। कोड दिख रहा है।',
     brand: 'ब्रांड', warehouse: 'गोदाम', origin: 'देश', by: 'बनाने वाले की लाइन', company: 'कंपनी', city: 'शहर', email: 'ई-मेल', phone: 'फ़ोन', tip: 'प्रिंटर का पेपर साइज़: 2 x 4 इंच।', max: 'एक SKU के ज़्यादा से ज़्यादा 500 लेबल।' },
-  bn: { find: 'ডিজাইন নম্বর লিখুন', findTip: 'ডিজাইন নম্বর লিখুন। তার SKU এখানে আসবে।', noSku: 'এর কোনো SKU পাওয়া যায়নি।', moreSku: 'আরও SKU মিলছে। আরও লিখুন।', need: 'প্রোডাক্ট ও সেট বাছুন।', mrp: 'MRP ₹', mrpNeed: 'MRP লিখুন, বা MRP-র টিক তুলুন।', title: 'লেবেল', bar: 'বারকোড', qr: 'QR কোড', n: 'কয়টি লেবেল', edit: 'লেখা বদলান', print: 'প্রিন্ট', close: 'বন্ধ', total: 'লেবেল', none: 'কয়টি লেবেল লাগবে লিখুন।', bad: 'এই কোড বারকোডে ছাপা যাবে না। QR কোড নিন।', long: 'কোড খুব লম্বা।',
+  bn: { tabP: 'প্রিন্ট', tabR: 'রেকর্ড', bySku: 'SKU অনুযায়ী', made: 'তৈরি মাল ও লেবেল', tot: 'লেবেল', wm: 'MRP সহ', nm: 'MRP ছাড়া', mk: 'তৈরি মাল', df: 'পার্থক্য', xl: 'Excel', recNone: 'এখনও কোনো লেবেল ছাপা হয়নি।', madeTip: 'তৈরি মাল = সেলাই থেকে ফেরত আসা পিস।', times: 'বার', find: 'ডিজাইন নম্বর লিখুন', findTip: 'ডিজাইন নম্বর লিখুন। তার SKU এখানে আসবে।', noSku: 'এর কোনো SKU পাওয়া যায়নি।', moreSku: 'আরও SKU মিলছে। আরও লিখুন।', need: 'প্রোডাক্ট ও সেট বাছুন।', mrp: 'MRP ₹', mrpNeed: 'MRP লিখুন, বা MRP-র টিক তুলুন।', title: 'লেবেল', bar: 'বারকোড', qr: 'QR কোড', n: 'কয়টি লেবেল', edit: 'লেখা বদলান', print: 'প্রিন্ট', close: 'বন্ধ', total: 'লেবেল', none: 'কয়টি লেবেল লাগবে লিখুন।', bad: 'এই কোড বারকোডে ছাপা যাবে না। QR কোড নিন।', long: 'কোড খুব লম্বা।',
     code: 'বারকোডের কোড', art: 'আর্টিকেল নম্বর', d: 'ডিজাইন নম্বর', product: 'প্রোডাক্ট', pieces: 'সেটের পিস', qty: 'পরিমাণ', z: 'সাইজ', colour: 'রং', fixed: 'স্থির লাইন (সব লেবেল)', save: 'সেভ', nocol: 'রঙের নাম নেই। কোড দেখাচ্ছে।',
     brand: 'ব্র্যান্ড', warehouse: 'গুদাম', origin: 'দেশ', by: 'প্রস্তুতকারকের লাইন', company: 'কোম্পানি', city: 'শহর', email: 'ই-মেল', phone: 'ফোন', tip: 'প্রিন্টারের পেপার সাইজ: 2 x 4 ইঞ্চি।', max: 'একটি SKU-র সর্বোচ্চ 500 লেবেল।' },
 };
@@ -41,6 +43,7 @@ const CSS = `.rh-lbl{position:fixed;inset:0;background:#FAF6F0;z-index:9;overflo
 .ruh-label td{padding:.017in 0}.ruh-label td:first-child{padding-top:.034in}.ruh-label .lb-co{margin-top:.05in}.ruh-label .lb-mrp{margin-top:.04in;padding:.03in .07in}
 .ruh-label.roomy td{font-size:7.4pt;padding:.027in 0}.ruh-label.roomy td:first-child{font-size:4.9pt;padding-top:.047in}.ruh-label.roomy .lb-art{padding-bottom:.075in;margin-bottom:.06in}.ruh-label.roomy .lb-art b{font-size:11.5pt}
 .ruh-label.roomy .lb-co{margin-top:.075in;padding-top:.07in;border-top:.75px solid #000;font-size:5.1pt}.ruh-label.roomy .lb-co b{font-size:6pt}.ruh-label.roomy .lb-code svg[data-code128]{height:.47in}.ruh-label.roomy .lb-code svg[data-qr]{width:.7in;height:.7in}
+.rh-lbl .lb-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rh-lbl .lb-k div{background:#fff;border:1px solid #EDE6DC;border-radius:12px;padding:8px;text-align:center}.rh-lbl .lb-k b{display:block;font-size:19px;color:#6B1E2E}.rh-lbl .lb-k small{color:#8A7F76;font-size:11px}.rh-lbl .lb-rc{background:#fff;border:1px solid #EDE6DC;border-radius:12px;padding:10px 12px;display:grid;gap:4px}.rh-lbl .lb-rc .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rh-lbl .lb-rc small{color:#8A7F76;font-size:12px}.rh-lbl .lb-rc .neg{color:#B3261E}.rh-lbl .lb-rc .pos{color:#2F6B45}
 .rh-lbl.inl{position:static;padding:0;background:none;overflow:visible}.rh-lbl.inl .lb-top{position:static;padding:0}.rh-lbl .lb-find{font-size:20px;height:54px}
 .rh-lblprint{display:none}
 @media print{body.labeling>*:not(.rh-lblprint){display:none !important}body.labeling{margin:0 !important;background:#fff !important}
@@ -76,6 +79,7 @@ const cardsHtml = () => Z.rows.map((r, i) => `<div class="lb-card" data-lcard="$
       <details><summary>${esc(w('edit'))}</summary><div class="lb-f">${r.known ? fld(i, 'colour', r.colour) : ''}${fld(i, 'z', r.z)}${fld(i, 'qty', r.qty)}${fld(i, 'd', r.d)}${fld(i, 'art', r.art)}${fld(i, 'code', r.code)}</div></details></div>`).join('');
 function html() {
   return `<div class="lb-top"><b>${esc(w('title'))}</b>${Z.inline ? '' : `<button data-lx>${esc(w('close'))}</button>`}</div>
+    ${Z.inline ? `<div class="seg" data-lmode>${[['p', w('tabP')], ['r', w('tabR')]].map(([k, t]) => `<button data-lmd="${k}" class="${k === 'p' ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
     ${Z.find ? `<input class="lb-find" data-lq type="search" inputmode="search" autocomplete="off" autocapitalize="characters" placeholder="${esc(w('find'))}" value="${esc(Z.q || '')}">` : ''}
     <div class="seg" data-lkind>${[['barcode', w('bar')], ['qr', w('qr')]].map(([k, t]) => `<button data-lk="${k}" class="${Z.kind === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
     <datalist id="lbprod">${Z.products.map((p) => `<option value="${esc(p)}">`).join('')}</datalist><datalist id="lbpcs">${Z.pieces.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
@@ -89,6 +93,7 @@ function wire(el) {
   const prev = (i) => { const p = el.querySelector(`[data-lprev="${i}"]`); if (p) p.innerHTML = labelHtml(Z.rows[i], Z.cfg, Z.kind); };
   const tot = () => { const t = el.querySelector('[data-ltot]'); if (t) t.textContent = total(); };
   const x = el.querySelector('[data-lx]'); if (x) x.onclick = () => close(el);
+  el.querySelectorAll('[data-lmd]').forEach((b) => b.onclick = () => { if (b.dataset.lmd === 'r') { RC = { view: 'sku', q: '', data: null }; el.innerHTML = recHtml(); recWire(el); recLoad(el); } });
   const q = el.querySelector('[data-lq]'); let tm, seq = 0;
   if (q) q.oninput = () => { clearTimeout(tm); Z.q = q.value.trim(); tm = setTimeout(async () => { const my = ++seq, keep = Z.rows.filter((r) => Number(r.n) > 0);
     let z = null; Z.busy = true; try { z = Z.q.length >= 2 ? await rpc('ruh_label_search', { p_q: Z.q }) : { labels: [] }; } catch (e) { toast(String(e.message || e), true); } Z.busy = false;
@@ -126,6 +131,31 @@ function wire(el) {
     window.print();
   };
 }
+// ---- Record (Ankit 5 Dec 16:30): labels printed per SKU (total, with MRP, without MRP) and pieces made against labels issued ----
+let RC = null;   // { view: 'sku' | 'made', q, data }
+const recHtml = () => { const d = RC.data, sm = (d && d.sum) || {}, rows = (d && d.rows) || [], sku = RC.view === 'sku';
+  return `<div class="lb-top"><b>${esc(w('title'))}</b></div>
+    <div class="seg" data-lmode>${[['p', w('tabP')], ['r', w('tabR')]].map(([k, t]) => `<button data-lmd="${k}" class="${k === 'r' ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
+    <div class="seg">${[['sku', w('bySku')], ['made', w('made')]].map(([k, t]) => `<button data-lrv="${k}" class="${RC.view === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
+    <input class="lb-find" data-lrq type="search" autocomplete="off" autocapitalize="characters" placeholder="${esc(w('find'))}" value="${esc(RC.q || '')}">
+    ${!d ? '<p class="muted">…</p>' : `<div class="lb-k" data-lrsum>${sku ? `<div><b>${fmtNum(sm.total || 0)}</b><small>${esc(w('tot'))}</small></div><div><b>${fmtNum(sm.with_mrp || 0)}</b><small>${esc(w('wm'))}</small></div><div><b>${fmtNum(sm.no_mrp || 0)}</b><small>${esc(w('nm'))}</small></div>`
+      : `<div><b>${fmtNum(sm.made || 0)}</b><small>${esc(w('mk'))}</small></div><div><b>${fmtNum(sm.labels || 0)}</b><small>${esc(w('tot'))}</small></div><div><b>${fmtNum(sm.diff || 0)}</b><small>${esc(w('df'))}</small></div>`}</div>
+    ${sku ? '' : `<p class="muted" style="margin:0">${esc(w('madeTip'))}</p>`}
+    <button data-lrxl>${esc(w('xl'))}</button>
+    <div data-lrlist style="display:grid;gap:8px">${rows.map((r) => sku
+      ? `<div class="lb-rc" data-lrrow><div class="l1"><b class="num">${esc(r.sku)}</b><b>${fmtNum(r.total)}</b></div><small>${esc(w('wm'))} ${fmtNum(r.with_mrp)} · ${esc(w('nm'))} ${fmtNum(r.no_mrp)} · ${fmtNum(r.times)} ${esc(w('times'))}</small><small data-stamp>${esc(fmtStamp(r.at, r.by))}</small></div>`
+      : `<div class="lb-rc" data-lrrow><div class="l1"><b>${esc(r.d)} · ${esc(fmtName(r.c))}</b><b class="${r.diff < 0 ? 'neg' : r.diff > 0 ? 'pos' : ''}">${r.diff > 0 ? '+' : ''}${fmtNum(r.diff)}</b></div><small>${esc(w('mk'))} ${fmtNum(r.made)} · ${esc(w('tot'))} ${fmtNum(r.labels)} (${esc(w('wm'))} ${fmtNum(r.with_mrp)} · ${esc(w('nm'))} ${fmtNum(r.no_mrp)})</small></div>`).join('') || `<p class="muted">${esc(w('recNone'))}</p>`}</div>`}`; };
+async function recLoad(el) { const my = (RC.seq = (RC.seq || 0) + 1); try { const d = await rpc(RC.view === 'sku' ? 'ruh_label_record' : 'ruh_label_made', { p_q: RC.q || '' }); if (!RC || my !== RC.seq) return; RC.data = d; } catch (e) { toast(String(e.message || e), true); RC.data = { rows: [] }; }
+  if (el.isConnected) { el.innerHTML = recHtml(); recWire(el); } }
+function recWire(el) {
+  el.querySelectorAll('[data-lmd]').forEach((b) => b.onclick = () => { if (b.dataset.lmd === 'p') { RC = null; el.innerHTML = html(); wire(el); } });
+  el.querySelectorAll('[data-lrv]').forEach((b) => b.onclick = () => { RC.view = b.dataset.lrv; RC.data = null; el.innerHTML = recHtml(); recWire(el); recLoad(el); });
+  const q = el.querySelector('[data-lrq]'); let tm; if (q) q.oninput = () => { clearTimeout(tm); RC.q = q.value.trim(); tm = setTimeout(async () => { await recLoad(el); const n = el.querySelector('[data-lrq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 400); };
+  const x = el.querySelector('[data-lrxl]'); if (x) x.onclick = () => { const rows = (RC.data && RC.data.rows) || []; if (!rows.length) return;
+    const sheet = RC.view === 'sku' ? [['SKU', 'Design', 'Labels printed', 'With MRP', 'Without MRP', 'Times printed', 'Last printed', 'By'], ...rows.map((r) => [r.sku, r.d || '', r.total, r.with_mrp, r.no_mrp, r.times, fmtStamp(r.at, ''), r.by || ''])]
+      : [['Design', 'Colour', 'Made (pcs)', 'Labels printed', 'With MRP', 'Without MRP', 'Difference'], ...rows.map((r) => [r.d, fmtName(r.c), Number(r.made), r.labels, r.with_mrp, r.no_mrp, Number(r.diff)])];
+    saveBlob(xlsxBlob(sheet, 'Labels'), fileName(RC.view === 'sku' ? 'Ruh labels by SKU' : 'Ruh made and labels', 'xlsx')); };
+}
 const css = () => { if (!document.getElementById('rh-lblcss')) { const st = document.createElement('style'); st.id = 'rh-lblcss'; st.textContent = CSS; document.head.appendChild(st); } };
 const start = (z, o) => { Z = { cfg: { ...(z.cfg || {}) }, owner: !!z.owner, products: z.products || [], pieces: z.pieces || [], kind: 'barcode', more: !!z.more, q: '', ...o, rows: (z.labels || []).map((r) => rowOf(r, z.cfg)) }; };
 /** open the label screen over the page for these SKUs */
@@ -138,7 +168,7 @@ export async function openLabels(skus) {
 }
 /** the label screen inside a page (Production > Labels): type a design number, its SKUs come; nothing is listed before that */
 export async function mountLabels(root) {
-  css(); document.querySelectorAll('.rh-lblprint,#rh-lblpage').forEach((y) => y.remove());
+  css(); RC = null; document.querySelectorAll('.rh-lblprint,#rh-lblpage').forEach((y) => y.remove());
   root.innerHTML = '<div class="rh-lbl inl" data-lblroot></div>'; const el = root.firstChild;
   let z; try { z = await rpc('ruh_label_search', { p_q: '' }); } catch (e) { el.innerHTML = `<p class="muted">${esc(String(e.message || e) === 'server' ? 'No access' : String(e.message || e))}</p>`; return; }
   if (!el.isConnected) return;

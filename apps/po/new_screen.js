@@ -218,6 +218,19 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
 
 const photoRow = (src, at, small) => `<div style="display:flex;gap:8px;align-items:center">${src ? `<img src="${esc(src)}" alt="" data-lb="${esc(at)}" style="width:${small ? 48 : 72}px;height:${small ? 60 : 90}px;object-fit:cover;border-radius:6px;cursor:zoom-in">` : ''}
   <button class="chip" data-gal="${at}" aria-label="${L('camera')} / ${L('gallery')}" title="${L('camera')} / ${L('gallery')}">📷</button></div>`;
+// SKU under each colour (Ankit 5 Dec 16:31, from the approved mock): what will be made on save, or a warning when the colour has no code.
+// For now a warning only — the save is not stopped until every colour has its code (Ankit decides when).
+let CODES = null;   // { codes: { 'RED': 'RD' }, sizes: ['M', …] } from public.ruh_po_colour_codes
+const SKW2 = { en: ['SKU', 'to', 'SKUs will be made on save', 'No colour code', 'SKU will not be made. Add the code in Master Links → Colours.'],
+  hi: ['SKU', 'से', 'SKU सेव पर बनेंगे', 'रंग का कोड नहीं है', 'SKU नहीं बनेगा। Master Links → Colours में कोड जोड़ें।'],
+  bn: ['SKU', 'থেকে', 'SKU সেভে তৈরি হবে', 'রঙের কোড নেই', 'SKU তৈরি হবে না। Master Links → Colours-এ কোড দিন।'] };
+function skuLine(d, c) {
+  const des = String(d.design || '').trim().toUpperCase().replace(/\s+/g, ''), col = String(c.colour || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  if (!CODES || !CODES.codes || !des || !col || d.nd || /^TEST/.test(des)) return '';
+  const w = SKW2[lang()] || SKW2.en, code = CODES.codes[col], z = CODES.sizes || [];
+  return code ? `<div data-skuline="ok" style="background:#EAF3EC;color:#22543A;border-radius:10px;padding:8px 12px;font-size:13px"><b>${w[0]}</b> <span class="num">RUH${esc(des)}${esc(code)}</span>${z.length ? ` · ${esc(z[0])} ${w[1]} ${esc(z[z.length - 1])}<br><small>${z.length} ${w[2]}</small>` : ''}</div>`
+    : `<div data-skuline="need" style="background:#FBF1DD;color:#7A5A1E;border-radius:10px;padding:8px 12px;font-size:13px"><b>${w[3]}</b><br><small>${w[4]}</small></div>`;
+}
 function colourHtml(d, di, c, ci) {
   if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
     <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</span> ▸</span></div></div>`;
@@ -225,6 +238,7 @@ function colourHtml(d, di, c, ci) {
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     <div class="po-cl"><div>${box(`c:${di}:${ci}`, L('colour'))}</div>
       <input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}"></div>
+    ${skuLine(d, c)}
     ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}
       <div class="po-ir"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
         <input inputmode="decimal" placeholder="${L('qty')}" aria-label="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
@@ -527,6 +541,7 @@ export function openNewPO(el, d, goBack, saved, copy) {
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }
   setPhotos(PH);
   rpc('ruh_po_photos', { p_test: poTest() }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; setPhotos(PH); try { localStorage.setItem(LSP, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
+  rpc('ruh_po_colour_codes').then((x) => { if (x && x.codes) { CODES = x; if (root && root.isConnected && !document.activeElement.matches('input,textarea,select')) draw(); } }).catch(() => {});
   draw();
   // the design list with photos: saved copy shows at once, fresh copy quietly after
   rpc('ruh_po_designs').then((x) => { if (Array.isArray(x)) { DES = x; try { localStorage.setItem(LSK, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
