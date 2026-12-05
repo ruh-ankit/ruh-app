@@ -23,7 +23,8 @@ import { openScan } from '../../shared/scan.js';
 import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { saveBlob, fileName } from '../../shared/share.js';
 import { esc, LS } from '../../shared/core.js';
-import { viewReal } from '../../shared/config.js';
+import { viewRealOf } from '../../shared/config.js';
+const viewReal = () => viewRealOf('customer');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName, naTile, retryPic } from '../../shared/design_card.js';
 import { readSheet, sheetRows } from './sheet.js';
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)

@@ -31,7 +31,7 @@ import { fmtNum, fmtMoney, fmtDate } from './shared/format.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps, topBar, wireMenus, markServerOk } from './shared/clean.js';
 import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
-import { RUN_MODE, viewReal, isLive, appKey, liveApps, canSeeMasterLinks } from './shared/config.js';
+import { RUN_MODE, viewReal, isLive, appKey, modeKey, liveApps, canSeeMasterLinks } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
 const app = $('#app');
@@ -45,7 +45,7 @@ const isSuper = () => { try { const m = JSON.parse(LS_get('ruh.me') || 'null'); 
 const VW = { en: ['Real + test', 'Real only'], hi: ['असली + टेस्ट', 'सिर्फ़ असली'], bn: ['আসল + টেস্ট', 'শুধু আসল'] };
 function shell() {
   let bar = document.getElementById('rh-testbar');
-  const lv = liveApps(), k = appKey();
+  const lv = liveApps(), k = modeKey();
   const live = k ? isLive(k) : Object.values(lv).some(Boolean);   // Home: no bar once any app is live
   if (RUN_MODE === 'test' && signedIn() && !live) {
     if (!bar) { bar = document.createElement('div'); bar.id = 'rh-testbar'; bar.className = 'testband rh-testbar noprint'; document.body.insertBefore(bar, app);
@@ -54,7 +54,7 @@ function shell() {
     const v = VW[lang()] || VW.en;
     const html = esc(t('test')) + (isSuper() ? ` <select id="rh-view" aria-label="View"><option value="mix">${esc(v[0])}</option><option value="real" ${viewReal() ? 'selected' : ''}>${esc(v[1])}</option></select>` : '');
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = `<span>${html}</span>`;
-      const sel = bar.querySelector('#rh-view'); if (sel) sel.onchange = () => { LS.set(appKey() ? 'ruh.view.' + appKey() : 'ruh.view', sel.value); location.reload(); }; }
+      const sel = bar.querySelector('#rh-view'); if (sel) sel.onchange = () => { LS.set(modeKey() ? 'ruh.view.' + modeKey() : 'ruh.view', sel.value); location.reload(); }; }
   } else if (bar) { bar.remove(); document.documentElement.style.removeProperty('--tbh'); }
   installProblemButton(signedIn, document.getElementById('rh-testbar'));
 }

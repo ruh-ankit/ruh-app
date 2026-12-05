@@ -11,7 +11,8 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtTime } from '../../shared/format.js';
 import { toast, sure } from '../../shared/ui.js';
 import { esc, LS } from '../../shared/core.js';
-import { viewReal } from '../../shared/config.js';
+import { viewRealOf } from '../../shared/config.js';
+const viewReal = () => viewRealOf('sales');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { useLook, head, row, empty, skel, filter, nums, nav } from '../../shared/list_look.js';
 
 const OUT = ['Talked', 'No answer', 'Busy', 'Switched off', 'Call later', 'Wrong number'];

@@ -19,9 +19,15 @@ export const RUN_MODE = 'test';
 // localStorage 'ruh.live'. A live app opens in "Real only" with no TEST bar; a Super Admin's own pick per app ('ruh.view.<app>') wins.
 export const appKey = () => { try { return (location.hash || '').slice(1).split(/[/?&]/)[0]; } catch { return ''; } };
 export const liveApps = () => { try { return JSON.parse(localStorage.getItem('ruh.live') || '{}') || {}; } catch { return {}; } };
-export const isLive = (k = appKey()) => !!k && !!liveApps()[k];
-export const viewReal = () => { try { const k = appKey(), own = k && localStorage.getItem('ruh.view.' + k);
-  if (own) return own === 'real'; if (isLive(k)) return true; return localStorage.getItem('ruh.view') === 'real'; } catch { return false; } };
+// The ONE Sales app holds two sides (5 Dec): order screens belong to the Customer App, the rest to Sales. Each side has its own
+// PRACTICE / LIVE switch, so the mode is read from the screen that is open: #sales/book, /orders, /bal, /logins, /see = 'customer'.
+const CUST_SIDE = ['book', 'orders', 'bal', 'logins', 'see'];
+export const modeKey = () => { try { const [a, b] = (location.hash || '').slice(1).split(/[/?&]/); return a === 'sales' && CUST_SIDE.includes(b) ? 'customer' : a || ''; } catch { return ''; } };
+export const isLive = (k = modeKey()) => !!k && !!liveApps()[k];
+export const viewReal = () => viewRealOf(modeKey());
+/** the same for one named side, whatever screen is open (the Sales and Customer screens are loaded together) */
+export const viewRealOf = (k) => { try { if (isLive(k)) return true;   // a live app is always real: an old "Real + test" pick must never turn real saves into TEST
+  const own = k && localStorage.getItem('ruh.view.' + k); if (own) return own === 'real'; return localStorage.getItem('ruh.view') === 'real'; } catch { return false; } };
 export const showTest = (mode) => mode === 'test' && !viewReal();
 
 // Ankit 09:25: Master Links (its tile, Apps / People / Setup screens, any link to it) is ONLY for Super Admin, Owner and General Manager.
