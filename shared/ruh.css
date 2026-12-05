@@ -320,6 +320,7 @@ main.hm > * { min-width: 0; }
 .rmenu > div { position: absolute; right: 0; top: 100%; z-index: 4; background: #fff; border-radius: 12px; box-shadow: var(--shadow), 0 0 0 1px var(--line); padding: 6px; display: grid; min-width: 190px; }
 .rmenu > div > button, .rmenu > div > span { justify-content: flex-start; text-align: left; min-height: 38px; border-radius: 8px; color: var(--ink); white-space: nowrap; padding: 0 12px; display: flex; align-items: center; }
 .rmenu > div > button.bad { color: var(--red); }
+.rmenu.lft > div { right: auto; left: 0; }   /* opened from a button near the left edge: stay on the screen */
 /* list cards: line 1 = number · name + status + main button + ⋯; line 2 = small grey details */
 .lc { background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 12px 16px; display: grid; gap: 6px; min-width: 0; }
 .lc-1 { display: flex; align-items: center; gap: 8px; min-width: 0; }

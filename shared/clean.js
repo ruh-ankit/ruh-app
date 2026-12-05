@@ -47,7 +47,9 @@ let openKey = '';
 /** close other "⋯" menus when one opens, close on a tap outside, language buttons in the name menu, Cancel always asks */
 export function wireMenus(root, redraw) {
   root.querySelectorAll('details.rmenu').forEach((d) => {
-    const place = () => { const box = d.querySelector(':scope > div'); if (!box || !d.open) return; d.classList.remove('up'); const r = box.getBoundingClientRect(), room = innerHeight - (document.querySelector('.rh-nav') && innerWidth < 900 ? 80 : 8); if (r.bottom > room && r.height < d.getBoundingClientRect().top - 60) d.classList.add('up'); };
+    const place = () => { const box = d.querySelector(':scope > div'); if (!box || !d.open) return; d.classList.remove('up', 'lft');
+      if (box.getBoundingClientRect().left < 8) d.classList.add('lft');   // a ⋯ near the left edge (6 Dec): the list opens to the right, never off the screen
+      const r = box.getBoundingClientRect(), room = innerHeight - (document.querySelector('.rh-nav') && innerWidth < 900 ? 80 : 8); if (r.bottom > room && r.height < d.getBoundingClientRect().top - 60) d.classList.add('up'); };
     if (d.dataset.m === openKey) { d.open = true; place(); }
     d.ontoggle = () => { place(); if (d.open) { openKey = d.dataset.m; root.querySelectorAll('details.rmenu[open]').forEach((x) => { if (x !== d) x.open = false; }); } else if (openKey === d.dataset.m) openKey = ''; };
     d.querySelectorAll('div > button').forEach((b) => b.addEventListener('click', () => { openKey = ''; d.open = false; }));

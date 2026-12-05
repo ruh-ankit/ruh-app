@@ -47,7 +47,7 @@ export function customerSignIn(root, onIn) {
       if (busy) return; const mobile = v('in', 'mobile').replace(/\D/g, ''), pin = v('in', 'pin'), keep = v('in', 'keep');
       if (mobile.length < 10 || !/^\d{4}$/.test(pin)) return toast(L('fill'), true);
       busy = true; go.textContent = L('wait');
-      let j = {}; try { j = await (await fetch(SUPA_URL + '/functions/v1/login', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY },
+      let j = {}; try { j = await (await fetch(SUPA_URL + '/functions/v1/login-ext', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY },
         body: JSON.stringify({ do: 'customer', mobile, pin, keep }) })).json(); } catch { j = { ok: false, code: 'server' }; }
       busy = false; go.textContent = L('go');
       if (!j.ok || !j.session) return toast(j.code === 'wrong' ? `${L('wrong')} · ${j.left} ${L('left')}` : L(j.code) || L('closed'), true);

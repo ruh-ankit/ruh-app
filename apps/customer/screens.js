@@ -995,6 +995,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   if (host) host.reg('cu', { items: staffNav, draw: () => draw(),
     counts: () => ({ approve: (S.orders || []).filter((o) => o.status === 'Placed' && (!viewReal() || !o.test)).length, choose: S.orders ? myToChoose().length : 0, pre: (S.pre || []).length }),
     tab: (key, arg) => { const c = arg.key ? (S.clients || []).find((x) => x.key && x.key === arg.key) : null; if (arg.key && !c) return false;
+      if (key === 'see' && arg.as && sa) { S.tab = 'custs'; S.see = c.id; S.as = true; S.sub = 'shop'; S.cust = c.id; loadCust(); pickCust(c.id); return true; }   // "View as customer" from the customer's page (Super Admin)
       if (key === 'see') { S.tab = 'custs'; S.as = false; S.see = c.id; S.sub = arg.sub || 'orders'; loadCust(); return true; }
       if (key === 'book' && c) { S.tab = 'book'; S.see = ''; S.as = false; S.grpOn = false; pickCust(c.id); return true; }
       goTab(key); return true; } });

@@ -7,11 +7,11 @@ import { lang, pick } from './words.js';
 import { toast } from './ui.js';
 
 const W = {
-  en: { title: 'Sales', custs: 'Customers', more: 'More', calls: 'Calls', orders: 'Orders', acct: 'Account', card: 'Card', parcels: 'Parcels', bookOrder: 'Book order', waiting: 'Waiting for you',
+  en: { title: 'Sales', custs: 'Customers', more: 'More', calls: 'Calls', orders: 'Orders', acct: 'Account', card: 'Card', parcels: 'Parcels', viewAs: 'View as customer', bookOrder: 'Book order', waiting: 'Waiting for you',
     toApprove: 'Orders to approve', toChoose: 'Designs to choose', preCome: 'Stock has come (pre-order)', fuDue: 'Follow-ups due', notIn: 'This customer is not in the order list yet.', back: 'Back' },
-  hi: { title: 'सेल्स', custs: 'ग्राहक', more: 'और', calls: 'कॉल', orders: 'ऑर्डर', acct: 'खाता', card: 'कार्ड', parcels: 'पार्सल', bookOrder: 'ऑर्डर बुक करें', waiting: 'आपके लिए रुका है',
+  hi: { title: 'सेल्स', custs: 'ग्राहक', more: 'और', calls: 'कॉल', orders: 'ऑर्डर', acct: 'खाता', card: 'कार्ड', parcels: 'पार्सल', viewAs: 'ग्राहक की तरह देखें', bookOrder: 'ऑर्डर बुक करें', waiting: 'आपके लिए रुका है',
     toApprove: 'मंज़ूर करने वाले ऑर्डर', toChoose: 'डिज़ाइन चुनने हैं', preCome: 'माल आ गया (प्री-ऑर्डर)', fuDue: 'फॉलो-अप बाकी', notIn: 'यह ग्राहक अभी ऑर्डर सूची में नहीं है।', back: 'वापस' },
-  bn: { title: 'সেলস', custs: 'কাস্টমার', more: 'আরও', calls: 'কল', orders: 'অর্ডার', acct: 'হিসাব', card: 'কার্ড', parcels: 'পার্সেল', bookOrder: 'অর্ডার বুক করুন', waiting: 'আপনার জন্য অপেক্ষায়',
+  bn: { title: 'সেলস', custs: 'কাস্টমার', more: 'আরও', calls: 'কল', orders: 'অর্ডার', acct: 'হিসাব', card: 'কার্ড', parcels: 'পার্সেল', viewAs: 'গ্রাহকের মতো দেখুন', bookOrder: 'অর্ডার বুক করুন', waiting: 'আপনার জন্য অপেক্ষায়',
     toApprove: 'অনুমোদনের অর্ডার', toChoose: 'ডিজাইন বাছতে হবে', preCome: 'মাল এসেছে (প্রি-অর্ডার)', fuDue: 'ফলো-আপ বাকি', notIn: 'এই কাস্টমার এখনো অর্ডার তালিকায় নেই।', back: 'ফিরুন' },
 };
 const w = pick(W);
