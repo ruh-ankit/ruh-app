@@ -19,7 +19,7 @@ import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
 import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
 import { listsGo } from './lists.js';
-import { openParties } from '../../shared/parties.js';
+import { openParties, openMissing } from '../../shared/parties.js';
 
 const W = {
   en: { title: 'Ruh Central', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
@@ -307,11 +307,11 @@ function wireApps() {
 // Masters = every list in one place; apps only pick from them. Parties (accounts) · Products · Other lists. Nothing is removed:
 // Apps, Setup and Help sit under More.
 const CW = {
-  en: { masters: 'Masters', more: 'More', parties: 'Parties', products: 'Products', other: 'Other lists', customers: 'Customers', agents: 'Agents', araths: 'Araths', transports: 'Transports', suppliers: 'Suppliers', karigars: 'Karigars',
+  en: { masters: 'Masters', more: 'More', parties: 'Parties', products: 'Products', other: 'Other lists', missing: 'Missing details', customers: 'Customers', agents: 'Agents', araths: 'Araths', transports: 'Transports', suppliers: 'Suppliers', karigars: 'Karigars',
     designs: 'Designs', colours: 'Colours', items: 'Fabrics & items', sizes: 'Sizes', units: 'Units, stages, slips', skus: 'SKUs', pWait: 'New accounts waiting', cAsk: 'Customers asked to change', apv: 'Approve', rej: 'Reject', open: 'Open', askedBy: 'asked by', apps: 'Apps', setup: 'Setup', help: 'Help' },
-  hi: { masters: 'मास्टर', more: 'और', parties: 'पार्टियाँ', products: 'माल', other: 'बाक़ी सूचियाँ', customers: 'ग्राहक', agents: 'एजेंट', araths: 'आढ़त', transports: 'ट्रांसपोर्ट', suppliers: 'सप्लायर', karigars: 'कारीगर',
+  hi: { masters: 'मास्टर', more: 'और', parties: 'पार्टियाँ', products: 'माल', other: 'बाक़ी सूचियाँ', missing: 'अधूरी जानकारी', customers: 'ग्राहक', agents: 'एजेंट', araths: 'आढ़त', transports: 'ट्रांसपोर्ट', suppliers: 'सप्लायर', karigars: 'कारीगर',
     designs: 'डिज़ाइन', colours: 'रंग', items: 'कपड़ा और आइटम', sizes: 'साइज़', units: 'यूनिट, स्टेज, स्लिप', skus: 'SKU', pWait: 'नए खाते रुके हैं', cAsk: 'ग्राहकों ने बदलने को कहा', apv: 'मंज़ूर करें', rej: 'नामंज़ूर', open: 'खोलें', askedBy: 'किसने कहा', apps: 'ऐप', setup: 'सेटअप', help: 'मदद' },
-  bn: { masters: 'মাস্টার', more: 'আরও', parties: 'পার্টি', products: 'মাল', other: 'বাকি তালিকা', customers: 'কাস্টমার', agents: 'এজেন্ট', araths: 'আড়ত', transports: 'ট্রান্সপোর্ট', suppliers: 'সাপ্লায়ার', karigars: 'কারিগর',
+  bn: { masters: 'মাস্টার', more: 'আরও', parties: 'পার্টি', products: 'মাল', other: 'বাকি তালিকা', missing: 'অসম্পূর্ণ তথ্য', customers: 'কাস্টমার', agents: 'এজেন্ট', araths: 'আড়ত', transports: 'ট্রান্সপোর্ট', suppliers: 'সাপ্লায়ার', karigars: 'কারিগর',
     designs: 'ডিজাইন', colours: 'রং', items: 'কাপড় ও আইটেম', sizes: 'সাইজ', units: 'ইউনিট, স্টেজ, স্লিপ', skus: 'SKU', pWait: 'নতুন অ্যাকাউন্ট অপেক্ষায়', cAsk: 'কাস্টমার বদলাতে বলেছেন', apv: 'অনুমোদন', rej: 'বাতিল করুন', open: 'খুলুন', askedBy: 'কে বলেছে', apps: 'অ্যাপ', setup: 'সেটআপ', help: 'সাহায্য' },
 };
 const cw = (k) => (CW[lang()] || CW.en)[k] || CW.en[k];
@@ -333,7 +333,7 @@ const CAK = { gst: { en: 'GST number', hi: 'GST नंबर', bn: 'GST নম�
 const custAskCard = () => { const l = custAsks(), can = CA8 && CA8.can; return l.length ? `<section class="card" data-cask style="display:grid;gap:8px;margin-bottom:10px"><b>${esc(cw('cAsk'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="min-width:0;flex:1 1 200px"><b>${esc(fmtName(x.shop || ''))}</b> <small class="muted">${esc((CAK[x.kind] || {})[lang()] || (CAK[x.kind] || {}).en || x.kind)}</small><br><small>${esc(Object.values(x.v || {}).join(', '))}</small></span>${can ? `<span style="display:flex;gap:6px"><button data-cadec="${esc(x.id)}" data-do="reject" style="min-height:40px">${esc(cw('rej'))}</button><button class="btn-main" data-cadec="${esc(x.id)}" data-do="approve" style="min-height:40px">${esc(cw('apv'))}</button></span>` : ''}</div>`).join('')}</section>` : ''; };
 const rcTile = (go, name, ic, n) => `<button data-rc="${go}">${icon(ic, 22)}<span>${esc(name)}</span>${n ? `<i>${n}</i>` : ''}</button>`;
 function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), w8 = (k) => partyWait().filter((x) => x.kind === k).length;
-  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${(d.me.apps_sales !== false ? rcTile('go:sales/clients', cw('customers'), 'users') : '')}${rcTile('party:Agent', cw('agents'), 'user', w8('Agent'))}${rcTile('party:Arat', cw('araths'), 'home', w8('Arat'))}${rcTile('party:Transport', cw('transports'), 'truck', w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}</div>
+  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${(d.me.apps_sales !== false ? rcTile('go:sales/clients', cw('customers'), 'users') : '')}${rcTile('party:Agent', cw('agents'), 'user', w8('Agent'))}${rcTile('party:Arat', cw('araths'), 'home', w8('Arat'))}${rcTile('party:Transport', cw('transports'), 'truck', w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}${rcTile('missing:1', cw('missing'), 'alert')}</div>
     ${sup || d.me.designs || d.me.colours ? `<div class="rc-g">${esc(cw('products'))}</div><div class="rc-t" data-rcproducts>${sup || d.me.designs ? rcTile(sup ? 'setup:designs' : 'tab:designs', cw('designs'), 'scissors') : ''}${sup || d.me.colours ? rcTile(sup ? 'setup:colours' : 'tab:designs', cw('colours'), 'search') : ''}${sup ? rcTile('list:items', cw('items'), 'box') + rcTile('list:sizes', cw('sizes'), 'list') + rcTile('setup:skus', cw('skus'), 'file') : ''}</div>` : ''}
     ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
 function moreView(d) { const sup = !!d.me.super;
@@ -342,6 +342,7 @@ const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section
 function wireCentral() {
   root.querySelectorAll('[data-cadec]').forEach((b) => b.onclick = async () => { try { const r = plain(await save('ruh_cust_self_decide', { p: { id: b.dataset.cadec, decision: b.dataset.do } }, b)); toast((r && (r['msg_' + lang()] || r.msg)) || '', !r || r.ok === false); } catch (_) { toast('Error', true); } loadCustAsks(true); });
   root.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { const [how, arg] = b.dataset.rc.split(':');
+    if (how === 'missing') return void openMissing();
     if (how === 'party') return void openParties({ kind: arg, onChange: () => loadPartyWait(true) });
     if (how === 'go') { history.pushState(null, '', '#' + arg); return void dispatchEvent(new PopStateEvent('popstate')); }
     if (how === 'list') { listsGo(arg); adminGo('lists'); S.tab = 'setup'; } else if (how === 'setup') { adminGo(arg); S.tab = 'setup'; } else S.tab = arg;
