@@ -55,21 +55,25 @@ const skip = (i, src) => !i || i.tagName !== 'IMG' || !i.isConnected || i.datase
 function giveUp(i) {
   if (!i.isConnected) return;
   if (i.dataset.nopic !== undefined && i.classList.contains('pl-ph')) { const t = document.createElement('template'); t.innerHTML = naTile(i.dataset.tint); i.replaceWith(t.content.firstChild); return; }
-  i.dataset.na = '1'; i.classList.add('pic-na'); i.removeAttribute('srcset'); i.src = naSvg(i.dataset.tint);
+  i.dataset.na = '1'; i.classList.add('pic-na'); if (!/^data:image\/svg/.test(i.getAttribute('src') || '')) i.src = naSvg(i.dataset.tint);
 }
-/** start (or continue) the tries for one photo that did not open */
+/** start the tries for one photo that did not open. The NA picture shows AT ONCE (never a broken-picture icon, not even for a second);
+ *  the other addresses are tried quietly in the background and the real photo replaces NA the moment one opens. */
 export function guardPic(i) {
-  const src = i.dataset.src0 || i.getAttribute('src') || ''; if (skip(i, src)) return false;
-  if (!i._chain) { i.dataset.src0 = src; const id = idOf(src), w = Number((/=w(\d+)|sz=w(\d+)/.exec(src) || []).slice(1).find(Boolean)) || 400, big = w > 600 || /\/pics\/f\//.test(src);
-    const alt = (i.dataset.alt || '').split(' ').filter(Boolean); i.removeAttribute('data-alt');
-    const g = id ? `https://lh3.googleusercontent.com/d/${id}=w${w}` : '';
-    i._chain = /^(data|blob):/.test(src) ? [] : id
-      ? [[ownPic(id, big), 0], [g, 300], ...alt.map((u) => [u, 800]), [`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`, 1800], [ownPic(id, !big), 2500], [g, 5000]].filter(([u]) => u !== src || u === g)
-      : [...alt.map((u) => [u, 500]), [src + (src.includes('?') ? '&' : '?') + 'r=1', 1500], [src + (src.includes('?') ? '&' : '?') + 'r=2', 4500]]; }
-  const step = i._chain.shift();
-  if (!step) { giveUp(i); return true; }
-  setTimeout(() => { if (!i.isConnected || i.dataset.na) return; i.removeAttribute('src'); i.src = step[0]; }, step[1] + Math.round(Math.random() * 300));
-  return true;
+  const src = i.getAttribute('src') || ''; if (skip(i, src) || i._chain) return false;
+  if (Number(i.dataset.gtry) >= 2) { giveUp(i); return true; }   // opened in the background but broke on screen twice: stop at NA
+  i.dataset.src0 = src; const id = idOf(src), w = Number((/=w(\d+)|sz=w(\d+)/.exec(src) || []).slice(1).find(Boolean)) || 400, big = w > 600 || /\/pics\/f\//.test(src);
+  const alt = (i.dataset.alt || '').split(' ').filter(Boolean); i.removeAttribute('data-alt');
+  const g = id ? `https://lh3.googleusercontent.com/d/${id}=w${w}` : '', bust = (n) => src + (src.includes('?') ? '&' : '?') + 'r=' + n;
+  i._chain = /^(data|blob):/.test(src) ? [] : id
+    ? [[ownPic(id, big), 0], [g, 300], ...alt.map((u) => [u, 800]), [`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`, 1800], [ownPic(id, !big), 2500], [g, 5000]].filter(([u]) => u !== src || u === g)
+    : [...alt.map((u) => [u, 500]), [bust(1), 1500], [bust(2), 4500]];
+  i.removeAttribute('srcset'); i.classList.add('pic-na'); i.src = naSvg(i.dataset.tint);
+  const next = () => { const step = i._chain.shift(); if (!step) return giveUp(i);
+    setTimeout(() => { if (!i.isConnected) return; const t = new Image();
+      t.onload = () => { if (!t.naturalWidth) return next(); if (i.isConnected) { i.classList.remove('pic-na'); i._chain = null; i.dataset.gtry = Number(i.dataset.gtry || 0) + 1; i.src = step[0]; } };
+      t.onerror = next; t.src = step[0]; }, step[1] + Math.round(Math.random() * 300)); };
+  next(); return true;
 }
 export function installPicRetry() {
   if (typeof document === 'undefined' || document.__ruhPicRetry) return; document.__ruhPicRetry = 1;

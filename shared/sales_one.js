@@ -1,6 +1,7 @@
 // One app for the sales team (Ankit 5 Dec 2026): the Sales app and the staff side of the Customer App under one bar.
 // Both apps keep their own screens, data and server rules; this file only gives them ONE bottom bar and lets one open the other.
 // The customer's own app (shop, PIN login) is not part of this.
+import { pmCss } from './premium.js';
 import { nav } from './list_look.js';
 import { lang, pick } from './words.js';
 import { toast } from './ui.js';
@@ -21,7 +22,7 @@ const ORDER = Object.keys(OWN);
 /** apps = { openSales, openCustomer, openCard } — handed in by main.js, so no app imports another app */
 export function openSalesOne(root, goHome, me, apps) {
   const { openSales, openCustomer, openCard } = apps;
-  root.innerHTML = '<div data-one="sl"></div><div data-one="cu" hidden></div>';
+  pmCss(); root.innerHTML = '<div data-one="sl" class="pm"></div><div data-one="cu" class="pm" hidden></div>';   // pm = the premium look (shared/premium.js)
   const el = { sl: root.querySelector('[data-one="sl"]'), cu: root.querySelector('[data-one="cu"]') }, api = {};
   let cur = 'sl', more = false;
   const show = (k) => { if (cur === k) return; const old = cur; cur = k; el.sl.hidden = k !== 'sl'; el.cu.hidden = k !== 'cu'; if (api[old]) api[old].draw(); };

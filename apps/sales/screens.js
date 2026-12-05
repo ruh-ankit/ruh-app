@@ -12,6 +12,7 @@ import { fmtDate, fmtNum, fmtMoney, fmtName, fmtTime } from '../../shared/format
 import { toast, sure } from '../../shared/ui.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewRealOf } from '../../shared/config.js';
+import { pmHero, pmAv, pmGrade, PW } from '../../shared/premium.js';
 const viewReal = () => viewRealOf('sales');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { useLook, head, row, empty, skel, filter, nums, nav } from '../../shared/list_look.js';
 
@@ -125,11 +126,12 @@ export function openSales(root, goHome, me, how = {}) {
       list = [...list].sort((a, b) => (pins().includes(b.id) - pins().includes(a.id)) || by(a, b)); }
     const shown = list.slice(0, main ? 60 : S.lim), on = (id) => pins().includes(id);
     const rows = shown.map((c) => row({
-      lead: S.sel ? `<input type="checkbox" class="sl-ck" data-pick="${esc(c.id)}"${S.sel.has(c.id) ? ' checked' : ''}>` : '',
+      lead: (S.sel ? `<input type="checkbox" class="sl-ck" data-pick="${esc(c.id)}"${S.sel.has(c.id) ? ' checked' : ''}>` : '') + (host ? pmAv(fmtName(c.n), c.grade) : ''),
+      amt: host && !main && (c.o90 || c.s12) ? (c.o90 ? `<span class="bad">${M(c.o90)}<small class="bad">${esc(L('o90'))}</small></span>` : `${M(c.s12)}<small>${esc(PW('y12'))}</small>`) : '',
       open: S.sel || main ? '' : `data-open="${esc(c.id)}"`, name: esc(fmtName(c.n)),
-      chip: (c.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '') + (main || S.sel ? '' : `<span class="st"><button class="sl-pin${on(c.id) ? ' on' : ''}" data-pin="${esc(c.id)}" aria-label="${esc(L('pinned'))}" style="flex:none;border:0;background:none;font-size:20px;line-height:1;padding:6px;color:${on(c.id) ? '#B08D57' : '#B8AFA6'}">${on(c.id) ? '★' : '☆'}</button></span>`), act: main ? main(c) : !S.sel && D().me.calls && c.phone && S.cf !== 'ARCH' ? callBtn(c.id, c.phone) : '',
-      sub: dots(c.grade ? esc(c.grade) : '', esc(fmtName(c.city || '')), c.agent ? `${esc(L('agent'))} ${esc(fmtName(c.agent))}` : '', c.to ? esc(fmtName(c.to)) : '', c.s12 ? M(c.s12) : '',
-        c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '', main || S.cf === 'ARCH' ? '' : esc(talkTxt(c.last_talk))) }));
+      chip: (host && !main ? pmGrade(c.grade) : '') + (c.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '') + (main || S.sel ? '' : `<span class="st"><button class="sl-pin${on(c.id) ? ' on' : ''}" data-pin="${esc(c.id)}" aria-label="${esc(L('pinned'))}" style="flex:none;border:0;background:none;font-size:20px;line-height:1;padding:6px;color:${on(c.id) ? '#B08D57' : '#B8AFA6'}">${on(c.id) ? '★' : '☆'}</button></span>`), act: main ? main(c) : !S.sel && D().me.calls && c.phone && S.cf !== 'ARCH' ? callBtn(c.id, c.phone) : '',
+      sub: dots(c.grade && !(host && !main) ? esc(c.grade) : '', esc(fmtName(c.city || '')), c.agent ? `${esc(L('agent'))} ${esc(fmtName(c.agent))}` : '', c.to ? esc(fmtName(c.to)) : '', c.s12 && !(host && !main) ? M(c.s12) : '',
+        c.o90 && !(host && !main) ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '', main || S.cf === 'ARCH' ? '' : esc(talkTxt(c.last_talk))) }));
     return rows.length ? `${main ? '' : `<div class="sl-sub" style="margin:4px 2px">${fmtNum(list.length)} / ${fmtNum((S.clients || []).length)}</div>`}<div class="sl-list">${rows.join('')}</div>`
       + (!main && list.length > shown.length ? `<div class="sl-acts" style="justify-content:center"><button class="sl-soft" data-lim>${esc(L('showMore'))} · ${fmtNum(list.length - shown.length)}</button></div>` : '') : none(); };
   const search = () => `<input id="sq" class="sl-search" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">`;
@@ -187,7 +189,10 @@ export function openSales(root, goHome, me, how = {}) {
         + (A(k.app_orders).length ? sec(L('app'), A(k.app_orders).map((o) => `<div class="sl-li"><span>${esc(o.no)} <small>${esc(dots(o.pcs ? fmtNum(o.pcs) + ' pcs' : '', o.status))}</small></span><span class="n">${esc(fmtDate(istDay(o.date)))}</span></div>`).join(''), A(k.app_orders).length) : '') : ''}`;
   };
   const clientsHtml = () => { const d = D();
-    return head({ title: esc(L('clients')), note: S.clients ? fmtNum(S.clients.length) : '',
+    const all0 = S.clients || [], hd = (o) => (host ? pmHero({ small: fmtDate(new Date().toISOString()), title: PW('custs'), right: (o.extra || '') + (o.main || ''), stats: [{ v: fmtNum(all0.length), l: PW('custs'), attr: 'data-cf="ALL"' },
+      { v: fmtNum(all0.filter((c) => c.grade === 'A').length), l: PW('aGrade'), gold: true, attr: 'data-cf="A"' }, { v: M(all0.reduce((a, c) => a + (Number(c.o90) || 0), 0)), l: PW('o90') },
+      d.me.calls ? { v: fmtNum((d.list || []).length), l: PW('toCall'), gold: true, attr: 'data-onego="today"' } : null] }) : head(o));
+    return hd({ title: esc(L('clients')), note: S.clients ? fmtNum(S.clients.length) : '',
       extra: d.me.assign ? (S.sel ? `<button class="sl-soft" data-selmode>${esc(L('cancel'))}</button>` : menu('cl', [{ label: L('select'), attr: 'data-selmode' }])) : '',
       main: d.me.calls && !S.sel ? `<button class="btn-main sl-main" data-cform>${esc(L('add'))}</button>` : '' })
       + search()
