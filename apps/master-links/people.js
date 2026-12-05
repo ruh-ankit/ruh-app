@@ -16,21 +16,21 @@ import { accessView, wireAccess, accessBusy } from './access.js';
 const W = {
   en: { mgTitle: 'Managing people', mgCan: 'Can manage people', mgHow: 'ON = may manage people below, inside the scope.', mgScope: 'Scope', mgAll: 'All departments', mgOwn: 'Own department', mgJob: 'Title', pinBtn: 'Reset PIN / Set new PIN', pinNew: 'New PIN (6 or more). Empty = make one', pinSet: 'Set PIN', pinDone: 'New PIN is working now', pinTell: 'Tell the person yourself. Nothing is sent.', pinOnce: 'Shown once', pinClose: 'Done', people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
     Checklist: 'Checklist', SOP: 'SOP', kpi: 'KPI', checklist: 'Checklist', sop: 'SOP', dept: 'Department', none: 'Nothing here', loading: 'Loading…', changeIn: 'Change people in the Google app for now.',
-    edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Level', more: 'More departments',
+    edit: 'Edit', add: 'Add person', search: 'Search', save: 'Save', back: 'Back', name: 'Name', user: 'Username', level: 'Position (tag only)', more: 'More departments',
     ticks: 'Ticks', lang: 'Language', email: 'Email', note: 'Work note', apps: 'App levels', reset: 'Reset password', remove: 'Remove access', powers: 'Powers', byLevel: 'from the level', pwHelp: 'Tap: ✓ yes · ✕ no · tap again = from the level (·).', viewAs: 'View as', openOnly: 'Open only', noApps: 'No apps',  noAnswer: 'No answer from the server. Check the internet and tap Save again.', own: 'Ask for own password',
     swOff: 'Switch off', swOn: 'Switch on', archive: 'Archive', restore: 'Restore', saved: 'Saved · TEST', test: 'TEST', last: 'Last sign-in',
     sureReset: 'Reset the password?', sureOwn: 'Ask for own password at next sign-in?', sureOff: 'Switch this person off?', sureArch: 'Move this person to Archive?',
     showArch: 'Archived', howPeople: 'Changes are TEST copies. The Google app stays the real one.', noneLvl: '—' },
   hi: { mgTitle: 'लोगों को सँभालना', mgCan: 'लोगों को सँभाल सकते हैं', mgHow: 'चालू = अपने से नीचे और दायरे के लोगों को सँभाल सकते हैं।', mgScope: 'दायरा', mgAll: 'सभी विभाग', mgOwn: 'अपना विभाग', mgJob: 'पद', pinBtn: 'पिन रीसेट / नया पिन', pinNew: 'नया पिन (6 या ज़्यादा)। खाली = अपने आप बनेगा', pinSet: 'पिन सेट करें', pinDone: 'नया पिन अब चालू है', pinTell: 'व्यक्ति को खुद बताएँ। कुछ भेजा नहीं जाता।', pinOnce: 'एक बार दिखेगा', pinClose: 'हो गया', people: 'लोग', team: 'टीम', role: 'मेरा काम', heads: 'हेड', reports: 'किसको रिपोर्ट', off: 'बंद', arch: 'आर्काइव', target: 'लक्ष्य',
     Checklist: 'चेकलिस्ट', SOP: 'SOP', kpi: 'KPI', checklist: 'चेकलिस्ट', sop: 'SOP', dept: 'विभाग', none: 'यहाँ कुछ नहीं', loading: 'लोड हो रहा है…', changeIn: 'अभी लोगों में बदलाव Google ऐप में करें।',
-    edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'लेवल', more: 'और विभाग',
+    edit: 'बदलें', add: 'व्यक्ति जोड़ें', search: 'खोजें', save: 'सेव', back: 'वापस', name: 'नाम', user: 'यूज़रनेम', level: 'पद (सिर्फ़ टैग)', more: 'और विभाग',
     ticks: 'टिक', lang: 'भाषा', email: 'ईमेल', note: 'काम का नोट', apps: 'ऐप लेवल', reset: 'पासवर्ड रीसेट', remove: 'ऐक्सेस हटाएँ', powers: 'अधिकार', byLevel: 'लेवल से', pwHelp: 'छुएँ: ✓ हाँ · ✕ नहीं · फिर छुएँ = लेवल से (·)।', viewAs: 'उसकी नज़र से देखें', openOnly: 'सिर्फ़ खोलना', noApps: 'कोई ऐप नहीं',  noAnswer: 'सर्वर से जवाब नहीं आया। इंटरनेट देखें और फिर से सेव दबाएँ।', own: 'खुद पासवर्ड बनवाएँ',
     swOff: 'बंद करें', swOn: 'चालू करें', archive: 'आर्काइव', restore: 'वापस लाएँ', saved: 'सेव · टेस्ट', test: 'टेस्ट', last: 'आखिरी लॉगिन',
     sureReset: 'पासवर्ड रीसेट करें?', sureOwn: 'अगली बार खुद पासवर्ड बनवाएँ?', sureOff: 'इस व्यक्ति को बंद करें?', sureArch: 'इस व्यक्ति को आर्काइव करें?',
     showArch: 'आर्काइव', howPeople: 'बदलाव टेस्ट कॉपी हैं। असली Google ऐप ही है।', noneLvl: '—' },
   bn: { mgTitle: 'লোক পরিচালনা', mgCan: 'লোক পরিচালনা করতে পারেন', mgHow: 'চালু = নিজের নিচের ও আওতার লোকদের পরিচালনা করতে পারেন।', mgScope: 'আওতা', mgAll: 'সব বিভাগ', mgOwn: 'নিজের বিভাগ', mgJob: 'পদ', pinBtn: 'পিন রিসেট / নতুন পিন', pinNew: 'নতুন পিন (৬ বা বেশি)। ফাঁকা = নিজে তৈরি হবে', pinSet: 'পিন সেট করুন', pinDone: 'নতুন পিন এখন চালু', pinTell: 'ব্যক্তিকে নিজে জানান। কিছু পাঠানো হয় না।', pinOnce: 'একবার দেখাবে', pinClose: 'হয়ে গেছে', people: 'লোক', team: 'টিম', role: 'আমার কাজ', heads: 'হেড', reports: 'কাকে রিপোর্ট', off: 'বন্ধ', arch: 'আর্কাইভ', target: 'লক্ষ্য',
     Checklist: 'চেকলিস্ট', SOP: 'SOP', kpi: 'KPI', checklist: 'চেকলিস্ট', sop: 'SOP', dept: 'বিভাগ', none: 'এখানে কিছু নেই', loading: 'লোড হচ্ছে…', changeIn: 'এখন লোকের বদল Google অ্যাপে করুন।',
-    edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'লেভেল', more: 'আরও বিভাগ',
+    edit: 'বদলান', add: 'লোক যোগ', search: 'খুঁজুন', save: 'সেভ', back: 'ফিরে যান', name: 'নাম', user: 'ইউজারনেম', level: 'পদ (শুধু ট্যাগ)', more: 'আরও বিভাগ',
     ticks: 'টিক', lang: 'ভাষা', email: 'ইমেল', note: 'কাজের নোট', apps: 'অ্যাপ লেভেল', reset: 'পাসওয়ার্ড রিসেট', remove: 'অ্যাক্সেস সরান', powers: 'অধিকার', byLevel: 'লেভেল থেকে', pwHelp: 'ছুঁন: ✓ হ্যাঁ · ✕ না · আবার ছুঁলে = লেভেল থেকে (·)।', viewAs: 'তার চোখে দেখুন', openOnly: 'শুধু খোলা', noApps: 'কোনো অ্যাপ নেই',  noAnswer: 'সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার সেভ চাপুন।', own: 'নিজে পাসওয়ার্ড বানাতে বলুন',
     swOff: 'বন্ধ করুন', swOn: 'চালু করুন', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', saved: 'সেভ · টেস্ট', test: 'টেস্ট', last: 'শেষ লগইন',
     sureReset: 'পাসওয়ার্ড রিসেট করবেন?', sureOwn: 'পরের বার নিজে পাসওয়ার্ড বানাতে বলবেন?', sureOff: 'এই লোককে বন্ধ করবেন?', sureArch: 'এই লোককে আর্কাইভ করবেন?',
@@ -151,13 +151,11 @@ function editor(d) {
     ${field(L('dept'), `<select name="dept">${opt(d.depts || [], p.dept, true)}</select>`)}
     ${field(L('more'), chipSet('more', d.depts || [], p.more || []))}
     ${field(L('heads'), chipSet('heads', d.depts || [], p.heads || []))}
-    ${field(L('ticks'), chipSet('ticks', (d.ticks || []).map((t) => t.id), p.ticks || [], (id) => tickName(d, id)))}
+    <div hidden>${chipSet('ticks', (d.ticks || []).map((t) => t.id), p.ticks || [], (id) => tickName(d, id))}</div>
     ${field(L('lang'), `<select name="lang">${opt(LANGS, p.lang || 'English')}</select>`)}
     ${field(L('email'), `<input name="email" type="email" value="${esc(p.email || '')}" autocomplete="off">`)}
     ${field(L('note'), `<input name="note" value="${esc(p.note || '')}" autocomplete="off">`)}
-    <div style="display:grid;gap:6px"><span class="label">${L('apps')}</span>${apps.map((a) =>
-      `<div class="row2"><span style="align-self:center">${esc(a)}</span><select data-lvl="${esc(a)}" data-was="${esc((p0.apps || {})[a] || 'None')}">${levelOpts((p.apps || {})[a] || 'None')}</select></div>${powersBox(a, (p.apps || {})[a])}`).join('')}</div>
-    ${P.edit && P.edit !== '+' ? manageBox(d, p0) : ''}
+    <small class="muted" data-pedacc>${esc(ACW[lang()] || ACW.en)}: ${esc(ACH[lang()] || ACH.en)}</small>
     ${P.edit && P.edit !== '+' ? `<button class="chip" style="width:100%;min-height:48px;justify-content:center;font-weight:600" data-pact="reset" data-u="${esc(P.edit)}">${L('pinBtn')}</button>` : ''}
     <button class="btn-main big" data-psave>${L('save')}</button></section>`;
 }
@@ -177,6 +175,7 @@ function within(p) { let tm; return Promise.race([p, new Promise((_, no) => { tm
 
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */
 const ACW = { en: 'Access', hi: 'ऐक्सेस', bn: 'অ্যাক্সেস' };
+const ACH = { en: 'apps and levels are set in People > Access.', hi: 'ऐप और लेवल People > Access में तय होते हैं।', bn: 'অ্যাপ ও লেভেল People > Access-এ ঠিক হয়।' };
 export function peopleView(m, isSuper, owner) {
   if (isSuper && P.view !== null && P.edit) return viewAs();
   if (isSuper && P.d && P.edit) return editor(P.d);

@@ -7,19 +7,19 @@ import { pick } from '../../shared/words.js';
 import { howTo } from '../../shared/clean.js';
 import { skel, empty } from './look.js';
 import { save } from '../../shared/save.js';
-import { fmtName } from '../../shared/format.js';
+import { fmtName, fmtDate } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
 import { toast } from '../../shared/ui.js';
 import { lang } from '../../shared/words.js';
 
 const W = {
-  en: { how: 'Tap a person. Then pick a level for each app.', howPw: 'Pick an app. Tick what each level can do in it.', back: 'Back', rates: 'Can see cost rates', ratesHow: 'Given person by person. A level never shows rates.', tag: 'tag only', viewAs: 'View as', every: 'Everything', lvOnly: 'Open and use the app', who: 'People', what: 'Level powers', search: 'Search a person', person: 'Person',
+  en: { how: 'Tap a person. Then pick a level for each app.', howPw: 'Pick an app. Tick what each level can do in it.', back: 'Back', log: 'Changes', logNone: 'No changes yet', rates: 'Can see cost rates', ratesHow: 'Given person by person. A level never shows rates.', tag: 'tag only', viewAs: 'View as', every: 'Everything', lvOnly: 'Open and use the app', who: 'People', what: 'Level powers', search: 'Search a person', person: 'Person',
     none: 'No access', owner: 'Owner · everything', choose: 'choose', power: 'Power', all: 'Super Admin always has everything.', noPw: 'This app has no power list yet. The level alone decides.',
     old: 'Old level. Pick Staff or Admin.', app: 'App' },
-  hi: { how: 'व्यक्ति पर टैप करें। फिर हर ऐप का लेवल चुनें।', howPw: 'ऐप चुनें। हर लेवल क्या कर सकता है, टिक करें।', back: 'वापस', rates: 'लागत रेट देख सकते हैं', ratesHow: 'हर व्यक्ति को अलग से दिया जाता है। लेवल से रेट नहीं दिखते।', tag: 'सिर्फ़ टैग', viewAs: 'इनकी तरह देखें', every: 'सब कुछ', lvOnly: 'ऐप खोलना और चलाना', who: 'लोग', what: 'लेवल की पावर', search: 'व्यक्ति खोजें', person: 'व्यक्ति',
+  hi: { how: 'व्यक्ति पर टैप करें। फिर हर ऐप का लेवल चुनें।', howPw: 'ऐप चुनें। हर लेवल क्या कर सकता है, टिक करें।', back: 'वापस', log: 'बदलाव', logNone: 'अभी कोई बदलाव नहीं', rates: 'लागत रेट देख सकते हैं', ratesHow: 'हर व्यक्ति को अलग से दिया जाता है। लेवल से रेट नहीं दिखते।', tag: 'सिर्फ़ टैग', viewAs: 'इनकी तरह देखें', every: 'सब कुछ', lvOnly: 'ऐप खोलना और चलाना', who: 'लोग', what: 'लेवल की पावर', search: 'व्यक्ति खोजें', person: 'व्यक्ति',
     none: 'ऐक्सेस नहीं', owner: 'मालिक · सब कुछ', choose: 'चुनें', power: 'पावर', all: 'सुपर एडमिन के पास हमेशा सब कुछ है।', noPw: 'इस ऐप की पावर सूची अभी नहीं है। सिर्फ़ लेवल तय करता है।',
     old: 'पुराना लेवल। स्टाफ या एडमिन चुनें।', app: 'ऐप' },
-  bn: { how: 'ব্যক্তিতে ট্যাপ করুন। তারপর প্রতিটি অ্যাপের লেভেল বাছুন।', howPw: 'অ্যাপ বাছুন। প্রতিটি লেভেল কী পারে, টিক দিন।', back: 'পিছনে', rates: 'খরচের রেট দেখতে পারেন', ratesHow: 'প্রতি জনকে আলাদা করে দেওয়া হয়। লেভেল থেকে রেট দেখা যায় না।', tag: 'শুধু ট্যাগ', viewAs: 'তাঁর মতো দেখুন', every: 'সব কিছু', lvOnly: 'অ্যাপ খোলা ও চালানো', who: 'লোক', what: 'লেভেলের ক্ষমতা', search: 'ব্যক্তি খুঁজুন', person: 'ব্যক্তি',
+  bn: { how: 'ব্যক্তিতে ট্যাপ করুন। তারপর প্রতিটি অ্যাপের লেভেল বাছুন।', howPw: 'অ্যাপ বাছুন। প্রতিটি লেভেল কী পারে, টিক দিন।', back: 'পিছনে', log: 'বদল', logNone: 'এখনও কোনো বদল নেই', rates: 'খরচের রেট দেখতে পারেন', ratesHow: 'প্রতি জনকে আলাদা করে দেওয়া হয়। লেভেল থেকে রেট দেখা যায় না।', tag: 'শুধু ট্যাগ', viewAs: 'তাঁর মতো দেখুন', every: 'সব কিছু', lvOnly: 'অ্যাপ খোলা ও চালানো', who: 'লোক', what: 'লেভেলের ক্ষমতা', search: 'ব্যক্তি খুঁজুন', person: 'ব্যক্তি',
     none: 'অ্যাক্সেস নেই', owner: 'মালিক · সব কিছু', choose: 'বাছুন', power: 'ক্ষমতা', all: 'সুপার অ্যাডমিনের সবসময় সব আছে।', noPw: 'এই অ্যাপের ক্ষমতার তালিকা এখনও নেই। শুধু লেভেল ঠিক করে।',
     old: 'পুরনো লেভেল। স্টাফ বা অ্যাডমিন বাছুন।', app: 'অ্যাপ' },
 };
@@ -46,6 +46,7 @@ export const ACCESS_CSS = `.ac-wrap{overflow-x:auto;background:#fff;border-radiu
 .ac-p thead th{white-space:normal;padding:8px 3px}.ac-p td{padding:8px 3px}
 .ac-line small{display:block;color:#8A7F76;font-weight:400;font-size:12px}.ac-rt{background:#FAF6F0;border-radius:12px;padding:10px 12px;margin:10px 0 4px;border-bottom:0}
 .ac-sw{flex:0 0 54px;width:54px;height:32px;min-height:32px;border-radius:99px;background:#D9CFC3;border:0;padding:3px;box-shadow:none;display:flex}.ac-sw i{width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.ac-sw.on{background:#6B1E2E}.ac-sw.on i{transform:translateX(22px)}
+.ac-log{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;margin-top:14px}.ac-log summary{font-weight:600;color:#6B1E2E;cursor:pointer}
 .ac-k{width:34px;height:34px;min-height:34px;border-radius:10px;border:1px solid #E3D9CB;background:#fff;color:#fff;padding:0;box-shadow:none}.ac-k.on{background:#6B1E2E;border-color:#6B1E2E}.ac-k[disabled]{opacity:.45}`;
 
 // Simple layout (Ankit 5 Dec 10:26): two big choices on top — People | Level powers. People = a list; tap a person = one row per app with one picker.
@@ -64,6 +65,11 @@ function personHtml(p) {
         LV.map((l) => `<option value="${l}"${cur === l ? ' selected' : ''}>${l}</option>`).join('')}${LV.includes(cur) || cur === 'None' ? '' : `<option value="${esc(cur)}" selected>${esc(cur)} · ${esc(L('choose'))}</option>`}</select></div>`; }).join('')}</section>
     ${A.va && A.va.u === p.u ? `<section class="card ac-card" data-acva><b>${esc(L('viewAs'))} · ${esc(fmtName(p.n))}</b>${(A.va.apps || []).length ? A.va.apps.map((x) => `<div class="ac-va"><b>${esc(x.app)} · ${esc(x.level)}</b><span>${(x.can || []).length ? esc(x.can.map(nice).join(' · ')) : esc(x.level === 'Super Admin' ? L('every') : L('lvOnly'))}</span></div>`).join('') : empty(L('none'))}</section>` : ''}`;
 }
+// every change of access: who changed whose level in which app, from what to what (owners only)
+function logHtml() {
+  return `<details class="ac-log" data-aclog${A.logOpen ? ' open' : ''}><summary>${esc(L('log'))}</summary>${!A.logOpen ? '' : !A.log ? skel() : A.log.length ? A.log.map((x) =>
+    `<div class="ac-va"><b>${esc(fmtName(x.u || ''))} · ${esc(x.app === 'rates' ? L('rates') : x.app || '')}</b><span>${esc(x.was || L('none'))} → ${esc(x.now === 'None' ? L('none') : x.now || '')} · ${esc(fmtName(x.by || ''))} · ${esc(fmtDate(String(x.at || '').slice(0, 10)))}</span></div>`).join('') : empty(L('logNone'))}</details>`;
+}
 function powersHtml() {
   const d = A.d, app = A.app || d.apps[0], rows = ((A.pg || {})[app] || []).filter((r) => !/^(see_)?(rates?|cost)$/i.test(r.a));
   return `<div class="ac-bar"><select id="acapp" class="keepcase" aria-label="${esc(L('app'))}">${d.apps.map((a) => `<option${a === app ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
@@ -77,7 +83,7 @@ export function accessView() {
   const p = A.u && A.d.people.find((x) => x.u === A.u);
   if (p) return `<style>${ACCESS_CSS}</style>${personHtml(p)}`;
   return `<style>${ACCESS_CSS}</style><div class="ac-two"><button type="button" class="${A.part !== 'pw' ? 'on' : ''}" data-acpart="who">${esc(L('who'))}</button><button type="button" class="${A.part === 'pw' ? 'on' : ''}" data-acpart="pw">${esc(L('what'))}</button></div>
-    ${A.part === 'pw' ? howTo(esc(L('howPw'))) + powersHtml() : howTo(esc(L('how'))) + listHtml()}`;
+    ${A.part === 'pw' ? howTo(esc(L('howPw'))) + powersHtml() : howTo(esc(L('how'))) + listHtml() + logHtml()}`;
 }
 export async function loadAccess() { A.d = await rpc('ruh_ml_access'); if (!A.app) A.app = (A.d.apps || [])[0] || ''; return A.d; }
 export const accessBusy = () => !!A.u;
@@ -86,6 +92,7 @@ export function wireAccess(root, redraw) {
   if (!A.pg && A.part === 'pw') rpc('ruh_ml_powers').then((g) => { A.pg = g || {}; redraw(); }).catch(() => { A.pg = {}; redraw(); });
   const q = root.querySelector('#acq');
   if (q) q.oninput = () => { A.q = q.value; redraw(); const n = root.querySelector('#acq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } };
+  const lg = root.querySelector('[data-aclog]'); if (lg) lg.ontoggle = () => { if (lg.open === !!A.logOpen) return; A.logOpen = lg.open; if (lg.open) { A.log = null; rpc('ruh_ml_access_log').then((l) => { A.log = l || []; redraw(); }).catch(() => { A.log = []; redraw(); }); } redraw(); };
   root.querySelectorAll('[data-acpart]').forEach((b) => b.onclick = () => { A.part = b.dataset.acpart; redraw(); });
   root.querySelectorAll('[data-acopen]').forEach((b) => b.onclick = () => { A.u = b.dataset.acopen; A.va = null; redraw(); window.scrollTo(0, 0); });
   const bk = root.querySelector('[data-acback]'); if (bk) bk.onclick = () => { A.u = ''; A.va = null; redraw(); };
