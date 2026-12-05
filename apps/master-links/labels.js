@@ -1,0 +1,113 @@
+// Ruh — barcode / QR labels (Ankit 5 Dec 2026). Size 2 x 4 inch, layout of his sample tag, for a thermal label printer (TVS or any other).
+// Opened from Master Links > SKUs. How many labels is typed by the person; every line of a label can be changed before printing;
+// the code can print as a barcode (Code 128) or a QR code. Product and set pieces are kept per design; fixed lines are a setting (owners).
+import { rpc } from '../../shared/auth.js';
+import { lang } from '../../shared/words.js';
+import { save } from '../../shared/save.js';
+import { toast, LOGO } from '../../shared/ui.js';
+import { esc } from '../../shared/core.js';
+import { fmtName, fmtNum } from '../../shared/format.js';
+import { code128Svg, qrSvg } from '../../shared/codes.js';
+
+const W = {
+  en: { mrp: 'MRP ₹ (leave empty for no MRP)', title: 'Labels', bar: 'Barcode', qr: 'QR code', n: 'How many labels', edit: 'Change text', print: 'Print', close: 'Close', total: 'labels', none: 'Type how many labels.', bad: 'This code cannot print as a barcode. Use QR code.', long: 'Code is too long.',
+    code: 'Code in barcode', art: 'Article no', d: 'Design no', product: 'Product', pieces: 'Set pieces', qty: 'Quantity', z: 'Size', colour: 'Colour', fixed: 'Fixed lines (all labels)', save: 'Save', nocol: 'Colour name not set. Showing code.',
+    brand: 'Brand', warehouse: 'Warehouse', origin: 'Country of origin', by: 'Made by line', company: 'Company', city: 'City', email: 'E-mail', phone: 'Phone', tip: 'Printer paper size: 2 x 4 inch.', max: 'Most 500 labels for one SKU.' },
+  hi: { mrp: 'MRP ₹ (नहीं चाहिए तो खाली छोड़ें)', title: 'लेबल', bar: 'बारकोड', qr: 'QR कोड', n: 'कितने लेबल', edit: 'लिखा बदलें', print: 'प्रिंट', close: 'बंद', total: 'लेबल', none: 'लिखें कितने लेबल चाहिए।', bad: 'यह कोड बारकोड में नहीं छपेगा। QR कोड चुनें।', long: 'कोड बहुत लंबा है।',
+    code: 'बारकोड का कोड', art: 'आर्टिकल नंबर', d: 'डिज़ाइन नंबर', product: 'प्रोडक्ट', pieces: 'सेट के पीस', qty: 'मात्रा', z: 'साइज़', colour: 'रंग', fixed: 'तय लाइनें (सब लेबल)', save: 'सेव', nocol: 'रंग का नाम नहीं है। कोड दिख रहा है।',
+    brand: 'ब्रांड', warehouse: 'गोदाम', origin: 'देश', by: 'बनाने वाले की लाइन', company: 'कंपनी', city: 'शहर', email: 'ई-मेल', phone: 'फ़ोन', tip: 'प्रिंटर का पेपर साइज़: 2 x 4 इंच।', max: 'एक SKU के ज़्यादा से ज़्यादा 500 लेबल।' },
+  bn: { mrp: 'MRP ₹ (না লাগলে খালি রাখুন)', title: 'লেবেল', bar: 'বারকোড', qr: 'QR কোড', n: 'কয়টি লেবেল', edit: 'লেখা বদলান', print: 'প্রিন্ট', close: 'বন্ধ', total: 'লেবেল', none: 'কয়টি লেবেল লাগবে লিখুন।', bad: 'এই কোড বারকোডে ছাপা যাবে না। QR কোড নিন।', long: 'কোড খুব লম্বা।',
+    code: 'বারকোডের কোড', art: 'আর্টিকেল নম্বর', d: 'ডিজাইন নম্বর', product: 'প্রোডাক্ট', pieces: 'সেটের পিস', qty: 'পরিমাণ', z: 'সাইজ', colour: 'রং', fixed: 'স্থির লাইন (সব লেবেল)', save: 'সেভ', nocol: 'রঙের নাম নেই। কোড দেখাচ্ছে।',
+    brand: 'ব্র্যান্ড', warehouse: 'গুদাম', origin: 'দেশ', by: 'প্রস্তুতকারকের লাইন', company: 'কোম্পানি', city: 'শহর', email: 'ই-মেল', phone: 'ফোন', tip: 'প্রিন্টারের পেপার সাইজ: 2 x 4 ইঞ্চি।', max: 'একটি SKU-র সর্বোচ্চ 500 লেবেল।' },
+};
+const w = (k) => (W[lang()] || W.en)[k] || W.en[k];
+const CSS = `.rh-lbl{position:fixed;inset:0;background:#FAF6F0;z-index:9;overflow:auto;padding:12px;display:grid;gap:12px;align-content:start}
+.rh-lbl .lb-top{display:flex;gap:8px;align-items:center;position:sticky;top:-12px;background:#FAF6F0;padding:8px 0;z-index:1}.rh-lbl .lb-top b{flex:1;font-size:18px}
+.rh-lbl .lb-card{background:#fff;border:1px solid #EDE6DC;border-radius:14px;padding:12px;display:grid;gap:10px}
+.rh-lbl .lb-row{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.rh-lbl .lb-side{flex:1;min-width:120px;display:grid;gap:10px}
+.rh-lbl label{display:grid;gap:4px;font-size:13px;color:#8A7F76}.rh-lbl input{width:100%;box-sizing:border-box}.rh-lbl .lb-n{font-size:22px;text-align:center;height:52px}
+.rh-lbl details summary{cursor:pointer;color:#6B1E2E;padding:6px 0}.rh-lbl .lb-f{display:grid;gap:8px;padding-top:6px}
+.ruh-label{width:2in;height:4in;box-sizing:border-box;padding:.12in .12in .1in;background:#fff;color:#000;font:7.6pt/1.2 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow:hidden;border:1px solid #D8CFC3;border-radius:6px;flex:none}
+.ruh-label .lb-hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:.07in;border-bottom:1.5px solid #000}.ruh-label .lb-hd img{height:.46in;filter:brightness(0)}
+.ruh-label .lb-sz{border:1.5px solid #000;border-radius:5px;min-width:.5in;height:.46in;padding:0 .04in;box-sizing:border-box;display:grid;place-content:center;justify-items:center}.ruh-label .lb-sz small{font-size:5.5pt}.ruh-label .lb-sz b{font-size:15pt;line-height:1}
+.ruh-label .lb-art{padding:.07in 0 .06in;border-bottom:.75px solid #000;display:grid;gap:1px}.ruh-label .lb-art small{font-size:5.8pt}.ruh-label .lb-art b{font-size:12.5pt;overflow-wrap:anywhere}.ruh-label .lb-art b.sm{font-size:10pt}
+.ruh-label table{border-collapse:collapse;width:100%;margin-top:.05in}.ruh-label td{padding:.022in 0;vertical-align:top;overflow-wrap:anywhere}.ruh-label td:first-child{width:.62in;font-size:6.2pt;padding-top:.035in}.ruh-label td:last-child{font-weight:700}.ruh-label td small{font-weight:400;font-size:5.6pt}
+.ruh-label .lb-co{margin-top:.06in;padding-top:.055in;border-top:.75px solid #000;font-size:5.6pt;line-height:1.3}.ruh-label .lb-co p{margin:0}.ruh-label .lb-co b{font-size:6.6pt}
+.ruh-label .lb-code{margin-top:auto;display:grid;justify-items:center;gap:.025in;flex:none}.ruh-label .lb-code svg[data-code128]{width:1.76in;height:.46in}.ruh-label .lb-code svg[data-qr]{width:.86in;height:.86in}
+.ruh-label .lb-code span{font-size:7.4pt;font-weight:700;overflow-wrap:anywhere;text-align:center}.ruh-label .lb-code[data-kind="qr"] svg+span{display:none}
+.ruh-label .lb-foot{margin-top:auto;display:flex;align-items:flex-end;gap:.06in;border-top:.75px solid #000;padding-top:.055in}.ruh-label .lb-foot .lb-co{flex:1;min-width:0;margin:0;padding:0;border:0;overflow-wrap:anywhere}.ruh-label .lb-foot .lb-code{margin:0}.ruh-label .lb-foot svg[data-qr]{width:.8in;height:.8in}
+.rh-lblprint{display:none}
+@media print{body.labeling>*:not(.rh-lblprint){display:none !important}body.labeling{margin:0 !important;background:#fff !important}
+body.labeling .rh-lblprint{display:block}.rh-lblprint .ruh-label{border:0;border-radius:0;page-break-after:always;break-after:page}.rh-lblprint .ruh-label:last-child{page-break-after:auto;break-after:auto}}`;
+const FIX = ['brand', 'warehouse', 'origin', 'by', 'company', 'city', 'email', 'phone'];
+let Z = null;   // { cfg, owner, products, pieces, rows:[{sku, code, d, product, pieces, qty, z, colour, n, was}], kind }
+
+/** the HTML of one label */
+export function labelHtml(r, cfg, kind) {
+  const code = String(r.code || '').trim(); let svg = kind === 'qr' ? qrSvg(code) : code128Svg(code, { height: 40 });
+  // thermal printers have 203 dots per inch: a bar that is a whole 2 dots wide scans best, so the barcode keeps that width whenever it fits
+  if (svg && kind !== 'qr') { const m = Number((svg.match(/viewBox="0 0 (\d+)/) || [])[1]) || 0, wIn = (m * 2) / 203; if (m && wIn <= 1.76) svg = svg.replace('<svg ', `<svg style="width:${wIn.toFixed(4)}in" `); }
+  const tr = (k, v, more) => (String(v || '').trim() ? `<tr><td>${esc(k)}</td><td>${esc(String(v).trim())}${more || ''}</td></tr>` : '');
+  const mrp = String(r.mrp || '').replace(/[^0-9.]/g, ''), art = String(r.art || '').trim();
+  return `<div class="ruh-label" data-label="${esc(r.sku)}"><div class="lb-hd"><img src="${LOGO}" alt="Ruh">${String(r.z || '').trim() ? `<div class="lb-sz"><small>Size</small><b>${esc(String(r.z).trim())}</b></div>` : ''}</div>
+    ${art ? `<div class="lb-art"><small>Article no</small><b${art.length > 14 ? ' class="sm"' : ''}>${esc(art)}</b></div>` : ''}
+    <table>${tr('Design no', r.d)}${tr('Product', r.product)}${tr('Colour', r.colour)}${tr('Quantity', r.qty)}${tr('Set', r.pieces)}${Number(mrp) > 0 ? `<tr data-mrp><td>MRP</td><td>₹ ${esc(fmtNum(Number(mrp)))} <small>incl. of all taxes</small></td></tr>` : ''}${tr('Warehouse', cfg.warehouse)}${tr('Origin', cfg.origin)}</table>
+    ${kind === 'qr' ? `<div class="lb-foot">` : ''}<div class="lb-co">${cfg.by ? `<p>${esc(cfg.by)}</p>` : ''}${cfg.company || cfg.city ? `<p><b>${esc(cfg.company || '')}</b>${cfg.company && cfg.city ? ', ' : ''}${esc(cfg.city || '')}</p>` : ''}${cfg.email ? `<p>${esc(cfg.email)}</p>` : ''}${cfg.phone ? `<p>Phone / WhatsApp ${esc(cfg.phone)}</p>` : ''}</div>
+    <div class="lb-code" data-kind="${kind}">${svg || `<span data-codebad>${esc(w(kind === 'qr' ? 'long' : 'bad'))}</span>`}<span>${esc(code)}</span></div>${kind === 'qr' ? '</div>' : ''}</div>`;
+}
+const total = () => Z.rows.reduce((a, r) => a + (Number(r.n) || 0), 0);
+const fld = (i, k, v, list) => `<label>${esc(w(k))}<input data-lf="${k}" data-li="${i}" value="${esc(v || '')}" maxlength="${k === 'code' ? 100 : 80}" autocomplete="off"${list ? ` list="${list}"` : ''}></label>`;
+function html() {
+  const one = Z.rows.length === 1;
+  return `<div class="lb-top"><b>${esc(w('title'))}</b><button data-lx>${esc(w('close'))}</button></div>
+    <div class="seg" data-lkind>${[['barcode', w('bar')], ['qr', w('qr')]].map(([k, t]) => `<button data-lk="${k}" class="${Z.kind === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
+    <datalist id="lbprod">${Z.products.map((p) => `<option value="${esc(p)}">`).join('')}</datalist><datalist id="lbpcs">${Z.pieces.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
+    ${Z.rows.map((r, i) => `<div class="lb-card" data-lcard="${i}"><div class="lb-row"><div data-lprev="${i}">${labelHtml(r, Z.cfg, Z.kind)}</div>
+      <div class="lb-side"><b class="num">${esc(r.sku)}</b><label>${esc(w('n'))}<input class="lb-n num" data-ln="${i}" type="number" inputmode="numeric" min="0" max="500" value="${r.n || ''}" placeholder="0"></label>
+      <label>${esc(w('mrp'))}<input class="num" data-lf="mrp" data-li="${i}" type="number" inputmode="numeric" min="0" value="${esc(r.mrp || '')}" placeholder="—"></label>
+      ${r.known ? '' : `<small class="muted" data-nocol>${esc(w('nocol'))}</small>`}</div></div>
+      <details${one && (!r.product || !r.known) ? ' open' : ''}><summary>${esc(w('edit'))}</summary><div class="lb-f">${fld(i, 'product', r.product, 'lbprod')}${fld(i, 'pieces', r.pieces, 'lbpcs')}${fld(i, 'colour', r.colour)}${fld(i, 'z', r.z)}${fld(i, 'qty', r.qty)}${fld(i, 'd', r.d)}${fld(i, 'art', r.art)}${fld(i, 'code', r.code)}</div></details></div>`).join('')}
+    ${Z.owner ? `<div class="lb-card"><details data-lfix><summary>${esc(w('fixed'))}</summary><div class="lb-f">${FIX.map((k) => `<label>${esc(w(k))}<input data-lc="${k}" value="${esc(Z.cfg[k] || '')}" maxlength="120" autocomplete="off"></label>`).join('')}<button data-lcsave>${esc(w('save'))}</button></div></details></div>` : ''}
+    <p class="muted" style="margin:0">${esc(w('tip'))}</p>
+    <button class="big btn-main" data-lprint>${esc(w('print'))} · <span data-ltot>${total()}</span> ${esc(w('total'))}</button>`;
+}
+function close(el) { el.remove(); document.querySelectorAll('.rh-lblprint,#rh-lblpage').forEach((x) => x.remove()); document.body.classList.remove('labeling'); Z = null; }
+function wire(el) {
+  const prev = (i) => { const p = el.querySelector(`[data-lprev="${i}"]`); if (p) p.innerHTML = labelHtml(Z.rows[i], Z.cfg, Z.kind); };
+  const tot = () => { const t = el.querySelector('[data-ltot]'); if (t) t.textContent = total(); };
+  el.querySelector('[data-lx]').onclick = () => close(el);
+  el.querySelectorAll('[data-lk]').forEach((b) => b.onclick = () => { Z.kind = b.dataset.lk; el.querySelectorAll('[data-lk]').forEach((x) => x.classList.toggle('on', x === b)); Z.rows.forEach((_, i) => prev(i)); });
+  el.querySelectorAll('[data-ln]').forEach((inp) => inp.oninput = () => { let n = Math.floor(Number(inp.value) || 0); if (n > 500) { n = 500; inp.value = 500; toast(w('max'), true); } Z.rows[Number(inp.dataset.ln)].n = Math.max(n, 0); tot(); });
+  el.querySelectorAll('[data-lf]').forEach((inp) => inp.oninput = () => { const i = Number(inp.dataset.li); Z.rows[i][inp.dataset.lf] = inp.value; prev(i); });
+  el.querySelectorAll('[data-lc]').forEach((inp) => inp.oninput = () => { Z.cfg[inp.dataset.lc] = inp.value; Z.rows.forEach((_, i) => prev(i)); });
+  const cs = el.querySelector('[data-lcsave]'); if (cs) cs.onclick = async () => { try { const r = await save('ruh_label_cfg_save', { p: Object.fromEntries(FIX.map((k) => [k, String(Z.cfg[k] || '').trim()])) }, cs); toast((r && r.msg) || 'OK', !r || r.ok === false); } catch (e) { toast(String(e.message || e), true); } };
+  el.querySelector('[data-lprint]').onclick = async (ev) => {
+    const rows = Z.rows.filter((r) => Number(r.n) > 0); if (!rows.length) return toast(w('none'), true);
+    const bad = rows.find((r) => !(Z.kind === 'qr' ? qrSvg(String(r.code || '').trim()) : code128Svg(String(r.code || '').trim()))); if (bad) return toast(`${bad.sku}: ${w(Z.kind === 'qr' ? 'long' : 'bad')}`, true);
+    const btn = ev.currentTarget; btn.disabled = true;
+    // product and set pieces stay with the design, so the next label of this design comes filled
+    const seen = new Set();
+    for (const r of rows) { const d = String(r.d || '').trim(), key = `${r.product}|${r.pieces}`; if (!d || seen.has(d) || key === r.was || !String(r.product || '').trim()) continue; seen.add(d);
+      try { await rpc('ruh_label_design_save', { p_design: d, p_product: r.product, p_pieces: r.pieces || '' }); r.was = key; } catch { /* the label still prints */ } }
+    try { await save('ruh_label_printed', { p: { kind: Z.kind, labels: rows.map((r) => ({ sku: r.sku, qty: String(r.n), code: r.code, art: r.art, d: r.d, product: r.product, pieces: r.pieces, z: r.z, colour: r.colour, mrp: r.mrp || '' })) } }); } catch { /* the label still prints */ }
+    document.querySelectorAll('.rh-lblprint,#rh-lblpage').forEach((x) => x.remove());
+    const pg = document.createElement('style'); pg.id = 'rh-lblpage'; pg.textContent = '@page{size:2in 4in;margin:0}'; document.head.appendChild(pg);
+    const pr = document.createElement('div'); pr.className = 'rh-lblprint'; pr.innerHTML = rows.map((r) => labelHtml(r, Z.cfg, Z.kind).repeat(Number(r.n))).join(''); document.body.appendChild(pr);
+    document.body.classList.add('labeling'); btn.disabled = false;
+    const done = () => { document.body.classList.remove('labeling'); pg.remove(); pr.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    const imgs = [...pr.querySelectorAll('img')].slice(0, 1); await Promise.all(imgs.map((im) => (im.complete ? 0 : new Promise((res) => { im.onload = im.onerror = res; }))));
+    window.print();
+  };
+}
+/** open the label screen for these SKUs */
+export async function openLabels(skus) {
+  if (document.querySelector('.rh-lbl')) return;
+  if (!document.getElementById('rh-lblcss')) { const st = document.createElement('style'); st.id = 'rh-lblcss'; st.textContent = CSS; document.head.appendChild(st); }
+  let z; try { z = await rpc('ruh_label_data', { p_skus: skus }); } catch (e) { return toast(String(e.message || e), true); }
+  if (!z || !z.labels || !z.labels.length) return toast('—', true);
+  Z = { cfg: { ...(z.cfg || {}) }, owner: !!z.owner, products: z.products || [], pieces: z.pieces || [], kind: 'barcode',
+    rows: z.labels.map((r) => ({ sku: r.sku, code: r.sku, art: r.sku, d: r.d || '', product: r.product || '', pieces: r.pieces || '', qty: (z.cfg && z.cfg.qty) || '', z: r.z || '', colour: r.colour_known ? fmtName(r.colour || '') : (r.colour || ''), mrp: '', known: !!r.colour_known, n: 0, was: `${r.product || ''}|${r.pieces || ''}` })) };
+  const el = document.createElement('div'); el.className = 'rh-lbl'; el.innerHTML = html(); document.body.appendChild(el); wire(el);
+  const n = el.querySelector('[data-ln]'); if (n && Z.rows.length === 1) n.focus();
+}

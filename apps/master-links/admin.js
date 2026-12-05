@@ -12,6 +12,7 @@ import { saveBlob, fileName } from '../../shared/share.js';
 import { viewReal } from '../../shared/config.js';
 import { fmtName, fmtDate, fmtNum } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
+import { openLabels } from './labels.js';
 import { listsView, wireLists, listsBusy } from './lists.js';
 
 const W = {
@@ -252,13 +253,14 @@ const KW = { en: ['SKUs', 'Search SKU, design or colour', 'All', 'From POs', 'Fr
   hi: ['SKU', 'SKU, डिज़ाइन या रंग खोजें', 'सभी', 'PO से', 'स्टॉक से', 'एक्सेल', 'PDF', 'बदलें', 'स्टॉक में', 'SKU लिस्ट', 'डिज़ाइन', 'रंग', 'कोड', 'साइज़', 'कहाँ से', 'स्टॉक', 'पहला PO', 'PDF में पहली 1,000 लाइनें हैं। पूरी लिस्ट के लिए एक्सेल लें।'],
   bn: ['SKU', 'SKU, ডিজাইন বা রং খুঁজুন', 'সব', 'PO থেকে', 'স্টক থেকে', 'এক্সেল', 'PDF', 'বদলান', 'স্টকে', 'SKU তালিকা', 'ডিজাইন', 'রং', 'কোড', 'সাইজ', 'কোথা থেকে', 'স্টক', 'প্রথম PO', 'PDF-এ প্রথম ১,০০০ লাইন। সবের জন্য এক্সেল নিন।'] };
 const kw = (i) => (KW[lang()] || KW.en)[i];
+const LBW = () => ({ en: 'Print label', hi: 'लेबल प्रिंट', bn: 'লেবেল প্রিন্ট' }[lang()] || 'Print label');   // Ankit 5 Dec: barcode / QR label, 2 x 4 inch
 function skusView() { const z = S.kz, src = S.ksrc || 'all';
   return `<div class="ml-bar"><input id="kq" type="search" placeholder="${esc(kw(1))}" value="${esc(S.kq || '')}">${seg('ksrc', [['all', kw(2)], ['po', kw(3)], ['stock', kw(4)]], src)}</div>
-    <div class="ml-bar"><button id="kxl" class="btn-main">${esc(kw(5))}</button><button id="kpdf">${esc(kw(6))}</button>${seg('karch', [['0', kw(0)], ['1', L('arch')]], S.karch ? '1' : '0')}</div>
+    <div class="ml-bar"><button id="kxl" class="btn-main">${esc(kw(5))}</button><button id="kpdf">${esc(kw(6))}</button><button id="klbl">${esc(LBW())}</button>${seg('karch', [['0', kw(0)], ['1', L('arch')]], S.karch ? '1' : '0')}</div>
     ${!z ? skel() : `<p class="muted" data-kcount>${fmtNum(z.rows.length)}${z.total > z.rows.length ? '+' : ''} / ${fmtNum(z.total)} · ${esc(kw(3))} ${fmtNum(z.po)} · ${esc(kw(4))} ${fmtNum(z.stock)}</p><div class="list" data-klist>${z.rows.map((r) => S.kedit === r.sku
       ? `<div class="card" data-kform style="display:grid;gap:10px"><label>SKU<input id="knew" autocomplete="off" autocapitalize="characters" maxlength="40" value="${esc(r.sku)}"></label><div style="display:flex;gap:8px"><button class="btn-main" id="ksave" style="flex:1">${L('save')}</button><button id="kcancel">${L('back')}</button></div></div>`
       : listCard({ title: `<b class="num">${esc(r.sku)}</b>`, status: r.src === 'PO' ? statusChip('PO') : statusChip(kw(15), 'green'),
-        menu: z.can && r.src === 'PO' ? menu('sku:' + r.sku, S.karch ? [{ label: L('restore'), attr: `data-karc="${esc(r.sku)}" data-a="0"` }] : [{ label: kw(7), attr: `data-kedit="${esc(r.sku)}"` }, { label: L('archive'), attr: `data-karc="${esc(r.sku)}" data-a="1"` }]) : '',
+        menu: menu('sku:' + r.sku, S.karch ? [z.can && r.src === 'PO' ? { label: L('restore'), attr: `data-karc="${esc(r.sku)}" data-a="0"` } : null] : [{ label: LBW(), attr: `data-klabel="${esc(r.sku)}"` }, z.can && r.src === 'PO' ? { label: kw(7), attr: `data-kedit="${esc(r.sku)}"` } : null, z.can && r.src === 'PO' ? { label: L('archive'), attr: `data-karc="${esc(r.sku)}" data-a="1"` } : null]),
         sub: esc(dots(r.d, r.c ? fmtName(r.c) : r.cc, r.z, r.qty != null ? `${fmtNum(r.qty)} ${kw(8)}` : '', r.po || '')) })).join('') || empty(L('none'))}</div>`}`; }
 const loadSkus = (redraw) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: 200 }).then((z) => { S.kz = z; redraw();
   const q = document.getElementById('kq'); if (q && S.kq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kz = S.kz || { rows: [], total: 0, po: 0, stock: 0 }; });
@@ -273,6 +275,8 @@ function wireSkuTab(root, redraw) {
   const pdf = root.querySelector('#kpdf'); if (pdf) pdf.onclick = async () => { pdf.disabled = true; try { const z = await skuAll(1000);
       printPaper(kw(9), `${z.total > z.rows.length ? `<p style="color:#8A7F76;font-size:12px">${esc(kw(17))}</p>` : ''}<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${head.map((h) => `<th style="text-align:left;padding:4px;border-bottom:1px solid #EDE6DC;color:#8A7F76">${esc(h)}</th>`).join('')}</tr></thead><tbody>${z.rows.map((r) => `<tr>${line(r).map((v) => `<td style="padding:4px;border-bottom:1px solid #F4EFE8">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`, 'Ruh SKU list');
     } catch (e) { toast(String(e.message || e), true); } pdf.disabled = false; };
+  root.querySelectorAll('[data-klabel]').forEach((b) => b.onclick = () => openLabels([b.dataset.klabel]));
+  const lb = root.querySelector('#klbl'); if (lb) lb.onclick = () => { const l = ((S.kz && S.kz.rows) || []).slice(0, 40).map((r) => r.sku); if (l.length) openLabels(l); };
   root.querySelectorAll('[data-kedit]').forEach((b) => b.onclick = () => { S.kedit = b.dataset.kedit; redraw(); const i = document.getElementById('knew'); if (i) i.focus(); });
   const kc = root.querySelector('#kcancel'); if (kc) kc.onclick = () => { S.kedit = ''; redraw(); };
   const act = async (args, btn) => { try { const r = await save('ruh_ml_sku_set', args, btn); if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true); toast(r.msg || L('saved')); S.kedit = ''; loadSkus(redraw); } catch (e) { toast(String(e.message || e), true); } };
