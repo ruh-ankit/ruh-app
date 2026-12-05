@@ -51,6 +51,8 @@ button:active { transform: scale(.98); }
 button:disabled { opacity: .5; cursor: default; }
 .btn-main, button.btn-main { background: var(--maroon); color: #fff; font-weight: 600; box-shadow: 0 6px 16px rgba(107, 30, 46, .18); }
 .btn-main:hover { background: var(--maroon-2); }
+/* a link or a file-pick label that is the main action looks like the main button (was a bare underlined box — 5 Dec walk-through) */
+a.btn-main, label.btn-main { display: inline-flex; align-items: center; justify-content: center; min-height: var(--h); padding: 0 18px; border-radius: 999px; text-decoration: none; font: 600 14px var(--sans); cursor: pointer; }
 .big { min-height: 46px; font-size: 15px; }
 .chip { min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); font-size: 13px; }
 .chip.on, .tab.on { background: var(--maroon); color: #fff; }
@@ -491,3 +493,7 @@ img.ph-logo { object-fit: contain !important; padding: 18%; background: #F4E9EC;
 .rh-rf { min-width: 38px; min-height: 38px; padding: 0; border-radius: 50%; background: none; border: 0; color: var(--maroon, #6B1E2E); font-size: 22px; line-height: 1; cursor: pointer; display: inline-grid; place-items: center; flex: none; }
 .rh-rf.spin { animation: rh-rfspin .9s linear infinite; } @keyframes rh-rfspin { to { transform: rotate(360deg); } }
 @media print { .rh-rf { display: none !important; } }
+
+/* the message bubble sits above the bottom bar on a phone, not over it */
+@media (max-width: 899px) { body:has(.rh-nav) #rh-toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+.rp-row > button, .rp-row > a { white-space: nowrap; }

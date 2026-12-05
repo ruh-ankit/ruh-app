@@ -11,7 +11,7 @@ const W = {
 const L = pick(W);
 const CSS = `.sc-wrap{position:fixed;inset:0;z-index:70;background:#1f1a17;color:#fff;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:12px}
 .sc-top{display:flex;justify-content:space-between;align-items:center}.sc-top button{min-height:44px}.sc-vid{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#000;min-height:0}
-.sc-bot{display:grid;gap:8px}.sc-row{display:flex;gap:8px}.sc-row input{flex:1;min-height:48px;font-size:16px}.sc-row button{min-height:48px}.sc-msg{min-height:24px;font-weight:600}.sc-msg.bad{color:#ffb4a8}.sc-log{max-height:96px;overflow:auto;font-size:13px;opacity:.85}`;
+.sc-bot{display:grid;gap:8px}.sc-row{display:flex;gap:8px}.sc-row{align-items:center}.sc-row input{flex:1;min-height:48px;height:48px;font-size:16px}.sc-wrap.nocam{grid-template-rows:auto auto 1fr}.sc-row button{min-height:48px;color:#fff;background:rgba(255,255,255,.16)}.sc-msg{min-height:24px;font-weight:600}.sc-msg.bad{color:#ffb4a8}.sc-log{max-height:96px;overflow:auto;font-size:13px;opacity:.85}`;
 
 export async function openScan({ onCode, onClose }) {
   if (!document.getElementById('sc-css')) { const st = document.createElement('style'); st.id = 'sc-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -37,6 +37,6 @@ export async function openScan({ onCode, onClose }) {
     vid.srcObject = stream; await vid.play();
     const tick = async () => { if (!on) return; try { const codes = await det.detect(vid); if (codes && codes[0]) await got(codes[0].rawValue); } catch (_) { /* frame not ready */ } setTimeout(tick, 250); };
     tick();
-  } catch (_) { vid.remove(); say(L('noCam'), true); inp.focus(); }
+  } catch (_) { vid.remove(); el.classList.add('nocam'); msg.textContent = L('noCam'); msg.classList.add('bad'); inp.focus(); }
   return el;
 }
