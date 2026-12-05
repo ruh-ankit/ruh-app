@@ -12,7 +12,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtName, fmtDate, fmtTime, fmtNum } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
 import { liveData } from '../../shared/live.js';
-import { save } from '../../shared/save.js';
+import { save, plain } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
 import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
@@ -308,11 +308,11 @@ function wireApps() {
 // Apps, Setup and Help sit under More.
 const CW = {
   en: { masters: 'Masters', more: 'More', parties: 'Parties', products: 'Products', other: 'Other lists', customers: 'Customers', agents: 'Agents', araths: 'Araths', transports: 'Transports', suppliers: 'Suppliers', karigars: 'Karigars',
-    designs: 'Designs', colours: 'Colours', items: 'Fabrics & items', sizes: 'Sizes', units: 'Units, stages, slips', skus: 'SKUs', pWait: 'New accounts waiting', open: 'Open', askedBy: 'asked by', apps: 'Apps', setup: 'Setup', help: 'Help' },
+    designs: 'Designs', colours: 'Colours', items: 'Fabrics & items', sizes: 'Sizes', units: 'Units, stages, slips', skus: 'SKUs', pWait: 'New accounts waiting', cAsk: 'Customers asked to change', apv: 'Approve', rej: 'Reject', open: 'Open', askedBy: 'asked by', apps: 'Apps', setup: 'Setup', help: 'Help' },
   hi: { masters: 'मास्टर', more: 'और', parties: 'पार्टियाँ', products: 'माल', other: 'बाक़ी सूचियाँ', customers: 'ग्राहक', agents: 'एजेंट', araths: 'आढ़त', transports: 'ट्रांसपोर्ट', suppliers: 'सप्लायर', karigars: 'कारीगर',
-    designs: 'डिज़ाइन', colours: 'रंग', items: 'कपड़ा और आइटम', sizes: 'साइज़', units: 'यूनिट, स्टेज, स्लिप', skus: 'SKU', pWait: 'नए खाते रुके हैं', open: 'खोलें', askedBy: 'किसने कहा', apps: 'ऐप', setup: 'सेटअप', help: 'मदद' },
+    designs: 'डिज़ाइन', colours: 'रंग', items: 'कपड़ा और आइटम', sizes: 'साइज़', units: 'यूनिट, स्टेज, स्लिप', skus: 'SKU', pWait: 'नए खाते रुके हैं', cAsk: 'ग्राहकों ने बदलने को कहा', apv: 'मंज़ूर करें', rej: 'नामंज़ूर', open: 'खोलें', askedBy: 'किसने कहा', apps: 'ऐप', setup: 'सेटअप', help: 'मदद' },
   bn: { masters: 'মাস্টার', more: 'আরও', parties: 'পার্টি', products: 'মাল', other: 'বাকি তালিকা', customers: 'কাস্টমার', agents: 'এজেন্ট', araths: 'আড়ত', transports: 'ট্রান্সপোর্ট', suppliers: 'সাপ্লায়ার', karigars: 'কারিগর',
-    designs: 'ডিজাইন', colours: 'রং', items: 'কাপড় ও আইটেম', sizes: 'সাইজ', units: 'ইউনিট, স্টেজ, স্লিপ', skus: 'SKU', pWait: 'নতুন অ্যাকাউন্ট অপেক্ষায়', open: 'খুলুন', askedBy: 'কে বলেছে', apps: 'অ্যাপ', setup: 'সেটআপ', help: 'সাহায্য' },
+    designs: 'ডিজাইন', colours: 'রং', items: 'কাপড় ও আইটেম', sizes: 'সাইজ', units: 'ইউনিট, স্টেজ, স্লিপ', skus: 'SKU', pWait: 'নতুন অ্যাকাউন্ট অপেক্ষায়', cAsk: 'কাস্টমার বদলাতে বলেছেন', apv: 'অনুমোদন', rej: 'বাতিল করুন', open: 'খুলুন', askedBy: 'কে বলেছে', apps: 'অ্যাপ', setup: 'সেটআপ', help: 'সাহায্য' },
 };
 const cw = (k) => (CW[lang()] || CW.en)[k] || CW.en[k];
 const RC_CSS = `<style>.rc-g{margin:14px 2px 8px;font-size:12.5px;font-weight:600;color:var(--gold,#B08D57)}.rc-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -324,6 +324,13 @@ function loadPartyWait(force) { if (!force && Date.now() - pwAt < 30000) return;
   Promise.all(['Agent', 'Arat', 'Transport'].map((k) => rpc('ruh_central_parties', { p_kind: k }).then((r) => ((r && r.rows) || []).filter((x) => x.status === 'Waiting').map((x) => ({ ...x, kind: k, can: !!r.can_edit }))).catch(() => [])))
     .then((l) => { const n = l.flat(), was = JSON.stringify(PW8); PW8 = n; if (JSON.stringify(n) !== was && root && ['appr', 'masters'].includes(S.tab)) draw(); }); }
 const partyWait = () => PW8 || [];
+// what customers asked from their own app (GST, billing, delivery address, new branch, new transport): an Admin decides here
+let CA8 = null, caAt = 0;
+function loadCustAsks(force) { if (!force && Date.now() - caAt < 30000) return; caAt = Date.now();
+  rpc('ruh_cust_self_requests').then((r) => { const n = { can: !!(r && r.can), rows: ((r && r.rows) || []).filter((x) => x.status === 'Waiting') }, was = JSON.stringify(CA8); CA8 = n; if (JSON.stringify(n) !== was && root && S.tab === 'appr') draw(); }).catch(() => { CA8 = CA8 || { can: false, rows: [] }; }); }
+const custAsks = () => (CA8 ? CA8.rows : []);
+const CAK = { gst: { en: 'GST number', hi: 'GST नंबर', bn: 'GST নম্বর' }, billing: { en: 'Billing name / address', hi: 'बिल का नाम / पता', bn: 'বিলের নাম / ঠিকানা' }, ship_to: { en: 'Delivery address', hi: 'डिलीवरी का पता', bn: 'ডেলিভারির ঠিকানা' }, branch: { en: 'New branch', hi: 'नई शाखा', bn: 'নতুন শাখা' }, transport: { en: 'New transport', hi: 'नया ट्रांसपोर्ट', bn: 'নতুন ট্রান্সপোর্ট' } };
+const custAskCard = () => { const l = custAsks(), can = CA8 && CA8.can; return l.length ? `<section class="card" data-cask style="display:grid;gap:8px;margin-bottom:10px"><b>${esc(cw('cAsk'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="min-width:0;flex:1 1 200px"><b>${esc(fmtName(x.shop || ''))}</b> <small class="muted">${esc((CAK[x.kind] || {})[lang()] || (CAK[x.kind] || {}).en || x.kind)}</small><br><small>${esc(Object.values(x.v || {}).join(', '))}</small></span>${can ? `<span style="display:flex;gap:6px"><button data-cadec="${esc(x.id)}" data-do="reject" style="min-height:40px">${esc(cw('rej'))}</button><button class="btn-main" data-cadec="${esc(x.id)}" data-do="approve" style="min-height:40px">${esc(cw('apv'))}</button></span>` : ''}</div>`).join('')}</section>` : ''; };
 const rcTile = (go, name, ic, n) => `<button data-rc="${go}">${icon(ic, 22)}<span>${esc(name)}</span>${n ? `<i>${n}</i>` : ''}</button>`;
 function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), w8 = (k) => partyWait().filter((x) => x.kind === k).length;
   return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${(d.me.apps_sales !== false ? rcTile('go:sales/clients', cw('customers'), 'users') : '')}${rcTile('party:Agent', cw('agents'), 'user', w8('Agent'))}${rcTile('party:Arat', cw('araths'), 'home', w8('Arat'))}${rcTile('party:Transport', cw('transports'), 'truck', w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}</div>
@@ -333,6 +340,7 @@ function moreView(d) { const sup = !!d.me.super;
   return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('tab:setup', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
 const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section class="card" data-pwait style="display:grid;gap:6px;margin-bottom:10px"><b>${esc(cw('pWait'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(fmtName(x.name))}</b> <small class="muted">${esc([cw(x.kind === 'Agent' ? 'agents' : x.kind === 'Arat' ? 'araths' : 'transports'), x.city, x.asked_by ? `${cw('askedBy')} ${fmtName(x.asked_by)}` : ''].filter(Boolean).join(' · '))}</small></span><button class="btn-main" data-rc="party:${x.kind}" style="min-height:40px">${esc(cw('open'))}</button></div>`).join('')}</section>` : ''; };
 function wireCentral() {
+  root.querySelectorAll('[data-cadec]').forEach((b) => b.onclick = async () => { try { const r = plain(await save('ruh_cust_self_decide', { p: { id: b.dataset.cadec, decision: b.dataset.do } }, b)); toast((r && (r['msg_' + lang()] || r.msg)) || '', !r || r.ok === false); } catch (_) { toast('Error', true); } loadCustAsks(true); });
   root.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { const [how, arg] = b.dataset.rc.split(':');
     if (how === 'party') return void openParties({ kind: arg, onChange: () => loadPartyWait(true) });
     if (how === 'go') { history.pushState(null, '', '#' + arg); return void dispatchEvent(new PopStateEvent('popstate')); }
@@ -349,11 +357,11 @@ function draw() {
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
   const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people'] : [])].includes(S.tab)) S.tab = 'appr';   // below GM: Agents / Araths / Transports are reached from the customer card ("Manage list")
   const pw8 = partyWait().length, inMore = ['apps', 'setup', 'help', 'designs', 'train'].includes(S.tab);
-  const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: (d ? openWaiting(d).length : 0) + pw8 },
+  const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: (d ? openWaiting(d).length : 0) + pw8 + custAsks().length },
     { key: 'masters', name: cw('masters'), ic: 'box', n: pw8 }, { key: 'people', name: L('people'), ic: 'users' }, { key: 'more', name: cw('more'), ic: 'more' }]
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
-  loadPartyWait();
-  const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + apprView(x), train: trainView, bell: bellView, help: helpView,
+  loadPartyWait(); if (full) loadCustAsks();
+  const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + custAskCard() + apprView(x), train: trainView, bell: bellView, help: helpView,
     people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]

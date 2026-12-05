@@ -15,6 +15,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth, fmtTime, fmtStamp } from '../../shared/format.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { askBilling, billingLines } from './billing.js';
+import { openMyDetails } from './mydetails.js';
 const BLW = () => ({ hi: 'बिलिंग', bn: 'বিলিং' }[lang()] || 'Billing');
 const BLT = (i) => ({ en: ['Order through', 'Bill to', 'Send goods to', 'Transport'], hi: ['ऑर्डर किसके ज़रिए', 'बिल किसके नाम', 'माल कहाँ भेजें', 'ट्रांसपोर्ट'], bn: ['অর্ডার কার মাধ্যমে', 'বিল কার নামে', 'মাল কোথায় যাবে', 'ট্রান্সপোর্ট'] }[lang()] || [])[i] || ['Order through', 'Bill to', 'Send goods to', 'Transport'][i];
 import { openStatement } from '../../shared/statement.js';
@@ -422,8 +423,10 @@ export function openCustomer(root, goHome, me, opt = {}) {
     sub: esc(dots(L(q.field) || q.field, q.old && q.new ? `${L(q.old) || q.old} → ${L(q.new) || q.new}` : q.new || '', q.reason || '', q.by, `${fmtDate(istDay(q.at))}, ${fmtTime(q.at)}`, q.note || '')) })).join('') || none();
   // one customer: the same parts the customer sees (Shop only when viewing as them)
   const lines = (rows, f) => rows && rows.length ? rows.map(f).join('') : `<p class="muted">${esc(L('none'))}</p>`;
-  const acctHtml = () => { const a = S.acct; if (!a) return skel();
-    return `<div class="cu-hero${Number(a.due) > 0 ? '' : ' soft'}" data-ahero style="padding:16px 18px"><span class="k">${esc(L('toPay'))}</span><span class="v" style="font-size:28px">${M(a.due || 0)}</span>${(a.bills || []).length ? `<span class="k">${fmtNum(a.bills.length)} ${esc(L('openBills'))}</span>` : ''}</div>${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
+  // the customer's own app: one button to their own details (people, transport, GST …). Never shown to staff viewing a customer.
+  const myDetBtn = () => (self ? `<button class="btn-main" data-mydet style="width:100%;min-height:48px">${esc(({ en: 'My details', hi: 'मेरी जानकारी', bn: 'আমার তথ্য' })[lang()] || 'My details')}</button>` : '');
+  const acctHtml = () => { const a = S.acct; if (!a) return skel() + myDetBtn();
+    return myDetBtn() + `<div class="cu-hero${Number(a.due) > 0 ? '' : ' soft'}" data-ahero style="padding:16px 18px"><span class="k">${esc(L('toPay'))}</span><span class="v" style="font-size:28px">${M(a.due || 0)}</span>${(a.bills || []).length ? `<span class="k">${fmtNum(a.bills.length)} ${esc(L('openBills'))}</span>` : ''}</div>${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
       <div class="rp-row"><button class="btn-main" data-stmt>${esc(L('statement'))}</button>${self ? '' : `<button data-card>${esc(L('card'))}</button>`}<button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
       ${(a.bills || []).length ? `<section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="cu-row"><span>${esc(dots(fmtDate(b.date), b.bill))}<div class="cu-s ${b.late ? 'bad' : ''}">${esc(dots(b.due ? `${L('dueOn')} ${fmtDate(b.due)}` : '', `${fmtNum(b.days)} ${L('days')}`, b.late ? L('late') : ''))}</div></span><span>${M(b.amount)}</span></div>`)}</section>` : ''}
       ${(a.entries || []).length ? `<section class="card"><h3>${esc(L('statement'))}</h3>${a.entries.slice(0, 120).map((e) => `<div class="cu-row"><span>${esc(dots(fmtDate(e.date), L(e.type) || e.type, e.no || '', e.pcs ? `${fmtNum(e.pcs)} ${L('pcs')}` : ''))}</span><span class="${e.cr ? 'ok' : ''}">${e.dr ? M(e.dr) : '− ' + M(e.cr)}</span></div>`).join('')}</section>` : ''}
@@ -664,6 +667,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(r)) { S.cart = []; S.ol = []; S.onote = ''; if (r.no) toast(`${L('sent')} · ${r.no} · ${L('confirmSoon')}`); if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else { S.tab = 'orders'; S.st = 'open'; S.oq = ''; } if (r.id) S.open = r.id; ping(); await Promise.all([loadOrders(), loadShop()]); draw();
         if (r.id && canBook && !self) askBilling(r.id, async () => { await loadOrders(); draw(); }); }
     });
+    on('[data-mydet]', () => { if (self) openMyDetails(); });
     on('[data-st]', (b) => { S.st = b.dataset.st; if (S.st === 'asks') loadAsks(); draw(); });
     on('[data-cat]', (b) => { S.cat = b.dataset.cat; draw(); });
     on('[data-cf]', (b) => { S.cf = b.dataset.cf; draw(); });
