@@ -27,7 +27,37 @@ const L = pick(W);
 const A = { d: null, pg: null, app: '', q: '', u: '', part: 'who', va: null };
 const LV = ['Viewer', 'Staff', 'Admin', 'Super Admin'], CL = { Viewer: 'vw', Staff: 'st', Admin: 'ad', 'Super Admin': 'sa', 'Department Head': 'old' };
 const PWL = ['Viewer', 'Staff', 'Admin'], PWK = { Viewer: 'Viewer', Staff: 'Staff', Admin: 'General Manager' };   // the grid keeps Admin under its standard name
-const nice = (k) => { const s = String(k || '').replace(/_/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1) : s; };
+// Power names in plain words, three languages (Ankit 5 Dec). A power not listed here shows its own name with spaces.
+const PN = {
+  add: ['Add new entries', 'नई एंट्री जोड़ना', 'নতুন এন্ট্রি যোগ করা'], approve: ['Approve or reject requests', 'रिक्वेस्ट मंज़ूर या नामंज़ूर करना', 'অনুরোধ মঞ্জুর বা বাতিল করা'],
+  expense: ['Add expenses', 'खर्च जोड़ना', 'খরচ যোগ করা'], pay: ['Mark payments as paid', 'पेमेंट को "दिया" करना', 'পেমেন্ট "দেওয়া" করা'],
+  request_changes: ['Ask for a correction', 'सुधार माँगना', 'সংশোধন চাওয়া'], see_activity: ['See who did what', 'किसने क्या किया, देखना', 'কে কী করেছে দেখা'],
+  see_all: ["See everyone's entries", 'सबकी एंट्री देखना', 'সবার এন্ট্রি দেখা'], upload: ['Upload files', 'फ़ाइल अपलोड करना', 'ফাইল আপলোড করা'],
+  see_customers: ['See customer reports', 'ग्राहक रिपोर्ट देखना', 'গ্রাহক রিপোর্ট দেখা'], see_designs: ['See design reports', 'डिज़ाइन रिपोर्ट देखना', 'ডিজাইন রিপোর্ট দেখা'],
+  see_expenses: ['See expense reports', 'खर्च रिपोर्ट देखना', 'খরচ রিপোর্ট দেখা'], see_home: ['See the main numbers', 'मुख्य आँकड़े देखना', 'মূল সংখ্যা দেখা'],
+  see_karigars: ['See karigar reports', 'कारीगर रिपोर्ट देखना', 'কারিগর রিপোর্ট দেখা'], see_uploads: ['See uploaded reports', 'अपलोड की रिपोर्ट देखना', 'আপলোড করা রিপোর্ট দেখা'],
+  see_vendors: ['See vendor reports', 'वेंडर रिपोर्ट देखना', 'ভেন্ডর রিপোর্ট দেখা'], upload_reports: ['Upload reports', 'रिपोर्ट अपलोड करना', 'রিপোর্ট আপলোড করা'],
+  book_orders: ['Book orders for customers', 'ग्राहक के ऑर्डर बुक करना', 'গ্রাহকের অর্ডার বুক করা'], manage_customers: ['Add and change customers', 'ग्राहक जोड़ना और बदलना', 'গ্রাহক যোগ ও বদল করা'],
+  pack_orders: ['Pack and dispatch orders', 'ऑर्डर पैक और डिस्पैच करना', 'অর্ডার প্যাক ও ডিসপ্যাচ করা'], see_ledger: ['See customer ledger', 'ग्राहक का खाता देखना', 'গ্রাহকের খাতা দেখা'],
+  see_orders: ['See orders', 'ऑर्डर देखना', 'অর্ডার দেখা'], colours: ['Add colours and codes', 'रंग और कोड जोड़ना', 'রং ও কোড যোগ করা'], designs: ['Add designs', 'डिज़ाइन जोड़ना', 'ডিজাইন যোগ করা'],
+  add_parcels: ['Add parcels', 'पार्सल जोड़ना', 'পার্সেল যোগ করা'], edit: ['Change saved entries', 'सेव की हुई एंट्री बदलना', 'সেভ করা এন্ট্রি বদলানো'],
+  mark_status: ['Mark parcel status', 'पार्सल की स्थिति लगाना', 'পার্সেলের অবস্থা দেওয়া'], approve_requests: ['Approve or reject requests', 'रिक्वेस्ट मंज़ूर या नामंज़ूर करना', 'অনুরোধ মঞ্জুর বা বাতিল করা'],
+  download: ['Download files', 'फ़ाइल डाउनलोड करना', 'ফাইল ডাউনলোড করা'], see_all_photos: ['See all photos', 'सारे फ़ोटो देखना', 'সব ছবি দেখা'],
+  see_all_requests: ["See everyone's requests", 'सबकी रिक्वेस्ट देखना', 'সবার অনুরোধ দেখা'], sync_photos: ['Sync photos', 'फ़ोटो सिंक करना', 'ছবি সিঙ্ক করা'],
+  upload_fg: ['Upload finished-goods photos', 'तैयार माल के फ़ोटो अपलोड करना', 'তৈরি মালের ছবি আপলোড করা'], upload_production: ['Upload production photos', 'प्रोडक्शन फ़ोटो अपलोड करना', 'প্রোডাকশন ছবি আপলোড করা'],
+  add_details: ['Add product details', 'प्रोडक्ट की जानकारी जोड़ना', 'পণ্যের তথ্য যোগ করা'], add_products: ['Add products', 'प्रोडक्ट जोड़ना', 'পণ্য যোগ করা'],
+  see_prices: ['See selling prices', 'बिक्री के दाम देखना', 'বিক্রির দাম দেখা'], upload_stock: ['Upload the stock file', 'स्टॉक फ़ाइल अपलोड करना', 'স্টক ফাইল আপলোড করা'], view_stock: ['See stock', 'स्टॉक देखना', 'স্টক দেখা'],
+  check: ['Do the quality check', 'क्वालिटी चेक करना', 'কোয়ালিটি চেক করা'], vendors: ['See vendor names', 'वेंडर के नाम देखना', 'ভেন্ডরের নাম দেখা'],
+  'ask to cancel items': ['Ask to cancel items', 'आइटम रद्द करने को कहना', 'আইটেম বাতিল করতে বলা'], 'ask to close po': ['Ask to close a PO', 'PO बंद करने को कहना', 'PO বন্ধ করতে বলা'],
+  'ask to edit po': ['Ask to edit a PO', 'PO बदलने को कहना', 'PO বদলাতে বলা'], 'create new po': ['Make a new PO', 'नया PO बनाना', 'নতুন PO তৈরি করা'],
+  'email po to supplier': ['Email a PO to the supplier', 'सप्लायर को PO ईमेल करना', 'সাপ্লায়ারকে PO ইমেল করা'], 'receive goods': ['Receive goods', 'माल लेना', 'মাল নেওয়া'],
+  add_clients: ['Add clients', 'क्लाइंट जोड़ना', 'ক্লায়েন্ট যোগ করা'], assign_clients: ['Give clients to sales people', 'क्लाइंट सेल्स के लोगों को देना', 'ক্লায়েন্ট সেলসের লোককে দেওয়া'],
+  listen_recordings: ['Listen to call recordings', 'कॉल रिकॉर्डिंग सुनना', 'কল রেকর্ডিং শোনা'], make_calls: ['Make calls and save notes', 'कॉल करना और नोट सेव करना', 'কল করা ও নোট সেভ করা'],
+  see_all_clients: ["See everyone's clients", 'सबके क्लाइंट देखना', 'সবার ক্লায়েন্ট দেখা'], see_team: ["See the team's work", 'टीम का काम देखना', 'টিমের কাজ দেখা'], upload_orders: ['Upload orders', 'ऑर्डर अपलोड करना', 'অর্ডার আপলোড করা'],
+};
+const HIDE = /^(see_)?(rates?|cost)$|^manage_users$/i;   // cost rates = the person's own switch; people are managed by owners only
+const nice = (k) => { const n = PN[String(k || '').trim().toLowerCase()]; if (n) return n[{ en: 0, hi: 1, bn: 2 }[lang()] || 0]; const s = String(k || '').replace(/_/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1) : s; };
+
 export const ACCESS_CSS = `.ac-wrap{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--shadow);margin:8px 0 6px}.ac-t{border-collapse:collapse;min-width:100%;font-size:13px}
 .ac-t th,.ac-t td{padding:8px 6px;border-bottom:1px solid var(--sand);text-align:center;white-space:nowrap}.ac-t thead th{font-size:12.5px;font-weight:600}
 .ac-t .who{position:sticky;left:0;background:#fff;text-align:left;padding-left:12px;min-width:132px;z-index:1}.ac-t .who b{display:block;font-size:14px}.ac-t .who small{color:var(--muted,#8A7F76);font-size:11.5px;white-space:normal}
@@ -63,7 +93,7 @@ function personHtml(p) {
     ${p.owner ? `<div class="ac-own" data-acowner="${esc(p.u)}">${esc(L('owner'))}</div>` : d.apps.map((a) => { const cur = (p.a || {})[a] || 'None', old = cur === 'Department Head';
       return `<div class="ac-line"><span>${esc(a)}${old ? `<small class="old">${esc(L('old'))}</small>` : ''}</span><select class="ac-s keepcase ${cur === 'None' ? 'no' : CL[cur] || 'old'}" data-acu="${esc(p.u)}" data-aca="${esc(a)}" data-was="${esc(cur)}"><option value="None"${cur === 'None' ? ' selected' : ''}>${esc(L('none'))}</option>${
         LV.map((l) => `<option value="${l}"${cur === l ? ' selected' : ''}>${l}</option>`).join('')}${LV.includes(cur) || cur === 'None' ? '' : `<option value="${esc(cur)}" selected>${esc(cur)} · ${esc(L('choose'))}</option>`}</select></div>`; }).join('')}</section>
-    ${A.va && A.va.u === p.u ? `<section class="card ac-card" data-acva><b>${esc(L('viewAs'))} · ${esc(fmtName(p.n))}</b>${(A.va.apps || []).length ? A.va.apps.map((x) => `<div class="ac-va"><b>${esc(x.app)} · ${esc(x.level)}</b><span>${(x.can || []).length ? esc(x.can.map(nice).join(' · ')) : esc(x.level === 'Super Admin' ? L('every') : L('lvOnly'))}</span></div>`).join('') : empty(L('none'))}</section>` : ''}`;
+    ${A.va && A.va.u === p.u ? `<section class="card ac-card" data-acva><b>${esc(L('viewAs'))} · ${esc(fmtName(p.n))}</b><div class="ac-va"><b>${esc(L('rates'))}</b><span data-acvarates>${A.va.rates ? '✓' : '✗'}</span></div>${(A.va.apps || []).length ? A.va.apps.map((x) => `<div class="ac-va"><b>${esc(x.app)} · ${esc(x.level)}</b><span>${x.level === 'Super Admin' ? esc(L('every')) : (x.can || []).filter((k) => !HIDE.test(k)).length ? esc(x.can.filter((k) => !HIDE.test(k)).map(nice).join(' · ')) : esc(L('lvOnly'))}</span></div>`).join('') : empty(L('none'))}</section>` : ''}`;
 }
 // every change of access: who changed whose level in which app, from what to what (owners only)
 function logHtml() {
@@ -71,7 +101,7 @@ function logHtml() {
     `<div class="ac-va"><b>${esc(fmtName(x.u || ''))} · ${esc(x.app === 'rates' ? L('rates') : x.app || '')}</b><span>${esc(x.was || L('none'))} → ${esc(x.now === 'None' ? L('none') : x.now || '')} · ${esc(fmtName(x.by || ''))} · ${esc(fmtDate(String(x.at || '').slice(0, 10)))}</span></div>`).join('') : empty(L('logNone'))}</details>`;
 }
 function powersHtml() {
-  const d = A.d, app = A.app || d.apps[0], rows = ((A.pg || {})[app] || []).filter((r) => !/^(see_)?(rates?|cost)$/i.test(r.a));
+  const d = A.d, app = A.app || d.apps[0], rows = ((A.pg || {})[app] || []).filter((r) => !HIDE.test(r.a));
   return `<div class="ac-bar"><select id="acapp" class="keepcase" aria-label="${esc(L('app'))}">${d.apps.map((a) => `<option${a === app ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
     ${!A.pg ? skel() : !rows.length ? empty(L('noPw')) : `<div class="ac-wrap"><table class="ac-t ac-p" data-acpw="${esc(app)}"><thead><tr><th>${esc(L('power'))}</th>${PWL.map((l) => `<th>${l}</th>`).join('')}<th>Super Admin</th></tr></thead><tbody>${
       rows.map((r) => `<tr><td>${esc(nice(r.a))}</td>${PWL.map((l) => { const on = !!(r.d || {})[PWK[l]];
