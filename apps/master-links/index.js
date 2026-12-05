@@ -17,10 +17,12 @@ import { toast, sure } from '../../shared/ui.js';
 import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
 import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
-import { adminView, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
+import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
+import { listsGo } from './lists.js';
+import { openParties } from '../../shared/parties.js';
 
 const W = {
-  en: { title: 'Master Links', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
+  en: { title: 'Ruh Central', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
@@ -32,7 +34,7 @@ const W = {
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back' },
-  hi: { title: 'मास्टर लिंक', poReal: 'PO · असली', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'नामंज़ूर, आगे भेजें, देखा असली हैं · मंज़ूर अभ्यास है', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
+  hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'नामंज़ूर, आगे भेजें, देखा असली हैं · मंज़ूर अभ्यास है', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
@@ -44,7 +46,7 @@ const W = {
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें' },
-  bn: { title: 'মাস্টার লিংক', poReal: 'PO · আসল', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'বাতিল, এগিয়ে দেওয়া, দেখা আসল · অনুমোদন অনুশীলন', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
+  bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'বাতিল, এগিয়ে দেওয়া, দেখা আসল · অনুমোদন অনুশীলন', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
@@ -301,21 +303,59 @@ function wireApps() {
   });
 }
 
+// ---------- Ruh Central (Ankit 5 Dec, layout approved): Home · Approvals · Masters · People · More ----------
+// Masters = every list in one place; apps only pick from them. Parties (accounts) · Products · Other lists. Nothing is removed:
+// Apps, Setup and Help sit under More.
+const CW = {
+  en: { masters: 'Masters', more: 'More', parties: 'Parties', products: 'Products', other: 'Other lists', customers: 'Customers', agents: 'Agents', araths: 'Araths', transports: 'Transports', suppliers: 'Suppliers', karigars: 'Karigars',
+    designs: 'Designs', colours: 'Colours', items: 'Fabrics & items', sizes: 'Sizes', units: 'Units, stages, slips', skus: 'SKUs', pWait: 'New accounts waiting', open: 'Open', askedBy: 'asked by', apps: 'Apps', setup: 'Setup', help: 'Help' },
+  hi: { masters: 'मास्टर', more: 'और', parties: 'पार्टियाँ', products: 'माल', other: 'बाक़ी सूचियाँ', customers: 'ग्राहक', agents: 'एजेंट', araths: 'आढ़त', transports: 'ट्रांसपोर्ट', suppliers: 'सप्लायर', karigars: 'कारीगर',
+    designs: 'डिज़ाइन', colours: 'रंग', items: 'कपड़ा और आइटम', sizes: 'साइज़', units: 'यूनिट, स्टेज, स्लिप', skus: 'SKU', pWait: 'नए खाते रुके हैं', open: 'खोलें', askedBy: 'किसने कहा', apps: 'ऐप', setup: 'सेटअप', help: 'मदद' },
+  bn: { masters: 'মাস্টার', more: 'আরও', parties: 'পার্টি', products: 'মাল', other: 'বাকি তালিকা', customers: 'কাস্টমার', agents: 'এজেন্ট', araths: 'আড়ত', transports: 'ট্রান্সপোর্ট', suppliers: 'সাপ্লায়ার', karigars: 'কারিগর',
+    designs: 'ডিজাইন', colours: 'রং', items: 'কাপড় ও আইটেম', sizes: 'সাইজ', units: 'ইউনিট, স্টেজ, স্লিপ', skus: 'SKU', pWait: 'নতুন অ্যাকাউন্ট অপেক্ষায়', open: 'খুলুন', askedBy: 'কে বলেছে', apps: 'অ্যাপ', setup: 'সেটআপ', help: 'সাহায্য' },
+};
+const cw = (k) => (CW[lang()] || CW.en)[k] || CW.en[k];
+const RC_CSS = `<style>.rc-g{margin:14px 2px 8px;font-size:12.5px;font-weight:600;color:var(--gold,#B08D57)}.rc-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rc-t button{position:relative;display:grid;justify-items:start;align-content:center;gap:6px;min-height:84px;padding:14px;border-radius:16px;background:#fff;border:1px solid #F0E7DA;box-shadow:0 2px 10px rgba(70,30,25,.04);color:var(--ink);font-weight:600;font-size:15px;text-align:left}
+.rc-t button .ic{color:var(--maroon)}.rc-t button:hover{background:#FFFCF7;border-color:#E9D9BC}.rc-t button i{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:700;background:var(--maroon);color:#fff;border-radius:999px;padding:0 7px;line-height:1.7}</style>`;
+// waiting party accounts (asked by staff): shown in Approvals and as a badge on Masters
+let PW8 = null, pwAt = 0;
+function loadPartyWait(force) { if (!force && Date.now() - pwAt < 30000) return; pwAt = Date.now();
+  Promise.all(['Agent', 'Arat', 'Transport'].map((k) => rpc('ruh_central_parties', { p_kind: k }).then((r) => ((r && r.rows) || []).filter((x) => x.status === 'Waiting').map((x) => ({ ...x, kind: k, can: !!r.can_edit }))).catch(() => [])))
+    .then((l) => { const n = l.flat(), was = JSON.stringify(PW8); PW8 = n; if (JSON.stringify(n) !== was && root && ['appr', 'masters'].includes(S.tab)) draw(); }); }
+const partyWait = () => PW8 || [];
+const rcTile = (go, name, ic, n) => `<button data-rc="${go}">${icon(ic, 22)}<span>${esc(name)}</span>${n ? `<i>${n}</i>` : ''}</button>`;
+function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), w8 = (k) => partyWait().filter((x) => x.kind === k).length;
+  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${(d.me.apps_sales !== false ? rcTile('go:sales/clients', cw('customers'), 'users') : '')}${rcTile('party:Agent', cw('agents'), 'user', w8('Agent'))}${rcTile('party:Arat', cw('araths'), 'home', w8('Arat'))}${rcTile('party:Transport', cw('transports'), 'truck', w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}</div>
+    ${sup || d.me.designs || d.me.colours ? `<div class="rc-g">${esc(cw('products'))}</div><div class="rc-t" data-rcproducts>${sup || d.me.designs ? rcTile(sup ? 'setup:designs' : 'tab:designs', cw('designs'), 'scissors') : ''}${sup || d.me.colours ? rcTile(sup ? 'setup:colours' : 'tab:designs', cw('colours'), 'search') : ''}${sup ? rcTile('list:items', cw('items'), 'box') + rcTile('list:sizes', cw('sizes'), 'list') + rcTile('setup:skus', cw('skus'), 'file') : ''}</div>` : ''}
+    ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
+function moreView(d) { const sup = !!d.me.super;
+  return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('tab:setup', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
+const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section class="card" data-pwait style="display:grid;gap:6px;margin-bottom:10px"><b>${esc(cw('pWait'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(fmtName(x.name))}</b> <small class="muted">${esc([cw(x.kind === 'Agent' ? 'agents' : x.kind === 'Arat' ? 'araths' : 'transports'), x.city, x.asked_by ? `${cw('askedBy')} ${fmtName(x.asked_by)}` : ''].filter(Boolean).join(' · '))}</small></span><button class="btn-main" data-rc="party:${x.kind}" style="min-height:40px">${esc(cw('open'))}</button></div>`).join('')}</section>` : ''; };
+function wireCentral() {
+  root.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { const [how, arg] = b.dataset.rc.split(':');
+    if (how === 'party') return void openParties({ kind: arg, onChange: () => loadPartyWait(true) });
+    if (how === 'go') { history.pushState(null, '', '#' + arg); return void dispatchEvent(new PopStateEvent('popstate')); }
+    if (how === 'list') { listsGo(arg); adminGo('lists'); S.tab = 'setup'; } else if (how === 'setup') { adminGo(arg); S.tab = 'setup'; } else S.tab = arg;
+    S.rej = null; S.all = false; S.newTab = false; draw(); if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); });
+}
+
 function draw() {
   if (!root || S.old) return;
   const d = S.d, sup = !!(d && d.me.super);
-  setTitle('Master Links', { home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
+  setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
   // Ankit 09:25: below Super Admin / Owner / General Manager only Approvals + notifications (from the bell / My requests); Home = Ruh home
   // Ankit 2 Dec 08:36: a senior with 'Can manage people' ON also gets People (the server shows only people below, inside the scope)
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
-  const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people'] : [])].includes(S.tab)) S.tab = 'appr';
-  const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'apps', name: L('apps'), ic: 'list' },
-    { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 },
-    { key: 'people', name: L('people'), ic: 'users' }, sup ? { key: 'setup', name: L('setup'), ic: 'gear' } : null, !sup && d && (d.me.designs || d.me.colours) ? { key: 'designs', name: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), ic: 'box' } : null, { key: 'help', name: L('help'), ic: 'search' }].filter(Boolean)
+  const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people'] : [])].includes(S.tab)) S.tab = 'appr';   // below GM: Agents / Araths / Transports are reached from the customer card ("Manage list")
+  const pw8 = partyWait().length, inMore = ['apps', 'setup', 'help', 'designs', 'train'].includes(S.tab);
+  const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: (d ? openWaiting(d).length : 0) + pw8 },
+    { key: 'masters', name: cw('masters'), ic: 'box', n: pw8 }, { key: 'people', name: L('people'), ic: 'users' }, { key: 'more', name: cw('more'), ic: 'more' }]
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
-  const views = { home: homeView, apps: appsView, appr: apprView, train: trainView, bell: bellView, help: helpView,
+  loadPartyWait();
+  const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + apprView(x), train: trainView, bell: bellView, help: helpView,
     people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
-  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
+  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], sup ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
     : S.tab === 'people' && S.m ? [[S.m.people.length, L('people')], [(S.m.departments || []).length, lw('depts')]]
@@ -324,7 +364,8 @@ function draw() {
   const n = d ? bellItems(d).length : 0;
   root.innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     ${ML_CSS}<main class="ml">
-      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab)}${body}</main>`;
+      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : inMore && full ? 'more' : S.tab)}${body}</main>`;
+  wireCentral();
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'home' && onHome) { live && live.stop(); S.tab = 'home'; return onHome(); }   // one home: Ruh home
     S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();
     if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); });

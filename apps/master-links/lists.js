@@ -139,6 +139,8 @@ function detScreen(n, kind) {
     ${f('notes', L('notes'), x.notes && !/^From /.test(x.notes) ? x.notes : '')}
     <button class="btn-main big" data-ldsave>${L('save')}</button></section>`;
 }
+/** Ruh Central → Masters: open the Lists screen straight at one list */
+export const listsGo = (kind) => { S.kind = KINDS.includes(kind) ? kind : 'items'; S.more = FIXED.includes(S.kind) || !['items', 'suppliers', 'colours', 'karigars'].includes(S.kind); S.screen = null; S.q = ''; S.f = 'all'; };
 export const listsBusy = () => !!(S.screen && S.screen.kind !== 'use');
 export async function loadLists() {
   const [d, i] = await Promise.all([rpc('ruh_ml_lists'), rpc('ruh_ml_list_info').catch(() => null)]);

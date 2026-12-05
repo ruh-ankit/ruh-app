@@ -164,6 +164,8 @@ function powersGrid() {
   }</tbody></table></div>` : empty(L('pwNone'))}`;
 }
 export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || !!S.kedit || (S.sub === 'lists' && listsBusy());
+/** Ruh Central → Masters / More: open Setup straight at one part */
+export const adminGo = (sub) => { S.sub = sub; S.form = null; };
 export function adminView() {
   S.only = false;
   const subs = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', L('sheet')], ['depts', L('depts')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
