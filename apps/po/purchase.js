@@ -132,7 +132,7 @@ function billHtml(b, today, q) {
 export function buyHtml(d, today, q) {
   const b = B.d, subs = subTabs(b);
   if (!subs.some((s) => s[0] === B.sub)) B.sub = 'pend';
-  const bar = `<div class="chips" role="tablist">${subs.map(([k, n]) => `<button class="chip${B.sub === k ? ' on' : ''}" data-bsub="${k}">${n}</button>`).join('')}</div>`
+  const bar = `<div class="chips" role="tablist" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${subs.map(([k, n]) => `<button class="chip${B.sub === k ? ' on' : ''}" data-bsub="${k}" style="white-space:nowrap;flex:none">${n}</button>`).join('')}</div>`
     + (B.msg ? `<div class="msg">${esc(B.msg)}</div>` : '') + (B.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(B.ok)}</div>` : '');
   if (B.sub === 'pend') return bar + pendHtml(d, today, q);
   if (!b) return bar + `<p class="muted">${B.err ? L('setup') : L('loading')}</p>`;

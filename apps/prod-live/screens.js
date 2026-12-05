@@ -20,7 +20,7 @@ import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../
 import { printPaper } from '../../shared/ui.js';
 import { stageName } from './stage_words.js';
 import { karigarLotCard, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
-import { topBar, wireMenus, statusChip, dots, stats } from '../../shared/clean.js';
+import { topBar, wireMenus, statusChip, dots, stats, menu } from '../../shared/clean.js';
 import { icon } from '../../shared/dash.js';
 import { PR_CSS } from './look.js';
 import { dupsHtml, loadDups, wireDups, dupCount } from '../../shared/dups.js';
@@ -211,13 +211,14 @@ const navBtn = (k, ic, cls = '') => { const n = badge(k);
 /** PC: every screen in the rail; phone: the 4 main tabs + More (the rest open from a sheet) */
 function navHtmlP() {
   const ex = extraTabs(), inMore = ex.some(([k]) => k === state.tab), n = ex.reduce((a, [k]) => a + badge(k), 0);
-  return `<nav class="rh-nav pr-nav noprint" aria-label="Menu">${NAV.map(([k, ic]) => navBtn(k, ic)).join('')}<hr class="pr-x">
+  const canSlip = state.d && state.d.level !== 'Viewer', PH = ['des', 'job'], inMoreP = PH.includes(state.tab);
+  return `<nav class="rh-nav pr-nav noprint${canSlip ? ' pr-hasmid' : ''}" aria-label="Menu">${NAV.map(([k, ic]) => navBtn(k, ic, PH.includes(k) ? ' pr-p' : '') + (k === 'due' && canSlip ? `<span class="pr-gap" data-pg2 aria-hidden="true">${esc(L('slip'))}</span>` : '')).join('')}<hr class="pr-x">
     ${ex.map(([k, ic]) => navBtn(k, ic, ' pr-x')).join('')}${tlBtn(' pr-x')}
-    <button class="pr-m${inMore || state.more ? ' on' : ''}" data-more="1">${icon('more', 22)}<span>${esc(L('more'))}</span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button></nav>`;
+    <button class="pr-m${inMore || state.more ? ' on' : ''}${inMoreP ? ' onp' : ''}" data-more="1">${icon('more', 22)}<span>${esc(L('more'))}</span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button></nav>`;
 }
 function moreSheet() {
   return `<div class="pr-shade" data-more="1"></div><div class="pr-sheet" role="dialog" aria-label="${esc(L('moreT'))}"><div class="pr-sh"><b>${esc(L('moreT'))}</b><button data-more="1" aria-label="${esc(L('close'))}">${icon('x', 20)}</button></div>
-    <div class="pr-sg">${extraTabs().map(([k, ic]) => { const n = badge(k); return `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${icon(ic, 22)}<span>${esc(tabName(k))}</span>${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}${tlBtn('')}</div></div>`;
+    <div class="pr-sg">${[...NAV.filter(([k]) => ['des', 'job'].includes(k)).map(([k, ic]) => [k, ic, 'pr-ponly']), ...extraTabs()].map(([k, ic, c]) => { const n = badge(k); return `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}${c ? ' ' + c : ''}">${icon(ic, 22)}<span>${esc(tabName(k))}</span>${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}${tlBtn('')}</div></div>`;
 }
 /** Super Admin on LIVE Production: TEST switch (shows the TEST lots; entries on TEST lots stay TEST) — PC rail + phone More sheet */
 const tlBtn = (cls) => isSA() && PROD_MODE === 'live' ? `<button data-tlsw="1" class="${tlOn() ? 'on' : ''}${cls}" title="TEST">${icon('flag', 22)}<span>TEST${tlOn() ? ' ✓' : ''}</span></button>` : '';
@@ -225,8 +226,8 @@ const skel = () => `<div class="pr-sk"></div><div class="pr-sk"></div><div class
 /** empty = one short line + the main button */
 const emptyHtml = () => `<div class="pr-empty"><p>${L('none')}</p>${state.d && state.d.level !== 'Viewer' && !state.q && !state.late ? `<button class="btn-main" data-pg2>${L('slip')}</button>` : ''}</div>`;
 /** Give / Receive shortcuts on a karigar card (the slip opens with this karigar picked) */
-const kgButtons = (n) => (state.d && state.d.level !== 'Viewer' ? `<div class="row2" style="margin:6px 0"><button class="kgo pr-sub" data-kt="I" data-kn="${esc(n)}">${L('kGive')}</button><button class="kgo pr-sub" data-kt="R" data-kn="${esc(n)}">${L('kBack')}</button></div>` : '')
-  + `<button class="kst pr-sub" data-kn="${esc(n)}" style="margin:0 0 6px">${L('stmt')}</button><button class="kfs pr-sub" data-fk="${esc(n)}" style="margin:0 0 6px">${esc(FSW[lang()] || FSW.en)}</button>`;
+const kgButtons = (n) => `<div class="kg-acts" style="display:flex;gap:8px;align-items:center;margin:6px 0 8px">${state.d && state.d.level !== 'Viewer' ? `<button class="kgo btn-main" style="flex:1;min-height:44px" data-kt="I" data-kn="${esc(n)}">${L('kGive')}</button><button class="kgo sl-soft" style="flex:1;min-height:44px;background:var(--gold-soft);border-radius:999px" data-kt="R" data-kn="${esc(n)}">${L('kBack')}</button>` : ''}
+  ${menu('kg' + n, [{ label: L('stmt'), attr: `class="kst" data-kn="${esc(n)}"` }, { label: FSW[lang()] || FSW.en, attr: `class="kfs" data-fk="${esc(n)}"` }])}</div>`;
 /** Karigar statement (Ankit 1 Dec, share option): what he holds per lot / stage, his record — printed / shared on WhatsApp */
 function karigarStatement(name) {
   const k = kards().list.find((x) => x.n === name); if (!k) return;

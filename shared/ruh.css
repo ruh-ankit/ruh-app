@@ -500,3 +500,6 @@ img.ph-logo { object-fit: contain !important; padding: 18%; background: #F4E9EC;
 
 /* an open ⋯ menu is never hidden behind a floating button (Production lot menu sat under Give / Receive — 5 Dec walk-through) */
 body:has(details.rmenu[open]) .pr-go, body:has(details.lv-menu[open]) .pr-go, body:has(details.rmenu[open]) .rp-btn.rp-float { visibility: hidden; }
+
+/* phones: the full app name shows; the clock text makes way (the green dot stays) — Ankit 5 Dec */
+@media (max-width: 640px) { .rh-top .rh-ct { display: none; } }
