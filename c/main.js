@@ -3,10 +3,11 @@
 // ISOLATION: the server scopes every answer to the signed-in customer; this page never sends a customer id. On sign-out and on every
 // sign-in everything this app saved on the phone is cleared, so a shared phone never shows another shop's data.
 import { installPicRetry } from '../shared/design_card.js';
+import { installBack } from '../shared/back.js';
 import { customerSignIn, openCustomerSelf } from '../apps/customer/screens.js';
 import { kind, token, signOut } from '../shared/auth.js';
 
-installPicRetry();
+installPicRetry(); installBack();
 const app = document.getElementById('app');
 const wipe = () => { try { for (const s of [localStorage, sessionStorage]) Object.keys(s).filter((k) => /^ruh\./.test(k) && !/^ruh\.(lang|session)$/.test(k)).forEach((k) => s.removeItem(k)); } catch { /* private mode */ } };
 const out = () => { signOut(); wipe(); location.reload(); };

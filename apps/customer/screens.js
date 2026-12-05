@@ -477,7 +477,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const WA = { en: `Namaste {name}! Your Ruh Customer App is ready. See our designs, place orders, check your account and parcels.\nOpen: {url}\nMobile: {mobile}\nPIN: {pin}`,
     hi: `नमस्ते {name}! आपका Ruh ग्राहक ऐप तैयार है। हमारे डिज़ाइन देखें, ऑर्डर दें, अपना खाता और पार्सल देखें।\nखोलें: {url}\nमोबाइल: {mobile}\nपिन: {pin}`,
     bn: `নমস্কার {name}! আপনার Ruh গ্রাহক অ্যাপ তৈরি। আমাদের ডিজাইন দেখুন, অর্ডার দিন, খাতা ও পার্সেল দেখুন।\nখুলুন: {url}\nমোবাইল: {mobile}\nপিন: {pin}` };
-  const waText = (c, x) => (WA[lang()] || WA.en).replace('{name}', fmtName(c.n || '')).replace('{url}', location.origin + location.pathname).replace('{mobile}', x.mobile || '').replace('{pin}', x.pin || '');
+  const waText = (c, x) => (WA[lang()] || WA.en).replace('{name}', fmtName(c.n || '')).replace('{url}', location.origin + '/c/')   /* the customer's own door (6 Dec) */
+    .replace('{mobile}', x.mobile || '').replace('{pin}', x.pin || '');
   const custHtml = () => {
     const c = byId(S.see), subs = [S.as ? 'shop' : '', 'orders', canAcct ? 'acct' : '', 'parcels', canAcct ? 'ins' : ''].filter(Boolean);
     if (!subs.includes(S.sub)) S.sub = subs[0];
@@ -961,6 +962,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const closeDesign = () => { S.dopen = ''; S.dpick = ''; S.dP = null; S.dV = null; draw(); };
   const navDesign = (d) => { const ord = S.shopOrder || [], i = ord.indexOf(S.dopen), j = i + d; if (i < 0 || j < 0 || j >= ord.length) return; S.dopen = ord[j]; S.dpick = ''; S.dP = null; S.dV = null; draw(); };
   const POP = []; let popSkip = 0;
+  try { window.__ruhPopBusy = () => root.isConnected && (POP.length > 0 || popSkip > 0); } catch { /* no window */ }   // shared/back.js leaves Back to an open popup
   const popOpen = (close) => { POP.push(close); try { history.pushState({ cuPop: POP.length }, ''); } catch { } };
   const popClose = (close) => { const i = POP.lastIndexOf(close); if (i > -1) { POP.splice(i, 1); popSkip++; try { history.back(); } catch { popSkip--; } } close(); };
   const onPop = (e) => { if (popSkip) { popSkip--; e.stopImmediatePropagation(); return; } if (!POP.length) return; e.stopImmediatePropagation(); POP.pop()(); };

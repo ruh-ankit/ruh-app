@@ -4,6 +4,8 @@
 import { t, setLang, lang } from './shared/words.js';
 import { loadCan } from './shared/can.js';
 import { installPicRetry } from './shared/design_card.js';
+import { installBack } from './shared/back.js';
+installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay
 installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
 try { window.__ruhCan = loadCan; } catch { }
 import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './shared/auth.js';
@@ -436,7 +438,7 @@ function drawHome(me, quiet) {
   else if (appKey() && !location.hash.startsWith('#production-new')) history.replaceState(null, '', location.pathname + location.search);   // an app this person cannot open (e.g. #links below GM): stay on Home, never another app
   else if (me.apps && Object.keys(me.apps).length === 1 && !sessionStorage.getItem('ruh.homeSeen')) {   // one app only → straight into it (Master Links rule)
     sessionStorage.setItem('ruh.homeSeen', '1');
-    const only = { Agent: gb, Production: pb, 'Purchase Order': ob, 'Price List': lb, Tasks: tb, 'Photo Upload': hb, 'Business Analysis': ab, 'Customer App': ub, Sales: lsb, Accounts: acb, Parcels: pcb }[Object.keys(me.apps)[0]]; if (only) only.click(); }
+    const only = { Agent: gb, Production: pb, 'Purchase Order': ob, 'Price List': lb, Tasks: tb, 'Photo Upload': hb, 'Business Analysis': ab, 'Customer App': lsb, Sales: lsb, Accounts: acb, Parcels: pcb }[Object.keys(me.apps)[0]]; if (only) only.click(); }
   else if (me.team && me.apps && me.apps.Production && LS.get('ruh.device') === 'team' && pb) pb.click();   // team phone goes straight to Production
 }
 // REAL MODE switch per app (C1 cutover): read from the server on open and every 30 s; redraw the bar only if it changed

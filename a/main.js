@@ -2,12 +2,13 @@
 // 6-digit PIN that the owner gave from the agent's account in Ruh Central. Nothing of the staff app is loaded here.
 // ISOLATION: the server answers only for the agent who signed in (agent.resolve by the session); this page sends no agent id.
 import { installPicRetry } from '../shared/design_card.js';
+import { installBack } from '../shared/back.js';
 import { openAgent } from '../apps/agent/screens.js';
 import { agentSignIn } from '../apps/agent/signin.js';
 import { kind, token, signOut } from '../shared/auth.js';
 import { lang } from '../shared/words.js';
 
-installPicRetry();
+installPicRetry(); installBack();
 const app = document.getElementById('app');
 const wipe = () => { try { for (const s of [localStorage, sessionStorage]) Object.keys(s).filter((k) => /^ruh\./.test(k) && !/^ruh\.(lang|session)$/.test(k)).forEach((k) => s.removeItem(k)); } catch { /* private mode */ } };
 const out = () => { signOut(); wipe(); location.reload(); };

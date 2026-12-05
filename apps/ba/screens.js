@@ -32,13 +32,18 @@ const W = {
     cust1: 'Customers', vend1: 'Vendors', toApprove: 'To approve', approved: 'Approved', approve: 'Approve', approveAll: 'Approve all shown',
     score: 'Score', setTo: 'Set grade', saved: 'Saved', sureAll: 'Approve %n grades?', testOnly: 'TEST',
     why_black: 'black list', why_ret: 'high returns', why_slow: 'pays late', why_old: 'old dues', why_big: 'big buyer', why_steady: 'buys every month',
-    why_small: 'small buyer', why_bigv: 'big supplier', why_none: 'no bills', Inactive: 'Inactive',
+    why_small: 'small buyer', why_bigv: 'big supplier', why_none: 'no bills', Inactive: 'Inactive', New: 'New',
+    why_new: 'new, few bills', why_fast: 'pays on time', why_fall: 'sales falling', why_grow: 'sales growing', why_disc: 'high discount', why_late: 'late delivery',
+    why_ontime: 'on-time delivery', why_short: 'short supply', why_costly: 'costly', why_credit: 'long credit', why_cash: 'short credit', why_part: 'part data',
+    lateBy: '%n days late', factsW: '%n of 5 facts',
     bills: 'Bills', toPay: 'To pay', late: 'Late', latePo: 'Late PO lines', lines: 'lines', pend: 'Pending', kar: 'Karigars', given: 'Given',
     back: 'Back', withThem: 'With them', holds: 'Quality holds', ven: 'Vendors', cSide: 'Customer side', vSide: 'Vendor side', due: 'Due',
     adv: 'Advance', black: 'Black list', net: 'Net', can: 'Cancelled',
-    hGr: 'Score out of 100. Customers: business 40, payment 25, old dues 15, returns 10, repeat 10. '
-      + 'A+ 80+, A 65–79, B 45–64, C below 45. Returns over 30%, pay over 120 days or most dues over 90 days: at most B. '
-      + 'Returns over 20%: at most A. Black list: C. Vendors: business 50, quality 50; A+ 85+, A 70–84, B 50–69, C below 50; returns over 25%: C. '
+    hGr: 'Score out of 100, last 12 months. A+ 90+, A 80–89, B+ 70–79, B 60–69, C+ 50–59, C 40–49, D below 40. '
+      + 'Customers: payment speed 35, net sales 25, returns 15, regular buying 10, growth 10, discount 5. '
+      + 'Vendors: on-time delivery 30, quality 30, full supply 10, rate 15, credit days 15. '
+      + 'Agents: collections 35, sales 25, active customers 15, growth 10, returns 10, black list 5. '
+      + 'A part with no data is left out. A bill over 180 days late: at most C. Black list: D. Fewer than 3 bills or first bill in the last 90 days: New. '
       + 'Approve keeps the grade; ⋯ changes it. During the parallel run approvals are TEST only.' },
   hi: { title: 'बिज़नेस एनालिसिस', filter: 'फ़िल्टर', more: 'और', total: 'कुल', every: 'हर ~%n दिन में ऑर्डर', checkStock: 'स्टॉक जाँचें', cover: '~%n दिन का स्टॉक', tillDay: '%d तक', inJob: 'जॉब कार्ड में', dueIn30: '30 दिन में देय', lateHalf: 'देर वाला, आधा गिना', oldDues: '180 दिन से ज़्यादा देर', toPayAll: 'देना है (सब)', retReport: 'रिटर्न रिपोर्ट', listRep: 'लिस्टिंग रिपोर्ट', fileW: 'फ़ाइल', partiesW: 'पार्टी', lateLots: 'देर वाले लॉट', job: 'लॉट', stage: 'स्टेज', sett: 'सेटिंग', hSet: 'पैरेलल रन में सेटिंग Google ऐप में बदलें।', h_growth: 'बिक्री में बढ़त', h_ret: 'रिटर्न', h_paid: 'बकाया = दिनों की बिक्री', h_stockdays: 'स्टॉक के दिन', h_ontime: 'समय पर बना और आया', h_top5: 'टॉप 5 दुकानों से बिक्री', doThis: 'यह करें', hlt: 'पोर्टल हेल्थ', typeMonth: 'इस महीने भरें', saveW: 'सेव', m_tier: 'टियर', m_rating: 'रेटिंग', m_ret: 'रिटर्न %', m_sellerRet: 'सेलर रिटर्न %', m_regional: 'रीजनल %', m_buyerRet: 'बायर रिटर्न %', m_rto: 'RTO %', m_cancel: 'कैंसल %', t_ret: 'बहुत वापस आता है', t_restock: 'फिर से स्टॉक करें', t_search: 'खोजा गया साइज़ स्टॉक में', t_slow: 'स्टॉक में डिज़ाइन, 90 दिन में ऑनलाइन 0–1 बिके', perMonth: 'महीने में', shipped: 'भेजे', amtW: 'रकम', daysH: 'दिन', books: 'खाते', checks: 'जाँच', fc3: 'अगले 3 महीने', missing: 'इस महीने खर्च नहीं आया', cashHigh: 'नकद बढ़ रहा है', avg: 'आमतौर पर', closing: 'बैलेंस', inc: 'आया', outW: 'गया', ledgers: 'खाते', openBills: 'खुले बिल', bought: 'ख़रीदे डिज़ाइन', pays: 'भुगतान', months12: '12 महीने', close: 'बंद करें', home: 'हेल्थ', cust: 'ग्राहक', des: 'डिज़ाइन', money: 'पैसा', mkt: 'मार्केटप्लेस', up: 'अपलोड',
     sal: 'बिक्री', gr: 'ग्रेड', buy: 'ख़रीद', ag: 'एजेंट',
@@ -55,13 +60,18 @@ const W = {
     cust1: 'ग्राहक', vend1: 'वेंडर', toApprove: 'मंज़ूरी बाकी', approved: 'मंज़ूर', approve: 'मंज़ूर', approveAll: 'सब मंज़ूर करें',
     score: 'स्कोर', setTo: 'ग्रेड बदलें', saved: 'सेव हुआ', sureAll: '%n ग्रेड मंज़ूर करें?', testOnly: 'TEST',
     why_black: 'ब्लैक लिस्ट', why_ret: 'ज़्यादा रिटर्न', why_slow: 'देर से भुगतान', why_old: 'पुराना बकाया', why_big: 'बड़ा ग्राहक', why_steady: 'हर महीने ख़रीद',
-    why_small: 'छोटा ग्राहक', why_bigv: 'बड़ा सप्लायर', why_none: 'कोई बिल नहीं', Inactive: 'बंद',
+    why_small: 'छोटा ग्राहक', why_bigv: 'बड़ा सप्लायर', why_none: 'कोई बिल नहीं', Inactive: 'बंद', New: 'नया',
+    why_new: 'नया, कम बिल', why_fast: 'समय पर भुगतान', why_fall: 'बिक्री घट रही', why_grow: 'बिक्री बढ़ रही', why_disc: 'ज़्यादा छूट', why_late: 'माल देर से',
+    why_ontime: 'माल समय पर', why_short: 'कम माल', why_costly: 'महँगा', why_credit: 'लंबा उधार', why_cash: 'कम उधार', why_part: 'अधूरा डेटा',
+    lateBy: '%n दिन देर', factsW: '5 में से %n बातें',
     bills: 'बिल', toPay: 'देना है', late: 'देर', latePo: 'देर वाली PO लाइन', lines: 'लाइन', pend: 'बाकी', kar: 'कारीगर', given: 'दिया',
     back: 'वापस', withThem: 'उनके पास', holds: 'क्वालिटी होल्ड', ven: 'वेंडर', cSide: 'ग्राहक की ओर', vSide: 'वेंडर की ओर', due: 'बकाया',
     adv: 'एडवांस', black: 'ब्लैक लिस्ट', net: 'शुद्ध', can: 'रद्द',
-    hGr: '100 में स्कोर। ग्राहक: बिज़नेस 40, भुगतान 25, पुराना बकाया 15, रिटर्न 10, बार-बार 10। '
-      + 'A+ 80+, A 65–79, B 45–64, C 45 से कम। रिटर्न 30% से ऊपर, भुगतान 120 दिन से ऊपर या ज़्यादातर बकाया 90 दिन से ऊपर: ज़्यादा से ज़्यादा B। '
-      + 'रिटर्न 20% से ऊपर: ज़्यादा से ज़्यादा A। ब्लैक लिस्ट: C। वेंडर: बिज़नेस 50, क्वालिटी 50; A+ 85+, A 70–84, B 50–69, C 50 से कम; रिटर्न 25% से ऊपर: C। '
+    hGr: '100 में स्कोर, पिछले 12 महीने। A+ 90+, A 80–89, B+ 70–79, B 60–69, C+ 50–59, C 40–49, D 40 से कम। '
+      + 'ग्राहक: भुगतान की गति 35, शुद्ध बिक्री 25, रिटर्न 15, नियमित ख़रीद 10, बढ़त 10, छूट 5। '
+      + 'वेंडर: समय पर माल 30, क्वालिटी 30, पूरा माल 10, रेट 15, उधार के दिन 15। '
+      + 'एजेंट: वसूली 35, बिक्री 25, चालू ग्राहक 15, बढ़त 10, रिटर्न 10, ब्लैक लिस्ट 5। '
+      + 'जिस हिस्से का डेटा नहीं है वह नहीं गिना जाता। 180 दिन से ज़्यादा देर का बिल: ज़्यादा से ज़्यादा C। ब्लैक लिस्ट: D। 3 से कम बिल या पहला बिल पिछले 90 दिन में: नया। '
       + 'मंज़ूर से ग्रेड रहता है; ⋯ से बदलें। पैरेलल रन में मंज़ूरी सिर्फ़ TEST है।' },
   bn: { title: 'ব্যবসা বিশ্লেষণ', filter: 'ফিল্টার', more: 'আরও', total: 'মোট', every: 'প্রতি ~%n দিনে অর্ডার', checkStock: 'স্টক দেখুন', cover: '~%n দিনের স্টক', tillDay: '%d পর্যন্ত', inJob: 'জব কার্ডে', dueIn30: '৩০ দিনে দেয়', lateHalf: 'দেরি, অর্ধেক ধরা', oldDues: '১৮০ দিনের বেশি দেরি', toPayAll: 'দেনা (সব)', retReport: 'রিটার্ন রিপোর্ট', listRep: 'লিস্টিং রিপোর্ট', fileW: 'ফাইল', partiesW: 'পার্টি', lateLots: 'দেরির লট', job: 'লট', stage: 'স্টেজ', sett: 'সেটিং', hSet: 'প্যারালাল রানে সেটিং Google অ্যাপে বদলান।', h_growth: 'বিক্রি বৃদ্ধি', h_ret: 'রিটার্ন', h_paid: 'বকেয়া = দিনের বিক্রি', h_stockdays: 'স্টকের দিন', h_ontime: 'সময়ে তৈরি ও কেনা', h_top5: 'সেরা ৫ দোকান থেকে বিক্রি', doThis: 'এটা করুন', hlt: 'পোর্টাল হেলথ', typeMonth: 'এই মাসে লিখুন', saveW: 'সেভ', m_tier: 'টিয়ার', m_rating: 'রেটিং', m_ret: 'রিটার্ন %', m_sellerRet: 'সেলার রিটার্ন %', m_regional: 'রিজিওনাল %', m_buyerRet: 'বায়ার রিটার্ন %', m_rto: 'RTO %', m_cancel: 'বাতিল %', t_ret: 'অনেক ফেরত আসে', t_restock: 'আবার স্টক করুন', t_search: 'খোঁজা সাইজ স্টকে', t_slow: 'স্টকে ডিজাইন, ৯০ দিনে অনলাইনে ০–১ বিক্রি', perMonth: 'মাসে', shipped: 'পাঠানো', amtW: 'টাকা', daysH: 'দিন', books: 'খাতা', checks: 'চেক', fc3: 'পরের ৩ মাস', missing: 'এই মাসে খরচ আসেনি', cashHigh: 'নগদ জমছে', avg: 'সাধারণত', closing: 'ব্যালান্স', inc: 'এল', outW: 'গেল', ledgers: 'খাতা', openBills: 'খোলা বিল', bought: 'কেনা ডিজাইন', pays: 'পেমেন্ট', months12: '১২ মাস', close: 'বন্ধ', home: 'হেলথ', cust: 'গ্রাহক', des: 'ডিজাইন', money: 'টাকা', mkt: 'মার্কেটপ্লেস', up: 'আপলোড',
     sal: 'বিক্রি', gr: 'গ্রেড', buy: 'কেনা', ag: 'এজেন্ট',
@@ -78,21 +88,27 @@ const W = {
     cust1: 'গ্রাহক', vend1: 'ভেন্ডর', toApprove: 'অনুমোদন বাকি', approved: 'অনুমোদিত', approve: 'অনুমোদন', approveAll: 'সব অনুমোদন',
     score: 'স্কোর', setTo: 'গ্রেড বদলান', saved: 'সেভ হয়েছে', sureAll: '%n গ্রেড অনুমোদন করবেন?', testOnly: 'TEST',
     why_black: 'ব্ল্যাক লিস্ট', why_ret: 'বেশি রিটার্ন', why_slow: 'দেরিতে পেমেন্ট', why_old: 'পুরনো বকেয়া', why_big: 'বড় ক্রেতা', why_steady: 'প্রতি মাসে কেনে',
-    why_small: 'ছোট ক্রেতা', why_bigv: 'বড় সাপ্লায়ার', why_none: 'কোনো বিল নেই', Inactive: 'বন্ধ',
+    why_small: 'ছোট ক্রেতা', why_bigv: 'বড় সাপ্লায়ার', why_none: 'কোনো বিল নেই', Inactive: 'বন্ধ', New: 'নতুন',
+    why_new: 'নতুন, কম বিল', why_fast: 'সময়মতো পেমেন্ট', why_fall: 'বিক্রি কমছে', why_grow: 'বিক্রি বাড়ছে', why_disc: 'বেশি ছাড়', why_late: 'মাল দেরিতে',
+    why_ontime: 'মাল সময়মতো', why_short: 'কম মাল', why_costly: 'দামি', why_credit: 'লম্বা বাকি', why_cash: 'কম বাকি', why_part: 'আংশিক ডেটা',
+    lateBy: '%n দিন দেরি', factsW: '৫টির মধ্যে %nটি তথ্য',
     bills: 'বিল', toPay: 'দেনা', late: 'দেরি', latePo: 'দেরির PO লাইন', lines: 'লাইন', pend: 'বাকি', kar: 'কারিগর', given: 'দেওয়া',
     back: 'ফেরত', withThem: 'ওদের কাছে', holds: 'কোয়ালিটি হোল্ড', ven: 'ভেন্ডর', cSide: 'গ্রাহকের দিক', vSide: 'ভেন্ডরের দিক', due: 'বকেয়া',
     adv: 'অ্যাডভান্স', black: 'ব্ল্যাক লিস্ট', net: 'নেট', can: 'বাতিল',
-    hGr: '১০০-র মধ্যে স্কোর। গ্রাহক: ব্যবসা ৪০, পেমেন্ট ২৫, পুরনো বকেয়া ১৫, রিটার্ন ১০, বারবার ১০। '
-      + 'A+ ৮০+, A ৬৫–৭৯, B ৪৫–৬৪, C ৪৫-এর কম। রিটার্ন ৩০%-এর বেশি, পেমেন্ট ১২০ দিনের বেশি বা বেশিরভাগ বকেয়া ৯০ দিনের বেশি: সর্বোচ্চ B। '
-      + 'রিটার্ন ২০%-এর বেশি: সর্বোচ্চ A। ব্ল্যাক লিস্ট: C। ভেন্ডর: ব্যবসা ৫০, কোয়ালিটি ৫০; A+ ৮৫+, A ৭০–৮৪, B ৫০–৬৯, C ৫০-এর কম; রিটার্ন ২৫%-এর বেশি: C। '
+    hGr: '১০০-র মধ্যে স্কোর, গত ১২ মাস। A+ ৯০+, A ৮০–৮৯, B+ ৭০–৭৯, B ৬০–৬৯, C+ ৫০–৫৯, C ৪০–৪৯, D ৪০-এর কম। '
+      + 'গ্রাহক: পেমেন্টের গতি ৩৫, নেট বিক্রি ২৫, রিটার্ন ১৫, নিয়মিত কেনা ১০, বৃদ্ধি ১০, ছাড় ৫। '
+      + 'ভেন্ডর: সময়মতো মাল ৩০, কোয়ালিটি ৩০, পুরো মাল ১০, দাম ১৫, বাকির দিন ১৫। '
+      + 'এজেন্ট: আদায় ৩৫, বিক্রি ২৫, চালু গ্রাহক ১৫, বৃদ্ধি ১০, রিটার্ন ১০, ব্ল্যাক লিস্ট ৫। '
+      + 'যে অংশের ডেটা নেই তা ধরা হয় না। ১৮০ দিনের বেশি দেরির বিল: সর্বোচ্চ C। ব্ল্যাক লিস্ট: D। ৩টির কম বিল বা প্রথম বিল গত ৯০ দিনে: নতুন। '
       + 'অনুমোদনে গ্রেড থাকে; ⋯ দিয়ে বদলান। প্যারালাল রানে অনুমোদন শুধু TEST।' },
 };
 const L = pick(W);
 const M = (v) => (v == null || v === '' ? '–' : fmtMoney(Math.round(Number(v) || 0), { short: true }));   // whole rupees (tester T4)
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
-const GRADES = ['A+', 'A', 'B', 'C'];
+const GRADES = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D'];   // 7 steps (Ankit 6 Dec 2026)
+const gName = (g) => (g === 'Inactive' || g === 'New' ? L(g) : g);
 const HGO = { growth: 'sal', ret: 'sal', paid: 'money', stockdays: 'des', ontime: 'buy', top5: 'cust' };
-const gTone = (g) => (g === 'A+' || g === 'A' ? 'green' : g === 'B' ? 'amber' : g === 'C' ? 'red' : '');
+const gTone = (g) => (g === 'A+' || g === 'A' ? 'green' : g === 'B+' || g === 'B' ? 'amber' : g === 'C+' || g === 'C' || g === 'D' ? 'red' : '');
 const z = (v) => (Number(v) ? fmtNum(v) : '–');
 const ym = (m) => `${fmtMonth(m)} '${String(m).slice(2, 4)}`;
 // sizes on screen as the Ruh size chart (M–5XL = 38–50; T4 08:47); Free and others stay as they are
@@ -316,7 +332,7 @@ export function openBA(root, goHome, me) {
     const list = (D().customers || []).filter((c) => (S.st === 'all' || c.state === S.st) && (!k || `${c.p} ${c.city || ''} ${c.agent || ''}`.toLowerCase().includes(k)));
     return `${head(L('cust'), upto())}<div class="ba-tools"><input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
       ${filt([['all', L('all')], ['Active', L('Active')], ['Quiet', L('Quiet')], ['Lost', L('Lost')]], S.st)}</div>
-      <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 100).map((c) => { const g = gradeOf('Customer', c.key) || c.grade;
+      <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 100).map((c) => { const g = gradeOf('Customer', c.key) || calcG(c.key) || c.grade;
         return listCard({ title: tt(`${av(c.p)}<b>${esc(fmtName(c.p))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
           status: amt(M(c.s12)) + statusChip(L(c.state), c.state === 'Active' ? 'green' : c.state === 'Lost' ? 'red' : 'amber'),
           sub: dots(g ? `<b>${esc(g)}</b>` : '', esc(fmtName(c.city || '')), esc(c.agent || ''), c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '',
@@ -337,13 +353,14 @@ export function openBA(root, goHome, me) {
   // ---------- Grades: suggestions, Super Admin approves (TEST saves) ----------
   const dec = (side, key) => (real() ? undefined : (D().decided || {})[side + '|' + key]);
   const gradeOf = (side, key) => { const x = dec(side, key); return x ? x.g : ''; };
+  const calcG = (key) => { const x = ((D().grades || {}).cust || []).find((y) => y.key === key); return x ? gName(x.g) : ''; };
   const grList = () => {
     const g = D().grades || {}, list = (S.side === 'Customer' ? g.cust : g.vend) || [], k = S.q.trim().toLowerCase();
     return list.filter((x) => {
       const done = dec(S.side, x.key);
       if (S.st === 'todo' && (done || x.g === 'Inactive')) return false;
       if (S.st === 'done' && !done) return false;
-      if (GRADES.includes(S.st) && (done ? done.g : x.g) !== S.st) return false;
+      if ((GRADES.includes(S.st) || S.st === 'New') && (done ? done.g : x.g) !== S.st) return false;
       return !k || `${x.p} ${x.city || ''} ${x.agent || ''}`.toLowerCase().includes(k);
     });
   };
@@ -353,15 +370,16 @@ export function openBA(root, goHome, me) {
     const all = can && todo.length ? `<button class="btn-main ba-mainbtn" data-gall>${esc(L('approveAll'))} (${fmtNum(todo.length)})</button>` : '';
     return `${head(L('gr'), all)}${seg([['Customer', L('cust1')], ['Vendor', L('vend1')]], S.side, 'data-side')}
       <div class="ba-tools"><input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
-      ${filt([['all', L('all')], ['todo', L('toApprove')], ['done', L('approved')], ...GRADES.map((g) => [g, g])], S.st)}</div>
+      ${filt([['all', L('all')], ['todo', L('toApprove')], ['done', L('approved')], ...GRADES.map((g) => [g, g]), ['New', L('New')]], S.st)}</div>
       <div data-blist style="display:grid;gap:10px">${listOrEmpty(list.slice(0, 150).map((x) => {
-        const d = dec(S.side, x.key), why = (x.why || []).map((w) => L('why_' + w)).join(', ');
+        const d = dec(S.side, x.key), why = (x.why || []).filter((w) => !(w === 'slow' && x.late > 0)).map((w) => L('why_' + w)).join(', ');
         return listCard({ title: tt(`${av(x.p)}<b>${esc(fmtName(x.p))}</b>`),
-          status: (d ? statusChip('✓ ' + d.g, gTone(d.g)) : statusChip(x.g === 'Inactive' ? L('Inactive') : x.g, gTone(x.g))),
+          status: (d ? statusChip('✓ ' + d.g, gTone(d.g)) : statusChip(gName(x.g), gTone(x.g))),
           main: can && !d && GRADES.includes(x.g) ? `<button class="ba-ok" data-ok="${esc(x.key)}">${esc(L('approve'))}</button>` : '',
           menu: can ? menu('g:' + x.key, GRADES.map((g) => ({ label: `${L('setTo')} ${g}`, attr: `data-set="${esc(g)}" data-key="${esc(x.key)}"` }))) : '',
-          sub: dots(d && d.g !== x.g ? esc(x.g === 'Inactive' ? L('Inactive') : x.g) : '', `${esc(L('score'))} <b>${fmtNum(x.score)}</b>/100`, cust ? `<b>${M(x.net)}</b>` : `${esc(L('bills'))} <b>${M(x.bills)}</b>`,
+          sub: dots(d && d.g !== x.g ? esc(gName(x.g)) : '', `${esc(L('score'))} <b>${fmtNum(x.score)}</b>/100`, cust ? `<b>${M(x.net)}</b>` : `${esc(L('bills'))} <b>${M(x.bills)}</b>`,
             x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', cust && x.days != null ? `${esc(L('payDays'))} ${fmtNum(x.days)} ${esc(L('days'))}` : '',
+            cust && x.late > 0 ? `<span class="bad">${esc(L('lateBy').replace('%n', fmtNum(x.late)))}</span>` : '', !cust && x.facts > 0 && x.facts < 5 ? esc(L('factsW').replace('%n', fmtNum(x.facts))) : '',
             cust && x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', !cust && x.to_pay ? `${esc(L('toPay'))} ${M(x.to_pay)}` : '',
             esc(fmtName(x.city || '')), esc(x.agent || ''), esc(why), d ? esc(`${d.by || ''} ${fmtDate(String(d.at || '').slice(0, 10))} · ${L('testOnly')}`) : '') });
       }).join(''))}</div>${all ? `<div class="ba-foot">${all}</div>` : ''}${howTo(esc(L('hGr')))}`;
@@ -381,7 +399,7 @@ export function openBA(root, goHome, me) {
         x.holds ? `${esc(L('holds'))} ${fmtNum(x.holds)}` : '', esc(fmtName(x.stages || '')), x.last ? esc(fmtDate(x.last)) : '') })).join(''))}</div>`;
     const v = ((d.grades || {}).vend || []).slice().sort((a, b) => b.bills - a.bills);
     return top + tbl([[L('ven')], [L('bills'), 1], [L('ret'), 1], [L('retPct'), 1], [L('toPay'), 1], [L('gr')]],
-      v.map((x) => { const g = gradeOf('Vendor', x.key) || (x.g === 'Inactive' ? L('Inactive') : x.g);
+      v.map((x) => { const g = gradeOf('Vendor', x.key) || gName(x.g);
         return [esc(fmtName(x.p)), M(x.bills), x.ret_amt ? M(x.ret_amt) : '–', x.ret ? `${fmtNum(x.ret)}%` : '–', x.to_pay ? M(x.to_pay) : '–', g ? statusChip(g, gTone(g)) : '']; }), L('ven'), 'truck');
   };
 
@@ -389,11 +407,12 @@ export function openBA(root, goHome, me) {
   const agHtml = () => {
     const a = D().agents || {}, sub = S.sub || 'c';
     const top = head(L('ag'), upto()) + seg([['c', L('cSide')], ['v', L('vSide')]], sub);
-    if (sub === 'v') return top + tbl([[L('ag')], [L('parties'), 1], [L('toPay'), 1], [L('bills'), 1]],
-      (a.vend || []).map((x) => [esc(fmtName(x.a)), z(x.parties), x.to_pay ? M(x.to_pay) : '–', x.bills ? M(x.bills) : '–']), L('vSide'), 'user');
+    if (sub === 'v') return top + tbl([[L('ag')], [L('parties'), 1], [L('toPay'), 1], [L('bills'), 1], [L('score'), 1], [L('gr')]],
+      (a.vend || []).map((x) => [esc(fmtName(x.a)), z(x.parties), x.to_pay ? M(x.to_pay) : '–', x.bills ? M(x.bills) : '–', x.score != null ? fmtNum(x.score) : '–',
+        x.g ? statusChip(gName(x.g), gTone(x.g)) : '']), L('vSide'), 'user');
     return top + `<div style="display:grid;gap:10px">${listOrEmpty((a.cust || []).map((x) => listCard({ title: tt(`${av(x.a)}<b>${esc(fmtName(x.a))}</b>`),
-      status: amt(M(x.due)) + (x.black ? statusChip(`${L('black')} ${fmtNum(x.black)}`, 'red') : ''),
-      sub: dots(`${fmtNum(x.parties)} ${esc(L('parties'))}`, x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', x.sales ? `${esc(L('netSales'))} ${M(x.sales)}` : '',
+      status: amt(M(x.due)) + (x.g ? statusChip(gName(x.g), gTone(x.g)) : '') + (x.black ? statusChip(`${L('black')} ${fmtNum(x.black)}`, 'red') : ''),
+      sub: dots(x.score != null ? `${esc(L('score'))} <b>${fmtNum(x.score)}</b>/100` : '', `${fmtNum(x.parties)} ${esc(L('parties'))}`, x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', x.sales ? `${esc(L('netSales'))} ${M(x.sales)}` : '',
         x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', ...GRADES.filter((g) => x.grades && x.grades[g]).map((g) => `${g} ${fmtNum(x.grades[g])}`), x.adv ? `${esc(L('adv'))} ${M(x.adv)}` : '') })).join(''))}</div>`;
   };
 
