@@ -4,9 +4,9 @@
 // 30 Nov 2026 (offline test at app.ruh.org.in): files that the browser served from its own short cache never reached this
 // worker, so the offline store held only 3 files. Now every app file is stored when the worker is installed: the list is
 // read from index.html (the preload list that scripts/check.mjs writes), so a new file is never forgotten.
-const CACHE = 'ruh-app-v231';
+const CACHE = 'ruh-app-v232';
 const BASE = ['./', './index.html', './main.js', './shared/ruh.css', './ruh-logo.png', './manifest.webmanifest',
-  './c/index.html', './c/main.js', './c/manifest.webmanifest', './a/index.html', './a/main.js', './a/manifest.webmanifest', './apps/agent/signin.js'];   // the customer's and the agent's own doors
+  './c/index.html', './c/main.js', './c/manifest.webmanifest', './a/index.html', './a/main.js', './a/manifest.webmanifest', './v/index.html', './v/main.js', './v/manifest.webmanifest', './apps/agent/signin.js'];   // the customer's and the agent's own doors
 async function fillAll() {
   const c = await caches.open(CACHE);
   let list = BASE.slice();
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
   e.respondWith(caches.open(CACHE).then(async (c) => {
     // every page address opens the staff app shell — except the customer's door (/c/) and the agent's door (/a/), which have their own
-    const key = r.mode === 'navigate' ? (/^\/c(\/|$)/.test(u.pathname) ? './c/index.html' : /^\/a(\/|$)/.test(u.pathname) ? './a/index.html' : './') : r;
+    const key = r.mode === 'navigate' ? (/^\/c(\/|$)/.test(u.pathname) ? './c/index.html' : /^\/a(\/|$)/.test(u.pathname) ? './a/index.html' : /^\/v(\/|$)/.test(u.pathname) ? './v/index.html' : './') : r;
     const hit = await c.match(key, { ignoreSearch: true });
     const fresh = fetch(r).then((res) => { if (res && res.ok) c.put(key, res.clone()); return res; }).catch(() => hit);
     if (hit) { e.waitUntil(fresh); return hit; }

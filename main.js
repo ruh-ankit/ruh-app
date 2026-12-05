@@ -5,6 +5,8 @@ import { t, setLang, lang } from './shared/words.js';
 import { loadCan } from './shared/can.js';
 import { installPicRetry } from './shared/design_card.js';
 import { installBack } from './shared/back.js';
+import { installPull } from './shared/pull.js';
+installPull();        // pull down = the screen's own refresh, never a full reload (6 Dec)
 installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay
 installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
 try { window.__ruhCan = loadCan; } catch { }

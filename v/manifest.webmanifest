@@ -1,0 +1,19 @@
+{
+  "name": "Ruh Vendor",
+  "short_name": "Ruh Vendor",
+  "start_url": "/v/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#6B1E2E",
+  "icons": [
+    {
+      "src": "/ruh-logo.png",
+      "sizes": "228x260",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "description": "Ruh — purchase orders, ledger and uploads for vendors",
+  "id": "/v/",
+  "scope": "/v/"
+}

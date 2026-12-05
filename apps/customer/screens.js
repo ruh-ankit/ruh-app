@@ -189,7 +189,7 @@ export const openCustomerSelf = (root, signOut) => openCustomer(root, signOut, n
 export function openCustomer(root, goHome, me, opt = {}) {
   const self = !!opt.self, host = (!opt.self && opt.host) || null;   // host = Sales and this app run as one app (sales/one.js)
   const lvl = self ? 'Customer' : (me && me.apps && me.apps['Customer App']) || (me && me.level) || '';
-  const rank = RANK[lvl] || 1, sa = rank === 5, canAcct = self || rank >= 3, canBook = !self && rank >= 2;
+  const rank = RANK[lvl] || 1, sa = rank === 5, va = rank >= 4 /* View as customer: Admin and above (Ankit 6 Dec) */, canAcct = self || rank >= 3, canBook = !self && rank >= 2;
   const S = { tab: self ? 'custs' : 'book', lv: '', sup: 'live', live: null, sups: null, pinShow: null, shop: LS.json('ruh.cust.shop'), clients: LS.json('ruh.cust.clients'), set: LS.json('ruh.cust.set') || {}, orders: null, bal: null,
     cust: null, cart: [], q: '', cq: '', st: 'open', see: '', sub: self ? 'shop' : 'orders', as: self, acct: null, ins: null, parcels: null, open: '' };
   const byId = (id) => (S.clients || []).find((c) => c.id === id) || {};
@@ -489,7 +489,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       : `<button class="cu-back" data-unsee>← ${esc(L('back'))}</button>${listCard({ title: `<b class="lc-t">${esc(fmtName(c.n || ''))}</b>`,
         status: (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
         main: canBook && bookable(c) ? `<button class="btn-main" data-cust="${esc(c.id)}">${esc(L('book'))}</button>` : '',
-        menu: canAcct ? menu('c' + c.id, [sa ? { label: L('viewAs'), attr: 'data-as' } : null, { label: L('sendPin'), attr: 'data-pin' },
+        menu: canAcct ? menu('c' + c.id, [va ? { label: L('viewAs'), attr: 'data-as' } : null, { label: L('sendPin'), attr: 'data-pin' },
           sa ? { label: c.off ? L('swOn') : L('swOff'), attr: `data-sw="${c.off ? 'on' : 'off'}"`, bad: !c.off } : null,
           !sa && !c.off ? { label: L('ask'), attr: `data-ask="${esc(c.id)}" data-kind="cust"` } : null]) : '',
         sub: esc(dots(fmtName(c.city || ''), c.agent || '')) })}${pinCard}`;
@@ -997,7 +997,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   if (host) host.reg('cu', { items: staffNav, draw: () => draw(),
     counts: () => ({ approve: (S.orders || []).filter((o) => o.status === 'Placed' && (!viewReal() || !o.test)).length, choose: S.orders ? myToChoose().length : 0, pre: (S.pre || []).length }),
     tab: (key, arg) => { const c = arg.key ? (S.clients || []).find((x) => x.key && x.key === arg.key) : null; if (arg.key && !c) return false;
-      if (key === 'see' && arg.as && sa) { S.tab = 'custs'; S.see = c.id; S.as = true; S.sub = 'shop'; S.cust = c.id; loadCust(); pickCust(c.id); return true; }   // "View as customer" from the customer's page (Super Admin)
+      if (key === 'see' && arg.as && va) { S.tab = 'custs'; S.see = c.id; S.as = true; S.sub = 'shop'; S.cust = c.id; loadCust(); pickCust(c.id); return true; }   // "View as customer" from the customer's page (Super Admin)
       if (key === 'see') { S.tab = 'custs'; S.as = false; S.see = c.id; S.sub = arg.sub || 'orders'; loadCust(); return true; }
       if (key === 'book' && c) { S.tab = 'book'; S.see = ''; S.as = false; S.grpOn = false; pickCust(c.id); return true; }
       goTab(key); return true; } });
