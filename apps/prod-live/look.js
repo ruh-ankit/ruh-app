@@ -56,6 +56,7 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
 .pr-nav hr{border:0;border-top:1px solid var(--line);margin:6px 8px;width:auto}
 .pr-shade{position:fixed;inset:0;z-index:20;background:rgba(34,27,24,.28)}
 .pr-sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:21;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px 12px 16px;display:grid;gap:8px;animation:rh-in .18s var(--ease)}
+.pr-gh{margin:0 0 6px 6px;font-size:12px;font-weight:600;color:var(--gold,#B08D57)}.pr-sgw{display:block}
 .pr-sh{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
 .pr-sh button{min-width:40px;padding:0;color:var(--mute)}
 .pr-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -77,7 +78,10 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
   .pr-nav{overflow-y:auto;padding-top:68px;width:84px}
   .pr-nav button{min-height:52px;gap:2px;padding:5px 2px;flex:none}
   .pr-nav button span{position:static;transform:none;opacity:1;background:none;color:inherit;padding:0;font-size:10.5px;line-height:1.15;white-space:normal;text-align:center;pointer-events:none;max-width:76px;overflow-wrap:anywhere}
-  .pr-nav .pr-m{display:none}
+  .pr-nav .pr-x:not(.pr-q){display:none}
+  .pr-sheet{animation:none;left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 140px));padding:18px 20px 22px;gap:14px}
+  .pr-sheet .pr-sg{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .pr-sgw.pr-ponly{display:none}
   body:has(.pr-nav) header.top{padding-left:100px}
   body:has(.pr-nav) main.pr-main{padding-left:108px!important;max-width:1208px}
 }

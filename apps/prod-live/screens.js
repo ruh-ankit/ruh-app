@@ -214,12 +214,19 @@ function navHtmlP() {
   const ex = extraTabs(), inMore = ex.some(([k]) => k === state.tab), n = ex.reduce((a, [k]) => a + badge(k), 0);
   const canSlip = state.d && state.d.level !== 'Viewer', PH = ['des', 'job'], inMoreP = PH.includes(state.tab);
   return `<nav class="rh-nav pr-nav noprint${canSlip ? ' pr-hasmid' : ''}" aria-label="Menu">${NAV.map(([k, ic]) => navBtn(k, ic, PH.includes(k) ? ' pr-p' : '') + (k === 'due' && canSlip ? `<span class="pr-gap" data-pg2 aria-hidden="true">${esc(L('slip'))}</span>` : '')).join('')}<hr class="pr-x">
-    ${ex.map(([k, ic]) => navBtn(k, ic, ' pr-x')).join('')}${tlBtn(' pr-x')}
+    ${ex.map(([k, ic]) => navBtn(k, ic, k === 'qcc' ? ' pr-x pr-q' : ' pr-x')).join('')}
     <button class="pr-m${inMore || state.more ? ' on' : ''}${inMoreP ? ' onp' : ''}" data-more="1">${icon('more', 22)}<span>${esc(L('more'))}</span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button></nav>`;
 }
+// Ankit 5 Dec 22:50 (mock approved): the side bar is short — Home, Due list, Designs, Karigars, Jobs, QC check, More. Every other screen
+// sits under More in three groups. Nothing is removed. Phone: same sheet (Designs, Jobs and QC check are in it too).
+const GRP = [['gDaily', ['des', 'job', 'day', 'tdy', 'qcc', 'fab']], ['gTools', ['lbl', 'col']], ['gChecks', ['lvp', 'flg', 'qc', 'dup', 'act']]];
+const GW = { en: { gDaily: 'Daily work', gTools: 'Tools', gChecks: 'Checks' }, hi: { gDaily: 'रोज़ का काम', gTools: 'औज़ार', gChecks: 'जाँच' }, bn: { gDaily: 'রোজের কাজ', gTools: 'টুল', gChecks: 'যাচাই' } };
 function moreSheet() {
+  const all = [...NAV.filter(([k]) => ['des', 'job'].includes(k)).map(([k, ic]) => [k, ic, 'pr-ponly']), ...extraTabs().map(([k, ic]) => [k, ic, k === 'qcc' ? 'pr-ponly' : ''])];
+  const btn = ([k, ic, c]) => { const n = badge(k); return `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}${c ? ' ' + c : ''}">${icon(ic, 22)}<span>${esc(tabName(k))}</span>${n ? `<i>${n}</i>` : ''}</button>`; };
+  const gw = GW[lang()] || GW.en;
   return `<div class="pr-shade" data-more="1"></div><div class="pr-sheet" role="dialog" aria-label="${esc(L('moreT'))}"><div class="pr-sh"><b>${esc(L('moreT'))}</b><button data-more="1" aria-label="${esc(L('close'))}">${icon('x', 20)}</button></div>
-    <div class="pr-sg">${[...NAV.filter(([k]) => ['des', 'job'].includes(k)).map(([k, ic]) => [k, ic, 'pr-ponly']), ...extraTabs()].map(([k, ic, c]) => { const n = badge(k); return `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}${c ? ' ' + c : ''}">${icon(ic, 22)}<span>${esc(tabName(k))}</span>${n ? `<i>${n}</i>` : ''}</button>`; }).join('')}${tlBtn('')}</div></div>`;
+    ${GRP.map(([g, ks]) => { const l = ks.map((k) => all.find((x) => x[0] === k)).filter(Boolean); return l.length ? `<div class="pr-sgw${l.every((x) => x[2]) ? ' pr-ponly' : ''}" data-grp="${g}"><h4 class="pr-gh">${esc(gw[g])}</h4><div class="pr-sg">${l.map(btn).join('')}</div></div>` : ''; }).join('')}</div>`;
 }
 /** Super Admin on LIVE Production: TEST switch (shows the TEST lots; entries on TEST lots stay TEST) — PC rail + phone More sheet */
 const tlBtn = () => '';
