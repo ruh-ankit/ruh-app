@@ -40,7 +40,7 @@ export async function askBilling(orderId, done) {
   const el = document.createElement('div'); el.className = 'rh-bill';
   const R = () => o.routes.find((r) => r.id === S.route) || o.routes[0];
   const shipB = () => br.find((b) => b.code === S.ship);
-  const trList = () => { const b = shipB() || here; return [...new Set([b.transport, b.alt_transport, ...br.flatMap((x) => [x.transport, x.alt_transport])].map((x) => String(x || '').trim()).filter(Boolean))]; };
+  const trList = () => { const b = shipB() || here; return [...new Set([...(o.transports || []), b.transport, b.alt_transport, ...br.flatMap((x) => [x.transport, x.alt_transport])].map((x) => String(x || '').trim()).filter(Boolean))]; };
   function draw() {
     const r = R(), arat = r.kind === 'Arat'; if (!arat && S.ship === '@godown') S.ship = here.code || '';
     const tl = trList(); if (!S.tr && !S.trOther) S.tr = tl[0] || ''; const other = S.trOther || (S.tr && !tl.includes(S.tr));
