@@ -503,3 +503,7 @@ body:has(details.rmenu[open]) .pr-go, body:has(details.lv-menu[open]) .pr-go, bo
 
 /* phones: the full app name shows; the clock text makes way (the green dot stays) — Ankit 5 Dec */
 @media (max-width: 640px) { .rh-top .rh-ct { display: none; } }
+
+.rmenu.up > div { top: auto; bottom: 100%; }
+/* the message bubble clears a full-width bottom button too (it used to sit on top of "+ Add") */
+@media (max-width: 899px) { body:has(.sl-head .sl-act .sl-main) #rh-toast, body:has(.ml-bar > .btn-main) #rh-toast, body:has(.lk-cta) #rh-toast { bottom: calc(136px + env(safe-area-inset-bottom)); } }
