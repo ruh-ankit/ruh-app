@@ -497,3 +497,6 @@ img.ph-logo { object-fit: contain !important; padding: 18%; background: #F4E9EC;
 /* the message bubble sits above the bottom bar on a phone, not over it */
 @media (max-width: 899px) { body:has(.rh-nav) #rh-toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
 .rp-row > button, .rp-row > a { white-space: nowrap; }
+
+/* an open ⋯ menu is never hidden behind a floating button (Production lot menu sat under Give / Receive — 5 Dec walk-through) */
+body:has(details.rmenu[open]) .pr-go, body:has(details.lv-menu[open]) .pr-go, body:has(details.rmenu[open]) .rp-btn.rp-float { visibility: hidden; }

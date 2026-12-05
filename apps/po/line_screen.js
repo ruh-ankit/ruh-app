@@ -88,9 +88,9 @@ function histHtml(d, line) {
   const h = lineHistory(d, line.id);
   if (!h.length) return '';
   const iw = ISSUE_W[lang()] || ISSUE_W.en;
-  return `<h3 class="ttl" style="margin:6px 0 0">${L('hist')}</h3><div style="overflow-x:auto"><table class="hist" style="width:100%;border-collapse:collapse">
+  return `<h3 class="ttl" style="margin:6px 0 0">${L('hist')}</h3><div style="overflow-x:auto"><table class="hist" style="width:100%;min-width:540px;border-collapse:collapse">
     <tr><th>${L('hDate')}</th><th>${L('hType')}</th><th class="n">${L('hQty')}</th><th>${L('hCh')}</th><th>${L('hRem')}</th><th>${L('hBy')}</th></tr>
-    ${h.map((x) => `<tr><td>${dmy(x.date)}${x.at ? `<br><small data-stamp>${esc(fmtTime(x.at))}</small>` : ''}</td><td>${typeBadge(x)}</td><td class="n">${n2(x.qty)}</td>
+    ${h.map((x) => `<tr><td style="white-space:nowrap">${dmy(x.date)}${x.at ? `<br><small data-stamp>${esc(fmtTime(x.at))}</small>` : ''}</td><td>${typeBadge(x)}</td><td class="n">${n2(x.qty)}</td>
       <td>${esc(x.challan || '')}${x.chd ? `<br><small>${L('dated')} ${dmy(x.chd)}</small>` : ''}${x.grn ? `<br><button class="chip" data-grnv="${esc(x.grn)}">${esc(x.grn)}</button>` : ''}</td>
       <td>${x.reason ? `<b>${L('reason')}:</b> ${esc(x.reason)}<br>` : ''}${x.type === 'Received with Issue' ? `<b>${esc(iw[ISSUE_TYPES.indexOf(x.issue)] || x.issue || '')}</b>${x.what ? ': ' + esc(x.what) : ''}
         ${x.ph ? ` <button class="chip" data-ph="${esc(x.id)}" aria-label="photo">📷</button>` : ''}${x.apNote ? `<br><small>${esc((L('ap') || {})[x.approval] || x.approval)} · ${esc(x.apBy || '')}: ${esc(x.apNote)}</small>` : ''}<br>` : ''}${esc(x.remark || '')}</td>

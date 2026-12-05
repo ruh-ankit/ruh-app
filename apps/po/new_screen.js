@@ -293,7 +293,7 @@ function lineHtml(l, i) {
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" data-lm="${i}" ${l.main ? 'checked' : ''} style="width:24px;height:24px"> ${L('main')}</label></div>
     ${data.rates ? `<div class="tot" data-tot="sa:${i}">${L('amt')} ${fmtMoney((Number(l.qty) || 0) * (Number(l.rate) || 0))}</div>` : ''}</div>`;
 }
-const modeHtml = () => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['lot', 'simple'].map((m) => `<button class="big ${S.mode === m ? 'btn-main' : ''}" data-mode="${m}">${L(m === 'lot' ? 'modeLot' : 'modeOne')}</button>`).join('')}</div>`;
+const modeHtml = () => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['lot', 'simple'].map((m) => `<button class="big ${S.mode === m ? 'btn-main' : ''}" data-mode="${m}" style="padding:6px 8px;line-height:1.2;font-size:13.5px">${L(m === 'lot' ? 'modeLot' : 'modeOne')}</button>`).join('')}</div>`;
 function itemsHtml() {
   if (S.mode === 'simple') return `${howTo(esc(L('oneHelp')))}${S.lines.map(lineHtml).join('')}
       <button id="al" class="big" style="width:100%">${L('addLine')}</button>
