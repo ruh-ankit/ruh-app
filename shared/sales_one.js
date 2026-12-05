@@ -1,0 +1,48 @@
+// One app for the sales team (Ankit 5 Dec 2026): the Sales app and the staff side of the Customer App under one bar.
+// Both apps keep their own screens, data and server rules; this file only gives them ONE bottom bar and lets one open the other.
+// The customer's own app (shop, PIN login) is not part of this.
+import { nav } from './list_look.js';
+import { lang, pick } from './words.js';
+import { toast } from './ui.js';
+
+const W = {
+  en: { title: 'Sales', custs: 'Customers', more: 'More', calls: 'Calls', orders: 'Orders', acct: 'Account', card: 'Card', parcels: 'Parcels', bookOrder: 'Book order', waiting: 'Waiting for you',
+    toApprove: 'Orders to approve', toChoose: 'Designs to choose', preCome: 'Stock has come (pre-order)', fuDue: 'Follow-ups due', notIn: 'This customer is not in the order list yet.', back: 'Back' },
+  hi: { title: 'सेल्स', custs: 'ग्राहक', more: 'और', calls: 'कॉल', orders: 'ऑर्डर', acct: 'खाता', card: 'कार्ड', parcels: 'पार्सल', bookOrder: 'ऑर्डर बुक करें', waiting: 'आपके लिए रुका है',
+    toApprove: 'मंज़ूर करने वाले ऑर्डर', toChoose: 'डिज़ाइन चुनने हैं', preCome: 'माल आ गया (प्री-ऑर्डर)', fuDue: 'फॉलो-अप बाकी', notIn: 'यह ग्राहक अभी ऑर्डर सूची में नहीं है।', back: 'वापस' },
+  bn: { title: 'সেলস', custs: 'কাস্টমার', more: 'আরও', calls: 'কল', orders: 'অর্ডার', acct: 'হিসাব', card: 'কার্ড', parcels: 'পার্সেল', bookOrder: 'অর্ডার বুক করুন', waiting: 'আপনার জন্য অপেক্ষায়',
+    toApprove: 'অনুমোদনের অর্ডার', toChoose: 'ডিজাইন বাছতে হবে', preCome: 'মাল এসেছে (প্রি-অর্ডার)', fuDue: 'ফলো-আপ বাকি', notIn: 'এই কাস্টমার এখনো অর্ডার তালিকায় নেই।', back: 'ফিরুন' },
+};
+const w = pick(W);
+// which app owns each button of the bar, and the order they sit in (first four show; the rest sit under More)
+const OWN = { today: 'sl', clients: 'sl', book: 'cu', orders: 'cu', tasks: 'sl', bal: 'cu', team: 'sl', req: 'sl', bis: 'sl', act: 'sl', logins: 'cu' };
+const ORDER = Object.keys(OWN);
+
+/** apps = { openSales, openCustomer, openCard } — handed in by main.js, so no app imports another app */
+export function openSalesOne(root, goHome, me, apps) {
+  const { openSales, openCustomer, openCard } = apps;
+  root.innerHTML = '<div data-one="sl"></div><div data-one="cu" hidden></div>';
+  const el = { sl: root.querySelector('[data-one="sl"]'), cu: root.querySelector('[data-one="cu"]') }, api = {};
+  let cur = 'sl', more = false;
+  const show = (k) => { if (cur === k) return; const old = cur; cur = k; el.sl.hidden = k !== 'sl'; el.cu.hidden = k !== 'cu'; if (api[old]) api[old].draw(); };
+  const host = {
+    w, lang, openCard,
+    reg: (k, a) => { api[k] = a; },
+    owner: (key) => OWN[key],
+    cur: () => cur,
+    title: () => w('title'),
+    /** the one bottom bar; the hidden app draws none, so the address always follows the app on screen */
+    nav: (k, current) => { if (k !== cur) return '';
+      const items = [...(api.sl ? api.sl.items() : []), ...(api.cu ? api.cu.items() : [])].filter(Boolean).map((x) => (x.key === 'clients' ? { ...x, name: w('custs') } : x));
+      return nav(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean), current, w('more'), more); },
+    more: () => { more = !more; api[cur].draw(); },
+    go: (key, arg) => { more = false; const k = OWN[key] || (key === 'see' ? 'cu' : 'sl'); if (!api[k]) return;
+      if (api[k].tab(key, arg || {}) === false) return void toast(w('notIn'), true);
+      show(k); api[k].draw(); },
+    /** numbers the Today screen shows from the order side */
+    counts: () => (api.cu ? api.cu.counts() : {}),
+    redraw: (k) => { if (api[k] && cur === k) api[k].draw(); },
+  };
+  openSales(el.sl, goHome, me, { host });
+  openCustomer(el.cu, goHome, me, { host });
+}

@@ -161,7 +161,7 @@ const BIG = /^(3XL|4XL|5XL|46|48|50)$/i;
 export const openCustomerSelf = (root, signOut) => openCustomer(root, signOut, null, { self: true });
 
 export function openCustomer(root, goHome, me, opt = {}) {
-  const self = !!opt.self;
+  const self = !!opt.self, host = (!opt.self && opt.host) || null;   // host = Sales and this app run as one app (sales/one.js)
   const lvl = self ? 'Customer' : (me && me.apps && me.apps['Customer App']) || (me && me.level) || '';
   const rank = RANK[lvl] || 1, sa = rank === 5, canAcct = self || rank >= 3, canBook = !self && rank >= 2;
   const S = { tab: self ? 'custs' : 'book', lv: '', sup: 'live', live: null, sups: null, pinShow: null, shop: LS.json('ruh.cust.shop'), clients: LS.json('ruh.cust.clients'), set: LS.json('ruh.cust.set') || {}, orders: null, bal: null,
@@ -446,7 +446,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
         sub: esc(dots(fmtName(c.city || ''), c.agent || '')) })}${pinCard}`;
     const body = S.sub === 'shop' ? (S.tab === 'cart' ? cartHtml() : !S.shop ? skel() : shopHtml())
       : S.sub === 'acct' ? acctHtml() : S.sub === 'parcels' ? parcelsHtml() : S.sub === 'ins' ? insHtml() : ordersHtml(c.n);
-    return `${head}${self || S.as ? '' : `<div class="rp-row">${subs.map((k) => `<button class="chip${S.sub === k ? ' on' : ''}" data-sub="${k}">${esc(L(k))}</button>`).join('')}</div>`}${body}`;
+    return `${head}${self || S.as ? '' : `<div class="rp-row" data-oneseg>${host ? `<button class="chip" data-onecalls>${esc(host.w('calls'))}</button>` : ''}${subs.map((k) => `<button class="chip${S.sub === k ? ' on' : ''}" data-sub="${k}">${esc(L(k))}</button>`).join('')}${host && c.key ? `<button class="chip" data-card>${esc(host.w('card'))}</button>` : ''}</div>`}${body}`;
   };
   const CF = { on: (c) => c.active, nomob: (c) => !c.mobile, off: (c) => !c.active && !!c.mobile, '': () => true };
   const custsHtml = () => { if (S.see) return custHtml();
@@ -488,7 +488,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
   // phone Back goes ONE step back inside the app (Ankit 4 Dec): every inner page has its own address (#customer/book/c/<id>/cart …) through the
   // shell's data-route, so Back walks cart → shop → pick customer, the group pages, a customer's page and "choose for an open line".
   const enc = (v) => encodeURIComponent(String(v));
-  const routeNow = () => { if (self) return '';
+  const routeNow = () => { if (self || host) return '';
     if (S.ed) return `edit/${enc(S.ed.o.id)}`;
     if (S.fill) return `fill/${enc(S.fill.e.id)}`;
     if ((S.tab === 'book' || S.tab === 'cart') && S.cust && !S.as) return `c/${enc(S.cust)}${S.tab === 'cart' ? '/cart' : ''}`;
@@ -516,24 +516,25 @@ export function openCustomer(root, goHome, me, opt = {}) {
     draw(); };
   try { if (window.__ruhCuRoute) removeEventListener('ruh:route', window.__ruhCuRoute); window.__ruhCuRoute = onRoute; } catch { }   // one listener, for the app that is open now
   addEventListener('ruh:route', onRoute);
+  const staffNav = () => [{ key: 'book', name: L('book'), ic: 'plus' }, { key: 'orders', name: L('orders'), ic: 'box', n: (S.orders || []).filter((o) => o.status === 'Placed').length + (S.orders ? myToChoose().length : 0) },
+    host ? null : { key: 'custs', name: L('custs'), ic: 'users' }, canAcct ? { key: 'bal', name: L('bal'), ic: 'rupee' } : null, sa ? { key: 'logins', name: L('logins'), ic: 'user' } : null].filter(Boolean);
+  const goTab = (key) => { S.tab = key; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); };
   const draw = () => {
     const custNav = self || S.as;
-    const nav = custNav ? [['shop', 'plus'], ['orders', 'box'], ['acct', 'rupee'], ['parcels', 'truck'], ['ins', 'chart']].map(([k, ic]) => ({ key: k, name: L(k), ic }))
-      : [{ key: 'book', name: L('book'), ic: 'plus' }, { key: 'orders', name: L('orders'), ic: 'box', n: (S.orders || []).filter((o) => o.status === 'Placed').length + (S.orders ? myToChoose().length : 0) },
-      { key: 'custs', name: L('custs'), ic: 'users' }, canAcct ? { key: 'bal', name: L('bal'), ic: 'rupee' } : null, sa ? { key: 'logins', name: L('logins'), ic: 'user' } : null].filter(Boolean);
+    const nav = custNav ? [['shop', 'plus'], ['orders', 'box'], ['acct', 'rupee'], ['parcels', 'truck'], ['ins', 'chart']].map(([k, ic]) => ({ key: k, name: L(k), ic })) : staffNav();
     const inCust = S.tab === 'custs' || (S.tab === 'cart' && S.as);
     const myName = self ? (S.set.me && S.set.me.n) || '' : me && me.name;
     const shopping = (custNav && S.sub === 'shop') || (!custNav && (S.tab === 'book' || S.tab === 'cart') && S.cust);
     const cartBtn = shopping ? `<button class="cu-cartbtn" data-tocart aria-label="${esc(L('cart'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>${S.cart.length ? `<i data-cartn>${fmtNum(S.cart.reduce((a, l) => a + (Number(l.qty) || 0), 0))}</i>` : ''}</button>` : '';
     // the cart is a round icon beside the bell (Ankit 4 Dec, option B); on a phone the clock text makes way so the app name shows in full
     const withCart = (h) => (!cartBtn ? h : (h.includes('<button class="rh-bell"') ? h.replace('<button class="rh-bell"', cartBtn + '<button class="rh-bell"') : h.replace('<span class="rh-right">', `<span class="rh-right">${cartBtn}`)).replace('class="top rh-top"', 'class="top rh-top cu-hascart"'));
-    root.innerHTML = withCart(topBar({ title: self ? fmtName(myName) || 'Ruh' : L('title'), me: myName, homeId: 'cuh' })) + navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab) +
+    root.innerHTML = withCart(topBar({ title: self ? fmtName(myName) || 'Ruh' : host ? host.title() : L('title'), me: myName, homeId: 'cuh' })) + (host && !custNav ? host.nav('cu', inCust ? 'clients' : S.tab === 'cart' ? 'book' : S.tab) : navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab)) +
       `<style>${CSS}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${routeNow() ? `<i hidden data-route="${esc(routeNow())}"></i>` : ''}${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
         : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : S.grpOn && canBook && !S.cust ? (!S.shop ? skel() : groupHtml()) : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
     // the photo view sits on the page itself (above the bottom bar), not inside the app box
     let pv = document.getElementById('cu-pv'); if (!pv) { pv = document.createElement('div'); pv.id = 'cu-pv'; document.body.appendChild(pv); }
     pv.innerHTML = S.dopen && S.tab !== 'cart' && root.isConnected ? `<style>${CSS}</style>${designSheet()}` : '';
-    setTitle('Customer App', S.tab);
+    if (!host || host.cur() === 'cu') setTitle(host ? 'Sales' : 'Customer App', S.tab);
     wireMenus(root, draw); fixPics(root); fixPics(pv);
     root.querySelectorAll('img[data-nopic]').forEach((i) => { const bad = () => { if (i.classList.contains('cu-ph')) i.outerHTML = NOPIC(esc(i.dataset.nopic)); else i.outerHTML = '<span class="thumb"></span>'; };
       if (i.complete && i.naturalWidth === 0 && i.src) bad(); else i.onerror = bad; });
@@ -544,7 +545,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     on('[data-dclose]', () => popClose(closeDesign));
     const sh = pv.querySelector('[data-dsheet]'); if (sh) sh.onclick = (e) => { if (e.target === sh) popClose(closeDesign); };
     if (custNav) on('[data-tab]', (b) => { S.sub = b.dataset.tab; S.tab = 'custs'; if (self) ping(); else if (S.sub !== 'shop') loadCust(); draw(); });
-    else on('[data-tab]', (b) => { S.tab = b.dataset.tab; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); });
+    else on('[data-tab]', (b) => { if (host) return host.go(b.dataset.tab); goTab(b.dataset.tab); });
+    if (host) { on('[data-slmore]', () => host.more()); on('[data-onecalls]', () => { const c = byId(S.see); host.go('clients', { open: c.key || '-' }); }); }
     on('[data-cust]', (b) => { S.tab = 'book'; S.see = ''; S.as = false; pickCust(b.dataset.cust); });
     on('[data-uncust]', () => { S.cust = null; S.cart = []; draw(); });
     if (window.IntersectionObserver) { if (window.__ruhCuMore) window.__ruhCuMore.disconnect(); const io = window.__ruhCuMore = new IntersectionObserver((es) => { const e = es.find((x) => x.isIntersecting); if (e && document.contains(e.target)) { io.disconnect(); e.target.click(); } }, { rootMargin: '300px' });
@@ -643,7 +645,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(await save('ruh_cust_order_set', { p: { id, do: d, lines: ls, parcel: parcel || undefined } }, b))) { await loadOrders(); draw(); }
     });
     on('[data-see]', (b) => { S.tab = 'custs'; S.see = b.dataset.see; S.as = false; S.sub = 'orders'; loadCust(); });
-    on('[data-unsee]', () => { S.see = ''; draw(); });
+    on('[data-unsee]', () => { if (host) { const c = byId(S.see); S.see = ''; return host.go('clients', { open: c.key || '-' }); } S.see = ''; draw(); });
     on('[data-out]', () => goHome());
     on('[data-sub]', (b) => { S.sub = b.dataset.sub; if (S.tab === 'cart') S.tab = 'custs'; draw(); });
     on('[data-as]', () => { S.as = true; S.sub = 'shop'; S.cust = S.see; pickCust(S.see); });
@@ -934,14 +936,20 @@ export function openCustomer(root, goHome, me, opt = {}) {
   let lastUse = Date.now(), keepIn = false;
   const ping = () => { if (self) rpc('ruh_cust_ping', { p_screen: S.sub }).then((r) => { keepIn = !!(r && r.keep); }).catch(() => {}); };
   if (self) ['pointerdown', 'keydown'].forEach((ev) => root.addEventListener(ev, () => { lastUse = Date.now(); }));
+  if (host) host.reg('cu', { items: staffNav, draw: () => draw(),
+    counts: () => ({ approve: (S.orders || []).filter((o) => o.status === 'Placed' && (!viewReal() || !o.test)).length, choose: S.orders ? myToChoose().length : 0, pre: (S.pre || []).length }),
+    tab: (key, arg) => { const c = arg.key ? (S.clients || []).find((x) => x.key && x.key === arg.key) : null; if (arg.key && !c) return false;
+      if (key === 'see') { S.tab = 'custs'; S.as = false; S.see = c.id; S.sub = arg.sub || 'orders'; loadCust(); return true; }
+      if (key === 'book' && c) { S.tab = 'book'; S.see = ''; S.as = false; S.grpOn = false; pickCust(c.id); return true; }
+      goTab(key); return true; } });
   (async () => { draw();
     try { const s = await rpc('ruh_cust_settings'); if (s && typeof s === 'object' && 'pre_live' in s) { S.set = s; if (!self) LS.put('ruh.cust.set', s); } } catch { }
     if (self) { const m = S.set.me; if (!m) return goHome();
       S.clients = [{ id: m.id, n: m.n, city: m.city, key: m.key, active: true }]; S.see = m.id; S.cust = m.id; ping();
       await Promise.all([loadShop(), pickCust(m.id)]); return loadCust(); }
     await loadClients(); draw();
-    await Promise.all([loadShop(), loadOrders(), loadChecks()]); if (!typing()) draw(); })();
-  const timer = setInterval(async () => { if (!root.querySelector('#cuh')) return clearInterval(timer);
+    await Promise.all([loadShop(), loadOrders(), loadChecks()]); if (!typing()) draw(); if (host) host.redraw('sl'); })();
+  const timer = setInterval(async () => { if (!root.querySelector('#cuh') || !root.isConnected) return clearInterval(timer);
     if (self) { if (!keepIn && Date.now() - lastUse > 15 * 60000) { clearInterval(timer); return goHome(); } ping(); }
     if (typing() || S.tab === 'cart') return;
     await Promise.all([loadShop(), loadOrders()]); if (!typing()) draw(); }, 30000);

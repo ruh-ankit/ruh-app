@@ -82,7 +82,8 @@ const ago = (iso) => (iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).g
 const istDay = (v) => { const t = new Date(v); return isNaN(t) ? String(v || '').slice(0, 10) : new Date(t.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };   // dates in India time
 const plusDays = (n) => new Date(Date.now() + 5.5 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
 
-export function openSales(root, goHome, me) {
+export function openSales(root, goHome, me, how = {}) {
+  const host = how.host || null;   // set when Sales and the Customer App run as one app (one.js)
   const R = () => viewReal(), K = (k) => k + (R() ? '.real' : '');   // Real only view: no TEST rows anywhere; own saved copy per view
   const S = { d: LS.json(K('ruh.sales')), clients: LS.json(K('ruh.sales.clients')), tab: 'today', q: '', open: '', card: null, team: null, tg: null, setU: '',
     call: LS.json('ruh.sales.calling'), x: LS.json(K('ruh.sales.x')), cf: 'ALL', sort: LS.get('ruh.sales.sort') || 'az', lim: 60, feed: null, cfeed: null, acts: null, rq: 'Pending', showMore: false, incDir: 'In', out: '', chips: [], cb: '', showDone: false, inc: false, form: null, sel: null, who: '', tasks: null, reqs: null, nudges: null, range: 'today' };
@@ -142,7 +143,10 @@ export function openSales(root, goHome, me) {
     const more = d.me.calls ? (S.clients || []).filter((c) => c.due && c.due <= today && !seen.has(c.id) && (!c.to || String(c.to).toLowerCase() === me0))
       .sort((a, b) => (String(b.to || '').toLowerCase() === me0) - (String(a.to || '').toLowerCase() === me0) || (G[a.grade] ?? 5) - (G[b.grade] ?? 5) || String(a.due).localeCompare(String(b.due))) : [];
     const ck = (S.x && S.x.checks) || [];
+    const oc = host ? host.counts() : {}, fu = (d.tasks || []).filter((t) => t.late).length;
+    const wl = host ? [[oc.approve, 'toApprove', 'orders'], [oc.choose, 'toChoose', 'orders'], [oc.pre, 'preCome', 'orders'], [fu, 'fuDue', 'tasks']].filter((x) => x[0] > 0) : [];
     return head({ title: esc(L('today')), note: esc(fmtDate(d.today || plusDays(0))), extra: d.me.calls ? `<button class="sl-soft" data-inc>${esc(L('otherC'))}</button>` : '' })
+      + (wl.length ? `<section class="sl-card" data-onewait><h3><span>${esc(host.w('waiting'))}</span></h3>${wl.map(([n, k, to]) => `<div class="sl-li"><span><button class="sl-link" data-onego="${to}">${esc(host.w(k))}</button></span><span class="n">${fmtNum(n)}</span></div>`).join('')}</section>` : '')
       + (ck.length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('checks'))}</b></span>${statusChip(fmtNum(ck.length), 'red')}</summary>${ck.map((c) => `<div class="sl-li"><span>${esc(c.check)}<br><small>${esc(c.details || '')}</small></span><span class="n">${fmtNum(c.count)}</span></div>`).join('')}</details>` : '')
       + `<div class="stats"><div class="stat"><span>${esc(L('calls'))}</span><b>${fmtNum(d.calls_today || 0)} <small>/ ${fmtNum(d.target || 10)}</small></b>${(d.calls_today || 0) >= (d.target || 10) ? `<i>${statusChip(L('met'), 'green')}</i>` : ''}</div>
         <div class="stat"><span>${esc(L('due'))}</span><b>${fmtNum(list.length)}</b></div></div>`
@@ -174,7 +178,8 @@ export function openSales(root, goHome, me) {
       + `<section class="sl-card"><div class="sl-sub">${esc(dots(r0.grade || '', fmtName(c.city || ''), c.type ? L(c.type) : '', c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '',
         `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</div>${c.note ? `<div class="sl-sub">${esc(c.note)}</div>` : ''}
         ${nums([{ label: L('s12'), v: M(r0.s12 || 0) }, r0.o90 ? { label: L('o90'), v: M(r0.o90), bad: true } : null, r0.last_order ? { label: L('lastOrder'), v: esc(fmtDate(r0.last_order)) } : null, r0.due ? { label: L('next'), v: esc(fmtDate(r0.due)) } : null])}
-        ${ph.length ? `<div class="sl-acts">${ph.map((p, i) => (i === 0 ? callBtn(c.id, p, 'main') : `<a class="sl-soft" style="${LB}" href="${esc(tel(p))}" data-dial="${esc(c.id)}|${esc(p)}">${esc(p)}</a>`)).join('')}${ph[0] ? waBtn(c.id, ph[0], c.n, true) : ''}</div>` : statusChip(L('noPhone'), 'red')}</section>
+        ${ph.length ? `<div class="sl-acts">${ph.map((p, i) => (i === 0 ? callBtn(c.id, p, 'main') : `<a class="sl-soft" style="${LB}" href="${esc(tel(p))}" data-dial="${esc(c.id)}|${esc(p)}">${esc(p)}</a>`)).join('')}${ph[0] ? waBtn(c.id, ph[0], c.n, true) : ''}${host && r0.key ? `<button class="sl-soft" data-one="book">${esc(host.w('bookOrder'))}</button>` : ''}</div>` : statusChip(L('noPhone'), 'red') + (host && r0.key ? `<div class="sl-acts"><button class="sl-soft" data-one="book">${esc(host.w('bookOrder'))}</button></div>` : '')}</section>
+      ${host && r0.key ? `<div class="sl-seg" data-oneseg style="display:flex;overflow-x:auto;min-width:0;max-width:100%">${[['', 'calls'], ['orders', 'orders'], ['acct', 'acct'], ['card', 'card'], ['parcels', 'parcels']].map(([k, n]) => `<button class="${k ? '' : 'on'}" ${k ? `data-one="${k}"` : ''} style="flex:1 0 auto;white-space:nowrap;padding:0 10px;min-height:44px">${esc(host.w(n))}</button>`).join('')}</div>` : ''}
       ${!S.card ? skel(2) : k ? sec(L('tasks'), A(k.tasks).map((t) => `<div class="sl-li"><span>${esc(L(t.title) || t.title)} <small>${esc(fmtName(t.owner || ''))}</small></span><span class="n">${esc(fmtDate(t.due))}</span>${t.test || D().real_saves ? `<button class="sl-soft" data-tdone="${esc(t.id)}">${esc(L('ok'))}</button>` : ''}</div>`).join(''), A(k.tasks).length)
         + sec(L('callsH'), (Array.isArray(S.cfeed) ? S.cfeed : A(k.calls)).map(callLi).join(''), (Array.isArray(S.cfeed) ? S.cfeed : A(k.calls)).length)
         + sec(L('bills'), A(k.bills).length ? `<table class="sl-tbl"><tbody>${A(k.bills).map((b) => `<tr><td class="m">${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td class="n m">${fmtNum(b.qty)} pcs</td><td class="n">${M(b.amount)}</td></tr>`).join('')}</tbody></table>` : '', A(k.bills).length)
@@ -276,28 +281,38 @@ export function openSales(root, goHome, me) {
         ${c.phone ? `<a class="sl-soft" style="${LB}" target="_blank" rel="noopener" data-nsent="${esc(x.d)}|${esc(c.id)}" href="${esc(waLink(c.phone, text))}">${esc(L('share'))}</a>` : statusChip(L('noPhone'), 'red')}</div>`; }).join('')}</section>`).join('')
     || none());
 
+  const navItems = () => { const d = D(); return [{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
+    { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, !d.real && (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
+    d.me.all ? { key: 'team', name: L('team'), ic: 'chart' } : null, d.me.all && d.me.level !== 'Viewer' ? { key: 'act', name: L('act'), ic: 'list' } : null]; };
+  const openClient = async (id) => { S.open = id; S.form = null; S.card = null; S.cfeed = null; S.inc = false; draw();
+    try { [S.card, S.cfeed] = await Promise.all([rpc('ruh_sales_client', { p_id: S.open, p_real: R() }), rpc('ruh_sales_feed', { p: { client: S.open, real: R() } }).catch(() => null)]); } catch { } draw(); };
+  const goTab = async (key) => { S.tab = key; S.more = false; S.open = ''; S.form = null; S.inc = false; S.sel = null; draw();
+    if (S.tab === 'team') loadTeam();
+    if (S.tab === 'tasks') { loadTasks(); load(true); }
+    if (S.tab === 'req') loadReqs();
+    if (S.tab === 'act') { try { S.acts = await rpc('ruh_sales_activity', { p_real: R() }); } catch { S.acts = []; } draw(); } };
   const draw = () => {
     const d = D(), late = (d.tasks || []).filter((t) => t.late).length + (Number(d.requests) || 0);
     useLook();
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && !d.real && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
-      nav([{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
-        { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, !d.real && (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
-        d.me.all ? { key: 'team', name: L('team'), ic: 'chart' } : null, d.me.all && d.me.level !== 'Viewer' ? { key: 'act', name: L('act'), ic: 'list' } : null], S.tab, L('moreT'), S.more) +
+      (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : nav(navItems(), S.tab, L('moreT'), S.more)) +
       `<main class="rh-enter ag sl">${!S.d ? head({ title: esc(L('today')) }) + skel(4)
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
         : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'act' ? actHtml() : todayHtml()}</main>`;
-    setTitle('Sales', S.call ? 'Call' : S.form ? S.form.kind : S.open ? 'Client' : S.tab);
+    if (!host || host.cur() === 'sl') setTitle('Sales', S.call ? 'Call' : S.form ? S.form.kind : S.open ? 'Client' : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { f(e.currentTarget, e); });
     const val = (id) => { const el = root.querySelector('#' + id); return el ? el.value : ''; };
     const after = async (r, ok) => { if (r && r.ok) { toast(msgOf(r)); await ok(); } else toast(msgOf(r), true); };
     on('#slh', () => goHome());
-    on('[data-slmore]', () => { S.more = !S.more; draw(); });
-    on('[data-tab]', async (b) => { S.tab = b.dataset.tab; S.more = false; S.open = ''; S.form = null; S.inc = false; S.sel = null; draw();
-      if (S.tab === 'team') loadTeam();
-      if (S.tab === 'tasks') { loadTasks(); load(true); }
-      if (S.tab === 'req') loadReqs();
-      if (S.tab === 'act') { try { S.acts = await rpc('ruh_sales_activity', { p_real: R() }); } catch { S.acts = []; } draw(); } });
+    on('[data-slmore]', () => { if (host) return host.more(); S.more = !S.more; draw(); });
+    on('[data-tab]', (b) => { if (host) return host.go(b.dataset.tab); goTab(b.dataset.tab); });
+    // one app: from a customer's page straight to their orders, account, parcels, card and a new order
+    on('[data-one]', (b) => { const r0 = (S.clients || []).find((x) => x.id === S.open) || {}; if (!host || !r0.key) return;
+      if (b.dataset.one === 'card') return host.openCard({ key: r0.key, name: r0.n || '' });
+      if (b.dataset.one === 'book') return host.go('book', { key: r0.key });
+      host.go('see', { key: r0.key, sub: b.dataset.one }); });
+    on('[data-onego]', (b) => host && host.go(b.dataset.onego));
     on('[data-dial]', (b) => { const [id, p] = b.dataset.dial.split('|'); startCall(id, p); setTimeout(draw, 300); });   // the dialer opens; when the person comes back the outcome buttons are waiting
     on('[data-wa]', (b) => { const [id, p] = b.dataset.wa.split('|'); startCall(id, p, true); setTimeout(draw, 600); });
     on('[data-out]', (b) => { S.out = b.dataset.out; if (S.out === 'Talked' || S.out === 'Call later') draw(); else saveCall(b); });
@@ -311,8 +326,7 @@ export function openSales(root, goHome, me) {
     on('[data-inc]', () => { S.inc = true; S.q = ''; draw(); });
     on('[data-incpick]', (b) => { const c = (S.clients || []).find((x) => x.id === b.dataset.incpick) || {}; S.inc = true; startCall(c.id, c.phone || ''); draw(); });
     on('[data-back]', () => { if (S.inc) S.inc = false; else { S.open = ''; S.card = null; } draw(); });
-    on('[data-open]', async (b) => { if (!b.dataset.open) return; S.open = b.dataset.open; S.form = null; S.card = null; S.cfeed = null; S.inc = false; draw();
-      try { [S.card, S.cfeed] = await Promise.all([rpc('ruh_sales_client', { p_id: S.open, p_real: R() }), rpc('ruh_sales_feed', { p: { client: S.open, real: R() } }).catch(() => null)]); } catch { } draw(); });
+    on('[data-open]', (b) => { if (b.dataset.open) openClient(b.dataset.open); });
     on('[data-cf]', (b) => { S.cf = b.dataset.cf; S.lim = 60; draw(); });
     on('[data-lim]', () => { S.lim += 150; draw(); });
     on('[data-smore]', () => { S.showMore = true; draw(); });
@@ -376,7 +390,8 @@ export function openSales(root, goHome, me) {
   const saveCall = async (b) => {
     const c = S.call, secs = S.out === 'Talked' ? Math.max(0, Math.round((Date.now() - c.at) / 1000) - 15) : 0;
     const r = await save('ruh_sales_call', { p: { client: c.id, outcome: S.out, cb: S.cb, chips: S.out === 'Talked' ? S.chips : [], sec: secs, phone: c.phone, dir: c.dir } }, b).catch(() => null);
-    if (r && r.ok) { toast(msgOf(r)); S.call = null; S.out = ''; LS.put('ruh.sales.calling', null); await Promise.all([load(true), loadClients()]); } else { toast(msgOf(r), true); draw(); }
+    const will = host && S.out === 'Talked' && S.chips.includes('Will order');
+    if (r && r.ok) { toast(msgOf(r)); S.call = null; S.out = ''; LS.put('ruh.sales.calling', null); await Promise.all([load(true), loadClients()]); if (will) openClient(c.id); } else { toast(msgOf(r), true); draw(); }
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const quiet = () => !typing() && !S.call && !S.setU && !S.form && !S.sel;
@@ -386,8 +401,10 @@ export function openSales(root, goHome, me) {
   const loadReqs = async () => { try { S.reqs = await rpc('ruh_sales_requests'); } catch { } if (S.tab === 'req') draw(); };
   const reloadCard = async () => { if (S.open) { try { S.card = await rpc('ruh_sales_client', { p_id: S.open, p_real: R() }); } catch { } } draw(); };
   const loadX = async () => { try { S.x = await rpc('ruh_sales_extra', { p_real: R() }); LS.put(K('ruh.sales.x'), S.x); } catch { } if (quiet()) draw(); };
+  if (host) host.reg('sl', { items: navItems, draw: () => draw(),
+    tab: (key, arg) => { if (arg.open) { const c = (S.clients || []).find((x) => x.key && x.key === arg.open); S.tab = 'clients'; S.more = false; S.form = null; if (c) openClient(c.id); else { S.open = ''; draw(); } return true; } goTab(key); return true; } });
   draw(); load(); loadX();
   rpc('ruh_sales_nudges').then((n) => { S.nudges = n; if (quiet()) draw(); }).catch(() => {});
   loadClients().then(() => { if ((S.tab === 'clients' || S.tab === 'today' || S.call) && quiet()) draw(); });
-  const timer = setInterval(() => { if (!root.querySelector('#slh')) return clearInterval(timer); if (quiet()) load(); }, 30000);
+  const timer = setInterval(() => { if (!root.querySelector('#slh') || !root.isConnected) return clearInterval(timer); if (quiet()) load(); }, 30000);
 }

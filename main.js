@@ -21,6 +21,8 @@ import { openHealth } from './apps/health/screens.js';
 import { openCustomer } from './apps/customer/screens.js';
 import { openVendor } from './apps/vendor/screens.js';
 import { openSales } from './apps/sales/screens.js';
+import { openSalesOne } from './shared/sales_one.js';
+import { openCard as openCustCard } from './apps/customer/card.js';
 import { openAccounts } from './apps/accounts/screens.js';
 import { openParcels } from './apps/parcels/screens.js';
 import { openPreorders } from './apps/preorder/screens.js';
@@ -421,7 +423,7 @@ function drawHome(me, quiet) {
   const kb = $('#a-hc'); if (kb) kb.onclick = go('health', () => openHealth(app, back, me));
   const ub = $('#a-cust'); if (ub) ub.onclick = go('customer', () => openCustomer(app, back, me));
   const vb = $('#a-vend'); if (vb) vb.onclick = go('vendor', () => openVendor(app, back, me));
-  const lsb = $('#a-sales'); if (lsb) lsb.onclick = go('sales', () => openSales(app, back, me));
+  const lsb = $('#a-sales'); if (lsb) lsb.onclick = go('sales', () => ((me.apps || {})['Customer App'] ? openSalesOne(app, back, me, { openSales, openCustomer, openCard: openCustCard }) : openSales(app, back, me)));   // with Customer App access too, Sales opens as the one merged app (Ankit 5 Dec)
   const acb = $('#a-acc'); if (acb) acb.onclick = go('accounts', () => openAccounts(app, back, me));
   const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => openParcels(app, back, me));
   const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => openPreorders(app, back, me));
