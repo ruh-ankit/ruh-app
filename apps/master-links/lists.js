@@ -2,7 +2,8 @@
 // date, first 30 uses), Edit (rename with preview), Active / Inactive, Archive (only when never used), Merge (preview, then merge),
 // Undo, look-alikes. Parallel run: every change is a TEST row (masterlinks.test_lists) — the apps' real names are not changed.
 import { rpc } from '../../shared/auth.js';
-import { pick, t as w } from '../../shared/words.js';
+import { pick, t as w, lang } from '../../shared/words.js';
+import { openParties } from '../../shared/parties.js';
 import { menu, listCard, statusChip, dots, howTo, wireMenus } from '../../shared/clean.js';
 import { skel, empty, filterBox, ic } from './look.js';
 import { save } from '../../shared/save.js';
@@ -82,7 +83,8 @@ const uses = (n) => (n === 1 ? `1 ${L('use1')}` : `${fmtNum(n)} ${L('useN')}`);
 function listScreen(d) {
   const l = sortNames(names(d, S.kind, S.f, S.q), S.sort), joined = !!JOIN[S.kind];
   const kc = KINDS.filter((k) => !HIDDEN.includes(k) && (S.more || S.kind === k || !FIXED.includes(k))).map((k) => [k, d.filter((n) => inKind(n, k)).length]).filter(([, c]) => c);
-  return `<div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(kindName(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
+  return `<div class="chips" data-parties style="margin-bottom:8px">${[['Agent', { en: 'Agents', hi: 'एजेंट', bn: 'এজেন্ট' }], ['Arat', { en: 'Araths', hi: 'आढ़त', bn: 'আড়ত' }], ['Transport', { en: 'Transports', hi: 'ट्रांसपोर्ट', bn: 'ট্রান্সপোর্ট' }]].map(([k, n]) => `<button class="chip" data-party="${k}">${esc(n[lang()] || n.en)} ›</button>`).join('')}</div>
+  <div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(kindName(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
     <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
     <select id="lsort" aria-label="${esc(X('sort'))}" style="flex:none;width:auto">${['az', 'za', 'most', 'last'].map((k) => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${esc(X('sort'))}: ${esc(X(k))}</option>`).join('')}</select></div>
     <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['look', L('look')]].map(([k, n]) =>
@@ -154,6 +156,7 @@ export function listsView() {
 export function wireLists(root, redraw) {
   if (!S.d) { loadLists().then(redraw).catch(() => {}); return; }
   const find = (k) => S.d.find((x) => inKind(x, S.kind) && x.k === k);
+  root.querySelectorAll('[data-party]').forEach((b) => b.onclick = () => openParties({ kind: b.dataset.party }));
   root.querySelectorAll('[data-lk]').forEach((b) => b.onclick = () => { S.kind = b.dataset.lk; redraw(); });
   const lk = root.querySelector('#lk'); if (lk) lk.onchange = () => { if (lk.value === '+more') S.more = true; else S.kind = lk.value; redraw(); };
   root.querySelectorAll('[data-lf]').forEach((b) => b.onclick = () => { S.f = b.dataset.lf; redraw(); });
