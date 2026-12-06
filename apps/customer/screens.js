@@ -29,7 +29,7 @@ import { pmHero, pmAv, pmThumbs, pmSteps, pmGradeBig, PW } from '../../shared/pr
 import { openMyPeople, myPeopleWord } from '../../shared/cust_people.js';
 const viewReal = () => viewRealOf('customer');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName, naTile, retryPic } from '../../shared/design_card.js';
-import { readSheet, sheetRows } from './sheet.js';
+import { readAny, bestRead } from '../../shared/smart_read.js';
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)
 
 const W = {
@@ -79,6 +79,26 @@ const W2 = {
     photoSoon: 'ছবি আসছে', kept: 'রাখা', sold: 'বিক্রি', withYou: 'আপনার কাছে', toShop: 'দোকানে যান', size: 'সাইজ', unpaidOld: 'সবচেয়ে পুরনো', perMonth: 'প্রতি মাসে', noRows: 'কোনো লাইন নেই', note: 'নোটিশ', addCart: 'কার্টে দিন', toPay: 'দেওয়া বাকি', openBills: 'খোলা বিল', oldestD: 'সবচেয়ে পুরনো {n} দিন', booksTo: 'খাতা পর্যন্ত', ageing: 'বাকি কত পুরনো', d30: '0–30 দিন', d60: '31–60 দিন', d90: '61–90 দিন', d90p: '90 দিনের বেশি', glance: 'এই বছর এক নজরে', opening: 'শুরু', billsW: 'বিল', returnsW: 'রিটার্ন', paymentsW: 'পেমেন্ট', closingW: 'শেষ', buying12: 'কেনা, গত 12 মাস', avgBuy: 'গড় মাসিক কেনা', daysPay: 'পেমেন্টে গড় দিন', onTimeN: '{n} দিনে পেমেন্ট', lastFyW: 'গত বছর', sameDays: 'গত বছর এই দিনগুলো', noBooks: 'খাতায় এখনও নেই', pickSize: 'সাইজ বাছুন', qty: 'পিস', prev: 'আগের', next: 'পরের', close: 'বন্ধ করুন', 'Parcel no. coming': 'পার্সেল নম্বর আসছে', ord: 'অর্ডার', toApprove: 'মঞ্জুরি বাকি', toPack: 'প্যাক বাকি', toDispatch: 'পাঠানো বাকি', closed: 'বন্ধ', sortNew: 'নতুন', sortOld: 'পুরনো', sortBig: 'বেশি পিস', sortAz: 'A–Z', sortLow: 'কম দাম', sortHigh: 'বেশি দাম', sortDno: 'ডিজাইন নং', sortLogin: 'শেষ সাইন ইন', designs: 'ডিজাইন', inCart: 'কার্টে', soldOut: 'শেষ', onlyLeft: 'মাত্র {n} বাকি', noteUs: 'আমাদের জন্য নোট (দরকার নেই)', sent: 'অর্ডার পাঠানো হয়েছে', confirmSoon: 'আমরা শীঘ্রই নিশ্চিত করব।', history: 'ইতিহাস', orderPdf: 'অর্ডার PDF', bookedBy: 'বুক করেছেন', withAccess: 'চালু', noMob: 'মোবাইল নেই', swOffd: 'বন্ধ', lastIn: 'শেষ সাইন ইন', never: 'কখনও সাইন ইন হয়নি', inCartN: 'পিস কার্টে', locked: 'লক', copyMsg: 'মেসেজ কপি', wa: 'WhatsApp-এ পাঠান', copied: 'কপি হয়েছে', late: 'দেরি', expected: 'পৌঁছবে', asOn: 'তারিখ', dueOn: 'দেয়', statement: 'স্টেটমেন্ট', Bill: 'বিল', Return: 'রিটার্ন', Payment: 'পেমেন্ট', TDS: 'TDS', settings: 'সেটিং', checks: 'চেক', showPrices: 'দাম দেখান', minOrder: 'সবচেয়ে ছোট অর্ডার (₹)', fewAt: 'অল্প বাকি যখন', autoDisp: 'পার্সেল থেকে নিজে পাঠানো', shopNote: 'দোকানের নোটিশ', colourNames: 'রঙের নাম (GN = Green, এক লাইনে একটা)', allClear: 'সব ঠিক', wait2: '২ দিনের বেশি মঞ্জুরি বাকি', stuck5: '৫ দিন মঞ্জুর, পাঠানো হয়নি', nomob: 'মোবাইল ছাড়া গ্রাহক', req7: '৭ দিনের বেশি অনুরোধ বাকি', oldledger: 'বিজনেস অ্যানালিসিসে বকেয়া তালিকা পুরনো' },
 };
 Object.keys(W2).forEach((k) => Object.assign(W[k], W2[k]));
+// 6 Dec 2026: any file (Excel, CSV, PDF) is read by the app itself; how fast the goods sell (sent → received → rack → sold)
+const W3 = {
+  en: { upload: 'Upload any sales or goods file', upHelp: 'Excel, CSV or PDF from your billing software, as it is.', reading: 'Reading the file…',
+    needPhoto: 'Photos and scans cannot be read yet. Give Excel, CSV or PDF.', needXls: 'Old Excel (.xls) cannot be read. Save as .xlsx or CSV.',
+    fGoodsIn: 'Goods received', fRows: 'rows', fNoDate: 'no date in file — today is used', fTimes: 'with time', fFound: 'We found', cancelW: 'Cancel', fSaved: 'Saved', fLeft: '{n} rows left out (not a Ruh design, or no pcs)',
+    fXl: 'Download in Ruh format', spTitle: 'How fast it sells', spDays: 'Bill to sale', sp30: 'Sold within 30 days', spTransit: 'Bill to received', spShelf: 'Received to rack', spRack: 'Rack to sale',
+    spFast: 'Sells fastest', spSlow: 'Sitting longest', spBestDay: 'Best day', spBestHour: 'Best time', spDaysN: '{n} days', spFiles: 'Files given' },
+  hi: { upload: 'बिक्री या माल की कोई भी फ़ाइल डालें', upHelp: 'Excel, CSV या PDF — जैसी आपके बिलिंग सॉफ़्टवेयर से निकले। डिज़ाइन, पीस, तारीख और समय हम ख़ुद ढूँढ लेंगे।', reading: 'फ़ाइल पढ़ रहे हैं…',
+    needPhoto: 'फ़ोटो या स्कैन किया काग़ज़ अभी नहीं पढ़ा जा सकता। Excel, CSV या सॉफ़्टवेयर का PDF दें।', needXls: 'यह पुरानी Excel (.xls) अभी नहीं पढ़ी जा सकती। खोलकर .xlsx या CSV में सेव करें।',
+    fGoodsIn: 'माल मिला', fRows: 'लाइन', fNoDate: 'फ़ाइल में तारीख नहीं — आज की लगेगी', fTimes: 'समय के साथ', fFound: 'हमें मिला', cancelW: 'रद्द', fSaved: 'सेव हुआ', fLeft: '{n} लाइन छोड़ी (Ruh डिज़ाइन नहीं, या पीस नहीं)',
+    fXl: 'Ruh फ़ॉर्मेट में डाउनलोड', spTitle: 'कितनी जल्दी बिकता है', spDays: 'बिल से बिक्री', sp30: '30 दिन में बिका', spTransit: 'बिल से माल मिलने तक', spShelf: 'मिलने से रैक तक', spRack: 'रैक से बिक्री',
+    spFast: 'सबसे जल्दी बिकते', spSlow: 'सबसे देर से पड़े', spBestDay: 'सबसे अच्छा दिन', spBestHour: 'सबसे अच्छा समय', spDaysN: '{n} दिन', spFiles: 'दी गई फ़ाइलें' },
+  bn: { upload: 'বিক্রি বা মালের যেকোনো ফাইল দিন', upHelp: 'Excel, CSV বা PDF — আপনার বিলিং সফটওয়্যার যেমন দেয়। ডিজাইন, পিস, তারিখ ও সময় আমরাই খুঁজে নেব।', reading: 'ফাইল পড়া হচ্ছে…',
+    needPhoto: 'ছবি বা স্ক্যান করা কাগজ এখনও পড়া যায় না। Excel, CSV বা সফটওয়্যারের PDF দিন।', needXls: 'এই পুরনো Excel (.xls) এখনও পড়া যায় না। খুলে .xlsx বা CSV হিসেবে সেভ করুন।',
+    fGoodsIn: 'মাল পাওয়া', fRows: 'লাইন', fNoDate: 'ফাইলে তারিখ নেই — আজকের ধরা হবে', fTimes: 'সময় সহ', fFound: 'আমরা পেয়েছি', cancelW: 'বাতিল', fSaved: 'সেভ হয়েছে', fLeft: '{n} লাইন বাদ (Ruh ডিজাইন নয়, বা পিস নেই)',
+    fXl: 'Ruh ফরম্যাটে ডাউনলোড', spTitle: 'কত তাড়াতাড়ি বিক্রি হয়', spDays: 'বিল থেকে বিক্রি', sp30: '৩০ দিনে বিক্রি', spTransit: 'বিল থেকে মাল পাওয়া', spShelf: 'পাওয়া থেকে তাক', spRack: 'তাক থেকে বিক্রি',
+    spFast: 'সবচেয়ে তাড়াতাড়ি বিক্রি', spSlow: 'সবচেয়ে বেশি দিন পড়ে', spBestDay: 'সেরা দিন', spBestHour: 'সেরা সময়', spDaysN: '{n} দিন', spFiles: 'দেওয়া ফাইল' },
+};
+Object.keys(W3).forEach((k) => Object.assign(W[k], W3[k]));
+const DOWN = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], hi: ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'], bn: ['সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি', 'রবি'] };
 W.en.custN = 'Customers';
 const L = pick(W);
 // look (Ruh Look Spec): photo on top, chips under it, one chip row per colour, stepper in the cart, skeletons while loading
@@ -490,7 +510,23 @@ export function openCustomer(root, goHome, me, opt = {}) {
         <div><span>${esc(L('lastOrder'))}</span><b>${dash(u.last_order, fmtDate)}</b></div>
         ${u.last_fy_buy ? `<div><span>${esc(L('lastFyW'))} · ${esc(u.last_fy)}</span><b>${M(u.last_fy_buy)}</b>${u.same_days_last ? `<span>${esc(L('sameDays'))} ${M(u.same_days_last)}</span>` : ''}</div>` : ''}
       </div>`;
-    return `<div class="cu-ins">${top}
+    const sp = i.speed || {}, F = S.file, FD = S.fileDone, span = (a, b) => (a ? (a === b || !b ? fmtDate(a) : `${fmtDate(a)} – ${fmtDate(b)}`) : '');
+    const fileCard = F ? `<section class="card" data-filecard><h3>${esc(L('fFound'))} · ${esc(F.name)}</h3>
+        <div class="cu-s">${esc(dots(L(F.kind === 'in' ? 'fGoodsIn' : 'counter'), `${fmtNum(F.read)} ${L('fRows')}`, `${fmtNum(F.pcs)} ${L('pcs')}`, span(F.from, F.to) || L('fNoDate'), F.times ? L('fTimes') : ''))}</div>
+        ${F.rows.slice(0, 5).map((x) => row(esc(x.sku || x.design), esc(dots(`${fmtNum(x.qty)} ${L('pcs')}`, x.date || x.recv || x.rack ? fmtDate(x.date || x.recv || x.rack) : '', x.time || '')))).join('')}
+        <div class="rp-row"><button class="btn-main" data-filesave>${esc(L('saveB'))}</button><button data-filecancel>${esc(L('cancelW'))}</button></div></section>`
+      : FD ? `<section class="card" data-filedone><h3>${esc(L('fSaved'))} ✓ · ${esc(FD.name)}</h3><div class="cu-s">${esc(dots(`${fmtNum(FD.rows)} ${L('fRows')}`, `${fmtNum(FD.pcs)} ${L('pcs')}`, span(FD.from, FD.to), FD.skipped ? T('fLeft', fmtNum(FD.skipped)) : ''))}</div>
+        <div class="rp-row"><button data-filexl>${esc(L('fXl'))}</button></div></section>` : '';
+    const dw = sp.dow || [], bd = dw.length && Math.max(...dw) > 0 ? dw.indexOf(Math.max(...dw)) : -1, hrs = sp.hours || [], bh = hrs.length ? hrs.reduce((a, b) => (b.q > a.q ? b : a)) : null;
+    const hr = (h) => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`, dy = (v) => T('spDaysN', fmtNum(v));
+    const kp = (k, v, f) => (v == null ? '' : `<div><span>${esc(L(k))}</span><b>${esc(f(v))}</b></div>`);
+    const spHtml = sp.has ? `<section class="card" data-speed><h3>${esc(L('spTitle'))}</h3>
+        <div class="cu-kpi">${kp('spDays', sp.days, dy)}${kp('sp30', sp.d30, (v) => `${fmtNum(v)}%`)}${kp('spTransit', sp.transit, dy)}${kp('spShelf', sp.shelf, dy)}${kp('spRack', sp.rack_sale, dy)}
+          ${bd >= 0 ? `<div><span>${esc(L('spBestDay'))}</span><b>${esc((DOWN[lang()] || DOWN.en)[bd])}</b></div>` : ''}${bh ? `<div><span>${esc(L('spBestHour'))}</span><b>${esc(`${hr(bh.h)} – ${hr((bh.h + 1) % 24)}`)}</b></div>` : ''}</div>
+        ${(sp.fast || []).length ? `<h3>${esc(L('spFast'))}</h3>${sp.fast.map((x) => row(tap(x.d), esc(dots(dy(x.days), `${fmtNum(x.pcs)} ${L('pcs')}`)))).join('')}` : ''}
+        ${(sp.slow || []).length ? `<h3>${esc(L('spSlow'))}</h3>${sp.slow.map((x) => row(esc(x.d), esc(dots(dy(x.days), `${L('withYou')} ${fmtNum(x.with)}`)))).join('')}` : ''}
+        ${(sp.files || []).length ? `<h3>${esc(L('spFiles'))}</h3>${sp.files.slice(0, 4).map((x) => row(esc(x.file || ''), esc(dots(fmtDate(x.at), `${fmtNum(x.rows)} ${L('fRows')}`)))).join('')}` : ''}</section>` : '';
+    return `<div class="cu-ins">${top}${fileCard}${spHtml}
       ${(i.again || []).length ? `<section class="card"><h3>${esc(L('again'))}</h3><div class="chips">${i.again.map(tap).join('')}</div></section>` : ''}
       ${(i.like || []).length ? `<section class="card"><h3>${esc(L('like'))}</h3><div class="chips">${i.like.map(tap).join('')}</div></section>` : ''}
       ${(i.designs || []).length ? `<section class="card"><h3>${esc(L('top'))}</h3>${lines(i.designs, (x) => row(esc(x.d), dots(`${fmtNum(x.pcs)} ${esc(L('pcs'))}`, showPrice() ? M(x.amt) : '') + (x.ret ? ` · <span class="bad">${esc(L('rets'))} ${fmtNum(x.ret)}</span>` : '')))}</section>` : ''}
@@ -498,7 +534,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       ${sz.length ? `<section class="card"><h3>${esc(L('sizes'))}</h3><div class="chips">${sz.map(([s, q]) => `<span class="chip">${esc(s)} · ${fmtNum(q)}</span>`).join('')}</div></section>` : ''}
       ${(ct.designs || []).length || up ? `<section class="card"><h3>${esc(L('counter'))}</h3>${ct.from ? `<div class="cu-s">${esc(dots(fmtDate(ct.from), fmtDate(ct.to), `${L('sold')} ${fmtNum(ct.sold)} ${L('pcs')}`))}</div>` : ''}
         ${(ct.designs || []).slice(0, 30).map((x) => row(esc(x.d), esc(dots(`${L('kept')} ${fmtNum(x.kept)}`, `${L('sold')} ${fmtNum(x.sold)}`, `${L('withYou')} ${fmtNum(x.with)}`)))).join('')}
-        ${up ? `<label class="btn-main" style="justify-self:start;cursor:pointer">${esc(L('upload'))}<input type="file" data-counter accept=".xlsx,.csv,text/csv" hidden></label><div class="cu-s">${esc(L('upHelp'))}</div>` : ''}</section>` : ''}</div>`; };
+        ${up ? `<label class="btn-main" style="justify-self:start;cursor:pointer">${esc(L('upload'))}<input type="file" data-counter accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf,.htm,.html,image/*" hidden></label><div class="cu-s">${esc(L('upHelp'))}</div>` : ''}</section>` : ''}</div>`; };
   // Google WhatsApp text for a new PIN (staff send it themselves; nothing is sent by the app)
   const WA = { en: `Namaste {name}! Your Ruh Customer App is ready. See our designs, place orders, check your account and parcels.\nOpen: {url}\nMobile: {mobile}\nPIN: {pin}`,
     hi: `नमस्ते {name}! आपका Ruh ग्राहक ऐप तैयार है। हमारे डिज़ाइन देखें, ऑर्डर दें, अपना खाता और पार्सल देखें।\nखोलें: {url}\nमोबाइल: {mobile}\nपिन: {pin}`,
@@ -718,9 +754,16 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(await save('ruh_cust_request', { p: { ref: b.dataset.ask, field: r.field, new: r.text, reason: r.text } }))) { S.st = 'asks'; await loadAsks(); if (S.tab === 'orders') draw(); } });
     on('[data-chpin]', () => pinSheet());
     root.querySelectorAll('[data-counter]').forEach((inp) => inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
-      let rows = []; try { rows = sheetRows(await readSheet(f)); } catch { rows = []; }
-      if (!rows.length) return toast(L('noRows'), true);
-      if (await after(await save('ruh_cust_counter_save', { p: { customer: S.see, rows } }))) loadCust(); });
+      inp.value = ''; toast(L('reading')); let rd; try { rd = await readAny(f); } catch { rd = { ok: false, need: 'empty' }; }
+      if (!rd.ok) return toast(L(rd.need === 'photo' ? 'needPhoto' : rd.need === 'xls' ? 'needXls' : 'noRows'), true);
+      const b = bestRead(rd.tables); if (!b.ok) return toast(L('noRows'), true);
+      S.file = { name: f.name, type: rd.type, ...b }; S.fileDone = null; draw(); });   // shown first: the person sees what was found, then Save
+    on('[data-filecancel]', () => { S.file = null; draw(); });
+    on('[data-filesave]', async (b) => { const F = S.file; if (!F) return;
+      const r = await save('ruh_cust_file_save', { p: { customer: S.see, kind: F.kind, file: F.name, type: F.type, cols: F.cols, read: F.read, rows: F.rows } }, b);
+      if (await after(r)) { S.fileDone = { ...r, name: F.name, keep: F.rows }; S.file = null; loadCust(); } });
+    on('[data-filexl]', () => { const d = S.fileDone; if (!d) return;
+      saveBlob(xlsxBlob([['Date', 'Time', 'SKU', 'Design', 'Pcs', 'Received', 'On rack', 'Bill'], ...d.keep.map((x) => [x.date, x.time, x.sku, x.design, Number(x.qty), x.recv, x.rack, x.bill])], 'Ruh'), fileName(`Ruh ${d.name.replace(/\.[a-z0-9]+$/i, '')}`, 'xlsx')); });
     on('[data-oopen]', (b) => { S.open = S.open === b.dataset.oopen ? '' : b.dataset.oopen; draw(); });
     on('[data-oset]', async (b) => {
       const d = b.dataset.do, id = b.dataset.oset;

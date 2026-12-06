@@ -13,6 +13,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtDay, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
+import { readAny, guessReport } from '../../shared/smart_read.js';
 // REAL VIEW (lead 01:05): no TEST row in any number — grade approvals and typed portal numbers are TEST saves, so they are hidden
 const real = () => viewReal();
 
@@ -23,6 +24,13 @@ const W = {
     pCall: 'Call now', pCollect: 'Collect first', pDoneC: 'Target done', pWait: 'Not due yet', pNext: 'next order ~%d', pD30: '30 days', pD60: '60 days',
     pLasts: 'Stock lasts', pInProd: 'In production', pPre: 'Pre-orders', pMakeN: 'Make %n pcs', pNow: 'Start now', pBy: 'Start by %d', pMonth: 'sells ~%n a month',
     pEnds: 'stock ends %d', pAll: '%n designs · %q pcs · %v', pWorth: 'worth', pGrowth: 'growth %n%', pTyped: 'target typed by you',
+    pSpeed: 'Speed', pSpShops: 'Shops: bill to sale', pSpNone: 'No shop sales file yet. Shops upload it in the Customer App.',
+    pSpDays: 'Days to sell', pSp30: 'Sold in 30 days', pSpFast: 'Sells fastest at the shops', pSpSlow: 'Sells slowest at the shops', pSpShopsN: 'Shops', pSpNewFast: 'New designs that moved fastest', pSpNewSlow: 'New designs stuck in stock',
+    pSpFirst: 'First bill', pSp30q: 'Sold in first 30 days', pSpHave: 'In stock', pSpWait: 'Waited before first bill', pSpDow: 'Which day we bill most (last 6 months)',
+    pSpHelp: 'Days are counted from our bill to the shop’s own sale, oldest bill first. It is right only when the shop gives all its sales. New designs: first billed in the last 6 months.',
+    ibUp: 'Upload any file', ibHelp: 'Excel, CSV or PDF, as it comes. The app finds the report.', ibRead: 'Reading the file…', ibKept: 'File read and kept', ibWait: 'Read · waiting to be added to the books',
+    ibPhoto: 'Photos and scans cannot be read yet. Give Excel, CSV or PDF.', ibXls: 'Old Excel (.xls) cannot be read. Save as .xlsx or CSV.', ibEmpty: 'Nothing could be read from this file.',
+    ibBox: 'Files given', k_sales: 'Sales', k_returns: 'Returns', k_outstanding: 'Dues', k_stock: 'Stock', k_purchase: 'Purchases', k_bank: 'Bank', k_ledger: 'Ledger', k_market: 'Marketplace', k_unknown: 'Not sure which report',
     pToday: 'Today', pBuyT: 'Buy', pStock: 'Stock', pCash: 'Cash', pProfit: 'Profit', pKar: 'Karigars', pGrow: 'Grow', pCheck: 'Self-check',
     do_collect: 'Collect', do_call: 'Call', do_make: 'Start making', do_buy: 'Order fabric', do_clear: 'Clear dead stock', do_ret: 'Cut returns', do_cash: 'Cash will be short', do_season: 'Push for',
     pWeek: 'Week of', pIn: 'Coming in', pInLate: 'Late bills (half)', pOutV: 'Vendors', pOutR: 'Running costs', pBal: 'Balance', pOpen: 'In bank now', pOldOut: 'Old dues left out',
@@ -77,6 +85,13 @@ const W = {
     pCall: 'अभी फ़ोन करें', pCollect: 'पहले वसूली', pDoneC: 'टारगेट पूरा', pWait: 'अभी समय है', pNext: 'अगला ऑर्डर ~%d', pD30: '30 दिन', pD60: '60 दिन',
     pLasts: 'स्टॉक चलेगा', pInProd: 'बन रहा है', pPre: 'प्री-ऑर्डर', pMakeN: '%n पीस बनाएँ', pNow: 'अभी शुरू करें', pBy: '%d तक शुरू करें', pMonth: 'महीने में ~%n बिकता है',
     pEnds: 'स्टॉक ख़त्म %d', pAll: '%n डिज़ाइन · %q पीस · %v', pWorth: 'कीमत', pGrowth: 'बढ़त %n%', pTyped: 'टारगेट आपने लिखा है',
+    pSpeed: 'रफ़्तार', pSpShops: 'दुकानें: बिल से बिक्री', pSpNone: 'अभी किसी दुकान ने अपनी बिक्री की फ़ाइल नहीं दी। जब दुकान ग्राहक ऐप में बिक्री डालेगी, यहाँ दिखेगा कि हमारा माल वहाँ कितने दिन में बिकता है।',
+    pSpDays: 'बिकने के दिन', pSp30: '30 दिन में बिका', pSpFast: 'दुकानों पर सबसे जल्दी बिकते', pSpSlow: 'दुकानों पर सबसे धीमे', pSpShopsN: 'दुकानें', pSpNewFast: 'नए डिज़ाइन जो सबसे तेज़ निकले', pSpNewSlow: 'नए डिज़ाइन जो स्टॉक में अटके',
+    pSpFirst: 'पहला बिल', pSp30q: 'पहले 30 दिन में बिके', pSpHave: 'स्टॉक में', pSpWait: 'पहले बिल से पहले पड़े रहे', pSpDow: 'किस दिन सबसे ज़्यादा बिल (पिछले 6 महीने)',
+    pSpHelp: 'दिन हमारे बिल से दुकान की अपनी बिक्री तक गिने जाते हैं, सबसे पुराना बिल पहले। यह तभी सही है जब दुकान पूरी बिक्री दे। नए डिज़ाइन: पिछले 6 महीने में पहली बार बिल हुए।',
+    ibUp: 'कोई भी फ़ाइल डालें', ibHelp: 'Excel, CSV या PDF, जैसी है वैसी। ऐप पढ़कर ख़ुद पहचानता है कि कौन सी रिपोर्ट है।', ibRead: 'फ़ाइल पढ़ रहे हैं…', ibKept: 'फ़ाइल पढ़कर रख ली', ibWait: 'पढ़ ली · खातों में जुड़ना बाकी',
+    ibPhoto: 'फ़ोटो या स्कैन किया काग़ज़ अभी नहीं पढ़ा जा सकता। Excel, CSV या सॉफ़्टवेयर का PDF दें।', ibXls: 'यह पुरानी Excel (.xls) अभी नहीं पढ़ी जा सकती। .xlsx या CSV में सेव करें।', ibEmpty: 'इस फ़ाइल से कुछ नहीं पढ़ा जा सका।',
+    ibBox: 'दी गई फ़ाइलें', k_sales: 'बिक्री', k_returns: 'वापसी', k_outstanding: 'बकाया', k_stock: 'स्टॉक', k_purchase: 'ख़रीद', k_bank: 'बैंक', k_ledger: 'खाता', k_market: 'मार्केटप्लेस', k_unknown: 'पता नहीं कौन सी रिपोर्ट',
     pToday: 'आज', pBuyT: 'ख़रीद', pStock: 'स्टॉक', pCash: 'कैश', pProfit: 'मुनाफ़ा', pKar: 'कारीगर', pGrow: 'बढ़ोतरी', pCheck: 'ख़ुद की जाँच',
     do_collect: 'वसूली', do_call: 'फ़ोन', do_make: 'बनाना शुरू करें', do_buy: 'कपड़ा ऑर्डर करें', do_clear: 'डेड स्टॉक निकालें', do_ret: 'रिटर्न घटाएँ', do_cash: 'कैश कम पड़ेगा', do_season: 'ज़ोर लगाएँ:',
     pWeek: 'हफ़्ता', pIn: 'आएगा', pInLate: 'देर वाले बिल (आधे)', pOutV: 'वेंडर', pOutR: 'चालू ख़र्च', pBal: 'बैलेंस', pOpen: 'अभी बैंक में', pOldOut: 'पुराना बकाया नहीं गिना',
@@ -131,6 +146,13 @@ const W = {
     pCall: 'এখনই ফোন করুন', pCollect: 'আগে আদায়', pDoneC: 'টার্গেট পূর্ণ', pWait: 'এখনও সময় আছে', pNext: 'পরের অর্ডার ~%d', pD30: '৩০ দিন', pD60: '৬০ দিন',
     pLasts: 'স্টক চলবে', pInProd: 'তৈরি হচ্ছে', pPre: 'প্রি-অর্ডার', pMakeN: '%n পিস বানান', pNow: 'এখনই শুরু করুন', pBy: '%d-এর মধ্যে শুরু করুন', pMonth: 'মাসে ~%n বিক্রি',
     pEnds: 'স্টক শেষ %d', pAll: '%nটি ডিজাইন · %q পিস · %v', pWorth: 'মূল্য', pGrowth: 'বৃদ্ধি %n%', pTyped: 'টার্গেট আপনি লিখেছেন',
+    pSpeed: 'গতি', pSpShops: 'দোকান: বিল থেকে বিক্রি', pSpNone: 'এখনও কোনো দোকান তার বিক্রির ফাইল দেয়নি। দোকান গ্রাহক অ্যাপে বিক্রি দিলে এখানে দেখাবে আমাদের মাল সেখানে কত দিনে বিক্রি হয়।',
+    pSpDays: 'বিক্রির দিন', pSp30: '৩০ দিনে বিক্রি', pSpFast: 'দোকানে সবচেয়ে তাড়াতাড়ি বিক্রি', pSpSlow: 'দোকানে সবচেয়ে ধীরে', pSpShopsN: 'দোকান', pSpNewFast: 'নতুন ডিজাইন যা সবচেয়ে দ্রুত গেছে', pSpNewSlow: 'নতুন ডিজাইন যা স্টকে আটকে',
+    pSpFirst: 'প্রথম বিল', pSp30q: 'প্রথম ৩০ দিনে বিক্রি', pSpHave: 'স্টকে', pSpWait: 'প্রথম বিলের আগে পড়ে ছিল', pSpDow: 'কোন দিন সবচেয়ে বেশি বিল (গত ৬ মাস)',
+    pSpHelp: 'দিন গোনা হয় আমাদের বিল থেকে দোকানের নিজের বিক্রি পর্যন্ত, পুরনো বিল আগে। দোকান সব বিক্রি দিলে তবেই এটা ঠিক। নতুন ডিজাইন: গত ৬ মাসে প্রথম বিল।',
+    ibUp: 'যেকোনো ফাইল দিন', ibHelp: 'Excel, CSV বা PDF, যেমন আছে তেমন। অ্যাপ পড়ে নিজেই বোঝে কোন রিপোর্ট।', ibRead: 'ফাইল পড়া হচ্ছে…', ibKept: 'ফাইল পড়ে রাখা হয়েছে', ibWait: 'পড়া হয়েছে · খাতায় যোগ বাকি',
+    ibPhoto: 'ছবি বা স্ক্যান করা কাগজ এখনও পড়া যায় না। Excel, CSV বা সফটওয়্যারের PDF দিন।', ibXls: 'এই পুরনো Excel (.xls) এখনও পড়া যায় না। .xlsx বা CSV হিসেবে সেভ করুন।', ibEmpty: 'এই ফাইল থেকে কিছু পড়া যায়নি।',
+    ibBox: 'দেওয়া ফাইল', k_sales: 'বিক্রি', k_returns: 'ফেরত', k_outstanding: 'বাকি', k_stock: 'স্টক', k_purchase: 'কেনা', k_bank: 'ব্যাংক', k_ledger: 'খাতা', k_market: 'মার্কেটপ্লেস', k_unknown: 'কোন রিপোর্ট বোঝা যায়নি',
     pToday: 'আজ', pBuyT: 'কেনা', pStock: 'স্টক', pCash: 'ক্যাশ', pProfit: 'লাভ', pKar: 'কারিগর', pGrow: 'বৃদ্ধি', pCheck: 'নিজের যাচাই',
     do_collect: 'আদায়', do_call: 'ফোন', do_make: 'বানানো শুরু করুন', do_buy: 'কাপড় অর্ডার করুন', do_clear: 'অচল স্টক ছাড়ুন', do_ret: 'রিটার্ন কমান', do_cash: 'ক্যাশ কম পড়বে', do_season: 'জোর দিন:',
     pWeek: 'সপ্তাহ', pIn: 'আসবে', pInLate: 'দেরির বিল (অর্ধেক)', pOutV: 'ভেন্ডর', pOutR: 'চলতি খরচ', pBal: 'ব্যালেন্স', pOpen: 'এখন ব্যাংকে', pOldOut: 'পুরনো বকেয়া ধরা হয়নি',
@@ -582,7 +604,12 @@ export function openBA(root, goHome, me) {
     const repName = (u) => (/seller_returns/i.test(u.file || '') ? L('retReport') : u.report ? String(u.report).replace(/\b[a-z]/g, (c) => c.toUpperCase())
       : /listing/i.test(u.file || '') ? L('listRep') : L('fileW'));
     const tone = (st) => (/fail|error/i.test(st) ? 'red' : /empty|not read/i.test(st) ? 'amber' : /not needed/i.test(st) ? '' : 'green');
-    return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`${ibox('file')}<b>${esc(repName(u))}</b>`),
+    const kN = (k) => L('k_' + (['sales', 'returns', 'outstanding', 'stock', 'purchase', 'bank', 'ledger', 'market'].includes(k) ? k : 'unknown'));
+    const inbox = !d.me.approve ? '' : box('file', L('ibUp'), `<p class="ba-note">${esc(L('ibHelp'))}</p><label class="btn-main" style="display:inline-flex;cursor:pointer;margin-top:8px" data-iblabel>${icon('plus', 20)}<span>${esc(S.ibBusy ? L('ibRead') : L('ibUp'))}</span>
+        <input type="file" data-ibfile accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf,.htm,.html,image/*" hidden ${S.ibBusy ? 'disabled' : ''}></label>`)
+      + ((S.inbox || []).length ? `<div style="display:grid;gap:10px;margin:10px 0" data-iblist>${S.inbox.map((f) => listCard({ title: tt(`${ibox('file')}<b>${esc(kN(f.kind))}</b>`), status: statusChip(L('ibWait'), 'amber'),
+          sub: dots(esc(f.file || ''), esc(fmtDate(f.at)), `${fmtNum(f.rows != null ? f.rows : f.kept || 0)} ${esc(L("rows"))}`) })).join('')}</div>` : '');
+    return top + inbox + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`${ibox('file')}<b>${esc(repName(u))}</b>`),
       status: u.status ? statusChip(u.status, tone(u.status)) : '',
       sub: dots(u.at ? esc(fmtDate(u.at)) : '', u.rows != null ? `${fmtNum(u.rows)} ${esc(L('rows'))}` : '',
         u.note && tidy(u.note) && tidy(u.note) !== u.status && !String(u.status || '').includes(u.note) ? esc(tidy(u.note)) : '') })).join(''))}</div>`; };
@@ -591,7 +618,7 @@ export function openBA(root, goHome, me) {
   const planHtml = () => {
     const pl = D().plan || {}, sub = S.sub || (pl.do ? 't' : 's'), sp = pl.sales || {};
     const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
-      pl.buy ? ['b', L('pBuyT')] : null, pl.stock ? ['k', L('pStock')] : null, pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null,
+      pl.buy ? ['b', L('pBuyT')] : null, pl.stock ? ['k', L('pStock')] : null, pl.speed ? ['v', L('pSpeed')] : null, pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null,
       pl.cap ? ['w', L('pKar')] : null, pl.expand ? ['g', L('pGrow')] : null, pl.learn ? ['r', L('pCheck')] : null, D().me.approve && D().settings ? ['x', L('pSet')] : null].filter(Boolean), sub)}</div>`;
     const sea = pl.season || {}, evs = sea.events || [], evName = (e) => (e ? [e.n, e.n_hi, e.n_bn][LGI()] || e.n : '');
     const sxTxt = (v) => (v == null ? '' : v >= 1.05 ? `<span style="color:#2E7D32">▲ ${esc(L('pMore').replace('%n', fmtNum(Math.round((v - 1) * 100))))}</span>`
@@ -688,6 +715,15 @@ export function openBA(root, goHome, me) {
         + ((pp.list || []).length ? tbl([[L('pPros')], [L('pCities')], [L('score'), 1]], pp.list.map((x) => [esc(x.name) + (x.note ? `<br><small class="muted">${esc(x.note)}</small>` : ''), esc(dots(x.city || '', x.st || '')), z(x.score)]), L('pPros'), 'users')
             : box('users', L('pPros'), `<p class="ba-note">${esc(L('pNoPros'))}</p>`)) + howTo(esc(L('hPlan'))); }
     // ---- Self-check: the plan against what really happened ----
+    if (sub === 'v') { const sv = pl.speed || {}, DN = [['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'], ['সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি', 'রবি']][LGI()];
+      const dz = (x) => `<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)}</span></span>`, s6 = (h) => h.replace('class="ba-card ', 'class="ba-card s6 ');
+      const shopT = (rows, t) => tbl([[L('design')], [L('pSpDays'), 1], [L('qty'), 1], [L('pSpShopsN'), 1]], rows.map((x) => [dz(x), z(x.days), z(x.pcs), z(x.shops)]), t, 'clock');
+      return top + ((sv.shops || []).length ? tbl([[L('cust')], [L('pSpDays'), 1], [L('pSp30'), 1], [L('qty'), 1]], sv.shops.map((x) => [esc(fmtName(x.n)), z(x.days), x.d30 == null ? '–' : `${fmtNum(x.d30)}%`, z(x.pcs)]), L('pSpShops'), 'clock')
+          + `<div class="ba-grid">${[shopT(sv.fast || [], L('pSpFast')), shopT(sv.slow || [], L('pSpSlow'))].map(s6).join('')}</div>`
+        : box('clock', L('pSpShops'), `<p class="ba-note">${esc(L('pSpNone'))}</p>`))
+        + `<div class="ba-grid">${[tbl([[L('design')], [L('pSpFirst'), 1], [L('pSp30q'), 1], [L('total'), 1]], (sv.new_fast || []).map((x) => [dz(x), esc(fmtDate(x.f)), z(x.q30), z(x.tot)]), L('pSpNewFast'), 'chart'),
+          tbl([[L('design')], [L('pSp30q'), 1], [L('pSpHave'), 1], [L('pSpWait'), 1]], (sv.new_slow || []).map((x) => [dz(x), z(x.q30), z(x.have), x.wait == null ? '–' : `${fmtNum(x.wait)} ${esc(L('daysH')).toLowerCase()}`]), L('pSpNewSlow'), 'box')].map(s6).join('')}</div>`
+        + ((sv.dow || []).some((q) => q > 0) ? box('chart', L('pSpDow'), cols(sv.dow.map((q, i) => ({ k: DN[i], v: q, t: fmtNum(q) })))) : '') + howTo(esc(L('pSpHelp'))); }
     if (sub === 'r') { const le = pl.learn || {}, f = le.forecast, c = le.calls, co = le.collect;
       return top + (!f && !c && !co ? box('check', L('pCheck'), `<p class="ba-note">${esc(L('pLearn0'))}${le.since ? ` ${esc(L('pSince'))}: ${esc(fmtDate(le.since))}` : ''}</p>`) : '')
         + `<div class="ba-tiles">${f ? tile(L('pFcAcc'), esc(L('pErr').replace('%n', fmtNum(f.err))), f.err <= 30 ? 'sage' : 'sand', { i: `${fmtNum(f.f)} → ${fmtNum(f.a)} ${esc(L('pcs'))} · ${esc(fmtDay(f.on))}` }) : ''}
@@ -737,7 +773,7 @@ export function openBA(root, goHome, me) {
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     on('#bah', () => goHome());
-    on('[data-tab]', (b) => { if (b.dataset.tab === 'more') { S.more = !S.more; return draw(); } S.more = false; S.tab = b.dataset.tab; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); });
+    on('[data-tab]', (b) => { if (b.dataset.tab === 'more') { S.more = !S.more; return draw(); } S.more = false; S.tab = b.dataset.tab; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); if (S.tab === 'up' && D().me.approve) loadInbox(); });
     const ms = root.querySelector('[data-moresheet]'); if (ms) ms.onclick = (e) => { if (e.target === ms) { S.more = false; draw(); } };
     on('[data-go]', (b) => { S.tab = b.dataset.go; S.sub = ''; S.st = 'all'; S.card = null; draw(); scrollTo(0, 0); });
     on('#b-close', () => { S.card = null; draw(); });
@@ -752,6 +788,14 @@ export function openBA(root, goHome, me) {
     on('[data-setsave]', async (b) => { const k = b.dataset.setsave, inp = [...root.querySelectorAll('[data-setin]')].find((i) => i.dataset.setin === k); if (!inp) return;
       try { const r = await save('ruh_ba_setting_set', { p_key: k, p_value: inp.value.trim() }, b); if (r && r.ok === false) return toast(pick3(r), true); toast(L('saved')); inp.blur(); load(); } catch (e) { toast(String(e.message || e), true); } });
     on('[data-pon]', (b) => pushOn(b)); on('[data-poff]', (b) => pushOff(b));
+    root.querySelectorAll('[data-ibfile]').forEach((inp) => inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f || S.ibBusy) return;
+      S.ibBusy = true; draw();
+      try { const rd = await readAny(f); if (!rd.ok) { toast(L(rd.need === 'photo' ? 'ibPhoto' : rd.need === 'xls' ? 'ibXls' : 'ibEmpty'), true); }
+        else { const g = guessReport(rd.tables, f.name), id = 'F' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), all = [g.head, ...g.data].slice(0, 400000); let bad = null;
+          for (let c = 0; c * 2000 < all.length && !bad; c++) { const r = await rpc('ruh_ba_inbox_add', { p: { id, file: f.name, type: rd.type, kind: g.kind, sheet: g.sheet, n: g.rows, head: g.head, chunk: c, rows: all.slice(c * 2000, c * 2000 + 2000) } }); if (!r || r.ok === false) bad = r || {}; }
+          if (bad) toast(pick3(bad) || L('ibEmpty'), true); else toast(`${L('ibKept')} · ${kN2(g.kind)} · ${fmtNum(g.rows)} ${L('rows')}`); } }
+      catch (e) { toast(String((e && e.message) || e), true); }
+      S.ibBusy = false; await loadInbox(); });
     on('[data-ptest]', async (b) => { try { const r = await save('ruh_push_test', {}, b); toast(r && r.ok === false ? pick3(r) : L('pAlSent'), r && r.ok === false); } catch (e) { toast(String(e.message || e), true); } });
     on('[data-side]', (b) => { S.side = b.dataset.side; S.st = 'all'; draw(); });
     on('[data-ok]', (b) => setGrade(b.dataset.ok, null, b));
@@ -781,6 +825,8 @@ export function openBA(root, goHome, me) {
   }
   // approve the suggestion (grade = null) or set another grade; one save per tap (shared/save.js)
   // ---------- phone alerts for this phone (core.push_subs; the sending key never leaves the server) ----------
+  const kN2 = (k) => L('k_' + (['sales', 'returns', 'outstanding', 'stock', 'purchase', 'bank', 'ledger', 'market'].includes(k) ? k : 'unknown'));
+  const loadInbox = async () => { try { S.inbox = await rpc('ruh_ba_inbox'); } catch { S.inbox = S.inbox || []; } draw(); };
   const pick3 = (r) => (r && ([r.msg, r.msg_hi, r.msg_bn][LGI()] || r.msg)) || '';
   async function pushLook() { if (!pushCan()) return;
     try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(), st = await rpc('ruh_push_state');

@@ -11,6 +11,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
 import { printPaper, LOGO, pickList, toast } from '../../shared/ui.js';
 import * as PV from './premium_view.js';
+import { openMyPeople, myPeopleWord } from '../../shared/cust_people.js';
 
 const W = {
   en: { bColl: 'Collections', bSales: 'Sales', bRet: 'Returns', bAll: 'Whole business', dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
@@ -164,10 +165,10 @@ function draw() {
   const sk = `${S.open ? 'p' + S.party : S.tab || 'home'}`, enter = S._sk !== sk; S._sk = sk;
   const aq = prem && document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-aq]') ? document.activeElement.selectionStart : null;
   let body = !h ? `<div class="card">…</div>` : S.ledger ? ledgerHtml(S.ledger)
-    : prem && S.open ? (S.p ? PV.partyHtml(S.p, oneDues(h).parties.find((x) => x.party_key === S.party), S.deal, { ptab: S.ptab, n: S.n, prom: S.prom, arath: h.arath, more: S.more }, (h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok) : `<div class="ap-none">…</div>`)
-    : prem ? PV.homeHtml(oneDues(h), S.col, S) : S.p ? partyHtml(S.p) : homeHtml(h);
+    : prem && S.open ? (S.p ? PV.partyHtml(S.p, oneDues(h).parties.find((x) => x.party_key === S.party), S.deal, { ptab: S.ptab, n: S.n, prom: S.prom, arath: h.arath, more: S.more, ro: S.as ? null : S.role }, (h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok) : `<div class="ap-none">…</div>`)
+    : prem ? PV.homeHtml(oneDues(h), S.col, { ...S, ro: S.as ? null : S.role, pplWord: myPeopleWord() }) : S.p ? partyHtml(S.p) : homeHtml(h);
   root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L(h && h.arath ? 'mine' : 'title'), me: S.me, homeId: 'agh' }) +
-    (prem && !S.ledger ? `<style>${PV.AP_CSS}</style><main class="${enter ? 'rh-enter ' : ''}ag ap" data-ap>${body}</main>${S.open ? '' : PV.navHtml(S.tab || 'home', h.arath, h.agent.side !== 'Customer')}`
+    (prem && !S.ledger ? `<style>${PV.AP_CSS}</style><main class="${enter ? 'rh-enter ' : ''}ag ap" data-ap>${body}</main>${S.open ? '' : PV.navHtml(S.tab || 'home', h.arath, h.agent.side !== 'Customer', S.as ? null : S.role)}`
       : `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`);
   if (aq != null) { const i = root.querySelector('[data-aq]'); if (i) { i.focus(); try { i.setSelectionRange(aq, aq); } catch { /* search type */ } } }
   const scr = S.ledger ? 'Ledger' : S.p ? 'Party' : 'Home';
@@ -194,6 +195,7 @@ function draw() {
     const r = await save('ruh_agent_promise', { p: { party: k, agent: S.as || null, date: dt, amount: amt } }, e.currentTarget);
     if (!r || !r.ok) return toast((r && (r['msg_' + lang()] || r.msg)) || '?', true);
     S.prom = null; S.deal = { ...(S.deal || {}), promise: { date: dt, amount: Number(amt) } }; toast(r['msg_' + lang()] || r.msg); if (S.party === k) draw(); });
+  on('[data-amypeople]', () => openMyPeople(S.me, 'agent'));
   on('[data-aptab]', (e) => { S.ptab = e.currentTarget.dataset.aptab; draw(); });
   root.querySelectorAll('[data-aq]').forEach((i) => { i.oninput = () => { S.q = i.value; draw(); }; });
   on('[data-aouts]', () => printPaper(PV.PL('outs'), PV.outstandingPaper(S.h, S.col)));
@@ -214,7 +216,9 @@ function draw() {
 async function load() {
   try { const h = await rpc('ruh_agent_home', { p_agent: S.as || null }); S.h = h; LS.set('ruh.agent.' + (S.as || 'me'), h); }
   catch { /* saved copy stays on screen */ }
-  try { if (S.h && S.h.agent.side === 'Customer') S.col = await rpc('ruh_agent_collect', { p_agent: S.as || null }); } catch { /* dues are extra */ }
+  // ROLES (6 Dec): Owner · Field · Accounts. The server refuses what a role may not do; here those parts are simply not shown.
+  if (!S.as && S.h) { try { S.role = await rpc('ruh_agent_my_role'); } catch { S.role = null; } if (S.role && !S.role.money && S.tab === 'dl') S.tab = 'home'; }
+  try { if (S.h && S.h.agent.side === 'Customer' && (S.as || !S.role || S.role.money)) S.col = await rpc('ruh_agent_collect', { p_agent: S.as || null }); } catch { /* dues are extra */ }
   if (S.h && S.h.agent.side === 'Customer' && !S.h.arath) rpc('ruh_agent_phones', { p_agent: S.as || null }).then((o) => { PV.setPhones(o); if (!S.open && !S.ledger) draw(); }).catch(() => {});   // Call buttons are extra
   try { if (S.h && S.h.agent.side === 'Customer') { const b = await rpc('ruh_agent_blocks', { p_agent: S.as || null }); if (okBlocks(b)) S.h.blocks = b; } } catch { /* fail closed: no blocks */ }
   draw();
