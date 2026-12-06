@@ -180,12 +180,14 @@ function parseBooks(report, grid) { const out = { report, tab: 'books', head: []
   for (let i = 0; i < Math.min(30, grid.length); i++) { const k = (grid[i] || []).map(headKey); if (k.indexOf('voucher no') > -1 && k.indexOf('debit') > -1 && k.indexOf('credit') > -1) { hr = i; H = k; break; } }
   if (hr < 0) { out.missing = ['books']; return out; }
   out.head = grid[hr].map(str);
-  const C = { d: H.indexOf('date'), v: H.indexOf('voucher no'), dr: H.indexOf('debit'), cr: H.indexOf('credit') }, L = {}; let cur = null;
+  const C = { d: H.indexOf('date'), v: H.indexOf('voucher no'), t: H.indexOf('voucher type'), dr: H.indexOf('debit'), cr: H.indexOf('credit') }, L = {}; let cur = null, curN = '';
+  const lines = [], lkey = keyer();   // every voucher line too (report "ledgerLines"): the server keeps the lines of party ledgers, so a statement is the Expand ledger itself
   grid.slice(hr + 1).forEach((r) => { r = r || []; const filled = r.map((v, i) => (v === '' || v === null || v === undefined ? -1 : i)).filter((i) => i > -1); if (!filled.length) return;
     const d = ymd(r[C.d]), v = str(r[C.v]);
-    if (filled.length === 1 && filled[0] === C.d && !d) { const n = str(r[C.d]); cur = L[n] = L[n] || { months: {}, open: null, openDate: '', close: null }; return; }
+    if (filled.length === 1 && filled[0] === C.d && !d) { const n = str(r[C.d]); curN = n; cur = L[n] = L[n] || { months: {}, open: null, openDate: '', close: null }; return; }
     if (!cur) return;
     if (d && v) { const dr = amt(r[C.dr]), cr = amt(r[C.cr]);
+      { const pk = nameKey(curN), op = /^opening balance/i.test(v); if (pk) lines.push({ key: lkey(['LL', pk, d, op ? 'OPENING' : v]), ledger: tidy(curN, 'upper'), party_key: pk, date: d, voucher: v.slice(0, 80), type: op ? 'Opening' : (C.t > -1 ? str(r[C.t]) : '').slice(0, 60), debit: r2(dr), credit: r2(cr) }); }
       if (/^opening balance/i.test(v)) { if (cur.open === null || d < cur.openDate) { cur.open = dr - cr; cur.openDate = d; } return; }
       const m = d.slice(0, 7), x = cur.months[m] = cur.months[m] || { dr: 0, cr: 0, n: 0 }; x.dr += dr; x.cr += cr; x.n++; return; }
     if (r.some((c) => /closing balance/i.test(String(c)))) { cur.close = amt(r[C.dr]) - amt(r[C.cr]); cur = null; } });
@@ -193,6 +195,7 @@ function parseBooks(report, grid) { const out = { report, tab: 'books', head: []
     Object.keys(l.months).forEach((m) => { const x = l.months[m]; out.rows.push({ key: (n + '|' + m).toUpperCase(), ledger: n, month: m, debit: r2(x.dr), credit: r2(x.cr), entries: x.n }); });
     if (l.open !== null) out.rows.push({ key: (n + '|OPEN|' + l.openDate).toUpperCase(), ledger: n, month: null, opening: r2(l.open), opening_date: l.openDate, closing: l.close === null ? null : r2(l.close) }); });
   if (!out.rows.length) out.missing = ['books'];
+  else if (lines.length) out.also = { report: 'ledgerLines', rows: lines };
   return out; }
 
 /** Which report is this file, and its clean rows. → { report, parsed } when sure; { report: '', cands: [{ report, parsed }] } to let the person pick;

@@ -229,6 +229,7 @@ const STN = { '01': ['J&K', 'जम्मू-कश्मीर', 'জম্ম�
 // our own reports the inbox knows (6 Dec 2026): [English, Hindi, Bengali]
 const RN = { sales: ['Sales', 'बिक्री', 'বিক্রি'], returns: ['Sales returns', 'बिक्री वापसी', 'বিক্রি ফেরত'], purchase: ['Purchases', 'ख़रीद', 'কেনা'], expense: ['Expenses', 'ख़र्च', 'খরচ'],
   debtors: ['Customer dues', 'ग्राहक बकाया', 'গ্রাহকের বাকি'], creditors: ['Vendor dues', 'वेंडर बकाया', 'ভেন্ডরের বাকি'], debtorsLedger: ['Customer ledger (bill to receipt)', 'ग्राहक खाता (बिल से रसीद)', 'গ্রাহক খাতা (বিল থেকে রসিদ)'],
+  ledgerLines: ['Ledger lines of every party', 'हर पार्टी के खाते की लाइनें', 'প্রতিটি পার্টির খাতার লাইন'],
   creditorsLedger: ['Vendor ledger (bill to payment)', 'वेंडर खाता (बिल से पेमेंट)', 'ভেন্ডর খাতা (বিল থেকে পেমেন্ট)'], books: ['Ledger accounts', 'लेजर खाते', 'লেজার খাতা'], stockAge: ['Stock ageing', 'स्टॉक की उम्र', 'স্টকের বয়স'],
   bank: ['Bank statement', 'बैंक स्टेटमेंट', 'ব্যাংক স্টেটমেন্ট'], salary: ['Salary sheet', 'सैलरी शीट', 'বেতন শিট'], ads: ['Ad spend', 'विज्ञापन ख़र्च', 'বিজ্ঞাপন খরচ'], market: ['Marketplace file', 'मार्केटप्लेस फ़ाइल', 'মার্কেটপ্লেস ফাইল'],
   contacts: ['Contact register', 'संपर्क रजिस्टर', 'যোগাযোগ রেজিস্টার'] };
@@ -843,6 +844,10 @@ export function openBA(root, goHome, me) {
         for (let c = 0; c < n; c++) { r = await rpc('ruh_ba_load', { p: { id, report: P.report, file: P.name, type: P.type, n: rows.length, head: (pr.head || []).filter(Boolean).slice(0, 60), chunk: c, rows: rows.slice(c * 2000, c * 2000 + 2000),
             last: c === n - 1, skipped: pr.skipped || 0, as_on: pr.asOn || undefined, from: ds[0], to: ds[ds.length - 1] } });
           if (!r || r.ok === false) break; S.ibPct = Math.round(100 * (c + 1) / n); draw(); }
+        // Ledger Details also carries every voucher line: sent as a second report so each customer's statement is the Expand ledger itself (lead 7 Dec)
+        if (r && r.ok !== false && pr.also && pr.also.rows.length) { const id2 = newId(), rw = pr.also.rows, n2 = Math.ceil(rw.length / 2000), d2 = rw.map((x) => x.date).filter(Boolean).sort(); S.ibPct = 0; draw();
+          for (let c = 0; c < n2; c++) { const r2 = await rpc('ruh_ba_load', { p: { id: id2, report: pr.also.report, file: P.name, type: P.type, n: rw.length, head: [], chunk: c, rows: rw.slice(c * 2000, c * 2000 + 2000), last: c === n2 - 1, skipped: 0, from: d2[0], to: d2[d2.length - 1] } });
+            if (!r2 || r2.ok === false) { r = r2; break; } S.ibPct = Math.round(100 * (c + 1) / n2); draw(); } }
         if (!r || r.ok === false) toast(pick3(r) || L('ibEmpty'), true);
         else { toast(`${L('ibDone')} · ${fmtNum(r.new || 0)} ${L('ibNew')} · ${fmtNum(r.changed || 0)} ${L('ibChg')} · ${fmtNum(r.same || 0)} ${L('ibSame')}. ${L('ibSoon')}`); S.ibPend = null; setTimeout(load, 80000); setTimeout(load, 150000); } }
       catch (e) { toast(String((e && e.message) || e), true); }
