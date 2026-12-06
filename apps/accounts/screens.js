@@ -14,10 +14,31 @@ import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/forma
 import { toast, printPaper, sure } from '../../shared/ui.js';
 import { putFile, dataUrlBlob, signedUrl, safeName } from '../../shared/storage.js';
 import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
+import { readAny } from '../../shared/smart_read.js';
+import { pickReport } from '../../shared/expand_read.js';
+
+// Reports whose numbers go INTO the books (same engine as Business Analysis).
+// The file is read on the phone, the report is recognised from its own columns,
+// then loaded via ruh_acc_load (gated on the Accounts "upload" right, not BA).
+const BOOK_REPORTS = new Set(['sales', 'returns', 'purchase', 'expense', 'debtors', 'creditors', 'bank', 'debtorsLedger', 'creditorsLedger', 'books', 'stockAge', 'salary', 'ads']);
+async function accLoadToBooks(file, name) {
+  const rd = await readAny(file); if (!rd || !rd.ok) return { loaded: false, need: rd && rd.need };
+  const pk = pickReport(name, rd.tables); if (!pk || !pk.parsed || !BOOK_REPORTS.has(pk.report)) return { loaded: false, report: pk && pk.report };
+  const type = rd.type, pr = pk.parsed;
+  const send = async (p) => { for (let k = 0; k < 3; k++) { try { const r = await rpc('ruh_acc_load', { p }); if (r) return r; } catch (e) { } await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); } return null; };
+  const newId = () => 'ACL' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const main = pr.rows || [], id = newId(), n = Math.max(1, Math.ceil(main.length / 2000)), ds = main.map((r) => r.date || r.paid_date || r.as_on || '').filter(Boolean).sort(); let r = null;
+  for (let c = 0; c < n; c++) { r = await send({ id, report: pk.report, file: name, type, n: main.length, head: (pr.head || []).filter(Boolean).slice(0, 60), chunk: c, rows: main.slice(c * 2000, c * 2000 + 2000), last: c === n - 1, skipped: pr.skipped || 0, as_on: pr.asOn || undefined, from: ds[0], to: ds[ds.length - 1] });
+    if (!r || r.ok === false) return { loaded: false, report: pk.report, msg: r && (r.msg || r.msg_hi) }; }
+  if (pr.also && pr.also.rows && pr.also.rows.length) { const id2 = newId(), rw = pr.also.rows, n2 = Math.ceil(rw.length / 2000), d2 = rw.map((x) => x.date).filter(Boolean).sort();
+    for (let c = 0; c < n2; c++) { const r2 = await send({ id: id2, report: pr.also.report, file: name, type, n: rw.length, head: [], chunk: c, rows: rw.slice(c * 2000, c * 2000 + 2000), last: c === n2 - 1, skipped: 0, from: d2[0], to: d2[d2.length - 1] });
+      if (!r2 || r2.ok === false) return { loaded: false, report: pk.report }; } }
+  return { loaded: true, report: pk.report, ...(r || {}) };
+}
 import { esc, LS } from '../../shared/core.js';
 
 const W = {
-  en: { title: 'Accounts', check: 'Checklist', exp: 'Expenses', kar: 'Karigar pay', led: 'Ledgers', upAll: 'Upload all files', of: 'of', uploaded: 'Uploaded',
+  en: { title: 'Accounts', check: 'Checklist', exp: 'Expenses', kar: 'Karigar pay', led: 'Ledgers', upAll: 'Upload all files', of: 'of', uploaded: 'Uploaded', intoBooks: 'into the books',
     done: 'Uploaded', late: 'Late', wait: 'Waiting', read: 'Read by Business Analysis', rows: 'rows', where: 'Where to find', show: 'Show me', which: 'Which report is this?',
     save: 'Save', saveAll: 'Save all', notSure: 'Not sure', date: 'Date', type: 'Type', amount: 'Amount ₹', paidBy: 'Paid by', paidTo: 'Paid to', bill: 'Bill no.',
     note: 'Note', add: 'Add expense', pcs: 'pcs', earned: 'Earned', paid: 'Paid', adv: 'Advance', old: 'Old due', bal: 'Balance', noRate: 'rate not set',
@@ -28,7 +49,7 @@ const W = {
     lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills', photo: 'Bill photo', photoOn: 'Photo added', print: 'Print', bills2: 'Bills to pay', ready: 'Ready to pay',
     paidOn: 'Paid', markPay: 'Mark paid', ref: 'Ref. no.', vdocs: 'Vendor invoices', supplier: 'Supplier', slip: 'Slip', karSlip: 'Karigar pay',
     salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', poCheck: 'Waiting for PO check', setRates: 'Set rates', wWait: 'Waiting', wApp: 'Approve', wRej: 'Reject', wRejd: 'Rejected', wToApp: 'Waiting for approval', wSpent: 'Spent this month', wMonth: 'This month', wMine: 'Mine', wAll: 'All', wFix: 'Report mistake', wChange: 'Change', wWhat: 'What is wrong?', wNew: 'Correct value', wWhy: 'Why?', wSend: 'Send', wReqs: 'Requests', wWd: 'Withdraw', wArc: 'Archive', wOther: 'Other', wToPayK: 'To pay karigars', wPcsM: 'Pieces this month', wMissPcs: 'Rate missing (pcs)', wOff: 'Switch off', wOn: 'Switch on', wIsOff: 'Off', wPhone: 'Phone', wHist: 'Upload history', wSetup: 'Reports', wFreq: 'How often', wFor: 'Used by app', wDue: 'Due day (1–28)', wOwner: 'Uploads it (username)', wMatch: 'Words in the file', wMust: 'Columns it must have', wWhere: 'Where to find', wSteps: 'Steps, one per line', wPics: 'Picture IDs, one per line', wAddRep: 'Add report', wAlready: 'Salary for this month is already made', wRepName: 'Report name', wPend: 'Pending', wApd: 'Approved', wWdn: 'Withdrawn', wReplaced: 'Replaced', wDaily: 'Daily', wWeekly: 'Weekly', w15: 'Every 15 days', wMonthly: 'Monthly', pdf: 'PDF', excel: 'Excel', from: 'From', to: 'To', opening: 'Opening', closingX: 'Balance (Expand)', openBills: 'Open bills', ledgerM: 'Ledger (Expand)', entries: 'Bills & payments', diffNote: 'Not in the bill-to-payment file', balance: 'Balance', payable: 'Payable', receivable: 'Receivable', over60: 'Over 60 days', payNote: 'From the Expand ledger, up to', ledger: 'Ledger', karigars: 'karigars', allDesigns: 'All designs', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
-  hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड',
+  hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड', intoBooks: 'किताबों में',
     done: 'अपलोड हुआ', late: 'देर', wait: 'बाकी', read: 'बिज़नेस एनालिसिस ने पढ़ा', rows: 'लाइन', where: 'कहाँ मिलेगी', show: 'दिखाएँ', which: 'यह कौन सी रिपोर्ट है?',
     save: 'सेव', saveAll: 'सब सेव', notSure: 'पता नहीं', date: 'तारीख', type: 'प्रकार', amount: 'रकम ₹', paidBy: 'किसने दिया', paidTo: 'किसको', bill: 'बिल नं.',
     note: 'नोट', add: 'खर्च जोड़ें', pcs: 'पीस', earned: 'कमाई', paid: 'दिया', adv: 'एडवांस', old: 'पुराना बाकी', bal: 'बाकी', noRate: 'रेट नहीं',
@@ -39,7 +60,7 @@ const W = {
     lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल', photo: 'बिल फोटो', photoOn: 'फोटो लगी', print: 'प्रिंट', bills2: 'देने वाले बिल', ready: 'देने को तैयार',
     paidOn: 'दिया', markPay: 'दिया लिखें', ref: 'रेफ़ नं.', vdocs: 'वेंडर बिल', supplier: 'सप्लायर', slip: 'पर्ची', karSlip: 'कारीगर भुगतान',
     salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', poCheck: 'PO जाँच बाकी', setRates: 'रेट डालें', wWait: 'मंज़ूरी बाकी', wApp: 'मंज़ूर करें', wRej: 'नामंज़ूर करें', wRejd: 'नामंज़ूर', wToApp: 'मंज़ूरी बाकी', wSpent: 'इस महीने खर्च', wMonth: 'इस महीने', wMine: 'मेरे', wAll: 'सभी', wFix: 'गलती बताएँ', wChange: 'बदलें', wWhat: 'क्या गलत है?', wNew: 'सही जानकारी', wWhy: 'क्यों?', wSend: 'भेजें', wReqs: 'अनुरोध', wWd: 'वापस लें', wArc: 'आर्काइव', wOther: 'और कुछ', wToPayK: 'कारीगरों को देना है', wPcsM: 'इस महीने के पीस', wMissPcs: 'रेट नहीं (पीस)', wOff: 'बंद करें', wOn: 'चालू करें', wIsOff: 'बंद', wPhone: 'फ़ोन', wHist: 'अपलोड का रिकॉर्ड', wSetup: 'रिपोर्ट', wFreq: 'कितनी बार', wFor: 'किस ऐप में', wDue: 'कब तक (1–28)', wOwner: 'कौन अपलोड करता है', wMatch: 'फ़ाइल के शब्द', wMust: 'ज़रूरी कॉलम', wWhere: 'कहाँ मिलेगी', wSteps: 'कदम, हर लाइन में एक', wPics: 'तस्वीर ID, हर लाइन में एक', wAddRep: 'रिपोर्ट जोड़ें', wAlready: 'इस महीने का वेतन पहले ही बन चुका है', wRepName: 'रिपोर्ट का नाम', wPend: 'बाकी', wApd: 'मंज़ूर', wWdn: 'वापस लिया', wReplaced: 'बदली गई', wDaily: 'रोज़', wWeekly: 'हर हफ़्ते', w15: 'हर 15 दिन', wMonthly: 'हर महीने', pdf: 'PDF', excel: 'Excel', from: 'से', to: 'तक', opening: 'शुरुआती', closingX: 'बाकी (Expand)', openBills: 'खुले बिल', ledgerM: 'खाता (Expand)', entries: 'बिल और भुगतान', diffNote: 'बिल-से-भुगतान फ़ाइल में नहीं', balance: 'बाकी', payable: 'देना है', receivable: 'लेना है', over60: '60 दिन से ऊपर', payNote: 'Expand खाते से, तक', ledger: 'खाता', karigars: 'कारीगर', allDesigns: 'सभी डिज़ाइन', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
-  bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড',
+  bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড', intoBooks: 'বইয়ে',
     done: 'আপলোড হয়েছে', late: 'দেরি', wait: 'বাকি', read: 'বিজনেস অ্যানালিসিস পড়েছে', rows: 'লাইন', where: 'কোথায় পাবেন', show: 'দেখান', which: 'এটা কোন রিপোর্ট?',
     save: 'সেভ', saveAll: 'সব সেভ', notSure: 'জানি না', date: 'তারিখ', type: 'ধরন', amount: 'টাকা ₹', paidBy: 'কে দিল', paidTo: 'কাকে', bill: 'বিল নং',
     note: 'নোট', add: 'খরচ যোগ', pcs: 'পিস', earned: 'আয়', paid: 'দেওয়া', adv: 'অ্যাডভান্স', old: 'পুরনো বাকি', bal: 'বাকি', noRate: 'রেট নেই',
@@ -425,7 +446,7 @@ export function openAccounts(root, goHome, me) {
         return { f, name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
       draw(); };
     root.querySelectorAll('[data-fr]').forEach((s) => s.onchange = () => { S.files[+s.dataset.fr].rid = s.value; draw(); });
-    on('[data-fsave]', async (b) => { b.disabled = true; let ok = 0; const bad = []; const user = D().me.user || (me && me.username);
+    on('[data-fsave]', async (b) => { b.disabled = true; let ok = 0, loaded = 0; const bad = []; const user = D().me.user || (me && me.username);
       const bar = root.querySelector('#fprog') || b.insertAdjacentElement('afterend', Object.assign(document.createElement('div'), { id: 'fprog' }));
       for (const [i, f] of S.files.entries()) {
         bar.innerHTML = `<progress max="${S.files.length}" value="${i}" style="width:100%"></progress><small>${esc(L('sending'))} ${esc(ofTxt(i + 1, S.files.length))}</small>`;
@@ -437,10 +458,12 @@ export function openAccounts(root, goHome, me) {
           const p = { kind: 'upload', report_id: f.rid, file: f.name, size_kb: Math.round(f.size / 1024), period: f.period, file_path: up.path, replace: rep };
           let r = await sv('ruh_acc_save', { p }, null);
           if (r && r.code === 'EXISTS' && await sure(`${L('replace')} ${f.name}`)) r = await sv('ruh_acc_save', { p: { ...p, replace: true } }, null);
-          if (r && r.ok) ok++; else if (!(r && r.code === 'EXISTS')) bad.push(`${f.name}: ${(r && r.msg) || L('failed')}`);
+          if (r && r.ok) { ok++;
+            try { if (f.f) { const lr = await accLoadToBooks(f.f, f.name); if (lr.loaded) loaded++; } } catch (e) { }   // best-effort: file is already saved
+          } else if (!(r && r.code === 'EXISTS')) bad.push(`${f.name}: ${(r && r.msg) || L('failed')}`);
         } catch (e) { bad.push(`${f.name}: ${L('failed')}`); }
       }
-      toast(`${ok} ${L('uploaded')}`, !!bad.length); S.files = []; S.bad = bad; await load(); draw(); });
+      toast(`${ok} ${L('uploaded')}${loaded ? ' · ' + loaded + ' ' + L('intoBooks') : ''}`, !!bad.length); S.files = []; S.bad = bad; await load(); draw(); });
     on('[data-et]', (b) => { S.etype = b.dataset.et; root.querySelectorAll('[data-et]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-eb]', (b) => { S.eby = b.dataset.eb; root.querySelectorAll('[data-eb]').forEach((x) => x.classList.toggle('on', x === b)); });
     const keep = () => ({ ed: val('ed'), ea: val('ea'), eto: val('eto'), ebill: val('ebill'), enote: val('enote') });
