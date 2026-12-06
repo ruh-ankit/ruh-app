@@ -23,6 +23,16 @@ const W = {
     pCall: 'Call now', pCollect: 'Collect first', pDoneC: 'Target done', pWait: 'Not due yet', pNext: 'next order ~%d', pD30: '30 days', pD60: '60 days',
     pLasts: 'Stock lasts', pInProd: 'In production', pPre: 'Pre-orders', pMakeN: 'Make %n pcs', pNow: 'Start now', pBy: 'Start by %d', pMonth: 'sells ~%n a month',
     pEnds: 'stock ends %d', pAll: '%n designs · %q pcs · %v', pWorth: 'worth', pGrowth: 'growth %n%', pTyped: 'target typed by you',
+    pToday: 'Today', pBuyT: 'Buy', pStock: 'Stock', pCash: 'Cash', pProfit: 'Profit', pKar: 'Karigars', pGrow: 'Grow', pCheck: 'Self-check',
+    do_collect: 'Collect', do_call: 'Call', do_make: 'Start making', do_buy: 'Order fabric', do_clear: 'Clear dead stock', do_ret: 'Cut returns', do_cash: 'Cash will be short', do_season: 'Push for',
+    pWeek: 'Week of', pIn: 'Coming in', pInLate: 'Late bills (half)', pOutV: 'Vendors', pOutR: 'Running costs', pBal: 'Balance', pOpen: 'In bank now', pOldOut: 'Old dues left out',
+    pLow: 'Lowest point', pShort: 'short from %d', pVendAll: 'Vendor dues', sk_fast: 'Fast', sk_ok: 'Healthy', sk_slow: 'Slow', sk_dead: 'Dead', pAge: '%n days old', pOffer: 'Offer to', pAtCost: 'at cost',
+    pNeed: 'Need', pOnPo: 'On PO', pOrderBy: 'Order by %d', pOrderNow: 'Order now', pNoRecipe: '%n designs have no fabric recipe yet', pItem: 'Item',
+    pMargin: 'Margin', pCost: 'Cost', pPrice: 'Price', pBest: 'Best earners', pWorst: 'Lowest margin', pCredit: 'Cost of giving credit', pCreditOf: '%n% of their sales',
+    pKnown: 'Cost is known for %n designs', pEarn: 'Earned 90 days', pWith: 'With them', pRec30: 'Back in 30 days', pClearIn: '%n days to clear', fl_stuck: 'Stuck', fl_over: 'Overloaded', fl_late: 'Late', fl_ok: 'OK',
+    pDeepen: 'Cities to add more shops', pSeed: 'States to grow', pCities: 'Cities', pAvg: 'Per shop', pShare: 'Share', pPros: 'New shops found', pNoPros: 'No research saved yet.',
+    pLearn0: 'The plan saves a copy daily. First check: 7 days, then 30.',
+    pFcAcc: 'Forecast against actual', pErr: 'off by %n%', pCallRes: 'Last call list', pOrdered: '%a of %n ordered', pColRes: 'Last collection list', pPaidN: '%a of %n paid', pSince: 'Copies since',
     pSeason: 'Season', pPeak: 'Festival', pLagan: 'Wedding season', pDip: 'Slow season', pBuyNow: 'On now', pBuy: 'Shops buy', pAllIndia: 'All India',
     pCustN: '%n customers · %s% of sales', pMore: '%n% more', pLess: '%n% less', pNormal: 'normal', pNoData: 'No sales uploaded for this month yet', pStates: 'States',
     pRet: 'Returns', pRetT: 'target %n%', pRet90: 'last 90 days %n%', pRetCut: 'Returns to cut', pRetOver: '%n customers above the target · %v above it',
@@ -63,6 +73,16 @@ const W = {
     pCall: 'अभी फ़ोन करें', pCollect: 'पहले वसूली', pDoneC: 'टारगेट पूरा', pWait: 'अभी समय है', pNext: 'अगला ऑर्डर ~%d', pD30: '30 दिन', pD60: '60 दिन',
     pLasts: 'स्टॉक चलेगा', pInProd: 'बन रहा है', pPre: 'प्री-ऑर्डर', pMakeN: '%n पीस बनाएँ', pNow: 'अभी शुरू करें', pBy: '%d तक शुरू करें', pMonth: 'महीने में ~%n बिकता है',
     pEnds: 'स्टॉक ख़त्म %d', pAll: '%n डिज़ाइन · %q पीस · %v', pWorth: 'कीमत', pGrowth: 'बढ़त %n%', pTyped: 'टारगेट आपने लिखा है',
+    pToday: 'आज', pBuyT: 'ख़रीद', pStock: 'स्टॉक', pCash: 'कैश', pProfit: 'मुनाफ़ा', pKar: 'कारीगर', pGrow: 'बढ़ोतरी', pCheck: 'ख़ुद की जाँच',
+    do_collect: 'वसूली', do_call: 'फ़ोन', do_make: 'बनाना शुरू करें', do_buy: 'कपड़ा ऑर्डर करें', do_clear: 'डेड स्टॉक निकालें', do_ret: 'रिटर्न घटाएँ', do_cash: 'कैश कम पड़ेगा', do_season: 'ज़ोर लगाएँ:',
+    pWeek: 'हफ़्ता', pIn: 'आएगा', pInLate: 'देर वाले बिल (आधे)', pOutV: 'वेंडर', pOutR: 'चालू ख़र्च', pBal: 'बैलेंस', pOpen: 'अभी बैंक में', pOldOut: 'पुराना बकाया नहीं गिना',
+    pLow: 'सबसे कम', pShort: '%d से कमी', pVendAll: 'वेंडर का बकाया', sk_fast: 'तेज़', sk_ok: 'ठीक', sk_slow: 'धीमा', sk_dead: 'डेड', pAge: '%n दिन पुराना', pOffer: 'इन्हें दें', pAtCost: 'लागत पर',
+    pNeed: 'चाहिए', pOnPo: 'PO में', pOrderBy: '%d तक ऑर्डर करें', pOrderNow: 'अभी ऑर्डर करें', pNoRecipe: '%n डिज़ाइन की कपड़े की रेसिपी अभी नहीं है', pItem: 'आइटम',
+    pMargin: 'मार्जिन', pCost: 'लागत', pPrice: 'दाम', pBest: 'सबसे ज़्यादा कमाई', pWorst: 'सबसे कम मार्जिन', pCredit: 'उधार देने की लागत', pCreditOf: 'उनकी बिक्री का %n%',
+    pKnown: '%n डिज़ाइन की लागत पता है', pEarn: '90 दिन की कमाई', pWith: 'उनके पास', pRec30: '30 दिन में वापस', pClearIn: '%n दिन में ख़त्म', fl_stuck: 'अटका', fl_over: 'ज़्यादा काम', fl_late: 'देर', fl_ok: 'ठीक',
+    pDeepen: 'इन शहरों में और दुकानें जोड़ें', pSeed: 'इन राज्यों में बढ़ें', pCities: 'शहर', pAvg: 'प्रति दुकान', pShare: 'हिस्सा', pPros: 'नई दुकानें मिलीं', pNoPros: 'अभी कोई रिसर्च सेव नहीं है।',
+    pLearn0: 'प्लान हर दिन अपनी एक कॉपी रखता है। पहली जाँच 7 दिन बाद (फ़ोन और वसूली) और 30 दिन बाद (अनुमान) दिखेगी।',
+    pFcAcc: 'अनुमान बनाम असली', pErr: '%n% का फ़र्क', pCallRes: 'पिछली फ़ोन लिस्ट', pOrdered: '%n में से %a ने ऑर्डर दिया', pColRes: 'पिछली वसूली लिस्ट', pPaidN: '%n में से %a ने दिया', pSince: 'कॉपी कब से',
     pSeason: 'सीज़न', pPeak: 'त्योहार', pLagan: 'लगन', pDip: 'मंदा सीज़न', pBuyNow: 'अभी चालू', pBuy: 'दुकानें ख़रीदती हैं', pAllIndia: 'पूरा भारत',
     pCustN: '%n ग्राहक · बिक्री का %s%', pMore: '%n% ज़्यादा', pLess: '%n% कम', pNormal: 'सामान्य', pNoData: 'इस महीने की बिक्री अभी अपलोड नहीं हुई', pStates: 'राज्य',
     pRet: 'रिटर्न', pRetT: 'टारगेट %n%', pRet90: 'पिछले 90 दिन %n%', pRetCut: 'रिटर्न घटाने हैं', pRetOver: '%n ग्राहक टारगेट से ऊपर · %v ज़्यादा',
@@ -103,6 +123,16 @@ const W = {
     pCall: 'এখনই ফোন করুন', pCollect: 'আগে আদায়', pDoneC: 'টার্গেট পূর্ণ', pWait: 'এখনও সময় আছে', pNext: 'পরের অর্ডার ~%d', pD30: '৩০ দিন', pD60: '৬০ দিন',
     pLasts: 'স্টক চলবে', pInProd: 'তৈরি হচ্ছে', pPre: 'প্রি-অর্ডার', pMakeN: '%n পিস বানান', pNow: 'এখনই শুরু করুন', pBy: '%d-এর মধ্যে শুরু করুন', pMonth: 'মাসে ~%n বিক্রি',
     pEnds: 'স্টক শেষ %d', pAll: '%nটি ডিজাইন · %q পিস · %v', pWorth: 'মূল্য', pGrowth: 'বৃদ্ধি %n%', pTyped: 'টার্গেট আপনি লিখেছেন',
+    pToday: 'আজ', pBuyT: 'কেনা', pStock: 'স্টক', pCash: 'ক্যাশ', pProfit: 'লাভ', pKar: 'কারিগর', pGrow: 'বৃদ্ধি', pCheck: 'নিজের যাচাই',
+    do_collect: 'আদায়', do_call: 'ফোন', do_make: 'বানানো শুরু করুন', do_buy: 'কাপড় অর্ডার করুন', do_clear: 'অচল স্টক ছাড়ুন', do_ret: 'রিটার্ন কমান', do_cash: 'ক্যাশ কম পড়বে', do_season: 'জোর দিন:',
+    pWeek: 'সপ্তাহ', pIn: 'আসবে', pInLate: 'দেরির বিল (অর্ধেক)', pOutV: 'ভেন্ডর', pOutR: 'চলতি খরচ', pBal: 'ব্যালেন্স', pOpen: 'এখন ব্যাংকে', pOldOut: 'পুরনো বকেয়া ধরা হয়নি',
+    pLow: 'সবচেয়ে কম', pShort: '%d থেকে ঘাটতি', pVendAll: 'ভেন্ডরের বকেয়া', sk_fast: 'দ্রুত', sk_ok: 'ঠিক', sk_slow: 'ধীর', sk_dead: 'অচল', pAge: '%n দিন পুরনো', pOffer: 'এদের দিন', pAtCost: 'খরচ দামে',
+    pNeed: 'দরকার', pOnPo: 'PO-তে', pOrderBy: '%d-এর মধ্যে অর্ডার', pOrderNow: 'এখনই অর্ডার করুন', pNoRecipe: '%nটি ডিজাইনের কাপড়ের রেসিপি এখনও নেই', pItem: 'আইটেম',
+    pMargin: 'মার্জিন', pCost: 'খরচ', pPrice: 'দাম', pBest: 'সবচেয়ে বেশি আয়', pWorst: 'সবচেয়ে কম মার্জিন', pCredit: 'বাকি দেওয়ার খরচ', pCreditOf: 'তাদের বিক্রির %n%',
+    pKnown: '%nটি ডিজাইনের খরচ জানা', pEarn: '৯০ দিনের আয়', pWith: 'তাদের কাছে', pRec30: '৩০ দিনে ফেরত', pClearIn: '%n দিনে শেষ', fl_stuck: 'আটকে', fl_over: 'বেশি কাজ', fl_late: 'দেরি', fl_ok: 'ঠিক',
+    pDeepen: 'এই শহরে আরও দোকান যোগ করুন', pSeed: 'এই রাজ্যে বাড়ুন', pCities: 'শহর', pAvg: 'প্রতি দোকান', pShare: 'অংশ', pPros: 'নতুন দোকান পাওয়া গেছে', pNoPros: 'এখনও কোনো রিসার্চ সেভ হয়নি।',
+    pLearn0: 'প্ল্যান প্রতিদিন নিজের একটি কপি রাখে। প্রথম যাচাই ৭ দিন পরে (ফোন ও আদায়) এবং ৩০ দিন পরে (অনুমান) দেখা যাবে।',
+    pFcAcc: 'অনুমান বনাম আসল', pErr: '%n% তফাত', pCallRes: 'গত ফোন তালিকা', pOrdered: '%n জনের মধ্যে %a জন অর্ডার দিয়েছে', pColRes: 'গত আদায় তালিকা', pPaidN: '%n জনের মধ্যে %a জন দিয়েছে', pSince: 'কপি কবে থেকে',
     pSeason: 'সিজন', pPeak: 'উৎসব', pLagan: 'বিয়ের মরসুম', pDip: 'মন্দা সিজন', pBuyNow: 'এখন চলছে', pBuy: 'দোকান কেনে', pAllIndia: 'সারা ভারত',
     pCustN: '%n জন গ্রাহক · বিক্রির %s%', pMore: '%n% বেশি', pLess: '%n% কম', pNormal: 'স্বাভাবিক', pNoData: 'এই মাসের বিক্রি এখনও আপলোড হয়নি', pStates: 'রাজ্য',
     pRet: 'রিটার্ন', pRetT: 'টার্গেট %n%', pRet90: 'গত ৯০ দিন %n%', pRetCut: 'যে রিটার্ন কমাতে হবে', pRetOver: '%n জন গ্রাহক টার্গেটের ওপরে · %v বেশি',
@@ -273,6 +303,7 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-more button{display:grid;place-items:center;gap:4px;min-height:76px;border-radius:12px;background:#FAF6F0;color:var(--ink);font-size:13px;padding:8px}
 .ba-more button.on{color:var(--maroon);background:#F3EADB}
 .ba-note{font-size:12px;color:var(--mute)}
+.ba-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ba-scroll::-webkit-scrollbar{display:none}.ba-scroll .ba-seg{width:max-content;min-width:100%;flex-wrap:nowrap}.ba-scroll .ba-seg button{white-space:nowrap;flex:0 0 auto}
 </style>`;
 
 /** one row of tabs (never two rows of pills) */
@@ -536,8 +567,10 @@ export function openBA(root, goHome, me) {
 
   // ---------- Plan: sales plan, demand forecast, make plan (ba.build_plan, 6 Dec 2026) ----------
   const planHtml = () => {
-    const pl = D().plan || {}, sub = S.sub || 's', sp = pl.sales || {};
-    const top = head(L('plan'), upto()) + seg([['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')]], sub);
+    const pl = D().plan || {}, sub = S.sub || (pl.do ? 't' : 's'), sp = pl.sales || {};
+    const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
+      pl.buy ? ['b', L('pBuyT')] : null, pl.stock ? ['k', L('pStock')] : null, pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null,
+      pl.cap ? ['w', L('pKar')] : null, pl.expand ? ['g', L('pGrow')] : null, pl.learn ? ['r', L('pCheck')] : null].filter(Boolean), sub)}</div>`;
     const sea = pl.season || {}, evs = sea.events || [], evName = (e) => (e ? [e.n, e.n_hi, e.n_bn][LGI()] || e.n : '');
     const sxTxt = (v) => (v == null ? '' : v >= 1.05 ? `<span style="color:#2E7D32">▲ ${esc(L('pMore').replace('%n', fmtNum(Math.round((v - 1) * 100))))}</span>`
       : v <= 0.95 ? `<span class="bad">▼ ${esc(L('pLess').replace('%n', fmtNum(Math.round((1 - v) * 100))))}</span>` : esc(L('pNormal')));
@@ -565,6 +598,68 @@ export function openBA(root, goHome, me) {
             esc(L('pMonth').replace('%n', fmtNum(x.month))), x.out ? esc(L('pEnds').replace('%d', fmtDay(x.out))) : '', x.val ? `${esc(L('pWorth'))} ${M(x.val)}` : '')
             + (x.sizes ? `<br>${pairs(x.sizes)}` : '') + (x.colours ? `<br>${(x.colours || []).map(([k, v]) => `${esc(k)} <b>${fmtNum(v)}</b>`).join(' · ')}` : '') })).join(''))}</div>`
         + howTo(esc(L('hPlan'))); }
+    // ---- Today: the biggest actions from every planner, in rupees ----
+    if (sub === 't') { const evN = (t) => [t.n, t.n_hi, t.n_bn][LGI()] || t.n || '';
+      const GO = { collect: '', call: 's', make: 'm', buy: 'b', clear: 'k', ret: 's', cash: 'c', season: 'z' }, IC = { collect: 'rupee', call: 'user', make: 'scissors', buy: 'truck', clear: 'box', ret: 'receive', cash: 'alert', season: 'flag' };
+      return top + `<div style="display:grid;gap:10px">${listOrEmpty((pl.do || []).filter((t) => t.amt > 0).slice(0, 12).map((t) => listCard({
+        title: tt(`${t.d ? pic(t.d) : ibox(IC[t.k] || 'check')}<b>${esc(L('do_' + t.k))}${t.k === 'cash' ? '' : ' · ' + esc(t.d || (t.k === 'season' ? evN(t) : fmtName(t.p || '')))}</b>`),
+        attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 's'}" style="cursor:pointer"`,
+        status: amt(M(t.amt)),
+        sub: dots(t.k === 'collect' && t.days ? `${fmtNum(t.days)} ${esc(L('days'))}` : '', t.k === 'call' && t.g ? `<b>${esc(gName(t.g))}</b>` : '', (t.k === 'make' || t.k === 'clear') && t.qty ? `${fmtNum(t.qty)} ${esc(L('pcs'))}` : '',
+          t.k === 'ret' && t.pct ? `${esc(L('pRet'))} ${fmtNum(t.pct)}%` : '', t.k === 'cash' && t.w ? esc(L('pShort').replace('%d', fmtDay(t.w))) : '',
+          t.k === 'season' ? `${esc(fmtDay(t.day))} · ${fmtNum(t.cust)} ${esc(L('partiesW'))}` : '') })).join(''))}</div>` + howTo(esc(L('hPlan'))); }
+    // ---- Buy: fabric and items for the make plan ----
+    if (sub === 'b') { const b = pl.buy || {};
+      return top + (b.no_recipe ? `<p class="ba-note">${esc(L('pNoRecipe').replace('%n', fmtNum(b.no_recipe)))}</p>` : '')
+        + `<div style="display:grid;gap:10px">${listOrEmpty((b.list || []).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>`),
+          status: (x.amt ? amt(M(x.amt)) : '') + statusChip(x.late ? L('pOrderNow') : L('pOrderBy').replace('%d', fmtDay(x.by)), x.late ? 'red' : 'amber'),
+          sub: `${esc(L('pMakeN').replace('%n', fmtNum(x.qty)))}` + (x.items || []).map(([it, need, uom, pend, vn, rate]) => `<br>${esc(fmtName(it || ''))} · ${esc(L('pNeed'))} <b>${fmtNum(need)}</b> ${esc(uom || '')}`
+            + (pend ? ` · ${esc(L('pOnPo'))} ${fmtNum(pend)}` : '') + (vn ? ` · ${esc(fmtName(vn))}` : '') + (rate ? ` · ₹${fmtNum(rate)}` : '')).join('') })).join(''))}</div>` + howTo(esc(L('hPlan'))); }
+    // ---- Stock: fast / healthy / slow / dead ----
+    if (sub === 'k') { const st = pl.stock || {}, T = { fast: 'sage', ok: 'mist', slow: 'sand', dead: 'sand' }, ord = ['fast', 'ok', 'slow', 'dead'];
+      const tl = `<div class="ba-tiles">${ord.map((k) => (st.sum || []).find((x) => x.k === k)).filter(Boolean).map((x) => tile(`${L('sk_' + x.k)} · ${fmtNum(x.n)}`, M(x.val), T[x.k], { i: `${fmtNum(x.pcs)} ${esc(L('pcs'))} · ${esc(L('pAtCost'))}` })).join('')}</div>`;
+      return top + tl + `<div style="display:grid;gap:10px">${listOrEmpty((st.list || []).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>`),
+        status: amt(M(x.val)) + statusChip(L('sk_' + x.k), x.k === 'dead' ? 'red' : 'amber'),
+        sub: dots(`${esc(L('stock'))} <b>${fmtNum(x.stock)}</b>`, x.sold ? `${esc(L('sold'))} ${fmtNum(x.sold)}` : '', x.cover != null ? `${esc(L('pLasts'))} ${fmtNum(x.cover)} ${esc(L('days'))}` : '',
+          x.age != null ? esc(L('pAge').replace('%n', fmtNum(x.age))) : '') + ((x.offer || []).length ? `<br>${esc(L('pOffer'))}: ${x.offer.map((o) => esc(fmtName(o))).join(', ')}` : '') })).join(''))}</div>` + howTo(esc(L('hPlan'))); }
+    // ---- Cash: next 8 weeks ----
+    if (sub === 'c') { const c = pl.cash || {};
+      const tl = `<div class="ba-tiles">${tile(L('pOpen'), M(c.open), 'mist')}${tile(L('pLow'), `<span class="${c.low < 0 ? 'bad' : ''}">${M(c.low)}</span>`, c.low < 0 ? 'sand' : 'sage', { i: c.short ? esc(L('pShort').replace('%d', fmtDay(c.short))) : '' })}
+        ${tile(L('pVendAll'), M(c.vend), 'sand')}${tile(L('pOldOut'), M(c.old), 'mist')}</div>`;
+      return top + tl + tbl([[L('pWeek')], [L('pIn'), 1], [L('pInLate'), 1], [L('pOutV'), 1], [L('pOutR'), 1], [L('pBal'), 1]],
+        (c.weeks || []).map((w) => [esc(fmtDay(w.w)), M(w.in_due), M(w.in_late), M(w.out_v), M(w.out_r), `<b class="${w.bal < 0 ? 'bad' : ''}">${M(w.bal)}</b>`]), L('pCash'), 'rupee') + howTo(esc(L('hPlan'))); }
+    // ---- Profit: designs and the cost of credit ----
+    if (sub === 'p') { const pr = pl.profit || {}, co = pr.company || {};
+      const drow = (x) => [`<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)}</span></span>`, `₹${fmtNum(x.price)}`, `₹${fmtNum(x.cost)}`, `<b class="${x.mg < 20 ? 'bad' : ''}">${fmtNum(x.mg)}%</b>`, M(x.profit)];
+      const dh = [[L('design')], [L('pPrice'), 1], [L('pCost'), 1], [L('pMargin'), 1], [L('pEarn'), 1]];
+      return top + `<div class="ba-tiles">${co.margin != null ? tile(L('pMargin'), `${fmtNum(co.margin)}%`, 'sage', { i: `${esc(ym(co.from))} – ${esc(ym(co.to))}` }) : ''}${tile(L('pCredit'), M(pr.credit_cost), 'sand', { i: `${fmtNum(pr.com)}%` })}</div>`
+        + `<p class="ba-note">${esc(L('pKnown').replace('%n', fmtNum(pr.known || 0)))}</p>`
+        + tbl(dh, (pr.best || []).map(drow), L('pBest'), 'chart') + tbl(dh, (pr.worst || []).map(drow), L('pWorst'), 'alert')
+        + tbl([[L('cust1')], [L('amt'), 1], [L('payDays'), 1], [L('pCredit'), 1], ['%', 1]], (pr.cust || []).map((x) => [esc(fmtName(x.p || '')), M(x.net), z(x.days), M(x.cc), `${fmtNum(x.pct)}%`]), L('pCredit'), 'rupee')
+        + howTo(esc(L('hPlan'))); }
+    // ---- Karigars: load against speed ----
+    if (sub === 'w') { const FT = { stuck: 'red', over: 'red', late: 'amber', ok: 'green' };
+      return top + `<div style="display:grid;gap:10px">${listOrEmpty(((pl.cap || {}).list || []).map((x) => listCard({ title: tt(`${ibox('scissors')}<b>${esc(fmtName(x.k || ''))}</b>`),
+        status: amt(`${fmtNum(x.pend)} <small class="muted" style="font-weight:400">${esc(L('pWith'))}</small>`) + statusChip(L('fl_' + x.flag), FT[x.flag] || ''),
+        sub: dots(`${esc(L('pRec30'))} ${fmtNum(x.rec30)}`, x.days != null ? esc(L('pClearIn').replace('%n', fmtNum(x.days))) : '', x.late ? `${esc(L('late'))} ${fmtNum(x.late)}` : '',
+          esc(fmtName(x.stages || '')), x.last ? esc(fmtDate(x.last)) : '') })).join(''))}</div>` + howTo(esc(L('hPlan'))); }
+    // ---- Grow: states, cities, new shops ----
+    if (sub === 'g') { const ex = pl.expand || {}, pp = ex.prospects || {};
+      const crow = (x) => [esc(fmtName(x.c)) + ` <small class="muted">${esc(stName(x.st))}</small>`, z(x.n), M(x.net), M(x.avg), x.ret != null ? `${fmtNum(x.ret)}%` : '–'];
+      const ch = [[L('pCities')], [L('parties'), 1], [L('amt'), 1], [L('pAvg'), 1], [L('retPct'), 1]];
+      return top + tbl(ch, (ex.deepen || []).map(crow), L('pDeepen'), 'flag')
+        + tbl([[L('pStates')], [L('parties'), 1], [L('amt'), 1], [L('pAvg'), 1], [L('retPct'), 1]], (ex.seed || []).map((x) => [esc(stName(x.st)), z(x.n), M(x.net), M(x.avg), `${fmtNum(x.ret)}%`]), L('pSeed'), 'flag')
+        + tbl([[L('pStates')], [L('parties'), 1], [L('amt'), 1], [L('pShare'), 1], [L('pAvg'), 1], [L('retPct'), 1], [L('score'), 1]],
+            (ex.states || []).map((x) => [esc(stName(x.st)), z(x.n), M(x.net), `${fmtNum(x.share)}%`, M(x.avg), `${fmtNum(x.ret)}%`, z(x.score)]), L('pStates'), 'chart')
+        + tbl(ch, (ex.cities || []).map(crow), L('pCities'), 'chart')
+        + ((pp.list || []).length ? tbl([[L('pPros')], [L('pCities')], [L('score'), 1]], pp.list.map((x) => [esc(x.name) + (x.note ? `<br><small class="muted">${esc(x.note)}</small>` : ''), esc(dots(x.city || '', x.st || '')), z(x.score)]), L('pPros'), 'users')
+            : box('users', L('pPros'), `<p class="ba-note">${esc(L('pNoPros'))}</p>`)) + howTo(esc(L('hPlan'))); }
+    // ---- Self-check: the plan against what really happened ----
+    if (sub === 'r') { const le = pl.learn || {}, f = le.forecast, c = le.calls, co = le.collect;
+      return top + (!f && !c && !co ? box('check', L('pCheck'), `<p class="ba-note">${esc(L('pLearn0'))}${le.since ? ` ${esc(L('pSince'))}: ${esc(fmtDate(le.since))}` : ''}</p>`) : '')
+        + `<div class="ba-tiles">${f ? tile(L('pFcAcc'), esc(L('pErr').replace('%n', fmtNum(f.err))), f.err <= 30 ? 'sage' : 'sand', { i: `${fmtNum(f.f)} → ${fmtNum(f.a)} ${esc(L('pcs'))} · ${esc(fmtDay(f.on))}` }) : ''}
+          ${c ? tile(L('pCallRes'), esc(L('pOrdered').replace('%a', fmtNum(c.ordered)).replace('%n', fmtNum(c.n))), 'mist', { i: `${M(c.amt)} · ${esc(fmtDay(c.on))}` }) : ''}
+          ${co ? tile(L('pColRes'), esc(L('pPaidN').replace('%a', fmtNum(co.paid)).replace('%n', fmtNum(co.n))), 'mist', { i: `${M(co.amt)} / ${M(co.due)}` }) : ''}</div>` + howTo(esc(L('hPlan'))); }
     const AW = { call: ['pCall', 'amber'], collect: ['pCollect', 'red'], done: ['pDoneC', 'green'], wait: ['pWait', ''] };
     const k = S.q.trim().toLowerCase(), go = Math.max(0, (sp.target || 0) - (sp.done || 0));
     const list = (sp.cust || []).filter((c) => (S.st === 'all' || c.act === S.st) && (!k || `${c.p} ${c.city || ''} ${c.agent || ''}`.toLowerCase().includes(k)));
@@ -636,6 +731,7 @@ export function openBA(root, goHome, me) {
         root.querySelectorAll('[data-blist] [data-ok]').forEach((x) => x.onclick = () => setGrade(x.dataset.ok, null, x));
         root.querySelectorAll('[data-blist] [data-set]').forEach((x) => x.onclick = () => setGrade(x.dataset.key, x.dataset.set, x));
         root.querySelectorAll('[data-blist] [data-cust]').forEach((x) => x.onclick = () => openCard(x.dataset.cust)); } };
+    const so = root.querySelector('.ba-scroll .on'); if (so && so.scrollIntoView) so.scrollIntoView({ inline: 'center', block: 'nearest' });   // keep the open Plan view in sight
     wireDash(root, (go) => { S.tab = go; S.sub = ''; S.st = 'all'; draw(); });
   };
   // redraw when the screen crosses the phone / PC width (bottom bar ↔ side rail)

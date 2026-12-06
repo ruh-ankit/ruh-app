@@ -20,6 +20,7 @@ import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from 
 import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
 import { listsGo } from './lists.js';
 import { openParties, openMissing } from '../../shared/parties.js';
+import { loadPeopleWait, peopleWaitHtml, bindPeopleWait } from '../../shared/cust_people.js';
 
 const W = {
   en: { title: 'Ruh Central', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests',
@@ -326,6 +327,7 @@ function loadPartyWait(force) { if (!force && Date.now() - pwAt < 30000) return;
 const partyWait = () => PW8 || [];
 // what customers asked from their own app (GST, billing, delivery address, new branch, new transport): an Admin decides here
 let CA8 = null, caAt = 0;
+// people a customer's Owner wants to add (Purchaser / Accounts): an Admin approves here; the PIN shows once (shared/cust_people.js)
 function loadCustAsks(force) { if (!force && Date.now() - caAt < 30000) return; caAt = Date.now();
   rpc('ruh_cust_self_requests').then((r) => { const n = { can: !!(r && r.can), rows: ((r && r.rows) || []).filter((x) => x.status === 'Waiting') }, was = JSON.stringify(CA8); CA8 = n; if (JSON.stringify(n) !== was && root && S.tab === 'appr') draw(); }).catch(() => { CA8 = CA8 || { can: false, rows: [] }; }); }
 const custAsks = () => (CA8 ? CA8.rows : []);
@@ -340,6 +342,7 @@ function moreView(d) { const sup = !!d.me.super;
   return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('tab:setup', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
 const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section class="card" data-pwait style="display:grid;gap:6px;margin-bottom:10px"><b>${esc(cw('pWait'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(fmtName(x.name))}</b> <small class="muted">${esc([cw(x.kind === 'Agent' ? 'agents' : x.kind === 'Arat' ? 'araths' : 'transports'), x.city, x.asked_by ? `${cw('askedBy')} ${fmtName(x.asked_by)}` : ''].filter(Boolean).join(' · '))}</small></span><button class="btn-main" data-rc="party:${x.kind}" style="min-height:40px">${esc(cw('open'))}</button></div>`).join('')}</section>` : ''; };
 function wireCentral() {
+  bindPeopleWait(root, () => { if (root && S.tab === 'appr') draw(); });
   root.querySelectorAll('[data-cadec]').forEach((b) => b.onclick = async () => { try { const r = plain(await save('ruh_cust_self_decide', { p: { id: b.dataset.cadec, decision: b.dataset.do } }, b)); toast((r && (r['msg_' + lang()] || r.msg)) || '', !r || r.ok === false); } catch (_) { toast('Error', true); } loadCustAsks(true); });
   root.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { const [how, arg] = b.dataset.rc.split(':');
     if (how === 'missing') return void openMissing();
@@ -361,8 +364,8 @@ function draw() {
   const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: (d ? openWaiting(d).length : 0) + pw8 + custAsks().length },
     { key: 'masters', name: cw('masters'), ic: 'box', n: pw8 }, { key: 'people', name: L('people'), ic: 'users' }, { key: 'more', name: cw('more'), ic: 'more' }]
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
-  loadPartyWait(); if (full) loadCustAsks();
-  const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + custAskCard() + apprView(x), train: trainView, bell: bellView, help: helpView,
+  loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
+  const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
     people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]

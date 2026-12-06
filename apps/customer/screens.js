@@ -26,6 +26,7 @@ import { saveBlob, fileName } from '../../shared/share.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewRealOf } from '../../shared/config.js';
 import { pmHero, pmAv, pmThumbs, pmSteps, pmGradeBig, PW } from '../../shared/premium.js';
+import { openMyPeople, myPeopleWord } from '../../shared/cust_people.js';
 const viewReal = () => viewRealOf('customer');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName, naTile, retryPic } from '../../shared/design_card.js';
 import { readSheet, sheetRows } from './sheet.js';
@@ -424,9 +425,13 @@ export function openCustomer(root, goHome, me, opt = {}) {
   // one customer: the same parts the customer sees (Shop only when viewing as them)
   const lines = (rows, f) => rows && rows.length ? rows.map(f).join('') : `<p class="muted">${esc(L('none'))}</p>`;
   // the customer's own app: one button to their own details (people, transport, GST …). Never shown to staff viewing a customer.
-  const myDetBtn = () => (self ? `<button class="btn-main" data-mydet style="width:100%;min-height:48px">${esc(({ en: 'My details', hi: 'मेरी जानकारी', bn: 'আমার তথ্য' })[lang()] || 'My details')}</button>` : '');
-  const acctHtml = () => { const a = S.acct; if (!a) return skel() + myDetBtn();
-    return myDetBtn() + `<div class="cu-hero${Number(a.due) > 0 ? '' : ' soft'}" data-ahero style="padding:16px 18px"><span class="k">${esc(L('toPay'))}</span><span class="v" style="font-size:28px">${M(a.due || 0)}</span>${(a.bills || []).length ? `<span class="k">${fmtNum(a.bills.length)} ${esc(L('openBills'))}</span>` : ''}</div>${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
+  // ROLES (6 Dec): a person of the shop is the Owner, a Purchaser or Accounts. The server refuses what a role may not do
+  // (customer.role_gate); here the tabs they cannot use are simply not shown. Staff and the Owner see everything as before.
+  const roleOK = (k) => !self || !S.role || !!S.role[k];
+  const myPplBtn = () => (self && S.role && S.role.owner ? `<button data-mypeople style="width:100%;min-height:48px;border-radius:14px;background:#fff;border:1px solid #EADFCF;font-weight:600;color:var(--maroon)">${esc(myPeopleWord())}</button>` : '');
+  const myDetBtn = () => (self && roleOK('owner') ? `<button class="btn-main" data-mydet style="width:100%;min-height:48px">${esc(({ en: 'My details', hi: 'मेरी जानकारी', bn: 'আমার তথ্য' })[lang()] || 'My details')}</button>` : '');
+  const acctHtml = () => { const a = S.acct; if (!a) return skel() + myDetBtn() + myPplBtn();
+    return myDetBtn() + myPplBtn() + `<div class="cu-hero${Number(a.due) > 0 ? '' : ' soft'}" data-ahero style="padding:16px 18px"><span class="k">${esc(L('toPay'))}</span><span class="v" style="font-size:28px">${M(a.due || 0)}</span>${(a.bills || []).length ? `<span class="k">${fmtNum(a.bills.length)} ${esc(L('openBills'))}</span>` : ''}</div>${a.as_on ? `<div class="cu-s">${esc(L('asOn'))} ${esc(fmtDate(a.as_on))}</div>` : ''}${a.hold ? `<div class="muted">${esc(L('hold'))} · ${esc(L('holdOff'))}</div>` : ''}
       <div class="rp-row"><button class="btn-main" data-stmt>${esc(L('statement'))}</button>${self ? '' : `<button data-card>${esc(L('card'))}</button>`}<button data-pdf>${esc(L('pdf'))}</button>${self ? `<button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button>` : ''}</div>
       ${(a.bills || []).length ? `<section class="card"><h3>${esc(L('bills'))}</h3>${lines(a.bills, (b) => `<div class="cu-row"><span>${esc(dots(fmtDate(b.date), b.bill))}<div class="cu-s ${b.late ? 'bad' : ''}">${esc(dots(b.due ? `${L('dueOn')} ${fmtDate(b.due)}` : '', `${fmtNum(b.days)} ${L('days')}`, b.late ? L('late') : ''))}</div></span><span>${M(b.amount)}</span></div>`)}</section>` : ''}
       ${(a.entries || []).length ? `<section class="card"><h3>${esc(L('statement'))}</h3>${a.entries.slice(0, 120).map((e) => `<div class="cu-row"><span>${esc(dots(fmtDate(e.date), L(e.type) || e.type, e.no || '', e.pcs ? `${fmtNum(e.pcs)} ${L('pcs')}` : ''))}</span><span class="${e.cr ? 'ok' : ''}">${e.dr ? M(e.dr) : '− ' + M(e.cr)}</span></div>`).join('')}</section>` : ''}
@@ -572,7 +577,9 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const goTab = (key) => { S.tab = key; if (S.tab === 'logins') loadLogins(); S.see = ''; S.as = false; S.cq = ''; if (S.tab === 'orders') loadOrders().then(draw); if (S.tab === 'bal') loadBal(); draw(); };
   const draw = () => {
     const custNav = self || S.as;
-    const nav = custNav ? [['shop', 'plus'], ['orders', 'box'], ['acct', 'rupee'], ['parcels', 'truck'], ['ins', 'chart']].map(([k, ic]) => ({ key: k, name: L(k), ic })) : staffNav();
+    const navOK = { shop: roleOK('order'), acct: roleOK('money'), ins: roleOK('owner') };
+    if (self && custNav && navOK[S.sub] === false) S.sub = 'orders';   // a tab this role may not use: show Orders
+    const nav = custNav ? [['shop', 'plus'], ['orders', 'box'], ['acct', 'rupee'], ['parcels', 'truck'], ['ins', 'chart']].filter(([k]) => navOK[k] !== false).map(([k, ic]) => ({ key: k, name: L(k), ic })) : staffNav();
     const inCust = S.tab === 'custs' || (S.tab === 'cart' && S.as);
     const myName = self ? (S.set.me && S.set.me.n) || '' : me && me.name;
     const shopping = (custNav && S.sub === 'shop') || (!custNav && (S.tab === 'book' || S.tab === 'cart') && S.cust);
@@ -671,6 +678,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
         if (r.id && canBook && !self) askBilling(r.id, async () => { await loadOrders(); draw(); }); }
     });
     on('[data-mydet]', () => { if (self) openMyDetails(); });
+    on('[data-mypeople]', () => { if (self) openMyPeople({ name: (S.set.me && S.set.me.n) || '', mobile: '' }); });
     on('[data-st]', (b) => { S.st = b.dataset.st; if (S.st === 'asks') loadAsks(); draw(); });
     on('[data-cat]', (b) => { S.cat = b.dataset.cat; draw(); });
     on('[data-cf]', (b) => { S.cf = b.dataset.cf; draw(); });
@@ -971,7 +979,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     if (S.dopen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); navDesign(e.key === 'ArrowLeft' ? -1 : 1); } };
   addEventListener('popstate', onPop, true); addEventListener('keydown', onKey);
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const loadShop = async () => { try { S.shop = await rpc('ruh_cust_shop'); LS.put('ruh.cust.shop', S.shop); } catch { } };
+  const loadShop = async () => { if (!roleOK('order')) return; try { S.shop = await rpc('ruh_cust_shop'); LS.put('ruh.cust.shop', S.shop); } catch { } };
   const loadClients = async () => { try { S.clients = await rpc('ruh_cust_clients'); LS.put('ruh.cust.clients', S.clients); } catch { } };
   let lastAuto = 0;
   const loadOrders = async () => {
@@ -983,10 +991,10 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const loadBal = async () => { try { S.bal = await rpc('ruh_cust_balances'); } catch { S.bal = S.bal || []; } if (S.tab === 'bal' && !typing()) draw(); };
   const loadCust = async () => { const c = byId(S.see); S.acct = null; S.ins = null; S.sum = null; S.parcels = null; draw(); if (!S.orders) await loadOrders();
     if (!c.key) { S.parcels = []; return draw(); }
-    const [a, i, p] = await Promise.all([canAcct ? rpc('ruh_cust_account', { p_key: c.key }).catch(() => null) : null,
-      canAcct ? rpc('ruh_cust_insights', { p_key: c.key }).catch(() => null) : null, rpc('ruh_cust_parcels', { p_key: c.key }).catch(() => [])]);
+    const [a, i, p] = await Promise.all([canAcct && roleOK('money') ? rpc('ruh_cust_account', { p_key: c.key }).catch(() => null) : null,
+      canAcct && roleOK('owner') ? rpc('ruh_cust_insights', { p_key: c.key }).catch(() => null) : null, rpc('ruh_cust_parcels', { p_key: c.key }).catch(() => [])]);
     if (S.see !== c.id) return; S.acct = a; S.ins = i; S.parcels = Array.isArray(p) ? p : []; draw();
-    if (canAcct) { const u = await rpc('ruh_cust_summary', { p_key: c.key }).catch(() => null); if (S.see === c.id) { S.sum = u && typeof u === 'object' && !Array.isArray(u) ? u : {}; draw(); } } };
+    if (canAcct && roleOK('money')) { const u = await rpc('ruh_cust_summary', { p_key: c.key }).catch(() => null); if (S.see === c.id) { S.sum = u && typeof u === 'object' && !Array.isArray(u) ? u : {}; draw(); } } };
   const loadChecks = async () => { if (!sa) return; try { const c = await rpc('ruh_cust_checks'); S.checks = Array.isArray(c) ? c : []; } catch { S.checks = S.checks || []; } };
   const loadLogins = async () => { if (S.sup === 'checks') { await loadChecks(); if (S.tab === 'logins' && !typing()) draw(); return; } try { if (S.sup === 'signups') S.sups = await rpc('ruh_cust_signups'); else if (S.sup === 'live') S.live = await rpc('ruh_cust_live'); } catch { }
     if (S.tab === 'logins' && !typing()) draw(); };
@@ -1005,7 +1013,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     try { const s = await rpc('ruh_cust_settings'); if (s && typeof s === 'object' && 'pre_live' in s) { S.set = s; if (!self) LS.put('ruh.cust.set', s); } } catch { }
     if (self) { const m = S.set.me; if (!m) return goHome();
       S.clients = [{ id: m.id, n: m.n, city: m.city, key: m.key, active: true }]; S.see = m.id; S.cust = m.id; ping();
-      await Promise.all([loadShop(), pickCust(m.id)]); return loadCust(); }
+      try { const r = await rpc('ruh_cust_my_role'); if (r && r.role) S.role = r; } catch { /* old server: Owner view; the server still refuses what is not allowed */ }
+      await Promise.all([loadShop(), roleOK('order') ? pickCust(m.id) : null]); return loadCust(); }
     await loadClients(); draw();
     await Promise.all([loadShop(), loadOrders(), loadChecks()]); if (!typing()) draw(); if (host) host.redraw('sl'); })();
   const timer = setInterval(async () => { if (!root.querySelector('#cuh') || !root.isConnected) return clearInterval(timer);
