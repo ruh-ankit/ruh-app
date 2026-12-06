@@ -2,6 +2,7 @@
 // function (login door {do:'vendor'}); this screen only draws and checks the shape of what is typed. Nothing is sent to anyone.
 import { pick, lang, setLang } from '../../shared/words.js';
 import { esc } from '../../shared/core.js';
+import { guardWord } from '../../shared/guard.js';
 
 const W = {
   en: { t: 'Vendor sign-in', m: 'Mobile number', p: 'PIN (6 digits)', go: 'Sign in', keep: 'Stay signed in', back: 'Back', wrong: 'Wrong mobile or PIN', locked: 'Too many tries. Wait 15 minutes', off: 'Not switched on yet. Ask Ruh', server: 'No connection. Try again', left: 'tries left' },
@@ -33,7 +34,7 @@ export function openVendorLogin(root, o) {
       busy = false;
       if (j && j.ok) return o.onDone();
       const c = (j && j.code) || 'server';
-      draw((L(c) || L('wrong')) + (c === 'wrong' && j.left !== '' && j.left != null ? ` · ${j.left} ${L('left')}` : ''));
+      draw(guardWord(c, lang()) || (L(c) || L('wrong')) + (c === 'wrong' && j.left !== '' && j.left != null ? ` · ${j.left} ${L('left')}` : ''));
     };
     root.querySelector('#vgo').onclick = go;
     root.querySelector('#vp').onkeydown = (e) => { if (e.key === 'Enter') go(); };

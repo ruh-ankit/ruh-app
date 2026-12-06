@@ -8,6 +8,7 @@ import { openAgent } from '../apps/agent/screens.js';
 import { agentSignIn } from '../apps/agent/signin.js';
 import { kind, token, signOut } from '../shared/auth.js';
 import { lang } from '../shared/words.js';
+import { installGuard } from '../shared/guard.js';
 
 installPicRetry(); installBack(); installPull();
 const app = document.getElementById('app');
@@ -17,6 +18,7 @@ async function start() {
   const boot = document.getElementById('boot'); if (boot) boot.remove();
   let ok = false; try { ok = kind() === 'agent' && !!(await token()); } catch { ok = false; }
   if (!ok) return agentSignIn(app, () => { wipe(); location.reload(); });
+  installGuard();   // faint name mark over the screen, no saving of photos
   openAgent(app, () => {}, null);
   const f = document.createElement('div'); f.className = 'noprint'; f.style.cssText = 'display:grid;place-items:center;padding:8px 12px 28px';
   f.innerHTML = `<button data-agout style="min-height:44px;color:var(--mute)">${({ en: 'Sign out', hi: 'बाहर निकलें', bn: 'বেরিয়ে যান' })[lang()] || 'Sign out'}</button>`;

@@ -1,7 +1,8 @@
 // Ruh — the agent's sign-in (their own door /a/): mobile number + 6-digit PIN. The PIN is made by the owner on the agent's account
 // (Ruh Central → Masters → Agents) and told to the agent by hand. Five wrong tries lock the number for 15 minutes (server).
 import { SUPA_URL, SUPA_KEY } from '../../shared/config.js';
-import { pick } from '../../shared/words.js';
+import { devFields, putMark, guardWord } from '../../shared/guard.js';
+import { pick, lang } from '../../shared/words.js';
 import { esc } from '../../shared/core.js';
 import { toast } from '../../shared/ui.js';
 
@@ -27,9 +28,10 @@ export function agentSignIn(root, onIn) {
     if (busy) return; const mobile = v('mobile').replace(/\D/g, ''), pin = v('pin'), keep = v('keep');
     if (mobile.length < 10 || !/^\d{6}$/.test(pin)) return toast(L('fill'), true);
     busy = true; go.textContent = L('wait');
-    let j = {}; try { j = await (await fetch(SUPA_URL + '/functions/v1/login-ext', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ do: 'agent', mobile, pin }) })).json(); } catch { j = { ok: false, code: 'server' }; }
+    let j = {}; try { j = await (await fetch(SUPA_URL + '/functions/v1/login-ext', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ do: 'agent', mobile, pin, ...devFields() }) })).json(); } catch { j = { ok: false, code: 'server' }; }
     busy = false; go.textContent = L('go');
-    if (!j.ok || !j.session) return toast(j.code === 'wrong' ? L('wrong') + (j.left ? ` · ${j.left} ${L('left')}` : '') : L(j.code) || L('server'), true);
+    if (!j.ok || !j.session) return toast(guardWord(j.code, lang()) || (j.code === 'wrong' ? L('wrong') + (j.left ? ` · ${j.left} ${L('left')}` : '') : L(j.code) || L('server')), true);
+    putMark(j.mark);
     const s = j.session, ss = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600), kind: 'agent', last: Date.now() };
     localStorage.removeItem('ruh.session'); sessionStorage.removeItem('ruh.session');
     (keep ? localStorage : sessionStorage).setItem('ruh.session', JSON.stringify(ss));

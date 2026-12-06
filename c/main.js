@@ -7,6 +7,7 @@ import { installBack } from '../shared/back.js';
 import { installPull } from '../shared/pull.js';
 import { customerSignIn, openCustomerSelf } from '../apps/customer/screens.js';
 import { kind, token, signOut } from '../shared/auth.js';
+import { installGuard } from '../shared/guard.js';
 
 installPicRetry(); installBack(); installPull();
 const app = document.getElementById('app');
@@ -18,7 +19,7 @@ async function start() {
   real();
   const boot = document.getElementById('boot'); if (boot) boot.remove();
   let ok = false; try { ok = kind() === 'customer' && !!(await token()); } catch { ok = false; }
-  if (ok) return openCustomerSelf(app, out);
+  if (ok) { installGuard(); return openCustomerSelf(app, out); }   // faint shop-name mark over the screen, no saving of photos
   if (kind() && kind() !== 'customer') { /* a staff or agent session on this phone is left alone; this door only asks for the customer's PIN */ }
   customerSignIn(app, () => { wipe(); real(); location.reload(); });
 }

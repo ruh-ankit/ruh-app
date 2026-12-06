@@ -8,14 +8,16 @@ import { openVendorSelf, openVendorLogin } from '../apps/vendor/screens.js';
 import { SUPA_URL, SUPA_KEY } from '../shared/config.js';
 import { kind, token, signOut } from '../shared/auth.js';
 import { lang } from '../shared/words.js';
+import { devFields, putMark, installGuard } from '../shared/guard.js';
 
 installPicRetry(); installBack(); installPull();
 const app = document.getElementById('app');
 const wipe = () => { try { for (const s of [localStorage, sessionStorage]) Object.keys(s).filter((k) => /^ruh\./.test(k) && !/^ruh\.(lang|session)$/.test(k)).forEach((k) => s.removeItem(k)); } catch { /* private mode */ } };
 const out = () => { signOut(); wipe(); location.reload(); };
 async function signIn(mobile, pin, keep) {
-  let j = {}; try { j = await (await fetch(SUPA_URL + '/functions/v1/login-ext', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ do: 'vendor', mobile, pin }) })).json(); } catch { j = { ok: false, code: 'server' }; }
+  let j = {}; try { j = await (await fetch(SUPA_URL + '/functions/v1/login-ext', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ do: 'vendor', mobile, pin, ...devFields() }) })).json(); } catch { j = { ok: false, code: 'server' }; }
   if (!j.ok || !j.session) return { ok: false, code: j.code || 'server', left: j.left };
+  putMark(j.mark);
   const s = j.session, ss = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600), kind: 'vendor', last: Date.now() };
   localStorage.removeItem('ruh.session'); sessionStorage.removeItem('ruh.session');
   (keep ? localStorage : sessionStorage).setItem('ruh.session', JSON.stringify(ss));
@@ -24,7 +26,7 @@ async function signIn(mobile, pin, keep) {
 async function start() {
   const boot = document.getElementById('boot'); if (boot) boot.remove();
   let ok = false; try { ok = kind() === 'vendor' && !!(await token()); } catch { ok = false; }
-  if (ok) { openVendorSelf(app, out);
+  if (ok) { installGuard(); openVendorSelf(app, out);
     const f = document.createElement('div'); f.className = 'noprint'; f.style.cssText = 'display:grid;place-items:center;padding:8px 12px 28px';
     f.innerHTML = `<button data-vout style="min-height:44px;color:var(--mute)">${({ en: 'Sign out', hi: 'बाहर निकलें', bn: 'বেরিয়ে যান', gu: 'બહાર નીકળો' })[lang()] || 'Sign out'}</button>`;
     document.body.appendChild(f); f.querySelector('[data-vout]').onclick = out; return; }
