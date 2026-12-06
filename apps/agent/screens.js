@@ -164,7 +164,7 @@ function draw() {
   const sk = `${S.open ? 'p' + S.party : S.tab || 'home'}`, enter = S._sk !== sk; S._sk = sk;
   const aq = prem && document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-aq]') ? document.activeElement.selectionStart : null;
   let body = !h ? `<div class="card">…</div>` : S.ledger ? ledgerHtml(S.ledger)
-    : prem && S.open ? (S.p ? PV.partyHtml(S.p, oneDues(h).parties.find((x) => x.party_key === S.party), S.deal, S, (h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok) : `<div class="ap-none">…</div>`)
+    : prem && S.open ? (S.p ? PV.partyHtml(S.p, oneDues(h).parties.find((x) => x.party_key === S.party), S.deal, { ptab: S.ptab, n: S.n, prom: S.prom, arath: h.arath }, (h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok) : `<div class="ap-none">…</div>`)
     : prem ? PV.homeHtml(oneDues(h), S.col, S) : S.p ? partyHtml(S.p) : homeHtml(h);
   root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L(h && h.arath ? 'mine' : 'title'), me: S.me, homeId: 'agh' }) +
     (prem && !S.ledger ? `<style>${PV.AP_CSS}</style><main class="${enter ? 'rh-enter ' : ''}ag ap" data-ap>${body}</main>${S.open ? '' : PV.navHtml(S.tab || 'home', h.arath)}`
@@ -176,7 +176,7 @@ function draw() {
   wireMenus(root, draw);
   const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
   on('#agh', () => onHome());
-  on('[data-party]', async (e) => { e.stopPropagation(); const k = e.currentTarget.dataset.party; S.party = k; S.p = null; S.n = 30; S.open = true; S.ptab = 'ov'; S.deal = null; draw();
+  on('[data-party]', async (e) => { e.stopPropagation(); const k = e.currentTarget.dataset.party; S.party = k; S.p = null; S.n = 30; S.open = true; S.ptab = 'ov'; S.deal = null; S.prom = null; draw();
     if (prem) rpc('ruh_agent_party_deal', { p_party: k, p_agent: S.as || null }).then((d) => { if (S.party === k) { S.deal = d || false; if (S.open && S.p) draw(); } }).catch(() => { if (S.party === k) { S.deal = false; if (S.open && S.p) draw(); } });
     S.p = await rpc('ruh_agent_party', { p_party: k, p_agent: S.as || null }); draw(); });
   on('[data-back]', () => { if (S.ledger) S.ledger = null; else { S.p = null; S.open = false; } draw(); });
@@ -184,6 +184,14 @@ function draw() {
   on('[data-atab]', (e) => { S.tab = e.currentTarget.dataset.atab; S.q = ''; draw(); window.scrollTo(0, 0); });
   on('[data-aflt]', (e) => { S.flt = e.currentTarget.dataset.aflt; draw(); });
   on('[data-agosearch]', () => { S.tab = 'clients'; S.q = ''; draw(); const i = root.querySelector('[data-aq]'); if (i) i.focus(); });
+  // promise to pay: pick the day from a list, type only the amount; saved in the same place as our Collections promises
+  on('[data-aprom]', () => { S.prom = S.prom ? null : { d: 7, amt: '' }; draw(); });
+  on('[data-apd]', (e) => { const i = root.querySelector('[data-apamt]'); S.prom = { d: Number(e.currentTarget.dataset.apd), amt: i ? i.value : '' }; draw(); });
+  on('[data-apsave]', async (e) => { const i = root.querySelector('[data-apamt]'), amt = (i ? i.value : '').replace(/\D/g, ''), k = S.party;
+    const dt = new Date(Date.now() + 5.5 * 3600e3 + S.prom.d * 864e5).toISOString().slice(0, 10);
+    const r = await save('ruh_agent_promise', { p: { party: k, agent: S.as || null, date: dt, amount: amt } }, e.currentTarget);
+    if (!r || !r.ok) return toast((r && (r['msg_' + lang()] || r.msg)) || '?', true);
+    S.prom = null; S.deal = { ...(S.deal || {}), promise: { date: dt, amount: Number(amt) } }; toast(r['msg_' + lang()] || r.msg); if (S.party === k) draw(); });
   on('[data-aptab]', (e) => { S.ptab = e.currentTarget.dataset.aptab; draw(); });
   root.querySelectorAll('[data-aq]').forEach((i) => { i.oninput = () => { S.q = i.value; draw(); }; });
   on('[data-aouts]', () => printPaper(PV.PL('outs'), PV.outstandingPaper(S.h, S.col)));
