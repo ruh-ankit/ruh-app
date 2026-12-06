@@ -4,7 +4,7 @@
 // 30 Nov 2026 (offline test at app.ruh.org.in): files that the browser served from its own short cache never reached this
 // worker, so the offline store held only 3 files. Now every app file is stored when the worker is installed: the list is
 // read from index.html (the preload list that scripts/check.mjs writes), so a new file is never forgotten.
-const CACHE = 'ruh-app-v240';
+const CACHE = 'ruh-app-v242';
 const BASE = ['./', './index.html', './main.js', './shared/ruh.css', './ruh-logo.png', './manifest.webmanifest',
   './c/index.html', './c/main.js', './c/manifest.webmanifest', './a/index.html', './a/main.js', './a/manifest.webmanifest', './v/index.html', './v/main.js', './v/manifest.webmanifest', './apps/agent/signin.js'];   // the customer's and the agent's own doors
 async function fillAll() {
@@ -32,4 +32,15 @@ self.addEventListener('fetch', (e) => {
     if (hit) { e.waitUntil(fresh); return hit; }
     return fresh;
   }));
+});
+
+// Phone alerts (6 Dec 2026): the server sends a small encrypted message { title, body, url, tag }; show it, and open the app when it is tapped.
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Ruh', { body: d.body || '', icon: './ruh-logo.png', badge: './ruh-logo.png', tag: d.tag || 'ruh', renotify: true, data: { url: d.url || './' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => { const c = cs.find((x) => 'focus' in x); return c ? c.focus() : self.clients.openWindow(url); }));
 });

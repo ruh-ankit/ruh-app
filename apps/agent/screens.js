@@ -10,6 +10,7 @@ import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clea
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
 import { printPaper, LOGO, pickList, toast } from '../../shared/ui.js';
+import * as PV from './premium_view.js';
 
 const W = {
   en: { bColl: 'Collections', bSales: 'Sales', bRet: 'Returns', bAll: 'Whole business', dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
@@ -157,23 +158,42 @@ function ledgerHtml(g) {
 
 function draw() {
   const h = S.h;
-  let body = !h ? `<div class="card">…</div>` : S.ledger ? ledgerHtml(S.ledger) : S.p ? partyHtml(S.p) : homeHtml(h);
+  // the new look (6 Dec, premium_view.js): customer-side agents. A vendor-side agent and an Arath's own account keep the earlier screens.
+  const prem = !!(h && h.agent.side === 'Customer' && !h.arath);
+  // the soft fade plays only when the screen changes, not on every letter typed in the search box
+  const sk = `${S.open ? 'p' + S.party : S.tab || 'home'}`, enter = S._sk !== sk; S._sk = sk;
+  const aq = prem && document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-aq]') ? document.activeElement.selectionStart : null;
+  let body = !h ? `<div class="card">…</div>` : S.ledger ? ledgerHtml(S.ledger)
+    : prem && S.open ? (S.p ? PV.partyHtml(S.p, oneDues(h).parties.find((x) => x.party_key === S.party), S.deal, S, (h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok) : `<div class="ap-none">…</div>`)
+    : prem ? PV.homeHtml(oneDues(h), S.col, S) : S.p ? partyHtml(S.p) : homeHtml(h);
   root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L(h && h.arath ? 'mine' : 'title'), me: S.me, homeId: 'agh' }) +
-    `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`;
+    (prem && !S.ledger ? `<style>${PV.AP_CSS}</style><main class="${enter ? 'rh-enter ' : ''}ag ap" data-ap>${body}</main>${S.open ? '' : PV.navHtml(S.tab || 'home')}`
+      : `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`);
+  if (aq != null) { const i = root.querySelector('[data-aq]'); if (i) { i.focus(); try { i.setSelectionRange(aq, aq); } catch { /* search type */ } } }
   const scr = S.ledger ? 'Ledger' : S.p ? 'Party' : 'Home';
   if (scr !== S.scr) { S.scr = scr; window.scrollTo(0, 0); }
   setTitle('Agent', scr);
   wireMenus(root, draw);
   const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
   on('#agh', () => onHome());
-  on('[data-party]', async (e) => { e.stopPropagation(); S.party = e.currentTarget.dataset.party; S.p = null; S.n = 30; draw(); S.p = await rpc('ruh_agent_party', { p_party: S.party, p_agent: S.as || null }); draw(); });
-  on('[data-back]', () => { if (S.ledger) S.ledger = null; else S.p = null; draw(); });
+  on('[data-party]', async (e) => { e.stopPropagation(); const k = e.currentTarget.dataset.party; S.party = k; S.p = null; S.n = 30; S.open = true; S.ptab = 'ov'; S.deal = null; draw();
+    if (prem) rpc('ruh_agent_party_deal', { p_party: k, p_agent: S.as || null }).then((d) => { if (S.party === k) { S.deal = d; if (S.open && S.p) draw(); } }).catch(() => {});
+    S.p = await rpc('ruh_agent_party', { p_party: k, p_agent: S.as || null }); draw(); });
+  on('[data-back]', () => { if (S.ledger) S.ledger = null; else { S.p = null; S.open = false; } draw(); });
+  // new look: bottom tabs, search, filters, a client's tabs, downloads
+  on('[data-atab]', (e) => { S.tab = e.currentTarget.dataset.atab; S.q = ''; draw(); window.scrollTo(0, 0); });
+  on('[data-aflt]', (e) => { S.flt = e.currentTarget.dataset.aflt; draw(); });
+  on('[data-agosearch]', () => { S.tab = 'clients'; S.q = ''; draw(); const i = root.querySelector('[data-aq]'); if (i) i.focus(); });
+  on('[data-aptab]', (e) => { S.ptab = e.currentTarget.dataset.aptab; draw(); });
+  root.querySelectorAll('[data-aq]').forEach((i) => { i.oninput = () => { S.q = i.value; draw(); }; });
+  on('[data-aouts]', () => printPaper(PV.PL('outs'), PV.outstandingPaper(S.h, S.col)));
+  on('[data-astmt]', async () => { try { const g = await rpc('ruh_agent_ledger', { p_party: S.party, p_from: null, p_to: null, p_pdf: true, p_agent: S.as || null }); printPaper(`${PV.PL('statement')} · ${fmtName(g.party)}`, PV.statementPaper(g)); } catch { toast('?', true); } });
   on('[data-more]', () => { S.n = (S.n || 30) + 50; draw(); });
   const led = async (pdf) => {
     const f = root.querySelector('#lf'), t = root.querySelector('#lt');
     const g = await rpc('ruh_agent_ledger', { p_party: S.party, p_from: f ? f.value : null, p_to: t ? t.value : null, p_pdf: !!pdf, p_agent: S.as || null });
     S.ledger = g; draw();
-    if (pdf) printPaper(`${L('ledger')} · ${fmtName(g.party)}`, `<div class="muted">${esc(fmtDate(g.from))} – ${esc(fmtDate(g.to))}</div>${ledgerTable(g,
+    if (pdf) printPaper(`${L('ledger')} · ${fmtName(g.party)}`, `${g.side === 'Customer' ? PV.ledgerHead(g.agent) : ''}<div class="muted">${esc(fmtDate(g.from))} – ${esc(fmtDate(g.to))}</div>${ledgerTable(g,
       `<tfoot class="ag-pf"><tr><td colspan="6" class="muted"><img src="${LOGO}" alt="Ruh" style="height:16px;vertical-align:middle"> ${esc(fill(L('prepared'), { a: g.agent, d: fmtDate(today()) }))}</td></tr></tfoot>`)}`);
   };
   on('[data-ledger]', () => led(false));

@@ -33,6 +33,10 @@ const W = {
     pDeepen: 'Cities to add more shops', pSeed: 'States to grow', pCities: 'Cities', pAvg: 'Per shop', pShare: 'Share', pPros: 'New shops found', pNoPros: 'No research saved yet.',
     pLearn0: 'The plan saves a copy daily. First check: 7 days, then 30.',
     pFcAcc: 'Forecast against actual', pErr: 'off by %n%', pCallRes: 'Last call list', pOrdered: '%a of %n ordered', pColRes: 'Last collection list', pPaidN: '%a of %n paid', pSince: 'Copies since',
+    pSet: 'Settings', pSaveW: 'Save', pNewAl: 'Alerts', pAlerts: 'Phone alerts', pAlOn: 'Turn on alerts on this phone', pAlOff: 'Turn off on this phone', pAlTest: 'Send a test alert',
+    pAlIsOn: 'Alerts are on for this phone.', pAlNo: 'This phone or browser cannot show alerts.', pAlDenied: 'Alerts are blocked. Allow notifications in phone settings, then try again.',
+    pAlIphone: 'iPhone: Share › Add to Home Screen, open Ruh there, turn on.',
+    pAlWhat: 'Morning list, low cash, festival buying, quiet customers. 8:30 am to 8:30 pm.', pAlSent: 'Test sent. It should arrive in a few seconds.',
     pSeason: 'Season', pPeak: 'Festival', pLagan: 'Wedding season', pDip: 'Slow season', pBuyNow: 'On now', pBuy: 'Shops buy', pAllIndia: 'All India',
     pCustN: '%n customers · %s% of sales', pMore: '%n% more', pLess: '%n% less', pNormal: 'normal', pNoData: 'No sales uploaded for this month yet', pStates: 'States',
     pRet: 'Returns', pRetT: 'target %n%', pRet90: 'last 90 days %n%', pRetCut: 'Returns to cut', pRetOver: '%n customers above the target · %v above it',
@@ -83,6 +87,10 @@ const W = {
     pDeepen: 'इन शहरों में और दुकानें जोड़ें', pSeed: 'इन राज्यों में बढ़ें', pCities: 'शहर', pAvg: 'प्रति दुकान', pShare: 'हिस्सा', pPros: 'नई दुकानें मिलीं', pNoPros: 'अभी कोई रिसर्च सेव नहीं है।',
     pLearn0: 'प्लान हर दिन अपनी एक कॉपी रखता है। पहली जाँच 7 दिन बाद (फ़ोन और वसूली) और 30 दिन बाद (अनुमान) दिखेगी।',
     pFcAcc: 'अनुमान बनाम असली', pErr: '%n% का फ़र्क', pCallRes: 'पिछली फ़ोन लिस्ट', pOrdered: '%n में से %a ने ऑर्डर दिया', pColRes: 'पिछली वसूली लिस्ट', pPaidN: '%n में से %a ने दिया', pSince: 'कॉपी कब से',
+    pSet: 'सेटिंग', pSaveW: 'सेव', pNewAl: 'अलर्ट', pAlerts: 'फ़ोन अलर्ट', pAlOn: 'इस फ़ोन पर अलर्ट चालू करें', pAlOff: 'इस फ़ोन पर बंद करें', pAlTest: 'टेस्ट अलर्ट भेजें',
+    pAlIsOn: 'इस फ़ोन पर अलर्ट चालू हैं।', pAlNo: 'यह फ़ोन या ब्राउज़र अलर्ट नहीं दिखा सकता।', pAlDenied: 'अलर्ट बंद हैं। फ़ोन सेटिंग में नोटिफ़िकेशन चालू करें, फिर कोशिश करें।',
+    pAlIphone: 'iPhone: Share › Add to Home Screen, वहीं से रूह खोलें, चालू करें।',
+    pAlWhat: 'सुबह की लिस्ट, कम कैश, त्योहार की ख़रीद, शांत ग्राहक। सुबह 8:30 से रात 8:30।', pAlSent: 'टेस्ट भेजा गया। कुछ सेकंड में आ जाएगा।',
     pSeason: 'सीज़न', pPeak: 'त्योहार', pLagan: 'लगन', pDip: 'मंदा सीज़न', pBuyNow: 'अभी चालू', pBuy: 'दुकानें ख़रीदती हैं', pAllIndia: 'पूरा भारत',
     pCustN: '%n ग्राहक · बिक्री का %s%', pMore: '%n% ज़्यादा', pLess: '%n% कम', pNormal: 'सामान्य', pNoData: 'इस महीने की बिक्री अभी अपलोड नहीं हुई', pStates: 'राज्य',
     pRet: 'रिटर्न', pRetT: 'टारगेट %n%', pRet90: 'पिछले 90 दिन %n%', pRetCut: 'रिटर्न घटाने हैं', pRetOver: '%n ग्राहक टारगेट से ऊपर · %v ज़्यादा',
@@ -133,6 +141,10 @@ const W = {
     pDeepen: 'এই শহরে আরও দোকান যোগ করুন', pSeed: 'এই রাজ্যে বাড়ুন', pCities: 'শহর', pAvg: 'প্রতি দোকান', pShare: 'অংশ', pPros: 'নতুন দোকান পাওয়া গেছে', pNoPros: 'এখনও কোনো রিসার্চ সেভ হয়নি।',
     pLearn0: 'প্ল্যান প্রতিদিন নিজের একটি কপি রাখে। প্রথম যাচাই ৭ দিন পরে (ফোন ও আদায়) এবং ৩০ দিন পরে (অনুমান) দেখা যাবে।',
     pFcAcc: 'অনুমান বনাম আসল', pErr: '%n% তফাত', pCallRes: 'গত ফোন তালিকা', pOrdered: '%n জনের মধ্যে %a জন অর্ডার দিয়েছে', pColRes: 'গত আদায় তালিকা', pPaidN: '%n জনের মধ্যে %a জন দিয়েছে', pSince: 'কপি কবে থেকে',
+    pSet: 'সেটিংস', pSaveW: 'সেভ', pNewAl: 'অ্যালার্ট', pAlerts: 'ফোন অ্যালার্ট', pAlOn: 'এই ফোনে অ্যালার্ট চালু করুন', pAlOff: 'এই ফোনে বন্ধ করুন', pAlTest: 'টেস্ট অ্যালার্ট পাঠান',
+    pAlIsOn: 'এই ফোনে অ্যালার্ট চালু আছে।', pAlNo: 'এই ফোন বা ব্রাউজার অ্যালার্ট দেখাতে পারে না।', pAlDenied: 'অ্যালার্ট বন্ধ। ফোন সেটিংসে নোটিফিকেশন চালু করে আবার চেষ্টা করুন।',
+    pAlIphone: 'iPhone: Share › Add to Home Screen, সেখান থেকে রুহ খুলুন, চালু করুন।',
+    pAlWhat: 'সকালের তালিকা, কম ক্যাশ, উৎসবের কেনা, চুপ গ্রাহক। সকাল ৮:৩০ থেকে রাত ৮:৩০।', pAlSent: 'টেস্ট পাঠানো হয়েছে। কয়েক সেকেন্ডে পৌঁছাবে।',
     pSeason: 'সিজন', pPeak: 'উৎসব', pLagan: 'বিয়ের মরসুম', pDip: 'মন্দা সিজন', pBuyNow: 'এখন চলছে', pBuy: 'দোকান কেনে', pAllIndia: 'সারা ভারত',
     pCustN: '%n জন গ্রাহক · বিক্রির %s%', pMore: '%n% বেশি', pLess: '%n% কম', pNormal: 'স্বাভাবিক', pNoData: 'এই মাসের বিক্রি এখনও আপলোড হয়নি', pStates: 'রাজ্য',
     pRet: 'রিটার্ন', pRetT: 'টার্গেট %n%', pRet90: 'গত ৯০ দিন %n%', pRetCut: 'যে রিটার্ন কমাতে হবে', pRetOver: '%n জন গ্রাহক টার্গেটের ওপরে · %v বেশি',
@@ -180,6 +192,15 @@ const STN = { '01': ['J&K', 'जम्मू-कश्मीर', 'জম্ম�
   37: ['Andhra', 'आंध्र', 'অন্ধ্র'], '00': ['Other', 'अन्य', 'অন্যান্য'] };
 const LGI = () => ({ hi: 1, bn: 2 }[LS.get ? LS.get('ruh.lang') : localStorage.getItem('ruh.lang')] || 0);
 const stName = (c) => (STN[c] || [c])[LGI()] || (STN[c] || [c])[0];
+// the planning numbers the owner may change himself (public.ruh_ba_setting_set): key -> [English, Hindi, Bengali, unit]
+const SETS = { 'Sales Growth Target %': ['Sales growth target', 'बिक्री बढ़त का टारगेट', 'বিক্রি বৃদ্ধির টার্গেট', '%'], 'Return Rate Target %': ['Return rate target', 'रिटर्न का टारगेट', 'রিটার্নের টার্গেট', '%'],
+  'Monthly Sales Target': ['This month\'s sales target (blank = worked out by itself)', 'इस महीने का बिक्री टारगेट (ख़ाली = अपने आप)', 'এই মাসের বিক্রির টার্গেট (ফাঁকা = নিজে থেকে)', '₹'],
+  'Make Lead Days': ['Days to make a lot', 'लॉट बनाने के दिन', 'লট বানাতে দিন', 'd'], 'Stock Cover Days': ['Days of stock to keep', 'कितने दिन का स्टॉक रखें', 'কত দিনের স্টক রাখবেন', 'd'],
+  'Minimum Lot Pcs': ['Smallest lot worth making', 'सबसे छोटा लॉट', 'সবচেয়ে ছোট লট', 'pcs'], 'Fabric Lead Days': ['Days to get fabric', 'कपड़ा आने के दिन', 'কাপড় আসতে দিন', 'd'],
+  'Cost Of Money %': ['Cost of money in a year', 'पैसे की साल की लागत', 'টাকার বছরের খরচ', '%'], 'Cash In Bank': ['Cash in bank today (blank = from the ledgers)', 'आज बैंक में कैश (ख़ाली = लेजर से)', 'আজ ব্যাংকে ক্যাশ (ফাঁকা = লেজার থেকে)', '₹'],
+  'Customer Credit Days': ['Customer credit days', 'ग्राहक के उधार के दिन', 'গ্রাহকের বাকির দিন', 'd'], 'Vendor Credit Days': ['Vendor credit days', 'वेंडर के उधार के दिन', 'ভেন্ডরের বাকির দিন', 'd'] };
+const pushCan = () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator && typeof window !== 'undefined' && 'PushManager' in window && 'Notification' in window;
+const keyBytes = (k) => { const t = String(k).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(t + '='.repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0)); };
 const gName = (g) => (g === 'Inactive' || g === 'New' ? L(g) : g);
 const HGO = { growth: 'sal', ret: 'sal', paid: 'money', stockdays: 'des', ontime: 'buy', top5: 'cust' };
 const gTone = (g) => (g === 'A+' || g === 'A' ? 'green' : g === 'B+' || g === 'B' ? 'amber' : g === 'C+' || g === 'C' || g === 'D' ? 'red' : '');
@@ -303,6 +324,7 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-more button{display:grid;place-items:center;gap:4px;min-height:76px;border-radius:12px;background:#FAF6F0;color:var(--ink);font-size:13px;padding:8px}
 .ba-more button.on{color:var(--maroon);background:#F3EADB}
 .ba-note{font-size:12px;color:var(--mute)}
+.ba-set{display:flex;gap:10px;align-items:center;margin-top:8px}.ba-set input{flex:1;min-width:0;height:48px;font-size:18px;border:1px solid #E5DED4;border-radius:12px;padding:0 12px;background:#fff}.ba-set button{height:48px;padding:0 18px;white-space:nowrap}.ba-set small{color:var(--mute);min-width:34px}
 .ba-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ba-scroll::-webkit-scrollbar{display:none}.ba-scroll .ba-seg{width:max-content;min-width:100%;flex-wrap:nowrap}.ba-scroll .ba-seg button{white-space:nowrap;flex:0 0 auto}
 </style>`;
 
@@ -570,7 +592,7 @@ export function openBA(root, goHome, me) {
     const pl = D().plan || {}, sub = S.sub || (pl.do ? 't' : 's'), sp = pl.sales || {};
     const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
       pl.buy ? ['b', L('pBuyT')] : null, pl.stock ? ['k', L('pStock')] : null, pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null,
-      pl.cap ? ['w', L('pKar')] : null, pl.expand ? ['g', L('pGrow')] : null, pl.learn ? ['r', L('pCheck')] : null].filter(Boolean), sub)}</div>`;
+      pl.cap ? ['w', L('pKar')] : null, pl.expand ? ['g', L('pGrow')] : null, pl.learn ? ['r', L('pCheck')] : null, D().me.approve && D().settings ? ['x', L('pSet')] : null].filter(Boolean), sub)}</div>`;
     const sea = pl.season || {}, evs = sea.events || [], evName = (e) => (e ? [e.n, e.n_hi, e.n_bn][LGI()] || e.n : '');
     const sxTxt = (v) => (v == null ? '' : v >= 1.05 ? `<span style="color:#2E7D32">▲ ${esc(L('pMore').replace('%n', fmtNum(Math.round((v - 1) * 100))))}</span>`
       : v <= 0.95 ? `<span class="bad">▼ ${esc(L('pLess').replace('%n', fmtNum(Math.round((1 - v) * 100))))}</span>` : esc(L('pNormal')));
@@ -598,10 +620,21 @@ export function openBA(root, goHome, me) {
             esc(L('pMonth').replace('%n', fmtNum(x.month))), x.out ? esc(L('pEnds').replace('%d', fmtDay(x.out))) : '', x.val ? `${esc(L('pWorth'))} ${M(x.val)}` : '')
             + (x.sizes ? `<br>${pairs(x.sizes)}` : '') + (x.colours ? `<br>${(x.colours || []).map(([k, v]) => `${esc(k)} <b>${fmtNum(v)}</b>`).join(' · ')}` : '') })).join(''))}</div>`
         + howTo(esc(L('hPlan'))); }
+    // ---- Settings: the owner changes the planning numbers himself; phone alerts for this phone ----
+    if (sub === 'x') { const cur = {}; (D().settings || []).forEach((x) => { cur[x.k] = x.v; });
+      const ps = S.push || {}, on = !!ps.on, can = pushCan();
+      const alerts = box('bell', L('pAlerts'), `<p class="ba-note">${esc(L('pAlWhat'))}</p>` + (!can ? `<p class="ba-note bad">${esc(L('pAlNo'))}</p><p class="ba-note">${esc(L('pAlIphone'))}</p>`
+        : on ? `<p><b style="color:#2E7D32">● ${esc(L('pAlIsOn'))}</b></p><div class="ba-set"><button class="btn-main" data-ptest>${esc(L('pAlTest'))}</button><button class="ba-ok" data-poff>${esc(L('pAlOff'))}</button></div>`
+          : `<div class="ba-set"><button class="btn-main" data-pon style="flex:1">${esc(L('pAlOn'))}</button></div><p class="ba-note">${esc(L('pAlIphone'))}</p>`));
+      return top + alerts + Object.keys(SETS).filter((k) => k in cur).map((k) => `<section class="ba-card"><label for="set-${esc(k)}"><b>${esc(SETS[k][LGI()] || SETS[k][0])}</b></label>
+        <div class="ba-set"><input id="set-${esc(k)}" type="text" inputmode="decimal" autocomplete="off" data-setin="${esc(k)}" value="${esc(cur[k] ?? '')}"><small>${esc(SETS[k][3] === 'd' ? L('days') : SETS[k][3] === 'pcs' ? L('pcs') : SETS[k][3])}</small>
+        <button class="btn-main" data-setsave="${esc(k)}">${esc(L('pSaveW'))}</button></div></section>`).join(''); }
     // ---- Today: the biggest actions from every planner, in rupees ----
     if (sub === 't') { const evN = (t) => [t.n, t.n_hi, t.n_bn][LGI()] || t.n || '';
       const GO = { collect: '', call: 's', make: 'm', buy: 'b', clear: 'k', ret: 's', cash: 'c', season: 'z' }, IC = { collect: 'rupee', call: 'user', make: 'scissors', buy: 'truck', clear: 'box', ret: 'receive', cash: 'alert', season: 'flag' };
-      return top + `<div style="display:grid;gap:10px">${listOrEmpty((pl.do || []).filter((t) => t.amt > 0).slice(0, 12).map((t) => listCard({
+      const al = (pl.alerts || []).filter((a) => !/^brief\|/.test(a.tag)).slice(0, 4), lgk = ['en', 'hi', 'bn'][LGI()];
+      const alH = al.length ? box('bell', L('pNewAl'), al.map((a) => `<p style="margin:6px 0"><b>${esc((a.t || {})[lgk] || (a.t || {}).en || '')}</b><br><span class="ba-note">${esc((a.b || {})[lgk] || (a.b || {}).en || '')} · ${esc(fmtDay(a.ts))}</span></p>`).join('')) : '';
+      return top + alH + `<div style="display:grid;gap:10px">${listOrEmpty((pl.do || []).filter((t) => t.amt > 0).slice(0, 12).map((t) => listCard({
         title: tt(`${t.d ? pic(t.d) : ibox(IC[t.k] || 'check')}<b>${esc(L('do_' + t.k))}${t.k === 'cash' ? '' : ' · ' + esc(t.d || (t.k === 'season' ? evN(t) : fmtName(t.p || '')))}</b>`),
         attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 's'}" style="cursor:pointer"`,
         status: amt(M(t.amt)),
@@ -715,7 +748,11 @@ export function openBA(root, goHome, me) {
       try { const r = await save('ruh_ba_health_save', { p_month: b.dataset.hm, p_ch: b.dataset.hsave, p_vals: vals }, b);
         if (r && r.ok === false) return toast(r.msg, true); toast(L('saved')); load(); } catch (e) { toast(e.message || String(e), true); } });
     on('[data-st]', (b) => { S.st = b.dataset.st; draw(); });
-    on('[data-sub]', (b) => { S.sub = b.dataset.sub; draw(); });
+    on('[data-sub]', (b) => { S.sub = b.dataset.sub; draw(); if (S.sub === 'x') pushLook(); });
+    on('[data-setsave]', async (b) => { const k = b.dataset.setsave, inp = [...root.querySelectorAll('[data-setin]')].find((i) => i.dataset.setin === k); if (!inp) return;
+      try { const r = await save('ruh_ba_setting_set', { p_key: k, p_value: inp.value.trim() }, b); if (r && r.ok === false) return toast(pick3(r), true); toast(L('saved')); inp.blur(); load(); } catch (e) { toast(String(e.message || e), true); } });
+    on('[data-pon]', (b) => pushOn(b)); on('[data-poff]', (b) => pushOff(b));
+    on('[data-ptest]', async (b) => { try { const r = await save('ruh_push_test', {}, b); toast(r && r.ok === false ? pick3(r) : L('pAlSent'), r && r.ok === false); } catch (e) { toast(String(e.message || e), true); } });
     on('[data-side]', (b) => { S.side = b.dataset.side; S.st = 'all'; draw(); });
     on('[data-ok]', (b) => setGrade(b.dataset.ok, null, b));
     on('[data-set]', (b) => setGrade(b.dataset.key, b.dataset.set, b));
@@ -743,6 +780,24 @@ export function openBA(root, goHome, me) {
     catch (e) { if (S.card) { S.card.data = { ok: false, msg: e.message || String(e) }; draw(); } }
   }
   // approve the suggestion (grade = null) or set another grade; one save per tap (shared/save.js)
+  // ---------- phone alerts for this phone (core.push_subs; the sending key never leaves the server) ----------
+  const pick3 = (r) => (r && ([r.msg, r.msg_hi, r.msg_bn][LGI()] || r.msg)) || '';
+  async function pushLook() { if (!pushCan()) return;
+    try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(), st = await rpc('ruh_push_state');
+      S.push = { key: st && st.key, on: !!(sub && st && (st.phones || []).includes(sub.endpoint)), ep: sub && sub.endpoint }; if (S.tab === 'plan' && S.sub === 'x' && !root.querySelector('[data-setin]:focus')) draw(); } catch (e) { /* stays off */ } }
+  async function pushOn(btn) {
+    try { const st = await rpc('ruh_push_state'); if (!st || !st.key) return toast(L('pAlNo'), true);
+      if ((await Notification.requestPermission()) !== 'granted') return toast(L('pAlDenied'), true);
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(st.key) }));
+      const j = sub.toJSON(), r = await save('ruh_push_on', { p: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, lang: LS.get('ruh.lang') || 'en', ua: navigator.userAgent } }, btn);
+      if (r && r.ok === false) return toast(pick3(r), true);
+      S.push = { key: st.key, on: true, ep: j.endpoint }; toast(L('saved')); draw();
+    } catch (e) { toast(L('pAlDenied'), true); } }
+  async function pushOff(btn) {
+    try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (sub) { await save('ruh_push_off', { p_endpoint: sub.endpoint }, btn); await sub.unsubscribe().catch(() => {}); }
+      S.push = { ...(S.push || {}), on: false }; toast(L('saved')); draw(); } catch (e) { toast(String(e.message || e), true); } }
   async function setGrade(key, grade, btn) {
     const g = D().grades || {}, x = ((S.side === 'Customer' ? g.cust : g.vend) || []).find((y) => y.key === key);
     if (!x) return;
@@ -755,8 +810,8 @@ export function openBA(root, goHome, me) {
   }
   const load = async () => {
     try { S.d = await rpc('ruh_ba_home'); LS.put('ruh.ba', S.d); } catch (e) { /* keep saved data */ }
-    if (!document.activeElement || document.activeElement.id !== 'bq') draw();
+    if (!document.activeElement || (document.activeElement.id !== 'bq' && !(document.activeElement.dataset && document.activeElement.dataset.setin))) draw();
   };
   draw(); load();
-  const timer = setInterval(() => { if (!root.querySelector('#bah')) return clearInterval(timer); if (!document.body.dataset.saving && !root.querySelector('details.rmenu[open], details[open] [data-hform]')) load(); }, 60000);   // never while a form is open
+  const timer = setInterval(() => { if (!root.querySelector('#bah')) return clearInterval(timer); if (!document.body.dataset.saving && !root.querySelector('details.rmenu[open], details[open] [data-hform], [data-setin]:focus')) load(); }, 60000);   // never while a form is open
 }
