@@ -15,6 +15,7 @@ import { esc } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
 import { SW, VW } from './words.js';
 import { vTabs, vendorBody, wireVendor, sheet } from './vview.js';
+import { pmCss, pmGradeBig } from '../../shared/premium.js';
 export { openVendorLogin } from './vlogin.js';
 
 const A = pick(SW), L = pick(VW);
@@ -34,7 +35,7 @@ const answer = (r, okMsg) => { if (r && r.ok) { toast(okMsg || r.msg || '✓'); 
 
 export function openVendor(root, goHome, me) {
   const S = { d: null, tab: 'vendors', q: '', prev: null, ptab: 'pend', live: true, more: false, arc: null };
-  useLook();
+  useLook(); pmCss();
   const sa = () => !!(S.d && S.d.me.sa), rank = () => (S.d ? S.d.me.rank : 0);
   const busy = () => !!document.querySelector('.rh-sheet') || !!document.body.dataset.saving;
   let feed = null;
@@ -43,7 +44,9 @@ export function openVendor(root, goHome, me) {
 
   async function openPreview(k, keepTab) {
     try { const d = await rpc('ruh_vendor_view', { p_key: k }); if (d && d.ok === false) return answer(d);
-      S.prev = d; if (!keepTab) S.ptab = 'pend'; draw(); } catch { toast('?', true); }
+      S.prev = d; if (!keepTab) S.ptab = 'pend'; draw(); } catch { return toast('?', true); }
+    // the vendor's grade, big, for staff only (Ankit 6 Dec) — from Business Analysis; the vendor's own app never asks for it
+    if (!S.pg || S.pg.key !== k) { S.pg = { key: k, g: '' }; rpc('ruh_grade_of', { p_kind: 'vendor', p_key: k }).then((g) => { if (S.prev && S.prev.me.key === k && g && g.g) { S.pg = { key: k, g: g.g, score: g.score }; draw(); } }).catch(() => {}); }
   }
   const vendorsHtml = () => {
     const k = S.q.trim().toLowerCase(), list = (S.d.vendors || []).filter((v) => !k || v.n.toLowerCase().includes(k));
@@ -97,7 +100,7 @@ export function openVendor(root, goHome, me) {
       + nav(P ? vTabs() : TABS(), P ? S.ptab : S.tab, P ? L('moreT') : A('moreT'), S.more)
       + `<main class="rh-enter sl">`
       + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
-          .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${real() ? vendorBody(PV, S.ptab, false, false) : vendorBody(P, S.ptab, sa(), rank() >= 2)}`
+          .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${S.pg && S.pg.g && S.pg.key === P.me.key ? `<div class="pm-grline" data-vgrade>${pmGradeBig(S.pg.g, ({ en: 'Grade', hi: 'ग्रेड', bn: 'গ্রেড' })[lang()] || 'Grade')}<span>${esc(fmtName(P.me.name || ''))}${S.pg.score != null ? ` · ${esc(({ en: 'Score', hi: 'अंक', bn: 'নম্বর' })[lang()] || 'Score')} ${fmtNum(S.pg.score)}` : ''}</span></div>` : ''}${real() ? vendorBody(PV, S.ptab, false, false) : vendorBody(P, S.ptab, sa(), rank() >= 2)}`
         : !S.d ? head({ title: esc(A('vendors')) }) + skel(4) : `${B[S.tab]()}${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}`) + '</main>';
     setTitle('Vendor App', P ? `${P.me.name} - ${S.ptab}` : S.tab);
     wireMenus(root, draw);

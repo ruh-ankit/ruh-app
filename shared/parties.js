@@ -7,6 +7,7 @@ import { pick, lang } from './words.js';
 import { esc } from './core.js';
 import { fmtName, fmtNum, fmtStamp } from './format.js';
 import { toast } from './ui.js';
+import { pmCss, pmGradeBig } from './premium.js';
 
 const W = {
   en: { title: 'Agents, Araths, Transports', Agent: 'Agents', Arat: 'Araths', Transport: 'Transports', close: 'Close', back: 'Back', search: 'Search name, place, GST', add: '+ Add', ask: 'Ask to add',
@@ -61,6 +62,8 @@ export async function openParties(opt = {}) {
   const loadList = async () => { S.list = null; S.msg = L('loading'); draw(); try { const r = await rpc('ruh_central_parties', { p_kind: S.kind }); S.list = (r && r.rows) || []; S.can = !!(r && r.can_edit); S.msg = ''; } catch (_) { S.list = null; S.msg = L('err'); } draw(); };
   const loadOne = async (id) => { try { const r = await rpc('ruh_central_party', { p_id: id }); S.one = r && r.ok ? r : null; if (!S.one) toast(L('err'), true); } catch (_) { S.one = null; toast(L('err'), true); } S.form = ''; S.acc = null; S.pin = null; draw();
     // agent app access (Ankit 6 Dec): only the Super Admin gets an answer; the PIN is made only when he presses the button
+    // the grade of an agent or an Arath, big, for staff only (Ankit 6 Dec) — the same grade Business Analysis works out
+    if (S.one && S.one.kind !== 'Transport') { const nm = S.one.party.name; S.grade = null; rpc('ruh_grade_of', { p_kind: 'agent', p_key: nm }).then((g) => { if (S.one && S.one.party.name === nm && g && g.g) { S.grade = g; pmCss(); draw(); } }).catch(() => {}); }
     if (S.one && S.one.kind === 'Agent') { try { const a = await rpc('ruh_central_agent_access', { p_id: id }); if (S.one && S.one.party.id === id && a && a.ok) { S.acc = a; draw(); } } catch (_) { /* no access card */ } } };
   const send = async (p, okMsg) => { try { const r = await rpc('ruh_central_party_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return null; } toast(r.waiting ? L('sent') : okMsg || L('saved')); changed(); return r; } catch (_) { toast(L('err'), true); return null; } };
   const fields = (x, kind) => inp('name', L('name'), x.name) + inp('city', L('city'), x.city) + inp('address', L('address'), x.address) + inp('phone', L('phone'), x.phone, true) + inp('gstin', L('gstin'), x.gstin) + (kind === 'Arat' ? inp('godown', L('godown'), x.godown) : '') + inp('note', L('note'), x.note);
@@ -70,6 +73,7 @@ export async function openParties(opt = {}) {
     if (S.one) { const x = S.one.party, k = S.one.kind, can = S.one.can_edit, pe = S.one.people || [], ub = S.one.used_by || [], brs = S.one.branches || [];
       const bform = (q) => `<div class="pt-f" data-box="b:${q ? esc(q.id) : 'new'}">${inp('name', L('bname'), q ? q.name : '')}${inp('address', L('baddr'), q ? q.address : '')}${inp('phone', L('bphone'), q ? q.phone : '', true)}</div><div class="pt-acts">${q ? `<button data-brem="${esc(q.id)}">${esc(L('remove'))}</button>` : ''}<button data-cancel>${esc(L('cancel'))}</button><button class="btn-main" data-save="b:${q ? esc(q.id) : 'new'}">${esc(L('save'))}</button></div>`;
       el.innerHTML = `<div class="pt-in">${bar(`${fmtName(x.name)} · ${x.id}`, 'data-up')}
+        ${S.grade && S.grade.g ? `<div class="pm-grline" data-pgrade style="padding:4px 2px 0">${pmGradeBig(S.grade.g, ({ en: 'Grade', hi: 'ग्रेड', bn: 'গ্রেড' })[lang()] || 'Grade')}<span>${S.grade.score != null ? `${esc(({ en: 'Score', hi: 'अंक', bn: 'নম্বর' })[lang()] || 'Score')} ${fmtNum(S.grade.score)}` : ''}</span></div>` : ''}
         ${x.status === 'Waiting' ? `<div class="pt-note">${esc(L('waiting'))} · ${esc(L('askedBy'))} ${esc(fmtName(x.asked_by || ''))}${can ? `<div class="pt-acts" style="padding:8px 0 0"><button data-do="reject">${esc(L('reject'))}</button><button class="btn-main" data-do="approve">${esc(L('approve'))}</button></div>` : ` · ${esc(L('askNote'))}`}</div>` : ''}
         <div class="pt-card">${S.form === 'edit' ? `<div class="pt-f" data-box="edit">${fields(x, k)}</div><div class="pt-acts"><button data-cancel>${esc(L('cancel'))}</button><button class="btn-main" data-save="edit">${esc(L('save'))}</button></div>`
           : `${[[L('city'), x.city], [L('address'), x.address], [L('gstin'), x.gstin], [L('phone'), x.phone], k === 'Arat' ? [L('godown'), x.godown] : null, [L('note'), x.note]].filter((r) => r && r[1]).map(([a, b]) => `<div class="pt-row"><b>${esc(a)}</b><span class="r">${esc(b)}</span></div>`).join('') || `<div class="pt-row"><small>${esc(L('none'))}</small></div>`}

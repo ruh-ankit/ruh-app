@@ -23,10 +23,14 @@ const W = {
     pCall: 'Call now', pCollect: 'Collect first', pDoneC: 'Target done', pWait: 'Not due yet', pNext: 'next order ~%d', pD30: '30 days', pD60: '60 days',
     pLasts: 'Stock lasts', pInProd: 'In production', pPre: 'Pre-orders', pMakeN: 'Make %n pcs', pNow: 'Start now', pBy: 'Start by %d', pMonth: 'sells ~%n a month',
     pEnds: 'stock ends %d', pAll: '%n designs · %q pcs · %v', pWorth: 'worth', pGrowth: 'growth %n%', pTyped: 'target typed by you',
+    pSeason: 'Season', pPeak: 'Festival', pLagan: 'Wedding season', pDip: 'Slow season', pBuyNow: 'On now', pBuy: 'Shops buy', pAllIndia: 'All India',
+    pCustN: '%n customers · %s% of sales', pMore: '%n% more', pLess: '%n% less', pNormal: 'normal', pNoData: 'No sales uploaded for this month yet', pStates: 'States',
+    pRet: 'Returns', pRetT: 'target %n%', pRet90: 'last 90 days %n%', pRetCut: 'Returns to cut', pRetOver: '%n customers above the target · %v above it',
     hPlan: 'Sales plan: each customer\'s target = their usual monthly buying (last 6 months, recent months count more) plus the growth %. Call now = past their usual order gap. '
       + 'Collect first = grade D or a bill over 180 days late. Forecast: pieces for the next 30, 60 and 90 days from the last 30 and 90 days of sales, less returns. '
       + 'Make plan: pieces needed for the making days plus the cover days, less stock and lots in production; start date = the day stock ends less the making days. '
-      + 'No season is counted yet. The numbers used are in Uploads › Settings.',
+      + 'Season: festivals, wedding seasons and slow seasons are counted state by state (state = the customer\'s GST number), at the time shops buy, which is before the festival. '
+      + 'The numbers used are in Uploads › Settings.',
     health: 'Business health', today: 'Do this today', growth: 'Growth', dues: 'Dues', returns: 'Returns', speed: 'Payment speed',
     collect: 'Collect', call: 'Call', make: 'Make again', clear: 'Clear stock', days: 'days', sales: 'Sales 90 days', prev: 'Before',
     o90: 'Over 90 days', payDays: 'Bill paid in (avg)', in30: 'Coming in · 30 days', out30: 'Going out · 30 days', forecast: 'Next month (forecast)',
@@ -59,10 +63,14 @@ const W = {
     pCall: 'अभी फ़ोन करें', pCollect: 'पहले वसूली', pDoneC: 'टारगेट पूरा', pWait: 'अभी समय है', pNext: 'अगला ऑर्डर ~%d', pD30: '30 दिन', pD60: '60 दिन',
     pLasts: 'स्टॉक चलेगा', pInProd: 'बन रहा है', pPre: 'प्री-ऑर्डर', pMakeN: '%n पीस बनाएँ', pNow: 'अभी शुरू करें', pBy: '%d तक शुरू करें', pMonth: 'महीने में ~%n बिकता है',
     pEnds: 'स्टॉक ख़त्म %d', pAll: '%n डिज़ाइन · %q पीस · %v', pWorth: 'कीमत', pGrowth: 'बढ़त %n%', pTyped: 'टारगेट आपने लिखा है',
+    pSeason: 'सीज़न', pPeak: 'त्योहार', pLagan: 'लगन', pDip: 'मंदा सीज़न', pBuyNow: 'अभी चालू', pBuy: 'दुकानें ख़रीदती हैं', pAllIndia: 'पूरा भारत',
+    pCustN: '%n ग्राहक · बिक्री का %s%', pMore: '%n% ज़्यादा', pLess: '%n% कम', pNormal: 'सामान्य', pNoData: 'इस महीने की बिक्री अभी अपलोड नहीं हुई', pStates: 'राज्य',
+    pRet: 'रिटर्न', pRetT: 'टारगेट %n%', pRet90: 'पिछले 90 दिन %n%', pRetCut: 'रिटर्न घटाने हैं', pRetOver: '%n ग्राहक टारगेट से ऊपर · %v ज़्यादा',
     hPlan: 'बिक्री प्लान: हर ग्राहक का टारगेट = उसकी आम महीने की ख़रीद (पिछले 6 महीने, हाल के महीने ज़्यादा गिने जाते हैं) और ऊपर से बढ़त %। अभी फ़ोन करें = आम ऑर्डर का समय निकल गया। '
       + 'पहले वसूली = ग्रेड D या 180 दिन से ज़्यादा देर का बिल। अनुमान: पिछले 30 और 90 दिन की बिक्री से अगले 30, 60 और 90 दिन के पीस, रिटर्न घटाकर। '
       + 'बनाने का प्लान: बनाने के दिन और कवर के दिन के लिए ज़रूरी पीस, स्टॉक और बन रहे लॉट घटाकर; शुरू करने की तारीख़ = स्टॉक ख़त्म होने का दिन, बनाने के दिन घटाकर। '
-      + 'अभी सीज़न नहीं गिना जाता। इस्तेमाल हुए नंबर अपलोड › सेटिंग में हैं।',
+      + 'सीज़न: त्योहार, लगन और मंदा सीज़न हर राज्य के हिसाब से गिने जाते हैं (राज्य = ग्राहक का GST नंबर), उस समय जब दुकानें ख़रीदती हैं, यानी त्योहार से पहले। '
+      + 'इस्तेमाल हुए नंबर अपलोड › सेटिंग में हैं।',
     health: 'बिज़नेस हेल्थ', today: 'आज यह करें', growth: 'बढ़त', dues: 'बकाया', returns: 'रिटर्न', speed: 'भुगतान गति',
     collect: 'वसूली', call: 'फ़ोन', make: 'फिर बनाएँ', clear: 'स्टॉक निकालें', days: 'दिन', sales: 'बिक्री 90 दिन', prev: 'पहले',
     o90: '90 दिन से ऊपर', payDays: 'बिल भुगतान (औसत)', in30: 'आएगा · 30 दिन', out30: 'जाएगा · 30 दिन', forecast: 'अगला महीना (अनुमान)',
@@ -95,10 +103,14 @@ const W = {
     pCall: 'এখনই ফোন করুন', pCollect: 'আগে আদায়', pDoneC: 'টার্গেট পূর্ণ', pWait: 'এখনও সময় আছে', pNext: 'পরের অর্ডার ~%d', pD30: '৩০ দিন', pD60: '৬০ দিন',
     pLasts: 'স্টক চলবে', pInProd: 'তৈরি হচ্ছে', pPre: 'প্রি-অর্ডার', pMakeN: '%n পিস বানান', pNow: 'এখনই শুরু করুন', pBy: '%d-এর মধ্যে শুরু করুন', pMonth: 'মাসে ~%n বিক্রি',
     pEnds: 'স্টক শেষ %d', pAll: '%nটি ডিজাইন · %q পিস · %v', pWorth: 'মূল্য', pGrowth: 'বৃদ্ধি %n%', pTyped: 'টার্গেট আপনি লিখেছেন',
+    pSeason: 'সিজন', pPeak: 'উৎসব', pLagan: 'বিয়ের মরসুম', pDip: 'মন্দা সিজন', pBuyNow: 'এখন চলছে', pBuy: 'দোকান কেনে', pAllIndia: 'সারা ভারত',
+    pCustN: '%n জন গ্রাহক · বিক্রির %s%', pMore: '%n% বেশি', pLess: '%n% কম', pNormal: 'স্বাভাবিক', pNoData: 'এই মাসের বিক্রি এখনও আপলোড হয়নি', pStates: 'রাজ্য',
+    pRet: 'রিটার্ন', pRetT: 'টার্গেট %n%', pRet90: 'গত ৯০ দিন %n%', pRetCut: 'যে রিটার্ন কমাতে হবে', pRetOver: '%n জন গ্রাহক টার্গেটের ওপরে · %v বেশি',
     hPlan: 'বিক্রির প্ল্যান: প্রতি গ্রাহকের টার্গেট = তার সাধারণ মাসিক কেনা (গত ৬ মাস, সাম্প্রতিক মাস বেশি ধরা হয়) আর তার ওপর বৃদ্ধি %। এখনই ফোন করুন = সাধারণ অর্ডারের সময় পেরিয়ে গেছে। '
       + 'আগে আদায় = গ্রেড D বা ১৮০ দিনের বেশি দেরির বিল। অনুমান: গত ৩০ ও ৯০ দিনের বিক্রি থেকে পরের ৩০, ৬০ ও ৯০ দিনের পিস, রিটার্ন বাদ দিয়ে। '
       + 'তৈরির প্ল্যান: তৈরির দিন ও কভারের দিনের জন্য দরকারি পিস, স্টক ও তৈরি হতে থাকা লট বাদ দিয়ে; শুরুর তারিখ = স্টক শেষ হওয়ার দিন থেকে তৈরির দিন বাদ। '
-      + 'এখনও সিজন ধরা হয় না। ব্যবহৃত সংখ্যা আপলোড › সেটিংস-এ আছে।',
+      + 'সিজন: উৎসব, বিয়ের মরসুম ও মন্দা সিজন রাজ্য ধরে গোনা হয় (রাজ্য = গ্রাহকের GST নম্বর), দোকান যখন কেনে তখন, অর্থাৎ উৎসবের আগে। '
+      + 'ব্যবহৃত সংখ্যা আপলোড › সেটিংস-এ আছে।',
     health: 'ব্যবসার হেলথ', today: 'আজ এটা করুন', growth: 'বৃদ্ধি', dues: 'বকেয়া', returns: 'রিটার্ন', speed: 'পেমেন্টের গতি',
     collect: 'আদায়', call: 'ফোন', make: 'আবার বানান', clear: 'স্টক বের করুন', days: 'দিন', sales: 'বিক্রি ৯০ দিন', prev: 'আগে',
     o90: '৯০ দিনের বেশি', payDays: 'বিল শোধ (গড়)', in30: 'আসবে · ৩০ দিন', out30: 'যাবে · ৩০ দিন', forecast: 'পরের মাস (অনুমান)',
@@ -130,6 +142,14 @@ const L = pick(W);
 const M = (v) => (v == null || v === '' ? '–' : fmtMoney(Math.round(Number(v) || 0), { short: true }));   // whole rupees (tester T4)
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const GRADES = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D'];   // 7 steps (Ankit 6 Dec 2026)
+const STN = { '01': ['J&K', 'जम्मू-कश्मीर', 'জম্মু-কাশ্মীর'], '02': ['Himachal', 'हिमाचल', 'হিমাচল'], '03': ['Punjab', 'पंजाब', 'পাঞ্জাব'], '05': ['Uttarakhand', 'उत्तराखंड', 'উত্তরাখণ্ড'],
+  '06': ['Haryana', 'हरियाणा', 'হরিয়ানা'], '07': ['Delhi', 'दिल्ली', 'দিল্লি'], '08': ['Rajasthan', 'राजस्थान', 'রাজস্থান'], '09': ['UP', 'उत्तर प्रदेश', 'উত্তর প্রদেশ'], 10: ['Bihar', 'बिहार', 'বিহার'],
+  16: ['Tripura', 'त्रिपुरा', 'ত্রিপুরা'], 18: ['Assam', 'असम', 'আসাম'], 19: ['West Bengal', 'पश्चिम बंगाल', 'পশ্চিমবঙ্গ'], 20: ['Jharkhand', 'झारखंड', 'ঝাড়খণ্ড'], 21: ['Odisha', 'ओडिशा', 'ওড়িশা'],
+  22: ['Chhattisgarh', 'छत्तीसगढ़', 'ছত্তিশগড়'], 23: ['MP', 'मध्य प्रदेश', 'মধ্যপ্রদেশ'], 24: ['Gujarat', 'गुजरात', 'গুজরাট'], 27: ['Maharashtra', 'महाराष्ट्र', 'মহারাষ্ট্র'], 29: ['Karnataka', 'कर्नाटक', 'কর্ণাটক'],
+  30: ['Goa', 'गोवा', 'গোয়া'], 32: ['Kerala', 'केरल', 'কেরালা'], 33: ['Tamil Nadu', 'तमिलनाडु', 'তামিলনাড়ু'], 34: ['Puducherry', 'पुडुचेरी', 'পুদুচেরি'], 36: ['Telangana', 'तेलंगाना', 'তেলেঙ্গানা'],
+  37: ['Andhra', 'आंध्र', 'অন্ধ্র'], '00': ['Other', 'अन्य', 'অন্যান্য'] };
+const LGI = () => ({ hi: 1, bn: 2 }[LS.get ? LS.get('ruh.lang') : localStorage.getItem('ruh.lang')] || 0);
+const stName = (c) => (STN[c] || [c])[LGI()] || (STN[c] || [c])[0];
 const gName = (g) => (g === 'Inactive' || g === 'New' ? L(g) : g);
 const HGO = { growth: 'sal', ret: 'sal', paid: 'money', stockdays: 'des', ontime: 'buy', top5: 'cust' };
 const gTone = (g) => (g === 'A+' || g === 'A' ? 'green' : g === 'B+' || g === 'B' ? 'amber' : g === 'C+' || g === 'C' || g === 'D' ? 'red' : '');
@@ -517,7 +537,20 @@ export function openBA(root, goHome, me) {
   // ---------- Plan: sales plan, demand forecast, make plan (ba.build_plan, 6 Dec 2026) ----------
   const planHtml = () => {
     const pl = D().plan || {}, sub = S.sub || 's', sp = pl.sales || {};
-    const top = head(L('plan'), upto()) + seg([['s', L('pSales')], ['f', L('pFc')], ['m', L('pMake')]], sub);
+    const top = head(L('plan'), upto()) + seg([['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')]], sub);
+    const sea = pl.season || {}, evs = sea.events || [], evName = (e) => (e ? [e.n, e.n_hi, e.n_bn][LGI()] || e.n : '');
+    const sxTxt = (v) => (v == null ? '' : v >= 1.05 ? `<span style="color:#2E7D32">▲ ${esc(L('pMore').replace('%n', fmtNum(Math.round((v - 1) * 100))))}</span>`
+      : v <= 0.95 ? `<span class="bad">▼ ${esc(L('pLess').replace('%n', fmtNum(Math.round((1 - v) * 100))))}</span>` : esc(L('pNormal')));
+    if (sub === 'z') { const KW = { peak: ['pPeak', 'green'], season: ['pLagan', 'green'], dip: ['pDip', 'red'] };
+      const mt = (sea.months || []).length ? `<div class="ba-tiles">${sea.months.slice(0, 4).map((m) => tile(ym(m.m), sxTxt(m.sx), m.sx >= 1.05 ? 'sage' : m.sx <= 0.95 ? 'sand' : 'mist')).join('')}</div>` : '';
+      return top + mt + `<div style="display:grid;gap:10px">${listOrEmpty(evs.map((e) => { const w = KW[e.kind] || KW.peak, pc = Math.round(Math.abs(e.f - 1) * 100);
+        return listCard({ title: tt(`${ibox(e.kind === 'dip' ? 'clock' : 'flag')}<b>${esc(evName(e))}</b>`),
+          status: statusChip(`${L(w[0])} · ${e.f >= 1 ? '+' : '−'}${fmtNum(pc)}%`, w[1]),
+          sub: dots(e.now ? `<b style="color:var(--maroon)">● ${esc(L('pBuyNow'))}</b>` : '', `<b>${esc(fmtDay(e.day))}${e.day_to ? ' – ' + esc(fmtDay(e.day_to)) : ''}</b>`,
+            e.kind === 'dip' ? '' : `${esc(L('pBuy'))} ${esc(fmtDay(e.from))} – ${esc(fmtDay(e.to))}`,
+            esc(L('pCustN').replace('%n', fmtNum(e.cust)).replace('%s', fmtNum(e.share))))
+            + `<br>${esc(e.states ? e.states.filter((c) => (sp.states || []).some((x) => x.st === c)).map(stName).join(', ') || e.states.map(stName).slice(0, 6).join(', ') : L('pAllIndia'))}` }); }).join(''))}</div>`
+        + howTo(esc(L('hPlan'))); }
     const arrow = (t) => (t === 'up' ? '<span style="color:#2E7D32">▲</span>' : t === 'down' ? '<span class="bad">▼</span>' : '');
     if (sub === 'f') return top + tbl([[L('design')], [L('pD30'), 1], [L('pD60'), 1], [L('d90'), 1], [L('stock'), 1], [L('pLasts'), 1]],
       (pl.demand || []).map((x) => [`<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)} ${arrow(x.trend)}</span></span>`, z(x.f30), z(x.f60), z(x.f90),
@@ -535,8 +568,11 @@ export function openBA(root, goHome, me) {
     const AW = { call: ['pCall', 'amber'], collect: ['pCollect', 'red'], done: ['pDoneC', 'green'], wait: ['pWait', ''] };
     const k = S.q.trim().toLowerCase(), go = Math.max(0, (sp.target || 0) - (sp.done || 0));
     const list = (sp.cust || []).filter((c) => (S.st === 'all' || c.act === S.st) && (!k || `${c.p} ${c.city || ''} ${c.agent || ''}`.toLowerCase().includes(k)));
+    const rr = pl.returns || {};
     const tiles = `<div class="ba-tiles">${tile(`${L('pTarget')} · ${sp.month ? ym(sp.month) : ''}`, M(sp.target), 'mist', { i: esc(sp.typed ? L('pTyped') : L('pGrowth').replace('%n', fmtNum(sp.growth))) })}
-      ${tile(L('pDone'), M(sp.done), 'sage', { i: `${esc(L('pByNow'))} ${M(sp.by_now)}` })}${tile(L('pGo'), M(go), 'sand')}</div>`;
+      ${tile(L('pDone'), M(sp.done), 'sage', { i: sp.has_data === false ? esc(L('pNoData')) : `${esc(L('pByNow'))} ${M(sp.by_now)}` })}${tile(L('pGo'), M(go), 'sand')}
+      ${rr.now != null ? tile(L('pRet'), `<span class="${rr.now > rr.target ? 'bad' : ''}">${fmtNum(rr.now)}%</span>`, 'sand', { i: `${esc(L('pRetT').replace('%n', fmtNum(rr.target)))} · ${esc(L('pRet90').replace('%n', fmtNum(rr.d90)))}` }) : ''}</div>`;
+    const evOf = (id) => evs.find((e) => e.id === id);
     const ag = (sp.agents || []).filter((x) => x.a);
     return top + tiles + `<div class="ba-tools"><input id="bq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">
       ${filt([['all', L('all')], ['call', L('pCall')], ['collect', L('pCollect')], ['wait', L('pWait')], ['done', L('pDoneC')]], S.st)}</div>
@@ -544,9 +580,15 @@ export function openBA(root, goHome, me) {
         return listCard({ title: tt(`${av(c.p)}<b>${esc(fmtName(c.p || ''))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
           status: amt(M(Math.max(0, (c.t || 0) - (c.done || 0)))) + (w ? statusChip(L(w[0]), w[1]) : ''),
           sub: dots(c.g ? `<b>${esc(gName(c.g))}</b>` : '', `${esc(L('pTarget'))} ${M(c.t)}`, `${esc(L('pDone'))} ${M(c.done)}`, c.last ? `${esc(L('last'))} ${esc(fmtDay(c.last))}` : '',
-            c.every ? esc(L('every').replace('%n', fmtNum(c.every))) : '', esc(fmtName(c.city || '')), esc(c.agent || '')) }); }).join(''))}</div>`
+            c.every ? esc(L('every').replace('%n', fmtNum(c.every))) : '', c.sx != null && Math.abs(c.sx - 1) >= 0.05 ? sxTxt(c.sx) + (c.ev && evOf(c.ev) ? ' ' + esc(evName(evOf(c.ev))) : '') : '',
+            esc(fmtName(c.city || '')), esc(c.agent || '')) }); }).join(''))}</div>`
       + (ag.length ? tbl([[L('ag')], [L('pTarget'), 1], [L('pDone'), 1], [L('pGo'), 1], [L('pCall'), 1]],
-          ag.map((x) => [esc(fmtName(x.a)), M(x.t), M(x.done), M(Math.max(0, x.t - x.done)), z(x.call)]), L('ag'), 'user') : '') + howTo(esc(L('hPlan')));
+          ag.map((x) => [esc(fmtName(x.a)), M(x.t), M(x.done), M(Math.max(0, x.t - x.done)), z(x.call)]), L('ag'), 'user') : '')
+      + ((sp.states || []).length ? tbl([[L('pStates')], [L('parties'), 1], [L('pTarget'), 1], [L('pDone'), 1], [L('pSeason')]],
+          sp.states.map((x) => [esc(stName(x.st)), z(x.n), M(x.t), M(x.done), sxTxt(x.sx)]), L('pStates'), 'chart') : '')
+      + ((rr.cust || []).length ? tbl([[L('cust1')], [L('retPct'), 1], [L('pRet'), 1], [L('amt'), 1]],
+          rr.cust.map((x) => [esc(fmtName(x.p || '')), `<span class="bad">${fmtNum(x.pct)}%</span>`, M(x.ret), M(x.sales)]), L('pRetCut'), 'receive')
+          .replace('</h3>', `</h3><p class="ba-note">${esc(L('pRetOver').replace('%n', fmtNum(rr.over)).replace('%v', M(rr.extra)))}</p>`) : '') + howTo(esc(L('hPlan')));
   };
 
   const VIEW = { home: homeHtml, plan: planHtml, sal: salHtml, cust: custHtml, des: desHtml, gr: grHtml, buy: buyHtml, ag: agHtml, mkt: mktHtml, money: moneyHtml, up: upHtml };
