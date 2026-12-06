@@ -69,17 +69,22 @@ const giveBtn = (x) => `<button class="btn-main wh-give" data-whgive data-st="${
 const SHOW = 60;
 
 /** o = { part:'fab'|'house'|'out', photoOf(design, colour), stageName(stage), canGive } */
-export function whHtml(w, o) {
+export function whHtml(w0, o) {
+  const old = o.old || { fab: [], house: [] }, OLw = o.OL || ((k) => k);
+  const w = { fab: [...old.fab, ...w0.fab], house: [...old.house, ...w0.house], out: w0.out, counts: { ...w0.counts, fab: w0.counts.fab + old.fab.length, house: w0.counts.house + old.house.length } };
   const part = o.part || 'house', sn = o.stageName || ((s) => s), c = w.counts;
+  const tag = (x) => (x.old ? `<span class="wh-tag">${esc(OLw('tag'))}</span>` : '');
+  const oldBtns = (x) => (x.old && o.canOld ? `<button class="wh-given" data-osgiven="${esc(x.id)}">${esc(OLw('given'))}</button>` : '');
+  const addOld = o.canOld && part !== 'out' ? `<button class="wh-old" data-osadd>+ ${esc(OLw('add'))}</button>` : '';
   const seg = [['fab', L('fab'), c.fab], ['house', L('house'), c.house], ['out', L('out'), c.out]];
-  const title = (x) => `<b>${esc(x.design)}${x.colour ? ` · ${esc(x.colour)}` : ''}</b><small>${esc(L('lot'))} ${esc(x.job)}${x.part ? ` · ${esc(x.part)}` : ''}</small>`;
+  const title = (x) => `<b>${esc(x.design)}${x.colour ? ` · ${esc(x.colour)}` : ''}${tag(x)}</b><small>${x.old ? `${esc(x.job)}${x.by ? ` · ${esc(OLw('by'))} ${esc(x.by)}` : ''}` : `${esc(L('lot'))} ${esc(x.job)}`}${x.part ? ` · ${esc(x.part)}` : ''}</small>`;
   const nextLine = (lab, stage, k) => `<div class="wh-next"><i>➜</i><span>${esc(lab)}: <b>${esc(stage ? sn(stage) : L('finish'))}</b>${stage ? ` · ${k ? esc(k) : `<u>${esc(L('pick'))}</u>`}` : ''}</span></div>`;
   const cards = part === 'fab' ? w.fab.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="fab"><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}
       ${x.fabric ? `<small>${esc(x.fabric)}</small>` : ''}<span class="wh-pill ${x.days > 7 ? 'red' : 'grn'}">${qtyTxt(x.qty, x.uom)} ${esc(L('ready'))}${x.days > 7 ? ` · ${x.days} ${esc(L('days'))}` : ''}</span></div></div>
-      ${nextLine(L('for_'), x.stage, x.karigar)}${o.canGive ? giveBtn(x) : ''}</article>`)
+      ${x.old ? '' : nextLine(L('for_'), x.stage, x.karigar)}${o.canGive && (!x.old || x.kind !== 'Fabric') ? giveBtn(x) : ''}${oldBtns(x)}</article>`)
     : part === 'house' ? w.house.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="house"><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}
-      <small>${qtyTxt(x.qty, x.uom)}${x.from ? ` · ${esc(L('back'))} ${esc(x.from)}${x.fromStage ? ` (${esc(sn(x.fromStage))})` : ''}` : ''}</small>${lyingPill(x)}</div></div>
-      ${nextLine(L('next'), x.stage, x.karigar)}${o.canGive ? giveBtn(x) : ''}</article>`)
+      <small>${qtyTxt(x.qty, x.uom)}${x.from ? ` · ${esc(L('back'))} ${esc(x.from)}${x.fromStage ? ` (${esc(sn(x.fromStage))})` : ''}` : x.old && x.fromStage ? ` · ${esc(sn(x.fromStage))} ✓` : ''}</small>${x.old ? '' : lyingPill(x)}</div></div>
+      ${x.old && !x.stage ? `<div class="wh-next"><i>✓</i><span><b>${esc(OLw('ready'))}</b></span></div>` : nextLine(L('next'), x.stage, x.karigar)}${o.canGive && x.stage ? giveBtn(x) : ''}${oldBtns(x)}</article>`)
     : w.out.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="out"><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}
       <small>${qtyTxt(x.pending, x.uom)} · ${esc(L('with'))} <b>${esc(x.karigar)}</b> (${esc(sn(x.stage))})</small>
       <small>${x.since ? `${esc(L('given'))} ${esc(fmtDate(x.since))}` : ''}${x.dueBack ? ` · ${esc(L('due'))} ${esc(fmtDate(x.dueBack))}` : ''}</small>
@@ -88,7 +93,7 @@ export function whHtml(w, o) {
   const list = part === 'fab' ? w.fab : part === 'house' ? w.house : w.out;
   const warn = part === 'house' && c.over ? `<div class="wh-warn">${c.over} ${esc(L('nLying'))}</div>` : part === 'out' && c.late ? `<div class="wh-warn">${c.late} ${esc(L('nLate'))}</div>` : '';
   return `<div class="wh" data-wh><div class="wh-cnt"><div><b>${c.fab}</b>${esc(L('fab'))}</div><div${c.over ? ' class="r"' : ''}><b>${c.house}</b>${esc(L('house'))}${c.over ? `<em>${c.over} · ${esc(L('over'))}</em>` : ''}</div><div${c.late ? ' class="r"' : ''}><b>${c.out}</b>${esc(L('out'))}</div></div>
-    <div class="wh-seg">${seg.map(([k, n]) => `<button data-whpart="${k}" class="${part === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>${warn}
+    <div class="wh-seg">${seg.map(([k, n]) => `<button data-whpart="${k}" class="${part === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>${warn}${addOld}
     ${cards.length ? cards.join('') : `<div class="wh-none">${esc(L('none'))}</div>`}${list.length > SHOW ? `<div class="wh-none">+ ${list.length - SHOW} ${esc(L('more'))}</div>` : ''}</div>`;
 }
 
