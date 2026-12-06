@@ -3,38 +3,9 @@
 // .xls format are NOT read yet: readAny() says so (need: 'photo' | 'xls') and the screen shows a plain message.
 // Used by: Customer App (counter sales / goods received), Business Analysis (file inbox). pdf.js (Mozilla, Apache-2.0) is in
 // web/vendor/pdfjs and is loaded only when a PDF is picked.
+import { xlsxTables as xlsxRows } from './xlsx_rows.js';
 const td = new TextDecoder();
-async function unzip(buf) {
-  const v = new DataView(buf), u8 = new Uint8Array(buf), out = {};
-  let e = buf.byteLength - 22; while (e > 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e <= 0) throw new Error('zip');
-  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
-  for (let i = 0; i < n; i++) {
-    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
-    const off = v.getUint32(p + 42, true), name = td.decode(u8.subarray(p + 46, p + 46 + nl));
-    const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = u8.subarray(start, start + size);
-    out[name] = async () => td.decode(method === 0 ? data : new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
-    p += 46 + nl + xl + cl;
-  }
-  return out;
-}
-const colNo = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
-async function xlsxTables(buf) {
-  const z = await unzip(buf), dp = new DOMParser(), x = async (n) => (z[n] ? dp.parseFromString(await z[n](), 'application/xml') : null);
-  const ss = await x('xl/sharedStrings.xml'), shared = ss ? [...ss.getElementsByTagName('si')].map((s) => [...s.getElementsByTagName('t')].map((t) => t.textContent).join('')) : [];
-  const wb = await x('xl/workbook.xml'), rels = await x('xl/_rels/workbook.xml.rels'), out = [];
-  const relOf = (rid) => { const r = rels && [...rels.getElementsByTagName('Relationship')].find((y) => y.getAttribute('Id') === rid); return r ? 'xl/' + r.getAttribute('Target').replace(/^\/?xl\//, '').replace(/^\//, '') : ''; };
-  const sheets = wb ? [...wb.getElementsByTagName('sheet')].map((s) => ({ name: s.getAttribute('name') || '', file: relOf(s.getAttribute('r:id')) })) : [];
-  if (!sheets.length) sheets.push({ name: '', file: 'xl/worksheets/sheet1.xml' });
-  for (const s of sheets.slice(0, 12)) { const sh = await x(s.file); if (!sh) continue;
-    const rows = [...sh.getElementsByTagName('row')].map((row) => { const r = [];
-      for (const c of row.getElementsByTagName('c')) { const t = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0], is = c.getElementsByTagName('is')[0];
-        r[colNo(c.getAttribute('r') || 'A1')] = t === 's' ? shared[+vv?.textContent] ?? '' : t === 'inlineStr' ? is?.textContent ?? '' : vv ? vv.textContent : ''; }
-      for (let i = 0; i < r.length; i++) if (r[i] === undefined) r[i] = '';
-      return r; });
-    if (rows.length) out.push({ name: s.name, rows }); }
-  return out;
-}
+const xlsxTables = (buf) => xlsxRows(new Uint8Array(buf));   // a stream reader: real Expand files are 150 MB of XML inside
 /** text with any separator (comma, tab, ; or |) → rows */
 export function textRows(text) {
   const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/), head = lines.slice(0, 15).join('\n');

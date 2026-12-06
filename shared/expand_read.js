@@ -1,6 +1,8 @@
 // Reads our own reports (Expand ERP exports, bank statement, salary sheet, ad spend) into clean rows for the books (erp.*).
 // A straight port of the old Google Business Analysis reader (parseReport_, parseLedger_, parseBooks_, 1 Dec 2026), so the same
 // file gives the same rows and the same keys as before: a file given twice adds nothing twice.
+// The dues reports are mapped by Expand's own headings first (Doc Number / Voucher Date / Receivable; INVOICENO / SECONDCOLUMN / PAYABLE):
+// a bill counts for what is still to pay on it; lines of unadjusted receipts, payments and credit notes carry 0 there and are left out.
 // Not read here (kept in the inbox only): marketplace order / payment files, the Uniware order list, the contact register.
 const F = (k, need, re) => [k, need, re];
 export const REPORTS = {
@@ -20,10 +22,10 @@ export const REPORTS = {
     F('tax', 0, /gst|tax|igst|cgst|sgst/), F('amount', 1, /net.?amount|amount|value|total/)] },
   expense: { tab: 'expense', fields: [F('date', 1, /date/), F('head', 1, /expense.?head|^head|ledger|account|particular|category|group/), F('party', 0, /paid to|party|payee|vendor|supplier|name/),
     F('amount', 1, /amount|debit|^dr$|value|total/), F('narration', 0, /narration|remark|description|detail|note/)] },
-  debtors: { tab: 'outstanding', side: 'Debtor', fields: [F('party', 1, /party|customer|ledger|account name|^name$|debtor/), F('bill', 0, /bill|invoice|ref|vch|voucher|^no\.?$/), F('billDate', 0, /bill.?date|invoice.?date|^date|ref.?date/),
-    F('dueDate', 0, /due/), F('amount', 1, /sub.?total|pending|balance|outstanding|due.?amount|amount|^dr$|debit/), F('asOn', 0, /as.?on|report.?date/)] },
-  creditors: { tab: 'outstanding', side: 'Creditor', fields: [F('party', 1, /party|supplier|vendor|ledger|account name|^name$|creditor/), F('bill', 0, /bill|invoice|ref|vch|voucher|^no\.?$/), F('billDate', 0, /bill.?date|invoice.?date|^date|ref.?date/),
-    F('dueDate', 0, /due/), F('amount', 1, /sub.?total|pending|balance|outstanding|due.?amount|amount|^cr$|credit/), F('asOn', 0, /as.?on|report.?date/)] },
+  debtors: { tab: 'outstanding', side: 'Debtor', fields: [F('party', 1, /party|customer|ledger|account name|^name$|debtor/), F('bill', 0, /^doc number$|^invoiceno$|bill|invoice|ref|vch|voucher|^no\.?$/), F('billDate', 0, /^voucher date$|^secondcolumn$|bill.?date|invoice.?date|^date|ref.?date/),
+    F('dueDate', 0, /^docduedate$|due/), F('amount', 1, /^receivable$|^payable$|sub.?total|pending|balance|outstanding|due.?amount|amount|^dr$|debit/), F('asOn', 0, /as.?on|report.?date/)] },
+  creditors: { tab: 'outstanding', side: 'Creditor', fields: [F('party', 1, /^customer$|party|supplier|vendor|ledger|account name|^name$|creditor/), F('bill', 0, /^invoiceno$|^doc number$|bill|invoice|ref|vch|voucher|^no\.?$/), F('billDate', 0, /^secondcolumn$|^voucher date$|bill.?date|invoice.?date|^date|ref.?date/),
+    F('dueDate', 0, /^docduedate$|due/), F('amount', 1, /^payable$|^receivable$|sub.?total|pending|balance|outstanding|due.?amount|amount|^cr$|credit/), F('asOn', 0, /as.?on|report.?date/)] },
   bank: { tab: 'bank', fields: [F('date', 1, /^(txn |tran |transaction |value |posting )?date|date$/), F('narration', 0, /narration|description|particular|remark|details/), F('party', 0, /party|ledger|account name|marked|^name$|paid to|received from/),
     F('head', 0, /head|category|group|type of/), F('debit', 0, /debit|withdrawal|^dr|paid|payment/), F('credit', 0, /credit|deposit|^cr|receipt|received/), F('amount', 0, /^amount$|^amt$|txn.?amount/),
     F('drcr', 0, /dr.?\/.?cr|^type$|cr.?\/.?dr/), F('ref', 0, /chq|cheque|ref|utr|txn.?id/)] },
@@ -74,7 +76,7 @@ const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, se
 const okYmd = (y, mo, d) => (y > 1990 && y < 2100 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? `${y}-${('0' + mo).slice(-2)}-${('0' + d).slice(-2)}` : '');
 /** any date the reports use → 'yyyy-MM-dd' ('' if not a date). Day first (Indian style). An Excel day number counts too. */
 export function ymd(v) { if (v === null || v === undefined || v === '') return ''; const s = str(v);
-  if (/^\d{5}(\.\d+)?$/.test(s)) { const n = +s; return n > 20000 && n < 80000 ? new Date(Math.round((n - 25569) * 864e5) + 6 * 3600e3).toISOString().slice(0, 10) : ''; }
+  if (/^\d{5}(\.\d+)?$/.test(s)) { const n = Math.floor(+s); return n > 20000 && n < 80000 ? new Date((n - 25569) * 864e5).toISOString().slice(0, 10) : ''; }   // the day part only: a bill made at 7 pm is still that day's bill
   let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/); if (m) return okYmd(+m[1], +m[2], +m[3]);
   m = s.match(/^(\d{1,2})[-\/.\s](\d{1,2})[-\/.\s](\d{2,4})/);
   if (m) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; return +m[2] > 12 && +m[1] <= 12 ? okYmd(y, +m[1], +m[2]) : okYmd(y, +m[2], +m[1]); }
