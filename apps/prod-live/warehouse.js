@@ -14,13 +14,13 @@ export const LYING_DAYS = 2;   // Ankit 6 Dec: red after 2 days in house
 const W = {
   en: { title: 'Warehouse', fab: 'Fabric', house: 'In house', out: 'With karigar', over: 'Over 2 days', ready: 'ready', lying: 'Lying', day: 'day', days: 'days', today: 'Today',
     back: 'came back from', next: 'Next', for_: 'For', then: 'Then', give: 'Give to karigar', none: 'Nothing here', pick: 'pick karigar', last: 'last time',
-    late: 'late', onTime: 'On time', due: 'Due', given: 'Given', with: 'with', finish: 'Finished after this', lot: 'Lot', more: 'more', nLying: 'lots lying more than 2 days', nLate: 'lots are late with karigars', notStarted: 'not given yet', short: 'short' },
+    late: 'late', onTime: 'On time', due: 'Due', given: 'Given', with: 'with', finish: 'Finished after this', lot: 'Lot', more: 'more', nLying: 'lots lying more than 2 days', nLate: 'lots are late with karigars', notStarted: 'not given yet', short: 'short', byK: 'By karigar', fabK: 'fabric', lotsW: 'lots', neverBack: 'not returned' },
   hi: { title: 'गोदाम', fab: 'कपड़ा', house: 'घर में', out: 'कारीगर के पास', over: '2 दिन से ज़्यादा', ready: 'तैयार', lying: 'पड़ा है', day: 'दिन', days: 'दिन', today: 'आज',
     back: 'से वापस आया', next: 'अगला काम', for_: 'किसके लिए', then: 'फिर', give: 'कारीगर को दें', none: 'कुछ नहीं', pick: 'कारीगर चुनें', last: 'पिछली बार',
-    late: 'देर', onTime: 'समय पर', due: 'वापसी', given: 'दिया', with: 'के पास', finish: 'इसके बाद तैयार', lot: 'लॉट', more: 'और', nLying: 'लॉट 2 दिन से ज़्यादा पड़े हैं', nLate: 'लॉट कारीगरों के पास देर से हैं', notStarted: 'अभी दिया नहीं', short: 'कम' },
+    late: 'देर', onTime: 'समय पर', due: 'वापसी', given: 'दिया', with: 'के पास', finish: 'इसके बाद तैयार', lot: 'लॉट', more: 'और', nLying: 'लॉट 2 दिन से ज़्यादा पड़े हैं', nLate: 'लॉट कारीगरों के पास देर से हैं', notStarted: 'अभी दिया नहीं', short: 'कम', byK: 'कारीगर के हिसाब से', fabK: 'कपड़ा', lotsW: 'लॉट', neverBack: 'वापस नहीं आया' },
   bn: { title: 'গুদাম', fab: 'কাপড়', house: 'ঘরে আছে', out: 'কারিগরের কাছে', over: '২ দিনের বেশি', ready: 'তৈরি', lying: 'পড়ে আছে', day: 'দিন', days: 'দিন', today: 'আজ',
     back: 'থেকে ফিরেছে', next: 'পরের কাজ', for_: 'কার জন্য', then: 'তারপর', give: 'কারিগরকে দিন', none: 'কিছু নেই', pick: 'কারিগর বাছুন', last: 'গতবার',
-    late: 'দেরি', onTime: 'সময়মতো', due: 'ফেরত', given: 'দেওয়া', with: 'এর কাছে', finish: 'এর পরে তৈরি', lot: 'লট', more: 'আরও', nLying: 'টি লট ২ দিনের বেশি পড়ে আছে', nLate: 'টি লট কারিগরের কাছে দেরিতে', notStarted: 'এখনও দেওয়া হয়নি', short: 'কম' },
+    late: 'দেরি', onTime: 'সময়মতো', due: 'ফেরত', given: 'দেওয়া', with: 'এর কাছে', finish: 'এর পরে তৈরি', lot: 'লট', more: 'আরও', nLying: 'টি লট ২ দিনের বেশি পড়ে আছে', nLate: 'টি লট কারিগরের কাছে দেরিতে', notStarted: 'এখনও দেওয়া হয়নি', short: 'কম', byK: 'কারিগর অনুযায়ী', fabK: 'কাপড়', lotsW: 'লট', neverBack: 'ফেরত আসেনি' },
 };
 export const WL = pick(W);
 const L = WL;
@@ -55,11 +55,21 @@ export function whData(bundles, today) {
       house.push({ ...base, from, fromStage, since, days: daysBetween(since, today) });
     }));
   });
+  // per karigar (6 Dec): what he holds now — pieces and fabric (metres) — how many lots are late, and what never came back on
+  // work that is already closed (given − returned on a closed part = the short receipt)
+  const byK = {}, kOf = (k) => (byK[k] = byK[k] || { name: k, pcs: 0, mtr: 0, lots: 0, late: 0, shortPcs: 0, shortMtr: 0 });
+  const isM = (u) => /^(mtr|m|meter|metre)s?$/i.test(String(u || ''));
+  (bundles || []).forEach((b) => { const U = (b.res && b.res.units) || {};
+    Object.keys(U).forEach((key) => { const u = U[key]; if (!u.closed || u.used) return;
+      Object.keys(u.K || {}).forEach((k) => { const gap = Math.round(((u.K[k].I || 0) - (u.K[k].R || 0)) * 1000) / 1000; if (!(gap > 0)) return;
+        const o = kOf(k); if (isM(u.lid ? u.uom : 'PCS')) o.shortMtr += gap; else o.shortPcs += gap; }); }); });
   const out = dueList(bundles, today).map((r) => { const nx = nextOf[r.job + '|' + r.cid + '|' + (r.lid || '') + '|' + r.stage] || '';
     return { ...r, next: nx, nextK: nx ? sugg(r.design, nx) : '' }; });
   fab.sort((a, c) => c.days - a.days || a.design.localeCompare(c.design)); house.sort((a, c) => c.days - a.days || a.design.localeCompare(c.design));
   out.sort((a, c) => (c.late ? 1 : 0) - (a.late ? 1 : 0) || c.days - a.days);
-  return { fab, house, out, counts: { fab: fab.length, house: house.length, out: out.length, over: house.filter((x) => x.days > LYING_DAYS).length, late: out.filter((x) => x.late).length } };
+  out.forEach((r) => { const o = kOf(r.karigar); if (isM(r.uom)) o.mtr += r.pending; else o.pcs += r.pending; o.lots++; if (r.late) o.late++; });
+  const karigars = Object.values(byK).filter((o) => o.pcs || o.mtr || o.shortPcs || o.shortMtr).sort((a, c) => c.late - a.late || c.pcs - a.pcs || a.name.localeCompare(c.name));
+  return { fab, house, out, karigars, counts: { fab: fab.length, house: house.length, out: out.length, over: house.filter((x) => x.days > LYING_DAYS).length, late: out.filter((x) => x.late).length } };
 }
 
 const qtyTxt = (q, uom) => `${fmtNum(q)} ${esc(String(uom || 'PCS').toLowerCase() === 'pcs' ? 'pcs' : String(uom).toLowerCase() === 'mtr' ? 'm' : String(uom).toLowerCase())}`;
@@ -71,7 +81,7 @@ const SHOW = 60;
 /** o = { part:'fab'|'house'|'out', photoOf(design, colour), stageName(stage), canGive } */
 export function whHtml(w0, o) {
   const old = o.old || { fab: [], house: [] }, OLw = o.OL || ((k) => k);
-  const w = { fab: [...old.fab, ...w0.fab], house: [...old.house, ...w0.house], out: w0.out, counts: { ...w0.counts, fab: w0.counts.fab + old.fab.length, house: w0.counts.house + old.house.length } };
+  const w = { fab: [...old.fab, ...w0.fab], house: [...old.house, ...w0.house], out: w0.out, karigars: w0.karigars || [], counts: { ...w0.counts, fab: w0.counts.fab + old.fab.length, house: w0.counts.house + old.house.length } };
   const part = o.part || 'house', sn = o.stageName || ((s) => s), c = w.counts;
   const tag = (x) => (x.old ? `<span class="wh-tag">${esc(OLw('tag'))}</span>` : '');
   const oldBtns = (x) => (x.old && o.canOld ? `<button class="wh-given" data-osgiven="${esc(x.id)}">${esc(OLw('given'))}</button>` : '');
@@ -93,7 +103,7 @@ export function whHtml(w0, o) {
   const list = part === 'fab' ? w.fab : part === 'house' ? w.house : w.out;
   const warn = part === 'house' && c.over ? `<div class="wh-warn">${c.over} ${esc(L('nLying'))}</div>` : part === 'out' && c.late ? `<div class="wh-warn">${c.late} ${esc(L('nLate'))}</div>` : '';
   return `<div class="wh" data-wh><div class="wh-cnt"><div><b>${c.fab}</b>${esc(L('fab'))}</div><div${c.over ? ' class="r"' : ''}><b>${c.house}</b>${esc(L('house'))}${c.over ? `<em>${c.over} · ${esc(L('over'))}</em>` : ''}</div><div${c.late ? ' class="r"' : ''}><b>${c.out}</b>${esc(L('out'))}</div></div>
-    <div class="wh-seg">${seg.map(([k, n]) => `<button data-whpart="${k}" class="${part === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>${warn}${addOld}
+    <div class="wh-seg">${seg.map(([k, n]) => `<button data-whpart="${k}" class="${part === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>${warn}${addOld}${part === 'out' && w.karigars.length ? `<details class="wh-k" data-whk${o.kOpen ? ' open' : ''}><summary>${esc(L('byK'))} · ${w.karigars.length}</summary>${w.karigars.map((k) => `<div class="wh-kr"><b>${esc(k.name)}</b><span>${k.pcs ? `${fmtNum(k.pcs)} pcs` : ''}${k.pcs && k.mtr ? ' · ' : ''}${k.mtr ? `${fmtNum(k.mtr)} m ${esc(L('fabK'))}` : ''}${k.lots ? ` · ${k.lots} ${esc(L('lotsW'))}` : ''}</span>${k.late ? `<i class="red">${k.late} ${esc(L('late'))}</i>` : ''}${k.shortPcs || k.shortMtr ? `<i class="gold">${esc(L('neverBack'))}: ${k.shortPcs ? `${fmtNum(k.shortPcs)} pcs` : ''}${k.shortPcs && k.shortMtr ? ' · ' : ''}${k.shortMtr ? `${fmtNum(k.shortMtr)} m` : ''}</i>` : ''}</div>`).join('')}</details>` : ''}
     ${cards.length ? cards.join('') : `<div class="wh-none">${esc(L('none'))}</div>`}${list.length > SHOW ? `<div class="wh-none">+ ${list.length - SHOW} ${esc(L('more'))}</div>` : ''}</div>`;
 }
 
@@ -106,4 +116,6 @@ export const WH_CSS = `.wh{display:grid;gap:10px}.wh-cnt{display:grid;grid-templ
 .wh-pill{justify-self:start;display:inline-block;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600;margin-top:5px}.wh-pill.red{background:#FCEDEA;color:#A32B1F}.wh-pill.gold{background:#F7EDD6;color:#7A5A12}.wh-pill.grn{background:#E6F3EA;color:#1F6B3A}
 .wh-next{padding:11px 12px;border-radius:13px;background:#FBF6EC;display:flex;align-items:center;gap:10px;font-size:14px}.wh-next i{font-style:normal;font-size:18px;color:#B08D57}.wh-next b{font-size:15px}.wh-next u{text-decoration:none;color:#6B1E2E;font-weight:600}
 .wh-give{min-height:50px;border-radius:14px;font-size:16px;font-weight:700;width:100%}.wh-none{padding:18px;text-align:center;color:var(--mute);border:1px dashed #E6DAC6;border-radius:14px}
-@media (min-width:900px){.wh{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.wh>.wh-cnt,.wh>.wh-seg,.wh>.wh-warn{grid-column:1/-1}}`;
+.wh-k{background:#fff;border:1px solid #F0E7DA;border-radius:16px;padding:4px 14px}.wh-k summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}.wh-k summary::after{content:'▾';margin-left:auto;color:var(--mute)}.wh-k[open] summary::after{content:'▴'}
+.wh-kr{display:grid;gap:3px;padding:10px 0;border-top:1px solid #F3ECE1}.wh-kr b{font-size:15px}.wh-kr span{font-size:13.5px;color:var(--mute)}.wh-kr i{font-style:normal;justify-self:start;padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:600}.wh-kr i.red{background:#FCEDEA;color:#A32B1F}.wh-kr i.gold{background:#F7EDD6;color:#7A5A12}
+@media (min-width:900px){.wh{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.wh>.wh-cnt,.wh>.wh-seg,.wh>.wh-warn,.wh>.wh-k,.wh>.wh-old{grid-column:1/-1}}`;
