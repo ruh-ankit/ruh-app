@@ -11,11 +11,11 @@ import { fmtNum } from '../../shared/format.js';
 
 const W = {
   en: { add: 'Add old stock', title: 'Add old stock', what: 'What is it?', fabric: 'Fabric', work: 'Half-done work', design: 'Design', colour: 'Colour', fab: 'Fabric name', last: 'Last job already done', none: 'No job done yet', qty: 'How many?', pcs: 'pieces', mtr: 'metres',
-    more: 'Add another', saveAll: 'Save all', rows: 'rows', remove: 'Remove', tag: 'Old stock', given: 'Mark as given', sureGiven: 'Has this gone out on a Give slip?', yes: 'Yes', no: 'No', saved: 'Saved', need: 'Pick the design and type the number', row: 'Row', noPo: 'No PO', by: 'added by', wrong: 'Wrong entry', ready: 'Ready goods' },
+    more: 'Add another', saveAll: 'Save all', rows: 'rows', remove: 'Remove', tag: 'Old stock', poTag: 'From PO', poFrom: 'PO fabric, no lot yet', given: 'Mark as given', sureGiven: 'Has this gone out on a Give slip?', yes: 'Yes', no: 'No', saved: 'Saved', need: 'Pick the design and type the number', row: 'Row', noPo: 'No PO', by: 'added by', wrong: 'Wrong entry', ready: 'Ready goods' },
   hi: { add: 'पुराना माल जोड़ें', title: 'पुराना माल जोड़ें', what: 'क्या है?', fabric: 'कपड़ा', work: 'अधूरा काम', design: 'डिज़ाइन', colour: 'रंग', fab: 'कपड़े का नाम', last: 'आख़िरी काम जो हो चुका', none: 'अभी कोई काम नहीं हुआ', qty: 'कितना?', pcs: 'पीस', mtr: 'मीटर',
-    more: 'एक और जोड़ें', saveAll: 'सब सेव करें', rows: 'लाइन', remove: 'हटाएँ', tag: 'पुराना माल', given: 'दे दिया', sureGiven: 'क्या यह देने की स्लिप पर चला गया?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ', need: 'डिज़ाइन चुनें और संख्या लिखें', row: 'लाइन', noPo: 'PO नहीं', by: 'जोड़ा', wrong: 'ग़लत एंट्री', ready: 'तैयार माल' },
+    more: 'एक और जोड़ें', saveAll: 'सब सेव करें', rows: 'लाइन', remove: 'हटाएँ', tag: 'पुराना माल', poTag: 'PO से', poFrom: 'PO का कपड़ा, अभी लॉट नहीं', given: 'दे दिया', sureGiven: 'क्या यह देने की स्लिप पर चला गया?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ', need: 'डिज़ाइन चुनें और संख्या लिखें', row: 'लाइन', noPo: 'PO नहीं', by: 'जोड़ा', wrong: 'ग़लत एंट्री', ready: 'तैयार माल' },
   bn: { add: 'পুরনো মাল যোগ করুন', title: 'পুরনো মাল যোগ করুন', what: 'এটা কী?', fabric: 'কাপড়', work: 'অর্ধেক কাজ', design: 'ডিজাইন', colour: 'রং', fab: 'কাপড়ের নাম', last: 'শেষ যে কাজ হয়ে গেছে', none: 'এখনও কোনো কাজ হয়নি', qty: 'কত?', pcs: 'পিস', mtr: 'মিটার',
-    more: 'আরেকটি যোগ করুন', saveAll: 'সব সেভ করুন', rows: 'লাইন', remove: 'সরান', tag: 'পুরনো মাল', given: 'দেওয়া হয়েছে', sureGiven: 'এটা কি দেওয়ার স্লিপে চলে গেছে?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে', need: 'ডিজাইন বাছুন ও সংখ্যা লিখুন', row: 'লাইন', noPo: 'PO নেই', by: 'যোগ করেছেন', wrong: 'ভুল এন্ট্রি', ready: 'তৈরি মাল' },
+    more: 'আরেকটি যোগ করুন', saveAll: 'সব সেভ করুন', rows: 'লাইন', remove: 'সরান', tag: 'পুরনো মাল', poTag: 'PO থেকে', poFrom: 'PO-র কাপড়, এখনও লট নেই', given: 'দেওয়া হয়েছে', sureGiven: 'এটা কি দেওয়ার স্লিপে চলে গেছে?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে', need: 'ডিজাইন বাছুন ও সংখ্যা লিখুন', row: 'লাইন', noPo: 'PO নেই', by: 'যোগ করেছেন', wrong: 'ভুল এন্ট্রি', ready: 'তৈরি মাল' },
 };
 export const OL = pick(W);
 const L = OL;
@@ -35,6 +35,9 @@ export function oldRows() {
   ((O && O.rows) || []).forEach((r) => { const x = { old: true, id: r.id, job: L('noPo'), design: r.design || r.fabric || '', colour: r.colour || '', part: r.part || '', fabric: r.fabric || '', qty: Number(r.qty) || 0, uom: r.uom, stage: r.next || '',
     karigar: '', from: '', fromStage: r.last || '', since: r.at, days: 0, by: r.by, kind: r.kind };
     (r.kind === 'Fabric' ? fab : house).push(x); });
+  // loose PO fabric (6 Dec): came on a PO, not in any lot yet. Read only: no Give, no "Mark as given".
+  ((O && O.po_fabric) || []).forEach((r) => fab.push({ old: true, po: true, id: '', job: [L('poFrom'), r.supplier].filter(Boolean).join(' · '), design: r.item, colour: '', part: '', fabric: '', qty: Number(r.left) || 0, uom: 'MTR',
+    stage: '', karigar: '', from: '', fromStage: '', since: r.last, days: 0, by: '', kind: 'Fabric' }));
   return { fab, house };
 }
 

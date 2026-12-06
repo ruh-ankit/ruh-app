@@ -83,13 +83,13 @@ export function whHtml(w0, o) {
   const old = o.old || { fab: [], house: [] }, OLw = o.OL || ((k) => k);
   const w = { fab: [...old.fab, ...w0.fab], house: [...old.house, ...w0.house], out: w0.out, karigars: w0.karigars || [], counts: { ...w0.counts, fab: w0.counts.fab + old.fab.length, house: w0.counts.house + old.house.length } };
   const part = o.part || 'house', sn = o.stageName || ((s) => s), c = w.counts;
-  const tag = (x) => (x.old ? `<span class="wh-tag">${esc(OLw('tag'))}</span>` : '');
-  const oldBtns = (x) => (x.old && o.canOld ? `<button class="wh-given" data-osgiven="${esc(x.id)}">${esc(OLw('given'))}</button>` : '');
+  const tag = (x) => (x.old ? `<span class="wh-tag">${esc(OLw(x.po ? 'poTag' : 'tag'))}</span>` : '');
+  const oldBtns = (x) => (x.old && !x.po && o.canOld ? `<button class="wh-given" data-osgiven="${esc(x.id)}">${esc(OLw('given'))}</button>` : '');
   const addOld = o.canOld && part !== 'out' ? `<button class="wh-old" data-osadd>+ ${esc(OLw('add'))}</button>` : '';
   const seg = [['fab', L('fab'), c.fab], ['house', L('house'), c.house], ['out', L('out'), c.out]];
   const title = (x) => `<b>${esc(x.design)}${x.colour ? ` · ${esc(x.colour)}` : ''}${tag(x)}</b><small>${x.old ? `${esc(x.job)}${x.by ? ` · ${esc(OLw('by'))} ${esc(x.by)}` : ''}` : `${esc(L('lot'))} ${esc(x.job)}`}${x.part ? ` · ${esc(x.part)}` : ''}</small>`;
   const nextLine = (lab, stage, k) => `<div class="wh-next"><i>➜</i><span>${esc(lab)}: <b>${esc(stage ? sn(stage) : L('finish'))}</b>${stage ? ` · ${k ? esc(k) : `<u>${esc(L('pick'))}</u>`}` : ''}</span></div>`;
-  const cards = part === 'fab' ? w.fab.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="fab"><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}
+  const cards = part === 'fab' ? w.fab.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="fab"${x.po ? ' data-whpo' : ''}><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}
       ${x.fabric ? `<small>${esc(x.fabric)}</small>` : ''}<span class="wh-pill ${x.days > 7 ? 'red' : 'grn'}">${qtyTxt(x.qty, x.uom)} ${esc(L('ready'))}${x.days > 7 ? ` · ${x.days} ${esc(L('days'))}` : ''}</span></div></div>
       ${x.old ? '' : nextLine(L('for_'), x.stage, x.karigar)}${o.canGive && (!x.old || x.kind !== 'Fabric') ? giveBtn(x) : ''}${oldBtns(x)}</article>`)
     : part === 'house' ? w.house.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="house"><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}
