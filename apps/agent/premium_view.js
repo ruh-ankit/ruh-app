@@ -19,24 +19,26 @@ const W = {
     disc: 'Discount', credit: 'Credit days', line: 'Last 12 months', ledger: 'Ledger', statement: 'Statement', pdf: 'PDF', outs: 'Outstanding list', byAge: 'by age of bill', oneClient: 'One client', allClients: 'All my clients',
     pickClient: 'Open a client for ledger and statement', book: 'My clients', vsPrev: 'against 90 days before', buying: 'Clients buying', grew: 'Grew the most', dropped: 'Dropped the most', retMost: 'Return the most', total90: 'Sales, 90 days',
     c_collect: 'Overdue {a} · {d} days', c_call: 'No order in {d} days', c_push: 'Sales down {x}%', c_returns: 'Returns {x}%', duesT: 'Biggest dues', party: 'Client', city: 'City', total: 'To pay', o90: 'Over 90 days', last: 'Last paid',
-    unpaid: 'Unpaid bills', from: 'From', to: 'To', noData: 'Not enough data yet', notSet: 'Not set', forAgent: 'Prepared for {a}', show: 'Show', acc: 'My accounts', todo: 'To do', toDo: 'To do', month: 'This month', callB: 'Call', prom: 'Promise to pay', promBy: 'Promised {a} by {d}', when: 'When will they pay?', inDays: 'In {d} days', howMuch: 'How much? ₹', saveP: 'Save promise' },
+    unpaid: 'Unpaid bills', from: 'From', to: 'To', noData: 'Not enough data yet', notSet: 'Not set', forAgent: 'Prepared for {a}', show: 'Show', acc: 'My accounts', todo: 'To do', toDo: 'To do', month: 'This month', callB: 'Call', prom: 'Promise to pay', promBy: 'Promised {a} by {d}', when: 'When will they pay?', inDays: 'In {d} days', howMuch: 'How much? ₹', saveP: 'Save promise', vendors: 'Vendors', pend: 'Pending', pcs: 'pcs', deliv: 'Deliveries', lateN: 'Late', byYear: 'Sales by year', buysMost: 'Buys most', sizes: 'Sizes', k_Pending: 'Pending', k_Cancel: 'Cancelled', k_Rec: 'Received' },
   hi: { home: 'होम', clients: 'ग्राहक', ana: 'विश्लेषण', dl: 'डाउनलोड', hello: 'स्वागत है', sales: 'इस महीने की बिक्री', overdue: 'बकाया', toCall: 'आज फ़ोन करें', search: 'दुकान या शहर खोजें', call: 'आज फ़ोन करें', none: 'कुछ नहीं',
     all: 'सभी', hold: 'रोका हुआ', grow: 'बढ़ रहे', drop: 'घट रहे', d90: '90 दिन में', back: 'वापस', ov: 'झलक', bills: 'बिल', toCollect: 'बकाया', oldest: 'सबसे पुराना बिल', days: 'दिन', m12: '12 महीने', returns: 'वापसी',
     disc: 'छूट', credit: 'उधार के दिन', line: 'पिछले 12 महीने', ledger: 'खाता', statement: 'स्टेटमेंट', pdf: 'PDF', outs: 'बकाया सूची', byAge: 'बिल की उम्र से', oneClient: 'एक ग्राहक', allClients: 'मेरे सभी ग्राहक',
     pickClient: 'खाता और स्टेटमेंट के लिए ग्राहक खोलें', book: 'मेरे ग्राहक', vsPrev: 'पिछले 90 दिन से', buying: 'ख़रीदने वाले ग्राहक', grew: 'सबसे ज़्यादा बढ़े', dropped: 'सबसे ज़्यादा घटे', retMost: 'सबसे ज़्यादा वापसी', total90: 'बिक्री, 90 दिन',
     c_collect: 'बकाया {a} · {d} दिन', c_call: '{d} दिन से ऑर्डर नहीं', c_push: 'बिक्री {x}% कम', c_returns: 'वापसी {x}%', duesT: 'सबसे बड़ा बकाया', party: 'ग्राहक', city: 'शहर', total: 'देना है', o90: '90 दिन से ऊपर', last: 'आख़िरी भुगतान',
-    unpaid: 'बिना चुके बिल', from: 'से', to: 'तक', noData: 'अभी पूरा डेटा नहीं', notSet: 'तय नहीं', forAgent: '{a} के लिए', show: 'दिखाएँ', acc: 'मेरे खाते', todo: 'करना है', toDo: 'करना है', month: 'इस महीने', callB: 'फ़ोन करें', prom: 'भुगतान का वादा', promBy: '{d} तक {a} का वादा', when: 'कब भुगतान करेंगे?', inDays: '{d} दिन में', howMuch: 'कितना? ₹', saveP: 'वादा सेव करें' },
+    unpaid: 'बिना चुके बिल', from: 'से', to: 'तक', noData: 'अभी पूरा डेटा नहीं', notSet: 'तय नहीं', forAgent: '{a} के लिए', show: 'दिखाएँ', acc: 'मेरे खाते', todo: 'करना है', toDo: 'करना है', month: 'इस महीने', callB: 'फ़ोन करें', prom: 'भुगतान का वादा', promBy: '{d} तक {a} का वादा', when: 'कब भुगतान करेंगे?', inDays: '{d} दिन में', howMuch: 'कितना? ₹', saveP: 'वादा सेव करें', vendors: 'वेंडर', pend: 'बाकी', pcs: 'पीस', deliv: 'माल आया', lateN: 'देर', byYear: 'साल-दर-साल बिक्री', buysMost: 'सबसे ज़्यादा ख़रीद', sizes: 'साइज़', k_Pending: 'बाकी', k_Cancel: 'रद्द', k_Rec: 'मिला' },
   bn: { home: 'হোম', clients: 'গ্রাহক', ana: 'বিশ্লেষণ', dl: 'ডাউনলোড', hello: 'স্বাগত', sales: 'এই মাসের বিক্রি', overdue: 'বাকি', toCall: 'আজ ফোন করুন', search: 'দোকান বা শহর খুঁজুন', call: 'আজ ফোন করুন', none: 'কিছু নেই',
     all: 'সব', hold: 'আটকানো', grow: 'বাড়ছে', drop: 'কমছে', d90: '৯০ দিনে', back: 'ফিরে যান', ov: 'এক নজরে', bills: 'বিল', toCollect: 'বাকি', oldest: 'সবচেয়ে পুরনো বিল', days: 'দিন', m12: '১২ মাস', returns: 'ফেরত',
     disc: 'ছাড়', credit: 'বাকির দিন', line: 'গত ১২ মাস', ledger: 'খাতা', statement: 'স্টেটমেন্ট', pdf: 'PDF', outs: 'বাকির তালিকা', byAge: 'বিলের বয়স অনুযায়ী', oneClient: 'একজন গ্রাহক', allClients: 'আমার সব গ্রাহক',
     pickClient: 'খাতা ও স্টেটমেন্টের জন্য গ্রাহক খুলুন', book: 'আমার গ্রাহক', vsPrev: 'আগের ৯০ দিনের তুলনায়', buying: 'কিনছেন এমন গ্রাহক', grew: 'সবচেয়ে বেড়েছে', dropped: 'সবচেয়ে কমেছে', retMost: 'সবচেয়ে বেশি ফেরত', total90: 'বিক্রি, ৯০ দিন',
     c_collect: 'বাকি {a} · {d} দিন', c_call: '{d} দিন অর্ডার নেই', c_push: 'বিক্রি {x}% কম', c_returns: 'ফেরত {x}%', duesT: 'সবচেয়ে বড় বাকি', party: 'গ্রাহক', city: 'শহর', total: 'দিতে হবে', o90: '৯০ দিনের বেশি', last: 'শেষ পেমেন্ট',
-    unpaid: 'না-মেটানো বিল', from: 'থেকে', to: 'পর্যন্ত', noData: 'এখনও যথেষ্ট ডেটা নেই', notSet: 'ঠিক হয়নি', forAgent: '{a}-এর জন্য', show: 'দেখান', acc: 'আমার খাতা', todo: 'করতে হবে', toDo: 'করতে হবে', month: 'এই মাস', callB: 'ফোন করুন', prom: 'পেমেন্টের প্রতিশ্রুতি', promBy: '{d}-এর মধ্যে {a} প্রতিশ্রুতি', when: 'কবে পেমেন্ট করবেন?', inDays: '{d} দিনে', howMuch: 'কত? ₹', saveP: 'প্রতিশ্রুতি সেভ করুন' },
+    unpaid: 'না-মেটানো বিল', from: 'থেকে', to: 'পর্যন্ত', noData: 'এখনও যথেষ্ট ডেটা নেই', notSet: 'ঠিক হয়নি', forAgent: '{a}-এর জন্য', show: 'দেখান', acc: 'আমার খাতা', todo: 'করতে হবে', toDo: 'করতে হবে', month: 'এই মাস', callB: 'ফোন করুন', prom: 'পেমেন্টের প্রতিশ্রুতি', promBy: '{d}-এর মধ্যে {a} প্রতিশ্রুতি', when: 'কবে পেমেন্ট করবেন?', inDays: '{d} দিনে', howMuch: 'কত? ₹', saveP: 'প্রতিশ্রুতি সেভ করুন', vendors: 'ভেন্ডর', pend: 'বাকি', pcs: 'পিস', deliv: 'মাল এসেছে', lateN: 'দেরি', byYear: 'বছর অনুযায়ী বিক্রি', buysMost: 'সবচেয়ে বেশি কেনেন', sizes: 'সাইজ', k_Pending: 'বাকি', k_Cancel: 'বাতিল', k_Rec: 'পেয়েছি' },
 };
 export const PL = pick(W);
 const L = PL;
 const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k] ?? '');
-const M = (v) => fmtMoney(v, { short: true });
+let MONEY = true;   // a vendor-side agent who may not see money: pieces instead of ₹
+export const setMoney = (on) => { MONEY = on !== false; };
+const M = (v) => (MONEY ? fmtMoney(v, { short: true }) : `${fmtNum(v || 0)} ${L('pcs')}`);
 const pct = (x) => (x == null ? '' : `<span class="${x >= 0 ? 'ap-up' : 'ap-dn'}">${x >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(x))}%</span>`);
 const TONE = ['#F3E6EA;color:#6B1E2E', '#E8EEF9;color:#2C56A0', '#E6F3EA;color:#1F6B3A', '#F7EDD6;color:#7A5A12'];
 const av = (n) => { const s = String(n || '?').trim(); return `<span class="ap-av" style="background:${TONE[(s.charCodeAt(0) || 0) % 4]}">${esc(s.charAt(0).toUpperCase())}</span>`; };
@@ -50,21 +52,21 @@ const tel = (n) => `tel:+${n.length === 10 ? '91' + n : n}`;
 const clientCard = (p, hold, line) => { const s = split(fmtName(p.party_name)), ph = PH[p.party_key];
   return `<div class="ap-clw"><button class="ap-cl" data-party="${esc(p.party_key)}">${av(s.shop)}<span class="ap-t"><b>${esc(s.shop)}</b><small>${line || `${s.city ? esc(s.city) + ' · ' : ''}${M(p.last90 ?? p.this_month)} ${esc(L('d90'))} ${pct(p.growth)}`}</small></span>${pill(p, hold)}</button>${ph ? `<a class="ap-call" data-acall1 href="${esc(tel(ph))}" aria-label="${esc(L('callB'))}">📞</a>` : ''}</div>`; };
 
-export const navHtml = (tab, arath) => `<nav class="rh-nav ap-nav noprint" aria-label="Menu">${[['home', '⌂'], ['clients', '☺'], ['ana', '▤'], ['dl', '⇩']].map(([k, ic]) => `<button data-atab="${k}" class="${tab === k ? 'on' : ''}"><em>${ic}</em><span>${esc(L(arath && k === 'clients' ? 'acc' : k))}</span></button>`).join('')}</nav>`;
+export const navHtml = (tab, arath, vend) => `<nav class="rh-nav ap-nav noprint" aria-label="Menu">${[['home', '⌂'], ['clients', '☺'], ['ana', '▤'], ['dl', '⇩']].map(([k, ic]) => `<button data-atab="${k}" class="${tab === k ? 'on' : ''}"><em>${ic}</em><span>${esc(L(arath && k === 'clients' ? 'acc' : vend && k === 'clients' ? 'vendors' : k))}</span></button>`).join('')}</nav>`;
 
 /** h = home data (dues already merged), col = dues rows (hold, total, city), st = { tab, q, flt } */
 export function homeHtml(h, col, st) {
   const hold = new Set((col || []).filter((r) => r.hold).map((r) => r.party_key)), P = h.parties || [];
   const byKey = new Map(P.map((p) => [p.party_key, p])), byName = new Map(P.map((p) => [p.party_name, p]));
   const sum = (f) => P.reduce((t, p) => t + (Number(f(p)) || 0), 0);
-  const tab = st.tab || 'home', ar = !!h.arath;   // an Arath: the same look, about his own account(s)
+  const tab = st.tab || 'home', ar = !!h.arath, vd = h.agent.side !== 'Customer';   // vd = a vendor-side agent: no dues, pending pieces instead   // an Arath: the same look, about his own account(s)
   if (tab === 'clients') {
     const q = (st.q || '').trim().toLowerCase(), f = st.flt || 'all';
     const n = { all: P.length, overdue: P.filter((p) => p.overdue > 0).length, hold: P.filter((p) => hold.has(p.party_key)).length, grow: P.filter((p) => healthOf(p) === 'Growing').length, drop: P.filter((p) => healthOf(p) === 'Dropping').length };
     const rows = P.filter((p) => (!q || String(p.party_name).toLowerCase().includes(q)) && (f === 'all' || (f === 'overdue' && p.overdue > 0) || (f === 'hold' && hold.has(p.party_key)) || (f === 'grow' && healthOf(p) === 'Growing') || (f === 'drop' && healthOf(p) === 'Dropping')));
     if (ar) return `<h2 class="ap-h">${esc(L('acc'))}</h2><div data-alist class="ap-list">${P.map((p) => clientCard(p, hold.has(p.party_key))).join('') || `<div class="ap-none">${esc(L('none'))}</div>`}</div>`;
-    return `<h2 class="ap-h">${esc(L('clients'))} · ${fmtNum(P.length)}</h2><input class="ap-srch" type="search" data-aq placeholder="${esc(L('search'))}" value="${esc(st.q || '')}" autocomplete="off">
-      <div class="ap-chips">${['all', 'overdue', 'hold', 'grow', 'drop'].map((k) => `<button data-aflt="${k}" class="${f === k ? 'on' : ''}">${esc(L(k))}${k === 'all' ? '' : ` ${n[k]}`}</button>`).join('')}</div>
+    return `<h2 class="ap-h">${esc(L(vd ? 'vendors' : 'clients'))} · ${fmtNum(P.length)}</h2><input class="ap-srch" type="search" data-aq placeholder="${esc(L('search'))}" value="${esc(st.q || '')}" autocomplete="off">
+      <div class="ap-chips">${(vd ? ['all', 'grow', 'drop'] : ['all', 'overdue', 'hold', 'grow', 'drop']).map((k) => `<button data-aflt="${k}" class="${f === k ? 'on' : ''}">${esc(L(k))}${k === 'all' ? '' : ` ${n[k]}`}</button>`).join('')}</div>
       <div data-alist class="ap-list">${rows.slice(0, 80).map((p) => clientCard(p, hold.has(p.party_key))).join('') || `<div class="ap-none">${esc(L('none'))}</div>`}</div>`;
   }
   if (tab === 'ana') {
@@ -73,13 +75,13 @@ export function homeHtml(h, col, st) {
     const live = P.filter((p) => p.growth != null && Number(p.total12) > 0);
     const rk = (title, list, val) => (list.length ? `<h3 class="ap-sec">${esc(title)}</h3><div class="ap-rk">${list.map((p, i) => `<button data-party="${esc(p.party_key)}"><i>${i + 1}</i><b>${esc(split(fmtName(p.party_name)).shop)}</b><span>${val(p)}</span></button>`).join('')}</div>` : '');
     return `<h2 class="ap-h">${esc(L('ana'))}</h2><div class="ap-st"><div><span>${esc(L('total90'))}</span><b>${M(t90)}</b></div><div><span>${esc(L('vsPrev'))}</span><b>${g == null ? `<small>${esc(L('noData'))}</small>` : pct(g)}</b></div>
-        ${ar ? `<div><span>${esc(L('month'))}</span><b>${M(sum((p) => p.this_month))}</b></div>` : `<div><span>${esc(L('buying'))}</span><b>${fmtNum(buying)} / ${fmtNum(P.length)}</b></div>`}<div><span>${esc(L('overdue'))}</span><b class="ap-dn">${M(sum((p) => p.overdue))}</b></div></div>
+        ${ar ? `<div><span>${esc(L('month'))}</span><b>${M(sum((p) => p.this_month))}</b></div>` : `<div><span>${esc(L('buying'))}</span><b>${fmtNum(buying)} / ${fmtNum(P.length)}</b></div>`}${vd ? `<div><span>${esc(L('pend'))}</span><b>${fmtNum(sum((p) => p.pending))} ${esc(L('pcs'))}</b></div>` : `<div><span>${esc(L('overdue'))}</span><b class="ap-dn">${M(sum((p) => p.overdue))}</b></div>`}</div>
       ${ar ? '' : `${rk(L('grew'), live.filter((p) => p.growth > 0 && Number(p.last90) > 0).sort((a, b) => b.growth - a.growth).slice(0, 5), (p) => pct(p.growth))}
       ${rk(L('dropped'), live.filter((p) => p.growth < 0).sort((a, b) => a.growth - b.growth).slice(0, 5), (p) => pct(p.growth))}
       ${rk(L('retMost'), P.filter((p) => p.returns_pct >= 10).sort((a, b) => b.returns_pct - a.returns_pct).slice(0, 5), (p) => `<span class="ap-dn">${fmtNum(p.returns_pct)}%</span>`)}`}${ar && P[0] ? `<div class="ap-st"><div><span>${esc(L('m12'))}</span><b>${M(sum((p) => p.total12))}</b></div><div><span>${esc(L('returns'))}</span><b>${fmtNum(P[0].returns_pct || 0)}%</b></div></div>` : ''}`;
   }
   if (tab === 'dl') {
-    if (ar) return `<h2 class="ap-h">${esc(L('dl'))}</h2><div class="ap-note">${esc(L('pickClient'))}</div><div data-alist class="ap-list">${P.map((p) => clientCard(p, hold.has(p.party_key))).join('')}</div>`;
+    if (ar || vd) return `<h2 class="ap-h">${esc(L('dl'))}</h2><div class="ap-note">${esc(L('pickClient'))}</div><div data-alist class="ap-list">${P.map((p) => clientCard(p, hold.has(p.party_key))).join('')}</div>`;
     return `<h2 class="ap-h">${esc(L('dl'))}</h2><h3 class="ap-sec">${esc(L('allClients'))}</h3>
       <div class="ap-dl"><span class="ap-ic">📄</span><span class="ap-t"><b>${esc(L('outs'))}</b><small>${fmtNum((col || []).length)} · ${esc(L('byAge'))}</small></span><button class="btn-main" data-aouts>${esc(L('pdf'))}</button></div>
       <h3 class="ap-sec">${esc(L('oneClient'))}</h3><div class="ap-note">${esc(L('pickClient'))}</div>
@@ -90,21 +92,24 @@ export function homeHtml(h, col, st) {
   const todo = (h.todo || []).map((x) => { const p = byName.get(x.p) || [...byKey.values()].find((y) => y.party_name === x.p); if (!p) return '';
     return clientCard(p, hold.has(p.party_key), `${split(fmtName(p.party_name)).city ? esc(split(fmtName(p.party_name)).city) + ' · ' : ''}${esc(fill(L('c_' + x.k) || '', { a: M(x.amt), d: x.days, x: Math.abs(x.pct || 0) }))}`); }).join('');
   return `<section class="ap-hero"><small>${esc(L('hello'))}</small><h2>${esc(h.agent.name)}</h2>
-      <div class="ap-h3 ag-cards"><div class="stat"><b>${M(sum((p) => p.this_month))}</b><span>${esc(L('sales'))}</span></div><div class="stat"><b>${M(sum((p) => p.overdue))}</b><span>${esc(L('overdue'))}</span></div><div class="stat"><b>${fmtNum((h.todo || []).length)}</b><span>${esc(L(ar ? 'toDo' : 'toCall'))}</span></div></div></section>
+      <div class="ap-h3 ag-cards"><div class="stat"><b>${M(sum((p) => p.this_month))}</b><span>${esc(L('sales'))}</span></div><div class="stat"><b>${vd ? fmtNum(sum((p) => p.pending)) : M(sum((p) => p.overdue))}</b><span>${esc(L(vd ? 'pend' : 'overdue'))}</span></div><div class="stat"><b>${fmtNum((h.todo || []).length)}</b><span>${esc(L(ar ? 'toDo' : 'toCall'))}</span></div></div></section>
     ${ar ? '' : `<button class="ap-srch ap-fake" data-agosearch>🔍 ${esc(L('search'))}</button>`}
     <h3 class="ap-sec">${esc(L(ar ? 'todo' : 'call'))}</h3><div class="ap-list">${todo || `<div class="ap-none">${esc(L('none'))}</div>`}</div>${ar ? `<h3 class="ap-sec">${esc(L('acc'))}</h3><div class="ap-list">${P.map((p) => clientCard(p, hold.has(p.party_key))).join('')}</div>` : ''}`;
 }
 
 /** one client. p = party data (rows, trend), row = his line in the home list, deal = { discount_pct, credit_days } or null, st = { ptab, n } */
 export function partyHtml(p, row, deal, st, ledgerOk) {
-  const s = split(fmtName(p.party)), t = st.ptab || 'ov', r = row || {};
+  const s = split(fmtName(p.party)), t = st.ptab || 'ov', r = row || {}, vd = p.side !== 'Customer', mo = st.more || {};
+  const list = (title, rows, f) => (rows && rows.length ? `<div class="ap-card"><b>${esc(title)}</b><div>${rows.map(f).join('')}</div></div>` : '');
   const tr = p.trend || [], max = Math.max(1, ...tr.map((x) => Math.max(0, x.v)));
   const bars = tr.length ? `<div class="ap-bars ag-trend">${tr.map((x, i) => `<i class="${i === tr.length - 1 ? 'n' : ''}" style="height:${Math.max(3, Math.round((Math.max(0, x.v) / max) * 100))}%"></i>`).join('')}</div>` : `<div class="ap-none">${esc(L('noData'))}</div>`;
   const tile = (k, v, cls = '') => `<div><span>${esc(k)}</span><b class="${cls}">${v}</b></div>`;
-  const body = t === 'bills' ? `<div class="ap-card"><div class="ag-rows">${(p.rows || []).slice(0, st.n || 30).map((b) => `<div class="ap-bill"><span><b>${esc(b.no || '')}</b><small>${esc(fmtDate(b.date))}${b.kind === 'Return' ? ` · ${esc(L('returns'))}` : ''}</small></span><span class="n"><b>${fmtMoney(b.amt)}</b><small>${fmtNum(b.pcs)} pcs</small></span></div>`).join('') || `<div class="ap-none">${esc(L('none'))}</div>`}</div>
+  const body = t === 'bills' ? `<div class="ap-card"><div class="ag-rows">${(p.rows || []).slice(0, st.n || 30).map((b) => (vd ? `<div class="ap-bill"><span><b>${esc([b.no, b.design].filter(Boolean).join(' · '))}</b><small>${esc(b.date ? fmtDate(b.date) : '')} · ${esc(L(b.kind === 'Pending' ? 'k_Pending' : b.kind === 'Cancel' || /close/i.test(b.kind || '') ? 'k_Cancel' : 'k_Rec'))}</small></span><span class="n"><b>${fmtNum(b.pcs)} ${esc(L('pcs'))}</b></span></div>`
+      : `<div class="ap-bill"><span><b>${esc(b.no || '')}</b><small>${esc(fmtDate(b.date))}${b.kind === 'Return' ? ` · ${esc(L('returns'))}` : ''}</small></span><span class="n"><b>${fmtMoney(b.amt)}</b><small>${fmtNum(b.pcs)} ${esc(L('pcs'))}</small></span></div>`)).join('') || `<div class="ap-none">${esc(L('none'))}</div>`}</div>
       ${(p.rows || []).length > (st.n || 30) ? `<button data-more class="ap-more">+ ${fmtNum(p.rows.length - (st.n || 30))}</button>` : ''}</div>`
     : t === 'dl' ? (ledgerOk ? `<div class="ap-dl"><span class="ap-ic">📒</span><span class="ap-t"><b>${esc(L('ledger'))}</b><small>${esc(s.shop)}</small></span><button data-ledger>${esc(L('show'))}</button><button class="btn-main" data-pdf>${esc(L('pdf'))}</button></div>
-        <div class="ap-dl"><span class="ap-ic">🧾</span><span class="ap-t"><b>${esc(L('statement'))}</b><small>${esc(L('unpaid'))}</small></span><button class="btn-main" data-astmt>${esc(L('pdf'))}</button></div>` : `<div class="ap-none">${esc(L('noData'))}</div>`)
+        ${vd ? '' : `<div class="ap-dl"><span class="ap-ic">🧾</span><span class="ap-t"><b>${esc(L('statement'))}</b><small>${esc(L('unpaid'))}</small></span><button class="btn-main" data-astmt>${esc(L('pdf'))}</button></div>`}` : `<div class="ap-none">${esc(L('noData'))}</div>`)
+    : vd ? `<div class="ap-st">${tile(L('m12'), `${M(r.total12 || 0)} ${pct(r.growth)}`)}${tile(L('pend'), `${fmtNum(r.pending || 0)} ${esc(L('pcs'))}`)}${tile(L('d90'), M(r.last90 ?? r.this_month ?? 0))}${tile(L('lateN'), fmtNum(r.late || 0), r.late > 0 ? 'ap-dn' : '')}</div><div class="ap-card"><b>${esc(L('line'))}</b>${bars}</div>`
     : `${st.arath ? '' : `<div class="ap-act">${deal && deal.phone ? `<a class="btn-main" data-acall href="tel:+${esc(deal.phone.length === 10 ? '91' + deal.phone : deal.phone)}">📞 ${esc(L('callB'))}</a>` : ''}${r.overdue > 0 ? `<button data-aprom>${esc(L('prom'))}</button>` : ''}</div>
       ${deal && deal.promise ? `<div class="ap-note" data-apromline>${esc(fill(L('promBy'), { a: fmtMoney(deal.promise.amount), d: fmtDate(deal.promise.date) }))}</div>` : ''}
       ${st.prom ? `<div class="ap-card" data-apromform><b>${esc(L('when'))}</b><div class="ap-chips">${[3, 7, 15, 30].map((d) => `<button data-apd="${d}" class="${st.prom.d === d ? 'on' : ''}">${esc(fill(L('inDays'), { d }))}</button>`).join('')}</div>
@@ -112,9 +117,12 @@ export function partyHtml(p, row, deal, st, ledgerOk) {
       <div class="ap-st">${tile(L('toCollect'), M(r.overdue || 0), r.overdue > 0 ? 'ap-dn' : '')}${tile(L('oldest'), r.overdue > 0 ? `${fmtNum(r.overdue_days || 0)} ${esc(L('days'))}` : '–')}
         ${tile(L('m12'), `${M(r.total12 || 0)} ${pct(r.growth)}`)}${tile(L('returns'), `${fmtNum(r.returns_pct || 0)}%`, r.returns_pct >= 15 ? 'ap-dn' : '')}
         ${deal === false ? '' : `${tile(L('disc'), !deal ? '…' : deal.discount_pct != null ? `${fmtNum(deal.discount_pct)}%` : `<small>${esc(L('notSet'))}</small>`)}${tile(L('credit'), !deal ? '…' : deal.credit_days != null ? fmtNum(deal.credit_days) : `<small>${esc(L('notSet'))}</small>`)}`}</div>
-      <div class="ap-card"><b>${esc(L('line'))}</b>${bars}</div>${r.shop && (r.shop.accounts || []).length ? `<div class="ap-card" data-apshop>${r.shop.accounts.map((a) => `<div class="ap-bill"><span><b>${esc(fmtName(a.name))}</b></span><span class="n"><b>${fmtMoney(a.balance)}</b></span></div>`).join('')}</div>` : ''}`;
+      <div class="ap-card"><b>${esc(L('line'))}</b>${bars}</div>
+      ${list(L('byYear'), (mo.years || []).length > 1 ? mo.years : [], (y) => `<div class="ap-bill"><span><b>${y.fy}–${String(y.fy + 1).slice(2)}</b></span><span class="n"><b>${M(y.amt)}</b><small>${fmtNum(y.pcs)} ${esc(L('pcs'))}</small></span></div>`)}
+      ${list(L('buysMost'), mo.top, (x) => `<div class="ap-bill" data-apmore><span><b>${esc(x.d)}</b></span><span class="n"><b>${fmtNum(x.pcs)} ${esc(L('pcs'))}</b><small>${M(x.amt)}</small></span></div>`)}
+      ${list(L('sizes'), mo.sizes, (x) => `<div class="ap-bill"><span><b>${esc(x.s)}</b></span><span class="n"><b>${fmtNum(x.pcs)} ${esc(L('pcs'))}</b></span></div>`)}${r.shop && (r.shop.accounts || []).length ? `<div class="ap-card" data-apshop>${r.shop.accounts.map((a) => `<div class="ap-bill"><span><b>${esc(fmtName(a.name))}</b></span><span class="n"><b>${fmtMoney(a.balance)}</b></span></div>`).join('')}</div>` : ''}`;
   return `<div class="ap-hd"><button class="ap-back" data-back aria-label="${esc(L('back'))}">←</button><span><b>${esc(s.shop)}</b>${s.city ? `<small>${esc(s.city)}</small>` : ''}</span></div>
-    <div class="ap-tabs">${[['ov', L('ov')], ['bills', L('bills')], ['dl', L('dl')]].map(([k, n]) => `<button data-aptab="${k}" class="${t === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>${body}`;
+    <div class="ap-tabs">${[['ov', L('ov')], ['bills', L(vd ? 'deliv' : 'bills')], ['dl', L('dl')]].map(([k, n]) => `<button data-aptab="${k}" class="${t === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>${body}`;
 }
 
 const paperHead = (agent) => `<div style="margin:0 0 8px"><b>${esc(COMPANY.name)}</b><br><small>${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</small><br><small>${esc(fill(L('forAgent'), { a: agent }))}</small></div>`;
