@@ -25,7 +25,7 @@ import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { saveBlob, fileName } from '../../shared/share.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewRealOf } from '../../shared/config.js';
-import { pmHero, pmAv, pmThumbs, pmSteps, PW } from '../../shared/premium.js';
+import { pmHero, pmAv, pmThumbs, pmSteps, pmGradeBig, PW } from '../../shared/premium.js';
 const viewReal = () => viewRealOf('customer');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName, naTile, retryPic } from '../../shared/design_card.js';
 import { readSheet, sheetRows } from './sheet.js';
@@ -486,8 +486,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const pinCard = S.pinShow && S.pinShow.id === c.id ? `<div class="card" data-pincard><b>${esc(L('pinIs'))}</b>${S.pinShow.test ? statusChip(L('test'), 'amber') : ''}<div class="cu-pin">${esc(S.pinShow.pin)}</div><div class="cu-s">${esc(S.pinShow.mobile)}</div>
       <div class="cu-hist">${esc(waMsg)}</div><div class="rp-row"><button data-copy>${esc(L('copyMsg'))}</button>${S.pinShow.test ? '' : `<a class="btn-main" href="https://wa.me/91${esc(S.pinShow.mobile)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">${esc(L('wa'))}</a>`}</div></div>` : '';
     const head = self ? '' : S.as ? `<div class="cu-as" data-asbar><span>${esc(L('viewing'))} <b>${esc(fmtName(c.n || ''))}</b></span><button data-exitas>${esc(L('exit'))}</button></div>`
-      : `<button class="cu-back" data-unsee>← ${esc(L('back'))}</button>${listCard({ title: `<b class="lc-t">${esc(fmtName(c.n || ''))}</b>`,
-        status: (c.grade ? statusChip(`${L('grade')} ${c.grade}`) : '') + (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
+      : `<button class="cu-back" data-unsee>← ${esc(L('back'))}</button>${c.grade ? `<div class="pm-grline">${pmGradeBig(c.grade, L('grade'))}<span>${esc(fmtName(c.n || ''))}</span></div>` : ''}${listCard({ title: `<b class="lc-t">${esc(fmtName(c.n || ''))}</b>`,
+        status: (c.hold ? statusChip(L('hold'), 'amber') : '') + (c.active ? '' : c.off ? statusChip(L('off'), 'red') : statusChip(L('noMob'))),
         main: canBook && bookable(c) ? `<button class="btn-main" data-cust="${esc(c.id)}">${esc(L('book'))}</button>` : '',
         menu: canAcct ? menu('c' + c.id, [va ? { label: L('viewAs'), attr: 'data-as' } : null, { label: L('sendPin'), attr: 'data-pin' },
           sa ? { label: c.off ? L('swOn') : L('swOff'), attr: `data-sw="${c.off ? 'on' : 'off'}"`, bad: !c.off } : null,

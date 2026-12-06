@@ -12,7 +12,7 @@ import { fmtDate, fmtNum, fmtMoney, fmtName, fmtTime } from '../../shared/format
 import { toast, sure } from '../../shared/ui.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewRealOf } from '../../shared/config.js';
-import { pmHero, pmAv, pmGrade, PW } from '../../shared/premium.js';
+import { pmHero, pmAv, pmGrade, pmGradeBig, PW } from '../../shared/premium.js';
 const viewReal = () => viewRealOf('sales');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { useLook, head, row, empty, skel, filter, nums, nav } from '../../shared/list_look.js';
 
@@ -179,7 +179,7 @@ export function openSales(root, goHome, me, how = {}) {
         ...ph.slice(1).map((p) => ({ html: `<a class="btn" style="${LB}" target="_blank" rel="noopener" href="${esc(waLink(p, hello(c.n)))}">${esc(L('wa'))} ${esc(p)}</a>` })),
         k && k.can_edit ? { label: L('edit'), attr: 'data-cedit' } : null, k && k.can_edit ? { label: c.status === 'Archived' ? L('restore') : L('archive'), attr: 'data-carch', bad: c.status !== 'Archived' } : null]) })
       + `<section class="sl-card${host ? ' pm-cu' : ''}" data-pmcu>${host ? `<div class="pm-cu1">${pmAv(c.n, r0.grade)}<div class="pm-cu-t"><b>${esc(dots(fmtName(c.city || ''), c.type ? L(c.type) : '') || fmtName(c.n || ''))}</b>
-          <small>${esc(dots(c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '', `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</small></div>${pmGrade(r0.grade)}</div>`
+          <small>${esc(dots(c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '', `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</small></div>${pmGradeBig(r0.grade, L('grade'))}</div>`
         : `<div class="sl-sub">${esc(dots(r0.grade || '', fmtName(c.city || ''), c.type ? L(c.type) : '', c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '',
         `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</div>`}${c.note ? `<div class="sl-sub">${esc(c.note)}</div>` : ''}
         ${host ? `<div class="pm-cu-st">${[{ label: L('s12'), v: M(r0.s12 || 0) }, r0.o90 ? { label: L('o90'), v: M(r0.o90), bad: true } : null, r0.last_order ? { label: L('lastOrder'), v: esc(fmtDate(r0.last_order)) } : null, r0.due ? { label: L('next'), v: esc(fmtDate(r0.due)) } : null]

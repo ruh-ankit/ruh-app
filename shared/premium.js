@@ -48,6 +48,9 @@ const CSS = `
 .pm-none{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:14px;border:1px dashed #E6DAC6;color:var(--mute);font-size:13.5px}.pm-none b{flex:1;font-weight:600;color:#6F655D}
 .pm .sl-card{border-radius:18px;border:1px solid #F0E7DA;box-shadow:0 2px 10px rgba(70,30,25,.04)}
 .pm-bill>span{display:grid;gap:1px}.pm-bill b{font-weight:600;font-size:14.5px;color:var(--ink)}.pm-bill .n{text-align:right}.pm-bill .n b{font-variant-numeric:tabular-nums}
+.pm-grb{flex:none;display:grid;place-items:center;align-content:center;gap:1px;min-width:64px;height:64px;padding:0 10px;border-radius:18px;background:#6B1E2E;color:#fff;box-shadow:0 6px 16px rgba(107,30,46,.25);text-align:center}.pm-grb b{font-size:30px;line-height:1;font-weight:800;letter-spacing:.5px}.pm-grb.w b{font-size:17px}.pm-grb small{font-size:10.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;opacity:.85;color:inherit}
+.pm-grb.gA{background:linear-gradient(160deg,#2E9A5B,#1A6B3C);box-shadow:0 6px 16px rgba(31,122,69,.3)}.pm-grb.gB{background:linear-gradient(160deg,#3F6FC4,#274C92);box-shadow:0 6px 16px rgba(44,86,160,.3)}.pm-grb.gC{background:linear-gradient(160deg,#D9A441,#A87514);box-shadow:0 6px 16px rgba(154,106,18,.3)}.pm-grb.gD{background:linear-gradient(160deg,#9A9088,#6F655D);box-shadow:none}
+.pm-grline{display:flex;align-items:center;gap:12px;margin:0 0 10px}.pm-grline>span{font-size:13px;color:var(--mute)}
 .pm-stp{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.pm-stp span{font-size:11px;padding:3px 9px;border-radius:999px;background:#F3ECE0;color:#A89C90;font-weight:600}.pm-stp span.on{background:#6B1E2E;color:#fff}
 @media (min-width:900px){
   .pm .rh-nav{background:linear-gradient(180deg,#6B1E2E,#4A1420);box-shadow:none;backdrop-filter:none}
@@ -63,6 +66,8 @@ export function pmCss() { if (typeof document === 'undefined' || document.getEle
 const gCls = (g) => ({ A: ' gA', B: ' gB', C: ' gC', Dormant: ' gD' })[g] || '';
 /** the coloured name tile: first letter, tinted by grade */
 export const pmAv = (name, grade) => `<span class="pm-av${gCls(grade)}" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`;
+/** the BIG grade badge for an opened customer / vendor / Arath page (Ankit 6 Dec: "grading must be big and prominent"). Staff screens only. */
+export const pmGradeBig = (g, label = 'Grade') => (g ? `<span class="pm-grb${gCls(g)}${String(g).length > 2 ? ' w' : ''}" data-grbig><b>${esc(g)}</b><small>${esc(label)}</small></span>` : '');
 export const pmGrade = (g) => (g ? `<span class="pm-gr${gCls(g)}">${esc(g)}</span>` : '');
 /** the strip on top: { small, title, stats: [{ v, l, gold, attr }], right (html) }. A stat with attr is a button. */
 export const pmHero = (o) => `<div class="pm-hero" data-pmhero><div class="pm-ht">${o.small ? `<small>${esc(o.small)}</small>` : ''}<h2>${esc(o.title)}</h2></div>${(o.stats || []).filter(Boolean).map((s) =>
