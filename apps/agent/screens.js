@@ -102,7 +102,7 @@ function homeHtml(h0) {
       ${p.shop.accounts.map((a) => `<div class="lc-2 muted">${esc(fmtName(a.name))} · ${esc(L('bal'))} ${fmtMoney(a.balance)}</div>`).join('')}` : '' })).join('');
   return `<div class="ag-head"><div><b>${esc(h.agent.name)}</b> ${h.agent.test ? statusChip(L('test'), 'red') : ''}
       <div class="muted">${esc(L(h.agent.side === 'Customer' ? 'cust' : 'vend'))} · ${esc(L('updated'))} ${esc(fmtDate(String(h.updated).slice(0, 10)))}, ${esc(fmtTime(h.updated))}</div></div>
-      <div class="ag-score s-${esc(h.score)}" title="${esc(L('score'))}"><small>${esc(L('score'))}</small>${esc(h.score)}</div></div>
+      ${S.as ? `<div class="ag-score s-${esc(h.score)}" title="${esc(L('score'))}"><small>${esc(L('score'))}</small>${esc(h.score)}</div>` : ''}</div>
     ${okBlocks(h.blocks) ? blocksHtml(h.blocks) : `<div class="stats ag-cards">${cards}</div>`}
     <section class="card"><h3>${esc(L('todo'))}</h3>${todo}</section>
     ${h.arath ? '' : duesHtml(h)}
@@ -158,8 +158,8 @@ function ledgerHtml(g) {
 
 function draw() {
   const h = S.h;
-  // the new look (6 Dec, premium_view.js): customer-side agents. A vendor-side agent and an Arath's own account keep the earlier screens.
-  const prem = !!(h && h.agent.side === 'Customer' && !h.arath);
+  // the new look (6 Dec, premium_view.js): customer-side agents and Araths. A vendor-side agent keeps the earlier screens.
+  const prem = !!(h && h.agent.side === 'Customer');
   // the soft fade plays only when the screen changes, not on every letter typed in the search box
   const sk = `${S.open ? 'p' + S.party : S.tab || 'home'}`, enter = S._sk !== sk; S._sk = sk;
   const aq = prem && document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-aq]') ? document.activeElement.selectionStart : null;
@@ -167,7 +167,7 @@ function draw() {
     : prem && S.open ? (S.p ? PV.partyHtml(S.p, oneDues(h).parties.find((x) => x.party_key === S.party), S.deal, S, (h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok) : `<div class="ap-none">…</div>`)
     : prem ? PV.homeHtml(oneDues(h), S.col, S) : S.p ? partyHtml(S.p) : homeHtml(h);
   root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L(h && h.arath ? 'mine' : 'title'), me: S.me, homeId: 'agh' }) +
-    (prem && !S.ledger ? `<style>${PV.AP_CSS}</style><main class="${enter ? 'rh-enter ' : ''}ag ap" data-ap>${body}</main>${S.open ? '' : PV.navHtml(S.tab || 'home')}`
+    (prem && !S.ledger ? `<style>${PV.AP_CSS}</style><main class="${enter ? 'rh-enter ' : ''}ag ap" data-ap>${body}</main>${S.open ? '' : PV.navHtml(S.tab || 'home', h.arath)}`
       : `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`);
   if (aq != null) { const i = root.querySelector('[data-aq]'); if (i) { i.focus(); try { i.setSelectionRange(aq, aq); } catch { /* search type */ } } }
   const scr = S.ledger ? 'Ledger' : S.p ? 'Party' : 'Home';
@@ -177,7 +177,7 @@ function draw() {
   const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
   on('#agh', () => onHome());
   on('[data-party]', async (e) => { e.stopPropagation(); const k = e.currentTarget.dataset.party; S.party = k; S.p = null; S.n = 30; S.open = true; S.ptab = 'ov'; S.deal = null; draw();
-    if (prem) rpc('ruh_agent_party_deal', { p_party: k, p_agent: S.as || null }).then((d) => { if (S.party === k) { S.deal = d; if (S.open && S.p) draw(); } }).catch(() => {});
+    if (prem) rpc('ruh_agent_party_deal', { p_party: k, p_agent: S.as || null }).then((d) => { if (S.party === k) { S.deal = d || false; if (S.open && S.p) draw(); } }).catch(() => { if (S.party === k) { S.deal = false; if (S.open && S.p) draw(); } });
     S.p = await rpc('ruh_agent_party', { p_party: k, p_agent: S.as || null }); draw(); });
   on('[data-back]', () => { if (S.ledger) S.ledger = null; else { S.p = null; S.open = false; } draw(); });
   // new look: bottom tabs, search, filters, a client's tabs, downloads
