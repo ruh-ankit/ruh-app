@@ -645,7 +645,7 @@ export function openBA(root, goHome, me) {
         <input type="file" data-ibfile multiple accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf,.htm,.html,image/*" hidden ${S.ibBusy ? 'disabled' : ''}></label><p class="ba-note">${esc(S.ibBusy && S.ibMany ? S.ibMany.name : L('ibManyHelp'))}</p>`))
       + ((S.ibRes || []).length ? box('list', L('ibRes'), `<div data-ibres>${S.ibRes.map((x) => `<p style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span style="overflow-wrap:anywhere">${esc(x.name)}${x.report ? ` · <b>${esc(rN(x.report))}</b>` : ''}${x.msg ? `<br><small class="bad">${esc(x.msg)}</small>` : ''}</span>${statusChip(L({ added: 'ibAdded', pick: 'ibNeed', unread: 'ibBad', fail: 'ibNot' }[x.st]), x.st === 'added' ? 'green' : x.st === 'pick' ? 'amber' : 'red')}</p>`).join('')}</div>`) : '')
       + ((S.inbox || []).length ? `<div style="display:grid;gap:10px;margin:10px 0" data-iblist>${S.inbox.map((f) => listCard({ title: tt(`${ibox('file')}<b>${esc(rN(f.report || f.kind))}</b>`),
-          status: f.done ? statusChip(L('ibAdded'), 'green') : f.report ? statusChip(L('ibHalf'), 'red') : f.status === 'Not sure' ? statusChip(L('drUnsure'), 'red') : f.status === 'Not read' ? statusChip(L('drNotRead'), 'red') : statusChip(L('ibKeptOnly'), 'amber'),
+          status: f.status === 'Archived' || f.status === 'Not added' ? statusChip(L('ibNot'), 'red') : f.done ? statusChip(L('ibAdded'), 'green') : f.report ? statusChip(L('ibHalf'), 'red') : f.status === 'Not sure' ? statusChip(L('drUnsure'), 'red') : f.status === 'Not read' ? statusChip(L('drNotRead'), 'red') : statusChip(L('ibKeptOnly'), 'amber'),
           sub: dots(esc(f.file || ''), esc(fmtDate(f.at)), f.by === 'drive' ? esc(L('drFrom')) : '', f.report ? esc(dots(`${fmtNum(f.new || 0)} ${L('ibNew')}`, f.changed ? `${fmtNum(f.changed)} ${L('ibChg')}` : '', `${fmtNum(f.same || 0)} ${L('ibSame')}`)) : `${fmtNum(f.rows != null ? f.rows : f.kept || 0)} ${esc(L("rows"))}`) })).join('')}</div>` : '');
     return top + inbox + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`${ibox('file')}<b>${esc(repName(u))}</b>`),
       status: u.status ? statusChip(u.status, tone(u.status)) : '',
@@ -883,13 +883,15 @@ export function openBA(root, goHome, me) {
   const newId = () => 'F' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   // one read report → the books, piece by piece (2,000 rows a call). Ledger Details also carries every voucher line: sent as a second report
   // so each customer's statement is the Expand ledger itself (lead 7 Dec).
+  // one piece may fail on a slow line or a busy server: it is sent again (same id and keys, so nothing is added twice)
+  const loadPiece = async (p) => { let r = null; for (let k = 0; k < 3; k++) { try { r = await rpc('ruh_ba_load', { p }); } catch (e) { r = null; } if (r) return r; await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); } return r; };
   async function addRows(name, type, report, pr) {
     const id = newId(), rows = pr.rows, n = Math.max(1, Math.ceil(rows.length / 2000)), ds = rows.map((r) => r.date || r.paid_date || '').filter(Boolean).sort(); let r = null;
-    for (let c = 0; c < n; c++) { r = await rpc('ruh_ba_load', { p: { id, report, file: name, type, n: rows.length, head: (pr.head || []).filter(Boolean).slice(0, 60), chunk: c, rows: rows.slice(c * 2000, c * 2000 + 2000),
-        last: c === n - 1, skipped: pr.skipped || 0, as_on: pr.asOn || undefined, from: ds[0], to: ds[ds.length - 1] } });
+    for (let c = 0; c < n; c++) { r = await loadPiece({ id, report, file: name, type, n: rows.length, head: (pr.head || []).filter(Boolean).slice(0, 60), chunk: c, rows: rows.slice(c * 2000, c * 2000 + 2000),
+        last: c === n - 1, skipped: pr.skipped || 0, as_on: pr.asOn || undefined, from: ds[0], to: ds[ds.length - 1] });
       if (!r || r.ok === false) return r; S.ibPct = Math.round(100 * (c + 1) / n); draw(); }
     if (pr.also && pr.also.rows.length) { const id2 = newId(), rw = pr.also.rows, n2 = Math.ceil(rw.length / 2000), d2 = rw.map((x) => x.date).filter(Boolean).sort(); S.ibPct = 0; draw();
-      for (let c = 0; c < n2; c++) { const r2 = await rpc('ruh_ba_load', { p: { id: id2, report: pr.also.report, file: name, type, n: rw.length, head: [], chunk: c, rows: rw.slice(c * 2000, c * 2000 + 2000), last: c === n2 - 1, skipped: 0, from: d2[0], to: d2[d2.length - 1] } });
+      for (let c = 0; c < n2; c++) { const r2 = await loadPiece({ id: id2, report: pr.also.report, file: name, type, n: rw.length, head: [], chunk: c, rows: rw.slice(c * 2000, c * 2000 + 2000), last: c === n2 - 1, skipped: 0, from: d2[0], to: d2[d2.length - 1] });
         if (!r2 || r2.ok === false) return r2; S.ibPct = Math.round(100 * (c + 1) / n2); draw(); } }
     return r; }
   async function addMany(files) {

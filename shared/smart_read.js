@@ -1,9 +1,10 @@
 // Smart reader (6 Dec 2026, Ankit): a person gives ANY file — Excel, CSV / text, PDF, a web-page table — and the app finds the
 // data by itself. Everything is read on the phone; nothing is sent until the rows are clean. Photos, scanned PDFs and the old
-// .xls format are NOT read yet: readAny() says so (need: 'photo' | 'xls') and the screen shows a plain message.
+// .xls format are NOT read yet: readAny() says so (need: 'photo' | 'xls') and the screen shows a plain message. (7 Dec: old Excel .xls IS read now, xls_rows.js; 'xls' only when that file is broken.)
 // Used by: Customer App (counter sales / goods received), Business Analysis (file inbox). pdf.js (Mozilla, Apache-2.0) is in
 // web/vendor/pdfjs and is loaded only when a PDF is picked.
 import { xlsxTables as xlsxRows } from './xlsx_rows.js';
+import { xlsTables } from './xls_rows.js';
 const td = new TextDecoder();
 const xlsxTables = (buf) => xlsxRows(new Uint8Array(buf));   // a stream reader: real Expand files are 150 MB of XML inside
 /** text with any separator (comma, tab, ; or |) → rows */
@@ -53,7 +54,7 @@ export async function readAny(file) {
   try {
     if (hex.startsWith('504b0304')) { type = 'excel'; tables = await xlsxTables(buf); }
     else if (hex.startsWith('25504446')) { type = 'pdf'; tables = await pdfTables(buf); if (!tables.length) return { ok: false, type, need: 'photo' }; }
-    else if (hex.startsWith('d0cf11e0')) return { ok: false, type: 'xls', need: 'xls' };
+    else if (hex.startsWith('d0cf11e0')) { type = 'excel'; try { tables = xlsTables(new Uint8Array(buf)); } catch { return { ok: false, type: 'xls', need: 'xls' }; } }   // old Excel (.xls): read by xls_rows.js (7 Dec)
     else if (/^image\//.test(file.type || '') || /\.(jpe?g|png|heic|webp|gif|bmp)$/.test(nm) || /^(ffd8ff|89504e47)/.test(hex)) return { ok: false, type: 'photo', need: 'photo' };
     else { const text = td.decode(buf); if (/<table[\s>]/i.test(text.slice(0, 200000))) { type = 'web'; tables = htmlTables(text); } else { type = 'text'; tables = [{ name: '', rows: textRows(text) }]; } }
   } catch { return { ok: false, type, need: 'empty' }; }
