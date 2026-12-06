@@ -44,8 +44,11 @@ const av = (n) => { const s = String(n || '?').trim(); return `<span class="ap-a
 const split = (name) => { const m = String(name || '').split(/\s[–-]\s|-(?=[^-]*$)/); return m.length > 1 ? { shop: m.slice(0, -1).join(' - ').trim(), city: m[m.length - 1].trim() } : { shop: String(name || ''), city: '' }; };
 const healthOf = (p) => (p.health === 'Growing' && Number(p.last90 ?? p.this_month) <= 0 ? 'Steady' : p.health);
 const pill = (p, hold) => (p.overdue > 0 ? `<i class="ap-pill red">${esc(L('overdue'))}</i>` : hold ? `<i class="ap-pill gold">${esc(L('hold'))}</i>` : healthOf(p) === 'Growing' ? `<i class="ap-pill grn">${esc(L('grow'))}</i>` : healthOf(p) === 'Dropping' ? `<i class="ap-pill red">${esc(L('drop'))}</i>` : '');
-const clientCard = (p, hold, line) => { const s = split(fmtName(p.party_name));
-  return `<button class="ap-cl" data-party="${esc(p.party_key)}">${av(s.shop)}<span class="ap-t"><b>${esc(s.shop)}</b><small>${line || `${s.city ? esc(s.city) + ' · ' : ''}${M(p.last90 ?? p.this_month)} ${esc(L('d90'))} ${pct(p.growth)}`}</small></span>${pill(p, hold)}</button>`; };
+let PH = {};   // party_key → the shop's mobile (own clients only, from the server)
+export const setPhones = (o) => { PH = o && typeof o === 'object' ? o : {}; };
+const tel = (n) => `tel:+${n.length === 10 ? '91' + n : n}`;
+const clientCard = (p, hold, line) => { const s = split(fmtName(p.party_name)), ph = PH[p.party_key];
+  return `<div class="ap-clw"><button class="ap-cl" data-party="${esc(p.party_key)}">${av(s.shop)}<span class="ap-t"><b>${esc(s.shop)}</b><small>${line || `${s.city ? esc(s.city) + ' · ' : ''}${M(p.last90 ?? p.this_month)} ${esc(L('d90'))} ${pct(p.growth)}`}</small></span>${pill(p, hold)}</button>${ph ? `<a class="ap-call" data-acall1 href="${esc(tel(ph))}" aria-label="${esc(L('callB'))}">📞</a>` : ''}</div>`; };
 
 export const navHtml = (tab, arath) => `<nav class="rh-nav ap-nav noprint" aria-label="Menu">${[['home', '⌂'], ['clients', '☺'], ['ana', '▤'], ['dl', '⇩']].map(([k, ic]) => `<button data-atab="${k}" class="${tab === k ? 'on' : ''}"><em>${ic}</em><span>${esc(L(arath && k === 'clients' ? 'acc' : k))}</span></button>`).join('')}</nav>`;
 
@@ -138,7 +141,7 @@ export const AP_CSS = `.ap{display:grid;gap:12px;padding:12px 12px 96px;max-widt
 .ap-h3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ap-h3 .stat{background:rgba(255,255,255,.12);border-radius:14px;padding:10px;border:0;box-shadow:none;display:block;min-width:0}.ap-h3 .stat b{display:block;font-size:18px;color:#fff}.ap-h3 .stat span{font-size:11.5px;opacity:.85;color:#fff}
 .ap-srch{width:100%;min-height:52px;border-radius:16px;background:#fff;border:1px solid #EADFCF;padding:0 16px;font-size:16px}.ap-fake{text-align:left;color:#9A8F86;font-weight:400}
 .ap-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.ap-chips button{flex:none;min-height:40px;padding:0 13px;border-radius:99px;background:#fff;border:1px solid #EADFCF;font-size:13.5px;font-weight:600;color:#6F655D}.ap-chips button.on{background:#6B1E2E;color:#fff;border-color:#6B1E2E}
-.ap-list{display:grid;gap:10px}.ap-cl{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:1px solid #F0E7DA;border-radius:18px;padding:14px;min-height:74px}
+.ap-list{display:grid;gap:10px}.ap-clw{display:flex;gap:8px;align-items:stretch}.ap-clw .ap-cl{flex:1;min-width:0}.ap-call{flex:none;width:56px;border-radius:18px;background:#E6F3EA;display:grid;place-items:center;font-size:22px;text-decoration:none}.ap-cl{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:1px solid #F0E7DA;border-radius:18px;padding:14px;min-height:74px}
 .ap-av{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}.ap-t{flex:1;min-width:0;display:grid;gap:2px}.ap-t b{font-size:16px;overflow-wrap:anywhere}.ap-t small{color:var(--mute);font-size:13px;font-weight:400;overflow-wrap:anywhere}
 .ap-pill{font-style:normal;flex:none;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600}.ap-pill.red{background:#FCEDEA;color:#A32B1F}.ap-pill.gold{background:#F7EDD6;color:#7A5A12}.ap-pill.grn{background:#E6F3EA;color:#1F6B3A}
 .ap-up{color:#1F6B3A;font-weight:700;white-space:nowrap}.ap-dn{color:#A32B1F;font-weight:700;white-space:nowrap}.ap-none{padding:16px;text-align:center;color:var(--mute);border:1px dashed #E6DAC6;border-radius:14px}.ap-note{font-size:13.5px;color:var(--mute)}

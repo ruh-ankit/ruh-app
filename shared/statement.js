@@ -41,7 +41,7 @@ const CSS = `.st-wrap{position:fixed;inset:0;z-index:60;background:#f6f1ea;overf
 export function statementHtml(s, mode = 'full', name = '') {
   const vend = s.side === 'vendor', b = s.buckets || {}, ob = s.open_bills || [], tot = ob.reduce((a, x) => a + Number(x.amount || 0), 0) || 1;
   const old = ob.reduce((a, x) => Math.max(a, Number(x.days || 0)), 0), o60 = Number(b.d61_90 || 0) + Number(b.d90 || 0);
-  const head = `<div class="st-head"><img src="./ruh-logo.png" alt="Ruh"><div><b>Shree Balaji · Ruh</b></div></div>
+  const head = `<div class="st-head"><img src="./ruh-logo.png" alt="Ruh"><div><b>Shree Balaji · Ruh</b><br><small>12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007 · GSTIN 19AFWPA1706Q1ZW</small></div></div>
     <h2 class="st-t">${esc(L('title'))}</h2><p class="st-p">${esc(fmtName(s.party || name || ''))}</p>
     <small>${esc(L('asOn'))} ${esc(fmtDate(s.as_on))}${mode !== 'out' ? ` · ${esc(L('period'))} ${esc(fmtDate(s.from))} – ${esc(fmtDate(s.to))}` : ''}</small>`;
   const seg = [['d0_30', '0–30', '#1f7a4d'], ['d31_60', '31–60', '#b7791f'], ['d61_90', '61–90', '#c2410c'], ['d90', '90+', '#6b1d2f']];

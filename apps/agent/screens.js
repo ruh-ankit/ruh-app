@@ -213,6 +213,7 @@ async function load() {
   try { const h = await rpc('ruh_agent_home', { p_agent: S.as || null }); S.h = h; LS.set('ruh.agent.' + (S.as || 'me'), h); }
   catch { /* saved copy stays on screen */ }
   try { if (S.h && S.h.agent.side === 'Customer') S.col = await rpc('ruh_agent_collect', { p_agent: S.as || null }); } catch { /* dues are extra */ }
+  if (S.h && S.h.agent.side === 'Customer' && !S.h.arath) rpc('ruh_agent_phones', { p_agent: S.as || null }).then((o) => { PV.setPhones(o); if (!S.open && !S.ledger) draw(); }).catch(() => {});   // Call buttons are extra
   try { if (S.h && S.h.agent.side === 'Customer') { const b = await rpc('ruh_agent_blocks', { p_agent: S.as || null }); if (okBlocks(b)) S.h.blocks = b; } } catch { /* fail closed: no blocks */ }
   draw();
 }
