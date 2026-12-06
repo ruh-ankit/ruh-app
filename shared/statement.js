@@ -10,16 +10,19 @@ import { makeFile, saveBlob, shareFile } from './share.js';
 const W = {
   en: { title: 'Statement of Account', full: 'Full statement', led: 'Only ledger', out: 'Only outstanding', pdf: 'PDF', image: 'Image', share: 'Share', close: 'Close',
     toPay: 'Amount to pay', weOwe: 'Amount we owe', asOn: 'As on', bills: 'Open bills', oldest: 'Oldest bill', days: 'days', over60: 'Over 60 days', how: 'How old',
+    pend: 'Bills still to pay', pendV: 'Bills we still have to pay', pendT: 'Total still to pay', ledT: 'Full account: every bill, payment and return', daysOld: 'days old',
     date: 'Date', no: 'Bill no.', amount: 'Amount', age: 'Age', type: 'Type', dr: 'Debit', cr: 'Credit', bal: 'Balance', opening: 'Opening balance', total: 'Total', closing: 'Closing balance',
     Bill: 'Bill', Payment: 'Payment', Return: 'Goods return', Credit: 'Credit note', TDS: 'TDS', unused: 'Unused credit', none: 'Nothing to show.', err: 'Could not open the statement. Please try again.',
     note: 'Debit = bills. Credit = payments, returns and credit notes.', wait: 'Making the file…', fail: 'Could not make the file. Please try again.', period: 'Period', loading: 'Loading…' },
   hi: { title: 'खाते का स्टेटमेंट', full: 'पूरा स्टेटमेंट', led: 'सिर्फ़ लेजर', out: 'सिर्फ़ बकाया', pdf: 'PDF', image: 'फ़ोटो', share: 'भेजें', close: 'बंद करें',
     toPay: 'देने की रकम', weOwe: 'हमें देनी रकम', asOn: 'तारीख तक', bills: 'खुले बिल', oldest: 'सबसे पुराना बिल', days: 'दिन', over60: '60 दिन से ज़्यादा', how: 'कितना पुराना',
+    pend: 'बिल जिनका पैसा बाकी है', pendV: 'बिल जिनका पैसा हमें देना है', pendT: 'कुल बाकी', ledT: 'पूरा खाता: हर बिल, पेमेंट और वापसी', daysOld: 'दिन पुराना',
     date: 'तारीख', no: 'बिल नं.', amount: 'रकम', age: 'उम्र', type: 'टाइप', dr: 'डेबिट', cr: 'क्रेडिट', bal: 'बैलेंस', opening: 'शुरू का बैलेंस', total: 'कुल', closing: 'आख़िरी बैलेंस',
     Bill: 'बिल', Payment: 'भुगतान', Return: 'माल वापसी', Credit: 'क्रेडिट नोट', TDS: 'TDS', unused: 'बचा क्रेडिट', none: 'दिखाने को कुछ नहीं।', err: 'स्टेटमेंट नहीं खुला। फिर कोशिश करें।',
     note: 'डेबिट = बिल। क्रेडिट = भुगतान, वापसी और क्रेडिट नोट।', wait: 'फ़ाइल बन रही है…', fail: 'फ़ाइल नहीं बनी। फिर कोशिश करें।', period: 'समय', loading: 'खुल रहा है…' },
   bn: { title: 'হিসাবের স্টেটমেন্ট', full: 'পুরো স্টেটমেন্ট', led: 'শুধু লেজার', out: 'শুধু বকেয়া', pdf: 'PDF', image: 'ছবি', share: 'পাঠান', close: 'বন্ধ করুন',
     toPay: 'দেওয়ার টাকা', weOwe: 'আমাদের দেনা', asOn: 'তারিখ পর্যন্ত', bills: 'খোলা বিল', oldest: 'সবচেয়ে পুরনো বিল', days: 'দিন', over60: '৬০ দিনের বেশি', how: 'কত পুরনো',
+    pend: 'যে বিলের টাকা বাকি', pendV: 'যে বিলের টাকা আমাদের দিতে হবে', pendT: 'মোট বাকি', ledT: 'পুরো খাতা: প্রতিটি বিল, পেমেন্ট ও ফেরত', daysOld: 'দিন পুরনো',
     date: 'তারিখ', no: 'বিল নং', amount: 'টাকা', age: 'বয়স', type: 'ধরন', dr: 'ডেবিট', cr: 'ক্রেডিট', bal: 'ব্যালেন্স', opening: 'শুরুর ব্যালেন্স', total: 'মোট', closing: 'শেষ ব্যালেন্স',
     Bill: 'বিল', Payment: 'পেমেন্ট', Return: 'মাল ফেরত', Credit: 'ক্রেডিট নোট', TDS: 'TDS', unused: 'বাকি ক্রেডিট', none: 'দেখানোর কিছু নেই।', err: 'স্টেটমেন্ট খোলা গেল না। আবার চেষ্টা করুন।',
     note: 'ডেবিট = বিল। ক্রেডিট = পেমেন্ট, ফেরত ও ক্রেডিট নোট।', wait: 'ফাইল তৈরি হচ্ছে…', fail: 'ফাইল তৈরি হল না। আবার চেষ্টা করুন।', period: 'সময়', loading: 'খুলছে…' } };
@@ -31,7 +34,7 @@ const CSS = `.st-wrap{position:fixed;inset:0;z-index:60;background:#f6f1ea;overf
 .st-t{color:#6b1d2f;font-size:24px;margin:12px 0 2px}.st-p{font-size:20px;margin:0}
 .st-hero{display:flex;gap:12px;flex-wrap:wrap;background:#6b1d2f;color:#fff;border-radius:12px;padding:14px;margin:12px 0}.st-hero>div{flex:1;min-width:0}.st-hero big{display:block;font-size:26px;font-weight:700;white-space:nowrap}.st-hero .st-f{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.st-hero .st-f span{white-space:nowrap}
 .st-hero small{opacity:.85}.st-b4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.st-b4>div{border:1px solid #e7ddd0;border-radius:10px;padding:8px;text-align:center}
-.st-b4 small{display:block;color:#8c837b}.st-age{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eee}.st-age i{display:block}
+.st-b4 small{display:block;color:#8c837b}.st-sec{margin:18px 0 6px;padding:7px 10px;background:#f5efe8;border-left:4px solid #6b1d2f;border-radius:6px;color:#6b1d2f;font-size:14px}.st-tot{background:#fbf6ee;border-top:2px solid #6b1d2f}.st-age{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eee}.st-age i{display:block}
 .st-paper table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.st-paper th,.st-paper td{padding:6px 4px;border-bottom:1px solid #eee4d8;text-align:left}
 .st-paper .r{text-align:right}.st-paper .g{color:#1f7a4d}.st-mon td{background:#f6f1ea;font-weight:600}.st-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;color:#fff;background:#6b1d2f}
 .st-pill.Payment,.st-pill.TDS{background:#1f7a4d}.st-pill.Return{background:#b7791f}.st-pill.Credit{background:#6d4aa8}.st-note{color:#8c837b;font-size:12px;margin-top:10px}
@@ -50,14 +53,14 @@ export function statementHtml(s, mode = 'full', name = '') {
     <b>${esc(L('how'))}</b><div class="st-age">${seg.map(([k, , c]) => `<i style="width:${(100 * Number(b[k] || 0) / tot).toFixed(1)}%;background:${c}"></i>`).join('')}</div>
     <div class="st-b4">${seg.map(([k, n]) => `<div><small>${n} ${esc(L('days'))}</small><b>${M(b[k] || 0)}</b></div>`).join('')}</div>
     ${Number(s.unused_credits) ? `<p>${esc(L('unused'))}: <b class="g">${M(s.unused_credits)}</b></p>` : ''}
-    ${ob.length ? `<div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>${
-      ob.map((x) => `<div class="cr"><span class="cr-d">${esc(fmtDate(x.date))}</span><span class="cr-m">${esc(x.no || '')}</span><span class="cr-a${Number(x.days) > 90 ? ' old' : ''}">${M(x.amount)}<small>${fmtNum(x.days)} ${esc(L('days'))}</small></span></div>`).join('')}` : `<p>${esc(L('none'))}</p>`}`;
+    ${ob.length ? `<h3 class="st-sec">${esc(L(vend ? 'pendV' : 'pend'))} · ${fmtNum(ob.length)}</h3><div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>${
+      ob.map((x) => `<div class="cr"><span class="cr-d">${esc(fmtDate(x.date))}</span><span class="cr-m">${esc(x.no || '')}</span><span class="cr-a${Number(x.days) > 90 ? ' old' : ''}">${M(x.amount)}<small>${fmtNum(x.days)} ${esc(L('daysOld'))}</small></span></div>`).join('')}<div class="cr st-tot"><span></span><span class="cr-m"><b>${esc(L('pendT'))}</b></span><span class="cr-a"><b>${M(ob.reduce((t, x) => t + Number(x.amount || 0), 0))}</b></span></div>` : `<p>${esc(L('none'))}</p>`}`;
   let bal = Number(s.opening || 0), mon = ''; const sign = vend ? -1 : 1;
   const rows = (s.ledger || []).map((e) => { const m = String(e.date || '').slice(0, 7); bal += sign * (Number(e.dr || 0) - Number(e.cr || 0));
     const band = m !== mon ? `<div class="cr-mon">${esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</div>` : ''; mon = m; const cr = Number(e.cr) > 0;
     return `${band}<div class="cr"><span class="cr-d">${esc(fmtDate(e.date))}</span><span class="cr-m"><span class="cr-t ${esc(e.type)}">${esc(L(e.type) || e.type)}</span>${esc(e.no || '')}</span>
       <span class="cr-a${cr ? ' g' : ''}">${cr ? '− ' + M(e.cr) : M(e.dr || 0)}<small>${esc(L('bal'))} ${M(bal)}</small></span></div>`; }).join('');
-  const led = `<div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('type'))} · ${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>
+  const led = `<h3 class="st-sec">${esc(L('ledT'))}</h3><div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('type'))} · ${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>
     <div class="cr"><span></span><span class="cr-m"><b>${esc(L('opening'))}</b></span><span class="cr-a">${M(s.opening || 0)}</span></div>${rows}
     <div class="cr cr-tot"><span></span><span class="cr-m">${esc(L('dr'))}</span><span class="cr-a">${M(s.dr || 0)}</span></div>
     <div class="cr"><span></span><span class="cr-m">${esc(L('cr'))}</span><span class="cr-a g">− ${M(s.cr || 0)}</span></div>

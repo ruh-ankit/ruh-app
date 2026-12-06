@@ -10,11 +10,12 @@ import { toast, sure } from '../../shared/ui.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
 import { navHtml, icon, wireDash } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
-import { fmtDate, fmtDay, fmtNum, fmtMoney, fmtName, fmtMonth } from '../../shared/format.js';
+import { fmtDate, fmtDay, fmtNum, fmtMoney, fmtName, fmtMonth, fmtStamp } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
 import { viewReal } from '../../shared/config.js';
 import { readAny, guessReport } from '../../shared/smart_read.js';
 import { pickReport } from '../../shared/expand_read.js';
+import { annualHtml, wireAnnual, annualTitle } from './annual.js';
 // REAL VIEW (lead 01:05): no TEST row in any number — grade approvals and typed portal numbers are TEST saves, so they are hidden
 const real = () => viewReal();
 
@@ -35,6 +36,7 @@ const W = {
     ibAdd: 'Add to the books', ibKeep: 'Keep the file', ibCancel: 'Cancel', ibWhich: 'Which report is this?', ibNotThis: 'Not this report? Pick:', ibOnlyKept: 'This file is only kept for now. It changes no number.',
     ibAdding: 'Adding… %n%', ibDone: 'Added to the books', ibNew: 'new', ibChg: 'changed', ibSame: 'already there', ibLeft: 'lines left out (totals, blanks)', ibSoon: 'The numbers update in about a minute.', ibAdded: 'Added', ibHalf: 'Not finished · give the file again',
     ibKeptOnly: 'Kept · not added to the books', ibAsOn: 'as on',
+    drAsk: 'A Google Drive reader wants to send reports from "Ruh Reports"', drAllow: 'Allow', drNo: 'No', drOn: 'The Drive folder "Ruh Reports" is read every hour. Last check', drFrom: 'from Drive', drUnsure: 'Not sure which report · upload it here and pick', drNotRead: 'Could not be read',
     pToday: 'Today', pBuyT: 'Buy', pStock: 'Stock', pCash: 'Cash', pProfit: 'Profit', pKar: 'Karigars', pGrow: 'Grow', pCheck: 'Self-check',
     do_collect: 'Collect', do_call: 'Call', do_make: 'Start making', do_buy: 'Order fabric', do_clear: 'Clear dead stock', do_ret: 'Cut returns', do_cash: 'Cash will be short', do_season: 'Push for',
     pWeek: 'Week of', pIn: 'Coming in', pInLate: 'Late bills (half)', pOutV: 'Vendors', pOutR: 'Running costs', pBal: 'Balance', pOpen: 'In bank now', pOldOut: 'Old dues left out',
@@ -99,6 +101,7 @@ const W = {
     ibAdd: 'खातों में जोड़ें', ibKeep: 'फ़ाइल रख लें', ibCancel: 'रद्द', ibWhich: 'यह कौन सी रिपोर्ट है?', ibNotThis: 'यह रिपोर्ट नहीं? चुनें:', ibOnlyKept: 'इस तरह की फ़ाइल अभी सिर्फ़ रखी जाती है। इससे कोई आँकड़ा नहीं बदलता।',
     ibAdding: 'जोड़ रहे हैं… %n%', ibDone: 'खातों में जुड़ गई', ibNew: 'नई', ibChg: 'बदली', ibSame: 'पहले से थीं', ibLeft: 'लाइन छोड़ी (टोटल, ख़ाली)', ibSoon: 'आँकड़े लगभग एक मिनट में बदलेंगे।', ibAdded: 'जुड़ गई', ibHalf: 'अधूरी · फ़ाइल दोबारा दें',
     ibKeptOnly: 'रखी है · खातों में नहीं जुड़ी', ibAsOn: 'तारीख',
+    drAsk: 'एक Google Drive रीडर "Ruh Reports" फोल्डर से रिपोर्ट भेजना चाहता है', drAllow: 'अनुमति दें', drNo: 'नहीं', drOn: 'Drive फोल्डर "Ruh Reports" हर घंटे पढ़ा जाता है। पिछली जाँच', drFrom: 'Drive से', drUnsure: 'पता नहीं कौन सी रिपोर्ट · यहाँ डालकर चुनें', drNotRead: 'पढ़ी नहीं जा सकी',
     pToday: 'आज', pBuyT: 'ख़रीद', pStock: 'स्टॉक', pCash: 'कैश', pProfit: 'मुनाफ़ा', pKar: 'कारीगर', pGrow: 'बढ़ोतरी', pCheck: 'ख़ुद की जाँच',
     do_collect: 'वसूली', do_call: 'फ़ोन', do_make: 'बनाना शुरू करें', do_buy: 'कपड़ा ऑर्डर करें', do_clear: 'डेड स्टॉक निकालें', do_ret: 'रिटर्न घटाएँ', do_cash: 'कैश कम पड़ेगा', do_season: 'ज़ोर लगाएँ:',
     pWeek: 'हफ़्ता', pIn: 'आएगा', pInLate: 'देर वाले बिल (आधे)', pOutV: 'वेंडर', pOutR: 'चालू ख़र्च', pBal: 'बैलेंस', pOpen: 'अभी बैंक में', pOldOut: 'पुराना बकाया नहीं गिना',
@@ -163,6 +166,7 @@ const W = {
     ibAdd: 'খাতায় যোগ করুন', ibKeep: 'ফাইল রেখে দিন', ibCancel: 'বাতিল', ibWhich: 'এটা কোন রিপোর্ট?', ibNotThis: 'এই রিপোর্ট নয়? বাছুন:', ibOnlyKept: 'এই ধরনের ফাইল এখন শুধু রাখা হয়। এতে কোনো সংখ্যা বদলায় না।',
     ibAdding: 'যোগ হচ্ছে… %n%', ibDone: 'খাতায় যোগ হয়েছে', ibNew: 'নতুন', ibChg: 'বদলেছে', ibSame: 'আগেই ছিল', ibLeft: 'লাইন বাদ (টোটাল, ফাঁকা)', ibSoon: 'সংখ্যা প্রায় এক মিনিটে বদলাবে।', ibAdded: 'যোগ হয়েছে', ibHalf: 'অসম্পূর্ণ · ফাইল আবার দিন',
     ibKeptOnly: 'রাখা আছে · খাতায় যোগ হয়নি', ibAsOn: 'তারিখ',
+    drAsk: 'একটি Google Drive রিডার "Ruh Reports" ফোল্ডার থেকে রিপোর্ট পাঠাতে চায়', drAllow: 'অনুমতি দিন', drNo: 'না', drOn: 'Drive ফোল্ডার "Ruh Reports" প্রতি ঘণ্টায় পড়া হয়। শেষ দেখা', drFrom: 'Drive থেকে', drUnsure: 'কোন রিপোর্ট বোঝা যায়নি · এখানে দিয়ে বাছুন', drNotRead: 'পড়া যায়নি',
     pToday: 'আজ', pBuyT: 'কেনা', pStock: 'স্টক', pCash: 'ক্যাশ', pProfit: 'লাভ', pKar: 'কারিগর', pGrow: 'বৃদ্ধি', pCheck: 'নিজের যাচাই',
     do_collect: 'আদায়', do_call: 'ফোন', do_make: 'বানানো শুরু করুন', do_buy: 'কাপড় অর্ডার করুন', do_clear: 'অচল স্টক ছাড়ুন', do_ret: 'রিটার্ন কমান', do_cash: 'ক্যাশ কম পড়বে', do_season: 'জোর দিন:',
     pWeek: 'সপ্তাহ', pIn: 'আসবে', pInLate: 'দেরির বিল (অর্ধেক)', pOutV: 'ভেন্ডর', pOutR: 'চলতি খরচ', pBal: 'ব্যালেন্স', pOpen: 'এখন ব্যাংকে', pOldOut: 'পুরনো বকেয়া ধরা হয়নি',
@@ -630,11 +634,14 @@ export function openBA(root, goHome, me) {
         : `<p class="ba-note">${esc(others.length ? L('ibWhich') : L('ibOnlyKept'))}${P.pick.report && RN[P.pick.report] ? ` (${esc(rN(P.pick.report))})` : ''}</p>
            ${others.length ? '' : `<div class="rp-row" style="margin-top:8px"><button class="btn-main" data-ibkeep ${S.ibBusy ? 'disabled' : ''}>${esc(L('ibKeep'))}</button><button data-ibcancel>${esc(L('ibCancel'))}</button></div>`}`)
       + (others.length ? `${pr ? `<p class="ba-note" style="margin-top:10px">${esc(L('ibNotThis'))}</p>` : ''}<div class="rp-row" style="flex-wrap:wrap;margin-top:6px">${others.map((c) => `<button class="chip" data-ibpick="${esc(c.report)}">${esc(rN(c.report))}</button>`).join('')}${pr ? '' : `<button data-ibcancel>${esc(L('ibCancel'))}</button>`}</div>` : ''), '', '').replace('<section class="ba-card ', '<section data-ibpend class="ba-card ');
-    const inbox = !d.me.approve ? '' : (P ? pend : box('file', L('ibUp'), `<p class="ba-note">${esc(L('ibHelp'))}</p><label class="btn-main" style="display:inline-flex;cursor:pointer;margin-top:8px" data-iblabel>${icon('plus', 20)}<span>${esc(S.ibBusy ? L('ibRead') : L('ibUp'))}</span>
+    const DR = S.drive || {}, drive = (DR.ask || []).map((k) => box('file', L('drAsk'), `<p class="ba-note">${esc(dots(k.label || '', fmtDate(k.at)))}</p>
+        <div class="rp-row" style="margin-top:8px"><button class="btn-main" data-drok="${esc(k.id)}">${esc(L('drAllow'))}</button><button data-drno="${esc(k.id)}">${esc(L('drNo'))}</button></div>`).replace('<section class="ba-card ', '<section data-drask class="ba-card ')).join('')
+      + (DR.on ? `<p class="ba-note" data-dron style="margin:8px 2px">${esc(L('drOn'))}: ${esc(DR.seen ? fmtStamp(DR.seen) : '–')}</p>` : '');
+    const inbox = !d.me.approve ? '' : drive + (P ? pend : box('file', L('ibUp'), `<p class="ba-note">${esc(L('ibHelp'))}</p><label class="btn-main" style="display:inline-flex;cursor:pointer;margin-top:8px" data-iblabel>${icon('plus', 20)}<span>${esc(S.ibBusy ? L('ibRead') : L('ibUp'))}</span>
         <input type="file" data-ibfile accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf,.htm,.html,image/*" hidden ${S.ibBusy ? 'disabled' : ''}></label>`))
       + ((S.inbox || []).length ? `<div style="display:grid;gap:10px;margin:10px 0" data-iblist>${S.inbox.map((f) => listCard({ title: tt(`${ibox('file')}<b>${esc(rN(f.report || f.kind))}</b>`),
-          status: f.done ? statusChip(L('ibAdded'), 'green') : f.report ? statusChip(L('ibHalf'), 'red') : statusChip(L('ibKeptOnly'), 'amber'),
-          sub: dots(esc(f.file || ''), esc(fmtDate(f.at)), f.report ? esc(dots(`${fmtNum(f.new || 0)} ${L('ibNew')}`, f.changed ? `${fmtNum(f.changed)} ${L('ibChg')}` : '', `${fmtNum(f.same || 0)} ${L('ibSame')}`)) : `${fmtNum(f.rows != null ? f.rows : f.kept || 0)} ${esc(L("rows"))}`) })).join('')}</div>` : '');
+          status: f.done ? statusChip(L('ibAdded'), 'green') : f.report ? statusChip(L('ibHalf'), 'red') : f.status === 'Not sure' ? statusChip(L('drUnsure'), 'red') : f.status === 'Not read' ? statusChip(L('drNotRead'), 'red') : statusChip(L('ibKeptOnly'), 'amber'),
+          sub: dots(esc(f.file || ''), esc(fmtDate(f.at)), f.by === 'drive' ? esc(L('drFrom')) : '', f.report ? esc(dots(`${fmtNum(f.new || 0)} ${L('ibNew')}`, f.changed ? `${fmtNum(f.changed)} ${L('ibChg')}` : '', `${fmtNum(f.same || 0)} ${L('ibSame')}`)) : `${fmtNum(f.rows != null ? f.rows : f.kept || 0)} ${esc(L("rows"))}`) })).join('')}</div>` : '');
     return top + inbox + `<div style="display:grid;gap:10px">${listOrEmpty((d.uploads || []).map((u) => listCard({ title: tt(`${ibox('file')}<b>${esc(repName(u))}</b>`),
       status: u.status ? statusChip(u.status, tone(u.status)) : '',
       sub: dots(u.at ? esc(fmtDate(u.at)) : '', u.rows != null ? `${fmtNum(u.rows)} ${esc(L('rows'))}` : '',
@@ -643,9 +650,10 @@ export function openBA(root, goHome, me) {
   // ---------- Plan: sales plan, demand forecast, make plan (ba.build_plan, 6 Dec 2026) ----------
   const planHtml = () => {
     const pl = D().plan || {}, sub = S.sub || (pl.do ? 't' : 's'), sp = pl.sales || {};
-    const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
+    const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, ['y', annualTitle(LGI())], ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
       pl.buy ? ['b', L('pBuyT')] : null, pl.stock ? ['k', L('pStock')] : null, pl.speed ? ['v', L('pSpeed')] : null, pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null,
       pl.cap ? ['w', L('pKar')] : null, pl.expand ? ['g', L('pGrow')] : null, pl.learn ? ['r', L('pCheck')] : null, D().me.approve && D().settings ? ['x', L('pSet')] : null].filter(Boolean), sub)}</div>`;
+    if (sub === 'y') return top + annualHtml(LGI());   // Annual sales (annual.js, lead 6 Dec)
     const sea = pl.season || {}, evs = sea.events || [], evName = (e) => (e ? [e.n, e.n_hi, e.n_bn][LGI()] || e.n : '');
     const sxTxt = (v) => (v == null ? '' : v >= 1.05 ? `<span style="color:#2E7D32">▲ ${esc(L('pMore').replace('%n', fmtNum(Math.round((v - 1) * 100))))}</span>`
       : v <= 0.95 ? `<span class="bad">▼ ${esc(L('pLess').replace('%n', fmtNum(Math.round((1 - v) * 100))))}</span>` : esc(L('pNormal')));
@@ -821,6 +829,7 @@ export function openBA(root, goHome, me) {
       catch (e) { toast(String((e && e.message) || e), true); }
       S.ibBusy = false; draw(); });
     on('[data-ibcancel]', () => { S.ibPend = null; draw(); });
+    on('[data-drok],[data-drno]', async (b) => { const r = await rpc('ruh_ba_drive_ok', { p_id: b.dataset.drok || b.dataset.drno, p_ok: !!b.dataset.drok }).catch(() => null); toast(pick3(r) || '', !(r && r.ok)); loadInbox(); });
     on('[data-ibpick]', (b) => { if (S.ibPend) { S.ibPend.report = b.dataset.ibpick; draw(); } });
     on('[data-ibkeep]', async () => { const P = S.ibPend; if (!P || S.ibBusy) return; S.ibBusy = true; draw();
       try { const g = guessReport(P.tables, P.name), id = newId(), all = [g.head, ...g.data].slice(0, 400000); let bad = null;
@@ -856,6 +865,7 @@ export function openBA(root, goHome, me) {
         root.querySelectorAll('[data-blist] [data-cust]').forEach((x) => x.onclick = () => openCard(x.dataset.cust)); } };
     const so = root.querySelector('.ba-scroll .on'); if (so && so.scrollIntoView) so.scrollIntoView({ inline: 'center', block: 'nearest' });   // keep the open Plan view in sight
     wireDash(root, (go) => { S.tab = go; S.sub = ''; S.st = 'all'; draw(); });
+    if (S.tab === 'plan' && S.sub === 'y' && !S.card) wireAnnual(root, draw);
   };
   // redraw when the screen crosses the phone / PC width (bottom bar ↔ side rail)
   if (typeof matchMedia !== 'undefined') { const mq = matchMedia('(max-width: 899px)'), f = () => { if (!root.querySelector('#bah')) return mq.removeEventListener('change', f); S.more = false; draw(); }; mq.addEventListener('change', f); }
@@ -868,7 +878,7 @@ export function openBA(root, goHome, me) {
   // approve the suggestion (grade = null) or set another grade; one save per tap (shared/save.js)
   // ---------- phone alerts for this phone (core.push_subs; the sending key never leaves the server) ----------
   const newId = () => 'F' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-  const loadInbox = async () => { try { S.inbox = await rpc('ruh_ba_inbox'); } catch { S.inbox = S.inbox || []; } draw(); };
+  const loadInbox = async () => { try { [S.inbox, S.drive] = await Promise.all([rpc('ruh_ba_inbox'), rpc('ruh_ba_drive_state').catch(() => ({}))]); } catch { S.inbox = S.inbox || []; } draw(); };
   const pick3 = (r) => (r && ([r.msg, r.msg_hi, r.msg_bn][LGI()] || r.msg)) || '';
   async function pushLook() { if (!pushCan()) return;
     try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(), st = await rpc('ruh_push_state');
