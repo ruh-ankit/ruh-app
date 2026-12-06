@@ -30,6 +30,7 @@ const W = {
     pSpDays: 'Days to sell', pSp30: 'Sold in 30 days', pSpFast: 'Sells fastest at the shops', pSpSlow: 'Sells slowest at the shops', pSpShopsN: 'Shops', pSpNewFast: 'New designs that moved fastest', pSpNewSlow: 'New designs stuck in stock',
     pSpFirst: 'First bill', pSp30q: 'Sold in first 30 days', pSpHave: 'In stock', pSpWait: 'Waited before first bill', pSpDow: 'Which day we bill most (last 6 months)',
     pSpHelp: 'Days are counted from our bill to the shop’s own sale, oldest bill first. It is right only when the shop gives all its sales. New designs: first billed in the last 6 months.',
+    ibMany: 'File %a of %b', ibNeed: 'Pick the report', ibBad: 'Could not read', ibNot: 'Not added', ibManyHelp: 'You can pick many files together.', ibRes: 'Files just given',
     ibUp: 'Upload any file', ibHelp: 'Excel, CSV or PDF, as it comes. The app finds the report.', ibRead: 'Reading the file…', ibKept: 'File read and kept', ibWait: 'Read · waiting to be added to the books',
     ibPhoto: 'Photos and scans cannot be read yet. Give Excel, CSV or PDF.', ibXls: 'Old Excel (.xls) cannot be read. Save as .xlsx or CSV.', ibEmpty: 'Nothing could be read from this file.',
     ibBox: 'Files given', k_sales: 'Sales', k_returns: 'Returns', k_outstanding: 'Dues', k_stock: 'Stock', k_purchase: 'Purchases', k_bank: 'Bank', k_ledger: 'Ledger', k_market: 'Marketplace', k_unknown: 'Not sure which report',
@@ -95,6 +96,7 @@ const W = {
     pSpDays: 'बिकने के दिन', pSp30: '30 दिन में बिका', pSpFast: 'दुकानों पर सबसे जल्दी बिकते', pSpSlow: 'दुकानों पर सबसे धीमे', pSpShopsN: 'दुकानें', pSpNewFast: 'नए डिज़ाइन जो सबसे तेज़ निकले', pSpNewSlow: 'नए डिज़ाइन जो स्टॉक में अटके',
     pSpFirst: 'पहला बिल', pSp30q: 'पहले 30 दिन में बिके', pSpHave: 'स्टॉक में', pSpWait: 'पहले बिल से पहले पड़े रहे', pSpDow: 'किस दिन सबसे ज़्यादा बिल (पिछले 6 महीने)',
     pSpHelp: 'दिन हमारे बिल से दुकान की अपनी बिक्री तक गिने जाते हैं, सबसे पुराना बिल पहले। यह तभी सही है जब दुकान पूरी बिक्री दे। नए डिज़ाइन: पिछले 6 महीने में पहली बार बिल हुए।',
+    ibMany: 'फ़ाइल %a / %b', ibNeed: 'रिपोर्ट चुनें', ibBad: 'पढ़ी नहीं गई', ibNot: 'नहीं जुड़ी', ibManyHelp: 'कई फ़ाइलें एक साथ चुन सकते हैं।', ibRes: 'अभी दी गई फ़ाइलें',
     ibUp: 'कोई भी फ़ाइल डालें', ibHelp: 'Excel, CSV या PDF, जैसी है वैसी। ऐप पढ़कर ख़ुद पहचानता है कि कौन सी रिपोर्ट है।', ibRead: 'फ़ाइल पढ़ रहे हैं…', ibKept: 'फ़ाइल पढ़कर रख ली', ibWait: 'पढ़ ली · खातों में जुड़ना बाकी',
     ibPhoto: 'फ़ोटो या स्कैन किया काग़ज़ अभी नहीं पढ़ा जा सकता। Excel, CSV या सॉफ़्टवेयर का PDF दें।', ibXls: 'यह पुरानी Excel (.xls) अभी नहीं पढ़ी जा सकती। .xlsx या CSV में सेव करें।', ibEmpty: 'इस फ़ाइल से कुछ नहीं पढ़ा जा सका।',
     ibBox: 'दी गई फ़ाइलें', k_sales: 'बिक्री', k_returns: 'वापसी', k_outstanding: 'बकाया', k_stock: 'स्टॉक', k_purchase: 'ख़रीद', k_bank: 'बैंक', k_ledger: 'खाता', k_market: 'मार्केटप्लेस', k_unknown: 'पता नहीं कौन सी रिपोर्ट',
@@ -160,6 +162,7 @@ const W = {
     pSpDays: 'বিক্রির দিন', pSp30: '৩০ দিনে বিক্রি', pSpFast: 'দোকানে সবচেয়ে তাড়াতাড়ি বিক্রি', pSpSlow: 'দোকানে সবচেয়ে ধীরে', pSpShopsN: 'দোকান', pSpNewFast: 'নতুন ডিজাইন যা সবচেয়ে দ্রুত গেছে', pSpNewSlow: 'নতুন ডিজাইন যা স্টকে আটকে',
     pSpFirst: 'প্রথম বিল', pSp30q: 'প্রথম ৩০ দিনে বিক্রি', pSpHave: 'স্টকে', pSpWait: 'প্রথম বিলের আগে পড়ে ছিল', pSpDow: 'কোন দিন সবচেয়ে বেশি বিল (গত ৬ মাস)',
     pSpHelp: 'দিন গোনা হয় আমাদের বিল থেকে দোকানের নিজের বিক্রি পর্যন্ত, পুরনো বিল আগে। দোকান সব বিক্রি দিলে তবেই এটা ঠিক। নতুন ডিজাইন: গত ৬ মাসে প্রথম বিল।',
+    ibMany: 'ফাইল %a / %b', ibNeed: 'রিপোর্ট বাছুন', ibBad: 'পড়া যায়নি', ibNot: 'যোগ হয়নি', ibManyHelp: 'অনেক ফাইল একসাথে বাছতে পারেন।', ibRes: 'এইমাত্র দেওয়া ফাইল',
     ibUp: 'যেকোনো ফাইল দিন', ibHelp: 'Excel, CSV বা PDF, যেমন আছে তেমন। অ্যাপ পড়ে নিজেই বোঝে কোন রিপোর্ট।', ibRead: 'ফাইল পড়া হচ্ছে…', ibKept: 'ফাইল পড়ে রাখা হয়েছে', ibWait: 'পড়া হয়েছে · খাতায় যোগ বাকি',
     ibPhoto: 'ছবি বা স্ক্যান করা কাগজ এখনও পড়া যায় না। Excel, CSV বা সফটওয়্যারের PDF দিন।', ibXls: 'এই পুরনো Excel (.xls) এখনও পড়া যায় না। .xlsx বা CSV হিসেবে সেভ করুন।', ibEmpty: 'এই ফাইল থেকে কিছু পড়া যায়নি।',
     ibBox: 'দেওয়া ফাইল', k_sales: 'বিক্রি', k_returns: 'ফেরত', k_outstanding: 'বাকি', k_stock: 'স্টক', k_purchase: 'কেনা', k_bank: 'ব্যাংক', k_ledger: 'খাতা', k_market: 'মার্কেটপ্লেস', k_unknown: 'কোন রিপোর্ট বোঝা যায়নি',
@@ -638,8 +641,9 @@ export function openBA(root, goHome, me) {
     const DR = S.drive || {}, drive = (DR.ask || []).map((k) => box('file', L('drAsk'), `<p class="ba-note">${esc(dots(k.label || '', fmtDate(k.at)))}</p>
         <div class="rp-row" style="margin-top:8px"><button class="btn-main" data-drok="${esc(k.id)}">${esc(L('drAllow'))}</button><button data-drno="${esc(k.id)}">${esc(L('drNo'))}</button></div>`).replace('<section class="ba-card ', '<section data-drask class="ba-card ')).join('')
       + (DR.on ? `<p class="ba-note" data-dron style="margin:8px 2px">${esc(L('drOn'))}: ${esc(DR.seen ? fmtStamp(DR.seen) : '–')}</p>` : '');
-    const inbox = !d.me.approve ? '' : drive + (P ? pend : box('file', L('ibUp'), `<p class="ba-note">${esc(L('ibHelp'))}</p><label class="btn-main" style="display:inline-flex;cursor:pointer;margin-top:8px" data-iblabel>${icon('plus', 20)}<span>${esc(S.ibBusy ? L('ibRead') : L('ibUp'))}</span>
-        <input type="file" data-ibfile accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf,.htm,.html,image/*" hidden ${S.ibBusy ? 'disabled' : ''}></label>`))
+    const inbox = !d.me.approve ? '' : drive + (P ? pend : box('file', L('ibUp'), `<p class="ba-note">${esc(L('ibHelp'))}</p><label class="btn-main" style="display:inline-flex;cursor:pointer;margin-top:8px" data-iblabel>${icon('plus', 20)}<span>${esc(S.ibBusy ? (S.ibMany ? `${L('ibMany').replace('%a', S.ibMany.i).replace('%b', S.ibMany.n)} · ${S.ibPct || 0}%` : L('ibRead')) : L('ibUp'))}</span>
+        <input type="file" data-ibfile multiple accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf,.htm,.html,image/*" hidden ${S.ibBusy ? 'disabled' : ''}></label><p class="ba-note">${esc(S.ibBusy && S.ibMany ? S.ibMany.name : L('ibManyHelp'))}</p>`))
+      + ((S.ibRes || []).length ? box('list', L('ibRes'), `<div data-ibres>${S.ibRes.map((x) => `<p style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span style="overflow-wrap:anywhere">${esc(x.name)}${x.report ? ` · <b>${esc(rN(x.report))}</b>` : ''}${x.msg ? `<br><small class="bad">${esc(x.msg)}</small>` : ''}</span>${statusChip(L({ added: 'ibAdded', pick: 'ibNeed', unread: 'ibBad', fail: 'ibNot' }[x.st]), x.st === 'added' ? 'green' : x.st === 'pick' ? 'amber' : 'red')}</p>`).join('')}</div>`) : '')
       + ((S.inbox || []).length ? `<div style="display:grid;gap:10px;margin:10px 0" data-iblist>${S.inbox.map((f) => listCard({ title: tt(`${ibox('file')}<b>${esc(rN(f.report || f.kind))}</b>`),
           status: f.done ? statusChip(L('ibAdded'), 'green') : f.report ? statusChip(L('ibHalf'), 'red') : f.status === 'Not sure' ? statusChip(L('drUnsure'), 'red') : f.status === 'Not read' ? statusChip(L('drNotRead'), 'red') : statusChip(L('ibKeptOnly'), 'amber'),
           sub: dots(esc(f.file || ''), esc(fmtDate(f.at)), f.by === 'drive' ? esc(L('drFrom')) : '', f.report ? esc(dots(`${fmtNum(f.new || 0)} ${L('ibNew')}`, f.changed ? `${fmtNum(f.changed)} ${L('ibChg')}` : '', `${fmtNum(f.same || 0)} ${L('ibSame')}`)) : `${fmtNum(f.rows != null ? f.rows : f.kept || 0)} ${esc(L("rows"))}`) })).join('')}</div>` : '');
@@ -823,33 +827,27 @@ export function openBA(root, goHome, me) {
     on('[data-setsave]', async (b) => { const k = b.dataset.setsave, inp = [...root.querySelectorAll('[data-setin]')].find((i) => i.dataset.setin === k); if (!inp) return;
       try { const r = await save('ruh_ba_setting_set', { p_key: k, p_value: inp.value.trim() }, b); if (r && r.ok === false) return toast(pick3(r), true); toast(L('saved')); inp.blur(); load(); } catch (e) { toast(String(e.message || e), true); } });
     on('[data-pon]', (b) => pushOn(b)); on('[data-poff]', (b) => pushOff(b));
-    root.querySelectorAll('[data-ibfile]').forEach((inp) => inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f || S.ibBusy) return;
-      S.ibBusy = true; draw();
+    root.querySelectorAll('[data-ibfile]').forEach((inp) => inp.onchange = async () => { const fs = [...(inp.files || [])], f = fs[0]; if (!f || S.ibBusy) return;
+      if (fs.length > 1) return void addMany(fs);   // many files together (Ankit 6 Dec): sure reports are added one after another, unsure ones wait for a pick
+      S.ibBusy = true; S.ibRes = null; draw();
       try { const rd = await readAny(f); if (!rd.ok) toast(L(rd.need === 'photo' ? 'ibPhoto' : rd.need === 'xls' ? 'ibXls' : 'ibEmpty'), true);
         else { const pk = pickReport(f.name, rd.tables); S.ibPend = { name: f.name, type: rd.type, tables: rd.tables, pick: pk, report: pk.parsed ? pk.report : '' }; } }   // shown first; nothing is saved until the owner taps
       catch (e) { toast(String((e && e.message) || e), true); }
       S.ibBusy = false; draw(); });
-    on('[data-ibcancel]', () => { S.ibPend = null; draw(); });
+    on('[data-ibcancel]', () => { S.ibPend = (S.ibQueue || []).shift() || null; draw(); });
     on('[data-drok],[data-drno]', async (b) => { const r = await rpc('ruh_ba_drive_ok', { p_id: b.dataset.drok || b.dataset.drno, p_ok: !!b.dataset.drok }).catch(() => null); toast(pick3(r) || '', !(r && r.ok)); loadInbox(); });
     on('[data-ibpick]', (b) => { if (S.ibPend) { S.ibPend.report = b.dataset.ibpick; draw(); } });
     on('[data-ibkeep]', async () => { const P = S.ibPend; if (!P || S.ibBusy) return; S.ibBusy = true; draw();
       try { const g = guessReport(P.tables, P.name), id = newId(), all = [g.head, ...g.data].slice(0, 400000); let bad = null;
         for (let c = 0; c * 2000 < all.length && !bad; c++) { const r = await rpc('ruh_ba_inbox_add', { p: { id, file: P.name, type: P.type, kind: P.pick.report || g.kind, sheet: g.sheet, n: g.rows, head: g.head, chunk: c, rows: all.slice(c * 2000, c * 2000 + 2000) } }); if (!r || r.ok === false) bad = r || {}; }
-        if (bad) toast(pick3(bad) || L('ibEmpty'), true); else { toast(`${L('ibKept')} · ${fmtNum(g.rows)} ${L('rows')}`); S.ibPend = null; } }
+        if (bad) toast(pick3(bad) || L('ibEmpty'), true); else { toast(`${L('ibKept')} · ${fmtNum(g.rows)} ${L('rows')}`); S.ibPend = (S.ibQueue || []).shift() || null; } }
       catch (e) { toast(String((e && e.message) || e), true); }
       S.ibBusy = false; await loadInbox(); });
     on('[data-ibadd]', async () => { const P = S.ibPend, c0 = P && (P.pick.cands || []).find((c) => c.report === P.report), pr = c0 && c0.parsed; if (!pr || S.ibBusy) return;
       S.ibBusy = true; S.ibPct = 0; draw();
-      try { const id = newId(), rows = pr.rows, n = Math.max(1, Math.ceil(rows.length / 2000)), ds = rows.map((r) => r.date || r.paid_date || '').filter(Boolean).sort(); let r = null;
-        for (let c = 0; c < n; c++) { r = await rpc('ruh_ba_load', { p: { id, report: P.report, file: P.name, type: P.type, n: rows.length, head: (pr.head || []).filter(Boolean).slice(0, 60), chunk: c, rows: rows.slice(c * 2000, c * 2000 + 2000),
-            last: c === n - 1, skipped: pr.skipped || 0, as_on: pr.asOn || undefined, from: ds[0], to: ds[ds.length - 1] } });
-          if (!r || r.ok === false) break; S.ibPct = Math.round(100 * (c + 1) / n); draw(); }
-        // Ledger Details also carries every voucher line: sent as a second report so each customer's statement is the Expand ledger itself (lead 7 Dec)
-        if (r && r.ok !== false && pr.also && pr.also.rows.length) { const id2 = newId(), rw = pr.also.rows, n2 = Math.ceil(rw.length / 2000), d2 = rw.map((x) => x.date).filter(Boolean).sort(); S.ibPct = 0; draw();
-          for (let c = 0; c < n2; c++) { const r2 = await rpc('ruh_ba_load', { p: { id: id2, report: pr.also.report, file: P.name, type: P.type, n: rw.length, head: [], chunk: c, rows: rw.slice(c * 2000, c * 2000 + 2000), last: c === n2 - 1, skipped: 0, from: d2[0], to: d2[d2.length - 1] } });
-            if (!r2 || r2.ok === false) { r = r2; break; } S.ibPct = Math.round(100 * (c + 1) / n2); draw(); } }
+      try { const r = await addRows(P.name, P.type, P.report, pr);
         if (!r || r.ok === false) toast(pick3(r) || L('ibEmpty'), true);
-        else { toast(`${L('ibDone')} · ${fmtNum(r.new || 0)} ${L('ibNew')} · ${fmtNum(r.changed || 0)} ${L('ibChg')} · ${fmtNum(r.same || 0)} ${L('ibSame')}. ${L('ibSoon')}`); S.ibPend = null; setTimeout(load, 80000); setTimeout(load, 150000); } }
+        else { toast(`${L('ibDone')} · ${fmtNum(r.new || 0)} ${L('ibNew')} · ${fmtNum(r.changed || 0)} ${L('ibChg')} · ${fmtNum(r.same || 0)} ${L('ibSame')}. ${L('ibSoon')}`); S.ibPend = (S.ibQueue || []).shift() || null; setTimeout(load, 80000); setTimeout(load, 150000); } }
       catch (e) { toast(String((e && e.message) || e), true); }
       S.ibBusy = false; await loadInbox(); });
     on('[data-ptest]', async (b) => { try { const r = await save('ruh_push_test', {}, b); toast(r && r.ok === false ? pick3(r) : L('pAlSent'), r && r.ok === false); } catch (e) { toast(String(e.message || e), true); } });
@@ -883,6 +881,30 @@ export function openBA(root, goHome, me) {
   // approve the suggestion (grade = null) or set another grade; one save per tap (shared/save.js)
   // ---------- phone alerts for this phone (core.push_subs; the sending key never leaves the server) ----------
   const newId = () => 'F' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  // one read report → the books, piece by piece (2,000 rows a call). Ledger Details also carries every voucher line: sent as a second report
+  // so each customer's statement is the Expand ledger itself (lead 7 Dec).
+  async function addRows(name, type, report, pr) {
+    const id = newId(), rows = pr.rows, n = Math.max(1, Math.ceil(rows.length / 2000)), ds = rows.map((r) => r.date || r.paid_date || '').filter(Boolean).sort(); let r = null;
+    for (let c = 0; c < n; c++) { r = await rpc('ruh_ba_load', { p: { id, report, file: name, type, n: rows.length, head: (pr.head || []).filter(Boolean).slice(0, 60), chunk: c, rows: rows.slice(c * 2000, c * 2000 + 2000),
+        last: c === n - 1, skipped: pr.skipped || 0, as_on: pr.asOn || undefined, from: ds[0], to: ds[ds.length - 1] } });
+      if (!r || r.ok === false) return r; S.ibPct = Math.round(100 * (c + 1) / n); draw(); }
+    if (pr.also && pr.also.rows.length) { const id2 = newId(), rw = pr.also.rows, n2 = Math.ceil(rw.length / 2000), d2 = rw.map((x) => x.date).filter(Boolean).sort(); S.ibPct = 0; draw();
+      for (let c = 0; c < n2; c++) { const r2 = await rpc('ruh_ba_load', { p: { id: id2, report: pr.also.report, file: name, type, n: rw.length, head: [], chunk: c, rows: rw.slice(c * 2000, c * 2000 + 2000), last: c === n2 - 1, skipped: 0, from: d2[0], to: d2[d2.length - 1] } });
+        if (!r2 || r2.ok === false) return r2; S.ibPct = Math.round(100 * (c + 1) / n2); draw(); } }
+    return r; }
+  async function addMany(files) {
+    S.ibBusy = true; S.ibRes = []; S.ibQueue = []; S.ibPend = null; let added = 0;
+    for (let k = 0; k < files.length; k++) { const f = files[k]; S.ibMany = { i: k + 1, n: files.length, name: f.name }; S.ibPct = 0; draw();
+      try { const rd = await readAny(f);
+        if (!rd.ok) { S.ibRes.push({ name: f.name, st: 'unread', msg: L(rd.need === 'photo' ? 'ibPhoto' : rd.need === 'xls' ? 'ibXls' : 'ibEmpty') }); continue; }
+        const pk = pickReport(f.name, rd.tables);
+        if (!pk.parsed) { S.ibQueue.push({ name: f.name, type: rd.type, tables: rd.tables, pick: pk, report: '' }); S.ibRes.push({ name: f.name, st: 'pick' }); continue; }
+        const r = await addRows(f.name, rd.type, pk.report, pk.parsed);
+        if (!r || r.ok === false) S.ibRes.push({ name: f.name, st: 'fail', report: pk.report, msg: pick3(r) || L('ibEmpty') }); else { added++; S.ibRes.push({ name: f.name, st: 'added', report: pk.report }); } }
+      catch (e) { S.ibRes.push({ name: f.name, st: 'fail', msg: String((e && e.message) || e) }); } }
+    S.ibMany = null; S.ibBusy = false; S.ibPend = S.ibQueue.shift() || null;
+    if (added) { toast(`${L('ibDone')} · ${fmtNum(added)} / ${fmtNum(files.length)}. ${L('ibSoon')}`); setTimeout(load, 80000); setTimeout(load, 150000); }
+    await loadInbox(); }
   const loadInbox = async () => { try { [S.inbox, S.drive] = await Promise.all([rpc('ruh_ba_inbox'), rpc('ruh_ba_drive_state').catch(() => ({}))]); } catch { S.inbox = S.inbox || []; } draw(); };
   const pick3 = (r) => (r && ([r.msg, r.msg_hi, r.msg_bn][LGI()] || r.msg)) || '';
   async function pushLook() { if (!pushCan()) return;
