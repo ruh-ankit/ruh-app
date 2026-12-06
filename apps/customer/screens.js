@@ -520,7 +520,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
           !sa && !c.off ? { label: L('ask'), attr: `data-ask="${esc(c.id)}" data-kind="cust"` } : null]) : '',
         sub: esc(dots(fmtName(c.city || ''), c.agent || '')) })}${pinCard}`;
     const body = S.sub === 'shop' ? (S.tab === 'cart' ? cartHtml() : !S.shop ? skel() : shopHtml())
-      : S.sub === 'acct' ? acctHtml() : S.sub === 'parcels' ? parcelsHtml() : S.sub === 'ins' ? insHtml() : ordersHtml(c.n);
+      : S.sub === 'acct' ? acctHtml() : S.sub === 'parcels' ? parcelsHtml() : S.sub === 'ins' ? insHtml()
+        : ordersHtml(c.n) + (self && !roleOK('money') ? `<div class="rp-row" data-pinrow style="margin-top:10px"><button data-chpin>${esc(L('chPin'))}</button><button data-out>${esc(L('signOut'))}</button></div>` : '');   // a Purchaser has no Account tab: his own PIN and Sign out sit under his orders
     return `${head}${self || S.as ? '' : `<div class="rp-row" data-oneseg>${host ? `<button class="chip" data-onecalls>${esc(host.w('calls'))}</button>` : ''}${subs.map((k) => `<button class="chip${S.sub === k ? ' on' : ''}" data-sub="${k}">${esc(L(k))}</button>`).join('')}${host && c.key ? `<button class="chip" data-card>${esc(host.w('card'))}</button>` : ''}</div>`}${body}`;
   };
   const CF = { on: (c) => c.active, nomob: (c) => !c.mobile, off: (c) => !c.active && !!c.mobile, '': () => true };
