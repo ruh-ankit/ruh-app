@@ -21,7 +21,7 @@ const real = () => viewReal();
 
 const W = {
   en: { title: 'Business Analysis', filter: 'Filter', more: 'More', total: 'Total', every: 'orders every ~%n days', checkStock: 'Check stock', cover: '~%n days of stock', tillDay: 'till %d', inJob: 'In a job card', dueIn30: 'due in 30 days', lateHalf: 'late, counted half', oldDues: 'Over 180 days late', toPayAll: 'To pay (all)', retReport: 'Returns report', listRep: 'Listings report', fileW: 'File', partiesW: 'parties', lateLots: 'Late lots', job: 'Lot', stage: 'Stage', sett: 'Settings', hSet: 'Settings change in the Google app during the parallel run.', h_growth: 'Sales growth', h_ret: 'Returns', h_paid: 'Dues = days of sales', h_stockdays: 'Days of stock', h_ontime: 'Made and bought on time', h_top5: 'Sales from top 5 shops', doThis: 'Do this', hlt: 'Portal health', typeMonth: 'Type this month', saveW: 'Save', m_tier: 'Tier', m_rating: 'Rating', m_ret: 'Return %', m_sellerRet: 'Seller returns %', m_regional: 'Regional %', m_buyerRet: 'Buyer returns %', m_rto: 'RTO %', m_cancel: 'Cancellations %', t_ret: 'Comes back a lot', t_restock: 'Restock', t_search: 'Searched size in stock', t_slow: 'Designs in stock, 0–1 sold online in 90 days', perMonth: 'a month', shipped: 'shipped', amtW: 'Amount', daysH: 'Days', books: 'Books', checks: 'Checks', fc3: 'Next 3 months', missing: 'Cost missing this month', cashHigh: 'Cash piling up', avg: 'usually', closing: 'Balance', inc: 'In', outW: 'Out', ledgers: 'Ledgers', openBills: 'Open bills', bought: 'Designs bought', pays: 'Payments', months12: '12 months', close: 'Close', home: 'Health', cust: 'Customers', des: 'Designs', money: 'Money', mkt: 'Marketplace', up: 'Uploads',
-    sal: 'Sales', gr: 'Grades', buy: 'Buying', ag: 'Agents',
+    sal: 'Sales', gr: 'Grades', buy: 'Buying', ag: 'Agents', gStock: 'Stock', gOver: 'Overview',
     plan: 'Plan', pSales: 'Sales plan', pFc: 'Forecast', pMake: 'Make plan', pTarget: 'Target', pDone: 'Done', pGo: 'To go', pByNow: 'Should be by now',
     pCall: 'Call now', pCollect: 'Collect first', pDoneC: 'Target done', pWait: 'Not due yet', pNext: 'next order ~%d', pD30: '30 days', pD60: '60 days',
     pLasts: 'Stock lasts', pInProd: 'In production', pPre: 'Pre-orders', pMakeN: 'Make %n pcs', pNow: 'Start now', pBy: 'Start by %d', pMonth: 'sells ~%n a month',
@@ -87,7 +87,7 @@ const W = {
       + 'A part with no data is left out. A bill over 180 days late: at most C. Black list: D. Fewer than 3 bills or first bill in the last 90 days: New. '
       + 'Approve keeps the grade; ⋯ changes it. During the parallel run approvals are TEST only.' },
   hi: { title: 'बिज़नेस एनालिसिस', filter: 'फ़िल्टर', more: 'और', total: 'कुल', every: 'हर ~%n दिन में ऑर्डर', checkStock: 'स्टॉक जाँचें', cover: '~%n दिन का स्टॉक', tillDay: '%d तक', inJob: 'जॉब कार्ड में', dueIn30: '30 दिन में देय', lateHalf: 'देर वाला, आधा गिना', oldDues: '180 दिन से ज़्यादा देर', toPayAll: 'देना है (सब)', retReport: 'रिटर्न रिपोर्ट', listRep: 'लिस्टिंग रिपोर्ट', fileW: 'फ़ाइल', partiesW: 'पार्टी', lateLots: 'देर वाले लॉट', job: 'लॉट', stage: 'स्टेज', sett: 'सेटिंग', hSet: 'पैरेलल रन में सेटिंग Google ऐप में बदलें।', h_growth: 'बिक्री में बढ़त', h_ret: 'रिटर्न', h_paid: 'बकाया = दिनों की बिक्री', h_stockdays: 'स्टॉक के दिन', h_ontime: 'समय पर बना और आया', h_top5: 'टॉप 5 दुकानों से बिक्री', doThis: 'यह करें', hlt: 'पोर्टल हेल्थ', typeMonth: 'इस महीने भरें', saveW: 'सेव', m_tier: 'टियर', m_rating: 'रेटिंग', m_ret: 'रिटर्न %', m_sellerRet: 'सेलर रिटर्न %', m_regional: 'रीजनल %', m_buyerRet: 'बायर रिटर्न %', m_rto: 'RTO %', m_cancel: 'कैंसल %', t_ret: 'बहुत वापस आता है', t_restock: 'फिर से स्टॉक करें', t_search: 'खोजा गया साइज़ स्टॉक में', t_slow: 'स्टॉक में डिज़ाइन, 90 दिन में ऑनलाइन 0–1 बिके', perMonth: 'महीने में', shipped: 'भेजे', amtW: 'रकम', daysH: 'दिन', books: 'खाते', checks: 'जाँच', fc3: 'अगले 3 महीने', missing: 'इस महीने खर्च नहीं आया', cashHigh: 'नकद बढ़ रहा है', avg: 'आमतौर पर', closing: 'बैलेंस', inc: 'आया', outW: 'गया', ledgers: 'खाते', openBills: 'खुले बिल', bought: 'ख़रीदे डिज़ाइन', pays: 'भुगतान', months12: '12 महीने', close: 'बंद करें', home: 'हेल्थ', cust: 'ग्राहक', des: 'डिज़ाइन', money: 'पैसा', mkt: 'मार्केटप्लेस', up: 'अपलोड',
-    sal: 'बिक्री', gr: 'ग्रेड', buy: 'ख़रीद', ag: 'एजेंट',
+    sal: 'बिक्री', gr: 'ग्रेड', buy: 'ख़रीद', ag: 'एजेंट', gStock: 'स्टॉक', gOver: 'सार',
     plan: 'प्लान', pSales: 'बिक्री प्लान', pFc: 'अनुमान', pMake: 'बनाने का प्लान', pTarget: 'टारगेट', pDone: 'हुआ', pGo: 'बाकी', pByNow: 'अब तक होना चाहिए',
     pCall: 'अभी फ़ोन करें', pCollect: 'पहले वसूली', pDoneC: 'टारगेट पूरा', pWait: 'अभी समय है', pNext: 'अगला ऑर्डर ~%d', pD30: '30 दिन', pD60: '60 दिन',
     pLasts: 'स्टॉक चलेगा', pInProd: 'बन रहा है', pPre: 'प्री-ऑर्डर', pMakeN: '%n पीस बनाएँ', pNow: 'अभी शुरू करें', pBy: '%d तक शुरू करें', pMonth: 'महीने में ~%n बिकता है',
@@ -153,7 +153,7 @@ const W = {
       + 'जिस हिस्से का डेटा नहीं है वह नहीं गिना जाता। 180 दिन से ज़्यादा देर का बिल: ज़्यादा से ज़्यादा C। ब्लैक लिस्ट: D। 3 से कम बिल या पहला बिल पिछले 90 दिन में: नया। '
       + 'मंज़ूर से ग्रेड रहता है; ⋯ से बदलें। पैरेलल रन में मंज़ूरी सिर्फ़ TEST है।' },
   bn: { title: 'ব্যবসা বিশ্লেষণ', filter: 'ফিল্টার', more: 'আরও', total: 'মোট', every: 'প্রতি ~%n দিনে অর্ডার', checkStock: 'স্টক দেখুন', cover: '~%n দিনের স্টক', tillDay: '%d পর্যন্ত', inJob: 'জব কার্ডে', dueIn30: '৩০ দিনে দেয়', lateHalf: 'দেরি, অর্ধেক ধরা', oldDues: '১৮০ দিনের বেশি দেরি', toPayAll: 'দেনা (সব)', retReport: 'রিটার্ন রিপোর্ট', listRep: 'লিস্টিং রিপোর্ট', fileW: 'ফাইল', partiesW: 'পার্টি', lateLots: 'দেরির লট', job: 'লট', stage: 'স্টেজ', sett: 'সেটিং', hSet: 'প্যারালাল রানে সেটিং Google অ্যাপে বদলান।', h_growth: 'বিক্রি বৃদ্ধি', h_ret: 'রিটার্ন', h_paid: 'বকেয়া = দিনের বিক্রি', h_stockdays: 'স্টকের দিন', h_ontime: 'সময়ে তৈরি ও কেনা', h_top5: 'সেরা ৫ দোকান থেকে বিক্রি', doThis: 'এটা করুন', hlt: 'পোর্টাল হেলথ', typeMonth: 'এই মাসে লিখুন', saveW: 'সেভ', m_tier: 'টিয়ার', m_rating: 'রেটিং', m_ret: 'রিটার্ন %', m_sellerRet: 'সেলার রিটার্ন %', m_regional: 'রিজিওনাল %', m_buyerRet: 'বায়ার রিটার্ন %', m_rto: 'RTO %', m_cancel: 'বাতিল %', t_ret: 'অনেক ফেরত আসে', t_restock: 'আবার স্টক করুন', t_search: 'খোঁজা সাইজ স্টকে', t_slow: 'স্টকে ডিজাইন, ৯০ দিনে অনলাইনে ০–১ বিক্রি', perMonth: 'মাসে', shipped: 'পাঠানো', amtW: 'টাকা', daysH: 'দিন', books: 'খাতা', checks: 'চেক', fc3: 'পরের ৩ মাস', missing: 'এই মাসে খরচ আসেনি', cashHigh: 'নগদ জমছে', avg: 'সাধারণত', closing: 'ব্যালান্স', inc: 'এল', outW: 'গেল', ledgers: 'খাতা', openBills: 'খোলা বিল', bought: 'কেনা ডিজাইন', pays: 'পেমেন্ট', months12: '১২ মাস', close: 'বন্ধ', home: 'হেলথ', cust: 'গ্রাহক', des: 'ডিজাইন', money: 'টাকা', mkt: 'মার্কেটপ্লেস', up: 'আপলোড',
-    sal: 'বিক্রি', gr: 'গ্রেড', buy: 'কেনা', ag: 'এজেন্ট',
+    sal: 'বিক্রি', gr: 'গ্রেড', buy: 'কেনা', ag: 'এজেন্ট', gStock: 'স্টক', gOver: 'সারাংশ',
     plan: 'প্ল্যান', pSales: 'বিক্রির প্ল্যান', pFc: 'অনুমান', pMake: 'তৈরির প্ল্যান', pTarget: 'টার্গেট', pDone: 'হয়েছে', pGo: 'বাকি', pByNow: 'এতদিনে হওয়া উচিত',
     pCall: 'এখনই ফোন করুন', pCollect: 'আগে আদায়', pDoneC: 'টার্গেট পূর্ণ', pWait: 'এখনও সময় আছে', pNext: 'পরের অর্ডার ~%d', pD30: '৩০ দিন', pD60: '৬০ দিন',
     pLasts: 'স্টক চলবে', pInProd: 'তৈরি হচ্ছে', pPre: 'প্রি-অর্ডার', pMakeN: '%n পিস বানান', pNow: 'এখনই শুরু করুন', pBy: '%d-এর মধ্যে শুরু করুন', pMonth: 'মাসে ~%n বিক্রি',
@@ -797,23 +797,29 @@ export function openBA(root, goHome, me) {
   const VIEW = { home: homeHtml, plan: planHtml, sal: salHtml, cust: custHtml, des: desHtml, gr: grHtml, buy: buyHtml, ag: agHtml, mkt: mktHtml, money: moneyHtml, up: upHtml };
   const draw = () => {
     const d = D(), money = d.me.money;
-    const nav = [{ key: 'home', name: L('home'), ic: 'chart' }, money && d.plan ? { key: 'plan', name: L('plan'), ic: 'flag' } : null, money ? { key: 'sal', name: L('sal'), ic: 'rupee' } : null, money ? { key: 'cust', name: L('cust'), ic: 'users' } : null,
-      { key: 'des', name: L('des'), ic: 'box' }, money && d.grades ? { key: 'gr', name: L('gr'), ic: 'check' } : null, money ? { key: 'buy', name: L('buy'), ic: 'scissors' } : null,
-      money && d.agents ? { key: 'ag', name: L('ag'), ic: 'user' } : null, money ? { key: 'mkt', name: L('mkt'), ic: 'truck' } : null,
-      money ? { key: 'money', name: L('money'), ic: 'archive' } : null, { key: 'up', name: L('up'), ic: 'file' }].filter(Boolean);
-    if (!nav.find((x) => x.key === S.tab)) S.tab = 'home';
-    // phone: at most 5 tabs in the bottom bar, the rest under "More" (look spec)
-    const phone = isPhone() && nav.length > 5, bar = phone ? [...nav.slice(0, 4), { key: 'more', name: L('more'), ic: 'more' }] : nav, rest = phone ? nav.slice(4) : [];
-    const cur = phone && rest.find((x) => x.key === S.tab) ? 'more' : S.tab;
-    root.innerHTML = CSS + topBar({ title: L('title'), me: me && me.name, homeId: 'bah' }) + navHtml(bar, cur) +
-      `<main class="rh-enter ag ba-main">${!S.d ? skel() : S.card ? cardHtml() : VIEW[S.tab]()}</main>`
-      + (S.more && rest.length ? `<div class="rh-sheet" data-moresheet><div class="card"><div class="ba-more">${rest.map((x) => `<button data-tab="${esc(x.key)}" class="${x.key === S.tab ? 'on' : ''}">${icon(x.ic, 22)}<span>${esc(x.name)}</span></button>`).join('')}</div></div></div>` : '');
+    // Grouped nav (restructure 7 Dec 2026): 11 screens → 5 clear tabs; uploads live only in the Accounts app.
+    const G = money ? [
+      { key: 'home', name: L('home'), ic: 'chart', mem: [['home', L('home')]] },
+      { key: 'sales', name: L('sal'), ic: 'rupee', mem: [['sal', L('gOver')], ['cust', L('cust')], d.agents ? ['ag', L('ag')] : null, ['mkt', L('mkt')], d.grades ? ['gr', L('gr')] : null].filter(Boolean) },
+      { key: 'stock', name: L('gStock'), ic: 'box', mem: [['des', L('des')], ['buy', L('buy')]] },
+      { key: 'money', name: L('money'), ic: 'archive', mem: [['money', L('money')]] },
+      d.plan ? { key: 'plan', name: L('plan'), ic: 'flag', mem: [['plan', L('plan')]] } : null,
+    ].filter(Boolean) : [
+      { key: 'home', name: L('home'), ic: 'chart', mem: [['home', L('home')]] },
+      { key: 'stock', name: L('gStock'), ic: 'box', mem: [['des', L('des')]] },
+    ];
+    let g = G.find((gr) => gr.mem.some((m) => m[0] === S.tab));
+    if (!g) { g = G[0]; S.tab = g.mem[0][0]; }
+    const nav = G.map((gr) => ({ key: gr.key, name: gr.name, ic: gr.ic }));
+    const subrow = g.mem.length > 1 ? `<div class="ba-scroll">${seg(g.mem, S.tab, 'data-screen')}</div>` : '';
+    root.innerHTML = CSS + topBar({ title: L('title'), me: me && me.name, homeId: 'bah' }) + navHtml(nav, g.key) +
+      `<main class="rh-enter ag ba-main">${!S.d ? skel() : S.card ? cardHtml() : subrow + VIEW[S.tab]()}</main>`;
     setTitle('Business Analysis', S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     on('#bah', () => goHome());
-    on('[data-tab]', (b) => { if (b.dataset.tab === 'more') { S.more = !S.more; return draw(); } S.more = false; S.tab = b.dataset.tab; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); if (S.tab === 'up' && D().me.approve) loadInbox(); });
-    const ms = root.querySelector('[data-moresheet]'); if (ms) ms.onclick = (e) => { if (e.target === ms) { S.more = false; draw(); } };
+    on('[data-tab]', (b) => { const gr = G.find((x) => x.key === b.dataset.tab); S.tab = gr ? gr.mem[0][0] : b.dataset.tab; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); });
+    on('[data-screen]', (b) => { S.tab = b.dataset.screen; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); });
     on('[data-go]', (b) => { S.tab = b.dataset.go; S.sub = ''; S.st = 'all'; S.card = null; draw(); scrollTo(0, 0); });
     on('#b-close', () => { S.card = null; draw(); });
     on('[data-grp]', (b) => { S.grp = S.grp === b.dataset.grp ? '' : b.dataset.grp; draw(); });
