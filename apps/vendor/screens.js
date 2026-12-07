@@ -6,6 +6,7 @@ import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick, lang, setLang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
+import { askBtn } from '../../shared/askchange.js';
 import { useLook, head, empty, skel, nav } from '../../shared/list_look.js';
 import { setTitle } from '../../shared/title.js';
 import { liveData } from '../../shared/live.js';
@@ -101,7 +102,7 @@ export function openVendor(root, goHome, me) {
       + `<main class="rh-enter sl">`
       + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
           .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${S.pg && S.pg.g && S.pg.key === P.me.key ? `<div class="pm-grline" data-vgrade>${pmGradeBig(S.pg.g, ({ en: 'Grade', hi: 'ग्रेड', bn: 'গ্রেড' })[lang()] || 'Grade')}<span>${esc(fmtName(P.me.name || ''))}${S.pg.score != null ? ` · ${esc(({ en: 'Score', hi: 'अंक', bn: 'নম্বর' })[lang()] || 'Score')} ${fmtNum(S.pg.score)}` : ''}</span></div>` : ''}${real() ? vendorBody(PV, S.ptab, false, false) : vendorBody(P, S.ptab, sa(), rank() >= 2)}`
-        : !S.d ? head({ title: esc(A('vendors')) }) + skel(4) : `${B[S.tab]()}${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}`) + '</main>';
+        : !S.d ? head({ title: esc(A('vendors')) }) + skel(4) : `${B[S.tab]()}${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}${askBtn('vendor')}`) + '</main>';
     setTitle('Vendor App', P ? `${P.me.name} - ${S.ptab}` : S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }; });

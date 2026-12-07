@@ -5,6 +5,7 @@ import { t, setLang, lang } from './shared/words.js';
 import { loadCan } from './shared/can.js';
 import { installPicRetry } from './shared/design_card.js';
 import { installBack } from './shared/back.js';
+import './shared/askchange.js';  // delegated 'Ask for a change' → approvals inbox
 import { installPull } from './shared/pull.js';
 installPull();        // pull down = the screen's own refresh, never a full reload (6 Dec)
 installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay
@@ -203,7 +204,7 @@ function showPin(person, msg = '') {
 const HW = {
   en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', today: 'Today', daily: 'Daily work', sales: 'Sales & customers', office: 'Office',
     acc: 'Accounts', photo: 'Photo Upload', tasks: 'Tasks', parcels: 'Parcels', ba: 'Business Analysis', salesApp: 'Sales', cust: 'Customer App', vend: 'Vendor App',
-    hc: 'Health Check', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', ml: 'Ruh Central', probs: 'Problems',
+    hc: 'Health Check', hcOk: 'All OK', hcLook: '{n} to look at', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', ml: 'Ruh Central', probs: 'Problems',
     d_prod: 'Lots, slips and karigars', d_po: 'Orders and goods in', d_photo: 'Design photos', d_acc: 'Bills, expenses and pay', d_pl: 'Prices and stock',
     d_salesApp: 'Calls and follow-ups', d_collect: 'Customer dues', d_pre: 'Advance orders', d_cust: 'Shops and orders', d_agents: 'Agents and parties',
     d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_ba: 'Reports and trends', d_hc: 'App and data checks',
@@ -212,7 +213,7 @@ const HW = {
     dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up', apprWait: 'approvals waiting', review: 'Review' },
   hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
     acc: 'अकाउंट्स', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
-    hc: 'हेल्थ चेक', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ',
+    hc: 'हेल्थ चेक', hcOk: 'सब ठीक', hcLook: '{n} देखने हैं', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ',
     d_prod: 'लॉट, स्लिप और कारीगर', d_po: 'ऑर्डर और आया माल', d_photo: 'डिज़ाइन फोटो', d_acc: 'बिल, खर्च और भुगतान', d_pl: 'दाम और स्टॉक',
     d_salesApp: 'कॉल और फॉलो-अप', d_collect: 'ग्राहकों का बकाया', d_pre: 'एडवांस ऑर्डर', d_cust: 'दुकानें और ऑर्डर', d_agents: 'एजेंट और पार्टियाँ',
     d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
@@ -221,7 +222,7 @@ const HW = {
     dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं', apprWait: 'मंज़ूरी बाकी', review: 'देखें' },
   bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
     acc: 'অ্যাকাউন্টস', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
-    hc: 'হেলথ চেক', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা',
+    hc: 'হেলথ চেক', hcOk: 'সব ঠিক', hcLook: '{n} দেখতে হবে', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা',
     d_prod: 'লট, স্লিপ ও কারিগর', d_po: 'অর্ডার ও আসা মাল', d_photo: 'ডিজাইনের ছবি', d_acc: 'বিল, খরচ ও পেমেন্ট', d_pl: 'দাম ও স্টক',
     d_salesApp: 'কল ও ফলো-আপ', d_collect: 'গ্রাহকের বকেয়া', d_pre: 'অগ্রিম অর্ডার', d_cust: 'দোকান ও অর্ডার', d_agents: 'এজেন্ট ও পার্টি',
     d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
@@ -274,7 +275,8 @@ function homeNumbers() {
   if (Array.isArray(sum.mine)) N.mine = sum.mine;
   if (sum.dues != null) { N.dues = sum.dues; N.over90 = sum.over90; }
   if (sum.cust) N.cust = sum.cust;
-  if (sum.bk) N.bk = sum.bk;   // owners only: last night's backup and its copies outside the server   // Customer App to-do: open lines to choose (late after 24 hours), dispatch asks, edited orders to check
+  if (sum.bk) N.bk = sum.bk;
+  if (sum.hc) N.hc = sum.hc;   // owners only: last night's backup and its copies outside the server   // Customer App to-do: open lines to choose (late after 24 hours), dispatch asks, edited orders to check
   return N;
 }
 async function refreshNumbers(me, canCollect) {
@@ -284,6 +286,7 @@ async function refreshNumbers(me, canCollect) {
       if (d && Array.isArray(d.mine)) sum.mine = ['Pending', 'Approved', 'Rejected'].map((k) => d.mine.filter((m) => m.status === k).length); }).catch(() => {}),
     me && me.apps && me.apps['Customer App'] && me.apps['Customer App'] !== 'None' ? rpc('ruh_cust_todo').then((c) => { if (c && c.choose != null) sum.cust = c; }).catch(() => {}) : null,
     me && me.owner ? rpc('ruh_backup_alert').then((b) => { if (b && b.ok !== undefined) sum.bk = b; }).catch(() => {}) : null,
+    isSuper() ? rpc('ruh_hc_dot').then((h) => { if (h && h.ok) sum.hc = { dot: h.dot, red: h.red, amber: h.amber }; }).catch(() => {}) : null,
     canCollect ? rpc('ruh_collect_card').then((c) => { if (c && c.total != null) { sum.dues = Number(c.total) || 0; sum.over90 = Number(c.over90) || 0; } }).catch(() => {}) : null,
   ]);
   if (JSON.stringify(sum) !== before) { LS.set('ruh.home.sum', JSON.stringify(sum)); const h = app.querySelector('[data-home]'); if (h) drawHome(me, true); }
@@ -300,7 +303,7 @@ function homeBody(me) {
   const A = me.apps || {}, sa = isSuper(), N = homeNumbers(), canCollect = sa || !!(A.Collections && A.Collections !== 'None');   // Collections needs its own access (Ankit 4 Dec): Sales or Accounts access is not enough
   // [id, icon/word key, name, live grey line, count badge (needs action)]
   const line = (k, live) => live || hw('d_' + k);
-  const T = (id, k, name, live, badge) => ({ id, k, name, line: line(k, live), badge });
+  const T = (id, k, name, live, badge, dot) => ({ id, k, name, line: line(k, live), badge, dot });
   const groups = [
     ['daily', [
       A.Production && T('a-prod', 'prod', t('app_production')),
@@ -322,12 +325,12 @@ function homeBody(me) {
       A.Tasks && T('a-tasks', 'tasks', hw('tasks')),
       A.Parcels && T('a-parcels', 'parcels', hw('parcels'), N.parcelsWay ? hw('onWay', N.parcelsWay) : ''),
       A['Business Analysis'] && T('a-ba', 'ba', hw('ba')),
-      sa && T('a-hc', 'hc', hw('hc')),
+      sa && T('a-hc', 'hc', hw('hc'), N.hc ? (N.hc.dot === 'green' ? hw('hcOk') : hw('hcLook', (N.hc.red || 0) + (N.hc.amber || 0))) : '', 0, N.hc && N.hc.dot),
       (sa || A['Vendor App']) && T('a-vend', 'vend', hw('vend')),
       canSeeMasterLinks(me) && T('a-ml', 'ml', hw('ml'), N.wait ? hw('toApprove', N.wait) : '', N.wait),   // Ankit 09:25: SA / Owner / GM only
     ]],
   ];
-  const tile = (x) => `<button id="${x.id}" class="hm-tile"><span class="hm-ic">${svg(x.k)}</span>${x.badge ? `<i class="hm-badge">${fmtNum(x.badge)}</i>` : ''}
+  const tile = (x) => `<button id="${x.id}" class="hm-tile"><span class="hm-ic">${svg(x.k)}</span>${x.badge ? `<i class="hm-badge">${fmtNum(x.badge)}</i>` : ''}${x.dot ? `<i class="hm-sdot" style="position:absolute;top:10px;right:10px;width:11px;height:11px;border-radius:50%;background:${x.dot === 'red' ? '#D14343' : x.dot === 'amber' ? '#E0A200' : '#2E9E5B'};box-shadow:0 0 0 2px #fff"></i>` : ''}
       <span class="hm-nm">${esc(x.name)}</span><span class="hm-ln">${esc(x.line)}</span></button>`;
   // Today: up to 4 numbers that need someone, each opens its app
   const has = (id) => groups.some(([, l]) => l.some((x) => x && x.id === id));
@@ -465,10 +468,18 @@ setInterval(() => { if (signedIn()) { liveSync(); meSync(); } }, 30000);
 try { window.__ruhRefreshNow = () => { liveSync(); meSync(); dispatchEvent(new Event('ruh-refresh')); }; } catch { }
 if (signedIn()) liveSync();
 // presence heartbeat: every signed-in app pings ruh_seen so Ruh Central's Staff screen can show active/idle (8 Dec 2026)
-let __hb;
+// it also sends which version this phone is running, so the Health app can spot a phone stuck on an old version
+let __hb, __ver = '';
+function appVer() {
+  if (__ver) return Promise.resolve(__ver);
+  try {
+    if (typeof caches === 'undefined') return Promise.resolve('');
+    return caches.keys().then((ks) => { const k = ks.filter((x) => /^ruh-app-v\d+$/.test(x)).sort((a, b) => Number(b.slice(9)) - Number(a.slice(9)))[0]; __ver = k ? k.slice(9) : ''; return __ver; }).catch(() => '');
+  } catch { return Promise.resolve(''); }
+}
 function startHeartbeat() {
   if (__hb) return;
-  const ping = () => { try { if (token() && !document.hidden) rpc('ruh_seen', { p_app: appKey() || '' }).catch(() => {}); } catch { } };
+  const ping = () => { try { if (token() && !document.hidden) appVer().then((v) => rpc('ruh_seen', { p_app: appKey() || '', p_ver: v || null }).catch(() => {})); } catch { } };
   ping(); __hb = setInterval(ping, 60000);
   addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
 }

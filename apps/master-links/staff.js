@@ -10,25 +10,34 @@ const W = {
     actions: 'actions', pcs: 'pcs', onApp: 'on app', lastSeen: 'last seen', none: 'No staff to show.', wait: 'Loading…',
     timeline: 'Day timeline', signedIn: 'Signed in', apps: 'Apps', first: 'First', last: 'Last', back: 'Back',
     idleGap: 'Idle %m min — signed in, no action', noEv: 'No app activity logged today.',
-    note: 'Active/idle is from app use; karigars show from their slips.' },
+    note: 'Active/idle is from app use; karigars show from their slips.',
+    eff: 'work done', setTimes: 'Work times', timesH: 'Standard times', kindsH: 'Set this once per kind of work',
+    perPcs: 'per piece', perAct: 'per action', minW: 'min', save: 'Save', saved: 'Saved', seenN: 'seen %n', setW: 'set',
+    effNote: 'Work done = standard minutes earned ÷ minutes on the app.' },
   hi: { title: 'स्टाफ', today: 'आज', active: 'सक्रिय', idle: 'ख़ाली', offline: 'ऑफ़लाइन', activeNow: 'अभी सक्रिय',
     actions: 'काम', pcs: 'पीस', onApp: 'ऐप पर', lastSeen: 'आख़िरी बार', none: 'दिखाने को स्टाफ नहीं।', wait: 'लोड हो रहा है…',
     timeline: 'दिन की टाइमलाइन', signedIn: 'साइन इन', apps: 'ऐप', first: 'पहला', last: 'आख़िरी', back: 'वापस',
     idleGap: 'ख़ाली %m मिनट — साइन इन, कोई काम नहीं', noEv: 'आज ऐप पर कोई काम दर्ज नहीं।',
-    note: 'सक्रिय/ख़ाली ऐप से; कारीगर अपने स्लिप से दिखते हैं।' },
+    note: 'सक्रिय/ख़ाली ऐप से; कारीगर अपने स्लिप से दिखते हैं।',
+    eff: 'काम हुआ', setTimes: 'काम का समय', timesH: 'मानक समय', kindsH: 'हर तरह के काम के लिए एक बार भरें',
+    perPcs: 'प्रति पीस', perAct: 'प्रति काम', minW: 'मिनट', save: 'सेव', saved: 'सेव हुआ', seenN: '%n बार', setW: 'सेट',
+    effNote: 'काम हुआ = कमाए मानक मिनट ÷ ऐप पर मिनट।' },
   bn: { title: 'স্টাফ', today: 'আজ', active: 'সক্রিয়', idle: 'খালি', offline: 'অফলাইন', activeNow: 'এখন সক্রিয়',
     actions: 'কাজ', pcs: 'পিস', onApp: 'অ্যাপে', lastSeen: 'শেষবার', none: 'দেখানোর স্টাফ নেই।', wait: 'লোড হচ্ছে…',
     timeline: 'দিনের টাইমলাইন', signedIn: 'সাইন ইন', apps: 'অ্যাপ', first: 'প্রথম', last: 'শেষ', back: 'ফিরুন',
     idleGap: 'খালি %m মিনিট — সাইন ইন, কাজ নেই', noEv: 'আজ অ্যাপে কোনো কাজ নেই।',
-    note: 'সক্রিয়/খালি অ্যাপ থেকে; কারিগর নিজের স্লিপ থেকে দেখায়।' },
+    note: 'সক্রিয়/খালি অ্যাপ থেকে; কারিগর নিজের স্লিপ থেকে দেখায়।',
+    eff: 'কাজ হয়েছে', setTimes: 'কাজের সময়', timesH: 'মানক সময়', kindsH: 'প্রতি ধরনের কাজে একবার লিখুন',
+    perPcs: 'প্রতি পিস', perAct: 'প্রতি কাজ', minW: 'মিনিট', save: 'সেভ', saved: 'সেভ হয়েছে', seenN: '%n বার', setW: 'সেট',
+    effNote: 'কাজ হয়েছে = অর্জিত মানক মিনিট ÷ অ্যাপে মিনিট।' },
 };
 const LG = ['en', 'hi', 'bn'];
 let lgi = 0;
 const L = (k) => (W[LG[lgi]] || W.en)[k] || W.en[k] || k;
-const SF = { d: null, busy: false, err: '', open: null, dd: null, ddbusy: false };
+const SF = { d: null, busy: false, err: '', open: null, dd: null, ddbusy: false, times: null, tbusy: false, view: null };
 
 export const STAFF_TITLE = (lg) => (W[LG[lg || 0]] || W.en).title;
-export function staffReset() { SF.d = null; SF.open = null; SF.dd = null; SF.err = ''; }
+export function staffReset() { SF.d = null; SF.open = null; SF.dd = null; SF.err = ''; SF.times = null; SF.view = null; }
 
 async function load(draw) {
   SF.busy = true; SF.err = '';
@@ -42,6 +51,11 @@ async function loadDay(draw, user) {
   catch (e) { if (SF.open === user) SF.dd = { ok: false, msg: String((e && e.message) || e) }; }
   SF.ddbusy = false; draw();
 }
+async function loadTimes(draw) {
+  SF.tbusy = true; draw();
+  try { SF.times = await rpc('ruh_std_times'); } catch { SF.times = { ok: false }; }
+  SF.tbusy = false; draw();
+}
 
 const ini = (n) => String(fmtName(n || '?')).trim().charAt(0).toUpperCase() || '?';
 const ST = { active: ['active', '#2E7D32', '#E7F3EC'], idle: ['idle', '#9A5B00', '#FBF3E3'], offline: ['offline', '#6F655D', '#EEEAE4'] };
@@ -53,6 +67,7 @@ function personRow(p) {
   if (p.active_min != null && p.active_min > 0) bits.push(`${fmtNum(p.active_min)} min ${L('onApp')}`);
   if (p.actions) bits.push(`${fmtNum(p.actions)} ${L('actions')}`);
   if (p.pcs) bits.push(`${fmtNum(p.pcs)} ${L('pcs')}`);
+  if (p.eff != null) bits.push(`${fmtNum(p.eff)}% ${L('eff')}`);
   if (!bits.length && p.last_seen) bits.push(`${L('lastSeen')} ${fmtTime(new Date(p.last_seen))}`);
   return `<button class="sf-row" data-sfp="${esc(p.username)}">
     <span class="sf-av" style="${p.status === 'active' ? 'box-shadow:0 0 0 3px #E7F3EC' : ''}">${esc(ini(p.name))}</span>
@@ -80,32 +95,64 @@ function dayView(d) {
     <div class="sf-sum"><div><small>${esc(L('first'))}</small><b>${d.first_seen ? esc(fmtTime(new Date(d.first_seen))) : '–'}</b></div>
       <div><small>${esc(L('last'))}</small><b>${d.last_seen ? esc(fmtTime(new Date(d.last_seen))) : '–'}</b></div>
       <div><small>${esc(L('actions'))}</small><b>${fmtNum((d.events || []).length)}</b></div>
-      <div><small>${esc(L('apps'))}</small><b>${esc(d.apps || '–')}</b></div></div>
+      <div><small>${esc(L('apps'))}</small><b>${esc(d.apps || '–')}</b></div>
+      ${d.eff != null ? `<div><small>${esc(L('eff'))}</small><b>${fmtNum(d.eff)}%</b></div>` : ''}</div>
     <div class="sf-tl">${rail.length ? rows : `<p class="sf-none">${esc(L('noEv'))}</p>`}</div>`;
+}
+
+function timesView() {
+  const t = SF.times;
+  const top = `<div class="sf-top"><button class="sf-back" data-sftback>‹ ${esc(L('back'))}</button><span class="sf-t"><b>${esc(L('timesH'))}</b><small>${esc(L('kindsH'))}</small></span></div>`;
+  if (!t) return top + `<p class="sf-none" data-sfwait>${esc(L('wait'))}</p>`;
+  if (t.ok === false) return top + `<p class="sf-none bad">${esc(L('none'))}</p>`;
+  const row = (kind, label, minutes, per, seen) => `<div class="sf-trow" data-kind="${esc(kind)}">
+    <div class="sf-tk"><b>${esc(label || kind)}</b>${seen != null ? `<small>${esc(L('seenN').replace('%n', fmtNum(seen)))}</small>` : ''}</div>
+    <input class="sf-tmin" type="number" inputmode="decimal" min="0" value="${minutes != null ? esc(String(minutes)) : ''}" placeholder="${esc(L('minW'))}">
+    <button class="sf-tper" data-per="${per === 'action' ? 'action' : 'pcs'}">${esc(per === 'action' ? L('perAct') : L('perPcs'))}</button>
+    <button class="sf-tsave" data-tsave>${esc(L('save'))}</button></div>`;
+  const setRows = (t.times || []).map((x) => row(x.kind, x.label, x.minutes, x.per, null)).join('');
+  const kindRows = (t.kinds || []).filter((k) => !k.set).map((k) => row(k.kind, k.kind, null, 'pcs', k.seen)).join('');
+  return top + `<p class="sf-foot" style="padding-top:0">${esc(L('effNote'))}</p>
+    <div class="sf-tlist">${setRows}${kindRows || (setRows ? '' : `<p class="sf-none">${esc(L('none'))}</p>`)}</div>`;
 }
 
 export function staffView(lg) {
   lgi = lg || 0;
   if (SF.err) return SF_CSS + `<p class="sf-none bad">${esc(SF.err)}</p>`;
+  if (SF.view === 'times') return SF_CSS + `<div data-staff>${timesView()}</div>`;
   if (SF.open) return SF_CSS + `<div data-staff>${SF.ddbusy || !SF.dd ? `<p class="sf-none" data-sfwait>${esc(L('wait'))}</p>` : SF.dd.ok === false ? `<p class="sf-none bad">${esc(SF.dd.msg)}</p>` : dayView(SF.dd)}</div>`;
   if (!SF.d) return SF_CSS + `<p class="sf-none" data-sfwait>${esc(L('wait'))}</p>`;
   const list = SF.d.staff || [];
   const n = { active: list.filter((p) => p.status === 'active').length, idle: list.filter((p) => p.status === 'idle').length, offline: list.filter((p) => p.status === 'offline').length };
+  const canSet = SF.d.scope === 'all';
   return SF_CSS + `<div data-staff>
     <div class="sf-counts"><span class="sf-c" style="color:#2E7D32">${fmtNum(n.active)} ${esc(L('active'))}</span>
       <span class="sf-c" style="color:#9A5B00">${fmtNum(n.idle)} ${esc(L('idle'))}</span>
-      <span class="sf-c" style="color:#6F655D">${fmtNum(n.offline)} ${esc(L('offline'))}</span></div>
+      <span class="sf-c" style="color:#6F655D">${fmtNum(n.offline)} ${esc(L('offline'))}</span>
+      ${canSet ? `<button class="sf-settimes" data-sftimes>⚙ ${esc(L('setTimes'))}</button>` : ''}</div>
     <div class="sf-list">${list.length ? list.map(personRow).join('') : `<p class="sf-none">${esc(L('none'))}</p>`}</div>
     <p class="sf-foot">${esc(L('note'))}</p></div>`;
 }
 
 export function wireStaff(root, draw) {
   if (!root.querySelector('[data-staff],[data-sfwait]')) return;
-  if (SF.open) { if (!SF.dd && !SF.ddbusy) loadDay(draw, SF.open); }
+  if (SF.view === 'times') { if (!SF.times && !SF.tbusy) loadTimes(draw); }
+  else if (SF.open) { if (!SF.dd && !SF.ddbusy) loadDay(draw, SF.open); }
   else if (!SF.d && !SF.busy && !SF.err) { load(draw); return; }
   const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); }; });
   on('[data-sfp]', (b) => loadDay(draw, b.dataset.sfp));
   on('[data-sfback]', () => { SF.open = null; SF.dd = null; draw(); });
+  on('[data-sftimes]', () => { SF.view = 'times'; SF.times = null; draw(); });
+  on('[data-sftback]', () => { SF.view = null; SF.times = null; draw(); });
+  on('[data-per]', (b) => { const p = b.dataset.per === 'action' ? 'pcs' : 'action'; b.dataset.per = p; b.textContent = p === 'action' ? L('perAct') : L('perPcs'); });
+  on('[data-tsave]', async (b) => {
+    const r = b.closest('[data-kind]'); if (!r) return;
+    const kind = r.dataset.kind, min = parseFloat(r.querySelector('.sf-tmin').value || '0') || 0, per = r.querySelector('.sf-tper').dataset.per;
+    b.disabled = true;
+    try { const res = await rpc('ruh_std_time_set', { p_kind: kind, p_minutes: min, p_per: per }); toast(res && res.ok ? L('saved') : L('none'), !(res && res.ok)); }
+    catch (e) { toast(String((e && e.message) || e), true); }
+    b.disabled = false;
+  });
 }
 
 const SF_CSS = `<style>
@@ -140,4 +187,11 @@ const SF_CSS = `<style>
 .sf-card b{font-size:13px}.sf-card small{color:#8A7F76;font-size:11.5px;display:block;margin-top:1px}
 .sf-pcs{float:right;font-size:11.5px;color:#6b5a52;font-weight:700}
 .sf-gap{margin-top:6px;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:600;background:#FBF3E3;color:#9A5B00}
+.sf-settimes{margin-left:auto;border:1px solid #EADFCF;background:#fff;color:#6B1E2E;font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px;cursor:pointer}
+.sf-tlist{display:grid;gap:8px}
+.sf-trow{display:grid;grid-template-columns:1fr 72px auto auto;gap:7px;align-items:center;background:#fff;border:1px solid #EADFCF;border-radius:12px;padding:9px 11px}
+.sf-tk{min-width:0}.sf-tk b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sf-tk small{color:#8A7F76;font-size:11px}
+.sf-tmin{width:72px;border:1px solid #D9C9B2;border-radius:8px;padding:7px 8px;font-size:14px;text-align:center}
+.sf-tper{border:1px solid #D9C9B2;background:#FBF4E8;color:#6b5a52;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sf-tsave{border:0;background:#6B1E2E;color:#fff;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
 </style>`;

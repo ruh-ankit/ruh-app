@@ -3,6 +3,7 @@
 // bill-wise dues, follow-ups (call / visit / WhatsApp / promise), dues PDF and a ready WhatsApp reminder (the person sends it).
 // Holds are SHOWN only; nothing is blocked until Ankit switches them on. Over 365 days: "Decision needed" for Ankit.
 import { rpc } from '../../shared/auth.js';
+import { askBtn } from '../../shared/askchange.js';
 import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, dots } from '../../shared/clean.js';
@@ -100,7 +101,7 @@ export function openCollections(root, goHome, me) {
   const draw = () => {
     useLook();
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'colh' }) +
-      `<main class="rh-enter ag sl">${S.open ? partyHtml() : listHtml()}</main>`;
+      `<main class="rh-enter ag sl">${S.open ? partyHtml() : listHtml() + askBtn('collect')}</main>`;
     setTitle('Collections', S.open ? 'Party' : 'List');
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
