@@ -209,7 +209,7 @@ const HW = {
     d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_ba: 'Reports and trends', d_hc: 'App and data checks',
     d_ml: 'Lists, people and approvals', d_vend: 'Supplier view',
     openPos: '{n} open POs', late: 'Late PO lines', due7: 'PO lines due this week', wait: 'Waiting approval', toApprove: '{n} to approve', photoWait: 'Photos to approve',
-    dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up' },
+    dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up', apprWait: 'approvals waiting', review: 'Review' },
   hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
     acc: 'अकाउंट्स', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
     hc: 'हेल्थ चेक', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ',
@@ -218,7 +218,7 @@ const HW = {
     d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
     d_ml: 'सूचियाँ, लोग और मंज़ूरी', d_vend: 'सप्लायर व्यू',
     openPos: '{n} खुले PO', late: 'देर वाली PO लाइनें', due7: 'इस हफ़्ते आने वाली लाइनें', wait: 'मंज़ूरी बाकी', toApprove: '{n} मंज़ूरी बाकी', photoWait: 'फोटो मंज़ूरी बाकी',
-    dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं' },
+    dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं', apprWait: 'मंज़ूरी बाकी', review: 'देखें' },
   bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
     acc: 'অ্যাকাউন্টস', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
     hc: 'হেলথ চেক', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা',
@@ -227,7 +227,7 @@ const HW = {
     d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
     d_ml: 'তালিকা, লোক ও অনুমোদন', d_vend: 'সাপ্লায়ার ভিউ',
     openPos: '{n} খোলা PO', late: 'দেরির PO লাইন', due7: 'এই সপ্তাহে আসার লাইন', wait: 'অনুমোদন বাকি', toApprove: '{n} অনুমোদন বাকি', photoWait: 'ছবি অনুমোদন বাকি',
-    dues: 'আদায় বাকি', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি', custChoose: '{n} বাছতে হবে', custAsk: '{n} প্রশ্ন', custSee: '{n} বদলানো', bkBad: 'ব্যাকআপ হয়নি', bkSetup: 'ব্যাকআপ কপি চালু নেই' },
+    dues: 'আদায় বাকি', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি', custChoose: '{n} বাছতে হবে', custAsk: '{n} প্রশ্ন', custSee: '{n} বদলানো', bkBad: 'ব্যাকআপ হয়নি', bkSetup: 'ব্যাকআপ কপি চালু নেই', apprWait: 'অনুমোদন বাকি', review: 'দেখুন' },
 };
 const hw = (k, n) => String((HW[lang()] || HW.en)[k] ?? HW.en[k] ?? k).replace('{n}', typeof n === 'number' ? fmtNum(n) : (n ?? ''));
 const DAYS = { en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
@@ -356,6 +356,7 @@ function homeBody(me) {
   if (HA) return `<section class="hm-band hm-ab"><h1 class="hm-hi">${esc(aw(5))}</h1><span class="hm-abtn">${sa ? `<button type="button" id="hm-newg">+ ${esc(aw(3))}</button>` : ''}<button type="button" id="hm-done" class="btn-main">${esc(aw(2))}</button></span></section>${tilesHtml}`;
   return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div>
       <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1>${all.length > 1 ? `<button type="button" id="hm-arr" class="hm-arrb">${esc(aw(0))}</button>` : ''}</section>
+    ${canSeeMasterLinks(me) && N.wait ? `<button class="hm-appr" data-go="ml:appr:wait"><span class="hm-appr-l"><b>${fmtNum(N.wait)}</b> ${esc(hw('apprWait'))}</span><span class="hm-appr-go">${esc(hw('review'))} ›</span></button>` : ''}
     ${today.length ? `<section class="hm-today" aria-label="${esc(hw('today'))}"><h2 class="hm-lbl">${esc(hw('today'))}</h2><div class="hm-strip">${today.map((c) =>
       `<button class="hm-sum ${c.tone || ''}" data-go="${c.go}"><b>${esc(c.n)}</b><span>${esc(c.l)}</span></button>`).join('')}</div></section>` : ''}
     ${tilesHtml}
@@ -381,7 +382,7 @@ function drawHome(me, quiet) {
   app.innerHTML = `${topBar({ title: 'Ruh', me: me.name || '', level: lv, homeId: 'hm-top', practice: false, bell: 'data-hbell="1"', n: N0.wait || 0,
       more: [sa && { label: hw('probs'), attr: 'id="a-probs"' }, { label: t('signOut'), attr: 'id="out"' }].filter(Boolean) }).replace('class="top rh-top"', 'class="top rh-top hm-top"')}
     <main class="hm" data-home>${homeBody(me)}</main>`;
-  app.querySelectorAll('.hm-sum[data-go], .hm-req[data-go]').forEach((b) => b.onclick = () => { const g = b.dataset.go;
+  app.querySelectorAll('.hm-sum[data-go], .hm-req[data-go], .hm-appr[data-go]').forEach((b) => b.onclick = () => { const g = b.dataset.go;
     if (g.startsWith('ml:')) return openMLAt(g.slice(3));
     const [id, inner] = g.split('|'), x = document.getElementById(id); if (!x) return; x.click();
     if (inner) { let n = 0; const t0 = setInterval(() => { const e = app.querySelector(`[data-go="${inner}"]`); if (e || ++n > 40) { clearInterval(t0); if (e) e.click(); } }, 100); } });   // e.g. PO → late lines

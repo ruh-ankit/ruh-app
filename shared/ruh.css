@@ -184,6 +184,10 @@ main.hm > * { min-width: 0; }
 .hm-sum.rose { background: #F8EEF0; box-shadow: none; } .hm-sum.rose b { color: var(--maroon); }
 .hm-sum.gold { background: #F6EFE2; box-shadow: none; } .hm-sum.gold b { color: #7A5A1A; }
 .hm-sum:hover { background-color: #fff; transform: translateY(-2px); box-shadow: 0 14px 30px rgba(60, 30, 20, .10); }
+.hm-appr { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 14px 0 0; padding: 14px 18px; border: 0; border-radius: 16px; background: var(--maroon); color: #fff; box-shadow: 0 8px 20px rgba(107,30,46,.28); font-size: 16px; }
+.hm-appr b { font-size: 22px; font-weight: 700; margin-right: 4px; }
+.hm-appr .hm-appr-l { font-weight: 600; }
+.hm-appr .hm-appr-go { margin-left: auto; font-weight: 700; opacity: .95; white-space: nowrap; }
 .hm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .hm-tile { position: relative; min-height: 132px; height: auto; padding: 18px 18px 16px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); color: var(--ink);
   display: grid; justify-items: start; align-content: start; gap: 4px; text-align: left; white-space: normal;

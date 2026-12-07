@@ -173,6 +173,11 @@ function appsView(d) {
     <div data-list>${body ? `<div class="list">${body}</div>` : empty(L('none'))}</div>`;
 }
 function waitCard(a, sup) {
+  if (a.open) {   // an item decided inside its own app (e.g. a customer order): open the app from here
+    return listCard({ title: head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
+      main: `<button class="btn-main" data-oapp="${esc(a.app)}">${L('open')}</button>`,
+      sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
+  }
   if (a.po) {   // Purchase Order request: decided by PO's own door (real when PO is LIVE, H1) — not a TEST step
     const goods = a.po === 'ruh_po_issue';
     return listCard({ title: head(a), status: a.test ? statusChip(L('test'), 'amber') : masterMap()['Purchase Order'] ? statusChip(L('poReal'), 'green') : '',
@@ -398,6 +403,7 @@ function draw() {
   root.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => decide(b.dataset.id, b.dataset.dec, null, b));
   root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejAct = b.dataset.act || null; draw(); });
   root.querySelectorAll('[data-podec]').forEach((b) => b.onclick = () => poDecide(b.dataset.podec, true, null, null, b));
+  root.querySelectorAll('[data-oapp]').forEach((b) => b.onclick = () => { const map = { Customer: 'Sales' }; openApp(map[b.dataset.oapp] || b.dataset.oapp); });
   const rb = root.querySelector('[data-rback]'); if (rb) rb.onclick = () => { S.rej = null; draw(); };
   const rs = root.querySelector('[data-rsave]');
   if (rs) rs.onclick = () => { const note = root.querySelector('#rr').value;
