@@ -36,7 +36,8 @@ const W = {
     Retailer: 'Retailer', Wholesaler: 'Wholesaler', Boutique: 'Boutique', Online: 'Online', archived: 'Archived', sure: 'Archive this client?',
     o90: 'Over 90 days', s12: '12 months', hold: 'On hold', lastOrder: 'Last order', bought: 'bought before', share: 'Share on WhatsApp', sent: 'Sent', ordered: 'Ordered', rate: 'Rate', bis: 'Back in stock',
     book: 'Book pre-order', dsg: 'Design', col: 'Colour', siz: 'Size', pcs: 'Pcs', noOpen: 'No design open for pre-order', tg: 'Targets', perDay: 'Calls a day', month: 'Month target', sold: 'Sold this month', set: 'Set', tried: 'Tried', talked: 'Talked', real: 'Real talks', connect: 'Connect',
-    p_today: 'Today', p_week: '7 days', p_month: 'This month', avg: 'Avg talk', conv: 'Orders after talk', lateA: 'A clients late', given: 'Clients', h1: 'Tap Call. After the call, tap what happened.', moreT: 'More', flt: 'Filter' },
+    p_today: 'Today', p_week: '7 days', p_month: 'This month', avg: 'Avg talk', conv: 'Orders after talk', lateA: 'A clients late', given: 'Clients', h1: 'Tap Call. After the call, tap what happened.', moreT: 'More', flt: 'Filter',
+    cat: 'Designs', catIn: 'In stock', catProd: 'In production', catOut: 'Out of stock', byPlace: 'By place', states: 'States', cities: 'Cities', noCat: 'No design found', catSearch: 'Search design number' },
   hi: { otherC: '+ दूसरी कॉल', sort: 'क्रम', az: 'A–Z', za: 'Z–A', dueF: 'पहले बाकी', talkF: 'आख़िरी बात', gradeS: 'ग्रेड', pinned: 'पिन किए', showMore: 'और दिखाएँ', lateD: 'दिन देर', never: 'कभी बात नहीं', ago: 'दिन पहले', outC: 'की हुई कॉल', next: 'अगली कॉल', feed: 'हाल की कॉल', hot: 'पक्के ग्राहक', compl: 'शिकायतें', digest: 'रोज़ की रिपोर्ट', needs: 'ज़रूरत', promised: 'वादा', coaching: 'सुधार', score: 'स्कोर', convd: 'ऑर्डर आया', checks: 'जाँच', act: 'गतिविधि', rules: 'कॉल नियम', ruleNote: 'अभी Google ऐप में बदलें', coming: 'आगे', todayG: 'आज', note2: 'नोट', catalogue: 'Ruh – नए डिज़ाइन: ', Hot: 'पक्का', Warm: 'शायद', Cold: 'ठंडा', title: 'सेल्स', today: 'आज', clients: 'क्लाइंट', tasks: 'फ़ॉलो-अप', team: 'टीम', req: 'सुधार', call: 'कॉल', wa: 'व्हाट्सऐप',
     callback: 'वापस कॉल', retry: 'फिर कोशिश', waTry: 'व्हाट्सऐप करें', due: 'बाकी', done: 'आज हो गए', what: 'क्या हुआ?', said: 'उन्होंने क्या कहा?', when: 'कब कॉल करें?',
     Talked: 'बात हुई', 'No answer': 'नहीं उठाया', Busy: 'बिज़ी', 'Switched off': 'बंद', 'Call later': 'बाद में', 'Wrong number': 'गलत नंबर',
@@ -52,7 +53,8 @@ const W = {
     Retailer: 'रिटेलर', Wholesaler: 'होलसेलर', Boutique: 'बुटीक', Online: 'ऑनलाइन', archived: 'आर्काइव', sure: 'क्लाइंट आर्काइव करें?',
     o90: '90 दिन से ऊपर', s12: '12 महीने', hold: 'रुका है', lastOrder: 'आख़िरी ऑर्डर', bought: 'पहले खरीदा', share: 'व्हाट्सऐप पर भेजें', sent: 'भेजा', ordered: 'ऑर्डर आया', rate: 'रेट', bis: 'फिर स्टॉक में',
     book: 'प्री-ऑर्डर बुक करें', dsg: 'डिज़ाइन', col: 'रंग', siz: 'साइज़', pcs: 'पीस', noOpen: 'अभी कोई डिज़ाइन प्री-ऑर्डर के लिए नहीं', tg: 'लक्ष्य', perDay: 'रोज़ कॉल', month: 'महीने का लक्ष्य', sold: 'इस महीने बिका', set: 'बदलें', tried: 'कोशिश', talked: 'बात', real: 'असली बात', connect: 'जुड़े',
-    p_today: 'आज', p_week: '7 दिन', p_month: 'इस महीने', avg: 'औसत बात', conv: 'बात के बाद ऑर्डर', lateA: 'A क्लाइंट देर से', given: 'क्लाइंट', h1: 'कॉल दबाएँ। कॉल के बाद बताएँ क्या हुआ।', moreT: 'और', flt: 'फ़िल्टर' },
+    p_today: 'आज', p_week: '7 दिन', p_month: 'इस महीने', avg: 'औसत बात', conv: 'बात के बाद ऑर्डर', lateA: 'A क्लाइंट देर से', given: 'क्लाइंट', h1: 'कॉल दबाएँ। कॉल के बाद बताएँ क्या हुआ।', moreT: 'और', flt: 'फ़िल्टर',
+    cat: 'डिज़ाइन', catIn: 'स्टॉक में', catProd: 'बन रहा है', catOut: 'स्टॉक नहीं', byPlace: 'जगह से', states: 'राज्य', cities: 'शहर', noCat: 'डिज़ाइन नहीं मिला', catSearch: 'डिज़ाइन नंबर खोजें' },
   bn: { otherC: '+ অন্য কল', sort: 'ক্রম', az: 'A–Z', za: 'Z–A', dueF: 'আগে বাকি', talkF: 'শেষ কথা', gradeS: 'গ্রেড', pinned: 'পিন করা', showMore: 'আরও দেখান', lateD: 'দিন দেরি', never: 'কখনও কথা হয়নি', ago: 'দিন আগে', outC: 'করা কল', next: 'পরের কল', feed: 'সাম্প্রতিক কল', hot: 'গরম খদ্দের', compl: 'অভিযোগ', digest: 'রোজকার রিপোর্ট', needs: 'প্রয়োজন', promised: 'কথা দেওয়া', coaching: 'উন্নতি', score: 'স্কোর', convd: 'অর্ডার এসেছে', checks: 'চেক', act: 'কার্যকলাপ', rules: 'কলের নিয়ম', ruleNote: 'এখন Google অ্যাপে বদলান', coming: 'আসছে', todayG: 'আজ', note2: 'নোট', catalogue: 'Ruh – নতুন ডিজাইন: ', Hot: 'গরম', Warm: 'হয়তো', Cold: 'ঠান্ডা', title: 'সেলস', today: 'আজ', clients: 'ক্লায়েন্ট', tasks: 'ফলো-আপ', team: 'টিম', req: 'সংশোধন', call: 'কল', wa: 'হোয়াটসঅ্যাপ',
     callback: 'আবার কল', retry: 'আবার চেষ্টা', waTry: 'হোয়াটসঅ্যাপ করুন', due: 'বাকি', done: 'আজ হয়ে গেছে', what: 'কী হল?', said: 'ওঁরা কী বললেন?', when: 'কবে কল করবেন?',
     Talked: 'কথা হয়েছে', 'No answer': 'ধরেনি', Busy: 'ব্যস্ত', 'Switched off': 'বন্ধ', 'Call later': 'পরে', 'Wrong number': 'ভুল নম্বর',
@@ -68,7 +70,8 @@ const W = {
     Retailer: 'রিটেলার', Wholesaler: 'হোলসেলার', Boutique: 'বুটিক', Online: 'অনলাইন', archived: 'আর্কাইভ', sure: 'ক্লায়েন্ট আর্কাইভ করবেন?',
     o90: '৯০ দিনের বেশি', s12: '১২ মাস', hold: 'আটকে', lastOrder: 'শেষ অর্ডার', bought: 'আগে কিনেছে', share: 'হোয়াটসঅ্যাপে পাঠান', sent: 'পাঠানো', ordered: 'অর্ডার এসেছে', rate: 'রেট', bis: 'আবার স্টকে',
     book: 'প্রি-অর্ডার বুক করুন', dsg: 'ডিজাইন', col: 'রং', siz: 'সাইজ', pcs: 'পিস', noOpen: 'এখন কোনো ডিজাইন প্রি-অর্ডারের জন্য নেই', tg: 'লক্ষ্য', perDay: 'দিনে কল', month: 'মাসের লক্ষ্য', sold: 'এই মাসে বিক্রি', set: 'বদলান', tried: 'চেষ্টা', talked: 'কথা', real: 'আসল কথা', connect: 'সংযোগ',
-    p_today: 'আজ', p_week: '৭ দিন', p_month: 'এই মাসে', avg: 'গড় কথা', conv: 'কথার পরে অর্ডার', lateA: 'A ক্লায়েন্ট দেরি', given: 'ক্লায়েন্ট', h1: 'কল চাপুন। কলের পরে কী হল চাপুন।', moreT: 'আরও', flt: 'ফিল্টার' },
+    p_today: 'আজ', p_week: '৭ দিন', p_month: 'এই মাসে', avg: 'গড় কথা', conv: 'কথার পরে অর্ডার', lateA: 'A ক্লায়েন্ট দেরি', given: 'ক্লায়েন্ট', h1: 'কল চাপুন। কলের পরে কী হল চাপুন।', moreT: 'আরও', flt: 'ফিল্টার',
+    cat: 'ডিজাইন', catIn: 'স্টকে আছে', catProd: 'তৈরি হচ্ছে', catOut: 'স্টকে নেই', byPlace: 'জায়গা অনুযায়ী', states: 'রাজ্য', cities: 'শহর', noCat: 'ডিজাইন পাওয়া যায়নি', catSearch: 'ডিজাইন নম্বর খুঁজুন' },
 };
 const L = pick(W);
 const M = (v) => fmtMoney(v, { short: true });
@@ -80,6 +83,8 @@ const opt = (v, label, cur) => `<option value="${esc(v)}"${String(v) === String(
 const box = (id, label, v = '', type = 'text', extra = '') => `<label>${esc(label)}<input id="${id}" type="${type}" value="${esc(v ?? '')}"${extra}></label>`;
 const LB = 'text-decoration:none;display:inline-flex;align-items:center;justify-content:center';   // link buttons: label in the middle
 const G = { A: 0, B: 1, New: 2, C: 3, Dormant: 4 };
+const STATES = { '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat', '26': 'Dadra & Nagar Haveli', '27': 'Maharashtra', '28': 'Andhra Pradesh', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman & Nicobar', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh' };
+const stN = (c) => STATES[c] || (c ? c : '—');
 const ago = (iso) => (iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 864e5)) : null);
 const istDay = (v) => { const t = new Date(v); return isNaN(t) ? String(v || '').slice(0, 10) : new Date(t.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };   // dates in India time
 const plusDays = (n) => new Date(Date.now() + 5.5 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
@@ -88,7 +93,8 @@ export function openSales(root, goHome, me, how = {}) {
   const host = how.host || null;   // set when Sales and the Customer App run as one app (one.js)
   const R = () => viewReal(), K = (k) => k + (R() ? '.real' : '');   // Real only view: no TEST rows anywhere; own saved copy per view
   const S = { d: LS.json(K('ruh.sales')), clients: LS.json(K('ruh.sales.clients')), tab: 'today', q: '', open: '', card: null, team: null, tg: null, setU: '',
-    call: LS.json('ruh.sales.calling'), x: LS.json(K('ruh.sales.x')), cf: 'ALL', sort: LS.get('ruh.sales.sort') || 'az', lim: 60, feed: null, cfeed: null, acts: null, rq: 'Pending', showMore: false, incDir: 'In', out: '', chips: [], cb: '', showDone: false, inc: false, form: null, sel: null, who: '', tasks: null, reqs: null, nudges: null, range: 'today' };
+    call: LS.json('ruh.sales.calling'), x: LS.json(K('ruh.sales.x')), cf: 'ALL', sort: LS.get('ruh.sales.sort') || 'az', lim: 60, feed: null, cfeed: null, acts: null, rq: 'Pending', showMore: false, incDir: 'In', out: '', chips: [], cb: '', showDone: false, inc: false, form: null, sel: null, who: '', tasks: null, reqs: null, nudges: null, range: 'today',
+    cat: null, catq: '', pst: null, pcity: null };
   if (S.call && Date.now() - S.call.at > 3 * 3600e3) { S.call = null; LS.put('ruh.sales.calling', null); }
   const D = () => S.d || { me: {}, list: [], tasks: [], done: [], people: [], types: [], task_types: [] };
   const allC = () => [...(D().list || []), ...(D().done || []), ...(S.clients || [])];
@@ -199,15 +205,16 @@ export function openSales(root, goHome, me, how = {}) {
     return hd({ title: esc(L('clients')), note: S.clients ? fmtNum(S.clients.length) : '',
       extra: d.me.assign ? (S.sel ? `<button class="sl-soft" data-selmode>${esc(L('cancel'))}</button>` : menu('cl', [{ label: L('select'), attr: 'data-selmode' }])) : '',
       main: d.me.calls && !S.sel ? `<button class="btn-main sl-main" data-cform>${esc(L('add'))}</button>` : '' })
-      + search()
+      + (S.cf === 'PLACE' ? '' : search())
       + (() => { const all = S.clients || [], me0 = String(d.me.u || '').toLowerCase(), cnt = (f) => all.filter(f).length;
         const ch = (k, label, n) => `<button class="chip${S.cf === k ? ' on' : ''}" data-cf="${k}">${esc(label)}${n != null ? ` <small>${fmtNum(n)}</small>` : ''}</button>`;
         return `<div class="sl-chips">${ch('ALL', L('all'), all.length)}${['A', 'B', 'C', 'New', 'Dormant'].map((g) => ch(g, g, cnt((c) => c.grade === g))).join('')}
           ${d.me.calls ? ch('MINE', L('mine'), cnt((c) => String(c.to || '').toLowerCase() === me0)) : ''}${d.me.assign ? ch('FREE', L('free'), cnt((c) => !c.to)) : ''}
-          ${ch('PIN', '★ ' + L('pinned'), pins().length)}${S.x && S.x.archived ? ch('ARCH', L('archived'), S.x.archived.length) : ''}
-          <select id="csort" aria-label="${esc(L('sort'))}" style="max-width:150px">${[['az', 'az'], ['za', 'za'], ['due', 'dueF'], ['talk', 'talkF'], ['grade', 'gradeS']].map(([v, k]) => opt(v, L(k), S.sort)).join('')}</select></div>`; })()
-      + (S.sel ? `<section class="sl-card"><div class="sl-acts" style="align-items:center"><b style="font-size:18px">${fmtNum(S.sel.size)}</b><select id="giveto" style="flex:1;min-width:160px">${opt('', L('free'))}${(d.people || []).map((p) => opt(p.u, fmtName(p.n))).join('')}</select>
-        <button class="btn-main" data-give${S.sel.size ? '' : ' disabled'}>${esc(L('give'))}</button></div></section>` : '') + clientRows(); };
+          ${ch('PIN', '★ ' + L('pinned'), pins().length)}${ch('PLACE', '📍 ' + L('byPlace'))}${S.x && S.x.archived ? ch('ARCH', L('archived'), S.x.archived.length) : ''}
+          ${S.cf === 'PLACE' ? '' : `<select id="csort" aria-label="${esc(L('sort'))}" style="max-width:150px">${[['az', 'az'], ['za', 'za'], ['due', 'dueF'], ['talk', 'talkF'], ['grade', 'gradeS']].map(([v, k]) => opt(v, L(k), S.sort)).join('')}</select>`}</div>`; })()
+      + (S.cf === 'PLACE' ? placeHtml()
+        : (S.sel ? `<section class="sl-card"><div class="sl-acts" style="align-items:center"><b style="font-size:18px">${fmtNum(S.sel.size)}</b><select id="giveto" style="flex:1;min-width:160px">${opt('', L('free'))}${(d.people || []).map((p) => opt(p.u, fmtName(p.n))).join('')}</select>
+        <button class="btn-main" data-give${S.sel.size ? '' : ' disabled'}>${esc(L('give'))}</button></div></section>` : '') + clientRows()); };
   // ---------- forms ----------
   const formHtml = () => {
     const f = S.form, v = f.v || {}, d = D();
@@ -283,6 +290,32 @@ export function openSales(root, goHome, me, how = {}) {
       + tgHtml(); };
   const loadTeam = async () => { try { [S.team, S.tg] = await Promise.all([rpc('ruh_sales_team_range', { p_range: S.range, p_real: R() }), rpc('ruh_sales_targets', { p_real: R() })]); } catch { }
     try { S.feed = await rpc('ruh_sales_feed', { p: { range: S.range, real: R() } }); } catch { } if (S.tab === 'team') draw(); };
+  // ---------- Designs: full catalogue / stock search (ruh_sales_catalogue, 7 Dec) ----------
+  const catThumb = (p) => (p ? `<img class="sl-thumb" loading="lazy" alt="" src="https://lh3.googleusercontent.com/d/${esc(p)}=w200" onerror="this.remove()">` : '');
+  const CATST = { in_stock: ['catIn', 'green'], production: ['catProd', 'amber'], out: ['catOut', 'red'] };
+  const catHtml = () => head({ title: esc(L('cat')) })
+    + `<input id="cq" class="sl-search" type="search" inputmode="search" placeholder="${esc(L('catSearch'))}" value="${esc(S.catq || '')}">`
+    + (S.cat == null ? skel(3) : !S.cat.length ? none() : `<div class="sl-list">${S.cat.map((x) => { const w = CATST[x.state] || CATST.out;
+        return `<section class="sl-card"><div style="display:flex;gap:12px;align-items:center">${catThumb(x.photo)}
+          <div style="display:grid;gap:3px;min-width:0;flex:1"><span class="sl-big">D.No ${esc(x.d)}</span>
+            <span class="sl-sub">${dots(x.state === 'in_stock' ? `${fmtNum(x.pcs)} ${esc(L('pcs'))}` : '', x.rate ? `${esc(L('rate'))} ${M(x.rate)}` : '', (x.sizes || []).join(', '))}</span>
+            ${(x.cols || []).length ? `<span class="sl-sub">${(x.cols || []).map((c) => esc(fmtName(c))).join(' · ')}</span>` : ''}</div>
+          ${statusChip(L(w[0]), w[1])}</div></section>`; }).join('')}</div>`);
+  const loadCat = async () => { try { S.cat = await rpc('ruh_sales_catalogue', { p_q: S.catq || '', p_real: R() }); } catch { S.cat = []; }
+    if (S.tab === 'cat') { draw(); const n = root.querySelector('#cq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } } };
+  // ---------- By place: states → cities → clients (uses the client list already loaded) ----------
+  const cRow = (c) => row({ open: S.sel ? '' : `data-open="${esc(c.id)}"`, name: esc(fmtName(c.n)),
+    chip: c.grade ? statusChip(c.grade, '') : '', act: D().me.calls && c.phone ? callBtn(c.id, c.phone) : '',
+    sub: dots(esc(fmtName(c.city || '')), c.agent ? `${esc(L('agent'))} ${esc(fmtName(c.agent))}` : '', c.s12 ? M(c.s12) : '') });
+  const placeHtml = () => { const all = (S.clients || []).filter((c) => !c.test);
+    if (S.pcity != null) { const list = all.filter((c) => (c.st || '') === (S.pst || '') && (c.city || '—') === S.pcity);
+      return `<div class="sl-sub" style="margin:6px 2px"><button class="sl-link" data-pst="">${esc(L('states'))}</button> › <button class="sl-link" data-pst="${esc(S.pst || '')}">${esc(stN(S.pst))}</button> › ${esc(fmtName(S.pcity))} · ${fmtNum(list.length)}</div><div class="sl-list">${list.map(cRow).join('') || none()}</div>`; }
+    if (S.pst != null) { const inSt = all.filter((c) => (c.st || '') === S.pst), by = {}; inSt.forEach((c) => { const k = c.city || '—'; (by[k] = by[k] || []).push(c); });
+      const cities = Object.keys(by).sort((a, b) => by[b].length - by[a].length || a.localeCompare(b));
+      return `<div class="sl-sub" style="margin:6px 2px"><button class="sl-link" data-pst="">${esc(L('states'))}</button> › ${esc(stN(S.pst))} · ${fmtNum(inSt.length)}</div><div class="sl-list">${cities.map((ct) => row({ name: esc(fmtName(ct)), act: `<button class="sl-soft" data-pcity="${esc(ct)}">${fmtNum(by[ct].length)} ›</button>` })).join('')}</div>`; }
+    const bs = {}; all.forEach((c) => { const k = c.st || '—'; (bs[k] = bs[k] || []).push(c); });
+    const states = Object.keys(bs).sort((a, b) => bs[b].length - bs[a].length || stN(a).localeCompare(stN(b)));
+    return `<div class="sl-list">${states.map((s) => row({ name: esc(stN(s)), act: `<button class="sl-soft" data-pst="${esc(s)}">${fmtNum(bs[s].length)} ›</button>` })).join('')}</div>`; };
   const bisHtml = () => head({ title: esc(L('bis')) }) + (!S.nudges ? skel(2) : S.nudges.map((x) => `<section class="sl-card"><div style="display:flex;gap:12px;align-items:center">
       ${x.photo ? `<img class="sl-thumb" loading="lazy" alt="" src="https://lh3.googleusercontent.com/d/${esc(x.photo)}=w200" onerror="this.remove()">` : ''}
       <div style="display:grid;gap:2px;min-width:0"><span class="sl-big">D.No ${esc(x.d)}</span><span class="sl-sub">${esc(dots(fmtNum(x.qty) + ' pcs', x.rate ? L('rate') + ' ' + M(x.rate) : '', fmtDate(x.since)))}</span></div></div>
@@ -291,13 +324,14 @@ export function openSales(root, goHome, me, how = {}) {
         ${c.phone ? `<a class="sl-soft" style="${LB}" target="_blank" rel="noopener" data-nsent="${esc(x.d)}|${esc(c.id)}" href="${esc(waLink(c.phone, text))}">${esc(L('share'))}</a>` : statusChip(L('noPhone'), 'red')}</div>`; }).join('')}</section>`).join('')
     || none());
 
-  const navItems = () => { const d = D(); return [{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
+  const navItems = () => { const d = D(); return [{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'cat', name: L('cat'), ic: 'box' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
     { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
     d.me.all ? { key: 'team', name: L('team'), ic: 'chart' } : null, d.me.all && d.me.level !== 'Viewer' ? { key: 'act', name: L('act'), ic: 'list' } : null]; };
   const openClient = async (id) => { S.open = id; S.form = null; S.card = null; S.cfeed = null; S.inc = false; draw();
     try { [S.card, S.cfeed] = await Promise.all([rpc('ruh_sales_client', { p_id: S.open, p_real: R() }), rpc('ruh_sales_feed', { p: { client: S.open, real: R() } }).catch(() => null)]); } catch { } draw(); };
   const goTab = async (key) => { S.tab = key; S.more = false; S.open = ''; S.form = null; S.inc = false; S.sel = null; draw();
     if (S.tab === 'team') loadTeam();
+    if (S.tab === 'cat' && S.cat == null) loadCat();
     if (S.tab === 'tasks') { loadTasks(); load(true); }
     if (S.tab === 'req') loadReqs();
     if (S.tab === 'act') { try { S.acts = await rpc('ruh_sales_activity', { p_real: R() }); } catch { S.acts = []; } draw(); } };
@@ -307,7 +341,7 @@ export function openSales(root, goHome, me, how = {}) {
     root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
       (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : nav(navItems(), S.tab, L('moreT'), S.more)) +
       `<main class="rh-enter ag sl">${!S.d ? head({ title: esc(L('today')) }) + skel(4)
-        : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
+        : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'cat' ? catHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
         : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'act' ? actHtml() : todayHtml()}</main>`;
     if (!host || host.cur() === 'sl') setTitle('Sales', S.call ? 'Call' : S.form ? S.form.kind : S.open ? 'Client' : S.tab);
     wireMenus(root, draw);
@@ -338,7 +372,9 @@ export function openSales(root, goHome, me, how = {}) {
     on('[data-incpick]', (b) => { const c = (S.clients || []).find((x) => x.id === b.dataset.incpick) || {}; S.inc = true; startCall(c.id, c.phone || ''); draw(); });
     on('[data-back]', () => { if (S.inc) S.inc = false; else { S.open = ''; S.card = null; } draw(); });
     on('[data-open]', (b) => { if (b.dataset.open) openClient(b.dataset.open); });
-    on('[data-cf]', (b) => { S.cf = b.dataset.cf; S.lim = 60; draw(); });
+    on('[data-cf]', (b) => { S.cf = b.dataset.cf; S.lim = 60; S.pst = null; S.pcity = null; draw(); });
+    on('[data-pst]', (b) => { S.pst = b.dataset.pst || null; S.pcity = null; draw(); scrollTo(0, 0); });
+    on('[data-pcity]', (b) => { S.pcity = b.dataset.pcity; draw(); scrollTo(0, 0); });
     on('[data-lim]', () => { S.lim += 150; draw(); });
     on('[data-smore]', () => { S.showMore = true; draw(); });
     on('[data-idir]', (b) => { S.incDir = b.dataset.idir; draw(); });
@@ -397,6 +433,7 @@ export function openSales(root, goHome, me, how = {}) {
     const who = root.querySelector('#who'); if (who) who.onchange = () => { S.who = who.value; loadTasks(); };
     const sq = root.querySelector('#sq');
     if (sq) sq.oninput = () => { S.q = sq.value; draw(); const n = root.querySelector('#sq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
+    const cq = root.querySelector('#cq'); if (cq) cq.oninput = () => { S.catq = cq.value; clearTimeout(S._ct); S._ct = setTimeout(() => loadCat(), 350); };
   };
   const saveCall = async (b) => {
     const c = S.call, secs = S.out === 'Talked' ? Math.max(0, Math.round((Date.now() - c.at) / 1000) - 15) : 0;
