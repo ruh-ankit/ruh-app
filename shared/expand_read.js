@@ -17,7 +17,7 @@ export const REPORTS = {
     F('party', 1, /^party|contact.?name|customer.?name|^customer$|buyer|client|ledger|account name|^name$|customer(?!.?code)/), F('channel', 0, /platform|sale.?type|channel/),
     F('sku', 0, /sku|barcode|item code|product code|products? ?no|prod.?num/), F('item', 0, /item.?name|products?.?name|prod.?name|^item$|^product$|description|particular/),
     F('design', 0, /design.?no|^design|d\.?\s?no|style.?no|art.?no|design/), F('qty', 0, /^qty$|qty|quantity|pcs|nos/), F('amount', 1, /prod.?doc.?value|^value$|taxable|assessable|net.?amount|^amount|amount|value|total/), F('reason', 0, /reason|remark|why|cause/)] },
-  purchase: { tab: 'purchase', fields: [F('date', 1, /date/), F('bill', 0, /bill.?no|invoice.?no|inv.?no|vch.?no|voucher.?no|supplier.?inv|ref.?no|^no\.?$/), F('party', 1, /supplier|vendor|party|ledger|account name|^name$/),
+  purchase: { tab: 'purchase', fields: [F('date', 1, /date/), F('bill', 0, /bill.?no|invoice.?no|inv.?no|vch.?no|voucher.?no|supplier.?inv|ref.?no|^no\.?$/), F('party', 1, /supplier|vendor|party|ledger|account name|contact.?name|^name$/),
     F('item', 0, /item|product|description|particular|material|fabric/), F('design', 0, /design|d\.?\s?no/), F('qty', 0, /qty|quantity|pcs|mtr|meter/), F('uom', 0, /uom|unit/), F('rate', 0, /rate|price/),
     F('tax', 0, /gst|tax|igst|cgst|sgst/), F('amount', 1, /net.?amount|amount|value|total/)] },
   expense: { tab: 'expense', fields: [F('date', 1, /date/), F('head', 1, /expense.?head|^head|ledger|account|particular|category|group/), F('party', 0, /paid to|party|payee|vendor|supplier|name/),
@@ -200,16 +200,59 @@ function parseBooks(report, grid) { const out = { report, tab: 'books', head: []
 
 /** Which report is this file, and its clean rows. → { report, parsed } when sure; { report: '', cands: [{ report, parsed }] } to let the person pick;
  *  { report: 'market' | 'contacts' } for files that are only kept. Headings first, then the file name and the title lines, then "the one report that fits". */
+// ---- marketplace files → erp.market_lines (one row per order-item line) ----
+// kind: 'sale' (orders), 'return' (returns/RTO), 'settlement' (money received).
+// Linked to our designs through our seller SKU (RUH....). Amount is 0 where the
+// file has no value (Myntra returns, Flipkart orders); money comes from settlement.
+function mkRow(o) { return { platform: o.platform, kind: o.kind, sku: str(o.sku).slice(0, 60), design: designOf(o.sku, '', ''),
+  order_id: str(o.order_id).slice(0, 60), order_item: str(o.order_item).slice(0, 60), date: o.date || '', qty: r2(o.qty || 0),
+  sale_amount: r2(o.sale_amount || 0), fee: r2(o.fee || 0), received: r2(o.received || 0), status: str(o.status).slice(0, 40) }; }
+export function parseMarket(fileName, tables) {
+  const bad = /help|summary|guide|instruction|^mp fee|services$|^fines$|storage|non_order/i;
+  const tabs = (tables || []).filter((t) => t.rows && t.rows.length && !bad.test(t.name || ''));
+  const out = [], key = keyer();
+  const findHdr = (rows) => { for (let i = 0; i < Math.min(6, rows.length); i++) { const k = (rows[i] || []).map(headKey); if (k.filter(String).length >= 3) return { i, k }; } return { i: -1, k: [] }; };
+  for (const t of tabs) {
+    const { i: hr, k } = findHdr(t.rows); if (hr < 0) continue; const col = (re) => k.findIndex((h) => re.test(h));
+    const cSku = col(/^seller sku code$/), cOii = col(/^order item id$/), cFsn = col(/^fsn$/), cNeft = col(/^neft id$/), cBsv = col(/bank settlement value/);
+    // Myntra Seller Returns (has data)
+    if (cSku > -1 && col(/^quantity$/) > -1 && (col(/^return status$/) > -1 || col(/^return id$/) > -1)) {
+      const cOrd = col(/^order id$/), cOl = col(/^order line id$/), cQty = col(/^quantity$/), cSt = col(/^return status$|^status$/);
+      const dCols = [col(/^refunded date$/), col(/^return created date$/), col(/^order created date$/)].filter((x) => x > -1);
+      for (let r = hr + 1; r < t.rows.length; r++) { const row = t.rows[r] || [], sku = str(row[cSku]); if (!sku) continue;
+        let d = ''; for (const dc of dCols) { const v = ymd(row[dc]); if (v && v > '2000') { d = v; break; } }
+        out.push(mkRow({ platform: 'Myntra', kind: 'return', sku, order_id: str(row[cOrd]), order_item: str(row[cOl]), date: d, qty: +str(row[cQty]) || 1, status: str(row[cSt]) })); }
+      continue; }
+    // Flipkart Settlement (money): grouped header — re-find the row with Order ID + Sale Amount
+    if (cNeft > -1 && cBsv > -1) {
+      let H = -1; for (let i = 0; i < Math.min(4, t.rows.length); i++) { const kk = (t.rows[i] || []).map(headKey); if (kk.some((h) => /order id/.test(h)) && kk.some((h) => /sale amount/.test(h))) { H = i; break; } }
+      if (H < 0) continue; const kk = (t.rows[H] || []).map(headKey), c = (re) => kk.findIndex((h) => re.test(h));
+      const cO = c(/^order id$/), cI = c(/order item id/), cS = c(/sale amount/), cF = c(/marketplace fee/), cR = c(/bank settlement value/), cD = c(/payment date/);
+      for (let r = H + 1; r < t.rows.length; r++) { const row = t.rows[r] || [], oid = str(row[cO]); if (!oid) continue;
+        out.push(mkRow({ platform: 'Flipkart', kind: 'settlement', order_id: oid, order_item: str(row[cI]), date: ymd(row[cD]), sale_amount: amt(row[cS]), fee: amt(row[cF]), received: amt(row[cR]) })); }
+      continue; }
+    // Flipkart Orders (no value in file)
+    if (cOii > -1 && cFsn > -1) {
+      const cSk = col(/^sku$/), cOrd = col(/^order id$/), cDt = col(/^order date$/), cQty = col(/^quantity$/), cSt = col(/^order item status$/);
+      for (let r = hr + 1; r < t.rows.length; r++) { const row = t.rows[r] || [], oi = str(row[cOii]); if (!oi) continue;
+        out.push(mkRow({ platform: 'Flipkart', kind: 'sale', sku: str(row[cSk]), order_id: str(row[cOrd]), order_item: oi, date: ymd(row[cDt]), qty: +str(row[cQty]) || 1, status: str(row[cSt]) })); }
+      continue; }
+    // TODO: Amazon, Mirraw, Uniware readers — no sample files yet, do not guess columns.
+  }
+  for (const o of out) o.key = key(['MK', o.platform, o.kind, o.order_item || o.order_id, o.sku]);
+  return out.length ? { report: 'market', tab: 'market', head: [], rows: out, skipped: 0, missing: [] } : null;
+}
+
 export function pickReport(fileName, tables) {
   const tabs = (tables || []).filter((t) => t.rows && t.rows.length), nm = String(fileName || '');
   for (const t of tabs) for (let i = 0; i < Math.min(6, t.rows.length); i++) { const k = (t.rows[i] || []).map(headKey), has = (re) => k.some((h) => re.test(h));
     if ((has(/^seller skus$/) && has(/^channel$/)) || has(/^amazon order id$/) || has(/^bank settlement value|^neft id$/) || (has(/^order item id$/) && (has(/^fsn$/) || has(/^return id$/)))
-      || has(/^(seller sku code|myntra sku code|order line id|store order id|order release id)$/)) return { report: 'market' }; }
+      || has(/^(seller sku code|myntra sku code|order line id|store order id|order release id)$/)) return { report: 'market', parsed: parseMarket(nm, tabs) }; }
   const best = (k) => { let b = null; for (const t of tabs) { let p; try { p = parseReport(k, t.rows, { fileName: nm }); } catch { p = null; } if (p && !p.missing.length && p.rows.length && (!b || p.rows.length > b.rows.length)) b = p; } return b; };
   const title = tabs.map((t) => t.rows.slice(0, 4).map((r) => ((r || []).filter(Boolean).length <= 3 ? (r || []).filter(Boolean).join(' ') : '')).join(' ')).join(' ').slice(0, 2000);
   const cands = REPORT_ORDER.map((k) => ({ report: k, parsed: best(k) })).filter((c) => c.parsed);
   for (const [n, src] of [nm.replace(/[_]+/g, ' '), title].entries()) { const hit = NAMES.find((x) => (n === 0 || x[0] !== 'market') && x[1].test(src)); if (!hit) continue;   // a party called Myntra in the rows is not a marketplace file
-    if (hit[0] === 'market' || hit[0] === 'contacts') return { report: hit[0], cands };
+    if (hit[0] === 'market') return { report: 'market', parsed: parseMarket(nm, tabs), cands }; if (hit[0] === 'contacts') return { report: 'contacts', cands };
     const c = cands.find((x) => x.report === hit[0]); if (c) return { ...c, cands }; }
   return cands.length === 1 ? { ...cands[0], cands } : { report: '', cands };
 }

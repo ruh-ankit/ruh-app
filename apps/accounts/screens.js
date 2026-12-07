@@ -20,7 +20,7 @@ import { pickReport } from '../../shared/expand_read.js';
 // Reports whose numbers go INTO the books (same engine as Business Analysis).
 // The file is read on the phone, the report is recognised from its own columns,
 // then loaded via ruh_acc_load (gated on the Accounts "upload" right, not BA).
-const BOOK_REPORTS = new Set(['sales', 'returns', 'purchase', 'expense', 'debtors', 'creditors', 'bank', 'debtorsLedger', 'creditorsLedger', 'books', 'stockAge', 'salary', 'ads']);
+const BOOK_REPORTS = new Set(['sales', 'returns', 'purchase', 'expense', 'debtors', 'creditors', 'bank', 'debtorsLedger', 'creditorsLedger', 'books', 'stockAge', 'salary', 'ads', 'market']);
 async function accLoadToBooks(file, name) {
   const rd = await readAny(file); if (!rd || !rd.ok) return { loaded: false, need: rd && rd.need };
   const pk = pickReport(name, rd.tables); if (!pk || !pk.parsed || !BOOK_REPORTS.has(pk.report)) return { loaded: false, report: pk && pk.report };
@@ -39,6 +39,8 @@ import { esc, LS } from '../../shared/core.js';
 
 const W = {
   en: { title: 'Accounts', check: 'Checklist', exp: 'Expenses', kar: 'Karigar pay', led: 'Ledgers', upAll: 'Upload all files', of: 'of', uploaded: 'Uploaded', intoBooks: 'into the books',
+    gExpand: 'From Expand ERP', gOnline: 'Online marketplaces', gUni: 'Unicommerce (Uniware)', gBank: 'Bank', gMonthly: 'Monthly', gOther: 'Other',
+    kBooks: 'Books', kOnline: 'Online', kFile: 'File',
     done: 'Uploaded', late: 'Late', wait: 'Waiting', read: 'Read by Business Analysis', rows: 'rows', where: 'Where to find', show: 'Show me', which: 'Which report is this?',
     save: 'Save', saveAll: 'Save all', notSure: 'Not sure', date: 'Date', type: 'Type', amount: 'Amount ₹', paidBy: 'Paid by', paidTo: 'Paid to', bill: 'Bill no.',
     note: 'Note', add: 'Add expense', pcs: 'pcs', earned: 'Earned', paid: 'Paid', adv: 'Advance', old: 'Old due', bal: 'Balance', noRate: 'rate not set',
@@ -50,6 +52,8 @@ const W = {
     paidOn: 'Paid', markPay: 'Mark paid', ref: 'Ref. no.', vdocs: 'Vendor invoices', supplier: 'Supplier', slip: 'Slip', karSlip: 'Karigar pay',
     salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', poCheck: 'Waiting for PO check', setRates: 'Set rates', wWait: 'Waiting', wApp: 'Approve', wRej: 'Reject', wRejd: 'Rejected', wToApp: 'Waiting for approval', wSpent: 'Spent this month', wMonth: 'This month', wMine: 'Mine', wAll: 'All', wFix: 'Report mistake', wChange: 'Change', wWhat: 'What is wrong?', wNew: 'Correct value', wWhy: 'Why?', wSend: 'Send', wReqs: 'Requests', wWd: 'Withdraw', wArc: 'Archive', wOther: 'Other', wToPayK: 'To pay karigars', wPcsM: 'Pieces this month', wMissPcs: 'Rate missing (pcs)', wOff: 'Switch off', wOn: 'Switch on', wIsOff: 'Off', wPhone: 'Phone', wHist: 'Upload history', wSetup: 'Reports', wFreq: 'How often', wFor: 'Used by app', wDue: 'Due day (1–28)', wOwner: 'Uploads it (username)', wMatch: 'Words in the file', wMust: 'Columns it must have', wWhere: 'Where to find', wSteps: 'Steps, one per line', wPics: 'Picture IDs, one per line', wAddRep: 'Add report', wAlready: 'Salary for this month is already made', wRepName: 'Report name', wPend: 'Pending', wApd: 'Approved', wWdn: 'Withdrawn', wReplaced: 'Replaced', wDaily: 'Daily', wWeekly: 'Weekly', w15: 'Every 15 days', wMonthly: 'Monthly', pdf: 'PDF', excel: 'Excel', from: 'From', to: 'To', opening: 'Opening', closingX: 'Balance (Expand)', openBills: 'Open bills', ledgerM: 'Ledger (Expand)', entries: 'Bills & payments', diffNote: 'Not in the bill-to-payment file', balance: 'Balance', payable: 'Payable', receivable: 'Receivable', over60: 'Over 60 days', payNote: 'From the Expand ledger, up to', ledger: 'Ledger', karigars: 'karigars', allDesigns: 'All designs', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹' },
   hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड', intoBooks: 'किताबों में',
+    gExpand: 'Expand ERP से', gOnline: 'ऑनलाइन मार्केटप्लेस', gUni: 'Unicommerce (Uniware)', gBank: 'बैंक', gMonthly: 'हर महीने', gOther: 'अन्य',
+    kBooks: 'किताबें', kOnline: 'ऑनलाइन', kFile: 'फ़ाइल',
     done: 'अपलोड हुआ', late: 'देर', wait: 'बाकी', read: 'बिज़नेस एनालिसिस ने पढ़ा', rows: 'लाइन', where: 'कहाँ मिलेगी', show: 'दिखाएँ', which: 'यह कौन सी रिपोर्ट है?',
     save: 'सेव', saveAll: 'सब सेव', notSure: 'पता नहीं', date: 'तारीख', type: 'प्रकार', amount: 'रकम ₹', paidBy: 'किसने दिया', paidTo: 'किसको', bill: 'बिल नं.',
     note: 'नोट', add: 'खर्च जोड़ें', pcs: 'पीस', earned: 'कमाई', paid: 'दिया', adv: 'एडवांस', old: 'पुराना बाकी', bal: 'बाकी', noRate: 'रेट नहीं',
@@ -61,6 +65,8 @@ const W = {
     paidOn: 'दिया', markPay: 'दिया लिखें', ref: 'रेफ़ नं.', vdocs: 'वेंडर बिल', supplier: 'सप्लायर', slip: 'पर्ची', karSlip: 'कारीगर भुगतान',
     salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', poCheck: 'PO जाँच बाकी', setRates: 'रेट डालें', wWait: 'मंज़ूरी बाकी', wApp: 'मंज़ूर करें', wRej: 'नामंज़ूर करें', wRejd: 'नामंज़ूर', wToApp: 'मंज़ूरी बाकी', wSpent: 'इस महीने खर्च', wMonth: 'इस महीने', wMine: 'मेरे', wAll: 'सभी', wFix: 'गलती बताएँ', wChange: 'बदलें', wWhat: 'क्या गलत है?', wNew: 'सही जानकारी', wWhy: 'क्यों?', wSend: 'भेजें', wReqs: 'अनुरोध', wWd: 'वापस लें', wArc: 'आर्काइव', wOther: 'और कुछ', wToPayK: 'कारीगरों को देना है', wPcsM: 'इस महीने के पीस', wMissPcs: 'रेट नहीं (पीस)', wOff: 'बंद करें', wOn: 'चालू करें', wIsOff: 'बंद', wPhone: 'फ़ोन', wHist: 'अपलोड का रिकॉर्ड', wSetup: 'रिपोर्ट', wFreq: 'कितनी बार', wFor: 'किस ऐप में', wDue: 'कब तक (1–28)', wOwner: 'कौन अपलोड करता है', wMatch: 'फ़ाइल के शब्द', wMust: 'ज़रूरी कॉलम', wWhere: 'कहाँ मिलेगी', wSteps: 'कदम, हर लाइन में एक', wPics: 'तस्वीर ID, हर लाइन में एक', wAddRep: 'रिपोर्ट जोड़ें', wAlready: 'इस महीने का वेतन पहले ही बन चुका है', wRepName: 'रिपोर्ट का नाम', wPend: 'बाकी', wApd: 'मंज़ूर', wWdn: 'वापस लिया', wReplaced: 'बदली गई', wDaily: 'रोज़', wWeekly: 'हर हफ़्ते', w15: 'हर 15 दिन', wMonthly: 'हर महीने', pdf: 'PDF', excel: 'Excel', from: 'से', to: 'तक', opening: 'शुरुआती', closingX: 'बाकी (Expand)', openBills: 'खुले बिल', ledgerM: 'खाता (Expand)', entries: 'बिल और भुगतान', diffNote: 'बिल-से-भुगतान फ़ाइल में नहीं', balance: 'बाकी', payable: 'देना है', receivable: 'लेना है', over60: '60 दिन से ऊपर', payNote: 'Expand खाते से, तक', ledger: 'खाता', karigars: 'कारीगर', allDesigns: 'सभी डिज़ाइन', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹' },
   bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড', intoBooks: 'বইয়ে',
+    gExpand: 'Expand ERP থেকে', gOnline: 'অনলাইন মার্কেটপ্লেস', gUni: 'Unicommerce (Uniware)', gBank: 'ব্যাংক', gMonthly: 'প্রতি মাসে', gOther: 'অন্যান্য',
+    kBooks: 'বই', kOnline: 'অনলাইন', kFile: 'ফাইল',
     done: 'আপলোড হয়েছে', late: 'দেরি', wait: 'বাকি', read: 'বিজনেস অ্যানালিসিস পড়েছে', rows: 'লাইন', where: 'কোথায় পাবেন', show: 'দেখান', which: 'এটা কোন রিপোর্ট?',
     save: 'সেভ', saveAll: 'সব সেভ', notSure: 'জানি না', date: 'তারিখ', type: 'ধরন', amount: 'টাকা ₹', paidBy: 'কে দিল', paidTo: 'কাকে', bill: 'বিল নং',
     note: 'নোট', add: 'খরচ যোগ', pcs: 'পিস', earned: 'আয়', paid: 'দেওয়া', adv: 'অ্যাডভান্স', old: 'পুরনো বাকি', bal: 'বাকি', noRate: 'রেট নেই',
@@ -153,6 +159,8 @@ const CSS = `.acc .dtabs button,.acc .dtabs button:hover{background:transparent;
 .acc-ck .help{padding:8px 0 0;color:var(--mute);font-size:13px;line-height:1.5}.acc-ck .help img{max-width:100%;border-radius:8px}
 .acc-ck .where{display:inline-flex;align-items:center;gap:4px;color:var(--gold);font-size:13px}
 .acc-ck>.st,.acc-ck>button{flex:none}
+.acc-grp{display:flex;align-items:center;gap:8px;margin:18px 2px 6px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--gold);font-weight:600}.acc-grp small{margin-left:auto;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:400}
+.acc-kind{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--gold-soft);color:var(--gold)}.acc-kind.books{background:#E6F0E8;color:var(--green)}.acc-kind.online{background:#EEE6F2;color:#6a3f86}
 .acc-tbl{overflow-x:auto}.acc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.acc-tbl th,.acc-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.acc-tbl th{color:var(--mute);font-weight:500}.acc-tbl .r{text-align:right}
 .acc-ib{min-height:40px;width:40px;padding:0;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--maroon);flex:none}
 .acc-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.acc-g4 label{display:grid;gap:4px;font-size:13px;color:var(--mute);min-width:0}
@@ -255,13 +263,22 @@ export function openAccounts(root, goHome, me) {
         <small>${esc(fmtMonth(f.period, 'year'))}${f.rid ? '' : ` · <span class="bad">${esc(L('which'))}</span>`}</small></span><select data-fr="${i}" aria-label="${esc(L('which'))}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
         `<option value="${esc(r.id)}"${f.rid === r.id ? ' selected' : ''}>${esc(r.report)}</option>`).join('')}</select></div>`).join('')}</div>
         <button class="btn-main big" data-fsave ${S.files.some((f) => !f.rid) ? 'disabled' : ''}>${esc(L('saveAll'))}</button>${howTo(esc(L('h2')))}</section>` : ''}
-      ${rs.length ? `<section class="sl-card">${rs.map((r) => { const st = state(r); const last = r.test_last || r.last; const path = (r.last && r.last.path) || (r.test_last && r.test_last.path);
-        const where = byLang(r, 'where'), steps = r.steps ? byLang(r, 'steps').split('\n').filter(Boolean) : [], pics = String(r.pics || '').split('\n').filter(Boolean);
-        const sub = dots(last ? esc(dots(fname(last.file), fmtDate(String(last.at).slice(0, 10)))) : '', r.last && r.last.rows != null ? `${esc(L('read'))} · ${fmtNum(r.last.rows)} ${esc(L('rows'))}` : '');
-        return `<div class="acc-ck ${st}">${ic(st === 'done' ? 'ok' : st === 'late' ? 'late' : 'ring', 24)}
-          <details class="howto"><summary><span class="sl-nm">${esc(r.report)}</span>${sub ? `<span class="sl-sub">${sub}</span>` : ''}${where || steps.length ? `<span class="where">${ic('pin', 14)}${esc(L('where'))}</span>` : ''}</summary>
-            <div class="help">${where ? `<p>${esc(where)}</p>` : ''}${steps.map((s, i) => `<p><b>${i + 1}.</b> ${esc(s)}</p>${pics[i] ? `<img src="https://lh3.googleusercontent.com/d/${esc(pics[i])}=w800" alt="" loading="lazy">` : ''}`).join('')}</div></details>
-          ${test(r.test_last)}${st === 'done' ? '' : statusChip(L(st), st === 'late' ? 'red' : 'amber')}${path ? `<button class="acc-ib" data-fopen="${esc(path)}" title="${esc(L('open'))}" aria-label="${esc(L('open'))}">${ic('eye', 18)}</button>` : ''}</div>`; }).join('')}</section>` : EMPTY()}
+      ${rs.length ? (() => {
+        const kindBadge = (r) => r.kind ? `<span class="acc-kind ${esc(r.kind)}">${esc(L(r.kind === 'online' ? 'kOnline' : r.kind === 'file' ? 'kFile' : 'kBooks'))}</span>` : '';
+        const ckRow = (r) => { const st = state(r); const last = r.test_last || r.last; const path = (r.last && r.last.path) || (r.test_last && r.test_last.path);
+          const where = byLang(r, 'where'), steps = r.steps ? byLang(r, 'steps').split('\n').filter(Boolean) : [], pics = String(r.pics || '').split('\n').filter(Boolean);
+          const sub = dots(last ? esc(dots(fname(last.file), fmtDate(String(last.at).slice(0, 10)))) : '', r.last && r.last.rows != null ? `${esc(L('read'))} · ${fmtNum(r.last.rows)} ${esc(L('rows'))}` : '');
+          return `<div class="acc-ck ${st}">${ic(st === 'done' ? 'ok' : st === 'late' ? 'late' : 'ring', 24)}
+            <details class="howto"><summary><span class="sl-nm">${esc(r.report)}</span>${kindBadge(r)}${sub ? `<span class="sl-sub">${sub}</span>` : ''}${where || steps.length ? `<span class="where">${ic('pin', 14)}${esc(L('where'))}</span>` : ''}</summary>
+              <div class="help">${where ? `<p>${esc(where)}</p>` : ''}${steps.map((s, i) => `<p><b>${i + 1}.</b> ${esc(s)}</p>${pics[i] ? `<img src="https://lh3.googleusercontent.com/d/${esc(pics[i])}=w800" alt="" loading="lazy">` : ''}`).join('')}</div></details>
+            ${test(r.test_last)}${st === 'done' ? '' : statusChip(L(st), st === 'late' ? 'red' : 'amber')}${path ? `<button class="acc-ib" data-fopen="${esc(path)}" title="${esc(L('open'))}" aria-label="${esc(L('open'))}">${ic('eye', 18)}</button>` : ''}</div>`; };
+        const GK = { 'Expand ERP': 'gExpand', 'Online marketplaces': 'gOnline', 'Unicommerce': 'gUni', 'Bank': 'gBank', 'Monthly': 'gMonthly' };
+        const GORDER = ['Expand ERP', 'Online marketplaces', 'Unicommerce', 'Bank', 'Monthly'];
+        const groups = {}; rs.forEach((r) => { const g = r.group || 'Other'; (groups[g] = groups[g] || []).push(r); });
+        const order = [...GORDER.filter((g) => groups[g]), ...Object.keys(groups).filter((g) => !GORDER.includes(g))];
+        return order.map((g) => { const done = groups[g].filter((r) => state(r) === 'done').length;
+          return `<div class="acc-grp"><span>${esc(L(GK[g] || 'gOther'))}</span><small>${ofTxt(done, groups[g].length)}</small></div><section class="sl-card">${groups[g].map(ckRow).join('')}</section>`; }).join('');
+      })() : EMPTY()}
       ${howTo(esc(L('h1')))}`;
   };
   const expForm = () => { const d = D();
