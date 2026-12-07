@@ -21,7 +21,7 @@ const W = {
     filled: 'Set %n customers', num: 'Type only numbers.', lakh: 'in ₹ lakh', set: 'set', notset: 'not set yet',
     score: 'Last month: you aimed %m, system said %s, real was %a.', scoreNone: 'Forecast score starts after your first month with targets closes.',
     print: 'Print / PDF — A4', excel: 'Excel', nset: '%n of %t set', company: 'Company', allCust: 'all %n customers',
-    place: 'Place / Agent', empty: 'No customers for this month yet.' },
+    place: 'Place / Agent', empty: 'No customers for this month yet.', custCol: 'Customer', diffCol: 'Diff vs target' },
   hi: { title: 'टारगेट', setting: 'यह महीना सेट कर रहे हैं', one: 'एक महीना',
     sys: 'सिस्टम टारगेट', my: 'मेरा टारगेट', ach: 'पूरा हुआ', diff: 'मेरे टारगेट से फ़र्क', base: 'बेस', target: 'मेरा टारगेट', stretch: 'स्ट्रेच',
     growthN: 'ऑटो, +%n% बढ़त', floor: 'बेस कम से कम %v', ofMy: 'मेरे टारगेट का %n%', daysLeft: '%n दिन बाकी',
@@ -35,7 +35,7 @@ const W = {
     filled: '%n ग्राहक सेट हुए', num: 'सिर्फ़ नंबर लिखें।', lakh: '₹ लाख में', set: 'सेट', notset: 'अभी सेट नहीं',
     score: 'पिछला महीना: आपने %m चाहा, सिस्टम ने %s, असल %a रहा।', scoreNone: 'टारगेट वाला पहला महीना पूरा होने पर स्कोर दिखेगा।',
     print: 'प्रिंट / PDF — A4', excel: 'Excel', nset: '%t में %n सेट', company: 'कंपनी', allCust: 'सभी %n ग्राहक',
-    place: 'जगह / एजेंट', empty: 'इस महीने अभी कोई ग्राहक नहीं।' },
+    place: 'जगह / एजेंट', empty: 'इस महीने अभी कोई ग्राहक नहीं।', custCol: 'ग्राहक', diffCol: 'टारगेट से फ़र्क' },
   bn: { title: 'টার্গেট', setting: 'এই মাস সেট করছেন', one: 'এক মাস',
     sys: 'সিস্টেম টার্গেট', my: 'আমার টার্গেট', ach: 'পূরণ হয়েছে', diff: 'আমার টার্গেট থেকে ফারাক', base: 'বেস', target: 'আমার টার্গেট', stretch: 'স্ট্রেচ',
     growthN: 'অটো, +%n% বৃদ্ধি', floor: 'বেস কমপক্ষে %v', ofMy: 'আমার টার্গেটের %n%', daysLeft: '%n দিন বাকি',
@@ -49,7 +49,7 @@ const W = {
     filled: '%n গ্রাহক সেট হলো', num: 'শুধু সংখ্যা লিখুন।', lakh: '₹ লাখে', set: 'সেট', notset: 'এখনও সেট নয়',
     score: 'গত মাস: আপনি চেয়েছেন %m, সিস্টেম %s, আসল %a।', scoreNone: 'টার্গেটসহ প্রথম মাস শেষ হলে স্কোর দেখাবে।',
     print: 'প্রিন্ট / PDF — A4', excel: 'Excel', nset: '%t-এ %n সেট', company: 'কোম্পানি', allCust: 'সব %n গ্রাহক',
-    place: 'জায়গা / এজেন্ট', empty: 'এই মাসে এখনও গ্রাহক নেই।' },
+    place: 'জায়গা / এজেন্ট', empty: 'এই মাসে এখনও গ্রাহক নেই।', custCol: 'গ্রাহক', diffCol: 'টার্গেট থেকে ফারাক' },
 };
 const LG = ['en', 'hi', 'bn'];
 let lgi = 0;
@@ -82,29 +82,32 @@ async function loadCard(draw, key) {
 const REASON = { new: ['rNew', 'blue'], dead: ['rDead', 'grey'], returns: ['rReturns', 'amber'], noorder: ['rNoorder', 'amber'], slow: ['rSlow', 'amber'], ok: [null, ''] };
 const chip = (txt, tone) => `<span class="tg-chip ${tone}">${esc(txt)}</span>`;
 
+const gridHead = () => `<div class="tg-tr tg-hd">
+  <span class="tg-c">${esc(L('custCol'))}</span><span class="tg-c n">${esc(L('sys'))}</span>
+  <span class="tg-c n">${esc(L('base'))}</span><span class="tg-c n">${esc(L('target'))}</span>
+  <span class="tg-c n">${esc(L('stretch'))}</span><span class="tg-c n">${esc(L('ach'))}</span>
+  <span class="tg-c n">${esc(L('diffCol'))}</span></div>`;
+
 function custCard(c) {
-  const my = c.mtgt != null ? c.mtgt : null;
-  const show = my != null ? my : c.sys;
-  const dm = (c.done || 0) - show, p = pct(c.done || 0, show);
+  const my = c.mtgt != null ? c.mtgt : null, show = my != null ? my : c.sys;
+  const dm = (c.done || 0) - show, p = pct(c.done || 0, show), unset = my == null;
   const r = REASON[c.reason] || REASON.ok;
   let rc = '';
   if (r[0]) { const d = c.reason === 'noorder' ? daysBetween(c.last) : null; rc = chip(L(r[0]).replace('%nd', d != null ? d + 'd' : ''), r[1]); }
-  // pace dot (current month only)
-  let pace = '';
-  if (c.proj != null) { const pp = pct(c.proj, show); const t = pp >= 100 ? 'g' : pp >= 80 ? 'a' : 'r'; pace = `<span class="tg-dot ${t}"></span>${L('pace')} <b>${M(c.proj)}</b>`; }
-  const dots = [
-    `${esc(L('sys'))} <b class="tg-sys">${M(c.sys)}</b>`,
-    c.clo != null && c.chi != null ? `<span class="tg-mut">${esc(L('conf').replace('%lo', M(c.clo)).replace('%hi', M(c.chi)))}</span>` : '',
-    my != null ? `${esc(L('my'))} <b class="tg-my">${M(my)}</b> <span class="tg-mut">${esc(L('base'))} ${M(c.mbase != null ? c.mbase : c.abase)} · ${esc(L('stretch'))} ${M(c.mstr != null ? c.mstr : c.astr)}</span>` : `<b class="tg-tap">${esc(L('tapSet'))}</b>`,
-    `${esc(L('done'))} <b class="tg-ach">${M(c.done)}</b>`,
-    pace,
-    `<b class="${dm >= 0 ? 'tg-up' : 'tg-down'}">${dm >= 0 ? '+' : '−'}${M(Math.abs(dm))}</b>${p != null ? ` <span class="tg-mut">${fmtNum(p)}% ${esc(L('vsTgt'))}</span>` : ''}`,
-  ].filter(Boolean);
-  return `<button class="tg-row" data-tgcust="${esc(c.key)}">
-    <div class="tg-row-h"><span class="tg-av">${esc((fmtName(c.p || '?')[0] || '?'))}</span>
+  let dot = '';
+  if (c.proj != null) { const pp = pct(c.proj, show); const t = pp >= 100 ? 'g' : pp >= 80 ? 'a' : 'r'; dot = `<span class="tg-dot ${t}"></span>`; }
+  const baseV = c.mbase != null ? c.mbase : c.abase, strV = c.mstr != null ? c.mstr : c.astr;
+  return `<button class="tg-tr" data-tgcust="${esc(c.key)}">
+    <span class="tg-c nm"><span class="tg-av">${esc(fmtName(c.p || '?')[0] || '?')}</span>
       <span class="tg-name"><b>${esc(fmtName(c.p || ''))}</b><small>${esc(fmtName(c.city || ''))}${c.agent ? ' · ' + esc(c.agent) : ''}</small></span>
-      ${c.g ? `<span class="tg-g">${esc(c.g)}</span>` : ''}${rc}</div>
-    <div class="tg-row-d">${dots.join('<span class="tg-sep">·</span>')}</div></button>`;
+      ${c.g ? `<span class="tg-g">${esc(c.g)}</span>` : ''}${rc}</span>
+    <span class="tg-c n sys">${M(c.sys)}${c.clo != null ? `<i>${M(c.clo)}–${M(c.chi)}</i>` : ''}</span>
+    <span class="tg-c n ${unset ? 'mut' : 'cell'}">${M(baseV)}</span>
+    <span class="tg-c n ${unset ? 'tap' : 'cell'}">${unset ? esc(L('tapSet')) : M(my)}</span>
+    <span class="tg-c n ${unset ? 'mut' : 'cell'}">${M(strV)}</span>
+    <span class="tg-c n ach">${dot}${M(c.done)}</span>
+    <span class="tg-c n ${dm >= 0 ? 'up' : 'down'}">${dm >= 0 ? '+' : '−'}${M(Math.abs(dm))}${p != null ? `<i>${fmtNum(p)}%</i>` : ''}</span>
+  </button>`;
 }
 
 function tiles(d) {
@@ -187,7 +190,7 @@ export function targetsHtml(lg) {
     <button class="tg-arr" data-tgmo="1">›</button></div>`;
   const grid = (d.cust || []).length
     ? `<div class="tg-panel"><div class="tg-ph"><b>${esc(L('byCust'))}</b><span class="tg-pill">${esc(L('typeMy'))}</span><span class="tg-nset">${esc(L('nset').replace('%n', fmtNum(d.n_set)).replace('%t', fmtNum(d.n)))}</span></div>
-       <div class="tg-rows">${(d.cust || []).map(custCard).join('')}</div></div>`
+       <div class="tg-table">${gridHead()}${(d.cust || []).map(custCard).join('')}</div></div>`
     : `<p class="tg-empty">${esc(L('empty'))}</p>`;
   return TG_CSS + `<div data-targets>${monthBar}${tiles(d)}${scoreLine(d)}${setAllBar(d)}${grid}
     ${T.card ? editor(d) : ''}
@@ -269,9 +272,17 @@ const TG_CSS = `<style>
 .tg-ph b{font-family:Lora;font-size:15px;color:var(--maroon,#5E1828)}
 .tg-pill{font-size:10px;font-weight:700;color:#8A7F76;background:#F5EFE5;border-radius:999px;padding:3px 9px}
 .tg-nset{margin-left:auto;font-size:11px;font-weight:700;color:#9A8F86}
-.tg-rows{display:grid}
-.tg-row{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #F1EADF;padding:11px 14px;cursor:pointer}
-.tg-row:first-child{border-top:0}
+.tg-table{overflow-x:auto}
+.tg-tr{display:grid;grid-template-columns:minmax(188px,2.2fr) repeat(6,minmax(76px,1fr));align-items:center;gap:10px;width:100%;min-width:780px;text-align:left;background:#fff;border:0;border-top:1px solid #F1EADF;padding:9px 14px;cursor:pointer}
+.tg-tr:hover{background:#FFFCF7}
+.tg-hd{background:#FAF6EF;border-top:0;cursor:default;position:sticky;top:0;z-index:1}
+.tg-hd .tg-c{font-size:10.5px;font-weight:700;color:#8A7F76}
+.tg-c{min-width:0}
+.tg-c.n{text-align:right;justify-self:end;font-variant-numeric:tabular-nums;font-size:13px}
+.tg-c.n i{display:block;font-style:normal;font-size:10px;color:#9A8F86;font-weight:400;margin-top:1px}
+.tg-c.nm{display:flex;align-items:center;gap:8px}
+.tg-c.cell{font-weight:700;color:var(--maroon,#5E1828)}
+.tg-c.sys{color:#5f6b76}.tg-c.ach{color:#2E7D32;font-weight:700}.tg-c.up{color:#2E7D32;font-weight:700}.tg-c.down{color:#A3302B;font-weight:700}.tg-c.mut{color:#9A8F86}.tg-c.tap{color:var(--maroon,#6B1E2E);font-weight:700;font-size:11.5px}
 .tg-row-h{display:flex;align-items:center;gap:8px}
 .tg-av{width:26px;height:26px;border-radius:7px;background:#F1E8F1;color:var(--maroon,#6B1E2E);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
 .tg-name{flex:1;min-width:0}.tg-name b{font-size:13.5px;display:block}.tg-name small{color:#9A8F86;font-size:11px}

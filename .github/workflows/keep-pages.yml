@@ -1,0 +1,42 @@
+# Self-healing publish watchdog (8 Dec 2026).
+# GitHub's built-in "pages build and deployment" sometimes fails with startup_failure, which leaves the
+# live site stuck on an old version even though the commit is pushed. This runs on GitHub's own servers
+# (no Claude, no laptop needed): every ~10 min it compares the LIVE sw.js version to the repo's, and if the
+# live site is behind, it pushes an empty commit to re-trigger the publish. When they match, it does nothing.
+name: Keep Pages published
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: keep-pages
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Compare live vs repo, re-trigger if behind
+        run: |
+          set -e
+          REPO=$(grep -o 'ruh-app-v[0-9]\+' sw.js | head -1)
+          LIVE=$(curl -fsS --retry 3 --max-time 20 "https://app.ruh.org.in/sw.js?cb=$(date +%s)" | grep -o 'ruh-app-v[0-9]\+' | head -1 || echo none)
+          echo "repo=$REPO  live=$LIVE"
+          if [ -z "$REPO" ] || [ "$LIVE" = none ] || [ "$LIVE" = "$REPO" ]; then
+            echo "Nothing to do."; exit 0
+          fi
+          # guard: if the last commit is already an auto re-trigger younger than 25 min, a build is likely in flight — wait.
+          LAST_MSG=$(git log -1 --pretty=%s)
+          LAST_AGE=$(( $(date +%s) - $(git log -1 --pretty=%ct) ))
+          if printf '%s' "$LAST_MSG" | grep -q '^auto: re-publish' && [ "$LAST_AGE" -lt 1500 ]; then
+            echo "Recent auto re-trigger ($LAST_AGE s ago) — giving the build time."; exit 0
+          fi
+          echo "Live ($LIVE) is behind repo ($REPO) — re-triggering publish."
+          git config user.name "ruh-pages-bot"
+          git config user.email "pages-bot@users.noreply.github.com"
+          git commit --allow-empty -m "auto: re-publish Pages (live $LIVE != repo $REPO)"
+          git push
