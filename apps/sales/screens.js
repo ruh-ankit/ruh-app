@@ -21,7 +21,7 @@ const CHIPS = ['Wants photos', 'Wants rates', 'Check stock', 'Will order', 'Comp
 const DAYS = [['Tomorrow', 1], ['2 days', 2], ['1 week', 7], ['2 weeks', 14], ['1 month', 30]];
 const FIX = ['Name', 'City', 'Phone 1', 'Phone 2', 'Phone 3', 'Contact Person', 'Agent', 'Other'];
 const W = {
-  en: { otherC: '+ Other call', sort: 'Sort', az: 'A–Z', za: 'Z–A', dueF: 'Due first', talkF: 'Last talk', gradeS: 'Grade', pinned: 'Pinned', showMore: 'Show more', lateD: 'days late', never: 'Never talked', ago: 'days ago', outC: 'Outgoing call', next: 'Next call', feed: 'Latest calls', hot: 'Hot leads', compl: 'Complaints', digest: 'Daily digest', needs: 'Needs', promised: 'Promised', coaching: 'Coaching', score: 'Score', convd: 'Order came', checks: 'Checks', act: 'Activity', rules: 'Call rules', ruleNote: 'Changed in the Google app for now', coming: 'Coming', todayG: 'Today', note2: 'Note', catalogue: 'Ruh – new designs: ', Hot: 'Hot', Warm: 'Warm', Cold: 'Cold', title: 'Sales', today: 'Today', clients: 'Clients', tasks: 'Follow-ups', team: 'Team', req: 'Corrections', call: 'Call', wa: 'WhatsApp',
+  en: { otherC: '+ Other call', sort: 'Sort', az: 'A–Z', za: 'Z–A', dueF: 'Due first', talkF: 'Last talk', gradeS: 'Grade', pinned: 'Pinned', showMore: 'Show more', lateD: 'days late', never: 'Never talked', ago: 'days ago', outC: 'Outgoing call', next: 'Next call', feed: 'Latest calls', hot: 'Hot leads', compl: 'Complaints', digest: 'Daily digest', needs: 'Needs', promised: 'Promised', coaching: 'Coaching', score: 'Score', convd: 'Order came', checks: 'Checks', act: 'Activity', rules: 'Call rules', ruleNote: 'Changed in the Google app for now', coming: 'Coming', todayG: 'Today', note2: 'Note', catalogue: 'Ruh – new designs: ', Hot: 'Hot', Warm: 'Warm', Cold: 'Cold', title: 'Sales', today: 'Today', clients: 'Clients', tasks: 'Follow-ups', team: 'Team', req: 'Corrections', call: 'Call', wa: 'WhatsApp', myMonth: 'My month', myTgt: 'My target', doneW: 'Done', onPace: 'On pace', pushTgt: 'Push on target', behindW: 'behind', r_slow: 'Behind', r_noorder: 'No order', r_dead: 'Quiet', r_returns: 'Returns', r_new: 'New',
     callback: 'Call back', retry: 'Try again', waTry: 'Try WhatsApp', due: 'Due', done: 'Done today', what: 'What happened?', said: 'What did they say?', when: 'Call back when?',
     Talked: 'Talked', 'No answer': 'No answer', Busy: 'Busy', 'Switched off': 'Switched off', 'Call later': 'Call later', 'Wrong number': 'Wrong number',
     'Wants photos': 'Wants photos', 'Wants rates': 'Wants rates', 'Check stock': 'Check stock', 'Will order': 'Will order', Complaint: 'Complaint', 'Visit planned': 'Visit planned', 'Not now': 'Not now',
@@ -38,7 +38,7 @@ const W = {
     book: 'Book pre-order', dsg: 'Design', col: 'Colour', siz: 'Size', pcs: 'Pcs', noOpen: 'No design open for pre-order', tg: 'Targets', perDay: 'Calls a day', month: 'Month target', sold: 'Sold this month', set: 'Set', tried: 'Tried', talked: 'Talked', real: 'Real talks', connect: 'Connect',
     p_today: 'Today', p_week: '7 days', p_month: 'This month', avg: 'Avg talk', conv: 'Orders after talk', lateA: 'A clients late', given: 'Clients', h1: 'Tap Call. After the call, tap what happened.', moreT: 'More', flt: 'Filter',
     cat: 'Designs', catIn: 'In stock', catProd: 'In production', catOut: 'Out of stock', byPlace: 'By place', states: 'States', cities: 'Cities', noCat: 'No design found', catSearch: 'Search design number' },
-  hi: { otherC: '+ दूसरी कॉल', sort: 'क्रम', az: 'A–Z', za: 'Z–A', dueF: 'पहले बाकी', talkF: 'आख़िरी बात', gradeS: 'ग्रेड', pinned: 'पिन किए', showMore: 'और दिखाएँ', lateD: 'दिन देर', never: 'कभी बात नहीं', ago: 'दिन पहले', outC: 'की हुई कॉल', next: 'अगली कॉल', feed: 'हाल की कॉल', hot: 'पक्के ग्राहक', compl: 'शिकायतें', digest: 'रोज़ की रिपोर्ट', needs: 'ज़रूरत', promised: 'वादा', coaching: 'सुधार', score: 'स्कोर', convd: 'ऑर्डर आया', checks: 'जाँच', act: 'गतिविधि', rules: 'कॉल नियम', ruleNote: 'अभी Google ऐप में बदलें', coming: 'आगे', todayG: 'आज', note2: 'नोट', catalogue: 'Ruh – नए डिज़ाइन: ', Hot: 'पक्का', Warm: 'शायद', Cold: 'ठंडा', title: 'सेल्स', today: 'आज', clients: 'क्लाइंट', tasks: 'फ़ॉलो-अप', team: 'टीम', req: 'सुधार', call: 'कॉल', wa: 'व्हाट्सऐप',
+  hi: { otherC: '+ दूसरी कॉल', sort: 'क्रम', az: 'A–Z', za: 'Z–A', dueF: 'पहले बाकी', talkF: 'आख़िरी बात', gradeS: 'ग्रेड', pinned: 'पिन किए', showMore: 'और दिखाएँ', lateD: 'दिन देर', never: 'कभी बात नहीं', ago: 'दिन पहले', outC: 'की हुई कॉल', next: 'अगली कॉल', feed: 'हाल की कॉल', hot: 'पक्के ग्राहक', compl: 'शिकायतें', digest: 'रोज़ की रिपोर्ट', needs: 'ज़रूरत', promised: 'वादा', coaching: 'सुधार', score: 'स्कोर', convd: 'ऑर्डर आया', checks: 'जाँच', act: 'गतिविधि', rules: 'कॉल नियम', ruleNote: 'अभी Google ऐप में बदलें', coming: 'आगे', todayG: 'आज', note2: 'नोट', catalogue: 'Ruh – नए डिज़ाइन: ', Hot: 'पक्का', Warm: 'शायद', Cold: 'ठंडा', title: 'सेल्स', today: 'आज', clients: 'क्लाइंट', tasks: 'फ़ॉलो-अप', team: 'टीम', req: 'सुधार', call: 'कॉल', wa: 'व्हाट्सऐप', myMonth: 'मेरा महीना', myTgt: 'मेरा टारगेट', doneW: 'हुआ', onPace: 'इस रफ़्तार से', pushTgt: 'टारगेट पर ज़ोर दें', behindW: 'पीछे', r_slow: 'पीछे', r_noorder: 'ऑर्डर नहीं', r_dead: 'चुप', r_returns: 'वापसी', r_new: 'नया',
     callback: 'वापस कॉल', retry: 'फिर कोशिश', waTry: 'व्हाट्सऐप करें', due: 'बाकी', done: 'आज हो गए', what: 'क्या हुआ?', said: 'उन्होंने क्या कहा?', when: 'कब कॉल करें?',
     Talked: 'बात हुई', 'No answer': 'नहीं उठाया', Busy: 'बिज़ी', 'Switched off': 'बंद', 'Call later': 'बाद में', 'Wrong number': 'गलत नंबर',
     'Wants photos': 'फोटो चाहिए', 'Wants rates': 'रेट चाहिए', 'Check stock': 'स्टॉक देखें', 'Will order': 'ऑर्डर देगा', Complaint: 'शिकायत', 'Visit planned': 'मिलने जाना', 'Not now': 'अभी नहीं',
@@ -55,7 +55,7 @@ const W = {
     book: 'प्री-ऑर्डर बुक करें', dsg: 'डिज़ाइन', col: 'रंग', siz: 'साइज़', pcs: 'पीस', noOpen: 'अभी कोई डिज़ाइन प्री-ऑर्डर के लिए नहीं', tg: 'लक्ष्य', perDay: 'रोज़ कॉल', month: 'महीने का लक्ष्य', sold: 'इस महीने बिका', set: 'बदलें', tried: 'कोशिश', talked: 'बात', real: 'असली बात', connect: 'जुड़े',
     p_today: 'आज', p_week: '7 दिन', p_month: 'इस महीने', avg: 'औसत बात', conv: 'बात के बाद ऑर्डर', lateA: 'A क्लाइंट देर से', given: 'क्लाइंट', h1: 'कॉल दबाएँ। कॉल के बाद बताएँ क्या हुआ।', moreT: 'और', flt: 'फ़िल्टर',
     cat: 'डिज़ाइन', catIn: 'स्टॉक में', catProd: 'बन रहा है', catOut: 'स्टॉक नहीं', byPlace: 'जगह से', states: 'राज्य', cities: 'शहर', noCat: 'डिज़ाइन नहीं मिला', catSearch: 'डिज़ाइन नंबर खोजें' },
-  bn: { otherC: '+ অন্য কল', sort: 'ক্রম', az: 'A–Z', za: 'Z–A', dueF: 'আগে বাকি', talkF: 'শেষ কথা', gradeS: 'গ্রেড', pinned: 'পিন করা', showMore: 'আরও দেখান', lateD: 'দিন দেরি', never: 'কখনও কথা হয়নি', ago: 'দিন আগে', outC: 'করা কল', next: 'পরের কল', feed: 'সাম্প্রতিক কল', hot: 'গরম খদ্দের', compl: 'অভিযোগ', digest: 'রোজকার রিপোর্ট', needs: 'প্রয়োজন', promised: 'কথা দেওয়া', coaching: 'উন্নতি', score: 'স্কোর', convd: 'অর্ডার এসেছে', checks: 'চেক', act: 'কার্যকলাপ', rules: 'কলের নিয়ম', ruleNote: 'এখন Google অ্যাপে বদলান', coming: 'আসছে', todayG: 'আজ', note2: 'নোট', catalogue: 'Ruh – নতুন ডিজাইন: ', Hot: 'গরম', Warm: 'হয়তো', Cold: 'ঠান্ডা', title: 'সেলস', today: 'আজ', clients: 'ক্লায়েন্ট', tasks: 'ফলো-আপ', team: 'টিম', req: 'সংশোধন', call: 'কল', wa: 'হোয়াটসঅ্যাপ',
+  bn: { otherC: '+ অন্য কল', sort: 'ক্রম', az: 'A–Z', za: 'Z–A', dueF: 'আগে বাকি', talkF: 'শেষ কথা', gradeS: 'গ্রেড', pinned: 'পিন করা', showMore: 'আরও দেখান', lateD: 'দিন দেরি', never: 'কখনও কথা হয়নি', ago: 'দিন আগে', outC: 'করা কল', next: 'পরের কল', feed: 'সাম্প্রতিক কল', hot: 'গরম খদ্দের', compl: 'অভিযোগ', digest: 'রোজকার রিপোর্ট', needs: 'প্রয়োজন', promised: 'কথা দেওয়া', coaching: 'উন্নতি', score: 'স্কোর', convd: 'অর্ডার এসেছে', checks: 'চেক', act: 'কার্যকলাপ', rules: 'কলের নিয়ম', ruleNote: 'এখন Google অ্যাপে বদলান', coming: 'আসছে', todayG: 'আজ', note2: 'নোট', catalogue: 'Ruh – নতুন ডিজাইন: ', Hot: 'গরম', Warm: 'হয়তো', Cold: 'ঠান্ডা', title: 'সেলস', today: 'আজ', clients: 'ক্লায়েন্ট', tasks: 'ফলো-আপ', team: 'টিম', req: 'সংশোধন', call: 'কল', wa: 'হোয়াটসঅ্যাপ', myMonth: 'আমার মাস', myTgt: 'আমার টার্গেট', doneW: 'হয়েছে', onPace: 'এই গতিতে', pushTgt: 'টার্গেটে জোর দিন', behindW: 'পিছিয়ে', r_slow: 'পিছিয়ে', r_noorder: 'অর্ডার নেই', r_dead: 'চুপ', r_returns: 'ফেরত', r_new: 'নতুন',
     callback: 'আবার কল', retry: 'আবার চেষ্টা', waTry: 'হোয়াটসঅ্যাপ করুন', due: 'বাকি', done: 'আজ হয়ে গেছে', what: 'কী হল?', said: 'ওঁরা কী বললেন?', when: 'কবে কল করবেন?',
     Talked: 'কথা হয়েছে', 'No answer': 'ধরেনি', Busy: 'ব্যস্ত', 'Switched off': 'বন্ধ', 'Call later': 'পরে', 'Wrong number': 'ভুল নম্বর',
     'Wants photos': 'ছবি চায়', 'Wants rates': 'রেট চায়', 'Check stock': 'স্টক দেখুন', 'Will order': 'অর্ডার দেবে', Complaint: 'অভিযোগ', 'Visit planned': 'দেখা করতে যাবে', 'Not now': 'এখন নয়',
@@ -142,6 +142,23 @@ export function openSales(root, goHome, me, how = {}) {
       + (!main && list.length > shown.length ? `<div class="sl-acts" style="justify-content:center"><button class="sl-soft" data-lim>${esc(L('showMore'))} · ${fmtNum(list.length - shown.length)}</button></div>` : '') : none(); };
   const search = () => `<input id="sq" class="sl-search" type="search" placeholder="${esc(L('search'))}" value="${esc(S.q)}">`;
   // ---------- Today ----------
+  // target brain on the salesman's home (from ruh_sell_today): my target, done, pace, who to push on target
+  const SELLR = { slow: 'amber', noorder: 'amber', dead: 'grey', returns: 'red', new: 'blue' };
+  const dotFor = (t) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:${t === 'g' ? '#2E7D32' : t === 'a' ? '#C8921E' : '#A3302B'}"></span>`;
+  const sellCard = () => {
+    const s = S.sell; if (!s || !s.ok || !s.n) return '';
+    const my = s.my || 0, done = s.done || 0, proj = s.proj || 0;
+    const pp = my > 0 ? Math.round(proj / my * 100) : null, tone = pp == null ? '' : pp >= 100 ? 'g' : pp >= 80 ? 'a' : 'r';
+    const push = (s.to_call || []).slice(0, 6);
+    return `<section class="sl-card"><h3><span>${esc(L('myMonth'))} · ${esc(s.month_name || '')}</span></h3>
+      <div class="stats"><div class="stat"><span>${esc(L('myTgt'))}</span><b>${M(my)}</b></div>
+        <div class="stat"><span>${esc(L('doneW'))}</span><b>${M(done)}</b></div>
+        <div class="stat"><span>${esc(L('onPace'))}</span><b>${dotFor(tone)}${M(proj)}${pp != null ? ` <small>${fmtNum(pp)}%</small>` : ''}</b></div></div>
+      ${push.length ? `<div class="sl-sec" style="margin-top:6px"><b style="color:var(--ink)">${esc(L('pushTgt'))}</b></div>`
+        + push.map((c) => { const gap = (c.done || 0) - (c.mtgt != null ? c.mtgt : c.sys);
+          return `<div class="sl-li"><span>${esc(fmtName(c.p || ''))}<br><small>${esc(dots(fmtName(c.city || ''), c.agent ? fmtName(c.agent) : '', `${M(Math.abs(gap))} ${L('behindW')}`))}</small></span>${c.reason && SELLR[c.reason] ? statusChip(L('r_' + c.reason), SELLR[c.reason]) : ''}</div>`; }).join('') : ''}
+    </section>`;
+  };
   const todayHtml = () => {
     if (S.inc) return head({ ...back(), title: esc(L(S.incDir === 'In' ? 'inc' : 'outC')), extra: `<span class="sl-seg">${['In', 'Out'].map((k) => `<button class="${S.incDir === k ? 'on' : ''}" data-idir="${k}">${esc(L(k === 'In' ? 'inc' : 'outC'))}</button>`).join('')}</span>` })
       + search() + clientRows((c) => `<button class="sl-soft" data-incpick="${esc(c.id)}">${esc(L('call'))}</button>`)
@@ -155,6 +172,7 @@ export function openSales(root, goHome, me, how = {}) {
     const oc = host ? host.counts() : {}, fu = (d.tasks || []).filter((t) => t.late).length;
     const wl = host ? [[oc.approve, 'toApprove', 'orders'], [oc.choose, 'toChoose', 'orders'], [oc.pre, 'preCome', 'orders'], [fu, 'fuDue', 'tasks']].filter((x) => x[0] > 0) : [];
     return head({ title: esc(L('today')), note: esc(fmtDate(d.today || plusDays(0))), extra: d.me.calls ? `<button class="sl-soft" data-inc>${esc(L('otherC'))}</button>` : '' })
+      + sellCard()
       + (wl.length ? `<section class="sl-card" data-onewait><h3><span>${esc(host.w('waiting'))}</span></h3>${wl.map(([n, k, to]) => `<div class="sl-li"><span><button class="sl-link" data-onego="${to}">${esc(host.w(k))}</button></span><span class="n">${fmtNum(n)}</span></div>`).join('')}</section>` : '')
       + (ck.length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('checks'))}</b></span>${statusChip(fmtNum(ck.length), 'red')}</summary>${ck.map((c) => `<div class="sl-li"><span>${esc(c.check)}<br><small>${esc(c.details || '')}</small></span><span class="n">${fmtNum(c.count)}</span></div>`).join('')}</details>` : '')
       + `<div class="stats"><div class="stat"><span>${esc(L('calls'))}</span><b>${fmtNum(d.calls_today || 0)} <small>/ ${fmtNum(d.target || 10)}</small></b>${(d.calls_today || 0) >= (d.target || 10) ? `<i>${statusChip(L('met'), 'green')}</i>` : ''}</div>
@@ -344,6 +362,7 @@ export function openSales(root, goHome, me, how = {}) {
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'cat' ? catHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
         : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'act' ? actHtml() : todayHtml()}</main>`;
     if (!host || host.cur() === 'sl') setTitle('Sales', S.call ? 'Call' : S.form ? S.form.kind : S.open ? 'Client' : S.tab);
+    if (S.d && S.tab === 'today' && !S.call && !S.form && !S.open && S.sell === undefined) loadSell();
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { f(e.currentTarget, e); });
     const val = (id) => { const el = root.querySelector('#' + id); return el ? el.value : ''; };
@@ -443,7 +462,8 @@ export function openSales(root, goHome, me, how = {}) {
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const quiet = () => !typing() && !S.call && !S.setU && !S.form && !S.sel;
-  const load = async (force) => { try { S.d = await rpc('ruh_sales_home', { p_real: R() }); LS.put(K('ruh.sales'), S.d); } catch { } if (force || quiet()) draw(); };
+  const load = async (force) => { if (force) S.sell = undefined; try { S.d = await rpc('ruh_sales_home', { p_real: R() }); LS.put(K('ruh.sales'), S.d); } catch { } if (force || quiet()) draw(); };
+  const loadSell = async () => { if (S.sellBusy) return; S.sellBusy = true; try { S.sell = await rpc('ruh_sell_today'); } catch { S.sell = null; } S.sellBusy = false; if (S.tab === 'today' && !S.open && !S.call && !S.form) draw(); };
   const loadClients = async () => { try { S.clients = await rpc('ruh_sales_clients', { p_real: R() }); LS.put(K('ruh.sales.clients'), S.clients); } catch { } };
   const loadTasks = async () => { try { S.tasks = await rpc('ruh_sales_tasks', { p_who: S.who, p_real: R() }); } catch { } if (S.tab === 'tasks' && !S.form) draw(); };
   const loadReqs = async () => { try { S.reqs = await rpc('ruh_sales_requests'); } catch { } if (S.tab === 'req') draw(); };
