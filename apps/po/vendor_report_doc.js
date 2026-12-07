@@ -27,6 +27,7 @@ export const DOC_CSS = `
 .vd .tot td{border-top:1px solid #2b2421;font-weight:700}.vd .tot+.tot td{border-top:0;padding-top:1px}
 .vd .st{font-size:7.5pt;font-weight:600;white-space:nowrap}.vd .st.ok{color:#2e7d32}.vd .st.wait{color:#9a5b00}.vd .st.bad{color:#a3302b}
 .vd .up{color:#2e7d32;font-weight:600}.vd .down{color:#a3302b;font-weight:600}.vd .mut{color:#6f655d}
+.vd .warn{margin:6px 0 0;font-size:7.5pt;color:#a3302b;font-weight:600}
 .vd .cmp .me td{background:#f7f1e6;font-weight:700}
 .vd .po{margin-top:14px;break-inside:avoid}
 .vd .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;padding:6px 0 5px;border-top:1.5px solid #5e1828;font-size:8pt;color:#6f655d}
