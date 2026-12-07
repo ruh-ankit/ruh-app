@@ -16,6 +16,7 @@ import { viewReal } from '../../shared/config.js';
 import { readAny, guessReport } from '../../shared/smart_read.js';
 import { pickReport } from '../../shared/expand_read.js';
 import { annualHtml, wireAnnual, annualTitle } from './annual.js';
+import { targetsHtml, wireTargets, targetsReset, TARGETS_TITLE } from './targets.js';
 // REAL VIEW (lead 01:05): no TEST row in any number — grade approvals and typed portal numbers are TEST saves, so they are hidden
 const real = () => viewReal();
 
@@ -39,6 +40,7 @@ const W = {
     ibKeptOnly: 'Kept · not added to the books', ibAsOn: 'as on',
     drAsk: 'A Google Drive reader wants to send reports from "Ruh Reports"', drAllow: 'Allow', drNo: 'No', drOn: 'The Drive folder "Ruh Reports" is read every hour. Last check', drFrom: 'from Drive', drUnsure: 'Not sure which report · upload it here and pick', drNotRead: 'Could not be read',
     pToday: 'Today', pBuyT: 'Buy', pStock: 'Stock', pCash: 'Cash', pProfit: 'Profit', pKar: 'Karigars', pGrow: 'Grow', pCheck: 'Self-check',
+    gDo: 'Do today', gSell: 'Sell', gMake: 'Make & buy', gStk: 'Stock', gMon: 'Money', gChk: 'Check',
     do_collect: 'Collect', do_call: 'Call', do_make: 'Start making', do_buy: 'Order fabric', do_clear: 'Clear dead stock', do_ret: 'Cut returns', do_cash: 'Cash will be short', do_season: 'Push for',
     pWeek: 'Week of', pIn: 'Coming in', pInLate: 'Late bills (half)', pOutV: 'Vendors', pOutR: 'Running costs', pBal: 'Balance', pOpen: 'In bank now', pOldOut: 'Old dues left out',
     pWeekly: 'This week', pwThis: 'Sold this week', pwTgtW: 'Week target', pwMtd: 'Month so far', pwLast: 'Last week', pwPush: 'Who to push now', pwDo: 'Do this week', pwWork: 'Did last week work?', pwStale: 'Sales data only up to %d. Upload the latest sales to update.',
@@ -106,6 +108,7 @@ const W = {
     ibKeptOnly: 'रखी है · खातों में नहीं जुड़ी', ibAsOn: 'तारीख',
     drAsk: 'एक Google Drive रीडर "Ruh Reports" फोल्डर से रिपोर्ट भेजना चाहता है', drAllow: 'अनुमति दें', drNo: 'नहीं', drOn: 'Drive फोल्डर "Ruh Reports" हर घंटे पढ़ा जाता है। पिछली जाँच', drFrom: 'Drive से', drUnsure: 'पता नहीं कौन सी रिपोर्ट · यहाँ डालकर चुनें', drNotRead: 'पढ़ी नहीं जा सकी',
     pToday: 'आज', pBuyT: 'ख़रीद', pStock: 'स्टॉक', pCash: 'कैश', pProfit: 'मुनाफ़ा', pKar: 'कारीगर', pGrow: 'बढ़ोतरी', pCheck: 'ख़ुद की जाँच',
+    gDo: 'आज करें', gSell: 'बेचें', gMake: 'बनाएँ-ख़रीदें', gStk: 'स्टॉक', gMon: 'पैसा', gChk: 'जाँच',
     do_collect: 'वसूली', do_call: 'फ़ोन', do_make: 'बनाना शुरू करें', do_buy: 'कपड़ा ऑर्डर करें', do_clear: 'डेड स्टॉक निकालें', do_ret: 'रिटर्न घटाएँ', do_cash: 'कैश कम पड़ेगा', do_season: 'ज़ोर लगाएँ:',
     pWeek: 'हफ़्ता', pIn: 'आएगा', pInLate: 'देर वाले बिल (आधे)', pOutV: 'वेंडर', pOutR: 'चालू ख़र्च', pBal: 'बैलेंस', pOpen: 'अभी बैंक में', pOldOut: 'पुराना बकाया नहीं गिना',
     pWeekly: 'इस हफ़्ते', pwThis: 'इस हफ़्ते बिका', pwTgtW: 'हफ़्ते का टारगेट', pwMtd: 'इस महीने अब तक', pwLast: 'पिछला हफ़्ता', pwPush: 'अभी किन पर ज़ोर दें', pwDo: 'इस हफ़्ते करें', pwWork: 'पिछला हफ़्ता काम आया?', pwStale: 'बिक्री डेटा सिर्फ़ %d तक। ताज़ा बिक्री अपलोड करें।',
@@ -173,6 +176,7 @@ const W = {
     ibKeptOnly: 'রাখা আছে · খাতায় যোগ হয়নি', ibAsOn: 'তারিখ',
     drAsk: 'একটি Google Drive রিডার "Ruh Reports" ফোল্ডার থেকে রিপোর্ট পাঠাতে চায়', drAllow: 'অনুমতি দিন', drNo: 'না', drOn: 'Drive ফোল্ডার "Ruh Reports" প্রতি ঘণ্টায় পড়া হয়। শেষ দেখা', drFrom: 'Drive থেকে', drUnsure: 'কোন রিপোর্ট বোঝা যায়নি · এখানে দিয়ে বাছুন', drNotRead: 'পড়া যায়নি',
     pToday: 'আজ', pBuyT: 'কেনা', pStock: 'স্টক', pCash: 'ক্যাশ', pProfit: 'লাভ', pKar: 'কারিগর', pGrow: 'বৃদ্ধি', pCheck: 'নিজের যাচাই',
+    gDo: 'আজ করুন', gSell: 'বিক্রি', gMake: 'বানান-কিনুন', gStk: 'স্টক', gMon: 'টাকা', gChk: 'যাচাই',
     do_collect: 'আদায়', do_call: 'ফোন', do_make: 'বানানো শুরু করুন', do_buy: 'কাপড় অর্ডার করুন', do_clear: 'অচল স্টক ছাড়ুন', do_ret: 'রিটার্ন কমান', do_cash: 'ক্যাশ কম পড়বে', do_season: 'জোর দিন:',
     pWeek: 'সপ্তাহ', pIn: 'আসবে', pInLate: 'দেরির বিল (অর্ধেক)', pOutV: 'ভেন্ডর', pOutR: 'চলতি খরচ', pBal: 'ব্যালেন্স', pOpen: 'এখন ব্যাংকে', pOldOut: 'পুরনো বকেয়া ধরা হয়নি',
     pWeekly: 'এই সপ্তাহ', pwThis: 'এই সপ্তাহে বিক্রি', pwTgtW: 'সপ্তাহের টার্গেট', pwMtd: 'এই মাসে এ পর্যন্ত', pwLast: 'গত সপ্তাহ', pwPush: 'এখন কাদের ওপর জোর', pwDo: 'এই সপ্তাহে করুন', pwWork: 'গত সপ্তাহ কাজে এল?', pwStale: 'বিক্রির ডেটা শুধু %d পর্যন্ত। সর্বশেষ বিক্রি আপলোড করুন।',
@@ -657,10 +661,20 @@ export function openBA(root, goHome, me) {
 
   // ---------- Plan: sales plan, demand forecast, make plan (ba.build_plan, 6 Dec 2026) ----------
   const planHtml = () => {
-    const pl = D().plan || {}, sub = S.sub || (pl.do ? 't' : 's'), sp = pl.sales || {};
-    const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, pl.week ? ['e', L('pWeekly')] : null, ['y', annualTitle(LGI())], ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
-      pl.buy ? ['b', L('pBuyT')] : null, pl.stock ? ['k', L('pStock')] : null, pl.speed ? ['v', L('pSpeed')] : null, pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null,
-      pl.cap ? ['w', L('pKar')] : null, pl.expand ? ['g', L('pGrow')] : null, pl.learn ? ['r', L('pCheck')] : null, D().me.approve && D().settings ? ['x', L('pSet')] : null].filter(Boolean), sub)}</div>`;
+    const pl = D().plan || {}; let sub = S.sub || (pl.do ? 't' : 'tg'); if (sub === 's') sub = 'tg'; const sp = pl.sales || {};
+    // 12 sub-tabs -> 6 clear groups (8 Dec 2026). Each group button opens its first screen; a second row shows that group's screens.
+    const GROUPS = [
+      ['do', L('gDo'), [pl.do ? ['t', L('pToday')] : null, pl.week ? ['e', L('pWeekly')] : null]],
+      ['sell', L('gSell'), [['tg', TARGETS_TITLE(LGI())], ['y', annualTitle(LGI())], ['z', L('pSeason')], ['f', L('pFc')], pl.expand ? ['g', L('pGrow')] : null]],
+      ['make', L('gMake'), [['m', L('pMake')], pl.buy ? ['b', L('pBuyT')] : null, pl.cap ? ['w', L('pKar')] : null]],
+      ['stk', L('gStk'), [pl.stock ? ['k', L('pStock')] : null, pl.speed ? ['v', L('pSpeed')] : null]],
+      ['mon', L('gMon'), [pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null]],
+      ['chk', L('gChk'), [pl.learn ? ['r', L('pCheck')] : null, D().me.approve && D().settings ? ['x', L('pSet')] : null]],
+    ].map(([k, n, subs]) => [k, n, subs.filter(Boolean)]).filter(([, , subs]) => subs.length);
+    const curG = GROUPS.find((gp) => gp[2].some((s) => s[0] === sub)) || GROUPS[0];
+    const subBar = curG[2].length > 1 ? `<div class="ba-scroll">${seg(curG[2], sub)}</div>` : '';
+    const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg(GROUPS.map((gp) => [gp === curG ? sub : gp[2][0][0], gp[1]]), sub)}</div>` + subBar;
+    if (sub === 'tg') return top + targetsHtml(LGI());  // smart Targets (targets.js, 8 Dec)
     if (sub === 'y') return top + annualHtml(LGI());   // Annual sales (annual.js, lead 6 Dec)
     // ---- This week: the weekly rhythm — are we on track this week, who to push, what to do, did last week work ----
     if (sub === 'e') { const wk = pl.week || {}, le = pl.learn || {};
@@ -677,11 +691,11 @@ export function openBA(root, goHome, me) {
         return listCard({ title: tt(`${av(c.p)}<b>${esc(fmtName(c.p || ''))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
           status: amt(M(Math.max(0, (c.t || 0) - (c.done || 0)))) + (w ? statusChip(L(w[0]), w[1]) : ''),
           sub: dots(c.g ? `<b>${esc(gName(c.g))}</b>` : '', esc(fmtName(c.city || '')), esc(c.agent || '')) }); }).join('')}</div>`) : '';
-      const GO = { collect: '', call: 's', make: 'm', buy: 'b', clear: 'k', ret: 's', cash: 'c', season: 'z' };
+      const GO = { collect: '', call: 'tg', make: 'm', buy: 'b', clear: 'k', ret: 'tg', cash: 'c', season: 'z' };
       const doList = (pl.do || []).filter((t) => t.amt > 0).slice(0, 6);
       const doBox = doList.length ? box('flag', L('pwDo'), `<div style="display:grid;gap:10px">${doList.map((t) => listCard({
         title: tt(`${t.d ? pic(t.d) : ibox('check')}<b>${esc(L('do_' + t.k))}${t.d ? ' · ' + esc(t.d) : (t.p ? ' · ' + esc(fmtName(t.p)) : '')}</b>`),
-        attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 's'}" style="cursor:pointer"`,
+        attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 'tg'}" style="cursor:pointer"`,
         status: amt(M(t.amt)) })).join('')}</div>`) : '';
       const f = le.forecast, c = le.calls, co = le.collect;
       const work = (f || c || co) ? box('check', L('pwWork'), `<div class="ba-tiles">${f ? tile(L('pFcAcc'), esc(L('pErr').replace('%n', fmtNum(f.err))), f.err <= 30 ? 'sage' : 'sand', { i: `${fmtNum(f.f)} → ${fmtNum(f.a)} ${esc(L('pcs'))} · ${esc(fmtDay(f.on))}` }) : ''}${c ? tile(L('pCallRes'), esc(L('pOrdered').replace('%a', fmtNum(c.ordered)).replace('%n', fmtNum(c.n))), 'mist', { i: `${M(c.amt)} · ${esc(fmtDay(c.on))}` }) : ''}${co ? tile(L('pColRes'), esc(L('pPaidN').replace('%a', fmtNum(co.paid)).replace('%n', fmtNum(co.n))), 'mist', { i: `${M(co.amt)} / ${M(co.due)}` }) : ''}</div>`) : '';
@@ -724,12 +738,12 @@ export function openBA(root, goHome, me) {
         <button class="btn-main" data-setsave="${esc(k)}">${esc(L('pSaveW'))}</button></div></section>`).join(''); }
     // ---- Today: the biggest actions from every planner, in rupees ----
     if (sub === 't') { const evN = (t) => [t.n, t.n_hi, t.n_bn][LGI()] || t.n || '';
-      const GO = { collect: '', call: 's', make: 'm', buy: 'b', clear: 'k', ret: 's', cash: 'c', season: 'z' }, IC = { collect: 'rupee', call: 'user', make: 'scissors', buy: 'truck', clear: 'box', ret: 'receive', cash: 'alert', season: 'flag' };
+      const GO = { collect: '', call: 'tg', make: 'm', buy: 'b', clear: 'k', ret: 'tg', cash: 'c', season: 'z' }, IC = { collect: 'rupee', call: 'user', make: 'scissors', buy: 'truck', clear: 'box', ret: 'receive', cash: 'alert', season: 'flag' };
       const al = (pl.alerts || []).filter((a) => !/^brief\|/.test(a.tag)).slice(0, 4), lgk = ['en', 'hi', 'bn'][LGI()];
       const alH = al.length ? box('bell', L('pNewAl'), al.map((a) => `<p style="margin:6px 0"><b>${esc((a.t || {})[lgk] || (a.t || {}).en || '')}</b><br><span class="ba-note">${esc((a.b || {})[lgk] || (a.b || {}).en || '')} · ${esc(fmtDay(a.ts))}</span></p>`).join('')) : '';
       return top + alH + `<div style="display:grid;gap:10px">${listOrEmpty((pl.do || []).filter((t) => t.amt > 0).slice(0, 12).map((t) => listCard({
         title: tt(`${t.d ? pic(t.d) : ibox(IC[t.k] || 'check')}<b>${esc(L('do_' + t.k))}${t.k === 'cash' ? '' : ' · ' + esc(t.d || (t.k === 'season' ? evN(t) : fmtName(t.p || '')))}</b>`),
-        attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 's'}" style="cursor:pointer"`,
+        attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 'tg'}" style="cursor:pointer"`,
         status: amt(M(t.amt)),
         sub: dots(t.k === 'collect' && t.days ? `${fmtNum(t.days)} ${esc(L('days'))}` : '', t.k === 'call' && t.g ? `<b>${esc(gName(t.g))}</b>` : '', (t.k === 'make' || t.k === 'clear') && t.qty ? `${fmtNum(t.qty)} ${esc(L('pcs'))}` : '',
           t.k === 'ret' && t.pct ? `${esc(L('pRet'))} ${fmtNum(t.pct)}%` : '', t.k === 'cash' && t.w ? esc(L('pShort').replace('%d', fmtDay(t.w))) : '',
@@ -902,6 +916,7 @@ export function openBA(root, goHome, me) {
     const so = root.querySelector('.ba-scroll .on'); if (so && so.scrollIntoView) so.scrollIntoView({ inline: 'center', block: 'nearest' });   // keep the open Plan view in sight
     wireDash(root, (go) => { S.tab = go; S.sub = ''; S.st = 'all'; draw(); });
     if (S.tab === 'plan' && S.sub === 'y' && !S.card) wireAnnual(root, draw);
+    if (S.tab === 'plan' && (S.sub === 'tg' || S.sub === 's') && !S.card) wireTargets(root, draw);
   };
   // redraw when the screen crosses the phone / PC width (bottom bar ↔ side rail)
   if (typeof matchMedia !== 'undefined') { const mq = matchMedia('(max-width: 899px)'), f = () => { if (!root.querySelector('#bah')) return mq.removeEventListener('change', f); S.more = false; draw(); }; mq.addEventListener('change', f); }
@@ -969,7 +984,7 @@ export function openBA(root, goHome, me) {
     } catch (e) { toast(e.message || String(e), true); }
   }
   const load = async () => {
-    try { S.d = await rpc('ruh_ba_home'); LS.put('ruh.ba', S.d); } catch (e) { /* keep saved data */ }
+    try { S.d = await rpc('ruh_ba_home'); LS.put('ruh.ba', S.d); targetsReset(); } catch (e) { /* keep saved data */ }
     if (!document.activeElement || (document.activeElement.id !== 'bq' && !(document.activeElement.dataset && document.activeElement.dataset.setin))) draw();
   };
   draw(); load();
