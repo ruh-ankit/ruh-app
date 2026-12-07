@@ -22,7 +22,7 @@ import { teamHtml, wireTeam, teamReset, TEAM_TITLE } from './team.js';
 const real = () => viewReal();
 
 const W = {
-  en: { title: 'Business Analysis', filter: 'Filter', more: 'More', total: 'Total', every: 'orders every ~%n days', checkStock: 'Check stock', cover: '~%n days of stock', tillDay: 'till %d', inJob: 'In a job card', dueIn30: 'due in 30 days', lateHalf: 'late, counted half', oldDues: 'Over 180 days late', toPayAll: 'To pay (all)', retReport: 'Returns report', listRep: 'Listings report', fileW: 'File', partiesW: 'parties', lateLots: 'Late lots', job: 'Lot', stage: 'Stage', sett: 'Settings', hSet: 'Settings change in the Google app during the parallel run.', h_growth: 'Sales growth', h_ret: 'Returns', h_paid: 'Dues = days of sales', h_stockdays: 'Days of stock', h_ontime: 'Made and bought on time', h_top5: 'Sales from top 5 shops', doThis: 'Do this', hlt: 'Portal health', typeMonth: 'Type this month', saveW: 'Save', m_tier: 'Tier', m_rating: 'Rating', m_ret: 'Return %', m_sellerRet: 'Seller returns %', m_regional: 'Regional %', m_buyerRet: 'Buyer returns %', m_rto: 'RTO %', m_cancel: 'Cancellations %', t_ret: 'Comes back a lot', t_restock: 'Restock', t_search: 'Searched size in stock', t_slow: 'Designs in stock, 0–1 sold online in 90 days', perMonth: 'a month', shipped: 'shipped', amtW: 'Amount', daysH: 'Days', books: 'Books', checks: 'Checks', fc3: 'Next 3 months', missing: 'Cost missing this month', cashHigh: 'Cash piling up', avg: 'usually', closing: 'Balance', inc: 'In', outW: 'Out', ledgers: 'Ledgers', openBills: 'Open bills', bought: 'Designs bought', pays: 'Payments', months12: '12 months', close: 'Close', home: 'Health', cust: 'Customers', des: 'Designs', money: 'Money', mkt: 'Marketplace', up: 'Uploads',
+  en: { title: 'Business Analysis', filter: 'Filter', more: 'More', total: 'Total', every: 'orders every ~%n days', checkStock: 'Check stock', cover: '~%n days of stock', tillDay: 'till %d', inJob: 'In a job card', dueIn30: 'due in 30 days', lateHalf: 'late, counted half', oldDues: 'Over 180 days late', toPayAll: 'To pay (all)', retReport: 'Returns report', listRep: 'Listings report', fileW: 'File', partiesW: 'parties', lateLots: 'Late lots', job: 'Lot', stage: 'Stage', sett: 'Settings', hSet: 'Settings change in the Google app during the parallel run.', h_growth: 'Sales growth', h_ret: 'Returns', h_paid: 'Dues = days of sales', h_stockdays: 'Days of stock', h_ontime: 'Made and bought on time', h_top5: 'Sales from top 5 shops', doThis: 'Do this', hlt: 'Portal health', typeMonth: 'Type this month', saveW: 'Save', m_tier: 'Tier', m_rating: 'Rating', m_ret: 'Return %', m_sellerRet: 'Seller returns %', m_regional: 'Regional %', m_buyerRet: 'Buyer returns %', m_rto: 'RTO %', m_cancel: 'Cancellations %', t_ret: 'Comes back a lot', t_restock: 'Restock', t_search: 'Searched size in stock', t_slow: 'Designs in stock, 0–1 sold online in 90 days', perMonth: 'a month', shipped: 'shipped', amtW: 'Amount', daysH: 'Days', books: 'Books', checks: 'Checks', fc3: 'Next 3 months', missing: 'Cost missing this month', cashHigh: 'Cash piling up', avg: 'usually', closing: 'Balance', inc: 'In', outW: 'Out', ledgers: 'Ledgers', openBills: 'Open bills', bought: 'Designs bought', pays: 'Payments', months12: '12 months', close: 'Close', hiCarry: 'is carrying the score', hiWeak: 'the weak spot is', hiLever: 'Your biggest lever right now', hiFix: 'Lift', hiUpto: 'up to', hiPts: 'points', hiMore: 'more than any other single move', bStrong: 'strong', bSteady: 'steady', bWeak: 'needs work', home: 'Health', cust: 'Customers', des: 'Designs', money: 'Money', mkt: 'Marketplace', up: 'Uploads',
     sal: 'Sales', gr: 'Grades', buy: 'Buying', ag: 'Agents', gStock: 'Stock', gOver: 'Overview',
     plan: 'Plan', pSales: 'Sales plan', pFc: 'Forecast', pMake: 'Make plan', pTarget: 'Target', pDone: 'Done', pGo: 'To go', pByNow: 'Should be by now',
     pCall: 'Call now', pCollect: 'Collect first', pDoneC: 'Target done', pWait: 'Not due yet', pNext: 'next order ~%d', pD30: '30 days', pD60: '60 days',
@@ -90,7 +90,7 @@ const W = {
       + 'Agents: collections 35, sales 25, active customers 15, growth 10, returns 10, black list 5. '
       + 'A part with no data is left out. A bill over 180 days late: at most C. Black list: D. Fewer than 3 bills or first bill in the last 90 days: New. '
       + 'Approve keeps the grade; ⋯ changes it. During the parallel run approvals are TEST only.' },
-  hi: { title: 'बिज़नेस एनालिसिस', filter: 'फ़िल्टर', more: 'और', total: 'कुल', every: 'हर ~%n दिन में ऑर्डर', checkStock: 'स्टॉक जाँचें', cover: '~%n दिन का स्टॉक', tillDay: '%d तक', inJob: 'जॉब कार्ड में', dueIn30: '30 दिन में देय', lateHalf: 'देर वाला, आधा गिना', oldDues: '180 दिन से ज़्यादा देर', toPayAll: 'देना है (सब)', retReport: 'रिटर्न रिपोर्ट', listRep: 'लिस्टिंग रिपोर्ट', fileW: 'फ़ाइल', partiesW: 'पार्टी', lateLots: 'देर वाले लॉट', job: 'लॉट', stage: 'स्टेज', sett: 'सेटिंग', hSet: 'पैरेलल रन में सेटिंग Google ऐप में बदलें।', h_growth: 'बिक्री में बढ़त', h_ret: 'रिटर्न', h_paid: 'बकाया = दिनों की बिक्री', h_stockdays: 'स्टॉक के दिन', h_ontime: 'समय पर बना और आया', h_top5: 'टॉप 5 दुकानों से बिक्री', doThis: 'यह करें', hlt: 'पोर्टल हेल्थ', typeMonth: 'इस महीने भरें', saveW: 'सेव', m_tier: 'टियर', m_rating: 'रेटिंग', m_ret: 'रिटर्न %', m_sellerRet: 'सेलर रिटर्न %', m_regional: 'रीजनल %', m_buyerRet: 'बायर रिटर्न %', m_rto: 'RTO %', m_cancel: 'कैंसल %', t_ret: 'बहुत वापस आता है', t_restock: 'फिर से स्टॉक करें', t_search: 'खोजा गया साइज़ स्टॉक में', t_slow: 'स्टॉक में डिज़ाइन, 90 दिन में ऑनलाइन 0–1 बिके', perMonth: 'महीने में', shipped: 'भेजे', amtW: 'रकम', daysH: 'दिन', books: 'खाते', checks: 'जाँच', fc3: 'अगले 3 महीने', missing: 'इस महीने खर्च नहीं आया', cashHigh: 'नकद बढ़ रहा है', avg: 'आमतौर पर', closing: 'बैलेंस', inc: 'आया', outW: 'गया', ledgers: 'खाते', openBills: 'खुले बिल', bought: 'ख़रीदे डिज़ाइन', pays: 'भुगतान', months12: '12 महीने', close: 'बंद करें', home: 'हेल्थ', cust: 'ग्राहक', des: 'डिज़ाइन', money: 'पैसा', mkt: 'मार्केटप्लेस', up: 'अपलोड',
+  hi: { title: 'बिज़नेस एनालिसिस', filter: 'फ़िल्टर', more: 'और', total: 'कुल', every: 'हर ~%n दिन में ऑर्डर', checkStock: 'स्टॉक जाँचें', cover: '~%n दिन का स्टॉक', tillDay: '%d तक', inJob: 'जॉब कार्ड में', dueIn30: '30 दिन में देय', lateHalf: 'देर वाला, आधा गिना', oldDues: '180 दिन से ज़्यादा देर', toPayAll: 'देना है (सब)', retReport: 'रिटर्न रिपोर्ट', listRep: 'लिस्टिंग रिपोर्ट', fileW: 'फ़ाइल', partiesW: 'पार्टी', lateLots: 'देर वाले लॉट', job: 'लॉट', stage: 'स्टेज', sett: 'सेटिंग', hSet: 'पैरेलल रन में सेटिंग Google ऐप में बदलें।', h_growth: 'बिक्री में बढ़त', h_ret: 'रिटर्न', h_paid: 'बकाया = दिनों की बिक्री', h_stockdays: 'स्टॉक के दिन', h_ontime: 'समय पर बना और आया', h_top5: 'टॉप 5 दुकानों से बिक्री', doThis: 'यह करें', hlt: 'पोर्टल हेल्थ', typeMonth: 'इस महीने भरें', saveW: 'सेव', m_tier: 'टियर', m_rating: 'रेटिंग', m_ret: 'रिटर्न %', m_sellerRet: 'सेलर रिटर्न %', m_regional: 'रीजनल %', m_buyerRet: 'बायर रिटर्न %', m_rto: 'RTO %', m_cancel: 'कैंसल %', t_ret: 'बहुत वापस आता है', t_restock: 'फिर से स्टॉक करें', t_search: 'खोजा गया साइज़ स्टॉक में', t_slow: 'स्टॉक में डिज़ाइन, 90 दिन में ऑनलाइन 0–1 बिके', perMonth: 'महीने में', shipped: 'भेजे', amtW: 'रकम', daysH: 'दिन', books: 'खाते', checks: 'जाँच', fc3: 'अगले 3 महीने', missing: 'इस महीने खर्च नहीं आया', cashHigh: 'नकद बढ़ रहा है', avg: 'आमतौर पर', closing: 'बैलेंस', inc: 'आया', outW: 'गया', ledgers: 'खाते', openBills: 'खुले बिल', bought: 'ख़रीदे डिज़ाइन', pays: 'भुगतान', months12: '12 महीने', close: 'बंद करें', hiCarry: 'स्कोर को आगे ले जा रहा है', hiWeak: 'कमज़ोरी है', hiLever: 'अभी सबसे बड़ा मौका', hiFix: 'सुधारें', hiUpto: 'तक', hiPts: 'पॉइंट', hiMore: 'किसी भी और कदम से ज़्यादा', bStrong: 'मज़बूत', bSteady: 'ठीक-ठाक', bWeak: 'सुधार चाहिए', home: 'हेल्थ', cust: 'ग्राहक', des: 'डिज़ाइन', money: 'पैसा', mkt: 'मार्केटप्लेस', up: 'अपलोड',
     sal: 'बिक्री', gr: 'ग्रेड', buy: 'ख़रीद', ag: 'एजेंट', gStock: 'स्टॉक', gOver: 'सार',
     plan: 'प्लान', pSales: 'बिक्री प्लान', pFc: 'अनुमान', pMake: 'बनाने का प्लान', pTarget: 'टारगेट', pDone: 'हुआ', pGo: 'बाकी', pByNow: 'अब तक होना चाहिए',
     pCall: 'अभी फ़ोन करें', pCollect: 'पहले वसूली', pDoneC: 'टारगेट पूरा', pWait: 'अभी समय है', pNext: 'अगला ऑर्डर ~%d', pD30: '30 दिन', pD60: '60 दिन',
@@ -158,7 +158,7 @@ const W = {
       + 'एजेंट: वसूली 35, बिक्री 25, चालू ग्राहक 15, बढ़त 10, रिटर्न 10, ब्लैक लिस्ट 5। '
       + 'जिस हिस्से का डेटा नहीं है वह नहीं गिना जाता। 180 दिन से ज़्यादा देर का बिल: ज़्यादा से ज़्यादा C। ब्लैक लिस्ट: D। 3 से कम बिल या पहला बिल पिछले 90 दिन में: नया। '
       + 'मंज़ूर से ग्रेड रहता है; ⋯ से बदलें। पैरेलल रन में मंज़ूरी सिर्फ़ TEST है।' },
-  bn: { title: 'ব্যবসা বিশ্লেষণ', filter: 'ফিল্টার', more: 'আরও', total: 'মোট', every: 'প্রতি ~%n দিনে অর্ডার', checkStock: 'স্টক দেখুন', cover: '~%n দিনের স্টক', tillDay: '%d পর্যন্ত', inJob: 'জব কার্ডে', dueIn30: '৩০ দিনে দেয়', lateHalf: 'দেরি, অর্ধেক ধরা', oldDues: '১৮০ দিনের বেশি দেরি', toPayAll: 'দেনা (সব)', retReport: 'রিটার্ন রিপোর্ট', listRep: 'লিস্টিং রিপোর্ট', fileW: 'ফাইল', partiesW: 'পার্টি', lateLots: 'দেরির লট', job: 'লট', stage: 'স্টেজ', sett: 'সেটিং', hSet: 'প্যারালাল রানে সেটিং Google অ্যাপে বদলান।', h_growth: 'বিক্রি বৃদ্ধি', h_ret: 'রিটার্ন', h_paid: 'বকেয়া = দিনের বিক্রি', h_stockdays: 'স্টকের দিন', h_ontime: 'সময়ে তৈরি ও কেনা', h_top5: 'সেরা ৫ দোকান থেকে বিক্রি', doThis: 'এটা করুন', hlt: 'পোর্টাল হেলথ', typeMonth: 'এই মাসে লিখুন', saveW: 'সেভ', m_tier: 'টিয়ার', m_rating: 'রেটিং', m_ret: 'রিটার্ন %', m_sellerRet: 'সেলার রিটার্ন %', m_regional: 'রিজিওনাল %', m_buyerRet: 'বায়ার রিটার্ন %', m_rto: 'RTO %', m_cancel: 'বাতিল %', t_ret: 'অনেক ফেরত আসে', t_restock: 'আবার স্টক করুন', t_search: 'খোঁজা সাইজ স্টকে', t_slow: 'স্টকে ডিজাইন, ৯০ দিনে অনলাইনে ০–১ বিক্রি', perMonth: 'মাসে', shipped: 'পাঠানো', amtW: 'টাকা', daysH: 'দিন', books: 'খাতা', checks: 'চেক', fc3: 'পরের ৩ মাস', missing: 'এই মাসে খরচ আসেনি', cashHigh: 'নগদ জমছে', avg: 'সাধারণত', closing: 'ব্যালান্স', inc: 'এল', outW: 'গেল', ledgers: 'খাতা', openBills: 'খোলা বিল', bought: 'কেনা ডিজাইন', pays: 'পেমেন্ট', months12: '১২ মাস', close: 'বন্ধ', home: 'হেলথ', cust: 'গ্রাহক', des: 'ডিজাইন', money: 'টাকা', mkt: 'মার্কেটপ্লেস', up: 'আপলোড',
+  bn: { title: 'ব্যবসা বিশ্লেষণ', filter: 'ফিল্টার', more: 'আরও', total: 'মোট', every: 'প্রতি ~%n দিনে অর্ডার', checkStock: 'স্টক দেখুন', cover: '~%n দিনের স্টক', tillDay: '%d পর্যন্ত', inJob: 'জব কার্ডে', dueIn30: '৩০ দিনে দেয়', lateHalf: 'দেরি, অর্ধেক ধরা', oldDues: '১৮০ দিনের বেশি দেরি', toPayAll: 'দেনা (সব)', retReport: 'রিটার্ন রিপোর্ট', listRep: 'লিস্টিং রিপোর্ট', fileW: 'ফাইল', partiesW: 'পার্টি', lateLots: 'দেরির লট', job: 'লট', stage: 'স্টেজ', sett: 'সেটিং', hSet: 'প্যারালাল রানে সেটিং Google অ্যাপে বদলান।', h_growth: 'বিক্রি বৃদ্ধি', h_ret: 'রিটার্ন', h_paid: 'বকেয়া = দিনের বিক্রি', h_stockdays: 'স্টকের দিন', h_ontime: 'সময়ে তৈরি ও কেনা', h_top5: 'সেরা ৫ দোকান থেকে বিক্রি', doThis: 'এটা করুন', hlt: 'পোর্টাল হেলথ', typeMonth: 'এই মাসে লিখুন', saveW: 'সেভ', m_tier: 'টিয়ার', m_rating: 'রেটিং', m_ret: 'রিটার্ন %', m_sellerRet: 'সেলার রিটার্ন %', m_regional: 'রিজিওনাল %', m_buyerRet: 'বায়ার রিটার্ন %', m_rto: 'RTO %', m_cancel: 'বাতিল %', t_ret: 'অনেক ফেরত আসে', t_restock: 'আবার স্টক করুন', t_search: 'খোঁজা সাইজ স্টকে', t_slow: 'স্টকে ডিজাইন, ৯০ দিনে অনলাইনে ০–১ বিক্রি', perMonth: 'মাসে', shipped: 'পাঠানো', amtW: 'টাকা', daysH: 'দিন', books: 'খাতা', checks: 'চেক', fc3: 'পরের ৩ মাস', missing: 'এই মাসে খরচ আসেনি', cashHigh: 'নগদ জমছে', avg: 'সাধারণত', closing: 'ব্যালান্স', inc: 'এল', outW: 'গেল', ledgers: 'খাতা', openBills: 'খোলা বিল', bought: 'কেনা ডিজাইন', pays: 'পেমেন্ট', months12: '১২ মাস', close: 'বন্ধ', hiCarry: 'স্কোর টেনে নিচ্ছে', hiWeak: 'দুর্বলতা হলো', hiLever: 'এখন সবচেয়ে বড় সুযোগ', hiFix: 'উন্নত করুন', hiUpto: 'পর্যন্ত', hiPts: 'পয়েন্ট', hiMore: 'অন্য যেকোনো পদক্ষেপের চেয়ে বেশি', bStrong: 'শক্তিশালী', bSteady: 'মোটামুটি', bWeak: 'উন্নতি দরকার', home: 'হেলথ', cust: 'গ্রাহক', des: 'ডিজাইন', money: 'টাকা', mkt: 'মার্কেটপ্লেস', up: 'আপলোড',
     sal: 'বিক্রি', gr: 'গ্রেড', buy: 'কেনা', ag: 'এজেন্ট', gStock: 'স্টক', gOver: 'সারাংশ',
     plan: 'প্ল্যান', pSales: 'বিক্রির প্ল্যান', pFc: 'অনুমান', pMake: 'তৈরির প্ল্যান', pTarget: 'টার্গেট', pDone: 'হয়েছে', pGo: 'বাকি', pByNow: 'এতদিনে হওয়া উচিত',
     pCall: 'এখনই ফোন করুন', pCollect: 'আগে আদায়', pDoneC: 'টার্গেট পূর্ণ', pWait: 'এখনও সময় আছে', pNext: 'পরের অর্ডার ~%d', pD30: '৩০ দিন', pD60: '৬০ দিন',
@@ -271,16 +271,32 @@ const CSS = `<style>
 .ba-main{padding:16px 12px 24px;max-width:1100px;margin:0 auto;display:grid;gap:16px;align-content:start;min-width:0}
 @media(min-width:900px){.ba-main{max-width:1100px;padding:20px 24px 40px}}
 .ba-h{display:flex;align-items:center;gap:12px;min-height:40px;flex-wrap:wrap}
-.ba-h h2{font-size:20px;font-weight:600;flex:1;min-width:0;margin:0}
-.ba-h h2::after{content:'';display:block;width:28px;height:2px;border-radius:2px;background:#B08D57;margin-top:8px}
-.ba-ic{width:34px;height:34px;border-radius:10px;background:#F4E9EC;color:var(--maroon);display:inline-grid;place-items:center;flex:none;font:600 14px var(--sans)}
+.ba-h h2{font-family:Lora,serif;font-size:23px;font-weight:600;flex:1;min-width:0;margin:0;color:#5E1828;letter-spacing:.01em}
+.ba-h h2::after{content:'';display:block;width:32px;height:3px;border-radius:3px;background:linear-gradient(90deg,#C9A050,#B08D57);margin-top:8px}
+.ba-ic{width:34px;height:34px;border-radius:11px;background:linear-gradient(160deg,#F7ECEF,#F0E2D4);color:var(--maroon);display:inline-grid;place-items:center;flex:none;font:600 14px var(--sans)}
 .ba-ic .ic{color:var(--maroon)}
-.ba-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ba-tile{border-radius:12px;padding:12px 14px;display:grid;gap:2px;text-align:left;min-height:0;height:auto;color:var(--ink);align-content:start;min-width:0}
-.ba-tile b{font:600 20px/1.2 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ba-tile span{font-size:12px;color:#5E5550;overflow-wrap:anywhere}
-.ba-tile i{font-style:normal;font-size:11px;color:var(--mute)}
-.ba-tile.rose{background:#F7ECEE}.ba-tile.rose b{color:var(--red)}.ba-tile.sand{background:#F6F0E4}.ba-tile.sage{background:#EDF2EA}.ba-tile.mist{background:#EDF0F4}
+.ba-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.ba-tile{border-radius:18px;padding:14px 15px;display:grid;gap:3px;text-align:left;min-height:0;height:auto;color:var(--ink);align-content:start;min-width:0;background:#fff;border:1px solid #ECE2D2;box-shadow:0 2px 12px rgba(70,30,25,.045)}
+.ba-tile b{font:600 23px/1.1 Lora,serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#2E2420}
+.ba-tile span{font-size:12px;color:#8C8178;font-weight:600;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}
+.ba-tile span::before{content:'';width:7px;height:7px;border-radius:2px;background:#C9A050;flex:none}
+.ba-tile i{font-style:normal;font-size:11px;color:var(--mute);margin-top:1px}
+.ba-tile.rose b{color:var(--red)}.ba-tile.rose span::before{background:#A3302B}
+.ba-tile.sage b{color:#2E7D32}.ba-tile.sage span::before{background:#2E7D32}
+.ba-tile.sand span::before{background:#C8921E}.ba-tile.mist span::before{background:#5f6b76}
+.ba-tile.gold{background:linear-gradient(160deg,#6B1E2E,#5E1828);border-color:#6B1E2E}
+.ba-tile.gold b{color:#F3DCA7}.ba-tile.gold span{color:#E6CBD1}.ba-tile.gold span::before{background:#C9A050}.ba-tile.gold i{color:#D9BEC4}
+/* premium hero + lever */
+.ba-hero{background:linear-gradient(145deg,#fff,#FBF4E8);border:1px solid #ECE2D2;border-radius:22px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 2px 14px rgba(70,30,25,.05)}
+.ba-hero::after{content:'';position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(201,160,80,.13),transparent 70%)}
+.ba-hero .k{font-size:11px;letter-spacing:.13em;color:#B08D57;font-weight:700;text-transform:uppercase}
+.ba-hero .v{font-family:Lora,serif;font-size:26px;font-weight:600;color:#5E1828;margin-top:3px;line-height:1.12}
+.ba-hero .v small{font-family:var(--sans);font-size:15px;color:var(--mute);font-weight:500}
+.ba-hero p{font-size:13px;color:#5c4a3d;margin:9px 0 0;line-height:1.45;position:relative}
+.ba-hero p b{color:var(--maroon)}
+.ba-lever{background:linear-gradient(135deg,#FFFDF8,#F7EFDD);border:1px solid #E7D7B6;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.ba-lever .lic{width:34px;height:34px;border-radius:11px;background:linear-gradient(180deg,#C9A050,#B08D57);color:#fff;display:grid;place-items:center;font-size:17px;flex:none;box-shadow:0 4px 10px rgba(176,141,87,.3)}
+.ba-lever b{color:#5E1828;font-size:14px}.ba-lever p{font-size:12.5px;color:#5c4a3d;line-height:1.5;margin:2px 0 0}.ba-lever p b{color:var(--maroon)}
 .ba-pic{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:#FAF6F0}
 .ba-lead{display:flex;align-items:center;gap:12px;min-width:0}
 .ba-lead>.ba-bar{flex:1;min-width:0}
@@ -300,11 +316,11 @@ const CSS = `<style>
 .ba-filter .chip{flex:none;min-height:36px}
 .ba-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 @media(max-width:640px){.ba-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.ba-kpi{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:4px;align-content:start;text-align:left;min-height:0;height:auto;color:var(--ink);min-width:0}
+.ba-kpi{background:#fff;border-radius:18px;border:1px solid #ECE2D2;box-shadow:0 2px 12px rgba(70,30,25,.045);padding:14px 16px;display:grid;gap:4px;align-content:start;text-align:left;min-height:0;height:auto;color:var(--ink);min-width:0}
 button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-kpi span{font-size:13px;color:var(--mute);overflow-wrap:anywhere;display:flex;align-items:center;gap:10px}
 .ba-kpi b{margin-top:6px}
-.ba-kpi b{font:600 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba-kpi b{font:600 23px/1.15 Lora,serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#2E2420}
 .ba-kpi b small{font:500 13px var(--sans);color:var(--mute)}
 .ba-kpi i{font-style:normal;font-size:12px;color:var(--mute)}
 .ba-kpi.bad b{color:var(--red)}
@@ -313,15 +329,15 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-grid>*{grid-column:span 12}
 @media(min-width:1000px){.ba-grid>.s4{grid-column:span 4}.ba-grid>.s5{grid-column:span 5}.ba-grid>.s6{grid-column:span 6}.ba-grid>.s7{grid-column:span 7}.ba-grid>.s8{grid-column:span 8}}
 @media(min-width:700px) and (max-width:999px){.ba-grid>.s4,.ba-grid>.s5,.ba-grid>.s6,.ba-grid>.s7{grid-column:span 6}}
-.ba-card{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;min-width:0;align-content:start}
-.ba-card>h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px;margin:0;min-width:0}
+.ba-card{background:#fff;border-radius:20px;border:1px solid #ECE2D2;box-shadow:0 2px 14px rgba(70,30,25,.05);padding:18px;display:grid;gap:12px;min-width:0;align-content:start}
+.ba-card>h3{font-family:Lora,serif;font-size:16px;font-weight:600;color:#5E1828;display:flex;align-items:center;gap:10px;margin:0;min-width:0}
 .ba-card>h3 em{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mute);white-space:nowrap}
 @media(max-width:640px){.ba-card{padding:16px}}
 .ba-hl{display:flex;gap:20px;align-items:center}
 @media(max-width:520px){.ba-hl{flex-direction:column;align-items:stretch}}
 .ba-ring{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;flex:none;align-self:center}
 .ba-ring>div{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center;gap:2px}
-.ba-ring b{font:600 30px/1 var(--sans);font-variant-numeric:tabular-nums}
+.ba-ring b{font:600 34px/1 Lora,serif;font-variant-numeric:tabular-nums;color:#5E1828}
 .ba-ring small{font-size:12px;color:var(--mute)}
 .ba-bars{display:grid;gap:12px;flex:1;min-width:0}
 .ba-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline;text-align:left;padding:0;min-height:0;height:auto;border-radius:0;color:var(--ink);background:none;width:100%}
@@ -330,12 +346,12 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-bar>b{font:600 14px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ba-bar>b small{font:400 12px var(--sans);color:var(--mute)}
 .ba-bar>em{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:#F1ECE5;overflow:hidden;font-style:normal}
-.ba-bar>em>i{display:block;height:100%;background:var(--maroon);border-radius:3px}
+.ba-bar>em>i{display:block;height:100%;background:linear-gradient(90deg,#C9A050,#6B1E2E);border-radius:3px}
 .ba-bar.soft>em>i{background:#C9A9B0}
 .ba-cols{display:flex;align-items:stretch;gap:6px;height:190px;padding-top:4px}
 .ba-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
-.ba-col>i{display:block;width:100%;max-width:38px;min-height:2px;background:var(--maroon);border-radius:4px 4px 0 0}
-.ba-col.part>i{background:#D8C3C8}
+.ba-col>i{display:block;width:100%;max-width:38px;min-height:2px;background:linear-gradient(180deg,#8A2740,#5E1828);border-radius:5px 5px 0 0}
+.ba-col.part>i{background:linear-gradient(180deg,#E6D2D7,#D8C3C8)}
 .ba-col>b{font:600 11px var(--sans);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ba-col>span{font-size:11px;color:var(--mute);white-space:nowrap}
 @media(max-width:700px){.ba-col>b{display:none}.ba-cols{gap:3px;height:150px}}
@@ -396,6 +412,9 @@ const empty = (t = L('none')) => `<div class="ba-empty">${ibox('inbox', 20)}<spa
 const emptyCard = (t) => `<section class="ba-card">${empty(t)}</section>`;
 const skel = () => '<div class="ba-sk"><i></i><i></i><i></i><i></i></div>';
 const head = (title, right = '') => `<div class="ba-h"><h2>${esc(title)}</h2>${right}</div>`;
+// premium hero (headline + a plain-language insight) and the "biggest lever" card
+const hero = (kLabel, bigHtml, insightHtml, asof = '') => `<div class="ba-hero"><div class="k">${esc(kLabel)}</div><div class="v">${bigHtml}</div>${insightHtml ? `<p>${insightHtml}</p>` : ''}${asof ? `<div class="k" style="position:absolute;right:16px;bottom:13px;letter-spacing:0;text-transform:none;color:var(--mute);font-weight:400;font-size:10.5px">${esc(asof)}</div>` : ''}</div>`;
+const lever = (bodyHtml) => `<div class="ba-lever"><div class="lic">✦</div><div>${bodyHtml}</div></div>`;
 /** card: line icon + title (+ small grey note on the right) */
 const box = (ic, title, body, cls = '', note = '') => `<section class="ba-card ${cls}"><h3>${ibox(ic)}<span>${esc(title)}</span>${note ? `<em>${note}</em>` : ''}</h3>${body}</section>`;
 /** summary card: one number + one unit */
@@ -452,7 +471,20 @@ export function openBA(root, goHome, me) {
     const today = box('check', L('today'), todo.length ? `<div class="ba-rows">${todo.map((t) => `<div class="ba-row"><div class="ba-lead">${t.k === 'make' || t.k === 'clear' ? pic(t.p) : ibox(TI[t.k] || 'list')}
         <span style="min-width:0"><b>${esc(t.k === 'make' || t.k === 'clear' ? t.p : fmtName(t.p))}</b><br><span class="ba-note">${statusChip(L(t.k), TT[t.k] || '')} ${esc(dots(t.days ? `${fmtNum(t.days)} ${L('days')}` : '', t.k === 'make' ? `${L('stock')} ${fmtNum(t.stock)}` : '', t.k === 'make' && t.cover != null ? L('cover').replace('%n', fmtNum(t.cover)) : ''))}</span></span></div>
         <b>${M(t.amt)}</b></div>`).join('')}</div>` : empty(), 's7');
-    return `${head(L('home'), upto())}${kpis}<div class="ba-grid">${health}${s90}${today}${year ? year.replace('ba-card s4', 'ba-card s5') : ''}${topC}${topD}</div>${howTo(esc(L('h1')))}`;
+    let heroEl = head(L('home'), upto()), leverEl = '';
+    const comps = d.health6 || [];
+    if (comps.length) {
+      const named = comps.map((x) => ({ k: x.k, v: x.v, u: x.u, got: x.got, max: x.max, name: L('h_' + x.k), r: x.max > 0 ? (x.got || 0) / x.max : 1 }));
+      const best = named.slice().sort((a, b) => (b.got || 0) - (a.got || 0))[0];
+      const weak = named.filter((x) => x.max > 0).sort((a, b) => a.r - b.r)[0];
+      const band = hs >= 70 ? L('bStrong') : hs >= 45 ? L('bSteady') : L('bWeak');
+      const vtxt = (x) => (x.v == null ? '' : ` ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + L('days')}`);
+      const insight = `<b>${esc(best.name)}</b> ${esc(L('hiCarry'))} — ${esc(L('hiWeak'))} <b>${esc(weak.name)}${esc(vtxt(weak))}</b>.`;
+      heroEl = hero(L('home'), `${fmtNum(hs)}<small>/100 · ${esc(band)}</small>`, insight, D().last ? `${L('upto')} ${fmtDate(D().last)}` : '');
+      const gap = Math.round((weak.max || 0) - (weak.got || 0));
+      leverEl = gap > 0 ? lever(`<b>${esc(L('hiLever'))}</b><p>${esc(L('hiFix'))} <b>${esc(weak.name)}</b> — ${esc(L('hiUpto'))} <b>+${fmtNum(gap)} ${esc(L('hiPts'))}</b>, ${esc(L('hiMore'))}.</p>`) : '';
+    }
+    return `${heroEl}${kpis}${leverEl}<div class="ba-grid">${health}${s90}${today}${year ? year.replace('ba-card s4', 'ba-card s5') : ''}${topC}${topD}</div>${howTo(esc(L('h1')))}`;
   };
 
   // ---------- Sales: months × channel, channels, sizes, colours, returns ----------
