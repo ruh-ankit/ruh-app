@@ -1,169 +1,266 @@
-// PO → Vendor report (Ankit 7 Dec 2026): Consolidated (per design+colour+item) and Detailed (every PO line) views.
-// Ordered / received / pending / extra / short / on-time, UOM always shown, lot size always shown.
-// Filters: one vendor or All, date range (All time or custom), show = All / Complete / Pending.
-// Download: Print → A4 PDF (Consolidated portrait, Detailed landscape, auto) and Excel (.xlsx). Rates come later.
+// PO → Vendor report. Format approved by Ankit 7 Dec 2026 (A4 sample PDF): both views print A4 portrait, pages grow as needed.
+// Consolidated: totals per unit (metres and pieces never added), value, pending by age, delivery time, orders by design,
+//   this period against the last, rank against other vendors, signatures.
+// Detailed: PO by PO, every item with unit / lot / ordered / received / pending / extra / short / days, and under each item
+//   every receipt (date, quantity, GRN, challan, who, issue), returns, short close, rates and remark.
+// Bill rate is not shown yet (source to be decided). Rates and value only when the server sends them (rates tick).
 import { rpc } from '../../shared/auth.js';
 import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { saveBlob } from './po_view.js';
-import { fmtNum, fmtDate, fmtName } from '../../shared/format.js';
-import { pick, lang } from '../../shared/words.js';
+import { fmtNum, fmtDate, fmtDay, fmtName, fmtMoney } from '../../shared/format.js';
+import { pick } from '../../shared/words.js';
+import { DOC_CSS } from './vendor_report_doc.js';
 
 const W = {
-  en: { title: 'Vendor report', rtype: 'Report', consol: 'Consolidated', detail: 'Detailed', show: 'Show', all: 'All', complete: 'Complete', pending: 'Pending', part: 'Part received', none: 'Not received', short: 'Short closed',
-    vendor: 'Vendor', allV: 'All vendors', dates: 'Dates', allTime: 'All time', custom: 'Custom range', from: 'From', to: 'To', print: '🖨 Print / PDF', excel: '⬇ Excel', apply: 'Show',
-    ordered: 'Ordered', received: 'Received', pendingT: 'Pending', ontime: 'On time', extra: 'Extra', shortT: 'Short', returned: 'Returned', lines: 'lines',
-    design: 'Design', colour: 'Colour', item: 'Item', uom: 'Unit', lot: 'Lot', lots: 'Lots', po: 'PO No', date: 'PO date', due: 'Due by', last: 'Last receipt', gap: 'Gap', status: 'Status', none2: 'Nothing to show', upto: 'up to', loading: 'Loading…' },
-  hi: { title: 'वेंडर रिपोर्ट', rtype: 'रिपोर्ट', consol: 'संक्षिप्त', detail: 'विस्तृत', show: 'दिखाएँ', all: 'सभी', complete: 'पूरे', pending: 'बाकी', part: 'कुछ मिला', none: 'नहीं मिला', short: 'कम में बंद',
-    vendor: 'वेंडर', allV: 'सभी वेंडर', dates: 'तारीख़', allTime: 'शुरू से आज तक', custom: 'तारीख़ चुनें', from: 'से', to: 'तक', print: '🖨 प्रिंट / PDF', excel: '⬇ एक्सेल', apply: 'दिखाएँ',
-    ordered: 'ऑर्डर', received: 'मिला', pendingT: 'बाकी', ontime: 'समय पर', extra: 'ज़्यादा', shortT: 'कम', returned: 'वापस', lines: 'लाइन',
-    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', uom: 'यूनिट', lot: 'लॉट', lots: 'लॉट', po: 'PO नं', date: 'PO तारीख़', due: 'देना था', last: 'आख़िरी रसीद', gap: 'अंतर', status: 'स्थिति', none2: 'कुछ नहीं', upto: 'तक', loading: 'लोड हो रहा…' },
-  bn: { title: 'ভেন্ডর রিপোর্ট', rtype: 'রিপোর্ট', consol: 'সংক্ষিপ্ত', detail: 'বিস্তারিত', show: 'দেখান', all: 'সব', complete: 'সম্পূর্ণ', pending: 'বাকি', part: 'কিছু এসেছে', none: 'আসেনি', short: 'কমে বন্ধ',
-    vendor: 'ভেন্ডর', allV: 'সব ভেন্ডর', dates: 'তারিখ', allTime: 'শুরু থেকে আজ', custom: 'তারিখ বাছুন', from: 'থেকে', to: 'পর্যন্ত', print: '🖨 প্রিন্ট / PDF', excel: '⬇ এক্সেল', apply: 'দেখান',
-    ordered: 'অর্ডার', received: 'এসেছে', pendingT: 'বাকি', ontime: 'সময়ে', extra: 'বেশি', shortT: 'কম', returned: 'ফেরত', lines: 'লাইন',
-    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', uom: 'ইউনিট', lot: 'লট', lots: 'লট', po: 'PO নং', date: 'PO তারিখ', due: 'দেওয়ার কথা', last: 'শেষ রসিদ', gap: 'ব্যবধান', status: 'অবস্থা', none2: 'কিছু নেই', upto: 'পর্যন্ত', loading: 'লোড হচ্ছে…' },
+  en: { rtype: 'Report', consol: 'Consolidated', detail: 'Detailed', show: 'Show', all: 'All', complete: 'Complete', pending: 'Pending', part: 'Part received', none: 'Not received', short: 'Short closed',
+    vendor: 'Vendor', allV: 'All vendors', dates: 'Dates', allTime: 'All time', custom: 'Custom range', from: 'From', to: 'To', print: 'Print / PDF', excel: 'Excel', loading: 'Loading…', none2: 'Nothing to show',
+    vr: 'Vendor report', start: 'Start', showAll: 'Complete and pending', ordered: 'Ordered', received: 'Received', pendingT: 'Pending', extra: 'Extra', shortT: 'Short', returned: 'Returned', fill: 'Fill rate', ontime: 'On time',
+    u_MTR: 'Metres', u_PCS: 'Pieces', u_x: 'No unit', value: 'Value', age: 'Pending by age', ageNd: 'Not due yet', ageA: '1–15 days late', ageB: '16–30 days late', ageC: 'Over 30 days',
+    time: 'Delivery time', promised: 'Days promised', taken: 'Days taken', diff: 'Difference', days: 'days', byDesign: 'Orders by design', byVendor: 'Orders by vendor',
+    design: 'Design', colour: 'Colour', item: 'Item / fabric', uom: 'Unit', lot: 'Lot', status: 'Status', total: 'Total', lines: 'Lines',
+    vsLast: 'This period against the last', last: 'Last period', now: 'This period', change: 'Change', better: 'Better', worse: 'Worse', same: 'Same', shortSup: 'Short supply', lateD: 'Days late',
+    vsOthers: 'Against other vendors', rank: 'Rank', prep: 'Prepared by', chk: 'Checked by', appr: 'Approved by',
+    orderedOn: 'Ordered', due: 'Due', by: 'By', items: 'items', dayCol: 'Days', late: 'late', early: 'early', left: 'left', onDay: 'On day', recOn: 'Received', challan: 'Challan', of: 'of', issue: 'Issue',
+    noRec: 'Nothing received yet', retOn: 'Returned', closedOn: 'Short closed', rate: 'Rate', poRate: 'PO', lastRate: 'Last PO', remark: 'Remark', poTotal: 'PO total', page: 'Page', printed: 'Printed',
+    lead: '%p still pending. %n lines are over 15 days late.', leadOk: 'Nothing is pending.', leadOn: 'Goods received so far came %o% on time.',
+    xPo: 'PO No', xDate: 'PO date', xRec: 'Receipts', xRet: 'Returns', xClosed: 'Short close' },
+  hi: { rtype: 'रिपोर्ट', consol: 'संक्षिप्त', detail: 'विस्तृत', show: 'दिखाएँ', all: 'सभी', complete: 'पूरे', pending: 'बाकी', part: 'कुछ मिला', none: 'नहीं मिला', short: 'कम में बंद',
+    vendor: 'वेंडर', allV: 'सभी वेंडर', dates: 'तारीख़', allTime: 'शुरू से आज तक', custom: 'तारीख़ चुनें', from: 'से', to: 'तक', print: 'प्रिंट / PDF', excel: 'एक्सेल', loading: 'लोड हो रहा…', none2: 'कुछ नहीं',
+    vr: 'वेंडर रिपोर्ट', start: 'शुरू', showAll: 'पूरे और बाकी', ordered: 'ऑर्डर', received: 'मिला', pendingT: 'बाकी', extra: 'ज़्यादा', shortT: 'कम', returned: 'वापस', fill: 'कितना आया', ontime: 'समय पर',
+    u_MTR: 'मीटर', u_PCS: 'पीस', u_x: 'यूनिट नहीं', value: 'रकम', age: 'बाकी कितना पुराना', ageNd: 'अभी समय है', ageA: '1–15 दिन देर', ageB: '16–30 दिन देर', ageC: '30 दिन से ऊपर',
+    time: 'माल आने का समय', promised: 'वादे के दिन', taken: 'लगे दिन', diff: 'फ़र्क', days: 'दिन', byDesign: 'डिज़ाइन के हिसाब से ऑर्डर', byVendor: 'वेंडर के हिसाब से ऑर्डर',
+    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम / कपड़ा', uom: 'यूनिट', lot: 'लॉट', status: 'स्थिति', total: 'कुल', lines: 'लाइनें',
+    vsLast: 'यह समय और पिछला समय', last: 'पिछला', now: 'अभी', change: 'बदलाव', better: 'बेहतर', worse: 'ख़राब', same: 'वही', shortSup: 'कम सप्लाई', lateD: 'देर के दिन',
+    vsOthers: 'दूसरे वेंडरों के सामने', rank: 'नंबर', prep: 'बनाने वाला', chk: 'जाँचने वाला', appr: 'मंज़ूर करने वाला',
+    orderedOn: 'ऑर्डर', due: 'देना था', by: 'किसने', items: 'आइटम', dayCol: 'दिन', late: 'देर', early: 'पहले', left: 'बचे', onDay: 'उसी दिन', recOn: 'मिला', challan: 'चालान', of: 'का', issue: 'गड़बड़ी',
+    noRec: 'अभी कुछ नहीं मिला', retOn: 'वापस', closedOn: 'कम में बंद', rate: 'रेट', poRate: 'PO', lastRate: 'पिछला PO', remark: 'नोट', poTotal: 'PO कुल', page: 'पेज', printed: 'प्रिंट',
+    lead: '%p अभी बाकी है। %n लाइनें 15 दिन से ज़्यादा देर हैं।', leadOk: 'कुछ बाकी नहीं।', leadOn: 'अब तक आया माल %o% समय पर आया।',
+    xPo: 'PO नं', xDate: 'PO तारीख़', xRec: 'रसीदें', xRet: 'वापसी', xClosed: 'कम में बंद' },
+  bn: { rtype: 'রিপোর্ট', consol: 'সংক্ষিপ্ত', detail: 'বিস্তারিত', show: 'দেখান', all: 'সব', complete: 'সম্পূর্ণ', pending: 'বাকি', part: 'কিছু এসেছে', none: 'আসেনি', short: 'কমে বন্ধ',
+    vendor: 'ভেন্ডর', allV: 'সব ভেন্ডর', dates: 'তারিখ', allTime: 'শুরু থেকে আজ', custom: 'তারিখ বাছুন', from: 'থেকে', to: 'পর্যন্ত', print: 'প্রিন্ট / PDF', excel: 'এক্সেল', loading: 'লোড হচ্ছে…', none2: 'কিছু নেই',
+    vr: 'ভেন্ডর রিপোর্ট', start: 'শুরু', showAll: 'সম্পূর্ণ ও বাকি', ordered: 'অর্ডার', received: 'এসেছে', pendingT: 'বাকি', extra: 'বেশি', shortT: 'কম', returned: 'ফেরত', fill: 'কতটা এসেছে', ontime: 'সময়ে',
+    u_MTR: 'মিটার', u_PCS: 'পিস', u_x: 'ইউনিট নেই', value: 'টাকা', age: 'বাকি কত পুরনো', ageNd: 'এখনও সময় আছে', ageA: '১–১৫ দিন দেরি', ageB: '১৬–৩০ দিন দেরি', ageC: '৩০ দিনের বেশি',
+    time: 'মাল আসার সময়', promised: 'কথা দেওয়া দিন', taken: 'লেগেছে দিন', diff: 'পার্থক্য', days: 'দিন', byDesign: 'ডিজাইন অনুযায়ী অর্ডার', byVendor: 'ভেন্ডর অনুযায়ী অর্ডার',
+    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম / কাপড়', uom: 'ইউনিট', lot: 'লট', status: 'অবস্থা', total: 'মোট', lines: 'লাইন',
+    vsLast: 'এই সময় আর আগের সময়', last: 'আগের', now: 'এখন', change: 'বদল', better: 'ভালো', worse: 'খারাপ', same: 'একই', shortSup: 'কম সাপ্লাই', lateD: 'দেরির দিন',
+    vsOthers: 'অন্য ভেন্ডরদের তুলনায়', rank: 'স্থান', prep: 'তৈরি করেছেন', chk: 'যাচাই করেছেন', appr: 'অনুমোদন',
+    orderedOn: 'অর্ডার', due: 'দেওয়ার কথা', by: 'কে', items: 'আইটেম', dayCol: 'দিন', late: 'দেরি', early: 'আগে', left: 'বাকি', onDay: 'সেই দিনে', recOn: 'এসেছে', challan: 'চালান', of: 'এর', issue: 'সমস্যা',
+    noRec: 'এখনও কিছু আসেনি', retOn: 'ফেরত', closedOn: 'কমে বন্ধ', rate: 'রেট', poRate: 'PO', lastRate: 'আগের PO', remark: 'নোট', poTotal: 'PO মোট', page: 'পাতা', printed: 'প্রিন্ট',
+    lead: '%p এখনও বাকি। %n লাইন ১৫ দিনের বেশি দেরি।', leadOk: 'কিছু বাকি নেই।', leadOn: 'এ পর্যন্ত আসা মাল %o% সময়ে এসেছে।',
+    xPo: 'PO নং', xDate: 'PO তারিখ', xRec: 'রসিদ', xRet: 'ফেরত', xClosed: 'কমে বন্ধ' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const n2 = (v) => fmtNum(Math.round(Number(v) || 0));
-const dmy = (d) => (d ? fmtDate(d, true) : '—');
-const ST = { complete: ['complete', 'c-ok'], short: ['short', 'c-short'], part: ['part', 'c-pend'], none: ['none', 'c-pend'] };
+const num = (v) => Number(v) || 0;
+const n2 = (v) => fmtNum(Math.round(num(v) * 100) / 100);
+const nz = (v) => (num(v) ? n2(v) : '–');
+const dmy = (d) => (d ? fmtDate(d) : '–');
+const dm = (d) => (d ? fmtDay(d) : '–');
+const money = (v) => fmtMoney(num(v));
+const uName = (u) => (u === 'MTR' ? L('u_MTR') : u === 'PCS' ? L('u_PCS') : u === '-' ? L('u_x') : u);
+const uShort = (u) => (u === '-' ? '' : String(u || '').toLowerCase());
+const ST = { complete: ['complete', 'ok'], short: ['short', 'bad'], part: ['part', 'wait'], none: ['none', 'wait'] };
+const stTxt = (s) => L((ST[s] || ST.none)[0]);
+const stHtml = (s) => `<span class="st ${(ST[s] || ST.none)[1]}">${esc(stTxt(s))}</span>`;
+const pct = (v) => (v == null ? '–' : `${fmtNum(v)}%`);
 
 export const rstate = { d: null, vendor: 'ALL', from: '', to: '', show: 'all', type: 'consolidated', dates: 'all', busy: false, err: '' };
 
 export async function reportLoad() {
   rstate.busy = true; rstate.err = '';
-  try { rstate.d = await rpc('ruh_po_vendor_report', { p_vendor: rstate.vendor || 'ALL', p_from: rstate.dates === 'custom' && rstate.from ? rstate.from : null, p_to: rstate.dates === 'custom' && rstate.to ? rstate.to : null, p_show: rstate.show, p_real: false }); }
-  catch (e) { rstate.err = String(e && e.message) === 'NO_ACCESS' ? '' : 'offline'; }
+  const custom = rstate.dates === 'custom';
+  try { rstate.d = await rpc('ruh_po_vendor_report', { p_vendor: rstate.vendor || 'ALL', p_from: custom && rstate.from ? rstate.from : null, p_to: custom && rstate.to ? rstate.to : null, p_show: rstate.show, p_real: false }); }
+  catch (e) { rstate.err = 'offline'; }
   rstate.busy = false;
 }
 
-const stChip = (s) => { const m = ST[s] || ST.none; return `<span class="vr-chip ${m[1]}">${esc(L(m[0]))}</span>`; };
-const tile = (l, v, cls, sub) => `<div class="vr-tile ${cls || ''}"><div class="v">${v}</div><div class="l">${esc(l)}${sub ? ` <small>${esc(sub)}</small>` : ''}</div></div>`;
+// ---------- the report itself (same HTML on the screen and on paper) ----------
+const logoUrl = () => new URL('./ruh-logo.png', document.baseURI).href;
+function leadText(d) {
+  const pend = (d.units || []).filter((u) => num(u.pending) > 0).map((u) => `${n2(u.pending)} ${uShort(u.u) || uName(u.u)}`);
+  if (!pend.length) return L('leadOk');
+  let late = 0; (d.pos || []).forEach((p) => (p.lines || []).forEach((l) => { if (num(l.pending) > 0 && num(l.gap) > 15) late += 1; }));
+  const on = d.cur && d.cur.ontime_pct != null ? ' ' + L('leadOn').replace('%o', fmtNum(d.cur.ontime_pct)) : '';
+  return L('lead').replace('%p', pend.join(' + ')).replace('%n', fmtNum(late)) + on;
+}
+function headHtml(d, kind) {
+  const period = `${d.from ? dmy(d.from) : L('start')} – ${dmy(d.to)}`;
+  return `<header class="rh"><img src="${esc(logoUrl())}" alt="Ruh"><div class="ti"><small>${esc(L('vr'))}</small><h1>${esc(kind)}</h1></div>
+    <div class="meta"><b>${esc(d.is_all ? L('allV') : fmtName(d.vendor))}</b><span>${esc(period)}</span><span>${esc(d.show === 'all' ? L('showAll') : L(d.show))}</span></div></header>
+    <p class="lead">${esc(leadText(d))}</p>`;
+}
+function figsHtml(d) {
+  const rows = (d.units || []).map((u) => `<tr><th>${esc(uName(u.u))}</th><td>${n2(u.ordered)}</td><td>${n2(u.received)}</td><td class="hi">${n2(u.pending)}</td><td>${n2(u.extra)}</td><td>${n2(u.short)}</td><td>${n2(u.returned)}</td><td>${pct(u.fill)}</td><td>${pct(u.ontime_pct)}</td></tr>`).join('');
+  return `<table class="fig"><thead><tr><th></th><th>${esc(L('ordered'))}</th><th>${esc(L('received'))}</th><th>${esc(L('pendingT'))}</th><th>${esc(L('extra'))}</th><th>${esc(L('shortT'))}</th><th>${esc(L('returned'))}</th><th>${esc(L('fill'))}</th><th>${esc(L('ontime'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+const signHtml = () => `<div class="sign"><div><i></i>${esc(L('prep'))}</div><div><i></i>${esc(L('chk'))}</div><div><i></i>${esc(L('appr'))}</div></div>`;
+const emptyP = () => `<p class="mut">${esc(L('none2'))}</p>`;
 
-function totalsHtml(t) {
-  return `<div class="vr-tiles">${tile(L('ordered'), n2(t.ordered))}${tile(L('received'), n2(t.received), 'g')}${tile(L('pendingT'), n2(t.pending), 'a')}
-    ${tile(L('ontime'), t.ontime_pct == null ? '—' : t.ontime_pct + '%', 'g')}${tile(L('extra'), n2(t.extra))}${tile(L('shortT'), n2(t.short), 'r')}${tile(L('returned'), n2(t.returned))}</div>`;
+function cardsHtml(d) {
+  const us = d.units || [], c = d.cur || {};
+  const val = d.value ? `<div class="card"><h3>${esc(L('value'))}</h3><dl><dt>${esc(L('ordered'))}</dt><dd>${money(d.value.o)}</dd><dt>${esc(L('received'))}</dt><dd>${money(d.value.r)}</dd><dt>${esc(L('pendingT'))}</dt><dd>${money(d.value.p)}</dd></dl></div>` : '';
+  const ar = (k, lbl) => `<tr><td>${esc(lbl)}</td>${us.map((u) => `<td>${nz(u[k])}</td>`).join('')}</tr>`;
+  const age = `<div class="card"><h3>${esc(L('age'))}</h3><table class="mini"><tr><th></th>${us.map((u) => `<th>${esc(uShort(u.u) || uName(u.u))}</th>`).join('')}</tr>${ar('age_nd', L('ageNd'))}${ar('age_a', L('ageA'))}${ar('age_b', L('ageB'))}${ar('age_c', L('ageC'))}</table></div>`;
+  const df = c.promised != null && c.taken != null ? num(c.taken) - num(c.promised) : null;
+  const time = `<div class="card"><h3>${esc(L('time'))}</h3><dl><dt>${esc(L('promised'))}</dt><dd>${c.promised == null ? '–' : fmtNum(c.promised)}</dd><dt>${esc(L('taken'))}</dt><dd>${c.taken == null ? '–' : fmtNum(c.taken)}</dd>
+    <dt>${esc(L('diff'))}</dt><dd>${df == null ? '–' : `${df > 0 ? '+' : ''}${fmtNum(df)} ${esc(L('days'))}`}</dd></dl></div>`;
+  return `<div class="three${val ? '' : ' two3'}">${val}${age}${time}</div>`;
+}
+function totRows(d, lead) {
+  return (d.units || []).map((u) => `<tr class="tot"><td colspan="${lead}">${esc(L('total'))} · ${esc(uName(u.u))}</td><td class="n">${n2(u.ordered)}</td><td class="n">${n2(u.received)}</td><td class="n">${n2(u.pending)}</td><td class="n">${n2(u.extra)}</td><td class="n">${n2(u.short)}</td><td></td></tr>`).join('');
+}
+function designTable(d) {
+  const rows = d.consolidated || [];
+  const one = (x) => `<tr><td class="b">${esc(x.design)}</td><td>${esc(fmtName(x.colour))}</td><td>${esc(fmtName(x.item))}</td><td>${esc(x.u || x.uom)}</td><td class="n">${nz(x.lot)}</td><td class="n">${n2(x.ordered)}</td><td class="n">${nz(x.received)}</td><td class="n b">${nz(x.pending)}</td><td class="n">${nz(x.extra)}</td><td class="n">${nz(x.short)}</td><td>${stHtml(x.status)}</td></tr>`;
+  const done = rows.filter((x) => num(x.pending) <= 0), pend = rows.filter((x) => num(x.pending) > 0);
+  const grp = (lbl, list) => (list.length ? `<tr class="grp"><td colspan="11">${esc(lbl)}</td></tr>${list.map(one).join('')}` : '');
+  return `<h2>${esc(L('byDesign'))}</h2>${rows.length ? `<table class="t"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:20%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:6%"><col style="width:6%"><col style="width:11%"></colgroup>
+    <thead><tr><th>${esc(L('design'))}</th><th>${esc(L('colour'))}</th><th>${esc(L('item'))}</th><th>${esc(L('uom'))}</th><th class="n">${esc(L('lot'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th><th class="n">${esc(L('extra'))}</th><th class="n">${esc(L('shortT'))}</th><th>${esc(L('status'))}</th></tr></thead>
+    <tbody>${grp(L('complete'), done)}${grp(L('pending'), pend)}${totRows(d, 5)}</tbody></table>` : emptyP()}`;
+}
+function vendorTable(d) {
+  const rows = d.by_vendor || [];
+  return `<h2>${esc(L('byVendor'))}</h2>${rows.length ? `<table class="t"><colgroup><col style="width:30%"><col style="width:9%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:7%"><col style="width:7%"><col style="width:6%"></colgroup>
+    <thead><tr><th>${esc(L('vendor'))}</th><th>${esc(L('uom'))}</th><th class="n">${esc(L('lines'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th><th class="n">${esc(L('extra'))}</th><th class="n">${esc(L('shortT'))}</th><th class="n">${esc(L('ontime'))}</th></tr></thead>
+    <tbody>${rows.map((v) => `<tr><td class="b">${esc(fmtName(v.vendor || '–'))}</td><td>${esc(v.u)}</td><td class="n">${fmtNum(v.lines)}</td><td class="n">${n2(v.ordered)}</td><td class="n">${nz(v.received)}</td><td class="n b">${nz(v.pending)}</td><td class="n">${nz(v.extra)}</td><td class="n">${nz(v.short)}</td><td class="n">${pct(v.ontime_pct)}</td></tr>`).join('')}</tbody></table>` : emptyP()}`;
+}
+function compareHtml(d) {
+  const c = d.cur || {}, p = d.prev;
+  const row = (lbl, a, b, moreIsGood, unit) => { const ok = a == null || b == null ? null : num(b) === num(a) ? 0 : (num(b) > num(a)) === moreIsGood ? 1 : -1;
+    return `<tr><td>${esc(lbl)}</td><td class="n">${a == null ? '–' : fmtNum(a) + unit}</td><td class="n">${b == null ? '–' : fmtNum(b) + unit}</td><td class="n ${ok === 1 ? 'up' : ok === -1 ? 'down' : ''}">${ok == null ? '–' : esc(L(ok === 1 ? 'better' : ok === -1 ? 'worse' : 'same'))}</td></tr>`; };
+  const last = p ? `<div><h2>${esc(L('vsLast'))}</h2><table class="t cmp"><thead><tr><th></th><th class="n">${esc(L('last'))}</th><th class="n">${esc(L('now'))}</th><th class="n">${esc(L('change'))}</th></tr></thead><tbody>
+    ${row(L('ontime'), p.ontime_pct, c.ontime_pct, true, '%')}${row(L('fill'), p.fill, c.fill, true, '%')}${row(L('shortSup'), p.short_pct, c.short_pct, false, '%')}${row(L('taken'), p.taken, c.taken, false, '')}</tbody></table></div>` : '';
+  const rk = (d.rank || []).length > 1 ? `<div><h2>${esc(L('vsOthers'))}</h2><table class="t cmp"><thead><tr><th>${esc(L('rank'))}</th><th>${esc(L('vendor'))}</th><th class="n">${esc(L('ontime'))}</th><th class="n">${esc(L('shortT'))}</th><th class="n">${esc(L('lateD'))}</th></tr></thead><tbody>
+    ${d.rank.map((r) => `<tr class="${r.me ? 'me' : ''}"><td>${fmtNum(r.rank)}</td><td>${esc(fmtName(r.vendor))}</td><td class="n">${pct(r.ontime_pct)}</td><td class="n">${pct(r.short_pct)}</td><td class="n">${r.late_days == null ? '–' : fmtNum(r.late_days)}</td></tr>`).join('')}</tbody></table></div>` : '';
+  return last || rk ? `<div class="two${last && rk ? '' : ' one'}">${last}${rk}</div>` : '';
+}
+function consolidatedHtml(d) {
+  return headHtml(d, L('consol')) + figsHtml(d) + cardsHtml(d) + (d.is_all ? vendorTable(d) : designTable(d)) + compareHtml(d) + signHtml();
 }
 
-// Consolidated table (or by-vendor when All vendors)
-function consolRows(d) {
-  if (d.is_all) {
-    const rows = (d.by_vendor || []).map((v) => `<tr><td>${esc(fmtName(v.vendor || '—'))}</td><td class="n">${n2(v.ordered)}</td><td class="n">${n2(v.received)}</td><td class="n">${n2(v.pending)}</td><td class="n">${n2(v.extra)}</td><td class="n">${n2(v.short)}</td><td class="n">${n2(v.lines)}</td></tr>`).join('');
-    return `<table class="vr-t"><thead><tr><th>${esc(L('vendor'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th><th class="n">${esc(L('extra'))}</th><th class="n">${esc(L('shortT'))}</th><th class="n">${esc(L('lines'))}</th></tr></thead><tbody>${rows || emptyRow(7)}</tbody></table>`;
-  }
-  const rows = (d.consolidated || []).map((r) => `<tr><td>${esc(r.design)}</td><td>${esc(fmtName(r.colour || '—'))}</td><td>${esc(fmtName(r.item || '—'))}</td><td>${esc(r.uom)}</td><td class="n">${r.lot ? n2(r.lot) : '—'}</td><td class="n">${r.lots ? n2(r.lots) : '—'}</td><td class="n">${n2(r.ordered)}</td><td class="n">${n2(r.received)}</td><td class="n">${n2(r.pending)}</td><td class="n">${n2(r.extra)}</td><td class="n">${n2(r.short)}</td><td>${stChip(r.status)}</td></tr>`).join('');
-  return `<table class="vr-t"><thead><tr><th>${esc(L('design'))}</th><th>${esc(L('colour'))}</th><th>${esc(L('item'))}</th><th>${esc(L('uom'))}</th><th class="n">${esc(L('lot'))}</th><th class="n">${esc(L('lots'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th><th class="n">${esc(L('extra'))}</th><th class="n">${esc(L('shortT'))}</th><th>${esc(L('status'))}</th></tr></thead><tbody>${rows || emptyRow(12)}</tbody></table>`;
+function gapHtml(l) {
+  const g = l.gap; if (g == null) return '–';
+  if (num(l.pending) > 0) return g > 0 ? `<span class="down">${fmtNum(g)} ${esc(L('late'))}</span>` : `${fmtNum(-g)} ${esc(L('left'))}`;
+  return g > 0 ? `<span class="down">${fmtNum(g)} ${esc(L('late'))}</span>` : g < 0 ? `<span class="up">${fmtNum(-g)} ${esc(L('early'))}</span>` : esc(L('onDay'));
 }
-
-function detailRows(d) {
-  const g = (v) => (v == null ? '—' : (v > 0 ? `<span class="vr-late">+${v}</span>` : v < 0 ? `<span class="vr-early">${v}</span>` : '0'));
-  const rows = (d.detailed || []).map((r) => `<tr><td>${esc(r.po || '—')}</td><td>${dmy(r.date)}</td><td>${esc(r.design)}</td><td>${esc(fmtName(r.colour || '—'))}</td><td>${esc(fmtName(r.item || '—'))}</td><td>${esc(r.uom)}</td><td class="n">${r.lot ? n2(r.lot) : '—'}</td><td class="n">${n2(r.ordered)}</td><td>${dmy(r.due)}</td><td class="n">${n2(r.received)}</td><td>${dmy(r.last)}</td><td class="n">${g(r.gap)}</td><td class="n">${n2(r.extra)}</td><td class="n">${n2(r.short)}</td><td>${stChip(r.status)}</td></tr>`).join('');
-  return `<table class="vr-t vr-det"><thead><tr><th>${esc(L('po'))}</th><th>${esc(L('date'))}</th><th>${esc(L('design'))}</th><th>${esc(L('colour'))}</th><th>${esc(L('item'))}</th><th>${esc(L('uom'))}</th><th class="n">${esc(L('lot'))}</th><th class="n">${esc(L('ordered'))}</th><th>${esc(L('due'))}</th><th class="n">${esc(L('received'))}</th><th>${esc(L('last'))}</th><th class="n">${esc(L('gap'))}</th><th class="n">${esc(L('extra'))}</th><th class="n">${esc(L('shortT'))}</th><th>${esc(L('status'))}</th></tr></thead><tbody>${rows || emptyRow(15)}</tbody></table>`;
+function gapTxt(l) {
+  const g = l.gap; if (g == null) return '';
+  if (num(l.pending) > 0) return g > 0 ? `${g} ${L('late')}` : `${-g} ${L('left')}`;
+  return g > 0 ? `${g} ${L('late')}` : g < 0 ? `${-g} ${L('early')}` : L('onDay');
 }
-const emptyRow = (cols) => `<tr><td colspan="${cols}" class="vr-empty">${esc(L('none2'))}</td></tr>`;
+const SEP = ' &nbsp;·&nbsp; ';
+function notesOf(l) {
+  const u = uShort(l.uom), out = [];
+  (l.rec || []).forEach((r) => out.push([`<b>${esc(L('recOn'))} ${dm(r.d)}</b> &nbsp;${n2(r.qty)} ${esc(u)}`, r.grn ? esc(r.grn) : '', r.ch ? `${esc(L('challan'))} ${esc(r.ch)}${r.chd ? ' · ' + dm(r.chd) : ''}` : '',
+    r.by ? `${esc(L('by'))} ${esc(fmtName(r.by))}` : '', r.issue ? `<span class="down">${esc(L('issue'))}: ${esc(r.issue)}</span>` : ''].filter(Boolean).join(SEP)));
+  if (!(l.rec || []).length && num(l.received) <= 0) out.push(esc(L('noRec')));
+  (l.ret || []).forEach((r) => out.push([`<b>${esc(L('retOn'))} ${dm(r.d)}</b> &nbsp;${n2(r.qty)} ${esc(u)}`, r.why ? esc(r.why) : ''].filter(Boolean).join(SEP)));
+  (l.closed || []).forEach((r) => out.push([`<b>${esc(L('closedOn'))} ${dm(r.d)}</b> &nbsp;${n2(r.qty)} ${esc(u)}`, r.why ? esc(r.why) : ''].filter(Boolean).join(SEP)));
+  if (l.rate != null) out.push([`<b>${esc(L('rate'))}</b> &nbsp;${esc(L('poRate'))} ${money(l.rate)}`, l.last_rate != null ? `${esc(L('lastRate'))} ${money(l.last_rate)}` : ''].filter(Boolean).join(SEP));
+  if (l.remark) out.push(`<b>${esc(L('remark'))}</b> &nbsp;${esc(l.remark)}`);
+  return out;
+}
+function poHtml(d, p) {
+  const body = (p.lines || []).map((l, i) => `<tr class="ln"><td>${i + 1}</td><td class="b">${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td><td>${esc(fmtName(l.item))}</td><td>${esc(l.uom)}</td><td class="n">${nz(l.lot)}</td><td class="n">${n2(l.ordered)}</td>
+      <td class="n">${nz(l.received)}</td><td class="n b">${nz(l.pending)}</td><td class="n">${nz(l.extra)}</td><td class="n">${nz(l.short)}</td><td class="n">${gapHtml(l)}</td></tr>
+    <tr class="nt"><td></td><td colspan="11">${notesOf(l).join('<br>')}</td></tr>`).join('');
+  const us = [...new Set((p.lines || []).map((l) => l.uom))];
+  const tots = us.map((u) => { const ls = p.lines.filter((l) => l.uom === u), s = (k) => ls.reduce((a, l) => a + num(l[k]), 0);
+    return `<tr class="tot"><td colspan="6">${esc(L('poTotal'))} · ${esc(uName(u))}</td><td class="n">${n2(s('ordered'))}</td><td class="n">${n2(s('received'))}</td><td class="n">${n2(s('pending'))}</td><td class="n">${n2(s('extra'))}</td><td class="n">${n2(s('short'))}</td><td></td></tr>`; }).join('');
+  return `<div class="po"><div class="ph"><b>PO ${esc(p.po || '–')}</b>${d.is_all && p.vendor ? `<span class="b">${esc(fmtName(p.vendor))}</span>` : ''}<span>${esc(L('orderedOn'))} ${dm(p.date)}</span><span>${esc(L('due'))} ${dm(p.due)}</span>
+      ${p.by ? `<span>${esc(L('by'))} ${esc(fmtName(p.by))}</span>` : ''}<span>${fmtNum(p.items)} ${esc(L('items'))}</span>${p.value != null ? `<span>${money(p.value)}</span>` : ''}<em>${p.done ? stHtml('complete') : `<span class="st wait">${esc(L('pending'))}</span>`}</em></div>
+    <table class="t"><colgroup><col style="width:4%"><col style="width:8%"><col style="width:10%"><col style="width:20%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:6%"><col style="width:6%"><col style="width:7%"></colgroup>
+    <thead><tr><th>#</th><th>${esc(L('design'))}</th><th>${esc(L('colour'))}</th><th>${esc(L('item'))}</th><th>${esc(L('uom'))}</th><th class="n">${esc(L('lot'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th><th class="n">${esc(L('extra'))}</th><th class="n">${esc(L('shortT'))}</th><th class="n">${esc(L('dayCol'))}</th></tr></thead>
+    <tbody>${body}${tots}</tbody></table></div>`;
+}
+function detailedHtml(d) {
+  const pos = d.pos || [];
+  return headHtml(d, L('detail')) + figsHtml(d) + (pos.length ? pos.map((p) => poHtml(d, p)).join('') : emptyP()) + signHtml();
+}
+const docHtml = (d) => `<div class="vd">${rstate.type === 'detailed' ? detailedHtml(d) : consolidatedHtml(d)}</div>`;
 
-const seg = (name, cur, opts) => `<div class="vr-seg"><span class="vr-sl">${esc(name)}</span>${opts.map(([k, lbl]) => `<button class="vr-pill${cur === k ? ' on' : ''}" data-rset="${esc(k.split('|')[0])}" data-rval="${esc(k.split('|')[1])}">${esc(lbl)}</button>`).join('')}</div>`;
-
-export function reportHtml(d0) {
-  const d = rstate.d, vlist = (d && Array.isArray(d.vendors)) ? d.vendors : [];
+// ---------- screen ----------
+const seg = (name, cur, opts) => `<div class="vr-seg"><span class="vr-sl">${esc(name)}</span>${opts.map(([k, v, lbl]) => `<button class="vr-pill${cur === v ? ' on' : ''}" data-rset="${esc(k)}" data-rval="${esc(v)}">${esc(lbl)}</button>`).join('')}</div>`;
+export function reportHtml() {
+  const d = rstate.d, vlist = d && Array.isArray(d.vendors) ? d.vendors : [];
   const head = `<div class="vr-ctrl">
-    ${seg(L('rtype'), rstate.type, [['type|consolidated', L('consol')], ['type|detailed', L('detail')]])}
-    ${seg(L('show'), rstate.show, [['show|all', L('all')], ['show|complete', L('complete')], ['show|pending', L('pending')]])}
+    ${seg(L('rtype'), rstate.type, [['type', 'consolidated', L('consol')], ['type', 'detailed', L('detail')]])}
+    ${seg(L('show'), rstate.show, [['show', 'all', L('all')], ['show', 'complete', L('complete')], ['show', 'pending', L('pending')]])}
     <div class="vr-seg"><span class="vr-sl">${esc(L('vendor'))}</span><select id="vrv" class="vr-in"><option value="ALL"${rstate.vendor === 'ALL' ? ' selected' : ''}>${esc(L('allV'))}</option>${vlist.map((v) => `<option value="${esc(v)}"${rstate.vendor === v ? ' selected' : ''}>${esc(fmtName(v))}</option>`).join('')}</select></div>
-    ${seg(L('dates'), rstate.dates, [['dates|all', L('allTime')], ['dates|custom', L('custom')]])}
+    ${seg(L('dates'), rstate.dates, [['dates', 'all', L('allTime')], ['dates', 'custom', L('custom')]])}
     ${rstate.dates === 'custom' ? `<div class="vr-seg"><span class="vr-sl">${esc(L('from'))}</span><input id="vrf" type="date" class="vr-in" value="${esc(rstate.from)}"><span class="vr-sl">${esc(L('to'))}</span><input id="vrt" type="date" class="vr-in" value="${esc(rstate.to)}"></div>` : ''}
-    <div class="vr-dl"><button class="btn-main" id="vrprint">${esc(L('print'))}</button><button class="btn" id="vrxl">${esc(L('excel'))}</button></div>
-  </div>`;
-  if (rstate.busy && !d) return VR_CSS + head + `<div class="vr-sheet"><p class="vr-empty">${esc(L('loading'))}</p></div>`;
-  if (!d) return VR_CSS + head + `<div class="vr-sheet"><p class="vr-empty">${esc(L('none2'))}</p></div>`;
-  const body = rstate.type === 'detailed' ? detailRows(d) : consolRows(d);
-  return VR_CSS + head + `<div class="vr-sheet" id="vrsheet">
-    <div class="vr-rh"><b>${esc(d.is_all ? L('allV') : fmtName(d.vendor))}</b><small>${esc(L('upto'))} ${dmy(d.to)}${d.from ? ` · ${dmy(d.from)} → ${dmy(d.to)}` : ''} · ${esc(L(rstate.show === 'all' ? 'all' : rstate.show))}</small></div>
-    ${totalsHtml(d.totals || {})}
-    <div class="vr-scroll">${body}</div>
-  </div>`;
+    <div class="vr-dl"><button class="btn-main" id="vrprint"${d ? '' : ' disabled'}>${esc(L('print'))}</button><button class="btn" id="vrxl"${d ? '' : ' disabled'}>${esc(L('excel'))}</button></div></div>`;
+  if (!d) return SCREEN_CSS + head + `<div class="vr-sheet"><p class="mut">${esc(L(rstate.busy ? 'loading' : 'none2'))}</p></div>`;
+  return SCREEN_CSS + `<style>${DOC_CSS}</style>` + head + `<div class="vr-sheet"><div class="vr-scroll" id="vrdoc">${docHtml(d)}</div></div>`;
 }
 
-// ---- Excel ----
-const stName = (s) => L((ST[s] || ST.none)[0]);
+// ---------- Excel (the view on the screen) ----------
 function xlRows(d) {
   if (rstate.type === 'detailed') {
-    const hd = [L('po'), L('date'), L('design'), L('colour'), L('item'), L('uom'), L('lot'), L('ordered'), L('due'), L('received'), L('last'), L('gap'), L('extra'), L('shortT'), L('status')];
-    const rd = (d.detailed || []).map((r) => [r.po || '', r.date || '', r.design || '', r.colour || '', r.item || '', r.uom || '', Number(r.lot) || 0, Number(r.ordered) || 0, r.due || '', Number(r.received) || 0, r.last || '', r.gap == null ? '' : Number(r.gap), Number(r.extra) || 0, Number(r.short) || 0, stName(r.status)]);
-    return [hd].concat(rd);
+    const hd = [L('xPo'), L('vendor'), L('xDate'), L('due'), L('by'), L('design'), L('colour'), L('item'), L('uom'), L('lot'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('dayCol'), L('status'), L('xRec'), L('xRet'), L('xClosed')]
+      .concat(d.rates ? [L('rate'), L('lastRate')] : []).concat([L('remark')]);
+    const rows = [];
+    (d.pos || []).forEach((p) => (p.lines || []).forEach((l) => {
+      const rec = (l.rec || []).map((r) => [r.d, n2(r.qty), r.grn, r.ch ? `${L('challan')} ${r.ch}` : '', r.by, r.issue].filter(Boolean).join(' · ')).join(' | ');
+      const ret = (l.ret || []).map((r) => [r.d, n2(r.qty), r.why].filter(Boolean).join(' · ')).join(' | ');
+      const cl = (l.closed || []).map((r) => [r.d, n2(r.qty), r.why].filter(Boolean).join(' · ')).join(' | ');
+      rows.push([p.po || '', p.vendor || '', p.date || '', p.due || '', p.by || '', l.design || '', l.colour || '', l.item || '', l.uom || '', num(l.lot), num(l.ordered), num(l.received), num(l.pending), num(l.extra), num(l.short), gapTxt(l), stTxt(l.status), rec, ret, cl]
+        .concat(d.rates ? [l.rate == null ? '' : num(l.rate), l.last_rate == null ? '' : num(l.last_rate)] : []).concat([l.remark || '']));
+    }));
+    return [hd].concat(rows);
   }
   if (d.is_all) {
-    const hv = [L('vendor'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('lines')];
-    const rv = (d.by_vendor || []).map((v) => [v.vendor || '', Number(v.ordered) || 0, Number(v.received) || 0, Number(v.pending) || 0, Number(v.extra) || 0, Number(v.short) || 0, Number(v.lines) || 0]);
-    return [hv].concat(rv);
+    const hv = [L('vendor'), L('uom'), L('lines'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('ontime')];
+    return [hv].concat((d.by_vendor || []).map((v) => [v.vendor || '', v.u || '', num(v.lines), num(v.ordered), num(v.received), num(v.pending), num(v.extra), num(v.short), v.ontime_pct == null ? '' : num(v.ontime_pct)]));
   }
-  const hc = [L('design'), L('colour'), L('item'), L('uom'), L('lot'), L('lots'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('status')];
-  const rc = (d.consolidated || []).map((r) => [r.design || '', r.colour || '', r.item || '', r.uom || '', Number(r.lot) || 0, Number(r.lots) || 0, Number(r.ordered) || 0, Number(r.received) || 0, Number(r.pending) || 0, Number(r.extra) || 0, Number(r.short) || 0, stName(r.status)]);
-  return [hc].concat(rc);
+  const hc = [L('design'), L('colour'), L('item'), L('uom'), L('lot'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('status')];
+  const rc = (d.consolidated || []).map((x) => [x.design || '', x.colour || '', x.item || '', x.uom || '', num(x.lot), num(x.ordered), num(x.received), num(x.pending), num(x.extra), num(x.short), stTxt(x.status)]);
+  const tt = (d.units || []).map((u) => [`${L('total')} ${uName(u.u)}`, '', '', u.u, '', num(u.ordered), num(u.received), num(u.pending), num(u.extra), num(u.short), '']);
+  return [hc].concat(rc).concat(tt);
 }
+const fileName = (d, ext) => `Ruh vendor report ${d.is_all ? 'all vendors' : fmtName(d.vendor)} ${rstate.type} ${String(d.to || '').slice(0, 10)}.${ext}`.replace(/[^A-Za-z0-9 ._-]/g, '');
 function downloadExcel() {
   const d = rstate.d; if (!d) return;
-  const name = `Ruh ${d.is_all ? 'all vendors' : fmtName(d.vendor)} ${rstate.type} ${(d.to || '').slice(0, 10)}.xlsx`.replace(/[^A-Za-z0-9 ._-]/g, '');
-  saveBlob(xlsxBlob(xlRows(d), rstate.type === 'detailed' ? 'Detailed' : 'Consolidated'), name);
+  saveBlob(xlsxBlob(xlRows(d), rstate.type === 'detailed' ? 'Detailed' : 'Consolidated'), fileName(d, 'xlsx'));
 }
 
-// ---- Print to A4 (portrait for consolidated, landscape for detailed) ----
+// ---------- Print / PDF: always A4 portrait, pages grow as needed ----------
 function printReport() {
   const d = rstate.d; if (!d) return;
-  const land = rstate.type === 'detailed';
-  const inner = document.getElementById('vrsheet'); if (!inner) return;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Ruh vendor report</title><style>
-    @page{size:A4 ${land ? 'landscape' : 'portrait'};margin:${land ? '8mm' : '10mm'}}
-    body{font-family:Arial,Helvetica,sans-serif;color:#2b2421;margin:0}
-    ${VR_PRINT_CSS}</style></head><body>${inner.innerHTML}</body></html>`;
+  const who = (d.is_all ? L('allV') : fmtName(d.vendor)).replace(/["\\\n]/g, ' ');
+  const page = `@page{size:A4 portrait;margin:14mm 12mm 16mm;
+    @bottom-left{content:"Ruh · Shree Balaji · ${L('vr').replace(/["\\]/g, '')} · ${who}";font:7pt Arial,sans-serif;color:#8c7a5e}
+    @bottom-right{content:"${L('printed').replace(/["\\]/g, '')} ${dmy(d.today)} · ${L('page').replace(/["\\]/g, '')} " counter(page) " / " counter(pages);font:7pt Arial,sans-serif;color:#8c7a5e}}`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(fileName(d, 'pdf').replace(/\.pdf$/, ''))}</title><style>${page}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}${DOC_CSS}</style></head><body>${docHtml(d)}</body></html>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(f); const doc = f.contentWindow.document; doc.open(); doc.write(html); doc.close();
-  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* ignore */ } setTimeout(() => f.remove(), 1500); };
+  document.body.appendChild(f);
+  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* the phone has no print */ } setTimeout(() => f.remove(), 60000); };
+  const doc = f.contentWindow.document; doc.open(); doc.write(html); doc.close();
 }
 
 export function wireReport(root, redraw) {
-  const re = async () => { await reportLoad(); redraw(); };
-  root.querySelectorAll('[data-rset]').forEach((b) => b.onclick = () => { const k = b.dataset.rset, v = b.dataset.rval; rstate[k] = v;
+  const re = async () => { redraw(); await reportLoad(); redraw(); };
+  root.querySelectorAll('[data-rset]').forEach((b) => b.onclick = () => { const k = b.dataset.rset, v = b.dataset.rval; if (rstate[k] === v) return; rstate[k] = v;
+    if (k === 'type') return redraw();                                    // both views are already here
+    if (k === 'dates' && v === 'custom' && !(rstate.from && rstate.to)) return redraw();   // wait for the two dates
     if (k === 'dates' && v === 'all') { rstate.from = ''; rstate.to = ''; }
-    if (k === 'show' || k === 'dates') re(); else redraw(); });   // type toggle = just re-render; show/dates = reload
+    re(); });
   const v = root.querySelector('#vrv'); if (v) v.onchange = () => { rstate.vendor = v.value; re(); };
-  const ff = root.querySelector('#vrf'); if (ff) ff.onchange = () => { rstate.from = ff.value; if (rstate.to) re(); };
-  const tt = root.querySelector('#vrt'); if (tt) tt.onchange = () => { rstate.to = tt.value; if (rstate.from) re(); };
+  const ff = root.querySelector('#vrf'); if (ff) ff.onchange = () => { rstate.from = ff.value; if (rstate.from && rstate.to) re(); };
+  const tt = root.querySelector('#vrt'); if (tt) tt.onchange = () => { rstate.to = tt.value; if (rstate.from && rstate.to) re(); };
   const p = root.querySelector('#vrprint'); if (p) p.onclick = printReport;
   const x = root.querySelector('#vrxl'); if (x) x.onclick = downloadExcel;
 }
 
-const VR_CSS = `<style>
+const SCREEN_CSS = `<style>
 .vr-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card,#fff);border-radius:12px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 6px rgba(43,36,33,.06)}
-.vr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vr-sl{font-size:10.5px;letter-spacing:.3px;color:var(--mute,#8a7e74);font-weight:600}
-.vr-pill{border:1px solid var(--line,#ede6dd);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#8a7e74);font-weight:600;cursor:pointer}
+.vr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vr-sl{font-size:11px;color:var(--mute,#8a7e74);font-weight:600}
+.vr-pill{border:1px solid var(--line,#ede6dd);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#8a7e74);font-weight:600;cursor:pointer;min-height:36px}
 .vr-pill.on{background:var(--maroon,#6b1e32);color:#fff;border-color:var(--maroon,#6b1e32)}
-.vr-in{border:1px solid var(--line,#ede6dd);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px}
-.vr-dl{margin-left:auto;display:flex;gap:8px}.vr-dl .btn-main,.vr-dl .btn{min-height:40px;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600}
+.vr-in{border:1px solid var(--line,#ede6dd);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px;max-width:220px}
+.vr-dl{margin-left:auto;display:flex;gap:8px}.vr-dl button{min-height:40px;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600}
 .vr-dl .btn{border:1px solid var(--maroon,#6b1e32);color:var(--maroon,#6b1e32);background:#fff}
-.vr-sheet{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 6px rgba(43,36,33,.06)}
-.vr-rh{border-bottom:2px solid var(--maroon,#6b1e32);padding-bottom:8px;margin-bottom:10px}.vr-rh b{font-size:16px}.vr-rh small{color:var(--mute,#8a7e74);display:block;margin-top:2px}
-.vr-tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line,#ede6dd);border:1px solid var(--line,#ede6dd);margin-bottom:12px;border-radius:8px;overflow:hidden}
-.vr-tile{background:#fff;padding:9px 6px;text-align:center}.vr-tile .v{font-size:16px;font-weight:700}.vr-tile .l{font-size:10px;color:var(--mute,#8a7e74);margin-top:1px}
-.vr-tile.g .v{color:#2e7d32}.vr-tile.a .v{color:#b9770e}.vr-tile.r .v{color:#b23b3b}
-.vr-scroll{overflow-x:auto}
-.vr-t{width:100%;border-collapse:collapse;font-size:12.5px}.vr-det{min-width:1000px}
-.vr-t th{background:#f4efe8;color:var(--mute,#8a7e74);text-align:left;padding:7px 8px;font-size:10px;letter-spacing:.2px;white-space:nowrap}
-.vr-t td{padding:6px 8px;border-top:1px solid var(--line,#ede6dd);white-space:nowrap}.vr-t td.n,.vr-t th.n{text-align:right;font-variant-numeric:tabular-nums}
-.vr-chip{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px}.c-ok{background:#e7f1e8;color:#2e7d32}.c-pend{background:#fbf0d8;color:#b9770e}.c-short{background:#f7e4e1;color:#b23b3b}
-.vr-late{color:#b23b3b;font-weight:600}.vr-early{color:#2e7d32;font-weight:600}
-.vr-empty{color:var(--mute,#8a7e74);text-align:center;padding:20px}
-@media(max-width:760px){.vr-tiles{grid-template-columns:repeat(4,1fr)}.vr-dl{margin-left:0}}
+.vr-sheet{background:#fff;border-radius:12px;padding:18px 16px;box-shadow:0 1px 6px rgba(43,36,33,.06)}.vr-scroll{overflow-x:auto}.vr-scroll .vd{min-width:680px}
+.vr-sheet .mut{color:var(--mute,#8a7e74);text-align:center;padding:20px}
+@media(max-width:760px){.vr-dl{margin-left:0}}
 </style>`;
-
-const VR_PRINT_CSS = `
-.vr-rh{border-bottom:2px solid #6b1e32;padding-bottom:8px;margin-bottom:10px}.vr-rh b{font-size:16px;color:#6b1e32}.vr-rh small{color:#8a7e74;display:block;margin-top:2px}
-.vr-tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:0;border:1px solid #ddd;margin-bottom:10px}
-.vr-tile{padding:6px;text-align:center;border-right:1px solid #eee}.vr-tile .v{font-size:14px;font-weight:700}.vr-tile .l{font-size:9px;color:#777}
-.vr-t{width:100%;border-collapse:collapse;font-size:10px}
-.vr-t th{background:#f4efe8;text-align:left;padding:4px 5px;font-size:8.5px;color:#777;border-bottom:1px solid #caa}
-.vr-t td{padding:3px 5px;border-top:1px solid #eee}.vr-t td.n,.vr-t th.n{text-align:right}
-.vr-chip{font-size:8.5px;padding:1px 5px;border-radius:8px}.c-ok{background:#e7f1e8;color:#2e7d32}.c-pend{background:#fbf0d8;color:#b9770e}.c-short{background:#f7e4e1;color:#b23b3b}
-.vr-late{color:#b23b3b}.vr-early{color:#2e7d32}
-thead{display:table-header-group}tr{break-inside:avoid}
-`;
