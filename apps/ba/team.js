@@ -10,33 +10,33 @@ const W = {
     run: 'Run auto-map', mapNote: 'Give each un-locked customer to the best-fit salesman by area and agent.',
     customers: 'customers', target: 'Target', done: 'Done', hit: 'hit', onTrack: 'on track', behind: 'behind', quiet: 'quiet', retHi: 'returns', fresh: 'new',
     unassigned: 'Not assigned yet', cities: 'Cities', agents: 'Agents', addCity: 'Add a city…', addAgent: 'Add an agent…',
-    none: 'none', wait: 'Loading…', saved: 'Saved', willMap: 'Will assign %n customers across %m salesmen. Apply?', apply: 'Apply', cancel: 'Cancel',
+    none: 'none', wait: 'Loading…', saved: 'Saved', willMap: 'Will assign %n customers across %m salesmen. Apply?', apply: 'Apply', cancel: 'Cancel', agentComm: 'Agent commission', earned: 'Earned', salesM: 'Sales', rateCov: 'with rate',
     mapped: 'Assigned %n customers', noFit: 'No customer matched. Give the salesmen some cities or agents first.', people: 'Add salesman' },
   hi: { title: 'टीम', board: 'सेल्समैन स्कोरबोर्ड', terr: 'कौन क्या संभालता है', automap: 'ग्राहक ऑटो-मैप',
     run: 'ऑटो-मैप चलाएँ', mapNote: 'हर बिना-लॉक ग्राहक सही सेल्समैन को, इलाक़े और एजेंट से।',
     customers: 'ग्राहक', target: 'टारगेट', done: 'हुआ', hit: 'पूरा', onTrack: 'सही राह', behind: 'पीछे', quiet: 'चुप', retHi: 'वापसी', fresh: 'नया',
     unassigned: 'अभी नहीं दिया', cities: 'शहर', agents: 'एजेंट', addCity: 'शहर जोड़ें…', addAgent: 'एजेंट जोड़ें…',
-    none: 'कोई नहीं', wait: 'लोड हो रहा है…', saved: 'सेव हो गया', willMap: '%m सेल्समैन में %n ग्राहक दिए जाएँगे। लागू करें?', apply: 'लागू करें', cancel: 'रद्द',
+    none: 'कोई नहीं', wait: 'लोड हो रहा है…', saved: 'सेव हो गया', willMap: '%m सेल्समैन में %n ग्राहक दिए जाएँगे। लागू करें?', apply: 'लागू करें', cancel: 'रद्द', agentComm: 'एजेंट कमीशन', earned: 'कमाया', salesM: 'बिक्री', rateCov: 'रेट वाले',
     mapped: '%n ग्राहक दिए गए', noFit: 'कोई ग्राहक मैच नहीं हुआ। पहले सेल्समैन को शहर या एजेंट दें।', people: 'सेल्समैन जोड़ें' },
   bn: { title: 'টিম', board: 'সেলসম্যান স্কোরবোর্ড', terr: 'কে কী সামলায়', automap: 'গ্রাহক অটো-ম্যাপ',
     run: 'অটো-ম্যাপ চালান', mapNote: 'প্রতিটি আন-লকড গ্রাহক সঠিক সেলসম্যানকে, এলাকা ও এজেন্ট দিয়ে।',
     customers: 'গ্রাহক', target: 'টার্গেট', done: 'হয়েছে', hit: 'পূরণ', onTrack: 'ঠিক পথে', behind: 'পিছিয়ে', quiet: 'চুপ', retHi: 'ফেরত', fresh: 'নতুন',
     unassigned: 'এখনও দেওয়া হয়নি', cities: 'শহর', agents: 'এজেন্ট', addCity: 'শহর যোগ…', addAgent: 'এজেন্ট যোগ…',
-    none: 'কেউ না', wait: 'লোড হচ্ছে…', saved: 'সেভ হয়েছে', willMap: '%m সেলসম্যানে %n গ্রাহক দেওয়া হবে। প্রয়োগ?', apply: 'প্রয়োগ', cancel: 'বাতিল',
+    none: 'কেউ না', wait: 'লোড হচ্ছে…', saved: 'সেভ হয়েছে', willMap: '%m সেলসম্যানে %n গ্রাহক দেওয়া হবে। প্রয়োগ?', apply: 'প্রয়োগ', cancel: 'বাতিল', agentComm: 'এজেন্ট কমিশন', earned: 'আয়', salesM: 'বিক্রি', rateCov: 'রেট আছে',
     mapped: '%n গ্রাহক দেওয়া হলো', noFit: 'কোনো গ্রাহক মেলেনি। আগে সেলসম্যানদের শহর বা এজেন্ট দিন।', people: 'সেলসম্যান যোগ' },
 };
 const LG = ['en', 'hi', 'bn'];
 let lgi = 0;
 const L = (k) => (W[LG[lgi]] || W.en)[k] || W.en[k] || k;
-const T = { d: null, terr: null, busy: false, err: '', edit: null, preview: null };
+const T = { d: null, terr: null, comm: null, busy: false, err: '', edit: null, preview: null };
 const M = (v) => (v == null ? '–' : fmtMoney(Math.round(Number(v) || 0), { short: true }));
 
 export const TEAM_TITLE = (lg) => (W[LG[lg || 0]] || W.en).title;
-export function teamReset() { T.d = null; T.terr = null; T.err = ''; T.edit = null; T.preview = null; }
+export function teamReset() { T.d = null; T.terr = null; T.comm = null; T.err = ''; T.edit = null; T.preview = null; }
 
 async function load(draw) {
   T.busy = true; T.err = '';
-  try { [T.d, T.terr] = await Promise.all([rpc('ruh_sell_scoreboard'), rpc('ruh_sell_territory_list')]); }
+  try { [T.d, T.terr, T.comm] = await Promise.all([rpc('ruh_sell_scoreboard'), rpc('ruh_sell_territory_list'), rpc('ruh_sell_commission').catch(() => null)]); }
   catch (e) { T.err = String((e && e.message) || e); }
   T.busy = false; draw();
 }
@@ -82,6 +82,10 @@ export function teamHtml(lg) {
 
     <div class="tm-h">${esc(L('terr'))}</div>
     <div class="tm-terrs">${sms.length ? sms.map(terrCard).join('') : `<p class="tm-mut">${esc(L('none'))}</p>`}</div>
+
+    <div class="tm-h">${esc(L('agentComm'))}${T.comm ? ` · ${esc(T.comm.month || '')}` : ''}</div>
+    <div class="tm-grid">${(T.comm && (T.comm.agents || []).length) ? T.comm.agents.map((a) => `<div class="tm-sm"><div class="tm-sm-h"><b>${esc(fmtName(a.agent))}</b><span class="tm-n">${fmtNum(a.customers)} ${esc(L('customers'))}</span></div>
+      <div class="tm-sm-s"><span>${esc(L('salesM'))} <b>${M(a.sales)}</b></span><span>${esc(L('earned'))} <b class="g">${M(a.commission)}</b></span><span>${esc(L('rateCov'))} <b>${fmtNum(a.with_rate)}</b></span></div></div>`).join('') : `<p class="tm-mut">${esc(L('none'))}</p>`}</div>
 
     <datalist id="tm-city-list">${cities.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
     <datalist id="tm-agent-list">${agents.map((a) => `<option value="${esc(a)}">`).join('')}</datalist>

@@ -28,7 +28,7 @@ const W = {
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
     approve: 'Approve', reject: 'Reject', pass: 'Pass on', undo: 'Undo', seen: 'Seen', allBtn: 'Approve all', upTo: 'Up to', count: 'requests', yes: 'Yes',
-    back: 'Back', test: 'TEST', saved: 'Saved · TEST', typeReason: 'Type the reason', serverApps: 'Ruh apps', googleApps: 'Google apps',
+    back: 'Back', test: 'TEST', saved: 'Saved · TEST', typeReason: 'Type the reason', serverApps: 'Ruh apps', googleApps: 'Google apps', serverHealth: 'Server health', hcGreen: 'Everything running', hcAmber: 'Needs a look', hcRed: 'Problem — open', hcCheck: 'Checking…',
     bell: 'Notifications', answered: 'Answered', news: 'New', sureAll: 'Approve these requests?', howAppr: 'Decisions here are TEST. Decide in the Google app too.',
     po: 'Purchase Order', production: 'Production', pricelist: 'Price List', photo: 'Photo Upload', accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels',
     sales: 'Sales', ba: 'Business Analysis', customer: 'Customer App', vendor: 'Vendor App', setup: 'Setup', ownerUndo: 'Undo change',
@@ -40,7 +40,7 @@ const W = {
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
     approve: 'मंज़ूर', reject: 'नामंज़ूर', pass: 'आगे भेजें', undo: 'वापस', seen: 'देखा', allBtn: 'सब मंज़ूर', upTo: 'तक', count: 'रिक्वेस्ट', yes: 'हाँ',
-    back: 'वापस', test: 'टेस्ट', saved: 'सेव · टेस्ट', typeReason: 'कारण लिखें', serverApps: 'रूह ऐप', googleApps: 'Google ऐप',
+    back: 'वापस', test: 'टेस्ट', saved: 'सेव · टेस्ट', typeReason: 'कारण लिखें', serverApps: 'रूह ऐप', googleApps: 'Google ऐप', serverHealth: 'सर्वर हेल्थ', hcGreen: 'सब ठीक चल रहा है', hcAmber: 'एक नज़र चाहिए', hcRed: 'समस्या — खोलें', hcCheck: 'देख रहे हैं…',
     bell: 'सूचनाएँ', answered: 'जवाब आया', news: 'नया', sureAll: 'ये रिक्वेस्ट मंज़ूर करें?', howAppr: 'यहाँ फ़ैसले टेस्ट हैं। Google ऐप में भी करें।',
     po: 'परचेज़ ऑर्डर', production: 'प्रोडक्शन', pricelist: 'प्राइस लिस्ट', photo: 'फोटो अपलोड', accounts: 'अकाउंट्स', tasks: 'काम', parcels: 'पार्सल',
     sales: 'सेल्स', ba: 'बिज़नेस एनालिसिस', customer: 'कस्टमर ऐप', vendor: 'वेंडर ऐप', setup: 'सेटअप', ownerUndo: 'बदलाव वापस',
@@ -52,7 +52,7 @@ const W = {
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
     approve: 'অনুমোদন', reject: 'বাতিল', pass: 'এগিয়ে দিন', undo: 'ফেরান', seen: 'দেখা', allBtn: 'সব অনুমোদন', upTo: 'পর্যন্ত', count: 'অনুরোধ', yes: 'হ্যাঁ',
-    back: 'ফিরে যান', test: 'টেস্ট', saved: 'সেভ · টেস্ট', typeReason: 'কারণ লিখুন', serverApps: 'রুহ অ্যাপ', googleApps: 'Google অ্যাপ',
+    back: 'ফিরে যান', test: 'টেস্ট', saved: 'সেভ · টেস্ট', typeReason: 'কারণ লিখুন', serverApps: 'রুহ অ্যাপ', googleApps: 'Google অ্যাপ', serverHealth: 'সার্ভার হেলথ', hcGreen: 'সব ঠিক চলছে', hcAmber: 'একবার দেখা দরকার', hcRed: 'সমস্যা — খুলুন', hcCheck: 'দেখছি…',
     bell: 'নোটিফিকেশন', answered: 'উত্তর এসেছে', news: 'নতুন', sureAll: 'এই অনুরোধগুলো অনুমোদন করবেন?', howAppr: 'এখানের সিদ্ধান্ত টেস্ট। Google অ্যাপেও করুন।',
     po: 'পারচেজ অর্ডার', production: 'প্রোডাকশন', pricelist: 'প্রাইস লিস্ট', photo: 'ছবি আপলোড', accounts: 'অ্যাকাউন্টস', tasks: 'কাজ', parcels: 'পার্সেল',
     sales: 'সেলস', ba: 'ব্যবসা বিশ্লেষণ', customer: 'কাস্টমার অ্যাপ', vendor: 'ভেন্ডর অ্যাপ', setup: 'সেটআপ', ownerUndo: 'বদল ফেরান',
@@ -69,7 +69,7 @@ export const SERVER_APPS = [['Purchase Order', 'po', 'file', 'a-po'], ['Producti
   ['Sales', 'sales', 'users', 'a-sales'], ['Business Analysis', 'ba', 'chart', 'a-ba'], ['Customer App', 'customer', 'user', 'a-cust'], ['Vendor App', 'vendor', 'truck', 'a-vend', 'super'],
   ['Agent', 'agent', 'user', 'a-agent'], ['Collections', 'collect', 'rupee', 'a-collect', 'collect'], ['Agents', 'agents', 'users', 'a-agents', 'only'],
   ['Pre-orders', 'pre', 'inbox', 'a-pre', 'only'], ['Health Check', 'health', 'alert', 'a-hc', 'only']];
-const S = { d: null, m: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false, rej: null, all: false };
+const S = { d: null, m: null, hc: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false, rej: null, all: false };
 let root = null, onHome = null, live = null;
 
 const meLocal = () => { try { return JSON.parse(LS.get('ruh.me') || 'null') || {}; } catch { return {}; } };
@@ -127,6 +127,26 @@ export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) 
 const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.what || '', a.ref || '').replace(/^/, a.what || a.ref ? ' · ' : ''))}</span>`;
 const change = (a) => (a.field ? `${a.field}: ${a.old ?? '—'} → ${a.new ?? '—'}` : '');
 
+// Server-health dot on Home: one green/amber/red for "is the system running" (public.ruh_hc_badge, operational areas only).
+// Shown only to people who can open the Health Check app; taps straight into it. Loaded on its own, like loadPo.
+let hcAt = 0;
+function canHc() { return myServerApps().some(([n]) => n === 'Health Check'); }
+function loadHc(force) {
+  if (!force && Date.now() - hcAt < 30000) return; hcAt = Date.now();
+  if (!canHc()) return;
+  rpc('ruh_hc_badge').then((b) => { const was = JSON.stringify(S.hc); S.hc = b; if (JSON.stringify(b) !== was && root && S.tab === 'home') draw(); }).catch(() => {});
+}
+function hcCard() {
+  if (!canHc()) return null;
+  const b = S.hc, lv = (b && b.level) || '';
+  const col = lv === 'red' ? '#B00020' : lv === 'amber' ? '#B45309' : lv === 'green' ? '#1A7F37' : '#B8A99A';
+  const word = !b ? L('hcCheck') : lv === 'red' ? L('hcRed') : lv === 'amber' ? L('hcAmber') : L('hcGreen');
+  const body = `<div class="dquick"><button class="dq" data-app="Health Check" style="align-items:center">`
+    + `<i style="flex:none;width:14px;height:14px;border-radius:50%;background:${col};box-shadow:0 0 0 3px ${col}22"></i>`
+    + `<span>${esc(word)}</span></button></div>`;
+  return card('hc', 'alert', L('serverHealth'), body);
+}
+
 function homeView(d) {
   const st = (s) => d.mine.filter((m) => m.status === s).length;
   const mine = myServerApps();
@@ -134,6 +154,7 @@ function homeView(d) {
   return grid([
     mine.length ? card('ruh', 'home', L('serverApps'), `<div class="dquick">${mine.map(([n, w, ic]) =>
       `<button class="dq" data-app="${esc(n)}">${icon(ic, 22)}<span>${esc(L(w))}</span></button>`).join('')}</div>`) : null,
+    hcCard(),
     card('wait', 'bell', L('wait'), rows([{ n: openWaiting(d).length, label: L('appr'), go: 'appr:wait', tone: openWaiting(d).length ? 'rose' : '' }])),
     card('mine', 'inbox', L('mine'), rows([{ n: st('Pending'), label: L('Pending'), go: 'appr:mine' }, { n: st('Approved'), label: L('Approved'), go: 'appr:mine' },
       { n: st('Rejected'), label: L('Rejected'), go: 'appr:mine' }])),
@@ -463,7 +484,7 @@ export function openMasterLinks(el, goHome, tab) {
   live && live.stop();
   const typing = () => { const a = document.activeElement; return !!(a && root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
   live = liveData({ key: 'ruh.ml.data', load: () => rpc('ruh_ml_data'), version: () => rpc('ruh_ml_ver'),
-    onData: (d) => { S.d = d; S.off = false; draw(); loadPo(); }, onLive: (ok) => { if (S.off === ok) { S.off = !ok; draw(); } },
+    onData: (d) => { S.d = d; S.off = false; draw(); loadPo(); loadHc(); }, onLive: (ok) => { if (S.off === ok) { S.off = !ok; draw(); } },
     busy: () => typing() || !!S.rej || S.all || S.newTab || peopleBusy() || adminBusy() });
   return live;
 }
