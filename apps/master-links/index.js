@@ -18,6 +18,7 @@ import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
 import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
 import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
+import { staffView, wireStaff, staffReset, STAFF_TITLE } from './staff.js';
 import { listsGo } from './lists.js';
 import { openParties, openMissing } from '../../shared/parties.js';
 import { loadPeopleWait, peopleWaitHtml, bindPeopleWait } from '../../shared/cust_people.js';
@@ -370,7 +371,8 @@ function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), 
     ${sup || d.me.designs || d.me.colours ? `<div class="rc-g">${esc(cw('products'))}</div><div class="rc-t" data-rcproducts>${sup || d.me.designs ? rcTile(sup ? 'setup:designs' : 'tab:designs', cw('designs'), 'scissors') : ''}${sup || d.me.colours ? rcTile(sup ? 'setup:colours' : 'tab:designs', cw('colours'), 'search') : ''}${sup ? rcTile('list:items', cw('items'), 'box') + rcTile('list:sizes', cw('sizes'), 'list') + rcTile('setup:skus', cw('skus'), 'file') : ''}</div>` : ''}
     ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
 function moreView(d) { const sup = !!d.me.super;
-  return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('tab:setup', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
+  const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
+  return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${mgr ? rcTile('tab:staff', STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())), 'users') : ''}${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('tab:setup', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
 const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section class="card" data-pwait style="display:grid;gap:6px;margin-bottom:10px"><b>${esc(cw('pWait'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(fmtName(x.name))}</b> <small class="muted">${esc([cw(x.kind === 'Agent' ? 'agents' : x.kind === 'Arat' ? 'araths' : 'transports'), x.city, x.asked_by ? `${cw('askedBy')} ${fmtName(x.asked_by)}` : ''].filter(Boolean).join(' · '))}</small></span><button class="btn-main" data-rc="party:${x.kind}" style="min-height:40px">${esc(cw('open'))}</button></div>`).join('')}</section>` : ''; };
 function wireCentral() {
   bindPeopleWait(root, () => { if (root && S.tab === 'appr') draw(); });
@@ -386,19 +388,19 @@ function wireCentral() {
 function draw() {
   if (!root || S.old) return;
   const d = S.d, sup = !!(d && d.me.super);
-  setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', bell: 'Notifications' }[S.tab]);
+  setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', staff: 'Staff', bell: 'Notifications' }[S.tab]);
   // Ankit 09:25: below Super Admin / Owner / General Manager only Approvals + notifications (from the bell / My requests); Home = Ruh home
   // Ankit 2 Dec 08:36: a senior with 'Can manage people' ON also gets People (the server shows only people below, inside the scope)
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
-  const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people'] : [])].includes(S.tab)) S.tab = 'appr';   // below GM: Agents / Araths / Transports are reached from the customer card ("Manage list")
-  const pw8 = partyWait().length, inMore = ['apps', 'setup', 'help', 'designs', 'train'].includes(S.tab);
+  const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people', 'staff'] : [])].includes(S.tab)) S.tab = 'appr';   // below GM: Agents / Araths / Transports are reached from the customer card ("Manage list")
+  const pw8 = partyWait().length, inMore = ['apps', 'setup', 'help', 'designs', 'train', 'staff'].includes(S.tab);
   const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: (d ? openWaiting(d).length : 0) + pw8 + custAsks().length },
     { key: 'masters', name: cw('masters'), ic: 'box', n: pw8 }, { key: 'people', name: L('people'), ic: 'users' }, { key: 'more', name: cw('more'), ic: 'more' }]
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
   const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
-    people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
-  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
+    people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
+  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], sup ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
     : S.tab === 'people' && S.m ? [[S.m.people.length, L('people')], [(S.m.departments || []).length, lw('depts')]]
@@ -450,6 +452,7 @@ function draw() {
   if (q) q.oninput = () => { S.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = appsView(S.d); root.querySelector('[data-list]').replaceWith(tmp.querySelector('[data-list]')); wireApps(); wireMenus(root, draw); };
   if (S.tab === 'people') wirePeople(root, sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })(), draw, sup);
   if (S.tab === 'setup' && sup) wireAdmin(root, draw);
+  if (S.tab === 'staff') wireStaff(root, draw);
   if (S.tab === 'designs' && !sup && d && (d.me.designs || d.me.colours)) wireDesignsOnly(root, draw);
   if (S.tab === 'apps') wireApps();
   const go = (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (tab === 'help') S.hsub = sub; else if (sub) S.sub = sub; draw(); };

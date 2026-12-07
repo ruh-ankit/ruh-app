@@ -464,7 +464,17 @@ setInterval(() => { if (signedIn()) { liveSync(); meSync(); } }, 30000);
 // top-bar clock tap = refresh now (server switches, my apps, and the open screen's own refresh)
 try { window.__ruhRefreshNow = () => { liveSync(); meSync(); dispatchEvent(new Event('ruh-refresh')); }; } catch { }
 if (signedIn()) liveSync();
+// presence heartbeat: every signed-in app pings ruh_seen so Ruh Central's Staff screen can show active/idle (8 Dec 2026)
+let __hb;
+function startHeartbeat() {
+  if (__hb) return;
+  const ping = () => { try { if (token() && !document.hidden) rpc('ruh_seen', { p_app: appKey() || '' }).catch(() => {}); } catch { } };
+  ping(); __hb = setInterval(ping, 60000);
+  addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+}
+
 async function home() {
+  startHeartbeat();
   liveSync();
   const saved = JSON.parse(LS.get('ruh.me') || 'null');
   if (saved) drawHome(saved);
