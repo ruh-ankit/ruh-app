@@ -159,7 +159,7 @@ const CSS = `.acc .dtabs button,.acc .dtabs button:hover{background:transparent;
 .acc-ck .help{padding:8px 0 0;color:var(--mute);font-size:13px;line-height:1.5}.acc-ck .help img{max-width:100%;border-radius:8px}
 .acc-ck .where{display:inline-flex;align-items:center;gap:4px;color:var(--gold);font-size:13px}
 .acc-ck>.st,.acc-ck>button{flex:none}
-.acc-grp{display:flex;align-items:center;gap:8px;margin:18px 2px 6px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--gold);font-weight:600}.acc-grp small{margin-left:auto;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:400}
+.acc-grp{display:flex;align-items:center;gap:8px;margin:18px 2px 6px;font-size:13px;color:var(--gold);font-weight:600}.acc-grp small{margin-left:auto;color:var(--mute);font-weight:400}
 .acc-kind{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--gold-soft);color:var(--gold)}.acc-kind.books{background:#E6F0E8;color:var(--green)}.acc-kind.online{background:#EEE6F2;color:#6a3f86}
 .acc-tbl{overflow-x:auto}.acc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.acc-tbl th,.acc-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.acc-tbl th{color:var(--mute);font-weight:500}.acc-tbl .r{text-align:right}
 .acc-ib{min-height:40px;width:40px;padding:0;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--maroon);flex:none}
@@ -207,7 +207,7 @@ export function openAccounts(root, goHome, me) {
   const CORE3N = new Set(CORE3.map((c) => c[0]));
   const d3 = (iso) => Math.floor(Date.parse(String(iso).slice(0, 10) + 'T12:00:00+05:30') / 86400000);
   const ago3 = (last) => (last && last.at ? d3(D().today) - d3(last.at) : null);
-  const addDays3 = (iso, n) => { const t = new Date(String(iso).slice(0, 10) + 'T12:00:00+05:30'); t.setDate(t.getDate() + n); return t.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); };
+  const addDays3 = (iso, n) => new Date(Date.parse(String(iso).slice(0, 10) + 'T12:00:00+05:30') + n * 86400000 + 5.5 * 3600e3).toISOString().slice(0, 10);
   const balanceCard = (d) => {
     const items = CORE3.map(([nm, lbl]) => { const r = d.reports.find((x) => x.report === nm); const last = r && (r.test_last || r.last); return { lbl, r, last, a: ago3(last), fresh: !!(last && ago3(last) <= 3) }; }).filter((x) => x.r);
     if (!items.length) return '';

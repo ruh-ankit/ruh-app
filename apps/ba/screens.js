@@ -41,6 +41,7 @@ const W = {
     pToday: 'Today', pBuyT: 'Buy', pStock: 'Stock', pCash: 'Cash', pProfit: 'Profit', pKar: 'Karigars', pGrow: 'Grow', pCheck: 'Self-check',
     do_collect: 'Collect', do_call: 'Call', do_make: 'Start making', do_buy: 'Order fabric', do_clear: 'Clear dead stock', do_ret: 'Cut returns', do_cash: 'Cash will be short', do_season: 'Push for',
     pWeek: 'Week of', pIn: 'Coming in', pInLate: 'Late bills (half)', pOutV: 'Vendors', pOutR: 'Running costs', pBal: 'Balance', pOpen: 'In bank now', pOldOut: 'Old dues left out',
+    pWeekly: 'This week', pwThis: 'Sold this week', pwTgtW: 'Week target', pwMtd: 'Month so far', pwLast: 'Last week', pwPush: 'Who to push now', pwDo: 'Do this week', pwWork: 'Did last week work?', pwStale: 'Sales data only up to %d. Upload the latest sales to update.',
     pLow: 'Lowest point', pShort: 'short from %d', pVendAll: 'Vendor dues', sk_fast: 'Fast', sk_ok: 'Healthy', sk_slow: 'Slow', sk_dead: 'Dead', pAge: '%n days old', pOffer: 'Offer to', pAtCost: 'at cost',
     pNeed: 'Need', pOnPo: 'On PO', pOrderBy: 'Order by %d', pOrderNow: 'Order now', pNoRecipe: '%n designs have no fabric recipe yet', pItem: 'Item',
     pMargin: 'Margin', pCost: 'Cost', pPrice: 'Price', pBest: 'Best earners', pWorst: 'Lowest margin', pCredit: 'Cost of giving credit', pCreditOf: '%n% of their sales',
@@ -107,6 +108,7 @@ const W = {
     pToday: 'आज', pBuyT: 'ख़रीद', pStock: 'स्टॉक', pCash: 'कैश', pProfit: 'मुनाफ़ा', pKar: 'कारीगर', pGrow: 'बढ़ोतरी', pCheck: 'ख़ुद की जाँच',
     do_collect: 'वसूली', do_call: 'फ़ोन', do_make: 'बनाना शुरू करें', do_buy: 'कपड़ा ऑर्डर करें', do_clear: 'डेड स्टॉक निकालें', do_ret: 'रिटर्न घटाएँ', do_cash: 'कैश कम पड़ेगा', do_season: 'ज़ोर लगाएँ:',
     pWeek: 'हफ़्ता', pIn: 'आएगा', pInLate: 'देर वाले बिल (आधे)', pOutV: 'वेंडर', pOutR: 'चालू ख़र्च', pBal: 'बैलेंस', pOpen: 'अभी बैंक में', pOldOut: 'पुराना बकाया नहीं गिना',
+    pWeekly: 'इस हफ़्ते', pwThis: 'इस हफ़्ते बिका', pwTgtW: 'हफ़्ते का टारगेट', pwMtd: 'इस महीने अब तक', pwLast: 'पिछला हफ़्ता', pwPush: 'अभी किन पर ज़ोर दें', pwDo: 'इस हफ़्ते करें', pwWork: 'पिछला हफ़्ता काम आया?', pwStale: 'बिक्री डेटा सिर्फ़ %d तक। ताज़ा बिक्री अपलोड करें।',
     pLow: 'सबसे कम', pShort: '%d से कमी', pVendAll: 'वेंडर का बकाया', sk_fast: 'तेज़', sk_ok: 'ठीक', sk_slow: 'धीमा', sk_dead: 'डेड', pAge: '%n दिन पुराना', pOffer: 'इन्हें दें', pAtCost: 'लागत पर',
     pNeed: 'चाहिए', pOnPo: 'PO में', pOrderBy: '%d तक ऑर्डर करें', pOrderNow: 'अभी ऑर्डर करें', pNoRecipe: '%n डिज़ाइन की कपड़े की रेसिपी अभी नहीं है', pItem: 'आइटम',
     pMargin: 'मार्जिन', pCost: 'लागत', pPrice: 'दाम', pBest: 'सबसे ज़्यादा कमाई', pWorst: 'सबसे कम मार्जिन', pCredit: 'उधार देने की लागत', pCreditOf: 'उनकी बिक्री का %n%',
@@ -173,6 +175,7 @@ const W = {
     pToday: 'আজ', pBuyT: 'কেনা', pStock: 'স্টক', pCash: 'ক্যাশ', pProfit: 'লাভ', pKar: 'কারিগর', pGrow: 'বৃদ্ধি', pCheck: 'নিজের যাচাই',
     do_collect: 'আদায়', do_call: 'ফোন', do_make: 'বানানো শুরু করুন', do_buy: 'কাপড় অর্ডার করুন', do_clear: 'অচল স্টক ছাড়ুন', do_ret: 'রিটার্ন কমান', do_cash: 'ক্যাশ কম পড়বে', do_season: 'জোর দিন:',
     pWeek: 'সপ্তাহ', pIn: 'আসবে', pInLate: 'দেরির বিল (অর্ধেক)', pOutV: 'ভেন্ডর', pOutR: 'চলতি খরচ', pBal: 'ব্যালেন্স', pOpen: 'এখন ব্যাংকে', pOldOut: 'পুরনো বকেয়া ধরা হয়নি',
+    pWeekly: 'এই সপ্তাহ', pwThis: 'এই সপ্তাহে বিক্রি', pwTgtW: 'সপ্তাহের টার্গেট', pwMtd: 'এই মাসে এ পর্যন্ত', pwLast: 'গত সপ্তাহ', pwPush: 'এখন কাদের ওপর জোর', pwDo: 'এই সপ্তাহে করুন', pwWork: 'গত সপ্তাহ কাজে এল?', pwStale: 'বিক্রির ডেটা শুধু %d পর্যন্ত। সর্বশেষ বিক্রি আপলোড করুন।',
     pLow: 'সবচেয়ে কম', pShort: '%d থেকে ঘাটতি', pVendAll: 'ভেন্ডরের বকেয়া', sk_fast: 'দ্রুত', sk_ok: 'ঠিক', sk_slow: 'ধীর', sk_dead: 'অচল', pAge: '%n দিন পুরনো', pOffer: 'এদের দিন', pAtCost: 'খরচ দামে',
     pNeed: 'দরকার', pOnPo: 'PO-তে', pOrderBy: '%d-এর মধ্যে অর্ডার', pOrderNow: 'এখনই অর্ডার করুন', pNoRecipe: '%nটি ডিজাইনের কাপড়ের রেসিপি এখনও নেই', pItem: 'আইটেম',
     pMargin: 'মার্জিন', pCost: 'খরচ', pPrice: 'দাম', pBest: 'সবচেয়ে বেশি আয়', pWorst: 'সবচেয়ে কম মার্জিন', pCredit: 'বাকি দেওয়ার খরচ', pCreditOf: 'তাদের বিক্রির %n%',
@@ -655,10 +658,34 @@ export function openBA(root, goHome, me) {
   // ---------- Plan: sales plan, demand forecast, make plan (ba.build_plan, 6 Dec 2026) ----------
   const planHtml = () => {
     const pl = D().plan || {}, sub = S.sub || (pl.do ? 't' : 's'), sp = pl.sales || {};
-    const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, ['y', annualTitle(LGI())], ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
+    const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg([pl.do ? ['t', L('pToday')] : null, pl.week ? ['e', L('pWeekly')] : null, ['y', annualTitle(LGI())], ['s', L('pSales')], ['z', L('pSeason')], ['f', L('pFc')], ['m', L('pMake')],
       pl.buy ? ['b', L('pBuyT')] : null, pl.stock ? ['k', L('pStock')] : null, pl.speed ? ['v', L('pSpeed')] : null, pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null,
       pl.cap ? ['w', L('pKar')] : null, pl.expand ? ['g', L('pGrow')] : null, pl.learn ? ['r', L('pCheck')] : null, D().me.approve && D().settings ? ['x', L('pSet')] : null].filter(Boolean), sub)}</div>`;
     if (sub === 'y') return top + annualHtml(LGI());   // Annual sales (annual.js, lead 6 Dec)
+    // ---- This week: the weekly rhythm — are we on track this week, who to push, what to do, did last week work ----
+    if (sub === 'e') { const wk = pl.week || {}, le = pl.learn || {};
+      const stale = wk.sales_as_on && wk.w0 && (new Date(wk.w0) - new Date(wk.sales_as_on)) / 864e5 > 3;
+      const twOk = (wk.this_week || 0) >= (wk.by_now_week || 0), mtdOk = (wk.mtd_done || 0) >= (wk.mtd_by_now || 0);
+      const tiles = `<div class="ba-tiles">${tile(L('pwThis'), M(wk.this_week), twOk ? 'sage' : 'sand', { i: `${esc(L('pwTgtW'))} ${M(wk.week_target)}` })}
+        ${tile(L('pwMtd'), M(wk.mtd_done), mtdOk ? 'sage' : 'sand', { i: `${esc(L('pByNow'))} ${M(wk.mtd_by_now)}` })}
+        ${tile(L('pGo'), M(wk.to_go), 'mist', { i: `${esc(L('pTarget'))} ${M(wk.month_target)}` })}
+        ${tile(L('pwLast'), M(wk.last_week), 'mist')}</div>`;
+      const note = stale ? `<p class="ba-note bad">${esc(L('pwStale').replace('%d', fmtDate(String(wk.sales_as_on))))}</p>` : '';
+      const AW = { call: ['pCall', 'amber'], collect: ['pCollect', 'red'] };
+      const push = (sp.cust || []).filter((c) => c.act === 'call' || c.act === 'collect').slice(0, 6);
+      const pushBox = push.length ? box('user', L('pwPush'), `<div style="display:grid;gap:10px">${push.map((c) => { const w = AW[c.act];
+        return listCard({ title: tt(`${av(c.p)}<b>${esc(fmtName(c.p || ''))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
+          status: amt(M(Math.max(0, (c.t || 0) - (c.done || 0)))) + (w ? statusChip(L(w[0]), w[1]) : ''),
+          sub: dots(c.g ? `<b>${esc(gName(c.g))}</b>` : '', esc(fmtName(c.city || '')), esc(c.agent || '')) }); }).join('')}</div>`) : '';
+      const GO = { collect: '', call: 's', make: 'm', buy: 'b', clear: 'k', ret: 's', cash: 'c', season: 'z' };
+      const doList = (pl.do || []).filter((t) => t.amt > 0).slice(0, 6);
+      const doBox = doList.length ? box('flag', L('pwDo'), `<div style="display:grid;gap:10px">${doList.map((t) => listCard({
+        title: tt(`${t.d ? pic(t.d) : ibox('check')}<b>${esc(L('do_' + t.k))}${t.d ? ' · ' + esc(t.d) : (t.p ? ' · ' + esc(fmtName(t.p)) : '')}</b>`),
+        attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 's'}" style="cursor:pointer"`,
+        status: amt(M(t.amt)) })).join('')}</div>`) : '';
+      const f = le.forecast, c = le.calls, co = le.collect;
+      const work = (f || c || co) ? box('check', L('pwWork'), `<div class="ba-tiles">${f ? tile(L('pFcAcc'), esc(L('pErr').replace('%n', fmtNum(f.err))), f.err <= 30 ? 'sage' : 'sand', { i: `${fmtNum(f.f)} → ${fmtNum(f.a)} ${esc(L('pcs'))} · ${esc(fmtDay(f.on))}` }) : ''}${c ? tile(L('pCallRes'), esc(L('pOrdered').replace('%a', fmtNum(c.ordered)).replace('%n', fmtNum(c.n))), 'mist', { i: `${M(c.amt)} · ${esc(fmtDay(c.on))}` }) : ''}${co ? tile(L('pColRes'), esc(L('pPaidN').replace('%a', fmtNum(co.paid)).replace('%n', fmtNum(co.n))), 'mist', { i: `${M(co.amt)} / ${M(co.due)}` }) : ''}</div>`) : '';
+      return top + note + tiles + pushBox + doBox + work + howTo(esc(L('hPlan'))); }
     const sea = pl.season || {}, evs = sea.events || [], evName = (e) => (e ? [e.n, e.n_hi, e.n_bn][LGI()] || e.n : '');
     const sxTxt = (v) => (v == null ? '' : v >= 1.05 ? `<span style="color:#2E7D32">▲ ${esc(L('pMore').replace('%n', fmtNum(Math.round((v - 1) * 100))))}</span>`
       : v <= 0.95 ? `<span class="bad">▼ ${esc(L('pLess').replace('%n', fmtNum(Math.round((1 - v) * 100))))}</span>` : esc(L('pNormal')));
