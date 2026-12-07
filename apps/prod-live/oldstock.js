@@ -11,11 +11,11 @@ import { fmtNum } from '../../shared/format.js';
 
 const W = {
   en: { add: 'Add old stock', title: 'Add old stock', what: 'What is it?', fabric: 'Fabric', work: 'Half-done work', design: 'Design', colour: 'Colour', fab: 'Fabric name', last: 'Last job already done', none: 'No job done yet', qty: 'How many?', pcs: 'pieces', mtr: 'metres',
-    more: 'Add another', saveAll: 'Save all', rows: 'rows', remove: 'Remove', tag: 'Old stock', poTag: 'From PO', poFrom: 'PO fabric, no lot yet', given: 'Mark as given', sureGiven: 'Has this gone out on a Give slip?', yes: 'Yes', no: 'No', saved: 'Saved', need: 'Pick the design and type the number', row: 'Row', noPo: 'No PO', by: 'added by', wrong: 'Wrong entry', ready: 'Ready goods' },
+    more: 'Add another', saveAll: 'Save all', rows: 'rows', remove: 'Remove', tag: 'Old stock', poTag: 'From PO', poFrom: 'PO fabric, no lot yet', given: 'Mark as given', sureGiven: 'Has this gone out on a Give slip?', yes: 'Yes', no: 'No', saved: 'Saved', need: 'Pick the design and type the number', row: 'Row', noPo: 'No PO', by: 'added by', wrong: 'Wrong entry', ready: 'Ready goods', item: 'Item', karigar: 'With karigar', inHouse: 'In warehouse', addPart: 'Add this part' },
   hi: { add: 'पुराना माल जोड़ें', title: 'पुराना माल जोड़ें', what: 'क्या है?', fabric: 'कपड़ा', work: 'अधूरा काम', design: 'डिज़ाइन', colour: 'रंग', fab: 'कपड़े का नाम', last: 'आख़िरी काम जो हो चुका', none: 'अभी कोई काम नहीं हुआ', qty: 'कितना?', pcs: 'पीस', mtr: 'मीटर',
-    more: 'एक और जोड़ें', saveAll: 'सब सेव करें', rows: 'लाइन', remove: 'हटाएँ', tag: 'पुराना माल', poTag: 'PO से', poFrom: 'PO का कपड़ा, अभी लॉट नहीं', given: 'दे दिया', sureGiven: 'क्या यह देने की स्लिप पर चला गया?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ', need: 'डिज़ाइन चुनें और संख्या लिखें', row: 'लाइन', noPo: 'PO नहीं', by: 'जोड़ा', wrong: 'ग़लत एंट्री', ready: 'तैयार माल' },
+    more: 'एक और जोड़ें', saveAll: 'सब सेव करें', rows: 'लाइन', remove: 'हटाएँ', tag: 'पुराना माल', poTag: 'PO से', poFrom: 'PO का कपड़ा, अभी लॉट नहीं', given: 'दे दिया', sureGiven: 'क्या यह देने की स्लिप पर चला गया?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ', need: 'डिज़ाइन चुनें और संख्या लिखें', row: 'लाइन', noPo: 'PO नहीं', by: 'जोड़ा', wrong: 'ग़लत एंट्री', ready: 'तैयार माल', item: 'आइटम', karigar: 'किस कारीगर के पास', inHouse: 'गोदाम में', addPart: 'यह पार्ट जोड़ें' },
   bn: { add: 'পুরনো মাল যোগ করুন', title: 'পুরনো মাল যোগ করুন', what: 'এটা কী?', fabric: 'কাপড়', work: 'অর্ধেক কাজ', design: 'ডিজাইন', colour: 'রং', fab: 'কাপড়ের নাম', last: 'শেষ যে কাজ হয়ে গেছে', none: 'এখনও কোনো কাজ হয়নি', qty: 'কত?', pcs: 'পিস', mtr: 'মিটার',
-    more: 'আরেকটি যোগ করুন', saveAll: 'সব সেভ করুন', rows: 'লাইন', remove: 'সরান', tag: 'পুরনো মাল', poTag: 'PO থেকে', poFrom: 'PO-র কাপড়, এখনও লট নেই', given: 'দেওয়া হয়েছে', sureGiven: 'এটা কি দেওয়ার স্লিপে চলে গেছে?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে', need: 'ডিজাইন বাছুন ও সংখ্যা লিখুন', row: 'লাইন', noPo: 'PO নেই', by: 'যোগ করেছেন', wrong: 'ভুল এন্ট্রি', ready: 'তৈরি মাল' },
+    more: 'আরেকটি যোগ করুন', saveAll: 'সব সেভ করুন', rows: 'লাইন', remove: 'সরান', tag: 'পুরনো মাল', poTag: 'PO থেকে', poFrom: 'PO-র কাপড়, এখনও লট নেই', given: 'দেওয়া হয়েছে', sureGiven: 'এটা কি দেওয়ার স্লিপে চলে গেছে?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে', need: 'ডিজাইন বাছুন ও সংখ্যা লিখুন', row: 'লাইন', noPo: 'PO নেই', by: 'যোগ করেছেন', wrong: 'ভুল এন্ট্রি', ready: 'তৈরি মাল', item: 'আইটেম', karigar: 'কোন কারিগরের কাছে', inHouse: 'গুদামে', addPart: 'এই পার্ট যোগ করুন' },
 };
 export const OL = pick(W);
 const L = OL;
@@ -24,16 +24,16 @@ let O = null, F = null;   // O = server list { can, stages, rows }, F = the open
 export const oldData = () => O;
 export const oldFormOpen = () => !!F;
 export async function loadOld(redraw) { try { O = await rpc('ruh_prod_old_stock'); } catch { O = O || { can: false, stages: [], rows: [] }; } if (redraw) redraw(); }
-const blank = (prev) => ({ kind: prev ? prev.kind : 'Work', design: '', colour: '', fabric: '', last: prev ? prev.last : '', qty: '' });
-const draftPut = () => { try { if (F) localStorage.setItem(DK, JSON.stringify(F.rows)); else localStorage.removeItem(DK); } catch { /* full */ } };
-export function oldOpen(redraw) { let rows = null; try { rows = JSON.parse(localStorage.getItem(DK) || 'null'); } catch { rows = null; }
-  F = { rows: Array.isArray(rows) && rows.length ? rows : [blank()] }; redraw(); }
+const blank = () => ({ rows: [], ed: { kind: 'Work', design: '', colour: '', item: '', fabric: '', stage: '', karigar: '', qty: '' } });
+const draftPut = () => { try { if (F) localStorage.setItem(DK, JSON.stringify(F)); else localStorage.removeItem(DK); } catch { /* full */ } };
+export function oldOpen(redraw) { let d = null; try { d = JSON.parse(localStorage.getItem(DK) || 'null'); } catch { d = null; }
+  F = d && Array.isArray(d.rows) ? { rows: d.rows, ed: d.ed || blank().ed } : blank(); redraw(); }
 
 /** Warehouse rows from the old-stock list, in the same shape as warehouse.js cards (old: true) */
 export function oldRows() {
   const fab = [], house = [];
   ((O && O.rows) || []).forEach((r) => { const x = { old: true, id: r.id, job: L('noPo'), design: r.design || r.fabric || '', colour: r.colour || '', part: r.part || '', fabric: r.fabric || '', qty: Number(r.qty) || 0, uom: r.uom, stage: r.next || '',
-    karigar: '', from: '', fromStage: r.last || '', since: r.at, days: 0, by: r.by, kind: r.kind };
+    karigar: r.karigar || '', from: '', fromStage: r.last || '', since: r.at, days: 0, by: r.by, kind: r.kind };
     (r.kind === 'Fabric' ? fab : house).push(x); });
   // loose PO fabric (6 Dec): came on a PO, not in any lot yet. Read only: no Give, no "Mark as given".
   ((O && O.po_fabric) || []).forEach((r) => fab.push({ old: true, po: true, id: '', job: [L('poFrom'), r.supplier].filter(Boolean).join(' · '), design: r.item, colour: '', part: '', fabric: '', qty: Number(r.left) || 0, uom: 'MTR',
@@ -41,33 +41,53 @@ export function oldRows() {
   return { fab, house };
 }
 
-const tot = () => { const p = F.rows.filter((r) => r.kind !== 'Fabric').reduce((a, r) => a + (Number(r.qty) || 0), 0), m = F.rows.filter((r) => r.kind === 'Fabric').reduce((a, r) => a + (Number(r.qty) || 0), 0);
-  return `${F.rows.length} ${L('rows')}${p ? ` · ${fmtNum(p)} ${L('pcs')}` : ''}${m ? ` · ${fmtNum(m)} ${L('mtr')}` : ''}`; };
+const UNIT = (r) => (r.kind === 'Fabric' ? 'MTR' : 'PCS');
+const uWord = (r) => (r.kind === 'Fabric' ? L('mtr') : L('pcs'));
+const sumTxt = (parts) => { const m = {}; parts.forEach((x) => { const u = UNIT(x); m[u] = (m[u] || 0) + (Number(x.qty) || 0); });
+  return Object.keys(m).filter((u) => m[u]).map((u) => `${fmtNum(m[u])} ${u === 'MTR' ? L('mtr') : L('pcs')}`).join(' · '); };
+const tot = () => { const n = F.rows.length; return n ? `${n} ${L('rows')}${sumTxt(F.rows) ? ` · ${sumTxt(F.rows)}` : ''}` : ''; };
+// committed parts, grouped design -> colour (reads like the give slip)
+function groupRows() { const g = [], gi = {}; F.rows.forEach((r, idx) => { const dk = r.design || '—'; if (!(dk in gi)) { gi[dk] = g.length; g.push({ design: r.design, order: [], cols: {} }); }
+  const G = g[gi[dk]], ck = r.colour || '—'; if (!(ck in G.cols)) { G.cols[ck] = { colour: r.colour, parts: [] }; G.order.push(ck); } G.cols[ck].parts.push({ ...r, idx }); }); return g; }
 /** lists = { designs:[], colours:[], fabrics:[], stageName(s) } */
 export function oldFormHtml(lists) {
-  const sn = lists.stageName || ((s) => s), st = (O && O.stages) || [];
-  const dl = (id, a) => `<datalist id="${id}">${[...new Set(a || [])].slice(0, 600).map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  const sn = lists.stageName || ((s) => s), st = (O && O.stages) || [], ed = (F && F.ed) || blank().ed;
+  const dl = (id, a) => `<datalist id="${id}">${[...new Set((a || []).filter(Boolean))].slice(0, 800).map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  const partLine = (p) => `<div class="os-pl"><span class="os-tag ${p.kind === 'Fabric' ? 'fab' : 'work'}">${esc(p.kind === 'Fabric' ? L('fabric') : (sn(p.stage) || L('work')))}</span>
+      <span class="os-pn">${esc(p.item || p.fabric || '—')}${p.kind === 'Work' ? `<small>${esc(p.karigar ? p.karigar : L('inHouse'))}</small>` : ''}</span>
+      <span class="os-pq">${fmtNum(p.qty)} ${esc(uWord(p))}</span><button data-osdel="${p.idx}" aria-label="x">✕</button></div>`;
+  const committed = groupRows().map((G) => `<section class="os-dcard"><div class="os-dh"><b>${esc(L('design'))} ${esc(G.design || '—')}</b><span>${esc(sumTxt(Object.values(G.cols).flatMap((c) => c.parts)))}</span></div>
+    ${G.order.map((ck) => { const C = G.cols[ck]; return `<div class="os-cg"><div class="os-cgh"><span>${esc(C.colour || '—')}</span><span>${esc(sumTxt(C.parts))}</span></div>${C.parts.map(partLine).join('')}</div>`; }).join('')}</section>`).join('');
+  const chips = `<label class="os-l">${esc(L('last'))}</label><div class="os-pick wrap">${[['', L('none')], ...st.map((x) => [x, sn(x)])].map(([k, n]) => `<button data-oslast="${esc(k)}" class="${(ed.stage || '') === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
+  const editor = `<section class="os-ed"><b class="os-edt">+ ${esc(L('item'))}</b>
+    <div class="os-pick two">${[['Fabric', L('fabric')], ['Work', L('work')]].map(([k, n]) => `<button data-oskind="${k}" class="${ed.kind === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
+    <input data-ed="design" list="os-d" placeholder="${esc(L('design'))}" value="${esc(ed.design)}" autocomplete="off" inputmode="numeric">
+    <input data-ed="colour" list="os-c" placeholder="${esc(L('colour'))}" value="${esc(ed.colour)}" autocomplete="off">
+    ${ed.kind === 'Fabric'
+      ? `<input data-ed="fabric" list="os-f" placeholder="${esc(L('fab'))}" value="${esc(ed.fabric)}" autocomplete="off">`
+      : `<input data-ed="item" list="os-p" placeholder="${esc(L('item'))}" value="${esc(ed.item)}" autocomplete="off">${chips}<input data-ed="karigar" list="os-k" placeholder="${esc(L('karigar'))}" value="${esc(ed.karigar)}" autocomplete="off">`}
+    <div class="os-num"><input data-ed="qty" inputmode="decimal" placeholder="${esc(L('qty'))}" value="${esc(ed.qty)}"><small>${esc(ed.kind === 'Fabric' ? L('mtr') : L('pcs'))}</small></div>
+    <button class="btn-main os-addp" data-osadd>${esc(L('addPart'))}</button></section>`;
   return `<div class="os" data-osform><div class="os-h"><button class="os-back" data-osback aria-label="Back">←</button><b>${esc(L('title'))}</b><span data-ostot>${esc(tot())}</span></div>
-    ${dl('os-d', lists.designs)}${dl('os-c', lists.colours)}${dl('os-f', lists.fabrics)}
-    ${F.rows.map((r, i) => `<section class="os-row" data-osrow="${i}"><div class="os-top"><b>${esc(L('row'))} ${i + 1}</b>${F.rows.length > 1 ? `<button data-osdel="${i}">${esc(L('remove'))}</button>` : ''}</div>
-      <div class="os-pick">${[['Fabric', L('fabric')], ['Work', L('work')]].map(([k, n]) => `<button data-oskind="${i}:${k}" class="${r.kind === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
-      ${r.kind === 'Fabric' ? `<input data-os="${i}:fabric" list="os-f" placeholder="${esc(L('fab'))}" value="${esc(r.fabric)}" autocomplete="off">` : `<input data-os="${i}:design" list="os-d" placeholder="${esc(L('design'))}" value="${esc(r.design)}" autocomplete="off" inputmode="numeric">`}
-      <input data-os="${i}:colour" list="os-c" placeholder="${esc(L('colour'))}" value="${esc(r.colour)}" autocomplete="off">
-      ${r.kind === 'Fabric' ? '' : `<label class="os-l">${esc(L('last'))}</label><div class="os-pick">${[['', L('none')], ...st.map((s) => [s, sn(s)])].map(([k, n]) => `<button data-oslast="${i}:${esc(k)}" class="${(r.last || '') === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`}
-      <div class="os-num"><input data-os="${i}:qty" inputmode="decimal" placeholder="${esc(L('qty'))}" value="${esc(r.qty)}"><small>${esc(r.kind === 'Fabric' ? L('mtr') : L('pcs'))}</small></div></section>`).join('')}
-    <button class="os-more" data-osmore>+ ${esc(L('more'))}</button><button class="btn-main os-save" data-ossave>${esc(L('saveAll'))}</button></div>`;
+    ${dl('os-d', lists.designs)}${dl('os-c', lists.colours)}${dl('os-f', lists.fabrics)}${dl('os-p', lists.parts)}${dl('os-k', lists.karigars)}
+    ${committed}${editor}
+    <button class="btn-main os-save" data-ossave ${F.rows.length ? '' : 'disabled'}>${esc(L('saveAll'))}${F.rows.length ? ` · ${fmtNum(F.rows.length)}` : ''}</button></div>`;
 }
 export function bindOldForm(root, redraw, after) {
   const q = (s) => root.querySelectorAll(s);
-  q('[data-os]').forEach((el) => { el.oninput = () => { const [i, k] = el.dataset.os.split(':'); F.rows[+i][k] = el.value; draftPut(); const t = root.querySelector('[data-ostot]'); if (t) t.textContent = tot(); }; });
-  q('[data-oskind]').forEach((b) => { b.onclick = () => { const [i, k] = b.dataset.oskind.split(':'); F.rows[+i].kind = k; draftPut(); redraw(); }; });
-  q('[data-oslast]').forEach((b) => { b.onclick = () => { const i = b.dataset.oslast.indexOf(':'); F.rows[+b.dataset.oslast.slice(0, i)].last = b.dataset.oslast.slice(i + 1); draftPut(); redraw(); }; });
+  q('[data-ed]').forEach((el) => { el.oninput = () => { F.ed[el.dataset.ed] = el.value; draftPut(); }; });
+  q('[data-oskind]').forEach((b) => { b.onclick = () => { if (F.ed.kind === b.dataset.oskind) return; F.ed.kind = b.dataset.oskind; if (F.ed.kind === 'Fabric') { F.ed.item = ''; F.ed.stage = ''; F.ed.karigar = ''; } else F.ed.fabric = ''; draftPut(); redraw(); }; });
+  q('[data-oslast]').forEach((b) => { b.onclick = () => { F.ed.stage = b.dataset.oslast; draftPut(); redraw(); }; });
   q('[data-osdel]').forEach((b) => { b.onclick = () => { F.rows.splice(+b.dataset.osdel, 1); draftPut(); redraw(); }; });
-  const mo = root.querySelector('[data-osmore]'); if (mo) mo.onclick = () => { F.rows.push(blank(F.rows[F.rows.length - 1])); draftPut(); redraw(); setTimeout(() => { const r = root.querySelector(`[data-osrow="${F.rows.length - 1}"]`); if (r) r.scrollIntoView({ block: 'center' }); }, 30); };
-  const bk = root.querySelector('[data-osback]'); if (bk) bk.onclick = () => { F = null; redraw(); };   // the typed rows stay as a draft
+  const add = root.querySelector('[data-osadd]'); if (add) add.onclick = () => { const e = F.ed, name = e.kind === 'Fabric' ? e.fabric : e.design;
+    if (!(Number(e.qty) > 0) || !String(name || '').trim() || !String(e.design || '').trim()) return toast(L('need'), true);
+    F.rows.push({ kind: e.kind, design: e.design, colour: e.colour, item: e.item, fabric: e.fabric, stage: e.stage, karigar: e.karigar, qty: e.qty });
+    F.ed = { kind: e.kind, design: e.design, colour: e.colour, item: '', fabric: '', stage: '', karigar: '', qty: '' }; draftPut(); redraw();
+    setTimeout(() => { const el = root.querySelector('[data-ed="item"], [data-ed="fabric"]'); if (el) el.focus(); }, 30); };
+  const bk = root.querySelector('[data-osback]'); if (bk) bk.onclick = () => { F = null; redraw(); };   // the parts typed so far stay as a draft
   const sv = root.querySelector('[data-ossave]'); if (sv) sv.onclick = async () => {
-    const rows = F.rows.filter((r) => String(r.qty).trim() !== '' || r.design || r.fabric);
-    if (!rows.length || rows.some((r) => !(Number(r.qty) > 0) || !(r.kind === 'Fabric' ? r.fabric : r.design))) return toast(L('need'), true);
+    if (!F.rows.length) return toast(L('need'), true);
+    const rows = F.rows.map((r) => ({ kind: r.kind, design: r.design, colour: r.colour, part: r.item, fabric: r.fabric, last: r.stage, karigar: r.karigar, qty: r.qty }));
     let r; try { r = await save('ruh_prod_old_stock_save', { p: { rows } }, sv); } catch { return toast('?', true); }
     if (!r || r.ok === false) return toast((r && (r['msg_' + lang()] || r.msg)) || '?', true);
     toast(`${r.n} · ${L('saved')}`); F = null; draftPut(); await loadOld(); if (after) after(); redraw();
@@ -88,6 +108,6 @@ export const OS_CSS = `.os{display:grid;gap:12px;padding-bottom:96px}.os-h{displ
 .os-row{background:#fff;border:1px solid #F0E7DA;border-radius:18px;padding:14px;display:grid;gap:10px}.os-top{display:flex;justify-content:space-between;align-items:center}.os-top button{color:var(--red);background:none;min-height:36px}
 .os-pick{display:flex;gap:8px;flex-wrap:wrap}.os-pick button{padding:0 14px;min-height:44px;border-radius:13px;background:#fff;border:1px solid #EADFCF;font-weight:600;font-size:14.5px}.os-pick button.on{background:#6B1E2E;color:#fff;border-color:#6B1E2E}
 .os-row input{min-height:50px;border-radius:13px;font-size:16px}.os-l{font-size:13px;color:var(--mute)}.os-num{display:flex;align-items:center;gap:10px}.os-num input{flex:1;font-size:22px;font-weight:700;border:1.5px solid #6B1E2E}.os-num small{color:var(--mute);font-size:14px}
-.os-more{min-height:50px;border-radius:14px;border:1.5px dashed #C9A050;color:#7A5A12;font-weight:700;background:#FFFBF2}.os-save{min-height:54px;border-radius:14px;font-size:16.5px;font-weight:700}
+.os-more{min-height:50px;border-radius:14px;border:1.5px dashed #C9A050;color:#7A5A12;font-weight:700;background:#FFFBF2}.os-save{min-height:54px;border-radius:14px;font-size:16.5px;font-weight:700}.os-dcard{background:#fff;border:1px solid #F0E7DA;border-radius:18px;padding:12px;display:grid;gap:10px}.os-dh{display:flex;justify-content:space-between;align-items:center}.os-dh b{font-size:16px}.os-dh span{font-size:12px;color:var(--mute)}.os-cg{border:1px solid #F0E7DA;border-radius:12px;overflow:hidden}.os-cgh{display:flex;justify-content:space-between;align-items:center;background:#F6EFE2;padding:8px 11px;font-size:13.5px;font-weight:700}.os-cgh span:last-child{color:var(--mute);font-weight:600;font-size:12px}.os-pl{display:flex;align-items:center;gap:8px;padding:9px 11px;border-top:1px solid #F3ECE3}.os-tag{font-size:10px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.os-tag.fab{background:#EAF3EE;color:#2e7d32;border:1px solid #cfe6d6}.os-tag.work{background:#FBF3E3;color:#8a6a2f;border:1px solid #ecdcb4}.os-pn{flex:1;font-size:14px;font-weight:600;color:var(--ink);min-width:0}.os-pn small{display:block;font-weight:400;color:var(--mute);font-size:11px}.os-pq{font-size:15px;font-weight:700;color:#6B1E2E;white-space:nowrap}.os-pl button{min-width:34px;min-height:34px;border:0;background:none;color:var(--mute);font-size:15px}.os-ed{background:#FFFDF8;border:1.5px solid #C9A050;border-radius:18px;padding:14px;display:grid;gap:10px}.os-edt{color:#7A5A12;font-size:14px}.os-pick.two{display:grid;grid-template-columns:1fr 1fr}.os-pick.wrap{flex-wrap:wrap}.os-ed input{min-height:48px;border-radius:12px;font-size:16px;border:1.5px solid #EADFCF;padding:0 12px}.os-ed .os-num input{border-color:#6B1E2E}.os-addp{min-height:50px;border-radius:13px;font-weight:700;font-size:15px}
 .wh-old{min-height:48px;border-radius:14px;border:1.5px dashed #C9A050;color:#7A5A12;font-weight:700;background:#FFFBF2;font-size:15px}.wh-tag{display:inline-block;padding:2px 8px;border-radius:8px;background:#F7EDD6;color:#7A5A12;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
 .wh-given{min-height:44px;border-radius:13px;background:#fff;border:1px solid #EADFCF;font-weight:600;color:#6B1E2E;width:100%}`;
