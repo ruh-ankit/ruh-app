@@ -964,7 +964,13 @@ export function openCustomer(root, goHome, me, opt = {}) {
   const linesToV = (lines, d) => { const V = {}; (lines || []).filter((l) => l.d === d).forEach((l) => { V[`${l.c}|${l.s}`] = l.qty; }); return V; };
   const vToLines = (lines, d, V) => [...(lines || []).filter((l) => l.d !== d), ...Object.entries(V).filter(([, q]) => q > 0).map(([ck, q]) => ({ d, c: ck.split('|')[0], s: ck.split('|')[1], qty: q }))].sort(lineSort);
   // scan sheet: single customer works on the cart; group: member names on top, stock shared by the group; bag = any other list of lines (open line)
-  const scanSheet = (d, c0, s0, grp, bag) => new Promise((res) => { const x = (S.shop || []).find((y) => y.d === d), P = pkNew(x, c0, s0); if (bag) { P.noOver = !bag.over; if (bag.own) { P.own = {}; Object.entries(bag.own).forEach(([k, q]) => { const [d2, c2, z2] = k.split('|'); if (d2 === d) P.own[`${c2}|${z2}`] = q; }); } }
+  const scanSheet = (d, c0, s0, grp, bag) => new Promise((res) => { const x = (S.shop || []).find((y) => y.d === d);
+    // a scan returns the SKU's own size code (M/L/XL); the shop keys sizes as 38/40/42… — snap the scanned size
+    // onto this design's real stock row so the piece counts as stock (not pre-order) and shows in the size list (8 Dec 2026)
+    if (x && s0 != null && s0 !== '') { const rows = x.stock || [];
+      const sm = rows.find((z) => (c0 == null || z.c === c0) && szKey(z.s) === szKey(s0)) || rows.find((z) => szKey(z.s) === szKey(s0));
+      if (sm) { s0 = sm.s; if (c0 != null && sm.c && !rows.some((z) => z.c === c0)) c0 = sm.c; } }
+    const P = pkNew(x, c0, s0); if (bag) { P.noOver = !bag.over; if (bag.own) { P.own = {}; Object.entries(bag.own).forEach(([k, q]) => { const [d2, c2, z2] = k.split('|'); if (d2 === d) P.own[`${c2}|${z2}`] = q; }); } }
     const keys = grp ? grp.members.map((m) => m.k) : ['_'], lines = (k) => (grp ? grp.carts[k] || [] : bag ? bag.lines : S.cart), VV = {};
     keys.forEach((k) => { VV[k] = linesToV(lines(k), d); });
     let cur = grp ? (keys.includes(S.gcur) ? S.gcur : keys[0]) : '_';
