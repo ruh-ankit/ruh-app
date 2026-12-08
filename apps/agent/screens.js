@@ -231,8 +231,9 @@ export function openAgent(el, goHome, me, agentId) {
 }
 
 // ---------- Super Admin: Agents ----------
-export async function openAgents(el, goHome, me) {
+export async function openAgents(el, goHome, me, opts) {
   root = el; onHome = goHome;
+  const host = (opts && opts.host) || null;   // set when Agents runs inside the one Sales app (sales_one.js)
   let d = LS.get('ruh.agents'), ob = null, open = '', um = null, gr = null, lg = { on: false, list: [] }, scr2 = null, shown = null;   // shown = the PIN just made, kept in memory only
   const draw2 = () => {
     const list = d ? d.agents : [];
@@ -267,13 +268,15 @@ export async function openAgents(el, goHome, me) {
       + `<section class="card"><h3>${esc(L('log'))}</h3>${d.log.length ? `<div class="ag-rows">${d.log.slice(0, 50).map((v) =>
           `<div class="cr"><span class="cr-d">${esc(fmtDate(String(v.at).slice(0, 10)))}</span><span class="cr-m">${esc(fmtName(v.party))} <small>${esc(dots(v.agent, v.super ? L('viewAs') : ''))}</small></span>
             <span class="cr-a">${esc(v.what === 'pdf' ? 'PDF' : L('ledger'))}<small>${esc(fmtTime(v.at))}</small></span></div>`).join('')}</div>` : `<div class="muted">${esc(L('none'))}</div>`}</section>`;
-    root.innerHTML = topBar({ title: L('agents'), me: me && me.name, homeId: 'agh' }) +
-      `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${a ? '' : `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('agents'))}</h2>`}${body}</main>`;
+    root.innerHTML = (host ? '' : topBar({ title: L('agents'), me: me && me.name, homeId: 'agh' })) +
+      `<main class="rh-enter ag${host ? ' pm' : ''}" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${a ? '' : `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('agents'))}</h2>`}${body}</main>`
+      + (host ? host.nav('ag', 'agents') : '');
     if ((a ? a.id : '') !== scr2) { scr2 = a ? a.id : ''; window.scrollTo(0, 0); }
-    setTitle('Agents', a ? a.name : 'List');
+    if (!host || host.cur() === 'ag') setTitle('Agents', a ? a.name : 'List');
     wireMenus(root, draw2);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
-    on('#agh', () => onHome());
+    if (host) { on('[data-tab]', (e) => host.go(e.currentTarget.dataset.tab)); on('[data-slmore]', () => host.more()); }
+    else on('#agh', () => onHome());
     on('[data-ag]', (e) => { e.stopPropagation(); open = e.currentTarget.dataset.ag; shown = null; draw2(); });
     on('[data-back]', () => { open = ''; draw2(); });
     on('[data-sw]', async (e) => { await save('ruh_agent_set', { p: { do: 'status', id: open, status: e.currentTarget.dataset.sw } }, e.currentTarget); load2(); });
@@ -294,7 +297,7 @@ export async function openAgents(el, goHome, me) {
       if (!r.pin) toast('✓');
       try { lg = await rpc('ruh_agent_logins'); } catch { /* keep */ } draw2();
     });
-    on('[data-viewas]', (e) => openAgent(root, () => openAgents(el, goHome, me), me, e.currentTarget.dataset.viewas));
+    on('[data-viewas]', (e) => openAgent(root, () => openAgents(el, goHome, me, opts), me, e.currentTarget.dataset.viewas));
     on('[data-lk]', async (e) => { await save('ruh_agent_set', { p: { do: 'link', id: e.currentTarget.dataset.lk, status: e.currentTarget.dataset.st } }, e.currentTarget); load2(); });
     root.querySelectorAll('[data-lt]').forEach((c) => c.onchange = async () => { await save('ruh_agent_set', { p: { do: 'ledger', id: c.dataset.lt, on: c.checked } }); load2(); });
     const m = root.querySelector('[data-money]'); if (m) m.onchange = async () => { await save('ruh_agent_set', { p: { do: 'money', id: open, on: m.checked } }); load2(); };
@@ -302,5 +305,6 @@ export async function openAgents(el, goHome, me) {
   const load2 = async () => { try { [d, um] = await Promise.all([rpc('ruh_agents'), rpc('ruh_agent_unmatched')]); LS.set('ruh.agents', d); } catch { }
     try { [gr, lg] = await Promise.all([rpc('ruh_agent_groups'), rpc('ruh_agent_logins')]); } catch { /* extras */ }
     try { const b = await rpc('ruh_owner_blocks'); ob = okBlocks(b) ? b : null; } catch { ob = null; /* owner only: others see nothing */ } draw2(); };
+  if (host) host.reg('ag', { items: () => [{ key: 'agents', name: L('agents'), ic: 'users' }], draw: draw2, tab: (key, arg) => { open = (arg && arg.open) || ''; shown = null; return true; } });
   draw2(); load2();
 }

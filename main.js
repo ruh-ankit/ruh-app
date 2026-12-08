@@ -319,7 +319,7 @@ function homeBody(me) {
       canCollect && T('a-collect', 'collect', hw('collect'), N.dues != null ? hw('due', fmtMoney(N.dues, { short: true })) : ''),
       sa && T('a-pre', 'pre', hw('pre')),
       A.Agent && T('a-agent', 'agent', hw('agent')),
-      sa && T('a-agents', 'agents', hw('agents')),
+      sa && !(A.Sales && A['Customer App']) && T('a-agents', 'agents', hw('agents')),
     ]],
     ['office', [
       A.Tasks && T('a-tasks', 'tasks', hw('tasks')),
@@ -432,7 +432,7 @@ function drawHome(me, quiet) {
   const kb = $('#a-hc'); if (kb) kb.onclick = go('health', () => openHealth(app, back, me));
   const vb = $('#a-vend'); if (vb) vb.onclick = go('vendor', () => openVendor(app, back, me));
   const lsb = $('#a-sales'); if (lsb) { const A2 = me.apps || {};   // Sales + Customer App access = the one merged app; Sales only = Sales; Customer App only = the order screens
-    lsb.onclick = A2.Sales && A2['Customer App'] ? go('sales', () => openSalesOne(app, back, me, { openSales, openCustomer, openCard: openCustCard }))
+    lsb.onclick = A2.Sales && A2['Customer App'] ? go('sales', () => openSalesOne(app, back, me, { openSales, openCustomer, openCard: openCustCard, ...(sa ? { openAgents } : {}) }))
       : A2.Sales ? go('sales', () => openSales(app, back, me)) : go('customer', () => openCustomer(app, back, me)); }
   const acb = $('#a-acc'); if (acb) acb.onclick = go('accounts', () => openAccounts(app, back, me));
   const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => openParcels(app, back, me));

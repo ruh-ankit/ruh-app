@@ -16,16 +16,16 @@ const W = {
 };
 const w = pick(W);
 // which app owns each button of the bar, and the order they sit in (first four show; the rest sit under More)
-const OWN = { today: 'sl', clients: 'sl', book: 'cu', orders: 'cu', tasks: 'sl', bal: 'cu', team: 'sl', req: 'sl', bis: 'sl', act: 'sl', logins: 'cu' };
+const OWN = { today: 'sl', clients: 'sl', book: 'cu', orders: 'cu', tasks: 'sl', bal: 'cu', team: 'sl', req: 'sl', bis: 'sl', act: 'sl', logins: 'cu', agents: 'ag' };
 const ORDER = Object.keys(OWN);
 
 /** apps = { openSales, openCustomer, openCard } — handed in by main.js, so no app imports another app */
 export function openSalesOne(root, goHome, me, apps) {
-  const { openSales, openCustomer, openCard } = apps;
-  pmCss(); root.innerHTML = '<div data-one="sl" class="pm"></div><div data-one="cu" class="pm" hidden></div>';   // pm = the premium look (shared/premium.js)
-  const el = { sl: root.querySelector('[data-one="sl"]'), cu: root.querySelector('[data-one="cu"]') }, api = {};
+  const { openSales, openCustomer, openCard, openAgents } = apps;
+  pmCss(); root.innerHTML = '<div data-one="sl" class="pm"></div><div data-one="cu" class="pm" hidden></div><div data-one="ag" class="pm" hidden></div>';   // pm = the premium look (shared/premium.js)
+  const el = { sl: root.querySelector('[data-one="sl"]'), cu: root.querySelector('[data-one="cu"]'), ag: root.querySelector('[data-one="ag"]') }, api = {};
   let cur = 'sl', more = false;
-  const show = (k) => { if (cur === k) return; const old = cur; cur = k; el.sl.hidden = k !== 'sl'; el.cu.hidden = k !== 'cu'; if (api[old]) api[old].draw(); };
+  const show = (k) => { if (cur === k) return; const old = cur; cur = k; el.sl.hidden = k !== 'sl'; el.cu.hidden = k !== 'cu'; el.ag.hidden = k !== 'ag'; if (api[old]) api[old].draw(); };
   const host = {
     w, lang, openCard,
     reg: (k, a) => { api[k] = a; },
@@ -34,7 +34,7 @@ export function openSalesOne(root, goHome, me, apps) {
     title: () => w('title'),
     /** the one bottom bar; the hidden app draws none, so the address always follows the app on screen */
     nav: (k, current) => { if (k !== cur) return '';
-      const items = [...(api.sl ? api.sl.items() : []), ...(api.cu ? api.cu.items() : [])].filter(Boolean).map((x) => (x.key === 'clients' ? { ...x, name: w('custs') } : x));
+      const items = [...(api.sl ? api.sl.items() : []), ...(api.cu ? api.cu.items() : []), ...(api.ag ? api.ag.items() : [])].filter(Boolean).map((x) => (x.key === 'clients' ? { ...x, name: w('custs') } : x));
       return nav(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean), current, w('more'), more); },
     more: () => { more = !more; api[cur].draw(); },
     go: (key, arg) => { more = false; const k = OWN[key] || (key === 'see' ? 'cu' : 'sl'); if (!api[k]) return;
@@ -46,4 +46,5 @@ export function openSalesOne(root, goHome, me, apps) {
   };
   openSales(el.sl, goHome, me, { host });
   openCustomer(el.cu, goHome, me, { host });
+  if (openAgents) openAgents(el.ag, goHome, me, { host });   // the staff Agents screen, folded in for Super Admin (8 Dec)
 }
