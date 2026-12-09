@@ -36,7 +36,7 @@ export function qualityList(d) {
   (d.cols || []).forEach((c) => { col[c.colour_id] = c; });
   (d.lines || []).forEach((l) => { line[l.line_id] = l; });
   (d.moves || []).forEach((m) => { mv[m.move_id] = m; });
-  return (d.holds || []).filter((h) => (h.status || 'On Hold') === 'On Hold' && job[h.job_no]).map((h) => ({
+  return (d.holds || []).filter((h) => (h.status || 'On Hold') === 'On Hold' && job[h.job_no] && String(h.issue_type || '').toUpperCase() !== 'BALANCE').map((h) => ({   // BALANCE holds are decided on the Balance BKC screen (9 Dec)
     id: h.hold_id, job: h.job_no, design: job[h.job_no].design, colour: (col[h.colour_id] || {}).colour || '', part: (line[h.line_id] || {}).part || '',
     uom: (line[h.line_id] || {}).uom || 'PCS', stage: h.stage, karigar: h.karigar_unit, qty: Number(h.qty) || 0, issue: h.issue_type || '',
     wrong: h.what_was_wrong || '', doc: h.doc_no || (mv[h.move_id] || {}).doc_no || '', held: h.held_on || '' }))
