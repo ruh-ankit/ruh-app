@@ -673,7 +673,7 @@ function draw() {
       ${S.ask && S.ask.warnings ? `<div class="card" id="askc"><b>${L('warn')}</b><ul>${S.ask.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
         <button id="sa" class="btn-main big" style="width:100%">${L('saveAnyway')}</button></div>` : ''}
       ${S.ask && S.ask.lots ? S.ask.lots.map((x) => `<div class="card"><b>${esc(x.design)}</b> · ${L('whichLot')}
-        <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${x.lots.map((l) => `<button class="chip" data-lot="${esc(x.design)}|${esc(l.no)}">${esc(l.no)} · ${esc(l.sum)}</button>`).join('')}
+        <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${[...x.lots].sort((a, c) => String(a.date || '').localeCompare(String(c.date || '')) || String(a.no).localeCompare(String(c.no))).map((l, li) => `<button class="chip${li === 0 && x.lots.length > 1 ? ' on' : ''}" data-lot="${esc(x.design)}|${esc(l.no)}">${esc(jcShow(l.no, x.design))}${li === 0 && x.lots.length > 1 ? ' · ' + ({ hi: 'सबसे पुराना', bn: 'সবচেয়ে পুরনো' }[lang()] || 'oldest') : ''} · ${esc(l.sum)}</button>`).join('')}   
         <button class="chip" data-lot="${esc(x.design)}|new">${L('newLot')}</button></div></div>`).join('') : ''}
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       <div class="gs-bar"><span><small>${S.type === 'I' ? G('givingNow') : G('recNow')}</small><br><b id="gtot">${totalNow()}</b></span>
