@@ -20,7 +20,8 @@ const W = {
     noRate: 'rate missing', noWork: 'Karigar rates are not in the app yet.', per: 'per piece', total: 'Total', lot: 'Lot', late: 'late', closed: 'Closed', est: 'estimate',
     cl: 'Close the lot', left: 'Leftover fabric', bought: 'Bought', givenAll: 'Given to lots', should: 'Should be left', meas: 'Measured now', wh: 'Back to warehouse', scrap: 'Scrap',
     within: 'Within the limit. No approval needed.', over: 'Difference is big. Needs OK.', rej: 'Rejected pieces: where do they go?', sec: 'Seconds stock', match: 'must add up to', save: 'Close lot', saving: 'Saving…',
-    wait: 'Waiting for OK', okBtn: 'OK, close', noBtn: 'Send back', done: 'Lot closed', back: 'Sent back. Please check and send again.', needM: 'Type the measured metres.', err: 'Could not save. Please try again.', noFab: 'No fabric to measure.', pcs: 'Pieces', noPoFab: 'no PO' },
+    wait: 'Waiting for OK', okBtn: 'OK, close', noBtn: 'Send back', done: 'Lot closed', back: 'Sent back. Please check and send again.', needM: 'Type the measured metres.', err: 'Could not save. Please try again.', noFab: 'No fabric to measure.', pcs: 'Pieces', noPoFab: 'no PO',
+    sz: 'Change lot size', szNew: 'New lot size', szWhy: 'Why?', szSend: 'Send for OK', szSave: 'Save', szX: 'Close', szNeed: 'Type the new size and pick why.', whyL: ['Fabric was short', 'Fabric damaged', 'Order changed', 'Other'] },
   hi: { card: 'जॉब कार्ड', stop: 'यह लॉट कहाँ रुका है', none: 'कुछ नहीं। सारे पीस वापस आ गए।', withK: '— पास है', days: 'दिन', hold: 'क्वालिटी जाँच के लिए रुके',
     toGive: 'घर में पड़े हैं, देना है —', ready: 'तैयार होने की उम्मीद', po: 'इस डिज़ाइन के PO और कपड़ा', noPo: 'इस डिज़ाइन का कोई PO नहीं।', ord: 'ऑर्डर', rec: 'आया',
     jobs: 'काम', given: 'दिया', back: 'वापस', out: 'अभी बाहर', notYet: 'शुरू नहीं', yield: 'कितना बना', plan: 'तय', fresh: 'अच्छे पीस आए', short: 'कम',
@@ -28,7 +29,8 @@ const W = {
     noRate: 'रेट नहीं है', noWork: 'कारीगर के रेट अभी ऐप में नहीं हैं।', per: 'हर पीस', total: 'कुल', lot: 'लॉट', late: 'देर', closed: 'बंद', est: 'अंदाज़ा',
     cl: 'लॉट बंद करें', left: 'बचा हुआ कपड़ा', bought: 'खरीदा', givenAll: 'लॉट को दिया', should: 'इतना बचना चाहिए', meas: 'अभी नापा', wh: 'वेयरहाउस में वापस', scrap: 'स्क्रैप',
     within: 'सीमा के अंदर। मंज़ूरी नहीं चाहिए।', over: 'फ़र्क ज़्यादा है। मंज़ूरी चाहिए।', rej: 'रिजेक्ट पीस: कहाँ जाएँगे?', sec: 'सेकंड्स स्टॉक', match: 'जोड़ होना चाहिए', save: 'लॉट बंद करें', saving: 'सेव हो रहा है…',
-    wait: 'मंज़ूरी का इंतज़ार', okBtn: 'ठीक है, बंद करें', noBtn: 'वापस भेजें', done: 'लॉट बंद', back: 'वापस भेजा गया। जाँचकर फिर भेजें।', needM: 'नापा हुआ मीटर लिखें।', err: 'सेव नहीं हुआ। फिर कोशिश करें।', noFab: 'नापने के लिए कपड़ा नहीं।', pcs: 'पीस', noPoFab: 'PO नहीं' },
+    wait: 'मंज़ूरी का इंतज़ार', okBtn: 'ठीक है, बंद करें', noBtn: 'वापस भेजें', done: 'लॉट बंद', back: 'वापस भेजा गया। जाँचकर फिर भेजें।', needM: 'नापा हुआ मीटर लिखें।', err: 'सेव नहीं हुआ। फिर कोशिश करें।', noFab: 'नापने के लिए कपड़ा नहीं।', pcs: 'पीस', noPoFab: 'PO नहीं',
+    sz: 'लॉट साइज़ बदलें', szNew: 'नया लॉट साइज़', szWhy: 'क्यों?', szSend: 'मंज़ूरी के लिए भेजें', szSave: 'सेव', szX: 'बंद करें', szNeed: 'नया साइज़ लिखें और कारण चुनें।', whyL: ['कपड़ा कम था', 'कपड़ा खराब निकला', 'ऑर्डर बदल गया', 'और कुछ'] },
   bn: { card: 'জব কার্ড', stop: 'এই লট কোথায় আটকে', none: 'কিছু না। সব পিস ফিরে এসেছে।', withK: '— কাছে', days: 'দিন', hold: 'কোয়ালিটি দেখার জন্য আটকে',
     toGive: 'ঘরে পড়ে আছে, দিতে হবে —', ready: 'তৈরি হওয়ার আশা', po: 'এই ডিজাইনের PO ও কাপড়', noPo: 'এই ডিজাইনের কোনো PO নেই।', ord: 'অর্ডার', rec: 'এসেছে',
     jobs: 'কাজ', given: 'দেওয়া', back: 'ফেরত', out: 'এখনও বাইরে', notYet: 'শুরু হয়নি', yield: 'কত হল', plan: 'ঠিক করা', fresh: 'ভালো পিস এসেছে', short: 'কম',
@@ -36,7 +38,8 @@ const W = {
     noRate: 'রেট নেই', noWork: 'কারিগরের রেট এখনও অ্যাপে নেই।', per: 'প্রতি পিস', total: 'মোট', lot: 'লট', late: 'দেরি', closed: 'বন্ধ', est: 'আন্দাজ',
     cl: 'লট বন্ধ করুন', left: 'বাকি কাপড়', bought: 'কেনা', givenAll: 'লটে দেওয়া', should: 'এতটা থাকার কথা', meas: 'এখন মাপা', wh: 'ওয়্যারহাউসে ফেরত', scrap: 'স্ক্র্যাপ',
     within: 'সীমার মধ্যে। অনুমোদন লাগবে না।', over: 'ফারাক বেশি। অনুমোদন লাগবে।', rej: 'রিজেক্ট পিস: কোথায় যাবে?', sec: 'সেকেন্ডস স্টক', match: 'যোগফল হতে হবে', save: 'লট বন্ধ করুন', saving: 'সেভ হচ্ছে…',
-    wait: 'অনুমোদনের অপেক্ষা', okBtn: 'ঠিক আছে, বন্ধ করুন', noBtn: 'ফেরত পাঠান', done: 'লট বন্ধ', back: 'ফেরত পাঠানো হয়েছে। দেখে আবার পাঠান।', needM: 'মাপা মিটার লিখুন।', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', noFab: 'মাপার কাপড় নেই।', pcs: 'পিস', noPoFab: 'PO নেই' },
+    wait: 'অনুমোদনের অপেক্ষা', okBtn: 'ঠিক আছে, বন্ধ করুন', noBtn: 'ফেরত পাঠান', done: 'লট বন্ধ', back: 'ফেরত পাঠানো হয়েছে। দেখে আবার পাঠান।', needM: 'মাপা মিটার লিখুন।', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', noFab: 'মাপার কাপড় নেই।', pcs: 'পিস', noPoFab: 'PO নেই',
+    sz: 'লট সাইজ বদলান', szNew: 'নতুন লট সাইজ', szWhy: 'কেন?', szSend: 'অনুমোদনের জন্য পাঠান', szSave: 'সেভ', szX: 'বন্ধ করুন', szNeed: 'নতুন সাইজ লিখুন আর কারণ বাছুন।', whyL: ['কাপড় কম ছিল', 'কাপড় খারাপ ছিল', 'অর্ডার বদলেছে', 'অন্য কিছু'] },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -50,12 +53,15 @@ export const LATE_DAYS = 12, HOUSE_DAYS = 2;   // the same two rules as the rest
 
 let CL = { limit: 0.5, rows: {} }, lotsOf = () => [];   // lot closings from the server; every lot (for "given to all lots of the design")
 const FORM = {};   // the closing form being filled, per lot
+let LS = [], SZ = null;   // lot size requests from the server; the one lot-size form that is open { key: job|cid, lot, why, busy, msg }
+const WHY_SAVE = W.en.whyL;   // saved in English, shown in the person's language
+export function setLotSizes(a) { LS = a || []; }
 export function setLots(fn) { lotsOf = fn || (() => []); }
 export function setClosings(o) { CL = o || { limit: 0.5, rows: {} }; }
 let JC = null, busy = false;   // server answer: { sa, lots: { job_no: lot_no }, po: [...], rates: [...] | null }
 export async function loadJobCards(redraw) {
   if (busy) return; busy = true;
-  try { const [r, c] = await Promise.all([rpc('ruh_prod_jobcards'), rpc('ruh_prod_lot_closings').catch(() => null)]); if (c && c.rows) CL = c; if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
+  try { const [r, c, z] = await Promise.all([rpc('ruh_prod_jobcards'), rpc('ruh_prod_lot_closings').catch(() => null), rpc('ruh_prod_lot_sizes').catch(() => null)]); if (c && c.rows) CL = c; if (Array.isArray(z)) LS = z; if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
   busy = false;
 }
 /** Ankit 10 Dec: the old number (JC/26-27/0061) is taken off the screens step by step. Step 1: lots started on or after this day show
@@ -91,7 +97,20 @@ export function bindJobCard(root, redraw = () => {}) { root.querySelectorAll('de
     const rej = Number(b.dataset.rej) || 0, sec = Number(f.sec || 0), scr = Number(f.scr || 0);
     if (rej > 0 && sec + scr !== rej) { f.msg = `${L('sec')} + ${L('scrap')}: ${L('match')} ${rej}`; return redraw(); }
     send(b, { fabric: rows.map((r) => ({ fabric: r.fabric, colour: r.colour, expected: r.exp == null ? '' : String(r.exp), measured: String(f.fab[r.k].m), dest: (f.fab[r.k] || {}).dest || 'Warehouse' })), seconds: String(sec), scrap: String(scr) }); }; });
-  root.querySelectorAll('[data-jco]').forEach((b) => { b.onclick = () => send(b, { do: b.dataset.jco }); }); }
+  root.querySelectorAll('[data-jco]').forEach((b) => { b.onclick = () => send(b, { do: b.dataset.jco }); });
+  // lot size change (asks the Super Admin; his own change applies at once)
+  const sizeSend = async (body) => { if (SZ && SZ.busy) return; const z = (SZ = SZ || {}); z.busy = true; z.msg = ''; redraw();
+    try { const r = await saveOnce('ruh_prod_lot_size', { p: body }); z.busy = false;
+      if (r && r.ok) { SZ = null; try { const a = await rpc('ruh_prod_lot_sizes'); if (Array.isArray(a)) LS = a; } catch { /* next refresh shows it */ } } else z.msg = (r && r.msg) || L('err');
+    } catch { z.busy = false; z.msg = L('err'); }
+    redraw(); };
+  root.querySelectorAll('[data-jz]').forEach((b) => { b.onclick = () => { SZ = { key: b.dataset.jz, lot: '', why: '' }; redraw(); }; });
+  root.querySelectorAll('[data-jzx]').forEach((b) => { b.onclick = () => { SZ = null; redraw(); }; });
+  root.querySelectorAll('[data-jzn]').forEach((e) => { e.oninput = () => { e.value = e.value.replace(/\D/g, ''); if (SZ) SZ.lot = e.value; }; });
+  root.querySelectorAll('[data-jzw]').forEach((b) => { b.onclick = () => { if (SZ) { SZ.why = b.dataset.jzw; redraw(); } }; });
+  root.querySelectorAll('[data-jzs]').forEach((b) => { b.onclick = () => { if (!SZ) return; if (!(Number(SZ.lot) > 0) || !SZ.why) { SZ.msg = L('szNeed'); return redraw(); }
+    const [job, cid] = SZ.key.split('|'); sizeSend({ job, cid, lot: String(SZ.lot), why: SZ.why }); }; });
+  root.querySelectorAll('[data-jzo]').forEach((b) => { b.onclick = () => sizeSend({ do: b.dataset.jzo, id: b.dataset.id }); }); }
 /** "JC/5126/1" — the job card number of a lot ('' until the server has answered) */
 export function lotLabel(b) { const n = JC && JC.lots && JC.lots[b.job.no]; return n ? `JC/${String(b.job.design || '').trim()}/${n}` : ''; }   // Ankit 10 Dec: JC/<design>/<lot>; the old number (JC/26-27/0061) stays as the small line and still searches
 
@@ -192,6 +211,18 @@ function closeBlock(b, canWrite) {
     ${fab || `<small class="muted">${L('noFab')}</small>`}${rejHtml}${f.msg ? `<div class="msg">${esc(f.msg)}</div>` : ''}
     <button class="btn-main big" data-jcs="${esc(JSON.stringify(rows.map((r) => ({ k: r.k, fabric: r.fabric, colour: r.colour, exp: r.exp }))))}" data-rej="${rej}" ${f.busy ? 'disabled' : ''}>${f.busy ? L('saving') : L('save')}</button></div>`;
 }
+/** lot size of each colour, a request waiting for OK, and "Change lot size" (stage 2, 10 Dec). The lot size never changes without the Super Admin. */
+function sizeBlock(b, canWrite) {
+  if (DONE.includes(b.res.status) && b.res.status !== 'Completed') return '';
+  const wait = LS.filter((r) => r.job === b.job.no && r.status === 'Asked'), whyT = (w) => { const i = WHY_SAVE.indexOf(w); return i < 0 ? w : L('whyL')[i]; };
+  const rows = b.cols.map((c) => { const key = b.job.no + '|' + c.id, w = wait.find((r) => r.cid === c.id), open = SZ && SZ.key === key;
+    return `<div class="jc-f"><div class="jc-r"><span><b>${esc(fmtName(c.name))}</b> · ${L('lot')} <b>${fmtNum(Number(c.lot) || 0)}</b></span>${!w && !open && canWrite && b.res.status !== 'Completed' ? `<button class="chip" data-jz="${esc(key)}">${L('sz')}</button>` : ''}</div>
+      ${w ? `<div class="jc-note bad" style="background:#FFF8E8;color:#6B4400">${fmtNum(w.old)} → <b>${fmtNum(w.new)}</b> · ${esc(whyT(w.why))} · ${L('wait')}${w.by ? ' · ' + esc(fmtName(w.by)) : ''}</div>${JC && JC.sa ? `<div class="jc-2"><button class="big" data-jzo="no" data-id="${esc(w.id)}">${L('noBtn')}</button><button class="big btn-main" data-jzo="ok" data-id="${esc(w.id)}">OK</button></div>` : ''}` : ''}
+      ${open ? `<label class="jc-in"><small>${L('szNew')}</small><input inputmode="numeric" data-jzn value="${esc(SZ.lot)}"></label><small class="muted">${L('szWhy')}</small>
+        <div class="jc-2">${WHY_SAVE.map((v, i) => `<button class="big ${SZ.why === v ? 'btn-main' : ''}" data-jzw="${esc(v)}">${esc(L('whyL')[i])}</button>`).join('')}</div>
+        ${SZ.msg ? `<div class="msg">${esc(SZ.msg)}</div>` : ''}<div class="jc-2"><button class="big" data-jzx>${L('szX')}</button><button class="big btn-main" data-jzs ${SZ.busy ? 'disabled' : ''}>${SZ.busy ? L('saving') : JC && JC.sa ? L('szSave') : L('szSend')}</button></div>` : ''}</div>`; }).join('');
+  return wait.length || canWrite ? `<div class="jc-s">${rows}</div>` : '';
+}
 /** the job card block of one lot. today = 'YYYY-MM-DD' (IST) */
 export function jobCardBlock(b, today, stages, canWrite = false) {
   const label = lotLabel(b); if (!label) return '';
@@ -209,7 +240,7 @@ export function jobCardBlock(b, today, stages, canWrite = false) {
     return `<div class="jc-r"><span><b>${esc(fmtName(f.fabric))}</b>${f.colour ? ' · ' + esc(fmtName(f.colour)) : ''}</span><span class="n">${L('planPer')} ${fmtNum(f.planPer)} · ${L('gotPer')} ${f.gotPer ? fmtNum(f.gotPer) : '–'} ${esc(unitText(f.uom))}${Math.abs(d) >= 3 ? ` · <b style="color:${d > 0 ? 'var(--red)' : 'var(--green)'}">${Math.abs(d)}% ${d > 0 ? L('more') : L('less')}</b>` : ''}</span></div>`; }).join('')}</div></div>` : '';
   const costHtml = cost ? `<div class="jc-s jc-own"><b>${L('cost')}</b><div class="jc-y"><span><small>${L('fabCost')}</small><b>${esc(fmtMoney(cost.fab))}</b></span><span><small>${L('per')} (${fmtNum(cost.pcs)})</small><b>${esc(fmtMoney(cost.per, { paise: true }))}</b></span></div>
       ${cost.miss ? `<small style="color:var(--red)">${cost.miss} × ${L('fabCost')}: ${L('noRate')}</small><br>` : ''}${cost.work ? '' : `<small class="muted">${L('workCost')}: ${L('noWork')}</small>`}</div>` : '';
-  return `<div class="jc">${head}${stop}${closeBlock(b, canWrite)}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) ? ' open' : ''}><summary>${esc(label)}</summary>${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
+  return `<div class="jc">${head}${stop}${closeBlock(b, canWrite)}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) || (SZ && SZ.key.startsWith(b.job.no + '|')) || LS.some((r) => r.job === b.job.no && r.status === 'Asked') ? ' open' : ''}><summary>${esc(label)}</summary>${sizeBlock(b, canWrite)}${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
 }
 
 export const JC_CSS = `.jc{display:grid;gap:6px;background:var(--card,#fff);border:1px solid var(--sand,#e7dcc8);border-radius:12px;padding:10px 12px}
