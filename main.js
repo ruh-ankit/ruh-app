@@ -6,6 +6,7 @@ import { loadCan } from './shared/can.js';
 import { installPicRetry } from './shared/design_card.js';
 import { installBack } from './shared/back.js';
 import './shared/askchange.js';  // delegated 'Ask for a change' → approvals inbox
+import './shared/mic.js';  // delegated 🎤 speak-to-text on text fields
 import { installPull } from './shared/pull.js';
 installPull();        // pull down = the screen's own refresh, never a full reload (6 Dec)
 installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay

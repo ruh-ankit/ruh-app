@@ -1,9 +1,9 @@
 // Task & Calendar (rulebook "Rulebook – Task & Calendar"; server build 30 Nov 2026 night, parallel run = TEST).
 // My day · Tasks · Calendar (meetings, holidays) · Leave. One read (ruh_tasks_home), saves through save().
 // Levels come from Master Links (App Levels → Tasks). Viewers only look. No Google invite / morning mail until switch day.
-import { rpc } from '../../shared/auth.js';
+import { rpc, fn } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { pick } from '../../shared/words.js';
+import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu, stats } from '../../shared/clean.js';
 import { navHtml, icon } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
@@ -12,6 +12,7 @@ import { viewReal } from '../../shared/config.js';
 import { toast, sure } from '../../shared/ui.js';
 import { esc, LS } from '../../shared/core.js';
 import { score } from '../../shared/find.js';
+import { micBtn } from '../../shared/mic.js';
 
 const W = {
   en: { title: 'Tasks', day: 'My day', tasks: 'Tasks', cal: 'Calendar', leave: 'Leave', today: 'Today', late: 'Late', meet: 'Meetings',
@@ -71,15 +72,15 @@ const W = {
 };
 // Google parity words (1 Dec 10:30): notes, meeting types, leave reasons, sort, calendar filters, checks, settings
 const W2 = {
-  en: { notes: 'Notes', kind: 'Type', Meeting: 'Meeting', Visit: 'Visit', Shoot: 'Shoot', Other: 'Other', Sick: 'Sick', Personal: 'Personal', Family: 'Family', Festival: 'Festival',
+  en: { notes: 'Notes', kind: 'Type', tidy: 'Tidy up', tidyWait: 'Tidying…', tidied: 'Cleaned up', useThis: 'Use this', keepMine: 'Keep mine', noAi: 'AI is not set up yet', aiFail: 'Could not tidy — try again', sayFirst: 'Speak or write something first', Meeting: 'Meeting', Visit: 'Visit', Shoot: 'Shoot', Other: 'Other', Sick: 'Sick', Personal: 'Personal', Family: 'Family', Festival: 'Festival',
     sort: 'Sort', sDue: 'Due first', sNew: 'Newest', sOld: 'Oldest', sUrg: 'Urgent first', sAz: 'A–Z', month: 'Month', list: 'List', whose: 'Whose calendar?', everyone: 'Everyone',
     made: 'Made by', changed: 'Last change', checks: 'Checks', askChange: 'Ask to change', time: 'Time', allDay: 'All day', newL: 'Leave', fDate: 'Date', fPlace: 'Place', fCancel: 'Cancel meeting',
     open: 'Open', priv2: 'Private', pub: 'Open to all', login: 'Last sign-in', locked: 'Locked', tasksF: 'Tasks', hol: 'Holiday', by: 'by', asks: 'asks' },
-  hi: { notes: 'नोट', kind: 'प्रकार', Meeting: 'मीटिंग', Visit: 'विज़िट', Shoot: 'शूट', Other: 'अन्य', Sick: 'बीमार', Personal: 'निजी', Family: 'परिवार', Festival: 'त्योहार',
+  hi: { notes: 'नोट', kind: 'प्रकार', tidy: 'ठीक करें', tidyWait: 'ठीक हो रहा…', tidied: 'साफ़ किया', useThis: 'यह लें', keepMine: 'मेरा रखें', noAi: 'AI अभी सेट नहीं है', aiFail: 'ठीक नहीं हुआ — फिर करें', sayFirst: 'पहले बोलें या लिखें', Meeting: 'मीटिंग', Visit: 'विज़िट', Shoot: 'शूट', Other: 'अन्य', Sick: 'बीमार', Personal: 'निजी', Family: 'परिवार', Festival: 'त्योहार',
     sort: 'क्रम', sDue: 'पहले वाले', sNew: 'सबसे नया', sOld: 'सबसे पुराना', sUrg: 'ज़रूरी पहले', sAz: 'A–Z', month: 'महीना', list: 'सूची', whose: 'किसका कैलेंडर?', everyone: 'सब लोग',
     made: 'किसने बनाया', changed: 'आख़िरी बदलाव', checks: 'जाँच', askChange: 'बदलाव माँगें', time: 'समय', allDay: 'पूरा दिन', newL: 'छुट्टी', fDate: 'दिन', fPlace: 'जगह', fCancel: 'मीटिंग रद्द',
     open: 'खोलें', priv2: 'निजी', pub: 'सबको दिखाएँ', login: 'आख़िरी साइन इन', locked: 'लॉक', tasksF: 'काम', hol: 'छुट्टी का दिन', by: '', asks: 'ने माँगा' },
-  bn: { notes: 'নোট', kind: 'ধরন', Meeting: 'মিটিং', Visit: 'ভিজিট', Shoot: 'শুট', Other: 'অন্য', Sick: 'অসুস্থ', Personal: 'ব্যক্তিগত', Family: 'পরিবার', Festival: 'উৎসব',
+  bn: { notes: 'নোট', kind: 'ধরন', tidy: 'ঠিক করুন', tidyWait: 'ঠিক হচ্ছে…', tidied: 'পরিষ্কার হয়েছে', useThis: 'এটা নিন', keepMine: 'আমারটা রাখুন', noAi: 'AI এখনো সেট নেই', aiFail: 'ঠিক হয়নি — আবার করুন', sayFirst: 'আগে বলুন বা লিখুন', Meeting: 'মিটিং', Visit: 'ভিজিট', Shoot: 'শুট', Other: 'অন্য', Sick: 'অসুস্থ', Personal: 'ব্যক্তিগত', Family: 'পরিবার', Festival: 'উৎসব',
     sort: 'ক্রম', sDue: 'আগে যাদের', sNew: 'সবচেয়ে নতুন', sOld: 'সবচেয়ে পুরনো', sUrg: 'জরুরি আগে', sAz: 'A–Z', month: 'মাস', list: 'তালিকা', whose: 'কার ক্যালেন্ডার?', everyone: 'সবাই',
     made: 'কে বানালেন', changed: 'শেষ বদল', checks: 'চেক', askChange: 'বদল চান', time: 'সময়', allDay: 'সারাদিন', newL: 'ছুটি', fDate: 'দিন', fPlace: 'জায়গা', fCancel: 'মিটিং বাতিল',
     open: 'খুলুন', priv2: 'ব্যক্তিগত', pub: 'সবাইকে দেখান', login: 'শেষ সাইন ইন', locked: 'লক', tasksF: 'কাজ', hol: 'ছুটির দিন', by: '', asks: 'চেয়েছেন' } };
@@ -227,11 +228,11 @@ export function openTasks(root, goHome, me) {
     const full = !t || D().me.sa;   // Google: the maker / their Head change only title, due day and checklist; the Super Admin all
     S.chk = S.chk.length || !t ? S.chk : x.check.map((c) => c.t);
     return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button><section class="card">${hd(t ? 'edit' : 'plus', t ? L('edit') : L('newT'))}
-      <label>${esc(L('what'))}<input id="tt" maxlength="120" value="${esc(x.title)}"></label>
+      <label>${esc(L('what'))}<div class="frow"><input id="tt" maxlength="120" value="${esc(x.title)}" style="flex:1;min-width:0">${micBtn('#tt')}</div></label>
       <div class="frow">${full ? `<label>${esc(L('who'))}<select id="tw">${ppl(x.to, !D().me.sa)}</select></label>` : ''}<label>${esc(L('due'))}<input id="td" type="date" value="${esc(x.due || '')}"></label></div>
       ${full ? `<div class="lk-seg scroll-x">${['Normal', 'Urgent'].map((p) => `<button class="chip${(S.pri || x.pri) === p ? ' on' : ''}" data-pri="${p}" aria-pressed="${(S.pri || x.pri) === p}">${esc(L(p.toLowerCase()))}</button>`).join('')}
         ${D().me.owner ? `<button class="chip${S.priv ? ' on' : ''}" data-priv aria-pressed="${!!S.priv}">${icon('lock', 14)} ${esc(L('priv'))}</button>` : ''}</div>
-      <label>${esc(L('notes'))}<textarea id="tx" maxlength="1000" rows="2">${esc(x.notes || '')}</textarea></label>` : ''}
+      <label>${esc(L('notes'))}<div class="frow" style="align-items:flex-start"><textarea id="tx" maxlength="1000" rows="2" style="flex:1;min-width:0">${esc(x.notes || '')}</textarea>${micBtn('#tx')}</div></label><button type="button" class="chip" data-tidy style="margin-top:2px">✨ ${esc(L('tidy'))}</button>` : ''}
       <div><div class="label">${esc(L('check'))}</div>${S.chk.map((c, i) => `<div class="lk-row"><i class="lk-box"></i><span>${esc(c)}</span><button data-cdel="${i}" aria-label="✕">${icon('x', 16)}</button></div>`).join('')}
       <div class="frow"><input id="tc" maxlength="120" style="flex:1;min-width:0"><button data-cadd>+ ${esc(L('add'))}</button></div></div>
       ${!t ? `<details data-k="rep"${S.every ? ' open' : ''}><summary class="label">${esc(L('repeat'))}</summary><div class="lk-seg scroll-x">${['Daily', 'Weekly', 'Monthly'].map((e) => `<button class="chip${S.every === e ? ' on' : ''}" data-every="${e}">${esc(L(e.toLowerCase()))}</button>`).join('')}</div>
@@ -455,6 +456,31 @@ export function openTasks(root, goHome, me) {
       const day = S.every === 'Weekly' ? String(S.wday || 1) : S.every === 'Monthly' ? val('tm') : '';
       const r = S.every && S.form === 'task' ? await save('ruh_repeat_save', { p: { ...p, every: S.every, day, legal: val('tl') } }, b) : await save('ruh_task_save', { p }, b);
       if (await after(r)) { S.form = ''; S.chk = []; if (r.id && !S.every) S.open = r.id; draw(); }
+    });
+    on('[data-tidy]', async (b) => {
+      const tt = root.querySelector('#tt'), tx = root.querySelector('#tx');
+      const title = tt ? tt.value.trim() : '', notes = tx ? tx.value.trim() : '';
+      if (!title && !notes) { toast(L('sayFirst'), true); return; }
+      const old = b.textContent; b.disabled = true; b.textContent = L('tidyWait');
+      let r = null; try { r = await fn('tidy-task', 'tidy', { title, notes, lang: lang() }); } catch { r = null; }
+      b.disabled = false; b.textContent = old;
+      if (!r || !r.ok) { toast(r && r.msg === 'nokey' ? L('noAi') : L('aiFail'), true); return; }
+      const box = 'background:#FBF4E8;border:1px solid #EADFCF;border-radius:8px;padding:8px 10px';
+      const el = document.createElement('div'); el.className = 'rh-sheet';
+      el.innerHTML = `<div class="card"><p style="margin:0 0 6px"><b>${esc(L('tidied'))}</b></p>
+        <div class="label">${esc(L('what'))}</div><div style="${box}">${esc(r.title || '')}</div>
+        ${r.notes ? `<div class="label" style="margin-top:6px">${esc(L('notes'))}</div><div style="${box}">${esc(r.notes)}</div>` : ''}
+        ${(r.person || r.due) ? `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${r.person ? `<span class="chip">\u{1F464} ${esc(r.person)}</span>` : ''}${r.due ? `<span class="chip">\u{1F4C5} ${esc(r.due)}</span>` : ''}</div>` : ''}
+        <div class="row2" style="margin-top:10px"><button class="big" data-n>${esc(L('keepMine'))}</button><button class="big btn-main" data-y>${esc(L('useThis'))}</button></div></div>`;
+      document.body.appendChild(el);
+      el.onclick = (e) => { const bb = e.target.closest('button'); if (!bb && e.target !== el) return;
+        if (bb && bb.hasAttribute('data-y')) {
+          if (tt && r.title) { tt.value = r.title; tt.dispatchEvent(new Event('input', { bubbles: true })); }
+          if (tx && r.notes) { tx.value = r.notes; tx.dispatchEvent(new Event('input', { bubbles: true })); }
+          const td = root.querySelector('#td'); if (td && r.due) td.value = r.due;
+          const tw = root.querySelector('#tw'); if (tw && r.person) { const o = [...tw.options].find((x) => x.text.toLowerCase().includes(String(r.person).toLowerCase())); if (o) tw.value = o.value; }
+        }
+        el.remove(); };
     });
     on('[data-move]', async (b) => { if (b.dataset.move === 'Done' && !(await ask())) return; await after(await save('ruh_task_move', { p: { id: S.open, status: b.dataset.move } }, b)); draw(); });
     on('[data-tick]', async (b) => {
