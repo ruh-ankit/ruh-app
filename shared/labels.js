@@ -38,7 +38,7 @@ const CSS = `.rh-lbl{position:fixed;inset:0;background:#FAF6F0;z-index:9;overflo
 .ruh-label table{border-collapse:collapse;width:100%}.ruh-label td{font-size:7pt;padding:.026in 0;vertical-align:top;overflow-wrap:anywhere}.ruh-label td:first-child{font-size:4.8pt;letter-spacing:.3px;width:.62in;padding-top:.045in}.ruh-label td:last-child{font-weight:700}
 .ruh-label .lb-mrp{margin-top:.05in;border:.75px solid #000;padding:.04in .07in;display:flex;align-items:baseline;gap:.05in}.ruh-label .lb-mrp b{font-size:10.5pt;margin-left:auto}
 .ruh-label .lb-co{font-size:4.9pt;line-height:1.35;margin-top:.07in;overflow-wrap:anywhere}.ruh-label .lb-co b{font-size:5.6pt}
-.ruh-label .lb-code{margin-top:auto;display:grid;justify-items:center;gap:.022in;flex:none}.ruh-label .lb-code svg[data-code128]{width:1.72in;height:.4in}.ruh-label .lb-code svg[data-qr]{width:.6in;height:.6in}
+.ruh-label .lb-code{margin-top:auto;display:grid;justify-items:center;gap:.022in;flex:none}.ruh-label .lb-code svg[data-code128]{width:1.5in;height:.4in}.ruh-label .lb-code svg[data-qr]{width:.6in;height:.6in}
 .ruh-label .lb-code span{font-size:6.2pt;letter-spacing:.3px;overflow-wrap:anywhere;text-align:center}.ruh-label .lb-code[data-kind="qr"] svg+span{display:none}
 .ruh-label td{padding:.017in 0}.ruh-label td:first-child{padding-top:.034in}.ruh-label .lb-co{margin-top:.05in}.ruh-label .lb-mrp{margin-top:.04in;padding:.03in .07in}
 .ruh-label.roomy td{font-size:7.4pt;padding:.027in 0}.ruh-label.roomy td:first-child{font-size:4.9pt;padding-top:.047in}.ruh-label.roomy .lb-art{padding-bottom:.075in;margin-bottom:.06in}.ruh-label.roomy .lb-art b{font-size:11.5pt}
@@ -54,8 +54,9 @@ let Z = null;   // { cfg, owner, products, pieces, rows:[{sku, code, d, product,
 /** the HTML of one label */
 export function labelHtml(r, cfg, kind) {
   const code = String(r.code || '').trim(); let svg = kind === 'qr' ? qrSvg(code) : code128Svg(code, { height: 40 });
-  // thermal printers have 203 dots per inch: a bar that is a whole 2 dots wide scans best, so the barcode keeps that width whenever it fits
-  if (svg && kind !== 'qr') { const m = Number((svg.match(/viewBox="0 0 (\d+)/) || [])[1]) || 0, wIn = (m * 2) / 203; if (m && wIn <= 1.72) svg = svg.replace('<svg ', `<svg style="width:${wIn.toFixed(4)}in" `); }
+  // thermal printers have 203 dots per inch: a bar that is a whole 2 dots wide scans best, so the barcode keeps that width whenever it fits.
+  // cap is 1.5in (not the full width): on a 2in label this leaves a clear white quiet zone on both sides so the printer never cuts the barcode edge.
+  if (svg && kind !== 'qr') { const m = Number((svg.match(/viewBox="0 0 (\d+)/) || [])[1]) || 0, wIn = (m * 2) / 203; if (m && wIn <= 1.5) svg = svg.replace('<svg ', `<svg style="width:${wIn.toFixed(4)}in" `); }
   const tr = (k, v, more) => (String(v || '').trim() ? `<tr><td>${esc(k)}</td><td>${esc(String(v).trim())}${more || ''}</td></tr>` : '');
   const mrp = r.mrpOn ? String(r.mrp || '').replace(/[^0-9.]/g, '') : '', art = String(r.art || '').trim();
   const z = String(r.z || '').trim(), contact = [cfg.email, cfg.phone].map((x) => String(x || '').trim()).filter(Boolean).join(' · ');
