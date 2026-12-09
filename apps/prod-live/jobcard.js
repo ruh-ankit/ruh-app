@@ -44,6 +44,10 @@ export async function loadJobCards(redraw) {
   try { const r = await rpc('ruh_prod_jobcards'); if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
   busy = false;
 }
+/** Ankit 10 Dec: the old number (JC/26-27/0061) is taken off the screens step by step. Step 1: lots started on or after this day show
+ *  only the new number; older lots keep the old number as a small line. It is never deleted — it stays the key of every slip and still searches. */
+export const NEW_ONLY_FROM = '2026-12-10';
+export const showOldNo = (b) => !lotLabel(b) || String(b.job.date || '') < NEW_ONLY_FROM;
 /** for tests and for showing a saved copy */
 export function setJobCards(o) { JC = o; }
 /** which job cards are unfolded (kept across redraws and the smart refresh) */
@@ -121,7 +125,7 @@ const stopLine = (x) => (x.t === 'k' ? `<b>${qty(x.q, x.uom)}</b> ${L('withK')} 
 export function jobCardBlock(b, today, stages) {
   const label = lotLabel(b); if (!label) return '';
   const shut = DONE.includes(b.res.status), st = stoppers(b, today), rb = readyBy(b, today, stages), y = yieldOf(b), clock = stageClock(b, today, stages), po = posOf(b), cost = costOf(b);
-  const head = `<div class="jc-h"><span class="jc-no">${esc(label)}</span><small class="muted">${L('card')} · ${esc(b.job.no)}</small>${rb ? `<span class="jc-rb">${L('ready')}: <b>${esc(fmtDay(rb))}</b> <small class="muted">(${L('est')})</small></span>` : ''}</div>`;
+  const head = `<div class="jc-h"><span class="jc-no">${esc(label)}</span><small class="muted">${L('card')}${showOldNo(b) ? ' · ' + esc(b.job.no) : ''}</small>${rb ? `<span class="jc-rb">${L('ready')}: <b>${esc(fmtDay(rb))}</b> <small class="muted">(${L('est')})</small></span>` : ''}</div>`;
   const stop = shut ? '' : `<div class="jc-stop${st.some((x) => x.late) ? ' late' : ''}"><small>${L('stop')}</small>${st.length ? st.slice(0, 4).map((x) => `<div>${stopLine(x)}</div>`).join('') + (st.length > 4 ? `<div class="muted">+${st.length - 4}</div>` : '') : `<div>${L('none')}</div>`}</div>`;
   const poHtml = `<div class="jc-s"><b>${L('po')}</b>${po.length ? `<div class="jc-t">${po.map((p) => `<div class="jc-r"><span><b>${esc(p.po)}</b> · ${esc(fmtName(p.item))}${p.colour ? ' · ' + esc(fmtName(p.colour)) : ''}${p.sup ? `<br><small class="muted">${esc(fmtName(p.sup))}${p.date ? ' · ' + esc(fmtDay(p.date)) : ''}</small>` : ''}</span>
       <span class="n">${L('ord')} ${qty(p.ord, p.uom)}<br><span style="color:${Number(p.rec) >= Number(p.ord) ? 'var(--green)' : 'var(--amber,#9a5b00)'}">${L('rec')} ${qty(p.rec, p.uom)}</span>${p.rate != null ? `<br><small class="muted">${esc(fmtMoney(p.rate, { paise: true }))}</small>` : ''}</span></div>`).join('')}</div>` : `<p class="muted">${L('noPo')}</p>`}</div>`;
