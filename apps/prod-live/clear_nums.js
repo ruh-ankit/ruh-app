@@ -24,22 +24,31 @@ export function gbsBlocks(b, onlyK) {
   const line = {}, col = {}, A = {}, ok = onlyK ? ENG.nameKey(onlyK) : '';
   (b.lines || []).forEach((l) => { line[l.id] = l; }); (b.cols || []).forEach((c) => { col[c.id] = c; });
   (b.moves || []).forEach((m) => { const q = Number(m.qty) || 0; if (!q || m.status === 'Cancelled' || !m.k) return; if (ok && ENG.nameKey(m.k) !== ok) return;
-    const key = m.stage + '|' + ENG.nameKey(m.k), blk = (A[key] = A[key] || { stage: m.stage, k: m.k, c: {} }), cc = (blk.c[m.cid] = blk.c[m.cid] || {}), x = (cc[m.lid || ''] = cc[m.lid || ''] || { I: 0, R: 0, bk: [], ap: 0 });
+    const key = m.stage + '|' + ENG.nameKey(m.k), blk = (A[key] = A[key] || { stage: m.stage, k: m.k, c: {} }), cc = (blk.c[m.cid] = blk.c[m.cid] || {}), x = (cc[m.lid || ''] = cc[m.lid || ''] || { I: 0, R: 0, bk: [], ap: 0, W: 0 });
     x[m.type === 'R' ? 'R' : 'I'] += q;
     // lumps typed on Give (31 + 21 + 31), and pieces counted back when metres went out (Ankit 3 Dec 13:55)
     if (m.type !== 'R' && m.bk) String(m.bk).split('+').forEach((p) => { if (p.trim()) x.bk.push(p.trim()); });
     if (m.type === 'R' && String(m.au || '').toUpperCase() === 'PCS') x.ap += Number(m.aq) || 0; });
+  // audit #4: pieces sent back for rework are with the karigar again (the engine counts them the same way)
+  (b.holds || []).forEach((h) => { const q = Number(h.qty) || 0; if (!q || String(h.st || '').toLowerCase() !== 'rework' || !h.k) return; if (ok && ENG.nameKey(h.k) !== ok) return;
+    const blk = A[h.stage + '|' + ENG.nameKey(h.k)], x = blk && blk.c[h.cid] && blk.c[h.cid][h.lid || '']; if (x) x.W = (x.W || 0) + q; });
   const order = b.job && b.job.stages && b.job.stages.length ? b.job.stages : [];
   return Object.values(A).map((blk) => { let uom = 'PCS';
     const cols = Object.keys(blk.c).map((cid) => { const by = blk.c[cid], lids = Object.keys(by);
       let pk = by[''] && by[''].I > 0 ? '' : lids.filter((l) => l && ((line[l] || {}).uom || 'PCS') === 'PCS').sort((a, c) => by[c].I - by[a].I)[0];
       if (pk === undefined) { pk = lids.sort((a, c) => by[c].I - by[a].I)[0]; uom = (line[pk] || {}).uom || 'PCS'; }
-      const x = by[pk] || { I: 0, R: 0, bk: [], ap: 0 }, lotPcs = Number((col[cid] || {}).lot) || 0, base = Number((line[pk] || {}).qty) || x.I, o = r3(Math.max(0, x.I - x.R));
+      // audit #4: never "0 ✓" for a colour while another part of it is still out — show the part with the most still out
+      if (pk) { const out = (l) => by[l].I - by[l].R + (by[l].W || 0); if (out(pk) <= 0) { const worse = lids.filter((l) => l && out(l) > 0).sort((a, c) => out(c) - out(a))[0]; if (worse) pk = worse; } }
+      const x0 = by[pk] || { I: 0, R: 0, bk: [], ap: 0 }, lotPcs = Number((col[cid] || {}).lot) || 0, base = Number((line[pk] || {}).qty) || x0.I;
+      // audit #4: only parts were given (no "Pieces" line) and finished pieces came back: the pieces count as that much of the part back
+      const sets = pk && by[''] && !(by[''].I > 0) ? by[''].R : 0, ratio = lotPcs > 0 && base > 0 ? base / lotPcs : 1;
+      const x = sets > 0 ? { ...x0, R: r3(Math.min(x0.I, x0.R + sets * ratio)), ap: x0.ap + sets } : x0, o = r3(Math.max(0, x.I - x.R + (x.W || 0)));
       const lu = (line[pk] || {}).uom || 'PCS';
       return { c: (col[cid] || {}).name || '', sort: (col[cid] || {}).sort || 0, g: r3(x.I), b: r3(x.R), o, lot: lotPcs, lumps: x.bk || [], u: lu,
         // metres out, pieces back: what is still with him, in pieces (the same ratio the Receive screen uses)
         op: lu !== 'PCS' && x.ap > 0 && lotPcs > 0 && base > 0 ? Math.max(0, Math.round(o * lotPcs / base)) : null, bp: x.ap || 0 }; })
       .filter((c) => c.g > 0 || c.b > 0).sort((a, c) => a.sort - c.sort);
+    { const us = [...new Set(cols.map((c) => c.u))]; if (us.length === 1) uom = us[0]; }   // audit #4: the block's unit is the unit of its rows
     const sum = (f) => r3(cols.reduce((a, c) => a + c[f], 0));
     return { stage: blk.stage, k: blk.k, uom, cols, g: sum('g'), b: sum('b'), o: sum('o') }; })
     .filter((x) => x.cols.length).sort((a, c) => (order.indexOf(a.stage) + 1 || 99) - (order.indexOf(c.stage) + 1 || 99) || String(a.k).localeCompare(String(c.k)));

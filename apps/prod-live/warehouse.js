@@ -52,12 +52,15 @@ export function whData(bundles, today) {
       (b.moves || []).forEach((m) => { if (m.type !== 'R' || !(m.qty > 0)) return;
         const same = prev ? m.stage === prev.stage && m.cid === u.cid && (m.lid || '') === (u.lid || '') : m.cid === u.cid;
         if (same && (m.date || '') >= since) { since = m.date || ''; from = m.k || ''; if (!prev) fromStage = m.stage; } });
+      // audit #12: a lot where nothing has come back yet is not "in house ready for stitching" — its fabric rows already show it;
+      // when it does belong here (fabric goes straight to this job) it is counted from the lot's date, not shown as "Today"
+      if (!prev && !u.lid && !since) { if (b.lines.some((l) => l.cid === u.cid && (l.route || []).length && l.route[0] !== u.stage)) return; since = b.job.date || ''; }
       house.push({ ...base, from, fromStage, since, days: daysBetween(since, today) });
     }));
   });
   // per karigar (6 Dec): what he holds now — pieces and fabric (metres) — how many lots are late, and what never came back on
   // work that is already closed (given − returned on a closed part = the short receipt)
-  const byK = {}, kOf = (k) => (byK[k] = byK[k] || { name: k, pcs: 0, mtr: 0, lots: 0, late: 0, shortPcs: 0, shortMtr: 0 });
+  const byK = {}, kOf = (k) => (byK[up(k)] = byK[up(k)] || { name: k, pcs: 0, mtr: 0, lots: 0, late: 0, shortPcs: 0, shortMtr: 0 });   // audit #12: "Ajijul" and "AJIJUL" are one karigar
   const isM = (u) => /^(mtr|m|meter|metre)s?$/i.test(String(u || ''));
   (bundles || []).forEach((b) => { const U = (b.res && b.res.units) || {};
     Object.keys(U).forEach((key) => { const u = U[key]; if (!u.closed || u.used) return;

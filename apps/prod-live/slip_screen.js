@@ -195,8 +195,10 @@ const FLAGS = { en: ['Extra cutting', 'Rework', 'Changed by Ankit', 'Other'], hi
 const shortLot = (no) => String(no || '').split('/').pop();
 const lotsText = (a) => a.slice(0, 3).map(shortLot).join(', ') + (a.length > 3 ? ` +${a.length - 3}` : '');
 const onlyHas = (n, u) => L('onlyHas').replace('{n}', u ? fmtQty(n, u) : String(n)).replace('{k}', fmtName(S.karigar || ''));
-const minusIn = () => S.designs.some((x) => Object.values(x.qty || {}).some((v) => /-/.test(String(v))) || Object.values(x.hold || {}).some((h) => /-/.test(String((h || {}).qty || '')))
-  || (x.nw || []).some((n) => (n.rows || []).some((r) => /-/.test(String(r.qty || '')))) || (x.old || []).some((o) => /-/.test(String(o.qty || ''))));
+/** audit #10: the server may send the design number back tidied (case, spaces) — it is still the same design */
+const sameDz = (a, b) => String(a ?? '').trim().toUpperCase().replace(/\s+/g, ' ') === String(b ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+const minusIn = () => S.designs.some((x) => [x.qty, x.bkr, x.rq].some((o) => Object.values(o || {}).some((v) => /-/.test(String(v))))   /* audit #9: a minus inside lumps (30 + -5) too */ || Object.values(x.hold || {}).some((h) => /-/.test(String((h || {}).qty || '')))
+  || (x.nw || []).some((n) => (n.rows || []).some((r) => /-/.test(String(r.qty || '') + String(r.bkr || '')))) || (x.old || []).some((o) => /-/.test(String(o.qty || ''))));
 const overReceive = () => S.type === 'R' ? S.designs.flatMap((x) => x.sample ? [] : Object.keys(x.qty).filter((k) => Number(x.qty[k]) > ((x.tg || {})[k] ?? Infinity)).map((k) => x.tg[k])) : [];
 const balOf = (have, v) => r3(Math.max(0, have - (Number(v) || 0)));
 /** Receive in pieces when metres went out (Ankit 3 Dec 13:55, mock approved 13:59). A part line given in metres (fabric) can come back as
@@ -427,7 +429,8 @@ const noteHtml = (attr, id, v, open) => (open || v ? `<span data-note-box style=
 /** Break-up (Ankit 3 Dec 10:34): "Given now" / "Received now" takes one total, or lumps typed as 31+21+31 (a space also makes a +).
  *  The total is the quantity everywhere; the break-up is kept on the line and printed under the total on the slip. */
 export function bkRead(v) {
-  const raw = String(v ?? '').replace(/[^0-9.+\- ]/g, '').replace(/ +/g, '+').replace(/\++/g, '+').replace(/^\+/, '');
+  const raw = String(v ?? '').replace(/[^0-9.+\- ]/g, '').replace(/ +/g, '+').replace(/\++/g, '+').replace(/^\+/, '')
+    .split('+').map((t) => { const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, ''); }).join('+');   // audit #9: one dot per number (12.5.2 is shown and counted as 12.52, never dropped)
   if (!raw.includes('+')) return { raw, qty: raw, text: '' };
   const parts = raw.split('+').filter((x) => x !== '');
   return { raw, qty: String(r3(parts.reduce((a, x) => a + (Number(x) || 0), 0))), text: parts.length > 1 && parts.every((x) => /^\d+(\.\d+)?$/.test(x)) ? parts.join(' + ') : '' };
@@ -748,7 +751,12 @@ function draw() {
     const rx = root.querySelector(`[data-rx="${CSS.escape(e.dataset.q)}"]`); if (rx) rx.style.display = (Number(qv) || 0) > tg ? 'block' : 'none';
     const fx = Q('fx'); if (fx) { const o = left == null ? 0 : r3(q - left); fx.style.display = o > 0 ? 'flex' : 'none'; fx.querySelector('span').textContent = o; } });
   // P2 / P19 "Use all N", P4 "Give everything ready" / "Give all of this colour": fill the boxes, staff only check
-  const fill = (x, keys) => { keys.forEach(([k, n]) => { if (n > 0) x.qty[k] = String(n); }); S.res = null; S.ask = null; draw(); };
+  const fill = (x, keys) => { keys.forEach(([k, n]) => { if (!(n > 0)) return; x.qty[k] = String(n);
+      // audit #8: the box, the lumps and the sizes always agree with what is queued (metres counted back in pieces show the pieces)
+      if (x.bkr) delete x.bkr[k]; if (x.sz) delete x.sz[k];
+      const ra = (x.ra || {})[k]; if (ra && ra.pcs) { const pc = ra.lot > 0 && ra.base > 0 ? (n === ra.have ? ra.havePcs : Math.round(n * ra.lot / ra.base)) : 0;
+        x.rq = x.rq || {}; if (pc > 0) x.rq[k] = String(pc); else { delete x.rq[k]; x.ru[k] = 'NAT'; } } });
+    S.res = null; S.ask = null; draw(); };
   root.querySelectorAll('[data-ua]').forEach((b) => b.onclick = () => { const [i, ...k] = b.dataset.ua.split('|'), n = Number(k.pop()); fill(S.designs[+i], [[k.join('|'), n]]); });
   root.querySelectorAll('[data-ga]').forEach((b) => b.onclick = () => { const [i, c] = b.dataset.ga.split('|'), x = S.designs[+i];
     fill(x, slipRows(data, x.design, S.stage, S.type, S.karigar, S.date).filter((r) => c === undefined || ENG.nameKey(r.colour) === c)
@@ -840,7 +848,7 @@ function draw() {
   on('#lp', 'onclick', () => { S.peek = S.last; draw(); window.scrollTo(0, 0); });
   on('#pb', 'onclick', () => { S.peek = null; draw(); });
   root.querySelectorAll('[data-lot]').forEach((b) => b.onclick = () => { const [dz, no] = b.dataset.lot.split('|');
-    S.designs.forEach((x) => { if (x.design === dz) x.lot = no; }); S.ask = null; save(true); });
+    S.designs.forEach((x) => { if (sameDz(x.design, dz)) x.lot = no; }); S.ask = null; save(true); });
 }
 
 /** Ankit 3 Dec 08:23 — work is never blocked: a Give of more than is available (stock short, or stock not set yet) saves at once.
@@ -860,6 +868,8 @@ async function save(confirm, again) {
   if (S.saving) return;
   // Receive never more than the karigar has (rulebook "No double saves"; the database refuses it too) — say it now, not after Save
   if (minusIn()) { S.err = L('noNeg'); draw(); return; }
+  // audit #8: pieces typed for metres but no lot pieces to turn them into metres — ask, never drop the line silently
+  if (S.type === 'R' && S.designs.some((x) => !x.sample && Object.keys(x.rq || {}).some((k) => (x.ru || {})[k] === 'PCS' && Number(bkRead(x.rq[k]).qty) > 0 && !(Number(x.qty[k]) > 0)))) { S.err = RL('lotPcs'); draw(); return; }
   const over = overReceive();
   if (over.length) { S.err = onlyHas(over[0], ''); draw(); return; }
   if (alterOver()) { S.err = A('over'); draw(); return; }
@@ -876,7 +886,7 @@ async function save(confirm, again) {
     if (r.needConfirm) S.ask = { warnings: r.warnings || [] };
     else if (r.needLot) { const ask = r.designs || [{ design: (S.designs[0] || {}).design, lots: r.lots || [] }];
       // one open lot only: there is nothing to choose — take it and save (never a second question for a short give)
-      if (!again && ask.length && ask.every((a) => (a.lots || []).length === 1)) { ask.forEach((a) => S.designs.forEach((x) => { if (x.design === a.design && !x.lot) x.lot = a.lots[0].no; })); return save(confirm, true); }
+      if (!again && ask.length && ask.every((a) => (a.lots || []).length === 1)) { ask.forEach((a) => S.designs.forEach((x) => { if (sameDz(x.design, a.design) && !x.lot) x.lot = a.lots[0].no; })); return save(confirm, true); }
       S.ask = { lots: ask }; }
     else S.err = r.msg || L('err');
   } catch (e) { S.saving = false; S.err = String(e.message) === 'signed-out' ? L('signin') : L('err'); }

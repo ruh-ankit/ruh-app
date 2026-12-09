@@ -34,7 +34,8 @@ export function jobsCsv(list, f) {
   const fk = q ? 'all' : f.filter || 'run';
   const rows = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q))
     .filter((j) => fk.startsWith('f:') ? (j.fl[fk.slice(2)] || 0) > 0 : fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
-  const cell = (v) => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const cell = (v) => { let t = String(v ?? ''); if (/^\s*[=+\-@]/.test(t) && isNaN(Number(t))) t = "'" + t;   // audit #15: text that starts like a formula stays text in Excel
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
   const head = ['Job no', 'Design', 'Date', 'Status', 'Lot pcs', 'Ready pcs', 'With karigars', 'To give', 'Days late', 'Problems'];
   const body = rows.map((j) => [j.no, j.design, j.date, st[j.status] || j.status, j.lot, j.ready, qtys(j.out), qtys(j.give), j.late || '',
     Object.keys(j.fl).map((k) => `${fl[k] || k} ${j.fl[k]}`).join('; ')].map(cell).join(','));
@@ -184,7 +185,8 @@ export function activityHtml(rows, look) {
   if (!rows || rows.err) return `<p>${L('noAct')}</p>`;
   if (!rows.length) return `<p>${L('none')}</p>`;
   const A = pick(ACTW);
-  const tm = (v) => { const d = new Date(Date.parse(v) + 5.5 * 3600e3).toISOString(); return `${fmtDay(d.slice(0, 10))} ${d.slice(11, 16)}`; };
+  const tm = (v) => { const ms = Date.parse(v); if (!isFinite(ms)) return String(v || '');   // audit #15: an empty or odd time never breaks the list
+    const d = new Date(ms + 5.5 * 3600e3).toISOString(); return `${fmtDay(d.slice(0, 10))} ${d.slice(11, 16)}`; };
   return rows.map((a) => {
     if (!a.table) return listCard({ title: `<span class="lc-t"><b>${esc(fmtName(a.who || ''))}</b> · ${esc(a.action || '')}</span>`,
       sub: dots(esc(tm(a.at)), esc(a.ref || ''), esc(a.detail || '')) });

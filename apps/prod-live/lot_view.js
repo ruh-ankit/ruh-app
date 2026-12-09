@@ -72,7 +72,10 @@ export function lotViewHtml(b, opts) {
     return `<div class="lv-s${fin ? ' done' : ''}${isCur || (s.any && !fin && !cur) ? ' cur' : ''}${red ? ' late' : ''}"><b>${fin ? '✓ ' : ''}${esc(stageName(s.stage))}</b><small>${s.any ? who : ''}${nums}</small></div>`; };
   const journey = `<div class="lv-j">${S.map(chip).join('<i>→</i>')}<i>→</i><div class="lv-s${ready ? ' done' : ''}"><b>${ready ? '✓ ' : ''}${L('ready')}</b></div></div>`;
   // 4 sizes as chips (Stitch receive slips)
-  const sizes = {}; b.moves.filter((m) => m.type === 'R' && m.sizes && m.status !== 'Cancelled').forEach((m) => String(m.sizes).split(',').forEach((x) => {
+  // audit #11: sizes are counted at one job only (the first on the route that has them — Stitch), never added again when the same pieces come back from Press etc.
+  const szM = b.moves.filter((m) => m.type === 'R' && m.sizes && m.status !== 'Cancelled'), szOrd = (b.job && b.job.stages) || [], szAt = (st) => { const i = szOrd.indexOf(st); return i < 0 ? 999 : i; };
+  const szSt = szM.map((m) => m.stage).sort((a, c) => szAt(a) - szAt(c))[0];
+  const sizes = {}; szM.filter((m) => m.stage === szSt).forEach((m) => String(m.sizes).split(',').forEach((x) => {
     const [z, n] = x.split(':').map((y) => y.trim()); if (z && Number(n)) sizes[z] = (sizes[z] || 0) + Number(n); }));
   const zs = SZ.filter((z) => sizes[z]).concat(Object.keys(sizes).filter((z) => !SZ.includes(z)));
   const sz = zs.length ? `<div class="lv-sz">${zs.map((z) => `<span class="lv-z">${esc(z)}${SZ.includes(z) ? '/' + (38 + 2 * SZ.indexOf(z)) : ''} <b>${sizes[z]}</b></span>`).join('')}</div>` : '';

@@ -196,7 +196,10 @@ function kgBuild_(tk) {
       bag[u] = r3_((bag[u] || 0) + m.qty);
       if (u === 'PCS' || u === 'SETS') { var pk = m.cid + '|' + (m.lid || ''), pb = m.type === 'I' ? g.gp : g.bp; pb[pk] = r3_((pb[pk] || 0) + m.qty * ((m.lid && perOf[m.lid]) || 1));
         if (m.type === 'I') { var SGs = SG[m.stage] = SG[m.stage] || {}; SGs[pk] = r3_((SGs[pk] || 0) + m.qty * ((m.lid && perOf[m.lid]) || 1)); var SK = SGk[m.stage] = SGk[m.stage] || {}; SK[nameKey_(m.k)] = m.k; } }
-      g.ev.push({ t: m.type, d: day, q: m.qty * ((m.lid && perOf[m.lid]) || 1), u: u });   // for real on-time %: each give matched with what came back, oldest first   // pieces per colour (for stitching: parts go out, pieces come back)
+      // audit #2 (10 Dec): at the assembling stage the parts of one colour given on one day are ONE give of pieces (front + back + sleeves of 100 = 100, not 300),
+      // so a tailor who brought every piece back on time is not shown as 33% on time
+      if (m.type === 'I' && (SI[m.stage] || {}).mode === 'Parts in, pieces out') { g.pv = g.pv || {}; var pvk = day + '|' + m.cid, pvo = g.pv[pvk] = g.pv[pvk] || { d: day, by: {} }; pvo.by[m.lid || ''] = (pvo.by[m.lid || ''] || 0) + m.qty * ((m.lid && perOf[m.lid]) || 1); }
+      else g.ev.push({ t: m.type, d: day, q: m.qty * ((m.lid && perOf[m.lid]) || 1), u: u });   // for real on-time %: each give matched with what came back, oldest first   // pieces per colour (for stitching: parts go out, pieces come back)
       if (!m.lid) { if (m.type === 'I') g.pcsGive += m.qty; else g.pcsBack += m.qty; }
       if (m.type === 'I') { if (!g.first || day < g.first) g.first = day; if (day > g.lastI) g.lastI = day; }
       else if (day > g.lastR) g.lastR = day;
@@ -236,6 +239,7 @@ function kgBuild_(tk) {
         var others = Object.keys(SGk[g.stage] || {}).filter(function (k3) { return k3 !== nameKey_(g.k); }).map(function (k3) { return SGk[g.stage][k3]; });
         P.lots.push({ job: jobNo, d: dn, stage: g.stage, given: g.give, back: g.back, out: g.out, from: g.first, last: g.lastI, days: held, late: held > PV_LATE_DAYS_, cols: cols, lot: lotSz, po: cols.reduce(function (a, c) { return a + c.po; }, 0), due: lotSz ? r3_(dueAll) : null, others: others });
       } else if (g.lastR && g.first) S.done++;
+      Object.keys(g.pv || {}).forEach(function (pk9) { var o9 = g.pv[pk9], mx = 0; Object.keys(o9.by).forEach(function (l9) { if (o9.by[l9] > mx) mx = o9.by[l9]; }); if (mx > 0) g.ev.push({ t: 'I', d: o9.d, q: mx, u: 'PCS' }); });
       var gq = [], tq = 0, oq = 0, dq = 0;
       g.ev.slice().sort(function (a, c) { return a.d < c.d ? -1 : a.d > c.d ? 1 : (a.t === 'I' ? -1 : 1); }).forEach(function (x) {
         if (x.t === 'I') { gq.push({ d: x.d, q: x.q }); return; }

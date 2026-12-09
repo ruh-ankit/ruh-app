@@ -51,11 +51,14 @@ export const poLot = (fab, colour) => Math.max(0, ...((fab && fab.lines) || []).
 export function lotSummary(rows, qty) {
   const cols = {}, lots = {};
   rows.forEach((r) => {
-    const c = cols[nk(r.colour)] || (cols[nk(r.colour)] = { colour: r.colour, lot: 0, given: 0, now: 0 });
+    const c = cols[nk(r.colour)] || (cols[nk(r.colour)] = { colour: r.colour, lot: 0, given: 0, now: 0, done: 0 });
     c.lot = Math.max(c.lot, r.lot || 0);
-    if ((r.uom || 'PCS') === 'PCS') { c.given = Math.max(c.given, r.given || 0); c.now = Math.max(c.now, Number(qty[r.colour + '|' + r.part]) || 0); }
+    if ((r.uom || 'PCS') === 'PCS') { c.given = Math.max(c.given, r.given || 0); c.now = Math.max(c.now, Number(qty[r.colour + '|' + r.part]) || 0);
+      c.done = Math.max(c.done, (r.given || 0) + (Number(qty[r.colour + '|' + r.part]) || 0)); }   // audit #5: per part, given before + giving now
     (r.lots || []).forEach((no) => { lots[no] = 1; });
   });
+  // audit #5: one part given earlier and another part today is still one lot, not two — "giving now" is only what goes beyond the most-given part
+  Object.values(cols).forEach((c) => { c.now = r3(Math.max(0, c.done - c.given)); });
   const list = Object.values(cols).filter((c) => c.lot > 0);
   if (!list.length) return '';
   const tot = list.reduce((a, c) => ({ lot: a.lot + c.lot, given: a.given + c.given, now: a.now + c.now }), { lot: 0, given: 0, now: 0 });
