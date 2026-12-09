@@ -9,6 +9,7 @@ import { pick } from '../../shared/words.js';
 import { rpc } from '../../shared/auth.js';
 import { save, saveDoor } from '../../shared/save.js';
 import { fmtName, fmtNum } from '../../shared/format.js';
+import { printPaper } from '../../shared/ui.js';
 
 const W = {
   en: { title: 'Balance BKC', close: 'Close challan', none: 'No balance pieces with any karigar.', due: 'Due', pcs: 'Pcs', good: 'Good back', rej: 'Reject', inHouse: 'in house for repair', withHim: 'with him',
@@ -19,7 +20,7 @@ const W = {
     firstBkc: 'Old BKC no. (first challan)', balBkc: 'Balance BKC no.', tapChange: 'Filled by itself. Tap to change.', typeNo: 'Type the Balance BKC number', parts: 'Returned parts (not stitched)', addPart: '+ Add part', pickPart: 'Pick part',
     payNow: 'Pay now', toBal: 'Goes to Balance BKC', notPaid: 'Rejected, not paid', notBack: 'Parts not back yet', returned: 'returned', nb: 'not back', closePay: 'Close challan',
     newAsk: 'Start a new Balance BKC with this number?', yes: 'Yes', saved: 'Saved', err: 'Could not save. Please try again.', half: 'Transfer saved. Open this screen again to finish.', search: 'Search karigar',
-    paidOnce: 'Balance pieces are paid once, on the day they come back good.', noPay: 'An SKC never changes payment. It only shows where the piece is.', open: 'Open', needOk: 'needs the Super Admin\'s OK', tooMany: 'Too many pieces are short. First enter the goods in Stitch Copy. Only the Super Admin can close a challan with this many short.' },
+    paidOnce: 'Balance pieces are paid once, on the day they come back good.', noPay: 'An SKC never changes payment. It only shows where the piece is.', open: 'Open', needOk: 'needs the Super Admin\'s OK', print: 'Print', retB: 'Returned parts', retd: 'Returned', balDue: 'Balance due', sign1: 'Karigar sign', sign2: 'Ruh sign', tooMany: 'Too many pieces are short. First enter the goods in Stitch Copy. Only the Super Admin can close a challan with this many short.' },
   hi: { title: 'बैलेंस BKC', close: 'चालान बंद करें', none: 'किसी कारीगर के पास बैलेंस पीस नहीं।', due: 'बाकी', pcs: 'पीस', good: 'अच्छे वापस', rej: 'रिजेक्ट', inHouse: 'मरम्मत के लिए घर में', withHim: 'उसके पास',
     late: 'दिन पुराना · अगला पेमेंट रुकेगा', days: 'दिन', first: 'पहला BKC', fin: 'लाइन पूरी', finished: 'पूरी लाइनें', total: 'इस BKC पर कुल बाकी', lines: 'लाइन', back: 'वापस',
     heIn: 'उसने मुझे दिया', iOut: 'मैंने वापस दिया', goodB: 'अच्छा · पेमेंट', rejB: 'रिजेक्ट', howMany: 'कितने पीस?', part: 'पार्ट (फ्रंट, पैंट…)', skc: 'SKC नं.', sc: 'स्टिच कॉपी नं.', save: 'सेव', cancel: 'रद्द',
@@ -28,7 +29,7 @@ const W = {
     firstBkc: 'पुराना BKC नं. (पहला चालान)', balBkc: 'बैलेंस BKC नं.', tapChange: 'अपने आप भरा। बदलने के लिए छुएँ।', typeNo: 'बैलेंस BKC नंबर लिखें', parts: 'लौटे पार्ट (बिना सिले)', addPart: '+ पार्ट जोड़ें', pickPart: 'पार्ट चुनें',
     payNow: 'अभी पेमेंट', toBal: 'बैलेंस BKC में जाएगा', notPaid: 'रिजेक्ट, पेमेंट नहीं', notBack: 'पार्ट जो वापस नहीं आए', returned: 'लौटे', nb: 'वापस नहीं', closePay: 'चालान बंद करें',
     newAsk: 'इस नंबर से नया बैलेंस BKC शुरू करें?', yes: 'हाँ', saved: 'सेव हुआ', err: 'सेव नहीं हुआ। फिर कोशिश करें।', half: 'ट्रांसफ़र सेव हुआ। पूरा करने के लिए यह स्क्रीन फिर खोलें।', search: 'कारीगर खोजें',
-    paidOnce: 'बैलेंस पीस का पेमेंट एक बार, जिस दिन अच्छे वापस आएँ।', noPay: 'SKC से पेमेंट नहीं बदलता। यह सिर्फ़ बताता है पीस कहाँ है।', open: 'खुला', needOk: 'सुपर एडमिन की मंज़ूरी चाहिए', tooMany: 'बहुत पीस कम हैं। पहले माल स्टिच कॉपी में चढ़ाएँ। इतने कम पर चालान सिर्फ़ सुपर एडमिन बंद कर सकते हैं।' },
+    paidOnce: 'बैलेंस पीस का पेमेंट एक बार, जिस दिन अच्छे वापस आएँ।', noPay: 'SKC से पेमेंट नहीं बदलता। यह सिर्फ़ बताता है पीस कहाँ है।', open: 'खुला', needOk: 'सुपर एडमिन की मंज़ूरी चाहिए', print: 'प्रिंट', retB: 'लौटे पार्ट', retd: 'लौटे', balDue: 'बैलेंस बाकी', sign1: 'कारीगर के दस्तख़त', sign2: 'रूह के दस्तख़त', tooMany: 'बहुत पीस कम हैं। पहले माल स्टिच कॉपी में चढ़ाएँ। इतने कम पर चालान सिर्फ़ सुपर एडमिन बंद कर सकते हैं।' },
   bn: { title: 'ব্যালেন্স BKC', close: 'চালান বন্ধ করুন', none: 'কোনো কারিগরের কাছে ব্যালেন্স পিস নেই।', due: 'বাকি', pcs: 'পিস', good: 'ভালো ফেরত', rej: 'বাতিল', inHouse: 'মেরামতের জন্য ঘরে', withHim: 'তার কাছে',
     late: 'দিন পুরনো · পরের পেমেন্ট আটকে থাকবে', days: 'দিন', first: 'প্রথম BKC', fin: 'লাইন শেষ', finished: 'শেষ হওয়া লাইন', total: 'এই BKC-তে মোট বাকি', lines: 'লাইন', back: 'ফিরে যান',
     heIn: 'সে আমাকে দিল', iOut: 'আমি ফেরত দিলাম', goodB: 'ভালো · পেমেন্ট', rejB: 'বাতিল', howMany: 'কত পিস?', part: 'পার্ট (ফ্রন্ট, প্যান্ট…)', skc: 'SKC নং', sc: 'স্টিচ কপি নং', save: 'সেভ', cancel: 'বাতিল করুন',
@@ -37,7 +38,7 @@ const W = {
     firstBkc: 'পুরনো BKC নং (প্রথম চালান)', balBkc: 'ব্যালেন্স BKC নং', tapChange: 'নিজে থেকে ভরা। বদলাতে ছুঁন।', typeNo: 'ব্যালেন্স BKC নম্বর লিখুন', parts: 'ফেরত পার্ট (সেলাই হয়নি)', addPart: '+ পার্ট যোগ করুন', pickPart: 'পার্ট বাছুন',
     payNow: 'এখন পেমেন্ট', toBal: 'ব্যালেন্স BKC-তে যাবে', notPaid: 'বাতিল, পেমেন্ট নেই', notBack: 'যে পার্ট ফেরেনি', returned: 'ফেরত', nb: 'ফেরেনি', closePay: 'চালান বন্ধ করুন',
     newAsk: 'এই নম্বরে নতুন ব্যালেন্স BKC শুরু করবেন?', yes: 'হ্যাঁ', saved: 'সেভ হয়েছে', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', half: 'ট্রান্সফার সেভ হয়েছে। শেষ করতে এই স্ক্রিন আবার খুলুন।', search: 'কারিগর খুঁজুন',
-    paidOnce: 'ব্যালেন্স পিসের পেমেন্ট একবার, যেদিন ভালো ফেরত আসে।', noPay: 'SKC-তে পেমেন্ট বদলায় না। এটা শুধু দেখায় পিস কোথায়।', open: 'খোলা', needOk: 'সুপার অ্যাডমিনের অনুমোদন লাগবে', tooMany: 'অনেক পিস কম। আগে মাল স্টিচ কপিতে তুলুন। এত কম থাকলে চালান শুধু সুপার অ্যাডমিন বন্ধ করতে পারেন।' },
+    paidOnce: 'ব্যালেন্স পিসের পেমেন্ট একবার, যেদিন ভালো ফেরত আসে।', noPay: 'SKC-তে পেমেন্ট বদলায় না। এটা শুধু দেখায় পিস কোথায়।', open: 'খোলা', needOk: 'সুপার অ্যাডমিনের অনুমোদন লাগবে', print: 'প্রিন্ট', retB: 'ফেরত পার্ট', retd: 'ফেরত', balDue: 'ব্যালেন্স বাকি', sign1: 'কারিগরের সই', sign2: 'রুহের সই', tooMany: 'অনেক পিস কম। আগে মাল স্টিচ কপিতে তুলুন। এত কম থাকলে চালান শুধু সুপার অ্যাডমিন বন্ধ করতে পারেন।' },
 };
 export const BL = pick(W);
 const L = BL;
@@ -55,6 +56,28 @@ export async function loadBal(redraw) {
     if (D && n0(D.orphans) > 0 && D.can && !B.healed) { B.healed = true; try { await save('ruh_prod_bal_save', { p: { do: 'heal' } }); D = await rpc('ruh_prod_bal_data'); } catch { /* next open */ } }
   } catch { D = D || { can: false, sa: false, days: 10, bkcs: [], lines: [], parts: [], orphans: 0 }; }
   if (redraw) redraw();
+}
+let softAt = 0;
+/** Karigars tab: the balance numbers, asked at most every 20 s */
+export function loadBalSoft(redraw) { if (Date.now() - softAt < 20e3) return; softAt = Date.now(); const was = JSON.stringify(D && D.lines); loadBal().then(() => { if (redraw && JSON.stringify(D && D.lines) !== was) redraw(); }); }
+/** on the karigar's card: "Balance due 4 · BKC 431" (red when a line is older than the day limit) */
+export function balDueHtml(name) {
+  if (!D) return ''; const ls = D.lines.filter((l) => l.due > 0 && lk(l.karigar) === lk(name)); if (!ls.length) return '';
+  const nos = [...new Set(ls.map((l) => (D.bkcs.find((b) => b.id === l.bkc) || {}).no).filter(Boolean))], late = ls.some((l) => l.late);
+  return `<div class="kg-bal" data-balk="${esc(name)}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 8px;padding:8px 10px;border-radius:10px;cursor:pointer;background:${late ? '#FDECEE' : '#FFF4D6'};color:${late ? '#B00020' : '#6B4400'};font-weight:600;font-size:14px"><span>${esc(L('balDue'))} · BKC ${esc(nos.join(', '))}</span><b>${fmtNum(ls.reduce((t, l) => t + n0(l.due), 0))}</b></div>`;
+}
+/** open the Balance BKC screen on one karigar (from his card) */
+export function balOpenFor(name) { B.v = 'k'; B.k = name; B.act = null; B.carry = null; B.c = null; B.msg = ''; }
+const partsOfLine = (l) => ((D && D.parts) || []).filter((p) => p.line === l.id);
+function printBkc(b) {
+  const ls = D.lines.filter((l) => l.bkc === b.id), td = (v, c = '') => `<td${c ? ' class="n"' : ''}>${v}</td>`;
+  const rows = ls.map((l) => `<tr>${td(esc(l.design || ''))}${td(esc(l.first || ''))}${td(fmtNum(l.pcs), 1)}${td(fmtNum(l.good), 1)}${td(fmtNum(l.reject), 1)}${td(`<b>${fmtNum(l.due)}</b>`, 1)}${td(n0(l.in) ? fmtNum(l.in) : '', 1)}${td(fmtNum(l.age), 1)}</tr>`).join('');
+  const rp = ls.flatMap((l) => partsOfLine(l).map((p) => `${esc(l.design || '')}: ${esc(p.part)} ${fmtNum(p.qty)}`));
+  printPaper(`BALANCE BKC ${b.no} · ${fmtName(b.karigar)}`, `<p style="margin:6px 0"><b style="border:2px solid #000;padding:2px 10px;letter-spacing:2px">BALANCE</b>${b.from ? ` &nbsp; ${esc(L('from'))} ${esc(b.from)}` : ''}${b.to ? ` &nbsp; ${esc(L('to'))} ${esc(b.to)}` : ''}</p>
+    <table class="ptab"><tr><th>Design</th><th>${esc(L('first'))}</th><th class="n">${esc(L('pcs'))}</th><th class="n">${esc(L('good'))}</th><th class="n">${esc(L('rej'))}</th><th class="n">${esc(L('due'))}</th><th class="n">${esc(L('inHouse'))}</th><th class="n">${esc(L('days'))}</th></tr>${rows}
+    <tr><td colspan="5"><b>${esc(L('total'))}</b></td><td class="n"><b>${fmtNum(ls.reduce((t, l) => t + n0(l.due), 0))}</b></td><td></td><td></td></tr></table>
+    ${rp.length ? `<p><small>${esc(L('retB'))}: ${rp.join(' · ')}</small></p>` : ''}<p><small>${esc(L('paidOnce'))}</small></p>
+    <p style="display:flex;justify-content:space-between;margin-top:36px"><span>${esc(L('sign1'))} ____________</span><span>${esc(L('sign2'))} ____________</span></p>`, `Ruh Balance BKC ${b.no} ${b.karigar}`);
 }
 const msgOf = (r) => (r && (r['msg_' + (document.documentElement.lang || 'en')] || r.msg)) || L('err');
 
@@ -95,9 +118,9 @@ const openBkc = (karigar) => (D ? D.bkcs.filter((b) => b.status === 'Open' && lk
 const num4 = (l) => `<div class="bl-n4"><div><small>${L('pcs')}</small><b>${fmtNum(l.pcs)}</b></div><div><small class="g">${L('good')}</small><b>${fmtNum(l.good)}</b></div><div><small class="r">${L('rej')}</small><b>${fmtNum(l.reject)}</b></div><div><small class="a">${L('due')}</small><b class="${l.late ? 'r' : 'a'}">${fmtNum(l.due)}</b></div></div>`;
 function lineCard(l) {
   const A = B.act && B.act.line === l.id ? B.act : null, done = !(l.due > 0), asks = (l.ev || []).filter((e) => e.k === 'reject_ask' && e.st === 'Waiting');
-  const inH = n0(l.in), form = A ? `<div class="bl-form"><b>${esc(L({ in: 'heIn', out: 'iOut', good: 'goodB', reject: 'rejB' }[A.do]))}</b>
+  const inH = n0(l.in), rps = partsOfLine(l), form = A ? `<div class="bl-form"><b>${esc(L({ in: 'heIn', out: 'iOut', good: 'goodB', reject: 'rejB', parts: 'retB' }[A.do]))}</b>
       <input data-bq inputmode="numeric" placeholder="${esc(L('howMany'))}" value="${esc(A.qty)}">
-      ${A.do === 'in' || A.do === 'out' ? `<input data-bp placeholder="${esc(L('part'))}" value="${esc(A.part)}" maxlength="40"><input data-bs placeholder="${esc(L('skc'))}" value="${esc(A.slip)}" maxlength="20">` : A.do === 'good' ? `<input data-bs placeholder="${esc(L('sc'))}" value="${esc(A.slip)}" maxlength="20">` : ''}
+      ${A.do === 'parts' ? `<input data-bp placeholder="${esc(L('part'))}" value="${esc(A.part)}" maxlength="40">` : A.do === 'in' || A.do === 'out' ? `<input data-bp placeholder="${esc(L('part'))}" value="${esc(A.part)}" maxlength="40"><input data-bs placeholder="${esc(L('skc'))}" value="${esc(A.slip)}" maxlength="20">` : A.do === 'good' ? `<input data-bs placeholder="${esc(L('sc'))}" value="${esc(A.slip)}" maxlength="20">` : ''}
       ${A.do === 'reject' && !D.sa ? `<small>${esc(L('needOk'))}</small>` : ''}${A.do === 'in' || A.do === 'out' ? `<small>${esc(L('noPay'))}</small>` : ''}
       ${B.msg ? `<div class="msg">${esc(B.msg)}</div>` : ''}
       <div class="bl-row"><button data-bcancel>${esc(L('cancel'))}</button><button class="btn-main" data-bsave ${B.busy ? 'disabled' : ''}>${esc(L('save'))}</button></div></div>` : '';
@@ -105,9 +128,10 @@ function lineCard(l) {
     <div class="bl-h"><b>${esc(l.design || '')}</b><span>${done ? `<i class="g">${esc(L('fin'))}</i>` : l.first ? `${esc(L('first'))} ${esc(l.first)}` : ''}</span></div>
     ${num4(l)}
     ${!done && inH > 0 ? `<div class="bl-tag">${fmtNum(inH)} ${esc(L('inHouse'))} · ${fmtNum(l.due - inH)} ${esc(L('withHim'))}</div>` : ''}
+    ${rps.length ? `<div class="bl-rp">${esc(L('retd'))}: ${rps.map((p) => `${esc(p.part)} ${fmtNum(p.qty)}`).join(' · ')}</div>` : ''}
     ${l.late ? `<div class="bl-late">${fmtNum(l.age)} ${esc(L('late'))}</div>` : ''}
     ${asks.map((e) => `<div class="bl-ask"><span>${fmtNum(e.q)} ${esc(L('askWait'))}</span>${D.sa ? `<span><button data-askno="${esc(e.id)}">${esc(L('no'))}</button><button class="btn-main" data-askok="${esc(e.id)}">${esc(L('ok'))}</button></span>` : ''}</div>`).join('')}
-    ${form || (!done && D.can ? `<div class="bl-acts"><button data-bdo="in">${esc(L('heIn'))}</button><button data-bdo="out"${inH > 0 ? '' : ' disabled'}>${esc(L('iOut'))}</button><button class="g" data-bdo="good">${esc(L('goodB'))}</button><button class="r" data-bdo="reject">${esc(L('rejB'))}</button></div>` : '')}
+    ${form || (!done && D.can ? `<div class="bl-acts"><button data-bdo="in">${esc(L('heIn'))}</button><button data-bdo="out"${inH > 0 ? '' : ' disabled'}>${esc(L('iOut'))}</button><button class="g" data-bdo="good">${esc(L('goodB'))}</button><button class="r" data-bdo="reject">${esc(L('rejB'))}</button><button class="w" data-bdo="parts">+ ${esc(L('retB'))}</button></div>` : '')}
   </section>`;
 }
 function listHtml(ctx) {
@@ -128,7 +152,7 @@ function karHtml() {
       <div class="bl-tot"><span>${esc(L('total'))}</span><b>${fmtNum(live.reduce((t, l) => t + n0(l.due), 0))}</b></div>
       ${C ? `<div class="bl-form"><b>${esc(L('carry'))}</b><input data-cn placeholder="${esc(L('newNo'))}" value="${esc(C.no)}" maxlength="20" inputmode="numeric">${B.msg ? `<div class="msg">${esc(B.msg)}</div>` : ''}
           <div class="bl-row"><button data-bcancel>${esc(L('cancel'))}</button><button class="btn-main" data-csave ${B.busy ? 'disabled' : ''}>${esc(L('save'))}</button></div></div>`
-        : D.can && live.length ? `<button class="bl-soft" data-carry="${esc(b.id)}">${esc(L('carry'))}</button>` : ''}
+        : `${D.can && live.length ? `<button class="bl-soft" data-carry="${esc(b.id)}">${esc(L('carry'))}</button>` : ''}<button class="bl-soft" data-print="${esc(b.id)}">${esc(L('print'))}</button>`}
       ${fin.length ? `<details class="bl-fin"><summary>${esc(L('finished'))} · ${fin.length}</summary>${fin.map(lineCard).join('')}</details>` : ''}`; };
   const old = mine.filter((b) => b.status !== 'Open' && D.lines.some((l) => l.bkc === b.id));
   return `<button class="bl-back" data-bback>← ${esc(L('back'))}</button>${open.map(sec).join('<hr class="bl-hr">') || `<p class="bl-none">${esc(L('none'))}</p>`}
@@ -192,10 +216,11 @@ export function bindBal(root, redraw, ctx) {
   on('[data-bcancel]', () => { B.act = null; B.carry = null; B.msg = ''; redraw(); });
   on('[data-bsave]', async () => { const A = B.act; if (!A || B.busy) return; if (!(n0(A.qty) > 0)) { B.msg = L('howMany'); redraw(); return; }
     B.busy = true; B.msg = ''; redraw(); let r = null;
-    try { r = await save('ruh_prod_bal_save', { p: { do: A.do, line: A.line, qty: String(A.qty), part: A.part, slip: A.slip } }); } catch { r = null; }
+    try { r = await save('ruh_prod_bal_save', { p: A.do === 'parts' ? { do: 'parts', line: A.line, parts: [{ part: A.part, qty: String(A.qty) }] } : { do: A.do, line: A.line, qty: String(A.qty), part: A.part, slip: A.slip } }); } catch { r = null; }
     B.busy = false; if (r && r.ok) { B.act = null; B.msg = ''; await again(); } else B.msg = msgOf(r); redraw(); });
   const ask = async (id, what) => { if (B.busy) return; B.busy = true; redraw(); let r = null; try { r = await save('ruh_prod_bal_save', { p: { do: what, id } }); } catch { r = null; } B.busy = false; if (r && r.ok) await again(); else B.msg = msgOf(r); redraw(); };
   on('[data-askok]', (b) => ask(b.dataset.askok, 'ask_ok')); on('[data-askno]', (b) => ask(b.dataset.askno, 'ask_no'));
+  on('[data-print]', (b) => { const x = D.bkcs.find((k) => k.id === b.dataset.print); if (x) printBkc(x); });
   // page full: continue on a new BKC number
   on('[data-carry]', (b) => { B.carry = { bkc: b.dataset.carry, no: '' }; B.act = null; B.msg = ''; redraw(); const x = root.querySelector('[data-cn]'); if (x) x.focus(); });
   inp('[data-cn]', (e) => { if (B.carry) B.carry.no = e.value.trim(); });
@@ -264,7 +289,7 @@ export const BAL_CSS = `
 .bl-tag{font-size:13px;color:#6B4400;background:#FFF4D6;padding:6px 10px;border-radius:8px}.bl-late{font-size:13px;font-weight:600;color:#B00020}
 .bl-ask{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:#6B4400;background:#FFF4D6;padding:8px 10px;border-radius:8px}.bl-ask span{display:flex;gap:6px;align-items:center}.bl-ask button{min-height:40px;padding:0 12px;border-radius:10px}
 .bl-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bl-acts button{min-height:46px;border-radius:12px;border:1px solid #D9CCBB;background:#fff;font-weight:700;font-size:14px}
-.bl-acts button.g{background:#1A7F37;border-color:#1A7F37;color:#fff}.bl-acts button.r{border:2px solid #B00020;color:#B00020}.bl-acts button:disabled{opacity:.45}
+.bl-acts button.g{background:#1A7F37;border-color:#1A7F37;color:#fff}.bl-acts button.r{border:2px solid #B00020;color:#B00020}.bl-acts button:disabled{opacity:.45}.bl-acts button.w{grid-column:1/-1;border-style:dashed;color:#7A4E00;min-height:42px}.bl-rp{font-size:13px;color:#5C4A3E}
 .bl-form{display:grid;gap:8px;background:#FBF6EE;border-radius:12px;padding:10px}.bl-form small{color:#5C4A3E;font-size:12px}.bl-row{display:grid;grid-template-columns:1fr 2fr;gap:8px}.bl-row button{min-height:48px;border-radius:12px}
 .bl-tot{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px}.bl-tot span{color:#5C4A3E;font-size:14px}.bl-tot b{font-size:20px}
 .bl-soft{min-height:48px;border:2px solid var(--maroon,#6D1B2E);border-radius:12px;background:#fff;color:var(--maroon,#6D1B2E);font-weight:700;font-size:15px}

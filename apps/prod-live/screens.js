@@ -32,7 +32,7 @@ import { qcHtml, bindQc, loadQc, qcFormOpen, qcHomeCounts } from './qc.js';
 import { fabricHtml, bindFabric, loadFabric, fabricFormOpen } from './fabric.js';
 import { pickNames } from './sheets.js';
 import { teamHtml, bindTeam, loadTeam, teamFormOpen, slipCheckHtml, lateOf } from './team.js';
-import { loadBal, balHtml, bindBal, balBadge, balBusy, BL, BAL_CSS } from './balance.js';   // Balance BKC (9 Dec): close challan, balance lines, repair in / out
+import { loadBal, balHtml, bindBal, balBadge, balBusy, BL, BAL_CSS, loadBalSoft, balDueHtml, balOpenFor } from './balance.js';   // Balance BKC (9 Dec): close challan, balance lines, repair in / out
 // design photos (PO, Photo Upload and Drive photos; key DESIGN or DESIGN|COLOUR) — shown small, tap = big
 let PH = {}; try { PH = JSON.parse(localStorage.getItem('ruh.prod.ph') || '{}') || {}; } catch { PH = {}; }
 const phOf = (d, c) => { const k = String(d || '').toUpperCase(); return PH[k + '|' + String(c || '').toUpperCase()] || PH[k] || (Object.keys(PH).find((x) => x.startsWith(k + '|')) ? PH[Object.keys(PH).find((x) => x.startsWith(k + '|'))] : ''); };
@@ -165,6 +165,7 @@ function draw() {
   // Colour scan (Ankit 5 Dec 17:09: in Production, for everybody): made once and put back after every redraw; the camera stops on leaving
   if (state.tab === 'col') { const h = root.querySelector('[data-colhost]'); if (h) { if (!COL) { COL = document.createElement('div'); mountColourScan(COL); } h.replaceWith(COL); } } else if (COL) { COL = null; stopColourScan(); }
   if (state.tab === 'fab') bindFabric(root, draw);
+  if (state.tab === 'kar') root.querySelectorAll('[data-balk]').forEach((b) => b.onclick = () => { balOpenFor(b.dataset.balk); state.tab = 'bal'; state.open = ''; draw(); loadBal(draw); window.scrollTo(0, 0); });
   if (state.tab === 'bal') bindBal(root, draw, { bundles: bundles(), d: state.d, reload: () => load(true) });
   if (state.tab === 'wh' && oldFormOpen()) bindOldForm(root, draw);
   if (state.tab === 'wh' && !oldFormOpen()) { bindOldCards(root, draw); const oa = root.querySelector('[data-osadd]'); if (oa) oa.onclick = () => { oldOpen(draw); window.scrollTo(0, 0); }; if (!oldData()) loadOld(draw); }
@@ -281,7 +282,7 @@ function karigarHtml(q) {
   const K = L('kg'), out = kards(), u = (o) => { const p = {}; Object.keys(o || {}).forEach((x) => { const k = x === 'SETS' ? 'PCS' : x; p[k] = (p[k] || 0) + o[x]; }); return Object.keys(p).map((x) => qty(p[x], x)).join(' · '); };
   // T1 P26 (Google Karigars): filter chips with counts (All · Late · Has work · Free), initials with a red dot when late, tiles on PC
   const kf = state.kf || '', kOk = (k, f) => !f || (f === 'late' ? k.late > 0 : f === 'work' ? k.inHand > 0 : f === 'free' ? !(k.inHand > 0) : true);
-  loadAlt();
+  loadAlt(); loadBalSoft(draw);
   const altN = (n) => altFor(ALT, n).filter((x) => x.kind !== 'ref').reduce((a, x) => a + (Number(x.out) || 0), 0), refN = (n) => altFor(ALT, n).filter((x) => x.kind === 'ref').reduce((a, x) => a + (Number(x.out) || 0), 0), have = new Set(out.list.map((k) => altKey(k.n)));
   const only = [...new Map(ALT.filter((a) => !have.has(altKey(a.karigar))).map((a) => [altKey(a.karigar), a.karigar])).values()].map((n) => ({ n, lots: [], fab: {}, st: {}, inHand: 0, pcs: 0, late: 0, avg: null, on: null, rejPct: 0 }));
   const base = out.list.concat(only).filter((k) => !q || k.n.toLowerCase().includes(q) || k.lots.some((x) => String(x.d).toLowerCase().includes(q)));
@@ -298,7 +299,7 @@ function karigarHtml(q) {
       ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}${altN(k.n) ? statusChip(`${ALTW[lang()] || ALTW.en} ${fmtNum(altN(k.n))}`, 'amber') : ''}${refN(k.n) ? statusChip(`${REFW[lang()] || REFW.en} ${fmtNum(refN(k.n))}`, 'amber') : ''}</div>
       <div class="lc-2">${dots(k.pcs ? `${NUM('stillHim')}: <b>${fmtQty(k.pcs, 'pcs')}</b>` : '', plural(k.inHand, K.lot1 || K.lots, K.lots), Object.keys(k.fab).length ? u(k.fab) : '')}</div>
       ${state.open === 'K|' + k.n ? `<div class="lc-2">${dots(k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', (Number(k.rejPct) || 0) + '% ' + K.rej)}</div>` : ''}
-    ${state.open === 'K|' + k.n ? kgButtons(k.n) + altDueHtml(altFor(ALT, k.n)) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
+    ${state.open === 'K|' + k.n ? kgButtons(k.n) + balDueHtml(k.n) + altDueHtml(altFor(ALT, k.n)) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
         ? karigarStageHtml(arr.filter((y) => y.stage === x.stage).map((y) => bundleOf(y.job)).filter(Boolean), k.n, x.stage) : ''}${(() => { const bb = bundleOf(x.job), sub = `${x.job} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}`;
         const card = bb ? karigarLotCard(bb, k.n, x.stage, { design: x.d, sub, late: x.late, photo: phImg(x.d, '', 36) }) : '';
         return card || `<div class="pr-row1${x.late ? ' late' : ''}">${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(stageName(x.stage))}<br><small>${L('job')} ${esc(sub)}</small><div><b>${u(x.out)}</b> ${NUM('stillHim')}</div></div>`; })()}`).join('')
@@ -383,7 +384,7 @@ async function load(quiet) {
 }
 async function poll() {
   if (document.hidden || qcFormOpen() || fabricFormOpen() || teamFormOpen() || oldFormOpen() || (state.tab === 'bal' && balBusy())) return;   // never refresh while a form is being filled
-  if (state.tab === 'kar') loadAlt();
+  if (state.tab === 'kar') { loadAlt(); loadBalSoft(draw); }
   try { const v = await rpc('ruh_prod_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
 }
 function stop() { clearInterval(timer); timer = null; }
