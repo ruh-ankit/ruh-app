@@ -47,6 +47,10 @@ const W = {
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// "Use fabric from design" picker — filtered by the typed search (ffq) so a long design list is easy to narrow.
+const ffSelect = (i, x, dsAll, q) => { const qq = String(q || '').trim().toLowerCase();
+  const list = (dsAll || []).filter((d) => ENG.nameKey(d) !== ENG.nameKey(x.design) && (!qq || String(d).toLowerCase().includes(qq) || d === x.fabricFrom));
+  return `<select data-ff="${i}" style="width:100%"><option value="">${G('same')} (${esc(x.design)})</option>${list.map((d) => `<option value="${esc(d)}" ${d === x.fabricFrom ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>`; };
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 // names in normal case on screen (T1: no CAPS), the saved value stays exactly as in the list; codes (slip types) shown as typed
 const opt = (list, v, raw) => `<option value="">${L('pick')}</option>` + list.map((x) => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(raw ? x : fmtName(x))}</option>`).join('');
@@ -611,7 +615,8 @@ function draw() {
         <label class="label">${L('design')}</label>${S.stage && !x.design ? `<input class="ds-q" data-dsq="${i}" placeholder="${esc(G('dsFind'))}" value="${esc(x.q || '')}" autocomplete="off">
           <div data-dsl="${i}">${dsCards(i, x.q || '', C, allD)}</div>` : ''}<select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
 </div>${ffOn ? `<div style="display:grid;gap:6px;min-width:0"><label class="label">${G('fabFrom')}</label>
-          <select data-ff="${i}" style="width:100%"><option value="">${G('same')} (${esc(x.design)})</option>${dsAll.filter((d) => ENG.nameKey(d) !== ENG.nameKey(x.design)).map((d) => `<option value="${esc(d)}" ${d === x.fabricFrom ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>` : ''}</div>
+          <input class="ds-q" data-ffq="${i}" placeholder="${esc(G('ffFind'))}" value="${esc(x.ffq || '')}" autocomplete="off" style="width:100%">
+          <div data-ffl="${i}">${ffSelect(i, x, dsAll, x.ffq || '')}</div></div>` : ''}</div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[[0, S.type === 'R' ? L('recLot') : L('lot')], [1, S.type === 'R' ? L('recSample') : L('sample')]].map(([v, t]) => `<button type="button" class="${(x.sample ? 1 : 0) === v ? 'on' : ''}" data-sm="${i}|${v}" style="border:0;border-radius:0;min-height:32px;padding:2px 16px;font-size:13px;font-weight:600;${(x.sample ? 1 : 0) === v ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${t}</button>`).join('')}</span>
           ${x.design || S.designs.length > 1 ? xBtn(`data-dx="${i}"`, 'dx|' + i) : ''}</div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
@@ -787,7 +792,10 @@ function draw() {
   root.querySelectorAll('[data-fsp]').forEach((b) => b.onclick = () => { const [i, j, kind, ...rest] = b.dataset.fsp.split('|'), n = S.designs[+i].nw[+j], v = rest.join('|');
     if (kind === 'P') n.rows.push({ part: v, uom: 'PCS', qty: '' }); else { const [f, u] = v.split('|'); n.rows.push({ part: f, fabric: f, uom: UOMS.includes(u) ? u : 'MTR', qty: '' }); }
     S.res = null; draw(); });
-  root.querySelectorAll('[data-ff]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.ff].fabricFrom = e.value; S.res = null; draw(); });
+  const bindFf = () => root.querySelectorAll('[data-ff]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.ff].fabricFrom = e.value; S.res = null; draw(); });
+  bindFf();
+  root.querySelectorAll('[data-ffq]').forEach((e) => e.oninput = () => { const i = +e.dataset.ffq, x = S.designs[i]; x.ffq = e.value;
+    const box = root.querySelector(`[data-ffl="${i}"]`); if (box) { box.innerHTML = ffSelect(i, x, cleanList(pickNames(data)['Design']), x.ffq); bindFf(); } });
   root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
   root.querySelectorAll('[data-nl]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'nl'); e.value = e.value.replace(/[^0-9]/g, ''); S.designs[i].nw[j].lot = e.value; S.res = null; draw(); });
   root.querySelectorAll('[data-nfl]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nfl'); S.designs[i].nw[j].rows[k].flag = e.value; S.err = ''; S.res = null; });
