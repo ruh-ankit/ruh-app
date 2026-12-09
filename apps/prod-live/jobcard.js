@@ -49,8 +49,8 @@ export function setJobCards(o) { JC = o; }
 /** which job cards are unfolded (kept across redraws and the smart refresh) */
 const JC_OPEN = new Set();
 export function bindJobCard(root) { root.querySelectorAll('details.jc-d[data-jc]').forEach((d) => { d.ontoggle = () => { if (d.open) JC_OPEN.add(d.dataset.jc); else JC_OPEN.delete(d.dataset.jc); }; }); }
-/** "5126-1" — the job card number of a lot ('' until the server has answered) */
-export function lotLabel(b) { const n = JC && JC.lots && JC.lots[b.job.no]; return n ? `${String(b.job.design || '').trim()}-${n}` : ''; }
+/** "JC/5126/1" — the job card number of a lot ('' until the server has answered) */
+export function lotLabel(b) { const n = JC && JC.lots && JC.lots[b.job.no]; return n ? `JC/${String(b.job.design || '').trim()}/${n}` : ''; }   // Ankit 10 Dec: JC/<design>/<lot>; the old number (JC/26-27/0061) stays as the small line and still searches
 
 /** what is still open on this lot, in plain words (pure): [{ t: 'k' | 'hold' | 'give', q, uom, who, stage, days, late }] */
 export function stoppers(b, today) {
@@ -134,7 +134,7 @@ export function jobCardBlock(b, today, stages) {
     return `<div class="jc-r"><span><b>${esc(fmtName(f.fabric))}</b>${f.colour ? ' · ' + esc(fmtName(f.colour)) : ''}</span><span class="n">${L('planPer')} ${fmtNum(f.planPer)} · ${L('gotPer')} ${f.gotPer ? fmtNum(f.gotPer) : '–'} ${esc(unitText(f.uom))}${Math.abs(d) >= 3 ? ` · <b style="color:${d > 0 ? 'var(--red)' : 'var(--green)'}">${Math.abs(d)}% ${d > 0 ? L('more') : L('less')}</b>` : ''}</span></div>`; }).join('')}</div></div>` : '';
   const costHtml = cost ? `<div class="jc-s jc-own"><b>${L('cost')}</b><div class="jc-y"><span><small>${L('fabCost')}</small><b>${esc(fmtMoney(cost.fab))}</b></span><span><small>${L('per')} (${fmtNum(cost.pcs)})</small><b>${esc(fmtMoney(cost.per, { paise: true }))}</b></span></div>
       ${cost.miss ? `<small style="color:var(--red)">${cost.miss} × ${L('fabCost')}: ${L('noRate')}</small><br>` : ''}${cost.work ? '' : `<small class="muted">${L('workCost')}: ${L('noWork')}</small>`}</div>` : '';
-  return `<div class="jc">${head}${stop}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) ? ' open' : ''}><summary>${L('card')} ${esc(label)}</summary>${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
+  return `<div class="jc">${head}${stop}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) ? ' open' : ''}><summary>${esc(label)}</summary>${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
 }
 
 export const JC_CSS = `.jc{display:grid;gap:6px;background:var(--card,#fff);border:1px solid var(--sand,#e7dcc8);border-radius:12px;padding:10px 12px}
