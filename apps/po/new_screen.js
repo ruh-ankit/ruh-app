@@ -59,9 +59,10 @@ const W = {
     modeLot: 'লট অর্ডার (রং অনুযায়ী)', modeOne: 'আলাদা আইটেম', oneHelp: 'প্রতি রং বা আইটেমের একটা লাইন। ⧉ লাইন আবার করে। মেন = যে লাইন লট গোনা হয়।', line: 'লাইন', main: 'মেন', copyLine: '⧉ লাইন কপি', addLine: '+ আরেকটা লাইন', lot: 'লট', amt: 'টাকা', copied: 'কপি করা', copiedNote: 'যা বদলাবার বদলান। সেভ করলে নতুন PO নম্বর হবে।', noSup: 'সাপ্লায়ার পাওয়া যায়নি – বাছুন' },
 };
 const L = pick(W);
+const numClean = (v) => { const s = String(v ?? '').replace(/[^0-9.]/g, ''), i = s.indexOf('.'); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); };   // audit #35: digits and one dot only
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const num = (v) => String(v || '').replace(/[^0-9.]/g, '');
+const num = (v) => numClean(v || '');
 const clean = (vals) => [...new Set((vals || []).map((x) => String(x ?? '').trim()).filter((x) => /[0-9A-Za-z]/.test(x) && !/^['\-–]/.test(x)))];
 const item = (u) => ({ item: '', qty: '', uom: u || 'MTR', rate: '', remark: '' });
 const colour = (u) => ({ colour: '', lotPcs: '', open: true, items: [item(u)] });
@@ -86,7 +87,7 @@ export function poPayload(st) {
   let lines = [];
   if (st.mode === 'simple') lines = st.lines.filter((l) => l.design || l.colour || l.item || l.qty || l.rate || l.remark)
     .map((l) => ({ design: l.design, colour: l.colour, item: l.item, qty: l.qty, uom: l.uom, rate: l.rate, remark: l.remark, main: !!l.main, lotPcs: '' }));
-  else st.designs.forEach((d) => d.colours.forEach((c) => c.items.forEach((it) => lines.push({ design: d.design, colour: c.colour, item: it.item,
+  else st.designs.forEach((d) => d.colours.forEach((c) => c.items.filter((it) => it.item || it.qty || it.rate || it.remark).forEach((it) => lines.push({   // audit #8: an untouched empty item box is not sent design: d.design, colour: c.colour, item: it.item,
     qty: it.qty, uom: it.uom, rate: it.rate, remark: it.remark, main: false, lotPcs: c.lotPcs || '' }))));
   return { poDate: st.poDate, expectedDelivery: st.exp || '', orderBy: st.orderBy || '',
     supplier: st.isNew ? '' : st.supplier, newSupplier: st.isNew ? { name: st.ns.name, code: st.ns.code, start: st.ns.start } : null, lines };
@@ -244,7 +245,7 @@ function colourHtml(d, di, c, ci) {
     ${c.items.map((it, ii) => `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}
       <div class="po-ir"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
         <input inputmode="decimal" placeholder="${L('qty')}" aria-label="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
-        <select class="po-un" aria-label="${L('uom')}" data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
+        <select class="po-un" aria-label="${L('uom')}" data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u || String(it.uom || '').toUpperCase() === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
         <input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}">
         <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>
         ${c.items.length > 1 ? `<button class="chip po-x" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span></span>'}</div>
@@ -287,7 +288,7 @@ function lineHtml(l, i) {
     ${box(`sc:${i}`, L('colour'))}${box(`si:${i}`, L('item'))}
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
       <input inputmode="decimal" placeholder="${L('qty')}" data-ln="qty" data-li="${i}" value="${esc(l.qty)}">
-      <select data-lu="${i}">${uoms(l.uom).map((u) => `<option value="${esc(u)}" ${l.uom === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
+      <select data-lu="${i}">${uoms(l.uom).map((u) => `<option value="${esc(u)}" ${l.uom === u || String(l.uom || '').toUpperCase() === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
       <input inputmode="decimal" placeholder="${L('rate')}" data-ln="rate" data-li="${i}" value="${esc(l.rate)}"></div>
     <div style="display:flex;gap:8px;align-items:center"><input placeholder="${L('remark')}" data-lr="${i}" value="${esc(l.remark)}" style="flex:1">
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" data-lm="${i}" ${l.main ? 'checked' : ''} style="width:24px;height:24px"> ${L('main')}</label></div>
@@ -312,8 +313,9 @@ function draw() {
   const f = data.form || {};
   let body;
   if (S.saved) {
-    body = `<div style="color:var(--green);font-weight:600;font-size:16px">✓ ${L('saved')}: ${esc(S.saved.poNo)}</div>
-      <style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${poDocHtml(data, S.saved.poNo) || ''}</div>
+    const doc = poDocHtml(data, S.saved.poNo) || '';   // audit #9 / #44
+    body = `<div class="noprint" style="color:var(--green);font-weight:600;font-size:16px">✓ ${L('saved')}: ${esc(S.saved.poNo)}</div>
+      ${doc ? `<style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${doc}</div>` : `<div class="card">${esc({ hi: 'PO सेव हो गया। नेट धीमा है — छापने या भेजने के लिए इसे All POs से खोलें।', bn: 'PO সেভ হয়েছে। নেট ধীর — ছাপতে বা পাঠাতে All POs থেকে খুলুন।' }[lang()] || 'The PO is saved. The network is slow — open it from All POs to print or share.')}</div>`}
       <button id="nw" class="btn-main big noprint" style="width:100%" ${S.sharing ? 'disabled' : ''}>${S.sharing ? '…' : swWords(lang())[0]}</button><button id="np" class="big noprint" style="width:100%">${L('print')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
     body = `${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
@@ -411,7 +413,8 @@ function bind() {
   on('#no', 'onchange', (e) => { S.orderBy = e.target.value; });
   all('[data-ts]', (e) => {
     e.onfocus = () => showList(e); e.oninput = () => showList(e);
-    e.onblur = () => setTimeout(() => { const l = root.querySelector(`[data-tsl="${e.dataset.ts}"]`); if (l) l.hidden = true;
+    e.onblur = () => setTimeout(() => { if (!e.isConnected) return;   // audit #25: the row was removed or redrawn meanwhile
+      const l = root.querySelector(`[data-tsl="${e.dataset.ts}"]`); if (l) l.hidden = true;
       // typed the exact name of a list entry and walked away → take it; anything else stays as it was
       const s = slot(e.dataset.ts), m = matches(e.dataset.ts, e.value)[0], v = m && (m.d || m);
       if (v && key(v) === key(e.value) && s.get() !== v) { s.set(v); draw(); } else if (key(e.value) !== key(s.get())) e.value = shown(e.dataset.ts, s.get()); }, 150);
@@ -420,7 +423,7 @@ function bind() {
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
   all('[data-lot]', (e) => e.oninput = () => { e.value = e.value.replace(/\D/g, ''); const [a, b] = ix(e.dataset.lot), c = S.designs[a].colours[b]; c.lotPcs = e.value;
-    let ch = scaleColour(c); if (!ch) c.items.forEach((x) => { if (lotQty(c, x)) ch = true; });
+    let ch = scaleColour(c); c.items.forEach((x) => { if ((!ch || !(x.base > 0)) && lotQty(c, x)) ch = true; });   // audit #29: items added after Repeat follow the lot pieces too
     if (ch) c.items.forEach((x, ii) => { const q = root.querySelector(`[data-n="qty"][data-k="${a}:${b}:${ii}"]`); if (q) q.value = x.qty; });
     updTotals(); });
   all('[data-ae]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ae), its = S.designs[a].colours[c].items;
@@ -479,7 +482,7 @@ async function takePhoto(at, camera) {
   const pic = await stampDesign(cut, d.design, c ? c.colour : '');
   try {
     const r = await saveOnce('ruh_po_photo_set', { p: { design: d.design, colour: c ? c.colour : '', photo: pic } });
-    if (r && r.ok) { if (r.status === 'Active') { PH[r.design + (r.colour ? '|' + r.colour : '')] = pic; try { localStorage.setItem(LSP, JSON.stringify(PH)); } catch { /* full */ } setPhotos(PH); }
+    if (r && r.ok) { if (r.status === 'Active') { PH[String(r.design).toUpperCase() + (r.colour ? '|' + String(r.colour).toUpperCase() : '')] = pic; try { localStorage.setItem(LSP, JSON.stringify(PH)); } catch { /* full */ } setPhotos(PH); }
       d.photoMsg = r.status === 'Active' ? L('photoSaved') : L('photoWait'); }
     else d.photoMsg = (r && r.msg) || L('err');
   } catch (e) { d.photoMsg = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
@@ -533,7 +536,7 @@ async function save() {
   try {
     const r = await saveOnce('ruh_po_new', { p: poPayload(S) });
     S.saving = false;
-    if (r.ok) { S.saved = r; S.review = false; if (onSaved) { const d = await onSaved().catch(() => null); if (d) data = d; } draw(); return; }
+    if (r.ok) { S.saved = r; S.review = false; if (onSaved) { let d = await onSaved().catch(() => null); if (!d || !(d.lines || []).some((l) => l.po === r.poNo)) d = (await new Promise((ok) => setTimeout(ok, 1500)).then(onSaved).catch(() => null)) || d; if (d) data = d; } draw(); return; }   // audit #9: one more try on a slow network
     S.err = r.msg || L('err');
   } catch (e) { S.saving = false; S.err = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
   draw();

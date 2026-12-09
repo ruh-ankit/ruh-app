@@ -52,9 +52,12 @@ const W = {
 };
 // live ISSUE_TYPES (saved in English, shown in the person's language)
 export const ISSUE_TYPES = ['Wrong Colour', 'Wrong Size', 'Wrong Item', 'Damaged', 'Quality Issue', 'Other'];
+/** audit #5: the GRN screen saves the same six problems with slightly different words — both are read as one */
+const issueIx = (v) => { const s = String(v || '').trim().toLowerCase(); return s === 'quality not ok' ? 4 : ISSUE_TYPES.findIndex((x) => x.toLowerCase() === s); };
 const ISSUE_W = { en: ISSUE_TYPES, hi: ['गलत रंग', 'गलत साइज़', 'गलत आइटम', 'खराब / फटा', 'क्वालिटी ठीक नहीं', 'और कुछ'],
   bn: ['ভুল রং', 'ভুল সাইজ', 'ভুল আইটেম', 'নষ্ট / ছেঁড়া', 'কোয়ালিটি ঠিক নয়', 'অন্য কিছু'] };
 const L = pick(W);
+const numClean = (v) => { const s = String(v ?? '').replace(/[^0-9.]/g, ''), i = s.indexOf('.'); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); };   // audit #35: digits and one dot only
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const dmy = (d) => fmtDate(d);
@@ -92,7 +95,7 @@ function histHtml(d, line) {
     <tr><th>${L('hDate')}</th><th>${L('hType')}</th><th class="n">${L('hQty')}</th><th>${L('hCh')}</th><th>${L('hRem')}</th><th>${L('hBy')}</th></tr>
     ${h.map((x) => `<tr><td style="white-space:nowrap">${dmy(x.date)}${x.at ? `<br><small data-stamp>${esc(fmtTime(x.at))}</small>` : ''}</td><td>${typeBadge(x)}</td><td class="n">${n2(x.qty)}</td>
       <td>${esc(x.challan || '')}${x.chd ? `<br><small>${L('dated')} ${dmy(x.chd)}</small>` : ''}${x.grn ? `<br><button class="chip" data-grnv="${esc(x.grn)}">${esc(x.grn)}</button>` : ''}</td>
-      <td>${x.reason ? `<b>${L('reason')}:</b> ${esc(x.reason)}<br>` : ''}${x.type === 'Received with Issue' ? `<b>${esc(iw[ISSUE_TYPES.indexOf(x.issue)] || x.issue || '')}</b>${x.what ? ': ' + esc(x.what) : ''}
+      <td>${x.reason ? `<b>${L('reason')}:</b> ${esc(x.reason)}<br>` : ''}${x.type === 'Received with Issue' ? `<b>${esc(iw[issueIx(x.issue)] || x.issue || '')}</b>${x.what ? ': ' + esc(x.what) : ''}
         ${x.ph ? ` <button class="chip" data-ph="${esc(x.id)}" aria-label="photo">📷</button>` : ''}${x.apNote ? `<br><small>${esc((L('ap') || {})[x.approval] || x.approval)} · ${esc(x.apBy || '')}: ${esc(x.apNote)}</small>` : ''}<br>` : ''}${esc(x.remark || '')}</td>
       <td>${esc(CANCEL.includes(x.type) ? x.cancelBy || x.by : x.by)}</td></tr>`).join('')}</table></div>`;
 }
@@ -160,7 +163,7 @@ function draw() {
   on('#xb', 'onclick', () => onBack());
   root.querySelectorAll('[data-ty]').forEach((b) => b.onclick = () => { S.f.type = b.dataset.ty; S.err = ''; draw(); const q = $('#lq'); if (q) q.focus(); });
   root.querySelectorAll('[data-it]').forEach((b) => b.onclick = () => { S.f.itype = b.dataset.it; S.err = ''; draw(); });
-  const lq = $('#lq'); if (lq) lq.oninput = () => { lq.value = lq.value.replace(/[^0-9.]/g, ''); S.f.qty = lq.value; };
+  const lq = $('#lq'); if (lq) lq.oninput = () => { lq.value = numClean(lq.value); S.f.qty = lq.value; };
   on('#lw', 'oninput', (e) => { S.f.what = e.target.value; });
   on('#ld', 'onchange', (e) => { S.f.date = e.target.value; });
   on('#lcd', 'onchange', (e) => { S.f.challanDate = e.target.value; });

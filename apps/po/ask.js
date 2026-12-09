@@ -56,12 +56,14 @@ export function openAsk(call = rpc) {
   go.onclick = ask;
   q.onkeydown = (e) => { if (e.key === 'Enter') ask(); };
   const mic = ov.querySelector('#amic');
+  let hearing = null;   // audit #52: one listening at a time; it stops when the panel is closed
   if (mic && Rec) mic.onclick = () => {
+    if (hearing) return;
     try {
-      const r = new Rec(); r.lang = { hi: 'hi-IN', bn: 'bn-IN' }[lang()] || 'en-IN'; r.interimResults = false; r.maxAlternatives = 1;
-      r.onresult = (e) => { q.value = e.results[0][0].transcript; ask(); };
+      const r = new Rec(); hearing = r; r.onend = r.onerror = () => { hearing = null; }; r.lang = { hi: 'hi-IN', bn: 'bn-IN' }[lang()] || 'en-IN'; r.interimResults = false; r.maxAlternatives = 1;
+      r.onresult = (e) => { if (!ov.isConnected) { try { r.abort(); } catch { /* gone */ } return; } q.value = e.results[0][0].transcript; ask(); };
       r.start();
-    } catch { /* no speech on this phone: typing still works */ }
+    } catch { hearing = null; /* no speech on this phone: typing still works */ }
   };
   setTimeout(() => q.focus(), 30);
   return ov;

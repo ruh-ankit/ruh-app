@@ -13,7 +13,7 @@ const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5
 export const isOverdue = (l, today) => l.pend > 0 && !!l.exp && l.exp < today;
 
 /** live lineStatus */
-const dMon = (d) => { const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return String(d).slice(8, 10) + '-' + m[Number(String(d).slice(5, 7)) - 1] + '-' + String(d).slice(0, 4); };   // challan date as the live sheet shows it
+const dMon = (d) => { if (!/^\d{4}-\d{2}-\d{2}/.test(String(d || ''))) return String(d || ''); const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return String(d).slice(8, 10) + '-' + m[Number(String(d).slice(5, 7)) - 1] + '-' + String(d).slice(0, 4); };   // challan date as the live sheet shows it
 export function lineStatus(l) {
   return (l.hold || 0) > 0 ? 'Under Review' : l.pend > 0 ? ((l.rec || 0) > 0 ? 'Partial' : 'Pending') : l.excess > 0 ? 'Excess' : l.forced > 0 ? 'Dispute'
     : l.short > 0 ? 'Short' : (l.can || 0) ? ((l.rec || 0) > 0 ? 'Closed' : 'Cancelled') : 'Received';
@@ -33,10 +33,12 @@ export function enrich(d, arc = []) {
     return f; };
   const open = (d.lines || []).map((l) => {
     const excess = Math.max(0, Math.round(((l.rec || 0) + (l.hold || 0) - ((l.qty || 0) - (l.can || 0))) * 1000) / 1000);
-    const x = { ...l, excess, short: short[l.id] || 0, forced: forced[l.id] || 0 };
-    x.flags = flagsOf(x, closed[l.po]); x.status = lineStatus(x); return x;
+    // audit #7: a line that already carries its own figures (an archived PO opened in View PO) keeps them
+    const x = { ...l, excess: Math.max(excess, Number(l.excess) || 0), short: short[l.id] || Number(l.short) || 0, forced: forced[l.id] || Number(l.forced) || 0 };
+    x.flags = flagsOf(x, closed[l.po] || l.dispute); x.status = lineStatus(x); return x;
   });
-  return open.concat((arc || []).map((l) => { const x = { ...l, excess: Number(l.excess) || 0, short: Number(l.short) || 0, forced: Number(l.forced) || 0, arc: 1 };
+  const openPo = new Set((d.lines || []).map((l) => l.po));   // audit #27: a restored PO is open again — its old archive copy is not counted a second time
+  return open.concat((arc || []).filter((l) => !openPo.has(l.po)).map((l) => { const x = { ...l, excess: Number(l.excess) || 0, short: Number(l.short) || 0, forced: Number(l.forced) || 0, arc: 1 };
     x.flags = flagsOf(x, l.dispute || closed[l.po]); x.status = lineStatus(x); return x; }));
 }
 /** live problem tabs: Open POs (open only) · Excess received · Short received · Closed with dispute (open and archived POs) */
@@ -55,7 +57,7 @@ export function lineMatches(l, f, q, today, skip = '') {
   const v = (k) => (k === skip ? '' : f[k]);
   if (q) {
     const s = String(q).trim().toUpperCase().replace(/^RUH[\s_-]*(?=\d)/, '');
-    if (s && ![l.po, l.design, l.colour, l.item, l.sup, l.remark, l.orderBy].join(' ').toUpperCase().includes(s)) return false;
+    if (s && ![l.po, l.design, l.colour, l.item, l.sup, l.remark, l.orderBy].map((x) => (x == null ? '' : x)).join(' ').toUpperCase().includes(s)) return false;
   }
   if ((v('sup') && l.sup !== v('sup')) || (v('item') && l.item !== v('item')) || (v('colour') && l.colour !== v('colour'))) return false;
   const st = v('status');
@@ -80,6 +82,8 @@ export function counts(lines, f, q, today, field) {
       if (l.pend > 0 || (l.hold || 0) > 0) n.Open = (n.Open || 0) + 1;
       if (isOverdue(l, today)) n.Overdue = (n.Overdue || 0) + 1;
       if ((l.flags || []).length) n.Flag = (n.Flag || 0) + 1;
+      if (l.pend > 0 && l.exp && l.exp >= today && daysBetween(today, l.exp) <= 7) n.Due7 = (n.Due7 || 0) + 1;   // audit #11
+      if (l.pend > 0 && !l.exp) n.NoExp = (n.NoExp || 0) + 1;
     } else { const k = l[field === 'sup' ? 'sup' : field]; if (k) n[k] = (n[k] || 0) + 1; }
   });
   return n;
@@ -163,7 +167,7 @@ export const CSV_HEAD = ['PO Date', 'Po. No.', 'Supplier', 'Design', 'Colour', '
 export function csv(d, f, q, today, view = 'open', arc = []) {
   const rc = {}; (d.receipts || []).forEach((r) => { (rc[r.line] = rc[r.line] || []).push(r); });
   const cell = (v) => { const s = String(v == null ? '' : v);
-    return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : s; };
+    return /[",\n\r]/.test(s) || /^\s*[=+\-@]/.test(s) ? '"' + s.replace(/^(\s*[=+\-@])/, "'$1").replace(/"/g, '""') + '"' : s; };   // audit #50: a formula with spaces in front is made plain text too
   const src = srcLines(d, arc, view), byPo = {}, main = new Set();   // live markMain per PO
   src.forEach((l) => { (byPo[l.po] = byPo[l.po] || []).push(l); });
   Object.values(byPo).forEach((ls) => mainIndexes(ls).forEach((i) => main.add(ls[i].id)));

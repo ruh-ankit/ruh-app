@@ -28,15 +28,18 @@ const W = {
     err: 'সেভ হয়নি। আবার চেষ্টা করুন।', staffNote: 'সুপার অ্যাডমিন এই বদল অনুমোদন করবেন।' },
 };
 const L = pick(W);
+const numClean = (v) => { const s = String(v ?? '').replace(/[^0-9.]/g, ''), i = s.indexOf('.'); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); };   // audit #35: digits and one dot only
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const n2 = fmtNum;
-const num = (v) => String(v ?? '').replace(/[^\d.]/g, '');
+const num = (v) => numClean(v);   // audit #35: digits and one dot only
 
 /** Only the boxes that differ from the saved PO (the server checks and keeps old → new itself) */
 /** ids of the lot lines of the same PO, design and colour as this line (they share one lot-pieces number) */
-export function sameColour(d, po, id) {
-  const ls = (d.lines || []).filter((l) => l.po === po), me = ls.find((l) => l.id === id) || {}, k = (l) => `${String(l.design).toUpperCase()}|${String(l.colour).toUpperCase()}`;
+export function sameColour(d, po, id, form) {
+  // audit #30: a colour changed on this screen counts as the new colour
+  const col = (l) => (form && form.lines && form.lines[l.id] && form.lines[l.id].colour) || l.colour;
+  const ls = (d.lines || []).filter((l) => l.po === po), me = ls.find((l) => l.id === id) || {}, k = (l) => `${String(l.design).toUpperCase()}|${String(col(l)).toUpperCase()}`;
   return ls.filter((l) => l.lotPcs && k(l) === k(me)).map((l) => l.id);
 }
 
@@ -47,8 +50,9 @@ export function editPayload(d, po, form) {
   if ((form.orderBy || '') !== (first.orderBy || '')) out.header.orderBy = form.orderBy || '';
   lines.forEach((l) => {
     const f = form.lines[l.id] || {}, x = { id: l.id };
-    if (f.qty !== undefined && Number(f.qty) !== Number(l.qty)) x.qty = f.qty;
-    if (f.rate !== undefined && l.rate != null && Number(f.rate) !== Number(l.rate)) x.rate = f.rate;
+    // audit #30: an emptied box is "not changed"; audit #3: a missing rate can be filled in later
+    if (f.qty !== undefined && f.qty !== '' && Number(f.qty) !== Number(l.qty)) x.qty = f.qty;
+    if (f.rate !== undefined && f.rate !== '' && (l.rate == null ? d.rates === true : Number(f.rate) !== Number(l.rate))) x.rate = f.rate;
     if (f.lotPcs !== undefined && Number(f.lotPcs || 0) !== Number(l.lotPcs || 0)) x.lotPcs = f.lotPcs;
     if (f.colour && f.colour !== l.colour) x.colour = f.colour;
     if (f.item && f.item !== l.item) x.item = f.item;
@@ -105,7 +109,7 @@ function drawEdit(el, d, po, lines, sa, back) {
       return `<div class="card" style="display:grid;gap:6px"><b>${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(fmtName(l.item))}</b>
         <div style="display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
           <span><label class="label">${L('qty')} (${esc(unitText(l.uom))})</label><input inputmode="decimal" data-l="${esc(l.id)}" data-k="qty" value="${esc(x.qty ?? n2(l.qty).replace(/,/g, ''))}"></span>
-          ${l.rate != null ? `<span><label class="label">${L('rate')}</label><input inputmode="decimal" data-l="${esc(l.id)}" data-k="rate" value="${esc(x.rate ?? l.rate)}"></span>` : ''}
+          ${l.rate != null || d.rates === true ? `<span><label class="label">${L('rate')}</label><input inputmode="decimal" data-l="${esc(l.id)}" data-k="rate" value="${esc(x.rate ?? l.rate ?? '')}"></span>` : ''}
           ${l.lotPcs ? `<span><label class="label">${L('lot')}</label><input inputmode="numeric" data-l="${esc(l.id)}" data-k="lotPcs" value="${esc(x.lotPcs ?? l.lotPcs)}"></span>` : ''}
           ${(fm.colours || []).length ? `<span><label class="label">${L('colour')}</label><select data-l="${esc(l.id)}" data-k="colour">${opts(fm.colours, x.colour || l.colour)}</select></span>` : ''}
           ${(fm.items || []).length ? `<span><label class="label">${L('item')}</label><select data-l="${esc(l.id)}" data-k="item">${opts(fm.items, x.item || l.item)}</select></span>` : ''}
@@ -122,7 +126,7 @@ function drawEdit(el, d, po, lines, sa, back) {
     const set = () => { const x = (S.form.lines[i.dataset.l] = S.form.lines[i.dataset.l] || {}); x[i.dataset.k] = i.tagName === 'SELECT' ? i.value : num(i.value); };
     if (i.tagName === 'SELECT') i.onchange = () => { set(); S.draw(el); };
     else { i.oninput = () => { const c = i.selectionStart; const v = num(i.value); if (v !== i.value) { i.value = v; i.setSelectionRange(c - 1, c - 1); } set();
-      if (i.dataset.k === 'lotPcs') sameColour(d, po, i.dataset.l).forEach((id) => {   // live rule: all parts of one design + colour carry the same lot pieces
+      if (i.dataset.k === 'lotPcs') sameColour(d, po, i.dataset.l, S.form).forEach((id) => {   // live rule: all parts of one design + colour carry the same lot pieces
         (S.form.lines[id] = S.form.lines[id] || {}).lotPcs = v; const o = el.querySelector(`[data-l="${CSS.escape(id)}"][data-k="lotPcs"]`); if (o && o !== i) o.value = v; });
       const b = el.querySelector('#es'), ok = changed(editPayload(d, po, S.form)); b.disabled = !ok; b.textContent = !ok ? L('nothing') : sa ? L('save') : L('saveReq'); }; }
   });
@@ -132,13 +136,13 @@ function drawEdit(el, d, po, lines, sa, back) {
 /** Cancel one PO line (all pending or some) */
 export function openCancel(el, d, lineId, back, saved) {
   const line = (d.lines || []).find((l) => l.id === lineId) || {};
-  S = { busy: false, err: '', form: { all: true, qty: '', who: 0, why: -1, note: '', date: todayIST() }, done: saved };
+  S = { busy: false, err: '', form: { all: true, qty: '', who: 0, why: -1, note: '', date: todayIST() }, done: saved, lines: [line] };
   S.draw = (e) => drawCancel(e, d, line, back);
   S.draw(el);
 }
 function drawCancel(el, d, line, back) {
   setTitle('PO', 'Cancel');
-  const f = S.form, ready = f.why >= 0 && (f.all || Number(f.qty) > 0);
+  const f = S.form, ready = f.why >= 0 && (f.all || (Number(f.qty) > 0 && Number(f.qty) <= Number(line.pend)));   // audit #36: not more than what is pending
   el.innerHTML = head(L('cancel')) + `<main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">
     
     <div class="card"><b style="font-size:15px">${esc(line.po)} · ${esc(line.design)} · ${esc(fmtName(line.colour))} · ${esc(fmtName(line.item))}</b><br>
@@ -159,7 +163,7 @@ function drawCancel(el, d, line, back) {
   el.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { S.form.who = Number(b.dataset.who); S.draw(el); });
   el.querySelectorAll('[data-why]').forEach((b) => b.onclick = () => { S.form.why = Number(b.dataset.why); S.draw(el); });
   const cq = el.querySelector('#cq');
-  if (cq) cq.oninput = () => { cq.value = num(cq.value); S.form.qty = cq.value; el.querySelector('#cs').disabled = S.busy || !(S.form.why >= 0 && Number(S.form.qty) > 0); };
+  if (cq) cq.oninput = () => { cq.value = num(cq.value); S.form.qty = cq.value; el.querySelector('#cs').disabled = S.busy || !(S.form.why >= 0 && Number(S.form.qty) > 0 && Number(S.form.qty) <= Number(line.pend)); };
   el.querySelector('#cn').oninput = (e) => { S.form.note = e.target.value; };
   el.querySelector('#cd').onchange = (e) => { S.form.date = e.target.value; };
   el.querySelector('#cs').onclick = () => save('ruh_po_cancel', { p: cancelPayload(line, S.form) }, el);

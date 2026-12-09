@@ -6,7 +6,7 @@
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
-import { esc, daysBetween } from '../../shared/core.js';
+import { esc, daysBetween, numClean } from '../../shared/core.js';
 import { settingNum } from '../../shared/settings.js';
 import { fmtNum, fmtDay, fmtMoney, unitText, fmtName } from '../../shared/format.js';
 import { card, grid, tints } from '../../shared/dash.js';
@@ -18,21 +18,21 @@ const W = {
     amount: 'Bill amount', tick: 'Tick the goods on this bill', st: { 'Ready to pay': 'Ready to pay', 'Not matching': 'Not matching', 'On hold': 'On hold', Paid: 'Paid' },
     accept: 'Accept', hold: 'Hold', redAfter: 'Red after', none: 'Nothing pending', lastBack: 'Last sent back', expected: 'Expected', diff: 'Difference', newBill: 'New bill',
     max: 'can go back', openPos: 'open POs', redL: 'red lines', lateL: 'late lines', setup: 'Coming soon. Pending works now.',
-    saved: 'Saved', noQty: 'Type the quantity sent back', noWhy: 'Pick the reason', tooMuch: 'Only {n} can be sent back', nothing: 'Nothing here.', loading: 'Loading…', grnList: 'Goods not billed yet' },
+    saved: 'Saved', noQty: 'Type the quantity sent back', noWhy: 'Pick the reason', tooMuch: 'Only {n} can be sent back', nothing: 'Nothing here.', loading: 'Loading…', grnList: 'Goods not billed yet', noBillNo: 'Type the bill number', noGrn: 'Tick the goods on this bill', noAmt: 'Type the bill amount', badDays: 'Type the days (1 to 365)' },
   hi: { pend: 'बाकी', stock: 'कपड़ा स्टॉक', ret: 'वापस भेजें', rates: 'रेट', bills: 'बिल', days: 'दिन', late: 'देर', back: 'वापस भेजा',
     rec: 'आया', given: 'कारीगर को दिया', inStock: 'स्टॉक में', open: 'खुला स्टॉक', pickItem: 'आइटम चुनें', why: 'क्यों?', howMuch: 'कितना?', save: 'सेव करें',
     reasons: { Damage: 'ख़राब', 'Wrong colour': 'गलत रंग', 'Short width': 'कम चौड़ाई', Other: 'अन्य' }, vendor: 'वेंडर', billNo: 'बिल नंबर', billDate: 'बिल की तारीख',
     amount: 'बिल की रकम', tick: 'इस बिल का माल टिक करें', st: { 'Ready to pay': 'भुगतान के लिए तैयार', 'Not matching': 'मेल नहीं खाता', 'On hold': 'रोका गया', Paid: 'भुगतान हुआ' },
     accept: 'मंज़ूर', hold: 'रोकें', redAfter: 'लाल होगा', none: 'कुछ बाकी नहीं', lastBack: 'पिछली वापसी', expected: 'होना चाहिए', diff: 'अंतर', newBill: 'नया बिल',
     max: 'वापस जा सकता है', openPos: 'खुले PO', redL: 'लाल लाइन', lateL: 'देर वाली लाइन', setup: 'जल्द आएगा। बाकी अभी चलता है।',
-    saved: 'सेव हुआ', noQty: 'वापस भेजी मात्रा लिखें', noWhy: 'कारण चुनें', tooMuch: 'सिर्फ़ {n} वापस जा सकता है', nothing: 'यहाँ कुछ नहीं।', loading: 'लोड हो रहा है…', grnList: 'जिस माल का बिल नहीं आया' },
+    saved: 'सेव हुआ', noQty: 'वापस भेजी मात्रा लिखें', noWhy: 'कारण चुनें', tooMuch: 'सिर्फ़ {n} वापस जा सकता है', nothing: 'यहाँ कुछ नहीं।', loading: 'लोड हो रहा है…', grnList: 'जिस माल का बिल नहीं आया', noBillNo: 'बिल नंबर लिखें', noGrn: 'इस बिल का माल टिक करें', noAmt: 'बिल की रकम लिखें', badDays: 'दिन लिखें (1 से 365)' },
   bn: { pend: 'বাকি', stock: 'কাপড় স্টক', ret: 'ফেরত পাঠান', rates: 'রেট', bills: 'বিল', days: 'দিন', late: 'দেরি', back: 'ফেরত পাঠানো',
     rec: 'এসেছে', given: 'কারিগরকে দেওয়া', inStock: 'স্টকে', open: 'খোলা স্টক', pickItem: 'আইটেম বাছুন', why: 'কেন?', howMuch: 'কত?', save: 'সেভ করুন',
     reasons: { Damage: 'খারাপ', 'Wrong colour': 'ভুল রং', 'Short width': 'কম চওড়া', Other: 'অন্য' }, vendor: 'ভেন্ডর', billNo: 'বিল নম্বর', billDate: 'বিলের তারিখ',
     amount: 'বিলের টাকা', tick: 'এই বিলের মাল টিক দিন', st: { 'Ready to pay': 'পেমেন্টের জন্য তৈরি', 'Not matching': 'মিলছে না', 'On hold': 'আটকে রাখা', Paid: 'পেমেন্ট হয়েছে' },
     accept: 'মঞ্জুর', hold: 'আটকান', redAfter: 'লাল হবে', none: 'কিছু বাকি নেই', lastBack: 'শেষ ফেরত', expected: 'হওয়া উচিত', diff: 'পার্থক্য', newBill: 'নতুন বিল',
     max: 'ফেরত যেতে পারে', openPos: 'খোলা PO', redL: 'লাল লাইন', lateL: 'দেরির লাইন', setup: 'শীঘ্র আসছে। বাকি এখন চলে।',
-    saved: 'সেভ হয়েছে', noQty: 'ফেরত পাঠানো পরিমাণ লিখুন', noWhy: 'কারণ বাছুন', tooMuch: 'শুধু {n} ফেরত যেতে পারে', nothing: 'এখানে কিছু নেই।', loading: 'লোড হচ্ছে…', grnList: 'যে মালের বিল আসেনি' },
+    saved: 'সেভ হয়েছে', noQty: 'ফেরত পাঠানো পরিমাণ লিখুন', noWhy: 'কারণ বাছুন', tooMuch: 'শুধু {n} ফেরত যেতে পারে', nothing: 'এখানে কিছু নেই।', loading: 'লোড হচ্ছে…', grnList: 'যে মালের বিল আসেনি', noBillNo: 'বিল নম্বর লিখুন', noGrn: 'এই বিলের মাল টিক দিন', noAmt: 'বিলের টাকা লিখুন', badDays: 'দিন লিখুন (১ থেকে ৩৬৫)' },
 };
 const L = pick(W);
 const q3 = (v) => fmtNum(Math.round((Number(v) || 0) * 1000) / 1000);
@@ -66,7 +66,7 @@ function pendHtml(d, today, q) {
   const head = card('b-sum', 'clock', L('pend'), tints([{ n: new Set(all.map((l) => l.po)).size, label: L('openPos'), tone: 'sand', go: 'bt:all' },
     { n: all.filter((l) => l.red).length, label: `${L('redL')} · ${red}+ ${L('days')}`, tone: 'rose', go: 'bt:red', on: B.only === 'red' },
     { n: all.filter((l) => l.late).length, label: L('lateL'), tone: 'mist', go: 'bt:late', on: B.only === 'late' }])
-    + (sup ? `<div class="chips" style="align-items:center;margin-top:8px"><span class="label">${L('redAfter')}</span><input id="byred" class="num" inputmode="numeric" value="${red}" style="width:72px">
+    + (sup ? `<div class="chips" style="align-items:center;margin-top:8px"><span class="label">${L('redAfter')}</span><input id="byred" class="num" inputmode="numeric" value="${esc(B.redT ?? red)}" style="width:72px">
       <span class="label">${L('days')}</span><button class="chip" id="byreds">${L('save')}</button></div>` : ''));
   const cards = gs.map((g) => ({ ...g, lines: g.lines.filter(keep), back: B.only ? [] : g.back })).filter((g) => g.lines.length || g.back.length).map((g) => { const reds = g.lines.filter((l) => l.red).length;
     return card('b-v-' + g.k, 'truck', fmtName(g.v || '') || 'PO ' + g.po, (reds ? `<span class="st red" style="justify-self:start">${reds} · ${red}+ ${L('days')}</span>` : '')
@@ -160,7 +160,12 @@ export function wireBuy(root, test, redraw) {
   const on = (sel, fn) => root.querySelectorAll(sel).forEach((e) => e.onclick = () => fn(e));
   const keepBill = () => { const v = (id) => (root.querySelector(id) || {}).value; if (root.querySelector('#bybn')) Object.assign(B.bill, { no: v('#bybn'), date: v('#bybd'), amount: v('#byba') }); };
   on('[data-bsub]', (e) => { B.sub = e.dataset.bsub; B.ret = null; B.msg = ''; B.ok = ''; redraw(); if (B.sub !== 'pend') loadBuy(test, false, redraw); });
-  on('#byreds', () => { const n = Number(root.querySelector('#byred').value); save('ruh_po_red_days_set', { p_days: Math.round(n) }, test, redraw); });
+  // audit #2 / #35: what is being typed is kept in B as it is typed, so the 30-second refresh never wipes it; numbers take one dot and no commas
+  const typed = (sel, dec, put) => { const e = root.querySelector(sel); if (e) e.oninput = () => { if (dec !== null) { const c = numClean(e.value, dec); if (c !== e.value) e.value = c; } put(e.value); }; };
+  typed('#bybn', null, (v) => { B.bill.no = v; }); typed('#bybd', null, (v) => { B.bill.date = v; }); typed('#byba', true, (v) => { B.bill.amount = v; });
+  typed('#byrq', true, (v) => { if (B.ret) B.ret.qty = v; }); typed('#byred', false, (v) => { B.redT = v; });
+  on('#byreds', () => { const n = Math.round(Number(root.querySelector('#byred').value)); if (!(n >= 1 && n <= 365)) { B.msg = L('badDays'); B.ok = ''; return redraw(); }
+    save('ruh_po_red_days_set', { p_days: n }, test, redraw, () => { B.redT = undefined; }); });
   on('[data-bpick]', (e) => { B.ret = { ...(B.d.canReturn.find((x) => x.id === e.dataset.bpick) || {}) }; B.msg = ''; B.ok = ''; redraw(); });
   on('#byrx', () => { B.ret = null; redraw(); });
   on('[data-bwhy]', (e) => { B.ret.qty = (root.querySelector('#byrq') || {}).value || ''; B.ret.reason = e.dataset.bwhy; redraw(); });
@@ -174,7 +179,10 @@ export function wireBuy(root, test, redraw) {
   on('[data-bv]', (e) => { keepBill(); B.bill = { v: e.dataset.bv, grns: {}, gst: B.bill.gst }; redraw(); });
   on('[data-bgst]', (e) => { keepBill(); B.bill.gst = Number(e.dataset.bgst); redraw(); });
   root.querySelectorAll('[data-bg]').forEach((c) => c.onchange = () => { keepBill(); B.bill.grns[c.dataset.bg] = c.checked; redraw(); });
-  on('#bybs', () => { keepBill(); const F = B.bill;
+  on('#bybs', () => { keepBill(); const F = B.bill, gl = Object.keys(F.grns).filter((k) => F.grns[k]);
+    if (!String(F.no || '').trim()) { B.msg = L('noBillNo'); B.ok = ''; return redraw(); }   // audit #36: no bill without its number, goods and amount
+    if (!gl.length) { B.msg = L('noGrn'); B.ok = ''; return redraw(); }
+    if (!(Number(F.amount) > 0)) { B.msg = L('noAmt'); B.ok = ''; return redraw(); }
     save('ruh_po_bill_save', { p: { v: F.v, no: F.no, date: F.date, amount: F.amount, gst: F.gst, grns: Object.keys(F.grns).filter((k) => F.grns[k]) } }, test, redraw,
       () => { B.bill = { v: '', grns: {}, gst: F.gst }; }); });
   on('[data-bok]', (e) => save('ruh_po_bill_decide', { p_id: e.dataset.bok, p_accept: true }, test, redraw));

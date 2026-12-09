@@ -62,6 +62,8 @@ export function overview(d, f = {}, today) {
     if (l.lot) { addU(L.qty, l.lot.u, l.lot.qty); addU(L.rec, l.lot.u, l.lot.rec); addU(L.pen, l.lot.u, l.lot.pen); addU(L.can, l.lot.u, l.lot.can); g += l.lot.qty; C += l.lot.rec; k += l.lot.can; }
   });
   const noFilter = !f.sup && !f.from && !f.to, withArc = noFilter && arc.pos > 0;
+  // audit #16: fulfilment is worked out on the main lot unit only (metres and pieces are never added together)
+  { const mu = Object.keys(L.qty).sort((x, y) => L.qty[y].q - L.qty[x].q)[0]; if (mu !== undefined && Object.keys(L.qty).length > 1) { g = L.qty[mu].q; C = (L.rec[mu] || { q: 0 }).q; k = (L.can[mu] || { q: 0 }).q; } }
   const ful = C > 0 || !sortU(Y.rec).length ? (g - k > 0 ? Math.round((C / (g - k)) * 100) : 0) : null;
   // PO value by month: open lines + archive months (not when one supplier is picked — the archive summary has no suppliers, like live)
   const E = {}; let last = '';
@@ -73,7 +75,7 @@ export function overview(d, f = {}, today) {
   months.forEach((x) => { x.v = E[x.m] || 0; });
   // supplier-wise lot (top 10 by lot qty); on hold of Main lines shown apart
   const M = {};
-  a.forEach((l) => { if (!l.lot) return; const p = (M[l.sup] = M[l.sup] || { name: l.sup, o: 0, r: 0, p: 0, c: 0, h: 0, u: l.lot.u || '' });
+  a.forEach((l) => { if (!l.lot) return; const mk = l.sup + '|' + String(l.lot.u || '').toLowerCase(), p = (M[mk] = M[mk] || { name: l.sup, o: 0, r: 0, p: 0, c: 0, h: 0, u: l.lot.u || '' });   // audit #10: one bar per supplier and unit
     p.o += l.lot.qty; p.r += l.lot.rec; p.p += l.lot.pen; p.c += l.lot.can; if (!l.lot.v) { p.p -= l.hold || 0; p.h += l.hold || 0; } if (p.u !== (l.lot.u || '')) p.u = 'mixed'; });
   const supBars = Object.values(M).sort((x, y) => y.o - x.o).slice(0, 10);
   // top items by pending qty
@@ -93,7 +95,7 @@ export function overview(d, f = {}, today) {
     sups, quick: { open: all.filter((l) => l.pend > 0).length, over: all.filter((l) => isOverdue(l, today)).length, flag: all.filter((l) => (l.flags || []).length).length },
     // Google Home (1 Dec, T1): Total POs and PO value count the open POs only; archived POs show only in the month chart
     pos: pos.size, posOpen: pos.size, posArc: withArc ? arc.pos : 0, lines: a.length, supCount: new Set(a.map((l) => l.sup)).size,
-    value: val, valOpen: val, recVal, penVal, withArc: false,
+    value: val, valOpen: val, recVal, penVal, withArc: false, today,
     lotQty: sortU(L.qty), lotRec: sortU(L.rec), lotPen: sortU(L.pen), ord: sortU(Y.ord), rec: sortU(Y.rec), pen: sortU(Y.pen), hold: sortU(Y.hold),
     ful, open: st.Pending + st.Partial + st['Under Review'], st, over, months, supBars, items, overdue, recent,
   };
@@ -136,12 +138,12 @@ export function dashHtml(d, lg, today) {
   all.forEach((l) => { (byPo[l.po] = byPo[l.po] || []).push(l); });
   const partialPos = Object.keys(byPo).filter((p) => poStatus(byPo[p], closed[p]) === 'Partial').length;   // live poStatus
   const sa = !!(d.can && d.can.super), reqs = d.requests || [], byId = {}; all.forEach((l) => { byId[l.id] = l; });
-  const held = (d.receipts || []).filter((r) => r.type === 'Received with Issue' && (r.approval || 'Pending') === 'Pending' && byId[r.line]);
+  const held = (d.receipts || []).filter((r) => r.type === 'Received with Issue' && (r.approval || 'Pending') === 'Pending');   // audit #31: the same count as the bell and the Waiting tab
   const kindN = (re) => reqs.filter((r) => re.test(String(r.kind || ''))).length;
   const mineWait = (d.mine || []).filter((r) => r.status === 'Pending').length;
   const weekAgo = new Date(Date.parse(today) - 6 * 864e5).toISOString().slice(0, 10);
   const recvWeek = (d.receipts || []).filter((r) => byId[r.line] && r.date >= weekAgo && /^(Full|Partial|Received)/.test(r.type || '')).length;
-  const lateBySup = {}; late.forEach((l) => { lateBySup[l.sup] = (lateBySup[l.sup] || 0) + 1; });
+  const lateBySup = {}; late.forEach((l) => { if (l.sup) lateBySup[l.sup] = (lateBySup[l.sup] || 0) + 1; });   // audit #37: no row when the vendor name is hidden
   const supRows = Object.keys(lateBySup).sort((a, b) => lateBySup[b] - lateBySup[a]).slice(0, 5).map((s) => ({ n: lateBySup[s], label: fmtName(s) + ' · ' + t('lateSup'), go: 'sup:' + s, tone: 'red' }));
   const pos = (f) => new Set(all.filter(f).map((l) => l.po)).size;
   const can = d.can || {}, lv = d.level || 'Viewer';
@@ -240,6 +242,8 @@ details.ovfw>summary{list-style:none;display:flex;justify-content:space-between;
 @media (max-width:760px){.ovpc{display:none}.ovsm{display:block}.ovk{grid-template-columns:1fr 1fr}.ovg{grid-template-columns:1fr}.ovf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovf label:first-child{grid-column:1/-1}.ovq b{font-size:13.5px}}`;
 
 /** the Home screen. o = overview(); words lw; stName(status) translates; d for ticks; f = filter; lg = language */
+/** audit #24: Receive shows only to people who may receive, and never on a PO closed with a dispute */
+const mayRcv = (d, po) => d.level !== 'Viewer' && !(d.can && d.can.receive === false) && !(d.closures || []).some((c) => c.po === po);
 export function homeHtml(o, d, f, lg, stName, name) {
   const w = W[lg] || W.en, t = (k) => w[k] ?? W.en[k], rates = d.rates !== false, vendors = d.vendors !== false;
   const mon = (m) => fmtMonth(m);
@@ -249,10 +253,10 @@ export function homeHtml(o, d, f, lg, stName, name) {
     return `<span class="ovtag">${esc(base)}</span>${fl}`; };
   const S = o.posOpen || 1, M = Math.max(1, ...o.months.map((x) => x.v)), V = Math.max(1, ...o.supBars.map((x) => x.o));
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  const D = dashHtml(d, lg, f.today), fon = !!(f.sup || f.from || f.to);
+  const D = dashHtml(d, lg, o.today)   /* audit #39: the same day as the figures above */, fon = !!(f.sup || f.from || f.to);
   const late5 = o.overdue.slice(0, 5).map((x) => `<div class="ph-row">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}<span class="ph-m"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}</span>
       <small>${vendors ? esc(fmtName(x.sup)) + ' · ' : ''}${esc(t('hExp'))} ${dmy(x.exp)}</small></span>
-    <span class="ph-q"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${d.level !== 'Viewer' ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('');
+    <span class="ph-q"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('');
   return `<div class="ph" style="display:grid;gap:14px;min-width:0">
   <div class="ph-top"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:22px">${esc(name || '')}</b></div>${D.hero}</div>
   ${D.strip}
@@ -294,10 +298,10 @@ export function homeHtml(o, d, f, lg, stName, name) {
     <div class="card" id="hov" style="grid-column:1/-1"><h3>${esc(t('ovT'))}</h3><div class="cs">${esc(t('ovS'))}</div><div class="ovw ovpc"><table class="ovt">
       <tr><th>${esc(t('hPo'))}</th>${vendors ? `<th>${esc(t('hSup'))}</th>` : ''}<th>${esc(t('hDes'))}</th><th>${esc(t('hCol'))}</th><th class="num">${esc(t('hPen'))}</th><th>${esc(t('hExp'))}</th><th class="num">${esc(t('hLate'))}</th><th></th></tr>
       ${o.overdue.length ? o.overdue.map((x) => `<tr><td><b>${esc(x.po)}</b></td>${vendors ? `<td>${esc(fmtName(x.sup))}</td>` : ''}<td>${esc(x.design)}</td><td>${esc(fmtName(x.colour))}</td><td class="num">${fmtQty(x.pend, x.uom)}</td>
-        <td>${dmy(x.exp)}</td><td class="num ovbad">${x.late}${esc(t('d'))}</td><td>${d.level !== 'Viewer' ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</td></tr>`).join('')
-        : `<tr><td colspan="8">${esc(t('noOver'))}</td></tr>`}</table></div>
+        <td>${dmy(x.exp)}</td><td class="num ovbad">${x.late}${esc(t('d'))}</td><td>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</td></tr>`).join('')
+        : `<tr><td colspan="${vendors ? 8 : 7}">${esc(t('noOver'))}</td></tr>`}</table></div>
       <div class="ovsm">${o.overdue.length ? o.overdue.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}<small>${vendors ? esc(fmtName(x.sup)) + ' · ' : ''}${dmy(x.exp)}</small></span>
-        <span class="num"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${d.level !== 'Viewer' ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('') : `<p class="muted">${esc(t('noOver'))}</p>`}</div></div>
+        <span class="num"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('') : `<p class="muted">${esc(t('noOver'))}</p>`}</div></div>
     <div class="card" id="hac" style="grid-column:1/-1"><h3>${esc(t('acT'))}</h3><div class="cs">${esc(t('acS'))}</div><div class="ovw ovpc"><table class="ovt">
       <tr><th>${esc(t('hDate'))}</th><th>${esc(t('hPo'))}</th><th>${esc(t('hDes'))}</th><th>${esc(t('hType'))}</th><th class="num">${esc(t('hQty'))}</th><th>${esc(t('hBy'))}</th></tr>
       ${o.recent.length ? o.recent.map((x) => `<tr><td>${dmy(x.date)}${x.at ? `<br><small data-stamp>${esc(fmtTime(x.at))}</small>` : ''}</td><td><b>${esc(x.po)}</b>${x.grn ? `<br><small>${esc(x.grn)}</small>` : ''}</td><td>${esc(x.design)}</td><td>${tyName(x)}</td>

@@ -2,7 +2,7 @@
 // number, supplier, dates and status; the big figures (ordered, received, pending, cancelled, on hold, value);
 // then each design with its large photo and, per colour, every item with ordered / received / pending.
 // The vendor's printed copy stays below (po_doc.js). Look comes from the shell (web/shared/ruh.css); nothing styled here twice.
-import { enrich, lineStatus } from './allpos.js';
+import { enrich, lineStatus, poStatus, lotFigures } from './allpos.js';
 import { photoFor } from './po_doc.js';
 import { esc } from '../../shared/core.js';
 import { fmtNum as fmtN, fmtDate, fmtMoney, unitText, fmtName } from '../../shared/format.js';
@@ -30,12 +30,13 @@ const perUnit = (rows, f) => { const u = {}; rows.forEach((l) => { const q = Num
 const tone = (st) => (st === 'Pending' || st === 'Partial' ? 'amber' : st === 'Received' || st === 'Closed' ? 'green' : st === 'Cancelled' ? 'muted' : 'red');
 
 /** the whole PO status (live poStatus): any line pending → Pending / Partial; else the worst flag; else Received */
-export function poState(rows) {
-  const s = rows.map((l) => l.status || lineStatus(l));
-  if (s.includes('Under Review')) return 'Under Review';
-  if (s.some((x) => x === 'Pending' || x === 'Partial')) return rows.some((l) => (l.rec || 0) > 0) ? 'Partial' : 'Pending';
+export function poState(rows, closed) {
+  // audit #6: one rule for the list and the detail (allpos poStatus); a flagged closed PO shows its worst flag here
+  const rs = rows.map((l) => (l.status ? l : { ...l, status: lineStatus(l) })), st = poStatus(rs, closed);
+  if (st !== 'Closed ⚑') return st;
+  const s = rs.map((l) => l.status);
   for (const x of ['Dispute', 'Excess', 'Short']) if (s.includes(x)) return x;
-  return s.every((x) => x === 'Cancelled') ? 'Cancelled' : s.includes('Closed') ? 'Closed' : 'Received';
+  return 'Closed';
 }
 /** detail HTML for one PO (rows of every line of that PO), rates only when the server sent them */
 // SKUs made by themselves from the PO (Ankit 4 Dec): shown on screen only, never on the vendor copy
@@ -49,9 +50,9 @@ export const SKU_CSS = '<style>.po-sku{margin-top:8px;padding:8px 10px;border-ra
 export function detailHtml(d, po, skus, lg) {
   const rows = enrich(d).filter((l) => l.po === po);
   if (!rows.length) return '';
-  const h = rows[0], st = poState(rows), rates = !!d.rates, vendors = d.vendors !== false;
+  const h = rows[0], st = poState(rows, (d.closures || []).find((c) => c.po === po) || rows.some((l) => l.dispute)), rates = !!d.rates, vendors = d.vendors !== false;
   const value = rows.reduce((a, l) => a + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
-  const lot = (() => { const g = {}; rows.forEach((l) => { if (Number(l.lotPcs) > 0) g[l.design + '|' + l.colour] = Number(l.lotPcs); }); return Object.values(g).reduce((a, b) => a + b, 0); })();
+  const lot = lotFigures(rows).map((o) => `${fmtN(o.qty)} <small>${String(o.u || '').toUpperCase() === 'PCS' ? L('pcs') : esc(unitText(o.u || ''))}</small>`).join(' · ');   // audit #17: the same Lot figure as All POs and Home (single-item POs too)
   const designs = []; const byD = {};
   rows.forEach((l) => { if (!byD[l.design]) { byD[l.design] = { design: l.design, colours: {}, order: [] }; designs.push(byD[l.design]); }
     const g = byD[l.design]; if (!g.colours[l.colour]) { g.colours[l.colour] = []; g.order.push(l.colour); } g.colours[l.colour].push(l); });
@@ -63,7 +64,7 @@ export function detailHtml(d, po, skus, lg) {
   const figs = card('po-fig', 'chart', L('figures'), `<div class="kpis">${fig('ordered', perUnit(rows, (l) => l.qty))}${fig('received', perUnit(rows, (l) => l.rec), 'green')}
       ${fig('pending', perUnit(rows, (l) => l.pend), rows.some((l) => l.pend > 0) ? 'amber' : '')}
       ${rows.some((l) => l.can) ? fig('cancelled', perUnit(rows, (l) => l.can)) : ''}${rows.some((l) => l.hold) ? fig('hold', perUnit(rows, (l) => l.hold), 'red') : ''}
-      ${lot ? fig('lot', fmtN(lot) + ` <small>${L('pcs')}</small>`) : ''}${rates ? fig('value', fmtMoney(Math.round(value))) : ''}</div>`, ' style="grid-column:span 2"');
+      ${lot ? fig('lot', lot) : ''}${rates ? fig('value', fmtMoney(Math.round(value))) : ''}</div>`, ' style="grid-column:span 2"');
   const des = designs.map((g) => { const img = photoFor({ design: g.design, colour: g.order[0], img: (g.colours[g.order[0]][0] || {}).img });
     const colourHtml = (c) => { const ls = g.colours[c], lp = Math.max(0, ...ls.map((l) => Number(l.lotPcs) || 0));
       return `${lp ? `<div class="tot">${L('lot')} ${fmtN(lp)} ${L('pcs')}</div>` : ''}

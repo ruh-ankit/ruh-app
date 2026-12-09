@@ -69,7 +69,7 @@ export const rstate = { d: null, vendor: 'ALL', from: '', to: '', show: 'all', t
 const pickKey = () => [rstate.type, rstate.show, rstate.vendor, rstate.dates, rstate.dates === 'custom' ? rstate.from + '|' + rstate.to : ''].join('~');
 const shownType = () => (rstate.shown ? rstate.shown.type : rstate.type);
 const dirty = () => !rstate.shown || rstate.shown.key !== pickKey();
-const canGo = () => rstate.dates !== 'custom' || (rstate.from && rstate.to);
+const canGo = () => rstate.dates !== 'custom' || (rstate.from && rstate.to && rstate.from <= rstate.to);   // audit #48: From is never after To
 
 export async function reportLoad() {
   rstate.busy = true; rstate.err = '';
@@ -223,11 +223,11 @@ function xlRows(d) {
     return [hv].concat((d.by_vendor || []).map((v) => [v.vendor || '', v.u || '', num(v.lines), num(v.ordered), num(v.received), num(v.pending), num(v.extra), num(v.short), v.ontime_pct == null ? '' : num(v.ontime_pct)]));
   }
   const hc = [L('design'), L('colour'), L('item'), L('uom'), L('lot'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('status')];
-  const rc = (d.consolidated || []).map((x) => [x.design || '', x.colour || '', x.item || '', x.uom || '', num(x.lot), num(x.ordered), num(x.received), num(x.pending), num(x.extra), num(x.short), stTxt(x.status)]);
+  const rc = (d.consolidated || []).map((x) => [x.design || '', x.colour || '', x.item || '', x.u || x.uom || '', num(x.lot), num(x.ordered), num(x.received), num(x.pending), num(x.extra), num(x.short), stTxt(x.status)]);
   const tt = (d.units || []).map((u) => [`${L('total')} ${uName(u.u)}`, '', '', u.u, '', num(u.ordered), num(u.received), num(u.pending), num(u.extra), num(u.short), '']);
   return [hc].concat(rc).concat(tt);
 }
-const fileName = (d, ext) => `Ruh vendor report ${d.is_all ? 'all vendors' : fmtName(d.vendor)} ${shownType()} ${String(d.to || '').slice(0, 10)}.${ext}`.replace(/[^A-Za-z0-9 ._-]/g, '');
+const fileName = (d, ext) => `Ruh vendor report ${d.is_all ? 'all vendors' : fmtName(d.vendor)} ${shownType()} ${String(d.to || '').slice(0, 10)}.${ext}`.replace(/[\\/:*?"<>|\x00-\x1F]/g, '');   // audit #48: Hindi / Bengali vendor names stay in the file name
 function downloadExcel() {
   const d = rstate.d; if (!d) return;
   saveBlob(xlsxBlob(xlRows(d), shownType() === 'detailed' ? 'Detailed' : 'Consolidated'), fileName(d, 'xlsx'));

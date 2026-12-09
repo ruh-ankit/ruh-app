@@ -64,13 +64,13 @@ export function poDocHtml(d, po) {
   const body = designs.map((g) => `<div class="pd-d"><span class="pd-lb">Design</span> <b class="pd-dn">${esc(g.design)}</b></div>
     <table class="pd-items"><thead><tr><th style="width:96px">Colour</th><th class="c" style="width:22px">#</th><th>Item</th><th class="r">Qty</th><th>Unit</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr></thead>
     ${g.cols.map((c) => { const sub = {}; let cAmt = 0;
-      c.rows.forEach((l) => { const q = Number(l.qty) || 0; add(sub, l.uom, q); add(all, l.uom, q); cAmt += q * (Number(l.rate) || 0); }); amt += cAmt;
+      c.rows.forEach((l) => { const q = Number(l.qty) || 0; add(sub, l.uom, q); add(all, l.uom, q); cAmt += Math.round(q * (Number(l.rate) || 0) * 100) / 100; }); amt += cAmt;   // audit #13: the total is the sum of the printed line amounts (each rounded to paise)
       const pic = c.rows.map((l) => photoFor(l)).find(Boolean) || PHOTOS[String(g.design).toUpperCase()] || '';
       return `<tbody class="pd-g"><tr><td class="pd-pic" rowspan="${c.rows.length + 1}">${pic ? `<img src="${esc(pic)}" alt="">` : ''}</td>
         <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
           <span class="pd-sub">${qtyTxt(sub)}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
         ${c.rows.map((l) => { const q = Number(l.qty) || 0;
-          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? money(l.rate) : ''}</td><td class="r">${rates ? money(q * (Number(l.rate) || 0)) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
+          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (l.rate == null ? '—' : money(l.rate)) : ''}</td><td class="r">${rates ? (l.rate == null ? '—' : money(q * (Number(l.rate) || 0))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
   return `<div class="po-doc"><div class="pd-frame"><img class="pd-wm" src="./ruh-logo.png" alt="">
     <table class="pd-head"><tr><td style="width:54px"><img src="./ruh-logo.png" alt="Ruh" style="width:44px;height:44px;object-fit:contain"></td>
       <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</div></td>

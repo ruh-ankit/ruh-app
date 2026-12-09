@@ -30,12 +30,13 @@ export async function htmlCanvas(html, css, sel) {
     const h = Math.ceil(box.getBoundingClientRect().height);
     const page = document.createElement('div');                          // the same page without the off-screen position
     page.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml'); page.style.cssText = `width:${WIDTH}px;background:#fff`; page.innerHTML = box.innerHTML;
-    const xml = new XMLSerializer().serializeToString(page);
+    const xml = new XMLSerializer().serializeToString(page).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');   // audit #43: a stray control letter in a remark must not stop the picture
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${h}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
     const img = new Image();
     await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('drawing failed')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-    const c = document.createElement('canvas'); c.width = WIDTH * SCALE; c.height = h * SCALE;
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(SCALE, SCALE); g.drawImage(img, 0, 0);
+    const sc = Math.min(SCALE, Math.sqrt(16e6 / (WIDTH * Math.max(1, h))));   // audit #41: iPhones refuse a picture above ~16.7 million dots — a very long PO is drawn a little less sharp instead of blank
+    const c = document.createElement('canvas'); c.width = Math.floor(WIDTH * sc); c.height = Math.floor(h * sc);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(sc, sc); g.drawImage(img, 0, 0);
     return c;
   } finally { box.remove(); }
 }
@@ -53,10 +54,19 @@ export async function poImage(d, po) {
 export async function canvasPdf(c) {
   const pw = 595.28, ph = 841.89, m = 28, iw = pw - 2 * m, ih = ph - 2 * m;     // points; 10 mm margin
   const sliceH = Math.floor((c.width * ih) / iw), pages = [];
-  for (let y = 0; y < c.height; y += sliceH) {
-    const hh = Math.min(sliceH, c.height - y), p = document.createElement('canvas'); p.width = c.width; p.height = hh;
+  // audit #42: a page ends on an empty strip (between two rows) when one is found near the bottom, not through a line of text or a photo
+  const cutAt = (y) => { const band = Math.min(Math.floor(sliceH * 0.18), sliceH - 1); if (y + sliceH >= c.height || band < 4) return Math.min(sliceH, c.height - y);
+    try { const x0 = Math.floor(c.width * 0.08), w = Math.floor(c.width * 0.84), px = c.getContext('2d').getImageData(x0, y + sliceH - band, w, band).data;
+      for (let r = band - 1; r >= 0; r--) { const o = r * w * 4; let same = true;
+        for (let x = 8; x < w && same; x += 8) { const i = o + x * 4; if (Math.abs(px[i] - px[o]) + Math.abs(px[i + 1] - px[o + 1]) + Math.abs(px[i + 2] - px[o + 2]) > 24) same = false; }
+        if (same) return sliceH - band + r + 1; }
+    } catch { /* picture can't be read: cut at the page height */ }
+    return sliceH; };
+  for (let y = 0, hh; y < c.height; y += hh) {
+    hh = cutAt(y); const p = document.createElement('canvas'); p.width = c.width; p.height = hh;
     const g = p.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, p.width, hh); g.drawImage(c, 0, y, c.width, hh, 0, 0, c.width, hh);
-    const jpg = new Uint8Array(await (await new Promise((r) => p.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
+    const jb = await new Promise((r) => p.toBlob(r, 'image/jpeg', 0.9)); if (!jb) throw new Error('drawing failed');   // audit #46
+    const jpg = new Uint8Array(await jb.arrayBuffer());
     pages.push({ jpg, w: p.width, h: hh, dh: (hh * iw) / c.width });
   }
   return pdfFromJpegs(pages, pw, ph, m, iw);
@@ -114,12 +124,12 @@ export async function emailPo(d, po, { to, cc, msg }) {
   const f = await poPdf(d, po), subject = 'Purchase Order ' + po, body = (msg ? msg + '\n\n' : '') + shareText(d, po);
   const file = new File([f.blob], f.name, { type: 'application/pdf' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: subject, text: body }); return 'shared'; }
+    try { await navigator.share({ files: [file], title: subject, text: (to ? 'To: ' + to + (cc ? '\nCc: ' + cc : '') + '\n\n' : '') + body }); return 'shared'; }   // audit #45: the typed email ids travel with the shared PO
     catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
   }
   saveBlob(f.blob, f.name);
   const q = [cc ? 'cc=' + encodeURIComponent(cc) : '', 'subject=' + encodeURIComponent(subject), 'body=' + encodeURIComponent(body)].filter(Boolean).join('&');
-  location.href = 'mailto:' + encodeURIComponent(to || '') + '?' + q;
+  location.href = 'mailto:' + encodeURIComponent(to || '').replace(/%40/g, '@').replace(/%2C/g, ',') + '?' + q;
   return 'mail';
 }
 

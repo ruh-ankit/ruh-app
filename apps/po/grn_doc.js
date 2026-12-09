@@ -19,7 +19,7 @@ export function grnFromData(d, grn) {
   const L = {}; (d.lines || []).forEach((l) => { L[l.id] = l; });
   const h = rs[0], l0 = L[h.line] || {};
   return { grn, date: h.date, po: l0.po || '', supplier: l0.sup || '', challan: h.challan || '', challanDate: h.chd || '', by: h.by || '',
-    remark: h.remark || '', test: !!d.test, photoId: (rs.find((x) => x.ph) || {}).id || '',
+    remark: h.remark || '', test: !!d.test || /^TEST-/i.test(String(grn)), photoId: (rs.find((x) => x.ph) || {}).id || '',
     entries: rs.map((x) => { const l = L[x.line] || {};
       return { design: l.design, colour: l.colour, item: l.item, uom: l.uom, ordered: l.qty, qty: x.qty, type: x.type, flag: x.flag,
         approval: x.approval, issueType: x.issue, what: x.what, left: l.pend == null ? null : Math.max(0, Number(l.pend) || 0) }; }) };
@@ -37,7 +37,7 @@ export function grnDocHtml(r, now = new Date()) {
     return `<tr><td class="c">${i + 1}</td><td>${esc(e.design)}</td><td>${esc(fmtName(e.colour))}</td><td>${esc(fmtName(e.item))}</td><td class="r">${q3(e.ordered)}</td>
       <td class="r"><b>${short ? '–' : q3(e.qty)}</b></td><td>${esc(unitText(e.uom))}</td><td>${st}</td><td class="r">${e.left != null ? q3(e.left) : ''}</td></tr>`;
   }).join('');
-  const tot = Object.keys(sum).map((u) => q3(sum[u]) + (u === '-' ? '' : ' ' + esc(u))).join(' &amp; ');
+  const tot = Object.keys(sum).map((u) => q3(sum[u]) + (u === '-' ? '' : ' ' + esc(unitText(u)))).join(' &amp; ');
   const gen = `${fmtDate(new Date(now.getTime() + 19800e3).toISOString().slice(0, 10), true)} ${fmtTime(now)}`;
   return `<div class="grn-doc">${r.test ? '<div class="tb">TEST — practice only</div>' : ''}
     <table><tr><td style="vertical-align:top;width:72px;padding-right:12px"><img src="./ruh-logo.png" alt="Ruh" style="width:64px;height:64px;object-fit:contain"></td>

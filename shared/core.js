@@ -10,6 +10,8 @@ export const s = (v) => (v === null || v === undefined ? '' : String(v).trim());
 export const lc = (v) => s(v).toLowerCase();
 export const num = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
 export const r3 = (v) => Math.round(v * 1000) / 1000;
+/** a typed number: digits and ONE decimal point only ("12,500" → "12500", "14.5.0" → "14.50"); dec = false → whole numbers */
+export const numClean = (v, dec = true) => { const s = String(v ?? '').replace(/[^0-9.]/g, ''); if (!dec) return s.replace(/\./g, ''); const i = s.indexOf('.'); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); };
 /** Names are the same whatever the capitals and spaces ("SAIFUL  ALI" = "Saiful Ali"). */
 export const kname = (v) => s(v).replace(/\s+/g, ' ');
 export const kkey = (v) => kname(v).toLowerCase();

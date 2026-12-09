@@ -25,7 +25,7 @@ import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { openEdit, openCancel } from './change_screen.js';
 import { setTitle } from '../../shared/title.js';
 import { setPhotos, mainIndexes, photoFor } from './po_doc.js';
-import { reportHtml, reportLoad, wireReport } from './vendor_report.js';
+import { reportHtml, reportLoad, wireReport, rstate } from './vendor_report.js';
 import { navHtml, wireDash, icon } from '../../shared/dash.js';
 import { overview, homeHtml } from './home.js';
 import { buyHtml, wireBuy, loadBuy, B as BUY } from './purchase.js';
@@ -108,6 +108,9 @@ export function waiting(d) {
     .map((r) => ({ ...r, l: byId[r.line] || {} }));
   return { requests: d.requests || [], held, n: (d.requests || []).length + held.length };
 }
+/** audit #19 / #23: nothing read in one mode (practice / real) or by one person is shown in the other */
+function wipeCaches() { state.arcx = null; state.arcxAt = 0; state.arc = null; state.skus = {}; state.doc = ''; state.mail = null; BUY.d = null; BUY.at = 0; BUY.ret = null; BUY.bill = { v: '', grns: {}, gst: 5 }; rstate.d = null; rstate.shown = null; }
+const meKey = () => { try { const m = JSON.parse(localStorage.getItem('ruh.me') || 'null'); return m ? String(m.username || m.name || '') : ''; } catch { return ''; } };
 /** My requests "seen" marks (live seen ticks): a decided request is new until the person opens My requests; kept on this phone */
 const SEEN_K = 'ruh.po.seen', seenKey = (r) => r.id + '|' + r.status;
 const seenSet = () => { try { return new Set(JSON.parse(LS.get(SEEN_K) || '[]')); } catch { return new Set(); } };
@@ -127,7 +130,7 @@ if (typeof document !== 'undefined' && !window.__ruhPoLbl) { window.__ruhPoLbl =
 function docView() {
   loadSkus(state.doc);
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
-  const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(state.arcx || []).some((l) => l.po === state.doc);
+  const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(d.can && d.can.receive === false) && !closedOf(d, state.doc) && (d.lines || []).some((l) => l.po === state.doc);   // audit #24 / #27: may receive, not closed with a dispute, and the PO is open (not an archive copy)
   return `${PO_CSS}<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><span class="rh-right">${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
         canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null, d.can && d.can.create ? { label: L('copyNew'), attr: `id="vcp" data-copy="${esc(state.doc)}"` } : null,
         canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...poActs(d, state.doc)])}<button data-goback id="db">← ${L('back')}</button></span></header>
@@ -195,8 +198,9 @@ function totalsHtml(cs, today) {
     c.lines.forEach((l) => { add(ord, l.uom, l.qty); add(rec, l.uom, l.rec); add(can, l.uom, l.can); add(hold, l.uom, l.hold); add(pen, l.uom, l.pend);
       if (l.pend > 0 || (l.hold || 0) > 0) open++; if (l.pend > 0 && l.exp && l.exp < today) late++; }); });
   const one = (o) => { const k = Object.keys(o).sort((x, y) => o[y] - o[x])[0]; return k === undefined ? 0 : { [k]: o[k] }; };   // the main unit only
+  const mainU = Object.keys(lq).sort((x, y) => lq[y] - lq[x])[0];   // audit #14: Lot pending is shown in the same unit as Lot
   const top = stats([{ label: 'POs', q: cs.length, go: 'sum' }, { label: A('lotQty'), q: one(lq), kind: 'lot', go: 'sum' },
-    { label: A('lotPen'), q: one(lp), kind: 'lot', tone: 'amber', go: 'sum', dedupe: false }, { label: cap(L('lateL')), q: late, tone: late ? 'red' : '', go: 'sum' }], 'po-sum');
+    { label: A('lotPen'), q: mainU === undefined ? one(lp) : (lp[mainU] ? { [mainU]: lp[mainU] } : 0), kind: 'lot', tone: 'amber', go: 'sum', dedupe: false }, { label: cap(L('lateL')), q: late, tone: late ? 'red' : '', go: 'sum' }], 'po-sum');
   if (!state.sumOpen) return top;
   const row = (k, q) => { const t = Object.keys(q).map((x) => fmtQty(q[x], x)).join(' · '); return t ? `<div class="line"><span class="muted">${k}</span><b class="num">${t}</b></div>` : ''; };
   return top + `<div class="card po-figs">${row(L('ordered'), ord)}${row(L('rec'), rec)}${row(L('hold'), hold)}${row(L('can'), can)}${row(L('pend'), pen)}
@@ -236,7 +240,7 @@ function wireActs() {
   root.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; openCancel(root, state.d, b.dataset.cancel, back, saved); });
   root.querySelectorAll('[data-line]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; const id = b.dataset.line, ln = (state.d.lines || []).find((x) => x.id === id) || {};
     openLine(root, state.d, id, back, () => load(true), (lid) => openCancel(root, state.d, lid, back, saved), !!closedOf(state.d, ln.po)); window.scrollTo(0, 0); });
-  root.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => { state.closing = b.dataset.close; state.reason = -1; state.note = ''; state.msg = ''; state.ok = ''; draw(); });
+  root.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => { state.closing = b.dataset.close; state.del = false; state.reason = -1; state.note = ''; state.msg = ''; state.ok = ''; draw(); });
   root.querySelectorAll('[data-reopen]').forEach((b) => b.onclick = async () => { if (await sure(L('sure'))) act('ruh_po_reopen', { p_po: b.dataset.reopen }); });
   root.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { state.closing = b.dataset.del; state.del = true; state.reason = -1; state.note = ''; state.msg = ''; state.ok = ''; draw(); });
   root.querySelectorAll('[data-pin]').forEach((b) => b.onclick = () => { const p = getPins(), po = b.dataset.pin, i = p.indexOf(po);
@@ -244,7 +248,7 @@ function wireActs() {
 }
 function draw() {
   if (!root) return;
-  setTitle('PO', state.doc ? 'Print PO' : { dup: 'Possible duplicates', home: 'Home', pend: 'Purchase', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive' }[state.tab]);
+  setTitle('PO', state.doc ? 'Print PO' : { dup: 'Possible duplicates', home: 'Home', pend: 'Purchase', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive', rep: 'Report', chk: 'Check', sim: 'Similar names', roles: 'Roles' }[state.tab] || 'PO');
   if (state.closing && state.d) {
     root.innerHTML = closeView();
     root.querySelector('#cb').onclick = () => { state.closing = ''; state.del = false; state.msg = ''; draw(); };
@@ -336,7 +340,7 @@ function draw() {
         <div style="display:flex;gap:6px 22px;flex-wrap:wrap">${(p.lines || []).map((l) => `<span><small class="muted">${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(fmtName(l.item))}</small> <b>${fmtQty(l.qty, l.uom)}</b></span>`).join('')}</div></div>`).join('')
         : `<p class="muted">${L('none')}</p>`) : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <small class="muted">${A('showing')} ${a.pos.length} ${A('of')} ${a.all ?? (a.total || a.pos.length)} ${L('arcd2')}</small>
-        <span style="display:flex;gap:6px;align-items:center"><select id="oas" style="width:auto">${[['arc', L('sArc')], ['new', A('sNew') || 'Newest first'], ['old', A('sOld') || 'Oldest first'], ['value', A('sValue') || 'Highest value'], ['sup', 'Supplier A–Z'], ['po', 'PO No. A–Z']]
+        <span style="display:flex;gap:6px;align-items:center"><select id="oas" style="width:auto">${[['arc', L('sArc')], ['new', { hi: 'नया पहले', bn: 'নতুন আগে' }[lang()] || 'Newest first'], ['old', { hi: 'पुराना पहले', bn: 'পুরনো আগে' }[lang()] || 'Oldest first'], ['value', { hi: 'सबसे ज़्यादा कीमत', bn: 'সবচেয়ে বেশি দাম' }[lang()] || 'Highest value'], ['sup', { hi: 'सप्लायर A–Z', bn: 'সাপ্লায়ার A–Z' }[lang()] || 'Supplier A–Z'], ['po', { hi: 'PO नं. A–Z', bn: 'PO নং A–Z' }[lang()] || 'PO No. A–Z']]
           .map(([k, t]) => `<option value="${k}"${so === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${d.can && d.can.super ? menu('arcnow', [{ label: L('arcNow'), attr: 'data-arcnow="1"' }, { label: L('roles'), attr: 'data-roles="1"' }, { label: L('sim'), attr: 'data-sim="1"' }, { label: L('chk'), attr: 'data-chk="1"' }]) : ''}</span></div>
       ${howTo(esc(L('arcNote')))}`
       + (a.pos.length ? a.pos.slice().sort(srt).map((p) => `<div class="card" style="display:grid;gap:10px">
@@ -395,15 +399,15 @@ function draw() {
   wireActs();
   if (state.tab === 'pend' && d) wireBuy(root, poTest(), draw);
   root.querySelectorAll('.og,.oc:not([data-po-open]),.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
-  root.querySelector('#oh').onclick = () => { stop(); onHome && onHome(); };
+  { const oh = root.querySelector('#oh'); if (oh) oh.onclick = () => { stop(); onHome && onHome(); }; }   // audit #51: no crash when the bar has no Home button
   wireMenus(root, draw);
   wireAsk(root);
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { state.tab = b.dataset.bell; state.open = ''; draw(); });
-  root.querySelectorAll('[data-practice]').forEach((b) => b.onclick = () => { setPractice(b.dataset.practice === '1'); try { localStorage.removeItem('ruh.po'); } catch { /* cache */ } state.d = null; state.tab = 'home'; state.open = ''; load(); });
+  root.querySelectorAll('[data-practice]').forEach((b) => b.onclick = () => { setPractice(b.dataset.practice === '1'); try { localStorage.removeItem('ruh.po'); } catch { /* cache */ } wipeCaches(); state.d = null; state.tab = 'home'; state.open = ''; load(); });
   root.querySelectorAll('[data-doc]').forEach((b) => b.onclick = () => { state.doc = b.dataset.doc; draw(); });
   // archived PO: its lines go to the view (and PDF) like the flagged archive lines
   const arcOpen = (po) => { const p = ((state.arc || {}).pos || []).find((x) => x.po === po); if (!p) return false;
-    state.arcx = (state.arcx || []).filter((l) => l.po !== po).concat(p.lines.map((l) => ({ ...l, po: p.po, date: p.date, sup: p.supplier, by: p.by, arc: 1 }))); state.doc = po; return true; };
+    state.arcx = (state.arcx || []).filter((l) => l.po !== po).concat(p.lines.map((l) => ({ ...l, po: p.po, date: p.date, sup: p.supplier, by: p.by, orderBy: l.orderBy ?? p.orderBy, dispute: l.dispute ?? p.dispute, arc: 1 }))); state.doc = po; return true; };
   root.querySelectorAll('[data-adoc]').forEach((b) => b.onclick = () => { if (arcOpen(b.dataset.adoc)) draw(); });
   root.querySelectorAll('[data-apdf]').forEach((b) => b.onclick = () => { if (arcOpen(b.dataset.apdf)) { draw(); docAct('pdf'); } });
   root.querySelectorAll('[data-arcv]').forEach((b) => b.onclick = () => { if (state.arcView === b.dataset.arcv) return; state.arcView = b.dataset.arcv; state.arc = null; draw(); arcLoad(); });
@@ -419,7 +423,7 @@ function draw() {
   root.querySelectorAll('[data-arcnow]').forEach((b) => b.onclick = async () => { if (!(await sure(L('arcNow') + '?'))) return;
     const r = await act('ruh_po_archive_closed', { p_test: poTest() }); if (r) { state.ok = fmtNum(r.count || 0) + ' ' + L('arcNowN'); arcLoad(); } });
   root.querySelectorAll('[data-restore]').forEach((b) => b.onclick = async () => { if (!(await sure(L('sure')))) return;
-    const r = await act('ruh_po_restore', { p_po: b.dataset.restore }); if (r) { state.open = ''; arcLoad(); } });
+    const r = await act('ruh_po_restore', { p_po: b.dataset.restore }); if (r) { state.arcx = (state.arcx || []).filter((l) => l.po !== b.dataset.restore); state.open = ''; arcLoad(); } });   // audit #27: the restored PO leaves the archive copy
   root.querySelectorAll('[data-ap],[data-rj]').forEach((b) => b.onclick = () => act('ruh_po_decide', { p_id: b.dataset.ap || b.dataset.rj, p_approve: !!b.dataset.ap, p_note: '' }));
   root.querySelectorAll('[data-is]').forEach((b) => b.onclick = () => act('ruh_po_issue', { p_id: b.dataset.is, p_action: b.dataset.a, p_remark: '' }));
   root.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { stop(); state.ok = ''; const po = b.dataset.copy;
@@ -449,7 +453,7 @@ function draw() {
   const ocs = root.querySelector('#ocsv'); if (ocs) ocs.onclick = () => {
     const t = allCsv(state.d, state.f, state.q.trim().toLowerCase(), todayIST(), viewBase(), state.arcx || []); if (!t) { state.msg = A('nothing'); draw(); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'POs ' + todayIST() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); };
+    a.download = 'POs ' + todayIST() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   // Home (live Overview): summary filters, reload, quick cards, Receive on an overdue line
   root.querySelectorAll('[data-hf]').forEach((e) => e.onchange = () => { state.hf[e.dataset.hf] = e.value; draw(); });
   const hclr = root.querySelector('#hclr'); if (hclr) hclr.onclick = () => { state.hf = { sup: '', from: '', to: '' }; draw(); };
@@ -506,7 +510,7 @@ async function loadArcx(force) {
   if (!force && state.arcx && Date.now() - state.arcxAt < 3e5) return;
   state.arcxAt = Date.now();
   try { const r = await rpc('ruh_po_flagged', { p_test: poTest() }); state.arcx = (r && r.lines) || []; }
-  catch { state.arcx = state.arcx || []; }
+  catch { state.arcx = state.arcx || []; state.arcxAt = 0; }   // audit #52: a failed read is tried again next time, not after 5 minutes
   if (state.tab === 'all' && !state.doc && !state.closing) draw();
 }
 async function saveTabs(tabs) {
@@ -558,7 +562,7 @@ async function rolesLoad() {
 async function arcLoad() {
   const q = state.q.trim();
   const del = state.arcView === 'del';
-  try { const r = del ? await rpc('ruh_po_deleted', { p_q: q, p_test: poTest() }) : await rpc('ruh_po_archive', { p_q: q, p_limit: 40, p_test: poTest() }); if (state.q.trim() !== q || state.tab !== 'arc' || del !== (state.arcView === 'del')) return;
+  try { const r = del ? await rpc('ruh_po_deleted', { p_q: q, p_test: poTest() }) : await rpc('ruh_po_archive', { p_q: q, p_limit: 100, p_test: poTest() }); if (state.q.trim() !== q || state.tab !== 'arc' || del !== (state.arcView === 'del')) return;
     state.arc = r && r.ok ? r : { pos: [], total: 0 }; if (r && !r.ok) state.msg = r.msg || ''; }
   catch (e) { if (del && String(e && e.message) === 'server') state.arc = { pos: [], total: 0, all: 0 }, state.msg = L('notReady'); else state.msg = L('offline'); }
   draw();
@@ -579,7 +583,7 @@ export function tabList(d) {
 function navItems(d) {
   const t = tabList(d).map(([k, name]) => ({ key: k, name: name.replace(/ \(\d+\)$/, ''), ic: NAV_IC[k] || 'list', n: k === 'wait' ? waiting(d).n : 0 }));
   const by = (k) => t.find((x) => x.key === k), rest = t.filter((x) => !['home', 'all', 'pend'].includes(x.key));
-  const rcv = d && d.level !== 'Viewer' ? { key: 'rcv', name: A('rcvNav'), ic: 'receive' } : null;
+  const rcv = d && d.level !== 'Viewer' && !(d.can && d.can.receive === false) ? { key: 'rcv', name: A('rcvNav'), ic: 'receive' } : null;
   return [by('home'), by('all'), rcv, by('pend')].filter(Boolean).concat(rest);
 }
 // phone: "New PO" sits in the middle of the bottom bar (it no longer floats over the rows); Purchase then opens from More (Ankit 5 Dec, mock approved)
@@ -598,7 +602,8 @@ function moreSheet(d) {
     <button class="big" data-mt="">${L('back')}</button></div>`;
   document.body.appendChild(el);
   el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; el.remove(); const k = b && b.dataset.mt; if (!k) return;
-    state.tab = k; state.open = ''; draw(); if (k === 'arc') arcLoad(); if (k === 'roles') rolesLoad(); if (k === 'dup') loadDups('Purchase Order', draw); };
+    state.tab = k; state.open = ''; draw(); if (k === 'arc') arcLoad(); if (k === 'roles') rolesLoad(); if (k === 'dup') loadDups('Purchase Order', draw);
+    if (k === 'pend') loadBuy(poTest(), false, draw); if (k === 'rep') reportLoad().then(draw); };   // audit #1: the phone's More sheet loads Purchase and Report like the PC tabs do
 }
 function goGrn() { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); }
 const NAV_IC = { roles: 'users', home: 'home', pend: 'box', all: 'list', wait: 'check', mine: 'file', sup: 'users', rep: 'file', arc: 'archive', dup: 'alert' };
@@ -609,7 +614,7 @@ function homeGo(v) {
     ? (stop(), state.ok = '', openNewPO(root, state.d, () => openPO(root, onHome), () => load(true)))
     : (stop(), openGrn(root, state.d, () => openPO(root, onHome), () => load(true))));
   if (k === 'bt') { if (rest === 'all') { state.tab = 'all'; draw(); } else { BUY.only = BUY.only === rest ? '' : rest; draw(); } return; }   // Purchase → Pending numbers
-  if (k === 'tab') { state.tab = rest; state.open = ''; draw(); if (rest === 'arc') arcLoad(); if (rest === 'pend') loadBuy(poTest(), false, draw); return; }
+  if (k === 'tab') { state.tab = rest; state.open = ''; draw(); if (rest === 'arc') arcLoad(); if (rest === 'pend') loadBuy(poTest(), false, draw); if (rest === 'rep') reportLoad().then(draw); return; }
   state.tab = 'all'; state.q = ''; state.page = PAGE_STEP; state.open = '';
   if (k === 'view') { setView(rest); draw(); return; }
   state.view = 'open'; state.f = emptyFilter();
@@ -618,13 +623,15 @@ function homeGo(v) {
   state.fOpen = true; draw();
 }
 async function load(quiet) {
-  try { const d = await rpc(poTest() ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; LS.set('ruh.po', JSON.stringify(d)); }
+  try { const d = await rpc(poTest() ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; LS.set('ruh.po', JSON.stringify(d)); LS.set('ruh.po.u', meKey()); }
   catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
   if (!quiet) draw();     // quiet = the GRN screen is open: only the data is refreshed
   return state.d;
 }
 async function poll() {
   if (document.hidden) return;
+  if (root && !root.isConnected) return stop();   // audit #52: the screen is gone — stop asking
+  { const a = document.activeElement; if (a && root && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; }   // audit #2: never redraw under someone who is typing
   try { const v = await rpc('ruh_po_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
   if (state.tab === 'pend' && !state.doc && !state.closing) loadBuy(poTest(), false, draw);
 }
@@ -634,7 +641,9 @@ export function openPO(el, goHome) {
   root = el; onHome = goHome;
   if (state.fOpen === undefined) state.fOpen = false;   // clean-screen rule 7: filters closed until opened
   rpc('ruh_po_mytabs').then((t) => { if (Array.isArray(t)) { state.myTabs = t; if (state.tab === 'all' && !state.doc) draw(); } }).catch(() => {});
-  try { state.d = JSON.parse(LS.get('ruh.po') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
+  // audit #23: saved data is shown at once only to the person it was saved for (shared phones)
+  if ((LS.get('ruh.po.u') || '') !== meKey()) { wipeCaches(); state.d = null; state.ver = ''; try { localStorage.removeItem('ruh.po'); } catch { /* cache */ } }
+  else { try { state.d = JSON.parse(LS.get('ruh.po') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; } }
   draw(); load();
   stop(); timer = setInterval(poll, 20000);
 }
