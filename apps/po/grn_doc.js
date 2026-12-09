@@ -19,17 +19,18 @@ export function grnFromData(d, grn) {
   const L = {}; (d.lines || []).forEach((l) => { L[l.id] = l; });
   const h = rs[0], l0 = L[h.line] || {};
   return { grn, date: h.date, po: l0.po || '', supplier: l0.sup || '', challan: h.challan || '', challanDate: h.chd || '', by: h.by || '',
-    remark: h.remark || '', test: !!d.test || /^TEST-/i.test(String(grn)), photoId: (rs.find((x) => x.ph) || {}).id || '',
+    remark: h.remark || '', old: true, test: !!d.test || /^TEST-/i.test(String(grn)), photoId: (rs.find((x) => x.ph) || {}).id || '',
     entries: rs.map((x) => { const l = L[x.line] || {};
       return { design: l.design, colour: l.colour, item: l.item, uom: l.uom, ordered: l.qty, qty: x.qty, type: x.type, flag: x.flag,
         approval: x.approval, issueType: x.issue, what: x.what, left: l.pend == null ? null : Math.max(0, Number(l.pend) || 0) }; }) };
 }
 /** the GRN page (r = ruh_po_grn answer or grnFromData) */
 export function grnDocHtml(r, now = new Date()) {
-  const sum = {};
+  const sum = {}, hold = {}, back = {}, addTo = (o, e) => { o[e.uom || '-'] = (o[e.uom || '-'] || 0) + (Number(e.qty) || 0); };
   const body = (r.entries || []).map((e, i) => {
     const short = e.type === 'Short Close', issue = e.type === 'Received with Issue';
-    if (!short) sum[e.uom || '-'] = (sum[e.uom || '-'] || 0) + (Number(e.qty) || 0);
+    // 10 Dec: goods kept on hold for a problem, and goods sent back, are shown apart from the good total
+    if (!short) addTo(issue && (e.approval || 'Pending') === 'Pending' ? hold : issue && /^(Returned|Cancelled)$/.test(e.approval || '') ? back : sum, e);
     let st = short ? `<span class="red">⚑ Short closed</span><br><span class="mu">${q3(e.qty)} will not come</span>`
       : issue ? `<span style="color:#9a5b00;font-weight:bold">${esc(e.issueType)}</span>${e.what ? `<br><span class="mu">${esc(e.what)}</span>` : ''}<br><span class="mu">${e.approval === 'Pending' ? 'On hold – awaiting approval' : esc(e.approval || '')}</span>`
       : '<span style="color:#2f6b4b;font-weight:bold">OK</span>';
@@ -37,7 +38,9 @@ export function grnDocHtml(r, now = new Date()) {
     return `<tr><td class="c">${i + 1}</td><td>${esc(e.design)}</td><td>${esc(fmtName(e.colour))}</td><td>${esc(fmtName(e.item))}</td><td class="r">${q3(e.ordered)}</td>
       <td class="r"><b>${short ? '–' : q3(e.qty)}</b></td><td>${esc(unitText(e.uom))}</td><td>${st}</td><td class="r">${e.left != null ? q3(e.left) : ''}</td></tr>`;
   }).join('');
-  const tot = Object.keys(sum).map((u) => q3(sum[u]) + (u === '-' ? '' : ' ' + esc(unitText(u)))).join(' &amp; ');
+  const txt = (o) => Object.keys(o).map((u) => q3(o[u]) + (u === '-' ? '' : ' ' + esc(unitText(u)))).join(' &amp; ');
+  const split = Object.keys(hold).length + Object.keys(back).length > 0, tot = txt(sum) || '0';
+  const totRow = (k, v) => `<tr class="tot"><td colspan="5" style="text-align:right">${k}</td><td class="r" colspan="2">${v}</td><td colspan="2"></td></tr>`;
   const gen = `${fmtDate(new Date(now.getTime() + 19800e3).toISOString().slice(0, 10), true)} ${fmtTime(now)}`;
   return `<div class="grn-doc">${r.test ? '<div class="tb">TEST — practice only</div>' : ''}
     <table><tr><td style="vertical-align:top;width:72px;padding-right:12px"><img src="./ruh-logo.png" alt="Ruh" style="width:64px;height:64px;object-fit:contain"></td>
@@ -49,8 +52,8 @@ export function grnDocHtml(r, now = new Date()) {
       <tr><td class="k">Challan / Invoice No.</td><td class="v">${esc(r.challan)}</td><td class="k">Challan / Invoice Date</td><td class="v">${dmy(r.challanDate)}</td></tr>
       <tr><td class="k">Received by</td><td class="v">${esc(fmtName(r.by))}</td><td></td><td></td></tr>
       ${r.remark ? `<tr><td class="k">Remark</td><td class="v" colspan="3">${esc(r.remark)}</td></tr>` : ''}</table><br>
-    <table class="items"><tr><th class="c">#</th><th>Design</th><th>Colour</th><th>Item</th><th class="r">Ordered</th><th class="r">Received</th><th>UOM</th><th>Check</th><th class="r">Still pending</th></tr>
-      ${body}<tr class="tot"><td colspan="5" style="text-align:right">Total received</td><td class="r" colspan="2">${tot}</td><td colspan="2"></td></tr></table>
+    <table class="items"><tr><th class="c">#</th><th>Design</th><th>Colour</th><th>Item</th><th class="r">Ordered</th><th class="r">Received</th><th>UOM</th><th>Check</th><th class="r">${r.old ? 'Pending today' : 'Still pending'}</th></tr>
+      ${body}${totRow(split ? 'Received OK' : 'Total received', tot)}${Object.keys(hold).length ? totRow('On hold (problem)', txt(hold)) : ''}${Object.keys(back).length ? totRow('Sent back / cancelled', txt(back)) : ''}</table>
     <table class="sign"><tr><td><div class="ln"></div>Received by: ${esc(fmtName(r.by))}</td><td><div class="ln"></div>Quality Checked by</td><td><div class="ln"></div>Store In-charge</td></tr></table>
     <div class="gen">Generated on ${esc(gen)}</div></div>`;
 }

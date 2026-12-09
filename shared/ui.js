@@ -92,6 +92,8 @@ export function toast(msg, bad) {
   let el = $('#rh-toast'); if (!el) { el = document.createElement('div'); el.id = 'rh-toast'; document.body.appendChild(el); }
   el.textContent = msg; el.className = bad ? 'bad on' : 'on'; clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 3000);
 }
+/** Back on a half-filled form (common point, 10 Dec): asks once before what was typed is lost. dirty = something was typed. Resolves true = leave. */
+export const sureLeave = (dirty) => (dirty ? sure({ hi: 'अभी सेव नहीं हुआ। बिना सेव किए वापस जाएँ?', bn: 'এখনও সেভ হয়নি। সেভ না করে ফিরে যাবেন?' }[lang()] || 'Not saved yet. Go back without saving?') : Promise.resolve(true));
 /** "Sure?" sheet with two big buttons. Resolves true / false. */
 let sureOpen = false;   // a second tap while a "Sure?" sheet is open is ignored (answers No) — no stacked sheets (T3, 1 Dec)
 export function sure(text) {

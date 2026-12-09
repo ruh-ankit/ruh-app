@@ -4,6 +4,7 @@
 // Cancel: all pending or some (number), who stopped it and why are picked from lists. Staff send a request; the Super Admin's save is final.
 // During the pilot everything goes to the server's TEST rows.
 import { orderByList } from './allpos.js';
+import { sureLeave } from '../../shared/ui.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
@@ -117,7 +118,7 @@ function drawEdit(el, d, po, lines, sa, back) {
     ${sa ? '' : `<small class="label">${L('staffNote')}</small>`}
     ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
     <button id="es" class="btn-main big" style="width:100%" ${S.busy || !changed(p) ? 'disabled' : ''}>${S.busy ? L('saving') : !changed(p) ? L('nothing') : sa ? L('save') : L('saveReq')}</button></main>`;
-  el.querySelector('#xb').onclick = back;
+  el.querySelector('#xb').onclick = async () => { if (await sureLeave(changed(editPayload(d, po, S.form)))) back(); };
   const put = (k, v) => { S.form[k] = v; S.draw(el); };
   el.querySelector('#ed').onchange = (e) => put('poDate', e.target.value);
   el.querySelector('#ee').onchange = (e) => put('exp', e.target.value);
@@ -158,7 +159,7 @@ function drawCancel(el, d, line, back) {
     ${d.can && d.can.super ? '' : `<small class="label">${L('staffNote')}</small>`}
     ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
     <button id="cs" class="btn-main big" style="width:100%" ${S.busy || !ready ? 'disabled' : ''}>${S.busy ? L('saving') : d.can && d.can.super ? L('save') : L('saveReq')}</button></main>`;
-  el.querySelector('#xb').onclick = back;
+  el.querySelector('#xb').onclick = async () => { const f = S.form; if (await sureLeave(f.why >= 0 || !!f.qty || !!f.note)) back(); };
   el.querySelectorAll('[data-all]').forEach((b) => b.onclick = () => { S.form.all = b.dataset.all === '1'; S.draw(el); });
   el.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { S.form.who = Number(b.dataset.who); S.draw(el); });
   el.querySelectorAll('[data-why]').forEach((b) => b.onclick = () => { S.form.why = Number(b.dataset.why); S.draw(el); });

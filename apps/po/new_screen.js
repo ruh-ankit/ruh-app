@@ -17,7 +17,7 @@ import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
 import { orderByList } from './allpos.js';
-import { sure } from '../../shared/ui.js';
+import { sure, sureLeave } from '../../shared/ui.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 
 const W = {
@@ -276,6 +276,7 @@ function designHtml(d, di) {
     ${d.design && !d.nd ? photoRow(photoOf(d.design), `${di}`) : ''}
     ${d.photoMsg ? `<small style="color:var(--green)">✓ ${esc(d.photoMsg)}</small>` : ''}
     ${d.colours.map((c, ci) => colourHtml(d, di, c, ci)).join('')}
+    <button class="chip po-act" data-ac="${di}" style="justify-self:start">${L('addColour')}</button>
     ${S.designs.length > 1 ? `<button class="big" data-xd="${di}" style="justify-self:start">${L('delDesign')}</button>` : ''}</div>`;
 }
 /** Single items (live "simple" mode): one card per line — design, colour, item, qty, unit, Main, rate, note */
@@ -403,7 +404,7 @@ async function fromLast(c, it) {
 function bind() {
   const $ = (s) => root.querySelector(s), on = (s, ev, fn) => { const e = $(s); if (e) e[ev] = fn; }, all = (s, fn) => root.querySelectorAll(s).forEach(fn);
   const ix = (s) => s.split(':').map(Number);
-  on('#nb', 'onclick', () => onBack());
+  on('#nb', 'onclick', async () => { if (await sureLeave(!S.saved && !!(S.supplier || S.isNew || poPayload(S).lines.some((l) => l.design || l.item || l.qty)))) onBack(); });
   on('#nsn', 'oninput', (e) => { S.ns.name = e.target.value.toUpperCase(); });
   on('#nsc', 'oninput', (e) => { S.ns.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.value = S.ns.code; });
   on('#nss', 'oninput', (e) => { S.ns.start = num(e.target.value); e.target.value = S.ns.start; });
@@ -426,8 +427,6 @@ function bind() {
     let ch = scaleColour(c); c.items.forEach((x) => { if ((!ch || !(x.base > 0)) && lotQty(c, x)) ch = true; });   // audit #29: items added after Repeat follow the lot pieces too
     if (ch) c.items.forEach((x, ii) => { const q = root.querySelector(`[data-n="qty"][data-k="${a}:${b}:${ii}"]`); if (q) q.value = x.qty; });
     updTotals(); });
-  all('[data-ae]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ae), its = S.designs[a].colours[c].items;
-    its.push({ ...item(its[its.length - 1].uom), extra: true }); S.focus = `i:${a}:${c}:${its.length - 1}`; draw(); });
   all('[data-lb]', (e) => e.onclick = () => lightbox(e.src));
   all('[data-cam],[data-gal]', (b) => b.onclick = () => takePhoto(b.dataset.cam || b.dataset.gal, !!b.dataset.cam));
   on('#nr', 'onclick', () => { S.review = true; S.err = ''; draw(); const r = root.querySelector('#rv'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); });

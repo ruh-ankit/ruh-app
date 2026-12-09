@@ -130,6 +130,8 @@ export function cards(d, f, q, today, pins = [], view = 'open', arc = []) {
   });
   let cs = Object.values(by).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.po < b.po ? 1 : -1));
   cs.forEach((c) => { const pl = byPo[c.po]; c.status = poStatus(pl, c.closed); c.lot = lotFigures(pl);
+    // 10 Dec: with a filter on, the summary Lot counts only the design + colour groups that are shown
+    if (c.lines.length < pl.length) { const gk = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase(), ks = new Set(c.lines.map(gk)); c.lotF = lotFigures(pl.filter((l) => ks.has(gk(l)))); }
     c.flagTxt = flagText(pl); c.value = pl.reduce((s, l) => s + (l.qty || 0) * (Number(l.rate) || 0), 0); c.all = pl; });
   cs = sortCards(cs, f.sort, today);
   const pin = new Set(pins);

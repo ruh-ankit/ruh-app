@@ -1,7 +1,7 @@
 // Purchase Order — Receive goods (GRN): several lines of ONE PO in one go (live receiveGRN). Staff pick the PO and type only numbers.
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
-import { toast } from '../../shared/ui.js';
+import { toast, sureLeave } from '../../shared/ui.js';
 import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
@@ -41,6 +41,8 @@ const W = {
     note: 'নোট (ইচ্ছে হলে)', photo: 'চালানের ছবি (ইচ্ছে হলে)', cam: '📷 ক্যামেরা', gal: '🖼 গ্যালারি', rm: 'সরান', pdf: 'PDF ডাউনলোড', making: 'PDF তৈরি হচ্ছে…' },
 };
 // issue types for "Received with Issue" (value in English, shown in the person's language)
+// 10 Dec: saved with the same six words as the line screen (ISSUE_TYPES); shown in the person's language
+const ISSUE_SAVE = ['Wrong Colour', 'Wrong Size', 'Wrong Item', 'Damaged', 'Quality Issue', 'Other'];
 const ISSUES = { en: ['Wrong colour', 'Wrong size', 'Wrong item', 'Damaged', 'Quality not OK', 'Other'],
   hi: ['गलत रंग', 'गलत साइज़', 'गलत आइटम', 'खराब / फटा', 'क्वालिटी ठीक नहीं', 'और कुछ'],
   bn: ['ভুল রং', 'ভুল সাইজ', 'ভুল আইটেম', 'নষ্ট / ছেঁড়া', 'কোয়ালিটি ঠিক নয়', 'অন্য কিছু'] };
@@ -109,7 +111,7 @@ function draw() {
             <button class="chip" data-gfull="${esc(l.id)}">${L('all')} ${n2(l.pend)}</button></span>
           <div class="chips"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button>
             <button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
-          ${x.issue ? `<span><small>${L('what')}</small><select data-gt="${esc(l.id)}"><option value="">…</option>${ISSUES.en.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select></span>
+          ${x.issue ? `<span><small>${L('what')}</small><select data-gt="${esc(l.id)}"><option value="">…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select></span>
             <span><small>${L('came')}</small><input maxlength="120" data-gw="${esc(l.id)}" value="${esc(x.what || '')}"></span>` : ''}
         </section>`; }).join('')}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><span><label class="label">${L('note')}</label><input id="gnote" maxlength="200" value="${esc(S.note)}"></span>
@@ -125,7 +127,7 @@ function draw() {
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${body}</main>`;
   fitGrnDoc(root);
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
-  on('#gb', 'onclick', () => { if (S.po && !S.saved) { S = fresh(); draw(); } else onBack(); });
+  on('#gb', 'onclick', async () => { if (S.po && !S.saved) { const dirty = !!(S.challan || S.note || S.photo || Object.values(S.lines).some((x) => x.qty || x.issue || x.rest)); if (!(await sureLeave(dirty))) return; S = fresh(); draw(); } else onBack(); });
   const gq = $('#gq'); if (gq) { gq.oninput = () => { const c = gq.selectionStart; S.q = gq.value; draw(); const n = $('#gq'); n.focus(); n.setSelectionRange(c, c); }; }
   root.querySelectorAll('[data-po]').forEach((b) => b.onclick = () => { S.po = b.dataset.po; draw(); });
   // challan date starts as the "goods came on" date and follows it until it is changed by hand (Chrome test 23:55)
