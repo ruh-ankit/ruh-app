@@ -5,6 +5,7 @@
 //   1 POs and fabric of the design   2 every job with Given / Back / Still out, a dot and a clock   3 yield
 //   4 fabric per piece, plan against given   5 cost per piece (Super Admin only — rates never reach staff)
 import { rpc } from '../../shared/auth.js';
+import { save as saveOnce } from '../../shared/save.js';
 import { pick } from '../../shared/words.js';
 import { fmtName, fmtDay, fmtNum, fmtQty, fmtMoney, unitText } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
@@ -16,17 +17,26 @@ const W = {
     toGive: 'waiting in house to be given for', ready: 'Expected ready', po: 'POs and fabric of this design', noPo: 'No PO for this design.', ord: 'Ordered', rec: 'Received',
     jobs: 'Jobs', given: 'Given', back: 'Back', out: 'Still out', notYet: 'not started', yield: 'Yield', plan: 'Planned', fresh: 'Fresh pieces received', short: 'short',
     fab: 'Fabric per piece', planPer: 'plan', gotPer: 'given', more: 'more', less: 'less', cost: 'Cost per piece (only you see this)', fabCost: 'Fabric', workCost: 'Karigar work',
-    noRate: 'rate missing', noWork: 'Karigar rates are not in the app yet.', per: 'per piece', total: 'Total', lot: 'Lot', late: 'late', closed: 'Closed', est: 'estimate' },
+    noRate: 'rate missing', noWork: 'Karigar rates are not in the app yet.', per: 'per piece', total: 'Total', lot: 'Lot', late: 'late', closed: 'Closed', est: 'estimate',
+    cl: 'Close the lot', left: 'Leftover fabric', bought: 'Bought', givenAll: 'Given to lots', should: 'Should be left', meas: 'Measured now', wh: 'Back to warehouse', scrap: 'Scrap',
+    within: 'Within the limit. No approval needed.', over: 'Difference is big. Needs OK.', rej: 'Rejected pieces: where do they go?', sec: 'Seconds stock', match: 'must add up to', save: 'Close lot', saving: 'Saving…',
+    wait: 'Waiting for OK', okBtn: 'OK, close', noBtn: 'Send back', done: 'Lot closed', back: 'Sent back. Please check and send again.', needM: 'Type the measured metres.', err: 'Could not save. Please try again.', noFab: 'No fabric to measure.', pcs: 'Pieces', noPoFab: 'no PO' },
   hi: { card: 'जॉब कार्ड', stop: 'यह लॉट कहाँ रुका है', none: 'कुछ नहीं। सारे पीस वापस आ गए।', withK: '— पास है', days: 'दिन', hold: 'क्वालिटी जाँच के लिए रुके',
     toGive: 'घर में पड़े हैं, देना है —', ready: 'तैयार होने की उम्मीद', po: 'इस डिज़ाइन के PO और कपड़ा', noPo: 'इस डिज़ाइन का कोई PO नहीं।', ord: 'ऑर्डर', rec: 'आया',
     jobs: 'काम', given: 'दिया', back: 'वापस', out: 'अभी बाहर', notYet: 'शुरू नहीं', yield: 'कितना बना', plan: 'तय', fresh: 'अच्छे पीस आए', short: 'कम',
     fab: 'हर पीस में कपड़ा', planPer: 'तय', gotPer: 'दिया', more: 'ज़्यादा', less: 'कम', cost: 'हर पीस की लागत (सिर्फ़ आप देखते हैं)', fabCost: 'कपड़ा', workCost: 'कारीगर का काम',
-    noRate: 'रेट नहीं है', noWork: 'कारीगर के रेट अभी ऐप में नहीं हैं।', per: 'हर पीस', total: 'कुल', lot: 'लॉट', late: 'देर', closed: 'बंद', est: 'अंदाज़ा' },
+    noRate: 'रेट नहीं है', noWork: 'कारीगर के रेट अभी ऐप में नहीं हैं।', per: 'हर पीस', total: 'कुल', lot: 'लॉट', late: 'देर', closed: 'बंद', est: 'अंदाज़ा',
+    cl: 'लॉट बंद करें', left: 'बचा हुआ कपड़ा', bought: 'खरीदा', givenAll: 'लॉट को दिया', should: 'इतना बचना चाहिए', meas: 'अभी नापा', wh: 'वेयरहाउस में वापस', scrap: 'स्क्रैप',
+    within: 'सीमा के अंदर। मंज़ूरी नहीं चाहिए।', over: 'फ़र्क ज़्यादा है। मंज़ूरी चाहिए।', rej: 'रिजेक्ट पीस: कहाँ जाएँगे?', sec: 'सेकंड्स स्टॉक', match: 'जोड़ होना चाहिए', save: 'लॉट बंद करें', saving: 'सेव हो रहा है…',
+    wait: 'मंज़ूरी का इंतज़ार', okBtn: 'ठीक है, बंद करें', noBtn: 'वापस भेजें', done: 'लॉट बंद', back: 'वापस भेजा गया। जाँचकर फिर भेजें।', needM: 'नापा हुआ मीटर लिखें।', err: 'सेव नहीं हुआ। फिर कोशिश करें।', noFab: 'नापने के लिए कपड़ा नहीं।', pcs: 'पीस', noPoFab: 'PO नहीं' },
   bn: { card: 'জব কার্ড', stop: 'এই লট কোথায় আটকে', none: 'কিছু না। সব পিস ফিরে এসেছে।', withK: '— কাছে', days: 'দিন', hold: 'কোয়ালিটি দেখার জন্য আটকে',
     toGive: 'ঘরে পড়ে আছে, দিতে হবে —', ready: 'তৈরি হওয়ার আশা', po: 'এই ডিজাইনের PO ও কাপড়', noPo: 'এই ডিজাইনের কোনো PO নেই।', ord: 'অর্ডার', rec: 'এসেছে',
     jobs: 'কাজ', given: 'দেওয়া', back: 'ফেরত', out: 'এখনও বাইরে', notYet: 'শুরু হয়নি', yield: 'কত হল', plan: 'ঠিক করা', fresh: 'ভালো পিস এসেছে', short: 'কম',
     fab: 'প্রতি পিসে কাপড়', planPer: 'ঠিক', gotPer: 'দেওয়া', more: 'বেশি', less: 'কম', cost: 'প্রতি পিসের খরচ (শুধু আপনি দেখেন)', fabCost: 'কাপড়', workCost: 'কারিগরের কাজ',
-    noRate: 'রেট নেই', noWork: 'কারিগরের রেট এখনও অ্যাপে নেই।', per: 'প্রতি পিস', total: 'মোট', lot: 'লট', late: 'দেরি', closed: 'বন্ধ', est: 'আন্দাজ' },
+    noRate: 'রেট নেই', noWork: 'কারিগরের রেট এখনও অ্যাপে নেই।', per: 'প্রতি পিস', total: 'মোট', lot: 'লট', late: 'দেরি', closed: 'বন্ধ', est: 'আন্দাজ',
+    cl: 'লট বন্ধ করুন', left: 'বাকি কাপড়', bought: 'কেনা', givenAll: 'লটে দেওয়া', should: 'এতটা থাকার কথা', meas: 'এখন মাপা', wh: 'ওয়্যারহাউসে ফেরত', scrap: 'স্ক্র্যাপ',
+    within: 'সীমার মধ্যে। অনুমোদন লাগবে না।', over: 'ফারাক বেশি। অনুমোদন লাগবে।', rej: 'রিজেক্ট পিস: কোথায় যাবে?', sec: 'সেকেন্ডস স্টক', match: 'যোগফল হতে হবে', save: 'লট বন্ধ করুন', saving: 'সেভ হচ্ছে…',
+    wait: 'অনুমোদনের অপেক্ষা', okBtn: 'ঠিক আছে, বন্ধ করুন', noBtn: 'ফেরত পাঠান', done: 'লট বন্ধ', back: 'ফেরত পাঠানো হয়েছে। দেখে আবার পাঠান।', needM: 'মাপা মিটার লিখুন।', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', noFab: 'মাপার কাপড় নেই।', pcs: 'পিস', noPoFab: 'PO নেই' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -38,21 +48,50 @@ const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slic
 const DONE = ['Completed', 'Force Closed', 'Cancelled'];
 export const LATE_DAYS = 12, HOUSE_DAYS = 2;   // the same two rules as the rest of the app: 12 days with a karigar, 2 days in house
 
+let CL = { limit: 0.5, rows: {} }, lotsOf = () => [];   // lot closings from the server; every lot (for "given to all lots of the design")
+const FORM = {};   // the closing form being filled, per lot
+export function setLots(fn) { lotsOf = fn || (() => []); }
+export function setClosings(o) { CL = o || { limit: 0.5, rows: {} }; }
 let JC = null, busy = false;   // server answer: { sa, lots: { job_no: lot_no }, po: [...], rates: [...] | null }
 export async function loadJobCards(redraw) {
   if (busy) return; busy = true;
-  try { const r = await rpc('ruh_prod_jobcards'); if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
+  try { const [r, c] = await Promise.all([rpc('ruh_prod_jobcards'), rpc('ruh_prod_lot_closings').catch(() => null)]); if (c && c.rows) CL = c; if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
   busy = false;
 }
 /** Ankit 10 Dec: the old number (JC/26-27/0061) is taken off the screens step by step. Step 1: lots started on or after this day show
  *  only the new number; older lots keep the old number as a small line. It is never deleted — it stays the key of every slip and still searches. */
 export const NEW_ONLY_FROM = '2026-12-10';
 export const showOldNo = (b) => !lotLabel(b) || String(b.job.date || '') < NEW_ONLY_FROM;
+/** the new number of a job card from its old number + design ('' when not known yet): lists, search and the printed slips use this */
+export const jcNo = (jobNo, design) => { const n = JC && JC.lots && JC.lots[jobNo]; return n ? `JC/${String(design || '').trim()}/${n}` : ''; };
+/** what a list shows for a lot: the new number; the old one only until the server has answered */
+export const jcShow = (jobNo, design) => jcNo(jobNo, design) || String(jobNo || '');
+/** "lot 2" number alone (the design is already on the line) */
+export const lotNoOf = (jobNo) => (JC && JC.lots && JC.lots[jobNo]) || '';
 /** for tests and for showing a saved copy */
 export function setJobCards(o) { JC = o; }
 /** which job cards are unfolded (kept across redraws and the smart refresh) */
 const JC_OPEN = new Set();
-export function bindJobCard(root) { root.querySelectorAll('details.jc-d[data-jc]').forEach((d) => { d.ontoggle = () => { if (d.open) JC_OPEN.add(d.dataset.jc); else JC_OPEN.delete(d.dataset.jc); }; }); }
+export function bindJobCard(root, redraw = () => {}) { root.querySelectorAll('details.jc-d[data-jc]').forEach((d) => { d.ontoggle = () => { if (d.open) JC_OPEN.add(d.dataset.jc); else JC_OPEN.delete(d.dataset.jc); }; });
+  const F = (e) => (FORM[e.closest('[data-jcl]').dataset.jcl] = FORM[e.closest('[data-jcl]').dataset.jcl] || { fab: {} });
+  const one = (v) => { const s = String(v ?? '').replace(/[^0-9.]/g, ''), i = s.indexOf('.'); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); };
+  root.querySelectorAll('[data-jcm]').forEach((e) => { e.oninput = () => { e.value = one(e.value); const f = F(e); (f.fab[e.dataset.jcm] = f.fab[e.dataset.jcm] || {}).m = e.value;
+      // the "within the limit / needs OK" line changes in place: a redraw here would take the next box away from under the finger
+      const n = e.closest('.jc-f').querySelector('[data-jcn]'), ex = e.dataset.exp, has = /^\d+(\.\d+)?$/.test(e.value);
+      if (n) { const show = has && ex !== ''; n.hidden = !show; if (show) { const big = Math.abs(Number(ex) - Number(e.value)) > (Number(CL.limit) || 0.5); n.className = 'jc-note ' + (big ? 'bad' : 'ok'); n.textContent = big ? L('over') : L('within'); } } }; });
+  root.querySelectorAll('[data-jcd]').forEach((b) => { b.onclick = () => { const [k, d] = JSON.parse(b.dataset.jcd), f = F(b); (f.fab[k] = f.fab[k] || {}).dest = d; redraw(); }; });
+  root.querySelectorAll('[data-jcr]').forEach((e) => { e.oninput = () => { e.value = e.value.replace(/\D/g, ''); F(e)[e.dataset.jcr] = e.value; }; });
+  const send = async (b, body) => { const job = b.closest('[data-jcl]').dataset.jcl, f = (FORM[job] = FORM[job] || { fab: {} }); if (f.busy) return; f.busy = true; f.msg = ''; redraw();
+    try { const r = await saveOnce('ruh_prod_lot_close', { p: { job, ...body } }); f.busy = false;   // one save per tap (shared save door)
+      if (r && r.ok) { delete FORM[job]; try { const c = await rpc('ruh_prod_lot_closings'); if (c && c.rows) CL = c; } catch { /* next refresh shows it */ } } else f.msg = (r && r.msg) || L('err');
+    } catch { f.busy = false; f.msg = L('err'); }
+    redraw(); };
+  root.querySelectorAll('[data-jcs]').forEach((b) => { b.onclick = () => { const job = b.closest('[data-jcl]').dataset.jcl, f = (FORM[job] = FORM[job] || { fab: {} }), rows = JSON.parse(b.dataset.jcs);
+    if (rows.some((r) => !/^\d+(\.\d+)?$/.test(String((f.fab[r.k] || {}).m ?? '')))) { f.msg = L('needM'); return redraw(); }
+    const rej = Number(b.dataset.rej) || 0, sec = Number(f.sec || 0), scr = Number(f.scr || 0);
+    if (rej > 0 && sec + scr !== rej) { f.msg = `${L('sec')} + ${L('scrap')}: ${L('match')} ${rej}`; return redraw(); }
+    send(b, { fabric: rows.map((r) => ({ fabric: r.fabric, colour: r.colour, expected: r.exp == null ? '' : String(r.exp), measured: String(f.fab[r.k].m), dest: (f.fab[r.k] || {}).dest || 'Warehouse' })), seconds: String(sec), scrap: String(scr) }); }; });
+  root.querySelectorAll('[data-jco]').forEach((b) => { b.onclick = () => send(b, { do: b.dataset.jco }); }); }
 /** "JC/5126/1" — the job card number of a lot ('' until the server has answered) */
 export function lotLabel(b) { const n = JC && JC.lots && JC.lots[b.job.no]; return n ? `JC/${String(b.job.design || '').trim()}/${n}` : ''; }   // Ankit 10 Dec: JC/<design>/<lot>; the old number (JC/26-27/0061) stays as the small line and still searches
 
@@ -121,8 +160,40 @@ const qty = (q, u) => esc(fmtQty(q, String(u || 'PCS').toLowerCase()));
 const stopLine = (x) => (x.t === 'k' ? `<b>${qty(x.q, x.uom)}</b> ${L('withK')} <b>${esc(fmtName(x.who))}</b> · ${esc(stageName(x.stage))} · ${x.days} ${L('days')}${x.late ? ` · <b>${L('late')}</b>` : ''}`
   : x.t === 'hold' ? `<b>${qty(x.q, x.uom)}</b> ${L('hold')}` : `<b>${qty(x.q, x.uom)}</b> ${L('toGive')} <b>${esc(stageName(x.stage))}</b>`);
 
+/** leftover fabric of the lot's design (pure): bought on PO − given to every lot of the design = should be left. exp = null when there is no PO for it */
+export function leftoverRows(b) {
+  const k = designKey(b.job.design), po = posOf(b).filter((p) => /^(MTR|MTRS|METER|METERS|METRE|METRES|MT|MTS)$/.test(up(p.uom))), all = lotsOf().filter((x) => designKey(x.job.design) === k), out = {};
+  const lots = all.some((x) => x.job.no === b.job.no) ? all : all.concat([b]);
+  yieldOf(b).fab.forEach((f) => { const key = up(f.fabric) + '|' + up(f.colour); if (out[key]) return;
+    const hit = po.filter((p) => up(p.item) === up(f.fabric) && (!p.colour || up(p.colour) === up(f.colour))), bought = r3(hit.reduce((a, p) => a + (Number(p.rec) || 0), 0));
+    let given = 0; lots.forEach((x) => yieldOf(x).fab.forEach((g) => { if (up(g.fabric) === up(f.fabric) && up(g.colour) === up(f.colour)) given += g.given; }));
+    out[key] = { k: key, fabric: f.fabric, colour: f.colour, bought, given: r3(given), exp: hit.length ? r3(bought - given) : null }; });
+  return Object.values(out);
+}
+/** "Close the lot" (stage 2, 10 Dec): only on a lot whose pieces are all back. Leftover fabric measured, rejects to seconds or scrap; a big difference or scrap waits for the Super Admin. */
+function closeBlock(b, canWrite) {
+  if (b.res.status !== 'Completed') return '';
+  const c = (CL.rows || {})[b.job.no], lim = Number(CL.limit) || 0.5, no = esc(b.job.no);
+  const figs = (x) => `${(x.fabric || []).map((r) => `<div class="jc-r"><span>${esc(fmtName(r.fabric))}${r.colour ? ' · ' + esc(fmtName(r.colour)) : ''}</span><span class="n">${r.expected != null ? `${L('should')} ${fmtNum(r.expected)} · ` : ''}${L('meas')} <b>${fmtNum(r.measured)}</b> ${esc(unitText('MTR'))} · ${r.dest === 'Scrap' ? L('scrap') : L('wh')}</span></div>`).join('')}
+    ${Number((x.rejects || {}).seconds) + Number((x.rejects || {}).scrap) > 0 ? `<div class="jc-r"><span>${L('rej').split(':')[0]}</span><span class="n">${L('sec')} <b>${fmtNum(x.rejects.seconds || 0)}</b> · ${L('scrap')} <b>${fmtNum(x.rejects.scrap || 0)}</b></span></div>` : ''}`;
+  if (c && c.status === 'Closed') return `<div class="jc-s jc-cl done"><b>✓ ${L('done')}</b><small class="muted">${esc(fmtName(c.by || ''))}${c.at ? ' · ' + esc(fmtDay(c.at)) : ''}${c.okBy ? ' · OK: ' + esc(fmtName(c.okBy)) : ''}</small><div class="jc-t">${figs(c)}</div></div>`;
+  if (c && c.status === 'Asked') return `<div class="jc-s jc-cl ask" data-jcl="${no}"><b>${L('wait')}</b><small class="muted">${esc(fmtName(c.by || ''))}${c.at ? ' · ' + esc(fmtDay(c.at)) : ''}</small><div class="jc-t">${figs(c)}</div>
+    ${(FORM[b.job.no] || {}).msg ? `<div class="msg">${esc(FORM[b.job.no].msg)}</div>` : ''}${JC && JC.sa ? `<div class="jc-2"><button class="big" data-jco="no">${L('noBtn')}</button><button class="big btn-main" data-jco="ok">${L('okBtn')}</button></div>` : ''}</div>`;
+  if (!canWrite) return '';
+  const f = (FORM[b.job.no] = FORM[b.job.no] || { fab: {} }), rows = leftoverRows(b), rej = r3((b.holds || []).filter((h) => h.st === 'Rejected').reduce((a, h) => a + (Number(h.qty) || 0), 0));
+  const fab = rows.map((r) => { const x = f.fab[r.k] || {}, m = x.m ?? '', has = /^\d+(\.\d+)?$/.test(String(m)), d = has && r.exp != null ? r3(Math.abs(r.exp - Number(m))) : null, dest = x.dest || 'Warehouse';
+    return `<div class="jc-f"><b>${esc(fmtName(r.fabric))}${r.colour ? ' · ' + esc(fmtName(r.colour)) : ''}</b>
+      <div class="jc-r"><span class="muted">${r.exp != null ? `${L('bought')} ${fmtNum(r.bought)} · ${L('givenAll')} ${fmtNum(r.given)}` : L('noPoFab')}</span><span class="n">${r.exp != null ? `${L('should')} <b>${fmtNum(r.exp)}</b> ${esc(unitText('MTR'))}` : ''}</span></div>
+      <label class="jc-in"><small>${L('meas')} (${esc(unitText('MTR'))})</small><input inputmode="decimal" data-jcm="${esc(r.k)}" data-exp="${r.exp == null ? '' : r.exp}" value="${esc(m)}"></label>
+      <div class="jc-note ${d != null && d > lim ? 'bad' : 'ok'}" data-jcn${d == null ? ' hidden' : ''}>${d != null && d > lim ? L('over') : L('within')}</div>
+      <div class="jc-2"><button class="big ${dest === 'Warehouse' ? 'btn-main' : ''}" data-jcd="${esc(JSON.stringify([r.k, 'Warehouse']))}">${L('wh')}</button><button class="big ${dest === 'Scrap' ? 'btn-main' : ''}" data-jcd="${esc(JSON.stringify([r.k, 'Scrap']))}">${L('scrap')}</button></div></div>`; }).join('');
+  const rejHtml = rej > 0 ? `<div class="jc-f"><b>${fmtNum(rej)} · ${L('rej')}</b><div class="jc-2"><label class="jc-in"><small>${L('sec')}</small><input inputmode="numeric" data-jcr="sec" value="${esc(f.sec ?? '')}"></label><label class="jc-in"><small>${L('scrap')}</small><input inputmode="numeric" data-jcr="scr" value="${esc(f.scr ?? '')}"></label></div></div>` : '';
+  return `<div class="jc-s jc-cl" data-jcl="${no}"><b>${L('cl')}</b>${c && c.status === 'Sent back' ? `<div class="jc-note bad">${L('back')}${c.note ? ' ' + esc(c.note) : ''}</div>` : ''}
+    ${fab || `<small class="muted">${L('noFab')}</small>`}${rejHtml}${f.msg ? `<div class="msg">${esc(f.msg)}</div>` : ''}
+    <button class="btn-main big" data-jcs="${esc(JSON.stringify(rows.map((r) => ({ k: r.k, fabric: r.fabric, colour: r.colour, exp: r.exp }))))}" data-rej="${rej}" ${f.busy ? 'disabled' : ''}>${f.busy ? L('saving') : L('save')}</button></div>`;
+}
 /** the job card block of one lot. today = 'YYYY-MM-DD' (IST) */
-export function jobCardBlock(b, today, stages) {
+export function jobCardBlock(b, today, stages, canWrite = false) {
   const label = lotLabel(b); if (!label) return '';
   const shut = DONE.includes(b.res.status), st = stoppers(b, today), rb = readyBy(b, today, stages), y = yieldOf(b), clock = stageClock(b, today, stages), po = posOf(b), cost = costOf(b);
   const head = `<div class="jc-h"><span class="jc-no">${esc(label)}</span><small class="muted">${L('card')}${showOldNo(b) ? ' · ' + esc(b.job.no) : ''}</small>${rb ? `<span class="jc-rb">${L('ready')}: <b>${esc(fmtDay(rb))}</b> <small class="muted">(${L('est')})</small></span>` : ''}</div>`;
@@ -138,7 +209,7 @@ export function jobCardBlock(b, today, stages) {
     return `<div class="jc-r"><span><b>${esc(fmtName(f.fabric))}</b>${f.colour ? ' · ' + esc(fmtName(f.colour)) : ''}</span><span class="n">${L('planPer')} ${fmtNum(f.planPer)} · ${L('gotPer')} ${f.gotPer ? fmtNum(f.gotPer) : '–'} ${esc(unitText(f.uom))}${Math.abs(d) >= 3 ? ` · <b style="color:${d > 0 ? 'var(--red)' : 'var(--green)'}">${Math.abs(d)}% ${d > 0 ? L('more') : L('less')}</b>` : ''}</span></div>`; }).join('')}</div></div>` : '';
   const costHtml = cost ? `<div class="jc-s jc-own"><b>${L('cost')}</b><div class="jc-y"><span><small>${L('fabCost')}</small><b>${esc(fmtMoney(cost.fab))}</b></span><span><small>${L('per')} (${fmtNum(cost.pcs)})</small><b>${esc(fmtMoney(cost.per, { paise: true }))}</b></span></div>
       ${cost.miss ? `<small style="color:var(--red)">${cost.miss} × ${L('fabCost')}: ${L('noRate')}</small><br>` : ''}${cost.work ? '' : `<small class="muted">${L('workCost')}: ${L('noWork')}</small>`}</div>` : '';
-  return `<div class="jc">${head}${stop}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) ? ' open' : ''}><summary>${esc(label)}</summary>${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
+  return `<div class="jc">${head}${stop}${closeBlock(b, canWrite)}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) ? ' open' : ''}><summary>${esc(label)}</summary>${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
 }
 
 export const JC_CSS = `.jc{display:grid;gap:6px;background:var(--card,#fff);border:1px solid var(--sand,#e7dcc8);border-radius:12px;padding:10px 12px}
@@ -147,4 +218,7 @@ export const JC_CSS = `.jc{display:grid;gap:6px;background:var(--card,#fff);bord
 .jc-d>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}.jc-s{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
 .jc-t{display:grid;gap:4px}.jc-r{display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:flex-start}.jc-r .n{text-align:right;font-variant-numeric:tabular-nums}
 .jc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#bbb}.jc-dot.green{background:#2E7D32}.jc-dot.amber{background:#E0A100}.jc-dot.red{background:#C62828}
-.jc-y{display:flex;gap:18px;flex-wrap:wrap}.jc-y span{display:grid}.jc-y small{color:var(--muted,#7a6f66)}.jc-y b{font-size:16px}.jc-own{background:#FAF6F0;border-radius:8px;padding:8px}`;
+.jc-y{display:flex;gap:18px;flex-wrap:wrap}.jc-y span{display:grid}.jc-y small{color:var(--muted,#7a6f66)}.jc-y b{font-size:16px}.jc-own{background:#FAF6F0;border-radius:8px;padding:8px}
+.jc-cl{background:#FAF6F0;border-radius:10px;padding:10px;border-top:0}.jc-cl.done{background:#E8F3EA}.jc-cl.ask{background:#FFF8E8}.jc-f{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
+.jc-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jc-in{display:grid;gap:4px}.jc-in input{height:52px;font-size:20px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}
+.jc-note{border-radius:8px;padding:6px 8px;font-size:13px}.jc-note.ok{background:#E8F3EA;color:#1E4D2B}.jc-note.bad{background:#FDECEC;color:#8a1c1c}`;

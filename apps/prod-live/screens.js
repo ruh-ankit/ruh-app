@@ -12,7 +12,7 @@ import { karigarCards } from './sheets.js';
 import { qualityList, qualityHtml, bindQuality } from './quality.js';
 import { homeData, homeHtml, HOME_CSS } from './home.js';
 import { lotViewHtml, LOT_CSS, bindLotView } from './lot_view.js';
-import { loadJobCards, lotLabel } from './jobcard.js';
+import { loadJobCards, lotLabel, jcNo, jcShow, setLots } from './jobcard.js';
 import { saveBlob } from '../../shared/share.js';
 import { entriesHtml, requestsHtml, bindCancel } from './cancel.js';
 import { closeHtml, bindClose } from './close.js';
@@ -90,6 +90,7 @@ function jobsTab(q) {
   return jobsHtml(jobList(), { ...state.jf, q, open: state.open.startsWith('J|') ? state.open.slice(2) : '',
     view: (no) => { const b = bundleOf(no); return b ? jobCardHtml(b) + entriesHtml(b, isSA()) + closeHtml(b, isSA(), state.d.level !== 'Viewer', isMgr()) : ''; } }, (d) => phImg(d, '', 36));
 }
+setLots(() => bundles());   // job card: "given to every lot of the design" (function is hoisted-safe: called only when a card is drawn)
 const bundles = () => { if (memo.d !== state.d) memo = { d: state.d, all: state.d ? computeAll(state.d, todayIST()) : [] }; return memo.all; };
 function build() {
   if (!state.d) return [];
@@ -110,7 +111,7 @@ function designCards(q) {
   });
   due.forEach((r) => { const g = by[r.design]; if (g) { g.hand[r.uom] = (g.hand[r.uom] || 0) + r.pending; g.at.add(r.stage); } });
   Object.values(by).forEach((g) => g.lots.sort((a, c) => a.shut - c.shut));
-  return Object.values(by).filter((g) => (q ? String(g.design).toLowerCase().includes(q) : g.open > 0))
+  return Object.values(by).filter((g) => (q ? String(g.design).toLowerCase().includes(q) || g.lots.some((l) => jcNo(l.no, g.design).toLowerCase().includes(q) || String(l.no).toLowerCase().includes(q)) : g.open > 0))   // 10 Dec: a job card number finds its design
     .sort((a, b) => b.late - a.late || String(a.design).localeCompare(String(b.design), undefined, { numeric: true }));
 }
 function draw() {
@@ -195,7 +196,7 @@ function draw() {
   if (state.tab === 'qc') bindQuality(root, draw, () => load());
   if (state.tab === 'qc' || state.tab === 'des' || state.tab === 'job') bindCancel(root, draw, () => load());
   if (state.tab === 'des' || state.tab === 'job') bindClose(root, draw, () => load());
-  if (state.tab === 'des') bindLotView(root);
+  if (state.tab === 'des') bindLotView(root, draw);
   root.querySelectorAll('.jz').forEach((b) => b.onclick = () => { if (b.dataset.go === 'job') { state.tab = 'job'; state.jf = { ...state.jf, filter: 'all' }; state.open = 'J|' + b.dataset.j; draw(); return; }
     state.open = state.open === 'J|' + b.dataset.j ? '' : 'J|' + b.dataset.j; draw(); });
   root.querySelectorAll('[data-jf]').forEach((b) => b.onclick = () => { state.jf = { ...state.jf, filter: b.dataset.jf, more: 60 }; state.open = ''; draw(); });
@@ -258,7 +259,7 @@ const kgButtons = (n) => `<div class="kg-acts" style="display:flex;gap:8px;align
 function karigarStatement(name) {
   const k = kards().list.find((x) => x.n === name); if (!k) return;
   const K = L('kg'), u = (o) => { const p = {}; Object.keys(o || {}).forEach((x) => { const kk = x === 'SETS' ? 'PCS' : x; p[kk] = (p[kk] || 0) + o[x]; }); return Object.keys(p).map((x) => qty(p[x], x)).join(' · '); };
-  const rows = k.lots.map((x) => `<tr><td>${esc(x.job)}</td><td>${esc(x.d)}</td><td>${esc(stageName(x.stage))}</td><td>${dm(x.from)}</td><td class="n"><b>${u(x.out)}</b></td><td class="n">${x.due ? fmtQty(x.due, 'PCS') : x.due === 0 ? esc(K.complete) : ''}</td></tr>`).join('');
+  const rows = k.lots.map((x) => `<tr><td>${esc(jcShow(x.job, x.d))}</td><td>${esc(x.d)}</td><td>${esc(stageName(x.stage))}</td><td>${dm(x.from)}</td><td class="n"><b>${u(x.out)}</b></td><td class="n">${x.due ? fmtQty(x.due, 'PCS') : x.due === 0 ? esc(K.complete) : ''}</td></tr>`).join('');
   const st = Object.keys(k.st).filter((s2) => k.st[s2].done).map((s2) => { const S = k.st[s2]; return `${esc(stageName(s2))}: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on ?? 0}% ${K.on}, ${Number(S.rejPct) || 0}% ${K.rej}`; }).join('<br>');
   printPaper(`${L('stmtT')} · ${fmtName(name)}`, `<table class="ptab"><tr><th>${L('job')}</th><th>${L('designs')}</th><th>${L('stageW')}</th><th>${K.from}</th><th class="n">${L('inHand')}</th><th class="n">${K.due}</th></tr>${rows}</table>${st ? `<p><small>${st}</small></p>` : ''}`, `Ruh ${name} karigar statement`);
 }
@@ -360,7 +361,7 @@ function designHtml(q) {
       <div class="lc-2">${dots(plural(g.open, L('lotOpen1'), L('lotsOpen')), Object.keys(g.hand).length ? Object.keys(g.hand).map((u) => qty(g.hand[u], u)).join(' · ') + ' ' + L('withK') : '')}</div>
     ${state.open === 'D|' + g.design ? `<button class="kfs pr-sub" data-fd="${esc(g.design)}" style="margin:6px 0">${esc(FSW[lang()] || FSW.en)}</button>` + g.lots.map((l) => { const b = bundleOf(l.no);   // Ankit 09:28: one simple lot view (lot_view.js)
       return b ? lotViewHtml(b, { photo: phImg(g.design, (b.cols[0] || {}).name || '', 84), isSA: isSA(), canWrite: state.d.level !== 'Viewer', canLot: isMgr() })
-        : `<div class="pr-row1"><b>${esc(l.no)}</b> · ${dm(l.date)} · ${esc(st(l.status))}</div>`; }).join('') : ''}</div>`).join('');
+        : `<div class="pr-row1"><b>${esc(jcShow(l.no, g.design))}</b> · ${dm(l.date)} · ${esc(st(l.status))}</div>`; }).join('') : ''}</div>`).join('');
 }
 /** Home numbers, worked out once per data version (and again when the QC data comes) */
 let homeQcAsked = false, hmemo = { k: '', h: null };

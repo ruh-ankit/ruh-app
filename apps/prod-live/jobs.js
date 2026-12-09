@@ -7,6 +7,7 @@ import { fmtDay, fmtNum, fmtQty, fmtName, unitText } from '../../shared/format.j
 import { stageName } from './stage_words.js';
 import { statusChip, dots, listCard } from '../../shared/clean.js';
 import { printPaper } from '../../shared/ui.js';
+import { jcNo, jcShow } from './jobcard.js';
 
 const W = {
   en: { filter: 'Filter', jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
@@ -32,7 +33,7 @@ const RUN = ['Open', 'In Progress'], SHUT = ['Force Closed', 'Cancelled'];
 export function jobsCsv(list, f) {
   const q = (f.q || '').trim().toLowerCase(), st = L('st'), fl = L('fl');
   const fk = q ? 'all' : f.filter || 'run';
-  const rows = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q))
+  const rows = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q) || jcNo(j.no, j.design).toLowerCase().includes(q))
     .filter((j) => fk.startsWith('f:') ? (j.fl[fk.slice(2)] || 0) > 0 : fk === 'run' ? RUN.includes(j.status) : fk === 'done' ? j.status === 'Completed' : fk === 'shut' ? SHUT.includes(j.status) : fk === 'prob' ? Object.keys(j.fl).length : true);
   const cell = (v) => { let t = String(v ?? ''); if (/^\s*[=+\-@]/.test(t) && isNaN(Number(t))) t = "'" + t;   // audit #15: text that starts like a formula stays text in Excel
     return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
@@ -62,7 +63,7 @@ const qtys = (o) => Object.keys(o).map((u) => fmtQty(o[u], u)).join(' · ');
 export function jobsHtml(list, f, photo) {
   const st = L('st'), fl = L('fl');
   const q = (f.q || '').trim().toLowerCase();
-  const base = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q));
+  const base = list.filter((j) => !q || String(j.no).toLowerCase().includes(q) || String(j.design).toLowerCase().includes(q) || jcNo(j.no, j.design).toLowerCase().includes(q));   // 10 Dec: the new number JC/<design>/<lot> searches too
   const isF = (j, k) => k.startsWith('f:') ? (j.fl[k.slice(2)] || 0) > 0 : null;   // T1 P27: one chip per problem (Excess / Short / Reject / Extra fabric)
   const count = (k) => base.filter((j) => k.startsWith('f:') ? isF(j, k) : k === 'run' ? RUN.includes(j.status) : k === 'done' ? j.status === 'Completed' : k === 'shut' ? SHUT.includes(j.status) : k === 'prob' ? Object.keys(j.fl).length : true).length;
   const fk = q ? 'all' : f.filter || 'run';   // T1 13:40: while searching, "All" is picked so its count = the cards shown
@@ -82,7 +83,7 @@ export function jobsHtml(list, f, photo) {
   if (!rows.length) return head + `<p>${L('none')}</p>`;
   return head + rows.slice(0, f.more || 60).map((j) => listCard({
     attr: ` data-jo="${esc(j.no)}"`,
-    title: `${photo(j.design)}<button class="jz lc-t" data-j="${esc(j.no)}"><b>${esc(j.no)}</b> · ${esc(j.design)}</button>`,
+    title: `${photo(j.design)}<button class="jz lc-t" data-j="${esc(j.no)}"><b>${esc(jcShow(j.no, j.design))}</b>${jcNo(j.no, j.design) ? '' : ' · ' + esc(j.design)}</button>`,
     status: statusChip(st[j.status] || j.status, tone(j.status)) + (j.late ? statusChip(`${j.late} ${L('days')}`, 'red') : ''),
     sub: dots(fmtDay(j.date), `${L('lot')} ${fmtNum(j.lot)}`, j.ready ? `${fmtNum(j.ready)} ${L('ready')}` : '', Object.keys(j.out).length ? `${qtys(j.out)} ${L('withK')}` : '',
       Object.keys(j.fl).map((k) => `<b style="color:var(--red)">${esc(fl[k])} ${fmtNum(j.fl[k])}</b>`).join(' · ')),

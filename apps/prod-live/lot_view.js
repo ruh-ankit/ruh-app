@@ -45,8 +45,8 @@ export function lotStages(b) {
 
 /** which lots have History open (kept across redraws and the smart refresh) */
 const OPEN = new Set();
-export function bindLotView(root) {
-  bindJobCard(root);
+export function bindLotView(root, redraw) {
+  bindJobCard(root, redraw);
   root.querySelectorAll('details.lv-h[data-no]').forEach((d) => { d.ontoggle = () => { if (d.open) OPEN.add(d.dataset.no); else OPEN.delete(d.dataset.no); }; });
 }
 /** opts: { photo (html), isSA, canWrite, canLot } */
@@ -84,7 +84,7 @@ export function lotViewHtml(b, opts) {
   // 5 history (folded)
   const hist = entriesHtml(b, opts.isSA, true);
   const open = OPEN.has(b.job.no) || /id="mvq"|class="msg"/.test(hist) ? ' open' : '';
-  return `<div class="lv">${top}${jobCardBlock(b, opts.today || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), S)}${designNumsHtml(b)}${act}${journey}${sz}${hist.trim() ? `<details class="lv-h" data-no="${esc(b.job.no)}"${open}><summary>${L('hist')} (${b.moves.length})</summary>${hist}</details>` : ''}</div>`;
+  return `<div class="lv">${top}${jobCardBlock(b, opts.today || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), S, !!opts.canWrite)}${designNumsHtml(b)}${act}${journey}${sz}${hist.trim() ? `<details class="lv-h" data-no="${esc(b.job.no)}"${open}><summary>${L('hist')} (${b.moves.length})</summary>${hist}</details>` : ''}</div>`;
 }
 
 export const LOT_CSS = CN_CSS + JC_CSS + `.lv{display:grid;gap:8px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}

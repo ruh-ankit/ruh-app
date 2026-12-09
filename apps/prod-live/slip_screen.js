@@ -19,6 +19,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
 import { sureLeave } from '../../shared/ui.js';
+import { jcShow, lotNoOf } from './jobcard.js';
 
 const W = {
   en: { sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sProd: 'Production', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -212,7 +213,7 @@ const dueHtml = (attr, v) => `<b ${attr} style="${Number(v) < 0 ? 'color:var(--r
 const SIZES = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
 // reason for giving more than "to give" (red flag, rulebook: reason chip needed; saved in Movements "Flag")
 const FLAGS = { en: ['Extra cutting', 'Rework', 'Changed by Ankit', 'Other'], hi: ['ज़्यादा कटिंग', 'दोबारा काम', 'अंकित ने बदला', 'और कुछ'], bn: ['বেশি কাটিং', 'আবার কাজ', 'অঙ্কিত বদলেছেন', 'অন্য কিছু'] };
-const shortLot = (no) => String(no || '').split('/').pop();
+const shortLot = (no) => String(lotNoOf(no) || String(no || '').split('/').pop());   // 10 Dec: the lot number of the new job card number (JC/5126/2 → 2)
 const lotsText = (a) => a.slice(0, 3).map(shortLot).join(', ') + (a.length > 3 ? ` +${a.length - 3}` : '');
 const onlyHas = (n, u) => L('onlyHas').replace('{n}', u ? fmtQty(n, u) : String(n)).replace('{k}', fmtName(S.karigar || ''));
 /** audit #10: the server may send the design number back tidied (case, spaces) — it is still the same design */
@@ -413,7 +414,7 @@ export function slipView(r) {
       <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`;
   const designBlock = (g, lot) => { const sub = {}, lots = lot ? [...new Set(g.lines.filter((l) => l.lot).map((l) => l.lot))] : [];
     g.lines.forEach((l) => { const u = U(l); sub[u] = (sub[u] || 0) + Q(l); });
-    return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? `${L('lotH')} ${lots.map(esc).join(', ')}` : ''}</small></div>
+    return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? lots.map((n) => { const j = jcShow(n, g.design); return (j === n ? L('lotH') + ' ' : '') + esc(j); }).join(', ') : ''}</small></div>
       <div class="ps-row h"><span>${L('colourH')}</span><span>${L('partH')}</span><span class="ps-q">${L('qtyH')}</span></div>
       ${g.lines.map(rowHtml).join('')}
       ${lot && Object.keys(sub).length ? `<div class="ps-dt"><span>${esc(g.design)} ${recv ? L('sRecTot') : L('sLotTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div>` : ''}</div>`; };
