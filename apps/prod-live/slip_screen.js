@@ -18,6 +18,7 @@ import { chipRow, bindChips, CHIPS_CSS } from '../../shared/chips.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
+import { sureLeave } from '../../shared/ui.js';
 
 const W = {
   en: { sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sProd: 'Production', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -83,6 +84,25 @@ export function slipRows(d, design, stage, type, karigar, today) {
   }).filter((r) => type === 'I' || r.have > 0);
 }
 
+
+/** Job card rule (Ankit 10 Dec): giving a design to a job while its goods at an EARLIER job are still shown with a karigar
+ *  (the receive there was skipped) leaves a lot looking like it is in two places. We only warn — with one tap to receive first.
+ *  → [{ stage, karigar, q, uom }] of what is still out at earlier jobs of this design's open lots (pure) */
+export function prevOut(d, design, stage, today) {
+  if (!design || !stage) return [];
+  const k = ENG.nameKey(design), lots = allOf(d, today).filter((b) => ENG.nameKey(b.job.design) === k && !['Completed', 'Force Closed', 'Cancelled'].includes(b.job.status));
+  const by = {};
+  lots.forEach((b) => { const ord = (b.job.stages || []).map((s) => String(s).toLowerCase()), at = ord.indexOf(String(stage).toLowerCase()); if (at < 1) return;
+    dueList([b], today).forEach((r) => { const i = ord.indexOf(String(r.stage).toLowerCase()); if (i < 0 || i >= at) return;
+      const key = r.stage + '|' + ENG.nameKey(r.karigar) + '|' + r.uom, o = (by[key] = by[key] || { stage: r.stage, karigar: r.karigar, q: 0, uom: r.uom, _c: {} });
+      o._c[b.job.no + '|' + r.cid] = Math.max(o._c[b.job.no + '|' + r.cid] || 0, r.pending); }); });
+  return Object.values(by).map((o) => ({ stage: o.stage, karigar: o.karigar, uom: o.uom, q: r3(Object.values(o._c).reduce((a, v) => a + v, 0)) })).filter((o) => o.q > 0);
+}
+const PVW = { en: { still: 'still shown with', at: 'at', notRecv: 'Not received there yet.', recv: 'Receive first' }, hi: { still: 'अभी भी इनके पास दिख रहा है —', at: '·', notRecv: 'वहाँ से अभी प्राप्त नहीं हुआ।', recv: 'पहले प्राप्त करें' },
+  bn: { still: 'এখনও এঁর কাছে দেখাচ্ছে —', at: '·', notRecv: 'ওখান থেকে এখনও গ্রহণ হয়নি।', recv: 'আগে গ্রহণ করুন' } };
+const prevWarnHtml = (i, x) => { const w = PVW[lang()] || PVW.en, list = prevOut(data, x.design, S.stage, S.date || todayIST()).slice(0, 3);
+  return list.map((o) => `<div class="gs-amb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">⚠ <b>${esc(fmtQty(o.q, String(o.uom || 'PCS').toLowerCase()))}</b> ${w.still} <b>${esc(fmtName(o.karigar))}</b> ${w.at} <b>${esc(stageName(o.stage))}</b>. ${w.notRecv}</span>
+    <button type="button" class="chip" data-prx="${esc(JSON.stringify([o.stage, o.karigar, x.design]))}" style="min-height:40px">${w.recv}</button></div>`).join(''); };
 
 /** Which designs (and karigars) make sense on this slip, worked out once per stage / type / karigar.
  *  Take back: only designs this karigar still holds at this stage; only karigars holding something here.
@@ -627,7 +647,7 @@ function draw() {
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
           + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
-        ${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
+        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
       </div>`;
     }).join('');
     const res = S.res;
@@ -762,6 +782,11 @@ function draw() {
     fill(x, slipRows(data, x.design, S.stage, S.type, S.karigar, S.date).filter((r) => c === undefined || ENG.nameKey(r.colour) === c)
       .map((r) => [r.colour + '|' + r.part, S.type === 'I' ? Math.min(r.have, (x.av || {})[r.colour + '|' + r.part] ?? r.have) : r.have])); });
   root.querySelectorAll('[data-cs]').forEach((b) => b.onclick = () => save());
+  // "Receive first": a fresh Receive slip for that karigar, job and design (asks before dropping numbers already typed on this slip)
+  root.querySelectorAll('[data-prx]').forEach((b) => b.onclick = async () => { let a; try { a = JSON.parse(b.dataset.prx); } catch { return; }
+    const typed = S.designs.some((x) => Object.values(x.qty || {}).some((v) => Number(v) > 0) || (x.nw || []).length);
+    if (typed && !(await sureLeave(true))) return;
+    draftClear(); const o = fresh(); o.type = 'R'; o.stage = a[0]; o.karigar = a[1]; o.designs[0].design = a[2]; S = o; draw(); window.scrollTo(0, 0); });
   // the "Problem?" button shows / hides in place (a redraw here would swallow the tap on Check / Save)
   const hk = (e, a) => { const [i, ...k] = e.dataset[a].split('|'); const x = S.designs[+i]; x.hold = x.hold || {}; return [x.hold, k.join('|')]; };
   root.querySelectorAll('[data-ho]').forEach((b) => b.onclick = () => { const [H, k] = hk(b, 'ho'); H[k] = { qty: '', itype: '', what: '' }; draw(); });

@@ -12,6 +12,7 @@ import { karigarCards } from './sheets.js';
 import { qualityList, qualityHtml, bindQuality } from './quality.js';
 import { homeData, homeHtml, HOME_CSS } from './home.js';
 import { lotViewHtml, LOT_CSS, bindLotView } from './lot_view.js';
+import { loadJobCards, lotLabel } from './jobcard.js';
 import { saveBlob } from '../../shared/share.js';
 import { entriesHtml, requestsHtml, bindCancel } from './cancel.js';
 import { closeHtml, bindClose } from './close.js';
@@ -375,6 +376,7 @@ async function load(quiet) {
     // Ankit 1 Dec: Manager / Dept Head / Super Admin land on Home; staff keep their Due list + Give / Receive
     if (!state.landed) { state.landed = true; if (['Manager', 'Admin', 'Super Admin'].includes(d.level) && state.tab === 'due') state.tab = 'hom'; }
     LS.set('ruh.prod', JSON.stringify(d));
+    loadJobCards(draw);   // job card numbers + POs of each design (10 Dec); the lists work without it
   } catch (e) {
     state.off = true;
     state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline');

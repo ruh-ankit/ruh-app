@@ -10,6 +10,7 @@ import { stageName } from './stage_words.js';
 import { entriesHtml } from './cancel.js';
 import { closeHtml } from './close.js';
 import { designNumsHtml, stageTotals, N, CN_CSS } from './clear_nums.js';
+import { jobCardBlock, JC_CSS, bindJobCard } from './jobcard.js';
 
 const W = {
   en: { inLot: 'pcs in lot', back: 'back', hold: 'on hold', holdW: 'On hold', withK: 'with', decide: 'Decide', given: 'given', got: 'back', ready: 'Ready',
@@ -45,6 +46,7 @@ export function lotStages(b) {
 /** which lots have History open (kept across redraws and the smart refresh) */
 const OPEN = new Set();
 export function bindLotView(root) {
+  bindJobCard(root);
   root.querySelectorAll('details.lv-h[data-no]').forEach((d) => { d.ontoggle = () => { if (d.open) OPEN.add(d.dataset.no); else OPEN.delete(d.dataset.no); }; });
 }
 /** opts: { photo (html), isSA, canWrite, canLot } */
@@ -82,10 +84,10 @@ export function lotViewHtml(b, opts) {
   // 5 history (folded)
   const hist = entriesHtml(b, opts.isSA, true);
   const open = OPEN.has(b.job.no) || /id="mvq"|class="msg"/.test(hist) ? ' open' : '';
-  return `<div class="lv">${top}${designNumsHtml(b)}${act}${journey}${sz}${hist.trim() ? `<details class="lv-h" data-no="${esc(b.job.no)}"${open}><summary>${L('hist')} (${b.moves.length})</summary>${hist}</details>` : ''}</div>`;
+  return `<div class="lv">${top}${jobCardBlock(b, opts.today || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), S)}${designNumsHtml(b)}${act}${journey}${sz}${hist.trim() ? `<details class="lv-h" data-no="${esc(b.job.no)}"${open}><summary>${L('hist')} (${b.moves.length})</summary>${hist}</details>` : ''}</div>`;
 }
 
-export const LOT_CSS = CN_CSS + `.lv{display:grid;gap:8px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
+export const LOT_CSS = CN_CSS + JC_CSS + `.lv{display:grid;gap:8px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
 .lv-top{display:flex;gap:10px;align-items:flex-start;position:relative}.lv-top img,.lv-top .ph{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none}
 .lv-t{flex:1;min-width:0;display:grid;gap:2px}.lv-d{font-size:20px}
 .lv-dots{position:relative}.lv-dots>summary{list-style:none;cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center;font-size:22px;border-radius:10px}
