@@ -85,7 +85,11 @@ export const ENG = (function () {
       else if (q0 > 0) { var m0 = Math.round(q0 / l0); if (m0 >= 2 && Math.abs(q0 - m0 * l0) < 0.001) f0 = 1 / m0; }
       var so = unit(keyOf(o.stage, o.cid, ''), o.stage, o.cid, '', 'PCS'); so._pp = so._pp || {};
       // T1 03:10: only whole pieces (20.5 m of a 2 m part = 10 pieces, not 10.25)
-      Object.keys(o.K).forEach(function (k) { var v = Math.floor(o.K[k].I * f0 + 1e-9); if (!so._pp[k] || v > so._pp[k]) so._pp[k] = v; });
+      // 10 Dec (audit #3, Ankit's yes): extra fabric (wastage, 210 m for a 200 m plan) is still only the lot's pieces — the fabric of one part
+      // never counts as more pieces than the lot, across all its karigars (the extra is trimmed from the biggest holder)
+      var vs = {}, tot = 0; Object.keys(o.K).forEach(function (k) { vs[k] = Math.floor(o.K[k].I * f0 + 1e-9); tot += vs[k]; });
+      if (uu !== 'PCS' && uu !== 'SETS') { while (tot > l0) { var big = null; Object.keys(vs).forEach(function (k) { if (big === null || vs[k] > vs[big]) big = k; }); var cut = Math.min(vs[big], tot - l0); if (!(cut > 0)) break; vs[big] -= cut; tot -= cut; } }
+      Object.keys(vs).forEach(function (k) { var v = vs[k]; if (!so._pp[k] || v > so._pp[k]) so._pp[k] = v; });
     });
     // a "Pieces" give and the parts of the same pieces are one give, not two: per karigar the bigger of the two counts (T1 02:35, JC/26-27/0141)
     // Ip = full pieces given ("Pieces" lines only): the Give screen's full-pieces row counts these; parts have their own rows (T1 03:10)
@@ -126,7 +130,9 @@ export const ENG = (function () {
       o.exI = o.used ? 0 : r(Math.max(0, o.I - o.avail));
       o.exR = r(Math.max(0, -o.P));
       o.pend = o.closed ? 0 : r(Math.max(0, o.P));
-      o.toIssue = o.closed ? 0 : r(Math.max(0, o.avail - (!o.lid && o.Ip !== undefined ? o.Ip : o.I)));
+      // 10 Dec (audit #1, Ankit's yes): finished pieces that have come back can no longer be "to give" — a lot given as parts only
+      // (no "Pieces" line) is done when its pieces are back
+      o.toIssue = o.closed ? 0 : r(Math.max(0, o.avail - (!o.lid && o.Ip !== undefined ? Math.max(o.Ip, o.R) : o.I)));
       // Planned for this stage (lot / part qty) vs given so far: the rest is still due to the karigars of this stage,
       // even when part of it is not back from the earlier stage yet (given in parts is normal).
       if (o.need === undefined) o.need = 0;
