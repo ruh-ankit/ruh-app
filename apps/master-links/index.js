@@ -195,9 +195,11 @@ function appsView(d) {
     <div data-list>${body ? `<div class="list">${body}</div>` : empty(L('none'))}</div>`;
 }
 function waitCard(a, sup) {
-  if (a.open) {   // an item decided inside its own app (e.g. a customer order): open the app from here
+  if (a.open) {   // an item decided inside its own app (e.g. a customer order)
+    const canDec = sup && a.app === 'Customer' && !a.test;   // Super Admin approves/rejects the order right here (real, full stock check); Open still available to adjust pieces
     return listCard({ title: head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
-      main: `<button class="btn-main" data-oapp="${esc(a.app)}">${L('open')}</button>`,
+      main: canDec ? `<button class="btn-main" data-odec="${esc(a.id)}">${L('approve')}</button>` : `<button class="btn-main" data-oapp="${esc(a.app)}">${L('open')}</button>`,
+      menu: canDec ? menu('od:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }, { label: L('open'), attr: `data-oapp="${esc(a.app)}"` }]) : undefined,
       sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
   }
   if (a.po) {   // Purchase Order request: decided by PO's own door (real when PO is LIVE, H1) — not a TEST step
@@ -299,6 +301,14 @@ async function decide(id, decision, note, btn) {
     const r = await save('ruh_ml_decide', { p_id: id, p_decision: decision, p_note: note || null }, btn);
     if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
     toast(r.real ? w('saved') : L('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
+  } catch (e) { toast(String(e.message || e), true); }
+}
+// a customer order ('ord:<id>'): approve/reject it for real from the inbox — the server runs the same free-stock check as the app (short stock = a plain message, then tap Open to adjust)
+async function orderDecide(id, decision, note, btn) {
+  try {
+    const r = await save('ruh_ml_order', { p: { id, do: decision, note: note || null } }, btn);
+    if (!r || r.ok === false) return toast((r && (r['msg_' + lang()] || r.msg)) || 'Error', true);
+    toast(w('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
   } catch (e) { toast(String(e.message || e), true); }
 }
 /** opens a server app from the home: back to the Ruh app list (main.js), then the same tap as its Home button */
@@ -424,6 +434,7 @@ function draw() {
   root.querySelectorAll('[data-goto]').forEach((b) => b.onclick = () => { S.tab = 'appr'; S.sub = b.dataset.goto; draw(); });
   root.querySelectorAll('button.dq[data-app]').forEach((b) => b.onclick = () => openApp(b.dataset.app));   // only the Home app tiles open an app (Ankit 09:19: a level picker in People opened Photo Upload)
   root.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => decide(b.dataset.id, b.dataset.dec, null, b));
+  root.querySelectorAll('[data-odec]').forEach((b) => b.onclick = () => orderDecide(b.dataset.odec, 'approve', null, b));
   root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejAct = b.dataset.act || null; draw(); });
   root.querySelectorAll('[data-podec]').forEach((b) => b.onclick = () => poDecide(b.dataset.podec, true, null, null, b));
   root.querySelectorAll('[data-oapp]').forEach((b) => b.onclick = () => { const map = { Customer: 'Sales' }; openApp(map[b.dataset.oapp] || b.dataset.oapp); });
@@ -431,6 +442,7 @@ function draw() {
   const rs = root.querySelector('[data-rsave]');
   if (rs) rs.onclick = () => { const note = root.querySelector('#rr').value;
     if (String(S.rej).startsWith('po:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return poDecide(S.rej, false, note, S.rejAct, rs); }
+    if (String(S.rej).startsWith('ord:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return orderDecide(S.rej, 'reject', note, rs); }
     decide(S.rej, 'Rejected', note, rs); };
   const al = root.querySelector('[data-all]'); if (al) al.onclick = () => { S.all = true; S.allAt = null; draw(); };
   const ab = root.querySelector('[data-aback]'); if (ab) ab.onclick = () => { S.all = false; draw(); };

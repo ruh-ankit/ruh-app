@@ -73,7 +73,7 @@ function printBkc(b) {
   const ls = D.lines.filter((l) => l.bkc === b.id), td = (v, c = '') => `<td${c ? ' class="n"' : ''}>${v}</td>`;
   const rows = ls.map((l) => `<tr>${td(esc(l.design || ''))}${td(esc(l.first || ''))}${td(fmtNum(l.pcs), 1)}${td(fmtNum(l.good), 1)}${td(fmtNum(l.reject), 1)}${td(`<b>${fmtNum(l.due)}</b>`, 1)}${td(n0(l.in) ? fmtNum(l.in) : '', 1)}${td(fmtNum(l.age), 1)}</tr>`).join('');
   const rp = ls.flatMap((l) => partsOfLine(l).map((p) => `${esc(l.design || '')}: ${esc(p.part)} ${fmtNum(p.qty)}`));
-  printPaper(`BALANCE BKC ${b.no} · ${fmtName(b.karigar)}`, `<p style="margin:6px 0"><b style="border:2px solid #000;padding:2px 10px;letter-spacing:2px">BALANCE</b>${b.from ? ` &nbsp; ${esc(L('from'))} ${esc(b.from)}` : ''}${b.to ? ` &nbsp; ${esc(L('to'))} ${esc(b.to)}` : ''}</p>
+  printPaper(`BALANCE BKC ${b.no} · ${fmtName(b.karigar)}`, `<p style="margin:6px 0"><b style="border:2px solid #000;padding:2px 10px;letter-spacing:0.02em">BALANCE</b>${b.from ? ` &nbsp; ${esc(L('from'))} ${esc(b.from)}` : ''}${b.to ? ` &nbsp; ${esc(L('to'))} ${esc(b.to)}` : ''}</p>
     <table class="ptab"><tr><th>Design</th><th>${esc(L('first'))}</th><th class="n">${esc(L('pcs'))}</th><th class="n">${esc(L('good'))}</th><th class="n">${esc(L('rej'))}</th><th class="n">${esc(L('due'))}</th><th class="n">${esc(L('inHouse'))}</th><th class="n">${esc(L('days'))}</th></tr>${rows}
     <tr><td colspan="5"><b>${esc(L('total'))}</b></td><td class="n"><b>${fmtNum(ls.reduce((t, l) => t + n0(l.due), 0))}</b></td><td></td><td></td></tr></table>
     ${rp.length ? `<p><small>${esc(L('retB'))}: ${rp.join(' · ')}</small></p>` : ''}<p><small>${esc(L('paidOnce'))}</small></p>
@@ -281,7 +281,7 @@ export const BAL_CSS = `
 .bl-none{color:#5C4A3E;text-align:center;padding:18px 0}.bl-hint{color:#5C4A3E;font-size:13px;margin:0}.bl-t{margin:0;font-size:17px}
 .bl-back{justify-self:start;min-height:44px;background:none;border:none;color:var(--maroon,#6D1B2E);font-weight:700;font-size:15px;padding:0 4px}
 .bl-bh{display:flex;justify-content:space-between;align-items:center;gap:10px}.bl-bh div{display:grid;gap:1px}.bl-bh b{font-size:20px}.bl-bh small{color:#5C4A3E;font-size:13px}
-.bl-stamp{font-size:12px;font-weight:700;letter-spacing:1px;background:#FFF4D6;color:#7A4E00;padding:5px 10px;border-radius:6px;border:2px solid #C98A00;white-space:nowrap}
+.bl-stamp{font-size:12px;font-weight:700;letter-spacing:0.02em;background:#FFF4D6;color:#7A4E00;padding:5px 10px;border-radius:6px;border:2px solid #C98A00;white-space:nowrap}
 .bl-card{background:#fff;border:1px solid #EADFD0;border-radius:14px;padding:12px 14px;display:grid;gap:8px}.bl-card.late{border:2px solid #B00020}.bl-card.done{opacity:.85}
 .bl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bl-h b{font-size:16px}.bl-h span{font-size:13px;color:#5C4A3E}
 .bl-n4,.bl-n3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.bl-n3{grid-template-columns:repeat(3,minmax(0,1fr))}
