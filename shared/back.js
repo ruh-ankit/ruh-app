@@ -71,13 +71,13 @@ function ask() {
   });
   return asking;
 }
-const unsaved = () => dirty && !!saveBtn();
+const unsaved = () => (dirty || (typeof document !== 'undefined' && document.body.dataset.saving === '1')) && !!saveBtn();   // CONC-06: a save in flight (save.js sets body.dataset.saving) counts as unsaved so Back can't destroy the form mid-save
 const press = (el) => { clicking = Date.now(); try { el.click(); } catch { /* gone */ } };
 /** leave the page through `how` (a function that presses a control) — after asking when work is unsaved */
 async function leave(how) {
   if (!unsaved()) { dirty = false; how(); return later(); }
   const a = await ask();
-  if (a === 'save') { const sb = saveBtn(); dirty = false; if (sb) { press(sb); setTimeout(() => { if (saveBtn() === sb && vis(sb)) dirty = true; }, 2500); } }   // the app saves and closes the form itself
+  if (a === 'save') { const sb = saveBtn(); if (sb) press(sb); }   // CONC-06: do NOT clear dirty optimistically — the form closing (saveBtn gone) marks success; a rejected save keeps the form, so Back still asks   // the app saves and closes the form itself
   else if (a === 'drop') { dirty = false; how(); }
   later();
 }

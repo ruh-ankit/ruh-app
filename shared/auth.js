@@ -8,6 +8,11 @@ const store = () => (sessionStorage.getItem(K) ? sessionStorage : localStorage);
 let session = null;
 let refreshing = null;
 try { session = JSON.parse(store().getItem(K) || 'null'); } catch { session = null; }
+const CALL_MS = 30000;   // CONC-01 (10 Dec 2026): bound every call so a dead 4G socket can't hang the app (and the "Saving…" button) for minutes
+function callSignal() {
+  try { if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) return AbortSignal.timeout(CALL_MS); } catch { /* old Safari has no AbortSignal.timeout */ }
+  try { const c = new AbortController(); setTimeout(() => { try { c.abort(); } catch { } }, CALL_MS); return c.signal; } catch { return undefined; }
+}
 
 async function door(body) {
   const r = await fetch(SUPA_URL + '/functions/v1/login', { method: 'POST',
@@ -71,7 +76,7 @@ export async function token() {
 export async function rpc(name, args = {}) {
   const t = await token(); if (!t) throw new Error('signed-out');
   const r = await fetch(`${SUPA_URL}/rest/v1/rpc/${name}`, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(args) });
+    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(args), signal: callSignal() });
   if (r.status === 401) { signOut(); throw new Error('signed-out'); }
   if (!r.ok) throw new Error('server');
   const j = await r.json();
@@ -81,7 +86,7 @@ export async function rpc(name, args = {}) {
 export async function fn(name, what, body = {}) {
   const t = await token(); if (!t) throw new Error('signed-out');
   const r = await fetch(`${SUPA_URL}/functions/v1/${name}?do=${encodeURIComponent(what)}`, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(body) });
+    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(body), signal: callSignal() });
   if (r.status === 401) { signOut(); throw new Error('signed-out'); }
   const j = await r.json().catch(() => null);
   if (!j) throw new Error('server');
