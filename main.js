@@ -45,6 +45,10 @@ tidyOptions(app);   // pick lists show names in normal case (values unchanged)
 tidyCaps(app);      // ALL-CAPS words from data shown in normal case (codes kept)
 const signedIn = () => !!LS_get('ruh.me') && !document.querySelector('#app .login');
 function LS_get(k) { try { return localStorage.getItem(k); } catch { return null; } }
+// BLEED-01 (10 Dec 2026): on sign-out, clear every ruh.* business key (ruh.me, ruh.po, ruh.parcels, ruh.photo,
+// ruh.home.sum, ruh.prod, ruh.master, ruh.view.*, …) so nothing is left in localStorage on a shared factory tablet.
+// Keep only ruh.lang (language), ruh.session (signOut() clears it) and ruh.device (team-tablet marker, needed for the tiles screen).
+function wipeBiz() { try { for (const s of [localStorage, sessionStorage]) Object.keys(s).filter((k) => /^ruh\./.test(k) && !/^ruh\.(lang|session|device)$/.test(k)).forEach((k) => s.removeItem(k)); } catch { /* private mode */ } }
 // Parallel run (Ankit 30 Nov 2026 18:20): ONE red TEST bar on every screen while the Google apps are the real system;
 // Super Admin can switch between "Real + test" and "Real only". Plus the ⚑ Report problem button on every screen.
 const isSuper = () => { try { const m = JSON.parse(LS_get('ruh.me') || 'null'); return !!m && (m.owner !== undefined ? !!m.owner : m.level === 'Super Admin'); } catch { return false; } };   // owner switch only (5 Dec)
@@ -438,8 +442,8 @@ function drawHome(me, quiet) {
   const acb = $('#a-acc'); if (acb) acb.onclick = go('accounts', () => openAccounts(app, back, me));
   const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => openParcels(app, back, me));
   const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => openPreorders(app, back, me));
-  const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); LS.set('ruh.me', ''); showSignIn(); }));
-  $('#out').onclick = () => { signOut(); LS.set('ruh.me', ''); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
+  const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); wipeBiz(); showSignIn(); }));
+  $('#out').onclick = () => { signOut(); wipeBiz(); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
   const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': lsb, '#vendor': vb, '#sales': lsb, '#accounts': acb, '#parcels': pcb }['#' + appKey()];
   if (want) { routeRestore(); want.click(); }
   else if (appKey() && !location.hash.startsWith('#production-new')) history.replaceState(null, '', location.pathname + location.search);   // an app this person cannot open (e.g. #links below GM): stay on Home, never another app

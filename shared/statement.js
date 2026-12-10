@@ -57,9 +57,11 @@ export function statementHtml(s, mode = 'full', name = '') {
       ob.map((x) => `<div class="cr"><span class="cr-d">${esc(fmtDate(x.date))}</span><span class="cr-m">${esc(x.no || '')}</span><span class="cr-a${Number(x.days) > 90 ? ' old' : ''}">${M(x.amount)}<small>${fmtNum(x.days)} ${esc(L('daysOld'))}</small></span></div>`).join('')}<div class="cr st-tot"><span></span><span class="cr-m"><b>${esc(L('pendT'))}</b></span><span class="cr-a"><b>${M(ob.reduce((t, x) => t + Number(x.amount || 0), 0))}</b></span></div>` : `<p>${esc(L('none'))}</p>`}`;
   let bal = Number(s.opening || 0), mon = ''; const sign = vend ? -1 : 1;
   const rows = (s.ledger || []).map((e) => { const m = String(e.date || '').slice(0, 7); bal += sign * (Number(e.dr || 0) - Number(e.cr || 0));
-    const band = m !== mon ? `<div class="cr-mon">${esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</div>` : ''; mon = m; const cr = Number(e.cr) > 0;
+    const band = m !== mon ? `<div class="cr-mon">${esc(fmtDate(m + '-01').replace(/^\d+\s/, ''))}</div>` : ''; mon = m;
+    // FIN-01 (10 Dec 2026): the green "−" is the row that REDUCES the balance — a customer's payment is a credit, a vendor's payment is a debit.
+    const red = (vend ? Number(e.dr) : Number(e.cr)) > 0, amt = Number(e.dr) || Number(e.cr) || 0;
     return `${band}<div class="cr"><span class="cr-d">${esc(fmtDate(e.date))}</span><span class="cr-m"><span class="cr-t ${esc(e.type)}">${esc(L(e.type) || e.type)}</span>${esc(e.no || '')}</span>
-      <span class="cr-a${cr ? ' g' : ''}">${cr ? '− ' + M(e.cr) : M(e.dr || 0)}<small>${esc(L('bal'))} ${M(bal)}</small></span></div>`; }).join('');
+      <span class="cr-a${red ? ' g' : ''}">${red ? '− ' + M(amt) : M(amt)}<small>${esc(L('bal'))} ${M(bal)}</small></span></div>`; }).join('');
   const led = `<h3 class="st-sec">${esc(L('ledT'))}</h3><div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('type'))} · ${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>
     <div class="cr"><span></span><span class="cr-m"><b>${esc(L('opening'))}</b></span><span class="cr-a">${M(s.opening || 0)}</span></div>${rows}
     <div class="cr cr-tot"><span></span><span class="cr-m">${esc(L('dr'))}</span><span class="cr-a">${M(s.dr || 0)}</span></div>
