@@ -151,7 +151,7 @@ export function parseReport(report, grid, opts = {}) {
       const mo = ym(g('month'), ym(String(opts.fileName || '').replace(/\.\w+$/, '').replace(/.*?([A-Za-z]{3,9}[-\s']*\d{2,4}|\d{4}-\d{2}).*/, '$1'), today.slice(0, 7)));
       o = { month: mo, person: tidy(person, 'title'), department: tidy(g('dept'), 'title'), amount: Math.abs(a), key: key([mo, nameKey(person)]) };
     } else if (rep.tab === 'ads') { const mo = ym(g('month')), a = amt(g('amount')); if (!mo || !a) { out.skipped++; return; } const pl = tidy(g('platform') || 'Ads', 'title');
-      o = { month: mo, platform: pl, amount: Math.abs(a), key: key([mo, pl, Math.round(a)]) }; }
+      o = { month: mo, platform: pl, amount: Math.abs(a), key: key([mo, pl]) }; }   // BA-02 (10 Dec 2026): key on month+platform so a revised monthly figure updates the row, not a duplicate
     if (o) out.rows.push(o);
   });
   return out;
