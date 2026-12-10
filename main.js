@@ -393,7 +393,7 @@ function drawHome(me, quiet) {
   app.querySelectorAll('.hm-sum[data-go], .hm-req[data-go], .hm-appr[data-go]').forEach((b) => b.onclick = () => { const g = b.dataset.go;
     if (g.startsWith('ml:')) return openMLAt(g.slice(3));
     const [id, inner] = g.split('|'), x = document.getElementById(id); if (!x) return; x.click();
-    if (inner) { let n = 0; const t0 = setInterval(() => { const e = app.querySelector(`[data-go="${inner}"]`); if (e || ++n > 40) { clearInterval(t0); if (e) e.click(); } }, 100); } });   // e.g. PO → late lines
+    if (inner) { let n = 0; const t0 = setInterval(() => { const e = app.querySelector(`[data-go="${CSS.escape(inner)}"]`); if (e || ++n > 40) { clearInterval(t0); if (e) e.click(); } }, 100); } });   // e.g. PO → late lines (CSS-01: escape the selector value)
   const hbell = app.querySelector('[data-hbell]'); if (hbell) hbell.onclick = () => openMLAt('appr:wait');
   const again = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true);
   const arb = $('#hm-arr'); if (arb) arb.onclick = () => { HA = { lay: JSON.parse(JSON.stringify(homeLay())) }; again(); };

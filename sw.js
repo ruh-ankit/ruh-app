@@ -4,7 +4,7 @@
 // 30 Nov 2026 (offline test at app.ruh.org.in): files that the browser served from its own short cache never reached this
 // worker, so the offline store held only 3 files. Now every app file is stored when the worker is installed: the list is
 // read from index.html (the preload list that scripts/check.mjs writes), so a new file is never forgotten.
-const CACHE = 'ruh-app-v322';
+const CACHE = 'ruh-app-v323';
 const BASE = ['./', './index.html', './main.js', './shared/ruh.css', './ruh-logo.png', './manifest.webmanifest',
   './c/index.html', './c/main.js', './c/manifest.webmanifest', './a/index.html', './a/main.js', './a/manifest.webmanifest', './v/index.html', './v/main.js', './v/manifest.webmanifest', './apps/agent/signin.js'];   // the customer's and the agent's own doors
 async function fillAll() {
@@ -14,23 +14,34 @@ async function fillAll() {
     const html = await (await fetch('./index.html', { cache: 'reload' })).text();
     list = list.concat([...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]));
   } catch { /* offline while installing: keep what we have */ }
-  await Promise.all([...new Set(list)].map((u) => fetch(u, { cache: 'reload' }).then((r) => (r.ok ? c.put(u, r) : null)).catch(() => null)));
+  await Promise.all([...new Set(list)].map((u) => fetch(u, { cache: 'reload' }).then((r) => (r.ok && !r.redirected ? c.put(u, r) : null)).catch(() => null)));   // SPA-03: don't cache a captive-portal redirect as an app file
 }
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(fillAll()); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ruh-app-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// SPA-03 (10 Dec 2026): a response may overwrite a cached PAGE SHELL only if it is really our app HTML, not a Wi-Fi captive
+// portal (those redirect, or are not text/html). And never respondWith(undefined) when offline with no cached copy.
+function cacheable(res, navigate) {
+  if (!res || !res.ok || res.redirected || res.type === 'opaqueredirect') return false;
+  if (!navigate) return true;
+  return (res.headers.get('content-type') || '').toLowerCase().includes('text/html');
+}
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
+  const navigate = r.mode === 'navigate';
   e.respondWith(caches.open(CACHE).then(async (c) => {
     // every page address opens the staff app shell — except the customer's door (/c/) and the agent's door (/a/), which have their own
-    const key = r.mode === 'navigate' ? (/^\/c(\/|$)/.test(u.pathname) ? './c/index.html' : /^\/a(\/|$)/.test(u.pathname) ? './a/index.html' : /^\/v(\/|$)/.test(u.pathname) ? './v/index.html' : './') : r;
+    const key = navigate ? (/^\/c(\/|$)/.test(u.pathname) ? './c/index.html' : /^\/a(\/|$)/.test(u.pathname) ? './a/index.html' : /^\/v(\/|$)/.test(u.pathname) ? './v/index.html' : './') : r;
     const hit = await c.match(key, { ignoreSearch: true });
-    const fresh = fetch(r).then((res) => { if (res && res.ok) c.put(key, res.clone()); return res; }).catch(() => hit);
-    if (hit) { e.waitUntil(fresh); return hit; }
-    return fresh;
+    const fresh = fetch(r).then((res) => { if (cacheable(res, navigate)) c.put(key, res.clone()); return res; }).catch(() => null);
+    if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
+    const res = await fresh;
+    return res || (navigate
+      ? new Response('<!doctype html><meta charset="utf-8"><title>Ruh</title><body style="font:16px system-ui;padding:24px">No connection. Please open the app again when you are online.', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } })
+      : new Response('', { status: 504 }));
   }));
 });
 
