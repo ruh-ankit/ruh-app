@@ -194,9 +194,9 @@ function appsView(d) {
     ${howTo(L('howApps'))}</div>
     <div data-list>${body ? `<div class="list">${body}</div>` : empty(L('none'))}</div>`;
 }
-function waitCard(a, sup) {
+function waitCard(a, sup, boss) {
   if (a.open) {   // an item decided inside its own app (e.g. a customer order)
-    const canDec = sup && a.app === 'Customer' && !a.test;   // Super Admin approves/rejects the order right here (real, full stock check); Open still available to adjust pieces
+    const canDec = boss && a.app === 'Customer' && !a.test;   // a boss (Super Admin / Owner / General Manager) approves/rejects the order right here (real, full stock check); Open still available to adjust pieces
     return listCard({ title: head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
       main: canDec ? `<button class="btn-main" data-odec="${esc(a.id)}">${L('approve')}</button>` : `<button class="btn-main" data-oapp="${esc(a.app)}">${L('open')}</button>`,
       menu: canDec ? menu('od:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }, { label: L('open'), attr: `data-oapp="${esc(a.app)}"` }]) : undefined,
@@ -235,13 +235,14 @@ function apprView(d) {
   if (S.rej) return rejectView(d);
   if (S.all) return allView(d);
   const sup = d.me.super;
-  const subs = [['wait', L('wait')], ['mine', L('mine')], sup ? ['info', L('Info')] : null].filter(Boolean);
+  const boss = sup || ['Owner', 'General Manager'].includes(d.me.level);   // business approver: sees info + decides orders
+  const subs = [['wait', L('wait')], ['mine', L('mine')], boss ? ['info', L('Info')] : null].filter(Boolean);
   // one inbox: everything that needs the owner lands in d.waiting from every app; filter by the app it came from
   const appsIn = S.sub === 'wait' ? [...new Set((d.waiting || []).map((a) => appName(a.app)))].sort() : [];
   const selApp = S.wapp && appsIn.includes(S.wapp) ? S.wapp : '';
   const waitRows = selApp ? d.waiting.filter((a) => appName(a.app) === selApp) : (d.waiting || []);
   const appf = S.sub === 'wait' && appsIn.length > 1 ? `<div class="ml-bar"><div class="chips">${[['', `${L('allApps')} ${(d.waiting || []).length}`]].concat(appsIn.map((n) => [n, `${n} ${d.waiting.filter((a) => appName(a.app) === n).length}`])).map(([k, lab]) => `<button class="chip${selApp === k ? ' on' : ''}" data-wapp="${esc(k)}">${esc(lab)}</button>`).join('')}</div></div>` : '';
-  const body = S.sub === 'wait' ? waitRows.map((a) => waitCard(a, sup)).join('')
+  const body = S.sub === 'wait' ? waitRows.map((a) => waitCard(a, sup, boss)).join('')
     : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
         status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${t.d === 'Undo' ? L('ownerUndo') : L('Seen')}`, t.d === 'Undo' ? 'amber' : 'green') : statusChip(L('news'), 'red'),
         main: a.seen || t ? '' : `<button class="btn-main" data-dec="Seen" data-id="${esc(a.id)}">${L('seen')}</button>`,
@@ -398,6 +399,7 @@ function wireCentral() {
 function draw() {
   if (!root || S.old) return;
   const d = S.d, sup = !!(d && d.me.super);
+  const boss = sup || !!(d && ['Owner', 'General Manager'].includes(d.me.level));   // business approver: sees the Info count too
   setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', staff: 'Staff', bell: 'Notifications' }[S.tab]);
   // Ankit 09:25: below Super Admin / Owner / General Manager only Approvals + notifications (from the bell / My requests); Home = Ruh home
   // Ankit 2 Dec 08:36: a senior with 'Can manage people' ON also gets People (the server shows only people below, inside the scope)
@@ -412,7 +414,7 @@ function draw() {
     people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
-    : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], sup ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
+    : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.length, L('mine'), 0, 'appr:mine'], boss ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
     : S.tab === 'people' && S.m ? [[S.m.people.length, L('people')], [(S.m.departments || []).length, lw('depts')]]
     : S.tab === 'help' && S.m ? [[S.m.help.length, lw('q'), 0, 'help:help'], d.training.length ? [d.training.length, L('train'), 0, 'train'] : null] : [];
   const body = !d ? skel(6) : (S.tab === 'home' || S.rej || S.all || S.newTab || (S.tab === 'people' && peopleBusy()) || (S.tab === 'setup' && adminBusy()) ? '' : top(ttl, nums, S.tab === 'help' ? '' : L('help'))) + (views[S.tab] || homeView)(d);
