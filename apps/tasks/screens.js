@@ -95,6 +95,14 @@ for (const k of Object.keys(CWL)) Object.assign(W[k], CWL[k]);
 const colName = (c) => L(c ? c : 'cNone');
 const colDot = (c) => (c && COLS[c] ? `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLS[c]};margin-right:5px;vertical-align:0;flex:none" aria-hidden="true"></i>` : '');
 const colChips = (sel, attr) => `<div class="lk-seg scroll-x">${Object.keys(COLS).map((c) => `<button type="button" class="chip${(sel || '') === c ? ' on' : ''}" ${attr}="${c}" aria-pressed="${(sel || '') === c}"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px;background:${COLS[c] || 'transparent'};box-shadow:${c ? 'none' : 'inset 0 0 0 1.5px var(--sand)'}"></i>${esc(colName(c))}</button>`).join('')}</div>`;
+// Reminders (10 Dec): a phone alert before a task's day or a meeting's time (goes to people who turned alerts on)
+const REM_M = [['', 'cNone'], ['0', 'remAt'], ['10', 'rem10'], ['30', 'rem30'], ['60', 'rem1h'], ['1440', 'rem1day']];
+const REM_T = [['', 'cNone'], ['day', 'remDay'], ['before', 'remBefore']];
+const RWL = { en: { remind: 'Remind', remDay: 'On the day', remBefore: 'Day before', remAt: 'At time', rem10: '10 min before', rem30: '30 min before', rem1h: '1 hour before', rem1day: '1 day before' },
+  hi: { remind: 'याद दिलाएँ', remDay: 'उसी दिन', remBefore: 'एक दिन पहले', remAt: 'समय पर', rem10: '10 मिनट पहले', rem30: '30 मिनट पहले', rem1h: '1 घंटा पहले', rem1day: '1 दिन पहले' },
+  bn: { remind: 'মনে করান', remDay: 'সেই দিন', remBefore: 'এক দিন আগে', remAt: 'সময়ে', rem10: '১০ মিনিট আগে', rem30: '৩০ মিনিট আগে', rem1h: '১ ঘণ্টা আগে', rem1day: '১ দিন আগে' } };
+for (const k of Object.keys(RWL)) Object.assign(W[k], RWL[k]);
+const remChips = (sel, attr, kind) => `<div class="lk-seg scroll-x">${(kind === 'task' ? REM_T : REM_M).map(([v, w]) => `<button type="button" class="chip${(sel || '') === v ? ' on' : ''}" ${attr}="${v}" aria-pressed="${(sel || '') === v}">${esc(L(w))}</button>`).join('')}</div>`;
 const nDays = (n) => `${fmtNum(n)} ${Number(n) === 1 && L('days') === 'days' ? 'day' : L('days')}`;   // "1 day" (Hindi / Bengali use one word)
 // Look (Ruh Look Spec 1 Dec 2026, L6): screen only. Page head = title + the one main button (top-right on PC, sticky bottom on phone),
 // one compact row of choices, list = name + one grey line + one chip, light skeleton while loading, empty = one short line.
@@ -168,7 +176,7 @@ export function openTasks(root, goHome, me) {
     status: t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${nDays(t.late)}`, 'red') : t.pri === 'Urgent' && t.status !== 'Done' ? statusChip(L('urgent'), 'red')
       : statusChip(stName(t.status), t.status === 'Done' ? 'green' : t.status === 'Working' ? 'amber' : ''),
     sub: dots(esc(person(t.to)), t.due ? esc(fmtDate(t.due)) : '', t.status !== 'Done' && t.late >= 3 ? esc(L('gmTold')) : t.status !== 'Done' && t.late >= 2 ? esc(L('headTold')) : '', t.check.length ? `${icon('check', 12)} ${t.check.filter((c) => c.d).length}/${t.check.length}` : '',
-      (t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length ? `${icon('edit', 12)} ${fmtNum((t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length)}` : '', t.repeat ? esc(L(String(t.repeat).toLowerCase())) : '', t.private ? esc(L('priv')) : '', t.app && t.app !== 'Tasks' ? esc(t.app) : '', t.test ? esc(L('test')) : '') });
+      (t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length ? `${icon('edit', 12)} ${fmtNum((t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length)}` : '', t.repeat ? esc(L(String(t.repeat).toLowerCase())) : '', t.remind ? icon('bell', 12) : '', t.private ? esc(L('priv')) : '', t.app && t.app !== 'Tasks' ? esc(t.app) : '', t.test ? esc(L('test')) : '') });
 
   const helpOf = (t) => (t.help || []).filter((h) => String(h.to).toLowerCase() === String(D().me.username || '').toLowerCase());
   // late work goes up: day 2 the Head, day 3 GM / Owner
@@ -237,6 +245,7 @@ export function openTasks(root, goHome, me) {
     const full = !t || D().me.sa;   // Google: the maker / their Head change only title, due day and checklist; the Super Admin all
     S.chk = S.chk.length || !t ? S.chk : x.check.map((c) => c.t);
     if (S._colKey !== (t ? t.id : 'new')) { S.colour = t ? (t.colour || '') : ''; S._colKey = t ? t.id : 'new'; }
+    if (S._remKey !== (t ? t.id : 'new')) { S.remind = t ? (t.remind || '') : ''; S._remKey = t ? t.id : 'new'; }
     return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button><section class="card">${hd(t ? 'edit' : 'plus', t ? L('edit') : L('newT'))}
       <label>${esc(L('what'))}<div class="frow"><input id="tt" maxlength="120" value="${esc(x.title)}" style="flex:1;min-width:0">${micBtn('#tt')}</div></label>
       <div class="frow">${full ? `<label>${esc(L('who'))}<select id="tw">${ppl(x.to, !D().me.sa)}</select></label>` : ''}<label>${esc(L('due'))}<input id="td" type="date" value="${esc(x.due || '')}"></label></div>
@@ -246,6 +255,7 @@ export function openTasks(root, goHome, me) {
       <div><div class="label">${esc(L('check'))}</div>${S.chk.map((c, i) => `<div class="lk-row"><i class="lk-box"></i><span>${esc(c)}</span><button data-cdel="${i}" aria-label="✕">${icon('x', 16)}</button></div>`).join('')}
       <div class="frow"><input id="tc" maxlength="120" style="flex:1;min-width:0"><button data-cadd>+ ${esc(L('add'))}</button></div></div>
       <div><div class="label">${esc(L('colour'))}</div>${colChips(S.colour, 'data-colour')}</div>
+      <div><div class="label">${esc(L('remind'))}</div>${remChips(S.remind, 'data-remind', 'task')}</div>
       ${!t ? `<details data-k="rep"${S.every ? ' open' : ''}><summary class="label">${esc(L('repeat'))}</summary><div class="lk-seg scroll-x">${['Daily', 'Weekly', 'Monthly'].map((e) => `<button class="chip${S.every === e ? ' on' : ''}" data-every="${e}">${esc(L(e.toLowerCase()))}</button>`).join('')}</div>
         ${S.every === 'Weekly' ? `<div class="lk-seg scroll-x">${L('wk').slice(0, 6).map((n, i) => `<button class="chip${String(S.wday || 1) === String(i + 1) ? ' on' : ''}" data-wday="${i + 1}">${esc(n)}</button>`).join('')}</div>` : ''}
         ${S.every === 'Monthly' ? `<div class="frow"><label>${esc(L('dom'))}<input id="tm" type="number" inputmode="numeric" min="1" max="28"></label>
@@ -288,7 +298,7 @@ export function openTasks(root, goHome, me) {
     return out; };
   const calRow = (e, d) => {
     const ic = tile(e.hol ? 'flag' : e.off ? 'user' : e.task ? 'check' : 'users', e.off ? 'green' : e.task && e.done ? 'green' : '');
-    const sub = e.task ? dots(e.sub, e.done ? L('done') : '') : e.off || e.hol ? (e.hol ? L('hol') : '') : dots(L(e.kind || 'Meeting'), e.start ? e.start + (e.end ? '–' + e.end : '') : L('allDay'), e.place || '', e.people || '', e.by ? `${L('made')} ${person(e.by)}` : '', e.private ? L('priv2') : '', e.test ? L('test') : '');
+    const sub = e.task ? dots(e.sub, e.done ? L('done') : '') : e.off || e.hol ? (e.hol ? L('hol') : '') : dots(L(e.kind || 'Meeting'), e.start ? e.start + (e.end ? '–' + e.end : '') : L('allDay'), e.place || '', e.people || '', e.by ? `${L('made')} ${person(e.by)}` : '', e.remind ? icon('bell', 12) : '', e.private ? L('priv2') : '', e.test ? L('test') : '');
     const mt = !e.hol && !e.off && !e.task && canTouch(e.id) && e.status !== 'Cancelled' && !viewer();
     return `<div class="lk-row"${e.wait ? ' style="opacity:.75;border-bottom-style:dashed"' : ''}>${ic}<span>${e.task ? `<button class="lc-t" data-open="${esc(e.id)}" style="padding:0;min-height:0;text-align:left">${esc(e.title)}</button>` : colDot(e.colour) + esc(e.title)}${sub ? `<br><small>${esc(sub)}</small>` : ''}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ''}</span>
         ${e.status === 'Cancelled' ? statusChip(L('cancel'), 'red') : ''}
@@ -375,6 +385,7 @@ export function openTasks(root, goHome, me) {
   const meetForm = () => { const e = S.medit ? D().events.find((x) => x.id === S.medit) : null, ps = String((e && e.people) || '').toLowerCase().split(/\s*[,;]\s*/);
     const kd = S.mkind || (e && e.kind) || 'Meeting';
     if (S._mcolKey !== (e ? e.id : 'new')) { S.mcolour = e ? (e.colour || '') : ''; S._mcolKey = e ? e.id : 'new'; }
+    if (S._mremKey !== (e ? e.id : 'new')) { S.mremind = e ? (e.remind || '') : ''; S._mremKey = e ? e.id : 'new'; }
     return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button><section class="card">${hd('users', e ? L('edit') : L('newM'))}
     <label>${esc(L('name'))}<input id="mt" maxlength="120" value="${esc(e ? e.title : '')}"></label>
     <div class="lk-seg scroll-x">${['Meeting', 'Visit', 'Shoot', 'Other'].map((k) => `<button class="chip${kd === k ? ' on' : ''}" data-mkind="${k}">${esc(L(k))}</button>`).join('')}</div>
@@ -384,6 +395,7 @@ export function openTasks(root, goHome, me) {
     <label>${esc(L('notes'))}<textarea id="mn" maxlength="1000" rows="2">${esc((e && e.notes) || '')}</textarea></label>
     ${D().me.owner ? `<button class="chip${S.mpriv ? ' on' : ''}" data-mpv aria-pressed="${!!S.mpriv}">${icon('lock', 14)} ${esc(L('priv'))}</button>` : ''}
     <div><div class="label">${esc(L('colour'))}</div>${colChips(S.mcolour, 'data-mcolour')}</div>
+    <div><div class="label">${esc(L('remind'))}</div>${remChips(S.mremind, 'data-mremind', 'event')}</div>
     <div class="lk-foot"><button class="btn-main big" data-msave>${esc(L('save'))}</button></div></section>`; };
   // ask to change a meeting (Google requestEventFix): Day / Time / Place / Title / Cancel / Other → the Super Admin approves
   const meetFix = () => { const e = D().events.find((x) => x.id === S.mfix); if (!e) { S.form = ''; return listFor(); }
@@ -456,6 +468,8 @@ export function openTasks(root, goHome, me) {
     on('[data-pri]', (b) => { S.pri = b.dataset.pri; root.querySelectorAll('[data-pri]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
     on('[data-colour]', (b) => { S.colour = b.dataset.colour; root.querySelectorAll('[data-colour]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
     on('[data-mcolour]', (b) => { S.mcolour = b.dataset.mcolour; root.querySelectorAll('[data-mcolour]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
+    on('[data-remind]', (b) => { S.remind = b.dataset.remind; root.querySelectorAll('[data-remind]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
+    on('[data-mremind]', (b) => { S.mremind = b.dataset.mremind; root.querySelectorAll('[data-mremind]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
     on('[data-priv]', (b) => { S.priv = !S.priv; b.classList.toggle('on', S.priv); b.setAttribute('aria-pressed', String(S.priv)); });
     on('[data-every]', (b) => { keep(); S.every = S.every === b.dataset.every ? '' : b.dataset.every; draw(); });
     on('[data-wday]', (b) => { S.wday = +b.dataset.wday; root.querySelectorAll('[data-wday]').forEach((x) => x.classList.toggle('on', x === b)); });
@@ -473,7 +487,8 @@ export function openTasks(root, goHome, me) {
       if (await after(r)) {
         const cid = r.id || (S.form === 'edit' ? S.open : '');
         if (cid && !S.every && (S.colour || '') !== (((D().tasks.find((x) => x.id === cid) || {}).colour) || '')) await save('ruh_cal_colour', { p: { id: cid, kind: 'task', colour: S.colour || '' } });
-        S.form = ''; S.chk = []; S.colour = undefined; S._colKey = null; if (r.id && !S.every) S.open = r.id; draw();
+        if (cid && !S.every && (S.remind || '') !== (((D().tasks.find((x) => x.id === cid) || {}).remind) || '')) await save('ruh_cal_remind', { p: { id: cid, kind: 'task', remind: S.remind || '' } });
+        S.form = ''; S.chk = []; S.colour = undefined; S._colKey = null; S.remind = undefined; S._remKey = null; if (r.id && !S.every) S.open = r.id; draw();
       }
     });
     on('[data-tidy]', async (b) => {
@@ -536,7 +551,8 @@ export function openTasks(root, goHome, me) {
       if (await after(mr)) {
         const eid = mr.id || S.medit || '';
         if (eid && (S.mcolour || '') !== (((D().events.find((x) => x.id === eid) || {}).colour) || '')) await save('ruh_cal_colour', { p: { id: eid, kind: 'event', colour: S.mcolour || '' } });
-        S.form = ''; S.medit = ''; S.mcolour = undefined; S._mcolKey = null; S.tab = 'cal'; draw();
+        if (eid && (S.mremind || '') !== (((D().events.find((x) => x.id === eid) || {}).remind) || '')) await save('ruh_cal_remind', { p: { id: eid, kind: 'event', remind: S.mremind || '' } });
+        S.form = ''; S.medit = ''; S.mcolour = undefined; S._mcolKey = null; S.mremind = undefined; S._mremKey = null; S.tab = 'cal'; draw();
       }
     });
     on('[data-mcancel]', async (b) => { if (await ask()) { await after(await save('ruh_meeting_save', { p: { do: 'cancel', id: b.dataset.mcancel } }, b)); draw(); } });
