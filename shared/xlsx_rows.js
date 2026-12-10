@@ -5,8 +5,10 @@
 const td = new TextDecoder();
 function entries(u8) {
   const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), out = {};
-  let e = u8.byteLength - 22; while (e > 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e <= 0) throw new Error('zip');
+  if (u8.byteLength < 22) throw new Error('zip');                 // BUG-01: a file smaller than an empty EOCD is not a zip
+  let e = u8.byteLength - 22; const lim = Math.max(0, e - 65557); // BUG-01: bound the back-scan to the 65557-byte comment window; allow EOCD at offset 0
+  while (e >= lim && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < lim) throw new Error('zip');
   let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
   for (let i = 0; i < n; i++) {
     const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
@@ -23,9 +25,10 @@ const texts = (xml) => { let o = ''; for (const m of xml.matchAll(/<(?:\w+:)?t(?
 const attr = (tag, k) => { const m = tag.match(new RegExp('(?:^|\\s)' + k + '="([^"]*)"')); return m ? m[1] : ''; };
 const colNo = (ref) => { let n = 0; for (let i = 0; i < ref.length; i++) { const c = ref.charCodeAt(i); if (c < 65 || c > 90) break; n = n * 26 + c - 64; } return n - 1; };
 const ROW = /<(?:\w+:)?row(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?row>/g, CELL = /<(?:\w+:)?c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g, VAL = /<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/;
-function rowOf(inner, shared) { const r = [];
-  for (const c of inner.matchAll(CELL)) { const t = attr(c[1], 't'), body = c[2] || '', vm = body.match(VAL);
-    r[colNo(attr(c[1], 'r') || 'A1')] = t === 's' ? shared[+(vm ? vm[1] : -1)] ?? '' : t === 'inlineStr' ? texts(body) : vm ? unx(vm[1]) : ''; }
+function rowOf(inner, shared) { const r = []; let col = -1;
+  for (const c of inner.matchAll(CELL)) { const ref = attr(c[1], 'r'); col = ref ? colNo(ref) : col + 1;   // BUG-01: a cell with no r="A1" is the next column, not column 0
+    const t = attr(c[1], 't'), body = c[2] || '', vm = body.match(VAL);
+    r[col] = t === 's' ? shared[+(vm ? vm[1] : -1)] ?? '' : t === 'inlineStr' ? texts(body) : vm ? unx(vm[1]) : ''; }
   for (let i = 0; i < r.length; i++) if (r[i] === undefined) r[i] = '';
   return r; }
 /** .xlsx bytes (Uint8Array) → [{ name, rows }] for up to 12 sheets; at most `max` rows a sheet */
