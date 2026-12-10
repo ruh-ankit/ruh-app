@@ -5,7 +5,7 @@ import { token } from './auth.js';
 
 const enc = (p) => String(p).split('/').map(encodeURIComponent).join('/');
 /** a safe file name: letters, numbers, dot, dash; keeps the extension */
-export const safeName = (n) => String(n || 'file').normalize('NFKD').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-80);
+export const safeName = (n) => (String(n || 'file').normalize('NFKD').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-80).replace(/^[-._]+/, '') || 'file');   // STOR-01: a slice must never leave a hidden-file ('.jpg') or dash-leading name
 
 /** upload a File / Blob; returns { ok, path } or { ok:false, msg }. Never overwrites (x-upsert false): a clash adds a time stamp. */
 export async function putFile(bucket, path, file) {
@@ -35,7 +35,7 @@ const cache = {};
 /** short signed link (default 1 hour), cached a little less than that */
 export async function signedUrl(bucket, path, secs = 3600) {
   const k = bucket + '|' + path; const c = cache[k]; if (c && c.until > Date.now()) return c.url;
-  const t = await token();
+  const t = await token(); if (!t) return '';   // STOR-01: never send 'Bearer null' to Storage when the session has expired
   const r = await fetch(`${SUPA_URL}/storage/v1/object/sign/${bucket}/${enc(path)}`, { method: 'POST',
     headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: secs }) });
   if (!r.ok) return '';
