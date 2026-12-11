@@ -499,7 +499,7 @@ async function home() {
     if (!me) { signOut(); return showSignIn(t('e_nouser')); }
     // go-live switches: an app that changed PRACTICE <-> LIVE reloads once so every screen uses the new mode
     rpc('ruh_app_live').then((lv) => { if (!lv || typeof lv !== 'object') return; const was = LS.get('ruh.master') || '{}', now = JSON.stringify(lv);
-      LS.set('ruh.master', now); if (was !== now && was !== '{}') location.reload(); shell(); }).catch(() => {});
+      LS.set('ruh.master', now); if (was !== now) location.reload(); shell(); }).catch(() => {});   // SPA-02: also reload on the first sign-in (was '{}') so PROD_MODE/PO_MODE, frozen to 'test' at boot, pick up live mode (no loop: after reload was===now)
     if (me.language && !LS.get('ruh.lang')) setLang({ Hindi: 'hi', Bengali: 'bn' }[me.language] || 'en');
     const same = saved && JSON.stringify(saved) === JSON.stringify(me);
     LS.set('ruh.me', JSON.stringify(me));
