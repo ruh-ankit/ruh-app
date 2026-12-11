@@ -9,6 +9,7 @@ import { mountColourScan, stopColourScan } from '../../shared/colour_scan.js';
 import { PROD_MODE, showTest } from '../../shared/config.js';
 import { lang, pick } from '../../shared/words.js';
 import { openSlip } from './slip_screen.js';
+import { takeB1 } from '../../shared/b1handoff.js';
 import { karigarCards } from './sheets.js';
 import { qualityList, qualityHtml, bindQuality } from './quality.js';
 import { homeData, homeHtml, HOME_CSS } from './home.js';
@@ -404,10 +405,25 @@ function onRoute(e) { const r = e.detail || {}; if (r.app !== 'production' || !r
 export function openProduction(el, goHome, person) {
   if (!routeOn) { routeOn = true; addEventListener('ruh:route', onRoute); }
   root = el; onHome = goHome; me = person || me; loadCodes();
+  const b1 = takeB1();   // B1: a GRN was sent from the PO app → open the Give slip pre-filled once the fresh data is in
   try { state.d = JSON.parse(LS.get('ruh.prod') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
   if (state.d && !state.landed) { state.landed = true; if (['Manager', 'Admin', 'Super Admin', 'Department Head', 'General Manager', 'Owner'].includes(state.d.level) && state.tab === 'due') state.tab = 'hom'; }
   draw();       // saved data at once
-  load();       // then the server copy
+  const p = load();       // then the server copy
+  if (b1) p.then(() => openB1Slip(b1)).catch(() => { /* if the data could not load, the slip stays closed */ });
   rpc('ruh_prod_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; try { localStorage.setItem('ruh.prod.ph', JSON.stringify(x)); } catch { /* full */ } if (root.querySelector('[data-tab]')) draw(); } }).catch(() => {});
   stop(); timer = setInterval(poll, 20000);
+}
+// B1: build a Give-slip preset from the GRN handoff (design, colours, received fabric as metres, PO lot pieces) and open it.
+// Stage defaults to the lowest-sort stage (fabric's first stage); staff can change it. Nothing is saved until staff press Save.
+function openB1Slip(b1) {
+  if (!b1 || !state.d) return;
+  const stages = (state.d.stages || []).slice().sort((a, c) => (Number(a.sort) || 0) - (Number(c.sort) || 0));
+  const first = stages.length ? stages[0].stage : '';
+  const preset = { type: 'I', _b1: true, stage: first, karigar: '',
+    designs: (b1.designs || []).map((dd) => ({ design: dd.design, sample: false, qty: {}, hold: {}, lot: '', colLots: {},
+      nw: (dd.colours || []).map((c) => ({ colour: c.colour, lot: c.lotPcs ? String(c.lotPcs) : '',
+        rows: (c.fabrics || []).map((f) => ({ part: f.item, fabric: f.item, uom: f.uom || 'MTR', qty: f.metres || '' })) })) })) };
+  stop();
+  openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true), preset);
 }

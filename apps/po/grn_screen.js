@@ -13,6 +13,7 @@ import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { card } from '../../shared/dash.js';
 import { photoFor } from './po_doc.js';
 import { fmtNum, fmtDate, fmtQty, unitText, fmtName } from '../../shared/format.js';
+import { setB1 } from '../../shared/b1handoff.js';
 
 const W = {
   en: { poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type challan no. and date', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
@@ -22,7 +23,8 @@ const W = {
     signin: 'Please sign in again.', grn: 'Goods Receipt Note', po: 'PO', supplier: 'Supplier', by: 'Received by', ordered: 'Ordered', qty: 'Received',
     left: 'Still pending', ok: 'OK', onHold: 'On hold – waiting for approval', shortClosed: 'Short closed', item: 'Item', none: 'No PO with pending goods.',
     held: 'kept on hold for approval', shortReq: 'request(s) sent to the Super Admin',
-    note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…' },
+    note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…',
+    toProd: 'Send to Production', toProdTip: 'Opens a pre-filled Give slip for staff to check and save.' },
   hi: { poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
     challanDate: 'चालान की तारीख', pend: 'बाकी', got: 'अभी आया', problem: 'खराबी?', what: 'क्या खराबी', came: 'क्या आया', rest: 'बाकी माल नहीं आएगा',
     save: 'GRN सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', dup: 'यह चालान पहले से भरा है:', saveAnyway: 'फिर भी सेव करें', saved: 'सेव हो गया',
@@ -30,7 +32,8 @@ const W = {
     signin: 'फिर से साइन इन करें।', grn: 'माल आने की रसीद', po: 'PO', supplier: 'सप्लायर', by: 'किसने लिया', ordered: 'ऑर्डर', qty: 'आया',
     left: 'अभी बाकी', ok: 'ठीक', onHold: 'रोका – मंज़ूरी बाकी', shortClosed: 'बाकी बंद', item: 'आइटम', none: 'किसी PO में माल बाकी नहीं।',
     held: 'मंज़ूरी के लिए रोका', shortReq: 'अनुरोध सुपर एडमिन को गया',
-    note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…' },
+    note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…',
+    toProd: 'प्रोडक्शन भेजें', toProdTip: 'भरी हुई देने की स्लिप खुलेगी (डिज़ाइन, रंग, यह कपड़ा, लॉट पीस)। प्रोडक्शन स्टाफ जाँच कर सेव करें — लॉट शुरू।' },
   bn: { poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
     challanDate: 'চালানের তারিখ', pend: 'বাকি', got: 'এখন এল', problem: 'সমস্যা?', what: 'কী সমস্যা', came: 'কী এসেছে', rest: 'বাকি মাল আসবে না',
     save: 'GRN সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', dup: 'এই চালান আগেই লেখা আছে:', saveAnyway: 'তবুও সেভ করুন', saved: 'সেভ হয়েছে',
@@ -38,7 +41,8 @@ const W = {
     signin: 'আবার সাইন ইন করুন।', grn: 'মাল পাওয়ার রসিদ', po: 'PO', supplier: 'সাপ্লায়ার', by: 'কে নিল', ordered: 'অর্ডার', qty: 'এসেছে',
     left: 'এখনও বাকি', ok: 'ঠিক', onHold: 'আটকে – অনুমোদন বাকি', shortClosed: 'বাকি বন্ধ', item: 'আইটেম', none: 'কোনো PO-তে মাল বাকি নেই।',
     held: 'অনুমোদনের জন্য আটকে', shortReq: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে',
-    note: 'নোট (ইচ্ছে হলে)', photo: 'চালানের ছবি (ইচ্ছে হলে)', cam: '📷 ক্যামেরা', gal: '🖼 গ্যালারি', rm: 'সরান', pdf: 'PDF ডাউনলোড', making: 'PDF তৈরি হচ্ছে…' },
+    note: 'নোট (ইচ্ছে হলে)', photo: 'চালানের ছবি (ইচ্ছে হলে)', cam: '📷 ক্যামেরা', gal: '🖼 গ্যালারি', rm: 'সরান', pdf: 'PDF ডাউনলোড', making: 'PDF তৈরি হচ্ছে…',
+    toProd: 'প্রোডাকশনে পাঠান', toProdTip: 'ভরা Give স্লিপ খুলবে (ডিজাইন, রং, এই কাপড়, লট পিস)। প্রোডাকশন স্টাফ দেখে সেভ করলে লট শুরু।' },
 };
 // issue types for "Received with Issue" (value in English, shown in the person's language)
 // 10 Dec: saved with the same six words as the line screen (ISSUE_TYPES); shown in the person's language
@@ -74,14 +78,38 @@ export function grnPayload(st) {
 }
 /** the GRN page (live buildGRNHtml_) with its own look; shown on the screen, printed, or made into a PDF */
 export function grnSlip(r) { return `<div class="slip" style="padding:0;overflow-x:auto"><style>${GRN_DOC_CSS}</style>${grnDocHtml(r)}</div>`; }
+// B1: from a just-saved GRN, gather the lot-order fabric to hand to Production (design → colours → received metres + PO lot pieces).
+// Only colours the PO carries lot pieces for, and only fabric lines (not the PCS "main" count), cross over. Returns null if nothing applies.
+const b1Key = (s) => String(s ?? '').trim().toLowerCase();
+export function b1From(r, lines) {
+  if (!r || !r.po) return null;
+  const lotPcsByColour = {};
+  (lines || []).filter((l) => l.po === r.po && Number(l.lotPcs) > 0).forEach((l) => {
+    const k = b1Key(l.colour); lotPcsByColour[k] = Math.max(lotPcsByColour[k] || 0, Number(l.lotPcs) || 0);
+  });
+  const byDesign = {};
+  (r.entries || []).forEach((e) => {
+    if (!(Number(e.qty) > 0)) return;
+    if (String(e.uom || '').toUpperCase() === 'PCS') return;   // the PCS "main" line is the lot count, not fabric to give
+    const ck = b1Key(e.colour), lp = lotPcsByColour[ck];
+    if (!(lp > 0) || !e.design) return;                        // only lot-order colours of a design
+    const d = (byDesign[e.design] = byDesign[e.design] || { design: e.design, colours: {} });
+    const c = (d.colours[ck] = d.colours[ck] || { colour: e.colour, lotPcs: lp, fabrics: [] });
+    c.fabrics.push({ item: e.item, metres: String(e.qty), uom: e.uom || 'MTR' });
+  });
+  const designs = Object.values(byDesign).map((d) => ({ design: d.design, colours: Object.values(d.colours) })).filter((d) => d.colours.length);
+  return designs.length ? { src: 'b1', po: r.po, designs } : null;
+}
 function draw() {
   setTitle('PO', 'Receive goods');
   let body;
   if (S.saved) {
     const r = S.saved;
+    const b1 = b1From(r, data.lines);
     body = `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${L('saved')}${r.held ? ` · ${r.held} ${L('held')}` : ''}${r.shortRequests ? ` · ${r.shortRequests} ${L('shortReq')}` : ''}</div>${grnSlip(r)}
       ${S.photo ? `<img class="noprint" id="gph" src="${S.photo}" alt="" style="max-width:120px;max-height:120px;border-radius:8px;cursor:zoom-in">` : ''}
-      <button id="gpdf" class="btn-main big noprint" style="width:100%" ${S.pdfBusy ? 'disabled' : ''}>${S.pdfBusy ? L('making') : L('pdf')}</button>
+      ${b1 ? `<button id="gprod" class="btn-main big noprint" style="width:100%">${L('toProd')}</button><p class="muted noprint" style="margin:-4px 0 6px;font-size:12px">${esc(L('toProdTip'))}</p>` : ''}
+      <button id="gpdf" class="${b1 ? '' : 'btn-main '}big noprint" style="width:100%" ${S.pdfBusy ? 'disabled' : ''}>${S.pdfBusy ? L('making') : L('pdf')}</button>
       <button id="gp" class="big noprint" style="width:100%">${L('print')}</button><button id="gn" class="big noprint" style="width:100%">${L('another')}</button>`;
   } else if (!S.po) {
     const list = openPos(data, S.q.trim().toLowerCase()).slice(0, 80);
@@ -149,6 +177,7 @@ function draw() {
   on('#ga', 'onclick', () => save(true));
   on('#gp', 'onclick', () => window.print());
   on('#gn', 'onclick', () => { S = fresh(); draw(); });
+  on('#gprod', 'onclick', () => { const b1 = b1From(S.saved, data.lines); if (!b1 || !setB1(b1)) return toast(L('err'), true); location.hash = 'production'; location.reload(); });
   on('#gnote', 'oninput', (e) => { S.note = e.target.value; });
   on('#gph', 'onclick', () => lightbox(S.photo));
   on('#grm', 'onclick', () => { S.photo = ''; draw(); });
