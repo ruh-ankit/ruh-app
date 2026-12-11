@@ -44,17 +44,19 @@ export const BL = pick(W);
 const L = BL;
 const lk = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
 const n0 = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
+// always give D safe arrays: a bad/partial server reply must never crash the production nav (balBadge runs on every draw)
+const norm = (d) => { d = (d && typeof d === 'object') ? d : {}; return { ...d, can: !!d.can, sa: !!d.sa, days: d.days != null ? d.days : 10, bkcs: Array.isArray(d.bkcs) ? d.bkcs : [], lines: Array.isArray(d.lines) ? d.lines : [], parts: Array.isArray(d.parts) ? d.parts : [], orphans: n0(d.orphans) }; };
 
-let D = null;                                  // server: { can, sa, days, bkcs, lines, parts, orphans }
+let D = null;                                  // server: { can, sa, days, bkcs, lines, parts, orphans } — always normalised via norm() so the arrays are safe
 let B = { v: 'list', k: '', q: '', act: null, carry: null, c: null, msg: '', busy: false, healed: false };
 export const balBusy = () => !!(B.act || B.carry || B.c);
 /** red dot on the tab: late lines, and for the Super Admin the rejects waiting for his OK */
-export const balBadge = () => (D ? D.lines.filter((l) => l.late).length + (D.sa ? D.lines.filter((l) => n0(l.ask) > 0).length : 0) : 0);
+export const balBadge = () => { const ls = (D && D.lines) || []; return ls.filter((l) => l.late).length + (D && D.sa ? ls.filter((l) => n0(l.ask) > 0).length : 0); };
 export async function loadBal(redraw) {
   try {
-    D = await rpc('ruh_prod_bal_data');
-    if (D && n0(D.orphans) > 0 && D.can && !B.healed) { B.healed = true; try { await save('ruh_prod_bal_save', { p: { do: 'heal' } }); D = await rpc('ruh_prod_bal_data'); } catch { /* next open */ } }
-  } catch { D = D || { can: false, sa: false, days: 10, bkcs: [], lines: [], parts: [], orphans: 0 }; }
+    D = norm(await rpc('ruh_prod_bal_data'));
+    if (n0(D.orphans) > 0 && D.can && !B.healed) { B.healed = true; try { await save('ruh_prod_bal_save', { p: { do: 'heal' } }); D = norm(await rpc('ruh_prod_bal_data')); } catch { /* next open */ } }
+  } catch { D = D || norm(null); }
   if (redraw) redraw();
 }
 let softAt = 0;
