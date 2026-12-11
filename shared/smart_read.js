@@ -70,8 +70,8 @@ export function toDay(v) {
   v = String(v ?? '').trim(); if (!v) return { d: '', t: '' };
   let t = '', m = v.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])?\.?m?\.?/i);
   if (m) { let h = +m[1]; const ap = (m[3] || '').toLowerCase(); if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0; if (h < 24 && +m[2] < 60) t = `${p2(h)}:${m[2]}`; }
-  if (/^\d{5}(\.\d+)?$/.test(v)) { const f = +v - Math.floor(+v), mins = Math.round(f * 1440);
-    return { d: new Date(Date.UTC(1899, 11, 30) + Math.floor(+v) * 864e5).toISOString().slice(0, 10), t: f > 0 ? `${p2(Math.floor(mins / 60) % 24)}:${p2(mins % 60)}` : '' }; }
+  if (/^\d{5}(\.\d+)?$/.test(v)) { const f = +v - Math.floor(+v); let mins = Math.round(f * 1440); const add = Math.floor(mins / 1440); mins -= add * 1440;   // BIN-02: 23:59:30+ rounds to 1440 → carry +1 day, not back to 00:00 same day
+    return { d: new Date(Date.UTC(1899, 11, 30) + (Math.floor(+v) + add) * 864e5).toISOString().slice(0, 10), t: (f > 0 || add) ? `${p2(Math.floor(mins / 60))}:${p2(mins % 60)}` : '' }; }
   m = v.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/); if (m) return { d: okDay(+m[1], +m[2], +m[3]), t };
   m = v.match(/(\d{1,2})[-/. ]+([A-Za-z]{3})[A-Za-z]*[-/. ,]+(\d{2,4})/); if (m && MON[m[2].toLowerCase()]) return { d: okDay(+(m[3].length === 2 ? '20' + m[3] : m[3]), MON[m[2].toLowerCase()], +m[1]), t };
   m = v.match(/([A-Za-z]{3})[A-Za-z]*[-/. ]+(\d{1,2})[-/. ,]+(\d{4})/); if (m && MON[m[1].toLowerCase()]) return { d: okDay(+m[3], MON[m[1].toLowerCase()], +m[2]), t };

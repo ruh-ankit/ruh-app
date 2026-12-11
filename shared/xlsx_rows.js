@@ -44,7 +44,9 @@ export async function xlsxTables(u8, max = 400000) {
     for (;;) { const { done, value } = await rd.read(); if (value) buf += value;
       let end = 0; ROW.lastIndex = 0;
       for (let m; rows.length < max && (m = ROW.exec(buf));) { rows.push(rowOf(m[1], shared)); end = ROW.lastIndex; }
-      if (end) buf = buf.slice(end); else if (buf.length > 5e6 && !/<(?:\w+:)?row[\s>]/.test(buf)) buf = buf.slice(-200);   // styles before the first row are dropped
+      if (end) buf = buf.slice(end);
+      else if (buf.length > 5e6 && !/<(?:\w+:)?row[\s>]/.test(buf)) buf = buf.slice(-200);   // styles before the first row are dropped
+      else if (buf.length > 60e6) throw new Error('This Excel file has a row too large to read.');   // STRM-02: bound one unclosed/huge row so the worker never runs out of memory
       if (done || rows.length >= max) { if (!done) rd.cancel().catch(() => {}); break; } }
     if (rows.length) out.push({ name: s.name, rows }); }
   return out;

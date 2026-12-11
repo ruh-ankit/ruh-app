@@ -7,7 +7,9 @@ const END = 0xFFFFFFFE, FREE = 0xFFFFFFFF;
 function workbookStream(b) {
   if (u32(b, 0) !== 0xE011CFD0) throw new Error('not xls');
   const ss = 1 << u16(b, 30), ms = 1 << u16(b, 32), nFat = u32(b, 44), dir0 = u32(b, 48), cut = u32(b, 56), mini0 = u32(b, 60), dif0 = u32(b, 68);
-  const at = (s) => 512 + s * ss, fatSecs = [];
+  // STRM-01: sector s starts at (s+1)*ss — the header is one sector. For 512-byte files this is 512 + s*512 as before,
+  // but for OLE v4 (4 KB sectors, u16(b,30)===12) sector 0 is at byte 4096, not 512.
+  const at = (s) => (s + 1) * ss, fatSecs = [];
   for (let i = 0; i < 109 && fatSecs.length < nFat; i++) { const s = u32(b, 76 + i * 4); if (s < END) fatSecs.push(s); }
   for (let s = dif0, g = 0; s < END && g < 1e4 && fatSecs.length < nFat; g++) { const o = at(s); for (let i = 0; i < ss / 4 - 1 && fatSecs.length < nFat; i++) { const v = u32(b, o + i * 4); if (v < END) fatSecs.push(v); } s = u32(b, o + ss - 4); }
   const fat = (s) => { const k = Math.floor(s / (ss / 4)); return k < fatSecs.length ? u32(b, at(fatSecs[k]) + (s % (ss / 4)) * 4) : END; };
@@ -39,7 +41,10 @@ function reader(segs) { let si = 0, o = 0;
   return { byte, w, d, text, more: () => need() }; }
 
 const isDateFmt = (id, custom) => { if ((id >= 14 && id <= 22) || (id >= 27 && id <= 36) || (id >= 45 && id <= 47) || (id >= 50 && id <= 58)) return true;
-  const f = String(custom[id] || '').replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, ''); return !!f && !/general/i.test(f) && /[dmy]/i.test(f); };
+  // BIN-01: strip quoted text, [brackets], \escapes and _x / *x width-fill tokens, then require a run of ONLY date/
+  // time letters. Accounting suffixes like Dr, Cr, Rs are letter-runs with other letters, so they stay literal, not dates.
+  const f = String(custom[id] || '').replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '').replace(/[_*]./g, '');
+  if (!f || /general/i.test(f)) return false; return (f.match(/[a-z]+/gi) || []).some((w) => /^[dmyhs]+$/i.test(w)); };
 const p2 = (n) => String(n).padStart(2, '0');
 const num = (v) => (Number.isFinite(v) ? String(+v.toFixed(6)) : '');
 const day = (v, d1904) => { if (!(v >= 1 && v < 110000)) return num(v); const t = new Date(Date.UTC(1899, 11, 30) + (Math.floor(v) + (d1904 ? 1462 : 0)) * 864e5);
@@ -54,7 +59,9 @@ export function xlsTables(bytes, max = 400000) {
   const put = (r, c, v) => { if (!cur || r >= max || c > 255 || v === '' || v == null) return; (cur.cells[r] = cur.cells[r] || [])[c] = v; };
   const cell = (ix, v) => (isDateFmt((xf[ix] || 0), fmt) ? day(v, d1904) : num(v));
   for (let i = 0; i < recs.length; i++) { const r = recs[i], id = r[0], o = r[1], len = r[2];
-    if (id === 0x809) { depth++; if (depth === 1 && i > 0) { cur = u16(s, o + 2) === 0x10 ? { name: names[sheets.length] || '', cells: [] } : { skip: true, cells: [] }; sheets.push(cur); } continue; }
+    if (id === 0x809) { depth++; if (depth === 1) { const sub = u16(s, o + 2);   // BIN-01: decide by the substream type word, not by i>0 (a WRITEPROT/FILEPASS at record 0 pushes Globals to i=1)
+      if (sub === 0x0005) cur = null;   // Workbook Globals (SST, formats): parse it wherever it sits
+      else { cur = sub === 0x10 ? { name: names[sheets.length] || '', cells: [] } : { skip: true, cells: [] }; sheets.push(cur); } } continue; }
     if (id === 0x0A) { depth--; if (depth === 0) cur = null; continue; }
     if (!cur) {   // the workbook's own part: texts, formats, sheet names
       if (id === 0xFC) { const segs = [data(r)]; while (recs[i + 1] && recs[i + 1][0] === 0x3C) segs.push(data(recs[++i])); const rd = reader(segs); rd.d(); const n = rd.d(); for (let k = 0; k < n && rd.more(); k++) sst.push(rd.text(rd.w())); }
