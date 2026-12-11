@@ -4,6 +4,7 @@
 //   menu('po:SH/512', [{ label, attr: 'data-doc="…"', bad }])                → "⋯" with everything except the main button
 //   listCard({ title, sub, status, tone, main, menu, extra, attr })          → line 1 + line 2
 //   topBar({ title, n, me, live, test })                                     → logo + app name + Live dot + bell + name menu
+import { installSelectSearch } from './select_search.js';
 import { esc } from './core.js';
 import { fmtNum, unitText, fmtName, fmtClock } from './format.js';
 import { lang, setLang } from './words.js';
@@ -108,6 +109,7 @@ if (typeof document !== 'undefined' && !window.__ruhRf) { window.__ruhRf = 1;
  *  "mtr" for "MTR"; the value that is saved never changes. Installed once for the whole app (main.js). */
 const UNITS = /^(PCS|PC|MTR|MTRS|METER|SET|SETS|KG|KGS|GM|ROLL|ROLLS|PAIR|PAIRS|YDS|NOS|NO UOM)$/;
 export function tidyOptions(root) {
+  installSelectSearch();   // every drop-down can be scrolled or searched (Ankit 11 Dec 2026)
   const fix = (o) => { if (!o.hasAttribute('value') || o.dataset.t) return; const t = o.textContent; if (!/[A-Z]{2}/.test(t) || /[a-z]/.test(t)) return;
     o.dataset.t = '1'; o.textContent = UNITS.test(t.trim()) ? unitText(t) : fmtName(t); };
   const run = () => root.querySelectorAll('option').forEach(fix);

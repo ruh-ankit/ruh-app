@@ -3,6 +3,7 @@
 // ISOLATION: the server answers only for the agent who signed in (agent.resolve by the session); this page sends no agent id.
 import { installPicRetry } from '../shared/design_card.js';
 import { installBack } from '../shared/back.js';
+import { installSelectSearch } from '../shared/select_search.js';
 import { installPull } from '../shared/pull.js';
 import { openAgent } from '../apps/agent/screens.js';
 import { agentSignIn } from '../apps/agent/signin.js';
@@ -10,7 +11,7 @@ import { kind, token, signOut } from '../shared/auth.js';
 import { lang } from '../shared/words.js';
 import { installGuard } from '../shared/guard.js';
 
-installPicRetry(); installBack(); installPull();
+installPicRetry(); installBack(); installPull(); installSelectSearch();
 const app = document.getElementById('app');
 const wipe = () => { try { for (const s of [localStorage, sessionStorage]) Object.keys(s).filter((k) => /^ruh\./.test(k) && !/^ruh\.(lang|session)$/.test(k)).forEach((k) => s.removeItem(k)); } catch { /* private mode */ } };
 const out = () => { signOut(); wipe(); location.reload(); };
