@@ -22,7 +22,7 @@ import { setTitle } from './shared/title.js';
 import { fmtNum, fmtMoney, fmtDate } from './shared/format.js';
 import { loadConfig } from './shared/settings.js';
 import { tidyOptions, tidyCaps, topBar, wireMenus, markServerOk } from './shared/clean.js';
-import { installProblemButton, openProblems, problemCount } from './shared/problem.js';
+import { installProblemButton, openProblems, problemCount, where } from './shared/problem.js';
 import { RUN_MODE, viewReal, isLive, appKey, modeKey, liveApps, canSeeMasterLinks } from './shared/config.js';
 
 const $ = (s) => document.querySelector(s);
@@ -99,6 +99,20 @@ const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { retur
 setLang(LS.get('ruh.lang') || 'en');
 
 const logo = (h = 64) => `<img src="./ruh-logo.png" alt="Ruh" style="height:${h}px">`;
+// E3 (crash-proof render boundary): if an app fails to open (chunk load error, or the screen throws while building),
+// show a calm recovery tile with Try again / Home instead of a blank or half-broken #app — one bad row can't brick a phone.
+// Best-effort logs the crash to core.problems. Success path is untouched (only runs on an error).
+function screenError(h, f, e) {
+  try { console.error('[screen]', h, e); } catch { }
+  try {
+    const W = { en: ['This screen didn’t open.', 'Try again', 'Home'], hi: ['यह स्क्रीन नहीं खुली।', 'फिर कोशिश करें', 'होम'], bn: ['এই স্ক্রিন খোলেনি।', 'আবার চেষ্টা করুন', 'হোম'] };
+    const w = W[lang()] || W.en;
+    app.innerHTML = `<div class="card" style="max-width:420px;margin:48px auto;text-align:center">${logo(40)}<p style="font-size:16px;margin:14px 0">${esc(w[0])}</p><div class="row2"><button class="big" data-se-home>${esc(w[2])}</button><button class="big btn-main" data-se-retry>${esc(w[1])}</button></div></div>`;
+    const rt = app.querySelector('[data-se-retry]'); if (rt) rt.onclick = () => { try { const r = f(); if (r && typeof r.catch === 'function') r.catch((e2) => screenError(h, f, e2)); } catch (e2) { screenError(h, f, e2); } };
+    const hm = app.querySelector('[data-se-home]'); if (hm) hm.onclick = () => { routeOpen = ''; routePend = null; location.href = location.pathname + location.search; };
+  } catch { }
+  try { const here = where(); rpc('ruh_problem_add', { p: { app: here.app || h, screen: here.screen || h, reason: 'Screen did not open', note: String((e && e.message) || e).slice(0, 200) } }).catch(() => { }); } catch { }
+}
 const LANG_NAMES = [['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']];
 const langBar = () => `<div class="langs" role="group" aria-label="${esc(t('language'))}">${LANG_NAMES.map(([k, n]) =>
   `<button type="button" class="${lang() === k ? 'on' : ''}" data-lang="${k}" aria-pressed="${lang() === k}">${n}</button>`).join('')}</div>`;
@@ -406,7 +420,8 @@ function drawHome(me, quiet) {
   // The open app is kept in the address (#production / #po / #pricelist): a refresh opens the same app again,
   // and the phone's Back button returns to Home.
   const back = () => { routeOpen = ''; routePend = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
-  const go = (h, f) => () => { if (appKey() !== h) { routePend = null; history.pushState(null, '', '#' + h); } routeOpen = h; loadConfig(h); f(); };   // #po/arc stays #po/arc on a refresh
+  const go = (h, f) => () => { if (appKey() !== h) { routePend = null; history.pushState(null, '', '#' + h); } routeOpen = h; loadConfig(h);
+    try { const r = f(); if (r && typeof r.catch === 'function') r.catch((e) => screenError(h, f, e)); } catch (e) { screenError(h, f, e); } };   // #po/arc stays #po/arc on a refresh (E3: open wrapped in a crash boundary)
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => import('./apps/prod-live/screens.js').then((m) => m.openProduction(app, back, me)));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => import('./apps/po/screens.js').then((m) => m.openPO(app, back)));
   const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => import('./apps/pricelist/screens.js').then((m) => m.openPriceList(app, back)));
