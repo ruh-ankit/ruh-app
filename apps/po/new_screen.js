@@ -87,7 +87,8 @@ export function poPayload(st) {
   let lines = [];
   if (st.mode === 'simple') lines = st.lines.filter((l) => l.design || l.colour || l.item || l.qty || l.rate || l.remark)
     .map((l) => ({ design: l.design, colour: l.colour, item: l.item, qty: l.qty, uom: l.uom, rate: l.rate, remark: l.remark, main: !!l.main, lotPcs: '' }));
-  else st.designs.forEach((d) => d.colours.forEach((c) => c.items.filter((it) => it.item || it.qty || it.rate || it.remark).forEach((it) => lines.push({   // audit #8: an untouched empty item box is not sent design: d.design, colour: c.colour, item: it.item,
+  else st.designs.forEach((d) => d.colours.forEach((c) => c.items.filter((it) => it.item || it.qty || it.rate || it.remark).forEach((it) => lines.push({   // audit #8: an untouched empty item box is not sent
+    design: d.design, colour: c.colour, item: it.item,
     qty: it.qty, uom: it.uom, rate: it.rate, remark: it.remark, main: false, lotPcs: c.lotPcs || '' }))));
   return { poDate: st.poDate, expectedDelivery: st.exp || '', orderBy: st.orderBy || '',
     supplier: st.isNew ? '' : st.supplier, newSupplier: st.isNew ? { name: st.ns.name, code: st.ns.code, start: st.ns.start } : null, lines };
