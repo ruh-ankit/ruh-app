@@ -270,7 +270,7 @@ export async function openAgents(el, goHome, me, opts) {
           `<div class="cr"><span class="cr-d">${esc(fmtDate(String(v.at).slice(0, 10)))}</span><span class="cr-m">${esc(fmtName(v.party))} <small>${esc(dots(v.agent, v.super ? L('viewAs') : ''))}</small></span>
             <span class="cr-a">${esc(v.what === 'pdf' ? 'PDF' : L('ledger'))}<small>${esc(fmtTime(v.at))}</small></span></div>`).join('')}</div>` : `<div class="muted">${esc(L('none'))}</div>`}</section>`;
     root.innerHTML = (host ? '' : topBar({ title: L('agents'), me: me && me.name, homeId: 'agh' })) +
-      `<main class="rh-enter ag${host ? ' pm' : ''}" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${a ? '' : `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('agents'))}</h2>`}${body}${a ? '' : askBtn('agent')}</main>`
+      `<main class="rh-enter ag${host ? ' pm' : ''}" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${a || host ? '' : `<h2 style="font-size:20px;font-weight:600;margin:0">${esc(L('agents'))}</h2>`}${body}${a ? '' : askBtn('agent')}</main>`
       + (host ? host.nav('ag', 'agents') : '');
     if ((a ? a.id : '') !== scr2) { scr2 = a ? a.id : ''; window.scrollTo(0, 0); }
     if (!host || host.cur() === 'ag') setTitle('Agents', a ? a.name : 'List');
