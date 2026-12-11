@@ -7,6 +7,7 @@ import { fmtNum as fmtN, fmtDay as dayMonth, fmtName } from '../../shared/format
 import { t } from '../../shared/words.js';
 import { shell, go, route, $ } from '../../shared/ui.js';
 import { liveData } from '../../shared/live.js';
+import { applyProdDelta } from '../../shared/merge.js';
 import { rpc } from '../../shared/auth.js';
 import { workAll, withKarigars, karigarTiles } from './lots.js';
 import './words.js';
@@ -100,7 +101,11 @@ export function openProductionNew(root, me, onHome, onSignOut) {
   }
   if (route()[0] !== APP) go(APP, 'home', undefined, true);
   S = frame();
+  // A1 delta sync: once the server returns a `maxts` cursor (A1 migration live), the 20s refresh fetches only the rows
+  // changed since the copy we hold and merges them; before that (no maxts) it full-loads as before. Any delta/merge
+  // problem falls back to a full load, and live.js full-loads every few refreshes anyway, so the copy can't drift.
   live = liveData({ key: 'ruh.prodnew.data', load: () => rpc('ruh_prod_test_data'), version: () => rpc('ruh_prod_ver'),
+    delta: (since) => rpc('ruh_prod_rows_since', { p_since: since }), applyDelta: (d, dl) => applyProdDelta(d, dl),
     onData: (d) => { W = work(d); draw(); }, onLive: (ok) => S && S.setLive(ok), busy: () => !!root.querySelector('form') });
   addEventListener('popstate', function pop() { if (route()[0] !== APP) { live.stop(); removeEventListener('popstate', pop); return; } S = frame(); });
   return live;
