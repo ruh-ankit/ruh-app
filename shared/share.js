@@ -81,7 +81,7 @@ export async function htmlCanvas(el, { width = 760, scale = 2 } = {}) {
   const h = Math.ceil(host.getBoundingClientRect().height) + 40; document.body.removeChild(host);
   const xhtml = new XMLSerializer().serializeToString(host);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}"><foreignObject x="0" y="0" width="100%" height="100%">`
-    + `<div xmlns="http://www.w3.org/1999/xhtml"><style>${pageCss().replace(/<\/style/gi, '')}\n.rh-share-host{position:static!important;left:0!important;font-family:Inter,'Noto Sans Devanagari','Noto Sans Bengali',Arial,sans-serif;color:#2B2421}</style>${xhtml}</div></foreignObject></svg>`;
+    + `<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${pageCss().replace(/<\/style/gi, '').replace(/\]\]>/g, ']] >')}\n.rh-share-host{position:static!important;left:0!important;font-family:Inter,'Noto Sans Devanagari','Noto Sans Bengali',Arial,sans-serif;color:#2B2421}]]></style>${xhtml}</div></foreignObject></svg>`;   // BUG-07: CDATA-wrap so CSS with > or & (child combinators, data-URIs) doesn't break strict SVG XML parsing (Safari/Firefox WhatsApp export)
   const img = new Image(); img.decoding = 'sync';
   await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('render')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
   const c = document.createElement('canvas'); c.width = width * scale; c.height = h * scale;
