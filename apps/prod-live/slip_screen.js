@@ -866,7 +866,7 @@ function draw() {
   if (S.find && !S.find.open) findList();
   on('#sh', 'onclick', (e) => { const x = (S.peek && S.peek.slip) || (S.find && S.find.open) || (S.saved && S.saved.slip) || {}, lot = ((x.lines || []).find((l) => l.lot) || {}).lot || x.doc || '';
     const kind = x.type === 'R' ? 'receive slip' : 'give slip';
-    shareChooser(e.currentTarget, { getEl: () => root.querySelector('.slip'), name: `Ruh ${String(lot).replace(/\//g, '-')} ${kind}`,
+    shareChooser(e.currentTarget, { getEl: () => root.querySelector('.slip'), css: SLIP_CSS, name: `Ruh ${String(lot).replace(/\//g, '-')} ${kind}`,
       title: `${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''}`, text: `Ruh · ${x.type === 'R' ? L('backSlip') : L('giveSlip')} ${x.doc || ''} · ${fmtName(x.karigar || '')} · ${dmy(x.date)}` }); });
   on('#ns', 'onclick', () => { draftClear(); S = fresh(); draw(); });
   on('#nsk', 'onclick', () => carryOn(S.saved && S.saved.sent, null));

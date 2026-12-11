@@ -63,8 +63,11 @@ const dataUrl = (blob) => new Promise((ok, no) => { const r = new FileReader(); 
 function pageCss() {
   return Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } }).join('\n');
 }
-/** a document element → canvas, drawn as it looks (SVG foreignObject; pictures from other sites are left out so the file can be made) */
-export async function htmlCanvas(el, { width = 760, scale = 2 } = {}) {
+/** a document element → canvas, drawn as it looks (SVG foreignObject; pictures from other sites are left out so the file can be made)
+ *  B4: a caller may pass `css` = just its own document's styles (e.g. SLIP_CSS). Then the SVG carries only that small sheet
+ *  instead of every page stylesheet (hundreds of KB) → the file is made far faster and more reliably. No `css` → the whole
+ *  page CSS as before (unchanged for callers that have not been moved over). */
+export async function htmlCanvas(el, { width = 760, scale = 2, css = null } = {}) {
   const box = el.cloneNode(true);
   box.querySelectorAll('.noprint, button, select, input, [data-noshare]').forEach((x) => x.remove());
   for (const img of Array.from(box.querySelectorAll('img'))) {
@@ -81,7 +84,7 @@ export async function htmlCanvas(el, { width = 760, scale = 2 } = {}) {
   const h = Math.ceil(host.getBoundingClientRect().height) + 40; document.body.removeChild(host);
   const xhtml = new XMLSerializer().serializeToString(host);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}"><foreignObject x="0" y="0" width="100%" height="100%">`
-    + `<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${pageCss().replace(/<\/style/gi, '').replace(/\]\]>/g, ']] >')}\n.rh-share-host{position:static!important;left:0!important;font-family:Inter,'Noto Sans Devanagari','Noto Sans Bengali',Arial,sans-serif;color:#2B2421}]]></style>${xhtml}</div></foreignObject></svg>`;   // BUG-07: CDATA-wrap so CSS with > or & (child combinators, data-URIs) doesn't break strict SVG XML parsing (Safari/Firefox WhatsApp export)
+    + `<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${(css != null ? css : pageCss()).replace(/<\/style/gi, '').replace(/\]\]>/g, ']] >')}\n${css != null ? '.slip,.paper{background:#fff;color:#222;border-radius:14px;padding:20px}.slip table,.paper table{width:100%;border-collapse:collapse;font-size:13px}.slip th,.slip td{border-bottom:1px solid #eee;padding:8px 4px;text-align:left}.slip td.n,.slip th.n{text-align:right}' : ''}\n.rh-share-host{position:static!important;left:0!important;font-family:Inter,'Noto Sans Devanagari','Noto Sans Bengali',Arial,sans-serif;color:#2B2421}]]></style>${xhtml}</div></foreignObject></svg>`;   // B4: when a caller passes its own css, also keep the shared .slip/.paper frame (padding, table basics) so the file matches the screen. BUG-07: CDATA-wrap so CSS with > or & doesn't break strict SVG XML parsing.
   const img = new Image(); img.decoding = 'sync';
   await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('render')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
   const c = document.createElement('canvas'); c.width = width * scale; c.height = h * scale;
@@ -90,8 +93,8 @@ export async function htmlCanvas(el, { width = 760, scale = 2 } = {}) {
   return c;
 }
 /** the document as a file: kind 'pdf' or 'image' (PNG) */
-export async function makeFile(el, kind, base) {
-  const c = await htmlCanvas(el);
+export async function makeFile(el, kind, base, css = null) {
+  const c = await htmlCanvas(el, { css });
   if (kind === 'image') { const blob = await new Promise((ok) => c.toBlob(ok, 'image/png')); return { blob, name: fileName(base, 'png') }; }
   return { blob: canvasPdf(c), name: fileName(base, 'pdf') };
 }
@@ -107,8 +110,8 @@ export async function shareFile(f, title, text) {
   return 'saved';
 }
 /** make + share in one go; returns the result word, or 'fail' (the person uses Print) */
-export async function shareDoc({ el, kind = 'pdf', name, title, text }) {
-  try { const f = await makeFile(el, kind, name); return await shareFile(f, title || name, text); } catch (_) { return 'fail'; }
+export async function shareDoc({ el, kind = 'pdf', name, title, text, css = null }) {
+  try { const f = await makeFile(el, kind, name, css); return await shareFile(f, title || name, text); } catch (_) { return 'fail'; }
 }
 
 /** the big main button (apps put it first, Print after it) */
@@ -126,7 +129,7 @@ export function shareChooser(btn, opts) {
     const b = e.target.closest('button[data-k]'); if (!b) return;
     const msg = box.querySelector('.rh-share-msg'); msg.textContent = L('making'); box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
     const el = opts.getEl ? opts.getEl() : opts.el;
-    const r = await shareDoc({ el, kind: b.dataset.k, name: opts.name, title: opts.title, text: opts.text });
+    const r = await shareDoc({ el, kind: b.dataset.k, name: opts.name, title: opts.title, text: opts.text, css: opts.css || null });
     box.querySelectorAll('button').forEach((x) => { x.disabled = false; });
     msg.textContent = r === 'saved' ? L('saved') : r === 'fail' ? L('fail') : '';
     if (r === 'shared') box.remove();
