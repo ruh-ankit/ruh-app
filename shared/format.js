@@ -20,7 +20,7 @@ const UMAP = {}; Object.entries(UNIT).forEach(([k, l]) => l.forEach((x) => { UMA
 export const unitText = (u) => { const s = String(u ?? '').trim().toLowerCase().replace(/\s+/g, ' '); return !s || s === 'no uom' || s === 'uom' || s === 'undefined' || s === 'null' || s === '-' ? 'others' : UMAP[s] || s; };
 export const fmtQty = (v, u) => fmtNum(v) + ' ' + unitText(u);
 /** names in normal case (rule 1): "SHREE GROUP" → "Shree Group", "COMMON STOCK" → "Common stock"; codes and numbers stay as they are */
-const KEEP = new Set(['PO', 'GRN', 'GST', 'GSTIN', 'HSN', 'LLP', 'ID', 'XL', 'XXL', 'XS', 'UK', 'USA', 'SMS', 'PDF', 'CSV', 'KG', 'RCV', 'JC', 'BKC', 'MIS']);
+const KEEP = new Set(['PO', 'GRN', 'GST', 'GSTIN', 'HSN', 'LLP', 'ID', 'XL', 'XXL', 'XS', 'UK', 'USA', 'SMS', 'PDF', 'CSV', 'KG', 'RCV', 'JC', 'BKC', 'MIS', 'OG', 'AC', 'SKU', 'RUH', 'FD', 'PCS', 'MTR']);   // OG / AC: item short forms stay in capitals (Ankit's item list 11 Dec)
 const SPECIAL = { 'COMMON STOCK': 'Common stock', 'NO UOM': 'Others' };
 export const fmtName = (v) => { const s = String(v ?? '').trim().replace(/\s+/g, ' '); if (!s || /[a-z]/.test(s)) return s;
   if (SPECIAL[s]) return SPECIAL[s];

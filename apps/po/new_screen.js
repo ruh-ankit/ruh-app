@@ -13,7 +13,7 @@ import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { askKind, shareWhatsApp, swWords } from './po_view.js';
 import { find, key } from '../../shared/find.js';
-import { codeOf, loadCodes } from '../../shared/item_codes.js';
+import { codeOf, loadCodes, byCode } from '../../shared/item_codes.js';
 import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
@@ -182,12 +182,16 @@ function slot(k) {
 }
 function matches(k, q) {
   const t = k.split(':')[0], Ls = lists();
-  if (t === 'd' || t === 'sd') return find(designList(), q, 8, (x) => x.d + ' ' + (x.n || ''));
-  if (t === 'sc') return find(Ls.colour, q, 8);
+  // Ankit 11 Dec 23:41: no pick list is cut short — an empty box shows the whole list (A–Z; designs newest first, 200), typing narrows it
+  const all = (list, get = (x) => x) => (!String(q || '').trim() ? [...list].sort((x, y) => String(get(x)).localeCompare(String(get(y)))) : find(list, q, 60, get));
+  if (t === 'd' || t === 'sd') return !String(q || '').trim() ? designList().slice().sort((x, y) => (parseInt(String(y.d).replace(/\D/g, ''), 10) || 0) - (parseInt(String(x.d).replace(/\D/g, ''), 10) || 0)).slice(0, 200) : find(designList(), q, 60, (x) => x.d + ' ' + (x.n || ''));
+  if (t === 'sc') return all(Ls.colour);
   if (t === 'c') { const [, a, b] = k.split(':').map(Number), used = S.designs[a].colours.filter((_, i) => i !== b).map((c) => key(c.colour));
-    return find(Ls.colour.filter((c) => !used.includes(key(c))), q, 8); }
-  if (t === 'sup') return find(Ls.sup, q, 8);
-  return find(Ls.item, q, 8, (x) => x + ' ' + codeOf(x));            // a typed item code (DY01…) finds the item
+    return all(Ls.colour.filter((c) => !used.includes(key(c)))); }
+  if (t === 'sup') return all(Ls.sup);
+  // Ankit 11 Dec 23:39: the item box shows the WHOLE master list (in code order) until you type; typing narrows it (a code like DY01 works too)
+  if (!String(q || '').trim()) return byCode(Ls.item);
+  return find(Ls.item, q, 60, (x) => x + ' ' + codeOf(x));
 }
 const thumb = (x) => x.img ? `<img src="${esc(x.img)}" alt="" style="width:44px;height:54px;object-fit:cover;border-radius:6px">`
   : `<span class="tsn">${esc(String(x.d).slice(0, 6))}</span>`;

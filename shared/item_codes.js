@@ -20,3 +20,9 @@ export function loadCodes() {
   }).catch(() => {});
   return loading;
 }
+/** the item list in code order (DY01, DY02 … DD … PK … ST … OT01); items with no code go last, A–Z */
+const GROUPS = ['DY', 'DD', 'DP', 'PP', 'DG', 'KT', 'HW', 'LN', 'PK', 'OG', 'FG', 'ST', 'OT'];
+export function byCode(list) {
+  const rank = (x) => { const c = codeOf(x), g = GROUPS.indexOf(c.slice(0, 2)); return c ? [g < 0 ? 99 : g, c] : [100, String(x)]; };
+  return [...(list || [])].sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || String(x[1]).localeCompare(String(y[1])); });
+}
