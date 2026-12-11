@@ -255,8 +255,33 @@ const KW = { en: ['SKUs', 'Search SKU, design or colour', 'All', 'From POs', 'Fr
   hi: ['SKU', 'SKU, डिज़ाइन या रंग खोजें', 'सभी', 'PO से', 'स्टॉक से', 'एक्सेल', 'PDF', 'बदलें', 'स्टॉक में', 'SKU लिस्ट', 'डिज़ाइन', 'रंग', 'कोड', 'साइज़', 'कहाँ से', 'स्टॉक', 'पहला PO', 'PDF में पहली 1,000 लाइनें हैं। पूरी लिस्ट के लिए एक्सेल लें।'],
   bn: ['SKU', 'SKU, ডিজাইন বা রং খুঁজুন', 'সব', 'PO থেকে', 'স্টক থেকে', 'এক্সেল', 'PDF', 'বদলান', 'স্টকে', 'SKU তালিকা', 'ডিজাইন', 'রং', 'কোড', 'সাইজ', 'কোথা থেকে', 'স্টক', 'প্রথম PO', 'PDF-এ প্রথম ১,০০০ লাইন। সবের জন্য এক্সেল নিন।'] };
 const kw = (i) => (KW[lang()] || KW.en)[i];
-function skusView() { const z = S.kz, src = S.ksrc || 'all';
-  return `<div class="ml-bar"><input id="kq" type="search" placeholder="${esc(kw(1))}" value="${esc(S.kq || '')}">${seg('ksrc', [['all', kw(2)], ['po', kw(3)], ['stock', kw(4)]], src)}</div>
+// SKUs by design (Ankit 11 Dec 23:07): one row per design with its colour codes; tick designs → one Print sticker for all of them
+const KS = { en: { byD: 'By design', byS: 'By size', print: 'Print sticker', pick: 'Tick the designs to print' },
+  hi: { byD: 'डिज़ाइन अनुसार', byS: 'साइज़ अनुसार', print: 'स्टिकर प्रिंट करें', pick: 'प्रिंट के लिए डिज़ाइन चुनें' },
+  bn: { byD: 'ডিজাইন অনুযায়ী', byS: 'সাইজ অনুযায়ী', print: 'স্টিকার প্রিন্ট', pick: 'প্রিন্টের জন্য ডিজাইন বাছুন' } };
+const ks = (k) => (KS[lang()] || KS.en)[k];
+const kvSeg = () => seg('kv', [['design', ks('byD')], ['size', ks('byS')]], S.kv || 'design');
+const kSel = () => (S.ksel = S.ksel || new Map());
+const kBtn = () => `🏷 ${esc(ks('print'))}${kSel().size ? ` · ${fmtNum(kSel().size)}` : ''}`;
+function skuDesignsView() { const z = S.kdz, sel = kSel();
+  return `${kvSeg()}<div class="ml-bar"><input id="kq" type="search" placeholder="${esc(kw(1))}" value="${esc(S.kq || '')}"></div>
+    <div class="ml-bar"><button id="kstk" class="btn-main" style="flex:1;min-height:48px">${kBtn()}</button></div>
+    ${!z ? skel() : `<p class="muted" data-kdcount>${fmtNum(z.rows.length)}${z.total > z.rows.length ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-kdlist>${z.rows.map((r) => `<label class="card" style="display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer">
+      <input type="checkbox" data-kd="${esc(r.d)}" ${sel.has(r.d) ? 'checked' : ''} style="width:24px;height:24px;flex:none">
+      <span style="flex:1;min-width:0"><b class="num">${esc(r.d)}</b><br><small class="muted">${esc((r.codes || []).map((c) => c.slice(3 + String(r.d).length) || c).join(' · '))}</small></span>
+      ${r.po ? `<small class="muted">${esc(r.po)}</small>` : ''}</label>`).join('') || empty(L('none'))}</div>`}`; }
+const loadSkuDesigns = (redraw) => rpc('ruh_sku_designs', { p_q: S.kq || '', p_limit: 200 }).then((z) => { S.kdz = z; redraw();
+  const q = document.getElementById('kq'); if (q && S.kq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kdz = S.kdz || { rows: [], total: 0 }; redraw(); });
+function wireSkuDesigns(root, redraw) {
+  if (!S.kdz) return loadSkuDesigns(redraw);
+  const q = root.querySelector('#kq'); let tm; if (q) q.oninput = () => { S.kq = q.value; clearTimeout(tm); tm = setTimeout(() => loadSkuDesigns(redraw), 350); };
+  const btn = root.querySelector('#kstk');
+  root.querySelectorAll('[data-kd]').forEach((c) => c.onchange = () => { const r = (S.kdz.rows || []).find((x) => x.d === c.dataset.kd);
+    if (c.checked && r) kSel().set(r.d, r.codes || []); else kSel().delete(c.dataset.kd); if (btn) btn.innerHTML = kBtn(); });
+  if (btn) btn.onclick = () => { if (!kSel().size) return toast(ks('pick'), true); const bl = [...kSel()].map(([d, codes]) => ({ d, codes })); import('../../shared/sku_sticker.js').then((m) => m.openSkuSticker(bl)); };
+}
+function skusView() { if ((S.kv || 'design') === 'design') return skuDesignsView(); const z = S.kz, src = S.ksrc || 'all';
+  return `${kvSeg()}<div class="ml-bar"><input id="kq" type="search" placeholder="${esc(kw(1))}" value="${esc(S.kq || '')}">${seg('ksrc', [['all', kw(2)], ['po', kw(3)], ['stock', kw(4)]], src)}</div>
     <div class="ml-bar"><button id="kxl" class="btn-main">${esc(kw(5))}</button><button id="kpdf">${esc(kw(6))}</button>${seg('karch', [['0', kw(0)], ['1', L('arch')]], S.karch ? '1' : '0')}</div>
     ${!z ? skel() : `<p class="muted" data-kcount>${fmtNum(z.rows.length)}${z.total > z.rows.length ? '+' : ''} / ${fmtNum(z.total)} · ${esc(kw(3))} ${fmtNum(z.po)} · ${esc(kw(4))} ${fmtNum(z.stock)}</p><div class="list" data-klist>${z.rows.map((r) => S.kedit === r.sku
       ? `<div class="card" data-kform style="display:grid;gap:10px"><label>SKU<input id="knew" autocomplete="off" autocapitalize="characters" maxlength="40" value="${esc(r.sku)}"></label><div style="display:flex;gap:8px"><button class="btn-main" id="ksave" style="flex:1">${L('save')}</button><button id="kcancel">${L('back')}</button></div></div>`
@@ -267,6 +292,8 @@ const loadSkus = (redraw) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc
   const q = document.getElementById('kq'); if (q && S.kq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kz = S.kz || { rows: [], total: 0, po: 0, stock: 0 }; });
 const skuAll = (n) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: n });
 function wireSkuTab(root, redraw) {
+  root.querySelectorAll('[data-kv]').forEach((b) => b.onclick = () => { S.kv = b.dataset.kv; redraw(); });
+  if ((S.kv || 'design') === 'design') return wireSkuDesigns(root, redraw);
   if (!S.kz) return loadSkus(redraw);
   const q = root.querySelector('#kq'); let tm; if (q) q.oninput = () => { S.kq = q.value; clearTimeout(tm); tm = setTimeout(() => loadSkus(redraw), 350); };
   root.querySelectorAll('[data-ksrc]').forEach((b) => b.onclick = () => { S.ksrc = b.dataset.ksrc; S.kz = null; redraw(); });

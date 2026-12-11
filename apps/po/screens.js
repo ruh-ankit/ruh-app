@@ -127,6 +127,8 @@ function loadSkus(po) { state.skus = state.skus || {}; const c = state.skus[po];
 // every SKU made from the open PO (Ankit 5 Dec: "Print labels for this PO" opens the label screen with them filled in)
 const poSkuList = () => [...new Set((((state.skus || {})[state.doc] || {}).rows || []).flatMap((x) => (x.skus || []).map((y) => y.sku)).filter(Boolean))];
 if (typeof document !== 'undefined' && !window.__ruhPoLbl) { window.__ruhPoLbl = 1; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-po-labels]'); if (!b) return; const l = poSkuList(); if (l.length) openLabels(l); }); }
+// SKU sticker (Ankit 11 Dec 23:07): one small block per design of this PO (design no. + RUH…colour codes) on A4-16 / A4-8 label sheets
+if (typeof document !== 'undefined' && !window.__ruhPoStk) { window.__ruhPoStk = 1; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-po-sticker]'); if (!b) return; import('../../shared/sku_sticker.js').then((m) => m.openPoSticker(state.doc, ((state.skus || {})[state.doc] || {}).rows)); }); }
 function docView() {
   loadSkus(state.doc);
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
@@ -138,7 +140,8 @@ function docView() {
     <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>
     <div class="noprint">${detailHtml(dd, state.doc, ((state.skus || {})[state.doc] || {}).rows, lang())}
-      ${poSkuList().length ? `<button class="btn-main" data-po-labels style="width:100%;margin-top:10px">${esc({ hi: 'इस PO के लेबल प्रिंट करें', bn: 'এই PO-র লেবেল প্রিন্ট' }[lang()] || 'Print labels for this PO')} · ${poSkuList().length} SKU</button>` : ''}</div>
+      ${poSkuList().length ? `<button class="btn-main" data-po-labels style="width:100%;margin-top:10px">${esc({ hi: 'इस PO के लेबल प्रिंट करें', bn: 'এই PO-র লেবেল প্রিন্ট' }[lang()] || 'Print labels for this PO')} · ${poSkuList().length} SKU</button>` : ''}
+      ${poSkuList().length ? `<button data-po-sticker style="width:100%;margin-top:8px">🏷 ${esc({ hi: 'SKU स्टिकर प्रिंट करें', bn: 'SKU স্টিকার প্রিন্ট' }[lang()] || 'Print SKU sticker')}</button>` : ''}</div>
     ${state.msg ? `<div class="msg noprint">${esc(state.msg)}</div>` : ''}${state.ok ? `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
     ${m ? `<div class="card noprint" style="display:grid;gap:10px"><h3>${A('email')} · ${L('po')} ${esc(state.doc)}</h3>${howTo(esc(A('mailNote')))}
       <label class="label">${A('mailTo')}</label><input id="mto" type="email" value="${esc(m.to)}"><label class="label">${A('cc')}</label><input id="mcc" type="email" value="${esc(m.cc)}">

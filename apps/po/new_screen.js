@@ -321,7 +321,7 @@ function draw() {
     const doc = poDocHtml(data, S.saved.poNo) || '';   // audit #9 / #44
     body = `<div class="noprint" style="color:var(--green);font-weight:600;font-size:16px">✓ ${L('saved')}: ${esc(S.saved.poNo)}</div>
       ${doc ? `<style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${doc}</div>` : `<div class="card">${esc({ hi: 'PO सेव हो गया। नेट धीमा है — छापने या भेजने के लिए इसे All POs से खोलें।', bn: 'PO সেভ হয়েছে। নেট ধীর — ছাপতে বা পাঠাতে All POs থেকে খুলুন।' }[lang()] || 'The PO is saved. The network is slow — open it from All POs to print or share.')}</div>`}
-      <button id="nw" class="btn-main big noprint" style="width:100%" ${S.sharing ? 'disabled' : ''}>${S.sharing ? '…' : swWords(lang())[0]}</button><button id="np" class="big noprint" style="width:100%">${L('print')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
+      <button id="nw" class="btn-main big noprint" style="width:100%" ${S.sharing ? 'disabled' : ''}>${S.sharing ? '…' : swWords(lang())[0]}</button><button id="np" class="big noprint" style="width:100%">${L('print')}</button><button id="nst" class="big noprint" style="width:100%">🏷 ${esc({ hi: 'SKU स्टिकर प्रिंट करें', bn: 'SKU স্টিকার প্রিন্ট' }[lang()] || 'Print SKU sticker')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
     body = `${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
       <label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
@@ -491,6 +491,7 @@ function bind() {
   if (S.focusLQ != null) { const e = root.querySelector(`[data-ln="qty"][data-li="${S.focusLQ}"]`); S.focusLQ = null; if (e) e.focus(); }
   on('#nv', 'onclick', save);
   on('#np', 'onclick', () => window.print());
+  on('#nst', 'onclick', () => { if (S.saved && S.saved.poNo) import('../../shared/sku_sticker.js').then((m) => m.openPoSticker(S.saved.poNo)); });
   on('#nw', 'onclick', async () => { const k = await askKind(lang()); if (!k || S.sharing) return; S.sharing = true; draw();
     try { await shareWhatsApp(data, S.saved.poNo, k, lang()); } catch (e) { S.err = String((e && e.message) || e); } S.sharing = false; draw(); });
   on('#nn', 'onclick', () => { S = fresh(); draw(); });

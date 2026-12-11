@@ -1,0 +1,126 @@
+// SKU sticker (Ankit 11 Dec 2026 23:07): one small block per design — Ruh logo + design number on top, then one line per colour
+// (RUH3354PK, RUH3354GN …, the SKU without the size). Printed on A4 label sheets: A4-16 (105 × 34 mm) or A4-8 (105 × 70 mm).
+// One Print button prints every block at once. Staff tap the first free label on a half-used sheet; the phone remembers
+// the sheet kind and where the last print stopped. Opened from a PO (its colours) or from Masters › SKUs (ticked designs).
+import { lang } from './words.js';
+import { esc } from './core.js';
+import { rpc } from './auth.js';
+
+const LOGO = './ruh-logo.png';
+const SHEETS = {
+  a16: { n: 16, w: 105, h: 34, top: 12.5, cols: 3, rows: 4, fs: 8, hs: 9 },   // 3 × 4 = 12 colours per label
+  a8: { n: 8, w: 105, h: 70, top: 8.5, cols: 2, rows: 11, fs: 9.5, hs: 11 },  // 2 × 11 = 22 colours per label
+};
+const W = {
+  en: { title: 'Print sticker', a16: 'A4-16 (small)', a8: 'A4-8 (big)', tap: 'Tap the first free label', start: 'Starting at label', more: 'more sheet', print: 'Print', close: 'Close', none: 'No SKU yet', need: 'colour needs a code first', needs: 'colours need a code first', used: 'Used', designs: 'designs', design: 'design', tip: 'In the print window set Scale to 100% (Actual size).' },
+  hi: { title: 'स्टिकर प्रिंट करें', a16: 'A4-16 (छोटा)', a8: 'A4-8 (बड़ा)', tap: 'पहला खाली लेबल छुएँ', start: 'इस लेबल से शुरू', more: 'और शीट', print: 'प्रिंट', close: 'बंद करें', none: 'अभी कोई SKU नहीं', need: 'रंग का कोड पहले चाहिए', needs: 'रंगों का कोड पहले चाहिए', used: 'भरा', designs: 'डिज़ाइन', design: 'डिज़ाइन', tip: 'प्रिंट में स्केल 100% (असली साइज़) रखें।' },
+  bn: { title: 'স্টিকার প্রিন্ট', a16: 'A4-16 (ছোট)', a8: 'A4-8 (বড়)', tap: 'প্রথম খালি লেবেল ছুঁন', start: 'এই লেবেল থেকে শুরু', more: 'আরও শিট', print: 'প্রিন্ট', close: 'বন্ধ করুন', none: 'এখনও কোনো SKU নেই', need: 'রঙের কোড আগে দরকার', needs: 'রঙের কোড আগে দরকার', used: 'ভরা', designs: 'ডিজাইন', design: 'ডিজাইন', tip: 'প্রিন্টে স্কেল 100% (আসল সাইজ) রাখুন।' },
+};
+const w = (k) => (W[lang()] || W.en)[k] || W.en[k];
+const LS = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* private mode */ } } };
+const KIND = 'ruh.stk.sheet', NEXT = (k) => `ruh.stk.${k}.next`;
+
+/** the SKU without its size: RUH3354PK_M → RUH3354PK */
+export const baseCode = (sku) => String(sku || '').trim().toUpperCase().split('_')[0];
+/** blocks from public.ruh_po_skus rows ([{design, colour, code, skus:[{sku,size}]}]) → [{d, codes}], plus how many colours have no code */
+export function blocksFromPoSkus(rows) {
+  const by = new Map(); let need = 0;
+  (rows || []).forEach((x) => { const d = String(x.design || '').trim(); if (!d) return;
+    const c = (x.skus || []).length ? baseCode(x.skus[0].sku) : ''; if (!c) { need += 1; return; }
+    if (!by.has(d)) by.set(d, new Set()); by.get(d).add(c); });
+  return { blocks: [...by].map(([d, s]) => ({ d, codes: [...s].sort() })), need };
+}
+/** one label per design; a design with more colours than fit carries on to the next label (design number repeated) */
+export function toLabels(blocks, kind) {
+  const per = SHEETS[kind].cols * SHEETS[kind].rows, out = [];
+  (blocks || []).forEach((b) => { const cs = b.codes || []; for (let i = 0; i < cs.length; i += per) out.push({ d: b.d, codes: cs.slice(i, i + per) }); });
+  return out;
+}
+/** where each label lands: [{page, slot}] — slots 0-based, row by row (1 2 / 3 4 …), first page starts at `start` (1-based) */
+export function place(count, kind, start) {
+  const n = SHEETS[kind].n, out = []; let page = 0, slot = Math.min(Math.max(1, Number(start) || 1), n) - 1;
+  for (let i = 0; i < count; i++) { if (slot >= n) { page += 1; slot = 0; } out.push({ page, slot }); slot += 1; }
+  return out;
+}
+const labelHtml = (l, s, pos) => {
+  const col = pos.slot % 2, row = Math.floor(pos.slot / 2);
+  return `<div class="stk" style="left:${col * s.w}mm;top:${s.top + row * s.h}mm;width:${s.w}mm;height:${s.h}mm">
+    <div class="stk-h" style="font-size:${s.hs}pt"><img src="${LOGO}" alt="Ruh" style="height:${s.hs * 0.42}mm"><b>${esc(l.d)}</b></div>
+    <div class="stk-c" style="grid-template-columns:repeat(${s.cols},1fr);font-size:${s.fs}pt">${l.codes.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>`;
+};
+/** the printable A4 pages (also used by the tests) */
+export function pagesHtml(labels, kind, start) {
+  const s = SHEETS[kind], pos = place(labels.length, kind, start), pages = [];
+  labels.forEach((l, i) => { const p = pos[i].page; (pages[p] = pages[p] || []).push(labelHtml(l, s, pos[i])); });
+  return pages.map((p) => `<div class="stk-page">${p.join('')}</div>`).join('');
+}
+
+const CSS = `.stk-ov{position:fixed;inset:0;z-index:9998;background:rgba(20,10,10,.45);display:flex;align-items:flex-end;justify-content:center}
+.stk-box{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px;display:grid;gap:12px}
+@media(min-width:700px){.stk-ov{align-items:center}.stk-box{border-radius:16px}}
+.stk-hd{display:flex;align-items:center;gap:8px}.stk-hd b{flex:1;font-size:17px;color:var(--maroon,#6D1B2E)}.stk-hd button{min-width:44px;min-height:44px}
+.stk-kind{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stk-kind button{min-height:48px;font-size:15px}.stk-kind button.on{border:2px solid var(--maroon,#6D1B2E);color:var(--maroon,#6D1B2E);font-weight:700}
+.stk-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f6f3ee;padding:6px;border-radius:10px}
+.stk-mini button{border:1px solid #d8cfc4;border-radius:4px;background:#fff;font-size:13px;padding:0;min-height:34px;color:#8a7f76}
+.stk-mini.a8 button{min-height:64px}.stk-mini button.u{background:repeating-linear-gradient(45deg,#eee 0 4px,#f7f7f7 4px 8px)}
+.stk-mini button.s{border:2px solid var(--maroon,#6D1B2E);color:var(--maroon,#6D1B2E);font-weight:700}
+.stk-note{font-size:13px;color:#8a7f76}.stk-warn{font-size:13px;color:#7A5A1E;background:#FBF1DD;border-radius:10px;padding:8px 10px}
+.stk-go{min-height:52px;font-size:17px}
+.rh-stkprint{display:none}
+@media print{@page{size:A4;margin:0}body.stickering>*:not(.rh-stkprint){display:none !important}body.stickering{margin:0 !important;background:#fff !important}
+body.stickering .rh-stkprint{display:block}
+.stk-page{position:relative;width:210mm;height:297mm;overflow:hidden;page-break-after:always;break-after:page}.stk-page:last-child{page-break-after:auto;break-after:auto}
+.stk{position:absolute;box-sizing:border-box;padding:3mm 5mm;color:#111;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.stk-h{display:flex;align-items:center;justify-content:space-between;border-bottom:0.2mm solid #999;padding-bottom:0.8mm;margin-bottom:1mm}
+.stk-h b{font-weight:400}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}`;
+function css() { if (document.getElementById('stk-css')) return; const s = document.createElement('style'); s.id = 'stk-css'; s.textContent = CSS; document.head.appendChild(s); }
+
+/** open the print sheet. blocks = [{d, codes}]; need = how many colours still have no code (shown, never guessed) */
+export function openSkuSticker(blocks, need = 0) {
+  if (typeof document === 'undefined') return;
+  css();
+  const Z = { kind: SHEETS[LS.get(KIND, 'a16')] ? LS.get(KIND, 'a16') : 'a16', start: 0, blocks: (blocks || []).filter((b) => (b.codes || []).length) };
+  const el = document.createElement('div'); el.className = 'stk-ov'; el.setAttribute('role', 'dialog');
+  const nextOf = (k) => Math.min(Math.max(1, Number(LS.get(NEXT(k), 1)) || 1), SHEETS[k].n);
+  Z.start = nextOf(Z.kind);
+  const draw = () => {
+    const s = SHEETS[Z.kind], labels = toLabels(Z.blocks, Z.kind), pos = place(labels.length, Z.kind, Z.start), extra = pos.length ? pos[pos.length - 1].page : 0;
+    const onFirst = new Map(pos.map((p, i) => [p, i]).filter(([p]) => p.page === 0).map(([p, i]) => [p.slot, labels[i].d]));
+    const nD = Z.blocks.length;
+    el.innerHTML = `<div class="stk-box"><div class="stk-hd"><b>${esc(w('title'))}${nD ? ` · ${nD} ${esc(w(nD === 1 ? 'design' : 'designs'))}` : ''}</b><button type="button" data-sx aria-label="${esc(w('close'))}">✕</button></div>
+      ${need ? `<div class="stk-warn">${need} ${esc(w(need === 1 ? 'need' : 'needs'))}</div>` : ''}
+      ${!labels.length ? `<p class="stk-note">${esc(w('none'))}</p>` : `<div class="stk-kind">${['a16', 'a8'].map((k) => `<button type="button" data-sk="${k}" class="${Z.kind === k ? 'on' : ''}">${esc(w(k))}</button>`).join('')}</div>
+      <div class="stk-note">${esc(w('tap'))} · ${esc(w('start'))} <b>${Z.start}</b>${extra ? ` · +${extra} ${esc(w('more'))}` : ''}</div>
+      <div class="stk-mini ${Z.kind}">${Array.from({ length: s.n }, (_, i) => `<button type="button" data-ss="${i + 1}" class="${i + 1 < Z.start ? 'u' : onFirst.has(i) ? 's' : ''}">${i + 1 < Z.start ? esc(w('used')) : onFirst.has(i) ? esc(onFirst.get(i)) : i + 1}</button>`).join('')}</div>
+      <div class="stk-note">${esc(w('tip'))}</div>
+      <button type="button" class="btn-main stk-go" data-sp>🖨 ${esc(w('print'))}</button>`}</div>`;
+  };
+  const close = () => { el.remove(); };
+  el.onclick = (e) => {
+    if (e.target === el) return close();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-sx')) return close();
+    if (b.dataset.sk) { Z.kind = b.dataset.sk; LS.set(KIND, Z.kind); Z.start = nextOf(Z.kind); return draw(); }
+    if (b.dataset.ss) { Z.start = Number(b.dataset.ss); return draw(); }
+    if (b.hasAttribute('data-sp')) return print();
+  };
+  const print = async () => {
+    const labels = toLabels(Z.blocks, Z.kind); if (!labels.length) return;
+    document.querySelectorAll('.rh-stkprint').forEach((x) => x.remove());
+    const pr = document.createElement('div'); pr.className = 'rh-stkprint'; pr.innerHTML = pagesHtml(labels, Z.kind, Z.start); document.body.appendChild(pr);
+    const pos = place(labels.length, Z.kind, Z.start), last = pos[pos.length - 1], nx = last.slot + 2 > SHEETS[Z.kind].n ? 1 : last.slot + 2;
+    LS.set(NEXT(Z.kind), nx); LS.set(KIND, Z.kind);
+    const img = pr.querySelector('img'); if (img && !img.complete) await new Promise((res) => { img.onload = img.onerror = res; setTimeout(res, 1500); });
+    document.body.classList.add('stickering');
+    const done = () => { document.body.classList.remove('stickering'); pr.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    close(); window.print();
+  };
+  draw(); document.body.appendChild(el);
+}
+/** open the sticker for one PO (its colours, from public.ruh_po_skus) */
+export async function openPoSticker(po, rows) {
+  let r = rows; if (!r) { try { r = await rpc('ruh_po_skus', { p_po: po }); } catch { r = []; } }
+  const { blocks, need } = blocksFromPoSkus(Array.isArray(r) ? r : []);
+  openSkuSticker(blocks, need);
+}
