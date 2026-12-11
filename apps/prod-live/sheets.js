@@ -139,7 +139,9 @@ export function namesFrom(d) {
 export function pickNames(d) {
   const n = namesFrom(d), L = (k) => ((d.lists || {})[k] || []);
   const uniq = (a) => [...new Set(a.map((x) => String(x ?? '').trim()).filter(Boolean))].sort();
-  ['Colour', 'Part', 'Fabric', 'Karigar / Unit', 'Design'].forEach((k) => { n[k] = uniq(n[k].concat(L(k))); });
+  ['Colour', 'Karigar / Unit', 'Design'].forEach((k) => { n[k] = uniq(n[k].concat(L(k))); });
+  // Ankit 11 Dec 2026 21:22: items / parts / fabrics come ONLY from the one master Item list — never from old names used on lots
+  ['Part', 'Fabric'].forEach((k) => { n[k] = L(k).length ? uniq(L(k)) : uniq(n[k]); });
   return n;
 }
 

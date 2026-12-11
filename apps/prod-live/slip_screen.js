@@ -55,7 +55,7 @@ const ffSelect = (i, x, dsAll, q) => { const qq = String(q || '').trim().toLower
   return `<select data-ff="${i}" style="width:100%"><option value="">${G('same')} (${esc(x.design)})</option>${list.map((d) => `<option value="${esc(d)}" ${d === x.fabricFrom ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>`; };
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 // names in normal case on screen (T1: no CAPS), the saved value stays exactly as in the list; codes (slip types) shown as typed
-const opt = (list, v, raw) => `<option value="">${L('pick')}</option>` + list.map((x) => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(raw ? x : fmtName(x))}</option>`).join('');
+const opt = (list, v, raw) => `<option value="">${L('pick')}</option>` + (v && !list.includes(v) ? [v].concat(list) : list).map((x) => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(raw ? x : fmtName(x))}</option>`).join('');
 
 /** what this design has at this stage: rows to fill (colour · part · ready / with the karigar) */
 let _all = { d: null, t: '', v: null };
@@ -490,11 +490,11 @@ function findList() { const box = root && root.querySelector('#fl'), f = S.find;
 
 /** Alter / rework (Ankit 3 Dec 09:51): pieces of ANY design given to ANY karigar to mend — no lot, no pay — and received back later.
  *  Give: a small card "design · item · pcs". Receive: what is still out with the picked karigar, with a box for what came back. */
-const AW = { en: { t: 'Alter / Rework', note: 'No pay. Lots are not touched.', add: '+ Alter item', dz: 'Design no.', pcs: 'Pcs', withK: 'Alter with', has: 'with him', tag: 'Alter', over: 'More than he has for alter.' },
-  hi: { t: 'ऑल्टर / दोबारा काम', note: 'पैसा नहीं। लॉट नहीं बदलता।', add: '+ ऑल्टर आइटम', dz: 'डिज़ाइन नं.', pcs: 'पीस', withK: 'ऑल्टर इनके पास', has: 'इनके पास', tag: 'ऑल्टर', over: 'ऑल्टर में इतना इनके पास नहीं है।' },
-  bn: { t: 'অল্টার / আবার কাজ', note: 'টাকা নেই। লট বদলায় না।', add: '+ অল্টার আইটেম', dz: 'ডিজাইন নং', pcs: 'পিস', withK: 'অল্টার এঁর কাছে', has: 'এঁর কাছে', tag: 'অল্টার', over: 'অল্টারে এত এঁর কাছে নেই।' } };
+const AW = { en: { pickItem: 'Pick the item for every alter row.', t: 'Alter / Rework', note: 'No pay. Lots are not touched.', add: '+ Alter item', dz: 'Design no.', pcs: 'Pcs', withK: 'Alter with', has: 'with him', tag: 'Alter', over: 'More than he has for alter.' },
+  hi: { pickItem: 'हर ऑल्टर लाइन का आइटम चुनें।', t: 'ऑल्टर / दोबारा काम', note: 'पैसा नहीं। लॉट नहीं बदलता।', add: '+ ऑल्टर आइटम', dz: 'डिज़ाइन नं.', pcs: 'पीस', withK: 'ऑल्टर इनके पास', has: 'इनके पास', tag: 'ऑल्टर', over: 'ऑल्टर में इतना इनके पास नहीं है।' },
+  bn: { pickItem: 'প্রতিটি অল্টার লাইনের আইটেম বাছুন।', t: 'অল্টার / আবার কাজ', note: 'টাকা নেই। লট বদলায় না।', add: '+ অল্টার আইটেম', dz: 'ডিজাইন নং', pcs: 'পিস', withK: 'অল্টার এঁর কাছে', has: 'এঁর কাছে', tag: 'অল্টার', over: 'অল্টারে এত এঁর কাছে নেই।' } };
 const A = (k) => (AW[lang()] || AW.en)[k];
-export const ALTER_ITEMS = ['FULL SET', 'TOP', 'BOTTOM', 'DUPATTA', 'FRONT', 'BACK', 'SLEEVE'];
+// Ankit 11 Dec 2026 21:22: alteration / reference items come only from the one master Item list (no separate fixed list)
 let ALT = null, altAt = 0;
 function loadAlt(force) { if (!force && Date.now() - altAt < 30e3) return; altAt = Date.now();
   rpc('ruh_prod_alter_out').then((r) => { if (!Array.isArray(r)) return; const was = JSON.stringify(ALT); ALT = r;
@@ -507,22 +507,22 @@ const FRW = { en: { ref: 'Reference', add: '+ Reference sample', due: 'Reference
   bn: { ref: 'রেফারেন্স', add: '+ রেফারেন্স স্যাম্পল', due: 'রেফারেন্স এখনো এঁর কাছে', note: 'দেখে বানানোর জন্য দেওয়া। ফেরত নিতে হবে।' } };
 const FR = (k) => (FRW[lang()] || FRW.en)[k];
 export function refHtml(i, x, names) { if (S.type !== 'I' || !x.sample || !x.design) return '';
-  const items = [...new Set(ALTER_ITEMS.concat(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase())))];
+  const items = [...new Set(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase()))];
   return `<div data-refs="${i}" style="display:grid;gap:6px;border-top:1px solid var(--sand);padding-top:8px">${(x.refs || []).length ? `<small class="muted"><b>${FR('ref')}</b> · ${FR('note')}</small>` : ''}
     ${(x.refs || []).map((a, j) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 58px 34px;gap:6px;align-items:center">
       <input data-rfd="${i}|${j}" inputmode="numeric" placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
-      <select data-rfi="${i}|${j}" style="width:100%;min-width:0">${items.map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
+      <select data-rfi="${i}|${j}" style="width:100%;min-width:0"><option value="">${esc(L('pick'))}</option>${(a.item && !items.includes(a.item) ? [a.item].concat(items) : items).map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
       <input data-rfq="${i}|${j}" inputmode="numeric" placeholder="${A('pcs')}" value="${esc(a.qty || '')}" style="width:100%;min-width:0">
       <button type="button" class="chip" data-rfx="${i}|${j}" style="padding:4px 0">✕</button></div>`).join('')}
     <button type="button" class="chip" style="justify-self:start" data-rfa="${i}">${FR('add')}</button></div>`; }
 export const alterOf = (list, karigar) => (karigar ? (list || []).filter((a) => ENG.nameKey(a.karigar) === ENG.nameKey(karigar)) : []);
 export function alterHtml(state, names, list) {
   if (state.type === 'I') { if (!state.stage) return '';
-    const items = [...new Set(ALTER_ITEMS.concat(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase())))];
+    const items = [...new Set(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase()))];
     return `<div class="card" data-alt="I" style="display:grid;gap:8px"><b>${A('t')}</b><small>${A('note')}</small>
       ${(state.alter || []).map((a, i) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 58px 34px;gap:6px;align-items:center">
         <input data-ad="${i}" inputmode="numeric" placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
-        <select data-ai="${i}" style="width:100%;min-width:0">${items.map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
+        <select data-ai="${i}" style="width:100%;min-width:0"><option value="">${esc(L('pick'))}</option>${(a.item && !items.includes(a.item) ? [a.item].concat(items) : items).map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
         <input data-aq="${i}" inputmode="numeric" placeholder="${A('pcs')}" value="${esc(a.qty || '')}" style="width:100%;min-width:0">
         <button type="button" class="chip" data-ax="${i}" style="padding:4px 0">✕</button></div>`).join('')}
       <button type="button" id="aa">${A('add')}</button></div>`; }
@@ -537,8 +537,8 @@ export function alterHtml(state, names, list) {
 }
 /** the alter lines a slip sends: Give = the typed rows; Receive = what came back, never more than is out */
 export function alterLines(state, list) {
-  if (state.type === 'I') return (state.alter || []).filter((a) => String(a.design || '').trim() && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, rows: [{ part: a.item || ALTER_ITEMS[0], qty: String(a.qty) }] }))
-    .concat(state.designs.filter((x) => x.sample && x.design).flatMap((x) => (x.refs || []).filter((a) => String(a.design || '').trim() && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, ref: true, refFor: x.design, rows: [{ part: a.item || 'TOP', qty: String(a.qty) }] }))));
+  if (state.type === 'I') return (state.alter || []).filter((a) => String(a.design || '').trim() && a.item && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, rows: [{ part: a.item, qty: String(a.qty) }] }))
+    .concat(state.designs.filter((x) => x.sample && x.design).flatMap((x) => (x.refs || []).filter((a) => String(a.design || '').trim() && a.item && Number(a.qty) > 0).map((a) => ({ design: String(a.design).trim(), alter: true, ref: true, refFor: x.design, rows: [{ part: a.item, qty: String(a.qty) }] }))));
   return alterOf(list, state.karigar).filter((a) => Number((state.altBack || {})[altKey(a)]) > 0).map((a) => ({ design: a.design, alter: true, ...(a.kind === 'ref' ? { ref: true, refFor: a.for || '' } : {}), rows: [{ part: a.part, colour: a.colour || '', qty: String(state.altBack[altKey(a)]) }] }));
 }
 const alterOver = () => S.type === 'R' && alterOf(ALT, S.karigar).some((a) => Number((S.altBack || {})[altKey(a)]) > Number(a.out));
@@ -731,13 +731,13 @@ function draw() {
   on('#sty', 'onchange', (e) => { S.slipType = e.target.value; });
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
   const rf = (e, a) => { const [i, j] = e.dataset[a].split('|').map(Number); return [S.designs[i], j]; };
-  root.querySelectorAll('[data-rfa]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.rfa]; x.refs = (x.refs || []).concat([{ design: '', item: 'TOP', qty: '1' }]); S.res = null; draw();
+  root.querySelectorAll('[data-rfa]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.rfa]; x.refs = (x.refs || []).concat([{ design: '', item: '', qty: '1' }]); S.res = null; draw();
     const all = root.querySelectorAll(`[data-rfd^="${+b.dataset.rfa}|"]`); if (all.length) all[all.length - 1].focus(); });
   root.querySelectorAll('[data-rfd]').forEach((e) => e.oninput = () => { const [x, j] = rf(e, 'rfd'); x.refs[j].design = e.value; S.err = ''; draftPut(); });
   root.querySelectorAll('[data-rfi]').forEach((e) => e.onchange = () => { const [x, j] = rf(e, 'rfi'); x.refs[j].item = e.value; draftPut(); });
   root.querySelectorAll('[data-rfq]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); const [x, j] = rf(e, 'rfq'); x.refs[j].qty = e.value; draftPut(); });
   root.querySelectorAll('[data-rfx]').forEach((b) => b.onclick = () => { const [x, j] = rf(b, 'rfx'); x.refs.splice(j, 1); draw(); });
-  on('#aa', 'onclick', () => { S.alter = (S.alter || []).concat([{ design: '', item: ALTER_ITEMS[0], qty: '1' }]); S.res = null; draw(); const b = root.querySelectorAll('[data-ad]'); if (b.length) b[b.length - 1].focus(); });
+  on('#aa', 'onclick', () => { S.alter = (S.alter || []).concat([{ design: '', item: '', qty: '1' }]); S.res = null; draw(); const b = root.querySelectorAll('[data-ad]'); if (b.length) b[b.length - 1].focus(); });
   root.querySelectorAll('[data-ad]').forEach((e) => e.oninput = () => { S.alter[+e.dataset.ad].design = e.value; S.res = null; S.err = ''; });
   root.querySelectorAll('[data-ai]').forEach((e) => e.onchange = () => { S.alter[+e.dataset.ai].item = e.value; S.res = null; });
   root.querySelectorAll('[data-aq]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); S.alter[+e.dataset.aq].qty = e.value; S.res = null; });
@@ -894,6 +894,8 @@ async function save(confirm, again) {
   if (S.saving) return;
   // Receive never more than the karigar has (rulebook "No double saves"; the database refuses it too) — say it now, not after Save
   if (minusIn()) { S.err = L('noNeg'); draw(); return; }
+  // an alter / reference row with a design and pieces but no item picked is never dropped silently (items come from the master list only)
+  if (S.type === 'I' && [].concat(S.alter || [], ...S.designs.map((x) => (x.sample && x.refs) || [])).some((a) => String(a.design || '').trim() && Number(a.qty) > 0 && !a.item)) { S.err = A('pickItem'); draw(); return; }
   // audit #8: pieces typed for metres but no lot pieces to turn them into metres — ask, never drop the line silently
   if (S.type === 'R' && S.designs.some((x) => !x.sample && Object.keys(x.rq || {}).some((k) => (x.ru || {})[k] === 'PCS' && Number(bkRead(x.rq[k]).qty) > 0 && !(Number(x.qty[k]) > 0)))) { S.err = RL('lotPcs'); draw(); return; }
   const over = overReceive();

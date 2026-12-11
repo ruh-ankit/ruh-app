@@ -61,7 +61,7 @@ function formHtml(names) {
     ${err ? `<div class="msg">${esc(err)}</div>` : ''}
     <div class="row2"><button class="big" id="ffx">${L('back')}</button><button class="big btn-main" id="ffs" ${busy ? 'disabled' : ''}>${L('save')}</button></div></div>`;
 }
-const opt = (list, v) => `<option value="">${L('pick')}</option>` + (list || []).map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+const opt = (list, v) => `<option value="">${L('pick')}</option>` + (v && !(list || []).includes(v) ? [v].concat(list || []) : (list || [])).map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
 
 export function fabricHtml(bundles, names, q) {
   if (!F) return '<p>…</p>';
