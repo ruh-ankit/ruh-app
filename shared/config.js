@@ -2,6 +2,11 @@
 // every table is closed by RLS and the schemas are hidden). Secret keys never go here.
 export const SUPA_URL = 'https://zswiiyhdjgjqjmpvhlxt.supabase.co';
 export const SUPA_KEY = 'sb_publishable_FB01g9TKTs7KHVXZErgxGg_cklP7r3G';
+// E1 (version-gated network layer): the app version, kept EQUAL to web/sw.js ('ruh-app-v<N>') and
+// supabase/functions/_shared/ver.ts. The deploy bumps all three together; scripts/check.mjs (E4) refuses a deploy if they
+// differ. Sent as the x-ruh-ver header on our edge-function calls only; the server force-upgrades a version-aware client that
+// is behind (never an old client that sends no version header).
+export const APP_VER = 328;
 export const PIN_IDLE_MIN = 10; // the Production phone locks after 10 minutes with no use
 // TWO switches per app (1 Dec 2026):
 //  1. REAL VIEW (C1, below): no TEST bar, opens in "Real only"; saves still TEST; Google stays the master.

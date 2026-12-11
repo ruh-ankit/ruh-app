@@ -1,7 +1,8 @@
 // One login for every Ruh app (step 4). No library: plain fetch keeps the first screen tiny and fast.
 // Password sign-in: kept on this phone only when "Keep me signed in" is ticked. PIN sign-in: never kept, locks after 10 min idle.
-import { SUPA_URL, SUPA_KEY, PIN_IDLE_MIN } from './config.js';
+import { SUPA_URL, SUPA_KEY, PIN_IDLE_MIN, APP_VER } from './config.js';
 import { unpack } from './pack.js';
+import { forceUpgrade } from './upgrade.js';   // E1: a server 426 (this client is behind) force-upgrades the phone
 
 const K = 'ruh.session';
 const store = () => (sessionStorage.getItem(K) ? sessionStorage : localStorage);
@@ -16,7 +17,8 @@ function callSignal() {
 
 async function door(body) {
   const r = await fetch(SUPA_URL + '/functions/v1/login', { method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify(body) });
+    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, 'x-ruh-ver': String(APP_VER) }, body: JSON.stringify(body) });
+  if (r.status === 426) { forceUpgrade(); return { ok: false, code: 'upgrade' }; }   // E1: this client is behind the server
   try { return await r.json(); } catch { return { ok: false, code: 'server' }; }
 }
 function keep(s, kind, remember) {
@@ -86,8 +88,9 @@ export async function rpc(name, args = {}) {
 export async function fn(name, what, body = {}) {
   const t = await token(); if (!t) throw new Error('signed-out');
   const r = await fetch(`${SUPA_URL}/functions/v1/${name}?do=${encodeURIComponent(what)}`, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify(body), signal: callSignal() });
+    headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, Authorization: 'Bearer ' + t, 'x-ruh-ver': String(APP_VER) }, body: JSON.stringify(body), signal: callSignal() });
   if (r.status === 401) { signOut(); throw new Error('signed-out'); }
+  if (r.status === 426) { forceUpgrade(); throw new Error('upgrade'); }   // E1: this client is behind the server
   const j = await r.json().catch(() => null);
   if (!j) throw new Error('server');
   return j;

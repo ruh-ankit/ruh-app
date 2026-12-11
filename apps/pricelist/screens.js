@@ -13,6 +13,7 @@ import { RUN_MODE, showTest } from '../../shared/config.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtTime } from '../../shared/format.js';
 
 import { navHtml, icon } from '../../shared/dash.js';
+import { xlsTables } from '../../shared/xls_rows.js';
 const W = {
   en: { sfL: 'List', soL: 'Sort', sf_active: 'In stock', sf_pinned: 'Pinned', sf_archived: 'Archived (stock below 1)', sf_coming: 'Coming / in production', sf_all: 'All designs', sf_noprice: 'Price not set', sf_photo: 'With photo', sf_nophoto: 'No photo',
     so_best: 'Ready first', searchS: 'Design no.', so_updated: 'Recently updated', so_added: 'Recently added', so_dno: 'Design no.', so_plow: 'Price: low to high', so_phigh: 'Price: high to low', so_stock: 'Most stock', so_change: 'Biggest price change',
@@ -245,17 +246,13 @@ function readCsv(text) {
       else if (ch === '"') q = true; else if (ch === ',') { r.push(cur); cur = ''; } else cur += ch; }
     r.push(cur); return r; });
 }
-/* old .xls */
-function loadSheetJs() {
-  return new Promise((ok, no) => { if (globalThis.XLSX) return ok();
-    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-}
+/* old .xls (binary BIFF) — parsed locally via our OLE/BIFF reader (xls_rows.js); no CDN, clears SheetJS CVE-2023-30533 (E5) */
 export async function readStockFile(file) {
   const name = file.name.toLowerCase(), buf = await file.arrayBuffer();
   let aoa;
   if (name.endsWith('.csv')) aoa = readCsv(new TextDecoder().decode(buf));
   else if (name.endsWith('.xlsx')) aoa = await readXlsx(buf);
-  else { await loadSheetJs(); const wb = globalThis.XLSX.read(buf, { type: 'array' }); aoa = globalThis.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }); }
+  else aoa = (xlsTables(new Uint8Array(buf)).find((s) => s.rows && s.rows.length) || { rows: [] }).rows;
   return extractStock(aoa);
 }
 function csvDownload(rows, name) {

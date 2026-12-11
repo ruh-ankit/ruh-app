@@ -4,19 +4,29 @@
 // 30 Nov 2026 (offline test at app.ruh.org.in): files that the browser served from its own short cache never reached this
 // worker, so the offline store held only 3 files. Now every app file is stored when the worker is installed: the list is
 // read from index.html (the preload list that scripts/check.mjs writes), so a new file is never forgotten.
-const CACHE = 'ruh-app-v327';
+const CACHE = 'ruh-app-v328';
 const BASE = ['./', './index.html', './main.js', './shared/ruh.css', './ruh-logo.png', './manifest.webmanifest',
   './c/index.html', './c/main.js', './c/manifest.webmanifest', './a/index.html', './a/main.js', './a/manifest.webmanifest', './v/index.html', './v/main.js', './v/manifest.webmanifest', './apps/agent/signin.js'];   // the customer's and the agent's own doors
+// E2 (atomic install): a new version takes over ONLY when every one of its files is really downloaded. If index.html is a
+// Wi-Fi captive portal (redirect / not text/html), or any file fails or is a redirect, the install THROWS — so this worker
+// never activates, the old cache stays whole, and the phone keeps running the version it already has. No half-installed app.
 async function fillAll() {
+  // 1. Real app index.html (not a captive portal) — needed to know the full file list; a guess here is never activated.
+  const idx = await fetch('./index.html', { cache: 'reload' }).catch(() => null);
+  if (!cacheable(idx, true)) throw new Error('install blocked: index.html missing or not app HTML (offline / captive portal)');
+  const html = await idx.clone().text();
+  const urls = [...new Set(BASE.concat([...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1])))];
+  // 2. Every file must be a real, non-redirected 200. Collect failures; if any, throw (install fails, old cache kept).
   const c = await caches.open(CACHE);
-  let list = BASE.slice();
-  try {
-    const html = await (await fetch('./index.html', { cache: 'reload' })).text();
-    list = list.concat([...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]));
-  } catch { /* offline while installing: keep what we have */ }
-  await Promise.all([...new Set(list)].map((u) => fetch(u, { cache: 'reload' }).then((r) => (r.ok && !r.redirected ? c.put(u, r) : null)).catch(() => null)));   // SPA-03: don't cache a captive-portal redirect as an app file
+  const results = await Promise.all(urls.map(async (u) => {
+    try { const r = (u === './index.html') ? idx.clone() : await fetch(u, { cache: 'reload' });
+      if (cacheable(r, false)) { await c.put(u, r); return true; } } catch { /* fall through to failure */ }
+    return u;
+  }));
+  const failed = results.filter((x) => x !== true);
+  if (failed.length) throw new Error('install blocked: ' + failed.length + ' file(s) not cached (offline / captive portal): ' + failed.slice(0, 3).join(', '));
 }
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(fillAll()); });
+self.addEventListener('install', (e) => { e.waitUntil(fillAll().then(() => self.skipWaiting())); });   // skipWaiting only after a complete, verified download
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ruh-app-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));

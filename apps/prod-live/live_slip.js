@@ -745,7 +745,7 @@ function slipMulti_(u, p) {
   list.forEach(function (d) {
     memoReset_();
     var r = slipCore_(u, one(d, { preview: false, confirm: true, _doc: doc, rid: '' }));
-    if (!r.ok) fail_('Design ' + d.design + ': ' + (r.msg || 'could not be saved') + ' (the designs before it are saved under ' + doc + ').');
+    if (!r.ok) fail_('Design ' + d.design + ': ' + (r.msg || 'could not be saved') + '. Nothing was saved — please check it and send the whole slip again.');   // BUG-08: the save is one transaction; it rolls back, so do NOT tell staff earlier designs were saved
     jobs = jobs.concat(r.jobs); if (r.newLot) newLots.push(r.newLot);
   });
   if (sRows.length) sDone = pxSampleWrite_(u, p, sRows, doc);
