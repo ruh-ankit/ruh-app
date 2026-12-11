@@ -12,12 +12,13 @@ const SHEETS = {
   a8: { n: 8, w: 105, h: 70, top: 8.5, cols: 2, rows: 11, fs: 9.5, hs: 11 },  // 2 × 11 = 22 colours per label
 };
 const W = {
-  en: { title: 'Print sticker', a16: 'A4-16 (small)', a8: 'A4-8 (big)', tap: 'Tap the first free label', start: 'Starting at label', more: 'more sheet', print: 'Print', close: 'Close', none: 'No SKU yet', need: 'colour needs a code first', needs: 'colours need a code first', used: 'Used', designs: 'designs', design: 'design', tip: 'In the print window set Scale to 100% (Actual size).' },
-  hi: { title: 'स्टिकर प्रिंट करें', a16: 'A4-16 (छोटा)', a8: 'A4-8 (बड़ा)', tap: 'पहला खाली लेबल छुएँ', start: 'इस लेबल से शुरू', more: 'और शीट', print: 'प्रिंट', close: 'बंद करें', none: 'अभी कोई SKU नहीं', need: 'रंग का कोड पहले चाहिए', needs: 'रंगों का कोड पहले चाहिए', used: 'भरा', designs: 'डिज़ाइन', design: 'डिज़ाइन', tip: 'प्रिंट में स्केल 100% (असली साइज़) रखें।' },
-  bn: { title: 'স্টিকার প্রিন্ট', a16: 'A4-16 (ছোট)', a8: 'A4-8 (বড়)', tap: 'প্রথম খালি লেবেল ছুঁন', start: 'এই লেবেল থেকে শুরু', more: 'আরও শিট', print: 'প্রিন্ট', close: 'বন্ধ করুন', none: 'এখনও কোনো SKU নেই', need: 'রঙের কোড আগে দরকার', needs: 'রঙের কোড আগে দরকার', used: 'ভরা', designs: 'ডিজাইন', design: 'ডিজাইন', tip: 'প্রিন্টে স্কেল 100% (আসল সাইজ) রাখুন।' },
+  en: { title: 'Print sticker', a16: 'A4-16 (small)', a8: 'A4-8 (big)', tap: 'Tap the first free label', start: 'Starting at label', more: 'more sheet', print: 'Print', close: 'Close', none: 'No SKU yet', need: 'colour needs a code first', needs: 'colours need a code first', used: 'Used', designs: 'designs', design: 'design', tip: 'In the print window set Scale to 100% (Actual size).', copies: 'Copies of each', labels: 'labels' },
+  hi: { title: 'स्टिकर प्रिंट करें', a16: 'A4-16 (छोटा)', a8: 'A4-8 (बड़ा)', tap: 'पहला खाली लेबल छुएँ', start: 'इस लेबल से शुरू', more: 'और शीट', print: 'प्रिंट', close: 'बंद करें', none: 'अभी कोई SKU नहीं', need: 'रंग का कोड पहले चाहिए', needs: 'रंगों का कोड पहले चाहिए', used: 'भरा', designs: 'डिज़ाइन', design: 'डिज़ाइन', tip: 'प्रिंट में स्केल 100% (असली साइज़) रखें।', copies: 'हर एक की कॉपी', labels: 'लेबल' },
+  bn: { title: 'স্টিকার প্রিন্ট', a16: 'A4-16 (ছোট)', a8: 'A4-8 (বড়)', tap: 'প্রথম খালি লেবেল ছুঁন', start: 'এই লেবেল থেকে শুরু', more: 'আরও শিট', print: 'প্রিন্ট', close: 'বন্ধ করুন', none: 'এখনও কোনো SKU নেই', need: 'রঙের কোড আগে দরকার', needs: 'রঙের কোড আগে দরকার', used: 'ভরা', designs: 'ডিজাইন', design: 'ডিজাইন', tip: 'প্রিন্টে স্কেল 100% (আসল সাইজ) রাখুন।', copies: 'প্রতিটির কপি', labels: 'লেবেল' },
 };
 const w = (k) => (W[lang()] || W.en)[k] || W.en[k];
 const LS = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* private mode */ } } };
+const MAXC = 99;
 const KIND = 'ruh.stk.sheet', NEXT = (k) => `ruh.stk.${k}.next`;
 
 /** the SKU without its size: RUH3354PK_M → RUH3354PK */
@@ -30,10 +31,13 @@ export function blocksFromPoSkus(rows) {
     if (!by.has(d)) by.set(d, new Set()); by.get(d).add(c); });
   return { blocks: [...by].map(([d, s]) => ({ d, codes: [...s].sort() })), need };
 }
-/** one label per design; a design with more colours than fit carries on to the next label (design number repeated) */
-export function toLabels(blocks, kind) {
-  const per = SHEETS[kind].cols * SHEETS[kind].rows, out = [];
-  (blocks || []).forEach((b) => { const cs = b.codes || []; for (let i = 0; i < cs.length; i += per) out.push({ d: b.d, codes: cs.slice(i, i + per) }); });
+/** one label per design (× copies, Ankit 11 Dec 23:36: copies of one design sit together); a design with more colours than fit
+ *  carries on to the next label (design number repeated) */
+export function toLabels(blocks, kind, copies = 1) {
+  const per = SHEETS[kind].cols * SHEETS[kind].rows, out = [], n = Math.min(Math.max(1, Math.floor(Number(copies) || 1)), MAXC);
+  (blocks || []).forEach((b) => { const cs = b.codes || [], one = [];
+    for (let i = 0; i < cs.length; i += per) one.push({ d: b.d, codes: cs.slice(i, i + per) });
+    for (let k = 0; k < n; k++) out.push(...one); });
   return out;
 }
 /** where each label lands: [{page, slot}] — slots 0-based, row by row (1 2 / 3 4 …), first page starts at `start` (1-based) */
@@ -66,6 +70,7 @@ const CSS = `.stk-ov{position:fixed;inset:0;z-index:9998;background:rgba(20,10,1
 .stk-mini button.s{border:2px solid var(--maroon,#6D1B2E);color:var(--maroon,#6D1B2E);font-weight:700}
 .stk-note{font-size:13px;color:#8a7f76}.stk-warn{font-size:13px;color:#7A5A1E;background:#FBF1DD;border-radius:10px;padding:8px 10px}
 .stk-go{min-height:52px;font-size:17px}
+.stk-cp{display:flex;align-items:center;gap:8px;font-size:15px}.stk-cp span{flex:1}.stk-cp button{min-width:48px;min-height:48px;font-size:22px;padding:0}.stk-cp input{width:64px;min-height:48px;text-align:center;font-size:18px}.stk-cp small{color:#8a7f76;min-width:70px}
 .rh-stkprint{display:none}
 @media print{@page{size:A4;margin:0}body.stickering>*:not(.rh-stkprint){display:none !important}body.stickering{margin:0 !important;background:#fff !important}
 body.stickering .rh-stkprint{display:block}
@@ -79,17 +84,18 @@ function css() { if (document.getElementById('stk-css')) return; const s = docum
 export function openSkuSticker(blocks, need = 0, meta = {}) {
   if (typeof document === 'undefined') return;
   css();
-  const Z = { kind: SHEETS[LS.get(KIND, 'a16')] ? LS.get(KIND, 'a16') : 'a16', start: 0, blocks: (blocks || []).filter((b) => (b.codes || []).length) };
+  const Z = { kind: SHEETS[LS.get(KIND, 'a16')] ? LS.get(KIND, 'a16') : 'a16', start: 0, copies: 1, blocks: (blocks || []).filter((b) => (b.codes || []).length) };
   const el = document.createElement('div'); el.className = 'stk-ov'; el.setAttribute('role', 'dialog');
   const nextOf = (k) => Math.min(Math.max(1, Number(LS.get(NEXT(k), 1)) || 1), SHEETS[k].n);
   Z.start = nextOf(Z.kind);
   const draw = () => {
-    const s = SHEETS[Z.kind], labels = toLabels(Z.blocks, Z.kind), pos = place(labels.length, Z.kind, Z.start), extra = pos.length ? pos[pos.length - 1].page : 0;
+    const s = SHEETS[Z.kind], labels = toLabels(Z.blocks, Z.kind, Z.copies), pos = place(labels.length, Z.kind, Z.start), extra = pos.length ? pos[pos.length - 1].page : 0;
     const onFirst = new Map(pos.map((p, i) => [p, i]).filter(([p]) => p.page === 0).map(([p, i]) => [p.slot, labels[i].d]));
     const nD = Z.blocks.length;
     el.innerHTML = `<div class="stk-box"><div class="stk-hd"><b>${esc(w('title'))}${nD ? ` · ${nD} ${esc(w(nD === 1 ? 'design' : 'designs'))}` : ''}</b><button type="button" data-sx aria-label="${esc(w('close'))}">✕</button></div>
       ${need ? `<div class="stk-warn">${need} ${esc(w(need === 1 ? 'need' : 'needs'))}</div>` : ''}
       ${!labels.length ? `<p class="stk-note">${esc(w('none'))}</p>` : `<div class="stk-kind">${['a16', 'a8'].map((k) => `<button type="button" data-sk="${k}" class="${Z.kind === k ? 'on' : ''}">${esc(w(k))}</button>`).join('')}</div>
+      <div class="stk-cp"><span>${esc(w('copies'))}</span><button type="button" data-sc="-1" aria-label="-">−</button><input data-scn inputmode="numeric" value="${Z.copies}" aria-label="${esc(w('copies'))}"><button type="button" data-sc="1" aria-label="+">+</button><small>= ${labels.length} ${esc(w('labels'))}</small></div>
       <div class="stk-note">${esc(w('tap'))} · ${esc(w('start'))} <b>${Z.start}</b>${extra ? ` · +${extra} ${esc(w('more'))}` : ''}</div>
       <div class="stk-mini ${Z.kind}">${Array.from({ length: s.n }, (_, i) => `<button type="button" data-ss="${i + 1}" class="${i + 1 < Z.start ? 'u' : onFirst.has(i) ? 's' : ''}">${i + 1 < Z.start ? esc(w('used')) : onFirst.has(i) ? esc(onFirst.get(i)) : i + 1}</button>`).join('')}</div>
       <div class="stk-note">${esc(w('tip'))}</div>
@@ -102,22 +108,24 @@ export function openSkuSticker(blocks, need = 0, meta = {}) {
     if (b.hasAttribute('data-sx')) return close();
     if (b.dataset.sk) { Z.kind = b.dataset.sk; LS.set(KIND, Z.kind); Z.start = nextOf(Z.kind); return draw(); }
     if (b.dataset.ss) { Z.start = Number(b.dataset.ss); return draw(); }
+    if (b.dataset.sc) { Z.copies = Math.min(Math.max(1, Z.copies + Number(b.dataset.sc)), MAXC); return draw(); }
     if (b.hasAttribute('data-sp')) return print();
   };
   const print = async () => {
-    const labels = toLabels(Z.blocks, Z.kind); if (!labels.length) return;
+    const labels = toLabels(Z.blocks, Z.kind, Z.copies); if (!labels.length) return;
     document.querySelectorAll('.rh-stkprint').forEach((x) => x.remove());
     const pr = document.createElement('div'); pr.className = 'rh-stkprint'; pr.innerHTML = pagesHtml(labels, Z.kind, Z.start); document.body.appendChild(pr);
     const pos = place(labels.length, Z.kind, Z.start), last = pos[pos.length - 1], nx = last.slot + 2 > SHEETS[Z.kind].n ? 1 : last.slot + 2;
     LS.set(NEXT(Z.kind), nx); LS.set(KIND, Z.kind);
     // every print is recorded (Ankit 11 Dec 23:27): who, when, from where, which PO, sheet, first label, labels, designs + codes — never blocks the print
-    rpc('ruh_sticker_printed', { p: { source: meta.source || '', po: meta.po || '', sheet: Z.kind, start: Z.start, labels: labels.length, designs: Z.blocks.map((b) => ({ d: b.d, codes: b.codes })) } }).catch(() => {});
+    rpc('ruh_sticker_printed', { p: { source: meta.source || '', po: meta.po || '', sheet: Z.kind, start: Z.start, labels: labels.length, designs: Z.blocks.map((b) => ({ d: b.d, codes: b.codes, copies: Z.copies })) } }).catch(() => {});
     const img = pr.querySelector('img'); if (img && !img.complete) await new Promise((res) => { img.onload = img.onerror = res; setTimeout(res, 1500); });
     document.body.classList.add('stickering');
     const done = () => { document.body.classList.remove('stickering'); pr.remove(); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     close(); window.print();
   };
+  el.addEventListener('change', (e) => { if (!e.target.matches('[data-scn]')) return; Z.copies = Math.min(Math.max(1, Math.floor(Number(String(e.target.value).replace(/\D/g, '')) || 1)), MAXC); setTimeout(() => { if (el.isConnected) draw(); }, 0); });   // after the tap that blurred the box, never inside it
   draw(); document.body.appendChild(el);
 }
 /** open the sticker for one PO (its colours, from public.ruh_po_skus) */
