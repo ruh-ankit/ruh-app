@@ -13,6 +13,7 @@ import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { askKind, shareWhatsApp, swWords } from './po_view.js';
 import { find, key } from '../../shared/find.js';
+import { codeOf, loadCodes } from '../../shared/item_codes.js';
 import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
@@ -185,7 +186,8 @@ function matches(k, q) {
   if (t === 'sc') return find(Ls.colour, q, 8);
   if (t === 'c') { const [, a, b] = k.split(':').map(Number), used = S.designs[a].colours.filter((_, i) => i !== b).map((c) => key(c.colour));
     return find(Ls.colour.filter((c) => !used.includes(key(c))), q, 8); }
-  return find(t === 'sup' ? Ls.sup : Ls.item, q, 8);
+  if (t === 'sup') return find(Ls.sup, q, 8);
+  return find(Ls.item, q, 8, (x) => x + ' ' + codeOf(x));            // a typed item code (DY01…) finds the item
 }
 const thumb = (x) => x.img ? `<img src="${esc(x.img)}" alt="" style="width:44px;height:54px;object-fit:cover;border-radius:6px">`
   : `<span class="tsn">${esc(String(x.d).slice(0, 6))}</span>`;
@@ -194,7 +196,7 @@ function listHtml(k, q) {
   const isD = t === 'd' || t === 'sd';
   let h = m.map((x) => isD
     ? `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x.d)}">${thumb(x)}<b>${esc(x.d)}</b> <small>${esc(x.n || '')}</small></button>`
-    : `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x)}"><b>${esc(fmtName(x))}</b></button>`).join('');
+    : `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x)}">${codeOf(x) ? `<small class="tsc">${esc(codeOf(x))}</small>` : ''}<b>${esc(fmtName(x))}</b></button>`).join('');
   const typed = String(q || '').trim().toUpperCase();
   // Ankit 11 Dec 20:01: colour and item come ONLY from the master list (Master Links → Lists) — no "Use … (new)" here; a new design is still allowed
   if (t === 'sup') h += `<button type="button" class="tso" data-newsup="1">＋ ${L('newSup')}</button>`;
@@ -209,7 +211,7 @@ const box = (k, ph, big) => `<div class="ts"><input data-ts="${k}" autocomplete=
 const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;text-align:center;white-space:normal;line-height:1.2}.ts{position:relative}.tsl{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--sand);
   border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.15);max-height:340px;overflow:auto}.tso{display:flex;gap:10px;align-items:center;width:100%;
   min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:15px;border-radius:0}
-  .tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
+  .tsc{min-width:38px;color:#8a7a6e;font-weight:700;font-size:12px}.tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
   justify-content:center;font-size:11px;font-weight:700;color:var(--maroon)}.blk{border-left:4px solid var(--maroon)}.cblk{background:#fbf9f5;border:1px solid var(--sand);
   border-radius:10px;padding:10px;display:grid;gap:8px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
   .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}
@@ -567,7 +569,7 @@ async function save() {
   draw();
 }
 export function openNewPO(el, d, goBack, saved, copy) {
-  root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = 'sup';
+  root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = 'sup'; loadCodes();
   if (copy && copy.po) { fromPO(S, copy.po, copy.lines || [], lists().sup); S.focus = ''; if (S.supplier) nextNo(); }
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }

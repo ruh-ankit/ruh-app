@@ -4,6 +4,7 @@
 // value and fires 'input' + 'change' exactly like the phone's own picker, so no app code changes. Installed once for the whole
 // page (clean.js → tidyOptions). A select can opt out with data-native; multi-selects and disabled selects keep the phone's picker.
 import { lang } from './words.js';
+import { codeOf } from './item_codes.js';
 
 const W = {
   en: { find: 'Type to search', none: 'Nothing found', close: 'Close' },
@@ -80,11 +81,11 @@ function show(sel) {
     let h = '', any = false, pendingG = null;
     all.forEach((r) => {
       if (r.g !== undefined) { pendingG = r.g; return; }
-      const o = r.o, t = o.textContent.trim();
-      if (k && !key(t).includes(k) && !key(o.value).includes(k)) return;
+      const o = r.o, t = o.textContent.trim(), c = codeOf(o.value) || codeOf(t);   // item code (DY01…) shows first and can be typed
+      if (k && !key(t).includes(k) && !key(o.value).includes(k) && !key(c).includes(k)) return;
       if (pendingG !== null) { h += `<div class="ss-g">${esc(pendingG)}</div>`; pendingG = null; }
       any = true;
-      h += `<button type="button" class="ss-o${o.index === sel.selectedIndex ? ' on' : ''}" role="option" data-i="${o.index}"${o.disabled ? ' disabled' : ''}>${esc(t || '—')}</button>`;
+      h += `<button type="button" class="ss-o${o.index === sel.selectedIndex ? ' on' : ''}" role="option" data-i="${o.index}"${o.disabled ? ' disabled' : ''}>${c ? `<small style="color:#8a7a6e;font-weight:700">${esc(c)}</small> · ` : ''}${esc(t || '—')}</button>`;
     });
     list.innerHTML = any ? h : `<div class="ss-n">${esc(L('none'))}</div>`;
   };

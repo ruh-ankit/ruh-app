@@ -3,6 +3,7 @@
 // Every number comes from the live engine (engine.js), so it is the same as the live app.
 import { computeAll, dueList, monthlyOutput } from './data.js';
 import { rpc } from '../../shared/auth.js';
+import { loadCodes } from '../../shared/item_codes.js';
 import { mountLabels } from '../../shared/labels.js';
 import { mountColourScan, stopColourScan } from '../../shared/colour_scan.js';
 import { PROD_MODE, showTest } from '../../shared/config.js';
@@ -402,7 +403,7 @@ function onRoute(e) { const r = e.detail || {}; if (r.app !== 'production' || !r
   const want = it[0] === 'open' && it[1] ? it[1] : ''; if (state.open !== want) { state.open = want; draw(); } }
 export function openProduction(el, goHome, person) {
   if (!routeOn) { routeOn = true; addEventListener('ruh:route', onRoute); }
-  root = el; onHome = goHome; me = person || me;
+  root = el; onHome = goHome; me = person || me; loadCodes();
   try { state.d = JSON.parse(LS.get('ruh.prod') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
   if (state.d && !state.landed) { state.landed = true; if (['Manager', 'Admin', 'Super Admin', 'Department Head', 'General Manager', 'Owner'].includes(state.d.level) && state.tab === 'due') state.tab = 'hom'; }
   draw();       // saved data at once
