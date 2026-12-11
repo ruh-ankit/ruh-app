@@ -27,7 +27,7 @@ const W = {
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
-    made: 'Design made', use: 'Use', asNew: '(new)', none: 'Nothing found', pickColour: 'Pick the colour first',
+    made: 'Design made', use: 'Use', asNew: '(new)', none: 'Nothing found', pickColour: 'Pick the colour first', pick: 'Pick {v} from the list, or tap Use as new.',
     camera: '📷 Camera', gallery: '🖼 Gallery', photoSaved: 'Photo saved', photoWait: 'Photo waits for Super Admin OK', extra: '＋ Extra line (this colour only)', extraTag: 'extra',
     lotTotal: 'Lot total', pcs: 'PCS', review: 'Review & Create PO', create: 'Create PO', edit: 'Change', check: 'Please check the details.', copyNew: 'Copy as new', blank: 'Start blank',
     save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
@@ -39,7 +39,7 @@ const W = {
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
-    made: 'डिज़ाइन बन गया', use: 'यह लें', asNew: '(नया)', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें',
+    made: 'डिज़ाइन बन गया', use: 'यह लें', asNew: '(नया)', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें', pick: 'सूची में से {v} चुनें, या नया बनाओ दबाएँ।',
     camera: '📷 कैमरा', gallery: '🖼 गैलरी', photoSaved: 'फोटो सेव हो गई', photoWait: 'फोटो सुपर एडमिन की मंज़ूरी के लिए', extra: '＋ अलग लाइन (सिर्फ़ इस रंग में)', extraTag: 'अलग',
     lotTotal: 'कुल लॉट', pcs: 'पीस', review: 'देखें और PO बनाएँ', create: 'PO बनाएँ', edit: 'बदलें', check: 'एक बार सब जाँच लें।', copyNew: 'नया बनाओ (कॉपी)', blank: 'खाली से शुरू',
     save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
@@ -51,7 +51,7 @@ const W = {
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
-    made: 'ডিজাইন তৈরি', use: 'এটা নিন', asNew: '(নতুন)', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন',
+    made: 'ডিজাইন তৈরি', use: 'এটা নিন', asNew: '(নতুন)', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন', pick: 'তালিকা থেকে {v} বেছে নিন, বা নতুন চাপুন।',
     camera: '📷 ক্যামেরা', gallery: '🖼 গ্যালারি', photoSaved: 'ছবি সেভ হয়েছে', photoWait: 'ছবি সুপার অ্যাডমিনের অনুমতির জন্য', extra: '＋ আলাদা লাইন (শুধু এই রঙে)', extraTag: 'আলাদা',
     lotTotal: 'মোট লট', pcs: 'পিস', review: 'দেখে PO বানান', create: 'PO বানান', edit: 'বদলান', check: 'একবার সব দেখে নিন।', copyNew: 'নতুন (কপি)', blank: 'খালি থেকে শুরু',
     save: 'PO সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', saved: 'PO সেভ হয়েছে', print: 'প্রিন্ট / PDF', another: 'আরেকটা PO',
@@ -380,6 +380,28 @@ function afterPick(k) {
   else if (t === 'c' && !d.colours[Number(b)].items[0].item) S.focus = `i:${a}:${b}:0`;
   else if (t === 'i') { S.focusQty = `${a}:${b}:${c}`; fromLast(d.colours[Number(b)], d.colours[Number(b)].items[Number(c)]); }
 }
+// SF-1: a design/colour/item/supplier box only commits to state on a pick (or after a 150 ms blur). If the person types
+// and taps Review/Create at once, the field could still be sent blank and the server returns a confusing "… required".
+// Before building the payload, commit any box whose typed text is exactly a saved entry; if a box has text that matches
+// nothing, stop and point at that exact box so they pick it (or tap "Use … as new"). Never silently send blank.
+function commitPending() {
+  let bad = null;
+  root.querySelectorAll('[data-ts]').forEach((e) => {
+    if (!e.isConnected) return;
+    const k = e.dataset.ts, s = slot(k), txt = String(e.value || '').trim();
+    if (!txt || key(txt) === key(s.get())) return;                 // empty, or already what we hold
+    const hit = matches(k, txt).find((x) => key(x.d || x) === key(txt));
+    if (hit) s.set(hit.d || hit);                                  // typed the exact name of a list entry → take it
+    else if (!bad) bad = { k, txt };                               // typed something not in the list → must be picked
+  });
+  return bad;
+}
+function flagBad(bad) {
+  const [t, a, b] = bad.k.split(':');
+  const d = (t === 'd' || t === 'c' || t === 'i') && S.designs[Number(a)];
+  if (d) { d.open = true; if (t === 'i' && d.colours[Number(b)]) d.colours[Number(b)].open = true; }
+  S.err = L('pick').replace('{v}', fmtName(bad.txt)); S.review = false; S.focus = bad.k; draw();
+}
 /** part 2 (Ankit 07:42): unit + rate from the last PO of this item; pcs qty = lot pcs; mtr qty = per-piece × lot pcs. Staff can change every one. */
 export function lotQty(c, it) {
   const n = Number(c.lotPcs); if (!(n > 0) || it.qtyHand) return false;
@@ -430,7 +452,8 @@ function bind() {
     updTotals(); });
   all('[data-lb]', (e) => e.onclick = () => lightbox(e.src));
   all('[data-cam],[data-gal]', (b) => b.onclick = () => takePhoto(b.dataset.cam || b.dataset.gal, !!b.dataset.cam));
-  on('#nr', 'onclick', () => { S.review = true; S.err = ''; draw(); const r = root.querySelector('#rv'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); });
+  on('#nr', 'onclick', () => { const bad = commitPending(); if (bad) return flagBad(bad);
+    S.review = true; S.err = ''; draw(); const r = root.querySelector('#rv'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); });
   on('#rb', 'onclick', () => { S.review = false; draw(); });
   on('#nc', 'onclick', () => { const old = S; S = fresh(); Object.assign(S, { supplier: old.supplier, isNew: false, next: '', orderBy: old.orderBy,
     designs: old.designs.map((d) => ({ ...d, open: true, nd: null, made: '', photoMsg: '', colours: d.colours.map((c) => ({ ...c, items: c.items.map((x) => ({ ...x })) })) })),
@@ -532,6 +555,7 @@ async function nextNo() {
 }
 async function save() {
   if (S.saving) return;
+  const bad = commitPending(); if (bad) return flagBad(bad);   // SF-1: commit any typed-but-not-picked box first
   S.saving = true; S.err = ''; draw();
   try {
     const r = await saveOnce('ruh_po_new', { p: poPayload(S) });
