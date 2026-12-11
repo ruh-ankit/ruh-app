@@ -13,25 +13,11 @@ installBack();        // Back the same everywhere (6 Dec): swipe = the screen's 
 installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
 try { window.__ruhCan = loadCan; } catch { }
 import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './shared/auth.js';
-import { openProduction } from './apps/prod-live/screens.js';
-import { openPO } from './apps/po/screens.js';
-import { openPriceList } from './apps/pricelist/screens.js';
-import { openProductionNew } from './apps/production/index.js';
-import { openMasterLinks, openWaiting } from './apps/master-links/index.js';
-import { openAgent, openAgents } from './apps/agent/screens.js';
-import { openCollections } from './apps/collect/screens.js';
-import { openTasks } from './apps/tasks/screens.js';
-import { openPhotos } from './apps/photo/screens.js';
-import { openBA } from './apps/ba/screens.js';
-import { openHealth } from './apps/health/screens.js';
-import { openCustomer } from './apps/customer/screens.js';
-import { openVendor } from './apps/vendor/screens.js';
-import { openSales } from './apps/sales/screens.js';
-import { openSalesOne } from './shared/sales_one.js';
-import { openCard as openCustCard } from './apps/customer/card.js';
-import { openAccounts } from './apps/accounts/screens.js';
-import { openParcels } from './apps/parcels/screens.js';
-import { openPreorders } from './apps/preorder/screens.js';
+// A3 (FLOW-01): app modules load only when opened — each tile dynamically imports its ./apps/<name> chunk on click — so a
+// phone never downloads the apps the person does not open. The browser caches each module after its first import. Shell
+// files (shared/*) stay statically imported above.
+import { openSalesOne } from './shared/sales_one.js';   // shell: the merged Sales+Customer side (its app fns are passed in on open)
+import { openWaiting } from './shared/waiting.js';       // shell: the Home approvals count (moved out of master-links)
 import { setTitle } from './shared/title.js';
 import { fmtNum, fmtMoney, fmtDate } from './shared/format.js';
 import { loadConfig } from './shared/settings.js';
@@ -377,7 +363,7 @@ let homeTimer = null;
 function openMLAt(tab) {   // Master Links straight at a tab (Approvals / My requests / Apps); its Home = this Ruh home
   const me = JSON.parse(LS.get('ruh.me') || 'null') || {};
   if (appKey() !== 'links') history.pushState(null, '', '#links'); routeOpen = 'links'; routePend = null; loadConfig('links');
-  openMasterLinks(app, () => { routeOpen = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, tab);
+  import('./apps/master-links/index.js').then((m) => m.openMasterLinks(app, () => { routeOpen = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, tab));
 }
 try { window.__ruhOpenML = openMLAt; } catch { }
 // the shared bell in any app header (data-gbell) opens Master Links → Approvals, like the Home bell
@@ -421,28 +407,30 @@ function drawHome(me, quiet) {
   // and the phone's Back button returns to Home.
   const back = () => { routeOpen = ''; routePend = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
   const go = (h, f) => () => { if (appKey() !== h) { routePend = null; history.pushState(null, '', '#' + h); } routeOpen = h; loadConfig(h); f(); };   // #po/arc stays #po/arc on a refresh
-  const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => openProduction(app, back, me));
-  const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => openPO(app, back));
-  const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => openPriceList(app, back));
-  const mb = $('#a-ml'); if (mb) mb.onclick = go('links', () => openMasterLinks(app, back, 'apps'));   // Ruh home is the one home: the Master Links tile opens its Apps tab
+  const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => import('./apps/prod-live/screens.js').then((m) => m.openProduction(app, back, me)));
+  const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => import('./apps/po/screens.js').then((m) => m.openPO(app, back)));
+  const lb = $('#a-pl'); if (lb) lb.onclick = go('pricelist', () => import('./apps/pricelist/screens.js').then((m) => m.openPriceList(app, back)));
+  const mb = $('#a-ml'); if (mb) mb.onclick = go('links', () => import('./apps/master-links/index.js').then((m) => m.openMasterLinks(app, back, 'apps')));   // Ruh home is the one home: the Master Links tile opens its Apps tab
   const qb = $('#a-probs');
   if (qb) { problemCount().then((n) => { const i = qb.querySelector('[data-pn]'); if (qb.isConnected && i && n) { i.textContent = n > 99 ? '99+' : fmtNum(n); i.hidden = false; } });
     qb.onclick = go('problems', () => (setTitle('Problems'), openProblems(app, back))); }
-  const gb = $('#a-agent'); if (gb) gb.onclick = go('agent', () => openAgent(app, back, me));
-  const sb = $('#a-agents'); if (sb) sb.onclick = go('agents', () => openAgents(app, back, me));
-  const cb = $('#a-collect'); if (cb) cb.onclick = go('collect', () => openCollections(app, back, me));
-  const tb = $('#a-tasks'); if (tb) tb.onclick = go('tasks', () => openTasks(app, back, me));
-  const hb = $('#a-photo'); if (hb) hb.onclick = go('photos', () => openPhotos(app, back, me));
-  const ab = $('#a-ba'); if (ab) ab.onclick = go('ba', () => openBA(app, back, me));
-  const kb = $('#a-hc'); if (kb) kb.onclick = go('health', () => openHealth(app, back, me));
-  const vb = $('#a-vend'); if (vb) vb.onclick = go('vendor', () => openVendor(app, back, me));
+  const gb = $('#a-agent'); if (gb) gb.onclick = go('agent', () => import('./apps/agent/screens.js').then((m) => m.openAgent(app, back, me)));
+  const sb = $('#a-agents'); if (sb) sb.onclick = go('agents', () => import('./apps/agent/screens.js').then((m) => m.openAgents(app, back, me)));
+  const cb = $('#a-collect'); if (cb) cb.onclick = go('collect', () => import('./apps/collect/screens.js').then((m) => m.openCollections(app, back, me)));
+  const tb = $('#a-tasks'); if (tb) tb.onclick = go('tasks', () => import('./apps/tasks/screens.js').then((m) => m.openTasks(app, back, me)));
+  const hb = $('#a-photo'); if (hb) hb.onclick = go('photos', () => import('./apps/photo/screens.js').then((m) => m.openPhotos(app, back, me)));
+  const ab = $('#a-ba'); if (ab) ab.onclick = go('ba', () => import('./apps/ba/screens.js').then((m) => m.openBA(app, back, me)));
+  const kb = $('#a-hc'); if (kb) kb.onclick = go('health', () => import('./apps/health/screens.js').then((m) => m.openHealth(app, back, me)));
+  const vb = $('#a-vend'); if (vb) vb.onclick = go('vendor', () => import('./apps/vendor/screens.js').then((m) => m.openVendor(app, back, me)));
   const lsb = $('#a-sales'); if (lsb) { const A2 = me.apps || {};   // Sales + Customer App access = the one merged app; Sales only = Sales; Customer App only = the order screens
-    lsb.onclick = A2.Sales && A2['Customer App'] ? go('sales', () => openSalesOne(app, back, me, { openSales, openCustomer, openCard: openCustCard, ...(sa ? { openAgents } : {}) }))
-      : A2.Sales ? go('sales', () => openSales(app, back, me)) : go('customer', () => openCustomer(app, back, me)); }
-  const acb = $('#a-acc'); if (acb) acb.onclick = go('accounts', () => openAccounts(app, back, me));
-  const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => openParcels(app, back, me));
-  const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => openPreorders(app, back, me));
-  const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), openProductionNew(app, me, back, () => { signOut(); wipeBiz(); showSignIn(); }));
+    lsb.onclick = A2.Sales && A2['Customer App']
+      ? go('sales', () => Promise.all([import('./apps/sales/screens.js'), import('./apps/customer/screens.js'), import('./apps/customer/card.js'), ...(sa ? [import('./apps/agent/screens.js')] : [])]).then(([s, c, cc, ag]) => openSalesOne(app, back, me, { openSales: s.openSales, openCustomer: c.openCustomer, openCard: cc.openCard, ...(sa && ag ? { openAgents: ag.openAgents } : {}) })))
+      : A2.Sales ? go('sales', () => import('./apps/sales/screens.js').then((m) => m.openSales(app, back, me)))
+      : go('customer', () => import('./apps/customer/screens.js').then((m) => m.openCustomer(app, back, me))); }
+  const acb = $('#a-acc'); if (acb) acb.onclick = go('accounts', () => import('./apps/accounts/screens.js').then((m) => m.openAccounts(app, back, me)));
+  const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => import('./apps/parcels/screens.js').then((m) => m.openParcels(app, back, me)));
+  const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => import('./apps/preorder/screens.js').then((m) => m.openPreorders(app, back, me)));
+  const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), import('./apps/production/index.js').then((m) => m.openProductionNew(app, me, back, () => { signOut(); wipeBiz(); showSignIn(); })));
   $('#out').onclick = () => { signOut(); wipeBiz(); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
   const want = location.hash.startsWith('#production-new') ? nb : { '#production': pb, '#po': ob, '#pricelist': lb, '#problems': qb, '#links': mb, '#agent': gb, '#agents': sb, '#collect': cb, '#preorders': rb, '#tasks': tb, '#photos': hb, '#ba': ab, '#health': kb, '#customer': lsb, '#vendor': vb, '#sales': lsb, '#accounts': acb, '#parcels': pcb }['#' + appKey()];
   if (want) { routeRestore(); want.click(); }

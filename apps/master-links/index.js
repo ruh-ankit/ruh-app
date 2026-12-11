@@ -15,6 +15,7 @@ import { liveData } from '../../shared/live.js';
 import { save, plain } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
+import { td, openWaiting } from '../../shared/waiting.js';   // A3: moved to the shell so Home can count approvals without loading this app
 import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
 import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
@@ -104,10 +105,6 @@ export function useGroup(a, list) {
   const tops = list.map((x) => x.opens || 0).filter(Boolean).sort((p, q) => q - p);
   return n >= tops[Math.max(0, Math.ceil(tops.length / 3) - 1)] ? 'most' : 'some';
 }
-/** a waiting request with its TEST decision (none in "Real only") */
-const td = (a) => (viewReal() ? null : a.td);
-/** waiting requests still open for me (TEST-decided ones are no longer counted) */
-export const openWaiting = (d) => (d.waiting || []).filter((a) => !td(a));
 /** the bell: open waiting + answers to my requests of the last 7 days + unseen "for your information" (Super Admin) */
 export function bellItems(d, now = Date.now()) {
   const week = now - 7 * 864e5;
