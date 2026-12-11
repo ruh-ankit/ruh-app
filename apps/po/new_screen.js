@@ -27,7 +27,7 @@ const W = {
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
-    made: 'Design made', use: 'Use', asNew: '(new)', none: 'Nothing found', pickColour: 'Pick the colour first', pick: 'Pick {v} from the list, or tap Use as new.',
+    made: 'Design made', none: 'Nothing found', pickColour: 'Pick the colour first', pick: '"{v}" is not in the list. Pick one. New ones: Master Links.',
     camera: '📷 Camera', gallery: '🖼 Gallery', photoSaved: 'Photo saved', photoWait: 'Photo waits for Super Admin OK', extra: '＋ Extra line (this colour only)', extraTag: 'extra',
     lotTotal: 'Lot total', pcs: 'PCS', review: 'Review & Create PO', create: 'Create PO', edit: 'Change', check: 'Please check the details.', copyNew: 'Copy as new', blank: 'Start blank',
     save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
@@ -39,7 +39,7 @@ const W = {
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
-    made: 'डिज़ाइन बन गया', use: 'यह लें', asNew: '(नया)', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें', pick: 'सूची में से {v} चुनें, या नया बनाओ दबाएँ।',
+    made: 'डिज़ाइन बन गया', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें', pick: '"{v}" सूची में नहीं है। सूची से चुनें। नया: Master Links में।',
     camera: '📷 कैमरा', gallery: '🖼 गैलरी', photoSaved: 'फोटो सेव हो गई', photoWait: 'फोटो सुपर एडमिन की मंज़ूरी के लिए', extra: '＋ अलग लाइन (सिर्फ़ इस रंग में)', extraTag: 'अलग',
     lotTotal: 'कुल लॉट', pcs: 'पीस', review: 'देखें और PO बनाएँ', create: 'PO बनाएँ', edit: 'बदलें', check: 'एक बार सब जाँच लें।', copyNew: 'नया बनाओ (कॉपी)', blank: 'खाली से शुरू',
     save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
@@ -51,7 +51,7 @@ const W = {
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
-    made: 'ডিজাইন তৈরি', use: 'এটা নিন', asNew: '(নতুন)', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন', pick: 'তালিকা থেকে {v} বেছে নিন, বা নতুন চাপুন।',
+    made: 'ডিজাইন তৈরি', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন', pick: '"{v}" তালিকায় নেই। তালিকা থেকে বাছুন। নতুন: Master Links-এ।',
     camera: '📷 ক্যামেরা', gallery: '🖼 গ্যালারি', photoSaved: 'ছবি সেভ হয়েছে', photoWait: 'ছবি সুপার অ্যাডমিনের অনুমতির জন্য', extra: '＋ আলাদা লাইন (শুধু এই রঙে)', extraTag: 'আলাদা',
     lotTotal: 'মোট লট', pcs: 'পিস', review: 'দেখে PO বানান', create: 'PO বানান', edit: 'বদলান', check: 'একবার সব দেখে নিন।', copyNew: 'নতুন (কপি)', blank: 'খালি থেকে শুরু',
     save: 'PO সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', saved: 'PO সেভ হয়েছে', print: 'প্রিন্ট / PDF', another: 'আরেকটা PO',
@@ -196,7 +196,7 @@ function listHtml(k, q) {
     ? `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x.d)}">${thumb(x)}<b>${esc(x.d)}</b> <small>${esc(x.n || '')}</small></button>`
     : `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x)}"><b>${esc(fmtName(x))}</b></button>`).join('');
   const typed = String(q || '').trim().toUpperCase();
-  if (typed && !isD && t !== 'sup' && !m.some((x) => key(x) === key(typed))) h += `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(typed)}">${L('use')} <b>${esc(fmtName(typed))}</b> <small>${L('asNew')}</small></button>`;
+  // Ankit 11 Dec 20:01: colour and item come ONLY from the master list (Master Links → Lists) — no "Use … (new)" here; a new design is still allowed
   if (t === 'sup') h += `<button type="button" class="tso" data-newsup="1">＋ ${L('newSup')}</button>`;
   if (isD) h += `<button type="button" class="tso nd" data-nd="${t === 'sd' ? 'L' : ''}${k.split(':')[1]}" data-q="${esc(q || '')}">${L('newDesign')}</button>`;
   return h || `<div class="tso"><small>${L('none')}</small></div>`;
@@ -307,7 +307,8 @@ function itemsHtml() {
       <div class="card po-bt"><span><small>${L('lotTotal')}</small><b data-lsum="po">${fmtQty(lotSum(S.designs.flatMap((d) => d.colours)), 'pcs')}</b></span>
         <span class="po-btr"><small>${L('poTotal')}</small><b class="po-big" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</b></span></div>`;
 }
-const uoms = (cur) => [...new Set(['PCS', 'MTR', ...(cur && !['PCS', 'MTR'].includes(String(cur).toUpperCase()) ? [cur] : [])])];   // Ankit 20:34: only pcs + mtr; an old row keeps its own unit
+const uoms = (cur) => { const base = clean((data.form || {}).uoms).map((u) => String(u).toUpperCase()), L0 = base.length ? base : ['PCS', 'MTR', 'KG'];
+  return [...new Set([...L0, ...(cur && !L0.includes(String(cur).toUpperCase()) ? [cur] : [])])]; };   // Ankit 11 Dec: units from Master Links → Units (PCS, MTR, KG); an old row keeps its own unit
 
 function draw() {
   setTitle('PO', 'New PO');

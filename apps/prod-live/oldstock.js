@@ -11,11 +11,11 @@ import { fmtNum } from '../../shared/format.js';
 
 const W = {
   en: { add: 'Add old stock', title: 'Add old stock', what: 'What is it?', fabric: 'Fabric', work: 'Half-done work', design: 'Design', colour: 'Colour', fab: 'Fabric name', last: 'Last job already done', none: 'No job done yet', qty: 'How many?', pcs: 'pieces', mtr: 'metres',
-    more: 'Add another', saveAll: 'Save all', rows: 'rows', remove: 'Remove', tag: 'Old stock', poTag: 'From PO', poFrom: 'PO fabric, no lot yet', given: 'Mark as given', sureGiven: 'Has this gone out on a Give slip?', yes: 'Yes', no: 'No', saved: 'Saved', need: 'Pick the design and type the number', row: 'Row', noPo: 'No PO', by: 'added by', wrong: 'Wrong entry', ready: 'Ready goods', item: 'Item', karigar: 'With karigar', inHouse: 'In warehouse', addPart: 'Add this part' },
+    more: 'Add another', saveAll: 'Save all', rows: 'rows', remove: 'Remove', tag: 'Old stock', poTag: 'From PO', poFrom: 'PO fabric, no lot yet', given: 'Mark as given', sureGiven: 'Has this gone out on a Give slip?', yes: 'Yes', no: 'No', saved: 'Saved', need: 'Pick the design and type the number', row: 'Row', noPo: 'No PO', by: 'added by', wrong: 'Wrong entry', ready: 'Ready goods', item: 'Item', karigar: 'With karigar', inHouse: 'In warehouse', addPart: 'Add this part', notList: 'is not in the list. Pick one. New ones: Master Links.' },
   hi: { add: 'पुराना माल जोड़ें', title: 'पुराना माल जोड़ें', what: 'क्या है?', fabric: 'कपड़ा', work: 'अधूरा काम', design: 'डिज़ाइन', colour: 'रंग', fab: 'कपड़े का नाम', last: 'आख़िरी काम जो हो चुका', none: 'अभी कोई काम नहीं हुआ', qty: 'कितना?', pcs: 'पीस', mtr: 'मीटर',
-    more: 'एक और जोड़ें', saveAll: 'सब सेव करें', rows: 'लाइन', remove: 'हटाएँ', tag: 'पुराना माल', poTag: 'PO से', poFrom: 'PO का कपड़ा, अभी लॉट नहीं', given: 'दे दिया', sureGiven: 'क्या यह देने की स्लिप पर चला गया?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ', need: 'डिज़ाइन चुनें और संख्या लिखें', row: 'लाइन', noPo: 'PO नहीं', by: 'जोड़ा', wrong: 'ग़लत एंट्री', ready: 'तैयार माल', item: 'आइटम', karigar: 'किस कारीगर के पास', inHouse: 'गोदाम में', addPart: 'यह पार्ट जोड़ें' },
+    more: 'एक और जोड़ें', saveAll: 'सब सेव करें', rows: 'लाइन', remove: 'हटाएँ', tag: 'पुराना माल', poTag: 'PO से', poFrom: 'PO का कपड़ा, अभी लॉट नहीं', given: 'दे दिया', sureGiven: 'क्या यह देने की स्लिप पर चला गया?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ', need: 'डिज़ाइन चुनें और संख्या लिखें', row: 'लाइन', noPo: 'PO नहीं', by: 'जोड़ा', wrong: 'ग़लत एंट्री', ready: 'तैयार माल', item: 'आइटम', karigar: 'किस कारीगर के पास', inHouse: 'गोदाम में', addPart: 'यह पार्ट जोड़ें', notList: 'सूची में नहीं है। सूची से चुनें। नया: Master Links में।' },
   bn: { add: 'পুরনো মাল যোগ করুন', title: 'পুরনো মাল যোগ করুন', what: 'এটা কী?', fabric: 'কাপড়', work: 'অর্ধেক কাজ', design: 'ডিজাইন', colour: 'রং', fab: 'কাপড়ের নাম', last: 'শেষ যে কাজ হয়ে গেছে', none: 'এখনও কোনো কাজ হয়নি', qty: 'কত?', pcs: 'পিস', mtr: 'মিটার',
-    more: 'আরেকটি যোগ করুন', saveAll: 'সব সেভ করুন', rows: 'লাইন', remove: 'সরান', tag: 'পুরনো মাল', poTag: 'PO থেকে', poFrom: 'PO-র কাপড়, এখনও লট নেই', given: 'দেওয়া হয়েছে', sureGiven: 'এটা কি দেওয়ার স্লিপে চলে গেছে?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে', need: 'ডিজাইন বাছুন ও সংখ্যা লিখুন', row: 'লাইন', noPo: 'PO নেই', by: 'যোগ করেছেন', wrong: 'ভুল এন্ট্রি', ready: 'তৈরি মাল', item: 'আইটেম', karigar: 'কোন কারিগরের কাছে', inHouse: 'গুদামে', addPart: 'এই পার্ট যোগ করুন' },
+    more: 'আরেকটি যোগ করুন', saveAll: 'সব সেভ করুন', rows: 'লাইন', remove: 'সরান', tag: 'পুরনো মাল', poTag: 'PO থেকে', poFrom: 'PO-র কাপড়, এখনও লট নেই', given: 'দেওয়া হয়েছে', sureGiven: 'এটা কি দেওয়ার স্লিপে চলে গেছে?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে', need: 'ডিজাইন বাছুন ও সংখ্যা লিখুন', row: 'লাইন', noPo: 'PO নেই', by: 'যোগ করেছেন', wrong: 'ভুল এন্ট্রি', ready: 'তৈরি মাল', item: 'আইটেম', karigar: 'কোন কারিগরের কাছে', inHouse: 'গুদামে', addPart: 'এই পার্ট যোগ করুন', notList: 'তালিকায় নেই। তালিকা থেকে বাছুন। নতুন: Master Links-এ।' },
 };
 export const OL = pick(W);
 const L = OL;
@@ -50,7 +50,9 @@ const tot = () => { const n = F.rows.length; return n ? `${n} ${L('rows')}${sumT
 function groupRows() { const g = [], gi = {}; F.rows.forEach((r, idx) => { const dk = r.design || '—'; if (!(dk in gi)) { gi[dk] = g.length; g.push({ design: r.design, order: [], cols: {} }); }
   const G = g[gi[dk]], ck = r.colour || '—'; if (!(ck in G.cols)) { G.cols[ck] = { colour: r.colour, parts: [] }; G.order.push(ck); } G.cols[ck].parts.push({ ...r, idx }); }); return g; }
 /** lists = { designs:[], colours:[], fabrics:[], stageName(s) } */
+let LISTS = null;   // the pick-lists last drawn — colour / fabric / item must be one of them (Ankit 11 Dec 20:01)
 export function oldFormHtml(lists) {
+  LISTS = lists;
   const sn = lists.stageName || ((s) => s), st = (O && O.stages) || [], ed = (F && F.ed) || blank().ed;
   const dl = (id, a) => `<datalist id="${id}">${[...new Set((a || []).filter(Boolean))].slice(0, 800).map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
   const partLine = (p) => `<div class="os-pl"><span class="os-tag ${p.kind === 'Fabric' ? 'fab' : 'work'}">${esc(p.kind === 'Fabric' ? L('fabric') : (sn(p.stage) || L('work')))}</span>
@@ -81,6 +83,9 @@ export function bindOldForm(root, redraw, after) {
   q('[data-osdel]').forEach((b) => { b.onclick = () => { F.rows.splice(+b.dataset.osdel, 1); draftPut(); redraw(); }; });
   const add = root.querySelector('[data-osadd]'); if (add) add.onclick = () => { const e = F.ed, name = e.kind === 'Fabric' ? e.fabric : e.design;
     if (!(Number(e.qty) > 0) || !String(name || '').trim() || !String(e.design || '').trim()) return toast(L('need'), true);
+    const inL = (v, a) => !String(v || '').trim() || !(a || []).length || (a || []).some((x) => String(x).trim().toUpperCase() === String(v).trim().toUpperCase());
+    const off = [[e.colour, LISTS && LISTS.colours], [e.kind === 'Fabric' ? e.fabric : e.item, LISTS && (e.kind === 'Fabric' ? LISTS.fabrics : LISTS.parts)]].find(([v, a]) => !inL(v, a));
+    if (off) return toast(`"${off[0]}" ${L('notList')}`, true);
     F.rows.push({ kind: e.kind, design: e.design, colour: e.colour, item: e.item, fabric: e.fabric, stage: e.stage, karigar: e.karigar, qty: e.qty });
     F.ed = { kind: e.kind, design: e.design, colour: e.colour, item: '', fabric: '', stage: '', karigar: '', qty: '' }; draftPut(); redraw();
     setTimeout(() => { const el = root.querySelector('[data-ed="item"], [data-ed="fabric"]'); if (el) el.focus(); }, 30); };

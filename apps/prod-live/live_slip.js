@@ -34,7 +34,7 @@ function checkText_(v, label, max, required) {
   return t;
 }
 function num_(v) { var n = Number(v); return isFinite(n) ? n : 0; }
-function canonUom_(v) { v = String(v === undefined || v === null ? '' : v).trim().toUpperCase().replace(/\.$/, ''); if (/^(MTRS?|MTS|MT|METERS?|METRES?|MTR\.?)$/.test(v)) return 'MTR'; if (/^(PCS?|PIECES?)$/.test(v)) return 'PCS'; if (/^SETS?$/.test(v)) return 'SETS'; return v; }
+function canonUom_(v) { v = String(v === undefined || v === null ? '' : v).trim().toUpperCase().replace(/\.$/, ''); if (/^(MTRS?|MTS|MT|METERS?|METRES?|MTR\.?)$/.test(v)) return 'MTR'; if (/^(PCS?|PIECES?)$/.test(v)) return 'PCS'; if (/^SETS?$/.test(v)) return 'SETS'; if (/^(KGS?|KILOS?|KILOGRAMS?)$/.test(v)) return 'KG'; return v; }
 function lc_(v) { return s_(v).toLowerCase(); }
 function nameKey_(v) { return ENG.nameKey(v); }
 function tidyName_(v, col) { return ENG.tidyName(v, col); }
@@ -502,7 +502,7 @@ function slipCore_(u, p) {
       if (!part && mode === 'P') fail_('At ' + stage + ', please choose the part of the old goods (' + colour + ').');
       if (part && mode !== 'P') fail_('At ' + stage + ', old goods are counted as ' + (mode === 'A' ? 'full sets' : 'pieces') + ', not parts (' + colour + ').');
       var ou = part ? (canonUom_(r.uom) || 'PCS') : 'PCS';
-      if (['PCS', 'MTR', 'SETS'].indexOf(ou) < 0) fail_('Unit must be PCS, MTR or SETS (' + colour + ' ' + part + ').');
+      if (['PCS', 'MTR', 'KG', 'SETS'].indexOf(ou) < 0) fail_('Unit must be PCS, MTR or KG (' + colour + ' ' + part + ').');
       var olabel = (part || (mode === 'A' ? 'full sets' : 'pieces')) + ' (' + colour + ')';
       var oq = checkQty_(r.qty, ou, 'quantity of old ' + olabel, true);
       if (!oq) return;
@@ -520,7 +520,7 @@ function slipCore_(u, p) {
     if (part && mode === 'S') fail_('At ' + stage + ', goods are counted as pieces, not part-wise (' + colour + ' ' + part + ').');
     if (part && mode === 'A' && type === 'R') fail_('At ' + stage + ', count the finished pieces received, not parts (' + colour + ').');
     var uom = part ? (x ? x.uom : (canonUom_(r.uom) || 'PCS')) : 'PCS';
-    if (['PCS', 'MTR', 'SETS'].indexOf(uom) < 0) fail_('Unit must be PCS, MTR or SETS (' + colour + ' ' + part + ').');
+    if (['PCS', 'MTR', 'KG', 'SETS'].indexOf(uom) < 0) fail_('Unit must be PCS, MTR or KG (' + colour + ' ' + part + ').');
     var label = (part || (mode === 'A' ? 'full sets' : 'pieces')) + ' (' + colour + ')';
     var qty = checkQty_(r.qty, uom, 'quantity of ' + label, true);
     if (!qty) return;
