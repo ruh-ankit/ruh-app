@@ -256,9 +256,9 @@ const KW = { en: ['SKUs', 'Search SKU, design or colour', 'All', 'From POs', 'Fr
   bn: ['SKU', 'SKU, ডিজাইন বা রং খুঁজুন', 'সব', 'PO থেকে', 'স্টক থেকে', 'এক্সেল', 'PDF', 'বদলান', 'স্টকে', 'SKU তালিকা', 'ডিজাইন', 'রং', 'কোড', 'সাইজ', 'কোথা থেকে', 'স্টক', 'প্রথম PO', 'PDF-এ প্রথম ১,০০০ লাইন। সবের জন্য এক্সেল নিন।'] };
 const kw = (i) => (KW[lang()] || KW.en)[i];
 // SKUs by design (Ankit 11 Dec 23:07): one row per design with its colour codes; tick designs → one Print sticker for all of them
-const KS = { en: { byD: 'By design', byS: 'By size', print: 'Print sticker', pick: 'Tick the designs to print' },
-  hi: { byD: 'डिज़ाइन अनुसार', byS: 'साइज़ अनुसार', print: 'स्टिकर प्रिंट करें', pick: 'प्रिंट के लिए डिज़ाइन चुनें' },
-  bn: { byD: 'ডিজাইন অনুযায়ী', byS: 'সাইজ অনুযায়ী', print: 'স্টিকার প্রিন্ট', pick: 'প্রিন্টের জন্য ডিজাইন বাছুন' } };
+const KS = { en: { byD: 'By design', byS: 'By size', print: 'Print sticker', pick: 'Tick the designs to print', printed: 'Printed' },
+  hi: { byD: 'डिज़ाइन अनुसार', byS: 'साइज़ अनुसार', print: 'स्टिकर प्रिंट करें', pick: 'प्रिंट के लिए डिज़ाइन चुनें', printed: 'प्रिंट हुआ' },
+  bn: { byD: 'ডিজাইন অনুযায়ী', byS: 'সাইজ অনুযায়ী', print: 'স্টিকার প্রিন্ট', pick: 'প্রিন্টের জন্য ডিজাইন বাছুন', printed: 'প্রিন্ট হয়েছে' } };
 const ks = (k) => (KS[lang()] || KS.en)[k];
 const kvSeg = () => seg('kv', [['design', ks('byD')], ['size', ks('byS')]], S.kv || 'design');
 const kSel = () => (S.ksel = S.ksel || new Map());
@@ -269,7 +269,7 @@ function skuDesignsView() { const z = S.kdz, sel = kSel();
     ${!z ? skel() : `<p class="muted" data-kdcount>${fmtNum(z.rows.length)}${z.total > z.rows.length ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-kdlist>${z.rows.map((r) => `<label class="card" style="display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer">
       <input type="checkbox" data-kd="${esc(r.d)}" ${sel.has(r.d) ? 'checked' : ''} style="width:24px;height:24px;flex:none">
       <span style="flex:1;min-width:0"><b class="num">${esc(r.d)}</b><br><small class="muted">${esc((r.codes || []).map((c) => c.slice(3 + String(r.d).length) || c).join(' · '))}</small></span>
-      ${r.po ? `<small class="muted">${esc(r.po)}</small>` : ''}</label>`).join('') || empty(L('none'))}</div>`}`; }
+      <span style="text-align:right;display:grid">${r.po ? `<small class="muted">${esc(r.po)}</small>` : ''}${r.printed ? `<small class="green" data-kdp>${esc(ks('printed'))} ${fmtNum(r.printed)}× · ${esc(fmtDate(r.last))}</small>` : ''}</span></label>`).join('') || empty(L('none'))}</div>`}`; }
 const loadSkuDesigns = (redraw) => rpc('ruh_sku_designs', { p_q: S.kq || '', p_limit: 200 }).then((z) => { S.kdz = z; redraw();
   const q = document.getElementById('kq'); if (q && S.kq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kdz = S.kdz || { rows: [], total: 0 }; redraw(); });
 function wireSkuDesigns(root, redraw) {
@@ -278,7 +278,7 @@ function wireSkuDesigns(root, redraw) {
   const btn = root.querySelector('#kstk');
   root.querySelectorAll('[data-kd]').forEach((c) => c.onchange = () => { const r = (S.kdz.rows || []).find((x) => x.d === c.dataset.kd);
     if (c.checked && r) kSel().set(r.d, r.codes || []); else kSel().delete(c.dataset.kd); if (btn) btn.innerHTML = kBtn(); });
-  if (btn) btn.onclick = () => { if (!kSel().size) return toast(ks('pick'), true); const bl = [...kSel()].map(([d, codes]) => ({ d, codes })); import('../../shared/sku_sticker.js').then((m) => m.openSkuSticker(bl)); };
+  if (btn) btn.onclick = () => { if (!kSel().size) return toast(ks('pick'), true); const bl = [...kSel()].map(([d, codes]) => ({ d, codes })); import('../../shared/sku_sticker.js').then((m) => m.openSkuSticker(bl, 0, { source: 'Masters' })); };
 }
 function skusView() { if ((S.kv || 'design') === 'design') return skuDesignsView(); const z = S.kz, src = S.ksrc || 'all';
   return `${kvSeg()}<div class="ml-bar"><input id="kq" type="search" placeholder="${esc(kw(1))}" value="${esc(S.kq || '')}">${seg('ksrc', [['all', kw(2)], ['po', kw(3)], ['stock', kw(4)]], src)}</div>

@@ -1,7 +1,7 @@
 // SKU sticker (Ankit 11 Dec 2026 23:07): one small block per design — Ruh logo + design number on top, then one line per colour
 // (RUH3354PK, RUH3354GN …, the SKU without the size). Printed on A4 label sheets: A4-16 (105 × 34 mm) or A4-8 (105 × 70 mm).
 // One Print button prints every block at once. Staff tap the first free label on a half-used sheet; the phone remembers
-// the sheet kind and where the last print stopped. Opened from a PO (its colours) or from Masters › SKUs (ticked designs).
+// the sheet kind and where the last print stopped. Every print is recorded on the server (core.sticker_prints). Opened from a PO (its colours) or from Masters › SKUs (ticked designs).
 import { lang } from './words.js';
 import { esc } from './core.js';
 import { rpc } from './auth.js';
@@ -76,7 +76,7 @@ body.stickering .rh-stkprint{display:block}
 function css() { if (document.getElementById('stk-css')) return; const s = document.createElement('style'); s.id = 'stk-css'; s.textContent = CSS; document.head.appendChild(s); }
 
 /** open the print sheet. blocks = [{d, codes}]; need = how many colours still have no code (shown, never guessed) */
-export function openSkuSticker(blocks, need = 0) {
+export function openSkuSticker(blocks, need = 0, meta = {}) {
   if (typeof document === 'undefined') return;
   css();
   const Z = { kind: SHEETS[LS.get(KIND, 'a16')] ? LS.get(KIND, 'a16') : 'a16', start: 0, blocks: (blocks || []).filter((b) => (b.codes || []).length) };
@@ -110,6 +110,8 @@ export function openSkuSticker(blocks, need = 0) {
     const pr = document.createElement('div'); pr.className = 'rh-stkprint'; pr.innerHTML = pagesHtml(labels, Z.kind, Z.start); document.body.appendChild(pr);
     const pos = place(labels.length, Z.kind, Z.start), last = pos[pos.length - 1], nx = last.slot + 2 > SHEETS[Z.kind].n ? 1 : last.slot + 2;
     LS.set(NEXT(Z.kind), nx); LS.set(KIND, Z.kind);
+    // every print is recorded (Ankit 11 Dec 23:27): who, when, from where, which PO, sheet, first label, labels, designs + codes — never blocks the print
+    rpc('ruh_sticker_printed', { p: { source: meta.source || '', po: meta.po || '', sheet: Z.kind, start: Z.start, labels: labels.length, designs: Z.blocks.map((b) => ({ d: b.d, codes: b.codes })) } }).catch(() => {});
     const img = pr.querySelector('img'); if (img && !img.complete) await new Promise((res) => { img.onload = img.onerror = res; setTimeout(res, 1500); });
     document.body.classList.add('stickering');
     const done = () => { document.body.classList.remove('stickering'); pr.remove(); window.removeEventListener('afterprint', done); };
@@ -122,5 +124,5 @@ export function openSkuSticker(blocks, need = 0) {
 export async function openPoSticker(po, rows) {
   let r = rows; if (!r) { try { r = await rpc('ruh_po_skus', { p_po: po }); } catch { r = []; } }
   const { blocks, need } = blocksFromPoSkus(Array.isArray(r) ? r : []);
-  openSkuSticker(blocks, need);
+  openSkuSticker(blocks, need, { source: 'PO', po });
 }
