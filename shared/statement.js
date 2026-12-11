@@ -42,7 +42,7 @@ const CSS = `.st-wrap{position:fixed;inset:0;z-index:60;background:#f6f1ea;overf
 
 /** the paper for one choice: 'full' | 'led' | 'out' (also used by tests) */
 export function statementHtml(s, mode = 'full', name = '') {
-  const vend = s.side === 'vendor', b = s.buckets || {}, ob = s.open_bills || [], tot = ob.reduce((a, x) => a + Number(x.amount || 0), 0) || 1;
+  const vend = s.side === 'vendor', b = s.buckets || {}, ob = s.open_bills || [], tot = Math.max(1, ob.reduce((a, x) => a + Math.max(0, Number(x.amount || 0)), 0));   // BUG-08: positive-only denominator so credit adjustments can't make bar widths negative
   const old = ob.reduce((a, x) => Math.max(a, Number(x.days || 0)), 0), o60 = Number(b.d61_90 || 0) + Number(b.d90 || 0);
   const head = `<div class="st-head"><img src="./ruh-logo.png" alt="Ruh"><div><b>Shree Balaji · Ruh</b><br><small>12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007 · GSTIN 19AFWPA1706Q1ZW</small></div></div>
     <h2 class="st-t">${esc(L('title'))}</h2><p class="st-p">${esc(fmtName(s.party || name || ''))}</p>
@@ -50,7 +50,7 @@ export function statementHtml(s, mode = 'full', name = '') {
   const seg = [['d0_30', '0–30', '#1f7a4d'], ['d31_60', '31–60', '#b7791f'], ['d61_90', '61–90', '#c2410c'], ['d90', '90+', '#6b1d2f']];
   const out = `<div class="st-hero"><div><small>${esc(L(vend ? 'weOwe' : 'toPay'))}</small><big>${M(s.closing || 0)}</big></div>
       <div class="st-f"><span>${esc(L('bills'))} <b>${fmtNum(ob.length)}</b></span><span>${esc(L('oldest'))} <b>${fmtNum(old)} ${esc(L('days'))}</b></span><span>${esc(L('over60'))} <b>${M(o60)}</b></span></div></div>
-    <b>${esc(L('how'))}</b><div class="st-age">${seg.map(([k, , c]) => `<i style="width:${(100 * Number(b[k] || 0) / tot).toFixed(1)}%;background:${c}"></i>`).join('')}</div>
+    <b>${esc(L('how'))}</b><div class="st-age">${seg.map(([k, , c]) => `<i style="width:${Math.max(0, Math.min(100, 100 * Number(b[k] || 0) / tot)).toFixed(1)}%;background:${c}"></i>`).join('')}</div>
     <div class="st-b4">${seg.map(([k, n]) => `<div><small>${n} ${esc(L('days'))}</small><b>${M(b[k] || 0)}</b></div>`).join('')}</div>
     ${Number(s.unused_credits) ? `<p>${esc(L('unused'))}: <b class="g">${M(s.unused_credits)}</b></p>` : ''}
     ${ob.length ? `<h3 class="st-sec">${esc(L(vend ? 'pendV' : 'pend'))} · ${fmtNum(ob.length)}</h3><div class="cr cr-h"><span>${esc(L('date'))}</span><span>${esc(L('no'))}</span><span class="cr-a">${esc(L('amount'))}</span></div>${

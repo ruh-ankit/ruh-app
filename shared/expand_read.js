@@ -73,7 +73,7 @@ const cell = (r, m) => (Array.isArray(m) ? m.map((i) => r[i]) : m > -1 ? r[m] : 
 export function amt(v) { if (Array.isArray(v)) return v.reduce((s, x) => s + amt(x), 0); if (typeof v === 'number') return isFinite(v) ? v : 0;
   let s = str(v); if (!s || s === '-') return 0; const neg = /^\(.*\)$/.test(s) || /^-/.test(s); s = s.replace(/[^\d.]/g, ''); const n = Number(s); return isNaN(n) ? 0 : neg ? -n : n; }
 const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
-const okYmd = (y, mo, d) => (y > 1990 && y < 2100 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? `${y}-${('0' + mo).slice(-2)}-${('0' + d).slice(-2)}` : '');
+const okYmd = (y, mo, d) => (y > 1990 && y < 2100 && mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(y, mo, 0).getDate() ? `${y}-${('0' + mo).slice(-2)}-${('0' + d).slice(-2)}` : '');   // BUG-05: reject impossible days (2026-02-31) that abort the whole 2000-row chunk on the PG date cast
 /** any date the reports use → 'yyyy-MM-dd' ('' if not a date). Day first (Indian style). An Excel day number counts too. */
 export function ymd(v) { if (v === null || v === undefined || v === '') return ''; const s = str(v);
   if (/^\d{5}(\.\d+)?$/.test(s)) { const n = Math.floor(+s); return n > 20000 && n < 80000 ? new Date((n - 25569) * 864e5).toISOString().slice(0, 10) : ''; }   // the day part only: a bill made at 7 pm is still that day's bill
@@ -130,10 +130,10 @@ export function parseReport(report, grid, opts = {}) {
       if (rep.tab === 'sales' && /cancel/i.test(str(g('status')))) { out.skipped++; return; }
       const sku = rep.tab === 'purchase' ? '' : str(g('sku')).toUpperCase(), item = str(g('item')), design = designOf(sku, g('design'), item), pk = nameKey(party);
       if (rep.tab === 'sales') o = { date: d, bill_no: bill, party: tidy(party, 'upper'), party_key: pk, channel: str(g('channel')), design, sku, item: tidy(item, 'upper'), colour: tidy(g('colour'), 'upper'), size: str(g('size')).toUpperCase(),
-        qty: amt(g('qty')), rate: amt(g('rate')), discount: discOf(g('discount'), g('gross'), a), tax: amt(g('tax')), amount: Math.abs(a), key: key([d, bill, pk, sku || item || design]) };
+        qty: amt(g('qty')), rate: amt(g('rate')), discount: discOf(g('discount'), g('gross'), a), tax: amt(g('tax')), amount: a, key: key([d, bill, pk, sku || item || design]) };
       else if (rep.tab === 'returns') o = { date: d, bill_no: bill, against_bill: str(g('against')), party: tidy(party, 'upper'), party_key: pk, channel: str(g('channel')), design, sku, item: tidy(item, 'upper'),
         qty: Math.abs(amt(g('qty'))), amount: Math.abs(a), reason: tidy(g('reason'), 'sentence'), key: key([d, bill, pk, sku || item || design]) };
-      else o = { date: d, bill_no: bill, vendor: tidy(party, 'upper'), party_key: pk, item: tidy(item, 'upper'), design, qty: amt(g('qty')), uom: uom(g('uom')), rate: amt(g('rate')), tax: amt(g('tax')), amount: Math.abs(a), key: key([d, bill, pk, item]) };
+      else o = { date: d, bill_no: bill, vendor: tidy(party, 'upper'), party_key: pk, item: tidy(item, 'upper'), design, qty: amt(g('qty')), uom: uom(g('uom')), rate: amt(g('rate')), tax: amt(g('tax')), amount: a, key: key([d, bill, pk, item]) };   // BA-02: keep the sign — a negative adjustment/credit line must reduce, not be flipped positive
     } else if (rep.tab === 'expense') { const d = ymd(g('date')), head2 = str(g('head')), a = amt(g('amount')); if (!d || !head2 || !a) { out.skipped++; return; } const party = str(g('party'));
       o = { date: d, head: tidy(head2, 'title'), party: tidy(party, 'upper'), party_key: party ? nameKey(party) : '', amount: a, narration: str(g('narration')).slice(0, 300), key: key([d, head2, party, str(g('narration')).slice(0, 40)]) };
     } else if (rep.tab === 'bank') { const d = ymd(g('date')); let dr = Math.abs(amt(g('debit'))), cr = Math.abs(amt(g('credit')));

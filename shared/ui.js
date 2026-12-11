@@ -97,7 +97,7 @@ export const sureLeave = (dirty) => (dirty ? sure({ hi: 'अभी सेव न
 /** "Sure?" sheet with two big buttons. Resolves true / false. */
 let sureOpen = false;   // a second tap while a "Sure?" sheet is open is ignored (answers No) — no stacked sheets (T3, 1 Dec)
 export function sure(text) {
-  if (sureOpen) return Promise.resolve(false);
+  if (sureOpen && document.querySelector('.rh-sheet')) return Promise.resolve(false);   // BUG-07: if navigation removed the sheet without a tap, don't stay stuck auto-rejecting every confirm
   sureOpen = true;
   return new Promise((res) => {
     const el = document.createElement('div'); el.className = 'rh-sheet';
