@@ -20,7 +20,8 @@ const W = {
     rDays: 'Settle every (days)', rLoan: 'Old personal advance at start ₹', rHours: 'Paid by hours', rCar: 'Drives the car', yes: 'Yes', noW: 'No', active: 'Account on',
     upto: 'Settle up to', calc: 'Work it out', close: 'Approve and close this period', sureClose: 'Close this period? The entries cannot be changed after this.', waitN: '%n entries still wait for approval. They stay for next time.',
     past: 'Past settlements', slip: 'Slip', carried: 'Taken more than earned — carried to next period', hoursN: '%n hours', toYou: 'to pay', pendN: '%n waiting', fromTo: '%a to %b', share: 'Settlement',
-    addL: 'Added to personal advance', addAsk: 'Add to personal advance', carryF: 'Carry forward', moveP: 'Move to personal advance', shortN: 'Taken more than earned: %v', ask: 'My request for this settlement' },
+    addL: 'Added to personal advance', addAsk: 'Add to personal advance', carryF: 'Carry forward', moveP: 'Move to personal advance', shortN: 'Taken more than earned: %v', ask: 'My request for this settlement',
+    ruleSee: 'Pay rule', notSet: 'Not set yet', firstX: 'First %x hours', afterX: 'Every hour after', lessX: 'Fewer than %x hours', everyN: 'Settled every', daysN: '%n days', ruleBy: 'Only the owner can change this.', tFrom: 'Start time', tTo: 'End time', tPick: 'Pick the start time and the end time.', tNight: 'ends next day' },
   hi: { title: 'स्टाफ खाता', wait: 'लोड हो रहा है…', back: 'वापस', people: 'लोग', addP: 'व्यक्ति जोड़ें', pickP: 'व्यक्ति चुनें…', add: 'जोड़ें', none: 'अभी कोई नहीं जोड़ा।',
     hours: 'काम के घंटे', purchase: 'कंपनी के लिए खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', odo: 'मीटर रीडिंग', fuel: 'तेल',
     period: 'इस बार', pay: 'घंटों का पैसा', bought: 'कंपनी के लिए खरीदा', adv: 'लिए गए एडवांस', cut: 'पुराने निजी एडवांस से कटौती', bal: 'देना बाकी', loan: 'पुराना निजी एडवांस', left: 'इसके बाद बचेगा',
@@ -31,7 +32,8 @@ const W = {
     rDays: 'हिसाब हर (दिन)', rLoan: 'शुरू में पुराना निजी एडवांस ₹', rHours: 'घंटों से पैसा', rCar: 'गाड़ी चलाता है', yes: 'हाँ', noW: 'नहीं', active: 'खाता चालू',
     upto: 'कब तक का हिसाब', calc: 'हिसाब निकालें', close: 'मंज़ूर करें और यह अवधि बंद करें', sureClose: 'यह अवधि बंद करें? इसके बाद एंट्री नहीं बदलेंगी।', waitN: '%n एंट्री अभी मंज़ूरी के लिए बाकी हैं, अगली बार के लिए रहेंगी।',
     past: 'पुराने हिसाब', slip: 'पर्ची', carried: 'कमाई से ज़्यादा लिया — अगली अवधि में जोड़ा गया', hoursN: '%n घंटे', toYou: 'देना है', pendN: '%n बाकी', fromTo: '%a से %b', share: 'हिसाब',
-    addL: 'निजी एडवांस में जोड़ा', addAsk: 'निजी एडवांस में जोड़ें', carryF: 'आगे ले जाएँ', moveP: 'निजी एडवांस में डालें', shortN: 'कमाई से ज़्यादा लिया: %v', ask: 'इस हिसाब के लिए मेरी माँग' },
+    addL: 'निजी एडवांस में जोड़ा', addAsk: 'निजी एडवांस में जोड़ें', carryF: 'आगे ले जाएँ', moveP: 'निजी एडवांस में डालें', shortN: 'कमाई से ज़्यादा लिया: %v', ask: 'इस हिसाब के लिए मेरी माँग',
+    ruleSee: 'पैसे का नियम', notSet: 'अभी सेट नहीं', firstX: 'पहले %x घंटे', afterX: 'उसके बाद हर घंटा', lessX: '%x से कम घंटे', everyN: 'हिसाब हर', daysN: '%n दिन', ruleBy: 'इसे सिर्फ़ मालिक बदल सकते हैं।', tFrom: 'शुरू का समय', tTo: 'खत्म का समय', tPick: 'शुरू और खत्म का समय चुनें।', tNight: 'अगले दिन खत्म' },
   bn: { title: 'স্টাফ খাতা', wait: 'লোড হচ্ছে…', back: 'ফিরে যান', people: 'লোকজন', addP: 'ব্যক্তি যোগ করুন', pickP: 'ব্যক্তি বেছে নিন…', add: 'যোগ করুন', none: 'এখনও কাউকে যোগ করা হয়নি।',
     hours: 'কাজের ঘণ্টা', purchase: 'কোম্পানির জন্য কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', odo: 'মিটার রিডিং', fuel: 'তেল',
     period: 'এই বার', pay: 'ঘণ্টার টাকা', bought: 'কোম্পানির জন্য কেনা', adv: 'নেওয়া অগ্রিম', cut: 'পুরনো ব্যক্তিগত অগ্রিম থেকে কাটা', bal: 'দিতে বাকি', loan: 'পুরনো ব্যক্তিগত অগ্রিম', left: 'এর পরে থাকবে',
@@ -42,7 +44,8 @@ const W = {
     rDays: 'হিসাব প্রতি (দিন)', rLoan: 'শুরুতে পুরনো ব্যক্তিগত অগ্রিম ₹', rHours: 'ঘণ্টা ধরে টাকা', rCar: 'গাড়ি চালায়', yes: 'হ্যাঁ', noW: 'না', active: 'খাতা চালু',
     upto: 'কত তারিখ পর্যন্ত', calc: 'হিসাব বের করুন', close: 'মঞ্জুর করে এই সময় বন্ধ করুন', sureClose: 'এই সময় বন্ধ করবেন? এর পরে এন্ট্রি বদলানো যাবে না।', waitN: '%nটি এন্ট্রি এখনও মঞ্জুরির অপেক্ষায়, পরের বারের জন্য থাকবে।',
     past: 'আগের হিসাব', slip: 'স্লিপ', carried: 'আয়ের চেয়ে বেশি নেওয়া — পরের সময়ে যোগ হয়েছে', hoursN: '%n ঘণ্টা', toYou: 'দিতে হবে', pendN: '%nটি বাকি', fromTo: '%a থেকে %b', share: 'হিসাব',
-    addL: 'ব্যক্তিগত অগ্রিমে যোগ', addAsk: 'ব্যক্তিগত অগ্রিমে যোগ করুন', carryF: 'পরের বারে নিন', moveP: 'ব্যক্তিগত অগ্রিমে সরান', shortN: 'আয়ের চেয়ে বেশি নেওয়া: %v', ask: 'এই হিসাবের জন্য আমার অনুরোধ' },
+    addL: 'ব্যক্তিগত অগ্রিমে যোগ', addAsk: 'ব্যক্তিগত অগ্রিমে যোগ করুন', carryF: 'পরের বারে নিন', moveP: 'ব্যক্তিগত অগ্রিমে সরান', shortN: 'আয়ের চেয়ে বেশি নেওয়া: %v', ask: 'এই হিসাবের জন্য আমার অনুরোধ',
+    ruleSee: 'টাকার নিয়ম', notSet: 'এখনও সেট নয়', firstX: 'প্রথম %x ঘণ্টা', afterX: 'তার পরে প্রতি ঘণ্টা', lessX: '%x ঘণ্টার কম', everyN: 'হিসাব প্রতি', daysN: '%n দিন', ruleBy: 'এটি শুধু মালিক বদলাতে পারেন।', tFrom: 'শুরুর সময়', tTo: 'শেষের সময়', tPick: 'শুরু ও শেষের সময় বেছে নিন।', tNight: 'পরের দিন শেষ' },
 };
 const L = (k) => (W[lang()] || W.en)[k] || W.en[k] || k;
 const M = (v) => (v == null || v === '' ? '–' : fmtMoney(Math.round(Number(v) || 0)));
@@ -83,7 +86,7 @@ export function openStaffAcc(root, goHome, me) {
       ${neg ? `<p class="sa-mu sa-neg">${esc(L('carried'))}</p>` : ''}
       <div class="sa-ln"><span>${esc(L('loan'))}</span><b>${M(c.loan_before)}</b></div><div class="sa-ln"><span class="sa-mu">${esc(L('left'))}</span><b>${M(c.loan_after)}</b></div>
       ${c.pending ? `<p class="sa-mu">${esc(L('waitN').replace('%n', fmtNum(c.pending)))}</p>` : ''}</div>`; };
-  const entLine = (e) => { const t = e.k === 'hours' ? `${N(e.h)} ${L('hrs')}` : e.k === 'fuel' ? `${M(e.a)} · ${N(e.l)} L · ${N(e.km)} km` : M(e.a);
+  const entLine = (e) => { const t = e.k === 'hours' ? `${e.tf && e.tt ? `${e.tf} – ${e.tt} · ` : ''}${N(e.h)} ${L('hrs')}` : e.k === 'fuel' ? `${M(e.a)} · ${N(e.l)} L · ${N(e.km)} km` : M(e.a);
     return `<div class="sa-ent"><div class="sa-ln" style="padding:0"><span><b>${esc(L(e.k))}</b>${e.c && e.k === 'purchase' ? ' · ' + esc(e.c) : ''}<span class="sa-chip ${e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : ''}">${esc(L(e.s))}</span></span><b>${esc(t)}</b></div>
       <div class="sa-mu">${esc(fmtDay(e.d))}${e.note ? ' · ' + esc(e.note) : ''}${e.s === 'rejected' && e.why ? ' · ' + esc(e.why) : ''}</div>
       ${e.s === 'pending' ? `<div class="sa-row">${admin() ? `<button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button><button class="sa-gh" data-sano="${e.id}">${esc(L('no'))}</button>` : `<button class="sa-gh" data-saback="${e.id}">${esc(L('takeBack'))}</button>`}</div>` : ''}</div>`; };
@@ -95,6 +98,12 @@ export function openStaffAcc(root, goHome, me) {
         <div class="sa-mu">${day != null ? `+${N(day)} km` : ''}${r.k === 'fuel' ? ` · ${M(r.a)} · ${N(r.l)} L · ₹${N(r.r)}/L${mil != null ? ` · ${N(mil)} ${esc(L('mil'))}` : ''}` : ''}</div></div>`); prev = r.km; }
     return out.length ? `<div class="sa-card"><h3>${esc(L('car'))}</h3>${out.reverse().slice(0, 20).join('')}</div>` : '';
   }
+  // the pay rule, to read only (the person sees his own rule; only the Super Admin changes it, from the Pay rule button)
+  const ruleCard = (r) => `<div class="sa-card" data-sarulesee><h3>${esc(L('ruleSee'))}</h3>${!r.hours_on ? '' : r.base_hours == null || r.base_amount == null ? `<p class="sa-mu">${esc(L('notSet'))}</p>`
+      : `<div class="sa-ln"><span>${esc(L('firstX').replace('%x', N(r.base_hours)))} <span class="sa-mu">(${esc(L(r.basis === 'period' ? 'perPeriod' : 'perDay'))})</span></span><b>${M(r.base_amount)}</b></div>
+        <div class="sa-ln"><span>${esc(L('afterX'))}</span><b>${M(r.extra_rate || 0)}</b></div>
+        <div class="sa-ln"><span>${esc(L('lessX').replace('%x', N(r.base_hours)))}</span><b>${esc(L(r.full_base ? 'rFullY' : 'rFullN'))}</b></div>`}
+      <div class="sa-ln"><span>${esc(L('everyN'))}</span><b>${esc(L('daysN').replace('%n', fmtNum(r.period_days || 0)))}</b></div>${admin() ? '' : `<p class="sa-mu">${esc(L('ruleBy'))}</p>`}</div>`;
   function homeHtml() {
     const d = S.d;
     if (d.people) return `<div class="sa-hd"><button data-sab="app" aria-label="${esc(L('back'))}">←</button><b>${esc(L('title'))}</b></div>
@@ -110,7 +119,7 @@ export function openStaffAcc(root, goHome, me) {
         ${Number(d.calc.loan_before) > 0 ? `<label class="sa-f">${esc(L('cutAsk'))} ₹<input class="sa-in" inputmode="numeric" autocomplete="off" data-sacut value="${d.calc.proposed_cut != null ? esc(String(d.calc.proposed_cut)) : ''}"></label>` : ''}
         <label class="sa-f">${esc(L('addAsk'))} ₹<input class="sa-in" inputmode="numeric" autocomplete="off" data-saaddp2 value="${d.calc.proposed_add != null ? esc(String(d.calc.proposed_add)) : ''}"></label><button class="sa-gh sa-btn" data-sacutsave>${esc(L('saveW'))}</button></div>`
       + (admin() ? `<div class="sa-row" style="margin:0 0 10px"><button class="btn-main" data-sasettle>${esc(L('settle'))}</button><button class="sa-gh" data-sarule>${esc(L('rule'))}</button></div>` : '')
-      + `<div class="sa-card"><h3>${esc(L('entries'))}</h3>${(d.open || []).length ? d.open.map(entLine).join('') : `<p class="sa-mu">${esc(L('noEnt'))}</p>`}</div>` + carHtml(d)
+      + ruleCard(r) + `<div class="sa-card"><h3>${esc(L('entries'))}</h3>${(d.open || []).length ? d.open.map(entLine).join('') : `<p class="sa-mu">${esc(L('noEnt'))}</p>`}</div>` + carHtml(d)
       + ((d.past || []).length ? `<div class="sa-card"><h3>${esc(L('past'))}</h3>${d.past.map((s) => `<div class="sa-ent"><div class="sa-ln" style="padding:0"><span>${esc(L('fromTo').replace('%a', s.d_from ? fmtDay(s.d_from) : '–').replace('%b', fmtDay(s.d_to)))}</span><b>${M(s.balance)}</b></div>
           <div class="sa-mu">${esc(L('pay'))} ${M(s.pay)} · ${esc(L('bought'))} ${M(s.purchases)} · ${esc(L('adv'))} ${M(s.advances)} · ${Number(s.loan_add) > 0 ? `${esc(L('addL'))} ${M(s.loan_add)}` : `${esc(L('cut'))} ${M(s.loan_cut)}`} · ${esc(L('loan'))} ${M(s.loan_after)}</div>
           <div class="sa-row"><button class="sa-gh" data-saslip="${s.id}">${esc(L('slip'))}</button></div></div>`).join('')}</div>` : '');
@@ -118,7 +127,7 @@ export function openStaffAcc(root, goHome, me) {
   function addHtml() {
     const k = S.kind, d = S.d, f = (lab, attr, mode, val = '') => `<label class="sa-f">${esc(lab)}<input class="sa-in" ${attr} inputmode="${mode}" autocomplete="off" value="${esc(val)}"></label>`;
     return head(L(k), 'home') + `<div class="sa-card"><label class="sa-f">${esc(L('date'))}<input class="sa-in" type="date" data-f="date" value="${esc(d.today)}" max="${esc(d.today)}"></label>
-      ${k === 'hours' ? f(L('hrs'), 'data-f="hours"', 'decimal') : ''}${k === 'odo' || k === 'fuel' ? f(L('km'), 'data-f="km"', 'decimal') : ''}
+      ${k === 'hours' ? `<label class="sa-f">${esc(L('tFrom'))}<input class="sa-in" type="time" data-f="from"></label><label class="sa-f">${esc(L('tTo'))}<input class="sa-in" type="time" data-f="to"></label><p class="sa-ln t" style="margin:0 0 10px"><span>${esc(L('hrs'))}</span><b data-sahrs>–</b></p>` : ''}${k === 'odo' || k === 'fuel' ? f(L('km'), 'data-f="km"', 'decimal') : ''}
       ${['purchase', 'advance', 'personal', 'fuel'].includes(k) ? f(L('amt'), 'data-f="amount"', 'decimal') : ''}
       ${k === 'fuel' ? f(L('litres'), 'data-f="litres"', 'decimal') + f(L('rate'), 'data-f="rate"', 'decimal') + `<p class="sa-mu">${esc(L('twoOf'))}</p><label class="sa-f">${esc(L('self'))}<div class="sa-seg" data-seg="self"><button data-v="true" class="on">${esc(L('yes'))}</button><button data-v="false">${esc(L('noW'))}</button></div></label>` : ''}
       ${k === 'purchase' ? `<label class="sa-f">${esc(L('cat'))}<select class="sa-in" data-f="catsel"><option value=""></option>${(d.cats || []).map((c) => `<option>${esc(c)}</option>`).join('')}<option value="__new">${esc(L('newCat'))}</option></select></label>
@@ -166,7 +175,11 @@ export function openStaffAcc(root, goHome, me) {
     on('[data-seg] button', (b) => { b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
     const cs = $('[data-f="catsel"]'); if (cs) cs.onchange = () => { const n = $('[data-newcat]'); if (n) n.hidden = cs.value !== '__new'; };
     const segv = (k) => { const b = $(`[data-seg="${k}"] button.on`); return b ? b.dataset.v : undefined; };
+    const span = () => { const a = val('[data-f="from"]'), b2 = val('[data-f="to"]'); if (!/^\d\d:\d\d$/.test(a) || !/^\d\d:\d\d$/.test(b2) || a === b2) return null;
+      let m = (Number(b2.slice(0, 2)) * 60 + Number(b2.slice(3))) - (Number(a.slice(0, 2)) * 60 + Number(a.slice(3))); const night = m <= 0; if (night) m += 1440; return { h: Math.round((m / 60) * 100) / 100, night }; };
+    $$('[data-f="from"],[data-f="to"]').forEach((i) => { i.oninput = () => { const o = $('[data-sahrs]'), sp2 = span(); if (o) o.textContent = sp2 ? `${N(sp2.h)}${sp2.night ? ' · ' + L('tNight') : ''}` : '–'; }; });
     on('[data-sasave]', async (b) => { const p = { kind: S.kind, user: S.d.u, date: val('[data-f="date"]') };
+      if (S.kind === 'hours') { if (!span()) return toast(L('tPick'), true); p.from = val('[data-f="from"]'); p.to = val('[data-f="to"]'); }
       for (const k of ['hours', 'amount', 'km', 'litres', 'rate']) { const i = $(`[data-f="${k}"]`); if (i) { const v = val(`[data-f="${k}"]`); if (!numOk(v)) return toast(L('num'), true); p[k] = v; } }
       if (S.kind === 'purchase') { const c = val('[data-f="catsel"]'); p.category = c === '__new' ? val('[data-f="catnew"]') : c; }
       if (S.kind === 'fuel') p.self = segv('self') !== 'false';
