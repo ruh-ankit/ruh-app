@@ -15,7 +15,8 @@ import { liveData } from '../../shared/live.js';
 import { save, plain } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
-import { td, openWaiting } from '../../shared/waiting.js';   // A3: moved to the shell so Home can count approvals without loading this app
+import { td, openWaiting } from '../../shared/waiting.js';
+import { arrangeApprovals } from './approvals_filter.js';   // Ankit 12 Dec 19:50: one approvals page, grouped by person / department   // A3: moved to the shell so Home can count approvals without loading this app
 import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
 import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
@@ -63,6 +64,10 @@ const W = {
     toTab: 'ট্যাবে দিন', delTab: 'ট্যাব সরান', save: 'সেভ', takeBack: 'ফিরিয়ে নিন' },
 };
 const L = pick(W);
+const GW = { en: { g: 'Group', none: 'No groups', person: 'By person', dept: 'By department', 'dept-person': 'Department, then person', new: 'Newest first', old: 'Oldest first', nodept: 'No department' },
+  hi: { g: 'समूह', none: 'समूह नहीं', person: 'व्यक्ति से', dept: 'विभाग से', 'dept-person': 'विभाग, फिर व्यक्ति', new: 'नया पहले', old: 'पुराना पहले', nodept: 'विभाग नहीं' },
+  bn: { g: 'দল', none: 'দল নেই', person: 'ব্যক্তি অনুযায়ী', dept: 'বিভাগ অনুযায়ী', 'dept-person': 'বিভাগ, তারপর ব্যক্তি', new: 'নতুন আগে', old: 'পুরনো আগে', nodept: 'বিভাগ নেই' } };
+const gw = (k) => (GW[lang()] || GW.en)[k] || GW.en[k] || k;
 const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', 'Passed on': 'amber', Seen: 'green' };
 // server apps on the home, in this order (target 1 Dec: the first five); [ruh_me app name, word, icon, Home button id in main.js]
 // [name, word, icon, Home button id in main.js, who sees it beyond the app level — the same rule as the app list in main.js]
@@ -239,7 +244,10 @@ function apprView(d) {
   const selApp = S.wapp && appsIn.includes(S.wapp) ? S.wapp : '';
   const waitRows = selApp ? d.waiting.filter((a) => appName(a.app) === selApp) : (d.waiting || []);
   const appf = S.sub === 'wait' && appsIn.length > 1 ? `<div class="ml-bar"><div class="chips">${[['', `${L('allApps')} ${(d.waiting || []).length}`]].concat(appsIn.map((n) => [n, `${n} ${d.waiting.filter((a) => appName(a.app) === n).length}`])).map(([k, lab]) => `<button class="chip${selApp === k ? ' on' : ''}" data-wapp="${esc(k)}">${esc(lab)}</button>`).join('')}</div></div>` : '';
-  const body = S.sub === 'wait' ? waitRows.map((a) => waitCard(a, sup, boss)).join('')
+  const deptOf = (u) => (d.depts || {})[String(u || '').trim().toLowerCase()] || '';
+  const grpf = S.sub === 'wait' && waitRows.length > 1 ? `<div class="ml-bar"><div class="chips" data-wgrpbar>${['none', 'person', 'dept', 'dept-person'].map((g) => `<button class="chip${(S.wgrp || 'none') === g ? ' on' : ''}" data-wgrp="${g}">${esc(gw(g))}</button>`).join('')}</div><select data-wsort aria-label="${esc(gw('g'))}">${['new', 'old'].map((o) => `<option value="${o}"${(S.wsort || 'new') === o ? ' selected' : ''}>${esc(gw(o))}</option>`).join('')}</select></div>` : '';
+  const body = S.sub === 'wait' ? arrangeApprovals(waitRows, { deptOf, group: S.wgrp || 'none', sort: S.wsort || 'new' }).map((g) =>
+      (g.label ? `<h3 data-wgh style="margin:14px 0 6px;font-size:15px">${esc(g.label.split(' · ').map((x) => x === '(none)' ? gw('nodept') : who(x)).join(' · '))} · ${g.rows.length}</h3>` : '') + g.rows.map((a) => waitCard(a, sup, boss)).join('')).join('')
     : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
         status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${t.d === 'Undo' ? L('ownerUndo') : L('Seen')}`, t.d === 'Undo' ? 'amber' : 'green') : statusChip(L('news'), 'red'),
         main: a.seen || t ? '' : `<button class="btn-main" data-dec="Seen" data-id="${esc(a.id)}">${L('seen')}</button>`,
@@ -250,7 +258,7 @@ function apprView(d) {
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
   return `<div class="ml-bar">${seg('sub', subs, S.sub)}
       ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="btn-main" data-all>${L('allBtn')}</button>` : ''}</div>
-    ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${howTo(L('howAppr'))}${appf}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
+    ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${howTo(L('howAppr'))}${appf}${grpf}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
 }
 /** the bell count in plain words: N waiting for you · N answers to my requests (7 days) · N notes "for your information" */
 export function bellParts(d) { const c = { wait: 0, answer: 0, info: 0 }; bellItems(d).forEach((x) => c[x.kind]++); return c; }
@@ -429,6 +437,8 @@ function draw() {
   root.querySelectorAll('[data-chip]').forEach((b) => b.onclick = () => { S.chip = b.dataset.chip; draw(); });
   root.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.sub; S.wapp = ''; draw(); });
   root.querySelectorAll('[data-wapp]').forEach((b) => b.onclick = () => { S.wapp = b.dataset.wapp; draw(); });
+  root.querySelectorAll('[data-wgrp]').forEach((b) => b.onclick = () => { S.wgrp = b.dataset.wgrp; draw(); });
+  const ws = root.querySelector('[data-wsort]'); if (ws) ws.onchange = (e) => { e.stopPropagation(); S.wsort = ws.value; draw(); };
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { S.tab = 'bell'; draw(); });
   root.querySelectorAll('[data-goto]').forEach((b) => b.onclick = () => { S.tab = 'appr'; S.sub = b.dataset.goto; draw(); });
   root.querySelectorAll('button.dq[data-app]').forEach((b) => b.onclick = () => openApp(b.dataset.app));   // only the Home app tiles open an app (Ankit 09:19: a level picker in People opened Photo Upload)
