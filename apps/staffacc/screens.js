@@ -1,6 +1,6 @@
 // Staff account (Ankit 12 Dec 2026, trial with Manoj): a person writes his hours, things bought for the company, advances, personal
 // advances, the car's meter every night and every fuel fill. The Super Admin approves and settles; the app does the sums.
-// Server: ruh_sa_home / ruh_sa_add / ruh_sa_decide / ruh_sa_rule / ruh_sa_cut / ruh_sa_settle. Each person sees only his own account.
+// Server: ruh_sa_home / ruh_sa_add / ruh_sa_decide / ruh_sa_rule / ruh_sa_cut / ruh_sa_settle / ruh_sa_ask / ruh_sa_req (edit + delete of a purchase, by approval). Each person sees only his own account.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { setTitle } from '../../shared/title.js';
@@ -11,6 +11,12 @@ import { esc } from '../../shared/core.js';
 
 const W = {
   en: { title: 'Staff account', wait: 'Loading…', back: 'Back', people: 'People', addP: 'Add a person', pickP: 'Pick a person…', add: 'Add', none: 'Nobody added yet.',
+    bItem: 'Item bought', bItemPh: 'Bhujia', bQty: 'Quantity', bCat: 'Category', bWhom: 'For whom', bAmt: 'Amount', bSub: 'Write what you bought. It goes for approval.', bGo: 'Goes for approval',
+    bGoEdit: 'The change goes for approval. Until then the old amount counts.', bSoFar: 'Bought so far', bWaitAmt: '%v waiting', bPeriod: 'This period · %n entries', bAdd: 'Add a purchase', bEdit: 'Edit', bDel: 'Delete',
+    bWait: 'Waiting for approval', bOk: 'Approved', bNo: 'Rejected', bChg: 'Change sent', bChgNote: 'Counts as %v until approved.', bDelSent: 'Delete sent · stays until approved', bBack: 'Take back',
+    bSureDel: 'Delete this entry?', bSent: 'Sent for approval', bNeedItem: 'Write the item bought.', bNeedUnit: 'Pick pieces, packet, kg or gram.', bNeedCat: 'Pick the category.', bNeedWhom: 'Pick for whom it was bought.', bNeedAmt: 'Type the amount.',
+    bMore: 'Add another item', bItemN: 'Item %n', bBill: 'Items added', bTotal: 'Total', bRm: 'Remove', bSentN: '%n items sent for approval', bSavedN: '%n items saved', bSaveN: 'Save %n items', bSubN: 'Add every item of the bill, then save once.',
+    bNone: 'Nothing bought yet in this period.', bEditT: 'Change the entry', bFor: 'for %w',
     hours: 'Work hours', purchase: 'Bought for company', advance: 'Advance taken', personal: 'Personal advance', odo: 'Meter reading', fuel: 'Fuel',
     period: 'This period', pay: 'Pay for hours', bought: 'Bought for company', adv: 'Advances taken', cut: 'Cut from old personal advance', bal: 'Balance to pay', loan: 'Old personal advance', left: 'left after this',
     cutAsk: 'How much to cut this time', saveW: 'Save', saved: 'Saved', num: 'Type only numbers.', date: 'Date', hrs: 'Hours', amt: 'Amount ₹', cat: 'What for', newCat: 'New…', note: 'Note', km: 'Meter reading (km)', litres: 'Litres', rate: 'Rate per litre', twoOf: 'Type any two of amount, litres, rate.',
@@ -23,6 +29,12 @@ const W = {
     addL: 'Added to personal advance', addAsk: 'Add to personal advance', carryF: 'Carry forward', moveP: 'Move to personal advance', shortN: 'Taken more than earned: %v', ask: 'My request for this settlement',
     ruleSee: 'Pay rule', notSet: 'Not set yet', firstX: 'First %x hours', afterX: 'Every hour after', lessX: 'Fewer than %x hours', everyN: 'Settled every', daysN: '%n days', ruleBy: 'Only the owner can change this.', tFrom: 'Start time', tTo: 'End time', tPick: 'Pick the start time and the end time.', tNight: 'ends next day' },
   hi: { title: 'स्टाफ खाता', wait: 'लोड हो रहा है…', back: 'वापस', people: 'लोग', addP: 'व्यक्ति जोड़ें', pickP: 'व्यक्ति चुनें…', add: 'जोड़ें', none: 'अभी कोई नहीं जोड़ा।',
+    bItem: 'क्या खरीदा', bItemPh: 'भुजिया', bQty: 'मात्रा', bCat: 'श्रेणी', bWhom: 'किसके लिए', bAmt: 'रकम', bSub: 'जो खरीदा वह लिखें। यह मंज़ूरी के लिए जाएगा।', bGo: 'मंज़ूरी के लिए जाएगा',
+    bGoEdit: 'बदलाव मंज़ूरी के लिए जाएगा। तब तक पुरानी रकम गिनी जाएगी।', bSoFar: 'अब तक खरीदा', bWaitAmt: '%v इंतज़ार में', bPeriod: 'यह अवधि · %n एंट्री', bAdd: 'खरीद जोड़ें', bEdit: 'बदलें', bDel: 'हटाएं',
+    bWait: 'मंज़ूरी का इंतज़ार', bOk: 'मंज़ूर', bNo: 'नामंज़ूर', bChg: 'बदलाव भेजा', bChgNote: 'मंज़ूरी तक %v गिना जाएगा।', bDelSent: 'हटाने का अनुरोध भेजा · मंज़ूरी तक रहेगा', bBack: 'वापस लें',
+    bSureDel: 'यह एंट्री हटाएं?', bSent: 'मंज़ूरी के लिए भेजा', bNeedItem: 'खरीदी हुई चीज़ लिखें।', bNeedUnit: 'पीस, पैकेट, किलो या ग्राम चुनें।', bNeedCat: 'श्रेणी चुनें।', bNeedWhom: 'किसके लिए खरीदा, चुनें।', bNeedAmt: 'रकम लिखें।',
+    bMore: 'एक और चीज़ जोड़ें', bItemN: 'चीज़ %n', bBill: 'जोड़ी गई चीज़ें', bTotal: 'कुल', bRm: 'हटाएं', bSentN: '%n चीज़ें मंज़ूरी के लिए भेजीं', bSavedN: '%n चीज़ें सेव हुईं', bSaveN: '%n चीज़ें सेव करें', bSubN: 'बिल की हर चीज़ जोड़ें, फिर एक बार सेव करें।',
+    bNone: 'इस अवधि में अभी कुछ नहीं खरीदा।', bEditT: 'एंट्री बदलें', bFor: '%w के लिए',
     hours: 'काम के घंटे', purchase: 'कंपनी के लिए खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', odo: 'मीटर रीडिंग', fuel: 'तेल',
     period: 'इस बार', pay: 'घंटों का पैसा', bought: 'कंपनी के लिए खरीदा', adv: 'लिए गए एडवांस', cut: 'पुराने निजी एडवांस से कटौती', bal: 'देना बाकी', loan: 'पुराना निजी एडवांस', left: 'इसके बाद बचेगा',
     cutAsk: 'इस बार कितना काटें', saveW: 'सेव करें', saved: 'सेव हो गया', num: 'सिर्फ़ नंबर लिखें।', date: 'तारीख', hrs: 'घंटे', amt: 'रकम ₹', cat: 'किस काम का', newCat: 'नया…', note: 'नोट', km: 'मीटर रीडिंग (किमी)', litres: 'लीटर', rate: 'रेट प्रति लीटर', twoOf: 'रकम, लीटर, रेट में से कोई दो लिखें।',
@@ -35,6 +47,12 @@ const W = {
     addL: 'निजी एडवांस में जोड़ा', addAsk: 'निजी एडवांस में जोड़ें', carryF: 'आगे ले जाएँ', moveP: 'निजी एडवांस में डालें', shortN: 'कमाई से ज़्यादा लिया: %v', ask: 'इस हिसाब के लिए मेरी माँग',
     ruleSee: 'पैसे का नियम', notSet: 'अभी सेट नहीं', firstX: 'पहले %x घंटे', afterX: 'उसके बाद हर घंटा', lessX: '%x से कम घंटे', everyN: 'हिसाब हर', daysN: '%n दिन', ruleBy: 'इसे सिर्फ़ मालिक बदल सकते हैं।', tFrom: 'शुरू का समय', tTo: 'खत्म का समय', tPick: 'शुरू और खत्म का समय चुनें।', tNight: 'अगले दिन खत्म' },
   bn: { title: 'স্টাফ খাতা', wait: 'লোড হচ্ছে…', back: 'ফিরে যান', people: 'লোকজন', addP: 'ব্যক্তি যোগ করুন', pickP: 'ব্যক্তি বেছে নিন…', add: 'যোগ করুন', none: 'এখনও কাউকে যোগ করা হয়নি।',
+    bItem: 'কী কেনা হল', bItemPh: 'ভুজিয়া', bQty: 'পরিমাণ', bCat: 'শ্রেণি', bWhom: 'কার জন্য', bAmt: 'টাকা', bSub: 'যা কিনেছেন লিখুন। এটি অনুমোদনের জন্য যাবে।', bGo: 'অনুমোদনের জন্য যাবে',
+    bGoEdit: 'পরিবর্তন অনুমোদনের জন্য যাবে। ততক্ষণ পুরনো টাকাই ধরা হবে।', bSoFar: 'এ পর্যন্ত কেনা', bWaitAmt: '%v অপেক্ষায়', bPeriod: 'এই সময়কাল · %n এন্ট্রি', bAdd: 'কেনা যোগ করুন', bEdit: 'বদলান', bDel: 'মুছুন',
+    bWait: 'অনুমোদনের অপেক্ষায়', bOk: 'অনুমোদিত', bNo: 'বাতিল', bChg: 'পরিবর্তন পাঠানো হয়েছে', bChgNote: 'অনুমোদন পর্যন্ত %v ধরা হবে।', bDelSent: 'মোছার অনুরোধ পাঠানো হয়েছে · অনুমোদন পর্যন্ত থাকবে', bBack: 'ফিরিয়ে নিন',
+    bSureDel: 'এই এন্ট্রি মুছবেন?', bSent: 'অনুমোদনের জন্য পাঠানো হয়েছে', bNeedItem: 'কেনা জিনিসটি লিখুন।', bNeedUnit: 'পিস, প্যাকেট, কেজি বা গ্রাম বেছে নিন।', bNeedCat: 'শ্রেণি বেছে নিন।', bNeedWhom: 'কার জন্য কেনা, বেছে নিন।', bNeedAmt: 'টাকার অঙ্ক লিখুন।',
+    bMore: 'আরও একটি জিনিস যোগ করুন', bItemN: 'জিনিস %n', bBill: 'যোগ করা জিনিস', bTotal: 'মোট', bRm: 'সরান', bSentN: '%nটি জিনিস অনুমোদনের জন্য পাঠানো হয়েছে', bSavedN: '%nটি জিনিস সেভ হয়েছে', bSaveN: '%nটি জিনিস সেভ করুন', bSubN: 'বিলের প্রতিটি জিনিস যোগ করুন, তারপর একবার সেভ করুন।',
+    bNone: 'এই সময়কালে এখনও কিছু কেনা হয়নি।', bEditT: 'এন্ট্রি বদলান', bFor: '%w-এর জন্য',
     hours: 'কাজের ঘণ্টা', purchase: 'কোম্পানির জন্য কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', odo: 'মিটার রিডিং', fuel: 'তেল',
     period: 'এই বার', pay: 'ঘণ্টার টাকা', bought: 'কোম্পানির জন্য কেনা', adv: 'নেওয়া অগ্রিম', cut: 'পুরনো ব্যক্তিগত অগ্রিম থেকে কাটা', bal: 'দিতে বাকি', loan: 'পুরনো ব্যক্তিগত অগ্রিম', left: 'এর পরে থাকবে',
     cutAsk: 'এবার কত কাটা হবে', saveW: 'সেভ করুন', saved: 'সেভ হয়েছে', num: 'শুধু সংখ্যা লিখুন।', date: 'তারিখ', hrs: 'ঘণ্টা', amt: 'টাকা ₹', cat: 'কীসের জন্য', newCat: 'নতুন…', note: 'নোট', km: 'মিটার রিডিং (কিমি)', litres: 'লিটার', rate: 'প্রতি লিটার রেট', twoOf: 'টাকা, লিটার, রেটের যেকোনো দুটি লিখুন।',
@@ -47,6 +65,10 @@ const W = {
     addL: 'ব্যক্তিগত অগ্রিমে যোগ', addAsk: 'ব্যক্তিগত অগ্রিমে যোগ করুন', carryF: 'পরের বারে নিন', moveP: 'ব্যক্তিগত অগ্রিমে সরান', shortN: 'আয়ের চেয়ে বেশি নেওয়া: %v', ask: 'এই হিসাবের জন্য আমার অনুরোধ',
     ruleSee: 'টাকার নিয়ম', notSet: 'এখনও সেট নয়', firstX: 'প্রথম %x ঘণ্টা', afterX: 'তার পরে প্রতি ঘণ্টা', lessX: '%x ঘণ্টার কম', everyN: 'হিসাব প্রতি', daysN: '%n দিন', ruleBy: 'এটি শুধু মালিক বদলাতে পারেন।', tFrom: 'শুরুর সময়', tTo: 'শেষের সময়', tPick: 'শুরু ও শেষের সময় বেছে নিন।', tNight: 'পরের দিন শেষ' },
 };
+// the owner's fixed lists come from the server in English; shown in the person's language (names of people stay as they are)
+const TR = { hi: { Pieces: 'पीस', Packet: 'पैकेट', Kg: 'किलो', Gram: 'ग्राम', Medicine: 'दवा', Food: 'खाना', Fuel: 'ईंधन', Travel: 'यात्रा', Home: 'घर', 'Shree Balaji': 'श्री बालाजी' },
+  bn: { Pieces: 'পিস', Packet: 'প্যাকেট', Kg: 'কেজি', Gram: 'গ্রাম', Medicine: 'ওষুধ', Food: 'খাবার', Fuel: 'জ্বালানি', Travel: 'যাতায়াত', Home: 'বাড়ি', 'Shree Balaji': 'শ্রী বালাজি' } };
+const T = (v) => ((TR[lang()] || {})[v]) || v || '';
 const L = (k) => (W[lang()] || W.en)[k] || W.en[k] || k;
 const M = (v) => (v == null || v === '' ? '–' : fmtMoney(Math.round(Number(v) || 0)));
 const N = (v) => (v == null ? '–' : fmtNum(Math.round(Number(v) * 100) / 100));
@@ -63,11 +85,34 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sa-gh{border:1px solid #D9CDBB;background:#fff;color:#2A2420}.sa-chip{display:inline-block;font-size:11.5px;border-radius:99px;padding:2px 9px;margin-left:6px;background:#FBF3E6;color:#7A5A12;white-space:nowrap}
 .sa-chip.g{background:#E6F2EA;color:#1F6B3A}.sa-chip.r{background:#FBEAE8;color:#A32B1F}.sa-ent{border-top:1px solid #F1EADF;padding:9px 0}.sa-ent:first-of-type{border-top:0}
 .sa-seg{display:flex;gap:6px;margin-top:4px}.sa-seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid #D9CDBB;background:#fff;font-size:14px}.sa-seg button.on{background:#2A2420;color:#fff;border-color:#2A2420}
+.sb{max-width:520px;margin:0 auto;padding:14px 16px 96px}.sb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sb-top img{height:26px}
+.sb-top button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid #EDE5DA;background:#fff;font-size:19px;color:#6B1E2E}
+.sb-h{font-weight:700;font-size:26px;letter-spacing:-.01em;line-height:1.12;color:#6B1E2E;margin:0}.sb-sub{font-size:13.5px;color:#8B7F7A;margin:4px 0 0}
+.sb-card{background:#fff;border:1px solid #EDE5DA;border-radius:22px;padding:18px;margin-top:16px}.sb-lb{font-size:12.5px;font-weight:600;color:#8B7F7A;margin:18px 0 8px}.sb-lb:first-child{margin-top:0}
+.sb-in{border:1px solid #EDE5DA;border-radius:14px;height:50px;padding:0 16px;font-size:17px;background:#fff;width:100%;min-width:0;color:#2A2224}
+.sb-hint{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sb-hint button{font-size:12.5px;color:#8B7F7A;border:1px solid #EDE5DA;border-radius:999px;padding:0 11px;min-height:30px;height:30px;background:#fff;font-weight:400}
+.sb-seg{display:flex;background:#F4ECDD;border-radius:14px;padding:4px;gap:2px;flex:1;min-width:0}.sb-seg button{flex:1;min-width:0;min-height:42px;height:42px;padding:0 2px;border-radius:11px;font-size:14px;color:#6D5F58;background:transparent;border:0;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-seg button.on{background:#fff;color:#6B1E2E;font-weight:600;box-shadow:0 1px 3px rgba(60,30,20,.12)}.sb-q{display:flex;gap:10px;flex-wrap:wrap}.sb-q .sb-seg{flex:1 1 230px}.sb-q .sb-in{width:88px;flex:none;text-align:center;font-weight:600;padding:0 6px}
+.sb-pills{display:flex;flex-wrap:wrap;gap:8px}.sb-pills button{font-size:14px;padding:0 15px;min-height:42px;height:42px;border-radius:999px;border:1px solid #EDE5DA;color:#5D5049;background:#fff;font-weight:400}
+.sb-pills button.on{background:#6B1E2E;border-color:#6B1E2E;color:#fff;font-weight:500}.sb-amt{display:flex;align-items:baseline;gap:8px;border-bottom:1.5px solid #6B1E2E;padding:2px 2px 6px}
+.sb-amt i{font-style:normal;font-size:22px;color:#B8935A}.sb-amt input{border:0;outline:0;background:transparent;font-size:36px;font-weight:700;width:100%;min-width:0;height:48px;padding:0;color:#2A2224;text-align:left;box-shadow:none;border-radius:0}
+.sb-save{margin-top:20px;width:100%;min-height:56px;border-radius:999px;font-size:16.5px}.sb-note{font-size:12.5px;color:#8B7F7A;text-align:center;margin:10px 0 0}
+.sb-tot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:16px;padding:16px 18px;border-radius:22px;background:#6B1E2E;color:#fff}.sb-tot small{font-size:12.5px;opacity:.8;display:block;margin-bottom:4px}
+.sb-tot b{font-size:28px;font-weight:700;line-height:1}.sb-tot span{font-size:12.5px;opacity:.85;text-align:right}
+.sb-it{padding:16px 0;border-top:1px solid #EDE5DA}.sb-it:first-child{border-top:0;padding-top:2px}.sb-it:last-child{padding-bottom:2px}.sb-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sb-nm{font-size:16.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}.sb-nm em{font-style:normal;font-weight:400;color:#8B7F7A;font-size:14px}.sb-rs{font-size:19px;font-weight:700;white-space:nowrap}
+.sb-mt{font-size:13px;color:#8B7F7A;margin:3px 0 0}.sb-st{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:9px;color:#6D5F58}.sb-dot{width:7px;height:7px;border-radius:50%;background:#B8935A;flex:none}.sb-dot.g{background:#4E8A63}.sb-dot.r{background:#B4473F}
+.sb-ac{display:flex;gap:6px;margin-top:6px}.sb-ac button{min-height:40px;height:40px;padding:0 12px 0 0;font-size:13.5px;color:#6B1E2E;font-weight:500;background:transparent;border:0}.sb-ac button.bad{color:#B4473F}
+.sb-chg{margin-top:10px;background:#FAF6EF;border-radius:12px;padding:10px 12px;font-size:13.5px;color:#5D5049}.sb-chg s{color:#8B7F7A}.sb-chg b{color:#6B1E2E}
+.sb-bt{display:flex;gap:10px;margin-top:12px}.sb-bt button{flex:1;min-height:46px;border-radius:999px;font-size:14.5px;font-weight:600}.sb-bt .no{border:1px solid #EDE5DA;background:#fff;color:#5D5049}
+.sb-bl{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #EDE5DA}.sb-bl:first-of-type{border-top:0}.sb-bl>div{flex:1;min-width:0}.sb-bl b{font-size:15.5px;overflow-wrap:anywhere}.sb-bl span{font-weight:700;white-space:nowrap}
+.sb-bl button{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:1px solid #EDE5DA;background:#fff;color:#B4473F;font-size:16px;flex:none}.sb-bt2{display:flex;justify-content:space-between;border-top:1px solid #EDE5DA;margin-top:4px;padding-top:11px;font-weight:700;font-size:16px}
+.sb-plus{margin-top:16px;width:100%;min-height:54px;border-radius:999px;border:1.5px dashed #D9C9B2;color:#6B1E2E;font-weight:600;font-size:15.5px;background:transparent}
 .sa-warn{background:#FBF3E6;color:#7A5A12;border-radius:12px;padding:9px 12px;font-size:13.5px;margin-bottom:10px}.sa-neg{color:#A32B1F}</style>`;
 
 export function openStaffAcc(root, goHome, me) {
   setTitle('Staff account');
-  const S = { d: null, user: null, v: 'home', kind: null, calc: null, err: '', busy: false };
+  const S = { d: null, user: null, v: 'home', kind: null, edit: null, bill: [], keep: null, bdate: null, typing: null, calc: null, err: '', busy: false };
   const admin = () => !!(S.d && S.d.admin);
   async function load() {
     S.busy = true;
@@ -87,8 +132,8 @@ export function openStaffAcc(root, goHome, me) {
       <div class="sa-ln"><span>${esc(L('loan'))}</span><b>${M(c.loan_before)}</b></div><div class="sa-ln"><span class="sa-mu">${esc(L('left'))}</span><b>${M(c.loan_after)}</b></div>
       ${c.pending ? `<p class="sa-mu">${esc(L('waitN').replace('%n', fmtNum(c.pending)))}</p>` : ''}</div>`; };
   const entLine = (e) => { const t = e.k === 'hours' ? `${e.tf && e.tt ? `${e.tf} – ${e.tt} · ` : ''}${N(e.h)} ${L('hrs')}` : e.k === 'fuel' ? `${M(e.a)} · ${N(e.l)} L · ${N(e.km)} km` : M(e.a);
-    return `<div class="sa-ent"><div class="sa-ln" style="padding:0"><span><b>${esc(L(e.k))}</b>${e.c && e.k === 'purchase' ? ' · ' + esc(e.c) : ''}<span class="sa-chip ${e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : ''}">${esc(L(e.s))}</span></span><b>${esc(t)}</b></div>
-      <div class="sa-mu">${esc(fmtDay(e.d))}${e.note ? ' · ' + esc(e.note) : ''}${e.s === 'rejected' && e.why ? ' · ' + esc(e.why) : ''}</div>
+    return `<div class="sa-ent"><div class="sa-ln" style="padding:0"><span><b>${esc(e.k === 'purchase' && e.item ? e.item : L(e.k))}</b>${e.c && e.k === 'purchase' ? ' · ' + esc(T(e.c)) : ''}${e.k === 'purchase' && e.w ? ' · ' + esc(L('bFor').replace('%w', T(e.w))) : ''}<span class="sa-chip ${e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : ''}">${esc(L(e.s))}</span></span><b>${esc(t)}</b></div>
+      <div class="sa-mu">${esc(fmtDay(e.d))}${e.k === 'purchase' && e.q != null ? ` · ${N(e.q)} ${esc(T(e.un))}` : ''}${e.note ? ' · ' + esc(e.note) : ''}${e.req ? ' · ' + esc(e.req.k === 'delete' ? L('bDelSent') : L('bChg')) : ''}${e.s === 'rejected' && e.why ? ' · ' + esc(e.why) : ''}</div>
       ${e.s === 'pending' ? `<div class="sa-row">${admin() ? `<button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button><button class="sa-gh" data-sano="${e.id}">${esc(L('no'))}</button>` : `<button class="sa-gh" data-saback="${e.id}">${esc(L('takeBack'))}</button>`}</div>` : ''}</div>`; };
   function carHtml(d) {
     const rows = (d.car || []).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id)); let prev = null, lastFuel = null; const out = [];
@@ -123,6 +168,47 @@ export function openStaffAcc(root, goHome, me) {
       + ((d.past || []).length ? `<div class="sa-card"><h3>${esc(L('past'))}</h3>${d.past.map((s) => `<div class="sa-ent"><div class="sa-ln" style="padding:0"><span>${esc(L('fromTo').replace('%a', s.d_from ? fmtDay(s.d_from) : '–').replace('%b', fmtDay(s.d_to)))}</span><b>${M(s.balance)}</b></div>
           <div class="sa-mu">${esc(L('pay'))} ${M(s.pay)} · ${esc(L('bought'))} ${M(s.purchases)} · ${esc(L('adv'))} ${M(s.advances)} · ${Number(s.loan_add) > 0 ? `${esc(L('addL'))} ${M(s.loan_add)}` : `${esc(L('cut'))} ${M(s.loan_cut)}`} · ${esc(L('loan'))} ${M(s.loan_after)}</div>
           <div class="sa-row"><button class="sa-gh" data-saslip="${s.id}">${esc(L('slip'))}</button></div></div>`).join('')}</div>` : '');
+  }
+  // ---- Bought for company (12 Dec 2026): its own two screens — the list (edit / delete) and the entry form ----
+  const buys = () => ((S.d && S.d.open) || []).filter((e) => e.k === 'purchase');
+  const qtyTxt = (q, un) => (q != null && q !== '' ? `${N(q)} ${T(un).toLowerCase()}` : '');
+  const sbTop = (backTo) => `<div class="sb-top"><button data-sab="${backTo}" aria-label="${esc(L('back'))}">←</button><img src="./ruh-logo.png" alt="Ruh"></div>`;
+  function buyRow(e) {
+    const q = qtyTxt(e.q, e.un), rq = e.req, nw = rq && rq.now, dot = e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : '';
+    const diff = nw ? [[e.item, nw.item], [qtyTxt(e.q, e.un), qtyTxt(nw.qty, nw.unit)], [T(e.c), T(nw.category)], [T(e.w), T(nw.whom)], [M(e.a), M(nw.amount)]].filter(([a, b]) => String(a || '') !== String(b || '')).map(([a, b]) => `<s>${esc(a || '–')}</s> → <b>${esc(b || '–')}</b>`).join(' · ') : '';
+    return `<div class="sb-it"><div class="sb-r"><span class="sb-nm">${esc(e.item || L('purchase'))}${q ? ` <em>· ${esc(q)}</em>` : ''}</span><span class="sb-rs">${M(e.a)}</span></div>
+      <p class="sb-mt">${esc([T(e.c), e.w ? L('bFor').replace('%w', T(e.w)) : '', fmtDay(e.d)].filter(Boolean).join(' · '))}</p>
+      <div class="sb-st"><i class="sb-dot ${dot}"></i>${esc(e.s === 'approved' ? L('bOk') : e.s === 'rejected' ? L('bNo') + (e.why ? ' · ' + e.why : '') : L('bWait'))}</div>
+      ${rq && rq.k === 'edit' ? `<div class="sb-chg">${esc(L('bChg'))} · ${diff}<br>${esc(L('bChgNote').replace('%v', M(e.a)))}</div>` : ''}
+      ${rq && rq.k === 'delete' ? `<div class="sb-st"><i class="sb-dot r"></i>${esc(L('bDelSent'))}</div>` : ''}
+      ${rq ? (admin() ? `<div class="sb-bt"><button class="no" data-sbrno="${rq.id}">${esc(L('no'))}</button><button class="btn-main" data-sbrok="${rq.id}">${esc(L('ok'))}</button></div>` : `<div class="sb-ac"><button data-sbrback="${rq.id}">${esc(L('bBack'))}</button></div>`)
+      : e.s === 'pending' && admin() ? `<div class="sb-bt"><button class="no" data-sano="${e.id}">${esc(L('no'))}</button><button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button></div><div class="sb-ac"><button data-sbedit="${e.id}">${esc(L('bEdit'))}</button><button class="bad" data-sbdel="${e.id}">${esc(L('bDel'))}</button></div>`
+      : e.s !== 'rejected' ? `<div class="sb-ac"><button data-sbedit="${e.id}">${esc(L('bEdit'))}</button><button class="bad" data-sbdel="${e.id}">${esc(L('bDel'))}</button></div>` : ''}</div>`;
+  }
+  function buyHtml() {
+    const l = buys(), sum = (f) => l.filter(f).reduce((a, e) => a + (Number(e.a) || 0), 0), wait = sum((e) => e.s === 'pending');
+    return `<div class="sb">${sbTop('home')}<h1 class="sb-h">${esc(L('purchase'))}</h1><p class="sb-sub">${esc((admin() ? fmtName(S.d.n) + ' · ' : '') + L('bPeriod').replace('%n', fmtNum(l.length)))}</p>
+      <div class="sb-tot"><div><small>${esc(L('bSoFar'))}</small><b>${M(sum((e) => e.s === 'approved'))}</b></div>${wait ? `<span>${esc(L('bWaitAmt').replace('%v', M(wait)))}</span>` : ''}</div>
+      ${l.length ? `<div class="sb-card">${l.map(buyRow).join('')}</div>` : `<p class="sb-note" style="margin-top:22px">${esc(L('bNone'))}</p>`}
+      <button class="sb-plus" data-sbnew>+ ${esc(L('bAdd'))}</button></div>`;
+  }
+  function buyFormHtml() {
+    const d = S.d, e = S.edit, li = d.lists || { unit: [], cat: [], whom: [] }, has = (v, x) => String(v || '').toLowerCase() === String(x).toLowerCase();
+    const seg = (key, arr, cur) => `<div class="sb-seg" data-sbg="${key}">${arr.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(cur, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>`;
+    const ty = e ? null : S.typing; S.typing = null;
+    const bill = e ? [] : S.bill, k = e ? { c: e.c, w: e.w } : ty ? { c: ty.c, w: ty.w } : S.keep || {}, f0 = e ? { item: e.item || '', qty: e.q != null ? String(e.q) : '', amount: e.a != null ? String(e.a) : '', unit: e.un } : ty || { item: '', qty: '', amount: '', unit: '' };
+    const billHtml = bill.length ? `<div class="sb-card"><p class="sb-lb">${esc(L('bBill'))}</p>${bill.map((x, i) => `<div class="sb-bl"><div><b>${esc(x.item)}</b>${x.qty ? ` <span class="sb-mt" style="font-weight:400">· ${esc(qtyTxt(x.qty, x.unit))}</span>` : ''}<p class="sb-mt">${esc(T(x.category))} · ${esc(L('bFor').replace('%w', T(x.whom)))}</p></div><span>${M(x.amount)}</span><button type="button" data-sbrm="${i}" aria-label="${esc(L('bRm'))}">×</button></div>`).join('')}
+      <div class="sb-bt2"><span>${esc(L('bTotal'))}</span><span>${M(bill.reduce((a, x) => a + Number(x.amount), 0))}</span></div></div>` : '';
+    return `<div class="sb">${sbTop('buy')}<h1 class="sb-h">${esc(e ? L('bEditT') : L('purchase'))}</h1><p class="sb-sub">${esc(e ? L('bSub') : L('bSubN'))}</p>${billHtml}
+      <div class="sb-card">${e ? '' : `<p class="sb-lb" data-sbn>${esc(L('bItemN').replace('%n', fmtNum(bill.length + 1)))}</p>`}<p class="sb-lb">${esc(L('bItem'))}</p><input class="sb-in" data-b="item" autocomplete="off" maxlength="60" placeholder="${esc(L('bItemPh'))}" value="${esc(f0.item)}">
+        ${(d.items || []).length ? `<div class="sb-hint">${d.items.slice(0, 6).map((x) => `<button type="button" data-sbit="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+        <p class="sb-lb">${esc(L('bQty'))}</p><div class="sb-q"><input class="sb-in" data-b="qty" inputmode="decimal" autocomplete="off" value="${esc(f0.qty)}">${seg('unit', li.unit, f0.unit)}</div>
+        <p class="sb-lb">${esc(L('bCat'))}</p>${seg('cat', li.cat, k.c)}
+        <p class="sb-lb">${esc(L('bWhom'))}</p><div class="sb-pills" data-sbg="whom">${li.whom.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.w, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
+        <p class="sb-lb">${esc(L('bAmt'))}</p><div class="sb-amt"><i>₹</i><input data-b="amount" inputmode="decimal" autocomplete="off" aria-label="${esc(L('bAmt'))}" value="${esc(f0.amount)}"></div>
+        ${e ? '' : `<p class="sb-lb">${esc(L('date'))}</p><input class="sb-in" type="date" data-b="date" value="${esc(S.bdate || d.today)}" max="${esc(d.today)}">`}</div>
+      ${e ? '' : `<button class="sb-plus" type="button" data-sbmore>+ ${esc(L('bMore'))}</button>`}
+      <button class="btn-main sb-save" data-sbsave>${esc(bill.length ? L('bSaveN').replace('%n', fmtNum(bill.length)) : L('saveW'))}</button>${admin() ? '' : `<p class="sb-note">${esc(e && e.s === 'approved' ? L('bGoEdit') : L('bGo'))}</p>`}</div>`;
   }
   function addHtml() {
     const k = S.kind, d = S.d, f = (lab, attr, mode, val = '') => `<label class="sa-f">${esc(lab)}<input class="sa-in" ${attr} inputmode="${mode}" autocomplete="off" value="${esc(val)}"></label>`;
@@ -161,17 +247,17 @@ export function openStaffAcc(root, goHome, me) {
     if (!document.getElementById('sa-css')) document.head.insertAdjacentHTML('beforeend', CSS);
     const d = S.d;
     root.innerHTML = `<div class="sa" data-sa>${S.err ? `<div class="sa-hd"><button data-sab="app">←</button><b>${esc(L('title'))}</b></div><p class="sa-neg">${esc(S.err)}</p>` : !d ? `<p class="sa-mu">${esc(L('wait'))}</p>`
-      : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : homeHtml()}</div>`;
+      : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'buy' ? buyHtml() : S.v === 'buyf' ? buyFormHtml() : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : homeHtml()}</div>`;
     wire();
   }
   function wire() {
     const $$ = (s) => Array.from(root.querySelectorAll(s)), $ = (s) => root.querySelector(s), on = (s, f) => $$(s).forEach((b) => { b.onclick = (e) => f(e.currentTarget, e); });
     const val = (s) => { const i = $(s); return String((i && i.value) || '').trim().replace(/,/g, ''); }, numOk = (v) => v === '' || /^[0-9]+(\.[0-9]+)?$/.test(v);
     const call = async (fn, p, btn) => { try { const r = await save(fn, { p }, btn); if (r && r.ok === false) { toast(msgOf(r), true); return null; } return r || { ok: true }; } catch (e) { toast(String((e && e.message) || e), true); return null; } };
-    on('[data-sab]', (b) => { const t = b.dataset.sab; if (t === 'app') return goHome(); if (t === 'people') { S.user = null; S.d = null; S.v = 'home'; draw(); return load(); } S.v = 'home'; S.calc = null; draw(); });
+    on('[data-sab]', (b) => { const t = b.dataset.sab; if (t === 'app') return goHome(); if (t === 'people') { S.user = null; S.d = null; S.v = 'home'; draw(); return load(); } S.v = t === 'buy' ? 'buy' : 'home'; S.edit = null; S.calc = null; draw(); scrollTo(0, 0); });
     on('[data-sap]', (b) => { S.user = b.dataset.sap; S.d = null; draw(); load(); });
     on('[data-saaddp]', async (b) => { const u = val('[data-sanew]'); if (!u) return; const r = await call('ruh_sa_rule', { user: u }, b); if (r) { S.user = r.u || u; S.d = null; S.v = 'rule'; draw(); await load(); } });
-    on('[data-saadd]', (b) => { S.kind = b.dataset.saadd; S.v = 'add'; draw(); scrollTo(0, 0); });
+    on('[data-saadd]', (b) => { S.kind = b.dataset.saadd; S.edit = null; S.v = S.kind === 'purchase' ? 'buy' : 'add'; draw(); scrollTo(0, 0); });
     on('[data-seg] button', (b) => { b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
     const cs = $('[data-f="catsel"]'); if (cs) cs.onchange = () => { const n = $('[data-newcat]'); if (n) n.hidden = cs.value !== '__new'; };
     const segv = (k) => { const b = $(`[data-seg="${k}"] button.on`); return b ? b.dataset.v : undefined; };
@@ -185,6 +271,32 @@ export function openStaffAcc(root, goHome, me) {
       if (S.kind === 'fuel') p.self = segv('self') !== 'false';
       if ($('[data-f="note"]')) p.note = val('[data-f="note"]');
       if (await call('ruh_sa_add', p, b)) { toast(L('saved')); S.v = 'home'; await load(); } });
+    // Bought for company: list + form
+    on('[data-sbnew]', () => { S.edit = null; S.bill = []; S.keep = null; S.bdate = null; S.v = 'buyf'; draw(); scrollTo(0, 0); });
+    on('[data-sbedit]', (b) => { S.edit = buys().find((e) => String(e.id) === b.dataset.sbedit) || null; if (S.edit) { S.v = 'buyf'; draw(); scrollTo(0, 0); } });
+    on('[data-sbg] button', (b) => { const was = b.classList.contains('on'), g = b.parentElement; g.querySelectorAll('button').forEach((x) => x.classList.remove('on')); if (!was || g.dataset.sbg !== 'unit') b.classList.add('on'); sbLabel(); });
+    on('[data-sbit]', (b) => { const i = $('[data-b="item"]'); if (i) { i.value = b.dataset.sbit; i.focus(); } });
+    const pick = (k) => { const b = $(`[data-sbg="${k}"] button.on`); return b ? b.dataset.v : ''; };
+    // one item read from the form: { ok, p } or a message; empty = nothing typed at all
+    const readItem = () => { const item = String(($('[data-b="item"]') || {}).value || '').trim(), qty = val('[data-b="qty"]'), amount = val('[data-b="amount"]'), unit = pick('unit'), category = pick('cat'), whom = pick('whom');
+      if (!item && !qty && !amount) return { empty: true };
+      const bad = !item ? 'bNeedItem' : !numOk(qty) || !numOk(amount) ? 'num' : Number(qty) > 0 && !unit ? 'bNeedUnit' : !category ? 'bNeedCat' : !whom ? 'bNeedWhom' : !(Number(amount) > 0) ? 'bNeedAmt' : '';
+      return bad ? { bad } : { p: { item, qty: Number(qty) > 0 ? qty : '', unit: Number(qty) > 0 ? unit : '', category, whom, amount } }; };
+    const sbLabel = () => { const sb = $('[data-sbsave]'), r = S.edit ? null : readItem(), n = S.bill.length + (r && r.p ? 1 : 0); if (sb && !S.edit) sb.textContent = n > 1 ? L('bSaveN').replace('%n', fmtNum(n)) : L('saveW'); };
+    $$('[data-b]').forEach((i) => { i.addEventListener('input', sbLabel); }); sbLabel();
+    on('[data-sbmore]', () => { const r = readItem(); if (r.empty) return toast(L('bNeedItem'), true); if (r.bad) return toast(L(r.bad), true);
+      S.bill.push(r.p); S.keep = { c: r.p.category, w: r.p.whom }; S.bdate = val('[data-b="date"]'); draw(); const i = $('[data-b="item"]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } });
+    on('[data-sbrm]', (b) => { S.typing = { item: String(($('[data-b="item"]') || {}).value || ''), qty: val('[data-b="qty"]'), amount: val('[data-b="amount"]'), unit: pick('unit'), c: pick('cat'), w: pick('whom') };   // the item being typed is kept
+      S.bill.splice(Number(b.dataset.sbrm), 1); S.bdate = val('[data-b="date"]'); draw(); });
+    on('[data-sbsave]', async (b) => { const r = readItem(); if (r.bad) return toast(L(r.bad), true);
+      if (S.edit) { if (r.empty) return toast(L('bNeedItem'), true); const q = await call('ruh_sa_ask', { ...r.p, id: String(S.edit.id), act: 'edit' }, b);
+        if (q) { toast(q.asked ? L('bSent') : L('saved')); S.edit = null; S.v = 'buy'; await load(); scrollTo(0, 0); } return; }
+      const items = S.bill.concat(r.p ? [r.p] : []); if (!items.length) return toast(L('bNeedItem'), true);
+      const q = await call('ruh_sa_add', { kind: 'purchase', user: S.d.u, date: val('[data-b="date"]'), items }, b);
+      if (q) { toast(items.length > 1 ? (admin() ? L('bSavedN') : L('bSentN')).replace('%n', fmtNum(items.length)) : admin() ? L('saved') : L('bSent')); S.bill = []; S.keep = null; S.bdate = null; S.v = 'buy'; await load(); scrollTo(0, 0); } });
+    on('[data-sbdel]', async (b) => { if (!(await sure(L('bSureDel')))) return; const r = await call('ruh_sa_ask', { id: b.dataset.sbdel, act: 'delete' }, b); if (r) { toast(r.asked ? L('bSent') : L('saved')); await load(); } });
+    const reqDo = async (id, act, b) => { if (await call('ruh_sa_req', { id: String(id), act }, b)) { toast(L('saved')); await load(); } };
+    on('[data-sbrok]', (b) => reqDo(b.dataset.sbrok, 'ok', b)); on('[data-sbrno]', (b) => reqDo(b.dataset.sbrno, 'no', b)); on('[data-sbrback]', (b) => reqDo(b.dataset.sbrback, 'back', b));
     const decide = async (id, act, b, reason) => { if (await call('ruh_sa_decide', { id: String(id), act, reason }, b)) { toast(L('saved')); await load(); } };
     on('[data-saok]', (b) => decide(b.dataset.saok, 'ok', b)); on('[data-saback]', (b) => decide(b.dataset.saback, 'back', b));
     on('[data-sano]', (b) => decide(b.dataset.sano, 'no', b));

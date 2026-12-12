@@ -76,7 +76,7 @@ export const SERVER_APPS = [['Purchase Order', 'po', 'file', 'a-po'], ['Producti
   ['Sales', 'sales', 'users', 'a-sales'], ['Business Analysis', 'ba', 'chart', 'a-ba'], ['Customer App', 'customer', 'user', 'a-cust'], ['Vendor App', 'vendor', 'truck', 'a-vend', 'super'],
   ['Agent', 'agent', 'user', 'a-agent'], ['Collections', 'collect', 'rupee', 'a-collect', 'collect'], ['Agents', 'agents', 'users', 'a-agents', 'only'],
   ['Pre-orders', 'pre', 'inbox', 'a-pre', 'only'], ['Health Check', 'health', 'alert', 'a-hc', 'only']];
-const S = { d: null, m: null, hc: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false, rej: null, all: false };
+const S = { d: null, m: null, hc: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false, rej: null, all: false, sel: new Set() };
 let root = null, onHome = null, live = null;
 
 const meLocal = () => { try { return JSON.parse(LS.get('ruh.me') || 'null') || {}; } catch { return {}; } };
@@ -121,13 +121,32 @@ const trainName = (t) => (lang() === 'hi' && t.hi) || (lang() === 'bn' && t.bn) 
 const trainUrl = (t) => (lang() === 'hi' && t.hi_url) || (lang() === 'bn' && t.bn_url) || t.en_url;
 const openBtn = (url, name = '') => (url ? `<button class="btn-main" data-url="${esc(url)}" data-open="${esc(name)}">${L('open')}</button>` : statusChip(L('noLink')));
 const APPN = { production: 'Production', 'photo-upload': 'Photo Upload', photo: 'Photo Upload', po: 'Purchase Order', purchase: 'Purchase Order', 'purchase-order': 'Purchase Order',
-  pricelist: 'Price List', 'price-list': 'Price List', accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels', sales: 'Sales', 'master-links': 'Master Links' };
+  pricelist: 'Price List', 'price-list': 'Price List', accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels', sales: 'Sales', 'master-links': 'Master Links', 'staff account': 'Staff account' };
 /** one spelling per app ("production" = "Production", "photo-upload" = "Photo Upload") */
 export const appName = (x) => APPN[String(x || '').trim().toLowerCase()] || fmtName(x || '');
 /** a person's name as typed, but an all-small name gets its first letter big ("anit" → "Anit") */
 export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) && !/[A-Z]/.test(v) ? v.charAt(0).toUpperCase() + v.slice(1) : v; };
 /** first line of a request: app · what · record (job card / PO no.) — never a bare dot */
-const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.what || '', a.ref || '').replace(/^/, a.what || a.ref ? ' · ' : ''))}</span>`;
+const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.sa ? a.ref || '' : whatOf(a), a.sa ? whatOf(a) : a.ref || '').replace(/^/, whatOf(a) || a.ref ? ' · ' : ''))}</span>`;
+// Staff account rows in the one inbox (accounts.sa_waiting, 12 Dec 2026): new entries + change / delete requests of a purchase.
+// The server sends the fields; the line is written here in the person's language. Decided by Staff account's own doors (real).
+const SAW = { en: { hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', sureN: 'Approve %n entries?', nEnt: '%n entries', someBad: '%n could not be done' },
+  hi: { hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', sureN: '%n एंट्री मंज़ूर करें?', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
+  bn: { hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', sureN: '%nটি এন্ট্রি অনুমোদন করবেন?', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
+const saL = (k) => (SAW[lang()] || SAW.en)[k] || SAW.en[k] || k;
+const saRs = (v) => '₹' + fmtNum(Math.round(Number(v) || 0));
+const saQty = (q, un) => (q != null && q !== '' ? `${fmtNum(Number(q))} ${String(un || '').toLowerCase()}` : '');
+export function saWhat(a) {
+  if (a.sa === 'r') { const o = a.was || {}, n = a.now || {};
+    if (a.k === 'delete') return dots(saL('delete'), o.item || '', saQty(o.qty, o.unit), saRs(o.amount));
+    const diff = [[o.item, n.item], [saQty(o.qty, o.unit), saQty(n.qty, n.unit)], [o.category, n.category], [o.whom, n.whom], [saRs(o.amount), saRs(n.amount)]]
+      .filter(([x, y]) => String(x || '') !== String(y || '')).map(([x, y]) => `${x || '—'} → ${y || '—'}`).join(', ');
+    return dots(saL('edit'), o.item || '', diff); }
+  if (a.k === 'purchase') return dots(saL('purchase'), a.item || '', saQty(a.q, a.un), saRs(a.a), a.c || '', a.w ? saL('forW').replace('%w', a.w) : '');
+  if (a.k === 'hours') return dots(saL('hours'), `${fmtNum(Number(a.h))} ${saL('hrs')}`);
+  return dots(saL(a.k), saRs(a.a));
+}
+const whatOf = (a) => (a.sa ? saWhat(a) : a.what || '');
 const change = (a) => (a.field ? `${a.field}: ${a.old ?? '—'} → ${a.new ?? '—'}` : '');
 
 // Server-health dot on Home: one green/amber/red for "is the system running" (public.ruh_hc_badge, operational areas only).
@@ -196,24 +215,35 @@ function appsView(d) {
     ${howTo(L('howApps'))}</div>
     <div data-list>${body ? `<div class="list">${body}</div>` : empty(L('none'))}</div>`;
 }
+// a tick box on every waiting row that can be decided right here (Ankit 12 Dec 18:47: all approvals), so several can be approved
+// or rejected together. Not on: rows already decided in practice, goods-with-issue rows (Accept / Return / Cancel is a 3-way choice)
+// and rows that can only be opened in their own app.
+const tickable = (a, boss) => (a.sa ? true : a.po ? a.po !== 'ruh_po_issue' : a.open ? !!(boss && a.app === 'Customer' && !a.test) : !td(a));
+const tick = (a, boss) => (tickable(a, boss) ? `<label style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 4px -8px -8px;vertical-align:middle;float:left"><input type="checkbox" data-sack="${esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''} style="width:24px;height:24px;accent-color:#6B1E2E"></label>` : '');
 function waitCard(a, sup, boss) {
   if (a.open) {   // an item decided inside its own app (e.g. a customer order)
     const canDec = boss && a.app === 'Customer' && !a.test;   // a boss (Super Admin / Owner / General Manager) approves/rejects the order right here (real, full stock check); Open still available to adjust pieces
-    return listCard({ title: head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
+    return listCard({ title: tick(a, boss) + head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
       main: canDec ? `<button class="btn-main" data-odec="${esc(a.id)}">${L('approve')}</button>` : `<button class="btn-main" data-oapp="${esc(a.app)}">${L('open')}</button>`,
       menu: canDec ? menu('od:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }, { label: L('open'), attr: `data-oapp="${esc(a.app)}"` }]) : undefined,
       sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
   }
   if (a.po) {   // Purchase Order request: decided by PO's own door (real when PO is LIVE, H1) — not a TEST step
     const goods = a.po === 'ruh_po_issue';
-    return listCard({ title: head(a), status: a.test ? statusChip(L('test'), 'amber') : masterMap()['Purchase Order'] ? statusChip(L('poReal'), 'green') : '',
+    return listCard({ title: tick(a, boss) + head(a), status: a.test ? statusChip(L('test'), 'amber') : masterMap()['Purchase Order'] ? statusChip(L('poReal'), 'green') : '',
       main: `<button class="btn-main" data-podec="${esc(a.id)}" data-ok="1">${L(goods ? 'accept' : 'approve')}</button>`,
       menu: menu('ap:' + a.id, goods ? [{ label: L('ret'), attr: `data-rej="${esc(a.id)}" data-act="Returned"`, bad: true }, { label: L('cancel'), attr: `data-rej="${esc(a.id)}" data-act="Cancelled"`, bad: true }]
         : [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }]),
       sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
   }
+  if (a.sa) {   // Staff account: a new entry, or a change / delete of a purchase — approved here, for real
+    return listCard({ title: tick(a, boss) + head(a), status: statusChip(saL('real'), 'green'),
+      main: `<button class="btn-main" data-sadec="${esc(a.id)}">${L('approve')}</button>`,
+      menu: menu('ap:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }]),
+      sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
+  }
   const t = td(a);
-  return listCard({ title: head(a),
+  return listCard({ title: tick(a, boss) + head(a),
     status: t ? statusChip(`${L('test')} · ${L(t.d)}`, TONE[t.d] || 'amber') : (a.test ? statusChip(L('test'), 'amber') : ''),
     main: t ? '' : `<button class="btn-main" data-dec="Approved" data-id="${esc(a.id)}">${L('approve')}</button>`,
     menu: menu('ap:' + a.id, t ? [sup ? { label: L('takeBack'), attr: `data-dec="Back" data-id="${esc(a.id)}"` } : null]
@@ -221,14 +251,14 @@ function waitCard(a, sup, boss) {
     sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), change(a), a.reason ? `${L('reason')}: ${a.reason}` : '', t && t.note ? t.note : '')) });
 }
 function rejectView(d) {
-  const a = d.waiting.find((x) => x.id === S.rej) || {};
+  const a = S.rej === 'bulk:sel' ? { what: saL('nEnt').replace('%n', fmtNum(S.sel.size)) } : d.waiting.find((x) => x.id === S.rej) || {};
   return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-rback>← ${L('back')}</button><b style="align-self:center">${L('reject')}</b></div>
-    <div>${esc(dots(appName(a.app), a.what || '', a.ref || '', change(a)))}</div>
+    <div>${esc(dots(appName(a.app), a.sa ? a.ref || '' : '', whatOf(a), a.sa ? '' : a.ref || '', change(a)))}</div>
     <input id="rr" placeholder="${L('typeReason')}" autocomplete="off"><button class="btn-main big" data-rsave>${L('reject')}</button></section>`;
 }
 function allView(d) {
   const cut = S.allAt || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 16);
-  const lim = Date.parse(cut + ':00+05:30'), n = openWaiting(d).filter((a) => !a.test && !a.po && Date.parse(a.at) <= lim).slice(0, 50).length;   // PO is decided one by one
+  const lim = Date.parse(cut + ':00+05:30'), n = openWaiting(d).filter((a) => !a.test && !a.po && !a.sa && Date.parse(a.at) <= lim).slice(0, 50).length;   // PO is decided one by one
   return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-aback>← ${L('back')}</button><b style="align-self:center">${L('allBtn')}</b></div>
     <label style="display:grid;gap:4px"><span class="label">${L('upTo')}</span><input id="acut" type="datetime-local" value="${esc(cut)}"></label>
     <p><b>${n}</b> ${L('count')}</p><button class="btn-main big" data-asave data-n="${n}" ${n ? '' : 'disabled'}>${L('allBtn')} · ${n}</button></section>`;
@@ -244,6 +274,11 @@ function apprView(d) {
   const selApp = S.wapp && appsIn.includes(S.wapp) ? S.wapp : '';
   const waitRows = selApp ? d.waiting.filter((a) => appName(a.app) === selApp) : (d.waiting || []);
   const appf = S.sub === 'wait' && appsIn.length > 1 ? `<div class="ml-bar"><div class="chips">${[['', `${L('allApps')} ${(d.waiting || []).length}`]].concat(appsIn.map((n) => [n, `${n} ${d.waiting.filter((a) => appName(a.app) === n).length}`])).map(([k, lab]) => `<button class="chip${selApp === k ? ' on' : ''}" data-wapp="${esc(k)}">${esc(lab)}</button>`).join('')}</div></div>` : '';
+  // rows can be ticked and decided together (Ankit 12 Dec 18:38, all apps 18:47): Select all, Approve n, Reject n
+  const saRows = S.sub === 'wait' ? waitRows.filter((a) => tickable(a, boss)) : [];
+  [...S.sel].forEach((id) => { if (!saRows.some((a) => a.id === id)) S.sel.delete(id); });
+  const nSel = S.sel.size, saBar = saRows.length > 1 ? `<div class="ml-bar" data-sabar style="gap:8px;flex-wrap:wrap"><button data-saall>${esc(nSel === saRows.length ? saL('selNone') : `${saL('selAll')} · ${fmtNum(saRows.length)}`)}</button>
+    ${nSel ? `<button class="btn-main" data-sabok>${esc(saL('apprN').replace('%n', fmtNum(nSel)))}</button><button data-sabno style="color:#A32B1F">${esc(saL('rejN').replace('%n', fmtNum(nSel)))}</button>` : ''}</div>` : '';
   const deptOf = (u) => (d.depts || {})[String(u || '').trim().toLowerCase()] || '';
   const grpf = S.sub === 'wait' && waitRows.length > 1 ? `<div class="ml-bar"><div class="chips" data-wgrpbar>${['none', 'person', 'dept', 'dept-person'].map((g) => `<button class="chip${(S.wgrp || 'none') === g ? ' on' : ''}" data-wgrp="${g}">${esc(gw(g))}</button>`).join('')}</div><select data-wsort aria-label="${esc(gw('g'))}">${['new', 'old'].map((o) => `<option value="${o}"${(S.wsort || 'new') === o ? ' selected' : ''}>${esc(gw(o))}</option>`).join('')}</select></div>` : '';
   const body = S.sub === 'wait' ? arrangeApprovals(waitRows, { deptOf, group: S.wgrp || 'none', sort: S.wsort || 'new' }).map((g) =>
@@ -258,7 +293,7 @@ function apprView(d) {
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
   return `<div class="ml-bar">${seg('sub', subs, S.sub)}
       ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="btn-main" data-all>${L('allBtn')}</button>` : ''}</div>
-    ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${howTo(L('howAppr'))}${appf}${grpf}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
+    ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${howTo(L('howAppr'))}${appf}${saBar}${grpf}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
 }
 /** the bell count in plain words: N waiting for you · N answers to my requests (7 days) · N notes "for your information" */
 export function bellParts(d) { const c = { wait: 0, answer: 0, info: 0 }; bellItems(d).forEach((x) => c[x.kind]++); return c; }
@@ -308,6 +343,33 @@ async function decide(id, decision, note, btn) {
     if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
     toast(r.real ? w('saved') : L('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
   } catch (e) { toast(String(e.message || e), true); }
+}
+// a Staff account row ('sa:e:<id>' entry, 'sa:r:<id>' change / delete request): decided by Staff account's own doors, for real
+async function saDecide(id, ok, note, btn) {
+  const a = ((S.d && S.d.waiting) || []).find((x) => x.id === id); if (!a) return;
+  try {
+    const r = await save(a.sa === 'r' ? 'ruh_sa_req' : 'ruh_sa_decide', { p: { id: String(a.said), act: ok ? 'ok' : 'no', reason: note || null } }, btn);
+    if (!r || r.ok === false) return toast((r && (r['msg_' + lang()] || r.msg)) || 'Error', true);
+    toast(w('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
+  } catch (e) { toast(String(e.message || e), true); }
+}
+// the ticked rows, decided together. Each row goes through its own app's door, exactly as its single Approve / Reject does:
+// Staff account rows in one call (ruh_sa_bulk), PO requests, customer orders and the other apps' requests one after another.
+// A row that cannot be done is skipped and counted; the rest are done.
+async function bulkDecide(ok, note, btn) {
+  const rows = ((S.d && S.d.waiting) || []).filter((a) => S.sel.has(a.id)); if (!rows.length) return;
+  if (ok && !(await sure(saL('sureN').replace('%n', fmtNum(rows.length))))) return;
+  let bad = 0; if (btn) btn.disabled = true;
+  const one = async (fn, args) => { try { const r = await save(fn, args); if (!r || r.ok === false) bad++; } catch { bad++; } };
+  const sa = rows.filter((a) => a.sa);
+  if (sa.length) { try { const r = await save('ruh_sa_bulk', { p: { ids: sa.map((a) => `${a.sa}:${a.said}`), act: ok ? 'ok' : 'no', reason: note || null } }); bad += !r || r.ok === false ? sa.length : (r.failed || []).length; } catch { bad += sa.length; } }
+  for (const a of rows.filter((x) => !x.sa)) {
+    if (a.po) await one(a.po, { p_id: a.poId, p_approve: ok, p_note: note || null });
+    else if (a.open) await one('ruh_ml_order', { p: { id: a.id, do: ok ? 'approve' : 'reject', note: note || null } });
+    else await one('ruh_ml_decide', { p_id: a.id, p_decision: ok ? 'Approved' : 'Rejected', p_note: note || null });
+  }
+  toast(bad ? saL('someBad').replace('%n', fmtNum(bad)) : w('saved'), !!bad); S.sel.clear(); S.rej = null;
+  try { S.d = await rpc('ruh_ml_data'); } catch { /* the next refresh brings it */ } draw(); loadPo();
 }
 // a customer order ('ord:<id>'): approve/reject it for real from the inbox — the server runs the same free-stock check as the app (short stock = a plain message, then tap Open to adjust)
 async function orderDecide(id, decision, note, btn) {
@@ -446,11 +508,18 @@ function draw() {
   root.querySelectorAll('[data-odec]').forEach((b) => b.onclick = () => orderDecide(b.dataset.odec, 'approve', null, b));
   root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejAct = b.dataset.act || null; draw(); });
   root.querySelectorAll('[data-podec]').forEach((b) => b.onclick = () => poDecide(b.dataset.podec, true, null, null, b));
+  root.querySelectorAll('[data-sadec]').forEach((b) => b.onclick = () => saDecide(b.dataset.sadec, true, null, b));
+  root.querySelectorAll('[data-sack]').forEach((c) => c.onchange = () => { if (c.checked) S.sel.add(c.dataset.sack); else S.sel.delete(c.dataset.sack); draw(); });
+  const sall = root.querySelector('[data-saall]'); if (sall) sall.onclick = () => { const l = [...root.querySelectorAll('[data-sack]')].map((c) => c.dataset.sack); if (S.sel.size === l.length) S.sel.clear(); else l.forEach((id) => S.sel.add(id)); draw(); };
+  const sbo = root.querySelector('[data-sabok]'); if (sbo) sbo.onclick = () => bulkDecide(true, null, sbo);
+  const sbn = root.querySelector('[data-sabno]'); if (sbn) sbn.onclick = () => { S.rej = 'bulk:sel'; draw(); };
   root.querySelectorAll('[data-oapp]').forEach((b) => b.onclick = () => { const map = { Customer: 'Sales' }; openApp(map[b.dataset.oapp] || b.dataset.oapp); });
   const rb = root.querySelector('[data-rback]'); if (rb) rb.onclick = () => { S.rej = null; draw(); };
   const rs = root.querySelector('[data-rsave]');
   if (rs) rs.onclick = () => { const note = root.querySelector('#rr').value;
     if (String(S.rej).startsWith('po:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return poDecide(S.rej, false, note, S.rejAct, rs); }
+    if (S.rej === 'bulk:sel') { if (note.trim().length < 2) return toast(L('typeReason'), true); return bulkDecide(false, note, rs); }
+    if (String(S.rej).startsWith('sa:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return saDecide(S.rej, false, note, rs); }
     if (String(S.rej).startsWith('ord:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return orderDecide(S.rej, 'reject', note, rs); }
     decide(S.rej, 'Rejected', note, rs); };
   const al = root.querySelector('[data-all]'); if (al) al.onclick = () => { S.all = true; S.allAt = null; draw(); };
