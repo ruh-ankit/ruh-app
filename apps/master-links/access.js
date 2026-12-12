@@ -26,6 +26,11 @@ const W = {
 const L = pick(W);
 const A = { d: null, pg: null, app: '', q: '', u: '', part: 'who', va: null };
 const LV = ['Viewer', 'Staff', 'Admin', 'Super Admin'], CL = { Viewer: 'vw', Staff: 'st', Admin: 'ad', 'Super Admin': 'sa', 'Department Head': 'old' };
+// Ankit 12 Dec 22:46: plain words on the screen — View / Use / Manage. The saved level names do not change.
+const LVN = { Viewer: ['View', 'देखना', 'দেখা'], Staff: ['Use', 'काम करना', 'কাজ করা'], Admin: ['Manage', 'सँभालना', 'পরিচালনা'] };
+const lvn = (l) => (LVN[l] || [l, l, l])[{ en: 0, hi: 1, bn: 2 }[lang()] || 0];
+const CW = { en: { from: 'Copy access from…', go: 'Copy', done: 'apps copied', skip: 'not allowed' }, hi: { from: 'इनसे ऐक्सेस कॉपी करें…', go: 'कॉपी', done: 'ऐप कॉपी हुए', skip: 'अनुमति नहीं' }, bn: { from: 'এঁর থেকে অ্যাক্সেস কপি করুন…', go: 'কপি', done: 'অ্যাপ কপি হয়েছে', skip: 'অনুমতি নেই' } };
+const cw = (k) => (CW[lang()] || CW.en)[k];
 const PWL = ['Viewer', 'Staff', 'Admin'], PWK = { Viewer: 'Viewer', Staff: 'Staff', Admin: 'General Manager' };   // the grid keeps Admin under its standard name
 // Power names in plain words, three languages (Ankit 5 Dec). A power not listed here shows its own name with spaces.
 const PN = {
@@ -80,7 +85,7 @@ export const ACCESS_CSS = `.ac-wrap{overflow-x:auto;background:#fff;border-radiu
 .ac-k{width:34px;height:34px;min-height:34px;border-radius:10px;border:1px solid #E3D9CB;background:#fff;color:#fff;padding:0;box-shadow:none}.ac-k.on{background:#6B1E2E;border-color:#6B1E2E}.ac-k[disabled]{opacity:.45}`;
 
 // Simple layout (Ankit 5 Dec 10:26): two big choices on top — People | Level powers. People = a list; tap a person = one row per app with one picker.
-const sumOf = (p) => p.owner ? L('owner') : (p.rates ? `₹ ${L('rates')}   ` : '') + (Object.entries(p.a || {}).sort().map(([a, l]) => `${a} · ${l}`).join('   ') || L('none'));
+const sumOf = (p) => p.owner ? L('owner') : (p.rates ? `₹ ${L('rates')}   ` : '') + (Object.entries(p.a || {}).sort().map(([a, l]) => `${a} · ${lvn(l)}`).join('   ') || L('none'));
 function listHtml() {
   const d = A.d, k = A.q.trim().toLowerCase(), ppl = d.people.filter((p) => !k || `${p.n} ${p.u} ${p.dep || ''}`.toLowerCase().includes(k));
   return `<div class="ac-bar"><input id="acq" type="search" placeholder="${esc(L('search'))}" value="${esc(A.q)}"></div><div data-aclist>${ppl.map((p) =>
@@ -90,10 +95,11 @@ function personHtml(p) {
   const d = A.d;
   return `<button type="button" data-acback>← ${esc(L('back'))}</button><section class="card ac-card"><div class="ac-top"><span><b class="ac-nm">${esc(fmtName(p.n))}</b><small>${esc([p.dep, p.pos].filter(Boolean).join(' · '))} · ${esc(L('tag'))}</small></span>${p.owner ? '' : `<button type="button" data-acview="${esc(p.u)}">${esc(L('viewAs'))}</button>`}</div>
     ${p.owner ? '' : `<div class="ac-line ac-rt"><span>${esc(L('rates'))}<small>${esc(L('ratesHow'))}</small></span><button type="button" class="ac-sw${p.rates ? ' on' : ''}" data-acrates="${esc(p.u)}" role="switch" aria-checked="${!!p.rates}" aria-label="${esc(L('rates'))}"><i></i></button></div>`}
+    ${p.owner ? '' : `<div class="ac-line"><select data-accopy class="keepcase" aria-label="${esc(cw('from'))}" style="flex:1;min-width:0"><option value="">${esc(cw('from'))}</option>${d.people.filter((x) => x.u !== p.u && !x.owner).map((x) => `<option value="${esc(x.u)}">${esc(fmtName(x.n))}</option>`).join('')}</select><button type="button" data-accopygo="${esc(p.u)}" style="min-height:44px">${esc(cw('go'))}</button></div>`}
     ${p.owner ? `<div class="ac-own" data-acowner="${esc(p.u)}">${esc(L('owner'))}</div>` : d.apps.map((a) => { const cur = (p.a || {})[a] || 'None', old = cur === 'Department Head';
       return `<div class="ac-line"><span>${esc(a)}${old ? `<small class="old">${esc(L('old'))}</small>` : ''}</span><select class="ac-s keepcase ${cur === 'None' ? 'no' : CL[cur] || 'old'}" data-acu="${esc(p.u)}" data-aca="${esc(a)}" data-was="${esc(cur)}"><option value="None"${cur === 'None' ? ' selected' : ''}>${esc(L('none'))}</option>${
-        LV.map((l) => `<option value="${l}"${cur === l ? ' selected' : ''}>${l}</option>`).join('')}${LV.includes(cur) || cur === 'None' ? '' : `<option value="${esc(cur)}" selected>${esc(cur)} · ${esc(L('choose'))}</option>`}</select></div>`; }).join('')}</section>
-    ${A.va && A.va.u === p.u ? `<section class="card ac-card" data-acva><b>${esc(L('viewAs'))} · ${esc(fmtName(p.n))}</b><div class="ac-va"><b>${esc(L('rates'))}</b><span data-acvarates>${A.va.rates ? '✓' : '✗'}</span></div>${(A.va.apps || []).length ? A.va.apps.map((x) => `<div class="ac-va"><b>${esc(x.app)} · ${esc(x.level)}</b><span>${x.level === 'Super Admin' ? esc(L('every')) : (x.can || []).filter((k) => !HIDE.test(k)).length ? esc(x.can.filter((k) => !HIDE.test(k)).map(nice).join(' · ')) : esc(L('lvOnly'))}</span></div>`).join('') : empty(L('none'))}</section>` : ''}`;
+        LV.map((l) => `<option value="${l}"${cur === l ? ' selected' : ''}>${esc(lvn(l))}</option>`).join('')}${LV.includes(cur) || cur === 'None' ? '' : `<option value="${esc(cur)}" selected>${esc(cur)} · ${esc(L('choose'))}</option>`}</select></div>`; }).join('')}</section>
+    ${A.va && A.va.u === p.u ? `<section class="card ac-card" data-acva><b>${esc(L('viewAs'))} · ${esc(fmtName(p.n))}</b><div class="ac-va"><b>${esc(L('rates'))}</b><span data-acvarates>${A.va.rates ? '✓' : '✗'}</span></div>${(A.va.apps || []).length ? A.va.apps.map((x) => `<div class="ac-va"><b>${esc(x.app)} · ${esc(lvn(x.level))}</b><span>${x.level === 'Super Admin' ? esc(L('every')) : (x.can || []).filter((k) => !HIDE.test(k)).length ? esc(x.can.filter((k) => !HIDE.test(k)).map(nice).join(' · ')) : esc(L('lvOnly'))}</span></div>`).join('') : empty(L('none'))}</section>` : ''}`;
 }
 // every change of access: who changed whose level in which app, from what to what (owners only)
 function logHtml() {
@@ -103,7 +109,7 @@ function logHtml() {
 function powersHtml() {
   const d = A.d, app = A.app || d.apps[0], rows = ((A.pg || {})[app] || []).filter((r) => !HIDE.test(r.a));
   return `<div class="ac-bar"><select id="acapp" class="keepcase" aria-label="${esc(L('app'))}">${d.apps.map((a) => `<option${a === app ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
-    ${!A.pg ? skel() : !rows.length ? empty(L('noPw')) : `<div class="ac-wrap"><table class="ac-t ac-p" data-acpw="${esc(app)}"><thead><tr><th>${esc(L('power'))}</th>${PWL.map((l) => `<th>${l}</th>`).join('')}<th>Super Admin</th></tr></thead><tbody>${
+    ${!A.pg ? skel() : !rows.length ? empty(L('noPw')) : `<div class="ac-wrap"><table class="ac-t ac-p" data-acpw="${esc(app)}"><thead><tr><th>${esc(L('power'))}</th>${PWL.map((l) => `<th>${esc(lvn(l))}</th>`).join('')}<th>Super Admin</th></tr></thead><tbody>${
       rows.map((r) => `<tr><td>${esc(nice(r.a))}</td>${PWL.map((l) => { const on = !!(r.d || {})[PWK[l]];
         return `<td><button type="button" class="ac-k${on ? ' on' : ''}" data-ack="${esc(r.a)}" data-acl="${l}" aria-pressed="${on}">✓</button></td>`; }).join('')}<td><button type="button" class="ac-k on" disabled>✓</button></td></tr>`).join('')
     }</tbody></table></div><div class="muted" style="font-size:12.5px">${esc(L('all'))}</div>`}`;
@@ -131,6 +137,13 @@ export function wireAccess(root, redraw) {
     let r = null; try { r = await save('ruh_ml_rates_set', { p_user: u, p_on: on }, rt); } catch (x) { toast(String(x.message || x), true); }
     if (r && r.ok === false) toast(r['msg_' + lang()] || r.msg || 'Error', true); else if (r && p) { p.rates = on; toast('✓'); }
     redraw(); };
+  const cg = root.querySelector('[data-accopygo]'); if (cg) { const cs = root.querySelector('[data-accopy]'); ['input', 'change', 'keydown', 'keyup'].forEach((t) => cs.addEventListener(t, (e) => e.stopPropagation()));
+    cg.onclick = async () => { const to = A.d.people.find((x) => x.u === cg.dataset.accopygo), from = A.d.people.find((x) => x.u === cs.value); if (!to || !from) return;
+      let ok = 0, no = 0;   // one app at a time through the same door as a single change; rates are never copied; the server refuses anything above the limit
+      for (const a of A.d.apps) { const want = (from.a || {})[a] || 'None', has = (to.a || {})[a] || 'None'; if (want === has || !LV.includes(want) && want !== 'None') continue;
+        let r = null; try { r = await save('ruh_ml_access_set', { p_user: to.u, p_app: a, p_level: want }, cg); } catch { }
+        if (r && r.ok !== false) { ok++; to.a = { ...(to.a || {}) }; if (want === 'None') delete to.a[a]; else to.a[a] = want; } else no++; }
+      A.va = null; toast(`${ok} ${cw('done')}${no ? ` · ${no} ${cw('skip')}` : ''}`, !ok && !!no); redraw(); }; }
   const ap = root.querySelector('#acapp'); if (ap) ap.onchange = (e) => { e.stopPropagation(); A.app = ap.value; redraw(); };
   root.querySelectorAll('select[data-acu]').forEach((s) => { ['input', 'keydown', 'keyup'].forEach((t) => s.addEventListener(t, (e) => e.stopPropagation()));
     s.onchange = async (e) => { e.stopPropagation(); const u = s.dataset.acu, a = s.dataset.aca, was = s.dataset.was, lv = s.value; if (lv === was) return;
