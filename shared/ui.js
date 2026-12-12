@@ -120,7 +120,7 @@ export function printPaper(title, bodyHtml, fileBase) {
     <div class="row2 noprint"><button class="big" data-x>${esc(t('close'))}</button><button class="big" data-p>${esc(t('print'))}</button></div>`;
   document.body.appendChild(el); document.body.classList.add('papering');
   el.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.closest('.rh-share-pick')) return;
-    if (b.hasAttribute('data-sh')) shareChooser(b, { getEl: () => el.querySelector('.paper'), name: fileBase || 'Ruh ' + String(title).replace(/\//g, '-'), title, text: 'Ruh · ' + title });
+    if (b.hasAttribute('data-sh')) shareChooser(b, { getEl: () => el.querySelector('.paper'), name: fileBase || 'Ruh ' + String(title).replace(/\//g, '-'), title, text: 'Ruh · ' + title, css: 'auto' });   // B4: only the rules this paper uses
     else if (b.hasAttribute('data-p')) print(); else { el.remove(); document.body.classList.remove('papering'); } };
 }
 export { $, $$ };

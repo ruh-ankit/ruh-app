@@ -63,10 +63,31 @@ const dataUrl = (blob) => new Promise((ok, no) => { const r = new FileReader(); 
 function pageCss() {
   return Array.from(document.styleSheets).map((s) => { try { return Array.from(s.cssRules).map((r) => r.cssText).join('\n'); } catch (_) { return ''; } }).join('\n');
 }
+/** B4 'auto': only the page rules that can touch this document (a rule whose selector matches nothing inside it can't change how it
+ *  looks), plus :root variables, @font-face and anything we can't test. Same look as the whole page CSS, a fraction of the size. */
+const PSEUDO_EL = /::?(before|after|marker|placeholder|selection|first-line|first-letter|backdrop|file-selector-button|-webkit-[\w-]+|-moz-[\w-]+)/gi;
+function hits(root, sel) {
+  if (/:root|^\s*\*\s*$/.test(sel)) return true;
+  const s = sel.replace(PSEUDO_EL, '').trim() || '*';
+  try { return root.matches(s) || !!root.querySelector(s) || root.closest(s) != null; } catch (_) { return true; }   // a selector the browser can't test: keep it
+}
+function keepRules(root, rules) {
+  let out = '';
+  for (const r of Array.from(rules)) {
+    if (r.type === 1) { if (r.selectorText.split(',').some((x) => hits(root, x))) out += r.cssText + '\n'; }
+    else if (r.cssRules && (r.type === 4 || r.type === 12)) { const inner = keepRules(root, r.cssRules); if (inner) out += r.cssText.slice(0, r.cssText.indexOf('{') + 1) + inner + '}\n'; }
+    else if (r.type === 7) continue;   // @keyframes: nothing moves in a file
+    else out += r.cssText + '\n';
+  }
+  return out;
+}
+export function usedCss(root) {
+  return Array.from(document.styleSheets).map((s) => { try { return keepRules(root, s.cssRules); } catch (_) { return ''; } }).join('');
+}
 /** a document element → canvas, drawn as it looks (SVG foreignObject; pictures from other sites are left out so the file can be made)
  *  B4: a caller may pass `css` = just its own document's styles (e.g. SLIP_CSS). Then the SVG carries only that small sheet
  *  instead of every page stylesheet (hundreds of KB) → the file is made far faster and more reliably. No `css` → the whole
- *  page CSS as before (unchanged for callers that have not been moved over). */
+ *  page CSS as before (unchanged for callers that have not been moved over). css 'auto' = only the page rules this document uses. */
 export async function htmlCanvas(el, { width = 760, scale = 2, css = null } = {}) {
   const box = el.cloneNode(true);
   box.querySelectorAll('.noprint, button, select, input, [data-noshare]').forEach((x) => x.remove());
@@ -81,10 +102,12 @@ export async function htmlCanvas(el, { width = 760, scale = 2, css = null } = {}
   const host = document.createElement('div');
   host.style.cssText = `position:fixed;left:-10000px;top:0;width:${width}px;background:#fff;padding:20px;box-sizing:border-box`;
   host.className = 'rh-share-host'; host.appendChild(box); document.body.appendChild(host);
-  const h = Math.ceil(host.getBoundingClientRect().height) + 40; document.body.removeChild(host);
+  const h = Math.ceil(host.getBoundingClientRect().height) + 40;
+  const auto = css === 'auto', sheet = auto ? usedCss(host) : (css != null ? css : pageCss()), frame = css != null && !auto;   // B4: 'auto' = only the rules this document uses
+  document.body.removeChild(host);
   const xhtml = new XMLSerializer().serializeToString(host);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}"><foreignObject x="0" y="0" width="100%" height="100%">`
-    + `<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${(css != null ? css : pageCss()).replace(/<\/style/gi, '').replace(/\]\]>/g, ']] >')}\n${css != null ? '.slip,.paper{background:#fff;color:#222;border-radius:14px;padding:20px}.slip table,.paper table{width:100%;border-collapse:collapse;font-size:13px}.slip th,.slip td{border-bottom:1px solid #eee;padding:8px 4px;text-align:left}.slip td.n,.slip th.n{text-align:right}' : ''}\n.rh-share-host{position:static!important;left:0!important;font-family:Inter,'Noto Sans Devanagari','Noto Sans Bengali',Arial,sans-serif;color:#2B2421}]]></style>${xhtml}</div></foreignObject></svg>`;   // B4: when a caller passes its own css, also keep the shared .slip/.paper frame (padding, table basics) so the file matches the screen. BUG-07: CDATA-wrap so CSS with > or & doesn't break strict SVG XML parsing.
+    + `<div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA[${sheet.replace(/<\/style/gi, '').replace(/\]\]>/g, ']] >')}\n${frame ? '.slip,.paper{background:#fff;color:#222;border-radius:14px;padding:20px}.slip table,.paper table{width:100%;border-collapse:collapse;font-size:13px}.slip th,.slip td{border-bottom:1px solid #eee;padding:8px 4px;text-align:left}.slip td.n,.slip th.n{text-align:right}' : ''}\n.rh-share-host{position:static!important;left:0!important;font-family:Inter,'Noto Sans Devanagari','Noto Sans Bengali',Arial,sans-serif;color:#2B2421}]]></style>${xhtml}</div></foreignObject></svg>`;   // B4: when a caller passes its own css, also keep the shared .slip/.paper frame (padding, table basics) so the file matches the screen. BUG-07: CDATA-wrap so CSS with > or & doesn't break strict SVG XML parsing.
   const img = new Image(); img.decoding = 'sync';
   await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('render')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
   const c = document.createElement('canvas'); c.width = width * scale; c.height = h * scale;

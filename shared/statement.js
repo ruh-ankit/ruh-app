@@ -85,7 +85,7 @@ export async function openStatement({ side = 'customer', name = '', load }) {
     if (b.dataset.stMode) { mode = b.dataset.stMode; return draw(); }
     const kind = b.dataset.stFile || b.dataset.stShare; if (!kind) return;
     const msg = el.querySelector('[data-st-msg]'); msg.textContent = L('wait');
-    try { const f = await makeFile(el.querySelector('[data-st-paper]'), kind, `Ruh statement ${fmtName(s.party || name)} ${s.as_on || ''}`);
+    try { const f = await makeFile(el.querySelector('[data-st-paper]'), kind, `Ruh statement ${fmtName(s.party || name)} ${s.as_on || ''}`, 'auto');   // B4: only the rules the statement uses
       if (b.dataset.stShare) await shareFile(f, L('title'), L('title')); else saveBlob(f.blob, f.name);
       msg.textContent = ''; } catch (_) { msg.textContent = L('fail'); } };
   draw(); document.body.appendChild(el);
