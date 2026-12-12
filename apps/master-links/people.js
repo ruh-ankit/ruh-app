@@ -149,8 +149,8 @@ function editor(d) {
     ${field(L('user'), `<input name="u" value="${esc(p.u)}" autocomplete="off" ${p.new ? '' : 'readonly'}>`)}
     ${field(L('level'), `<select name="level">${opt(d.levels || [], p.level)}</select>`)}
     ${field(L('dept'), `<select name="dept">${opt(d.depts || [], p.dept, true)}</select>`)}
-    ${field(L('more'), chipSet('more', d.depts || [], p.more || []))}
-    ${field(L('heads'), chipSet('heads', d.depts || [], p.heads || []))}
+    <details data-padv><summary>${L('more')} · ${L('heads')}</summary>${field(L('more'), chipSet('more', d.depts || [], p.more || []))}
+    ${field(L('heads'), chipSet('heads', d.depts || [], p.heads || []))}</details>
     <div hidden>${chipSet('ticks', (d.ticks || []).map((t) => t.id), p.ticks || [], (id) => tickName(d, id))}</div>
     ${field(L('lang'), `<select name="lang">${opt(LANGS, p.lang || 'English')}</select>`)}
     ${field(L('email'), `<input name="email" type="email" value="${esc(p.email || '')}" autocomplete="off">`)}
