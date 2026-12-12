@@ -535,7 +535,7 @@ function slipCore_(u, p) {
       if (take > 0) { mine.push({ c: c, qty: take }); left = r3_(left - take); }
     });
     if (left > 0) {
-      if (type === 'I') fresh.push({ colour: colour, part: part, fabric: canonName_('Fabric', s_(r.fabric)), uom: uom, qty: left, rate: rate, label: label, toGive: mine.length ? '' : s_(r.toGive), flag: s_(r.flag) });
+      if (type === 'I') fresh.push({ colour: colour, part: part, fabric: canonName_('Fabric', s_(r.fabric)), uom: uom, qty: left, rate: rate, label: label, toGive: mine.length ? '' : s_(r.toGive), flag: s_(r.flag), po: s_(r.po) });
       else {
         var given = (x ? x.chunks : []).filter(function (c) { return Object.keys(c.K).some(function (k) { return lc_(k) === lc_(karigar); }); });
         var to = given.length ? given[given.length - 1] : null;
@@ -615,7 +615,9 @@ function slipCore_(u, p) {
       } else {
         var lid = uid_('L'); sortL++;
         var fq0 = Math.max(f.qty, num_(f.toGive));   // the line is planned for what this karigar is to get
-        lRows.push({ 'Job No': target.job.no, 'Line ID': lid, 'Colour ID': c.id, 'Colour': f.colour, 'Part': f.part, 'Fabric': f.fabric, 'Qty': fq0, 'UOM': f.uom, 'Rate': f.rate || '', 'Amount': f.rate ? r3_(f.rate * fq0) : '', 'Route': stage, 'Sort': sortL, 'Status': 'Open', 'Fabric From': fabricFrom });
+        var jrow = { 'Job No': target.job.no, 'Line ID': lid, 'Colour ID': c.id, 'Colour': f.colour, 'Part': f.part, 'Fabric': f.fabric, 'Qty': fq0, 'UOM': f.uom, 'Rate': f.rate || '', 'Amount': f.rate ? r3_(f.rate * fq0) : '', 'Route': stage, 'Sort': sortL, 'Status': 'Open', 'Fabric From': fabricFrom };
+        if (f.po) jrow['PO'] = f.po;   // C1: the PO this fabric came from (B1 give) → job_parts.extra.PO; absent on non-B1 lots
+        lRows.push(jrow);
         alloc.push({ no: target.job.no, cid: c.id, lid: lid, ext: false, qty: f.qty, rate: f.rate, label: f.label, toGive: f.toGive, flag: f.flag });
       }
     });

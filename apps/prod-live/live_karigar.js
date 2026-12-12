@@ -198,7 +198,9 @@ function kgBuild_(tk) {
         if (m.type === 'I') { var SGs = SG[m.stage] = SG[m.stage] || {}; SGs[pk] = r3_((SGs[pk] || 0) + m.qty * ((m.lid && perOf[m.lid]) || 1)); var SK = SGk[m.stage] = SGk[m.stage] || {}; SK[nameKey_(m.k)] = m.k; } }
       // audit #2 (10 Dec): at the assembling stage the parts of one colour given on one day are ONE give of pieces (front + back + sleeves of 100 = 100, not 300),
       // so a tailor who brought every piece back on time is not shown as 33% on time
-      if (m.type === 'I' && (SI[m.stage] || {}).mode === 'Parts in, pieces out') { g.pv = g.pv || {}; var pvk = day + '|' + m.cid, pvo = g.pv[pvk] = g.pv[pvk] || { d: day, by: {} }; pvo.by[m.lid || ''] = (pvo.by[m.lid || ''] || 0) + m.qty * ((m.lid && perOf[m.lid]) || 1); }
+      // audit #2 (rest, 12 Dec): parts of one colour at an assembling stage are ONE give even across days (front today, sleeves tomorrow = the same pieces),
+      // dated at the earliest give — so a lot given over two days is not counted as two gives, which used to drag the on-time % down.
+      if (m.type === 'I' && (SI[m.stage] || {}).mode === 'Parts in, pieces out') { g.pv = g.pv || {}; var pvk = m.cid, pvo = g.pv[pvk] = g.pv[pvk] || { d: day, by: {} }; if (day < pvo.d) pvo.d = day; pvo.by[m.lid || ''] = (pvo.by[m.lid || ''] || 0) + m.qty * ((m.lid && perOf[m.lid]) || 1); }
       else g.ev.push({ t: m.type, d: day, q: m.qty * ((m.lid && perOf[m.lid]) || 1), u: u });   // for real on-time %: each give matched with what came back, oldest first   // pieces per colour (for stitching: parts go out, pieces come back)
       if (!m.lid) { if (m.type === 'I') g.pcsGive += m.qty; else g.pcsBack += m.qty; }
       if (m.type === 'I') { if (!g.first || day < g.first) g.first = day; if (day > g.lastI) g.lastI = day; }

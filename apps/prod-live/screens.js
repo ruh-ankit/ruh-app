@@ -423,7 +423,7 @@ function openB1Slip(b1) {
   const preset = { type: 'I', _b1: true, stage: first, karigar: '',
     designs: (b1.designs || []).map((dd) => ({ design: dd.design, sample: false, qty: {}, hold: {}, lot: '', colLots: {},
       nw: (dd.colours || []).map((c) => ({ colour: c.colour, lot: c.lotPcs ? String(c.lotPcs) : '',
-        rows: (c.fabrics || []).map((f) => ({ part: f.item, fabric: f.item, uom: f.uom || 'MTR', qty: f.metres || '' })) })) })) };
+        rows: (c.fabrics || []).map((f) => ({ part: f.item, fabric: f.item, uom: f.uom || 'MTR', qty: f.metres || '', ...(b1.po ? { po: String(b1.po) } : {}) })) })) })) };
   stop();
   openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true), preset);
 }

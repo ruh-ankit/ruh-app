@@ -932,7 +932,7 @@ export function check(state = S, d = data, user = me) {
 export function newRows(x) {
   const out = [];
   (x.nw || []).forEach((n) => { if (!n.colour) return; (n.rows || []).forEach((r) => { if (r.qty !== '' && r.qty != null) { const tg = newTg(n, r);
-    out.push({ colour: n.colour, part: r.part || '', uom: r.uom || 'PCS', qty: r.qty, ...(r.fabric ? { fabric: r.fabric } : {}), ...(tg ? { toGive: String(tg) } : {}), ...(r.flag ? { flag: r.flag } : {}), ...(bkRead(r.bkr || '').text ? { breakup: bkRead(r.bkr).text } : {}), ...(String(r.note || '').trim() ? { note: String(r.note).trim().slice(0, 120) } : {}) }); } }); });
+    out.push({ colour: n.colour, part: r.part || '', uom: r.uom || 'PCS', qty: r.qty, ...(r.fabric ? { fabric: r.fabric } : {}), ...(r.po ? { po: String(r.po) } : {}), ...(tg ? { toGive: String(tg) } : {}), ...(r.flag ? { flag: r.flag } : {}), ...(bkRead(r.bkr || '').text ? { breakup: bkRead(r.bkr).text } : {}), ...(String(r.note || '').trim() ? { note: String(r.note).trim().slice(0, 120) } : {}) }); } }); });
   // repeat lines of one colour: the same colour + part + unit typed twice goes as ONE line with the quantities added (the save refuses the same colour and part twice)
   const by = {}, merged = [];
   out.forEach((r) => { const k = `${ENG.nameKey(r.colour)}|${ENG.nameKey(r.part)}|${r.uom}`, a = by[k];

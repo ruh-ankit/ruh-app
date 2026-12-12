@@ -8,6 +8,7 @@
 import { esc } from '../../shared/core.js';
 import { fmtNum, fmtDate } from '../../shared/format.js';
 import { pick } from '../../shared/words.js';
+import { jcNo } from './jobcard.js';
 import { dueList } from './data.js';
 
 export const LYING_DAYS = 2;   // Ankit 6 Dec: red after 2 days in house
@@ -90,7 +91,9 @@ export function whHtml(w0, o) {
   const oldBtns = (x) => (x.old && !x.po && o.canOld ? `<button class="wh-given" data-osgiven="${esc(x.id)}">${esc(OLw('given'))}</button>` : '');
   const addOld = o.canOld && part !== 'out' ? `<button class="wh-old" data-osadd>+ ${esc(OLw('add'))}</button>` : '';
   const seg = [['fab', L('fab'), c.fab], ['house', L('house'), c.house], ['out', L('out'), c.out]];
-  const title = (x) => `<b>${esc(x.design)}${x.colour ? ` · ${esc(x.colour)}` : ''}${tag(x)}</b><small>${x.old ? `${esc(x.job)}${x.by ? ` · ${esc(OLw('by'))} ${esc(x.by)}` : ''}` : `${esc(L('lot'))} ${esc(x.job)}`}${x.part ? ` · ${esc(x.part)}` : ''}</small>`;
+  // the new job-card number (JC/design/lot) when it is known, same as the Jobs / Designs lists; falls back to "Lot <old no.>"
+  const lotLbl = (x) => { const jn = jcNo(x.job, x.design); return jn ? esc(jn) : `${esc(L('lot'))} ${esc(x.job)}`; };
+  const title = (x) => `<b>${esc(x.design)}${x.colour ? ` · ${esc(x.colour)}` : ''}${tag(x)}</b><small>${x.old ? `${esc(x.job)}${x.by ? ` · ${esc(OLw('by'))} ${esc(x.by)}` : ''}` : lotLbl(x)}${x.part ? ` · ${esc(x.part)}` : ''}</small>`;
   const nextLine = (lab, stage, k) => `<div class="wh-next"><i>➜</i><span>${esc(lab)}: <b>${esc(stage ? sn(stage) : L('finish'))}</b>${stage ? ` · ${k ? esc(k) : `<u>${esc(L('pick'))}</u>`}` : ''}</span></div>`;
   const cards = part === 'fab' ? w.fab.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="fab"${x.po ? ' data-whpo' : ''}><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}
       ${x.fabric ? `<small>${esc(x.fabric)}</small>` : ''}<span class="wh-pill ${x.days > 7 ? 'red' : 'grn'}">${qtyTxt(x.qty, x.uom)} ${esc(L('ready'))}${x.days > 7 ? ` · ${x.days} ${esc(L('days'))}` : ''}</span></div></div>
