@@ -1,5 +1,6 @@
 // Price List (server), same ru
 // Tabs: Price list · Stock · U
+import { softDraw } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { lang, pick } from '../../shared/words.js';
@@ -671,7 +672,7 @@ async function diffName(i, btn) {
 }
 
 // ---------- drawing ----------
-function draw() {
+function draw(partial) {   // partial 'q' (A4, typing in search): the search box and what did not change stay as they are
   state.eager = 12;
   const d = state.d;
   setTitle('Price List', state.form ? 'Form' : state.open ? 'Design' : { stock: 'Stock', up: 'Upload', wait: 'Waiting', more: 'More' }[state.tab] || '');
@@ -684,10 +685,11 @@ function draw() {
   if (!tabs.some(([k]) => k === state.tab)) state.tab = 'list';
   const body = state.form ? formView() : state.open ? detailView()
     : `${state.tab === 'stock' ? stockView() : state.tab === 'up' ? upView() : state.tab === 'wait' ? reqView() : state.tab === 'more' ? moreView() : listView()}`;
-  root.innerHTML = `${head}${tabs.length > 1 && !state.form ? navHtml(tabs.map(([key, name, ic, n]) => ({ key, name, ic, n })), state.open || state.form ? '' : state.tab) : ''}<style>${CSS}</style>
+  const H = `${head}${tabs.length > 1 && !state.form ? navHtml(tabs.map(([key, name, ic, n]) => ({ key, name, ic, n })), state.open || state.form ? '' : state.tab) : ''}<style>${CSS}</style>
     <main class="pl-lk">${state.open && !state.form ? `<i hidden data-route="design/${esc(encodeURIComponent(state.open))}"></i>` : ''}
       ${state.open || state.form ? `<button data-goback id="pb" style="justify-self:start;min-height:36px;padding:0 10px;color:var(--mute)">← ${L('back')}</button>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}${body}</main>`;
+  if (!(partial === 'q' && softDraw(root, H, '#q'))) root.innerHTML = H;
   wire();
 }
 function wire() {
@@ -723,7 +725,7 @@ function wire() {
   $$('[data-smode]').forEach((b) => b.onclick = () => { state.smode = b.dataset.smode; draw(); });
   $$('[data-open]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); openCard(b.dataset.open, b.dataset.id); });
   const q = $('#q');
-  if (q) q.oninput = () => { state.q = q.value; const at = q.selectionStart; draw(); const n = root.querySelector('#q'); n.focus(); n.setSelectionRange(at, at); };
+  if (q) q.oninput = () => { state.q = q.value; const at = q.selectionStart; draw('q'); const n = root.querySelector('#q'); if (n && n !== q) { n.focus(); n.setSelectionRange(at, at); } };
   const add = $('#add'); if (add) add.onclick = () => openForm('add');
   const ed = $('#edit'); if (ed) ed.onclick = () => openForm('edit', cardOf(state.openId, state.open));
   const br = $('#bring'); if (br) br.onclick = () => openForm('restore', cardOf(state.openId, state.open));

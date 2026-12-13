@@ -8,6 +8,7 @@
 // and the Archive tab (search closed POs on the server, 40 at a time).
 // Part 5 (28 Nov 19:00): Super Admin can Delete a PO (reason from a list; kept in "Deleted POs", nothing is erased) and bring an
 // archived PO back ("Bring back" in the Archive tab); Reopen also brings an archived PO back first, like the live app.
+import { softDraw } from '../../shared/soft.js';
 import { save as saveOnce, saveDoor, poTest, practice, setPractice } from './po_save.js';
 import { PO_MODE } from '../../shared/config.js';
 const PO_LIVE = () => PO_MODE === 'live';
@@ -249,7 +250,7 @@ function wireActs() {
   root.querySelectorAll('[data-pin]').forEach((b) => b.onclick = () => { const p = getPins(), po = b.dataset.pin, i = p.indexOf(po);
     if (i >= 0) p.splice(i, 1); else p.unshift(po); try { localStorage.setItem(PINK, JSON.stringify(p.slice(0, 30))); } catch { /* private */ } draw(); });
 }
-function draw() {
+function draw(partial) {   // partial 'q' (A4, typing in search): the search box and what did not change stay as they are
   if (!root) return;
   setTitle('PO', state.doc ? 'Print PO' : { dup: 'Possible duplicates', home: 'Home', pend: 'Purchase', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive', rep: 'Report', chk: 'Check', sim: 'Similar names', roles: 'Roles' }[state.tab] || 'PO');
   if (state.closing && state.d) {
@@ -378,7 +379,7 @@ function draw() {
   }
   const sa = d && d.can && d.can.super, mineBell = !sa && d && (d.mine || []).length;
   if (state.tab !== 'mine') state.fresh = null;
-  root.innerHTML = `${PO_CSS}${topBar({ title: L('title'), me: myName(), live: !state.off, bell: sa ? 'data-bell="wait"' : mineBell ? 'data-bell="mine"' : '', n: sa ? waiting(d).n : mineBell ? unseen(d).length : 0,
+  const H = `${PO_CSS}${topBar({ title: L('title'), me: myName(), live: !state.off, bell: sa ? 'data-bell="wait"' : mineBell ? 'data-bell="mine"' : '', n: sa ? waiting(d).n : mineBell ? unseen(d).length : 0,
     more: [askItem(), sa && !practice() && PO_LIVE() ? { label: L('prOn') + ' (TEST)', attr: 'data-practice="1"' } : null].filter(Boolean) })}${practice() ? `<div class="rh-testbar" style="position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:#FBE9E9;color:#A3302B;font-weight:600">${L('prBar')} <button class="chip" data-practice="0">${L('prOff')}</button></div>` : ''}
     <main class="po-main" style="padding:16px;max-width:${['home', 'all', 'pend'].includes(state.tab) ? 1100 : 860}px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)">
       
@@ -393,9 +394,11 @@ function draw() {
       ${poNav(d)}
       ${state.tab === 'arc' ? `<input id="oq" placeholder="${L('arcHint')}" value="${esc(state.q)}">` : ''}
       ${body}</main>`;
+  const soft = partial === 'q' && softDraw(root, H, '#oq');
+  if (!soft) root.innerHTML = H;
   const qi = root.querySelector('#oq');
-  if (qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
-  if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw(); };
+  if (!soft && qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
+  if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw('q'); };
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'rcv') return goGrn(); if (b.dataset.tab === '_more') return moreSheet(d); state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'roles') rolesLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(poTest(), false, draw); if (state.tab === 'rep') reportLoad().then(draw); });
   if (state.tab === 'dup') wireDups(root, draw);
   if (state.tab === 'rep') wireReport(root, draw);
