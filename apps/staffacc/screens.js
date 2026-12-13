@@ -384,9 +384,9 @@ export function openStaffAcc(root, goHome, me) {
     return `<div class="sb-it" data-crow="${x.id}"><div class="sb-r"><span class="sb-nm">${esc(fmtDay(x.d))}${x.tm ? ' · ' + esc(x.tm) : ''} · ${esc(L(x.k === 'fuel' ? 'fuel' : 'odo'))}</span><span class="sb-rs">${esc(kmTxt(x.km))}</span></div>
       ${x.k === 'fuel' ? `<div class="sbd-f"><div><small>${esc(L('litres'))}</small><b>${N(x.l)} L</b></div><div><small>${esc(L('bAmt'))}</small><b>${M(x.a)}</b></div><div><small>${esc(L('cMil'))}</small><b class="${x.mil == null ? 'z' : ''}">${esc(x.mil == null ? L('cFirst') : N(x.mil))}</b></div></div>` : ''}
       <div class="sac-r2"><span>${add ? `<span class="sap-chip g">${esc(add)}</span>` : ''}${x.k === 'fuel' && x.self === false ? ` ${esc(L('paidBy').replace('%w', x.w ? T(x.w) : L('owner')))}` : ''}</span>
-        ${rq ? '' : `<span class="sbd-ac"><button data-cedit="${x.id}">${esc(L('bEdit'))}</button></span>`}</div>
-      ${rq ? `<div class="sb-chg"><span class="sap-chip">${esc(L('cWait'))}</span><div class="sac-old" style="margin-top:8px;padding:0;background:transparent"><s>${esc(kmTxt(x.km))}</s><b>→ ${esc(kmTxt(nw.km))}</b></div>${x.k === 'fuel' ? `<p class="sb-mt">${N(nw.litres)} L · ${M(nw.amount)}</p>` : ''}</div>
-        ${admin() ? `<div class="sb-bt"><button class="no" data-sbrno="${rq.id}">${esc(L('no'))}</button><button class="btn-main" data-sbrok="${rq.id}">${esc(L('ok'))}</button></div>` : `<div class="sb-ac"><button data-sbrback="${rq.id}">${esc(L('bBack'))}</button></div>`}` : ''}</div>`;
+        ${rq ? '' : `<span class="sbd-ac"><button data-cedit="${x.id}">${esc(L('bEdit'))}</button><button class="bad" data-cdel="${x.id}">${esc(L('bDel'))}</button></span>`}</div>
+      ${rq && rq.k === 'delete' ? `<div class="sb-st" data-cdelw><i class="sb-dot r"></i>${esc(L('bDelSent'))}</div>` : rq ? `<div class="sb-chg"><span class="sap-chip">${esc(L('cWait'))}</span><div class="sac-old" style="margin-top:8px;padding:0;background:transparent"><s>${esc(kmTxt(x.km))}</s><b>→ ${esc(kmTxt(nw.km))}</b></div>${x.k === 'fuel' ? `<p class="sb-mt">${N(nw.litres)} L · ${M(nw.amount)}</p>` : ''}</div>` : ''}
+      ${rq ? `${admin() ? `<div class="sb-bt"><button class="no" data-sbrno="${rq.id}">${esc(L('no'))}</button><button class="btn-main" data-sbrok="${rq.id}">${esc(L('ok'))}</button></div>` : `<div class="sb-ac"><button data-sbrback="${rq.id}">${esc(L('bBack'))}</button></div>`}` : ''}</div>`;
   }
   function carHtml() {
     const d = S.d, l = carInfo(), last = l[l.length - 1], fills = l.filter((x) => x.mil != null), lm = fills.length ? fills[fills.length - 1] : null, c = d.calc || {};
@@ -517,6 +517,7 @@ export function openStaffAcc(root, goHome, me) {
     // Car: the nightly reading, and a change to a saved reading
     on('[data-csave]', async (b) => { const km = val('[data-ckm]'); if (!km || !numOk(km)) return toast(L('num'), true);
       if (await call('ruh_sa_add', { kind: 'odo', user: S.d.u, date: val('[data-cdate]'), from: val('[data-ctime]'), km }, b)) { toast(L('saved')); S.cdone = 'odo'; await load(); scrollTo(0, 0); } });
+    on('[data-cdel]', async (b) => { if (!(await sure(L('bSureDel')))) return; const r = await call('ruh_sa_car_ask', { id: b.dataset.cdel, act: 'delete' }, b); if (r) { toast(r.asked ? L('bSent') : L('saved')); S.cdone = null; await load(); } });
     on('[data-cedit]', (b) => { S.cedit = b.dataset.cedit; S.v = 'care'; draw(); scrollTo(0, 0); });
     on('[data-cesave]', async (b) => { const p = { id: String(S.cedit) }; for (const k of ['km', 'amount', 'litres', 'rate']) { if ($(`[data-ce="${k}"]`)) { const v = val(`[data-ce="${k}"]`); if (!numOk(v)) return toast(L('num'), true); p[k] = v; } }
       if (!p.km) return toast(L('num'), true);
