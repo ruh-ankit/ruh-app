@@ -31,6 +31,21 @@ const W = {
       'Not a mistake': 'ভুল নয়', 'Ask again with details': 'বিস্তারিত দিয়ে আবার বলুন' } },
 };
 const L = pick(W);
+// Edit a saved entry (Ankit 13 Dec 2026 09:58): pieces, sizes, karigar, date, slip type / number / date. Server door do=edit.
+const EDIT_WHY = ['Wrong quantity', 'Wrong karigar', 'Wrong date', 'Wrong slip number', 'Wrong size', 'Other'];
+const E = pick({
+  en: { edit: 'Edit', qty: 'Quantity', kar: 'Karigar', date: 'Date', slipT: 'Slip type', slipNo: 'Slip no.', slipD: 'Slip date', sizes: 'Sizes', none: '—', edited: 'Corrected.', anyway: 'Save anyway', same: 'Nothing is changed.',
+    w: { 'Wrong quantity': 'Wrong quantity', 'Wrong karigar': 'Wrong karigar', 'Wrong date': 'Wrong date', 'Wrong slip number': 'Wrong slip number', 'Wrong size': 'Wrong size', Other: 'Other' } },
+  hi: { edit: 'सुधारें', qty: 'मात्रा', kar: 'कारीगर', date: 'तारीख', slipT: 'पर्ची का प्रकार', slipNo: 'पर्ची नं.', slipD: 'पर्ची की तारीख', sizes: 'साइज़', none: '—', edited: 'सुधार दिया।', anyway: 'फिर भी सेव करें', same: 'कुछ बदला नहीं।',
+    w: { 'Wrong quantity': 'गलत मात्रा', 'Wrong karigar': 'गलत कारीगर', 'Wrong date': 'गलत तारीख', 'Wrong slip number': 'गलत पर्ची नं.', 'Wrong size': 'गलत साइज़', Other: 'अन्य' } },
+  bn: { edit: 'ঠিক করুন', qty: 'পরিমাণ', kar: 'কারিগর', date: 'তারিখ', slipT: 'স্লিপের ধরন', slipNo: 'স্লিপ নং', slipD: 'স্লিপের তারিখ', sizes: 'সাইজ', none: '—', edited: 'ঠিক করা হয়েছে।', anyway: 'তবুও সেভ করুন', same: 'কিছু বদলায়নি।',
+    w: { 'Wrong quantity': 'ভুল পরিমাণ', 'Wrong karigar': 'ভুল কারিগর', 'Wrong date': 'ভুল তারিখ', 'Wrong slip number': 'ভুল স্লিপ নং', 'Wrong size': 'ভুল সাইজ', Other: 'অন্য' } } });
+const MOVES = {}, moveOf = (id) => MOVES[id];   // entries on the screen now, by id (for the Edit form's "what changed")
+let namesOf = () => ({});
+/** the screen tells this file where the pick lists are (karigars, slip types) */
+export const setEditNames = (f) => { namesOf = f; };
+const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const szOf = (v) => String(v || '').split(',').map((x) => x.split(':').map((y) => y.trim())).filter((x) => x[0]);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dm = (d) => fmtDay(d);
 const r3 = (n) => Math.round(n * 1000) / 1000;
@@ -61,6 +76,41 @@ function formHtml(m, isSA) {
           <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
             <button class="btn-main mvs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${isSA ? L('save') + ' – ' + L('cancel') : L('saveAsk')}</button></div></div>`;
 }
+/** the Edit form of one entry: every box starts with the saved value; only what is changed is sent */
+function editFormHtml(m, isSA) {
+  const N = namesOf() || {}, ks = [...new Set([m.k, ...(N['Karigar / Unit'] || [])].filter(Boolean))], ts = N['Slip Type'] || ['BKC', 'SKC', 'Stitch Copy'], v = F.e || {};
+  const val = (k, d) => esc(v[k] !== undefined ? v[k] : d), sel = (k, d, x) => ((v[k] !== undefined ? v[k] : d) === x ? ' selected' : '');
+  return `<div class="mv-edit" style="display:grid;gap:8px;margin-top:6px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label>${E('qty')}<input id="meq" inputmode="decimal" pattern="[0-9.]*" value="${val('qty', r3(m.qty))}"></label>
+      <label>${E('date')}<input id="med" type="date" max="${todayIST()}" value="${val('date', m.date)}"></label></div>
+    ${m.sizes ? `<div><small>${E('sizes')}</small><div style="display:flex;gap:6px;flex-wrap:wrap">${szOf(m.sizes).map(([z, n]) => `
+      <span style="text-align:center;width:56px"><small>${esc(z)}</small><input inputmode="numeric" data-esz="${esc(z)}" style="width:100%;padding:6px 2px;text-align:center" value="${esc((v.sizes || {})[z] !== undefined ? v.sizes[z] : n)}"></span>`).join('')}</div></div>` : ''}
+    <label>${E('kar')}<select id="mek" style="width:100%">${ks.map((k) => `<option value="${esc(k)}"${sel('karigar', m.k, k)}>${esc(fmtName(k))}</option>`).join('')}</select></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label>${E('slipT')}<select id="met" style="width:100%"><option value="">${E('none')}</option>${ts.map((t) => `<option value="${esc(t)}"${sel('slipType', m.stype || '', t)}>${esc(t)}</option>`).join('')}</select></label>
+      <label>${E('slipNo')}<input id="mes" maxlength="30" value="${val('slip', m.slip || '')}"></label></div>
+    <label>${E('slipD')}<input id="mesd" type="date" max="${todayIST()}" value="${val('slipDate', m.sdate || '')}"></label>
+    <b>${L('why')}</b>
+    <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${EDIT_WHY.map((w) => `<button class="chip mvw ${F.why === w ? 'on' : ''}" data-w="${esc(w)}" style="height:44px">${esc(E('w')[w])}</button>`).join('')}</div>
+    ${F.why === 'Other' ? `<input id="mvn" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}
+    ${(F.warn || []).map((x) => `<div class="msg">${esc(x)}</div>`).join('')}${F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}
+    <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
+      <button class="btn-main mves" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${(F.warn || []).length ? E('anyway') : isSA ? L('save') : L('saveAsk')}</button></div></div>`;
+}
+/** what the person changed in the Edit form, against the saved entry m (nothing changed -> null) */
+export function editChanges(m, v) {
+  const ch = {}, t = (x) => String(x ?? '').trim();
+  if (v.qty !== undefined && t(v.qty) !== '' && Number(v.qty) !== r3(m.qty)) ch.qty = t(v.qty);
+  if (v.sizes) { const now = {}; szOf(m.sizes).forEach(([z, n]) => { now[z] = Number(v.sizes[z] !== undefined ? v.sizes[z] : n) || 0; });
+    if (szOf(m.sizes).some(([z, n]) => now[z] !== Number(n))) { ch.sizes = now; if (ch.qty === undefined && v.qty === undefined) ch.qty = String(Object.values(now).reduce((a, x) => a + x, 0)); } }
+  if (v.karigar !== undefined && t(v.karigar) && t(v.karigar).toUpperCase() !== t(m.k).toUpperCase()) ch.karigar = t(v.karigar);
+  if (v.date !== undefined && t(v.date) && t(v.date) !== t(m.date)) ch.date = t(v.date);
+  if (v.slipType !== undefined && t(v.slipType) !== t(m.stype)) ch.slipType = t(v.slipType);
+  if (v.slip !== undefined && t(v.slip) !== t(m.slip)) ch.slip = t(v.slip);
+  if (v.slipDate !== undefined && t(v.slipDate) !== t(m.sdate)) ch.slipDate = t(v.slipDate);
+  return Object.keys(ch).length ? ch : null;
+}
 /** Ankit 09:28 (lot detail, look only): one plain line per entry ("31 Oct — got back 108 pcs from Musaraf"), "Ask to fix" / Cancel
  *  in a ⋯ menu, cancelled entries folded under "Show cancelled (n)". Same buttons (.mvc in [data-mv]) so bindCancel works unchanged. */
 function plainEntries(b, isSA, col, line, list) {
@@ -68,8 +118,8 @@ function plainEntries(b, isSA, col, line, list) {
     const q = `${r3(gone ? (m.cq || m.q0) : m.qty)} ${u}`, k = esc(fmtName(m.k));
     return `<div data-mv="${esc(m.id)}" class="lv-e${gone ? ' gone' : ''}"><div class="lv-e1"><span><b>${dm(m.date)}</b> — ${(m.type === 'I' ? L('gaveTo') : L('gotFrom')).replace('{q}', `<b>${q}</b>`).replace('{k}', k)}${!gone && m.cq ? ` <small>(${r3(m.cq)} ${L('cancelled')})</small>` : ''}<br>
       <small class="muted">${esc(stageName(m.stage))} · ${esc(fmtName(col[m.cid] || ''))}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${esc(m.doc)}</small></span>
-      ${gone || F.id === m.id ? '' : `<details class="lv-dots"><summary aria-label="More">⋯</summary><button class="mvc"${isSA ? ' style="color:var(--red);border-color:var(--red)"' : ''}>${isSA ? L('cancel') : L('askFix')}</button></details>`}</div>
-      ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : ''}</div>`; };
+      ${gone || F.id === m.id ? '' : `<details class="lv-dots"><summary aria-label="More">⋯</summary><div class="lv-pop" style="display:flex;gap:6px;padding:6px"><button class="mve" style="flex:1;height:44px">${E('edit')}</button><button class="mvc" style="flex:1;height:44px${isSA ? ';color:var(--red);border-color:var(--red)' : ''}">${isSA ? L('cancel') : L('askFix')}</button></div></details>`}</div>
+      ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : F.id === m.id && F.kind === 'edit' ? editFormHtml(m, isSA) : ''}</div>`; };
   const live = list.filter((m) => Number(m.qty) > 0.0005 && m.status !== 'Cancelled'), gone = list.filter((m) => !live.includes(m));
   return `${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}${live.map(one).join('')}
     ${gone.length ? `<details class="lv-gone"><summary>${L('showC').replace('{n}', gone.length)}</summary>${gone.map(one).join('')}</details>` : ''}${holdsHtml(b, col, line)}`;
@@ -78,6 +128,7 @@ export function entriesHtml(b, isSA, plain) {
   const col = {}, line = {};
   b.cols.forEach((c) => { col[c.id] = c.name; });
   b.lines.forEach((l) => { line[l.id] = l; });
+  b.moves.forEach((m) => { MOVES[m.id] = m; });
   const list = b.moves.slice().sort((a, c) => String(c.date).localeCompare(String(a.date)) || String(c.doc).localeCompare(String(a.doc)));
   if (!list.length && !(b.holds || []).length) return '';
   if (plain) return plainEntries(b, isSA, col, line, list);
@@ -87,8 +138,8 @@ export function entriesHtml(b, isSA, plain) {
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
         <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(stageName(m.stage))} · ${esc(fmtName(m.k))}<br>
           <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${gone ? `<b>${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b> (${r3(m.cq || m.q0)} ${esc(unitText(u))})` : `<b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}`}</small></div>
-          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
-        ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : ''}
+          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : `<button class="mve" style="height:44px">${E('edit')}</button>` + (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
+        ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : F.id === m.id && F.kind === 'edit' ? editFormHtml(m, isSA) : ''}
       </div>`; }).join('')}${holdsHtml(b, col, line)}</div>`;
 }
 
@@ -119,6 +170,17 @@ export function requestsHtml(d, isSA) {
 export function bindCancel(root, redraw, reload) {
   const mv = (b) => b.closest('[data-mv]').dataset.mv, rq = (b) => b.closest('[data-rq]').dataset.rq;
   root.querySelectorAll('.mvc').forEach((b) => b.onclick = () => { reset(); F.id = mv(b); F.kind = 'cancel'; done = { id: '', msg: '' }; redraw(); });
+  root.querySelectorAll('.mve').forEach((b) => b.onclick = () => { reset(); F.id = mv(b); F.kind = 'edit'; F.e = {}; done = { id: '', msg: '' }; redraw(); });
+  // Edit form: each box keeps what was typed (F.e) so a redraw (reason chip) never loses it; a changed box clears an old "are you sure"
+  const eb = (sel, k, clean) => { const x = root.querySelector(sel); if (x) x.oninput = x.onchange = () => { if (clean) x.value = clean(x.value); F.e = { ...(F.e || {}), [k]: x.value }; F.warn = null; }; };
+  eb('#meq', 'qty', (v) => v.replace(/[^0-9.]/g, '')); eb('#med', 'date'); eb('#mek', 'karigar'); eb('#met', 'slipType'); eb('#mes', 'slip'); eb('#mesd', 'slipDate');
+  root.querySelectorAll('[data-esz]').forEach((x) => x.oninput = () => { x.value = x.value.replace(/[^0-9]/g, ''); const z = { ...((F.e || {}).sizes || {}), [x.dataset.esz]: x.value };
+    root.querySelectorAll('[data-esz]').forEach((y) => { if (z[y.dataset.esz] === undefined) z[y.dataset.esz] = y.value; });
+    const sum = Object.values(z).reduce((a, v) => a + (Number(v) || 0), 0); F.e = { ...(F.e || {}), sizes: z, qty: String(sum) }; F.warn = null; const q2 = root.querySelector('#meq'); if (q2) q2.value = String(sum); });
+  root.querySelectorAll('.mves').forEach((b) => b.onclick = () => { const mvEl = b.closest('[data-mv]'), m = moveOf(mvEl.dataset.mv); if (!m) return;
+    const ch = editChanges(m, F.e || {}); if (!ch) { F.msg = E('same'); redraw(); return; }
+    if (!F.why) { F.msg = L('pick'); redraw(); return; } if (F.why === 'Other' && !F.note.trim()) { F.msg = L('write'); redraw(); return; }
+    send('edit', { moveId: F.id, changes: ch, why: F.why, note: F.note, ...((F.warn || []).length ? { confirm: true } : {}) }, redraw, reload); });
   root.querySelectorAll('.mvw').forEach((b) => b.onclick = () => { F.why = b.dataset.w; F.msg = ''; redraw(); });
   root.querySelectorAll('.mvb').forEach((b) => b.onclick = () => { reset(); redraw(); });
   const q = root.querySelector('#mvq'); if (q) q.oninput = () => { F.qty = q.value.replace(/[^0-9.]/g, ''); F.qtyTyped = !!F.qty; };
@@ -143,9 +205,10 @@ async function send(what, body, redraw, reload) {
     if (r && r.ok) {
       const id = F.id; reset();
       if (what === 'cancel') done = { id, msg: r.fixRequested ? L('sent') : L('done') };
+      if (what === 'edit') done = { id: r.moveId || id, msg: r.fixRequested ? L('sent') : E('edited') };
       await reload(); return;
     }
-    F.busy = false; F.msg = (r && r.msg) || L('err');
+    F.busy = false; if (r && r.needConfirm) { F.warn = r.warnings || []; F.msg = ''; } else F.msg = (r && r.msg) || L('err');
   } catch { F.busy = false; F.msg = L('err'); }
   redraw();
 }

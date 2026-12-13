@@ -16,7 +16,7 @@ import { homeData, homeHtml, HOME_CSS } from './home.js';
 import { lotViewHtml, LOT_CSS, bindLotView } from './lot_view.js';
 import { loadJobCards, lotLabel, jcNo, jcShow, setLots } from './jobcard.js';
 import { saveBlob } from '../../shared/share.js';
-import { entriesHtml, requestsHtml, bindCancel } from './cancel.js';
+import { entriesHtml, requestsHtml, bindCancel, setEditNames } from './cancel.js';
 import { closeHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
@@ -87,6 +87,8 @@ let qmemo = { d: null, n: 0 };
 const qcCount = () => { if (qmemo.d !== state.d) qmemo = { d: state.d, n: qualityList(state.d).length + ((state.d && state.d.reqs) || []).filter((r) => !r.status || r.status === 'Pending').length };   /* audit #15: only requests still waiting */ return qmemo.n; };
 const bundleOf = (no) => bundles().find((b) => b.job.no === no);
 let kmemo = { d: null, out: null };
+let nmemo = { d: null, n: {} };   // pick lists for the Edit form of an entry (karigars, slip types)
+setEditNames(() => { if (nmemo.d !== state.d) nmemo = { d: state.d, n: state.d ? pickNames(state.d) : {} }; return nmemo.n; });
 const kards = () => { if (kmemo.d !== state.d) kmemo = { d: state.d, out: state.d ? karigarCards(state.d, todayIST()) : { list: [] } }; return kmemo.out; };
 let jmemo = { d: null, list: [] };
 const jobList = () => { if (jmemo.d !== state.d) jmemo = { d: state.d, list: bundles().map(jobSummary) }; return jmemo.list; };
