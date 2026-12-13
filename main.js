@@ -306,7 +306,41 @@ const aw = (i) => (AW[lang()] || AW.en)[i] || AW.en[i];
 const BASE_G = ['daily', 'sales', 'office'];
 let HA = null;   // Arrange mode: { lay } being edited
 const homeLay = () => { let l = null; try { l = JSON.parse(LS.get('ruh.home.lay') || 'null'); } catch { }
-  l = l && typeof l === 'object' ? l : {}; return { pins: Array.isArray(l.pins) ? l.pins : [], order: Array.isArray(l.order) ? l.order : [], names: l.names || {}, map: l.map || {} }; };
+  l = l && typeof l === 'object' ? l : {}; return { pins: Array.isArray(l.pins) ? l.pins : [], order: Array.isArray(l.order) ? l.order : [], names: l.names || {}, map: l.map || {}, scuts: Array.isArray(l.scuts) ? l.scuts : null }; };
+// ---------- Home shortcuts: each person keeps a small strip of one-tap links to the screens they use most (Ankit 13 Dec: "everyone should have this") ----------
+// A shortcut opens an app, and for Business Analysis it lands straight on a sub-screen (tab/sub). Saved per person on the server (ruh_home_save p_scuts).
+const SCUTS = [
+  { key: 'appr', ic: 'ml', ml: 'appr:wait', show: (me) => canSeeMasterLinks(me), count: 'wait' },
+  { key: 'ba_tgrid', ic: 'ba', app: 'Business Analysis', tile: 'a-ba', deep: { tab: 'plan', sub: 'tg' } },
+  { key: 'ba_plan', ic: 'ba', app: 'Business Analysis', tile: 'a-ba', deep: { tab: 'plan', sub: '' } },
+  { key: 'ba_sales', ic: 'ba', app: 'Business Analysis', tile: 'a-ba', deep: { tab: 'sal', sub: '' } },
+  { key: 'prod', ic: 'prod', app: 'Production', tile: 'a-prod' },
+  { key: 'po', ic: 'po', app: 'Purchase Order', tile: 'a-po' },
+  { key: 'photo', ic: 'photo', app: 'Photo Upload', tile: 'a-photo' },
+  { key: 'tasks', ic: 'tasks', app: 'Tasks', tile: 'a-tasks' },
+  { key: 'parcels', ic: 'parcels', app: 'Parcels', tile: 'a-parcels' },
+  { key: 'sacc', ic: 'sacc', tile: 'a-sacc', show: (me, sa) => sa || (J('ruh.home.sum') || {}).sacc },
+];
+const SCW = {
+  en: { scuts: 'Shortcuts', edit: 'Edit', done: 'Done', pick: 'Choose shortcuts', empty: 'Add your most-used screens', addSome: 'Add shortcuts',
+    ba_tgrid: 'Customer targets', ba_plan: 'Sales plan', ba_sales: 'Sales report', appr: 'Approvals' },
+  hi: { scuts: 'शॉर्टकट', edit: 'बदलें', done: 'हो गया', pick: 'शॉर्टकट चुनें', empty: 'अपने सबसे ज़्यादा इस्तेमाल होने वाले स्क्रीन जोड़ें', addSome: 'शॉर्टकट जोड़ें',
+    ba_tgrid: 'ग्राहक टारगेट', ba_plan: 'बिक्री प्लान', ba_sales: 'बिक्री रिपोर्ट', appr: 'मंज़ूरी' },
+  bn: { scuts: 'শর্টকাট', edit: 'বদলান', done: 'হয়ে গেছে', pick: 'শর্টকাট বাছুন', empty: 'আপনার সবচেয়ে বেশি ব্যবহারের স্ক্রিন যোগ করুন', addSome: 'শর্টকাট যোগ করুন',
+    ba_tgrid: 'গ্রাহক টার্গেট', ba_plan: 'বিক্রির প্ল্যান', ba_sales: 'বিক্রির রিপোর্ট', appr: 'অনুমোদন' },
+};
+const scw = (k) => String((SCW[lang()] || SCW.en)[k] ?? SCW.en[k] ?? k);
+const scLabel = (d) => (SCW.en[d.key] !== undefined ? scw(d.key) : { prod: t('app_production'), po: t('app_po'), photo: hw('photo'), tasks: hw('tasks'), parcels: hw('parcels'), sacc: hw('sacc') }[d.key] || d.key);
+const scShow = (d, me, A, sa) => (d.show ? !!d.show(me, sa) : !!(d.app && A[d.app] && A[d.app] !== 'None'));
+const scAvail = (me) => { const A = me.apps || {}, sa = isSuper(); return SCUTS.filter((d) => scShow(d, me, A, sa)); };
+function scDefault(me) { const A = me.apps || {}, sa = isSuper(), want = [];
+  if (canSeeMasterLinks(me)) want.push('appr'); if (A['Business Analysis']) want.push('ba_tgrid');
+  if (A.Production) want.push('prod'); if (A['Purchase Order']) want.push('po');
+  if (!want.length && (sa || (J('ruh.home.sum') || {}).sacc)) want.push('sacc'); return want.slice(0, 4); }
+const scList = (me) => { const avail = scAvail(me).map((d) => d.key), lay = homeLay();
+  return (Array.isArray(lay.scuts) ? lay.scuts : scDefault(me)).filter((k) => avail.includes(k)); };
+let SE = null, pendingDeep = null;   // SE = shortcuts-edit mode { sel }; pendingDeep is read once by the next openBA
+const takeDeep = () => { const d = pendingDeep; pendingDeep = null; return d; };
 function homeBody(me) {
   const A = me.apps || {}, sa = isSuper(), N = homeNumbers(), canCollect = sa || !!(A.Collections && A.Collections !== 'None');   // Collections needs its own access (Ankit 4 Dec): Sales or Accounts access is not enough
   // [id, icon/word key, name, live grey line, count badge (needs action)]
@@ -366,9 +400,18 @@ function homeBody(me) {
     : (pins.length ? sec('★ ' + esc(aw(1)), pins.map((id) => tile(all.find((x) => x.id === id))), ' data-pinned') : '')
       + order.map((g) => { const v = all.filter((x) => gOf(x) === g && !pins.includes(x.id)); return v.length ? sec(esc(gname(g) || aw(3)), v.map(tile)) : ''; }).join('');
   if (HA) return `<section class="hm-band hm-ab"><h1 class="hm-hi">${esc(aw(5))}</h1><span class="hm-abtn">${sa ? `<button type="button" id="hm-newg">+ ${esc(aw(3))}</button>` : ''}<button type="button" id="hm-done" class="btn-main">${esc(aw(2))}</button></span></section>${tilesHtml}`;
+  // shortcuts strip (each person's own one-tap links) + its edit sheet
+  const scChosen = scList(me), scAv = scAvail(me);
+  const scCard = (d) => { const cnt = d.count ? N[d.count] : 0;
+    return `<button class="hm-sc" data-sc="${d.key}"><span class="hm-sc-ic">${svg(d.ic, 20)}</span><span class="hm-sc-nm">${esc(scLabel(d))}</span>${cnt ? `<i class="hm-sc-b">${fmtNum(cnt)}</i>` : ''}<span class="hm-sc-go">›</span></button>`; };
+  const scStrip = scAv.length ? `<section class="hm-scs"><div class="hm-sc-hd"><h2 class="hm-lbl">${esc(scw('scuts'))}</h2><button type="button" class="hm-sc-ed" data-scedit>${scChosen.length ? esc(scw('edit')) : '+ ' + esc(scw('addSome'))}</button></div>${scChosen.length ? `<div class="hm-sc-row">${scChosen.map((k) => scCard(scAv.find((d) => d.key === k))).join('')}</div>` : `<p class="hm-sc-mt">${esc(scw('empty'))}</p>`}</section>` : '';
+  const scSheet = SE ? `<div class="hm-ov" data-scov><div class="hm-sheet"><div class="hm-sh-top"><b>${esc(scw('pick'))}</b><button type="button" class="hm-sh-x" data-scclose aria-label="${esc(scw('done'))}">✕</button></div>
+      <div class="hm-sh-list">${scAv.map((d) => { const on = SE.sel.includes(d.key); return `<button type="button" class="hm-sh-row${on ? ' on' : ''}" data-sctoggle="${d.key}" aria-pressed="${on}"><span class="hm-sc-ic">${svg(d.ic, 20)}</span><span class="hm-sh-nm">${esc(scLabel(d))}</span><span class="hm-sh-k">${on ? '✓' : '+'}</span></button>`; }).join('')}</div>
+      <div class="hm-sh-bot"><button type="button" class="btn-main" data-scdone>${esc(scw('done'))}</button></div></div></div>` : '';
   return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div>
       <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1>${all.length > 1 ? `<button type="button" id="hm-arr" class="hm-arrb">${esc(aw(0))}</button>` : ''}</section>
     ${canSeeMasterLinks(me) && N.wait ? `<button class="hm-appr" data-go="ml:appr:wait"><span class="hm-appr-l"><b>${fmtNum(N.wait)}</b> ${esc(hw('apprWait'))}</span><span class="hm-appr-go">${esc(hw('review'))} ›</span></button>` : ''}
+    ${scStrip}${scSheet}
     ${today.length ? `<section class="hm-today" aria-label="${esc(hw('today'))}"><h2 class="hm-lbl">${esc(hw('today'))}</h2><div class="hm-strip">${today.map((c) =>
       `<button class="hm-sum ${c.tone || ''}" data-go="${c.go}"><b>${esc(c.n)}</b><span>${esc(c.l)}</span></button>`).join('')}</div></section>` : ''}
     ${tilesHtml}
@@ -415,7 +458,15 @@ function drawHome(me, quiet) {
       LS.set('ruh.home.lay', JSON.stringify(L0)); HA = null; again();
       rpc('ruh_home_save', { p_pins: L0.pins, p_groups: sa ? { order: L0.order, names: L0.names, map: L0.map } : null }).catch(() => {}); };
   }
-  if (!quiet && !HA) rpc('ruh_home_layout').then((l) => { if (!l || typeof l !== 'object' || HA) return; const nx = JSON.stringify({ pins: l.pins || [], order: l.order || [], names: l.names || {}, map: l.map || {} });
+  app.querySelectorAll('[data-sc]').forEach((b) => b.onclick = () => { const d = SCUTS.find((x) => x.key === b.dataset.sc); if (!d) return;
+    if (d.ml) return openMLAt(d.ml); if (d.deep) pendingDeep = d.deep; const el = document.getElementById(d.tile); if (el) el.click(); });
+  const sce = app.querySelector('[data-scedit]'); if (sce) sce.onclick = () => { SE = { sel: scList(me).slice() }; again(); };
+  if (SE) { const L1 = SE;
+    app.querySelectorAll('[data-sctoggle]').forEach((b) => b.onclick = () => { const k = b.dataset.sctoggle; L1.sel = L1.sel.includes(k) ? L1.sel.filter((x) => x !== k) : [...L1.sel, k]; again(); });
+    const cl = app.querySelector('[data-scclose]'); if (cl) cl.onclick = () => { SE = null; again(); };
+    const ov = app.querySelector('[data-scov]'); if (ov) ov.onclick = (e) => { if (e.target === ov) { SE = null; again(); } };
+    const dn = app.querySelector('[data-scdone]'); if (dn) dn.onclick = () => { const lay = homeLay(); lay.scuts = L1.sel; LS.set('ruh.home.lay', JSON.stringify(lay)); SE = null; again(); rpc('ruh_home_scuts', { p_scuts: L1.sel }).catch(() => {}); }; }
+  if (!quiet && !HA && !SE) rpc('ruh_home_layout').then((l) => { if (!l || typeof l !== 'object' || HA || SE) return; const nx = JSON.stringify({ pins: l.pins || [], order: l.order || [], names: l.names || {}, map: l.map || {}, scuts: Array.isArray(l.scuts) ? l.scuts : null });
     if (nx !== JSON.stringify(homeLay())) { LS.set('ruh.home.lay', nx); if (app.querySelector('[data-home]')) again(); } }).catch(() => {});
   const ht = $('#hm-top'); if (ht) ht.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   wireMenus(app, () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true));
@@ -438,7 +489,7 @@ function drawHome(me, quiet) {
   const cb = $('#a-collect'); if (cb) cb.onclick = go('collect', () => import('./apps/collect/screens.js').then((m) => m.openCollections(app, back, me)));
   const tb = $('#a-tasks'); if (tb) tb.onclick = go('tasks', () => import('./apps/tasks/screens.js').then((m) => m.openTasks(app, back, me)));
   const hb = $('#a-photo'); if (hb) hb.onclick = go('photos', () => import('./apps/photo/screens.js').then((m) => m.openPhotos(app, back, me)));
-  const ab = $('#a-ba'); if (ab) ab.onclick = go('ba', () => import('./apps/ba/screens.js').then((m) => m.openBA(app, back, me)));
+  const ab = $('#a-ba'); if (ab) ab.onclick = go('ba', () => { const deep = takeDeep(); return import('./apps/ba/screens.js').then((m) => m.openBA(app, back, me, deep)); });
   const kb = $('#a-hc'); if (kb) kb.onclick = go('health', () => import('./apps/health/screens.js').then((m) => m.openHealth(app, back, me)));
   const vb = $('#a-vend'); if (vb) vb.onclick = go('vendor', () => import('./apps/vendor/screens.js').then((m) => m.openVendor(app, back, me)));
   const lsb = $('#a-sales'); if (lsb) { const A2 = me.apps || {};   // Sales + Customer App access = the one merged app; Sales only = Sales; Customer App only = the order screens

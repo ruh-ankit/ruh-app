@@ -435,8 +435,9 @@ const tt = (inner) => `<span class="ba-tt">${inner}</span>`;
 const amt = (v) => `<b class="ba-amt">${v}</b>`;
 const listOrEmpty = (html) => html || emptyCard();
 
-export function openBA(root, goHome, me) {
-  const S = { d: LS.json('ruh.ba'), tab: 'home', q: '', st: 'all', sub: '', side: 'Customer', card: null, grp: '', more: false };
+export function openBA(root, goHome, me, deep) {
+  // deep (from a Home shortcut): open straight at a section / sub-screen, e.g. { tab: 'plan', sub: 'tg' } = Customer targets
+  const S = { d: LS.json('ruh.ba'), tab: (deep && deep.tab) || 'home', q: '', st: 'all', sub: (deep && deep.sub) || '', side: 'Customer', card: null, grp: '', more: false };
   const pic = (d) => { const u = (D().photos || {})[d]; return u ? `<img class="photo ba-pic" loading="lazy" src="${esc(u)}" alt="">` : `<img class="photo ba-pic" src="./ruh-logo.png" alt="" style="object-fit:contain;padding:7px">`; };
   // the month the data stops in is a part month: "Nov '26 · till 24 Nov" (tester T4)
   const part = (m) => { const l = String(D().last || ''); return l.slice(0, 7) === m && +l.slice(8, 10) < new Date(+l.slice(0, 4), +l.slice(5, 7), 0).getDate() ? ' · ' + L('tillDay').replace('%d', fmtDay(l)) : ''; };
