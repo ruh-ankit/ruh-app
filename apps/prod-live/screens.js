@@ -118,7 +118,7 @@ function designCards(q) {
   return Object.values(by).filter((g) => (q ? String(g.design).toLowerCase().includes(q) || g.lots.some((l) => jcNo(l.no, g.design).toLowerCase().includes(q) || String(l.no).toLowerCase().includes(q)) : g.open > 0))   // 10 Dec: a job card number finds its design
     .sort((a, b) => b.late - a.late || String(a.design).localeCompare(String(b.design), undefined, { numeric: true }));
 }
-function draw() {
+function draw(partial) {   // partial 'body' (A4, typing in search): only the list is redrawn; bar, tabs, search box and styles stay
   if (!root) return;
   setTitle('Production', { wh: 'Warehouse', due: 'Due list', des: 'Designs', kar: 'Karigars', job: 'Jobs', qcc: 'QC check', bal: 'Balance BKC', tdy: "Today's slips", lvp: 'Lot vs PO', fab: 'Fabric', day: 'My day', act: 'Activity', qc: 'Quality', dup: 'Possible duplicates', flg: 'Problems & red flags' }[state.tab]);
   // Common Points §7 (27 Nov 23:15): a refresh never disturbs what a person is typing
@@ -143,7 +143,7 @@ function draw() {
             <small>${L('job')} ${esc(r.job)} · ${L('since')} ${dm(r.since)}${r.dueBack ? ' · ' + L('dueBack') + ' ' + dm(r.dueBack) : ''}</small></span>
             <span class="pr-rq"><b>${qty(r.pending, r.uom)}</b>${r.late ? statusChip(`${r.days} ${L('days')}`, 'red') : `<small>${r.days} ${L('days')}</small>`}</span></div>`).join('')}</div>` : ''}
         </div>`).join('') : emptyHtml());
-  root.innerHTML = `${state.open ? `<i hidden data-route="open/${esc(encodeURIComponent(state.open))}"></i>` : ''}${topBar({ title: L('title'), me: (me && me.name) || '', live: !state.off, homeId: 'ph', bell: isSA() ? 'data-bell="qc"' : '', n: isSA() ? qcCount() : 0 })}${overlay() && !showTest(PROD_MODE) ? `<div class="testband pr-tl" data-tl>${esc(({ hi: 'TEST लॉट दिख रहे हैं · TEST लॉट की एंट्री TEST रहती है', bn: 'TEST লট দেখানো হচ্ছে · TEST লটের এন্ট্রি TEST থাকে' })[document.documentElement.lang] || 'TEST lots shown · entries on TEST lots stay TEST')}</div>` : ''}
+  const H = `${state.open ? `<i hidden data-route="open/${esc(encodeURIComponent(state.open))}"></i>` : ''}${topBar({ title: L('title'), me: (me && me.name) || '', live: !state.off, homeId: 'ph', bell: isSA() ? 'data-bell="qc"' : '', n: isSA() ? qcCount() : 0 })}${overlay() && !showTest(PROD_MODE) ? `<div class="testband pr-tl" data-tl>${esc(({ hi: 'TEST लॉट दिख रहे हैं · TEST लॉट की एंट्री TEST रहती है', bn: 'TEST লট দেখানো হচ্ছে · TEST লটের এন্ট্রি TEST থাকে' })[document.documentElement.lang] || 'TEST lots shown · entries on TEST lots stay TEST')}</div>` : ''}
     ${navHtmlP()}
     <main class="pr-main">
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
@@ -155,9 +155,14 @@ function draw() {
       <section class="pr-body pr-${tab}">${body}</section>
     </main>
     ${state.more ? moreSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
+  let part = false;
+  if (partial === 'body') { const ob = root.querySelector('section.pr-body');
+    if (ob) { const t = document.createElement('template'); t.innerHTML = H; const nb = t.content.querySelector('section.pr-body');
+      if (nb && nb.className === ob.className) { ob.innerHTML = nb.innerHTML; part = true; } } }
+  if (!part) root.innerHTML = H;
   const qi = root.querySelector('#pq');
-  if (qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
-  if (qi) qi.oninput = () => { state.q = qi.value; draw(); };
+  if (!part && qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
+  if (qi) qi.oninput = () => { state.q = qi.value; draw('body'); };
   root.querySelectorAll('[data-more]').forEach((b) => b.onclick = () => { state.more = !state.more; draw(); });   // phone: More opens a sheet of the other screens
   root.querySelectorAll('[data-tlsw]').forEach((b) => b.onclick = () => { LS.set('ruh.prod.tl', tlOn() ? '0' : '1'); LS.set('ruh.prod', 'null'); state.d = null; state.ver = ''; state.more = false; draw(); load(); });   // T1 02:57: load() draws when the data comes
   root.querySelectorAll('[data-fo]').forEach((b) => b.onclick = () => { state.fo = !state.fo; draw(); });
