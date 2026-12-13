@@ -833,9 +833,12 @@ async function load() {
   } catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
   try { const r = await rpc('ruh_pl_pipe'); if (r && typeof r === 'object' && !Array.isArray(r)) { state.pipe = r; try { LS.set('ruh.pl.pipe', JSON.stringify(r)); } catch { /* this phone only */ } } } catch { /* the tag is extra */ }
   const q = root.querySelector('#q'); if ((q && document.activeElement === q) || busyForm()) return;
+  if (!here()) return;   // SPA-01: Home or another app is on screen now
   draw();
 }
+const here = () => typeof window.__ruhOpen !== 'function' || window.__ruhOpen() === 'pricelist';   // SPA-01: still the app on screen?
 async function poll() {
+  if (!here()) return stop();
   if (document.hidden || busyForm()) return;
   try { const v = await rpc('ruh_pl_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
 }

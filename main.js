@@ -63,7 +63,8 @@ new MutationObserver(() => { if (shellQ) return; shellQ = requestAnimationFrame(
 // screens and listen for the 'ruh:route' event to open one). Every screen change writes the address (a new history step, so the
 // phone's Back goes back one screen); refresh / reopening the app opens that same screen — never the previous one or another app.
 const routeParts = () => { try { return location.hash.replace(/^#/, '').split('/').filter(Boolean).map(decodeURIComponent); } catch { return []; } };
-let routeOpen = '', routePend = null;   // the app now open (go / back) · a screen still to restore after a refresh or Back
+let routeOpen = '', routePend = null;
+window.__ruhOpen = () => routeOpen;   // SPA-01 (audit): a screen's background refresh asks this before it draws, so it never paints over Home or another app   // the app now open (go / back) · a screen still to restore after a refresh or Back
 function routeSync() {
   const k = routeOpen;
   if (!k || k === 'production-new' || app.querySelector('[data-home]') || app.querySelector('.login')) return;

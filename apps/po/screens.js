@@ -628,10 +628,12 @@ function homeGo(v) {
 async function load(quiet) {
   try { const d = await rpc(poTest() ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; LS.set('ruh.po', JSON.stringify(d)); LS.set('ruh.po.u', meKey()); }
   catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
-  if (!quiet) draw();     // quiet = the GRN screen is open: only the data is refreshed
+  if (!quiet && here()) draw();     // quiet = the GRN screen is open: only the data is refreshed
   return state.d;
 }
+const here = () => typeof window.__ruhOpen !== 'function' || window.__ruhOpen() === 'po';   // SPA-01: still the app on screen?
 async function poll() {
+  if (!here()) return stop();   // SPA-01: Home or another app is on screen
   if (document.hidden) return;
   if (root && !root.isConnected) return stop();   // audit #52: the screen is gone — stop asking
   { const a = document.activeElement; if (a && root && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; }   // audit #2: never redraw under someone who is typing

@@ -388,10 +388,12 @@ async function load(quiet) {
     state.off = true;
     state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline');
   }
-  if (!quiet) draw();     // quiet = another screen is open (e.g. after a slip is saved): only the data is refreshed
+  if (!quiet && here()) draw();     // quiet = another screen is open (e.g. after a slip is saved): only the data is refreshed
   return state.d;
 }
+const here = () => typeof window.__ruhOpen !== 'function' || window.__ruhOpen() === 'production';   // SPA-01: still the app on screen?
 async function poll() {
+  if (!here()) return stop();   // SPA-01: Home or another app is on screen — stop asking, never draw over it
   if (document.hidden || qcFormOpen() || fabricFormOpen() || teamFormOpen() || oldFormOpen() || (state.tab === 'bal' && balBusy())) return;   // never refresh while a form is being filled
   if (state.tab === 'kar') { loadAlt(); loadBalSoft(draw); }
   try { const v = await rpc('ruh_prod_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
