@@ -16,7 +16,7 @@ import { viewReal } from '../../shared/config.js';
 import { readAny, guessReport } from '../../shared/smart_read.js';
 import { pickReport } from '../../shared/expand_read.js';
 import { annualHtml, wireAnnual, annualTitle } from './annual.js';
-import { targetsHtml, wireTargets, targetsReset, TARGETS_TITLE } from './targets.js';
+import { gridHtml, scoreHtml, wireGrid, gridReset, GRID_TITLE, SCORE_TITLE } from './tgrid.js';
 import { teamHtml, wireTeam, teamReset, TEAM_TITLE } from './team.js';
 import { seasonHtml, wireSeason, seasonReset, SEASON_TITLE } from './season.js';
 // REAL VIEW (lead 01:05): no TEST row in any number — grade approvals and typed portal numbers are TEST saves, so they are hidden
@@ -724,7 +724,7 @@ export function openBA(root, goHome, me) {
     // 12 sub-tabs -> 6 clear groups (8 Dec 2026). Each group button opens its first screen; a second row shows that group's screens.
     const GROUPS = [
       ['do', L('gDo'), [pl.do ? ['t', L('pToday')] : null, pl.week ? ['e', L('pWeekly')] : null]],
-      ['sell', L('gSell'), [['tg', TARGETS_TITLE(LGI())], ['tm', TEAM_TITLE(LGI())], ['y', annualTitle(LGI())], ['sn', SEASON_TITLE(LGI())], ['z', L('pSeason')], ['f', L('pFc')], pl.expand ? ['g', L('pGrow')] : null]],
+      ['sell', L('gSell'), [['tg', GRID_TITLE(LGI())], ['sc', SCORE_TITLE(LGI())], ['tm', TEAM_TITLE(LGI())], ['y', annualTitle(LGI())], ['sn', SEASON_TITLE(LGI())], ['z', L('pSeason')], ['f', L('pFc')], pl.expand ? ['g', L('pGrow')] : null]],
       ['make', L('gMake'), [['m', L('pMake')], pl.buy ? ['b', L('pBuyT')] : null, pl.cap ? ['w', L('pKar')] : null]],
       ['stk', L('gStk'), [pl.stock ? ['k', L('pStock')] : null, pl.speed ? ['v', L('pSpeed')] : null]],
       ['mon', L('gMon'), [pl.cash ? ['c', L('pCash')] : null, pl.profit ? ['p', L('pProfit')] : null]],
@@ -733,7 +733,8 @@ export function openBA(root, goHome, me) {
     const curG = GROUPS.find((gp) => gp[2].some((s) => s[0] === sub)) || GROUPS[0];
     const subBar = curG[2].length > 1 ? `<div class="ba-scroll">${seg(curG[2], sub)}</div>` : '';
     const top = head(L('plan'), upto()) + `<div class="ba-scroll">${seg(GROUPS.map((gp) => [gp === curG ? sub : gp[2][0][0], gp[1]]), sub)}</div>` + subBar;
-    if (sub === 'tg') return top + targetsHtml(LGI());  // smart Targets (targets.js, 8 Dec)
+    if (sub === 'tg') return top + gridHtml(LGI());    // Customer targets: one full list, year → quarter → month (tgrid.js, 13 Dec)
+    if (sub === 'sc') return top + scoreHtml(LGI());   // Scoreboard: app target, my target, done — year, quarters, months (tgrid.js, 13 Dec)
     if (sub === 'tm') return top + teamHtml(LGI());     // Sales team: scoreboard, territories, auto-map (team.js, 8 Dec)
     if (sub === 'sn') return top + seasonHtml(LGI());  // Season plan: 5 seasons, app target + my target, customers, stock (season.js, 12 Dec)
     if (sub === 'y') return top + annualHtml(LGI());   // Annual sales (annual.js, lead 6 Dec)
@@ -977,7 +978,7 @@ export function openBA(root, goHome, me) {
     const so = root.querySelector('.ba-scroll .on'); if (so && so.scrollIntoView) so.scrollIntoView({ inline: 'center', block: 'nearest' });   // keep the open Plan view in sight
     wireDash(root, (go) => { S.tab = go; S.sub = ''; S.st = 'all'; draw(); });
     if (S.tab === 'plan' && S.sub === 'y' && !S.card) wireAnnual(root, draw);
-    if (S.tab === 'plan' && (S.sub === 'tg' || S.sub === 's') && !S.card) wireTargets(root, draw);
+    if (S.tab === 'plan' && (S.sub === 'tg' || S.sub === 's' || S.sub === 'sc') && !S.card) wireGrid(root, draw, (sub) => { S.sub = sub; draw(); scrollTo(0, 0); });
     if (S.tab === 'plan' && S.sub === 'tm' && !S.card) wireTeam(root, draw);
     if (S.tab === 'plan' && S.sub === 'sn' && !S.card) wireSeason(root, draw);
   };
@@ -1047,7 +1048,7 @@ export function openBA(root, goHome, me) {
     } catch (e) { toast(e.message || String(e), true); }
   }
   const load = async () => {
-    try { S.d = await rpc('ruh_ba_home'); LS.put('ruh.ba', S.d); targetsReset(); teamReset(); seasonReset(); } catch (e) { /* keep saved data */ }
+    try { S.d = await rpc('ruh_ba_home'); LS.put('ruh.ba', S.d); gridReset(); teamReset(); seasonReset(); } catch (e) { /* keep saved data */ }
     if (!document.activeElement || (document.activeElement.id !== 'bq' && !(document.activeElement.dataset && document.activeElement.dataset.setin))) draw();
   };
   draw(); load();
