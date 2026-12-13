@@ -5,6 +5,7 @@
 // One read call (public.ruh_ml_data): only what this person may see. Saved data first, then every 20 s "anything new?".
 // Parallel run: every decision / change made here is a TEST row (schema masterlinks); the Google Master Links stays the real one.
 import { rpc } from '../../shared/auth.js';
+import { softSet } from '../../shared/soft.js';
 import { pick, lang, t as w } from '../../shared/words.js';
 import { topBar, wireMenus, menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
 import { card, grid, rows, icon, navHtml, wireDash } from '../../shared/dash.js';
@@ -486,7 +487,7 @@ function draw() {
     : S.tab === 'help' && S.m ? [[S.m.help.length, lw('q'), 0, 'help:help'], d.training.length ? [d.training.length, L('train'), 0, 'train'] : null] : [];
   const body = !d ? skel(6) : (S.tab === 'home' || S.rej || S.all || S.newTab || (S.tab === 'people' && peopleBusy()) || (S.tab === 'setup' && adminBusy()) ? '' : top(ttl, nums, S.tab === 'help' ? '' : L('help'))) + (views[S.tab] || homeView)(d);
   const n = d ? bellItems(d).length : 0;
-  root.innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
+  softSet(root).innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     ${ML_CSS}<main class="ml">
       ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : inMore && full ? 'more' : S.tab)}${body}</main>`;
   wireCentral();

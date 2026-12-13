@@ -2,6 +2,7 @@
 // Archive (apps, departments, people, KPI lines) with Restore. Parallel run: every change is a TEST copy over the real row
 // (masterlinks.test_edits); Undo drops only the TEST copy. The Google Master Links stays the real one.
 import { rpc } from '../../shared/auth.js';
+import { softly } from '../../shared/soft.js';
 import { pick, lang } from '../../shared/words.js';
 import { menu, listCard, statusChip, dots, howTo } from '../../shared/clean.js';
 import { skel, empty, seg, filterBox, ic, typeIc } from './look.js';
@@ -138,8 +139,8 @@ function designList() {
       main: S.only ? '' : `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
       sub: esc(dots(r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '')) })).join('') || empty(L('none'))}</div>`}`;
 }
-const loadDesigns = (redraw) => rpc('ruh_ml_designs2', { p_q: S.dq, p_arch: S.darch, p_sort: S.dsort || 'az' }).then((z) => { S.dz = z; redraw();
-  const q = document.getElementById('dq'); if (q && S.dq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => {});   // typing keeps going
+const loadDesigns = (redraw) => rpc('ruh_ml_designs2', { p_q: S.dq, p_arch: S.darch, p_sort: S.dsort || 'az' }).then((z) => { S.dz = z; softly('#dq', redraw);
+  const q = document.getElementById('dq'); if (q && S.dq && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => {});   // typing keeps going
 
 /* Google parity (Ankit 09:43): Roles & powers (what each level does; Super Admin edits the work line, TEST) and the nightly check */
 function levelsView() {
@@ -270,8 +271,8 @@ function skuDesignsView() { const z = S.kdz, sel = kSel();
       <input type="checkbox" data-kd="${esc(r.d)}" ${sel.has(r.d) ? 'checked' : ''} style="width:24px;height:24px;flex:none">
       <span style="flex:1;min-width:0"><b class="num">${esc(r.d)}</b><br><small class="muted">${esc((r.codes || []).map((c) => c.slice(3 + String(r.d).length) || c).join(' · '))}</small></span>
       <span style="text-align:right;display:grid">${r.po ? `<small class="muted">${esc(r.po)}</small>` : ''}${r.printed ? `<small class="green" data-kdp>${esc(ks('printed'))} ${fmtNum(r.printed)}× · ${esc(fmtDate(r.last))}</small>` : ''}</span></label>`).join('') || empty(L('none'))}</div>`}`; }
-const loadSkuDesigns = (redraw) => rpc('ruh_sku_designs', { p_q: S.kq || '', p_limit: 200 }).then((z) => { S.kdz = z; redraw();
-  const q = document.getElementById('kq'); if (q && S.kq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kdz = S.kdz || { rows: [], total: 0 }; redraw(); });
+const loadSkuDesigns = (redraw) => rpc('ruh_sku_designs', { p_q: S.kq || '', p_limit: 200 }).then((z) => { S.kdz = z; softly('#kq', redraw);
+  const q = document.getElementById('kq'); if (q && S.kq && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kdz = S.kdz || { rows: [], total: 0 }; redraw(); });
 function wireSkuDesigns(root, redraw) {
   if (!S.kdz) return loadSkuDesigns(redraw);
   const q = root.querySelector('#kq'); let tm; if (q) q.oninput = () => { S.kq = q.value; clearTimeout(tm); tm = setTimeout(() => loadSkuDesigns(redraw), 350); };
@@ -288,8 +289,8 @@ function skusView() { if ((S.kv || 'design') === 'design') return skuDesignsView
       : listCard({ title: `<b class="num">${esc(r.sku)}</b>`, status: r.src === 'PO' ? statusChip('PO') : statusChip(kw(15), 'green'),
         menu: menu('sku:' + r.sku, S.karch ? [z.can && r.src === 'PO' ? { label: L('restore'), attr: `data-karc="${esc(r.sku)}" data-a="0"` } : null] : [z.can && r.src === 'PO' ? { label: kw(7), attr: `data-kedit="${esc(r.sku)}"` } : null, z.can && r.src === 'PO' ? { label: L('archive'), attr: `data-karc="${esc(r.sku)}" data-a="1"` } : null]),
         sub: esc(dots(r.d, r.c ? fmtName(r.c) : r.cc, r.z, r.qty != null ? `${fmtNum(r.qty)} ${kw(8)}` : '', r.po || '')) })).join('') || empty(L('none'))}</div>`}`; }
-const loadSkus = (redraw) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: 200 }).then((z) => { S.kz = z; redraw();
-  const q = document.getElementById('kq'); if (q && S.kq) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kz = S.kz || { rows: [], total: 0, po: 0, stock: 0 }; });
+const loadSkus = (redraw) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: 200 }).then((z) => { S.kz = z; softly('#kq', redraw);
+  const q = document.getElementById('kq'); if (q && S.kq && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kz = S.kz || { rows: [], total: 0, po: 0, stock: 0 }; });
 const skuAll = (n) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: n });
 function wireSkuTab(root, redraw) {
   root.querySelectorAll('[data-kv]').forEach((b) => b.onclick = () => { S.kv = b.dataset.kv; redraw(); });

@@ -3,6 +3,7 @@
 //   2. What each level can do: pick an app (or tap its name in the grid) and tick the powers of Viewer / Staff / Admin.
 // Department and position are tags only. Owners of the system (locked) have everything. Only owners open this tab.
 import { rpc } from '../../shared/auth.js';
+import { softly } from '../../shared/soft.js';
 import { pick } from '../../shared/words.js';
 import { howTo } from '../../shared/clean.js';
 import { skel, empty } from './look.js';
@@ -127,7 +128,7 @@ export function wireAccess(root, redraw) {
   if (!A.d) { loadAccess().then(redraw).catch(() => { A.d = { apps: [], people: [] }; redraw(); }); return; }
   if (!A.pg && A.part === 'pw') rpc('ruh_ml_powers').then((g) => { A.pg = g || {}; redraw(); }).catch(() => { A.pg = {}; redraw(); });
   const q = root.querySelector('#acq');
-  if (q) q.oninput = () => { A.q = q.value; redraw(); const n = root.querySelector('#acq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } };
+  if (q) q.oninput = () => { A.q = q.value; softly('#acq', redraw); const n = root.querySelector('#acq'); if (n && n !== q) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } };
   const lg = root.querySelector('[data-aclog]'); if (lg) lg.ontoggle = () => { if (lg.open === !!A.logOpen) return; A.logOpen = lg.open; if (lg.open) { A.log = null; rpc('ruh_ml_access_log').then((l) => { A.log = l || []; redraw(); }).catch(() => { A.log = []; redraw(); }); } redraw(); };
   root.querySelectorAll('[data-acpart]').forEach((b) => b.onclick = () => { A.part = b.dataset.acpart; redraw(); });
   root.querySelectorAll('[data-acopen]').forEach((b) => b.onclick = () => { A.u = b.dataset.acopen; A.va = null; redraw(); window.scrollTo(0, 0); });
