@@ -3,6 +3,7 @@
 // Three levels, decided by the server: Pick (all card staff see the lists) · Ask (staff add = "Waiting", not usable until approved) ·
 // Change (Admin and above add, edit, approve, archive). FAIL CLOSED: on any error only a plain message shows.
 import { rpc } from './auth.js';
+import { save } from './save.js';
 import { pick, lang } from './words.js';
 import { esc } from './core.js';
 import { fmtName, fmtNum, fmtStamp } from './format.js';
@@ -65,7 +66,7 @@ export async function openParties(opt = {}) {
     // the grade of an agent or an Arath, big, for staff only (Ankit 6 Dec) — the same grade Business Analysis works out
     if (S.one && S.one.kind !== 'Transport') { const nm = S.one.party.name; S.grade = null; rpc('ruh_grade_of', { p_kind: 'agent', p_key: nm }).then((g) => { if (S.one && S.one.party.name === nm && g && g.g) { S.grade = g; pmCss(); draw(); } }).catch(() => {}); }
     if (S.one && S.one.kind === 'Agent') { try { const a = await rpc('ruh_central_agent_access', { p_id: id }); if (S.one && S.one.party.id === id && a && a.ok) { S.acc = a; draw(); } } catch (_) { /* no access card */ } } };
-  const send = async (p, okMsg) => { try { const r = await rpc('ruh_central_party_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return null; } toast(r.waiting ? L('sent') : okMsg || L('saved')); changed(); return r; } catch (_) { toast(L('err'), true); return null; } };
+  const send = async (p, okMsg) => { try { const r = await save('ruh_central_party_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return null; } toast(r.waiting ? L('sent') : okMsg || L('saved')); changed(); return r; } catch (_) { toast(L('err'), true); return null; } };
   const fields = (x, kind) => inp('name', L('name'), x.name) + inp('city', L('city'), x.city) + inp('address', L('address'), x.address) + inp('phone', L('phone'), x.phone, true) + inp('gstin', L('gstin'), x.gstin) + (kind === 'Arat' ? inp('godown', L('godown'), x.godown) : '') + inp('note', L('note'), x.note);
   const read = (box) => { const p = {}; el.querySelectorAll(`[data-box="${box}"] [data-f]`).forEach((i) => { p[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); return p; };
   function draw() {

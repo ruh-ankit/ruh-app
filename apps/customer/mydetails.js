@@ -4,6 +4,7 @@
 // The customer SEES discount, credit days, agent and people (with Call). FILLS people, dates and a preferred transport at once.
 // GST, billing, delivery address, a new branch or a new transport are "Sent to Ruh" and wait for approval.
 import { rpc } from '../../shared/auth.js';
+import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
 import { esc } from '../../shared/core.js';
 import { fmtName, fmtNum, fmtDate } from '../../shared/format.js';
@@ -48,7 +49,7 @@ export async function openMyDetails() {
   if (!document.getElementById('md-css')) { const st = document.createElement('style'); st.id = 'md-css'; st.textContent = CSS; document.head.appendChild(st); }
   const el = document.createElement('div'); el.className = 'md-wrap'; let d = null, msg = L('loading'), form = '', what = 'gst';
   const load = async () => { try { const r = await rpc('ruh_cust_my_details'); d = r && typeof r === 'object' && 'shop' in r ? r : null; msg = d ? '' : L('err'); } catch (_) { d = null; msg = L('err'); } draw(); };
-  const send = async (p) => { try { const r = await rpc('ruh_cust_my_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return false; } toast(msgOf(r, L('save'))); form = ''; await load(); return true; } catch (_) { toast(L('err'), true); return false; } };
+  const send = async (p) => { try { const r = await save('ruh_cust_my_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return false; } toast(msgOf(r, L('save'))); form = ''; await load(); return true; } catch (_) { toast(L('err'), true); return false; } };
   const read = (box) => { const p = {}; el.querySelectorAll(`[data-box="${box}"] [data-f]`).forEach((i) => { p[i.dataset.f] = i.value.trim(); }); return p; };
   const pform = (q) => `<div class="md-f" data-box="${q ? 'p:' + esc(q.id) : 'p:new'}">${inp('name', L('name'), q ? q.name : '')}<label>${esc(L('role'))}<select data-f="role">${ROLES.map((r) => `<option value="${r}"${(q ? q.role : 'Purchaser') === r ? ' selected' : ''}>${esc(L(r))}</option>`).join('')}</select></label>
     ${inp('phone', L('phone'), q ? q.phone : '', 'tel')}${inp('birthday', L('bday'), q ? q.birthday : '', 'date')}${inp('anniversary', L('anniv'), q ? q.anniversary : '', 'date')}</div>
