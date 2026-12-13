@@ -1,5 +1,7 @@
 // Staff account (Ankit 12 Dec 2026, trial with Manoj): a person writes his hours, things bought for the company, advances, personal
 // advances, the car's meter every night and every fuel fill. The Super Admin approves and settles; the app does the sums.
+// 13 Dec 2026: receipt photos (never compulsory) on fuel, on every bought item and on parking; Parking — I have parked / I have left,
+// several visits a day; the owner feeds each place's rate (an hour, a day, or both) and the server works out the money (ruh_sa_park / ruh_sa_place / ruh_sa_receipt).
 // Server: ruh_sa_home / ruh_sa_add / ruh_sa_decide / ruh_sa_rule / ruh_sa_cut / ruh_sa_settle / ruh_sa_ask / ruh_sa_req (edit + delete of a purchase, by approval). Each person sees only his own account.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
@@ -8,9 +10,11 @@ import { lang } from '../../shared/words.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { fmtMoney, fmtNum, fmtDay, fmtName } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
+import { pickPhoto, lightbox } from '../../shared/photo.js';
+import { putFile, dataUrlBlob, signedUrl } from '../../shared/storage.js';
 
 const W = {
-  en: { title: 'Staff account', wait: 'Loading…', back: 'Back', people: 'People', addP: 'Add a person', pickP: 'Pick a person…', add: 'Add', none: 'Nobody added yet.',
+  en: { parking: 'Parking', rcAdd: 'Add receipt photo', rcOn: 'Receipt photo added', rcSee: 'See receipt', rcOpt: 'A receipt photo is not compulsory.', rcFail: 'The photo could not be added. You can save without it.', rcRm: 'Remove photo', pkIn: 'I have parked', pkOut: 'I have left', pkNow: 'Parked at %p since %t', pkWhere: 'Where did you park?', pkForgot: 'Add a visit I forgot', pkCancel: 'Parked by mistake', pkNoPl: 'No parking place yet. Ask the owner to add them.', pkNoPlA: 'Add the parking places and their rates first.', pkPlaces: 'Parking places and rates', pkName: 'Name of the place', pkPH: 'Rate for an hour ₹', pkPD: 'Rate for a day ₹', pkRateHint: 'Fill one rate or both. The day rate is the daily limit.', pkAddPl: 'Add a place', pkPerH: '%v an hour', pkPerD: '%v a day', pkNone: 'No parking yet in this period.', pkSaved: 'Saved · %v', pkMin: '%h h %m min', pkSoFar: 'Parking so far', pkAuto: 'The app works out the money from the rate.', pkPick: 'Pick the parking place.', pkSure: 'Remove this parking? Nothing is saved for it.', pkOff: 'Not in use', pkChange: 'Change', title: 'Staff account', wait: 'Loading…', back: 'Back', people: 'People', addP: 'Add a person', pickP: 'Pick a person…', add: 'Add', none: 'Nobody added yet.',
     bItem: 'Item bought', bItemPh: 'Bhujia', bQty: 'Quantity', bCat: 'Category', bWhom: 'For whom', bAmt: 'Amount', bSub: 'Write what you bought. It goes for approval.', bGo: 'Goes for approval',
     bGoEdit: 'The change goes for approval. Until then the old amount counts.', bSoFar: 'Bought so far', bWaitAmt: '%v waiting', bPeriod: 'This period · %n entries', bAdd: 'Add a purchase', bEdit: 'Edit', bDel: 'Delete',
     bWait: 'Waiting for approval', bOk: 'Approved', bNo: 'Rejected', bChg: 'Change sent', bChgNote: 'Counts as %v until approved.', bDelSent: 'Delete sent · stays until approved', bBack: 'Take back',
@@ -28,7 +32,7 @@ const W = {
     past: 'Past settlements', slip: 'Slip', carried: 'Taken more than earned — carried to next period', hoursN: '%n hours', toYou: 'to pay', pendN: '%n waiting', fromTo: '%a to %b', share: 'Settlement',
     addL: 'Added to personal advance', addAsk: 'Add to personal advance', carryF: 'Carry forward', moveP: 'Move to personal advance', shortN: 'Taken more than earned: %v', ask: 'My request for this settlement',
     ruleSee: 'Pay rule', notSet: 'Not set yet', firstX: 'First %x hours', afterX: 'Every hour after', lessX: 'Fewer than %x hours', everyN: 'Settled every', daysN: '%n days', ruleBy: 'Only the owner can change this.', tFrom: 'Start time', tTo: 'End time', tPick: 'Pick the start time and the end time.', tNight: 'ends next day' },
-  hi: { title: 'स्टाफ खाता', wait: 'लोड हो रहा है…', back: 'वापस', people: 'लोग', addP: 'व्यक्ति जोड़ें', pickP: 'व्यक्ति चुनें…', add: 'जोड़ें', none: 'अभी कोई नहीं जोड़ा।',
+  hi: { parking: 'पार्किंग', rcAdd: 'रसीद की फोटो जोड़ें', rcOn: 'रसीद की फोटो जुड़ गई', rcSee: 'रसीद देखें', rcOpt: 'रसीद की फोटो ज़रूरी नहीं है।', rcFail: 'फोटो नहीं जुड़ सकी। इसके बिना भी सेव कर सकते हैं।', rcRm: 'फोटो हटाएँ', pkIn: 'मैंने गाड़ी पार्क की', pkOut: 'मैं निकल गया', pkNow: '%p पर %t से पार्क है', pkWhere: 'कहाँ पार्क किया?', pkForgot: 'भूली हुई पार्किंग जोड़ें', pkCancel: 'गलती से दब गया', pkNoPl: 'अभी कोई पार्किंग की जगह नहीं। मालिक से जुड़वाएँ।', pkNoPlA: 'पहले पार्किंग की जगहें और उनके रेट जोड़ें।', pkPlaces: 'पार्किंग की जगहें और रेट', pkName: 'जगह का नाम', pkPH: 'एक घंटे का रेट ₹', pkPD: 'एक दिन का रेट ₹', pkRateHint: 'एक रेट या दोनों भरें। दिन का रेट एक दिन की सीमा है।', pkAddPl: 'जगह जोड़ें', pkPerH: '%v प्रति घंटा', pkPerD: '%v प्रति दिन', pkNone: 'इस अवधि में अभी कोई पार्किंग नहीं।', pkSaved: 'सेव हो गया · %v', pkMin: '%h घं %m मि', pkSoFar: 'अब तक पार्किंग', pkAuto: 'पैसा ऐप रेट से खुद निकालता है।', pkPick: 'पार्किंग की जगह चुनें।', pkSure: 'यह पार्किंग हटाएँ? इसका कुछ सेव नहीं होगा।', pkOff: 'बंद', pkChange: 'बदलें', title: 'स्टाफ खाता', wait: 'लोड हो रहा है…', back: 'वापस', people: 'लोग', addP: 'व्यक्ति जोड़ें', pickP: 'व्यक्ति चुनें…', add: 'जोड़ें', none: 'अभी कोई नहीं जोड़ा।',
     bItem: 'क्या खरीदा', bItemPh: 'भुजिया', bQty: 'मात्रा', bCat: 'श्रेणी', bWhom: 'किसके लिए', bAmt: 'रकम', bSub: 'जो खरीदा वह लिखें। यह मंज़ूरी के लिए जाएगा।', bGo: 'मंज़ूरी के लिए जाएगा',
     bGoEdit: 'बदलाव मंज़ूरी के लिए जाएगा। तब तक पुरानी रकम गिनी जाएगी।', bSoFar: 'अब तक खरीदा', bWaitAmt: '%v इंतज़ार में', bPeriod: 'यह अवधि · %n एंट्री', bAdd: 'खरीद जोड़ें', bEdit: 'बदलें', bDel: 'हटाएं',
     bWait: 'मंज़ूरी का इंतज़ार', bOk: 'मंज़ूर', bNo: 'नामंज़ूर', bChg: 'बदलाव भेजा', bChgNote: 'मंज़ूरी तक %v गिना जाएगा।', bDelSent: 'हटाने का अनुरोध भेजा · मंज़ूरी तक रहेगा', bBack: 'वापस लें',
@@ -46,7 +50,7 @@ const W = {
     past: 'पुराने हिसाब', slip: 'पर्ची', carried: 'कमाई से ज़्यादा लिया — अगली अवधि में जोड़ा गया', hoursN: '%n घंटे', toYou: 'देना है', pendN: '%n बाकी', fromTo: '%a से %b', share: 'हिसाब',
     addL: 'निजी एडवांस में जोड़ा', addAsk: 'निजी एडवांस में जोड़ें', carryF: 'आगे ले जाएँ', moveP: 'निजी एडवांस में डालें', shortN: 'कमाई से ज़्यादा लिया: %v', ask: 'इस हिसाब के लिए मेरी माँग',
     ruleSee: 'पैसे का नियम', notSet: 'अभी सेट नहीं', firstX: 'पहले %x घंटे', afterX: 'उसके बाद हर घंटा', lessX: '%x से कम घंटे', everyN: 'हिसाब हर', daysN: '%n दिन', ruleBy: 'इसे सिर्फ़ मालिक बदल सकते हैं।', tFrom: 'शुरू का समय', tTo: 'खत्म का समय', tPick: 'शुरू और खत्म का समय चुनें।', tNight: 'अगले दिन खत्म' },
-  bn: { title: 'স্টাফ খাতা', wait: 'লোড হচ্ছে…', back: 'ফিরে যান', people: 'লোকজন', addP: 'ব্যক্তি যোগ করুন', pickP: 'ব্যক্তি বেছে নিন…', add: 'যোগ করুন', none: 'এখনও কাউকে যোগ করা হয়নি।',
+  bn: { parking: 'পার্কিং', rcAdd: 'রসিদের ছবি যোগ করুন', rcOn: 'রসিদের ছবি যোগ হয়েছে', rcSee: 'রসিদ দেখুন', rcOpt: 'রসিদের ছবি বাধ্যতামূলক নয়।', rcFail: 'ছবি যোগ করা যায়নি। ছবি ছাড়াই সেভ করা যাবে।', rcRm: 'ছবি সরান', pkIn: 'আমি গাড়ি পার্ক করেছি', pkOut: 'আমি বেরিয়েছি', pkNow: '%p-এ %t থেকে পার্ক করা', pkWhere: 'কোথায় পার্ক করলেন?', pkForgot: 'ভুলে যাওয়া পার্কিং যোগ করুন', pkCancel: 'ভুল করে টিপেছি', pkNoPl: 'এখনও পার্কিংয়ের জায়গা নেই। মালিককে যোগ করতে বলুন।', pkNoPlA: 'আগে পার্কিংয়ের জায়গা ও রেট যোগ করুন।', pkPlaces: 'পার্কিংয়ের জায়গা ও রেট', pkName: 'জায়গার নাম', pkPH: 'এক ঘণ্টার রেট ₹', pkPD: 'এক দিনের রেট ₹', pkRateHint: 'একটি রেট বা দুটোই লিখুন। দিনের রেটই এক দিনের সীমা।', pkAddPl: 'জায়গা যোগ করুন', pkPerH: 'ঘণ্টায় %v', pkPerD: 'দিনে %v', pkNone: 'এই সময়কালে এখনও কোনো পার্কিং নেই।', pkSaved: 'সেভ হয়েছে · %v', pkMin: '%h ঘ %m মি', pkSoFar: 'এ পর্যন্ত পার্কিং', pkAuto: 'টাকা অ্যাপ রেট থেকে নিজেই বের করে।', pkPick: 'পার্কিংয়ের জায়গা বেছে নিন।', pkSure: 'এই পার্কিং সরাবেন? এর কিছু সেভ হবে না।', pkOff: 'বন্ধ', pkChange: 'বদলান', title: 'স্টাফ খাতা', wait: 'লোড হচ্ছে…', back: 'ফিরে যান', people: 'লোকজন', addP: 'ব্যক্তি যোগ করুন', pickP: 'ব্যক্তি বেছে নিন…', add: 'যোগ করুন', none: 'এখনও কাউকে যোগ করা হয়নি।',
     bItem: 'কী কেনা হল', bItemPh: 'ভুজিয়া', bQty: 'পরিমাণ', bCat: 'শ্রেণি', bWhom: 'কার জন্য', bAmt: 'টাকা', bSub: 'যা কিনেছেন লিখুন। এটি অনুমোদনের জন্য যাবে।', bGo: 'অনুমোদনের জন্য যাবে',
     bGoEdit: 'পরিবর্তন অনুমোদনের জন্য যাবে। ততক্ষণ পুরনো টাকাই ধরা হবে।', bSoFar: 'এ পর্যন্ত কেনা', bWaitAmt: '%v অপেক্ষায়', bPeriod: 'এই সময়কাল · %n এন্ট্রি', bAdd: 'কেনা যোগ করুন', bEdit: 'বদলান', bDel: 'মুছুন',
     bWait: 'অনুমোদনের অপেক্ষায়', bOk: 'অনুমোদিত', bNo: 'বাতিল', bChg: 'পরিবর্তন পাঠানো হয়েছে', bChgNote: 'অনুমোদন পর্যন্ত %v ধরা হবে।', bDelSent: 'মোছার অনুরোধ পাঠানো হয়েছে · অনুমোদন পর্যন্ত থাকবে', bBack: 'ফিরিয়ে নিন',
@@ -107,12 +111,12 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sb-bt{display:flex;gap:10px;margin-top:12px}.sb-bt button{flex:1;min-height:46px;border-radius:999px;font-size:14.5px;font-weight:600}.sb-bt .no{border:1px solid #EDE5DA;background:#fff;color:#5D5049}
 .sb-bl{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #EDE5DA}.sb-bl:first-of-type{border-top:0}.sb-bl>div{flex:1;min-width:0}.sb-bl b{font-size:15.5px;overflow-wrap:anywhere}.sb-bl span{font-weight:700;white-space:nowrap}
 .sb-bl button{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:1px solid #EDE5DA;background:#fff;color:#B4473F;font-size:16px;flex:none}.sb-bt2{display:flex;justify-content:space-between;border-top:1px solid #EDE5DA;margin-top:4px;padding-top:11px;font-weight:700;font-size:16px}
-.sb-plus{margin-top:16px;width:100%;min-height:54px;border-radius:999px;border:1.5px dashed #D9C9B2;color:#6B1E2E;font-weight:600;font-size:15.5px;background:transparent}
+.sb-rc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}.sb-rc button,.sb-rcb{min-height:42px;height:42px;padding:0 14px;border-radius:999px;border:1px solid #EDE5DA;background:#fff;color:#6B1E2E;font-size:13.5px;font-weight:500}.sb-rc button.on{background:#F4ECDD;border-color:#D9C9B2;font-weight:600}.sb-rc small{font-size:12.5px;color:#8B7F7A}.sb-go{width:100%;min-height:60px;border-radius:999px;font-size:17px;margin-top:16px}.sb-pk{font-size:17px;font-weight:600;color:#6B1E2E;margin:0}.sb-plus{margin-top:16px;width:100%;min-height:54px;border-radius:999px;border:1.5px dashed #D9C9B2;color:#6B1E2E;font-weight:600;font-size:15.5px;background:transparent}
 .sa-warn{background:#FBF3E6;color:#7A5A12;border-radius:12px;padding:9px 12px;font-size:13.5px;margin-bottom:10px}.sa-neg{color:#A32B1F}</style>`;
 
 export function openStaffAcc(root, goHome, me) {
   setTitle('Staff account');
-  const S = { d: null, user: null, v: 'home', kind: null, edit: null, bill: [], keep: null, bdate: null, typing: null, calc: null, err: '', busy: false };
+  const S = { d: null, user: null, v: 'home', kind: null, edit: null, bill: [], keep: null, bdate: null, typing: null, calc: null, err: '', busy: false, rc: '', pl: null, pkPlace: '' };
   const admin = () => !!(S.d && S.d.admin);
   async function load() {
     S.busy = true;
@@ -120,10 +124,24 @@ export function openStaffAcc(root, goHome, me) {
     S.busy = false; draw();
   }
   const head = (title, backTo) => `<div class="sa-hd"><button data-sab="${backTo}" aria-label="${esc(L('back'))}">←</button><b>${esc(title)}</b></div>`;
+  // receipt photo (never compulsory): shrunk on the phone, kept in the private bucket under the person's own folder
+  async function takeReceipt() {
+    const src = await pickPhoto(false); if (!src) return '';
+    let u = src; try { const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+      const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); u = c.toDataURL('image/jpeg', 0.7); } catch { /* keep the picture as it is */ }
+    const r = await putFile('accounts-files', `${S.d.me || S.d.u}/staff-account/${String(S.d.today).slice(0, 7)}/r-${Date.now()}.jpg`, dataUrlBlob(u));
+    if (!r.ok) { toast(L('rcFail'), true); return ''; } return r.path;
+  }
+  const rcPick = () => `<div class="sb-rc"><button type="button" data-rcpick class="${S.rc ? 'on' : ''}">${esc(S.rc ? '✓ ' + L('rcOn') : L('rcAdd'))}</button>${S.rc ? `<button type="button" data-rcrm>${esc(L('rcRm'))}</button>` : `<small>${esc(L('rcOpt'))}</small>`}</div>`;
+  const rcOf = (e) => (e.rc ? `<button class="sb-rcb" type="button" data-rc="${esc(e.rc)}">${esc(L('rcSee'))}</button>` : e.s !== 'rejected' ? `<button class="sb-rcb" type="button" data-rcadd="${e.id}">${esc(L('rcAdd'))}</button>` : '');
+  const dur = (m) => L('pkMin').replace('%h', fmtNum(Math.floor(Number(m || 0) / 60))).replace('%m', fmtNum(Number(m || 0) % 60));
+  const rateTxt = (p) => [p.ph != null ? L('pkPerH').replace('%v', M(p.ph)) : '', p.pd != null ? L('pkPerD').replace('%v', M(p.pd)) : ''].filter(Boolean).join(' · ');
   const calcCard = (c, d) => { const neg = Number(c.balance) < 0;
     return `<div class="sa-card"><h3>${esc(L('period'))}${c.from ? ` <span class="sa-mu">· ${esc(L('fromTo').replace('%a', fmtDay(c.from)).replace('%b', fmtDay(c.to)))}</span>` : ''}</h3>
       <div class="sa-ln"><span>${esc(L('pay'))} <span class="sa-mu">(${esc(L('hoursN').replace('%n', N(c.hours)))})</span></span><b>${M(c.pay)}</b></div>
-      <div class="sa-ln"><span>+ ${esc(L('bought'))}</span><b>${M(c.purchases)}</b></div>
+      <div class="sa-ln"><span>+ ${esc(L('bought'))}</span><b>${M((Number(c.purchases) || 0) - (Number(c.parking) || 0))}</b></div>
+      ${Number(c.parking) > 0 ? `<div class="sa-ln"><span>+ ${esc(L('parking'))}</span><b>${M(c.parking)}</b></div>` : ''}
       <div class="sa-ln"><span>− ${esc(L('adv'))}</span><b>${M(c.advances)}</b></div>
       ${Number(c.cut) > 0 || !(Number(c.add) > 0) ? `<div class="sa-ln"><span>− ${esc(L('cut'))}</span><b>${M(c.cut)}</b></div>` : ''}
       ${Number(c.add) > 0 ? `<div class="sa-ln"><span>+ ${esc(L('addL'))}</span><b>${M(c.add)}</b></div>` : ''}
@@ -132,9 +150,10 @@ export function openStaffAcc(root, goHome, me) {
       <div class="sa-ln"><span>${esc(L('loan'))}</span><b>${M(c.loan_before)}</b></div><div class="sa-ln"><span class="sa-mu">${esc(L('left'))}</span><b>${M(c.loan_after)}</b></div>
       ${c.pending ? `<p class="sa-mu">${esc(L('waitN').replace('%n', fmtNum(c.pending)))}</p>` : ''}</div>`; };
   const entLine = (e) => { const t = e.k === 'hours' ? `${e.tf && e.tt ? `${e.tf} – ${e.tt} · ` : ''}${N(e.h)} ${L('hrs')}` : e.k === 'fuel' ? `${M(e.a)} · ${N(e.l)} L · ${N(e.km)} km` : M(e.a);
+    const pk = e.k === 'parking' ? [e.pl, e.tf && e.tt ? `${e.tf} – ${e.tt}` : '', e.mn ? dur(e.mn) : ''].filter(Boolean).join(' · ') : '';
     return `<div class="sa-ent"><div class="sa-ln" style="padding:0"><span><b>${esc(e.k === 'purchase' && e.item ? e.item : L(e.k))}</b>${e.c && e.k === 'purchase' ? ' · ' + esc(T(e.c)) : ''}${e.k === 'purchase' && e.w ? ' · ' + esc(L('bFor').replace('%w', T(e.w))) : ''}<span class="sa-chip ${e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : ''}">${esc(L(e.s))}</span></span><b>${esc(t)}</b></div>
-      <div class="sa-mu">${esc(fmtDay(e.d))}${e.k === 'purchase' && e.q != null ? ` · ${N(e.q)} ${esc(T(e.un))}` : ''}${e.note ? ' · ' + esc(e.note) : ''}${e.req ? ' · ' + esc(e.req.k === 'delete' ? L('bDelSent') : L('bChg')) : ''}${e.s === 'rejected' && e.why ? ' · ' + esc(e.why) : ''}</div>
-      ${e.s === 'pending' ? `<div class="sa-row">${admin() ? `<button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button><button class="sa-gh" data-sano="${e.id}">${esc(L('no'))}</button>` : `<button class="sa-gh" data-saback="${e.id}">${esc(L('takeBack'))}</button>`}</div>` : ''}</div>`; };
+      <div class="sa-mu">${esc(fmtDay(e.d))}${pk ? ' · ' + esc(pk) : ''}${e.k === 'purchase' && e.q != null ? ` · ${N(e.q)} ${esc(T(e.un))}` : ''}${e.note ? ' · ' + esc(e.note) : ''}${e.req ? ' · ' + esc(e.req.k === 'delete' ? L('bDelSent') : L('bChg')) : ''}${e.s === 'rejected' && e.why ? ' · ' + esc(e.why) : ''}</div>
+      ${e.s === 'pending' ? `<div class="sa-row">${admin() ? `<button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button><button class="sa-gh" data-sano="${e.id}">${esc(L('no'))}</button>` : `<button class="sa-gh" data-saback="${e.id}">${esc(L('takeBack'))}</button>`}</div>` : ''}${['purchase', 'fuel', 'parking'].includes(e.k) && rcOf(e) ? `<div class="sb-rc" style="margin-top:8px">${rcOf(e)}</div>` : ''}</div>`; };
   function carHtml(d) {
     const rows = (d.car || []).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id)); let prev = null, lastFuel = null; const out = [];
     for (const r of rows) { const day = prev != null ? r.km - prev : null; let mil = null;
@@ -156,7 +175,7 @@ export function openStaffAcc(root, goHome, me) {
         <div class="sa-mu">${esc(L('bal'))} · ${esc(L('loan'))} ${M(p.calc.loan_before)}</div></button>`).join('') : `<p class="sa-mu">${esc(L('none'))}</p>`}
       <div class="sa-card"><h3>${esc(L('addP'))}</h3><select class="sa-in" data-sanew><option value="">${esc(L('pickP'))}</option>${(d.logins || []).map((q) => `<option value="${esc(q.u)}">${esc(fmtName(q.n))}</option>`).join('')}</select>
         <button class="btn-main sa-btn" data-saaddp>${esc(L('add'))}</button></div>`;
-    const r = d.rule || {}, kinds = ['hours', 'purchase', 'advance', 'personal'].filter((k) => k !== 'hours' || r.hours_on).concat(r.vehicle_on ? ['odo', 'fuel'] : []);
+    const r = d.rule || {}, kinds = ['hours', 'purchase', 'advance', 'personal'].filter((k) => k !== 'hours' || r.hours_on).concat(r.vehicle_on ? ['odo', 'fuel', 'parking'] : []);
     return head(admin() ? fmtName(d.n) : L('title'), admin() ? 'people' : 'app')
       + (r.hours_on && !d.calc.rule_set ? `<div class="sa-warn">${esc(L('noRule'))}</div>` : '')
       + `<div class="sa-g">${kinds.map((k) => `<button class="sa-big" data-saadd="${k}">${esc(L(k))}</button>`).join('')}</div>` + calcCard(d.calc, d)
@@ -179,6 +198,7 @@ export function openStaffAcc(root, goHome, me) {
     return `<div class="sb-it"><div class="sb-r"><span class="sb-nm">${esc(e.item || L('purchase'))}${q ? ` <em>· ${esc(q)}</em>` : ''}</span><span class="sb-rs">${M(e.a)}</span></div>
       <p class="sb-mt">${esc([T(e.c), e.w ? L('bFor').replace('%w', T(e.w)) : '', fmtDay(e.d)].filter(Boolean).join(' · '))}</p>
       <div class="sb-st"><i class="sb-dot ${dot}"></i>${esc(e.s === 'approved' ? L('bOk') : e.s === 'rejected' ? L('bNo') + (e.why ? ' · ' + e.why : '') : L('bWait'))}</div>
+      ${rcOf(e) ? `<div class="sb-rc" style="margin-top:8px">${rcOf(e)}</div>` : ''}
       ${rq && rq.k === 'edit' ? `<div class="sb-chg">${esc(L('bChg'))} · ${diff}<br>${esc(L('bChgNote').replace('%v', M(e.a)))}</div>` : ''}
       ${rq && rq.k === 'delete' ? `<div class="sb-st"><i class="sb-dot r"></i>${esc(L('bDelSent'))}</div>` : ''}
       ${rq ? (admin() ? `<div class="sb-bt"><button class="no" data-sbrno="${rq.id}">${esc(L('no'))}</button><button class="btn-main" data-sbrok="${rq.id}">${esc(L('ok'))}</button></div>` : `<div class="sb-ac"><button data-sbrback="${rq.id}">${esc(L('bBack'))}</button></div>`)
@@ -197,7 +217,7 @@ export function openStaffAcc(root, goHome, me) {
     const seg = (key, arr, cur) => `<div class="sb-seg" data-sbg="${key}">${arr.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(cur, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>`;
     const ty = e ? null : S.typing; S.typing = null;
     const bill = e ? [] : S.bill, k = e ? { c: e.c, w: e.w } : ty ? { c: ty.c, w: ty.w } : S.keep || {}, f0 = e ? { item: e.item || '', qty: e.q != null ? String(e.q) : '', amount: e.a != null ? String(e.a) : '', unit: e.un } : ty || { item: '', qty: '', amount: '', unit: '' };
-    const billHtml = bill.length ? `<div class="sb-card"><p class="sb-lb">${esc(L('bBill'))}</p>${bill.map((x, i) => `<div class="sb-bl"><div><b>${esc(x.item)}</b>${x.qty ? ` <span class="sb-mt" style="font-weight:400">· ${esc(qtyTxt(x.qty, x.unit))}</span>` : ''}<p class="sb-mt">${esc(T(x.category))} · ${esc(L('bFor').replace('%w', T(x.whom)))}</p></div><span>${M(x.amount)}</span><button type="button" data-sbrm="${i}" aria-label="${esc(L('bRm'))}">×</button></div>`).join('')}
+    const billHtml = bill.length ? `<div class="sb-card"><p class="sb-lb">${esc(L('bBill'))}</p>${bill.map((x, i) => `<div class="sb-bl"><div><b>${esc(x.item)}</b>${x.qty ? ` <span class="sb-mt" style="font-weight:400">· ${esc(qtyTxt(x.qty, x.unit))}</span>` : ''}<p class="sb-mt">${esc(T(x.category))} · ${esc(L('bFor').replace('%w', T(x.whom)))}</p></div><span>${x.receipt ? '📷 ' : ''}${M(x.amount)}</span><button type="button" data-sbrm="${i}" aria-label="${esc(L('bRm'))}">×</button></div>`).join('')}
       <div class="sb-bt2"><span>${esc(L('bTotal'))}</span><span>${M(bill.reduce((a, x) => a + Number(x.amount), 0))}</span></div></div>` : '';
     return `<div class="sb">${sbTop('buy')}<h1 class="sb-h">${esc(e ? L('bEditT') : L('purchase'))}</h1><p class="sb-sub">${esc(e ? L('bSub') : L('bSubN'))}</p>${billHtml}
       <div class="sb-card">${e ? '' : `<p class="sb-lb" data-sbn>${esc(L('bItemN').replace('%n', fmtNum(bill.length + 1)))}</p>`}<p class="sb-lb">${esc(L('bItem'))}</p><input class="sb-in" data-b="item" autocomplete="off" maxlength="60" placeholder="${esc(L('bItemPh'))}" value="${esc(f0.item)}">
@@ -206,7 +226,7 @@ export function openStaffAcc(root, goHome, me) {
         <p class="sb-lb">${esc(L('bCat'))}</p>${seg('cat', li.cat, k.c)}
         <p class="sb-lb">${esc(L('bWhom'))}</p><div class="sb-pills" data-sbg="whom">${li.whom.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.w, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
         <p class="sb-lb">${esc(L('bAmt'))}</p><div class="sb-amt"><i>₹</i><input data-b="amount" inputmode="decimal" autocomplete="off" aria-label="${esc(L('bAmt'))}" value="${esc(f0.amount)}"></div>
-        ${e ? '' : `<p class="sb-lb">${esc(L('date'))}</p><input class="sb-in" type="date" data-b="date" value="${esc(S.bdate || d.today)}" max="${esc(d.today)}">`}</div>
+        ${e ? '' : `<p class="sb-lb">${esc(L('date'))}</p><input class="sb-in" type="date" data-b="date" value="${esc(S.bdate || d.today)}" max="${esc(d.today)}">${rcPick()}`}</div>
       ${e ? '' : `<button class="sb-plus" type="button" data-sbmore>+ ${esc(L('bMore'))}</button>`}
       <button class="btn-main sb-save" data-sbsave>${esc(bill.length ? L('bSaveN').replace('%n', fmtNum(bill.length)) : L('saveW'))}</button>${admin() ? '' : `<p class="sb-note">${esc(e && e.s === 'approved' ? L('bGoEdit') : L('bGo'))}</p>`}</div>`;
   }
@@ -215,11 +235,54 @@ export function openStaffAcc(root, goHome, me) {
     return head(L(k), 'home') + `<div class="sa-card"><label class="sa-f">${esc(L('date'))}<input class="sa-in" type="date" data-f="date" value="${esc(d.today)}" max="${esc(d.today)}"></label>
       ${k === 'hours' ? `<label class="sa-f">${esc(L('tFrom'))}<input class="sa-in" type="time" data-f="from"></label><label class="sa-f">${esc(L('tTo'))}<input class="sa-in" type="time" data-f="to"></label><p class="sa-ln t" style="margin:0 0 10px"><span>${esc(L('hrs'))}</span><b data-sahrs>–</b></p>` : ''}${k === 'odo' || k === 'fuel' ? f(L('km'), 'data-f="km"', 'decimal') : ''}
       ${['purchase', 'advance', 'personal', 'fuel'].includes(k) ? f(L('amt'), 'data-f="amount"', 'decimal') : ''}
-      ${k === 'fuel' ? f(L('litres'), 'data-f="litres"', 'decimal') + f(L('rate'), 'data-f="rate"', 'decimal') + `<p class="sa-mu">${esc(L('twoOf'))}</p><label class="sa-f">${esc(L('self'))}<div class="sa-seg" data-seg="self"><button data-v="true" class="on">${esc(L('yes'))}</button><button data-v="false">${esc(L('noW'))}</button></div></label>` : ''}
+      ${k === 'fuel' ? f(L('litres'), 'data-f="litres"', 'decimal') + f(L('rate'), 'data-f="rate"', 'decimal') + `<p class="sa-mu">${esc(L('twoOf'))}</p>` : ''}
       ${k === 'purchase' ? `<label class="sa-f">${esc(L('cat'))}<select class="sa-in" data-f="catsel"><option value=""></option>${(d.cats || []).map((c) => `<option>${esc(c)}</option>`).join('')}<option value="__new">${esc(L('newCat'))}</option></select></label>
         <label class="sa-f" data-newcat hidden>${esc(L('newCat'))}<input class="sa-in" data-f="catnew" autocomplete="off" maxlength="40"></label>` : ''}
       ${k !== 'odo' ? `<label class="sa-f">${esc(L('note'))}<input class="sa-in" data-f="note" autocomplete="off" maxlength="200"></label>` : ''}
+      ${k === 'fuel' ? rcPick() : ''}
       <button class="btn-main sa-btn" data-sasave>${esc(L('saveW'))}</button></div>`;
+  }
+  // ---- Parking (13 Dec 2026): I have parked / I have left, a visit I forgot, and (owner) the places with their rates ----
+  const parks = () => ((S.d && S.d.open) || []).filter((e) => e.k === 'parking');
+  const places = () => ((S.d && S.d.places) || []);
+  const placePills = (cur) => `<div class="sb-pills" data-sbg="place">${places().filter((x) => x.on).map((x) => `<button type="button" data-v="${x.id}" class="${String(cur) === String(x.id) ? 'on' : ''}">${esc(x.n)}${rateTxt(x) ? ` · ${esc(rateTxt(x))}` : ''}</button>`).join('')}</div>`;
+  function parkRow(e) {
+    const dot = e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : '';
+    return `<div class="sb-it"><div class="sb-r"><span class="sb-nm">${esc(e.pl || L('parking'))}</span><span class="sb-rs">${M(e.a)}</span></div>
+      <p class="sb-mt">${esc([fmtDay(e.d), e.tf && e.tt ? `${e.tf} – ${e.tt}` : '', e.mn ? dur(e.mn) : ''].filter(Boolean).join(' · '))}</p>
+      <div class="sb-st"><i class="sb-dot ${dot}"></i>${esc(e.s === 'approved' ? L('bOk') : e.s === 'rejected' ? L('bNo') + (e.why ? ' · ' + e.why : '') : L('bWait'))}</div>
+      ${rcOf(e) ? `<div class="sb-rc" style="margin-top:8px">${rcOf(e)}</div>` : ''}
+      ${e.s === 'pending' ? (admin() ? `<div class="sb-bt"><button class="no" data-sano="${e.id}">${esc(L('no'))}</button><button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button></div>` : `<div class="sb-ac"><button data-saback="${e.id}">${esc(L('bBack'))}</button></div>`) : ''}</div>`;
+  }
+  function parkHtml() {
+    const d = S.d, l = parks(), pk = d.parked, act = places().filter((x) => x.on), sum = (f) => l.filter(f).reduce((a, e) => a + (Number(e.a) || 0), 0), wait = sum((e) => e.s === 'pending');
+    return `<div class="sb">${sbTop('home')}<h1 class="sb-h">${esc(L('parking'))}</h1><p class="sb-sub">${esc((admin() ? fmtName(d.n) + ' · ' : '') + L('pkAuto'))}</p>
+      ${pk ? `<div class="sb-card" data-pknow><p class="sb-pk">${esc(L('pkNow').replace('%p', pk.n).replace('%t', (pk.d !== d.today ? fmtDay(pk.d) + ' ' : '') + pk.t))}</p>${rateTxt(pk) ? `<p class="sb-mt">${esc(rateTxt(pk))}</p>` : ''}${rcPick()}
+          <button class="btn-main sb-go" data-pkout>${esc(L('pkOut'))}</button><div class="sb-ac"><button data-pkcancel>${esc(L('pkCancel'))}</button></div></div>`
+      : act.length ? `<div class="sb-card"><p class="sb-lb" style="margin-top:0">${esc(L('pkWhere'))}</p>${placePills(S.pkPlace || (act.length === 1 ? act[0].id : ''))}<button class="btn-main sb-go" data-pkin>${esc(L('pkIn'))}</button></div>`
+      : `<p class="sb-note" style="margin-top:22px" data-pknopl>${esc(L(admin() ? 'pkNoPlA' : 'pkNoPl'))}</p>`}
+      <div class="sb-tot"><div><small>${esc(L('pkSoFar'))}</small><b>${M(sum((e) => e.s === 'approved'))}</b></div>${wait ? `<span>${esc(L('bWaitAmt').replace('%v', M(wait)))}</span>` : ''}</div>
+      ${l.length ? `<div class="sb-card">${l.map(parkRow).join('')}</div>` : `<p class="sb-note" style="margin-top:22px">${esc(L('pkNone'))}</p>`}
+      ${act.length ? `<button class="sb-plus" data-pkforgot>+ ${esc(L('pkForgot'))}</button>` : ''}
+      ${admin() ? `<button class="sb-plus" data-pkplaces>${esc(L('pkPlaces'))}</button>` : ''}</div>`;
+  }
+  function parkFormHtml() {
+    const d = S.d;
+    return `<div class="sb">${sbTop('park')}<h1 class="sb-h">${esc(L('pkForgot'))}</h1><p class="sb-sub">${esc(L('pkAuto'))}</p>
+      <div class="sb-card"><p class="sb-lb" style="margin-top:0">${esc(L('date'))}</p><input class="sb-in" type="date" data-p="date" value="${esc(d.today)}" max="${esc(d.today)}">
+        <p class="sb-lb">${esc(L('pkWhere'))}</p>${placePills(S.pkPlace)}
+        <p class="sb-lb">${esc(L('tFrom'))}</p><input class="sb-in" type="time" data-p="from"><p class="sb-lb">${esc(L('tTo'))}</p><input class="sb-in" type="time" data-p="to">${rcPick()}</div>
+      <button class="btn-main sb-save" data-pksave>${esc(L('saveW'))}</button>${admin() ? '' : `<p class="sb-note">${esc(L('bGo'))}</p>`}</div>`;
+  }
+  function placesHtml() {
+    const e = S.pl, l = places();
+    return `<div class="sb">${sbTop('park')}<h1 class="sb-h">${esc(L('pkPlaces'))}</h1><p class="sb-sub">${esc(L('pkRateHint'))}</p>
+      ${l.length ? `<div class="sb-card">${l.map((x) => `<div class="sb-it"><div class="sb-r"><span class="sb-nm">${esc(x.n)}</span><span class="sb-mt">${esc(x.on ? rateTxt(x) : L('pkOff'))}</span></div><div class="sb-ac"><button data-pledit="${x.id}">${esc(L('pkChange'))}</button></div></div>`).join('')}</div>` : ''}
+      <div class="sb-card" data-plform><p class="sb-lb" style="margin-top:0">${esc(e ? L('pkChange') : L('pkAddPl'))}</p><p class="sb-lb">${esc(L('pkName'))}</p><input class="sb-in" data-pl="name" autocomplete="off" maxlength="40" value="${esc(e ? e.n : '')}">
+        <p class="sb-lb">${esc(L('pkPH'))}</p><input class="sb-in" data-pl="per_hour" inputmode="decimal" autocomplete="off" value="${e && e.ph != null ? esc(String(e.ph)) : ''}">
+        <p class="sb-lb">${esc(L('pkPD'))}</p><input class="sb-in" data-pl="per_day" inputmode="decimal" autocomplete="off" value="${e && e.pd != null ? esc(String(e.pd)) : ''}">
+        ${e ? `<p class="sb-lb">${esc(L('active'))}</p><div class="sb-seg" data-sbg="plon"><button type="button" data-v="true" class="${e.on ? 'on' : ''}">${esc(L('yes'))}</button><button type="button" data-v="false" class="${e.on ? '' : 'on'}">${esc(L('noW'))}</button></div>` : ''}</div>
+      <button class="btn-main sb-save" data-plsave>${esc(L('saveW'))}</button></div>`;
   }
   function ruleHtml() {
     const r = S.d.rule || {}, f = (lab, key) => `<label class="sa-f">${esc(lab)}<input class="sa-in" data-r="${key}" inputmode="decimal" autocomplete="off" value="${r[key] != null ? esc(String(r[key])) : ''}"></label>`;
@@ -247,17 +310,17 @@ export function openStaffAcc(root, goHome, me) {
     if (!document.getElementById('sa-css')) document.head.insertAdjacentHTML('beforeend', CSS);
     const d = S.d;
     root.innerHTML = `<div class="sa" data-sa>${S.err ? `<div class="sa-hd"><button data-sab="app">←</button><b>${esc(L('title'))}</b></div><p class="sa-neg">${esc(S.err)}</p>` : !d ? `<p class="sa-mu">${esc(L('wait'))}</p>`
-      : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'buy' ? buyHtml() : S.v === 'buyf' ? buyFormHtml() : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : homeHtml()}</div>`;
+      : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'buy' ? buyHtml() : S.v === 'buyf' ? buyFormHtml() : S.v === 'park' ? parkHtml() : S.v === 'parkf' ? parkFormHtml() : S.v === 'places' ? placesHtml() : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : homeHtml()}</div>`;
     wire();
   }
   function wire() {
     const $$ = (s) => Array.from(root.querySelectorAll(s)), $ = (s) => root.querySelector(s), on = (s, f) => $$(s).forEach((b) => { b.onclick = (e) => f(e.currentTarget, e); });
     const val = (s) => { const i = $(s); return String((i && i.value) || '').trim().replace(/,/g, ''); }, numOk = (v) => v === '' || /^[0-9]+(\.[0-9]+)?$/.test(v);
     const call = async (fn, p, btn) => { try { const r = await save(fn, { p }, btn); if (r && r.ok === false) { toast(msgOf(r), true); return null; } return r || { ok: true }; } catch (e) { toast(String((e && e.message) || e), true); return null; } };
-    on('[data-sab]', (b) => { const t = b.dataset.sab; if (t === 'app') return goHome(); if (t === 'people') { S.user = null; S.d = null; S.v = 'home'; draw(); return load(); } S.v = t === 'buy' ? 'buy' : 'home'; S.edit = null; S.calc = null; draw(); scrollTo(0, 0); });
+    on('[data-sab]', (b) => { const t = b.dataset.sab; if (t === 'app') return goHome(); if (t === 'people') { S.user = null; S.d = null; S.v = 'home'; draw(); return load(); } S.v = t === 'buy' ? 'buy' : t === 'park' ? 'park' : 'home'; S.edit = null; S.calc = null; S.rc = ''; S.pl = null; draw(); scrollTo(0, 0); });
     on('[data-sap]', (b) => { S.user = b.dataset.sap; S.d = null; draw(); load(); });
     on('[data-saaddp]', async (b) => { const u = val('[data-sanew]'); if (!u) return; const r = await call('ruh_sa_rule', { user: u }, b); if (r) { S.user = r.u || u; S.d = null; S.v = 'rule'; draw(); await load(); } });
-    on('[data-saadd]', (b) => { S.kind = b.dataset.saadd; S.edit = null; S.v = S.kind === 'purchase' ? 'buy' : 'add'; draw(); scrollTo(0, 0); });
+    on('[data-saadd]', (b) => { S.kind = b.dataset.saadd; S.edit = null; S.rc = ''; S.v = S.kind === 'purchase' ? 'buy' : S.kind === 'parking' ? 'park' : 'add'; draw(); scrollTo(0, 0); });
     on('[data-seg] button', (b) => { b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
     const cs = $('[data-f="catsel"]'); if (cs) cs.onchange = () => { const n = $('[data-newcat]'); if (n) n.hidden = cs.value !== '__new'; };
     const segv = (k) => { const b = $(`[data-seg="${k}"] button.on`); return b ? b.dataset.v : undefined; };
@@ -268,11 +331,11 @@ export function openStaffAcc(root, goHome, me) {
       if (S.kind === 'hours') { if (!span()) return toast(L('tPick'), true); p.from = val('[data-f="from"]'); p.to = val('[data-f="to"]'); }
       for (const k of ['hours', 'amount', 'km', 'litres', 'rate']) { const i = $(`[data-f="${k}"]`); if (i) { const v = val(`[data-f="${k}"]`); if (!numOk(v)) return toast(L('num'), true); p[k] = v; } }
       if (S.kind === 'purchase') { const c = val('[data-f="catsel"]'); p.category = c === '__new' ? val('[data-f="catnew"]') : c; }
-      if (S.kind === 'fuel') p.self = segv('self') !== 'false';
+      if (S.kind === 'fuel') { p.self = true; if (S.rc) p.receipt = S.rc; }
       if ($('[data-f="note"]')) p.note = val('[data-f="note"]');
-      if (await call('ruh_sa_add', p, b)) { toast(L('saved')); S.v = 'home'; await load(); } });
+      if (await call('ruh_sa_add', p, b)) { toast(L('saved')); S.rc = ''; S.v = 'home'; await load(); } });
     // Bought for company: list + form
-    on('[data-sbnew]', () => { S.edit = null; S.bill = []; S.keep = null; S.bdate = null; S.v = 'buyf'; draw(); scrollTo(0, 0); });
+    on('[data-sbnew]', () => { S.edit = null; S.bill = []; S.keep = null; S.bdate = null; S.rc = ''; S.v = 'buyf'; draw(); scrollTo(0, 0); });
     on('[data-sbedit]', (b) => { S.edit = buys().find((e) => String(e.id) === b.dataset.sbedit) || null; if (S.edit) { S.v = 'buyf'; draw(); scrollTo(0, 0); } });
     on('[data-sbg] button', (b) => { const was = b.classList.contains('on'), g = b.parentElement; g.querySelectorAll('button').forEach((x) => x.classList.remove('on')); if (!was || g.dataset.sbg !== 'unit') b.classList.add('on'); sbLabel(); });
     on('[data-sbit]', (b) => { const i = $('[data-b="item"]'); if (i) { i.value = b.dataset.sbit; i.focus(); } });
@@ -285,16 +348,36 @@ export function openStaffAcc(root, goHome, me) {
     const sbLabel = () => { const sb = $('[data-sbsave]'), r = S.edit ? null : readItem(), n = S.bill.length + (r && r.p ? 1 : 0); if (sb && !S.edit) sb.textContent = n > 1 ? L('bSaveN').replace('%n', fmtNum(n)) : L('saveW'); };
     $$('[data-b]').forEach((i) => { i.addEventListener('input', sbLabel); }); sbLabel();
     on('[data-sbmore]', () => { const r = readItem(); if (r.empty) return toast(L('bNeedItem'), true); if (r.bad) return toast(L(r.bad), true);
+      if (S.rc) r.p.receipt = S.rc; S.rc = '';
       S.bill.push(r.p); S.keep = { c: r.p.category, w: r.p.whom }; S.bdate = val('[data-b="date"]'); draw(); const i = $('[data-b="item"]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } });
     on('[data-sbrm]', (b) => { S.typing = { item: String(($('[data-b="item"]') || {}).value || ''), qty: val('[data-b="qty"]'), amount: val('[data-b="amount"]'), unit: pick('unit'), c: pick('cat'), w: pick('whom') };   // the item being typed is kept
       S.bill.splice(Number(b.dataset.sbrm), 1); S.bdate = val('[data-b="date"]'); draw(); });
     on('[data-sbsave]', async (b) => { const r = readItem(); if (r.bad) return toast(L(r.bad), true);
       if (S.edit) { if (r.empty) return toast(L('bNeedItem'), true); const q = await call('ruh_sa_ask', { ...r.p, id: String(S.edit.id), act: 'edit' }, b);
         if (q) { toast(q.asked ? L('bSent') : L('saved')); S.edit = null; S.v = 'buy'; await load(); scrollTo(0, 0); } return; }
+      if (r.p && S.rc) r.p.receipt = S.rc;
       const items = S.bill.concat(r.p ? [r.p] : []); if (!items.length) return toast(L('bNeedItem'), true);
       const q = await call('ruh_sa_add', { kind: 'purchase', user: S.d.u, date: val('[data-b="date"]'), items }, b);
-      if (q) { toast(items.length > 1 ? (admin() ? L('bSavedN') : L('bSentN')).replace('%n', fmtNum(items.length)) : admin() ? L('saved') : L('bSent')); S.bill = []; S.keep = null; S.bdate = null; S.v = 'buy'; await load(); scrollTo(0, 0); } });
+      if (q) { toast(items.length > 1 ? (admin() ? L('bSavedN') : L('bSentN')).replace('%n', fmtNum(items.length)) : admin() ? L('saved') : L('bSent')); S.bill = []; S.keep = null; S.bdate = null; S.rc = ''; S.v = 'buy'; await load(); scrollTo(0, 0); } });
     on('[data-sbdel]', async (b) => { if (!(await sure(L('bSureDel')))) return; const r = await call('ruh_sa_ask', { id: b.dataset.sbdel, act: 'delete' }, b); if (r) { toast(r.asked ? L('bSent') : L('saved')); await load(); } });
+    // receipt photos: pick (kept until the entry is saved), see, add to a saved entry
+    const reRc = () => { const o = ($('[data-rcpick]') || {}).parentElement; if (!o) return; const t = document.createElement('div'); t.innerHTML = rcPick(); o.replaceWith(t.firstElementChild); wireRc(); };
+    const wireRc = () => { on('[data-rcpick]', async (b) => { b.disabled = true; const p = await takeReceipt(); b.disabled = false; if (p) { S.rc = p; reRc(); } }); on('[data-rcrm]', () => { S.rc = ''; reRc(); }); };
+    wireRc();
+    on('[data-rc]', async (b) => { const u = await signedUrl('accounts-files', b.dataset.rc); if (u) lightbox(u); else toast(L('rcFail'), true); });
+    on('[data-rcadd]', async (b) => { const p = await takeReceipt(); if (p && await call('ruh_sa_receipt', { id: b.dataset.rcadd, receipt: p }, b)) { toast(L('saved')); await load(); } });
+    // Parking
+    on('[data-pkin]', async (b) => { const pl = pick('place'); if (!pl) return toast(L('pkPick'), true); if (await call('ruh_sa_park', { act: 'in', user: S.d.u, place: pl }, b)) { toast(L('saved')); S.pkPlace = ''; S.rc = ''; await load(); } });
+    on('[data-pkout]', async (b) => { const p = { act: 'out', user: S.d.u }; if (S.rc) p.receipt = S.rc; const r = await call('ruh_sa_park', p, b); if (r) { toast(L('pkSaved').replace('%v', M(r.amount))); S.rc = ''; await load(); } });
+    on('[data-pkcancel]', async (b) => { if (!(await sure(L('pkSure')))) return; if (await call('ruh_sa_park', { act: 'cancel', user: S.d.u }, b)) { S.rc = ''; await load(); } });
+    on('[data-pkforgot]', () => { S.rc = ''; S.v = 'parkf'; draw(); scrollTo(0, 0); });
+    on('[data-pksave]', async (b) => { const pl = pick('place'), f = val('[data-p="from"]'), t = val('[data-p="to"]'); if (!pl) return toast(L('pkPick'), true); if (!/^\d\d:\d\d$/.test(f) || !/^\d\d:\d\d$/.test(t) || f === t) return toast(L('tPick'), true);
+      const p = { act: 'add', user: S.d.u, date: val('[data-p="date"]'), place: pl, from: f, to: t }; if (S.rc) p.receipt = S.rc; const r = await call('ruh_sa_park', p, b);
+      if (r) { toast(L('pkSaved').replace('%v', M(r.amount))); S.rc = ''; S.pkPlace = ''; S.v = 'park'; await load(); scrollTo(0, 0); } });
+    on('[data-pkplaces]', () => { S.pl = null; S.v = 'places'; draw(); scrollTo(0, 0); });
+    on('[data-pledit]', (b) => { S.pl = places().find((x) => String(x.id) === b.dataset.pledit) || null; draw(); const i = $('[data-plform]'); if (i) i.scrollIntoView({ block: 'center' }); });
+    on('[data-plsave]', async (b) => { const p = { name: String(($('[data-pl="name"]') || {}).value || '').trim(), per_hour: val('[data-pl="per_hour"]'), per_day: val('[data-pl="per_day"]') }; if (!numOk(p.per_hour) || !numOk(p.per_day)) return toast(L('num'), true);
+      if (S.pl) { p.id = String(S.pl.id); p.active = pick('plon') !== 'false'; } if (await call('ruh_sa_place', p, b)) { toast(L('saved')); S.pl = null; await load(); } });
     const reqDo = async (id, act, b) => { if (await call('ruh_sa_req', { id: String(id), act }, b)) { toast(L('saved')); await load(); } };
     on('[data-sbrok]', (b) => reqDo(b.dataset.sbrok, 'ok', b)); on('[data-sbrno]', (b) => reqDo(b.dataset.sbrno, 'no', b)); on('[data-sbrback]', (b) => reqDo(b.dataset.sbrback, 'back', b));
     const decide = async (id, act, b, reason) => { if (await call('ruh_sa_decide', { id: String(id), act, reason }, b)) { toast(L('saved')); await load(); } };
