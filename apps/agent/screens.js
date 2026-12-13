@@ -235,7 +235,9 @@ export function openAgent(el, goHome, me, agentId) {
 export async function openAgents(el, goHome, me, opts) {
   root = el; onHome = goHome;
   const host = (opts && opts.host) || null;   // set when Agents runs inside the one Sales app (sales_one.js)
-  let d = LS.get('ruh.agents'), ob = null, open = '', um = null, gr = null, lg = { on: false, list: [] }, scr2 = null, shown = null;   // shown = the PIN just made, kept in memory only
+  // a reply without the agents list (a refusal, a half answer) is shown as an empty list, never a crash (13 Dec 2026)
+  const whole = (x) => (x && (!Array.isArray(x.agents) || !Array.isArray(x.log)) ? { ...x, agents: Array.isArray(x.agents) ? x.agents : [], log: Array.isArray(x.log) ? x.log : [] } : x);
+  let d = whole(LS.get('ruh.agents')), ob = null, open = '', um = null, gr = null, lg = { on: false, list: [] }, scr2 = null, shown = null;   // shown = the PIN just made, kept in memory only
   const draw2 = () => {
     const list = d ? d.agents : [];
     const a = list.find((x) => x.id === open);
@@ -303,7 +305,7 @@ export async function openAgents(el, goHome, me, opts) {
     root.querySelectorAll('[data-lt]').forEach((c) => c.onchange = async () => { await save('ruh_agent_set', { p: { do: 'ledger', id: c.dataset.lt, on: c.checked } }); load2(); });
     const m = root.querySelector('[data-money]'); if (m) m.onchange = async () => { await save('ruh_agent_set', { p: { do: 'money', id: open, on: m.checked } }); load2(); };
   };
-  const load2 = async () => { try { [d, um] = await Promise.all([rpc('ruh_agents'), rpc('ruh_agent_unmatched')]); LS.set('ruh.agents', d); } catch { }
+  const load2 = async () => { try { const [d0, um0] = await Promise.all([rpc('ruh_agents'), rpc('ruh_agent_unmatched')]); d = whole(d0); um = um0; if (d0 && Array.isArray(d0.agents)) LS.set('ruh.agents', d0); } catch { }
     try { [gr, lg] = await Promise.all([rpc('ruh_agent_groups'), rpc('ruh_agent_logins')]); } catch { /* extras */ }
     try { const b = await rpc('ruh_owner_blocks'); ob = okBlocks(b) ? b : null; } catch { ob = null; /* owner only: others see nothing */ } draw2(); };
   if (host) host.reg('ag', { items: () => [{ key: 'agents', name: L('agents'), ic: 'users' }], draw: draw2, tab: (key, arg) => { open = (arg && arg.open) || ''; shown = null; return true; } });
