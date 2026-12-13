@@ -31,6 +31,7 @@ const W = {
       'Not a mistake': 'ভুল নয়', 'Ask again with details': 'বিস্তারিত দিয়ে আবার বলুন' } },
 };
 const L = pick(W);
+export const cancelL = L, CANCEL_WHY = WHY;   // the alter cancel on the Karigar card (alter_cancel.js) uses the same words and reasons
 // Edit a saved entry (Ankit 13 Dec 2026 09:58): pieces, sizes, karigar, date, slip type / number / date. Server door do=edit.
 const EDIT_WHY = ['Wrong quantity', 'Wrong karigar', 'Wrong date', 'Wrong slip number', 'Wrong size', 'Other'];
 const E = pick({

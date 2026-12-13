@@ -17,6 +17,7 @@ import { lotViewHtml, LOT_CSS, bindLotView } from './lot_view.js';
 import { loadJobCards, lotLabel, jcNo, jcShow, setLots } from './jobcard.js';
 import { saveBlob } from '../../shared/share.js';
 import { entriesHtml, entriesBox, requestsHtml, bindCancel, setEditNames } from './cancel.js';
+import { altRowsHtml, bindAltCancel } from './alter_cancel.js';
 import { closeHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
@@ -180,6 +181,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   // Colour scan (Ankit 5 Dec 17:09: in Production, for everybody): made once and put back after every redraw; the camera stops on leaving
   if (state.tab === 'col') { const h = root.querySelector('[data-colhost]'); if (h) { if (!COL) { COL = document.createElement('div'); mountColourScan(COL); } h.replaceWith(COL); } } else if (COL) { COL = null; stopColourScan(); }
   if (state.tab === 'fab') bindFabric(root, draw);
+  if (state.tab === 'kar') bindAltCancel(root, draw, () => loadAlt(true));   // 13 Dec 2026: cancel a wrong alter entry on the Karigar card
   if (state.tab === 'kar') root.querySelectorAll('[data-balk]').forEach((b) => b.onclick = () => { balOpenFor(b.dataset.balk); state.tab = 'bal'; state.open = ''; draw(); loadBal(draw); window.scrollTo(0, 0); });
   if (state.tab === 'bal') bindBal(root, draw, { bundles: bundles(), d: state.d, reload: () => load(true) });
   if (state.tab === 'krep') wireKarigarReport(root, draw);
@@ -290,10 +292,10 @@ function loadAlt(force) { if (!force && Date.now() - altAt < 20e3) return; altAt
   rpc('ruh_prod_alter_out').then((r) => { if (!Array.isArray(r)) return; const was = JSON.stringify(ALT); ALT = r; LS.set('ruh.prod.alt', JSON.stringify(r));
     if (was !== JSON.stringify(r) && state.tab === 'kar') draw(); }).catch(() => { /* keep the saved copy */ }); }
 export const altFor = (list, name) => (list || []).filter((a) => altKey(a.karigar) === altKey(name));
-export function altDueHtml(items) { if (!items.length) return '';
+export function altDueHtml(items, sa) { if (!items.length) return '';
   const sum = (l) => l.reduce((a, x) => a + (Number(x.out) || 0), 0), al = items.filter((x) => x.kind !== 'ref'), rf = items.filter((x) => x.kind === 'ref');
   return `<div class="pr-row1" data-alt-due style="background:#FFF6E5;border-radius:8px;padding:6px 8px"><b>${[al.length ? `${esc(ALTW[lang()] || ALTW.en)}: ${fmtQty(sum(al), 'PCS')}` : '', rf.length ? `${esc(REFW[lang()] || REFW.en)}: ${fmtQty(sum(rf), 'PCS')}` : ''].filter(Boolean).join(' · ')}</b>
-    ${items.map((a) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span style="min-width:0">${a.kind === 'ref' ? `<small>${esc(REFT[lang()] || REFT.en)}${a.for ? ' → ' + esc(a.for) : ''}</small> ` : ''}<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}${a.since ? ` <small>· ${dm(a.since)}</small>` : ''}</span><b>${fmtNum(a.out)}</b></div>`).join('')}</div>`; }
+    ${items.map((a) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span style="min-width:0">${a.kind === 'ref' ? `<small>${esc(REFT[lang()] || REFT.en)}${a.for ? ' → ' + esc(a.for) : ''}</small> ` : ''}<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}${a.since ? ` <small>· ${dm(a.since)}</small>` : ''}</span><b>${fmtNum(a.out)}</b>${altRowsHtml(a, sa)}</div>`).join('')}</div>`; }
 /** Karigar tab (live karigarView / kgBuild_, run word for word on the phone): busiest first, late lots in red, open a card for his lots and stages */
 function karigarHtml(q) {
   const K = L('kg'), out = kards(), u = (o) => { const p = {}; Object.keys(o || {}).forEach((x) => { const k = x === 'SETS' ? 'PCS' : x; p[k] = (p[k] || 0) + o[x]; }); return Object.keys(p).map((x) => qty(p[x], x)).join(' · '); };
@@ -316,7 +318,7 @@ function karigarHtml(q) {
       ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}${altN(k.n) ? statusChip(`${ALTW[lang()] || ALTW.en} ${fmtNum(altN(k.n))}`, 'amber') : ''}${refN(k.n) ? statusChip(`${REFW[lang()] || REFW.en} ${fmtNum(refN(k.n))}`, 'amber') : ''}</div>
       <div class="lc-2">${dots(k.pcs ? `${NUM('stillHim')}: <b>${fmtQty(k.pcs, 'pcs')}</b>` : '', plural(k.inHand, K.lot1 || K.lots, K.lots), Object.keys(k.fab).length ? u(k.fab) : '')}</div>
       ${state.open === 'K|' + k.n ? `<div class="lc-2">${dots(k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', (Number(k.rejPct) || 0) + '% ' + K.rej)}</div>` : ''}
-    ${state.open === 'K|' + k.n ? kgButtons(k.n) + balDueHtml(k.n) + altDueHtml(altFor(ALT, k.n)) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
+    ${state.open === 'K|' + k.n ? kgButtons(k.n) + balDueHtml(k.n) + altDueHtml(altFor(ALT, k.n), isSA()) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
         ? karigarStageHtml(arr.filter((y) => y.stage === x.stage).map((y) => bundleOf(y.job)).filter(Boolean), k.n, x.stage) : ''}${(() => { const bb = bundleOf(x.job), sub = `${x.job} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}`;
         const card = bb ? karigarLotCard(bb, k.n, x.stage, { design: x.d, sub, late: x.late, photo: phImg(x.d, '', 36) }) : '';
         return (card || `<div class="pr-row1${x.late ? ' late' : ''}">${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(stageName(x.stage))}<br><small>${L('job')} ${esc(sub)}</small><div><b>${u(x.out)}</b> ${NUM('stillHim')}</div></div>`)
