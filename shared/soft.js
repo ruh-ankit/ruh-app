@@ -14,7 +14,7 @@ export function softDraw(root, html, keepSel) {
     const want = [...np.childNodes].map((n) => (n === nc ? oc : n));   // neighbours are always drawn fresh (13 Dec): a kept neighbour would get its listeners wired twice
     olds.forEach((o) => { if (!want.includes(o)) op.removeChild(o); });
     want.forEach((n, k) => { if (op.childNodes[k] !== n) op.insertBefore(n, op.childNodes[k] || null); });   // the kept box is never moved: everything before it is placed first
-    if (i < po.length - 1) { [...oc.attributes].forEach((a) => { if (!nc.hasAttribute(a.name)) oc.removeAttribute(a.name); }); [...nc.attributes].forEach((a) => { if (oc.getAttribute(a.name) !== a.value) oc.setAttribute(a.name, a.value); }); }
+    if (i < po.length - 1) { [...oc.attributes].forEach((a) => { if (!nc.hasAttribute(a.name) && !(a.name === 'open' && oc.tagName === 'DETAILS')) oc.removeAttribute(a.name); }); [...nc.attributes].forEach((a) => { if (oc.getAttribute(a.name) !== a.value) oc.setAttribute(a.name, a.value); }); }
     op = oc; np = nc;
   }
   return true;

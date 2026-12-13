@@ -2,6 +2,7 @@
 // My day · Tasks · Calendar (meetings, holidays) · Leave. One read (ruh_tasks_home), saves through save().
 // Levels come from Master Links (App Levels → Tasks). Viewers only look. No Google invite / morning mail until switch day.
 import { rpc, fn } from '../../shared/auth.js';
+import { softly, softSet } from '../../shared/soft.js';
 import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu, stats } from '../../shared/clean.js';
@@ -432,7 +433,7 @@ export function openTasks(root, goHome, me) {
     const d = D(); const late = d.tasks.filter((t) => isMine(t) && t.late).length;
     const wait = d.leave.filter((l) => l.can_decide).length;
     const opened = [...root.querySelectorAll('details[data-k][open]')].map((x) => x.dataset.k);   // a refresh keeps open panels open
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'tkh' }) +
+    softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'tkh' }) +
       navHtml([{ key: 'day', name: L('day'), ic: 'home', n: late }, { key: 'tasks', name: L('tasks'), ic: 'check' }, { key: 'cal', name: L('cal'), ic: 'clock' },
         { key: 'leave', name: L('leave'), ic: 'user', n: wait }, { key: 'more', name: L('more'), ic: 'more', n: S.more && d.me.sa ? (S.more.requests || []).filter((r) => r.status === 'Pending').length : 0 }], S.tab) +
       `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${S.d ? listFor() : skel()}</main>`;
@@ -457,7 +458,7 @@ export function openTasks(root, goHome, me) {
     on('[data-trest]', async (b) => { if (await after(await save('ruh_task_archive', { p: { do: 'restore', id: b.dataset.trest } }, b))) loadMore(); });
     on('[data-rs]', (b) => { S.rs = b.dataset.rs; draw(); });
     root.querySelectorAll('[data-set]').forEach((x) => x.onchange = async () => { if (await after(await save('ruh_task_settings', { p: { key: x.dataset.set, value: x.value } }, x))) loadMore(); });
-    const aq = root.querySelector('#aq'); if (aq) aq.oninput = () => { clearTimeout(S.aqt); S.aqt = setTimeout(() => { S.aq = aq.value; draw(); const n = root.querySelector('#aq'); if (n) { n.focus(); n.setSelectionRange(99, 99); } }, 250); };
+    const aq = root.querySelector('#aq'); if (aq) aq.oninput = () => { clearTimeout(S.aqt); S.aqt = setTimeout(() => { S.aq = aq.value; softly('#aq', draw); const n = root.querySelector('#aq'); if (n && n !== aq) { n.focus(); n.setSelectionRange(99, 99); } }, 250); };
     const rq = (k, d) => on(`[data-${k}]`, async (b) => { if (d !== 'approve' && !(await ask())) return; if (await after(await save('ruh_task_fix', { p: { do: d, rid: b.dataset[k] } }, b))) loadMore(); });
     rq('rok', 'approve'); rq('rno', 'reject'); rq('rwd', 'withdraw');
     on('[data-back]', () => { if (S.form === 'edit' || S.form === 'fix') S.form = ''; else { S.form = ''; S.open = ''; S.medit = ''; } S.chk = []; draw(); });

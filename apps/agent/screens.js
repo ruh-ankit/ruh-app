@@ -4,6 +4,7 @@
 // Super Admin: Agents list → links to confirm, ledger ticks, vendor money tick, View as, download log.
 // No costs, margins, purchase rates, other agents or other parties ever reach this screen: the server leaves them out.
 import { rpc } from '../../shared/auth.js';
+import { softly, softSet } from '../../shared/soft.js';
 import { save } from '../../shared/save.js';
 import { lang, pick } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clean.js';
@@ -168,7 +169,7 @@ function draw() {
   let body = !h ? `<div class="card">…</div>` : S.ledger ? ledgerHtml(S.ledger)
     : prem && S.open ? (S.p ? PV.partyHtml(S.p, oneDues(h).parties.find((x) => x.party_key === S.party), S.deal, { ptab: S.ptab, n: S.n, prom: S.prom, arath: h.arath, more: S.more, ro: S.as ? null : S.role }, (h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok) : `<div class="ap-none">…</div>`)
     : prem ? PV.homeHtml(oneDues(h), S.col, { ...S, ro: S.as ? null : S.role, pplWord: myPeopleWord() }) : S.p ? partyHtml(S.p) : homeHtml(h);
-  root.innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L(h && h.arath ? 'mine' : 'title'), me: S.me, homeId: 'agh' }) +
+  softSet(root).innerHTML = topBar({ title: S.as ? `${L('viewAs')}: ${h ? h.agent.name : ''}` : L(h && h.arath ? 'mine' : 'title'), me: S.me, homeId: 'agh' }) +
     (prem && !S.ledger ? `<style>${PV.AP_CSS}</style><main class="${enter ? 'rh-enter ' : ''}ag ap" data-ap>${body}</main>${S.open ? '' : PV.navHtml(S.tab || 'home', h.arath, h.agent.side !== 'Customer', S.as ? null : S.role)}`
       : `<main class="rh-enter ag" style="padding:12px;max-width:860px;margin:0 auto;display:grid;gap:var(--gap)">${body}</main>`);
   if (aq != null) { const i = root.querySelector('[data-aq]'); if (i) { i.focus(); try { i.setSelectionRange(aq, aq); } catch { /* search type */ } } }
@@ -198,7 +199,7 @@ function draw() {
     S.prom = null; S.deal = { ...(S.deal || {}), promise: { date: dt, amount: Number(amt) } }; toast(r['msg_' + lang()] || r.msg); if (S.party === k) draw(); });
   on('[data-amypeople]', () => openMyPeople(S.me, 'agent'));
   on('[data-aptab]', (e) => { S.ptab = e.currentTarget.dataset.aptab; draw(); });
-  root.querySelectorAll('[data-aq]').forEach((i) => { i.oninput = () => { S.q = i.value; draw(); }; });
+  root.querySelectorAll('[data-aq]').forEach((i) => { i.oninput = () => { S.q = i.value; softly('[data-aq]', draw); }; });
   on('[data-aouts]', () => printPaper(PV.PL('outs'), PV.outstandingPaper(S.h, S.col)));
   on('[data-astmt]', async () => { try { const g = await rpc('ruh_agent_ledger', { p_party: S.party, p_from: null, p_to: null, p_pdf: true, p_agent: S.as || null }); printPaper(`${PV.PL('statement')} · ${fmtName(g.party)}`, PV.statementPaper(g)); } catch { toast('?', true); } });
   on('[data-more]', () => { S.n = (S.n || 30) + 50; draw(); });
