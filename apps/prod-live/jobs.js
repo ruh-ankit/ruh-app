@@ -119,7 +119,7 @@ export function printJob(b) {
 
 /** Today's slips (rulebook: Manager+, evening check): every ISS / RCV of the day, one card per slip number, never a rate.
  *  A wrong line is fixed through its job card (Cancel → request to the Super Admin). */
-export function todayHtml(bundles, day, check) {
+export function todayHtml(bundles, day, check, entries) {
   const by = {};
   bundles.forEach((b) => { const col = {}, part = {}; b.cols.forEach((c) => { col[c.id] = c.name; }); b.lines.forEach((l) => { part[l.id] = l; });
     b.moves.filter((m) => m.date === day && m.q0 > 0).forEach((m) => {
@@ -133,7 +133,7 @@ export function todayHtml(bundles, day, check) {
     sub: dots(esc(stageName(g.stage)), esc(fmtName(g.k)), esc(g.slip)),
     extra: g.lines.map((l) => `<div style="border-top:1px solid var(--sand);padding:6px 0;${l.cancelled ? 'opacity:.55;text-decoration:line-through' : ''}">
       <button class="jz" data-j="${esc(l.job)}" data-go="job" style="all:unset;cursor:pointer"><b>${esc(String(l.job).split('/').pop())}</b> · ${esc(l.design)}</button>
-      · ${esc(fmtName(l.colour))}${l.part ? ' · ' + esc(fmtName(l.part)) : ''} · <b>${esc(fmtQty(l.qty, l.uom))}</b></div>`).join('') })).join('');
+      · ${esc(fmtName(l.colour))}${l.part ? ' · ' + esc(fmtName(l.part)) : ''} · <b>${esc(fmtQty(l.qty, l.uom))}</b></div>`).join('') + (entries ? entries(g.doc) : '') })).join('');
 }
 
 /** Lot vs PO (rulebook b Jobs, Manager+): every colour lot that came from a PO — PO lot, actual lot, difference and the reason */

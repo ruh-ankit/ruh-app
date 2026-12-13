@@ -143,6 +143,20 @@ export function entriesHtml(b, isSA, plain) {
       </div>`; }).join('')}${holdsHtml(b, col, line)}</div>`;
 }
 
+/** 13 Dec 2026 (Ankit: "add edit / delete in all places like design, job challan, jobwork, karigar card"): the SAME entries list
+ *  (⋯ → Edit / Cancel, same form, same approvers) for any other Production screen. bs = one lot or several; pick(m, lot) keeps only
+ *  the entries that belong to the line on screen; it sits under one closed line "Entries · n" so the screen stays short. The line
+ *  stays open while its form is open, after a save (to show the message) and across the 20-second refresh. */
+const OPEN = new Set();
+export function entriesBox(bs, isSA, keep, key) {
+  const lots = (Array.isArray(bs) ? bs : [bs]).filter(Boolean);
+  const b = { job: (lots[0] || {}).job, cols: [], lines: [], holds: [], moves: [] };
+  lots.forEach((x) => { b.cols.push(...x.cols); b.lines.push(...x.lines); b.moves.push(...x.moves.filter((m) => !keep || keep(m, x))); });
+  if (!b.moves.length) return '';
+  const mine = b.moves.some((m) => m.id === F.id || (done.msg && m.id === done.id));
+  return `<details class="mv-ent" data-ek="${esc(key)}"${mine || OPEN.has(key) ? ' open' : ''}><summary style="min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer"><b>${L('entries')}</b> · ${b.moves.length}</summary>${entriesHtml(b, isSA, true)}</details>`;
+}
+
 /** Requests: the Super Admin's waiting list (Approve / Reject with a reason), or a person's own requests with their answer. */
 export function requestsHtml(d, isSA) {
   const list = (d && d.reqs) || [];
@@ -169,6 +183,7 @@ export function requestsHtml(d, isSA) {
 /** Buttons of both lists. redraw() draws the screen again; reload() asks the server for fresh data. */
 export function bindCancel(root, redraw, reload) {
   const mv = (b) => b.closest('[data-mv]').dataset.mv, rq = (b) => b.closest('[data-rq]').dataset.rq;
+  root.querySelectorAll('details.mv-ent').forEach((d) => d.ontoggle = () => { if (d.open) OPEN.add(d.dataset.ek); else OPEN.delete(d.dataset.ek); });
   root.querySelectorAll('.mvc').forEach((b) => b.onclick = () => { reset(); F.id = mv(b); F.kind = 'cancel'; done = { id: '', msg: '' }; redraw(); });
   root.querySelectorAll('.mve').forEach((b) => b.onclick = () => { reset(); F.id = mv(b); F.kind = 'edit'; F.e = {}; done = { id: '', msg: '' }; redraw(); });
   // Edit form: each box keeps what was typed (F.e) so a redraw (reason chip) never loses it; a changed box clears an old "are you sure"
