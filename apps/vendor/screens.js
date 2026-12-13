@@ -2,6 +2,7 @@
 // Tabs: Vendors (PO suppliers join by themselves; Super Admin: settings + "Preview as vendor"), Uploads to check, Queries
 // (PO replies + detail changes the Super Admin approves), Samples, Notices, Ledger checks. Parallel run: every save is TEST,
 // vendors do not sign in, nothing is sent to any vendor. Mobile, PIN and on / off stay in the Google app until Ankit says so.
+import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick, lang, setLang } from '../../shared/words.js';
@@ -97,7 +98,7 @@ export function openVendor(root, goHome, me) {
     const wu = S.d && rank() >= 2 ? S.d.uploads.filter((u) => u.status !== 'Checked').length : 0;
     if (real() && !TABS().some((x) => x.key === S.tab)) S.tab = 'vendors';
     const PV = P && real() ? (S.pr && S.pr.src === P ? S.pr.v : (S.pr = { src: P, v: realOnly(P) }).v) : P;   // one copy, so the ledger dates stay
-    root.innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P || real() ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P || real() ? 0 : wq + wu })
+    softSet(root).innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P || real() ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P || real() ? 0 : wq + wu })
       + nav(P ? vTabs() : TABS(), P ? S.ptab : S.tab, P ? L('moreT') : A('moreT'), S.more)
       + `<main class="rh-enter sl">`
       + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
@@ -129,7 +130,7 @@ export function openVendor(root, goHome, me) {
     on('[data-unarc]', (b) => staffDo('ruh_vendor_archive', { tab: 'sample', id: b.dataset.unarc, undo: true }, b, '✓'));
     on('[data-ntc]', (b) => noticeSheet(b.dataset.ntc));
     const q = root.querySelector('[data-q]');
-    if (q) q.oninput = () => { S.q = q.value; draw(); const n = root.querySelector('[data-q]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+    if (q) q.oninput = () => { S.q = q.value; softly('[data-q]', draw); const n = root.querySelector('[data-q]'); if (n === q) return; n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
     if (P) wireVendor(root, PV, {
       act: (p, btn) => save('ruh_vendor_act', { p: { ...p, key: P.me.key } }, btn).then((r) => { const ok = answer(r, L('saved')); if (ok) reload(); return ok; }).catch(() => { toast('?', true); return false; }),
       note: (entry) => { const s = sheet(A('note'), '<textarea data-t></textarea>', A('save'));

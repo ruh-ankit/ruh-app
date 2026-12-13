@@ -2,6 +2,7 @@
 // Owner / Accounts / Sales: "Cash to collect" card, the collection list (amount × age, top 20 pinned), one party →
 // bill-wise dues, follow-ups (call / visit / WhatsApp / promise), dues PDF and a ready WhatsApp reminder (the person sends it).
 // Holds are SHOWN only; nothing is blocked until Ankit switches them on. Over 365 days: "Decision needed" for Ankit.
+import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { askBtn } from '../../shared/askchange.js';
 import { save } from '../../shared/save.js';
@@ -100,7 +101,7 @@ export function openCollections(root, goHome, me) {
   };
   const draw = () => {
     useLook();
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'colh' }) +
+    softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'colh' }) +
       `<main class="rh-enter ag sl">${S.open ? partyHtml() : listHtml() + askBtn('collect')}</main>`;
     setTitle('Collections', S.open ? 'Party' : 'List');
     wireMenus(root, draw);
@@ -113,7 +114,7 @@ export function openCollections(root, goHome, me) {
       try { statementLook(); const st = await rpc('ruh_collect_statement', { p_party: S.open }); S.stmt = st && st.party_key === S.open ? st : null; } catch { S.stmt = null; } draw(); });
     on('[data-stmt]', () => { const key = S.open, r = ((S.list && S.list.rows) || []).find((x) => x.party_key === key) || {};
       openStatement({ side: 'customer', name: r.party || '', load: (f, t) => rpc('ruh_collect_statement', { p_party: key, p_from: f, p_to: t }) }); });
-    const cq = root.querySelector('#colq'); if (cq) cq.oninput = () => { S.q = cq.value; draw(); const n = root.querySelector('#colq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+    const cq = root.querySelector('#colq'); if (cq) cq.oninput = () => { S.q = cq.value; softly('#colq', draw); const n = root.querySelector('#colq'); if (n && n !== cq) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
     on('[data-back]', () => { S.open = ''; draw(); });
     on('[data-k]', (e) => { S.kind = e.currentTarget.dataset.k; draw(); });
     on('[data-fsave]', async (e) => {

@@ -3,6 +3,7 @@
 // remembers the call; when the person comes back: one of 6 outcomes (+ chips / call-back day), talk time = time away − 15 s.
 // Clients (add, look-alike + phone checks, card, report mistake, Super Admin edit / archive, give many to one person) · Follow-ups ·
 // Corrections · Back in stock · Team (targets, numbers). Nothing is sent by the app: Call and WhatsApp only open the phone's own apps.
+import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
@@ -356,7 +357,7 @@ export function openSales(root, goHome, me, how = {}) {
   const draw = () => {
     const d = D(), late = (d.tasks || []).filter((t) => t.late).length + (Number(d.requests) || 0);
     useLook();
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
+    softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
       (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : nav(navItems(), S.tab, L('moreT'), S.more)) +
       `<main class="rh-enter ag sl">${!S.d ? head({ title: esc(L('today')) }) + skel(4)
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'cat' ? catHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
@@ -451,7 +452,7 @@ export function openSales(root, goHome, me, how = {}) {
       await after(r, async () => { S.setU = ''; try { S.tg = await rpc('ruh_sales_targets', { p_real: R() }); } catch { } draw(); }); });
     const who = root.querySelector('#who'); if (who) who.onchange = () => { S.who = who.value; loadTasks(); };
     const sq = root.querySelector('#sq');
-    if (sq) sq.oninput = () => { S.q = sq.value; draw(); const n = root.querySelector('#sq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
+    if (sq) sq.oninput = () => { S.q = sq.value; softly('#sq', draw); const n = root.querySelector('#sq'); if (n === sq) return; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
     const cq = root.querySelector('#cq'); if (cq) cq.oninput = () => { S.catq = cq.value; clearTimeout(S._ct); S._ct = setTimeout(() => loadCat(), 350); };
   };
   const saveCall = async (b) => {

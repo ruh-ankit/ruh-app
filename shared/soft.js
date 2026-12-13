@@ -1,5 +1,6 @@
 // A4 (audit): redraw without replacing the box being typed in. softDraw(root, html, '#q') keeps the focused box (and its
-// parents) as the same elements and keeps unchanged neighbours; returns false, touching nothing, when it cannot — then do a full redraw.
+// parents) as the same elements; returns false, touching nothing, when it cannot — then do a full redraw.
+// For a screen whose draw() ends in `root.innerHTML = …`: write softSet(root).innerHTML = … there, and softly('#q', draw) in the box's oninput.
 export function softDraw(root, html, keepSel) {
   const keep = root && root.querySelector(keepSel); if (!keep || document.activeElement !== keep) return false;
   const t = document.createElement('template'); t.innerHTML = html;
@@ -10,8 +11,7 @@ export function softDraw(root, html, keepSel) {
   let op = root, np = t.content;
   for (let i = 0; i < po.length; i++) {
     const oc = po[i], nc = pn[i], olds = [...op.childNodes];
-    const used = new Set([oc]);
-    const want = [...np.childNodes].map((n) => { if (n === nc) return oc; const o = olds.find((x) => !used.has(x) && x.isEqualNode(n)); if (o) { used.add(o); return o; } return n; });
+    const want = [...np.childNodes].map((n) => (n === nc ? oc : n));   // neighbours are always drawn fresh (13 Dec): a kept neighbour would get its listeners wired twice
     olds.forEach((o) => { if (!want.includes(o)) op.removeChild(o); });
     want.forEach((n, k) => { if (op.childNodes[k] !== n) op.insertBefore(n, op.childNodes[k] || null); });   // the kept box is never moved: everything before it is placed first
     if (i < po.length - 1) { [...oc.attributes].forEach((a) => { if (!nc.hasAttribute(a.name)) oc.removeAttribute(a.name); }); [...nc.attributes].forEach((a) => { if (oc.getAttribute(a.name) !== a.value) oc.setAttribute(a.name, a.value); }); }
@@ -19,3 +19,7 @@ export function softDraw(root, html, keepSel) {
   }
   return true;
 }
+let softSel = '';
+/** runs draw() so that its softSet(root).innerHTML = … keeps the box `sel` (when it has the focus) instead of replacing everything */
+export function softly(sel, draw) { softSel = sel; try { return draw(); } finally { softSel = ''; } }
+export const softSet = (root) => ({ set innerHTML(h) { if (!(softSel && softDraw(root, h, softSel))) root.innerHTML = h; } });

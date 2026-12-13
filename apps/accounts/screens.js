@@ -2,6 +2,7 @@
 // Checklist (one upload box, one card per report with Where to find + Show me) · Expenses · Karigar pay · Ledgers (Expand, read-only).
 // Parallel run = TEST: the upload box sorts each file (report + period) on the phone and records a TEST line; the real file still
 // goes in through the Google Accounts app (the server cannot write into the Ruh Reports folder).
+import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { viewReal } from '../../shared/config.js';
 import { save } from '../../shared/save.js';
@@ -467,7 +468,7 @@ export function openAccounts(root, goHome, me) {
   const sv = async (fn, args, b) => { try { const r = await save(fn, args, b); return r || { ok: false, msg: L('err') }; } catch { return { ok: false, msg: L('err') }; } };
   const draw = () => {
     const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager', 'General Manager', 'Owner', 'Department Head'].includes(d.me.level);
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
+    softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
         { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'gear' } : null].filter(Boolean), S.tab) +
       `<main class="rh-enter ag acc sl">${!S.d ? SK
@@ -628,7 +629,7 @@ export function openAccounts(root, goHome, me) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = `Ruh ledger ${String(g.p || S.party.p).replace(/[^\w -]/g, '')}.csv`; a.click(); });
     on('[data-back]', () => { S.party = null; draw(); });
     const lq = root.querySelector('#lq');
-    if (lq) lq.oninput = () => { S.q = lq.value; draw(); const n = root.querySelector('#lq'); n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
+    if (lq) lq.oninput = () => { S.q = lq.value; softly('#lq', draw); const n = root.querySelector('#lq'); if (n === lq) return; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const load = async () => { try { S.d = await rpc(viewReal() ? 'ruh_acc_home' : 'ruh_acc_home_test'); LS.put('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length && !formOpen()) draw(); };

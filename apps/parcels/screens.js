@@ -1,4 +1,5 @@
 // Parcels — parity with the Google app (docs/PARITY.md §7). Saves go to dispatch.test_* unless real saves are on for Parcels.
+import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { pick } from '../../shared/words.js';
@@ -324,12 +325,12 @@ export function openParcels(root, goHome, me) {
     const tabs = [{ key: 'Send', name: L('Send'), ic: 'give', n: lateN('Send') }, { key: 'Receive', name: L('Receive'), ic: 'receive', n: lateN('Receive') },
       D().me.can_add || sa() ? { key: 'Req', name: sa() ? L('appr') : L('reqs'), ic: 'check', n: pend() } : null,
       admin() ? { key: 'Act', name: sa() ? L('more') : L('act'), ic: sa() ? 'more' : 'list' } : null].filter(Boolean);   // Couriers + Archive sit under "More" (Super Admin)
-    root.innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pch', bell: lateN('Send') + lateN('Receive') ? 'data-a="bell"' : '', n: lateN('Send') + lateN('Receive') }) +
+    softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pch', bell: lateN('Send') + lateN('Receive') ? 'data-a="bell"' : '', n: lateN('Send') + lateN('Receive') }) +
       navHtml(tabs, S.tab) + `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${screen()}</main>`;
     setTitle('Parcels', S.f ? 'Add' : S.v ? 'Parcel' : S.ck ? 'Checks' : { Req: 'Requests', Act: { Cour: 'Couriers', Arch: 'Archive' }[S.sub] || 'Activity' }[S.tab] || S.tab);
     const ps = root.querySelector('#ps'); if (ps) ps.onchange = () => { S.sort = ps.value; LS.set('ruh.parcels.sort', S.sort); draw(); };
     wireMenus(root, draw);
-    const pq = root.querySelector('#pq'); if (pq) pq.oninput = () => { S.q = pq.value; draw(); refocus('#pq'); };
+    const pq = root.querySelector('#pq'); if (pq) pq.oninput = () => { S.q = pq.value; softly('#pq', draw); if (root.querySelector('#pq') !== pq) refocus('#pq'); };
     const aq = root.querySelector('#aq'); if (aq) aq.oninput = () => { S.aq = aq.value; clearTimeout(S.at); S.at = setTimeout(loadAdm, 300); };
     const fp = root.querySelector('#fp'); if (fp) fp.onchange = () => { keep(); const p = D().parties.find((x) => x.n === fp.value); if (p) { S.f.ptype = p.t; S.f.key = p.key || ''; if (p.city && !S.f.city) S.f.city = p.city; }
       if (S.down) S.later = true; else draw(); };   // a tap in progress (e.g. Save) must not be lost to a redraw
