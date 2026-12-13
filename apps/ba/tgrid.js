@@ -9,11 +9,11 @@ import { toast } from '../../shared/ui.js';
 import { fmtMoney, fmtName, fmtDay } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
 import { save } from '../../shared/save.js';
-import { fyMonths, perIdx, sumN, edit, effVal, hasMy, isTyped, histVal, histKey, histTyped } from './tgrid_calc.js';
+import { fyMonths, perIdx, sumN, solve, edit, effValOf, hasMyOf, isTypedOf, weights, histVal, histKey, histTyped, LEVELS } from './tgrid_calc.js';
 
 const W = {
   en: { title: 'Customer targets', score: 'Scoreboard', year: 'Year', set: 'Set targets', cmp: 'Compare', past: 'Past years', search: 'Search customer', no: 'No.', cust: 'Customer',
-    app: 'App target', mine: 'My target', diff: 'Mine − app', done: 'Done', ofMine: 'Done of mine', ofApp: 'Done of app', toGo: 'To go', ly: 'Last year', vsLy: 'Against last year',
+    app: 'App target', mine: 'My target', base: 'Base', stretch: 'Stretch', lvNote: 'Set Base, My target and Stretch — pick one above', diff: 'Mine − app', done: 'Done', ofMine: 'Done of mine', ofApp: 'Done of app', toGo: 'To go', ly: 'Last year', vsLy: 'Against last year',
     lakh: 'All figures in ₹ lakh', gold: 'Gold box = typed by you', grey: 'Grey = filled by the app', tapName: 'Tap a customer for the full year', fill: 'Fill all', fillLine: 'Last year +', fillGo: 'Fill',
     filled: 'Filled: %n customers. Press Save all.', save: 'Save all', undo: 'Undo', changed: 'Not saved yet: %n', saved: 'Saved', wait: 'Loading…', numOnly: 'Type only numbers.',
     tooLow: 'The boxes you typed below already add up to ₹%v L. Clear them first or type more.', raised: '%p is now ₹%v L, the total of what you typed.', saveFirst: 'Save or undo your changes first.',
@@ -22,7 +22,7 @@ const W = {
     typedPast: 'A figure you type in a past year is kept apart. The Expand sales are not changed.', soFar: 'done', pays: 'Pays in', dUnit: 'd', bHi: 'High', bMd: 'Medium', bLo: 'Low', grade: 'Grade', due: 'Due', over90: 'Over 90d', growth: 'Growth',
     mon: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'] },
   hi: { title: 'ग्राहक टारगेट', score: 'स्कोरबोर्ड', year: 'साल', set: 'टारगेट भरें', cmp: 'तुलना', past: 'पिछले साल', search: 'ग्राहक खोजें', no: 'क्र.', cust: 'ग्राहक',
-    app: 'ऐप टारगेट', mine: 'मेरा टारगेट', diff: 'मेरा − ऐप', done: 'हुआ', ofMine: 'मेरे टारगेट का', ofApp: 'ऐप टारगेट का', toGo: 'बाकी', ly: 'पिछला साल', vsLy: 'पिछले साल से',
+    app: 'ऐप टारगेट', mine: 'मेरा टारगेट', base: 'बेस', stretch: 'स्ट्रेच', lvNote: 'बेस, मेरा टारगेट और स्ट्रेच भरें — ऊपर से चुनें', diff: 'मेरा − ऐप', done: 'हुआ', ofMine: 'मेरे टारगेट का', ofApp: 'ऐप टारगेट का', toGo: 'बाकी', ly: 'पिछला साल', vsLy: 'पिछले साल से',
     lakh: 'सब आँकड़े ₹ लाख में', gold: 'सुनहरा डिब्बा = आपने लिखा', grey: 'स्लेटी = ऐप ने भरा', tapName: 'पूरा साल देखने के लिए ग्राहक दबाएँ', fill: 'सब भरें', fillLine: 'पिछला साल +', fillGo: 'भरें',
     filled: 'भरे गए ग्राहक: %n। सब सेव करें दबाएँ।', save: 'सब सेव करें', undo: 'वापस लें', changed: 'अभी सेव नहीं हुए: %n', saved: 'सेव हो गया', wait: 'खुल रहा है…', numOnly: 'सिर्फ़ नंबर लिखें।',
     tooLow: 'नीचे आपके लिखे डिब्बों का जोड़ पहले से ₹%v लाख है। पहले उन्हें खाली करें या ज़्यादा लिखें।', raised: '%p अब ₹%v लाख है, आपके लिखे का जोड़।', saveFirst: 'पहले बदलाव सेव करें या वापस लें।',
@@ -31,7 +31,7 @@ const W = {
     typedPast: 'पिछले साल में आपका लिखा आँकड़ा अलग रखा जाता है। Expand की बिक्री नहीं बदलती।', soFar: 'हुआ', pays: 'भुगतान', dUnit: 'दिन', bHi: 'ज़्यादा', bMd: 'मध्यम', bLo: 'कम', grade: 'ग्रेड', due: 'बाकी', over90: '90+ दिन', growth: 'बढ़त',
     mon: ['अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस', 'जन', 'फ़र', 'मार्च'] },
   bn: { title: 'গ্রাহক টার্গেট', score: 'স্কোরবোর্ড', year: 'বছর', set: 'টার্গেট দিন', cmp: 'তুলনা', past: 'আগের বছর', search: 'গ্রাহক খুঁজুন', no: 'ক্র.', cust: 'গ্রাহক',
-    app: 'অ্যাপ টার্গেট', mine: 'আমার টার্গেট', diff: 'আমার − অ্যাপ', done: 'হয়েছে', ofMine: 'আমার টার্গেটের', ofApp: 'অ্যাপ টার্গেটের', toGo: 'বাকি', ly: 'গত বছর', vsLy: 'গত বছরের তুলনায়',
+    app: 'অ্যাপ টার্গেট', mine: 'আমার টার্গেট', base: 'বেস', stretch: 'স্ট্রেচ', lvNote: 'বেস, আমার টার্গেট ও স্ট্রেচ দিন — উপরে বাছুন', diff: 'আমার − অ্যাপ', done: 'হয়েছে', ofMine: 'আমার টার্গেটের', ofApp: 'অ্যাপ টার্গেটের', toGo: 'বাকি', ly: 'গত বছর', vsLy: 'গত বছরের তুলনায়',
     lakh: 'সব অঙ্ক ₹ লাখে', gold: 'সোনালি ঘর = আপনি লিখেছেন', grey: 'ধূসর = অ্যাপ ভরেছে', tapName: 'পুরো বছর দেখতে গ্রাহক টিপুন', fill: 'সব ভরুন', fillLine: 'গত বছর +', fillGo: 'ভরুন',
     filled: 'ভরা হল: %n গ্রাহক। সব সেভ করুন টিপুন।', save: 'সব সেভ করুন', undo: 'ফিরিয়ে নিন', changed: 'এখনও সেভ হয়নি: %n', saved: 'সেভ হয়েছে', wait: 'খুলছে…', numOnly: 'শুধু সংখ্যা লিখুন।',
     tooLow: 'নিচে আপনার লেখা ঘরগুলোর যোগফল আগেই ₹%v লাখ। আগে সেগুলো খালি করুন বা বেশি লিখুন।', raised: '%p এখন ₹%v লাখ, আপনার লেখার যোগফল।', saveFirst: 'আগে বদল সেভ করুন বা ফিরিয়ে নিন।',
@@ -42,7 +42,7 @@ const W = {
 };
 const LG = ['en', 'hi', 'bn']; let lgi = 0;
 const L = (k) => { const w = W[LG[lgi]] || W.en; return w[k] != null ? w[k] : W.en[k]; };
-const T = { fy: null, d: null, rows: [], by: {}, ym: [], err: '', busy: false, can: false, view: 'set', per: 'Y', openQ: null, q: '', fill: false, dirty: new Set(), hd: new Map(), cust: null, bills: null };
+const T = { fy: null, d: null, rows: [], by: {}, ym: [], err: '', busy: false, can: false, view: 'set', per: 'Y', openQ: null, q: '', fill: false, lvl: 'target', dirty: new Set(), hd: new Map(), cust: null, bills: null };
 const PERS = ['Y', 'Q1', 0, 1, 2, 'Q2', 3, 4, 5, 'Q3', 6, 7, 8, 'Q4', 9, 10, 11];
 
 export const GRID_TITLE = (lg) => (W[LG[lg || 0]] || W.en).title;
@@ -82,7 +82,7 @@ const pk = (per) => (typeof per === 'number' ? 'm' + per : per);
 const unpk = (s) => (s[0] === 'm' ? Number(s.slice(1)) : s);
 const appVal = (c, per) => sumN(perIdx(per).map((i) => c.s[i]));
 const doneVal = (c, per) => sumN(perIdx(per).map((i) => c.d[i]));
-const myDiff = (c, per) => sumN(perIdx(per).map((i) => (c.my[i] != null ? c.my[i] - (c.s[i] || 0) : null)));
+const myDiff = (c, per) => sumN(perIdx(per).map((i) => { const m = LV(c, 'target').my[i]; return m != null ? m - (c.s[i] || 0) : null; }));
 const tot = (f) => sumN(T.rows.map(f));
 const vs = (a, b) => (a != null && b > 0 ? `<span class="${a >= b ? 'tx-up' : 'tx-dn'}">${a >= b ? '+' : '−'}${Math.abs(Math.round((100 * (a - b)) / b))}%</span>` : '-');
 const curI = () => { const i = T.ym.indexOf((T.d && T.d.cur) || ''); return i < 0 ? ((T.d && T.d.cur) || '') > T.ym[11] ? 11 : -1 : i; };
@@ -90,6 +90,11 @@ const curI = () => { const i = T.ym.indexOf((T.d && T.d.cur) || ''); return i < 
 const vsLy = (list, per) => { const idx = perIdx(per).filter((i) => i <= curI()); if (!idx.length) return '-';
   return vs(sumN(list.flatMap((c) => idx.map((i) => c.d[i]))), sumN(list.flatMap((c) => idx.map((i) => histVal(c, 1, i, T.fy))))); };
 const curPer = () => (T.view === 'set' ? (T.openQ == null ? 'Y' : 'Q' + (T.openQ + 1)) : T.per);
+const LV = (c, lvl) => (c.lv && c.lv[lvl]) || { my: Array(12).fill(null), typed: {} };
+const lvName = (lvl) => (lvl === 'base' ? L('base') : lvl === 'stretch' ? L('stretch') : L('mine'));
+const effVal = (c, per, lvl) => effValOf(LV(c, lvl || 'target').my, c.s, per);
+const hasMy = (c, per, lvl) => hasMyOf(LV(c, lvl || 'target').my, per);
+const isTyped = (c, per, lvl) => isTypedOf(LV(c, lvl || 'target').typed, per, T.ym);
 
 async function load(draw, fy) {
   T.busy = true; T.err = '';
@@ -102,12 +107,14 @@ async function load(draw, fy) {
 }
 function build(d) {
   const ym = T.ym, arr = (o) => Array.from({ length: 12 }, (_, i) => (o && o[i + 1] != null ? Number(o[i + 1]) : null));
-  T.rows = (d.cust || []).map((c, n) => {
-    const mm = (d.my || {})[c.k] || {}, typed = { ...((d.typed || {})[c.k] || {}) }, my = ym.map((y) => (mm[y] != null ? Number(mm[y]) : null));
-    // a month target saved before this screen existed counts as a box the owner typed
+  // one level = the saved months + the boxes the owner typed; a month saved before this screen counts as a typed month
+  const mk = (saved, typedMap) => { const typed = { ...(typedMap || {}) }, my = ym.map((y) => (saved && saved[y] != null ? Number(saved[y]) : null));
     my.forEach((v, i) => { if (v != null && typed.Y == null && typed['Q' + (Math.floor(i / 3) + 1)] == null && typed[ym[i]] == null) typed[ym[i]] = v; });
-    const city = c.city || '';
-    return { n: n + 1, k: c.k, p: tidyName(fmtName(c.p), city), city, agent: c.agent || '', g: c.g || '', ret: c.ret, pd: c.pd, cr: c.cr, due: c.due, grw: c.grw, s: arr(c.s), d: arr(c.d), h1: arr(c.h1), h2: arr(c.h2), h3: arr(c.h3), typed, hist: { ...((d.hist || {})[c.k] || {}) }, my };
+    return { my, typed }; };
+  T.rows = (d.cust || []).map((c, n) => {
+    const city = c.city || '', s = arr(c.s), h1 = arr(c.h1), w = weights({ s, h1 });
+    const lv = { base: mk((d.mb || {})[c.k], (d.tb || {})[c.k]), target: mk((d.my || {})[c.k], (d.tt || {})[c.k] || (d.typed || {})[c.k]), stretch: mk((d.ms || {})[c.k], (d.ts || {})[c.k]) };
+    return { n: n + 1, k: c.k, p: tidyName(fmtName(c.p), city), city, agent: c.agent || '', g: c.g || '', ret: c.ret, pd: c.pd, cr: c.cr, due: c.due, grw: c.grw, s, d: arr(c.d), h1, h2: arr(c.h2), h3: arr(c.h3), hist: { ...((d.hist || {})[c.k] || {}) }, w, lv };
   });
   T.by = Object.fromEntries(T.rows.map((c) => [c.k, c])); T.dirty.clear(); T.hd.clear();
   if (T.cust && !T.by[T.cust]) T.cust = null;
@@ -115,9 +122,9 @@ function build(d) {
 
 // ---------- boxes and cells
 const dis = () => (T.can ? '' : ' disabled');
-function box(c, per) {
-  const typed = isTyped(c, per, T.ym), has = hasMy(c, per), v = typed ? c.typed[typeof per === 'number' ? T.ym[per] : per] : has ? effVal(c, per) : null, a = appVal(c, per);
-  return `<input class="tx-b${typed ? ' g' : has ? ' f' : ''}" data-setin="1" data-txb="${pk(per)}" data-txk="${esc(c.k)}" value="${toL(v)}" placeholder="${a != null ? toL(a) : '-'}" inputmode="decimal" autocomplete="off" aria-label="${esc(L('mine') + ', ' + perName(per) + ', ' + c.p)}"${dis()}>`;
+function box(c, per, lvl) {
+  lvl = lvl || 'target'; const Lv = LV(c, lvl), typed = isTypedOf(Lv.typed, per, T.ym), has = hasMyOf(Lv.my, per), v = typed ? Lv.typed[typeof per === 'number' ? T.ym[per] : per] : has ? effValOf(Lv.my, c.s, per) : null, a = appVal(c, per);
+  return `<input class="tx-b${typed ? ' g' : has ? ' f' : ''}" data-setin="1" data-txb="${pk(per)}" data-txlv="${lvl}" data-txk="${esc(c.k)}" value="${toL(v)}" placeholder="${a != null ? toL(a) : '-'}" inputmode="decimal" autocomplete="off" aria-label="${esc(lvName(lvl) + ', ' + perName(per) + ', ' + c.p)}"${dis()}>`;
 }
 function hbox(c, j, per) {
   const v = histVal(c, j, per, T.fy), typed = histTyped(c, j, per, T.fy);
@@ -125,13 +132,13 @@ function hbox(c, j, per) {
 }
 const txt = (s, cls = '') => `<span data-txv class="${cls}">${s}</span>`;
 function cols() {
-  if (T.view === 'cmp') { const p = T.per; return [[L('app'), (c) => txt(lk(appVal(c, p)), 'tx-mu')], [L('mine'), (c) => box(c, p)],
+  if (T.view === 'cmp') { const p = T.per; return [[L('app'), (c) => txt(lk(appVal(c, p)), 'tx-mu')], [L('mine'), (c) => box(c, p, 'target')],
     [L('diff'), (c) => { const v = myDiff(c, p); return txt(v == null ? '-' : (v > 0 ? '+' : '') + lk(v), v == null ? 'tx-mu' : v >= 0 ? 'tx-up' : 'tx-dn'); }],
     [L('done'), (c) => txt(lk(doneVal(c, p)))], [L('ofMine'), (c) => txt(pc(doneVal(c, p), effVal(c, p)))], [L('ofApp'), (c) => txt(pc(doneVal(c, p), appVal(c, p)), 'tx-mu')]]; }
   if (T.view === 'past') { const p = T.per; return [[fyName(T.fy - 3), (c) => hbox(c, 3, p)], [fyName(T.fy - 2), (c) => hbox(c, 2, p)], [fyName(T.fy - 1), (c) => hbox(c, 1, p)],
-    [`${fyName(T.fy)} ${L('soFar')}`, (c) => txt(lk(doneVal(c, p)))], [L('app'), (c) => txt(lk(appVal(c, p)), 'tx-mu')], [L('mine'), (c) => box(c, p)]]; }
+    [`${fyName(T.fy)} ${L('soFar')}`, (c) => txt(lk(doneVal(c, p)))], [L('app'), (c) => txt(lk(appVal(c, p)), 'tx-mu')], [L('mine'), (c) => box(c, p, 'target')]]; }
   const q = T.openQ, p = curPer(), ps = q == null ? ['Y', 'Q1', 'Q2', 'Q3', 'Q4'] : ['Y', 'Q' + (q + 1), q * 3, q * 3 + 1, q * 3 + 2];
-  return [...ps.map((x) => [perName(x), (c) => box(c, x), 0, typeof x === 'string' && x[0] === 'Q' ? qName(x[1]) : perName(x)]), [L('done'), (c) => txt(lk(doneVal(c, p))), 1], ['%', (c) => txt(pc(doneVal(c, p), effVal(c, p)), 'tx-mu'), 1]];
+  return [...ps.map((x) => [perName(x), (c) => box(c, x, T.lvl), 0, typeof x === 'string' && x[0] === 'Q' ? qName(x[1]) : perName(x)]), [L('done'), (c) => txt(lk(doneVal(c, p))), 1], ['%', (c) => txt(pc(doneVal(c, p), effVal(c, p, T.lvl)), 'tx-mu'), 1]];
 }
 const hay = (c) => `${c.p} ${c.city} ${c.agent}`.toLowerCase();
 const hide = (c) => (T.q && !hay(c).includes(T.q) ? ' hidden' : '');
@@ -142,10 +149,10 @@ function rowHtml(c, C) {
     C.map(([l, f, x, sl]) => `<div class="c${x ? ' x' : ''}" data-l="${esc(sl || l)}">${f(c)}</div>`).join('')}</div>`;
 }
 function tilesHtml() {
-  const p = curPer(), a = tot((c) => appVal(c, p)), m = tot((c) => effVal(c, p)), d = tot((c) => doneVal(c, p)), n = T.rows.filter((c) => hasMy(c, 'Y')).length;
+  const p = curPer(), lvl = T.view === 'set' ? T.lvl : 'target', a = tot((c) => appVal(c, p)), m = tot((c) => effVal(c, p, lvl)), d = tot((c) => doneVal(c, p)), n = T.rows.filter((c) => hasMy(c, 'Y', lvl)).length;
   const t = (k, v, s = '') => `<div><span>${esc(k)}</span><b>${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`;
-  return t(L('app'), M(a)) + t(L('mine'), M(m)) + t(L('done'), M(d), m > 0 && d != null ? pc(d, m) : '') + t(L('toGo'), m != null ? M(Math.max(0, m - (d || 0))) : '-')
-    + `<p>${esc(perLong(p))} · ${esc(L('nSet').replace('%n', n))}</p>`;
+  return t(L('app'), M(a)) + t(lvName(lvl), M(m)) + t(L('done'), M(d), m > 0 && d != null ? pc(d, m) : '') + t(L('toGo'), m != null ? M(Math.max(0, m - (d || 0))) : '-')
+    + `<p>${esc(perLong(p))}${T.view === 'set' ? ' · ' + esc(lvName(lvl)) : ''} · ${esc(L('nSet').replace('%n', n))}</p>`;
 }
 function saveBar() {
   const n = new Set([...T.dirty, ...[...T.hd.keys()].map((k) => k.split('\n')[0])]).size;
@@ -156,9 +163,9 @@ const perChips = () => `<div class="tx-chips" role="group" aria-label="${esc(L('
 
 // ---------- one customer: the whole year, past years beside it, and a month's bills
 function cardRows(c) {
-  return PERS.map((p) => { const m = typeof p === 'number', d = doneVal(c, p), e = effVal(c, p);
+  return PERS.map((p) => { const m = typeof p === 'number', d = doneVal(c, p), e = effVal(c, p, 'target');
     const lab = m ? `<button class="tx-mb" data-txbills="${p}">${esc(L('mon')[p])} ›</button>` : esc(p === 'Y' ? `${L('year')} ${fyName(T.fy)}` : perName(p));
-    return `<tr class="${m ? 'm' : p === 'Y' ? 'y' : 'q'}"><th scope="row">${lab}</th><td>${box(c, p)}</td><td>${txt(lk(appVal(c, p)), 'tx-mu')}</td><td>${txt(lk(d))}</td><td>${txt(pc(d, e))}</td><td>${txt(vsLy([c], p))}</td><td>${hbox(c, 1, p)}</td><td>${hbox(c, 2, p)}</td><td>${hbox(c, 3, p)}</td></tr>`; }).join('');
+    return `<tr class="${m ? 'm' : p === 'Y' ? 'y' : 'q'}"><th scope="row">${lab}</th><td>${box(c, p, 'base')}</td><td>${box(c, p, 'target')}</td><td>${box(c, p, 'stretch')}</td><td>${txt(lk(appVal(c, p)), 'tx-mu')}</td><td>${txt(lk(d))}</td><td>${txt(pc(d, e))}</td><td>${txt(vsLy([c], p))}</td><td>${hbox(c, 1, p)}</td><td>${hbox(c, 2, p)}</td><td>${hbox(c, 3, p)}</td></tr>`; }).join('');
 }
 function billsHtml(c) {
   const B = T.bills; if (!B) return ''; const ym = fyMonths(T.fy - B.j)[B.i], d = B.d;
@@ -174,7 +181,7 @@ function billsHtml(c) {
 function cardHtml(c) {
   const sub = [String(c.n).padStart(2, '0'), c.city, c.agent, c.g].filter(Boolean).join(' · ');
   return `<div class="tx-top"><button class="tx-btn" data-txback>‹ ${esc(L('back'))}</button><div class="tx-cn"><b>${esc(c.p)}</b><small>${esc(sub)}</small></div></div>${billsHtml(c)}
-    <div class="tx-tw"><table class="tx-t" data-txcard="${esc(c.k)}"><thead><tr><th>${esc(L('period'))}</th><th>${esc(L('mine'))}</th><th>${esc(L('app'))}</th><th>${esc(L('done'))}</th><th>${esc(L('ofMine'))}</th><th>${esc(L('vsLy'))}</th><th>${fyName(T.fy - 1)}</th><th>${fyName(T.fy - 2)}</th><th>${fyName(T.fy - 3)}</th></tr></thead><tbody>${cardRows(c)}</tbody></table></div>
+    <div class="tx-tw"><table class="tx-t" data-txcard="${esc(c.k)}"><thead><tr><th>${esc(L('period'))}</th><th>${esc(L('base'))}</th><th>${esc(L('mine'))}</th><th>${esc(L('stretch'))}</th><th>${esc(L('app'))}</th><th>${esc(L('done'))}</th><th>${esc(L('ofMine'))}</th><th>${esc(L('vsLy'))}</th><th>${fyName(T.fy - 1)}</th><th>${fyName(T.fy - 2)}</th><th>${fyName(T.fy - 3)}</th></tr></thead><tbody>${cardRows(c)}</tbody></table></div>
     <p class="tx-note">${esc(L('lakh'))} · ${esc(L('gold'))} · ${esc(L('tapMonth'))}<br>${esc(L('typedPast'))}</p>`;
 }
 
@@ -185,13 +192,14 @@ export function gridHtml(lg) {
   if (T.cust && T.by[T.cust]) return SKIN + `<div class="tx" data-tgrid>${cardHtml(T.by[T.cust])}<div data-txsavebar>${saveBar()}</div></div>`;
   const C = cols(), n = C.length, pn = T.view === 'set' ? 5 : 3;
   const qChips = `<div class="tx-chips">${chip('oq', '', L('allQ'), T.openQ == null)}${[0, 1, 2, 3].map((q) => chip('oq', q, `${qName(q + 1)}: ${L('mon')[q * 3]}–${L('mon')[q * 3 + 2]}`, T.openQ === q)).join('')}</div>`;
+  const lvChips = `<div class="tx-chips tx-lv" role="group" aria-label="${esc(L('set'))}">${LEVELS.map((l) => chip('lv', l, lvName(l), T.lvl === l)).join('')}</div>`;
   const fillRow = T.fill && T.can ? `<div class="tx-fill"><span>${esc(L('fillLine'))}</span><input class="tx-in" data-setin="1" data-txfillpct value="${esc(String(T.d.growth != null ? T.d.growth : 20))}" inputmode="decimal" aria-label="${esc(L('fillLine'))} %"><span>%</span><button class="tx-btn k" data-txfillgo>${esc(L('fillGo'))}</button></div>` : '';
   return SKIN + `<div class="tx" data-tgrid>
     <div class="tx-top"><div class="tx-fy"><button class="tx-ar" data-txfy="-1" aria-label="${fyName(T.fy - 1)}">‹</button><b>${esc(L('year'))} ${fyName(T.fy)}</b><button class="tx-ar" data-txfy="1" aria-label="${fyName(T.fy + 1)}">›</button></div>
       <div class="tx-tools"><input class="tx-in" data-setin="1" data-txsearch type="search" value="${esc(T.q)}" placeholder="${esc(L('search'))}" aria-label="${esc(L('search'))}">${T.can && T.view === 'set' ? `<button class="tx-btn" data-txfillopen aria-expanded="${T.fill}">${esc(L('fill'))}</button>` : ''}<button class="tx-btn" data-txxls>${esc(L('excel'))}</button></div></div>
     <div class="tx-tiles" data-txtiles>${tilesHtml()}</div>
     <div class="tx-chips tx-views">${chip('view', 'set', L('set'), T.view === 'set')}${chip('view', 'cmp', L('cmp'), T.view === 'cmp')}${chip('view', 'past', L('past'), T.view === 'past')}</div>
-    ${T.view === 'set' ? qChips : perChips()}${fillRow}
+    ${T.view === 'set' ? qChips + lvChips : perChips()}${fillRow}
     <div class="tx-list" style="--n:${n};--pn:${pn}"><div class="tx-r tx-h"><span>${esc(L('no'))}</span><span>${esc(L('cust'))}</span>${C.map(([l, , x]) => `<div class="c${x ? ' x' : ''}">${esc(l)}</div>`).join('')}</div>${T.rows.map((c) => rowHtml(c, C)).join('')}</div>
     <p class="tx-note">${esc(L('lakh'))} · ${esc(L('gold'))} · ${esc(L('grey'))} · ${esc(L('tapName'))}${T.view === 'past' ? `<br>${esc(L('typedPast'))}` : ''}</p>
     <div data-txsavebar>${saveBar()}</div></div>`;
@@ -221,12 +229,13 @@ function refresh(el, c) {
   const sb = el.querySelector('[data-txsavebar]'); if (sb) sb.innerHTML = saveBar();
 }
 function onBox(i, el) {
-  const c = T.by[i.dataset.txk]; if (!c || !T.can) return; const per = unpk(i.dataset.txb), v = fromL(i.value);
+  const c = T.by[i.dataset.txk]; if (!c || !T.can) return; const per = unpk(i.dataset.txb), lvl = i.dataset.txlv || 'target', v = fromL(i.value), Lv = LV(c, lvl);
   if (Number.isNaN(v)) { toast(L('numOnly'), true); return refresh(el, c); }
-  if (v == null && !isTyped(c, per, T.ym)) return refresh(el, c);
-  const r = edit(c, per, v, T.ym);
+  if (v == null && !isTypedOf(Lv.typed, per, T.ym)) return refresh(el, c);
+  const r = edit(Lv.typed, c.w, per, v, T.ym);
   if (!r.ok) { toast(L('tooLow').replace('%v', toL(r.min)), true); return refresh(el, c); }
-  if (r.raised.length) { const p = r.raised[r.raised.length - 1]; toast(L('raised').replace('%p', perName(p)).replace('%v', toL(p === 'Y' ? effVal(c, 'Y') : effVal(c, p)))); }
+  c.lv[lvl] = { typed: r.typed, my: solve(r.typed, c.w, T.ym) };
+  if (r.raised.length) { const p = r.raised[r.raised.length - 1]; toast(L('raised').replace('%p', perName(p)).replace('%v', toL(effVal(c, p, lvl)))); }
   T.dirty.add(c.k); refresh(el, c);
 }
 function onHist(i, el) {
@@ -238,7 +247,9 @@ function onHist(i, el) {
   refresh(el, c);
 }
 async function saveAll(btn, draw) {
-  const rows = [...T.dirty].map((k) => { const c = T.by[k], m = {}; T.ym.forEach((y, i) => { m[y] = c.my[i]; }); return { key: k, m, typed: c.typed }; });
+  const rows = [...T.dirty].map((k) => { const c = T.by[k], lv = {};
+    for (const lvl of LEVELS) { const m = {}; T.ym.forEach((y, i) => { m[y] = LV(c, lvl).my[i]; }); lv[lvl] = { m, typed: LV(c, lvl).typed }; }
+    return { key: k, lv }; });
   const hist = [...T.hd].map(([id, amount]) => { const [key, period] = id.split('\n'); return { key, period, amount }; });
   try { const r = await save('ruh_ba_tgrid_save', { p: { fy: T.fy, rows, hist } }, btn);
     if (!r || r.ok === false) return toast((r && r.msg) || 'error', true);
@@ -247,13 +258,14 @@ async function saveAll(btn, draw) {
 }
 function fillAll(el, draw) {
   const p = Number(String((el.querySelector('[data-txfillpct]') || {}).value || '').replace(/[^0-9.]/g, '')); if (!Number.isFinite(p) || p > 500) return toast(L('numOnly'), true);
-  let n = 0; for (const c of T.rows) { if (isTyped(c, 'Y', T.ym)) continue; const ly = histVal(c, 1, 'Y', T.fy); if (!(ly > 0)) continue; if (edit(c, 'Y', Math.round(ly * (1 + p / 100)), T.ym).ok) { T.dirty.add(c.k); n++; } }
+  let n = 0; for (const c of T.rows) { if (isTyped(c, 'Y', T.lvl)) continue; const ly = histVal(c, 1, 'Y', T.fy); if (!(ly > 0)) continue;
+    const r = edit(LV(c, T.lvl).typed, c.w, 'Y', Math.round(ly * (1 + p / 100)), T.ym); if (r.ok) { c.lv[T.lvl] = { typed: r.typed, my: solve(r.typed, c.w, T.ym) }; T.dirty.add(c.k); n++; } }
   T.fill = false; toast(L('filled').replace('%n', n)); draw();
 }
 function xls() {
-  const ym = T.ym, H = [L('no'), L('cust'), 'City', 'Agent', `${L('app')} ${fyName(T.fy)}`, `${L('mine')} ${fyName(T.fy)}`, `${L('done')} ${fyName(T.fy)}`, ...['Q1', 'Q2', 'Q3', 'Q4'].map((q) => `${L('mine')} ${perName(q)}`), ...ym.map((y) => `${L('mine')} ${y}`), fyName(T.fy - 1), fyName(T.fy - 2), fyName(T.fy - 3)];
+  const ym = T.ym, H = [L('no'), L('cust'), 'City', 'Agent', `${L('app')} ${fyName(T.fy)}`, `${L('base')} ${fyName(T.fy)}`, `${L('mine')} ${fyName(T.fy)}`, `${L('stretch')} ${fyName(T.fy)}`, `${L('done')} ${fyName(T.fy)}`, ...['Q1', 'Q2', 'Q3', 'Q4'].map((q) => `${L('mine')} ${perName(q)}`), ...ym.map((y) => `${L('mine')} ${y}`), fyName(T.fy - 1), fyName(T.fy - 2), fyName(T.fy - 3)];
   const num = (v) => (v == null ? '-' : String(Math.round(v)));
-  const body = T.rows.map((c) => `<tr>${[c.n, c.p, c.city, c.agent, num(appVal(c, 'Y')), num(effVal(c, 'Y')), num(doneVal(c, 'Y')), ...['Q1', 'Q2', 'Q3', 'Q4'].map((q) => num(effVal(c, q))), ...ym.map((_, i) => num(effVal(c, i))), num(histVal(c, 1, 'Y', T.fy)), num(histVal(c, 2, 'Y', T.fy)), num(histVal(c, 3, 'Y', T.fy))].map((v) => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('');
+  const body = T.rows.map((c) => `<tr>${[c.n, c.p, c.city, c.agent, num(appVal(c, 'Y')), num(effVal(c, 'Y', 'base')), num(effVal(c, 'Y')), num(effVal(c, 'Y', 'stretch')), num(doneVal(c, 'Y')), ...['Q1', 'Q2', 'Q3', 'Q4'].map((q) => num(effVal(c, q))), ...ym.map((_, i) => num(effVal(c, i))), num(histVal(c, 1, 'Y', T.fy)), num(histVal(c, 2, 'Y', T.fy)), num(histVal(c, 3, 'Y', T.fy))].map((v) => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('');
   const html = `<html><head><meta charset="utf-8"></head><body><table><tr>${H.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${body}</table></body></html>`;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + html], { type: 'application/vnd.ms-excel' })); a.download = `Ruh-customer-targets-${T.fy}-${String((T.fy + 1) % 100).padStart(2, '0')}.xls`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -277,6 +289,7 @@ export function wireGrid(root, draw, goSub) {
     if (ds.txview != null) { T.view = ds.txview; T.fill = false; return draw(); }
     if (ds.txper != null) { T.per = unpk(ds.txper); return draw(); }
     if (ds.txoq != null) { T.openQ = ds.txoq === '' ? null : Number(ds.txoq); return draw(); }
+    if (ds.txlv != null) { T.lvl = ds.txlv; return draw(); }
     if (ds.txcust != null) { T.cust = ds.txcust; T.bills = null; draw(); return window.scrollTo(0, 0); }
     if (ds.txback != null) { T.cust = null; T.bills = null; return draw(); }
     if (ds.txfillopen != null) { T.fill = !T.fill; return draw(); }
@@ -308,6 +321,7 @@ const SKIN = `<style>
 .tx-chips button{flex:none;height:36px;padding:0 13px;border:1px solid var(--ln);border-radius:999px;background:#fff;font-size:13.5px;color:var(--mu);white-space:nowrap}
 .tx-chips button.on{background:var(--ink);color:#FBFAF7;border-color:var(--ink)}
 .tx-views button{height:40px;font-weight:600}.tx-views button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.tx-lv{margin-top:2px}.tx-lv button{font-weight:600}.tx-lv button.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .tx-fill{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:8px 12px;margin:6px 0;font-size:14px}.tx-fill .tx-in{width:76px;text-align:right}
 .tx-list{background:#fff;border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-top:8px}
 .tx-r{display:grid;grid-template-columns:40px minmax(240px,2.4fr) repeat(var(--n),minmax(70px,1fr));gap:0 8px;align-items:center;padding:9px 12px;border-bottom:1px solid #EFE9DF}
