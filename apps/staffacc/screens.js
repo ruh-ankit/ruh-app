@@ -279,7 +279,7 @@ export function openStaffAcc(root, goHome, me) {
       <div class="sb-card">${e ? '' : `<p class="sb-lb" data-sbn>${esc(L('bItemN').replace('%n', fmtNum(bill.length + 1)))}</p>`}<p class="sb-lb">${esc(L('bItem'))}</p><input class="sb-in" data-b="item" autocomplete="off" maxlength="60" placeholder="${esc(L('bItemPh'))}" value="${esc(f0.item)}">
         ${(d.items || []).length ? `<div class="sb-hint">${d.items.slice(0, 6).map((x) => `<button type="button" data-sbit="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
         <p class="sb-lb">${esc(L('bQty'))}</p><div class="sb-q"><input class="sb-in" data-b="qty" inputmode="decimal" autocomplete="off" value="${esc(f0.qty)}">${seg('unit', li.unit, f0.unit)}</div>
-        <p class="sb-lb">${esc(L('bCat'))}</p>${seg('cat', li.cat, k.c)}
+        <p class="sb-lb">${esc(L('bCat'))}</p><div class="sb-pills" data-sbg="cat">${li.cat.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.c, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
         <p class="sb-lb">${esc(L('bWhom'))}</p><div class="sb-pills" data-sbg="whom">${li.whom.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.w, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
         <p class="sb-lb">${esc(L('bAmt'))}</p><div class="sb-amt"><i>₹</i><input data-b="amount" inputmode="decimal" autocomplete="off" aria-label="${esc(L('bAmt'))}" value="${esc(f0.amount)}"></div>
         ${e ? '' : `<p class="sb-lb">${esc(L('date'))}</p><input class="sb-in" type="date" data-b="date" value="${esc(S.bdate || d.today)}" max="${esc(d.today)}">${rcPick()}`}</div>
