@@ -7,6 +7,7 @@
 // Customers' own app (openCustomerSelf) = the same parts; the server keeps each customer to their own data. Real logins OFF until Ankit says so.
 // Super Admin: Logins (live now, recent), sign-ups (TEST only while closed), New TEST shop. Send PIN: Manager and up (TEST shops only while closed).
 import { rpc } from '../../shared/auth.js';
+import { softly, softSet } from '../../shared/soft.js';
 import { save, plain } from '../../shared/save.js';
 import { pick, lang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu, stats } from '../../shared/clean.js';
@@ -653,7 +654,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
     // the cart is a round icon beside the bell (Ankit 4 Dec, option B); on a phone the clock text makes way so the app name shows in full
     const withCart = (h) => (!cartBtn ? h : (h.includes('<button class="rh-bell"') ? h.replace('<button class="rh-bell"', cartBtn + '<button class="rh-bell"') : h.replace('<span class="rh-right">', `<span class="rh-right">${cartBtn}`)).replace('class="top rh-top"', 'class="top rh-top cu-hascart"'));
     const slim = (h) => (h.includes('cu-hascart') ? h : h.replace('class="top rh-top"', 'class="top rh-top cu-hascart"'));
-    root.innerHTML = slim(withCart(topBar({ title: self ? fmtName(myName) || 'Ruh' : host ? host.title() : L('title'), me: myName, homeId: 'cuh' }))) + (host && !custNav ? host.nav('cu', inCust ? 'clients' : S.tab === 'cart' ? 'book' : S.tab) : navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab)) +
+    softSet(root).innerHTML = slim(withCart(topBar({ title: self ? fmtName(myName) || 'Ruh' : host ? host.title() : L('title'), me: myName, homeId: 'cuh' }))) + (host && !custNav ? host.nav('cu', inCust ? 'clients' : S.tab === 'cart' ? 'book' : S.tab) : navHtml(nav, custNav ? (S.tab === 'cart' ? 'shop' : S.sub) : S.tab === 'cart' ? 'book' : S.tab)) +
       `<style>${CSS}${NEAT}</style><main class="rh-enter ag" style="padding:12px;max-width:1280px;margin:0 auto;display:grid;gap:var(--gap)">${routeNow() ? `<i hidden data-route="${esc(routeNow())}"></i>` : ''}${self && !S.see ? skel() : inCust ? custsHtml() : S.tab === 'orders' ? ordersHtml() : S.tab === 'bal' ? balHtml() : S.tab === 'logins' ? loginsHtml()
         : S.tab === 'cart' ? cartHtml() : !S.clients ? skel() : S.grpOn && canBook && !S.cust ? (!S.shop ? skel() : groupHtml()) : !S.cust ? pickHtml() : !S.shop ? skel() : shopHtml()}</main>`;
     // the photo view sits on the page itself (above the bottom bar), not inside the app box
@@ -713,7 +714,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(gr)) { S.grp = null; S.grpOn = false; S.gsee = ''; S.tab = 'orders'; await Promise.all([loadOrders(), loadShop()]); draw();
         // group order: billing is asked for each order, one after another (a customer with no card is skipped)
         const made = ((gr && gr.orders) || []).filter((x) => x && x.id); if (canBook && !self) { for (let i = 0; i < made.length; i++) await askBilling(made[i].id, null, { step: made.length > 1 ? `${fmtNum(i + 1)} / ${fmtNum(made.length)}` : '' }); if (made.length) { await loadOrders(); draw(); } } } });
-    { const gq = root.querySelector('#gq'); if (gq) gq.oninput = () => { S.gq = gq.value; draw(); const n = root.querySelector('#gq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
+    { const gq = root.querySelector('#gq'); if (gq) gq.oninput = () => { S.gq = gq.value; softly('#gq', draw); const n = root.querySelector('#gq'); if (n && n !== gq) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
     on('[data-tocart]', (b) => { S.tab = b.dataset.tocart === '0' ? (S.as ? 'custs' : 'book') : 'cart'; draw(); });
     on('[data-sz]', (b) => { S.dpick = b.dataset.sz; draw(); const q = pv.querySelector('#dqty'); if (q) { q.focus(); q.select(); } });
     on('[data-dadd]', () => {
@@ -843,13 +844,13 @@ export function openCustomer(root, goHome, me, opt = {}) {
       const n = await scanSheet(f.d, f.c, f.s, null, S.ed); draw(); return { text: n === null ? `${f.d} — ${L('back')}` : `✓ ${f.d}` }; } }));
     on('[data-esave]', async (b) => { const id = S.ed.o.id, r = await save('ruh_cust_order_edit', { p: { id, lines: S.ed.lines.map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty })) } }, b);
       if (await after(plain(r))) { S.ed = null; S.open = id; await Promise.all([loadOrders(), loadShop()]); draw(); } });
-    { const eq = root.querySelector('#eq'); if (eq) eq.oninput = () => { S.eq = eq.value; draw(); const n = root.querySelector('#eq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
+    { const eq = root.querySelector('#eq'); if (eq) eq.oninput = () => { S.eq = eq.value; softly('#eq', draw); const n = root.querySelector('#eq'); if (n && n !== eq) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
     on('[data-fcard]', async (b) => { const n = await scanSheet(b.dataset.fcard, undefined, undefined, null, S.fill); if (n !== null) draw(); });
     on('[data-fdel]', (b) => { S.fill.lines.splice(Number(b.dataset.fdel), 1); draw(); });
     on('[data-fsend]', async (b) => { const r = await save('ruh_cust_open_fill', { p: { id: S.fill.e.id, lines: S.fill.lines.map((l) => ({ d: l.d, c: l.c, s: l.s, qty: l.qty })) } }, b);
       if (await after(plain(r))) { S.fill = null; await Promise.all([loadOrders(), loadShop()]); draw(); } });
     on('[data-onudge]', async (b) => { if (await after(plain(await save('ruh_cust_open_nudge', { p_id: b.dataset.onudge }, b)))) { await loadOrders(); draw(); } });
-    { const fq = root.querySelector('#fq'); if (fq) fq.oninput = () => { S.fq = fq.value; draw(); const n = root.querySelector('#fq'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
+    { const fq = root.querySelector('#fq'); if (fq) fq.oninput = () => { S.fq = fq.value; softly('#fq', draw); const n = root.querySelector('#fq'); if (n && n !== fq) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; }
     // order form in SKU format (RUH + design + colour + size), as a paper and as Excel for the ERP
     const skuOf = (l) => { const x = (S.shop || []).find((y) => y.d === l.d), v = x && (x.stock || []).find((y) => y.c === l.c && szKey(y.s) === szKey(l.s)); return `RUH${l.d}${l.c || ''}_${v ? v.s : l.s || ''}`; };
     const formRows = (o) => [...(o.lines || []).filter((l) => Number(l.q) > 0).sort(lineSort).map((l) => ({ type: 'Stock', sku: skuOf(l), d: l.d, c: l.c, s: l.s, q: Number(l.q), rate: Number(l.rate) || 0 })),
@@ -918,8 +919,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     on('[data-gxl]', (b) => { const o = (S.orders || []).find((x) => x.id === b.dataset.gxl); if (!o) return; const all = (S.orders || []).filter((x) => x.note === o.note && x.test === o.test && !['Rejected', 'Cancelled'].includes(x.status)).sort((a, z) => String(a.shop).localeCompare(String(z.shop)));
       saveBlob(xlsxBlob([XH, ...all.flatMap(xlRows)], 'Group'), fileName(`${o.note}`, 'xlsx')); toast(`Excel ✓ ${fmtNum(all.length)}`); });
     const live = (id) => { const el = root.querySelector('#' + id); if (!el) return;
-      el.oninput = () => { if (id === 'sq') S.q = el.value; else if (id === 'oq') S.oq = el.value; else S.cq = el.value; draw();
-        const n = root.querySelector('#' + id); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; };
+      el.oninput = () => { if (id === 'sq') S.q = el.value; else if (id === 'oq') S.oq = el.value; else S.cq = el.value; softly('#' + id, draw);
+        const n = root.querySelector('#' + id); if (n && n !== el) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } }; };
     live('sq'); live('cq'); live('oq');
   };
   // Dispatched: pick the parcel from the Parcels app (recent parcels to this customer); "No parcel yet" dispatches without one; tap outside = cancel
