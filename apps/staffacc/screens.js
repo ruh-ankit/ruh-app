@@ -70,8 +70,8 @@ const W = {
     ruleSee: 'টাকার নিয়ম', notSet: 'এখনও সেট নয়', firstX: 'প্রথম %x ঘণ্টা', afterX: 'তার পরে প্রতি ঘণ্টা', lessX: '%x ঘণ্টার কম', everyN: 'হিসাব প্রতি', daysN: '%n দিন', ruleBy: 'এটি শুধু মালিক বদলাতে পারেন।', tFrom: 'শুরুর সময়', tTo: 'শেষের সময়', tPick: 'শুরু ও শেষের সময় বেছে নিন।', tNight: 'পরের দিন শেষ' },
 };
 // the owner's fixed lists come from the server in English; shown in the person's language (names of people stay as they are)
-const TR = { hi: { Pieces: 'पीस', Packet: 'पैकेट', Kg: 'किलो', Gram: 'ग्राम', Medicine: 'दवा', Food: 'खाना', Fuel: 'ईंधन', Travel: 'यात्रा', Home: 'घर', 'Shree Balaji': 'श्री बालाजी' },
-  bn: { Pieces: 'পিস', Packet: 'প্যাকেট', Kg: 'কেজি', Gram: 'গ্রাম', Medicine: 'ওষুধ', Food: 'খাবার', Fuel: 'জ্বালানি', Travel: 'যাতায়াত', Home: 'বাড়ি', 'Shree Balaji': 'শ্রী বালাজি' } };
+const TR = { hi: { Pieces: 'पीस', Packet: 'पैकेट', Kg: 'किलो', Gram: 'ग्राम', Medicine: 'दवा', Food: 'खाना', Fuel: 'ईंधन', Travel: 'यात्रा', Parking: 'पार्किंग', Home: 'घर', 'Shree Balaji': 'श्री बालाजी' },
+  bn: { Pieces: 'পিস', Packet: 'প্যাকেট', Kg: 'কেজি', Gram: 'গ্রাম', Medicine: 'ওষুধ', Food: 'খাবার', Fuel: 'জ্বালানি', Travel: 'যাতায়াত', Parking: 'পার্কিং', Home: 'বাড়ি', 'Shree Balaji': 'শ্রী বালাজি' } };
 const sv = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const IC = { hours: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), purchase: sv('<path d="M6 7h12l-1 12H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'), advance: sv('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
   odo: sv('<path d="M5 16a7 7 0 1 1 14 0"/><path d="M12 16l3-5"/>'), car: sv('<path d="M5 16a7 7 0 1 1 14 0"/><path d="M12 16l3-5"/>'), fuel: sv('<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15"/><path d="M4 20h11M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M8 8h3"/>'),
