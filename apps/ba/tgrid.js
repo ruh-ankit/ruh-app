@@ -19,7 +19,7 @@ const W = {
     tooLow: 'The boxes you typed below already add up to ₹%v L. Clear them first or type more.', raised: '%p is now ₹%v L, the total of what you typed.', saveFirst: 'Save or undo your changes first.',
     back: 'Back', bills: 'Bills', rets: 'Returns', top: 'Top designs', pcs: 'pcs', none: 'Nothing in this month.', excel: 'Excel', tapLine: 'Tap a line to see the customers behind it.',
     nSet: 'Customers with your own figure: %n', q: 'Q', allQ: 'Year and quarters', period: 'Period', all: 'All customers', tapMonth: 'Tap a month to see its bills.',
-    typedPast: 'A figure you type in a past year is kept apart. The Expand sales are not changed.', soFar: 'done', pays: 'Pays in', dUnit: 'd', bHi: 'High', bMd: 'Medium', bLo: 'Low', grade: 'Grade', due: 'Due', grw: 'vs last yr',
+    typedPast: 'A figure you type in a past year is kept apart. The Expand sales are not changed.', soFar: 'done', pays: 'Pays in', dUnit: 'd', bHi: 'High', bMd: 'Medium', bLo: 'Low', grade: 'Grade', due: 'Due', over90: 'Over 90d', growth: 'Growth',
     mon: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'] },
   hi: { title: 'ग्राहक टारगेट', score: 'स्कोरबोर्ड', year: 'साल', set: 'टारगेट भरें', cmp: 'तुलना', past: 'पिछले साल', search: 'ग्राहक खोजें', no: 'क्र.', cust: 'ग्राहक',
     app: 'ऐप टारगेट', mine: 'मेरा टारगेट', diff: 'मेरा − ऐप', done: 'हुआ', ofMine: 'मेरे टारगेट का', ofApp: 'ऐप टारगेट का', toGo: 'बाकी', ly: 'पिछला साल', vsLy: 'पिछले साल से',
@@ -28,7 +28,7 @@ const W = {
     tooLow: 'नीचे आपके लिखे डिब्बों का जोड़ पहले से ₹%v लाख है। पहले उन्हें खाली करें या ज़्यादा लिखें।', raised: '%p अब ₹%v लाख है, आपके लिखे का जोड़।', saveFirst: 'पहले बदलाव सेव करें या वापस लें।',
     back: 'वापस', bills: 'बिल', rets: 'वापसी', top: 'ज़्यादा बिके डिज़ाइन', pcs: 'पीस', none: 'इस महीने कुछ नहीं।', excel: 'Excel', tapLine: 'कोई लाइन दबाएँ, उसके ग्राहक दिखेंगे।',
     nSet: 'आपके अपने आँकड़े वाले ग्राहक: %n', q: 'तिमाही', allQ: 'साल और तिमाही', period: 'समय', all: 'सब ग्राहक', tapMonth: 'बिल देखने के लिए महीना दबाएँ।',
-    typedPast: 'पिछले साल में आपका लिखा आँकड़ा अलग रखा जाता है। Expand की बिक्री नहीं बदलती।', soFar: 'हुआ', pays: 'भुगतान', dUnit: 'दिन', bHi: 'ज़्यादा', bMd: 'मध्यम', bLo: 'कम', grade: 'ग्रेड', due: 'बाकी', grw: 'पिछले साल से',
+    typedPast: 'पिछले साल में आपका लिखा आँकड़ा अलग रखा जाता है। Expand की बिक्री नहीं बदलती।', soFar: 'हुआ', pays: 'भुगतान', dUnit: 'दिन', bHi: 'ज़्यादा', bMd: 'मध्यम', bLo: 'कम', grade: 'ग्रेड', due: 'बाकी', over90: '90+ दिन', growth: 'बढ़त',
     mon: ['अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस', 'जन', 'फ़र', 'मार्च'] },
   bn: { title: 'গ্রাহক টার্গেট', score: 'স্কোরবোর্ড', year: 'বছর', set: 'টার্গেট দিন', cmp: 'তুলনা', past: 'আগের বছর', search: 'গ্রাহক খুঁজুন', no: 'ক্র.', cust: 'গ্রাহক',
     app: 'অ্যাপ টার্গেট', mine: 'আমার টার্গেট', diff: 'আমার − অ্যাপ', done: 'হয়েছে', ofMine: 'আমার টার্গেটের', ofApp: 'অ্যাপ টার্গেটের', toGo: 'বাকি', ly: 'গত বছর', vsLy: 'গত বছরের তুলনায়',
@@ -37,7 +37,7 @@ const W = {
     tooLow: 'নিচে আপনার লেখা ঘরগুলোর যোগফল আগেই ₹%v লাখ। আগে সেগুলো খালি করুন বা বেশি লিখুন।', raised: '%p এখন ₹%v লাখ, আপনার লেখার যোগফল।', saveFirst: 'আগে বদল সেভ করুন বা ফিরিয়ে নিন।',
     back: 'ফিরুন', bills: 'বিল', rets: 'ফেরত', top: 'বেশি বিক্রির ডিজাইন', pcs: 'পিস', none: 'এই মাসে কিছু নেই।', excel: 'Excel', tapLine: 'যে কোনো লাইন টিপুন, তার গ্রাহক দেখাবে।',
     nSet: 'আপনার নিজের অঙ্ক আছে এমন গ্রাহক: %n', q: 'ত্রৈমাস', allQ: 'বছর ও ত্রৈমাস', period: 'সময়', all: 'সব গ্রাহক', tapMonth: 'বিল দেখতে মাস টিপুন।',
-    typedPast: 'আগের বছরে আপনার লেখা অঙ্ক আলাদা রাখা হয়। Expand-এর বিক্রি বদলায় না।', soFar: 'হয়েছে', pays: 'পেমেন্ট', dUnit: 'দিন', bHi: 'বেশি', bMd: 'মাঝারি', bLo: 'কম', grade: 'গ্রেড', due: 'বাকি', grw: 'গত বছরের তুলনায়',
+    typedPast: 'আগের বছরে আপনার লেখা অঙ্ক আলাদা রাখা হয়। Expand-এর বিক্রি বদলায় না।', soFar: 'হয়েছে', pays: 'পেমেন্ট', dUnit: 'দিন', bHi: 'বেশি', bMd: 'মাঝারি', bLo: 'কম', grade: 'গ্রেড', due: 'বাকি', over90: '৯০+ দিন', growth: 'বৃদ্ধি',
     mon: ['এপ্রি', 'মে', 'জুন', 'জুলা', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে', 'জানু', 'ফেব্রু', 'মার্চ'] },
 };
 const LG = ['en', 'hi', 'bn']; let lgi = 0;
@@ -65,11 +65,15 @@ function tidyName(p, city) {
 }
 const retBand = (r) => (r >= 10 ? 'hi' : r >= 5 ? 'md' : 'lo');   // returns %: Low < 5, Medium 5–10, High 10+
 const gradeCls = (g) => (!g ? '' : g[0] === 'A' ? 'a' : g[0] === 'B' ? 'b' : 'c');
+const money = (v) => (v == null ? '' : fmtMoney(Math.round(v), { short: true }));
 function metaLine(c) {
-  const bits = [];
-  if (c.ret != null) { const b = retBand(c.ret); bits.push(`${esc(L('rets'))} ${(+c.ret).toFixed(1)}% <i class="rb ${b}">${esc(L('b' + b[0].toUpperCase() + b.slice(1)))}</i>`); }
-  if (c.pd != null) bits.push(`${esc(L('pays'))} ${Math.round(c.pd)} ${esc(L('dUnit'))}`);
-  return bits.length ? `<small class="tx-m2">${bits.join('<em>·</em>')}</small>` : '';
+  const chips = [];
+  if (c.ret != null) { const b = retBand(c.ret); chips.push(`<span>${esc(L('rets'))} ${(+c.ret).toFixed(1)}% <i class="rb ${b}">${esc(L('b' + b[0].toUpperCase() + b.slice(1)))}</i></span>`); }
+  if (c.pd != null) chips.push(`<span>${esc(L('pays'))} ${Math.round(c.pd)} ${esc(L('dUnit'))}</span>`);
+  if (c.due != null && c.due > 0) chips.push(`<span>${esc(L('due'))} ${esc(money(c.due))}</span>`);
+  if (c.o90 != null && c.o90 > 0) chips.push(`<span class="tx-dn">${esc(L('over90'))} ${esc(money(c.o90))}</span>`);
+  if (c.grw != null) chips.push(`<span class="${c.grw >= 0 ? 'tx-up' : 'tx-dn'}">${esc(L('growth'))} ${c.grw >= 0 ? '+' : '−'}${Math.abs(Math.round(c.grw))}%</span>`);
+  return chips.length ? `<small class="tx-m2">${chips.join('<em>·</em>')}</small>` : '';
 }
 const qName = (n) => L('q') + (lgi ? ' ' : '') + n;
 const perName = (per) => (per === 'Y' ? L('year') : typeof per === 'number' ? L('mon')[per] : `${qName(per[1])} ${L('mon')[(per[1] - 1) * 3]}–${L('mon')[(per[1] - 1) * 3 + 2]}`);
@@ -306,17 +310,18 @@ const SKIN = `<style>
 .tx-views button{height:40px;font-weight:600}.tx-views button.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .tx-fill{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:8px 12px;margin:6px 0;font-size:14px}.tx-fill .tx-in{width:76px;text-align:right}
 .tx-list{background:#fff;border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-top:8px}
-.tx-r{display:grid;grid-template-columns:40px minmax(200px,1.9fr) repeat(var(--n),minmax(74px,1fr));gap:0 8px;align-items:center;padding:9px 12px;border-bottom:1px solid #EFE9DF}
+.tx-r{display:grid;grid-template-columns:40px minmax(240px,2.4fr) repeat(var(--n),minmax(70px,1fr));gap:0 8px;align-items:center;padding:9px 12px;border-bottom:1px solid #EFE9DF}
 .tx-r[hidden]{display:none}.tx-r:last-child{border-bottom:0}
 .tx-h{background:#FBFAF7;font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--mu);padding-top:11px;padding-bottom:11px}.tx-h .c{text-align:right}
 .tx-no{font-size:13px;font-weight:600;color:var(--dg);font-variant-numeric:tabular-nums}
-.tx-nm{min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;border-radius:8px}
+.tx-nm{display:block;width:100%;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;border-radius:8px}
 .tx-nm>b{display:block;font-size:14.5px;font-weight:600;line-height:1.25;white-space:normal;word-break:break-word}.tx-nm>b i{display:none;font-style:normal;color:var(--dg);margin-right:8px;font-size:13px}
-.tx-nm small{display:block;font-size:12px;color:var(--mu);white-space:normal;margin-top:1px}
+.tx-nm small{display:block;font-size:12px;color:var(--mu);white-space:normal;overflow-wrap:anywhere;margin-top:1px}
 .tx-gb{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:6px;line-height:1.5;vertical-align:1px}
 .g-a{background:#E7F1E8;color:#2E7D32}.g-b{background:var(--gs);color:var(--dg);border:1px solid #E7D9BC}.g-c{background:#F5E8E7;color:#A3302B}
-.tx-m2{font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.5}
+.tx-m2{font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.6}
 .tx-m2 em{font-style:normal;color:#C9BCA6;margin:0 5px}
+.tx-m2 span{white-space:nowrap}
 .rb{font-style:normal;font-weight:600}.rb.lo{color:#2E7D32}.rb.md{color:#B08D57}.rb.hi{color:#A3302B}
 .tx-r .c{text-align:right;font-size:14px;font-variant-numeric:tabular-nums;min-width:0}
 .tx-b{width:100%;box-sizing:border-box;height:40px;border:1px solid #E6DFD3;border-radius:10px;background:#fff;padding:0 9px;text-align:right;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink);min-width:0}
