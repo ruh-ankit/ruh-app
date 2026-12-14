@@ -420,11 +420,15 @@ export function openProduction(el, goHome, person) {
   if (!routeOn) { routeOn = true; addEventListener('ruh:route', onRoute); }
   root = el; onHome = goHome; me = person || me; loadCodes();
   const b1 = takeB1();   // B1: a GRN was sent from the PO app → open the Give slip pre-filled once the fresh data is in
+  let goReq = null; try { goReq = LS.json('ruh.prod.goreq'); if (goReq) localStorage.removeItem('ruh.prod.goreq'); } catch (_) { /* best effort */ }
+  if (goReq) state.tab = 'qc';   // opened from Ruh Central › Approvals "Open": land on the Requests tab, at this exact request
   try { state.d = JSON.parse(LS.get('ruh.prod') || 'null'); state.ver = state.d ? state.d.ver : ''; } catch { state.d = null; }
   if (state.d && !state.landed) { state.landed = true; if (['Manager', 'Admin', 'Super Admin', 'Department Head', 'General Manager', 'Owner'].includes(state.d.level) && state.tab === 'due') state.tab = 'hom'; }
   draw();       // saved data at once
   const p = load();       // then the server copy
   if (b1) p.then(() => openB1Slip(b1)).catch(() => { /* if the data could not load, the slip stays closed */ });
+  if (goReq) p.then(() => { try { const q = (window.CSS && CSS.escape) ? CSS.escape(String(goReq)) : String(goReq).replace(/"/g, '\\"');
+    const el2 = root.querySelector(`[data-rq="${q}"]`); if (el2) { el2.scrollIntoView({ block: 'center' }); el2.style.boxShadow = '0 0 0 2px #6B1E2E'; el2.style.borderRadius = '10px'; setTimeout(() => { try { el2.style.boxShadow = ''; } catch (_) { /* gone */ } }, 3000); } } catch (_) { /* the Requests tab is still shown */ } }).catch(() => {});
   rpc('ruh_prod_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; try { localStorage.setItem('ruh.prod.ph', JSON.stringify(x)); } catch { /* full */ } if (root.querySelector('[data-tab]')) draw(); } }).catch(() => {});
   stop(); timer = setInterval(poll, 20000);
 }

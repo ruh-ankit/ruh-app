@@ -13,7 +13,7 @@ import { setTitle } from '../../shared/title.js';
 import { fmtName, fmtDate, fmtTime, fmtNum } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
 import { liveData } from '../../shared/live.js';
-import { save, plain } from '../../shared/save.js';
+import { save, plain, saveDoor } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
 import { td, openWaiting } from '../../shared/waiting.js';
@@ -38,7 +38,7 @@ const W = {
     sales: 'Sales', ba: 'Business Analysis', customer: 'Customer App', vendor: 'Vendor App', setup: 'Setup', ownerUndo: 'Undo change',
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
-    toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back' },
+    toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back', hold: 'Hold', sendBack: 'Send back', backWhat: 'What should they re-check?', sentBack: 'Sent back' },
   hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'नामंज़ूर, आगे भेजें, देखा असली हैं · मंज़ूर अभ्यास है', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट', allApps: 'सभी ऐप',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
@@ -50,7 +50,7 @@ const W = {
     sales: 'सेल्स', ba: 'बिज़नेस एनालिसिस', customer: 'कस्टमर ऐप', vendor: 'वेंडर ऐप', setup: 'सेटअप', ownerUndo: 'बदलाव वापस',
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
-    toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें' },
+    toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें', hold: 'होल्ड', sendBack: 'वापस भेजें', backWhat: 'वे क्या दोबारा देखें?', sentBack: 'वापस भेजा' },
   bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'বাতিল, এগিয়ে দেওয়া, দেখা আসল · অনুমোদন অনুশীলন', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ', allApps: 'সব অ্যাপ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
@@ -62,14 +62,14 @@ const W = {
     sales: 'সেলস', ba: 'ব্যবসা বিশ্লেষণ', customer: 'কাস্টমার অ্যাপ', vendor: 'ভেন্ডর অ্যাপ', setup: 'সেটআপ', ownerUndo: 'বদল ফেরান',
     pinned: 'পিন', notShared: 'কাউকে নয়', hiddenC: 'লুকানো', pin: 'পিন করুন', unpin: 'পিন সরান', hide: 'লুকান', show: 'দেখান', up: 'উপরে', down: 'নিচে',
     sortSheet: 'শিটের ক্রম', sortNew: 'নতুন আগে', most: 'বেশি ব্যবহার', some: 'মাঝে মাঝে', rare: 'কম ব্যবহার', newTab: 'নতুন ট্যাব', tabName: 'ট্যাবের নাম',
-    toTab: 'ট্যাবে দিন', delTab: 'ট্যাব সরান', save: 'সেভ', takeBack: 'ফিরিয়ে নিন' },
+    toTab: 'ট্যাবে দিন', delTab: 'ট্যাব সরান', save: 'সেভ', takeBack: 'ফিরিয়ে নিন', hold: 'হোল্ড', sendBack: 'ফেরত পাঠান', backWhat: 'তারা কী আবার দেখবেন?', sentBack: 'ফেরত পাঠানো' },
 };
 const L = pick(W);
 const GW = { en: { g: 'Group', none: 'No groups', person: 'By person', dept: 'By department', 'dept-person': 'Department, then person', new: 'Newest first', old: 'Oldest first', nodept: 'No department' },
   hi: { g: 'समूह', none: 'समूह नहीं', person: 'व्यक्ति से', dept: 'विभाग से', 'dept-person': 'विभाग, फिर व्यक्ति', new: 'नया पहले', old: 'पुराना पहले', nodept: 'विभाग नहीं' },
   bn: { g: 'দল', none: 'দল নেই', person: 'ব্যক্তি অনুযায়ী', dept: 'বিভাগ অনুযায়ী', 'dept-person': 'বিভাগ, তারপর ব্যক্তি', new: 'নতুন আগে', old: 'পুরনো আগে', nodept: 'বিভাগ নেই' } };
 const gw = (k) => (GW[lang()] || GW.en)[k] || GW.en[k] || k;
-const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', 'Passed on': 'amber', Seen: 'green' };
+const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', 'Passed on': 'amber', Seen: 'green', 'Sent back': 'amber' };
 // server apps on the home, in this order (target 1 Dec: the first five); [ruh_me app name, word, icon, Home button id in main.js]
 // [name, word, icon, Home button id in main.js, who sees it beyond the app level — the same rule as the app list in main.js]
 export const SERVER_APPS = [['Purchase Order', 'po', 'file', 'a-po'], ['Production', 'production', 'scissors', 'a-prod'], ['Price List', 'pricelist', 'rupee', 'a-pl'],
@@ -131,9 +131,9 @@ export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) 
 const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.sa ? a.ref || '' : whatOf(a), a.sa ? whatOf(a) : a.ref || '').replace(/^/, whatOf(a) || a.ref ? ' · ' : ''))}</span>`;
 // Staff account rows in the one inbox (accounts.sa_waiting, 12 Dec 2026): new entries + change / delete requests of a purchase.
 // The server sends the fields; the line is written here in the person's language. Decided by Staff account's own doors (real).
-const SAW = { en: { hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', sureN: 'Approve %n entries?', nEnt: '%n entries', someBad: '%n could not be done' },
-  hi: { hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', sureN: '%n एंट्री मंज़ूर करें?', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
-  bn: { hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', sureN: '%nটি এন্ট্রি অনুমোদন করবেন?', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
+const SAW = { en: { hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', holdN: 'Hold %n', sureN: 'Approve %n entries?', nEnt: '%n entries', someBad: '%n could not be done' },
+  hi: { hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', holdN: '%n होल्ड', sureN: '%n एंट्री मंज़ूर करें?', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
+  bn: { hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', holdN: '%nটি হোল্ড', sureN: '%nটি এন্ট্রি অনুমোদন করবেন?', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
 const saL = (k) => (SAW[lang()] || SAW.en)[k] || SAW.en[k] || k;
 const saRs = (v) => '₹' + fmtNum(Math.round(Number(v) || 0));
 const saQty = (q, un) => (q != null && q !== '' ? `${fmtNum(Number(q))} ${String(un || '').toLowerCase()}` : '');
@@ -219,10 +219,18 @@ function appsView(d) {
 // a tick box on every waiting row that can be decided right here (Ankit 12 Dec 18:47: all approvals), so several can be approved
 // or rejected together. Not on: rows already decided in practice, goods-with-issue rows (Accept / Return / Cancel is a 3-way choice)
 // and rows that can only be opened in their own app.
-const tickable = (a, boss) => (a.sa ? true : a.po ? a.po !== 'ruh_po_issue' : a.open ? !!(boss && a.app === 'Customer' && !a.test) : !td(a));
+const tickable = (a, boss) => (a.sa ? true : a.po ? a.po !== 'ruh_po_issue' : a.open ? (a.app === 'Production' ? !a.test : !!(boss && a.app === 'Customer' && !a.test)) : !td(a));
 const tick = (a, boss) => (tickable(a, boss) ? `<label style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 4px -8px -8px;vertical-align:middle;float:left"><input type="checkbox" data-sack="${esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''} style="width:24px;height:24px;accent-color:#6B1E2E"></label>` : '');
 function waitCard(a, sup, boss) {
   if (a.open) {   // an item decided inside its own app (e.g. a customer order)
+    if (a.app === 'Production') {   // a Production fix request (pf:): the row is shown only to a Production Super Admin, who decides it right here
+      return listCard({ title: tick(a, boss) + head(a), status: '',
+        main: `<button class="btn-main" data-pdec="${esc(a.id)}">${L('approve')}</button>`,   // Approve runs the live fix
+        menu: menu('pf:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true },
+          { label: L('hold'), attr: `data-hold="${esc(a.id)}"` },   // Hold = send back to the person who asked
+          { label: L('open'), attr: `data-oprod="${esc(a.id)}"` }]),   // Open lands on this exact request in Production
+        sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
+    }
     const canDec = boss && a.app === 'Customer' && !a.test;   // a boss (Super Admin / Owner / General Manager) approves/rejects the order right here (real, full stock check); Open still available to adjust pieces
     return listCard({ title: tick(a, boss) + head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
       main: canDec ? `<button class="btn-main" data-odec="${esc(a.id)}">${L('approve')}</button>` : `<button class="btn-main" data-oapp="${esc(a.app)}">${L('open')}</button>`,
@@ -252,10 +260,12 @@ function waitCard(a, sup, boss) {
     sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), change(a), a.reason ? `${L('reason')}: ${a.reason}` : '', t && t.note ? t.note : '')) });
 }
 function rejectView(d) {
+  const hold = S.rejKind === 'hold';   // the same screen is used to Reject (with a reason) and to Hold = send back (with what to re-check)
   const a = S.rej === 'bulk:sel' ? { what: saL('nEnt').replace('%n', fmtNum(S.sel.size)) } : d.waiting.find((x) => x.id === S.rej) || {};
-  return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-rback>← ${L('back')}</button><b style="align-self:center">${L('reject')}</b></div>
+  const ttl = hold ? L('sendBack') : L('reject');
+  return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-rback>← ${L('back')}</button><b style="align-self:center">${ttl}</b></div>
     <div>${esc(dots(appName(a.app), a.sa ? a.ref || '' : '', whatOf(a), a.sa ? '' : a.ref || '', change(a)))}</div>
-    <input id="rr" placeholder="${L('typeReason')}" autocomplete="off"><button class="btn-main big" data-rsave>${L('reject')}</button></section>`;
+    <input id="rr" placeholder="${hold ? L('backWhat') : L('typeReason')}" autocomplete="off"><button class="btn-main big" data-rsave>${ttl}</button></section>`;
 }
 function allView(d) {
   const cut = S.allAt || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 16);
@@ -278,8 +288,10 @@ function apprView(d) {
   // rows can be ticked and decided together (Ankit 12 Dec 18:38, all apps 18:47): Select all, Approve n, Reject n
   const saRows = S.sub === 'wait' ? waitRows.filter((a) => tickable(a, boss)) : [];
   [...S.sel].forEach((id) => { if (!saRows.some((a) => a.id === id)) S.sel.delete(id); });
-  const nSel = S.sel.size, saBar = saRows.length > 1 ? `<div class="ml-bar" data-sabar style="gap:8px;flex-wrap:wrap"><button data-saall>${esc(nSel === saRows.length ? saL('selNone') : `${saL('selAll')} · ${fmtNum(saRows.length)}`)}</button>
-    ${nSel ? `<button class="btn-main" data-sabok>${esc(saL('apprN').replace('%n', fmtNum(nSel)))}</button><button data-sabno style="color:#A32B1F">${esc(saL('rejN').replace('%n', fmtNum(nSel)))}</button>` : ''}</div>` : '';
+  const nSel = S.sel.size;
+  const selProd = [...S.sel].filter((id) => { const a = saRows.find((x) => x.id === id); return a && a.open && a.app === 'Production'; }).length;   // selected Production requests — only these can be sent back (Hold)
+  const saBar = saRows.length > 1 ? `<div class="ml-bar" data-sabar style="gap:8px;flex-wrap:wrap"><button data-saall>${esc(nSel === saRows.length ? saL('selNone') : `${saL('selAll')} · ${fmtNum(saRows.length)}`)}</button>
+    ${nSel ? `<button class="btn-main" data-sabok>${esc(saL('apprN').replace('%n', fmtNum(nSel)))}</button><button data-sabno style="color:#A32B1F">${esc(saL('rejN').replace('%n', fmtNum(nSel)))}</button>${selProd ? `<button data-sabhold>${esc(saL('holdN').replace('%n', fmtNum(selProd)))}</button>` : ''}` : ''}</div>` : '';
   const deptOf = (u) => (d.depts || {})[String(u || '').trim().toLowerCase()] || '';
   const grpf = S.sub === 'wait' && waitRows.length > 1 ? `<div class="ml-bar"><div class="chips" data-wgrpbar>${['none', 'person', 'dept', 'dept-person'].map((g) => `<button class="chip${(S.wgrp || 'none') === g ? ' on' : ''}" data-wgrp="${g}">${esc(gw(g))}</button>`).join('')}</div><select data-wsort aria-label="${esc(gw('g'))}">${['new', 'old'].map((o) => `<option value="${o}"${(S.wsort || 'new') === o ? ' selected' : ''}>${esc(gw(o))}</option>`).join('')}</select></div>` : '';
   const body = S.sub === 'wait' ? arrangeApprovals(waitRows, { deptOf, group: S.wgrp || 'none', sort: S.wsort || 'new' }).map((g) =>
@@ -357,19 +369,30 @@ async function saDecide(id, ok, note, btn) {
 // the ticked rows, decided together. Each row goes through its own app's door, exactly as its single Approve / Reject does:
 // Staff account rows in one call (ruh_sa_bulk), PO requests, customer orders and the other apps' requests one after another.
 // A row that cannot be done is skipped and counted; the rest are done.
-async function bulkDecide(ok, note, btn) {
+// kind: 'approve' | 'reject' | 'hold'. Hold = send back, which only Production fix requests support — the other apps have no "send back".
+async function bulkDecide(kind, note, btn) {
   const rows = ((S.d && S.d.waiting) || []).filter((a) => S.sel.has(a.id)); if (!rows.length) return;
+  const ok = kind === 'approve';
   if (ok && !(await sure(saL('sureN').replace('%n', fmtNum(rows.length))))) return;
   let bad = 0; if (btn) btn.disabled = true;
   const one = async (fn, args) => { try { const r = await save(fn, args); if (!r || r.ok === false) bad++; } catch { bad++; } };
-  const sa = rows.filter((a) => a.sa);
-  if (sa.length) { try { const r = await save('ruh_sa_bulk', { p: { ids: sa.map((a) => `${a.sa}:${a.said}`), act: ok ? 'ok' : 'no', reason: note || null } }); bad += !r || r.ok === false ? sa.length : (r.failed || []).length; } catch { bad += sa.length; } }
-  for (const a of rows.filter((x) => !x.sa)) {
-    if (a.po) await one(a.po, { p_id: a.poId, p_approve: ok, p_note: note || null });
-    else if (a.open) await one('ruh_ml_order', { p: { id: a.id, do: ok ? 'approve' : 'reject', note: note || null } });
-    else await one('ruh_ml_decide', { p_id: a.id, p_decision: ok ? 'Approved' : 'Rejected', p_note: note || null });
+  const isProd = (a) => a.open && a.app === 'Production';   // a Production fix request (pf:)
+  const oneProd = async (a) => { const reqId = String(a.id).replace(/^pf:/, '');
+    const body = kind === 'approve' ? { id: reqId, approve: true } : kind === 'hold' ? { id: reqId, sendback: true, note: note || '' } : { id: reqId, approve: false, why: 'Other', note: note || '' };
+    try { const r = await saveDoor('production', 'decide', body); if (!r || r.ok === false) bad++; } catch { bad++; } };
+  if (kind === 'hold') {   // only Production requests can be sent back; any other selected row is left as it is
+    for (const a of rows.filter(isProd)) await oneProd(a);
+  } else {
+    const sa = rows.filter((a) => a.sa);
+    if (sa.length) { try { const r = await save('ruh_sa_bulk', { p: { ids: sa.map((a) => `${a.sa}:${a.said}`), act: ok ? 'ok' : 'no', reason: note || null } }); bad += !r || r.ok === false ? sa.length : (r.failed || []).length; } catch { bad += sa.length; } }
+    for (const a of rows.filter((x) => !x.sa)) {
+      if (isProd(a)) await oneProd(a);
+      else if (a.po) await one(a.po, { p_id: a.poId, p_approve: ok, p_note: note || null });
+      else if (a.open) await one('ruh_ml_order', { p: { id: a.id, do: ok ? 'approve' : 'reject', note: note || null } });
+      else await one('ruh_ml_decide', { p_id: a.id, p_decision: ok ? 'Approved' : 'Rejected', p_note: note || null });
+    }
   }
-  toast(bad ? saL('someBad').replace('%n', fmtNum(bad)) : w('saved'), !!bad); S.sel.clear(); S.rej = null;
+  toast(bad ? saL('someBad').replace('%n', fmtNum(bad)) : w('saved'), !!bad); S.sel.clear(); S.rej = null; S.rejKind = null;
   try { S.d = await rpc('ruh_ml_data'); } catch { /* the next refresh brings it */ } draw(); loadPo();
 }
 // a customer order ('ord:<id>'): approve/reject it for real from the inbox — the server runs the same free-stock check as the app (short stock = a plain message, then tap Open to adjust)
@@ -378,6 +401,18 @@ async function orderDecide(id, decision, note, btn) {
     const r = await save('ruh_ml_order', { p: { id, do: decision, note: note || null } }, btn);
     if (!r || r.ok === false) return toast((r && (r['msg_' + lang()] || r.msg)) || 'Error', true);
     toast(w('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
+  } catch (e) { toast(String(e.message || e), true); }
+}
+// a Production fix request ('pf:<id>'): Approve runs the live fix, Reject declines it, Hold sends it back to the asker — all through Production's own decide door
+async function prodDecide(id, kind, note, btn) {
+  const reqId = String(id).replace(/^pf:/, '');
+  const body = kind === 'approve' ? { id: reqId, approve: true }
+    : kind === 'hold' ? { id: reqId, sendback: true, note: note || '' }
+    : { id: reqId, approve: false, why: 'Other', note: note || '' };
+  try {
+    const r = await saveDoor('production', 'decide', body, btn);
+    if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+    toast(w('saved')); S.rej = null; S.rejKind = null; S.d = await rpc('ruh_ml_data'); draw();
   } catch (e) { toast(String(e.message || e), true); }
 }
 /** opens a server app from the home: back to the Ruh app list (main.js), then the same tap as its Home button */
@@ -507,21 +542,26 @@ function draw() {
   root.querySelectorAll('button.dq[data-app]').forEach((b) => b.onclick = () => openApp(b.dataset.app));   // only the Home app tiles open an app (Ankit 09:19: a level picker in People opened Photo Upload)
   root.querySelectorAll('[data-dec]').forEach((b) => b.onclick = () => decide(b.dataset.id, b.dataset.dec, null, b));
   root.querySelectorAll('[data-odec]').forEach((b) => b.onclick = () => orderDecide(b.dataset.odec, 'approve', null, b));
-  root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejAct = b.dataset.act || null; draw(); });
+  root.querySelectorAll('[data-pdec]').forEach((b) => b.onclick = () => prodDecide(b.dataset.pdec, 'approve', null, b));
+  root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejKind = 'reject'; S.rejAct = b.dataset.act || null; draw(); });
+  root.querySelectorAll('[data-hold]').forEach((b) => b.onclick = () => { S.rej = b.dataset.hold; S.rejKind = 'hold'; draw(); });   // Hold = send back, asks for a reason first
   root.querySelectorAll('[data-podec]').forEach((b) => b.onclick = () => poDecide(b.dataset.podec, true, null, null, b));
   root.querySelectorAll('[data-sadec]').forEach((b) => b.onclick = () => saDecide(b.dataset.sadec, true, null, b));
   root.querySelectorAll('[data-sack]').forEach((c) => c.onchange = () => { if (c.checked) S.sel.add(c.dataset.sack); else S.sel.delete(c.dataset.sack); draw(); });
   const sall = root.querySelector('[data-saall]'); if (sall) sall.onclick = () => { const l = [...root.querySelectorAll('[data-sack]')].map((c) => c.dataset.sack); if (S.sel.size === l.length) S.sel.clear(); else l.forEach((id) => S.sel.add(id)); draw(); };
-  const sbo = root.querySelector('[data-sabok]'); if (sbo) sbo.onclick = () => bulkDecide(true, null, sbo);
-  const sbn = root.querySelector('[data-sabno]'); if (sbn) sbn.onclick = () => { S.rej = 'bulk:sel'; draw(); };
+  const sbo = root.querySelector('[data-sabok]'); if (sbo) sbo.onclick = () => bulkDecide('approve', null, sbo);
+  const sbn = root.querySelector('[data-sabno]'); if (sbn) sbn.onclick = () => { S.rej = 'bulk:sel'; S.rejKind = 'reject'; draw(); };
+  const sbh = root.querySelector('[data-sabhold]'); if (sbh) sbh.onclick = () => { S.rej = 'bulk:sel'; S.rejKind = 'hold'; draw(); };
   root.querySelectorAll('[data-oapp]').forEach((b) => b.onclick = () => { const map = { Customer: 'Sales' }; openApp(map[b.dataset.oapp] || b.dataset.oapp); });
-  const rb = root.querySelector('[data-rback]'); if (rb) rb.onclick = () => { S.rej = null; draw(); };
+  root.querySelectorAll('[data-oprod]').forEach((b) => b.onclick = () => { try { LS.put('ruh.prod.goreq', String(b.dataset.oprod).replace(/^pf:/, '')); } catch (_) { /* private window */ } openApp('Production'); });
+  const rb = root.querySelector('[data-rback]'); if (rb) rb.onclick = () => { S.rej = null; S.rejKind = null; draw(); };
   const rs = root.querySelector('[data-rsave]');
   if (rs) rs.onclick = () => { const note = root.querySelector('#rr').value;
     if (String(S.rej).startsWith('po:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return poDecide(S.rej, false, note, S.rejAct, rs); }
-    if (S.rej === 'bulk:sel') { if (note.trim().length < 2) return toast(L('typeReason'), true); return bulkDecide(false, note, rs); }
+    if (S.rej === 'bulk:sel') { if (note.trim().length < 2) return toast(L('typeReason'), true); return bulkDecide(S.rejKind === 'hold' ? 'hold' : 'reject', note, rs); }
     if (String(S.rej).startsWith('sa:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return saDecide(S.rej, false, note, rs); }
     if (String(S.rej).startsWith('ord:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return orderDecide(S.rej, 'reject', note, rs); }
+    if (String(S.rej).startsWith('pf:')) { if (note.trim().length < 2) return toast(L('typeReason'), true); return prodDecide(S.rej, S.rejKind === 'hold' ? 'hold' : 'reject', note, rs); }
     decide(S.rej, 'Rejected', note, rs); };
   const al = root.querySelector('[data-all]'); if (al) al.onclick = () => { S.all = true; S.allAt = null; draw(); };
   const ab = root.querySelector('[data-aback]'); if (ab) ab.onclick = () => { S.all = false; draw(); };
