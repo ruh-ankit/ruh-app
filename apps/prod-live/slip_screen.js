@@ -20,6 +20,7 @@ import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared
 import { stageName } from './stage_words.js';
 import { sureLeave } from '../../shared/ui.js';
 import { jcShow, lotNoOf } from './jobcard.js';
+import { codeOf } from '../../shared/item_codes.js';
 
 const W = {
   en: { sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sProd: 'Production', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
@@ -174,9 +175,10 @@ function newBlock(i, x, rows, names) {
         <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div>
         ${noteHtml('data-nnote', id, r.note, r.noteOpen)}</div>`; }).join('') : ''}
       ${(() => { if (!n.colour) return '';   // Ankit 2 Dec 19:49: ONE searchable list — Part + PO fabric + From common stock — one search box filters all of it
-        const it = (byParts ? (names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => ['P', p, fmtName(p), L('fsPart')]) : [])
-          .concat(poRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${l.fabric} · ${l.po} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsPo')]))
-          .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${l.fabric} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom')]));
+        const wc = (raw, disp) => { const c = codeOf(raw); return c ? `${c} · ${disp}` : disp; };   // Ankit 14 Dec: show the item code before the fabric/item name, so typing the code also finds it (the search matches the shown text)
+        const it = (byParts ? (names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => ['P', p, wc(p, fmtName(p)), L('fsPart')]) : [])
+          .concat(poRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${l.po} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsPo')]))
+          .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom')]));
         // Ankit 3 Dec 11:07: no list of suggestions on the screen — it opens only when something is typed, or the arrow is tapped
         // mock approved 3 Dec 18:32: one clear dashed button "+ Add product to <colour>"; a tap opens the search box with the full list under it
         return it.length ? `<div class="fs-box" style="padding:10px;border-top:1px solid #f1e9df"><button type="button" data-fst="${i}|${j}" style="width:100%;min-height:40px;border:1px dashed var(--gold,#B08D57);border-radius:10px;background:#fff;color:var(--brand,#6a1b2d);font-weight:600">+ ${P('addP')} ${esc(fmtName(n.colour))}</button>
