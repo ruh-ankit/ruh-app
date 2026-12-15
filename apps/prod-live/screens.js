@@ -26,6 +26,7 @@ import { stageName } from './stage_words.js';
 import { whData, whHtml, WH_CSS, WL } from './warehouse.js';
 import { loadOld, oldData, oldRows, oldOpen, oldFormOpen, oldFormHtml, bindOldForm, bindOldCards, OL, OS_CSS } from './oldstock.js';
 import { karigarLotCard, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
+import { loadPartFlow, PF_CSS } from './part_flow.js';
 import { topBar, wireMenus, statusChip, dots, stats, menu } from '../../shared/clean.js';
 import { icon } from '../../shared/dash.js';
 import { PR_CSS } from './look.js';
@@ -183,6 +184,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   if (state.tab === 'fab') bindFabric(root, draw);
   if (state.tab === 'kar') bindAltCancel(root, draw, () => loadAlt(true));   // 13 Dec 2026: cancel a wrong alter entry on the Karigar card
   if (state.tab === 'kar') root.querySelectorAll('[data-balk]').forEach((b) => b.onclick = () => { balOpenFor(b.dataset.balk); state.tab = 'bal'; state.open = ''; draw(); loadBal(draw); window.scrollTo(0, 0); });
+  if (state.tab === 'kar') root.querySelectorAll('.kc .jz[data-j]').forEach((el) => loadPartFlow(el.dataset.j, () => draw()));   // 16 Dec: the "what is needed (inputs)" panel on each karigar lot card loads its part-flow and redraws once
   if (state.tab === 'bal') bindBal(root, draw, { bundles: bundles(), d: state.d, reload: () => load(true) });
   if (state.tab === 'krep') wireKarigarReport(root, draw);
   if (state.tab === 'drep') wireDesignReport(root, draw);
@@ -326,7 +328,7 @@ function karigarHtml(q) {
       + (Object.keys(k.st).length ? `<div class="pr-row1"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
         return `<b>${esc(stageName(s))}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on ?? 0}% ${K.on}, ${Number(S.rejPct) || 0}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('') + '</div>';
 }
-const KG_CSS = CN_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#F7F1E6;color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
+const KG_CSS = CN_CSS + PF_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#F7F1E6;color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
 .kg-load{display:grid;gap:6px}.kg-bar{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;background:none;border:0;padding:4px 0;min-height:40px;text-align:left}
 .kg-bar i{display:block;height:14px;border-radius:7px;background:var(--gold,#B08D57)}.kg-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kg-av i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--red,#B00020);border:2px solid #fff}

@@ -5,6 +5,7 @@ import { pick } from '../../shared/words.js';
 import { fmtName, fmtNum, unitText } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
 import { ENG } from './engine.js';
+import { partFlowHtml } from './part_flow.js';
 
 const W = {
   en: { lotTot: 'Lot total', recBack: 'Received back', stillK: 'Still with karigars', stillHim: 'Still with him', returned: 'Returned', given: 'Given', back: 'Back', out: 'Still out', him: 'With him',
@@ -100,7 +101,7 @@ export function karigarLotCard(b, karigar, stage, meta = {}) {
     ${x.cols.map((c) => `<div class="kc-c"><div class="kc-c1"><b>${dot(c.c)}${esc(fmtName(c.c))}</b><b class="kc-big ${c.o ? 'a' : 'g'}">${c.o ? (c.op != null ? `${fmtNum(c.op)} <small>${esc(unitText('PCS'))}</small>` : `${fmtNum(c.o)} <small>${u}</small>`) : '0 ✓'}</b></div>
       <div class="kc-c2"><small>${N('given')} ${fmtNum(c.g)} · ${N('back')} ${fmtNum(c.b)}${c.bp ? ` (${fmtNum(c.bp)} ${esc(unitText('PCS'))})` : ''}</small>${c.lot ? `<span class="kc-pill" data-kc-lot>${KL('lot')} ${fmtNum(c.lot)} ${esc(unitText('PCS'))}</span>` : ''}</div>
       ${c.lumps.length > 1 ? `<div class="kc-lm" data-kc-lumps><small>${c.lumps.length} ${KL('lumps')}</small>${c.lumps.map((p) => `<span class="kc-pill">${esc(p)}</span>`).join('')}</div>` : ''}</div>`).join('')}
-    <div class="kc-f"><small>${N('total')} · ${N('given')} ${fmtNum(x.g)} · ${N('back')} ${fmtNum(x.b)}</small><b>${fmtNum(x.o)} <small>${u} ${N('him')}</small></b></div></div>`;
+    <div class="kc-f"><small>${N('total')} · ${N('given')} ${fmtNum(x.g)} · ${N('back')} ${fmtNum(x.b)}</small><b>${fmtNum(x.o)} <small>${u} ${N('him')}</small></b></div>${partFlowHtml(b)}</div>`;
 }
 /** Karigar card, one lot at one stage: lot total, Returned, Still with him, colour-wise */
 export function karigarNumsHtml(b, karigar, stage) {

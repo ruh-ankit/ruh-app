@@ -11,6 +11,7 @@ import { fmtName, fmtDay, fmtNum, fmtQty, fmtMoney, unitText } from '../../share
 import { stageName } from './stage_words.js';
 import { dueList } from './data.js';
 import { stageTotals } from './clear_nums.js';
+import { loadPartFlow, partFlowHtml } from './part_flow.js';
 
 const W = {
   en: { card: 'Job card', stop: 'What is stopping this lot', none: 'Nothing. Every piece is back.', withK: 'with', days: 'days', hold: 'on hold for quality check',
@@ -63,14 +64,6 @@ export async function loadJobCards(redraw) {
   if (busy) return; busy = true;
   try { const [r, c, z] = await Promise.all([rpc('ruh_prod_jobcards'), rpc('ruh_prod_lot_closings').catch(() => null), rpc('ruh_prod_lot_sizes').catch(() => null)]); if (c && c.rows) CL = c; if (Array.isArray(z)) LS = z; if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
   busy = false;
-}
-let FLOW = {};   // ruh_prod_part_flow per job_no: { final_stage, parts } ; undefined = not loaded, null = loading
-export function setPartFlow(o) { FLOW = o || {}; }
-export async function loadPartFlow(job, redraw) {
-  if (!job || FLOW[job] !== undefined) return; FLOW[job] = null;
-  try { const r = await rpc('ruh_prod_part_flow', { p_job: job }); FLOW[job] = r && r.parts ? r : { final_stage: '', parts: [] }; }
-  catch { FLOW[job] = { final_stage: '', parts: [] }; }
-  if (redraw) redraw();
 }
 /** Ankit 10 Dec: the old number (JC/26-27/0061) is taken off the screens step by step. Step 1: lots started on or after this day show
  *  only the new number; older lots keep the old number as a small line. It is never deleted — it stays the key of every slip and still searches. */
@@ -234,34 +227,6 @@ function sizeBlock(b, canWrite) {
 }
 /** the job card block of one lot. today = 'YYYY-MM-DD' (IST) */
 // Ankit 16 Dec: "what is needed to stitch" — per part, where it is (stage journey), to-give / given / due. From ruh_prod_part_flow.
-function partFlowHtml(b) {
-  const f = FLOW[b.job.no];
-  if (f == null) return `<div class="jc-s"><b>${L('inTitle')}</b><p class="muted">…</p></div>`;
-  const fin = up(f.final_stage || ''), parts = f.parts || [];
-  if (!parts.length) return '';
-  const sn = (s) => (up(s) === 'NOT STARTED' ? L('notStV') : (stageName(s) || s));
-  const order = [], by = {};
-  parts.forEach((p) => { const k = p.part || '-'; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(p); });
-  const blocked = [];
-  const rows = order.map((k) => {
-    const g = by[k], pcs = (g[0].uom || '') === 'PCS';
-    const toGive = pcs ? g.reduce((s, p) => s + (Number(p.to_give) || 0), 0) : null;
-    const given = g.reduce((s, p) => s + (Number(p.given_final) || 0), 0);
-    const due = pcs ? g.reduce((s, p) => s + (Number(p.due) || 0), 0) : 0;
-    const last = g.map((p) => p.last_given).filter(Boolean).sort().slice(-1)[0] || '';
-    const behind = g.filter((p) => up(p.current_stage) !== fin || (pcs && Number(p.due) > 0.001));
-    if ((pcs && due > 0.001) || behind.length) blocked.push(k);
-    const where = behind.length ? behind.map((p) => `${esc(fmtName(p.colour))} ${esc(sn(p.current_stage))}`).join(' · ') : `${L('atV')} ${esc(sn(fin))}`;
-    const num = pcs
-      ? `${L('needV')} ${fmtNum(toGive)} · ${L('given')} ${fmtNum(given)} · ${due > 0.001 ? `<b style="color:var(--red)">${L('dueV')} ${fmtNum(due)}</b>` : `<span style="color:var(--green)">${L('dueV')} 0</span>`}`
-      : `${L('given')} ${fmtNum(given)} ${esc(unitText(g[0].uom))} · <small class="muted">${L('byClothV')}</small>`;
-    return `<div class="jc-r"><span><b>${esc(fmtName(k))}</b><br><small class="muted">${where}</small></span><span class="n">${num}${last ? `<br><small class="muted">${esc(fmtDay(last))}</small>` : ''}</span></div>`;
-  }).join('');
-  const verdict = blocked.length
-    ? `<div class="jc-flagw">⚠ ${L('waitV')}: ${blocked.map((k) => esc(fmtName(k))).join(', ')}</div>`
-    : `<div class="jc-flagok">✓ ${L('allInV')}</div>`;
-  return `<div class="jc-s"><b>${L('inTitle')}</b>${verdict}<div class="jc-t">${rows}</div></div>`;
-}
 export function jobCardBlock(b, today, stages, canWrite = false) {
   const label = lotLabel(b); if (!label) return '';
   const shut = DONE.includes(b.res.status), st = stoppers(b, today), rb = readyBy(b, today, stages), y = yieldOf(b), clock = stageClock(b, today, stages), po = posOf(b), cost = costOf(b);
@@ -290,5 +255,4 @@ export const JC_CSS = `.jc{display:grid;gap:6px;background:var(--card,#fff);bord
 .jc-y{display:flex;gap:18px;flex-wrap:wrap}.jc-y span{display:grid}.jc-y small{color:var(--muted,#7a6f66)}.jc-y b{font-size:16px}.jc-own{background:#FAF6F0;border-radius:8px;padding:8px}
 .jc-cl{background:#FAF6F0;border-radius:10px;padding:10px;border-top:0}.jc-cl.done{background:#E8F3EA}.jc-cl.ask{background:#FFF8E8}.jc-f{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
 .jc-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jc-in{display:grid;gap:4px}.jc-in input{height:52px;font-size:20px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}
-.jc-note{border-radius:8px;padding:6px 8px;font-size:13px}.jc-note.ok{background:#E8F3EA;color:#1E4D2B}.jc-note.bad{background:#FDECEC;color:#8a1c1c}
-.jc-flagw{background:#FDECEC;color:#8a1c1c;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:600;margin:2px 0}.jc-flagok{background:#E8F3EA;color:#1E4D2B;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:600;margin:2px 0}`;
+.jc-note{border-radius:8px;padding:6px 8px;font-size:13px}.jc-note.ok{background:#E8F3EA;color:#1E4D2B}.jc-note.bad{background:#FDECEC;color:#8a1c1c}`;
