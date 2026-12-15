@@ -265,16 +265,26 @@ function lineHtml(i, x, r) {
     ${noteHtml('data-lnote', k, (x.notes || {})[key], (x.noteOpen || {})[key])}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">${give ? `${G('ready')}: ${r.have} ${u} · ${G('soFar')} ${r.given}` : ''}</small>
       ${use > 0 ? `<button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button>` : ''}</div>
-    ${give && !r.part && r.sets && !(x.szo || {})[key] && !Object.keys(sz).some((z) => Number(sz[z]) > 0) ? `<button type="button" class="gs-lnk" style="justify-self:start" data-szo="${k}">${G('szSplit')}</button>` : ''}
-    ${!x.sample && !r.part && r.sets && (S.type === 'R' || (x.szo || {})[key] || Object.keys(sz).some((z) => Number(sz[z]) > 0)) ? `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"><small style="grid-column:1/8">${L('sizes')}</small>${SIZES.map((z, j) => `
-      <span style="text-align:center"><small>${z}/${38 + 2 * j}</small><input inputmode="numeric" style="width:100%;padding:6px 2px;text-align:center" data-sz="${k}|${z}" value="${esc(sz[z] || '')}"></span>`).join('')}
-      <small style="grid-column:1/6" class="muted">${G('szTot')}: <b data-szt="${k}">${SIZES.reduce((a, z) => a + (Number(sz[z]) || 0), 0)}</b> — ${G('szFill')}</small>
-      <button type="button" class="gs-lnk" style="grid-column:6/8;justify-self:end" data-szx="${k}">${G('szRm')}</button></div>` : ''}
+    ${/* size breakup (M–5XL) moved OUT of the product line to a colour-group header — see sizeHeader(); same data-sz / data-szo / data-szx keys, so saving and live totals are unchanged */ ''}
     ${S.type === 'R' && !x.sample ? `<div data-rx="${k}" style="display:${Number(v) > r.have ? 'block' : 'none'};background:#FDECEC;border-radius:8px;padding:6px 8px;color:var(--red)"><b>${esc(onlyHas(r.have, r.uom))}</b></div>` : ''}
     ${give ? `<div data-fx="${k}" style="display:${over ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${over}</span> ${L('over')}</b>
       <select style="flex:1" data-fl="${k}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, j) => `<option value="${esc(w)}" ${(x.flag || {})[key] === w ? 'selected' : ''}>${esc(fl[j])}</option>`).join('')}</select></div>
       <div class="gs-amb" data-am="${k}" style="display:${amber ? 'block' : 'none'}">⚠ ${G('short')}</div>` : ''}
     ${holdBox(i, key, x, r)}</div>`;
+}
+/** Ankit 15 Dec: the M–5XL size breakup shows as an OPTIONAL header of the colour group (not inside the finished-piece product line, where it looked like a duplicate). Same data-sz / data-szo / data-szx keys and the same state, so saving, the readonly box and the live total are unchanged. */
+function sizeHeader(i, x, r) {
+  if (x.sample || r.part || !r.sets) return '';
+  const key = r.colour + '|' + r.part, k = `${i}|${esc(key)}`, sz = (x.sz || {})[key] || {};
+  const open = S.type === 'R' || (x.szo || {})[key] || Object.keys(sz).some((z) => Number(sz[z]) > 0);
+  if (S.type === 'I' && !open) return `<button type="button" class="gs-lnk" style="justify-self:start" data-szo="${k}">${G('szSplit')} · ${esc(fmtName(r.colour))}</button>`;
+  if (!open) return '';
+  return `<div style="border:1px solid var(--sand);border-radius:12px;padding:8px;background:#fff;display:grid;gap:6px">
+    <small class="muted"><b>${esc(fmtName(r.colour))}</b> — ${L('sizes')}</small>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${SIZES.map((z, j) => `
+      <span style="text-align:center"><small>${z}/${38 + 2 * j}</small><input inputmode="numeric" style="width:100%;padding:6px 2px;text-align:center" data-sz="${k}|${z}" value="${esc(sz[z] || '')}"></span>`).join('')}
+      <small style="grid-column:1/6" class="muted">${G('szTot')}: <b data-szt="${k}">${SIZES.reduce((a, z) => a + (Number(sz[z]) || 0), 0)}</b> — ${G('szFill')}</small>
+      <button type="button" class="gs-lnk" style="grid-column:6/8;justify-self:end" data-szx="${k}">${G('szRm')}</button></div></div>`;
 }
 /** T1 P7 (Google Give): lines with nothing ready to give are hidden (unless a number is typed) — "N lines are hidden … Show" */
 const hideRow = (x, r) => S.type === 'I' && !x.sample && !x.showAll && !(r.have > 0) && !(Number(x.qty[r.colour + '|' + r.part]) > 0);
@@ -650,6 +660,7 @@ function draw() {
         ${x.design && S.stage && !x.sample && rows.length ? lotSummary(rows, x.qty) + giveAllHtml(i, rows) : ''}
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
+          + (rs.find((r) => !r.part && r.sets) ? sizeHeader(i, x, rs.find((r) => !r.part && r.sets)) : '')
           + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
         ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
       </div>`;
