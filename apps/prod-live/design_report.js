@@ -6,6 +6,7 @@ import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { fmtNum, fmtDate, fmtName } from '../../shared/format.js';
 import { pick } from '../../shared/words.js';
 import { DOC_CSS } from './karigar_report_doc.js';
+import { loadPartFlow, partFlowReportHtml } from './part_flow.js';
 
 const W = {
   en: { rtype: 'Report', consol: 'Consolidated', detail: 'Detailed', design: 'Design', allD: 'All designs', print: 'Print / PDF', excel: 'Excel', none2: 'Nothing to show', tapZoom: 'Tap the report to make it big or small',
@@ -45,8 +46,9 @@ function designMap() {
   const m = {};
   kList().forEach((o) => (o.lots || []).forEach((l) => {
     const g = pcsOf(l.given), b = pcsOf(l.back), out = pcsOf(l.out), due = num(l.due);
-    const r = m[l.d] || { design: l.d, given: 0, received: 0, out: 0, due: 0, lots: 0, late: 0, stages: {}, cols: {}, kar: {} };
+    const r = m[l.d] || { design: l.d, given: 0, received: 0, out: 0, due: 0, lots: 0, late: 0, stages: {}, cols: {}, kar: {}, jobs: [] };
     r.given += g; r.received += b; r.out += out; r.due += due; r.lots += 1; if (l.late) r.late += 1; r.stages[l.stage] = 1;
+    if (l.job && !r.jobs.includes(l.job)) r.jobs.push(l.job);
     const k = r.kar[o.n] || { n: o.n, given: 0, received: 0, out: 0, due: 0, lots: 0, late: 0, stages: {} };
     k.given += g; k.received += b; k.out += out; k.due += due; k.lots += 1; if (l.late) k.late += 1; k.stages[l.stage] = 1;
     r.kar[o.n] = k;
@@ -92,7 +94,9 @@ function detailOne(r) {
     <thead><tr><th>${esc(L('colour'))}</th><th class="n">${esc(L('given'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('withK'))}</th><th class="n">${esc(L('due'))}</th></tr></thead><tbody>${colBody}</tbody></table>` : '';
   const figs = `<table class="fig"><thead><tr><th></th><th>${esc(L('given'))}</th><th>${esc(L('received'))}</th><th>${esc(L('withK'))}</th><th>${esc(L('due'))}</th><th>${esc(L('lots'))}</th><th>${esc(L('karigars'))}</th></tr></thead>
     <tbody><tr><th>${esc(L('pieces'))}</th><td>${n0(r.given)}</td><td>${n0(r.received)}</td><td class="hi">${n0(r.out)}</td><td>${n0(r.due)}</td><td>${fmtNum(r.lots)}</td><td>${fmtNum(Object.keys(r.kar).length)}</td></tr></tbody></table>`;
-  return headHtml(L('detail'), L('design') + ' ' + r.design, L('lead1').replace('%d', r.design)) + figs + noteP() + karTable + colTable + signHtml();
+  const jobs = (r.jobs || []).map((j, i) => ({ job: j, label: r.jobs.length > 1 ? (L('lots') + ' ' + (i + 1)) : '' }));
+  const inputs = partFlowReportHtml(jobs);
+  return headHtml(L('detail'), L('design') + ' ' + r.design, L('lead1').replace('%d', r.design)) + figs + noteP() + karTable + colTable + inputs + signHtml();
 }
 function docHtml() {
   if (drstate.design === 'ALL') return `<div class="vd">${consolAll()}</div>`;
@@ -139,6 +143,7 @@ function printReport() {
 
 const PAGE_W = 680;
 export function wireDesignReport(root, redraw) {
+  if (drstate.design !== 'ALL') { const r = oneDesign(); if (r) (r.jobs || []).forEach((j) => loadPartFlow(j, redraw)); }   // 16 Dec: load the inputs/journey for this design's lots, then redraw
   root.querySelectorAll('[data-drset]').forEach((b) => b.onclick = () => { const k = b.dataset.drset, v = b.dataset.drval; if (drstate[k] === v) return; drstate[k] = v; redraw(); });
   const d = root.querySelector('#drd'); if (d) d.onchange = () => { drstate.design = d.value; redraw(); };
   const sc = root.querySelector('#drdoc'), vd = sc && sc.firstElementChild, tip = root.querySelector('#drtip');

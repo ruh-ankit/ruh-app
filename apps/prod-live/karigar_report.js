@@ -6,6 +6,7 @@ import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { fmtNum, fmtDate, fmtName } from '../../shared/format.js';
 import { pick } from '../../shared/words.js';
 import { DOC_CSS } from './karigar_report_doc.js';
+import { loadPartFlow, partFlowReportHtml } from './part_flow.js';
 
 const W = {
   en: { rtype: 'Report', consol: 'Consolidated', detail: 'Detailed', karigar: 'Karigar', allK: 'All karigars', print: 'Print / PDF', excel: 'Excel', none2: 'Nothing to show', tapZoom: 'Tap the report to make it big or small',
@@ -110,7 +111,10 @@ function detailedOne(o) {
       <thead><tr><th>${esc(L('colour'))}</th><th>${esc(L('stage'))}</th><th class="n">${esc(L('given'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('withK'))}</th><th class="n">${esc(L('due'))}</th><th class="n">${esc(L('days'))}</th></tr></thead>
       <tbody>${body || `<tr><td colspan="7" class="mut">${esc(L('none2'))}</td></tr>`}<tr class="tot"><td colspan="2">${esc(L('total'))} ${esc(r.design)}</td><td class="n">${n0(tt.given)}</td><td class="n">${n0(tt.received)}</td><td class="n">${n0(tt.out)}</td><td class="n">${n0(tt.due)}</td><td></td></tr></tbody></table></div>`;
   }).join('');
-  return headHtml(L('detail'), fmtName(o.n), L('lead1').replace('%k', fmtName(o.n))) + noteP() + (rows.length ? blocks : emptyP()) + signHtml();
+  const seen = {}, jobs = [];
+  (o.lots || []).forEach((l) => { if (l.job && !seen[l.job]) { seen[l.job] = 1; jobs.push({ job: l.job, label: L('design') + ' ' + l.d }); } });
+  const inputs = partFlowReportHtml(jobs);
+  return headHtml(L('detail'), fmtName(o.n), L('lead1').replace('%k', fmtName(o.n))) + noteP() + (rows.length ? blocks : emptyP()) + inputs + signHtml();
 }
 function allHtml() {
   const list = kList().slice().sort((a, b) => num(b.pcs) - num(a.pcs));
@@ -169,6 +173,7 @@ function printReport() {
 
 const PAGE_W = 680;
 export function wireKarigarReport(root, redraw) {
+  if (krstate.karigar !== 'ALL' && krstate.type === 'detailed') { const o = oneK(); if (o) { const seen = {}; (o.lots || []).forEach((l) => { if (l.job && !seen[l.job]) { seen[l.job] = 1; loadPartFlow(l.job, redraw); } }); } }   // 16 Dec: load the inputs/journey for this karigar's lots, then redraw
   root.querySelectorAll('[data-krset]').forEach((b) => b.onclick = () => { const k = b.dataset.krset, v = b.dataset.krval; if (krstate[k] === v) return; krstate[k] = v; redraw(); });
   const k = root.querySelector('#krk'); if (k) k.onchange = () => { krstate.karigar = k.value; redraw(); };
   const sc = root.querySelector('#krdoc'), vd = sc && sc.firstElementChild, tip = root.querySelector('#krtip');
