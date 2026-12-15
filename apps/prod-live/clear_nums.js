@@ -94,7 +94,7 @@ const KW = { en: { lot: 'Lot', lumps: 'lumps' }, hi: { lot: 'लॉट', lumps: 
 export function karigarLotCard(b, karigar, stage, meta = {}) {
   const x = gbsBlocks(b, karigar).find((y) => y.stage === stage); if (!x) return '';
   const lot = (b.cols || []).reduce((a, c) => a + (Number(c.lot) || 0), 0), u = esc(unitText(x.uom)), pct = x.g > 0 ? Math.min(100, Math.round(100 * x.b / x.g)) : 0;
-  return `<div class="kc${meta.late ? ' late' : ''}" data-cn="karigar"><div class="kc-h"><div class="kc-t">${meta.photo || ''}<span><b>${esc(meta.design || '')}</b><small>${esc(meta.sub || '')}</small></span></div><span class="kc-st">${esc(stageName(stage))}</span></div>
+  return `<div class="kc${meta.late ? ' late' : ''}" data-cn="karigar"><div class="kc-h"><div class="kc-t">${meta.photo || ''}<span><button class="jz kc-jc" data-go="job" data-j="${esc(b.job.no)}"><b>${esc(meta.design || '')}</b><span class="kc-go" aria-hidden="true">›</span></button><small>${esc(meta.sub || '')}</small></span></div><span class="kc-st">${esc(stageName(stage))}</span></div>
     <div class="kc-pl"><small>${N('returned')} <b>${fmtNum(x.b)}</b> / ${fmtNum(x.g)} ${u}${lot ? ` · ${N('lotTot')} ${fmtNum(lot)} ${esc(unitText('PCS'))}` : ''}</small><b class="${x.o ? 'a' : 'g'}">${x.o ? `${fmtNum(x.o)} ${u} ${N('him')}` : `✓ ${N('done')}`}</b></div>
     <div class="kc-bar"><i style="width:${Math.max(pct, x.b ? 4 : 0)}%"></i></div>
     ${x.cols.map((c) => `<div class="kc-c"><div class="kc-c1"><b>${dot(c.c)}${esc(fmtName(c.c))}</b><b class="kc-big ${c.o ? 'a' : 'g'}">${c.o ? (c.op != null ? `${fmtNum(c.op)} <small>${esc(unitText('PCS'))}</small>` : `${fmtNum(c.o)} <small>${u}</small>`) : '0 ✓'}</b></div>
@@ -124,4 +124,7 @@ export const CN_CSS = `.kc{border:1px solid var(--sand,#e6dccf);border-radius:14
 .cn-b{border-top:1px solid var(--sand,#eadfd4);padding-top:8px;display:grid;gap:4px}.cn-bh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
 .cn-bh span{font-size:12px;font-weight:700;white-space:nowrap}.cn .a{color:#a2651f}.cn .g{color:#1e5438}.cn .m{color:var(--muted,#8c7f76)}
 .cn-r{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 70px;gap:6px;font-size:13.5px;padding:4px 0;border-top:1px solid #f3ece3;font-variant-numeric:tabular-nums}
-.cn-r.h{font-size:11px;color:var(--muted,#8c7f76);border-top:0;padding:2px 0}.cn-r.t{font-weight:800;border-top:2px solid var(--sand,#eadfd4)}.cn-n{text-align:right;white-space:nowrap}.cn-sh{display:grid;gap:2px;background:#F7F1E6;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}.cn-sh>b{font-size:15px}.cn-n.a,.cn-n.g{font-weight:600}`;
+.cn-r.h{font-size:11px;color:var(--muted,#8c7f76);border-top:0;padding:2px 0}.cn-r.t{font-weight:800;border-top:2px solid var(--sand,#eadfd4)}.cn-n{text-align:right;white-space:nowrap}.cn-sh{display:grid;gap:2px;background:#F7F1E6;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}.cn-sh>b{font-size:15px}.cn-n.a,.cn-n.g{font-weight:600}
+.kc-jc{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;text-align:left;max-width:100%;font:inherit}
+.kc-jc>b{text-decoration:underline;text-decoration-color:#d8c3a8;text-underline-offset:3px}
+.kc-go{flex:none;color:var(--brand,#7a1f2b);font-weight:800;font-size:18px;line-height:1}`;
