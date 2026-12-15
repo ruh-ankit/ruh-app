@@ -24,7 +24,7 @@ const W = {
     hours: 'Work hours', purchase: 'Bought for company', advance: 'Advance taken', personal: 'Personal advance', odo: 'Meter reading', fuel: 'Fuel',
     period: 'This period', pay: 'Pay for hours', bought: 'Bought for company', adv: 'Advances taken', cut: 'Cut from old personal advance', bal: 'Balance to pay', loan: 'Old personal advance', left: 'left after this',
     cutAsk: 'How much to cut this time', saveW: 'Save', saved: 'Saved', num: 'Type only numbers.', date: 'Date', hrs: 'Hours', amt: 'Amount ₹', cat: 'What for', newCat: 'New…', note: 'Note', km: 'Meter reading (km)', litres: 'Litres', rate: 'Rate per litre', twoOf: 'Type any two of amount, litres, rate.',
-    self: 'I paid from my pocket', entries: 'Entries not settled yet', noEnt: 'No entries yet.', pending: 'Waiting', approved: 'Approved', rejected: 'Rejected', ok: 'Approve', no: 'Reject', takeBack: 'Take back', why: 'Why? (optional)',
+    self: 'I paid from my pocket', entries: 'Entries not settled yet', noEnt: 'No entries yet.', pending: 'Waiting', approved: 'Approved', rejected: 'Rejected', ok: 'Approve', no: 'Reject', takeBack: 'Delete', delSure: 'Delete this entry?', rcCam: 'Camera', rcGal: 'Gallery', why: 'Why? (optional)',
     car: 'Car', kmDay: 'km that day', mil: 'km per litre', rule: 'Pay rule', settle: 'Settle now', noRule: 'Pay rule not set yet — hours are counted but pay shows 0.',
     rX: 'First hours (X)', rAmt: 'Pay for the first X hours ₹', rExtra: 'Every hour after X ₹', rBasis: 'X is counted', perDay: 'each day', perPeriod: 'whole period', rFull: 'Fewer than X hours', rFullY: 'still the full amount', rFullN: 'in proportion',
     rDays: 'Settle every (days)', rLoan: 'Old personal advance at start ₹', rHours: 'Paid by hours', rCar: 'Drives the car', yes: 'Yes', noW: 'No', active: 'Account on',
@@ -42,7 +42,7 @@ const W = {
     hours: 'काम के घंटे', purchase: 'कंपनी के लिए खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', odo: 'मीटर रीडिंग', fuel: 'तेल',
     period: 'इस बार', pay: 'घंटों का पैसा', bought: 'कंपनी के लिए खरीदा', adv: 'लिए गए एडवांस', cut: 'पुराने निजी एडवांस से कटौती', bal: 'देना बाकी', loan: 'पुराना निजी एडवांस', left: 'इसके बाद बचेगा',
     cutAsk: 'इस बार कितना काटें', saveW: 'सेव करें', saved: 'सेव हो गया', num: 'सिर्फ़ नंबर लिखें।', date: 'तारीख', hrs: 'घंटे', amt: 'रकम ₹', cat: 'किस काम का', newCat: 'नया…', note: 'नोट', km: 'मीटर रीडिंग (किमी)', litres: 'लीटर', rate: 'रेट प्रति लीटर', twoOf: 'रकम, लीटर, रेट में से कोई दो लिखें।',
-    self: 'मैंने अपनी जेब से दिया', entries: 'जो एंट्री अभी हिसाब में नहीं आईं', noEnt: 'अभी कोई एंट्री नहीं।', pending: 'बाकी', approved: 'मंज़ूर', rejected: 'नामंज़ूर', ok: 'मंज़ूर करें', no: 'नामंज़ूर', takeBack: 'वापस लें', why: 'क्यों? (ज़रूरी नहीं)',
+    self: 'मैंने अपनी जेब से दिया', entries: 'जो एंट्री अभी हिसाब में नहीं आईं', noEnt: 'अभी कोई एंट्री नहीं।', pending: 'बाकी', approved: 'मंज़ूर', rejected: 'नामंज़ूर', ok: 'मंज़ूर करें', no: 'नामंज़ूर', takeBack: 'हटाएँ', delSure: 'यह एंट्री हटाएँ?', rcCam: 'कैमरा', rcGal: 'गैलरी', why: 'क्यों? (ज़रूरी नहीं)',
     car: 'गाड़ी', kmDay: 'उस दिन किमी', mil: 'किमी प्रति लीटर', rule: 'पैसे का नियम', settle: 'अभी हिसाब करें', noRule: 'पैसे का नियम अभी सेट नहीं — घंटे गिने जा रहे हैं पर पैसा 0 दिखेगा।',
     rX: 'पहले घंटे (X)', rAmt: 'पहले X घंटों का पैसा ₹', rExtra: 'X के बाद हर घंटा ₹', rBasis: 'X गिना जाएगा', perDay: 'हर दिन', perPeriod: 'पूरी अवधि', rFull: 'X से कम घंटे', rFullY: 'फिर भी पूरा पैसा', rFullN: 'अनुपात में',
     rDays: 'हिसाब हर (दिन)', rLoan: 'शुरू में पुराना निजी एडवांस ₹', rHours: 'घंटों से पैसा', rCar: 'गाड़ी चलाता है', yes: 'हाँ', noW: 'नहीं', active: 'खाता चालू',
@@ -60,7 +60,7 @@ const W = {
     hours: 'কাজের ঘণ্টা', purchase: 'কোম্পানির জন্য কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', odo: 'মিটার রিডিং', fuel: 'তেল',
     period: 'এই বার', pay: 'ঘণ্টার টাকা', bought: 'কোম্পানির জন্য কেনা', adv: 'নেওয়া অগ্রিম', cut: 'পুরনো ব্যক্তিগত অগ্রিম থেকে কাটা', bal: 'দিতে বাকি', loan: 'পুরনো ব্যক্তিগত অগ্রিম', left: 'এর পরে থাকবে',
     cutAsk: 'এবার কত কাটা হবে', saveW: 'সেভ করুন', saved: 'সেভ হয়েছে', num: 'শুধু সংখ্যা লিখুন।', date: 'তারিখ', hrs: 'ঘণ্টা', amt: 'টাকা ₹', cat: 'কীসের জন্য', newCat: 'নতুন…', note: 'নোট', km: 'মিটার রিডিং (কিমি)', litres: 'লিটার', rate: 'প্রতি লিটার রেট', twoOf: 'টাকা, লিটার, রেটের যেকোনো দুটি লিখুন।',
-    self: 'আমি নিজের পকেট থেকে দিয়েছি', entries: 'যে এন্ট্রি এখনও হিসাবে ধরা হয়নি', noEnt: 'এখনও কোনো এন্ট্রি নেই।', pending: 'বাকি', approved: 'মঞ্জুর', rejected: 'নামঞ্জুর', ok: 'মঞ্জুর করুন', no: 'নামঞ্জুর', takeBack: 'ফিরিয়ে নিন', why: 'কেন? (ঐচ্ছিক)',
+    self: 'আমি নিজের পকেট থেকে দিয়েছি', entries: 'যে এন্ট্রি এখনও হিসাবে ধরা হয়নি', noEnt: 'এখনও কোনো এন্ট্রি নেই।', pending: 'বাকি', approved: 'মঞ্জুর', rejected: 'নামঞ্জুর', ok: 'মঞ্জুর করুন', no: 'নামঞ্জুর', takeBack: 'মুছুন', delSure: 'এই এন্ট্রি মুছবেন?', rcCam: 'ক্যামেরা', rcGal: 'গ্যালারি', why: 'কেন? (ঐচ্ছিক)',
     car: 'গাড়ি', kmDay: 'সেদিন কিমি', mil: 'প্রতি লিটারে কিমি', rule: 'টাকার নিয়ম', settle: 'এখন হিসাব করুন', noRule: 'টাকার নিয়ম এখনও সেট নয় — ঘণ্টা গোনা হচ্ছে কিন্তু টাকা ০ দেখাবে।',
     rX: 'প্রথম ঘণ্টা (X)', rAmt: 'প্রথম X ঘণ্টার টাকা ₹', rExtra: 'X-এর পরে প্রতি ঘণ্টা ₹', rBasis: 'X গোনা হবে', perDay: 'প্রতিদিন', perPeriod: 'পুরো সময়', rFull: 'X-এর কম ঘণ্টা', rFullY: 'তবুও পুরো টাকা', rFullN: 'অনুপাতে',
     rDays: 'হিসাব প্রতি (দিন)', rLoan: 'শুরুতে পুরনো ব্যক্তিগত অগ্রিম ₹', rHours: 'ঘণ্টা ধরে টাকা', rCar: 'গাড়ি চালায়', yes: 'হ্যাঁ', noW: 'না', active: 'খাতা চালু',
@@ -161,15 +161,18 @@ export function openStaffAcc(root, goHome, me) {
   }
   const head = (title, backTo) => `<div class="sa-hd"><button data-sab="${backTo}" aria-label="${esc(L('back'))}">←</button><b>${esc(title)}</b></div>`;
   // receipt photo (never compulsory): shrunk on the phone, kept in the private bucket under the person's own folder
-  async function takeReceipt() {
-    const src = await pickPhoto(false); if (!src) return '';
+  async function takeReceipt(camera) {
+    const src = await pickPhoto(!!camera); if (!src) return '';
     let u = src; try { const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
       const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); u = c.toDataURL('image/jpeg', 0.7); } catch { /* keep the picture as it is */ }
     const r = await putFile('accounts-files', `${S.d.me || S.d.u}/staff-account/${String(S.d.today).slice(0, 7)}/r-${Date.now()}.jpg`, dataUrlBlob(u));
-    if (!r.ok) { toast(L('rcFail'), true); return ''; } return r.path;
+    if (!r.ok) { toast(L('rcFail'), true); return ''; } S.rcPrev = u; return r.path;
   }
-  const rcPick = () => `<div class="sb-rc"><button type="button" data-rcpick class="${S.rc ? 'on' : ''}">${esc(S.rc ? '✓ ' + L('rcOn') : L('rcAdd'))}</button>${S.rc ? `<button type="button" data-rcrm>${esc(L('rcRm'))}</button>` : `<small>${esc(L('rcOpt'))}</small>`}</div>`;
+  const rcThumb = (u) => (u ? `<img src="${esc(u)}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;border:0.5px solid var(--sand,#dccdb8);flex:none">` : '');
+  const rcPick = () => S.rc
+    ? `<div class="sb-rc on">${rcThumb(S.rcPrev)}<span style="flex:1">✓ ${esc(L('rcOn'))}</span><button type="button" data-rcrm>${esc(L('rcRm'))}</button></div>`
+    : `<div class="sb-rc"><small style="flex-basis:100%;margin-bottom:2px">${esc(L('rcAdd'))}</small><button type="button" data-rccam>${esc(L('rcCam'))}</button><button type="button" data-rcgal>${esc(L('rcGal'))}</button><small>${esc(L('rcOpt'))}</small></div>`;
   const rcOf = (e) => (e.rc ? `<button class="sb-rcb" type="button" data-rc="${esc(e.rc)}">${esc(L('rcSee'))}</button>` : e.s !== 'rejected' ? `<button class="sb-rcb" type="button" data-rcadd="${e.id}">${esc(L('rcAdd'))}</button>` : '');
   const dur = (m) => L('pkMin').replace('%h', fmtNum(Math.floor(Number(m || 0) / 60))).replace('%m', fmtNum(Number(m || 0) % 60));
   const rateTxt = (p) => [p.ph != null ? L('pkPerH').replace('%v', M(p.ph)) : '', p.pd != null ? L('pkPerD').replace('%v', M(p.pd)) : ''].filter(Boolean).join(' · ');
@@ -502,8 +505,8 @@ export function openStaffAcc(root, goHome, me) {
       if (q) { toast(items.length > 1 ? (admin() ? L('bSavedN') : L('bSentN')).replace('%n', fmtNum(items.length)) : admin() ? L('saved') : L('bSent')); S.bill = []; S.keep = null; S.bdate = null; S.rc = ''; S.v = 'buy'; await load(); scrollTo(0, 0); } });
     on('[data-sbdel]', async (b) => { if (!(await sure(L('bSureDel')))) return; const r = await call('ruh_sa_ask', { id: b.dataset.sbdel, act: 'delete' }, b); if (r) { toast(r.asked ? L('bSent') : L('saved')); await load(); } });
     // receipt photos: pick (kept until the entry is saved), see, add to a saved entry
-    const reRc = () => { const o = ($('[data-rcpick]') || {}).parentElement; if (!o) return; const t = document.createElement('div'); t.innerHTML = rcPick(); o.replaceWith(t.firstElementChild); wireRc(); };
-    const wireRc = () => { on('[data-rcpick]', async (b) => { b.disabled = true; const p = await takeReceipt(); b.disabled = false; if (p) { S.rc = p; reRc(); } }); on('[data-rcrm]', () => { S.rc = ''; reRc(); }); };
+    const reRc = () => { const o = $('.sb-rc'); if (!o) return; const t = document.createElement('div'); t.innerHTML = rcPick(); o.replaceWith(t.firstElementChild); wireRc(); };
+    const wireRc = () => { const pk = (cam) => async (b) => { b.disabled = true; const p = await takeReceipt(cam); b.disabled = false; if (p) { S.rc = p; reRc(); } }; on('[data-rccam]', pk(true)); on('[data-rcgal]', pk(false)); on('[data-rcrm]', () => { S.rc = ''; S.rcPrev = ''; reRc(); }); };
     wireRc();
     on('[data-rc]', async (b) => { const u = await signedUrl('accounts-files', b.dataset.rc); if (u) lightbox(u); else toast(L('rcFail'), true); });
     on('[data-rcadd]', async (b) => { const p = await takeReceipt(); if (p && await call('ruh_sa_receipt', { id: b.dataset.rcadd, receipt: p }, b)) { toast(L('saved')); await load(); } });
@@ -533,7 +536,7 @@ export function openStaffAcc(root, goHome, me) {
     const reqDo = async (id, act, b) => { if (await call('ruh_sa_req', { id: String(id), act }, b)) { toast(L('saved')); await load(); } };
     on('[data-sbrok]', (b) => reqDo(b.dataset.sbrok, 'ok', b)); on('[data-sbrno]', (b) => reqDo(b.dataset.sbrno, 'no', b)); on('[data-sbrback]', (b) => reqDo(b.dataset.sbrback, 'back', b));
     const decide = async (id, act, b, reason) => { if (await call('ruh_sa_decide', { id: String(id), act, reason }, b)) { toast(L('saved')); await load(); } };
-    on('[data-saok]', (b) => decide(b.dataset.saok, 'ok', b)); on('[data-saback]', (b) => decide(b.dataset.saback, 'back', b));
+    on('[data-saok]', (b) => decide(b.dataset.saok, 'ok', b)); on('[data-saback]', async (b) => { if (!(await sure(L('delSure')))) return; decide(b.dataset.saback, 'back', b); });
     on('[data-sano]', (b) => decide(b.dataset.sano, 'no', b));
     on('[data-sacutsave]', async (b) => { const v = val('[data-sacut]'), a = val('[data-saaddp2]'); if (!numOk(v) || !numOk(a)) return toast(L('num'), true); if (await call('ruh_sa_cut', { user: S.d.u, value: v, add: a }, b)) { toast(L('saved')); await load(); } });
     on('[data-sarule]', () => { S.v = 'rule'; draw(); scrollTo(0, 0); });
