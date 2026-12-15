@@ -212,7 +212,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   root.querySelectorAll('.kr').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
   if (state.tab === 'qc') bindQuality(root, draw, () => load());
   if (['qc', 'des', 'job', 'kar', 'due', 'tdy'].includes(state.tab)) bindCancel(root, draw, () => load());   // 13 Dec 2026: Edit / Cancel also on the Karigar card, the Due list and Today's slips
-  if (state.tab === 'des' || state.tab === 'job') bindClose(root, draw, () => load());
+  if (state.tab === 'des' || state.tab === 'job' || state.tab === 'kar') bindClose(root, draw, () => load());   // 15 Dec: short close also from the Karigar card (Ankit "from anywhere")
   if (state.tab === 'des') bindLotView(root, draw);
   root.querySelectorAll('.jz').forEach((b) => b.onclick = () => { if (b.dataset.go === 'job') { state.tab = 'job'; state.jf = { ...state.jf, filter: 'all' }; state.open = 'J|' + b.dataset.j; draw(); return; }
     state.open = state.open === 'J|' + b.dataset.j ? '' : 'J|' + b.dataset.j; draw(); });
@@ -322,7 +322,7 @@ function karigarHtml(q) {
         ? karigarStageHtml(arr.filter((y) => y.stage === x.stage).map((y) => bundleOf(y.job)).filter(Boolean), k.n, x.stage) : ''}${(() => { const bb = bundleOf(x.job), sub = `${x.job} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}`;
         const card = bb ? karigarLotCard(bb, k.n, x.stage, { design: x.d, sub, late: x.late, photo: phImg(x.d, '', 36) }) : '';
         return (card || `<div class="pr-row1${x.late ? ' late' : ''}">${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(stageName(x.stage))}<br><small>${L('job')} ${esc(sub)}</small><div><b>${u(x.out)}</b> ${NUM('stillHim')}</div></div>`)
-          + (bb ? entriesBox(bb, isSA(), (m) => m.stage === x.stage && sameK(m.k, k.n), `K|${k.n}|${x.job}|${x.stage}`) : ''); })()}`).join('')
+          + (bb ? entriesBox(bb, isSA(), (m) => m.stage === x.stage && sameK(m.k, k.n), `K|${k.n}|${x.job}|${x.stage}`) + closeHtml(bb, isSA(), state.d.level !== 'Viewer', isMgr()) : ''); })()}`).join('')
       + (Object.keys(k.st).length ? `<div class="pr-row1"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
         return `<b>${esc(stageName(s))}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on ?? 0}% ${K.on}, ${Number(S.rejPct) || 0}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('') + '</div>';
 }
