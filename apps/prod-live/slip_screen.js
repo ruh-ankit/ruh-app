@@ -30,7 +30,7 @@ const W = {
     poLot: 'PO lot (pcs)', expLot: 'Expected lot (pcs)', why: 'Why different?', saveAnyway: 'Save anyway', saving: 'Saving…', saved: 'Saved', print: 'Print / PDF', newSlip: 'New slip', giveSlip: 'Give slip', backSlip: 'Receive slip',
     by: 'Entered by', qtyH: 'Qty', partH: 'Part', colourH: 'Colour', lotH: 'Lot', designH: 'Design', err: 'Could not save. Please try again.',
     signin: 'Please sign in again.', stage2: 'Stage', karigar2: 'Karigar',
-    problem: 'Problem?', holdQty: 'Pcs with problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
+    problem: 'Problem?', holdQty: 'With problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
   hi: { sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sProd: 'प्रोडक्शन', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', fsFind: 'पार्ट या कपड़ा खोजें', fsPart: 'पार्ट', fsPo: 'PO का कपड़ा', fsCom: 'कॉमन स्टॉक', oneD: 'तारीख', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
     date: 'तारीख', lot: 'लॉट', sample: 'सैंपल', ready: 'तैयार', has: 'के पास', check: 'जाँचें', save: 'सेव',
     goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या प्राप्त करने को कुछ नहीं।', otherDesigns: 'बाकी डिज़ाइन (नया लॉट)', otherKg: 'बाकी (इनके पास यहाँ कुछ नहीं)', nothingHere: 'इस स्टेज पर किसी के पास माल नहीं।', stageFirst: 'पहले स्टेज चुनें।',
@@ -38,7 +38,7 @@ const W = {
     poLot: 'PO लॉट (पीस)', expLot: 'असली लॉट (पीस)', why: 'अलग क्यों?', saveAnyway: 'फिर भी सेव करें', saving: 'सेव हो रहा है…', saved: 'सेव हो गया', print: 'प्रिंट / PDF', newSlip: 'नई स्लिप', giveSlip: 'देने की स्लिप', backSlip: 'प्राप्त माल की स्लिप',
     by: 'किसने भरा', qtyH: 'मात्रा', partH: 'पार्ट', colourH: 'रंग', lotH: 'लॉट', designH: 'डिज़ाइन', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
     signin: 'फिर से साइन इन करें।', stage2: 'स्टेज', karigar2: 'कारीगर',
-    problem: 'खराबी?', holdQty: 'खराब पीस', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
+    problem: 'खराबी?', holdQty: 'समस्या वाले', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
   bn: { sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sProd: 'প্রোডাকশন', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', fsFind: 'পার্ট বা কাপড় খুঁজুন', fsPart: 'পার্ট', fsPo: 'PO-র কাপড়', fsCom: 'কমন স্টক', oneD: 'তারিখ', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
     date: 'তারিখ', lot: 'লট', sample: 'স্যাম্পল', ready: 'তৈরি', has: 'এর কাছে', check: 'যাচাই', save: 'সেভ',
     goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা গ্রহণের কিছু নেই।', otherDesigns: 'অন্য ডিজাইন (নতুন লট)', otherKg: 'অন্যরা (এখানে কিছু নেই)', nothingHere: 'এই স্টেজে কারও কাছে মাল নেই।', stageFirst: 'আগে স্টেজ বাছুন।',
@@ -46,7 +46,7 @@ const W = {
     poLot: 'PO লট (পিস)', expLot: 'আসল লট (পিস)', why: 'আলাদা কেন?', saveAnyway: 'তবুও সেভ করুন', saving: 'সেভ হচ্ছে…', saved: 'সেভ হয়েছে', print: 'প্রিন্ট / PDF', newSlip: 'নতুন স্লিপ', giveSlip: 'দেওয়ার স্লিপ', backSlip: 'গ্রহণের স্লিপ',
     by: 'কে লিখেছে', qtyH: 'পরিমাণ', partH: 'পার্ট', colourH: 'রং', lotH: 'লট', designH: 'ডিজাইন', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
     signin: 'আবার সাইন ইন করুন।', stage2: 'স্টেজ', karigar2: 'কারিগর',
-    problem: 'সমস্যা?', holdQty: 'সমস্যার পিস', itype: 'কী সমস্যা', note: 'নোট (দরকার হলে)', held: 'আটকে রাখা', newCol: '+ নতুন রং', addPart: '+ পার্ট', colour: 'রং', unit: 'ইউনিট', pieces: 'পিস', remove: 'সরান', newColNote: 'কোনো রঙের নতুন পিস (নতুন লট)। শুধু নম্বর লিখুন।' },
+    problem: 'সমস্যা?', holdQty: 'সমস্যাযুক্ত', itype: 'কী সমস্যা', note: 'নোট (দরকার হলে)', held: 'আটকে রাখা', newCol: '+ নতুন রং', addPart: '+ পার্ট', colour: 'রং', unit: 'ইউনিট', pieces: 'পিস', remove: 'সরান', newColNote: 'কোনো রঙের নতুন পিস (নতুন লট)। শুধু নম্বর লিখুন।' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -274,7 +274,7 @@ function lineHtml(i, x, r) {
     ${give ? `<div data-fx="${k}" style="display:${over ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${over}</span> ${L('over')}</b>
       <select style="flex:1" data-fl="${k}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, j) => `<option value="${esc(w)}" ${(x.flag || {})[key] === w ? 'selected' : ''}>${esc(fl[j])}</option>`).join('')}</select></div>
       <div class="gs-amb" data-am="${k}" style="display:${amber ? 'block' : 'none'}">⚠ ${G('short')}</div>` : ''}
-    ${holdBox(i, key, x)}</div>`;
+    ${holdBox(i, key, x, r)}</div>`;
 }
 /** T1 P7 (Google Give): lines with nothing ready to give are hidden (unless a number is typed) — "N lines are hidden … Show" */
 const hideRow = (x, r) => S.type === 'I' && !x.sample && !x.showAll && !(r.have > 0) && !(Number(x.qty[r.colour + '|' + r.part]) > 0);
@@ -344,13 +344,14 @@ const WHY = { en: ['Fabric short', 'Fabric extra', 'Cutting waste', 'Rejected fa
 // live "Quality Issue Type" list (Details For Dropdown); used only until the synced list arrives with the data
 const ISSUES = ['STITCHING FAULT', 'EMBROIDERY FAULT', 'COLOUR / DYE MISMATCH', 'STAIN / DAMAGE', 'MEASUREMENT'];
 /** Take back: quality hold for one line (live "hold" on a receive row): pcs with a problem + what problem (picked) + optional note */
-function holdBox(i, key, x) {
+function holdBox(i, key, x, r) {
   if (S.type !== 'R' || x.sample) return '';
   const h = (x.hold || {})[key];
   if (!h || !x.qty[key]) return `<button class="chip" style="justify-self:start;display:${x.qty[key] ? '' : 'none'}" data-ho="${i}|${esc(key)}">${L('problem')}</button>`;
   const list = (data.lists && data.lists['Quality Issue Type']) || ISSUES;
+  const hra = (x.ra || {})[key], hUom = hra && hra.pcs ? 'PCS' : (r && r.uom ? r.uom : 'PCS');
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FFF6E5;border-radius:8px;padding:8px">
-    <span><small>${L('holdQty')}</small><input inputmode="decimal" data-hq="${i}|${esc(key)}" value="${esc(h.qty || '')}"></span>
+    <span><small>${L('holdQty')} · ${esc(unitText(hUom))}</small><input inputmode="decimal" data-hq="${i}|${esc(key)}" value="${esc(h.qty || '')}"></span>
     <span><small>${L('itype')}</small><select data-hi="${i}|${esc(key)}">${opt(list, h.itype)}</select></span>
     <span style="grid-column:1/3"><small>${L('note')}</small><input data-hw="${i}|${esc(key)}" maxlength="120" value="${esc(h.what || '')}"></span></div>`;
 }
@@ -957,7 +958,11 @@ export function payload(state) {
   const designs = state.designs.filter((x) => x.design).map((x) => ({ design: x.design, sample: x.sample, lot: x.lot, colLots: x.colLots, ...(x.fabricFrom ? { fabricFrom: x.fabricFrom } : {}),
     rows: Object.keys(x.qty).filter((k) => x.qty[k] !== '').map((k) => { const [colour, part] = k.split('|'), h = (x.hold || {})[k];
       // hold: the live code needs "what was wrong"; staff only pick the problem, so the note defaults to the problem's name
-      const hold = state.type === 'R' && !x.sample && h && Number(h.qty) > 0 ? { qty: h.qty, itype: h.itype, what: (h.what || '').trim() || h.itype, photo: '' } : null;
+      // Ankit 15 Dec: when a fabric line is received in pieces mode, the "Problem?" quantity is typed in pieces too — convert it to the
+      // line's native unit with the same lot ratio as the received qty, so the server's "hold <= received" check and the balance stay in one unit.
+      const pmH = state.type === 'R' && (x.ru || {})[k] === 'PCS' && (x.ra || {})[k];
+      const holdQty = h ? (pmH ? String(r3(pcsToNat((x.ra || {})[k], Number(h.qty) || 0))) : h.qty) : '';
+      const hold = state.type === 'R' && !x.sample && h && Number(h.qty) > 0 ? { qty: holdQty, itype: h.itype, what: (h.what || '').trim() || h.itype, photo: '' } : null;
       const row = { colour, part, qty: x.qty[k] }; if (String((x.notes || {})[k] || '').trim()) row.note = String(x.notes[k]).trim().slice(0, 120); { const b = bkRead((x.bkr || {})[k] || ''), pq = state.type === 'R' && (x.ru || {})[k] === 'PCS' && (x.rq || {})[k] ? Number(bkRead(x.rq[k]).qty) || 0 : 0;
         if (pq > 0) { row.altQty = String(pq); row.altUom = 'PCS'; if (b.text) row.breakup = b.text; } else if (b.text && b.qty === String(r3(Number(x.qty[k])))) row.breakup = b.text; }
       if (hold) row.hold = hold;

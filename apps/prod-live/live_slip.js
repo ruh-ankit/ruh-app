@@ -286,9 +286,10 @@ function settings_() {
   return o;
 }
 function canOld_(u, cfg) {
-  var v = s_((cfg || settings_())['Old Goods Receive'] || 'Manager'), lvl = ROLES.filter(function (r) { return lc_(r) === lc_(v); })[0];
+  // Ankit 15 Dec 2026: staff may also receive old goods — default level lowered Manager -> Employee (setting 'Old Goods Receive' still overrides; 'off' still blocks).
+  var v = s_((cfg || settings_())['Old Goods Receive'] || 'Employee'), lvl = ROLES.filter(function (r) { return lc_(r) === lc_(v); })[0];
   if (/^off$/i.test(v)) return false;
-  return ROLES.indexOf(u.r) >= ROLES.indexOf(lvl || 'Manager');
+  return ROLES.indexOf(u.r) >= ROLES.indexOf(lvl || 'Employee');
 }
 function fq_(v) { return String(r3_(v)); }
 function kmapText_(o, stages) { return (stages || Object.keys(o)).filter(function (s) { return o[s]; }).map(function (s) { return s + ': ' + o[s]; }).join('; '); }
@@ -390,6 +391,15 @@ function moveCore_(u, p) {
         var qty = checkQty_(r.qty, uom, 'quantity of ' + label, true);
         if (qty === 0) { if (r.hold && num_(r.hold.qty) > 0) fail_('Hold quantity is more than received for ' + label + '.'); return; }
         if ((l && /short closed|cancelled/i.test(l.status)) || /short closed|cancelled/i.test(c.status)) fail_(label + ' is short-closed. Ask an Admin to reopen it first.');
+        // Ankit 15 Dec 2026: the SAME slip number must not be given for the same colour + part at a DIFFERENT stage — that is how one handover
+        // gets entered twice (e.g. the same slip at Hand Emb AND Machine Emb), leaving a phantom balance. The normal flow uses a new slip at each
+        // stage, so it is untouched; a Super Admin may still override for a genuinely reused slip number.
+        if (type === 'I' && slip && u.r !== 'Super Admin') {
+          var dupSlip = b.moves.filter(function (m) {
+            return m.type === 'I' && m.status !== 'Cancelled' && m.qty > 0 && s_(m.slip) && lc_(m.slip) === lc_(slip) && m.cid === cid && s_(m.lid) === lid && m.stage !== stage;
+          })[0];
+          if (dupSlip) fail_('Slip ' + slip + ' is already given for ' + label + ' at ' + dupSlip.stage + '. The same slip cannot be given at two stages. Enter it once, or ask a Super Admin.');
+        }
         var rate = 0;   // never typed on slips (rates come from Accounts)
         var o = res.units[ENG.keyOf(stage, cid, lid)];
         if (!o) fail_(label + ' does not go to ' + stage + '.');
