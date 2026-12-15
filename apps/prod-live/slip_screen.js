@@ -192,15 +192,15 @@ function newBlock(i, x, rows, names) {
  *  The live code (old rows) books them against the lot; staff pick colour (and part where the stage counts parts) and type the number. */
 const canOld = () => ['Manager', 'Admin', 'Super Admin'].includes((me && me.level) || '');
 function oldBlock(i, x, names) {
-  if (S.type !== 'R' || x.sample || !x.design || !S.stage || !canOld()) return '';
+  if (x.sample || !x.design || !S.stage || !canOld() || (S.type !== 'R' && S.type !== 'I')) return '';   // Ankit 15 Dec: old stock can now also be GIVEN out (type I), not only received
   const byParts = stageCountsParts(data, S.stage), old = x.old || [];
   return `${old.map((o, j) => { const id = `${i}|${j}`;
-    return `<div style="display:grid;gap:6px;background:#F7F1E6;border-radius:8px;padding:8px"><b>${G('oldT')}</b>
+    return `<div style="display:grid;gap:6px;background:#F7F1E6;border-radius:8px;padding:8px"><b>${S.type === 'I' ? G('oldTg') : G('oldT')}</b>
       <div style="display:flex;gap:8px;align-items:center"><select style="flex:1" data-olc="${id}">${opt(names['Colour'] || [], o.colour)}</select><button class="chip" data-olx="${id}">${L('remove')}</button></div>
       ${byParts ? `<div style="display:flex;gap:8px"><select style="flex:1" data-olp="${id}">${opt(names['Part'] || [], o.part)}</select>
         <select style="width:84px" data-olu="${id}">${UOMS.map((u) => `<option ${u === (o.uom || 'PCS') ? 'selected' : ''}>${u}</option>`).join('')}</select></div>` : ''}
-      ${cells([[G('recNow'), `<input inputmode="decimal" data-olq="${id}" value="${esc(o.qty || '')}">`], ['', ''], ['', '']])}</div>`; }).join('')}
-    <button type="button" class="gs-lnk" style="justify-self:start" data-ola="${i}">${G('oldAdd')}</button>`;
+      ${cells([[S.type === 'I' ? G('gnow') : G('recNow'), `<input inputmode="decimal" data-olq="${id}" value="${esc(o.qty || '')}">`], ['', ''], ['', '']])}</div>`; }).join('')}
+    <button type="button" class="gs-lnk" style="justify-self:start" data-ola="${i}">${S.type === 'I' ? G('oldAddg') : G('oldAdd')}</button>`;
 }
 /** "To give" of a new-lot row: the actual lot for pieces; typed fabric rows have none (Google: lot × pieces per part) */
 // To give for a new line (Ankit 3 Dec 10:55): what staff typed in "To give" wins; else the colour's Actual lot (pieces only).
@@ -981,7 +981,7 @@ export function payload(state) {
       if (state.type === 'I' && !x.sample) { const tg = (x.left || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; else if ((x.short || {})[k]) row.flag = SHORT_FLAG; }
       return row; })
       .concat(state.type === 'I' ? newRows(x) : [])
-      .concat(state.type === 'R' && !x.sample ? (x.old || []).filter((o) => o.colour && Number(o.qty) > 0).map((o) => ({ colour: o.colour, part: o.part || '', uom: o.part ? o.uom || 'PCS' : 'PCS', qty: o.qty, old: true })) : []) }));
+      .concat(!x.sample && (state.type === 'R' || state.type === 'I') ? (x.old || []).filter((o) => o.colour && Number(o.qty) > 0).map((o) => ({ colour: o.colour, part: o.part || '', uom: o.part ? o.uom || 'PCS' : 'PCS', qty: o.qty, old: true })) : []) }));
   // a TEST design or TEST lot is always a TEST slip (TEST- numbers, TEST tables), whoever saves it — even on LIVE Production
   alterLines(state, ALT).forEach((a) => designs.push(a));
   const test = designs.some((x) => /^TEST-/i.test(String(x.design || '')) || /^TEST-/i.test(String(x.lot || '')));
