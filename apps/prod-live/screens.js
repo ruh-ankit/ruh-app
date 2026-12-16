@@ -21,7 +21,7 @@ import { altRowsHtml, bindAltCancel } from './alter_cancel.js';
 import { closeHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
-import { printPaper } from '../../shared/ui.js';
+import { printPaper, toast } from '../../shared/ui.js';
 import { stageName } from './stage_words.js';
 import { whData, whHtml, WH_CSS, WL } from './warehouse.js';
 import { loadOld, oldData, oldRows, oldOpen, oldFormOpen, oldFormHtml, bindOldForm, bindOldCards, OL, OS_CSS } from './oldstock.js';
@@ -153,14 +153,14 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
     ${navHtmlP()}
     <main class="pr-main">
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
-      <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
+      <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${tab === 'kar' && isSA() ? `<button class="pr-addk" data-addkar style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;border:1px solid #d8cfc4;border-radius:10px;background:#fff;color:#3a2a1a;font:600 14px/1 var(--sans,inherit);cursor:pointer">${icon('plus', 18)}<span>${esc(akL('add'))}</span></button>` : ''}${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
       ${searchable ? `<div class="pr-find"><span class="pr-s">${icon('search', 18)}<input id="pq" type="search" placeholder="${L('search')}" value="${esc(state.q)}"></span>
         ${filterable ? `<button class="pr-fb${state.late || state.fo || (tab === 'des' && state.df) || (tab === 'kar' && state.kf) ? ' on' : ''}" data-fo="1">${icon('list', 18)}<span>${L('filter')}</span>${state.late || (tab === 'des' && state.df) ? '<i></i>' : ''}</button>` : ''}</div>` : ''}
       ${filterable && tab === 'due' && (state.fo || state.late) ? `<div class="chips pr-fr"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>` : ''}
       <section class="pr-body pr-${tab}">${body}</section>
     </main>
-    ${state.more ? moreSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
+    ${state.more ? moreSheet() : ''}${state.ak ? addKarSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
   let part = false;
   if (partial === 'body') { const ob = root.querySelector('section.pr-body');
     if (ob) { const t = document.createElement('template'); t.innerHTML = H; const nb = t.content.querySelector('section.pr-body');
@@ -185,6 +185,27 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   if (state.tab === 'kar') bindAltCancel(root, draw, () => loadAlt(true));   // 13 Dec 2026: cancel a wrong alter entry on the Karigar card
   if (state.tab === 'kar') root.querySelectorAll('[data-balk]').forEach((b) => b.onclick = () => { balOpenFor(b.dataset.balk); state.tab = 'bal'; state.open = ''; draw(); loadBal(draw); window.scrollTo(0, 0); });
   if (state.tab === 'kar') root.querySelectorAll('.kc .jz[data-j]').forEach((el) => loadPartFlow(el.dataset.j, () => draw()));   // 16 Dec: the "what is needed (inputs)" panel on each karigar lot card loads its part-flow and redraws once
+  if (state.tab === 'kar') {   // 16 Dec 2026 (Ankit): add a new karigar straight from the Karigar card (owner only); saves to the same master as Ruh Central
+    const akb = root.querySelector('[data-addkar]'); if (akb) akb.onclick = () => { state.ak = { name: '', code: '', stages: [] }; draw(); window.scrollTo(0, 0); };
+    root.querySelectorAll('[data-akx]').forEach((b) => b.onclick = () => { state.ak = null; draw(); });
+    root.querySelectorAll('[data-akst]').forEach((b) => b.onclick = () => b.classList.toggle('on'));
+    const aksv = root.querySelector('[data-aksave]');
+    if (aksv) aksv.onclick = async () => {
+      const box = aksv.closest('.pr-aksheet'), er = box.querySelector('[data-akerr]');
+      const nm = (box.querySelector('[data-akname]').value || '').trim();
+      const cd = (box.querySelector('[data-akcode]').value || '').trim();
+      const sts = [...box.querySelectorAll('.chip.on[data-akst]')].map((c) => c.dataset.akst);
+      const bad = (m) => { er.textContent = m; er.hidden = false; };
+      if (!nm) return bad(akL('needName'));
+      if (!sts.length) return bad(akL('needStage'));
+      er.hidden = true; aksv.disabled = true;
+      try {
+        const r = await rpc('ruh_ml_list_add', { p: { kind: 'karigars', name: nm, old: '', code: cd, type: sts.join(', '), notes: '' } });
+        if (r && r.ok === false) { aksv.disabled = false; return bad(r.msg || 'Error'); }
+        state.ak = null; draw(); toast(akL('done')); load(true);
+      } catch (e) { aksv.disabled = false; const m = String((e && e.message) || e); bad(/NO_ACCESS|42501/.test(m) ? akL('noAcc') : m); }
+    };
+  }
   if (state.tab === 'bal') bindBal(root, draw, { bundles: bundles(), d: state.d, reload: () => load(true) });
   if (state.tab === 'krep') wireKarigarReport(root, draw);
   if (state.tab === 'drep') wireDesignReport(root, draw);
@@ -327,6 +348,29 @@ function karigarHtml(q) {
           + (bb ? entriesBox(bb, isSA(), (m) => m.stage === x.stage && sameK(m.k, k.n), `K|${k.n}|${x.job}|${x.stage}`) + closeHtml(bb, isSA(), state.d.level !== 'Viewer', isMgr()) : ''); })()}`).join('')
       + (Object.keys(k.st).length ? `<div class="pr-row1"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
         return `<b>${esc(stageName(s))}</b>: ${S.done} ${K.done}, ${S.avg} ${K.avg}, ${S.on ?? 0}% ${K.on}, ${Number(S.rejPct) || 0}% ${K.rej}${S.rank ? `, ${K.rank} ${S.rank} ${K.of} ${S.of}` : ''}`; }).join('<br>')}</small></div>` : '') : ''}</div>`).join('') + '</div>';
+}
+/* Add karigar from the Karigar card (Ankit 16 Dec 2026): own small word set (EN/HI/BN), owner only; saves to the same Karigars master as Ruh Central */
+const AK_W = {
+  en: { add: '+ Add karigar', title: 'Add karigar', name: 'Name', stage: 'Stage work', pick: 'Tap every stage he works on', code: 'Short code (optional)', save: 'Save', cancel: 'Cancel', needName: 'Type the name.', needStage: 'Pick at least one stage.', done: 'Karigar added', noAcc: 'Only an owner can add a karigar.' },
+  hi: { add: '+ कारीगर जोड़ें', title: 'कारीगर जोड़ें', name: 'नाम', stage: 'स्टेज काम', pick: 'जिन स्टेज पर काम करता है, सब चुनें', code: 'छोटा कोड (ज़रूरी नहीं)', save: 'सेव करें', cancel: 'रद्द करें', needName: 'नाम लिखें।', needStage: 'कम से कम एक स्टेज चुनें।', done: 'कारीगर जोड़ा गया', noAcc: 'सिर्फ़ मालिक कारीगर जोड़ सकते हैं।' },
+  bn: { add: '+ কারিগর যোগ', title: 'কারিগর যোগ', name: 'নাম', stage: 'স্টেজ কাজ', pick: 'যে যে স্টেজে কাজ করে, সব বাছুন', code: 'ছোট কোড (দরকার হলে)', save: 'সেভ করুন', cancel: 'বাতিল', needName: 'নাম লিখুন।', needStage: 'অন্তত একটি স্টেজ বাছুন।', done: 'কারিগর যোগ হয়েছে', noAcc: 'শুধু মালিক কারিগর যোগ করতে পারেন।' },
+};
+const akL = (k) => (AK_W[document.documentElement.lang] || AK_W.en)[k] || AK_W.en[k];
+function addKarSheet() {
+  const stages = ((state.d && state.d.stages) || []).slice().sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
+  const sel = (state.ak && state.ak.stages) || [];
+  const inSty = 'min-height:44px;padding:0 12px;border:1px solid #d8cfc4;border-radius:10px;font:500 15px/1 var(--sans,inherit);width:100%;box-sizing:border-box';
+  const lbl = 'display:grid;gap:6px;font:600 14px/1.3 var(--sans,inherit);color:#3a2a1a';
+  return `<div class="pr-shade" data-akx></div><div class="pr-sheet pr-aksheet" role="dialog" aria-label="${esc(akL('title'))}">
+    <div class="pr-sh"><b>${esc(akL('title'))}</b><button data-akx aria-label="${esc(akL('cancel'))}">${icon('x', 20)}</button></div>
+    <div style="display:grid;gap:14px;padding:2px">
+      <label style="${lbl}">${esc(akL('name'))}<input data-akname autocomplete="off" style="${inSty}" value="${esc((state.ak && state.ak.name) || '')}"></label>
+      <div style="${lbl}"><span>${esc(akL('stage'))}</span><small class="muted" style="font-weight:400">${esc(akL('pick'))}</small>
+        <div class="chips" style="display:flex;flex-wrap:wrap;gap:8px">${stages.map((x) => `<button type="button" class="chip${sel.includes(x.stage) ? ' on' : ''}" data-akst="${esc(x.stage)}">${esc(stageName(x.stage))}</button>`).join('')}</div></div>
+      <label style="${lbl}">${esc(akL('code'))}<input data-akcode autocomplete="off" maxlength="12" style="${inSty}" value="${esc((state.ak && state.ak.code) || '')}"></label>
+      <div data-akerr hidden style="color:#b42318;font:500 13px/1.3 var(--sans,inherit)"></div>
+      <button class="btn-main big" data-aksave>${esc(akL('save'))}</button>
+    </div></div>`;
 }
 const KG_CSS = CN_CSS + PF_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#F7F1E6;color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
 .kg-load{display:grid;gap:6px}.kg-bar{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;background:none;border:0;padding:4px 0;min-height:40px;text-align:left}
