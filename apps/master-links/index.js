@@ -311,7 +311,7 @@ function apprView(d) {
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
   return `<div class="ml-bar">${seg('sub', subs, S.sub)}
       ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="btn-main" data-all>${L('allBtn')}</button>` : ''}</div>
-    ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${howTo(L('howAppr'))}${appf}${saBar}${grpf}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
+    ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${appf}${saBar}${grpf}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
 }
 /** the bell count in plain words: N waiting for you · N answers to my requests (7 days) · N notes "for your information" */
 export function bellParts(d) { const c = { wait: 0, answer: 0, info: 0 }; bellItems(d).forEach((x) => c[x.kind]++); return c; }
@@ -416,7 +416,11 @@ async function prodDecide(id, kind, note, btn) {
     : { id: reqId, approve: false, why: 'Other', note: note || '' };
   try {
     const r = await saveDoor('production', 'decide', body, btn);
-    if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+    if (!r || r.ok === false) {
+      const msg = (r && r.msg) || 'Error';
+      if (kind === 'approve') { S.rej = id; S.rejKind = 'reject'; toast(msg, true); return draw(); }   // Approve could not run (e.g. the job card was removed) → open Reject instead of a dead end
+      return toast(msg, true);
+    }
     toast(w('saved')); S.rej = null; S.rejKind = null; S.d = await rpc('ruh_ml_data'); draw();
   } catch (e) { toast(String(e.message || e), true); }
 }
