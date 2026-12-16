@@ -675,7 +675,7 @@ function draw() {
         <span style="min-width:0"><label class="label">${S.type === 'R' ? L('oneD') : L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
         ${S.type === 'I' ? `<span style="min-width:0"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}" style="width:100%"></span>` : ''}
         <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
-        <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" inputmode="numeric" value="${esc(S.slip)}" style="width:100%"></span></div>
+        <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" value="${esc(S.slip)}" style="width:100%"></span></div>
       ${blocks}<button id="ad">${L('addDesign')}</button>
       ${alterHtml(S, names, ALT)}
       <label class="label">${G('remark')}</label><input id="rm" maxlength="300" value="${esc(S.remark || '')}">

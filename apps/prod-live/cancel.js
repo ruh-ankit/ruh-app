@@ -15,18 +15,21 @@ const W = {
     save: 'Save', saveAsk: 'Send to Super Admin', close: 'Back', pick: 'Pick the reason', write: 'Write a few words', sent: 'Sent to the Super Admin.', done: 'Cancelled.',
     reqs: 'Requests', noReqs: 'No request waiting.', approve: 'Approve', reject: 'Reject', mine: 'My requests', st: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', 'Sent back': 'Sent back — please check and send again' },
     cancelled: 'cancelled', err: 'Could not save. Please try again.',
+    cancelCh: 'Cancel challan', chAsk: 'Cancel the whole challan — {n} {n1}', chOne: 'entry', chMany: 'entries', chBusy: 'Cancelling…', chDone: 'Challan cancelled.', chPart: '{ok} cancelled · {bad} could not (already moved on).', chSentN: 'Sent {n} to the Super Admin.',
     why_: { 'Wrong entry': 'Wrong entry', 'Entered twice': 'Entered twice', 'Wrong karigar': 'Wrong karigar', 'Wrong quantity': 'Wrong quantity', Other: 'Other',
       'Not a mistake': 'Not a mistake', 'Ask again with details': 'Ask again with details' } },
   hi: { gaveTo: '{k} को {q} दिया', gotFrom: '{k} से {q} वापस आया', showC: 'रद्द दिखाओ ({n})', whichSz: 'कौन से साइज़?', szSum: 'साइज़ का जोड़ {s} है, {q} नहीं।', hst: { 'On Hold': 'रोका गया', Rework: 'दोबारा काम – कारीगर को वापस', Rejected: 'रिजेक्ट', Accepted: 'मंज़ूर', Cancelled: 'रद्द' }, entries: 'एंट्री', askFix: 'ठीक करवाएँ', give: 'दिया', back: 'प्राप्त हुआ', cancel: 'रद्द करें', howMany: 'कितना रद्द करें? (खाली = सब)', why: 'क्यों?', words: 'थोड़ा लिखें',
     save: 'सेव', saveAsk: 'सुपर एडमिन को भेजें', close: 'वापस', pick: 'कारण चुनें', write: 'थोड़ा लिखें', sent: 'सुपर एडमिन को भेज दिया।', done: 'रद्द हो गया।',
     reqs: 'अनुरोध', noReqs: 'कोई अनुरोध बाकी नहीं।', approve: 'मंज़ूर', reject: 'नामंज़ूर', mine: 'मेरे अनुरोध', st: { Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', 'Sent back': 'वापस भेजा — देखकर फिर भेजें' },
     cancelled: 'रद्द', err: 'सेव नहीं हुआ। फिर से कोशिश करें।',
+    cancelCh: 'पूरा चालान रद्द करें', chAsk: 'पूरा चालान रद्द करें — {n} {n1}', chOne: 'एंट्री', chMany: 'एंट्री', chBusy: 'रद्द हो रहा है…', chDone: 'चालान रद्द हो गया।', chPart: '{ok} रद्द · {bad} नहीं हो सका (आगे जा चुका)।', chSentN: '{n} सुपर एडमिन को भेजे।',
     why_: { 'Wrong entry': 'गलत एंट्री', 'Entered twice': 'दो बार एंट्री', 'Wrong karigar': 'गलत कारीगर', 'Wrong quantity': 'गलत गिनती', Other: 'और कुछ',
       'Not a mistake': 'गलती नहीं है', 'Ask again with details': 'पूरी बात के साथ फिर पूछें' } },
   bn: { gaveTo: '{k}-কে {q} দেওয়া', gotFrom: '{k}-র থেকে {q} ফেরত', showC: 'বাতিল দেখাও ({n})', whichSz: 'কোন সাইজ?', szSum: 'সাইজের যোগফল {s}, {q} নয়।', hst: { 'On Hold': 'আটকে রাখা', Rework: 'আবার কাজ – কারিগরকে ফেরত', Rejected: 'বাতিল', Accepted: 'গ্রহণযোগ্য', Cancelled: 'বাতিল' }, entries: 'এন্ট্রি', askFix: 'ঠিক করতে বলুন', give: 'দেওয়া', back: 'গ্রহণ হয়েছে', cancel: 'বাতিল করুন', howMany: 'কতটা বাতিল? (খালি = সব)', why: 'কেন?', words: 'একটু লিখুন',
     save: 'সেভ', saveAsk: 'সুপার অ্যাডমিনকে পাঠান', close: 'ফিরে যান', pick: 'কারণ বাছুন', write: 'একটু লিখুন', sent: 'সুপার অ্যাডমিনকে পাঠানো হয়েছে।', done: 'বাতিল হয়েছে।',
     reqs: 'অনুরোধ', noReqs: 'কোনো অনুরোধ বাকি নেই।', approve: 'মঞ্জুর', reject: 'নামঞ্জুর', mine: 'আমার অনুরোধ', st: { Pending: 'বাকি', Approved: 'মঞ্জুর', Rejected: 'নামঞ্জুর', 'Sent back': 'ফেরত পাঠানো — দেখে আবার পাঠান' },
     cancelled: 'বাতিল', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
+    cancelCh: 'পুরো চালান বাতিল', chAsk: 'পুরো চালান বাতিল করুন — {n} {n1}', chOne: 'এন্ট্রি', chMany: 'এন্ট্রি', chBusy: 'বাতিল হচ্ছে…', chDone: 'চালান বাতিল হয়েছে।', chPart: '{ok} বাতিল · {bad} পারা যায়নি (এগিয়ে গেছে)।', chSentN: '{n} সুপার অ্যাডমিনকে পাঠানো হয়েছে।',
     why_: { 'Wrong entry': 'ভুল এন্ট্রি', 'Entered twice': 'দুবার এন্ট্রি', 'Wrong karigar': 'ভুল কারিগর', 'Wrong quantity': 'ভুল সংখ্যা', Other: 'অন্য কিছু',
       'Not a mistake': 'ভুল নয়', 'Ask again with details': 'বিস্তারিত দিয়ে আবার বলুন' } },
 };
@@ -77,6 +80,21 @@ function formHtml(m, isSA) {
           <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
             <button class="btn-main mvs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${isSA ? L('save') + ' – ' + L('cancel') : L('saveAsk')}</button></div></div>`;
 }
+/** still-live entries of one challan (doc), from the entries currently on screen */
+function docLiveMoves(doc) { return Object.values(MOVES).filter((m) => m && m.doc === doc && Number(m.qty) > 0.0005 && m.status !== 'Cancelled'); }
+/** "Cancel challan" (Ankit 16 Dec): cancel the WHOLE challan (doc) — reason, then every live entry of that doc. Super Admin at once;
+ *  anyone else → one correction request per entry. It reuses the tested per-entry cancel (do=cancel), so the floor engine is untouched
+ *  and each cancel is guarded (an entry whose pieces already moved on is left, and reported). */
+function docFormHtml(doc, isSA) {
+  const R = L('why_'), n = docLiveMoves(doc).length, n1 = n === 1 ? L('chOne') : L('chMany');
+  return `<div style="display:grid;gap:8px;margin-top:6px">
+    <b>${L('chAsk').replace('{n}', n).replace('{n1}', n1)} · ${esc(doc)}</b>
+    <div class="langs" style="justify-content:flex-start;flex-wrap:wrap">${WHY.map((w) => `<button class="chip mvw ${F.why === w ? 'on' : ''}" data-w="${esc(w)}" style="height:44px">${esc(R[w])}</button>`).join('')}</div>
+    ${F.why === 'Other' ? `<input id="mvn" placeholder="${L('words')}" maxlength="200" value="${esc(F.note)}">` : ''}
+    ${F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}
+    <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
+      <button class="btn-main chs" style="flex:2;height:52px;${isSA ? 'background:var(--red);border-color:var(--red)' : ''}" ${F.busy ? 'disabled' : ''}>${F.busy ? L('chBusy') : isSA ? L('cancelCh') : L('saveAsk')}</button></div></div>`;
+}
 /** the Edit form of one entry: every box starts with the saved value; only what is changed is sent */
 function editFormHtml(m, isSA) {
   const N = namesOf() || {}, ks = [...new Set([m.k, ...(N['Karigar / Unit'] || [])].filter(Boolean))], ts = N['Slip Type'] || ['BKC', 'SKC', 'Stitch Copy'], v = F.e || {};
@@ -119,8 +137,8 @@ function plainEntries(b, isSA, col, line, list) {
     const q = `${r3(gone ? (m.cq || m.q0) : m.qty)} ${u}`, k = esc(fmtName(m.k));
     return `<div data-mv="${esc(m.id)}" class="lv-e${gone ? ' gone' : ''}"><div class="lv-e1"><span><b>${dm(m.date)}</b> — ${(m.type === 'I' ? L('gaveTo') : L('gotFrom')).replace('{q}', `<b>${q}</b>`).replace('{k}', k)}${!gone && m.cq ? ` <small>(${r3(m.cq)} ${L('cancelled')})</small>` : ''}<br>
       <small class="muted">${esc(stageName(m.stage))} · ${esc(fmtName(col[m.cid] || ''))}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${esc(m.doc)}</small></span>
-      ${gone || F.id === m.id ? '' : `<details class="lv-dots"><summary aria-label="More">⋯</summary><div class="lv-pop" style="display:flex;gap:6px;padding:6px"><button class="mve" style="flex:1;height:44px">${E('edit')}</button><button class="mvc" style="flex:1;height:44px${isSA ? ';color:var(--red);border-color:var(--red)' : ''}">${isSA ? L('cancel') : L('askFix')}</button></div></details>`}</div>
-      ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : F.id === m.id && F.kind === 'edit' ? editFormHtml(m, isSA) : ''}</div>`; };
+      ${gone || F.id === m.id ? '' : `<details class="lv-dots"><summary aria-label="More">⋯</summary><div class="lv-pop" style="display:flex;gap:6px;padding:6px;flex-wrap:wrap"><button class="mve" style="flex:1;height:44px">${E('edit')}</button><button class="mvc" style="flex:1;height:44px${isSA ? ';color:var(--red);border-color:var(--red)' : ''}">${isSA ? L('cancel') : L('askFix')}</button><button class="mvcd" style="flex:1 0 100%;height:44px${isSA ? ';color:var(--red);border-color:var(--red)' : ''}">${L('cancelCh')}</button></div></details>`}</div>
+      ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : F.id === m.id && F.kind === 'edit' ? editFormHtml(m, isSA) : F.id === m.id && F.kind === 'canceldoc' ? docFormHtml(m.doc, isSA) : ''}</div>`; };
   const live = list.filter((m) => Number(m.qty) > 0.0005 && m.status !== 'Cancelled'), gone = list.filter((m) => !live.includes(m));
   return `${done.msg && b.moves.some((m) => m.id === done.id) ? `<div class="msg">${esc(done.msg)}</div>` : ''}${live.map(one).join('')}
     ${gone.length ? `<details class="lv-gone"><summary>${L('showC').replace('{n}', gone.length)}</summary>${gone.map(one).join('')}</details>` : ''}${holdsHtml(b, col, line)}`;
@@ -139,8 +157,8 @@ export function entriesHtml(b, isSA, plain) {
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
         <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(stageName(m.stage))} · ${esc(fmtName(m.k))}<br>
           <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${gone ? `<b>${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b> (${r3(m.cq || m.q0)} ${esc(unitText(u))})` : `<b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}`}</small></div>
-          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : `<button class="mve" style="height:44px">${E('edit')}</button>` + (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`)}</div>
-        ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : F.id === m.id && F.kind === 'edit' ? editFormHtml(m, isSA) : ''}
+          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : `<button class="mve" style="height:44px">${E('edit')}</button>` + (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`) + `<button class="mvcd" style="height:44px${isSA ? ';color:var(--red);border-color:var(--red)' : ''}">${L('cancelCh')}</button>`}</div>
+        ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : F.id === m.id && F.kind === 'edit' ? editFormHtml(m, isSA) : F.id === m.id && F.kind === 'canceldoc' ? docFormHtml(m.doc, isSA) : ''}
       </div>`; }).join('')}${holdsHtml(b, col, line)}</div>`;
 }
 
@@ -186,6 +204,7 @@ export function bindCancel(root, redraw, reload) {
   const mv = (b) => b.closest('[data-mv]').dataset.mv, rq = (b) => b.closest('[data-rq]').dataset.rq;
   root.querySelectorAll('details.mv-ent').forEach((d) => d.ontoggle = () => { if (d.open) OPEN.add(d.dataset.ek); else OPEN.delete(d.dataset.ek); });
   root.querySelectorAll('.mvc').forEach((b) => b.onclick = () => { reset(); F.id = mv(b); F.kind = 'cancel'; done = { id: '', msg: '' }; redraw(); });
+  root.querySelectorAll('.mvcd').forEach((b) => b.onclick = () => { const m = moveOf(mv(b)); reset(); F.id = mv(b); F.doc = m ? m.doc : ''; F.kind = 'canceldoc'; done = { id: '', msg: '' }; redraw(); });
   root.querySelectorAll('.mve').forEach((b) => b.onclick = () => { reset(); F.id = mv(b); F.kind = 'edit'; F.e = {}; done = { id: '', msg: '' }; redraw(); });
   // Edit form: each box keeps what was typed (F.e) so a redraw (reason chip) never loses it; a changed box clears an old "are you sure"
   const eb = (sel, k, clean) => { const x = root.querySelector(sel); if (x) x.oninput = x.onchange = () => { if (clean) x.value = clean(x.value); F.e = { ...(F.e || {}), [k]: x.value }; F.warn = null; }; };
@@ -209,6 +228,7 @@ export function bindCancel(root, redraw, reload) {
     if (zs > 0 && F.qty !== '' && Number(F.qty) !== zs) { F.msg = L('szSum').replace('{s}', zs).replace('{q}', F.qty); redraw(); return false; }   // T1 (c)
     if (!F.why) { F.msg = L('pick'); redraw(); return false; } if (F.why === 'Other' && !F.note.trim()) { F.msg = L('write'); redraw(); return false; } return true; };
   root.querySelectorAll('.mvs').forEach((b) => b.onclick = () => { if (need()) send('cancel', { moveId: F.id, qty: F.qty, why: F.why, note: F.note, ...(F.sizes && Object.values(F.sizes).some((v) => Number(v) > 0) ? { sizes: F.sizes } : {}) }, redraw, reload); });
+  root.querySelectorAll('.chs').forEach((b) => b.onclick = () => { if (!F.why) { F.msg = L('pick'); redraw(); return; } if (F.why === 'Other' && !F.note.trim()) { F.msg = L('write'); redraw(); return; } docSend(redraw, reload); });
   root.querySelectorAll('.rqa').forEach((b) => b.onclick = () => { reset(); F.id = rq(b); send('decide', { id: F.id, approve: true }, redraw, reload); });
   root.querySelectorAll('.rqr').forEach((b) => b.onclick = () => { reset(); F.id = rq(b); F.kind = 'reject'; redraw(); });
   root.querySelectorAll('.rqs').forEach((b) => b.onclick = () => { if (need()) send('decide', { id: F.id, approve: false, why: F.why, note: F.note }, redraw, reload); });
@@ -227,4 +247,21 @@ async function send(what, body, redraw, reload) {
     F.busy = false; if (r && r.needConfirm) { F.warn = r.warnings || []; F.msg = ''; } else F.msg = (r && r.msg) || L('err');
   } catch { F.busy = false; F.msg = L('err'); }
   redraw();
+}
+
+/** Cancel challan: cancel every live entry of the doc via the tested per-entry do=cancel (receives first, then issues). Super Admin
+ *  cancels each at once; a non-SA files one request per entry. An entry the engine won't cancel (pieces already moved on) is left and
+ *  counted in "could not". */
+async function docSend(redraw, reload) {
+  F.busy = true; F.msg = ''; redraw();
+  const moves = docLiveMoves(F.doc).slice().sort((a, c) => (a.type === 'R' ? 0 : 1) - (c.type === 'R' ? 0 : 1));
+  const why = F.why, note = F.note;
+  let ok = 0, bad = 0, sent = 0;
+  for (const m of moves) {
+    try { const r = await saveDoor('production', 'cancel', { moveId: m.id, why, note });
+      if (r && r.ok) { if (r.fixRequested) sent++; else ok++; } else bad++; } catch { bad++; }
+  }
+  const id = F.id; reset();
+  done = { id, msg: sent ? L('chSentN').replace('{n}', sent) : bad ? L('chPart').replace('{ok}', ok).replace('{bad}', bad) : L('chDone') };
+  try { await reload(); } catch { redraw(); }
 }
