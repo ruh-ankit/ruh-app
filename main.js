@@ -209,7 +209,7 @@ function showPin(person, msg = '') {
 // (ruh_ml_data for approvals, ruh_collect_card for dues). Nothing is saved. Button ids (#a-…) unchanged.
 const HW = {
   en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', today: 'Today', daily: 'Daily work', sales: 'Sales & customers', office: 'Office',
-    acc: 'Accounts', sacc: 'Staff account', d_sacc: 'Hours, expenses, advances', photo: 'Photo Upload', tasks: 'Tasks', parcels: 'Parcels', ba: 'Business Analysis', salesApp: 'Sales', cust: 'Customer App', vend: 'Vendor App',
+    acc: 'Accounts', sacc: 'Staff account', d_sacc: 'Hours, expenses, advances', pc: 'Office cash', d_pc: 'Cash expenses', photo: 'Photo Upload', tasks: 'Tasks', parcels: 'Parcels', ba: 'Business Analysis', salesApp: 'Sales', cust: 'Customer App', vend: 'Vendor App',
     hc: 'Health Check', hcOk: 'All OK', hcLook: '{n} to look at', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', ml: 'Ruh Central', probs: 'Problems',
     d_prod: 'Lots, slips and karigars', d_po: 'Orders and goods in', d_photo: 'Design photos', d_acc: 'Bills, expenses and pay', d_pl: 'Prices and stock',
     d_salesApp: 'Calls and follow-ups', d_collect: 'Customer dues', d_pre: 'Advance orders', d_cust: 'Shops and orders', d_agents: 'Agents and parties',
@@ -218,7 +218,7 @@ const HW = {
     openPos: '{n} open POs', late: 'Late PO lines', due7: 'PO lines due this week', wait: 'Waiting approval', toApprove: '{n} to approve', photoWait: 'Photos to approve',
     dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up', apprWait: 'approvals waiting', review: 'Review' },
   hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
-    acc: 'अकाउंट्स', sacc: 'स्टाफ खाता', d_sacc: 'घंटे, खर्च, एडवांस', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
+    acc: 'अकाउंट्स', sacc: 'स्टाफ खाता', d_sacc: 'घंटे, खर्च, एडवांस', pc: 'ऑफिस कैश', d_pc: 'कैश खर्च', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
     hc: 'हेल्थ चेक', hcOk: 'सब ठीक', hcLook: '{n} देखने हैं', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ',
     d_prod: 'लॉट, स्लिप और कारीगर', d_po: 'ऑर्डर और आया माल', d_photo: 'डिज़ाइन फोटो', d_acc: 'बिल, खर्च और भुगतान', d_pl: 'दाम और स्टॉक',
     d_salesApp: 'कॉल और फॉलो-अप', d_collect: 'ग्राहकों का बकाया', d_pre: 'एडवांस ऑर्डर', d_cust: 'दुकानें और ऑर्डर', d_agents: 'एजेंट और पार्टियाँ',
@@ -227,7 +227,7 @@ const HW = {
     openPos: '{n} खुले PO', late: 'देर वाली PO लाइनें', due7: 'इस हफ़्ते आने वाली लाइनें', wait: 'मंज़ूरी बाकी', toApprove: '{n} मंज़ूरी बाकी', photoWait: 'फोटो मंज़ूरी बाकी',
     dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं', apprWait: 'मंज़ूरी बाकी', review: 'देखें' },
   bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
-    acc: 'অ্যাকাউন্টস', sacc: 'স্টাফ খাতা', d_sacc: 'ঘণ্টা, খরচ, অগ্রিম', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
+    acc: 'অ্যাকাউন্টস', sacc: 'স্টাফ খাতা', d_sacc: 'ঘণ্টা, খরচ, অগ্রিম', pc: 'অফিস ক্যাশ', d_pc: 'ক্যাশ খরচ', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
     hc: 'হেলথ চেক', hcOk: 'সব ঠিক', hcLook: '{n} দেখতে হবে', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা',
     d_prod: 'লট, স্লিপ ও কারিগর', d_po: 'অর্ডার ও আসা মাল', d_photo: 'ডিজাইনের ছবি', d_acc: 'বিল, খরচ ও পেমেন্ট', d_pl: 'দাম ও স্টক',
     d_salesApp: 'কল ও ফলো-আপ', d_collect: 'গ্রাহকের বকেয়া', d_pre: 'অগ্রিম অর্ডার', d_cust: 'দোকান ও অর্ডার', d_agents: 'এজেন্ট ও পার্টি',
@@ -246,6 +246,7 @@ const IC = Object.fromEntries([   // [key, svg inside] (pairs, so the word-count
   ['po', '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>'],
   ['acc', '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'],
   ['sacc', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9.5 15.5h5"/>'],
+  ['pc', '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/>'],
   ['photo', '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'],
   ['pl', '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>'],
   ['salesApp', '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'],
@@ -294,6 +295,7 @@ async function refreshNumbers(me, canCollect) {
     me && me.apps && me.apps['Customer App'] && me.apps['Customer App'] !== 'None' ? rpc('ruh_cust_todo').then((c) => { if (c && c.choose != null) sum.cust = c; }).catch(() => {}) : null,
     me && me.owner ? rpc('ruh_backup_alert').then((b) => { if (b && b.ok !== undefined) sum.bk = b; }).catch(() => {}) : null,
     !isSuper() ? rpc('ruh_sa_me').then((r) => { sum.sacc = !!(r && r.on); }).catch(() => {}) : null,   // does this person have a staff account (shows the tile)
+    !isSuper() ? rpc('ruh_pc_me').then((r) => { sum.pc = !!(r && r.keeper); }).catch(() => {}) : null,   // is this person the office cash keeper (shows the Office cash tile)
     isSuper() ? rpc('ruh_hc_dot').then((h) => { if (h && h.ok) sum.hc = { dot: h.dot, red: h.red, amber: h.amber }; }).catch(() => {}) : null,
     canCollect ? rpc('ruh_collect_card').then((c) => { if (c && c.total != null) { sum.dues = Number(c.total) || 0; sum.over90 = Number(c.over90) || 0; } }).catch(() => {}) : null,
   ]);
@@ -369,6 +371,7 @@ function homeBody(me) {
       A.Parcels && T('a-parcels', 'parcels', hw('parcels'), N.parcelsWay ? hw('onWay', N.parcelsWay) : ''),
       A['Business Analysis'] && T('a-ba', 'ba', hw('ba')),
       sa && T('a-hc', 'hc', hw('hc'), N.hc ? (N.hc.dot === 'green' ? hw('hcOk') : hw('hcLook', (N.hc.red || 0) + (N.hc.amber || 0))) : '', 0, N.hc && N.hc.dot),
+      (sa || (J('ruh.home.sum') || {}).pc) && T('a-pc', 'pc', hw('pc')),   // Office Petty Cash (16 Dec): the Super Admin + the office cash keeper (Abhijit)
       (sa || A['Vendor App']) && T('a-vend', 'vend', hw('vend')),
       canSeeMasterLinks(me) && T('a-ml', 'ml', hw('ml'), N.wait ? hw('toApprove', N.wait) : '', N.wait),   // Ankit 09:25: SA / Owner / GM only
     ]],
@@ -499,6 +502,7 @@ function drawHome(me, quiet) {
       : go('customer', () => import('./apps/customer/screens.js').then((m) => m.openCustomer(app, back, me))); }
   const acb = $('#a-acc'); if (acb) acb.onclick = go('accounts', () => import('./apps/accounts/screens.js').then((m) => m.openAccounts(app, back, me)));
   const scb = $('#a-sacc'); if (scb) scb.onclick = go('staffacc', () => import('./apps/staffacc/screens.js').then((m) => m.openStaffAcc(app, back, me)));
+  const pccb = $('#a-pc'); if (pccb) pccb.onclick = go('pettycash', () => import('./apps/pettycash/screens.js').then((m) => m.openPettyCash(app, back, me)));
   const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => import('./apps/parcels/screens.js').then((m) => m.openParcels(app, back, me)));
   const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => import('./apps/preorder/screens.js').then((m) => m.openPreorders(app, back, me)));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), import('./apps/production/index.js').then((m) => m.openProductionNew(app, me, back, () => { signOut(); wipeBiz(); showSignIn(); })));
