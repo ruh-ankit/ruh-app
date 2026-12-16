@@ -136,9 +136,9 @@ function designList() {
     : `<div class="ml-bar"><button class="btn-main" id="dadd">+ ${esc(AW[0] || 'Add design')}</button></div>`;
   return `${addBox}<div class="ml-bar"><input id="dq" type="search" placeholder="${esc(SW[0] || 'Search design')}" value="${esc(S.dq)}"><select id="dsort" aria-label="${esc(SW[1] || 'Sort')}" style="flex:none;width:auto">${['az', 'za', 'new', 'old'].map((k, i) => `<option value="${k}"${(S.dsort || 'az') === k ? ' selected' : ''}>${esc(SW[1] || 'Sort')}: ${esc(SW[i + 2] || k)}</option>`).join('')}</select>${S.only ? '' : seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
     <div class="ml-bar">${dlBar('dx')}</div>
-    ${!z ? skel() : `<p class="muted">${fmtNum(rows.length)}${z.rows.length >= 200 ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-dlist>${rows.map((r) => listCard({
+    ${!z ? skel() : `<p class="muted">${fmtNum(rows.length)}${z.rows.length >= 200 ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-dlist>${rows.map((r) => S.dedit === r.id ? dEditForm(r) : listCard({
       title: `${ic('box')}<b>${esc(r.no)}</b>${r.name ? ` <span class="muted">${esc(r.name)}</span>` : ''}`, status: r.t && !viewReal() ? statusChip(L('test'), 'amber') : '',
-      main: S.only ? '' : `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
+      main: S.only ? '' : `${S.darch ? '' : `<button data-dedit="${esc(r.id)}">${esc(edw(0))}</button>`}<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
       sub: esc(dots(r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '')) })).join('') || empty(L('none'))}</div>`}`;
 }
 // Download of the designs on screen (Ankit 16 Dec): number, name, category, fabric, status, added — the current search / view.
@@ -151,6 +151,14 @@ function designsExport() {
   return { title: `Ruh ${L('designs')}`, head: dw.slice(0, 6), note: z && z.rows.length >= 200 ? dw[6] : '',
     rows: rows.map((r) => [r.no, r.name || '', r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '']) };
 }
+// Edit a design (name / category / fabric) — Ankit 16 Dec
+const EDW = { en: ['Edit', 'Name', 'Category', 'Fabric'], hi: ['बदलें', 'नाम', 'कैटेगरी', 'कपड़ा'], bn: ['বদলান', 'নাম', 'ক্যাটাগরি', 'কাপড়'] };
+const edw = (i) => (EDW[lang()] || EDW.en)[i];
+const dEditForm = (r) => `<div class="card" data-deform style="display:grid;gap:10px;margin:0 0 8px"><b class="keepcase">${esc(r.no)}</b>
+  <label>${esc(edw(1))}<input id="de_nm" autocomplete="off" maxlength="80" value="${esc(r.name || '')}"></label>
+  <label>${esc(edw(2))}<input id="de_cat" autocomplete="off" maxlength="40" value="${esc(r.cat || '')}"></label>
+  <label>${esc(edw(3))}<input id="de_fab" autocomplete="off" maxlength="40" value="${esc(r.fabric || '')}"></label>
+  <div style="display:flex;gap:8px"><button class="btn-main" id="de_save" data-id="${esc(r.id)}" style="flex:1">${L('save')}</button><button id="de_cancel">${L('back')}</button></div></div>`;
 const loadDesigns = (redraw) => rpc('ruh_ml_designs2', { p_q: S.dq, p_arch: S.darch, p_sort: S.dsort || 'az' }).then((z) => { S.dz = z; softly('#dq', redraw);
   const q = document.getElementById('dq'); if (q && S.dq && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => {});   // typing keeps going
 
@@ -176,7 +184,7 @@ function powersGrid() {
       return `<td><button class="pg-t${on ? ' on' : ''}" data-pgt="${esc(r.a)}" data-pgl="${esc(l)}"${l === 'Super Admin' ? ' disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">${on ? '✓' : '✕'}</button></td>`; }).join('')}</tr>`).join('')
   }</tbody></table></div>` : empty(L('pwNone'))}`;
 }
-export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || !!S.kedit || (S.sub === 'lists' && listsBusy());
+export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || !!S.kedit || !!S.dedit || !!S.kadd || !!S.crename || (S.sub === 'lists' && listsBusy());
 /** Ruh Central → Masters / More: open Setup straight at one part */
 export const adminGo = (sub) => { S.sub = sub; S.form = null; };
 export function adminView() {
@@ -211,6 +219,13 @@ function wireDesignTab(root, redraw) {
       if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
       toast(dsv.dataset.ok + ' · ' + (r.no || no)); S.dadd = false; S.dq = r.no || no; loadDesigns(redraw);
     } catch (e) { toast(String(e.message || e), true); } };
+  root.querySelectorAll('[data-dedit]').forEach((b) => b.onclick = () => { S.dedit = b.dataset.dedit; redraw(); const i = document.getElementById('de_nm'); if (i) i.focus(); });
+  const dec = root.querySelector('#de_cancel'); if (dec) dec.onclick = () => { S.dedit = null; redraw(); };
+  const des = root.querySelector('#de_save'); if (des) des.onclick = async () => {
+    try { const r = await save('ruh_ml_design_edit', { p_id: des.dataset.id, p_name: root.querySelector('#de_nm').value.trim(), p_category: root.querySelector('#de_cat').value.trim(), p_fabric: root.querySelector('#de_fab').value.trim() }, des);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast(r.msg || L('saved')); S.dedit = null; loadDesigns(redraw);
+    } catch (e) { toast(String(e.message || e), true); } };
   root.querySelectorAll('[data-dset]').forEach((b) => b.onclick = async () => {
     const on = b.dataset.a === '1'; if (on && !(await sure(L('sureArch')))) return;
     try { const r = await save('ruh_ml_design_set', { p_id: b.dataset.dset, p_archive: on }, b);
@@ -232,14 +247,17 @@ const CW = { en: ['Colours', 'Add colour', 'Colour name', 'Code from the ERP', '
   hi: ['रंग', 'रंग जोड़ें', 'रंग का नाम', 'ERP वाला कोड', 'कोड चाहिए', 'कोड जोड़ें', 'कोड बदलें', 'SKU', 'PO', 'कोड वही हो जो ERP में है। कोड सेव होते ही SKU अपने आप बनते हैं।', 'लगाएँ', 'स्टॉक फ़ाइल के कोड जिनका रंग अभी नहीं है', 'सारे सुझाए कोड लगाएँ', 'SKU स्टॉक में', 'स्टॉक फ़ाइल से सुझाव। ERP कोड से मिलाएँ, फिर टैप करें।'],
   bn: ['রং', 'রং যোগ', 'রঙের নাম', 'ERP-র কোড', 'কোড দরকার', 'কোড যোগ', 'কোড বদলান', 'SKU', 'PO', 'কোড ERP-র মতোই হতে হবে। কোড সেভ হলেই SKU নিজে থেকে তৈরি হয়।', 'বসান', 'স্টক ফাইলের কোড যার রং এখনও নেই', 'সব প্রস্তাবিত কোড বসান', 'SKU স্টকে', 'স্টক ফাইল থেকে প্রস্তাব। ERP কোডের সাথে মিলিয়ে ট্যাপ করুন।'] };
 const cw = (i) => (CW[lang()] || CW.en)[i];
+const cEditName = () => ({ en: 'Edit name', hi: 'नाम बदलें', bn: 'নাম বদলান' }[lang()] || 'Edit name');
+const cRenameForm = (name) => `<div class="card" data-crform style="display:grid;gap:10px;margin:0 0 12px"><label>${esc(cw(2))}<input id="crn" autocomplete="off" maxlength="40" value="${esc(fmtName(name))}"></label><div style="display:flex;gap:8px"><button class="btn-main" id="crsave" data-old="${esc(name)}" style="flex:1">${L('save')}</button><button id="crcancel">${L('back')}</button></div></div>`;
 function coloursView(sup) { const z = S.cz, ed = S.cedit, hint = (S.ch && S.ch.hint) || {}, free = (S.ch && S.ch.free) || [], nh = (z || []).filter((r) => !r.code && hint[r.name]).length;
   const form = (name) => `<div class="card" data-cform style="display:grid;gap:10px;margin:0 0 12px">${name === '+' ? `<label>${esc(cw(2))}<input id="cnm" autocomplete="off" maxlength="40"></label>` : `<b>${esc(fmtName(name))}</b>`}
     <label>${esc(cw(3))}<input id="ccd" autocomplete="off" autocapitalize="characters" maxlength="3" style="max-width:120px"></label><div style="display:flex;gap:8px"><button class="btn-main" id="csave" style="flex:1">${L('save')}</button><button id="ccancel">${L('back')}</button></div></div>`;
   return `${howTo(esc(cw(9)))}${ed === '+' ? form('+') : `<div class="ml-bar"><button class="btn-main" id="cadd">+ ${esc(cw(1))}</button>${dlBar('cx')}</div>`}
     ${nh && !ed ? `<div class="card" data-chints style="display:grid;gap:8px;margin:0 0 12px"><span class="muted">${esc(cw(14))}</span><button id="cuseall">${esc(cw(12))} · ${fmtNum(nh)}</button></div>` : ''}
-    ${!z ? skel() : `<p class="muted">${fmtNum(z.filter((r) => !r.code).length)} ${esc(cw(4))} · ${fmtNum(z.length)}</p><div class="list" data-clist>${z.map((r) => ed === r.name ? form(r.name) : listCard({
+    ${!z ? skel() : `<p class="muted">${fmtNum(z.filter((r) => !r.code).length)} ${esc(cw(4))} · ${fmtNum(z.length)}</p><div class="list" data-clist>${z.map((r) => ed === r.name ? form(r.name) : S.crename === r.name ? cRenameForm(r.name) : listCard({
       title: `${(S.pal || {})[String(r.name || '').toUpperCase()] ? `<i data-cshade style="flex:none;width:28px;height:28px;border-radius:50%;background:${esc(S.pal[String(r.name).toUpperCase()])};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)"></i>` : ic('box')}<b>${esc(fmtName(r.name))}</b>`, status: r.code ? statusChip(r.code) : statusChip(cw(4), 'amber'),
       main: !r.code ? `${hint[r.name] ? `<button class="btn-main" data-cuse="${esc(r.name)}" data-code="${esc(hint[r.name].code)}">${esc(cw(10))} ${esc(hint[r.name].code)}</button>` : ''}<button ${hint[r.name] ? '' : 'class="btn-main" '}data-ccode="${esc(r.name)}">${esc(cw(5))}</button>` : sup ? `<button data-ccode="${esc(r.name)}">${esc(cw(6))}</button>` : '',
+      menu: sup ? menu('cm:' + r.name, [{ label: cEditName(), attr: `data-crename="${esc(r.name)}"` }, { label: L('archive'), attr: `data-carch="${esc(r.name)}"`, bad: true }]) : '',
       sub: esc(dots(!r.code && hint[r.name] ? `${hint[r.name].code} · ${fmtNum(hint[r.name].skus)} ${cw(13)}` : '', r.pos ? `${fmtNum(r.pos)} ${cw(8)}` : '', r.skus ? `${fmtNum(r.skus)} ${cw(7)}` : '')) })).join('') || empty(L('none'))}</div>
       ${free.length ? `<div class="card" data-cfree style="display:grid;gap:8px;margin-top:12px"><b>${esc(cw(11))} · ${fmtNum(free.length)}</b><div style="display:flex;flex-wrap:wrap;gap:6px">${free.map((f) => `<span class="chip keepcase">${esc(f.code)} · ${fmtNum(f.skus)}</span>`).join('')}</div></div>` : ''}`}`; }
 const loadColours = (redraw) => { rpc('ruh_ml_colour_hints').then((h) => { S.ch = h || {}; redraw(); }).catch(() => { S.ch = S.ch || {}; });
@@ -250,6 +268,16 @@ function wireColourTab(root, redraw) {
   if (!S.pal && !S.palAsk) { S.palAsk = 1; rpc('ruh_colour_palette').then((l) => { S.pal = {}; (Array.isArray(l) ? l : []).forEach((c) => { S.pal[String(c.n || '').toUpperCase()] = c.hex; }); redraw(); }).catch(() => { S.pal = {}; }); }   // the shade beside each colour (Ankit 5 Dec, neat look)
   const ca = root.querySelector('#cadd'); if (ca) ca.onclick = () => { S.cedit = '+'; redraw(); const i = document.getElementById('cnm'); if (i) i.focus(); };
   root.querySelectorAll('[data-ccode]').forEach((b) => b.onclick = () => { S.cedit = b.dataset.ccode; redraw(); const i = document.getElementById('ccd'); if (i) i.focus(); });
+  root.querySelectorAll('[data-crename]').forEach((b) => b.onclick = () => { S.crename = b.dataset.crename; redraw(); const i = document.getElementById('crn'); if (i) { i.focus(); i.select(); } });
+  const crc = root.querySelector('#crcancel'); if (crc) crc.onclick = () => { S.crename = null; redraw(); };
+  const crs = root.querySelector('#crsave'); if (crs) crs.onclick = async () => { const nn = root.querySelector('#crn').value.trim(); if (!nn) return root.querySelector('#crn').focus();
+    try { const r = await save('ruh_ml_list_set', { p: { kind: 'colours', v: crs.dataset.old, a: 'Rename', to: nn } }, crs);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true); toast(r.real ? L('savedReal') : L('saved')); S.crename = null; loadColours(redraw);
+    } catch (e) { toast(String(e.message || e), true); } };
+  root.querySelectorAll('[data-carch]').forEach((b) => b.onclick = async () => { if (!(await sure(L('sureArch')))) return;
+    try { const r = await save('ruh_ml_list_set', { p: { kind: 'colours', v: b.dataset.carch, a: 'Archived' } }, b);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true); toast(r.real ? L('savedReal') : L('saved')); loadColours(redraw);
+    } catch (e) { toast(String(e.message || e), true); } });
   const useOne = async (name, code, b) => { const r = await save('ruh_ml_colour_save', { p_name: name, p_code: code }, b); if (!r || r.ok === false) { toast((r && (r['msg_' + lang()] || r.msg)) || 'Error', true); return false; } return true; };
   root.querySelectorAll('[data-cuse]').forEach((b) => b.onclick = async () => { try { if (await useOne(b.dataset.cuse, b.dataset.code, b)) { toast(`${fmtName(b.dataset.cuse)} · ${b.dataset.code}`); loadColours(redraw); } } catch (e) { toast(String(e.message || e), true); } });
   const ua = root.querySelector('#cuseall'); if (ua) ua.onclick = async () => { const h = (S.ch && S.ch.hint) || {}; let n = 0; ua.disabled = true;
@@ -263,7 +291,7 @@ function wireColourTab(root, redraw) {
       toast(`${fmtName(name)} · ${code}${r.skus ? ` · ${fmtNum(r.skus)} ${cw(7)}` : ''}`); S.cedit = ''; loadColours(redraw);
     } catch (e) { toast(String(e.message || e), true); } };
 }
-export const coloursBusy = () => !!S.cedit || !!S.kedit;
+export const coloursBusy = () => !!S.cedit || !!S.kedit || !!S.crename;
 // SKU list (Ankit 4 Dec): every SKU — made from POs and from the stock file — with search, Excel and PDF. Super Admin and the
 // colours tick can correct or archive a PO-made SKU; SKUs from the stock file are changed in the ERP.
 const KW = { en: ['SKUs', 'Search SKU, design or colour', 'All', 'From POs', 'From stock', 'Excel', 'PDF', 'Edit', 'in stock', 'SKU list', 'Design', 'Colour', 'Code', 'Size', 'From', 'Stock', 'First PO', 'PDF has the first 1,000 rows. Use Excel for all.'],
@@ -295,13 +323,23 @@ function wireSkuDesigns(root, redraw) {
     if (c.checked && r) kSel().set(r.d, r.codes || []); else kSel().delete(c.dataset.kd); if (btn) btn.innerHTML = kBtn(); });
   if (btn) btn.onclick = () => { if (!kSel().size) return toast(ks('pick'), true); const bl = [...kSel()].map(([d, codes]) => ({ d, codes })); import('../../shared/sku_sticker.js').then((m) => m.openSkuSticker(bl, 0, { source: 'Masters' })); };
 }
-function skusView() { if ((S.kv || 'design') === 'design') return skuDesignsView(); const z = S.kz, src = S.ksrc || 'all';
+// Manual SKU add (Ankit 16 Dec): a SKU is normally auto-made from design+colour+size; this lets the owner add one by hand too.
+const SKA = { en: ['Add SKU', 'Design number', 'Colour name', 'Size', 'Manual'], hi: ['SKU जोड़ें', 'डिज़ाइन नंबर', 'रंग का नाम', 'साइज़', 'हाथ से'], bn: ['SKU যোগ', 'ডিজাইন নম্বর', 'রঙের নাম', 'সাইজ', 'হাতে'] };
+const ska = (i) => (SKA[lang()] || SKA.en)[i];
+const SKU_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
+const skuAddForm = () => `<div class="card" data-kaform style="display:grid;gap:10px;margin:0 0 12px">
+    <label>${esc(ska(1))}<input id="ka_d" autocomplete="off" maxlength="30"></label>
+    <label>${esc(ska(2))}<input id="ka_c" autocomplete="off" autocapitalize="characters" maxlength="40"></label>
+    <label>${esc(ska(3))}<select id="ka_z">${SKU_SIZES.map((s) => `<option value="${s}">${s}</option>`).join('')}</select></label>
+    <div style="display:flex;gap:8px"><button class="btn-main" id="ka_save" style="flex:1">${L('save')}</button><button id="ka_cancel">${L('back')}</button></div></div>`;
+function skusView() { if ((S.kv || 'design') === 'design') return skuDesignsView(); const z = S.kz, src = S.ksrc || 'all', ed = (r) => z && z.can && r.src !== 'Stock';
   return `${kvSeg()}<div class="ml-bar"><input id="kq" type="search" placeholder="${esc(kw(1))}" value="${esc(S.kq || '')}">${seg('ksrc', [['all', kw(2)], ['po', kw(3)], ['stock', kw(4)]], src)}</div>
+    ${S.kadd ? skuAddForm() : `<div class="ml-bar"><button class="btn-main" id="kadd">+ ${esc(ska(0))}</button></div>`}
     <div class="ml-bar"><button id="kxl" class="btn-main">${esc(kw(5))}</button><button id="kpdf">${esc(kw(6))}</button>${seg('karch', [['0', kw(0)], ['1', L('arch')]], S.karch ? '1' : '0')}</div>
     ${!z ? skel() : `<p class="muted" data-kcount>${fmtNum(z.rows.length)}${z.total > z.rows.length ? '+' : ''} / ${fmtNum(z.total)} · ${esc(kw(3))} ${fmtNum(z.po)} · ${esc(kw(4))} ${fmtNum(z.stock)}</p><div class="list" data-klist>${z.rows.map((r) => S.kedit === r.sku
       ? `<div class="card" data-kform style="display:grid;gap:10px"><label>SKU<input id="knew" autocomplete="off" autocapitalize="characters" maxlength="40" value="${esc(r.sku)}"></label><div style="display:flex;gap:8px"><button class="btn-main" id="ksave" style="flex:1">${L('save')}</button><button id="kcancel">${L('back')}</button></div></div>`
-      : listCard({ title: `<b class="num">${esc(r.sku)}</b>`, status: r.src === 'PO' ? statusChip('PO') : statusChip(kw(15), 'green'),
-        menu: menu('sku:' + r.sku, S.karch ? [z.can && r.src === 'PO' ? { label: L('restore'), attr: `data-karc="${esc(r.sku)}" data-a="0"` } : null] : [z.can && r.src === 'PO' ? { label: kw(7), attr: `data-kedit="${esc(r.sku)}"` } : null, z.can && r.src === 'PO' ? { label: L('archive'), attr: `data-karc="${esc(r.sku)}" data-a="1"` } : null]),
+      : listCard({ title: `<b class="num">${esc(r.sku)}</b>`, status: r.src === 'PO' ? statusChip('PO') : r.src === 'manual' ? statusChip(ska(4), 'green') : statusChip(kw(15), 'green'),
+        menu: menu('sku:' + r.sku, S.karch ? [ed(r) ? { label: L('restore'), attr: `data-karc="${esc(r.sku)}" data-a="0"` } : null] : [ed(r) ? { label: kw(7), attr: `data-kedit="${esc(r.sku)}"` } : null, ed(r) ? { label: L('archive'), attr: `data-karc="${esc(r.sku)}" data-a="1"` } : null]),
         sub: esc(dots(r.d, r.c ? fmtName(r.c) : r.cc, r.z, r.qty != null ? `${fmtNum(r.qty)} ${kw(8)}` : '', r.po || '')) })).join('') || empty(L('none'))}</div>`}`; }
 const loadSkus = (redraw) => rpc('ruh_ml_skus', { p_q: S.kq || '', p_src: S.ksrc || 'all', p_arch: !!S.karch, p_limit: 200 }).then((z) => { S.kz = z; softly('#kq', redraw);
   const q = document.getElementById('kq'); if (q && S.kq && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => { S.kz = S.kz || { rows: [], total: 0, po: 0, stock: 0 }; });
@@ -313,6 +351,13 @@ function wireSkuTab(root, redraw) {
   const q = root.querySelector('#kq'); let tm; if (q) q.oninput = () => { S.kq = q.value; clearTimeout(tm); tm = setTimeout(() => loadSkus(redraw), 350); };
   root.querySelectorAll('[data-ksrc]').forEach((b) => b.onclick = () => { S.ksrc = b.dataset.ksrc; S.kz = null; redraw(); });
   root.querySelectorAll('[data-karch]').forEach((b) => b.onclick = () => { S.karch = b.dataset.karch === '1'; S.kz = null; redraw(); });
+  const kadd = root.querySelector('#kadd'); if (kadd) kadd.onclick = () => { S.kadd = true; redraw(); const i = document.getElementById('ka_d'); if (i) i.focus(); };
+  const kac = root.querySelector('#ka_cancel'); if (kac) kac.onclick = () => { S.kadd = false; redraw(); };
+  const kas = root.querySelector('#ka_save'); if (kas) kas.onclick = async () => {
+    try { const r = await save('ruh_ml_sku_add', { p_design: root.querySelector('#ka_d').value.trim(), p_colour: root.querySelector('#ka_c').value.trim(), p_size: root.querySelector('#ka_z').value }, kas);
+      if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
+      toast((r.msg || L('saved')) + (r.sku ? ' · ' + r.sku : '')); S.kadd = false; S.kq = r.sku || S.kq; loadSkus(redraw);
+    } catch (e) { toast(String(e.message || e), true); } };
   const head = ['SKU', kw(10), kw(11), kw(12), kw(13), kw(14), kw(15), kw(16)], line = (r) => [r.sku, String(r.d || ''), r.c ? fmtName(r.c) : '', r.cc || '', r.z || '', r.src, r.qty == null ? '' : Number(r.qty), r.po || ''];
   const xl = root.querySelector('#kxl'); if (xl) xl.onclick = async () => { xl.disabled = true; try { const z = await skuAll(30000); saveBlob(xlsxBlob([head, ...z.rows.map(line)], 'SKUs'), fileName('Ruh SKU list', 'xlsx')); toast(`${kw(5)} ✓ ${fmtNum(z.rows.length)}`); } catch (e) { toast(String(e.message || e), true); } xl.disabled = false; };
   const pdf = root.querySelector('#kpdf'); if (pdf) pdf.onclick = async () => { pdf.disabled = true; try { const z = await skuAll(1000);

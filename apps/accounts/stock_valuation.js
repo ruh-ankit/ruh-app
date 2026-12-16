@@ -1,8 +1,8 @@
 // Expand "Stock Valuation - Fifo" -> closing stock per finished-goods garment SKU, for the SKU master (core.skus).
 // Reads PRODUCT NO + the CLOSING-group Qty column; maps a numeric size (38..50) to the letter size the master uses;
 // keeps only real garment SKUs (RUH + a design number); negatives -> 0. Labels, tags, fabric and the total row are skipped.
-const SZ = { '38': 'M', '40': 'L', '42': 'XL', '44': '2XL', '46': '3XL', '48': '4XL', '50': '5XL' };
-const LETTER = new Set(['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL']);
+const SZ = { '36': 'S', '38': 'M', '40': 'L', '42': 'XL', '44': '2XL', '46': '3XL', '48': '4XL', '50': '5XL' };
+const LETTER = new Set(['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL']);
 const up = (x) => String(x == null ? '' : x).trim().toUpperCase();
 
 function findAsOn(rows) {
