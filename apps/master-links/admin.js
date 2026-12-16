@@ -14,6 +14,7 @@ import { viewReal } from '../../shared/config.js';
 import { fmtName, fmtDate, fmtNum } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
 import { listsView, wireLists, listsBusy } from './lists.js';
+import { dlBar, wireDl } from './export.js';
 
 const W = {
   en: { designs: 'Designs', howDesigns: 'Add design makes a new design card. Archive hides a design. Restore brings it back. Nothing is deleted.', savedReal: 'Saved', sheet: 'Sheet', lists: 'Lists', depts: 'Departments', kpi: 'KPI & Checklists', arch: 'Archive', add: 'Add', edit: 'Edit', save: 'Save', back: 'Back', undo: 'Undo TEST',
@@ -134,10 +135,21 @@ function designList() {
     ? `<div class="card" data-dform style="display:grid;gap:10px;margin:0 0 12px"><label>${esc(AW[1] || 'Design number')}<input id="dno" autocomplete="off" maxlength="30"></label><label>${esc(AW[2] || 'Name (optional)')}<input id="dnm" autocomplete="off" maxlength="80"></label><div style="display:flex;gap:8px"><button class="btn-main" id="dsave" data-ok="${esc(AW[3] || 'Design added')}" style="flex:1">${L('save')}</button><button id="dcancel">${L('back')}</button></div></div>`
     : `<div class="ml-bar"><button class="btn-main" id="dadd">+ ${esc(AW[0] || 'Add design')}</button></div>`;
   return `${addBox}<div class="ml-bar"><input id="dq" type="search" placeholder="${esc(SW[0] || 'Search design')}" value="${esc(S.dq)}"><select id="dsort" aria-label="${esc(SW[1] || 'Sort')}" style="flex:none;width:auto">${['az', 'za', 'new', 'old'].map((k, i) => `<option value="${k}"${(S.dsort || 'az') === k ? ' selected' : ''}>${esc(SW[1] || 'Sort')}: ${esc(SW[i + 2] || k)}</option>`).join('')}</select>${S.only ? '' : seg('darch', [['0', L('designs')], ['1', L('arch')]], S.darch ? '1' : '0')}</div>
+    <div class="ml-bar">${dlBar('dx')}</div>
     ${!z ? skel() : `<p class="muted">${fmtNum(rows.length)}${z.rows.length >= 200 ? '+' : ''} / ${fmtNum(z.total)}</p><div class="list" data-dlist>${rows.map((r) => listCard({
       title: `${ic('box')}<b>${esc(r.no)}</b>${r.name ? ` <span class="muted">${esc(r.name)}</span>` : ''}`, status: r.t && !viewReal() ? statusChip(L('test'), 'amber') : '',
       main: S.only ? '' : `<button class="${S.darch ? 'btn-main' : ''}" data-dset="${esc(r.id)}" data-a="${S.darch ? 0 : 1}">${L(S.darch ? 'restore' : 'archive')}</button>`,
       sub: esc(dots(r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '')) })).join('') || empty(L('none'))}</div>`}`;
+}
+// Download of the designs on screen (Ankit 16 Dec): number, name, category, fabric, status, added — the current search / view.
+const DEW = { en: ['Design', 'Name', 'Category', 'Fabric', 'Status', 'Added', '(The first 200 are shown — search to narrow for the rest)'],
+  hi: ['डिज़ाइन', 'नाम', 'कैटेगरी', 'कपड़ा', 'स्थिति', 'जोड़ा', '(पहले 200 दिख रहे हैं — बाकी के लिए खोजें)'],
+  bn: ['ডিজাইন', 'নাম', 'ক্যাটাগরি', 'কাপড়', 'স্থিতি', 'যোগ', '(প্রথম ২০০ দেখানো হচ্ছে — বাকির জন্য খুঁজুন)'] };
+function designsExport() {
+  const z = S.dz, dw = DEW[lang()] || DEW.en, shown = (r) => (!viewReal() && r.t ? r.t.archived : r.archived);
+  const rows = z ? z.rows.filter((r) => shown(r) === S.darch) : [];
+  return { title: `Ruh ${L('designs')}`, head: dw.slice(0, 6), note: z && z.rows.length >= 200 ? dw[6] : '',
+    rows: rows.map((r) => [r.no, r.name || '', r.cat || '', r.fabric || '', r.status || '', r.at ? fmtDate(r.at) : '']) };
 }
 const loadDesigns = (redraw) => rpc('ruh_ml_designs2', { p_q: S.dq, p_arch: S.darch, p_sort: S.dsort || 'az' }).then((z) => { S.dz = z; softly('#dq', redraw);
   const q = document.getElementById('dq'); if (q && S.dq && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }).catch(() => {});   // typing keeps going
@@ -185,6 +197,7 @@ export function adminView() {
 export async function loadAdmin() { S.d = await rpc('ruh_ml_admin'); return S.d; }
 function wireDesignTab(root, redraw) {
   if (!S.dz) return loadDesigns(redraw);
+  wireDl(root, designsExport, 'dx');
   const q = root.querySelector('#dq'); let tm;
   if (q) q.oninput = () => { S.dq = q.value; clearTimeout(tm); tm = setTimeout(() => loadDesigns(redraw), 350); };
   const dso = root.querySelector('#dsort'); if (dso) dso.onchange = () => { S.dsort = dso.value; loadDesigns(redraw); };
@@ -222,7 +235,7 @@ const cw = (i) => (CW[lang()] || CW.en)[i];
 function coloursView(sup) { const z = S.cz, ed = S.cedit, hint = (S.ch && S.ch.hint) || {}, free = (S.ch && S.ch.free) || [], nh = (z || []).filter((r) => !r.code && hint[r.name]).length;
   const form = (name) => `<div class="card" data-cform style="display:grid;gap:10px;margin:0 0 12px">${name === '+' ? `<label>${esc(cw(2))}<input id="cnm" autocomplete="off" maxlength="40"></label>` : `<b>${esc(fmtName(name))}</b>`}
     <label>${esc(cw(3))}<input id="ccd" autocomplete="off" autocapitalize="characters" maxlength="3" style="max-width:120px"></label><div style="display:flex;gap:8px"><button class="btn-main" id="csave" style="flex:1">${L('save')}</button><button id="ccancel">${L('back')}</button></div></div>`;
-  return `${howTo(esc(cw(9)))}${ed === '+' ? form('+') : `<div class="ml-bar"><button class="btn-main" id="cadd">+ ${esc(cw(1))}</button></div>`}
+  return `${howTo(esc(cw(9)))}${ed === '+' ? form('+') : `<div class="ml-bar"><button class="btn-main" id="cadd">+ ${esc(cw(1))}</button>${dlBar('cx')}</div>`}
     ${nh && !ed ? `<div class="card" data-chints style="display:grid;gap:8px;margin:0 0 12px"><span class="muted">${esc(cw(14))}</span><button id="cuseall">${esc(cw(12))} · ${fmtNum(nh)}</button></div>` : ''}
     ${!z ? skel() : `<p class="muted">${fmtNum(z.filter((r) => !r.code).length)} ${esc(cw(4))} · ${fmtNum(z.length)}</p><div class="list" data-clist>${z.map((r) => ed === r.name ? form(r.name) : listCard({
       title: `${(S.pal || {})[String(r.name || '').toUpperCase()] ? `<i data-cshade style="flex:none;width:28px;height:28px;border-radius:50%;background:${esc(S.pal[String(r.name).toUpperCase()])};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)"></i>` : ic('box')}<b>${esc(fmtName(r.name))}</b>`, status: r.code ? statusChip(r.code) : statusChip(cw(4), 'amber'),
@@ -233,6 +246,7 @@ const loadColours = (redraw) => { rpc('ruh_ml_colour_hints').then((h) => { S.ch 
   return rpc('ruh_ml_colours').then((z) => { S.cz = Array.isArray(z) ? z : []; redraw(); }).catch(() => { S.cz = S.cz || []; }); };
 function wireColourTab(root, redraw) {
   if (!S.cz) return loadColours(redraw);
+  wireDl(root, () => ({ title: `Ruh ${cw(0)}`, head: [cw(2), cw(3), cw(13), cw(8)], rows: (S.cz || []).map((r) => [fmtName(r.name), r.code || '', Number(r.skus || 0), Number(r.pos || 0)]) }), 'cx');
   if (!S.pal && !S.palAsk) { S.palAsk = 1; rpc('ruh_colour_palette').then((l) => { S.pal = {}; (Array.isArray(l) ? l : []).forEach((c) => { S.pal[String(c.n || '').toUpperCase()] = c.hex; }); redraw(); }).catch(() => { S.pal = {}; }); }   // the shade beside each colour (Ankit 5 Dec, neat look)
   const ca = root.querySelector('#cadd'); if (ca) ca.onclick = () => { S.cedit = '+'; redraw(); const i = document.getElementById('cnm'); if (i) i.focus(); };
   root.querySelectorAll('[data-ccode]').forEach((b) => b.onclick = () => { S.cedit = b.dataset.ccode; redraw(); const i = document.getElementById('ccd'); if (i) i.focus(); });

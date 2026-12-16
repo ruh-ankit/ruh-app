@@ -11,6 +11,7 @@ import { toast } from '../../shared/ui.js';
 import { viewReal } from '../../shared/config.js';
 import { fmtName, fmtDate, fmtNum } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
+import { dlBar, wireDl } from './export.js';
 
 const W = {
   en: { items: 'Items', suppliers: 'Suppliers', colours: 'Colours', fabrics: 'Fabrics', parts: 'Parts', karigars: 'Karigars', units: 'Units',
@@ -89,7 +90,7 @@ function listScreen(d) {
     <select id="lsort" aria-label="${esc(X('sort'))}" style="flex:none;width:auto">${['az', 'za', 'most', 'last'].map((k) => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${esc(X('sort'))}: ${esc(X(k))}</option>`).join('')}</select></div>
     <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['look', L('look')]].map(([k, n]) =>
       `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
-    <button class="btn-main" data-lgo="add" data-k="">+ ${L('add')}</button>${howTo(esc(L('howLists')))}</div>
+    <button class="btn-main" data-lgo="add" data-k="">+ ${L('add')}</button>${dlBar('lx')}${howTo(esc(L('howLists')))}</div>
     <div class="list" data-llist>${l.map((n) => { const s = state(n), x = det(n);
       return listCard({ title: `${x.hex ? dotOf(x.hex) : ic('list')}<b>${esc(fmtName(n.v))}</b>`,
         status: (s.t ? statusChip(`${L('test')} · ${L(s.t.a)}${s.t.to ? ' → ' + fmtName(s.t.to) : ''}`, 'amber') : n.added ? statusChip(`${L('test')} · ${L('added')}`, 'amber')
@@ -100,6 +101,18 @@ function listScreen(d) {
           { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
           s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null, x.tkey ? { label: `${L('undo')} · ${L('details')}`, attr: `data-ldundo="${esc(x.tkey)}"` } : null]),
         sub: esc(dots(joined ? tagName(n.kind) : '', x.code || '', x.type ? `${typeWord(n.kind)} ${x.type}` : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
+}
+// Download of the list on screen (Ankit 16 Dec): all the columns of the current list, respecting the search + filter + sort.
+const STW = { en: 'Status', hi: 'स्थिति', bn: 'স্থিতি' };
+function listExport(d) {
+  if (!d) return { rows: [] };
+  const joined = !!JOIN[S.kind], l = sortNames(names(d, S.kind, S.f, S.q), S.sort);
+  const stW = STW[lang()] || STW.en, typeH = typeWord(S.kind);
+  const head = (joined ? [L('name'), X('kindOf'), L('code'), typeH] : [L('name'), L('code'), typeH]).concat([L('notes'), L('useN'), L('last'), stW]);
+  const rows = l.map((n) => { const x = det(n), s = state(n), notes = x.notes && !/^From /.test(x.notes) ? x.notes : '';
+    const base = joined ? [fmtName(n.v), tagName(n.kind), x.code || '', x.type || ''] : [fmtName(n.v), x.code || '', x.type || ''];
+    return base.concat([notes, Number(n.uses || 0), n.last ? fmtDate(n.last) : '', s.active ? L('active') : L('inactive')]); });
+  return { title: `Ruh ${kindName(S.kind)}`, head, rows };
 }
 function useScreen(n, u) {
   const top = `<div class="ml-head"><button data-lback aria-label="${L('back')}">←</button><b>${esc(fmtName(n.v))}</b></div>`;
@@ -162,6 +175,7 @@ export function wireLists(root, redraw) {
   root.querySelectorAll('[data-lk]').forEach((b) => b.onclick = () => { S.kind = b.dataset.lk; redraw(); });
   const lk = root.querySelector('#lk'); if (lk) lk.onchange = () => { if (lk.value === '+more') S.more = true; else S.kind = lk.value; redraw(); };
   root.querySelectorAll('[data-lf]').forEach((b) => b.onclick = () => { S.f = b.dataset.lf; redraw(); });
+  wireDl(root, () => listExport(S.d), 'lx');
   const so = root.querySelector('#lsort'); if (so) so.onchange = () => { S.sort = so.value; redraw(); };
   const sp = root.querySelector('[data-stpick]');
   if (sp) sp.querySelectorAll('[data-stv]').forEach((b) => b.onclick = () => { b.classList.toggle('on');
