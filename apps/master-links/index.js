@@ -27,7 +27,7 @@ import { openParties, openMissing } from '../../shared/parties.js';
 import { loadPeopleWait, peopleWaitHtml, bindPeopleWait } from '../../shared/cust_people.js';
 
 const W = {
-  en: { title: 'Ruh Central', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Reject, Pass on, Seen are real · Approve is practice', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests', allApps: 'All apps',
+  en: { title: 'Ruh Central', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Your decisions here are saved · rows marked TEST are practice', hist: 'History', decBy: 'decided by', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests', allApps: 'All apps',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
@@ -39,7 +39,7 @@ const W = {
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back', hold: 'Hold', sendBack: 'Send back', backWhat: 'What should they re-check?', sentBack: 'Sent back' },
-  hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'नामंज़ूर, आगे भेजें, देखा असली हैं · मंज़ूर अभ्यास है', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट', allApps: 'सभी ऐप',
+  hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'आपके फ़ैसले यहीं सेव होते हैं · TEST लिखी लाइनें अभ्यास हैं', hist: 'इतिहास', decBy: 'फ़ैसला', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट', allApps: 'सभी ऐप',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
@@ -51,7 +51,7 @@ const W = {
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें', hold: 'होल्ड', sendBack: 'वापस भेजें', backWhat: 'वे क्या दोबारा देखें?', sentBack: 'वापस भेजा' },
-  bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'বাতিল, এগিয়ে দেওয়া, দেখা আসল · অনুমোদন অনুশীলন', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ', allApps: 'সব অ্যাপ',
+  bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'আপনার সিদ্ধান্ত এখানে সেভ হয় · TEST লেখা সারি অনুশীলন', hist: 'ইতিহাস', decBy: 'সিদ্ধান্ত', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ', allApps: 'সব অ্যাপ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
@@ -274,12 +274,14 @@ function allView(d) {
     <label style="display:grid;gap:4px"><span class="label">${L('upTo')}</span><input id="acut" type="datetime-local" value="${esc(cut)}"></label>
     <p><b>${n}</b> ${L('count')}</p><button class="btn-main big" data-asave data-n="${n}" ${n ? '' : 'disabled'}>${L('allBtn')} · ${n}</button></section>`;
 }
+// History / Decided: the last 3 weeks of decided approval requests across apps (read-only, Super-Admin gated server side)
+async function loadHist() { S.hist = null; draw(); try { S.hist = await rpc('ruh_ml_history', { p_days: 21 }); } catch { S.hist = []; } draw(); }
 function apprView(d) {
   if (S.rej) return rejectView(d);
   if (S.all) return allView(d);
   const sup = d.me.super;
   const boss = sup || ['Owner', 'General Manager'].includes(d.me.level);   // business approver: sees info + decides orders
-  const subs = [['wait', L('wait')], ['mine', L('mine')], boss ? ['info', L('Info')] : null].filter(Boolean);
+  const subs = [['wait', L('wait')], ['mine', L('mine')], boss ? ['info', L('Info')] : null, boss ? ['hist', L('hist')] : null].filter(Boolean);
   // one inbox: everything that needs the owner lands in d.waiting from every app; filter by the app it came from
   const appsIn = S.sub === 'wait' ? [...new Set((d.waiting || []).map((a) => appName(a.app)))].sort() : [];
   const selApp = S.wapp && appsIn.includes(S.wapp) ? S.wapp : '';
@@ -301,6 +303,9 @@ function apprView(d) {
         main: a.seen || t ? '' : `<button class="btn-main" data-dec="Seen" data-id="${esc(a.id)}">${L('seen')}</button>`,
         menu: menu('in:' + a.id, t ? [{ label: L('takeBack'), attr: `data-dec="Back" data-id="${esc(a.id)}"` }] : [{ label: L('ownerUndo'), attr: `data-dec="Undo" data-id="${esc(a.id)}"`, bad: true }]),
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), change(a))) }); }).join('')
+    : S.sub === 'hist' ? (S.hist == null ? skel(4) : (S.hist.length ? S.hist.map((a) => { const stt = String(a.status || '').toLowerCase(); const tone = stt.includes('reject') ? 'red' : (stt.includes('sent') || stt.includes('hold')) ? 'amber' : 'green';
+        return listCard({ title: head({ app: a.app, what: a.what, ref: a.ref }), status: statusChip(a.status || '', tone),
+          sub: esc(dots(a.by ? who(a.by) : '', a.dec ? `${L('decBy')} ${who(a.dec)}` : '', fmtDate(a.at), fmtTime(a.at), a.note || '')) }); }).join('') : empty(L('none'))))
     : d.mine.map((a) => listCard({ title: head(a),
         status: statusChip(L(a.status || 'Pending') || a.status, TONE[a.status || 'Pending'] || ''),
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
@@ -392,7 +397,7 @@ async function bulkDecide(kind, note, btn) {
       else await one('ruh_ml_decide', { p_id: a.id, p_decision: ok ? 'Approved' : 'Rejected', p_note: note || null });
     }
   }
-  toast(bad ? saL('someBad').replace('%n', fmtNum(bad)) : w('saved'), !!bad); S.sel.clear(); S.rej = null; S.rejKind = null;
+  toast(bad ? saL('someBad').replace('%n', fmtNum(bad)) : w('saved'), !!bad); if (!bad) S.sel.clear(); S.rej = null; S.rejKind = null;
   try { S.d = await rpc('ruh_ml_data'); } catch { /* the next refresh brings it */ } draw(); loadPo();
 }
 // a customer order ('ord:<id>'): approve/reject it for real from the inbox — the server runs the same free-stock check as the app (short stock = a plain message, then tap Open to adjust)
@@ -533,7 +538,7 @@ function draw() {
   if (hq) hq.oninput = () => { S.hq = hq.value; const tmp = document.createElement('div'); tmp.innerHTML = helpView(S.d); root.querySelector('[data-hlist]').replaceWith(tmp.querySelector('[data-hlist]')); };
   root.querySelectorAll('[data-hsub]').forEach((b) => b.onclick = () => { S.hsub = b.dataset.hsub; draw(); if (!S.m) loadMore(); });
   root.querySelectorAll('[data-chip]').forEach((b) => b.onclick = () => { S.chip = b.dataset.chip; draw(); });
-  root.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.sub; S.wapp = ''; draw(); });
+  root.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.sub; S.wapp = ''; draw(); if (S.sub === 'hist') loadHist(); });
   root.querySelectorAll('[data-wapp]').forEach((b) => b.onclick = () => { S.wapp = b.dataset.wapp; draw(); });
   root.querySelectorAll('[data-wgrp]').forEach((b) => b.onclick = () => { S.wgrp = b.dataset.wgrp; draw(); });
   const ws = root.querySelector('[data-wsort]'); if (ws) ws.onchange = (e) => { e.stopPropagation(); S.wsort = ws.value; draw(); };
