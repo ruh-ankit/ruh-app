@@ -18,7 +18,7 @@ import { loadJobCards, lotLabel, jcNo, jcShow, setLots } from './jobcard.js';
 import { saveBlob } from '../../shared/share.js';
 import { entriesHtml, entriesBox, requestsHtml, bindCancel, setEditNames } from './cancel.js';
 import { altRowsHtml, bindAltCancel } from './alter_cancel.js';
-import { closeHtml, bindClose } from './close.js';
+import { closeHtml, lineCloseHtml, bindClose } from './close.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDay, fmtMonth, fmtNum, fmtQty, unitText, fmtName, plural } from '../../shared/format.js';
 import { printPaper, toast } from '../../shared/ui.js';
@@ -147,7 +147,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
             <small>${L('given')} ${qty(r.given, r.uom)} · ${L('back')} ${qty(r.back, r.uom)}</small>
             <small>${L('job')} ${esc(r.job)} · ${L('since')} ${dm(r.since)}${r.dueBack ? ' · ' + L('dueBack') + ' ' + dm(r.dueBack) : ''}</small></span>
             <span class="pr-rq"><b>${qty(r.pending, r.uom)}</b>${r.late ? statusChip(`${r.days} ${L('days')}`, 'red') : `<small>${r.days} ${L('days')}</small>`}</span></div>`
-            + entriesBox(bundleOf(r.job), isSA(), (m) => m.stage === r.stage && m.cid === r.cid && (m.lid || '') === (r.lid || '') && sameK(m.k, r.karigar), `D|${r.karigar}|${r.job}|${r.stage}|${r.cid}|${r.lid || ''}`)).join('')}</div>` : ''}
+            + entriesBox(bundleOf(r.job), isSA(), (m) => m.stage === r.stage && m.cid === r.cid && (m.lid || '') === (r.lid || '') && sameK(m.k, r.karigar), `D|${r.karigar}|${r.job}|${r.stage}|${r.cid}|${r.lid || ''}`) + (state.d && state.d.level !== 'Viewer' ? lineCloseHtml(bundleOf(r.job), r.cid, r.lid, isSA(), true) : '')).join('')}</div>` : ''}
         </div>`).join('') : emptyHtml());
   const H = `${state.open ? `<i hidden data-route="open/${esc(encodeURIComponent(state.open))}"></i>` : ''}${topBar({ title: L('title'), me: (me && me.name) || '', live: !state.off, homeId: 'ph', bell: isSA() ? 'data-bell="qc"' : '', n: isSA() ? qcCount() : 0 })}${overlay() && !showTest(PROD_MODE) ? `<div class="testband pr-tl" data-tl>${esc(({ hi: 'TEST लॉट दिख रहे हैं · TEST लॉट की एंट्री TEST रहती है', bn: 'TEST লট দেখানো হচ্ছে · TEST লটের এন্ট্রি TEST থাকে' })[document.documentElement.lang] || 'TEST lots shown · entries on TEST lots stay TEST')}</div>` : ''}
     ${navHtmlP()}
@@ -235,7 +235,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   root.querySelectorAll('.kr').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
   if (state.tab === 'qc') bindQuality(root, draw, () => load());
   if (['qc', 'des', 'job', 'kar', 'due', 'tdy'].includes(state.tab)) bindCancel(root, draw, () => load());   // 13 Dec 2026: Edit / Cancel also on the Karigar card, the Due list and Today's slips
-  if (state.tab === 'des' || state.tab === 'job' || state.tab === 'kar') bindClose(root, draw, () => load());   // 15 Dec: short close also from the Karigar card (Ankit "from anywhere")
+  if (state.tab === 'des' || state.tab === 'job' || state.tab === 'kar' || state.tab === 'due') bindClose(root, draw, () => load());   // 15 Dec: short close also from the Karigar card (Ankit "from anywhere"); 16 Dec: and the Due list (3rd place)
   if (state.tab === 'des') bindLotView(root, draw);
   root.querySelectorAll('.jz').forEach((b) => b.onclick = () => { if (b.dataset.go === 'job') { state.tab = 'job'; state.jf = { ...state.jf, filter: 'all' }; state.open = 'J|' + b.dataset.j; draw(); return; }
     state.open = state.open === 'J|' + b.dataset.j ? '' : 'J|' + b.dataset.j; draw(); });

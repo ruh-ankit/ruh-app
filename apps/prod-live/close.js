@@ -113,6 +113,13 @@ export function closeHtml(b, isSA, canWrite, canLot = true) {
   return h + '</div>';
 }
 
+/** The 3rd short-close place (Ankit): one open line on the Due list. Reuses the same .cla button, form and server do=close + role gate as closeHtml. */
+export function lineCloseHtml(b, cid, lid, isSA, canWrite) {
+  if (!b || !canWrite) return '';
+  const on = here('shortClose', cid, lid);
+  return `<div data-cl="${esc(b.job.no)}" class="pr-lcl" style="margin-top:4px">${on ? formHtml(isSA) : btn('cla', { a: 'shortClose', c: cid, l: lid || '' }, L('closePart') + ' (' + L('sh') + ')', true)}</div>`;
+}
+
 /** Buttons. redraw() draws the screen again; reload() asks the server for fresh data. */
 export function bindClose(root, redraw, reload) {
   const job = (b) => b.closest('[data-cl]').dataset.cl;
