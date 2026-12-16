@@ -24,7 +24,7 @@ const W = {
     hours: 'Work hours', purchase: 'Bought for company', advance: 'Advance taken', personal: 'Personal advance', odo: 'Meter reading', fuel: 'Fuel',
     period: 'This period', pay: 'Pay for hours', bought: 'Bought for company', adv: 'Advances taken', cut: 'Cut from old personal advance', bal: 'Balance to pay', loan: 'Old personal advance', left: 'left after this',
     cutAsk: 'How much to cut this time', saveW: 'Save', saved: 'Saved', num: 'Type only numbers.', date: 'Date', hrs: 'Hours', amt: 'Amount ₹', cat: 'What for', newCat: 'New…', note: 'Note', km: 'Meter reading (km)', litres: 'Litres', rate: 'Rate per litre', twoOf: 'Type any two of amount, litres, rate.',
-    self: 'I paid from my pocket', entries: 'Entries not settled yet', noEnt: 'No entries yet.', pending: 'Waiting', approved: 'Approved', rejected: 'Rejected', ok: 'Approve', no: 'Reject', takeBack: 'Delete', delSure: 'Delete this entry?', rcCam: 'Camera', rcGal: 'Gallery', why: 'Why? (optional)',
+    self: 'I paid from my pocket', entries: 'Entries not settled yet', noEnt: 'No entries yet.', pending: 'Waiting', approved: 'Approved', rejected: 'Rejected', ok: 'Approve', no: 'Reject', takeBack: 'Delete', delSure: 'Delete this entry?', rcCam: 'Camera', rcGal: 'Gallery', why: 'Why? (optional)', rep: 'Expenses report', repShow: 'Show', repCat: 'By category', repWhom: 'For whom', repPerson: 'By person', repNone: 'Not written', repOk: 'Approved', repWait: 'Waiting', repOwn: 'Owner paid', repN: '%n entries', repFrom: 'From', repTo: 'To', repFlag: '%n entries have no category or no name',
     car: 'Car', kmDay: 'km that day', mil: 'km per litre', rule: 'Pay rule', settle: 'Settle now', noRule: 'Pay rule not set yet — hours are counted but pay shows 0.',
     rX: 'First hours (X)', rAmt: 'Pay for the first X hours ₹', rExtra: 'Every hour after X ₹', rBasis: 'X is counted', perDay: 'each day', perPeriod: 'whole period', rFull: 'Fewer than X hours', rFullY: 'still the full amount', rFullN: 'in proportion',
     rDays: 'Settle every (days)', rLoan: 'Old personal advance at start ₹', rHours: 'Paid by hours', rCar: 'Drives the car', yes: 'Yes', noW: 'No', active: 'Account on',
@@ -42,7 +42,7 @@ const W = {
     hours: 'काम के घंटे', purchase: 'कंपनी के लिए खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', odo: 'मीटर रीडिंग', fuel: 'तेल',
     period: 'इस बार', pay: 'घंटों का पैसा', bought: 'कंपनी के लिए खरीदा', adv: 'लिए गए एडवांस', cut: 'पुराने निजी एडवांस से कटौती', bal: 'देना बाकी', loan: 'पुराना निजी एडवांस', left: 'इसके बाद बचेगा',
     cutAsk: 'इस बार कितना काटें', saveW: 'सेव करें', saved: 'सेव हो गया', num: 'सिर्फ़ नंबर लिखें।', date: 'तारीख', hrs: 'घंटे', amt: 'रकम ₹', cat: 'किस काम का', newCat: 'नया…', note: 'नोट', km: 'मीटर रीडिंग (किमी)', litres: 'लीटर', rate: 'रेट प्रति लीटर', twoOf: 'रकम, लीटर, रेट में से कोई दो लिखें।',
-    self: 'मैंने अपनी जेब से दिया', entries: 'जो एंट्री अभी हिसाब में नहीं आईं', noEnt: 'अभी कोई एंट्री नहीं।', pending: 'बाकी', approved: 'मंज़ूर', rejected: 'नामंज़ूर', ok: 'मंज़ूर करें', no: 'नामंज़ूर', takeBack: 'हटाएँ', delSure: 'यह एंट्री हटाएँ?', rcCam: 'कैमरा', rcGal: 'गैलरी', why: 'क्यों? (ज़रूरी नहीं)',
+    self: 'मैंने अपनी जेब से दिया', entries: 'जो एंट्री अभी हिसाब में नहीं आईं', noEnt: 'अभी कोई एंट्री नहीं।', pending: 'बाकी', approved: 'मंज़ूर', rejected: 'नामंज़ूर', ok: 'मंज़ूर करें', no: 'नामंज़ूर', takeBack: 'हटाएँ', delSure: 'यह एंट्री हटाएँ?', rcCam: 'कैमरा', rcGal: 'गैलरी', why: 'क्यों? (ज़रूरी नहीं)', rep: 'खर्च की रिपोर्ट', repShow: 'दिखाएँ', repCat: 'श्रेणी के अनुसार', repWhom: 'किसके लिए', repPerson: 'व्यक्ति के अनुसार', repNone: 'नहीं लिखा', repOk: 'मंज़ूर', repWait: 'बाकी', repOwn: 'मालिक ने दिए', repN: '%n एंट्री', repFrom: 'से', repTo: 'तक', repFlag: '%n एंट्री में श्रेणी या नाम नहीं',
     car: 'गाड़ी', kmDay: 'उस दिन किमी', mil: 'किमी प्रति लीटर', rule: 'पैसे का नियम', settle: 'अभी हिसाब करें', noRule: 'पैसे का नियम अभी सेट नहीं — घंटे गिने जा रहे हैं पर पैसा 0 दिखेगा।',
     rX: 'पहले घंटे (X)', rAmt: 'पहले X घंटों का पैसा ₹', rExtra: 'X के बाद हर घंटा ₹', rBasis: 'X गिना जाएगा', perDay: 'हर दिन', perPeriod: 'पूरी अवधि', rFull: 'X से कम घंटे', rFullY: 'फिर भी पूरा पैसा', rFullN: 'अनुपात में',
     rDays: 'हिसाब हर (दिन)', rLoan: 'शुरू में पुराना निजी एडवांस ₹', rHours: 'घंटों से पैसा', rCar: 'गाड़ी चलाता है', yes: 'हाँ', noW: 'नहीं', active: 'खाता चालू',
@@ -60,7 +60,7 @@ const W = {
     hours: 'কাজের ঘণ্টা', purchase: 'কোম্পানির জন্য কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', odo: 'মিটার রিডিং', fuel: 'তেল',
     period: 'এই বার', pay: 'ঘণ্টার টাকা', bought: 'কোম্পানির জন্য কেনা', adv: 'নেওয়া অগ্রিম', cut: 'পুরনো ব্যক্তিগত অগ্রিম থেকে কাটা', bal: 'দিতে বাকি', loan: 'পুরনো ব্যক্তিগত অগ্রিম', left: 'এর পরে থাকবে',
     cutAsk: 'এবার কত কাটা হবে', saveW: 'সেভ করুন', saved: 'সেভ হয়েছে', num: 'শুধু সংখ্যা লিখুন।', date: 'তারিখ', hrs: 'ঘণ্টা', amt: 'টাকা ₹', cat: 'কীসের জন্য', newCat: 'নতুন…', note: 'নোট', km: 'মিটার রিডিং (কিমি)', litres: 'লিটার', rate: 'প্রতি লিটার রেট', twoOf: 'টাকা, লিটার, রেটের যেকোনো দুটি লিখুন।',
-    self: 'আমি নিজের পকেট থেকে দিয়েছি', entries: 'যে এন্ট্রি এখনও হিসাবে ধরা হয়নি', noEnt: 'এখনও কোনো এন্ট্রি নেই।', pending: 'বাকি', approved: 'মঞ্জুর', rejected: 'নামঞ্জুর', ok: 'মঞ্জুর করুন', no: 'নামঞ্জুর', takeBack: 'মুছুন', delSure: 'এই এন্ট্রি মুছবেন?', rcCam: 'ক্যামেরা', rcGal: 'গ্যালারি', why: 'কেন? (ঐচ্ছিক)',
+    self: 'আমি নিজের পকেট থেকে দিয়েছি', entries: 'যে এন্ট্রি এখনও হিসাবে ধরা হয়নি', noEnt: 'এখনও কোনো এন্ট্রি নেই।', pending: 'বাকি', approved: 'মঞ্জুর', rejected: 'নামঞ্জুর', ok: 'মঞ্জুর করুন', no: 'নামঞ্জুর', takeBack: 'মুছুন', delSure: 'এই এন্ট্রি মুছবেন?', rcCam: 'ক্যামেরা', rcGal: 'গ্যালারি', why: 'কেন? (ঐচ্ছিক)', rep: 'খরচের রিপোর্ট', repShow: 'দেখান', repCat: 'শ্রেণি অনুযায়ী', repWhom: 'কার জন্য', repPerson: 'ব্যক্তি অনুযায়ী', repNone: 'লেখা নেই', repOk: 'মঞ্জুর', repWait: 'বাকি', repOwn: 'মালিক দিয়েছেন', repN: '%nটি এন্ট্রি', repFrom: 'থেকে', repTo: 'পর্যন্ত', repFlag: '%nটি এন্ট্রিতে শ্রেণি বা নাম নেই',
     car: 'গাড়ি', kmDay: 'সেদিন কিমি', mil: 'প্রতি লিটারে কিমি', rule: 'টাকার নিয়ম', settle: 'এখন হিসাব করুন', noRule: 'টাকার নিয়ম এখনও সেট নয় — ঘণ্টা গোনা হচ্ছে কিন্তু টাকা ০ দেখাবে।',
     rX: 'প্রথম ঘণ্টা (X)', rAmt: 'প্রথম X ঘণ্টার টাকা ₹', rExtra: 'X-এর পরে প্রতি ঘণ্টা ₹', rBasis: 'X গোনা হবে', perDay: 'প্রতিদিন', perPeriod: 'পুরো সময়', rFull: 'X-এর কম ঘণ্টা', rFullY: 'তবুও পুরো টাকা', rFullN: 'অনুপাতে',
     rDays: 'হিসাব প্রতি (দিন)', rLoan: 'শুরুতে পুরনো ব্যক্তিগত অগ্রিম ₹', rHours: 'ঘণ্টা ধরে টাকা', rCar: 'গাড়ি চালায়', yes: 'হ্যাঁ', noW: 'না', active: 'খাতা চালু',
@@ -202,11 +202,26 @@ export function openStaffAcc(root, goHome, me) {
         <div class="sa-ln"><span>${esc(L('afterX'))}</span><b>${M(r.extra_rate || 0)}</b></div>
         <div class="sa-ln"><span>${esc(L('lessX').replace('%x', N(r.base_hours)))}</span><b>${esc(L(r.full_base ? 'rFullY' : 'rFullN'))}</b></div>`}
       <div class="sa-ln"><span>${esc(L('everyN'))}</span><b>${esc(L('daysN').replace('%n', fmtNum(r.period_days || 0)))}</b></div>${admin() ? '' : `<p class="sa-mu">${esc(L('ruleBy'))}</p>`}</div>`;
+  function repHtml() {
+    const r = S.rep, inp = (lab, key, v) => `<label class="sa-f" style="flex:1">${esc(lab)}<input class="sa-in" type="date" data-rep="${key}" value="${esc(v || '')}"></label>`;
+    const bar = `<div class="sa-card"><div style="display:flex;gap:10px">${inp(L('repFrom'), 'from', S.repF)}${inp(L('repTo'), 'to', S.repT)}</div><button class="btn-main sa-btn" data-reprun>${esc(L('repShow'))}</button></div>`;
+    if (!r) return head(L('rep'), 'people') + bar + `<p class="sa-mu">${esc(L('wait'))}</p>`;
+    if (r.ok === false) return head(L('rep'), 'people') + bar + `<p class="sa-neg">${esc(msgOf(r))}</p>`;
+    const sec = (k, title) => { const rows = (r.rows || []).filter((x) => x.k === k); if (!rows.length) return '';
+      return `<p class="sah-lb">${esc(title)}</p><div class="sah-card">${rows.map((x) => `<div class="sa-ln"><span>${esc(x.v || L('repNone'))}<small class="sa-mu"> · ${esc(L('repN').replace('%n', fmtNum(x.n)))}</small></span><b>${M((x.ok || 0) + (x.wait || 0))}</b></div>${x.wait ? `<p class="sa-mu" style="padding:0 0 8px">${esc(L('repOk'))} ${M(x.ok)} · ${esc(L('repWait'))} ${M(x.wait)}</p>` : ''}`).join('')}</div>`; };
+    const flag = (r.no_cat || r.no_whom) ? `<div class="sac-warn">${esc(L('repFlag').replace('%n', fmtNum((r.no_cat || 0) + (r.no_whom || 0))))}</div>` : '';
+    return head(L('rep'), 'people') + bar
+      + `<div class="sa-card"><div class="sa-ln"><span><b>${esc(L('repN').replace('%n', fmtNum(r.n || 0)))}</b></span><b>${M((r.approved || 0) + (r.waiting || 0))}</b></div>`
+      + `<p class="sa-mu">${esc(L('repFrom'))} ${esc(fmtDay(r.from))} · ${esc(L('repTo'))} ${esc(fmtDay(r.to))}</p>`
+      + `<p class="sa-mu">${esc(L('repOk'))} ${M(r.approved)} · ${esc(L('repWait'))} ${M(r.waiting)}${r.owner_paid ? ` · ${esc(L('repOwn'))} ${M(r.owner_paid)}` : ''}</p></div>`
+      + flag + sec('cat', L('repCat')) + sec('whom', L('repWhom')) + sec('person', L('repPerson'));
+  }
   function homeHtml() {
     const d = S.d;
     if (d.people) return `<div class="sa-hd"><button data-sab="app" aria-label="${esc(L('back'))}">←</button><b>${esc(L('title'))}</b></div>
       ${(d.people || []).length ? d.people.map((p) => `<button class="sa-card" data-sap="${esc(p.u)}" style="display:block;width:100%;text-align:left"><div class="sa-ln" style="padding:0"><span><b>${esc(fmtName(p.n))}</b>${p.pending ? `<span class="sa-chip r">${esc(L('pendN').replace('%n', fmtNum(p.pending)))}</span>` : ''}</span><b>${M(p.calc.balance)}</b></div>
         <div class="sa-mu">${esc(L('bal'))} · ${esc(L('loan'))} ${M(p.calc.loan_before)}</div></button>`).join('') : `<p class="sa-mu">${esc(L('none'))}</p>`}
+      ${admin() ? `<button class="sb-plus" data-sarep>${esc(L('rep'))}</button>` : ''}
       <div class="sa-card"><h3>${esc(L('addP'))}</h3><select class="sa-in" data-sanew><option value="">${esc(L('pickP'))}</option>${(d.logins || []).map((q) => `<option value="${esc(q.u)}">${esc(fmtName(q.n))}</option>`).join('')}</select>
         <button class="btn-main sa-btn" data-saaddp>${esc(L('add'))}</button></div>`;
     // the person's home (13 Dec 2026, Ankit: neat, easy to read): one balance card, the entry buttons, "This period" as lines that open
@@ -470,7 +485,7 @@ export function openStaffAcc(root, goHome, me) {
     if (!document.getElementById('sa-css')) document.head.insertAdjacentHTML('beforeend', CSS);
     const d = S.d;
     root.innerHTML = `<div class="sa" data-sa>${S.err ? `<div class="sa-hd"><button data-sab="app">←</button><b>${esc(L('title'))}</b></div><p class="sa-neg">${esc(S.err)}</p>` : !d ? `<p class="sa-mu">${esc(L('wait'))}</p>`
-      : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'buy' ? buyHtml() : S.v === 'buyf' ? buyFormHtml() : S.v === 'park' ? parkHtml() : S.v === 'parkf' ? parkFormHtml() : S.v === 'places' ? placesHtml() : S.v === 'car' ? carHtml() : S.v === 'care' ? carEditHtml() : S.v === 'hours' ? hoursHtml() : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : homeHtml()}</div>`;
+      : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'buy' ? buyHtml() : S.v === 'buyf' ? buyFormHtml() : S.v === 'park' ? parkHtml() : S.v === 'parkf' ? parkFormHtml() : S.v === 'places' ? placesHtml() : S.v === 'car' ? carHtml() : S.v === 'care' ? carEditHtml() : S.v === 'hours' ? hoursHtml() : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : S.v === 'rep' ? repHtml() : homeHtml()}</div>`;
     wire();
   }
   function wire() {
@@ -496,7 +511,7 @@ export function openStaffAcc(root, goHome, me) {
       if (S.kind === 'hours') { if (!span()) return toast(L('tPick'), true); p.from = val('[data-f="from"]'); p.to = val('[data-f="to"]'); }
       for (const k of ['hours', 'amount', 'km', 'litres', 'rate']) { const i = $(`[data-f="${k}"]`); if (i) { const v = val(`[data-f="${k}"]`); if (!numOk(v)) return toast(L('num'), true); p[k] = v; } }
       if (S.kind === 'purchase') { const c = val('[data-f="catsel"]'); p.category = c === '__new' ? val('[data-f="catnew"]') : c; }
-      if (S.kind === 'fuel') { const ft = segv('full'); if (ft === undefined) return toast(L('needFull'), true); p.full = ft === 'true'; p.self = segv('self') !== 'false'; if (!p.self) { const o = segv('owner'); if (!o) return toast(L('needOwn'), true); p.paid_by = o; } if (S.rc) p.receipt = S.rc; }
+      if (S.kind === 'fuel') { const ft = segv('full'); p.full = ft === 'true' ? true : ft === 'false' ? false : null; p.self = segv('self') !== 'false'; if (!p.self) { const o = segv('owner'); if (!o) return toast(L('needOwn'), true); p.paid_by = o; } if (S.rc) p.receipt = S.rc; }
       if ($('[data-f="note"]')) p.note = val('[data-f="note"]');
       if (S.kind === 'fuel' && p.km && !(await jumpOk(p.km, p.date))) return;
       if (await call('ruh_sa_add', p, b)) { toast(L('saved')); S.rc = ''; S.v = S.kind === 'fuel' ? 'car' : 'home'; S.cdone = S.kind === 'fuel' ? 'fuel' : null; await load(); scrollTo(0, 0); } });
@@ -564,7 +579,10 @@ export function openStaffAcc(root, goHome, me) {
     on('[data-sbrok]', (b) => reqDo(b.dataset.sbrok, 'ok', b)); on('[data-sbrno]', (b) => reqDo(b.dataset.sbrno, 'no', b)); on('[data-sbrback]', (b) => reqDo(b.dataset.sbrback, 'back', b));
     const decide = async (id, act, b, reason) => { if (await call('ruh_sa_decide', { id: String(id), act, reason }, b)) { toast(L('saved')); await load(); } };
     on('[data-saok]', (b) => decide(b.dataset.saok, 'ok', b)); on('[data-saback]', async (b) => { if (!(await sure(L('delSure')))) return; decide(b.dataset.saback, 'back', b); });
-    on('[data-sano]', (b) => decide(b.dataset.sano, 'no', b));
+    on('[data-sano]', (b) => { const r = window.prompt(L('why')); if (r === null) return; decide(b.dataset.sano, 'no', b, (r || '').trim()); });
+    on('[data-sarep]', () => { S.v = 'rep'; S.rep = null; S.repF = ''; S.repT = ''; draw(); scrollTo(0, 0); loadRep(); });
+    on('[data-reprun]', () => { S.repF = val('[data-rep="from"]'); S.repT = val('[data-rep="to"]'); loadRep(); });
+    const loadRep = async () => { try { const r = await rpc('ruh_sa_report', { p: { from: S.repF || '', to: S.repT || '' } }); S.rep = r && r.ok !== false ? r : { ok: false, rows: [] }; if (r && r.ok === false) toast(msgOf(r), true); } catch (e) { S.rep = { ok: false, rows: [] }; toast(String((e && e.message) || e), true); } draw(); };
     on('[data-sacutsave]', async (b) => { const v = val('[data-sacut]'), a = val('[data-saaddp2]'); if (!numOk(v) || !numOk(a)) return toast(L('num'), true); if (await call('ruh_sa_cut', { user: S.d.u, value: v, add: a }, b)) { toast(L('saved')); await load(); } });
     on('[data-sarule]', () => { S.v = 'rule'; draw(); scrollTo(0, 0); });
     on('[data-sarsave]', async (b) => { const p = { user: S.d.u };
