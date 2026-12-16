@@ -6,7 +6,7 @@
 // design + colour + item (live submitPO payload), so Production, Receive and the Vendor App keep working.
 // During the pilot the server writes TEST rows only (TEST-AG/422); the live sheet and the copied tables are never touched.
 import { howTo } from '../../shared/clean.js';
-import { save as saveOnce, saveDoor, poTest } from './po_save.js';
+import { save as saveOnce, saveDoor, poTest, practice as practiceOn } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { openColourPick } from '../../shared/colour_scan.js';
 import { lang, pick } from '../../shared/words.js';
@@ -28,7 +28,7 @@ const W = {
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
-    made: 'Design made', none: 'Nothing found', pickColour: 'Pick the colour first', pick: '"{v}" is not in the list. Pick one. New ones: Master Links.',
+    made: 'Design made', none: 'Nothing found', pickColour: 'Pick the colour first', noRate: 'Rate missing on line', pick: '"{v}" is not in the list. Pick one. New ones: Master Links.',
     camera: '📷 Camera', gallery: '🖼 Gallery', photoSaved: 'Photo saved', photoWait: 'Photo waits for Super Admin OK', extra: '＋ Extra line (this colour only)', extraTag: 'extra',
     lotTotal: 'Lot total', pcs: 'PCS', review: 'Review & Create PO', create: 'Create PO', edit: 'Change', check: 'Please check the details.', copyNew: 'Copy as new', blank: 'Start blank',
     save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
@@ -40,7 +40,7 @@ const W = {
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
-    made: 'डिज़ाइन बन गया', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें', pick: '"{v}" सूची में नहीं है। सूची से चुनें। नया: Master Links में।',
+    made: 'डिज़ाइन बन गया', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें', noRate: 'इस लाइन पर रेट नहीं है:', pick: '"{v}" सूची में नहीं है। सूची से चुनें। नया: Master Links में।',
     camera: '📷 कैमरा', gallery: '🖼 गैलरी', photoSaved: 'फोटो सेव हो गई', photoWait: 'फोटो सुपर एडमिन की मंज़ूरी के लिए', extra: '＋ अलग लाइन (सिर्फ़ इस रंग में)', extraTag: 'अलग',
     lotTotal: 'कुल लॉट', pcs: 'पीस', review: 'देखें और PO बनाएँ', create: 'PO बनाएँ', edit: 'बदलें', check: 'एक बार सब जाँच लें।', copyNew: 'नया बनाओ (कॉपी)', blank: 'खाली से शुरू',
     save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
@@ -52,7 +52,7 @@ const W = {
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
-    made: 'ডিজাইন তৈরি', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন', pick: '"{v}" তালিকায় নেই। তালিকা থেকে বাছুন। নতুন: Master Links-এ।',
+    made: 'ডিজাইন তৈরি', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন', noRate: 'এই লাইনে রেট নেই:', pick: '"{v}" তালিকায় নেই। তালিকা থেকে বাছুন। নতুন: Master Links-এ।',
     camera: '📷 ক্যামেরা', gallery: '🖼 গ্যালারি', photoSaved: 'ছবি সেভ হয়েছে', photoWait: 'ছবি সুপার অ্যাডমিনের অনুমতির জন্য', extra: '＋ আলাদা লাইন (শুধু এই রঙে)', extraTag: 'আলাদা',
     lotTotal: 'মোট লট', pcs: 'পিস', review: 'দেখে PO বানান', create: 'PO বানান', edit: 'বদলান', check: 'একবার সব দেখে নিন।', copyNew: 'নতুন (কপি)', blank: 'খালি থেকে শুরু',
     save: 'PO সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', saved: 'PO সেভ হয়েছে', print: 'প্রিন্ট / PDF', another: 'আরেকটা PO',
@@ -349,7 +349,9 @@ function draw() {
 /** live "Review & Create PO": every line once more before it is made */
 function reviewHtml() {
   const rows = poPayload(S).lines.filter((l) => l.design || l.item || l.qty);
+  const gaps = rateGaps();
   return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
+    ${gaps.length ? `<div data-rateflag="${gaps.length}" style="color:var(--red);font-weight:600">⚑ ${L('noRate')} ${gaps.join(', ')}</div>` : ''}
     <div>${esc(fmtName(S.isNew ? S.ns.name : S.supplier))} · ${esc(S.next || '')} · ${esc(fmtDate(S.poDate))}${S.exp ? ' → ' + esc(fmtDate(S.exp)) : ''}</div>
     <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
       <td>${esc(fmtName(l.item))}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right">${esc(fmtMoney(l.rate))}</td>` : ''}</tr>`).join('')}</table>
@@ -403,6 +405,8 @@ function commitPending() {
   });
   return bad;
 }
+/** a missing rate never stops the PO (Ankit 13 Dec 20:43): it is saved as 0 and shown as a red flag, here and in Run check */
+const rateGaps = () => poPayload(S).lines.map((l, i) => (Number(l.rate) > 0 ? 0 : i + 1)).filter(Boolean);
 function flagBad(bad) {
   const [t, a, b] = bad.k.split(':');
   const d = (t === 'd' || t === 'c' || t === 'i') && S.designs[Number(a)];
@@ -559,14 +563,18 @@ function shrink(file) {
 async function nextNo() {
   if (!S.supplier) return;
   const want = S.supplier;
-  try { const n = await rpc('ruh_po_next_no', { p_supplier: want }); if (S.supplier === want && n) { S.next = n; draw(); } } catch { /* shown after save */ }
+  try { let n = null;   // practice on this phone: the number comes from the practice door; otherwise the door used so far
+    if (practiceOn()) { try { n = await rpc('ruh_po_next_no_t', { p_supplier: want, p_test: true }); } catch { n = null; } }
+    if (typeof n !== 'string' || !n) n = await rpc('ruh_po_next_no', { p_supplier: want });
+    if (S.supplier === want && n) { S.next = n; draw(); } } catch { /* shown after save */ }
 }
 async function save() {
   if (S.saving) return;
   const bad = commitPending(); if (bad) return flagBad(bad);   // SF-1: commit any typed-but-not-picked box first
   S.saving = true; S.err = ''; draw();
   try {
-    const r = await saveOnce('ruh_po_new', { p: poPayload(S) });
+    const body = poPayload(S); body.lines.forEach((l) => { if (!String(l.rate ?? '').trim()) l.rate = '0'; });   // blank rate = 0 + red flag, never a stop
+    const r = await saveOnce('ruh_po_new', { p: body });
     S.saving = false;
     if (r.ok) { S.saved = r; S.review = false; if (onSaved) { let d = await onSaved().catch(() => null); if (!d || !(d.lines || []).some((l) => l.po === r.poNo)) d = (await new Promise((ok) => setTimeout(ok, 1500)).then(onSaved).catch(() => null)) || d; if (d) data = d; } draw(); return; }   // audit #9: one more try on a slow network
     S.err = r.msg || L('err');
