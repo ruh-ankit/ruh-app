@@ -421,7 +421,9 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps.skc-give .ps-cbar{background:#f7f0df}.ps.recv .ps-cbar{background:#e9f1ec}
 .ps-cbar>b{font-size:14px}.ps-cbar .ps-cn{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 .ps-lotp{font-size:11px;font-weight:700;background:#fff;border:1px solid #e0d2c2;border-radius:999px;padding:0 8px;color:#5f554e}
-.ps-sz{display:flex;flex-wrap:wrap;gap:3px 9px;padding:2px 2px 4px;font-size:11px;color:#8c7f76;font-variant-numeric:tabular-nums}.ps-sz b{color:#2a2320}.ps-sz .ps-szt-t{margin-left:auto;color:#5f554e}
+.ps-sz{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;padding:2px 2px 4px;font-size:11px;color:#8c7f76;font-variant-numeric:tabular-nums}.ps-sz b{color:#2a2320}.ps-sz .ps-szt-t{margin-left:auto;color:#5f554e}
+.ps-sz.hdr{margin:0 0 4px;padding:4px 8px 5px;border-radius:0 0 7px 7px;background:#f6eef0;color:#5f554e;font-size:11.5px}.ps.skc-give .ps-sz.hdr{background:#f7f0df}.ps.recv .ps-sz.hdr{background:#e9f1ec}.ps-sz.hdr>small{font-weight:700;color:#2a2320;margin-right:2px}
+.ps-cbar:has(+ .ps-sz.hdr){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .ps-szt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;padding:6px 10px;background:#faf5ec;border-radius:8px;font-size:11.5px;color:#5f554e}.ps-szt>small{font-weight:700;color:#2a2320}.ps-szt .ps-sz{padding:0;flex:1}`;
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
 export function slipView(r) {
@@ -455,8 +457,8 @@ export function slipView(r) {
   const szOrder = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
   const addSz = (acc, sz) => { if (sz && typeof sz === 'object') Object.keys(sz).forEach((z) => { const n = Number(sz[z]) || 0; if (n) acc[z] = (acc[z] || 0) + n; }); return acc; };
   const szKeys = (o) => szOrder.filter((z) => o[z]).concat(Object.keys(o).filter((z) => !szOrder.includes(z) && o[z]));
-  const szStrip = (o) => { const ks = szKeys(o); if (!ks.length) return ''; const tot = ks.reduce((a, z) => a + o[z], 0);
-    return `<div class="ps-sz">${ks.map((z) => `<span>${esc(z)} <b>${r3(o[z])}</b></span>`).join('')}<span class="ps-szt-t">${L('sTot')} <b>${r3(tot)}</b></span></div>`; };
+  const szStrip = (o, hdr) => { const ks = szKeys(o); if (!ks.length) return ''; const tot = ks.reduce((a, z) => a + o[z], 0);
+    return `<div class="ps-sz${hdr ? ' hdr' : ''}">${hdr ? `<small>${L('sBySz')}</small>` : ''}${ks.map((z) => `<span>${esc(z)} <b>${r3(o[z])}</b></span>`).join('')}<span class="ps-szt-t">${L('sTot')} <b>${r3(tot)}</b></span></div>`; };
   const num = (v) => (v == null || v === '' ? '–' : String(r3(Number(v) || 0)));
   // rich Give block (Ankit 17 Dec, approved mock): colour + lot highlighted, per item To give / Given / Now / Due, size split under each colour
   const richProdBlock = (g) => {
@@ -467,8 +469,8 @@ export function slipView(r) {
         <span class="ps-q">${num(l.tg)}</span><span class="ps-q">${num(l.gb)}</span><span class="ps-q"><b>${l.qty} ${esc(unitText(l.uom))}</b></span><span class="ps-q">${num(l.due)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`;
     const colBlock = ([colour, ls]) => { const now = {}, csz = {}; ls.forEach((l) => { const u = U(l); now[u] = (now[u] || 0) + Q(l); addSz(csz, l.sizes); });
       const clots = [...new Set(ls.filter((l) => l.lot).map((l) => l.lot))].map((n) => jcShow(n, g.design)), lotSz = Math.max(0, ...ls.map((l) => Number(l.lotSize) || 0));
-      return `<div class="ps-cbar"><b>${esc(fmtName(colour)) || '—'}</b>${clots.length ? `<span class="ps-lotp">${L('lotH')} ${clots.map(esc).join(', ')}${lotSz ? ` · ${lotSz}` : ''}</span>` : lotSz ? `<span class="ps-lotp">${L('sLotSz')} ${lotSz}</span>` : ''}<span class="ps-cn">${sumTxt(now)}</span></div>
-        ${ls.map(rowP).join('')}${szStrip(csz)}`; };
+      return `<div class="ps-cbar"><b>${esc(fmtName(colour)) || '—'}</b>${clots.length ? `<span class="ps-lotp">${L('lotH')} ${clots.map(esc).join(', ')}${lotSz ? ` · ${lotSz}` : ''}</span>` : lotSz ? `<span class="ps-lotp">${L('sLotSz')} ${lotSz}</span>` : ''}<span class="ps-cn">${sumTxt(now)}</span></div>${szStrip(csz, true)}
+        ${ls.map(rowP).join('')}`; };
     return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? lots.map((n) => { const j = jcShow(n, g.design); return (j === n ? L('lotH') + ' ' : '') + esc(j); }).join(', ') : ''}</small></div>
       <div class="ps-prow h"><span>${L('sItem')}</span><span class="ps-q">${L('toGiveW')}</span><span class="ps-q">${L('givenB')}</span><span class="ps-q">${L('sNow')}</span><span class="ps-q">${L('sDue')}</span></div>
       ${groups.map(colBlock).join('')}
