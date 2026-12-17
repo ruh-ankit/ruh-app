@@ -23,7 +23,7 @@ import { jcShow, lotNoOf } from './jobcard.js';
 import { codeOf } from '../../shared/item_codes.js';
 
 const W = {
-  en: { sItem: 'Item', sNow: 'Now', sDue: 'Due', sLotSz: 'Lot size', sBySz: 'Now, by size', sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sProd: 'Production', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
+  en: { sItem: 'Item', sNow: 'Now', sGivenNow: 'Given now', sDue: 'Due', sLotSz: 'LOT SIZE', sPlan: 'Planned sizes', sTotLot: 'Total lot', sColour: 'colour', sColours: 'colours', sBySz: 'Now, by size', sNoSz: 'no size', sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sProd: 'Production', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
     date: 'Date', lot: 'Lot', sample: 'Sample', ready: 'ready', has: 'has', check: 'Check', save: 'Save',
     goes: 'Goes to', newLot: 'New lot', whichLot: 'Add the new pieces to which lot?', lotSize: 'Lot size (pcs)', warn: 'Please check', none: 'Nothing to give or receive here.', otherDesigns: 'Other designs (new lot)', otherKg: 'Others (nothing with them here)', nothingHere: 'Nobody has goods at this stage.', stageFirst: 'Pick the stage first.',
     back2: 'Back', addDesign: '+ Design', sampleNote: 'Sample lines do not touch lots.', ok: 'All right.', title: 'Give / Receive',
@@ -31,7 +31,7 @@ const W = {
     by: 'Entered by', qtyH: 'Qty', partH: 'Part', colourH: 'Colour', lotH: 'Lot', designH: 'Design', err: 'Could not save. Please try again.',
     signin: 'Please sign in again.', stage2: 'Stage', karigar2: 'Karigar',
     problem: 'Problem?', holdQty: 'With problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
-  hi: { sItem: 'आइटम', sNow: 'अब', sDue: 'बाकी', sLotSz: 'लॉट साइज़', sBySz: 'अब, साइज़ अनुसार', sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sProd: 'प्रोडक्शन', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', fsFind: 'पार्ट या कपड़ा खोजें', fsPart: 'पार्ट', fsPo: 'PO का कपड़ा', fsCom: 'कॉमन स्टॉक', oneD: 'तारीख', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
+  hi: { sItem: 'आइटम', sNow: 'अब', sGivenNow: 'अब दिया', sDue: 'बाकी', sLotSz: 'लॉट साइज़', sPlan: 'प्लान्ड साइज़', sTotLot: 'कुल लॉट', sColour: 'रंग', sColours: 'रंग', sBySz: 'अब, साइज़ अनुसार', sNoSz: 'बिना साइज़', sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sProd: 'प्रोडक्शन', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', fsFind: 'पार्ट या कपड़ा खोजें', fsPart: 'पार्ट', fsPo: 'PO का कपड़ा', fsCom: 'कॉमन स्टॉक', oneD: 'तारीख', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
     date: 'तारीख', lot: 'लॉट', sample: 'सैंपल', ready: 'तैयार', has: 'के पास', check: 'जाँचें', save: 'सेव',
     goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या प्राप्त करने को कुछ नहीं।', otherDesigns: 'बाकी डिज़ाइन (नया लॉट)', otherKg: 'बाकी (इनके पास यहाँ कुछ नहीं)', nothingHere: 'इस स्टेज पर किसी के पास माल नहीं।', stageFirst: 'पहले स्टेज चुनें।',
     back2: 'वापस', addDesign: '+ डिज़ाइन', sampleNote: 'सैंपल लाइन लॉट को नहीं छूती।', ok: 'सब ठीक।', title: 'देना / प्राप्त करें',
@@ -39,7 +39,7 @@ const W = {
     by: 'किसने भरा', qtyH: 'मात्रा', partH: 'पार्ट', colourH: 'रंग', lotH: 'लॉट', designH: 'डिज़ाइन', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
     signin: 'फिर से साइन इन करें।', stage2: 'स्टेज', karigar2: 'कारीगर',
     problem: 'खराबी?', holdQty: 'समस्या वाले', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
-  bn: { sItem: 'আইটেম', sNow: 'এখন', sDue: 'বাকি', sLotSz: 'লট সাইজ', sBySz: 'এখন, সাইজ অনুযায়ী', sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sProd: 'প্রোডাকশন', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', fsFind: 'পার্ট বা কাপড় খুঁজুন', fsPart: 'পার্ট', fsPo: 'PO-র কাপড়', fsCom: 'কমন স্টক', oneD: 'তারিখ', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
+  bn: { sItem: 'আইটেম', sNow: 'এখন', sGivenNow: 'এখন দেওয়া', sDue: 'বাকি', sLotSz: 'লট সাইজ', sPlan: 'প্ল্যান্ড সাইজ', sTotLot: 'মোট লট', sColour: 'রং', sColours: 'রং', sBySz: 'এখন, সাইজ অনুযায়ী', sNoSz: 'সাইজ ছাড়া', sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sProd: 'প্রোডাকশন', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', fsFind: 'পার্ট বা কাপড় খুঁজুন', fsPart: 'পার্ট', fsPo: 'PO-র কাপড়', fsCom: 'কমন স্টক', oneD: 'তারিখ', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
     date: 'তারিখ', lot: 'লট', sample: 'স্যাম্পল', ready: 'তৈরি', has: 'এর কাছে', check: 'যাচাই', save: 'সেভ',
     goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা গ্রহণের কিছু নেই।', otherDesigns: 'অন্য ডিজাইন (নতুন লট)', otherKg: 'অন্যরা (এখানে কিছু নেই)', nothingHere: 'এই স্টেজে কারও কাছে মাল নেই।', stageFirst: 'আগে স্টেজ বাছুন।',
     back2: 'ফিরে যান', addDesign: '+ ডিজাইন', sampleNote: 'স্যাম্পল লাইন লটে যায় না।', ok: 'সব ঠিক।', title: 'দেওয়া / গ্রহণ',
@@ -413,16 +413,22 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps-row.smp{color:#8a6a2f}.ps-row.alt{color:#7a3b63}.ps-sec{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;font-weight:800;font-size:13px;border-top:1px solid #eadfd4}.ps-sec .n{font-variant-numeric:tabular-nums}.ps-sec.prod{background:#f6f0ea;color:#2a2320}.ps-sec.smp{background:#fbf3e3;color:#8a6a2f}.ps-sec.alt{background:#f4e9f0;color:#7a3b63}.ps-tag{display:block;width:max-content;max-width:100%;font-size:10px;font-weight:700;border:1px dashed #d9c08a;border-radius:6px;padding:0 6px;margin-top:2px}
 .ps-dt{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:12.5px}.ps-dt span{color:#8c7f76}.ps-dt b{font-variant-numeric:tabular-nums}
 .ps-grand{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;background:#f5e7ea}.ps.recv .ps-grand{background:#e6efe9}.ps.skc-give .ps-grand{background:#f7edd9}
-.ps-grand b{font-size:16px;font-weight:800}.ps-grand small{color:#8a6a2f;font-weight:600}.ps-foot{display:flex;justify-content:space-between;padding:8px 14px;font-size:11.5px;color:#8c7f76}
-.ps-prow{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(30px,.62fr));gap:6px;font-size:13px;padding:5px 0 4px;border-top:1px solid #f3ece3;align-items:baseline}
-.ps-prow.h{font-size:11px;color:#8c7f76;border-top:0;padding:3px 0}
+.ps-grand b{font-size:15px;font-weight:800}.ps-grand.lot b{font-size:17px}.ps-grand small{color:#8a6a2f;font-weight:600}.ps-foot{display:flex;justify-content:space-between;padding:8px 14px;font-size:11.5px;color:#8c7f76}
+.ps-dh2{font-size:13px;font-weight:800;color:#2a2320;margin-bottom:3px}
+.ps-prow{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(34px,.7fr));gap:6px;font-size:13px;padding:4px 0 3px;border-top:1px solid #f3ece3;align-items:baseline}
+.ps-prow.h{font-size:11px;color:#8c7f76;border-top:0;padding:2px 0}
 .ps-prow .ps-q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}.ps-prow .ps-q b{font-weight:700}
-.ps-cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:5px 8px;border-radius:7px;background:#f6eef0;font-size:13.5px}
+.ps-cbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding:3px 8px;border-radius:6px;background:#f6eef0}
 .ps.skc-give .ps-cbar{background:#f7f0df}.ps.recv .ps-cbar{background:#e9f1ec}
-.ps-cbar>b{font-size:14px}.ps-cbar .ps-cn{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
-.ps-lotp{font-size:11px;font-weight:700;background:#fff;border:1px solid #e0d2c2;border-radius:999px;padding:0 8px;color:#5f554e}
+.ps-col{font-size:13px;font-weight:800;color:#2a2320}.ps-lotsz{margin-left:auto;display:flex;align-items:baseline;gap:3px;line-height:1}.ps-lotsz b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}.ps-lotsz small{font-size:7.5px;font-weight:700;letter-spacing:.3px;color:#8c7f76}
+.ps-lotp{font-size:10px;font-weight:700;background:#fff;border:1px solid #e0d2c2;border-radius:999px;padding:0 7px;color:#5f554e}
+.ps-psz{display:grid;grid-template-columns:repeat(8,1fr);gap:1px 2px;padding:1px 8px 4px;border-radius:0 0 6px 6px;background:#f6eef0}.ps.skc-give .ps-psz{background:#f7f0df}.ps.recv .ps-psz{background:#e9f1ec}
+.ps-psz-l{grid-column:1/-1;font-size:9.5px;font-weight:700;color:#5f554e}.ps-psz-c{display:flex;flex-direction:column;align-items:center;line-height:1.05}.ps-psz-c small{font-size:8px;color:#8c7f76}.ps-psz-c b{font-size:11px;font-weight:800;color:#2a2320;font-variant-numeric:tabular-nums}
+.ps-cbar:has(+ .ps-psz){margin-bottom:0;border-radius:6px 6px 0 0}
 .ps-sz{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;padding:2px 2px 4px;font-size:11px;color:#8c7f76;font-variant-numeric:tabular-nums}.ps-sz b{color:#2a2320}.ps-sz .ps-szt-t{margin-left:auto;color:#5f554e}
-.ps-sz.hdr{margin:0 0 4px;padding:4px 8px 5px;border-radius:0 0 7px 7px;background:#f6eef0;color:#5f554e;font-size:11.5px}.ps.skc-give .ps-sz.hdr{background:#f7f0df}.ps.recv .ps-sz.hdr{background:#e9f1ec}.ps-sz.hdr>small{font-weight:700;color:#2a2320;margin-right:2px}
+.ps-sz.hdr{margin:0 0 4px;padding:5px 9px 6px;border-radius:0 0 7px 7px;background:#f6eef0;color:#5f554e;font-size:13.5px;gap:4px 12px}.ps.skc-give .ps-sz.hdr{background:#f7f0df}.ps.recv .ps-sz.hdr{background:#e9f1ec}.ps-sz.hdr>small{font-weight:700;color:#2a2320;margin-right:2px;font-size:11px}
+.ps-sz.hdr span{color:#2a2320}.ps-sz.hdr b{font-size:16px;font-weight:800;color:#2a2320;margin-left:1px}.ps-sz.hdr .ps-szt-t{font-size:11.5px;color:#5f554e}.ps-sz.hdr .ps-szt-t b{font-size:15px}
+.ps-sz-no{font-size:10.5px;color:#9a8d83}
 .ps-cbar:has(+ .ps-sz.hdr){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .ps-szt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;padding:6px 10px;background:#faf5ec;border-radius:8px;font-size:11.5px;color:#5f554e}.ps-szt>small{font-weight:700;color:#2a2320}.ps-szt .ps-sz{padding:0;flex:1}`;
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
@@ -457,24 +463,28 @@ export function slipView(r) {
   const szOrder = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
   const addSz = (acc, sz) => { if (sz && typeof sz === 'object') Object.keys(sz).forEach((z) => { const n = Number(sz[z]) || 0; if (n) acc[z] = (acc[z] || 0) + n; }); return acc; };
   const szKeys = (o) => szOrder.filter((z) => o[z]).concat(Object.keys(o).filter((z) => !szOrder.includes(z) && o[z]));
-  const szStrip = (o, hdr) => { const ks = szKeys(o); if (!ks.length) return ''; const tot = ks.reduce((a, z) => a + o[z], 0);
-    return `<div class="ps-sz${hdr ? ' hdr' : ''}">${hdr ? `<small>${L('sBySz')}</small>` : ''}${ks.map((z) => `<span>${esc(z)} <b>${r3(o[z])}</b></span>`).join('')}<span class="ps-szt-t">${L('sTot')} <b>${r3(tot)}</b></span></div>`; };
+  const szStrip = (o, hdr, pcs) => { const ks = szKeys(o); if (!ks.length) return ''; const tot = ks.reduce((a, z) => a + o[z], 0);
+    const noSz = Number(pcs) > tot ? r3(Number(pcs) - tot) : 0;   // pieces given with no size split typed — so the by-size total reconciles to the colour / slip total
+    return `<div class="ps-sz${hdr ? ' hdr' : ''}">${hdr ? `<small>${L('sBySz')}</small>` : ''}${ks.map((z) => `<span>${esc(z)} <b>${r3(o[z])}</b></span>`).join('')}${noSz ? `<span class="ps-sz-no">+${noSz} ${esc(L('sNoSz'))}</span>` : ''}<span class="ps-szt-t">${L('sTot')} <b>${r3(tot)}</b></span></div>`; };
   const num = (v) => (v == null || v === '' ? '–' : String(r3(Number(v) || 0)));
-  // rich Give block (Ankit 17 Dec, approved mock): colour + lot highlighted, per item To give / Given / Now / Due, size split under each colour
+  // planned sizes (Ankit 17/18 Dec): the lot's size plan, typed by hand, totals the lot size. One compact line under the colour.
+  const planStrip = (plan) => { if (!plan || typeof plan !== 'object') return ''; const ks = szOrder.filter((z) => Number(plan[z]) > 0).concat(Object.keys(plan).filter((z) => !szOrder.includes(z) && Number(plan[z]) > 0)); if (!ks.length) return '';
+    return `<div class="ps-psz" data-ps-plan><span class="ps-psz-l">${L('sPlan')}</span>${ks.map((z) => `<span class="ps-psz-c"><small>${esc(z)}</small><b>${r3(Number(plan[z]) || 0)}</b></span>`).join('')}</div>`; };
+  // rich Give block (Ankit 17/18 Dec, approved mock): design · one "Given now" column · colour patch with lot number + job card + lot size · planned sizes
   const richProdBlock = (g) => {
-    const lots = [...new Set(g.lines.filter((l) => l.lot).map((l) => l.lot))], sub = {}; g.lines.forEach((l) => { const u = U(l); sub[u] = (sub[u] || 0) + Q(l); });
     const groups = colGroups(g.lines);
-    const lotTot = r3(groups.reduce((a, [, ls]) => a + Math.max(0, ...ls.map((l) => Number(l.lotSize) || 0)), 0));
     const rowP = (l) => `<div class="ps-prow"><span>${esc(fmtName(l.part)) || L('pieces')}${l.flag ? ` <small>${esc(fmtName(l.flag))}</small>` : ''}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}</span>
-        <span class="ps-q">${num(l.tg)}</span><span class="ps-q">${num(l.gb)}</span><span class="ps-q"><b>${l.qty} ${esc(unitText(l.uom))}</b></span><span class="ps-q">${num(l.due)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`;
-    const colBlock = ([colour, ls]) => { const now = {}, csz = {}; ls.forEach((l) => { const u = U(l); now[u] = (now[u] || 0) + Q(l); addSz(csz, l.sizes); });
-      const clots = [...new Set(ls.filter((l) => l.lot).map((l) => l.lot))].map((n) => jcShow(n, g.design)), lotSz = Math.max(0, ...ls.map((l) => Number(l.lotSize) || 0));
-      return `<div class="ps-cbar"><b>${esc(fmtName(colour)) || '—'}</b>${clots.length ? `<span class="ps-lotp">${L('lotH')} ${clots.map(esc).join(', ')}${lotSz ? ` · ${lotSz}` : ''}</span>` : lotSz ? `<span class="ps-lotp">${L('sLotSz')} ${lotSz}</span>` : ''}<span class="ps-cn">${sumTxt(now)}</span></div>${szStrip(csz, true)}
+        <span class="ps-q">${num(l.tg)}</span><span class="ps-q"><b>${l.qty} ${esc(unitText(l.uom))}</b></span><span class="ps-q">${num(l.due)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`;
+    const colBlock = ([colour, ls]) => {
+      const jobNos = [...new Set(ls.filter((l) => l.lot).map((l) => l.lot))];
+      const lotNos = jobNos.map((n) => lotNoOf(n)).filter(Boolean), jcs = jobNos.map((n) => jcShow(n, g.design));
+      const lotSz = Math.max(0, ...ls.map((l) => Number(l.lotSize) || 0)), plan = (ls.find((l) => l.plan) || {}).plan;
+      const pill = jobNos.length ? `<span class="ps-lotp">${lotNos.length ? L('lotH') + ' ' + lotNos.map(esc).join(', ') + ' · ' : ''}${jcs.map(esc).join(', ')}</span>` : '';
+      return `<div class="ps-cbar"><span class="ps-col">${esc(fmtName(colour)) || '—'}</span>${pill}${lotSz ? `<span class="ps-lotsz"><b>${lotSz}</b><small>${L('sLotSz')}</small></span>` : ''}</div>${planStrip(plan)}
         ${ls.map(rowP).join('')}`; };
-    return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? lots.map((n) => { const j = jcShow(n, g.design); return (j === n ? L('lotH') + ' ' : '') + esc(j); }).join(', ') : ''}</small></div>
-      <div class="ps-prow h"><span>${L('sItem')}</span><span class="ps-q">${L('toGiveW')}</span><span class="ps-q">${L('givenB')}</span><span class="ps-q">${L('sNow')}</span><span class="ps-q">${L('sDue')}</span></div>
-      ${groups.map(colBlock).join('')}
-      <div class="ps-dt">${lotTot ? `<span>${L('sLotSz')}</span><b>${lotTot}</b> ` : ''}<span>· ${recv ? L('sRecTot') : L('sTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div></div>`;
+    return `<div class="ps-d"><div class="ps-dh2">${L('sDesign')} ${esc(g.design)}</div>
+      <div class="ps-prow h"><span>${L('sItem')}</span><span class="ps-q">${L('toGiveW')}</span><span class="ps-q">${L('sGivenNow')}</span><span class="ps-q">${L('sDue')}</span></div>
+      ${groups.map(colBlock).join('')}</div>`;
   };
   const ret = recv ? '' : ' · ' + L('sRet');
   const prodLs = lines.filter(isProd), smpLs = lines.filter(isSmp), altLs = lines.filter(isAlt);
@@ -484,9 +494,19 @@ export function slipView(r) {
     ['alt', A('tag') + ret, sTot(altLs), altLs, false]].filter((sc) => sc[3].length);
   const multi = secs.length > 1;   // one kind only: no section bars, looks like before. Mixed: a bar before each chunk
   const body = secs.map(([cls, title, tot, ls, lot]) => (multi ? `<div class="ps-sec ${cls}"><span class="t">${esc(title)}</span><span class="n">${sumTxt(tot)}</span></div>` : '') + groupBy(ls).map((g) => (cls === 'prod' && hasDisp ? richProdBlock(g) : designBlock(g, lot))).join('')).join('');
-  const szAll = {}; if (hasDisp) prodLs.forEach((l) => addSz(szAll, l.sizes));
-  const szTable = szKeys(szAll).length ? `<div class="ps-szt"><small>${L('sBySz')}</small>${szStrip(szAll)}</div>` : '';
+  // a give slip shows planned sizes per colour, so it needs no slip-level "now, by size" table; a receive slip still gets it
+  const giveTotal = hasDisp && !recv;
+  const szAll = {}; if (hasDisp && !giveTotal) prodLs.forEach((l) => addSz(szAll, l.sizes));
+  const szAllPcs = (hasDisp && !giveTotal) ? prodLs.reduce((a, l) => a + (U(l) === 'PCS' ? Q(l) : 0), 0) : 0;
+  const szTable = szKeys(szAll).length ? `<div class="ps-szt"><small>${L('sBySz')}</small>${szStrip(szAll, false, szAllPcs)}</div>` : '';
   const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]), lumpsAll = (x.lines || []).reduce((a, l) => a + (l.breakup ? String(l.breakup).split('+').length : 0), 0);
+  // total lot: sum of each colour-lot's lot size, shown once in the grand bar (Ankit 17 Dec — not per design, not twice)
+  const lotByCol = {}; if (giveTotal) prodLs.forEach((l) => { if (!l.lot) return; const k = l.lot + '|' + ENG.nameKey(l.colour); const v = Number(l.lotSize) || 0; if (v > (lotByCol[k] || 0)) lotByCol[k] = v; });
+  const totalLot = r3(Object.values(lotByCol).reduce((a, v) => a + v, 0)), nCol = Object.keys(lotByCol).length;
+  const extras = `${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(refAll).some((u) => refAll[u]) ? `<small data-ps-ref>+ ${FR('ref')} ${sumTxt(refAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}`;
+  const grand = (giveTotal && totalLot)
+    ? `<div class="ps-grand lot"><b data-ps-total>${L('sTotLot')} — ${totalLot}</b>${nCol ? `<small>${nCol} ${nCol === 1 ? L('sColour') : L('sColours')}</small>` : ''}${extras}</div>`
+    : `<div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${lumpsAll ? `<small data-ps-lumps>${lumpsAll} ${lumpW()}</small>` : ''}${extras}</div>`;
   const metaBits = [x.stage ? `<span>${L('stage')} <b>${esc(stageName(x.stage))}</b></span>` : '', !recv && x.dueBack ? `<span>${L('recvBy')} <b>${dmy(x.dueBack)}</b></span>` : ''].filter(Boolean).join('');
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
     <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
@@ -494,7 +514,7 @@ export function slipView(r) {
       <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small><b class="ps-kg" data-ps-kg>${esc(fmtName(x.karigar))}</b></div></div>
     ${metaBits ? `<div class="ps-meta" data-ps-meta>${metaBits}</div>` : ''}
     ${r.dup ? `<div class="ps-dup" data-ps-dup>${F('dup')} · ${dmy(todayIST())}</div>` : ''}<div class="ps-body">${body}${szTable}</div>
-    <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${lumpsAll ? `<small data-ps-lumps>${lumpsAll} ${lumpW()}</small>` : ''}${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(refAll).some((u) => refAll[u]) ? `<small data-ps-ref>+ ${FR('ref')} ${sumTxt(refAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
+    ${grand}
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
 

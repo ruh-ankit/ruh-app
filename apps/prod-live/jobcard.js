@@ -22,7 +22,8 @@ const W = {
     cl: 'Close the lot', left: 'Leftover fabric', bought: 'Bought', givenAll: 'Given to lots', should: 'Should be left', meas: 'Measured now', wh: 'Back to warehouse', scrap: 'Scrap',
     within: 'Within the limit. No approval needed.', over: 'Difference is big. Needs OK.', rej: 'Rejected pieces: where do they go?', sec: 'Seconds stock', match: 'must add up to', save: 'Close lot', saving: 'Saving…',
     wait: 'Waiting for OK', okBtn: 'OK, close', noBtn: 'Send back', done: 'Lot closed', back: 'Sent back. Please check and send again.', needM: 'Type the measured metres.', err: 'Could not save. Please try again.', noFab: 'No fabric to measure.', pcs: 'Pieces', noPoFab: 'no PO',
-    sz: 'Change lot size', szNew: 'New lot size', szWhy: 'Why?', szSend: 'Send for OK', szSave: 'Save', szX: 'Close', szNeed: 'Type the new size and pick why.', whyL: ['Fabric was short', 'Fabric damaged', 'Order changed', 'Other'] },
+    sz: 'Change lot size', szNew: 'New lot size', szWhy: 'Why?', szSend: 'Send for OK', szSave: 'Save', szX: 'Close', szNeed: 'Type the new size and pick why.', whyL: ['Fabric was short', 'Fabric damaged', 'Order changed', 'Other'],
+    pz: 'Plan sizes', pzT: 'Planned sizes', pzHint: 'Divide the lot into sizes. Optional. Type only numbers.', pzTot: 'Total', pzClr: 'Clear', pzOver: 'does not match the lot', pzSz: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'] },
   hi: { card: 'जॉब कार्ड', stop: 'यह लॉट कहाँ रुका है', none: 'कुछ नहीं। सारे पीस वापस आ गए।', withK: '— पास है', days: 'दिन', hold: 'क्वालिटी जाँच के लिए रुके',
     toGive: 'घर में पड़े हैं, देना है —', inTitle: 'क्या चाहिए (इनपुट)', needV: 'देना है', dueV: 'बाकी', waitV: 'इनका इंतज़ार', allInV: 'सब इनपुट आ गए', notStV: 'शुरू नहीं', byClothV: 'कपड़े से', atV: 'पर है', ready: 'तैयार होने की उम्मीद', po: 'इस डिज़ाइन के PO और कपड़ा', noPo: 'इस डिज़ाइन का कोई PO नहीं।', ord: 'ऑर्डर', rec: 'आया',
     jobs: 'काम', given: 'दिया', back: 'वापस', out: 'अभी बाहर', notYet: 'शुरू नहीं', yield: 'कितना बना', plan: 'तय', fresh: 'अच्छे पीस आए', short: 'कम',
@@ -31,7 +32,8 @@ const W = {
     cl: 'लॉट बंद करें', left: 'बचा हुआ कपड़ा', bought: 'खरीदा', givenAll: 'लॉट को दिया', should: 'इतना बचना चाहिए', meas: 'अभी नापा', wh: 'वेयरहाउस में वापस', scrap: 'स्क्रैप',
     within: 'सीमा के अंदर। मंज़ूरी नहीं चाहिए।', over: 'फ़र्क ज़्यादा है। मंज़ूरी चाहिए।', rej: 'रिजेक्ट पीस: कहाँ जाएँगे?', sec: 'सेकंड्स स्टॉक', match: 'जोड़ होना चाहिए', save: 'लॉट बंद करें', saving: 'सेव हो रहा है…',
     wait: 'मंज़ूरी का इंतज़ार', okBtn: 'ठीक है, बंद करें', noBtn: 'वापस भेजें', done: 'लॉट बंद', back: 'वापस भेजा गया। जाँचकर फिर भेजें।', needM: 'नापा हुआ मीटर लिखें।', err: 'सेव नहीं हुआ। फिर कोशिश करें।', noFab: 'नापने के लिए कपड़ा नहीं।', pcs: 'पीस', noPoFab: 'PO नहीं',
-    sz: 'लॉट साइज़ बदलें', szNew: 'नया लॉट साइज़', szWhy: 'क्यों?', szSend: 'मंज़ूरी के लिए भेजें', szSave: 'सेव', szX: 'बंद करें', szNeed: 'नया साइज़ लिखें और कारण चुनें।', whyL: ['कपड़ा कम था', 'कपड़ा खराब निकला', 'ऑर्डर बदल गया', 'और कुछ'] },
+    sz: 'लॉट साइज़ बदलें', szNew: 'नया लॉट साइज़', szWhy: 'क्यों?', szSend: 'मंज़ूरी के लिए भेजें', szSave: 'सेव', szX: 'बंद करें', szNeed: 'नया साइज़ लिखें और कारण चुनें।', whyL: ['कपड़ा कम था', 'कपड़ा खराब निकला', 'ऑर्डर बदल गया', 'और कुछ'],
+    pz: 'साइज़ प्लान', pzT: 'प्लान्ड साइज़', pzHint: 'लॉट को साइज़ में बाँटें। ज़रूरी नहीं। सिर्फ़ नंबर लिखें।', pzTot: 'कुल', pzClr: 'मिटाएँ', pzOver: 'लॉट से मेल नहीं खाता', pzSz: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'] },
   bn: { card: 'জব কার্ড', stop: 'এই লট কোথায় আটকে', none: 'কিছু না। সব পিস ফিরে এসেছে।', withK: '— কাছে', days: 'দিন', hold: 'কোয়ালিটি দেখার জন্য আটকে',
     toGive: 'ঘরে পড়ে আছে, দিতে হবে —', inTitle: 'কী দরকার (ইনপুট)', needV: 'দিতে হবে', dueV: 'বাকি', waitV: 'অপেক্ষায়', allInV: 'সব ইনপুট এসেছে', notStV: 'শুরু হয়নি', byClothV: 'কাপড় অনুযায়ী', atV: '—', ready: 'তৈরি হওয়ার আশা', po: 'এই ডিজাইনের PO ও কাপড়', noPo: 'এই ডিজাইনের কোনো PO নেই।', ord: 'অর্ডার', rec: 'এসেছে',
     jobs: 'কাজ', given: 'দেওয়া', back: 'ফেরত', out: 'এখনও বাইরে', notYet: 'শুরু হয়নি', yield: 'কত হল', plan: 'ঠিক করা', fresh: 'ভালো পিস এসেছে', short: 'কম',
@@ -40,7 +42,8 @@ const W = {
     cl: 'লট বন্ধ করুন', left: 'বাকি কাপড়', bought: 'কেনা', givenAll: 'লটে দেওয়া', should: 'এতটা থাকার কথা', meas: 'এখন মাপা', wh: 'ওয়্যারহাউসে ফেরত', scrap: 'স্ক্র্যাপ',
     within: 'সীমার মধ্যে। অনুমোদন লাগবে না।', over: 'ফারাক বেশি। অনুমোদন লাগবে।', rej: 'রিজেক্ট পিস: কোথায় যাবে?', sec: 'সেকেন্ডস স্টক', match: 'যোগফল হতে হবে', save: 'লট বন্ধ করুন', saving: 'সেভ হচ্ছে…',
     wait: 'অনুমোদনের অপেক্ষা', okBtn: 'ঠিক আছে, বন্ধ করুন', noBtn: 'ফেরত পাঠান', done: 'লট বন্ধ', back: 'ফেরত পাঠানো হয়েছে। দেখে আবার পাঠান।', needM: 'মাপা মিটার লিখুন।', err: 'সেভ হয়নি। আবার চেষ্টা করুন।', noFab: 'মাপার কাপড় নেই।', pcs: 'পিস', noPoFab: 'PO নেই',
-    sz: 'লট সাইজ বদলান', szNew: 'নতুন লট সাইজ', szWhy: 'কেন?', szSend: 'অনুমোদনের জন্য পাঠান', szSave: 'সেভ', szX: 'বন্ধ করুন', szNeed: 'নতুন সাইজ লিখুন আর কারণ বাছুন।', whyL: ['কাপড় কম ছিল', 'কাপড় খারাপ ছিল', 'অর্ডার বদলেছে', 'অন্য কিছু'] },
+    sz: 'লট সাইজ বদলান', szNew: 'নতুন লট সাইজ', szWhy: 'কেন?', szSend: 'অনুমোদনের জন্য পাঠান', szSave: 'সেভ', szX: 'বন্ধ করুন', szNeed: 'নতুন সাইজ লিখুন আর কারণ বাছুন।', whyL: ['কাপড় কম ছিল', 'কাপড় খারাপ ছিল', 'অর্ডার বদলেছে', 'অন্য কিছু'],
+    pz: 'সাইজ প্ল্যান', pzT: 'প্ল্যান্ড সাইজ', pzHint: 'লটকে সাইজে ভাগ করুন। দরকার নেই। শুধু নম্বর লিখুন।', pzTot: 'মোট', pzClr: 'মুছুন', pzOver: 'লটের সাথে মিলছে না', pzSz: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'] },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -55,6 +58,9 @@ export const LATE_DAYS = 12, HOUSE_DAYS = 2;   // the same two rules as the rest
 let CL = { limit: 0.5, rows: {} }, lotsOf = () => [];   // lot closings from the server; every lot (for "given to all lots of the design")
 const FORM = {};   // the closing form being filled, per lot
 let LS = [], SZ = null;   // lot size requests from the server; the one lot-size form that is open { key: job|cid, lot, why, busy, msg }
+let PLAN = {}, PZ = null;   // planned sizes per colour-lot (key job|COLOURNAME → {S:..}); the one plan form that is open { key, cid, colour, sz: {S:..}, busy, msg }
+const nkz = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
+const planKey = (job, name) => nkz(job) + '|' + nkz(name);
 const WHY_SAVE = W.en.whyL;   // saved in English, shown in the person's language
 export function setLotSizes(a) { LS = a || []; }
 export function setLots(fn) { lotsOf = fn || (() => []); }
@@ -62,7 +68,10 @@ export function setClosings(o) { CL = o || { limit: 0.5, rows: {} }; }
 let JC = null, busy = false;   // server answer: { sa, lots: { job_no: lot_no }, po: [...], rates: [...] | null }
 export async function loadJobCards(redraw) {
   if (busy) return; busy = true;
-  try { const [r, c, z] = await Promise.all([rpc('ruh_prod_jobcards'), rpc('ruh_prod_lot_closings').catch(() => null), rpc('ruh_prod_lot_sizes').catch(() => null)]); if (c && c.rows) CL = c; if (Array.isArray(z)) LS = z; if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
+  try { const [r, c, z, pl] = await Promise.all([rpc('ruh_prod_jobcards'), rpc('ruh_prod_lot_closings').catch(() => null), rpc('ruh_prod_lot_sizes').catch(() => null), rpc('ruh_prod_plan_get').catch(() => null)]);
+    if (c && c.rows) CL = c; if (Array.isArray(z)) LS = z;
+    if (Array.isArray(pl)) { const m = {}; pl.forEach((p) => { if (p && p.job && p.colour && p.sizes) m[planKey(p.job, p.colour)] = p.sizes; }); PLAN = m; }
+    if (r && r.lots) { JC = r; if (redraw) redraw(); } } catch { /* the lot view works without it */ }
   busy = false;
 }
 /** Ankit 10 Dec: the old number (JC/26-27/0061) is taken off the screens step by step. Step 1: lots started on or after this day show
@@ -112,7 +121,22 @@ export function bindJobCard(root, redraw = () => {}) { root.querySelectorAll('de
   root.querySelectorAll('[data-jzw]').forEach((b) => { b.onclick = () => { if (SZ) { SZ.why = b.dataset.jzw; redraw(); } }; });
   root.querySelectorAll('[data-jzs]').forEach((b) => { b.onclick = () => { if (!SZ) return; if (!(Number(SZ.lot) > 0) || !SZ.why) { SZ.msg = L('szNeed'); return redraw(); }
     const [job, cid] = SZ.key.split('|'); sizeSend({ job, cid, lot: String(SZ.lot), why: SZ.why }); }; });
-  root.querySelectorAll('[data-jzo]').forEach((b) => { b.onclick = () => sizeSend({ do: b.dataset.jzo, id: b.dataset.id }); }); }
+  root.querySelectorAll('[data-jzo]').forEach((b) => { b.onclick = () => sizeSend({ do: b.dataset.jzo, id: b.dataset.id }); });
+  // planned sizes per colour-lot (Ankit 17/18 Dec): typed by hand, optional, Manager+ only; warns (never blocks) when the total is not the lot size
+  const planSend = async (body) => { if (PZ && PZ.busy) return; const z = PZ; if (!z) return; z.busy = true; z.msg = ''; redraw();
+    try { const r = await saveOnce('ruh_prod_plan_set', { p: body }); z.busy = false;
+      if (r && r.ok) { PLAN[z.key] = body.sizes; PZ = null;
+        try { const a = await rpc('ruh_prod_plan_get'); if (Array.isArray(a)) { const m = {}; a.forEach((p) => { if (p && p.job && p.colour && p.sizes) m[planKey(p.job, p.colour)] = p.sizes; }); PLAN = m; } } catch { /* next refresh shows it */ } }
+      else z.msg = (r && r.msg) || L('err'); } catch { z.busy = false; z.msg = L('err'); } redraw(); };
+  root.querySelectorAll('[data-pz]').forEach((b) => { b.onclick = () => { PZ = { key: b.dataset.pz, job: b.dataset.job, cid: b.dataset.cid, colour: b.dataset.cn, lot: Number(b.dataset.lot) || 0, sz: { ...(PLAN[b.dataset.pz] || {}) } }; redraw(); }; });
+  root.querySelectorAll('[data-pzx]').forEach((b) => { b.onclick = () => { PZ = null; redraw(); }; });
+  root.querySelectorAll('[data-pzclr]').forEach((b) => { b.onclick = () => { if (PZ) { PZ.sz = {}; redraw(); } }; });
+  root.querySelectorAll('[data-pzc]').forEach((e) => { e.oninput = () => { e.value = e.value.replace(/\D/g, ''); if (!PZ) return; const z = e.dataset.pzc; if (e.value === '') delete PZ.sz[z]; else PZ.sz[z] = e.value;
+      // update the running total in place (a redraw here would take the box away from under the finger)
+      const t = e.closest('.jc-pz') && e.closest('.jc-pz').querySelector('[data-pzt]'); if (t) { const lot = Number(t.dataset.lot) || 0, vt = Object.keys(PZ.sz).reduce((a, k) => a + (Number(PZ.sz[k]) || 0), 0);
+        t.className = 'jc-note ' + (vt === lot ? 'ok' : 'bad'); t.innerHTML = `${L('pzTot')} <b>${fmtNum(vt)}</b> / ${L('lot')} <b>${fmtNum(lot)}</b>${vt && vt !== lot ? ` · ${L('pzOver')}` : ''}`; } }; });
+  root.querySelectorAll('[data-pzs]').forEach((b) => { b.onclick = () => { if (!PZ) return; const sizes = {}; Object.keys(PZ.sz).forEach((k) => { const n = Number(PZ.sz[k]); if (n > 0) sizes[k] = n; });
+    planSend({ job: PZ.job, colour: PZ.colour, colour_id: PZ.cid, sizes }); }; }); }
 /** "JC/5126/1" — the job card number of a lot ('' until the server has answered) */
 export function lotLabel(b) { const n = JC && JC.lots && JC.lots[b.job.no]; return n ? `JC/${String(b.job.design || '').trim()}/${n}` : ''; }   // Ankit 10 Dec: JC/<design>/<lot>; the old number (JC/26-27/0061) stays as the small line and still searches
 
@@ -217,12 +241,24 @@ function closeBlock(b, canWrite) {
 function sizeBlock(b, canWrite) {
   if (DONE.includes(b.res.status) && b.res.status !== 'Completed') return '';
   const wait = LS.filter((r) => r.job === b.job.no && r.status === 'Asked'), whyT = (w) => { const i = WHY_SAVE.indexOf(w); return i < 0 ? w : L('whyL')[i]; };
-  const rows = b.cols.map((c) => { const key = b.job.no + '|' + c.id, w = wait.find((r) => r.cid === c.id), open = SZ && SZ.key === key;
-    return `<div class="jc-f"><div class="jc-r"><span><b>${esc(fmtName(c.name))}</b> · ${L('lot')} <b>${fmtNum(Number(c.lot) || 0)}</b></span>${!w && !open && canWrite && b.res.status !== 'Completed' ? `<button class="chip" data-jz="${esc(key)}">${L('sz')}</button>` : ''}</div>
+  const pzSz = L('pzSz');
+  const rows = b.cols.map((c) => { const key = b.job.no + '|' + c.id, w = wait.find((r) => r.cid === c.id), open = SZ && SZ.key === key, lot = Number(c.lot) || 0;
+    const pkey = planKey(b.job.no, c.name), plan = PLAN[pkey], popen = PZ && PZ.key === pkey, canPlan = canWrite && b.res.status !== 'Completed';
+    const psum = plan ? pzSz.filter((z) => Number(plan[z]) > 0) : [], ptot = psum.reduce((a, z) => a + (Number(plan[z]) || 0), 0);
+    const planSummary = plan && psum.length && !popen ? `<div class="jc-pz-s"><span>${L('pzT')}: ${psum.map((z) => `${esc(z)} <b>${fmtNum(Number(plan[z]) || 0)}</b>`).join(' · ')}</span><b class="${ptot === lot ? '' : 'off'}">${L('pzTot')} ${fmtNum(ptot)}</b></div>` : '';
+    const vtot = popen ? pzSz.reduce((a, z) => a + (Number(PZ.sz[z]) || 0), 0) : 0;
+    const ed = popen ? `<div class="jc-pz"><small class="muted">${L('pzHint')}</small>
+        <div class="jc-pz-g">${pzSz.map((z) => `<label><small>${esc(z)}</small><input inputmode="numeric" data-pzc="${esc(z)}" value="${esc(PZ.sz[z] ?? '')}"></label>`).join('')}</div>
+        <div class="jc-note ${vtot === lot ? 'ok' : 'bad'}" data-pzt data-lot="${lot}">${L('pzTot')} <b>${fmtNum(vtot)}</b> / ${L('lot')} <b>${fmtNum(lot)}</b>${vtot && vtot !== lot ? ` · ${L('pzOver')}` : ''}</div>
+        ${PZ.msg ? `<div class="msg">${esc(PZ.msg)}</div>` : ''}<div class="jc-2"><button class="big" data-pzx>${L('szX')}</button><button class="big btn-main" data-pzs ${PZ.busy ? 'disabled' : ''}>${PZ.busy ? L('saving') : L('szSave')}</button></div>
+        <button class="chip" data-pzclr>${L('pzClr')}</button></div>` : '';
+    return `<div class="jc-f"><div class="jc-r"><span><b>${esc(fmtName(c.name))}</b> · ${L('lot')} <b>${fmtNum(lot)}</b></span><span class="jc-chips">${!w && !open && canWrite && b.res.status !== 'Completed' ? `<button class="chip" data-jz="${esc(key)}">${L('sz')}</button>` : ''}${!popen && canPlan ? `<button class="chip" data-pz="${esc(pkey)}" data-job="${esc(b.job.no)}" data-cid="${esc(c.id)}" data-cn="${esc(c.name)}" data-lot="${lot}">${L('pz')}</button>` : ''}</span></div>
+      ${planSummary}
       ${w ? `<div class="jc-note bad" style="background:#FFF8E8;color:#6B4400">${fmtNum(w.old)} → <b>${fmtNum(w.new)}</b> · ${esc(whyT(w.why))} · ${L('wait')}${w.by ? ' · ' + esc(fmtName(w.by)) : ''}</div>${JC && JC.sa ? `<div class="jc-2"><button class="big" data-jzo="no" data-id="${esc(w.id)}">${L('noBtn')}</button><button class="big btn-main" data-jzo="ok" data-id="${esc(w.id)}">OK</button></div>` : ''}` : ''}
       ${open ? `<label class="jc-in"><small>${L('szNew')}</small><input inputmode="numeric" data-jzn value="${esc(SZ.lot)}"></label><small class="muted">${L('szWhy')}</small>
         <div class="jc-2">${WHY_SAVE.map((v, i) => `<button class="big ${SZ.why === v ? 'btn-main' : ''}" data-jzw="${esc(v)}">${esc(L('whyL')[i])}</button>`).join('')}</div>
-        ${SZ.msg ? `<div class="msg">${esc(SZ.msg)}</div>` : ''}<div class="jc-2"><button class="big" data-jzx>${L('szX')}</button><button class="big btn-main" data-jzs ${SZ.busy ? 'disabled' : ''}>${SZ.busy ? L('saving') : JC && JC.sa ? L('szSave') : L('szSend')}</button></div>` : ''}</div>`; }).join('');
+        ${SZ.msg ? `<div class="msg">${esc(SZ.msg)}</div>` : ''}<div class="jc-2"><button class="big" data-jzx>${L('szX')}</button><button class="big btn-main" data-jzs ${SZ.busy ? 'disabled' : ''}>${SZ.busy ? L('saving') : JC && JC.sa ? L('szSave') : L('szSend')}</button></div>` : ''}
+      ${ed}</div>`; }).join('');
   return wait.length || canWrite ? `<div class="jc-s">${rows}</div>` : '';
 }
 /** the job card block of one lot. today = 'YYYY-MM-DD' (IST) */
@@ -255,4 +291,7 @@ export const JC_CSS = `.jc{display:grid;gap:6px;background:var(--card,#fff);bord
 .jc-y{display:flex;gap:18px;flex-wrap:wrap}.jc-y span{display:grid}.jc-y small{color:var(--muted,#7a6f66)}.jc-y b{font-size:16px}.jc-own{background:#FAF6F0;border-radius:8px;padding:8px}
 .jc-cl{background:#FAF6F0;border-radius:10px;padding:10px;border-top:0}.jc-cl.done{background:#E8F3EA}.jc-cl.ask{background:#FFF8E8}.jc-f{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
 .jc-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jc-in{display:grid;gap:4px}.jc-in input{height:52px;font-size:20px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}
-.jc-note{border-radius:8px;padding:6px 8px;font-size:13px}.jc-note.ok{background:#E8F3EA;color:#1E4D2B}.jc-note.bad{background:#FDECEC;color:#8a1c1c}`;
+.jc-note{border-radius:8px;padding:6px 8px;font-size:13px}.jc-note.ok{background:#E8F3EA;color:#1E4D2B}.jc-note.bad{background:#FDECEC;color:#8a1c1c}
+.jc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.jc-pz-s{font-size:12.5px;color:#5f554e;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#FAF6F0;border-radius:8px;padding:5px 8px}.jc-pz-s b{color:#2a2320}.jc-pz-s b.off{color:#9a5b00}
+.jc-pz{display:grid;gap:8px;padding:4px 0}.jc-pz-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.jc-pz-g label{display:grid;gap:2px;justify-items:center}.jc-pz-g small{font-size:11px;color:#7a6f66}.jc-pz-g input{height:46px;font-size:18px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}`;
