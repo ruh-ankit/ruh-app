@@ -23,7 +23,7 @@ import { jcShow, lotNoOf } from './jobcard.js';
 import { codeOf } from '../../shared/item_codes.js';
 
 const W = {
-  en: { sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sProd: 'Production', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
+  en: { sItem: 'Item', sNow: 'Now', sDue: 'Due', sLotSz: 'Lot size', sBySz: 'Now, by size', sTot: 'Total', sLotTot: 'lot total', sRecTot: 'received total', sSample: 'Sample', sProd: 'Production', sRet: 'to return', sGive: 'Give', sRecv: 'Receive', sDesign: 'Design', recLot: 'Receive lot', recSample: 'Receive as Sample', fsFind: 'Search part or fabric', fsPart: 'Part', fsPo: 'PO fabric', fsCom: 'Common stock', oneD: 'Date', lotNo: 'Lot', givenB: 'given', toGiveW: 'to give', withHim: 'with him', bal: 'Balance', stillOut: 'Still out', over: 'extra', noNeg: 'Cannot be minus.', whyExtra: 'Why extra?', pickWhy: 'Pick why for the extra pieces.', onlyHas: 'Only {n} with {k}.', recvBy: 'Receive by', sizes: 'Sizes', kgsAt: 'karigars', kgAt1: 'karigar', hisGoods: 'His goods are at:', give: 'Give', back: 'Receive', stage: 'Stage', karigar: 'Karigar / unit', design: 'Design no.', pick: 'Pick…', slip: 'Slip no.', stype: 'Slip type',
     date: 'Date', lot: 'Lot', sample: 'Sample', ready: 'ready', has: 'has', check: 'Check', save: 'Save',
     goes: 'Goes to', newLot: 'New lot', whichLot: 'Add the new pieces to which lot?', lotSize: 'Lot size (pcs)', warn: 'Please check', none: 'Nothing to give or receive here.', otherDesigns: 'Other designs (new lot)', otherKg: 'Others (nothing with them here)', nothingHere: 'Nobody has goods at this stage.', stageFirst: 'Pick the stage first.',
     back2: 'Back', addDesign: '+ Design', sampleNote: 'Sample lines do not touch lots.', ok: 'All right.', title: 'Give / Receive',
@@ -31,7 +31,7 @@ const W = {
     by: 'Entered by', qtyH: 'Qty', partH: 'Part', colourH: 'Colour', lotH: 'Lot', designH: 'Design', err: 'Could not save. Please try again.',
     signin: 'Please sign in again.', stage2: 'Stage', karigar2: 'Karigar',
     problem: 'Problem?', holdQty: 'With problem', itype: 'What problem', note: 'Note (if needed)', held: 'on hold', newCol: '+ New colour', addPart: '+ Part', colour: 'Colour', unit: 'Unit', pieces: 'pieces', remove: 'Remove', newColNote: 'New pieces of a colour (new lot). Type only numbers.' },
-  hi: { sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sProd: 'प्रोडक्शन', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', fsFind: 'पार्ट या कपड़ा खोजें', fsPart: 'पार्ट', fsPo: 'PO का कपड़ा', fsCom: 'कॉमन स्टॉक', oneD: 'तारीख', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
+  hi: { sItem: 'आइटम', sNow: 'अब', sDue: 'बाकी', sLotSz: 'लॉट साइज़', sBySz: 'अब, साइज़ अनुसार', sTot: 'कुल', sLotTot: 'लॉट कुल', sRecTot: 'प्राप्त कुल', sSample: 'सैंपल', sProd: 'प्रोडक्शन', sRet: 'वापस आना है', sGive: 'दिया', sRecv: 'प्राप्त', sDesign: 'डिज़ाइन', recLot: 'लॉट प्राप्त करें', recSample: 'सैंपल के रूप में प्राप्त करें', fsFind: 'पार्ट या कपड़ा खोजें', fsPart: 'पार्ट', fsPo: 'PO का कपड़ा', fsCom: 'कॉमन स्टॉक', oneD: 'तारीख', lotNo: 'लॉट', givenB: 'दिया', toGiveW: 'देना है', withHim: 'उसके पास', bal: 'बाकी', stillOut: 'अभी बाहर', over: 'ज़्यादा', noNeg: 'माइनस नहीं हो सकता।', whyExtra: 'ज़्यादा क्यों?', pickWhy: 'ज़्यादा पीस का कारण चुनें।', onlyHas: '{k} के पास सिर्फ़ {n} हैं।', recvBy: 'कब तक वापस', sizes: 'साइज़', kgsAt: 'कारीगर', kgAt1: 'कारीगर', hisGoods: 'उसका माल यहाँ है:', give: 'देना', back: 'प्राप्त', stage: 'स्टेज', karigar: 'कारीगर / यूनिट', design: 'डिज़ाइन नं.', pick: 'चुनें…', slip: 'स्लिप नं.', stype: 'स्लिप टाइप',
     date: 'तारीख', lot: 'लॉट', sample: 'सैंपल', ready: 'तैयार', has: 'के पास', check: 'जाँचें', save: 'सेव',
     goes: 'जाएगा', newLot: 'नया लॉट', whichLot: 'नए पीस किस लॉट में जोड़ें?', lotSize: 'लॉट साइज़ (पीस)', warn: 'कृपया देखें', none: 'यहाँ देने या प्राप्त करने को कुछ नहीं।', otherDesigns: 'बाकी डिज़ाइन (नया लॉट)', otherKg: 'बाकी (इनके पास यहाँ कुछ नहीं)', nothingHere: 'इस स्टेज पर किसी के पास माल नहीं।', stageFirst: 'पहले स्टेज चुनें।',
     back2: 'वापस', addDesign: '+ डिज़ाइन', sampleNote: 'सैंपल लाइन लॉट को नहीं छूती।', ok: 'सब ठीक।', title: 'देना / प्राप्त करें',
@@ -39,7 +39,7 @@ const W = {
     by: 'किसने भरा', qtyH: 'मात्रा', partH: 'पार्ट', colourH: 'रंग', lotH: 'लॉट', designH: 'डिज़ाइन', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
     signin: 'फिर से साइन इन करें।', stage2: 'स्टेज', karigar2: 'कारीगर',
     problem: 'खराबी?', holdQty: 'समस्या वाले', itype: 'क्या खराबी', note: 'नोट (ज़रूरत हो तो)', held: 'रोके गए', newCol: '+ नया रंग', addPart: '+ पार्ट', colour: 'रंग', unit: 'यूनिट', pieces: 'पीस', remove: 'हटाएँ', newColNote: 'किसी रंग के नए पीस (नया लॉट)। सिर्फ़ नंबर लिखें।' },
-  bn: { sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sProd: 'প্রোডাকশন', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', fsFind: 'পার্ট বা কাপড় খুঁজুন', fsPart: 'পার্ট', fsPo: 'PO-র কাপড়', fsCom: 'কমন স্টক', oneD: 'তারিখ', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
+  bn: { sItem: 'আইটেম', sNow: 'এখন', sDue: 'বাকি', sLotSz: 'লট সাইজ', sBySz: 'এখন, সাইজ অনুযায়ী', sTot: 'মোট', sLotTot: 'লট মোট', sRecTot: 'গ্রহণ মোট', sSample: 'স্যাম্পল', sProd: 'প্রোডাকশন', sRet: 'ফেরত আসবে', sGive: 'দেওয়া', sRecv: 'গ্রহণ', sDesign: 'ডিজাইন', recLot: 'লট গ্রহণ', recSample: 'স্যাম্পল হিসেবে গ্রহণ', fsFind: 'পার্ট বা কাপড় খুঁজুন', fsPart: 'পার্ট', fsPo: 'PO-র কাপড়', fsCom: 'কমন স্টক', oneD: 'তারিখ', lotNo: 'লট', givenB: 'দেওয়া', toGiveW: 'দিতে হবে', withHim: 'তার কাছে', bal: 'বাকি', stillOut: 'এখনও বাইরে', over: 'বেশি', noNeg: 'মাইনাস হতে পারে না।', whyExtra: 'বেশি কেন?', pickWhy: 'বেশি পিসের কারণ বাছুন।', onlyHas: '{k}-এর কাছে মাত্র {n}।', recvBy: 'কবে ফেরত', sizes: 'সাইজ', kgsAt: 'কারিগর', kgAt1: 'কারিগর', hisGoods: 'তার মাল এখানে:', give: 'দেওয়া', back: 'গ্রহণ', stage: 'স্টেজ', karigar: 'কারিগর / ইউনিট', design: 'ডিজাইন নং', pick: 'বাছুন…', slip: 'স্লিপ নং', stype: 'স্লিপ টাইপ',
     date: 'তারিখ', lot: 'লট', sample: 'স্যাম্পল', ready: 'তৈরি', has: 'এর কাছে', check: 'যাচাই', save: 'সেভ',
     goes: 'যাবে', newLot: 'নতুন লট', whichLot: 'নতুন পিস কোন লটে যোগ হবে?', lotSize: 'লট সাইজ (পিস)', warn: 'দয়া করে দেখুন', none: 'এখানে দেওয়া বা গ্রহণের কিছু নেই।', otherDesigns: 'অন্য ডিজাইন (নতুন লট)', otherKg: 'অন্যরা (এখানে কিছু নেই)', nothingHere: 'এই স্টেজে কারও কাছে মাল নেই।', stageFirst: 'আগে স্টেজ বাছুন।',
     back2: 'ফিরে যান', addDesign: '+ ডিজাইন', sampleNote: 'স্যাম্পল লাইন লটে যায় না।', ok: 'সব ঠিক।', title: 'দেওয়া / গ্রহণ',
@@ -249,6 +249,8 @@ function lineHtml(i, x, r) {
   const fab = give && r.first ? fabOf(r.from || x.design, draw) : null, pa = fab ? poAvail(fab, r.colour, r.fabric) : null;
   const av = pa != null ? pa : r.have, left = r.need > 0 ? r3(Math.max(0, r.need - r.given)) : null;
   x.left = x.left || {}; x.left[key] = left; x.av = x.av || {}; x.av[key] = av;
+  // display-only (Ankit 17 Dec): keep this line's lot context so the printed slip can show To give (target) · Given before · Lot size. Never used for any stock/pay math.
+  x.need = x.need || {}; x.need[key] = r.need; x.gaveB = x.gaveB || {}; x.gaveB[key] = r.given; x.lotSz = x.lotSz || {}; x.lotSz[key] = r.lot;
   const over = give && left != null && Number(v) > left ? r3(Number(v) - left) : 0, amber = give && !over && Number(v) > av;
   const bkRaw = (x.bkr || {})[key] || '';
   const ra = recvAlt(x, key, r); x.ra = x.ra || {}; x.ra[key] = ra; const pm = !!(ra && ra.pcs), pcsNow = pm ? Number(bkRead((x.rq || {})[key] || '').qty) || 0 : 0;
@@ -411,14 +413,31 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps-row.smp{color:#8a6a2f}.ps-row.alt{color:#7a3b63}.ps-sec{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;font-weight:800;font-size:13px;border-top:1px solid #eadfd4}.ps-sec .n{font-variant-numeric:tabular-nums}.ps-sec.prod{background:#f6f0ea;color:#2a2320}.ps-sec.smp{background:#fbf3e3;color:#8a6a2f}.ps-sec.alt{background:#f4e9f0;color:#7a3b63}.ps-tag{display:block;width:max-content;max-width:100%;font-size:10px;font-weight:700;border:1px dashed #d9c08a;border-radius:6px;padding:0 6px;margin-top:2px}
 .ps-dt{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:12.5px}.ps-dt span{color:#8c7f76}.ps-dt b{font-variant-numeric:tabular-nums}
 .ps-grand{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;background:#f5e7ea}.ps.recv .ps-grand{background:#e6efe9}.ps.skc-give .ps-grand{background:#f7edd9}
-.ps-grand b{font-size:16px;font-weight:800}.ps-grand small{color:#8a6a2f;font-weight:600}.ps-foot{display:flex;justify-content:space-between;padding:8px 14px;font-size:11.5px;color:#8c7f76}`;
+.ps-grand b{font-size:16px;font-weight:800}.ps-grand small{color:#8a6a2f;font-weight:600}.ps-foot{display:flex;justify-content:space-between;padding:8px 14px;font-size:11.5px;color:#8c7f76}
+.ps-prow{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(30px,.62fr));gap:6px;font-size:13px;padding:5px 0 4px;border-top:1px solid #f3ece3;align-items:baseline}
+.ps-prow.h{font-size:11px;color:#8c7f76;border-top:0;padding:3px 0}
+.ps-prow .ps-q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}.ps-prow .ps-q b{font-weight:700}
+.ps-cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:5px 8px;border-radius:7px;background:#f6eef0;font-size:13.5px}
+.ps.skc-give .ps-cbar{background:#f7f0df}.ps.recv .ps-cbar{background:#e9f1ec}
+.ps-cbar>b{font-size:14px}.ps-cbar .ps-cn{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.ps-lotp{font-size:11px;font-weight:700;background:#fff;border:1px solid #e0d2c2;border-radius:999px;padding:0 8px;color:#5f554e}
+.ps-sz{display:flex;flex-wrap:wrap;gap:3px 9px;padding:2px 2px 4px;font-size:11px;color:#8c7f76;font-variant-numeric:tabular-nums}.ps-sz b{color:#2a2320}.ps-sz .ps-szt-t{margin-left:auto;color:#5f554e}
+.ps-szt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;padding:6px 10px;background:#faf5ec;border-radius:8px;font-size:11.5px;color:#5f554e}.ps-szt>small{font-weight:700;color:#2a2320}.ps-szt .ps-sz{padding:0;flex:1}`;
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
 export function slipView(r) {
   const x = r.slip || {}, recv = x.type === 'R', skc = /^skc$/i.test(String(x.slipType || '').trim());
   const all = {}, smpAll = {}, altAll = {}, refAll = {};
   // a line counted in pieces while metres went out: the slip shows the pieces, with the metres behind them in small
-  const lines = (x.lines || []).map((l0) => (Number(l0.altQty) > 0 && l0.altUom ? { ...l0, qty: Number(l0.altQty), uom: l0.altUom, nat: `${Number(l0.qty) || 0} ${unitText(l0.uom)}` } : l0));
+  const lines = (x.lines || []).map((l0) => (Number(l0.altQty) > 0 && l0.altUom ? { ...l0, qty: Number(l0.altQty), uom: l0.altUom, nat: `${Number(l0.qty) || 0} ${unitText(l0.uom)}` } : { ...l0 }));
   const U = (l) => String(l.uom || 'PCS').toUpperCase(), Q = (l) => Number(l.qty) || 0;
+  // display meta: the server attaches To give / Given / Lot size / Due / sizes to each line. For a slip we JUST saved we also have it in r.sent,
+  // so the fresh print is rich even before a reprint reads it from the server; a reprint with neither falls back to the plain view.
+  if (r.sent && Array.isArray(r.sent.designs)) { const pk = (v) => { const k = ENG.nameKey(v || ''); return k === ENG.nameKey('Pieces') ? '' : k; };
+    const meta = {}; r.sent.designs.forEach((dz) => { if (!dz || dz.sample || dz.alter) return; (dz.rows || []).forEach((rw) => { const key = ENG.nameKey(ENG.tidyDesign(dz.design)) + '|' + ENG.nameKey(rw.colour) + '|' + pk(rw.part); if (!(key in meta)) meta[key] = rw; }); });
+    lines.forEach((l) => { if (l.sample || l.alter) return; const rw = meta[ENG.nameKey(ENG.tidyDesign(l.design)) + '|' + ENG.nameKey(l.colour) + '|' + pk(l.part)]; if (!rw) return;
+      const dd = rw.disp || {}, tg = Number(dd.n) || 0, gb = Number(dd.g) || 0, ls = Number(dd.l) || 0, now = Number(l.qty) || 0;
+      if (l.tg == null && tg) l.tg = r3(tg); if (l.gb == null && gb) l.gb = r3(gb); if (!l.lotSize && ls) l.lotSize = r3(ls);
+      if (l.due == null && tg) l.due = Math.max(0, r3(tg - gb - now)); if (!l.sizes && rw.sizes) l.sizes = rw.sizes; }); }
   lines.forEach((l) => { const u = U(l), q = Q(l); if (l.ref) refAll[u] = (refAll[u] || 0) + q; else if (l.alter) altAll[u] = (altAll[u] || 0) + q; else if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else all[u] = (all[u] || 0) + q; });
   // three prominent sections on the one slip (Ankit 7 Dec): the production lot, then Samples (to return), then Alter (to return)
   const isAlt = (l) => l.alter, isSmp = (l) => !l.alter && (l.sample || l.ref), isProd = (l) => !l.alter && !l.sample && !l.ref;
@@ -432,17 +451,47 @@ export function slipView(r) {
       ${g.lines.map(rowHtml).join('')}
       ${lot && Object.keys(sub).length ? `<div class="ps-dt"><span>${esc(g.design)} ${recv ? L('sRecTot') : L('sLotTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div>` : ''}</div>`; };
   const sTot = (ls) => { const m = {}; ls.forEach((l) => { const u = U(l); m[u] = (m[u] || 0) + Q(l); }); return m; };
+  // size split (Ankit 17 Dec): only what this slip gives now, by size — the lot's own size breakup is not stored, so never shown as such
+  const szOrder = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
+  const addSz = (acc, sz) => { if (sz && typeof sz === 'object') Object.keys(sz).forEach((z) => { const n = Number(sz[z]) || 0; if (n) acc[z] = (acc[z] || 0) + n; }); return acc; };
+  const szKeys = (o) => szOrder.filter((z) => o[z]).concat(Object.keys(o).filter((z) => !szOrder.includes(z) && o[z]));
+  const szStrip = (o) => { const ks = szKeys(o); if (!ks.length) return ''; const tot = ks.reduce((a, z) => a + o[z], 0);
+    return `<div class="ps-sz">${ks.map((z) => `<span>${esc(z)} <b>${r3(o[z])}</b></span>`).join('')}<span class="ps-szt-t">${L('sTot')} <b>${r3(tot)}</b></span></div>`; };
+  const num = (v) => (v == null || v === '' ? '–' : String(r3(Number(v) || 0)));
+  // rich Give block (Ankit 17 Dec, approved mock): colour + lot highlighted, per item To give / Given / Now / Due, size split under each colour
+  const richProdBlock = (g) => {
+    const lots = [...new Set(g.lines.filter((l) => l.lot).map((l) => l.lot))], sub = {}; g.lines.forEach((l) => { const u = U(l); sub[u] = (sub[u] || 0) + Q(l); });
+    const groups = colGroups(g.lines);
+    const lotTot = r3(groups.reduce((a, [, ls]) => a + Math.max(0, ...ls.map((l) => Number(l.lotSize) || 0)), 0));
+    const rowP = (l) => `<div class="ps-prow"><span>${esc(fmtName(l.part)) || L('pieces')}${l.flag ? ` <small>${esc(fmtName(l.flag))}</small>` : ''}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}</span>
+        <span class="ps-q">${num(l.tg)}</span><span class="ps-q">${num(l.gb)}</span><span class="ps-q"><b>${l.qty} ${esc(unitText(l.uom))}</b></span><span class="ps-q">${num(l.due)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`;
+    const colBlock = ([colour, ls]) => { const now = {}, csz = {}; ls.forEach((l) => { const u = U(l); now[u] = (now[u] || 0) + Q(l); addSz(csz, l.sizes); });
+      const clots = [...new Set(ls.filter((l) => l.lot).map((l) => l.lot))].map((n) => jcShow(n, g.design)), lotSz = Math.max(0, ...ls.map((l) => Number(l.lotSize) || 0));
+      return `<div class="ps-cbar"><b>${esc(fmtName(colour)) || '—'}</b>${clots.length ? `<span class="ps-lotp">${L('lotH')} ${clots.map(esc).join(', ')}${lotSz ? ` · ${lotSz}` : ''}</span>` : lotSz ? `<span class="ps-lotp">${L('sLotSz')} ${lotSz}</span>` : ''}<span class="ps-cn">${sumTxt(now)}</span></div>
+        ${ls.map(rowP).join('')}${szStrip(csz)}`; };
+    return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? lots.map((n) => { const j = jcShow(n, g.design); return (j === n ? L('lotH') + ' ' : '') + esc(j); }).join(', ') : ''}</small></div>
+      <div class="ps-prow h"><span>${L('sItem')}</span><span class="ps-q">${L('toGiveW')}</span><span class="ps-q">${L('givenB')}</span><span class="ps-q">${L('sNow')}</span><span class="ps-q">${L('sDue')}</span></div>
+      ${groups.map(colBlock).join('')}
+      <div class="ps-dt">${lotTot ? `<span>${L('sLotSz')}</span><b>${lotTot}</b> ` : ''}<span>· ${recv ? L('sRecTot') : L('sTot')}</span><b data-ps-sub="${esc(g.design)}">${sumTxt(sub)}</b></div></div>`;
+  };
   const ret = recv ? '' : ' · ' + L('sRet');
-  const secs = [['prod', L('sProd'), all, lines.filter(isProd), true], ['smp', L('sSample') + ret, sTot(lines.filter(isSmp)), lines.filter(isSmp), false],
-    ['alt', A('tag') + ret, sTot(lines.filter(isAlt)), lines.filter(isAlt), false]].filter((sc) => sc[3].length);
+  const prodLs = lines.filter(isProd), smpLs = lines.filter(isSmp), altLs = lines.filter(isAlt);
+  // old slips saved before 17 Dec have no lot context — those keep the plain Colour · Part · Qty view (designBlock)
+  const hasDisp = prodLs.some((l) => l.tg != null || l.gb != null || l.due != null || Number(l.lotSize) > 0 || (l.sizes && Object.keys(l.sizes).length));
+  const secs = [['prod', L('sProd'), all, prodLs, true], ['smp', L('sSample') + ret, sTot(smpLs), smpLs, false],
+    ['alt', A('tag') + ret, sTot(altLs), altLs, false]].filter((sc) => sc[3].length);
   const multi = secs.length > 1;   // one kind only: no section bars, looks like before. Mixed: a bar before each chunk
-  const body = secs.map(([cls, title, tot, ls, lot]) => (multi ? `<div class="ps-sec ${cls}"><span class="t">${esc(title)}</span><span class="n">${sumTxt(tot)}</span></div>` : '') + groupBy(ls).map((g) => designBlock(g, lot)).join('')).join('');
+  const body = secs.map(([cls, title, tot, ls, lot]) => (multi ? `<div class="ps-sec ${cls}"><span class="t">${esc(title)}</span><span class="n">${sumTxt(tot)}</span></div>` : '') + groupBy(ls).map((g) => (cls === 'prod' && hasDisp ? richProdBlock(g) : designBlock(g, lot))).join('')).join('');
+  const szAll = {}; if (hasDisp) prodLs.forEach((l) => addSz(szAll, l.sizes));
+  const szTable = szKeys(szAll).length ? `<div class="ps-szt"><small>${L('sBySz')}</small>${szStrip(szAll)}</div>` : '';
   const hasSmp = Object.keys(smpAll).some((u) => smpAll[u]), lumpsAll = (x.lines || []).reduce((a, l) => a + (l.breakup ? String(l.breakup).split('+').length : 0), 0);
+  const metaBits = [x.stage ? `<span>${L('stage')} <b>${esc(stageName(x.stage))}</b></span>` : '', !recv && x.dueBack ? `<span>${L('recvBy')} <b>${dmy(x.dueBack)}</b></span>` : ''].filter(Boolean).join('');
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
     <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
         <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType || x.slipNo ? `<span class="ps-chip" data-ps-no>${esc([x.slipType, x.slipNo].filter(Boolean).join(' '))}</span>` : ''}</div></div>
       <div class="ps-r"><b>${esc(x.doc)}</b><small>${dmy(x.date)}</small><b class="ps-kg" data-ps-kg>${esc(fmtName(x.karigar))}</b></div></div>
-    ${r.dup ? `<div class="ps-dup" data-ps-dup>${F('dup')} · ${dmy(todayIST())}</div>` : ''}<div class="ps-body">${body}</div>
+    ${metaBits ? `<div class="ps-meta" data-ps-meta>${metaBits}</div>` : ''}
+    ${r.dup ? `<div class="ps-dup" data-ps-dup>${F('dup')} · ${dmy(todayIST())}</div>` : ''}<div class="ps-body">${body}${szTable}</div>
     <div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${lumpsAll ? `<small data-ps-lumps>${lumpsAll} ${lumpW()}</small>` : ''}${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(refAll).some((u) => refAll[u]) ? `<small data-ps-ref>+ ${FR('ref')} ${sumTxt(refAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}</div>
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
@@ -945,8 +994,8 @@ export function check(state = S, d = data, user = me) {
 /** new-colour rows of one design block, as live slip rows (colour · part · unit · qty) */
 export function newRows(x) {
   const out = [];
-  (x.nw || []).forEach((n) => { if (!n.colour) return; (n.rows || []).forEach((r) => { if (r.qty !== '' && r.qty != null) { const tg = newTg(n, r);
-    out.push({ colour: n.colour, part: r.part || '', uom: r.uom || 'PCS', qty: r.qty, ...(r.fabric ? { fabric: r.fabric } : {}), ...(r.po ? { po: String(r.po) } : {}), ...(tg ? { toGive: String(tg) } : {}), ...(r.flag ? { flag: r.flag } : {}), ...(bkRead(r.bkr || '').text ? { breakup: bkRead(r.bkr).text } : {}), ...(String(r.note || '').trim() ? { note: String(r.note).trim().slice(0, 120) } : {}) }); } }); });
+  (x.nw || []).forEach((n) => { if (!n.colour) return; (n.rows || []).forEach((r) => { if (r.qty !== '' && r.qty != null) { const tg = newTg(n, r), ls = Number(n.lot) || 0;
+    out.push({ colour: n.colour, part: r.part || '', uom: r.uom || 'PCS', qty: r.qty, ...(r.fabric ? { fabric: r.fabric } : {}), ...(r.po ? { po: String(r.po) } : {}), ...(tg ? { toGive: String(tg) } : {}), ...(r.flag ? { flag: r.flag } : {}), ...(bkRead(r.bkr || '').text ? { breakup: bkRead(r.bkr).text } : {}), ...(String(r.note || '').trim() ? { note: String(r.note).trim().slice(0, 120) } : {}), ...(tg || ls ? { disp: { n: r3(tg), g: 0, l: r3(ls) } } : {}) }); } }); });
   // repeat lines of one colour: the same colour + part + unit typed twice goes as ONE line with the quantities added (the save refuses the same colour and part twice)
   const by = {}, merged = [];
   out.forEach((r) => { const k = `${ENG.nameKey(r.colour)}|${ENG.nameKey(r.part)}|${r.uom}`, a = by[k];
@@ -954,7 +1003,8 @@ export function newRows(x) {
     if (r.note) a.note = [a.note, r.note].filter(Boolean).join(' · ').slice(0, 120);
     if (a.breakup || r.breakup) a.breakup = `${a.breakup || a.qty} + ${r.breakup || r.qty}`;
     const sum = Number(a.qty) + Number(r.qty); a.qty = Number.isFinite(sum) ? String(Math.round(sum * 1000) / 1000) : a.qty;
-    if (a.toGive && r.toGive) a.toGive = String(Number(a.toGive) + Number(r.toGive)); });
+    if (a.toGive && r.toGive) a.toGive = String(Number(a.toGive) + Number(r.toGive));
+    if (a.disp && r.disp) a.disp = { n: r3((Number(a.disp.n) || 0) + (Number(r.disp.n) || 0)), g: r3((Number(a.disp.g) || 0) + (Number(r.disp.g) || 0)), l: Number(a.disp.l) || Number(r.disp.l) || 0 }; });
   return merged;
 }
 /** the slip as the live saveSlip expects it (the same body for the check and for the save) */
@@ -978,7 +1028,9 @@ export function payload(state) {
         if (pq > 0) { row.altQty = String(pq); row.altUom = 'PCS'; if (b.text) row.breakup = b.text; } else if (b.text && b.qty === String(r3(Number(x.qty[k])))) row.breakup = b.text; }
       if (hold) row.hold = hold;
       const sz = (x.sz || {})[k]; if (!x.sample && sz) { const o = {}; SIZES.forEach((z) => { if (Number(sz[z]) > 0) o[z] = sz[z]; }); if (Object.keys(o).length) row.sizes = o; }
-      if (state.type === 'I' && !x.sample) { const tg = (x.left || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; else if ((x.short || {})[k]) row.flag = SHORT_FLAG; }
+      if (state.type === 'I' && !x.sample) { const tg = (x.left || {})[k]; if (tg != null && Number(tg) > 0) row.toGive = String(tg); if ((x.flag || {})[k]) row.flag = x.flag[k]; else if ((x.short || {})[k]) row.flag = SHORT_FLAG;
+        // display-only slip meta (Ankit 17 Dec): the lot's target, what was given before it, and the lot size — for the printed slip only, no engine field
+        const nd = Number((x.need || {})[k]) || 0, gb = Number((x.gaveB || {})[k]) || 0, ls = Number((x.lotSz || {})[k]) || 0; if (nd || gb || ls) row.disp = { n: r3(nd), g: r3(gb), l: r3(ls) }; }
       return row; })
       .concat(state.type === 'I' ? newRows(x) : [])
       .concat(!x.sample && (state.type === 'R' || state.type === 'I') ? (x.old || []).filter((o) => o.colour && Number(o.qty) > 0).map((o) => ({ colour: o.colour, part: o.part || '', uom: o.part ? o.uom || 'PCS' : 'PCS', qty: o.qty, old: true })) : []) }));
