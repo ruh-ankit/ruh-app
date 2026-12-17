@@ -27,7 +27,7 @@ const W = {
     self: 'I paid from my pocket', entries: 'Entries not settled yet', noEnt: 'No entries yet.', pending: 'Waiting', approved: 'Approved', rejected: 'Rejected', ok: 'Approve', no: 'Reject', takeBack: 'Delete', delSure: 'Delete this entry?', rcCam: 'Camera', rcGal: 'Gallery', why: 'Why? (optional)', rep: 'Expenses report', repShow: 'Show', repCat: 'By category', repWhom: 'For whom', repPerson: 'By person', repNone: 'Not written', repOk: 'Approved', repWait: 'Waiting', repOwn: 'Owner paid', repN: '%n entries', repFrom: 'From', repTo: 'To', repFlag: '%n entries have no category or no name', netPay: 'To pay now', netRecover: 'To recover now', clockForgot: 'Work from %d is still running — tap End work', milDrop: 'Mileage dropped — was %a, now %b km a litre. Check.', advOver: 'More than earned so far — extra adds to the advance (%v left).', amtBig: 'Bigger than usual for %i (was about %v).',
     car: 'Car', kmDay: 'km that day', mil: 'km per litre', rule: 'Pay rule', settle: 'Settle now', noRule: 'Pay rule not set yet — hours are counted but pay shows 0.',
     rX: 'First hours (X)', rAmt: 'Pay for the first X hours ₹', rExtra: 'Every hour after X ₹', rBasis: 'X is counted', perDay: 'each day', perPeriod: 'whole period', rFull: 'Fewer than X hours', rFullY: 'still the full amount', rFullN: 'in proportion',
-    rDays: 'Settle every (days)', rLoan: 'Old personal advance at start ₹', rHours: 'Paid by hours', rCar: 'Drives the car', yes: 'Yes', noW: 'No', active: 'Account on',
+    rDays: 'Settle every (days)', rLoan: 'Old personal advance at start ₹', rHours: 'Paid by hours', rCar: 'Drives the car', yes: 'Yes', noW: 'No', active: 'Account on', sOnly: 'Approve at settlement only', sOnlyNote: 'Entries are approved at settlement, not every day.',
     upto: 'Settle up to', calc: 'Work it out', close: 'Approve and close this period', sureClose: 'Close this period? The entries cannot be changed after this.', waitN: '%n entries still wait for approval. They stay for next time.',
     past: 'Past settlements', slip: 'Slip', carried: 'Taken more than earned — carried to next period', hoursN: '%n hours', toYou: 'to pay', pendN: '%n waiting', fromTo: '%a to %b', share: 'Settlement',
     addL: 'Added to personal advance', addAsk: 'Add to personal advance', carryF: 'Carry forward', moveP: 'Move to personal advance', shortN: 'Taken more than earned: %v', ask: 'My request for this settlement',
@@ -45,7 +45,7 @@ const W = {
     self: 'मैंने अपनी जेब से दिया', entries: 'जो एंट्री अभी हिसाब में नहीं आईं', noEnt: 'अभी कोई एंट्री नहीं।', pending: 'बाकी', approved: 'मंज़ूर', rejected: 'नामंज़ूर', ok: 'मंज़ूर करें', no: 'नामंज़ूर', takeBack: 'हटाएँ', delSure: 'यह एंट्री हटाएँ?', rcCam: 'कैमरा', rcGal: 'गैलरी', why: 'क्यों? (ज़रूरी नहीं)', rep: 'खर्च की रिपोर्ट', repShow: 'दिखाएँ', repCat: 'श्रेणी के अनुसार', repWhom: 'किसके लिए', repPerson: 'व्यक्ति के अनुसार', repNone: 'नहीं लिखा', repOk: 'मंज़ूर', repWait: 'बाकी', repOwn: 'मालिक ने दिए', repN: '%n एंट्री', repFrom: 'से', repTo: 'तक', repFlag: '%n एंट्री में श्रेणी या नाम नहीं', netPay: 'अभी देना है', netRecover: 'अभी वसूलना है', clockForgot: '%d की ड्यूटी अब भी चल रही है — End work दबाएँ', milDrop: 'माइलेज गिरी — पहले %a, अब %b किमी/लीटर। देखें।', advOver: 'कमाई से ज़्यादा — बाकी एडवांस में जुड़ेगा (%v बचा).', amtBig: '%i के लिए सामान्य से ज़्यादा (पहले करीब %v).',
     car: 'गाड़ी', kmDay: 'उस दिन किमी', mil: 'किमी प्रति लीटर', rule: 'पैसे का नियम', settle: 'अभी हिसाब करें', noRule: 'पैसे का नियम अभी सेट नहीं — घंटे गिने जा रहे हैं पर पैसा 0 दिखेगा।',
     rX: 'पहले घंटे (X)', rAmt: 'पहले X घंटों का पैसा ₹', rExtra: 'X के बाद हर घंटा ₹', rBasis: 'X गिना जाएगा', perDay: 'हर दिन', perPeriod: 'पूरी अवधि', rFull: 'X से कम घंटे', rFullY: 'फिर भी पूरा पैसा', rFullN: 'अनुपात में',
-    rDays: 'हिसाब हर (दिन)', rLoan: 'शुरू में पुराना निजी एडवांस ₹', rHours: 'घंटों से पैसा', rCar: 'गाड़ी चलाता है', yes: 'हाँ', noW: 'नहीं', active: 'खाता चालू',
+    rDays: 'हिसाब हर (दिन)', rLoan: 'शुरू में पुराना निजी एडवांस ₹', rHours: 'घंटों से पैसा', rCar: 'गाड़ी चलाता है', yes: 'हाँ', noW: 'नहीं', active: 'खाता चालू', sOnly: 'हिसाब के समय ही मंज़ूरी', sOnlyNote: 'एंट्री रोज़ नहीं, हिसाब के समय मंज़ूर होती हैं।',
     upto: 'कब तक का हिसाब', calc: 'हिसाब निकालें', close: 'मंज़ूर करें और यह अवधि बंद करें', sureClose: 'यह अवधि बंद करें? इसके बाद एंट्री नहीं बदलेंगी।', waitN: '%n एंट्री अभी मंज़ूरी के लिए बाकी हैं, अगली बार के लिए रहेंगी।',
     past: 'पुराने हिसाब', slip: 'पर्ची', carried: 'कमाई से ज़्यादा लिया — अगली अवधि में जोड़ा गया', hoursN: '%n घंटे', toYou: 'देना है', pendN: '%n बाकी', fromTo: '%a से %b', share: 'हिसाब',
     addL: 'निजी एडवांस में जोड़ा', addAsk: 'निजी एडवांस में जोड़ें', carryF: 'आगे ले जाएँ', moveP: 'निजी एडवांस में डालें', shortN: 'कमाई से ज़्यादा लिया: %v', ask: 'इस हिसाब के लिए मेरी माँग',
@@ -63,7 +63,7 @@ const W = {
     self: 'আমি নিজের পকেট থেকে দিয়েছি', entries: 'যে এন্ট্রি এখনও হিসাবে ধরা হয়নি', noEnt: 'এখনও কোনো এন্ট্রি নেই।', pending: 'বাকি', approved: 'মঞ্জুর', rejected: 'নামঞ্জুর', ok: 'মঞ্জুর করুন', no: 'নামঞ্জুর', takeBack: 'মুছুন', delSure: 'এই এন্ট্রি মুছবেন?', rcCam: 'ক্যামেরা', rcGal: 'গ্যালারি', why: 'কেন? (ঐচ্ছিক)', rep: 'খরচের রিপোর্ট', repShow: 'দেখান', repCat: 'শ্রেণি অনুযায়ী', repWhom: 'কার জন্য', repPerson: 'ব্যক্তি অনুযায়ী', repNone: 'লেখা নেই', repOk: 'মঞ্জুর', repWait: 'বাকি', repOwn: 'মালিক দিয়েছেন', repN: '%nটি এন্ট্রি', repFrom: 'থেকে', repTo: 'পর্যন্ত', repFlag: '%nটি এন্ট্রিতে শ্রেণি বা নাম নেই', netPay: 'এখন দিতে হবে', netRecover: 'এখন আদায় করতে হবে', clockForgot: '%d-এর ডিউটি এখনও চলছে — End work চাপুন', milDrop: 'মাইলেজ কমেছে — আগে %a, এখন %b কিমি/লিটার। দেখুন।', advOver: 'আয়ের চেয়ে বেশি — বাকি অগ্রিমে যোগ হবে (%v বাকি).', amtBig: '%i-এর জন্য স্বাভাবিকের চেয়ে বেশি (আগে প্রায় %v).',
     car: 'গাড়ি', kmDay: 'সেদিন কিমি', mil: 'প্রতি লিটারে কিমি', rule: 'টাকার নিয়ম', settle: 'এখন হিসাব করুন', noRule: 'টাকার নিয়ম এখনও সেট নয় — ঘণ্টা গোনা হচ্ছে কিন্তু টাকা ০ দেখাবে।',
     rX: 'প্রথম ঘণ্টা (X)', rAmt: 'প্রথম X ঘণ্টার টাকা ₹', rExtra: 'X-এর পরে প্রতি ঘণ্টা ₹', rBasis: 'X গোনা হবে', perDay: 'প্রতিদিন', perPeriod: 'পুরো সময়', rFull: 'X-এর কম ঘণ্টা', rFullY: 'তবুও পুরো টাকা', rFullN: 'অনুপাতে',
-    rDays: 'হিসাব প্রতি (দিন)', rLoan: 'শুরুতে পুরনো ব্যক্তিগত অগ্রিম ₹', rHours: 'ঘণ্টা ধরে টাকা', rCar: 'গাড়ি চালায়', yes: 'হ্যাঁ', noW: 'না', active: 'খাতা চালু',
+    rDays: 'হিসাব প্রতি (দিন)', rLoan: 'শুরুতে পুরনো ব্যক্তিগত অগ্রিম ₹', rHours: 'ঘণ্টা ধরে টাকা', rCar: 'গাড়ি চালায়', yes: 'হ্যাঁ', noW: 'না', active: 'খাতা চালু', sOnly: 'শুধু হিসাবের সময় মঞ্জুর', sOnlyNote: 'এন্ট্রি রোজ নয়, হিসাবের সময় মঞ্জুর হয়।',
     upto: 'কত তারিখ পর্যন্ত', calc: 'হিসাব বের করুন', close: 'মঞ্জুর করে এই সময় বন্ধ করুন', sureClose: 'এই সময় বন্ধ করবেন? এর পরে এন্ট্রি বদলানো যাবে না।', waitN: '%nটি এন্ট্রি এখনও মঞ্জুরির অপেক্ষায়, পরের বারের জন্য থাকবে।',
     past: 'আগের হিসাব', slip: 'স্লিপ', carried: 'আয়ের চেয়ে বেশি নেওয়া — পরের সময়ে যোগ হয়েছে', hoursN: '%n ঘণ্টা', toYou: 'দিতে হবে', pendN: '%nটি বাকি', fromTo: '%a থেকে %b', share: 'হিসাব',
     addL: 'ব্যক্তিগত অগ্রিমে যোগ', addAsk: 'ব্যক্তিগত অগ্রিমে যোগ করুন', carryF: 'পরের বারে নিন', moveP: 'ব্যক্তিগত অগ্রিমে সরান', shortN: 'আয়ের চেয়ে বেশি নেওয়া: %v', ask: 'এই হিসাবের জন্য আমার অনুরোধ',
@@ -259,6 +259,7 @@ export function openStaffAcc(root, goHome, me) {
         ${nWait ? `<span class="sah-chip">${esc(L('pendN').replace('%n', fmtNum(nWait)))}</span>` : ''}</div>
       ${d.clock && d.clock.d && d.clock.d < d.today ? `<div class="sa-warn" style="margin-top:12px">${esc(L('clockForgot').replace('%d', fmtDay(d.clock.d)))}</div>` : ''}
       ${admin() ? `<div class="sah-ea" style="margin-top:12px"><button class="btn-main" data-sasettle>${esc(L('settle'))}</button><button class="sa-gh" data-sarule>${esc(L('rule'))}</button></div>` : ''}
+      ${admin() && r.settle_only ? `<p class="sah-es" style="margin-top:8px">${esc(L('sOnlyNote'))}</p>` : ''}
       <p class="sah-lb">${esc(L('addEntry'))}</p><div class="sah-g">${kinds.map((k) => `<button class="sah-t" data-saadd="${k}">${IC[k] || ''}${esc(L(k))}</button>`).join('')}</div>
       <p class="sah-lb">${esc(L('period'))}</p><div class="sah-card">
         ${r.hours_on ? line('hours', L('hours'), d.clock ? L('hWorking').replace('%t', d.clock.tf) : L('hoursN').replace('%n', N(c.hours)), M(c.pay), list('hours')) : ''}
@@ -467,6 +468,7 @@ export function openStaffAcc(root, goHome, me) {
     return head(`${L('rule')} · ${fmtName(S.d.n)}`, 'home') + `<div class="sa-card">${seg(L('rHours'), 'hours_on', ['true', L('yes')], ['false', L('noW')], !!r.hours_on)}${f(L('rX'), 'base_hours')}${f(L('rAmt'), 'base_amount')}${f(L('rExtra'), 'extra_rate')}
       ${seg(L('rBasis'), 'basis', ['day', L('perDay')], ['period', L('perPeriod')], r.basis || 'day')}${seg(L('rFull'), 'full_base', ['false', L('rFullN')], ['true', L('rFullY')], !!r.full_base)}
       ${f(L('rDays'), 'period_days')}${f(L('rLoan'), 'opening_loan')}${seg(L('rCar'), 'vehicle_on', ['true', L('yes')], ['false', L('noW')], !!r.vehicle_on)}${seg(L('active'), 'active', ['true', L('yes')], ['false', L('noW')], r.active !== false)}
+      ${seg(L('sOnly'), 'settle_only', ['true', L('yes')], ['false', L('noW')], !!r.settle_only)}<p class="sa-mu">${esc(L('sOnlyNote'))}</p>
       <button class="btn-main sa-btn" data-sarsave>${esc(L('saveW'))}</button></div>`;
   }
   function settleHtml() {
@@ -593,7 +595,7 @@ export function openStaffAcc(root, goHome, me) {
     on('[data-sarule]', () => { S.v = 'rule'; draw(); scrollTo(0, 0); });
     on('[data-sarsave]', async (b) => { const p = { user: S.d.u };
       for (const k of ['base_hours', 'base_amount', 'extra_rate', 'period_days', 'opening_loan']) { const v = val(`[data-r="${k}"]`); if (!numOk(v)) return toast(L('num'), true); p[k] = v; }
-      for (const k of ['hours_on', 'basis', 'full_base', 'vehicle_on', 'active']) p[k] = segv(k);
+      for (const k of ['hours_on', 'basis', 'full_base', 'vehicle_on', 'active', 'settle_only']) p[k] = segv(k);
       if (await call('ruh_sa_rule', p, b)) { toast(L('saved')); S.v = 'home'; await load(); } });
     on('[data-sasettle]', () => { S.calc = null; S.v = 'settle'; draw(); scrollTo(0, 0); });
     const sp = (saveIt) => ({ user: S.d.u, upto: val('[data-su]'), cut: val('[data-sc]'), add: val('[data-sad]'), save: saveIt });
