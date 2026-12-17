@@ -10,6 +10,7 @@ import { esc, daysBetween, numClean } from '../../shared/core.js';
 import { settingNum } from '../../shared/settings.js';
 import { fmtNum, fmtDay, fmtMoney, unitText, fmtName } from '../../shared/format.js';
 import { card, grid, tints } from '../../shared/dash.js';
+import { F as FAB, fabSwitch, fabHtml, loadFab, wireFab } from './fabric_report.js';
 
 const W = {
   en: { pend: 'Pending', stock: 'Fabric stock', ret: 'Send back', rates: 'Rates', bills: 'Bills', days: 'days', late: 'Late', back: 'Sent back',
@@ -136,11 +137,12 @@ export function buyHtml(d, today, q) {
     + (B.msg ? `<div class="msg">${esc(B.msg)}</div>` : '') + (B.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(B.ok)}</div>` : '');
   if (B.sub === 'pend') return bar + pendHtml(d, today, q);
   if (!b) return bar + `<p class="muted">${B.err ? L('setup') : L('loading')}</p>`;
-  return bar + (B.sub === 'stock' ? stockHtml(b, q) : B.sub === 'ret' ? retHtml(b, q) : B.sub === 'rate' ? rateHtml(b, q) : billHtml(b, today, q));
+  return bar + (B.sub === 'stock' ? fabSwitch() + (FAB.on ? fabHtml(q) : stockHtml(b, q)) : B.sub === 'ret' ? retHtml(b, q) : B.sub === 'rate' ? rateHtml(b, q) : billHtml(b, today, q));
 }
 
 /** read the Purchase data (every 30 s at most unless forced) */
 export async function loadBuy(test, force, redraw) {
+  if (B.sub === 'stock' && FAB.on) loadFab(force, redraw);   // By fabric keeps itself fresh the same way (its own 30 s gate)
   if (B.busy || (!force && Date.now() - B.at < 29000)) return;
   B.busy = true;
   try { const r = await rpc('ruh_po_buy', { p_test: !!test }); if (r && r.ok) { B.d = r; B.err = ''; } else B.err = 'x'; }
@@ -158,6 +160,7 @@ async function save(fn, args, test, redraw, after) {
 /** clicks of the tab; go(what) = open a list from a number (bt:red etc.) */
 export function wireBuy(root, test, redraw) {
   const on = (sel, fn) => root.querySelectorAll(sel).forEach((e) => e.onclick = () => fn(e));
+  wireFab(root, redraw);
   const keepBill = () => { const v = (id) => (root.querySelector(id) || {}).value; if (root.querySelector('#bybn')) Object.assign(B.bill, { no: v('#bybn'), date: v('#bybd'), amount: v('#byba') }); };
   on('[data-bsub]', (e) => { B.sub = e.dataset.bsub; B.ret = null; B.msg = ''; B.ok = ''; redraw(); if (B.sub !== 'pend') loadBuy(test, false, redraw); });
   // audit #2 / #35: what is being typed is kept in B as it is typed, so the 30-second refresh never wipes it; numbers take one dot and no commas
