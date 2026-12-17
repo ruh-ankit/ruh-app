@@ -27,7 +27,7 @@ import { openParties, openMissing } from '../../shared/parties.js';
 import { loadPeopleWait, peopleWaitHtml, bindPeopleWait } from '../../shared/cust_people.js';
 
 const W = {
-  en: { title: 'Ruh Central', poReal: 'PO · real', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Your decisions here are saved · rows marked TEST are practice', hist: 'History', decBy: 'decided by', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests? (TEST)', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests', allApps: 'All apps',
+  en: { title: 'Ruh Central', poReal: 'PO · real', poCheck: 'Check', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Your decisions here are saved', hist: 'History', decBy: 'decided by', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests?', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests', allApps: 'All apps',
     open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
@@ -39,7 +39,7 @@ const W = {
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back', hold: 'Hold', sendBack: 'Send back', backWhat: 'What should they re-check?', sentBack: 'Sent back' },
-  hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'आपके फ़ैसले यहीं सेव होते हैं · TEST लिखी लाइनें अभ्यास हैं', hist: 'इतिहास', decBy: 'फ़ैसला', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें? (टेस्ट)', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट', allApps: 'सभी ऐप',
+  hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', poCheck: 'देखें', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'आपके फ़ैसले यहीं सेव होते हैं', hist: 'इतिहास', decBy: 'फ़ैसला', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें?', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट', allApps: 'सभी ऐप',
     open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
@@ -51,7 +51,7 @@ const W = {
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें', hold: 'होल्ड', sendBack: 'वापस भेजें', backWhat: 'वे क्या दोबारा देखें?', sentBack: 'वापस भेजा' },
-  bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'আপনার সিদ্ধান্ত এখানে সেভ হয় · TEST লেখা সারি অনুশীলন', hist: 'ইতিহাস', decBy: 'সিদ্ধান্ত', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন? (টেস্ট)', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ', allApps: 'সব অ্যাপ',
+  bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', poCheck: 'দেখুন', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'আপনার সিদ্ধান্ত এখানে সেভ হয়', hist: 'ইতিহাস', decBy: 'সিদ্ধান্ত', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন?', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ', allApps: 'সব অ্যাপ',
     open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
@@ -131,9 +131,9 @@ export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) 
 const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.sa ? a.ref || '' : whatOf(a), a.sa ? whatOf(a) : a.ref || '').replace(/^/, whatOf(a) || a.ref ? ' · ' : ''))}</span>`;
 // Staff account rows in the one inbox (accounts.sa_waiting, 12 Dec 2026): new entries + change / delete requests of a purchase.
 // The server sends the fields; the line is written here in the person's language. Decided by Staff account's own doors (real).
-const SAW = { en: { hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', holdN: 'Hold %n', sureN: 'Approve %n entries?', nEnt: '%n entries', someBad: '%n could not be done' },
-  hi: { hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', holdN: '%n होल्ड', sureN: '%n एंट्री मंज़ूर करें?', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
-  bn: { hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', holdN: '%nটি হোল্ড', sureN: '%nটি এন্ট্রি অনুমোদন করবেন?', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
+const SAW = { en: { hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', holdN: 'Hold %n', sureN: 'Approve %n requests for real? They may affect money or stock.', nEnt: '%n entries', someBad: '%n could not be done' },
+  hi: { hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', holdN: '%n होल्ड', sureN: '%n रिक्वेस्ट असल में मंज़ूर करें? पैसे/स्टॉक पर असर पड़ सकता है।', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
+  bn: { hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', holdN: '%nটি হোল্ড', sureN: '%nটি অনুরোধ আসল হিসেবে অনুমোদন করবেন? টাকা/স্টকে প্রভাব পড়তে পারে।', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
 const saL = (k) => (SAW[lang()] || SAW.en)[k] || SAW.en[k] || k;
 const saRs = (v) => '₹' + fmtNum(Math.round(Number(v) || 0));
 const saQty = (q, un) => (q != null && q !== '' ? `${fmtNum(Number(q))} ${String(un || '').toLowerCase()}` : '');
@@ -220,11 +220,11 @@ function appsView(d) {
 // or rejected together. Not on: rows already decided in practice, goods-with-issue rows (Accept / Return / Cancel is a 3-way choice)
 // and rows that can only be opened in their own app.
 const tickable = (a, boss) => (a.sa ? true : a.po ? a.po !== 'ruh_po_issue' : a.open ? (a.app === 'Production' ? !a.test : !!(boss && a.app === 'Customer' && !a.test)) : !td(a));
-const tick = (a, boss) => (tickable(a, boss) ? `<label style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 4px -8px -8px;vertical-align:middle;float:left"><input type="checkbox" data-sack="${esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''} style="width:24px;height:24px;accent-color:#6B1E2E"></label>` : '');
-function waitCard(a, sup, boss) {
+const tick = (a, boss, ticks) => (ticks && tickable(a, boss) ? `<label style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 4px -8px -8px;vertical-align:middle;float:left"><input type="checkbox" data-sack="${esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''} style="width:24px;height:24px;accent-color:#6B1E2E"></label>` : '');
+function waitCard(a, sup, boss, ticks) {
   if (a.open) {   // an item decided inside its own app (e.g. a customer order)
     if (a.app === 'Production') {   // a Production fix request (pf:): the row is shown only to a Production Super Admin, who decides it right here
-      return listCard({ title: tick(a, boss) + head(a), status: '',
+      return listCard({ title: tick(a, boss, ticks) + head(a), status: '',
         main: `<button class="btn-main" data-pdec="${esc(a.id)}">${L('approve')}</button>`,   // Approve runs the live fix
         menu: menu('pf:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true },
           { label: L('hold'), attr: `data-hold="${esc(a.id)}"` },   // Hold = send back to the person who asked
@@ -232,27 +232,28 @@ function waitCard(a, sup, boss) {
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
     }
     const canDec = boss && a.app === 'Customer' && !a.test;   // a boss (Super Admin / Owner / General Manager) approves/rejects the order right here (real, full stock check); Open still available to adjust pieces
-    return listCard({ title: tick(a, boss) + head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
+    return listCard({ title: tick(a, boss, ticks) + head(a), status: a.test ? statusChip(L('test'), 'amber') : '',
       main: canDec ? `<button class="btn-main" data-odec="${esc(a.id)}">${L('approve')}</button>` : `<button class="btn-main" data-oapp="${esc(a.app)}">${L('open')}</button>`,
       menu: canDec ? menu('od:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }, { label: L('open'), attr: `data-oapp="${esc(a.app)}"` }]) : undefined,
       sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
   }
   if (a.po) {   // Purchase Order request: decided by PO's own door (real when PO is LIVE, H1) — not a TEST step
     const goods = a.po === 'ruh_po_issue';
-    return listCard({ title: tick(a, boss) + head(a), status: a.test ? statusChip(L('test'), 'amber') : masterMap()['Purchase Order'] ? statusChip(L('poReal'), 'green') : '',
+    return listCard({ title: tick(a, boss, ticks) + head(a),
+      status: a.test ? statusChip(L('test'), 'amber') : goods ? statusChip(L('poCheck'), 'amber') : masterMap()['Purchase Order'] ? statusChip(L('poReal'), 'green') : '',
       main: `<button class="btn-main" data-podec="${esc(a.id)}" data-ok="1">${L(goods ? 'accept' : 'approve')}</button>`,
       menu: menu('ap:' + a.id, goods ? [{ label: L('ret'), attr: `data-rej="${esc(a.id)}" data-act="Returned"`, bad: true }, { label: L('cancel'), attr: `data-rej="${esc(a.id)}" data-act="Cancelled"`, bad: true }]
         : [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }]),
       sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
   }
   if (a.sa) {   // Staff account: a new entry, or a change / delete of a purchase — approved here, for real
-    return listCard({ title: tick(a, boss) + head(a), status: statusChip(saL('real'), 'green'),
+    return listCard({ title: tick(a, boss, ticks) + head(a), status: statusChip(saL('real'), 'green'),
       main: `<button class="btn-main" data-sadec="${esc(a.id)}">${L('approve')}</button>`,
       menu: menu('ap:' + a.id, [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }]),
       sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
   }
   const t = td(a);
-  return listCard({ title: tick(a, boss) + head(a),
+  return listCard({ title: tick(a, boss, ticks) + head(a),
     status: t ? statusChip(`${L('test')} · ${L(t.d)}`, TONE[t.d] || 'amber') : (a.test ? statusChip(L('test'), 'amber') : ''),
     main: t ? '' : `<button class="btn-main" data-dec="Approved" data-id="${esc(a.id)}">${L('approve')}</button>`,
     menu: menu('ap:' + a.id, t ? [sup ? { label: L('takeBack'), attr: `data-dec="Back" data-id="${esc(a.id)}"` } : null]
@@ -281,6 +282,7 @@ function apprView(d) {
   if (S.all) return allView(d);
   const sup = d.me.super;
   const boss = sup || ['Owner', 'General Manager'].includes(d.me.level);   // business approver: sees info + decides orders
+  const nAll = openWaiting(d).filter((a) => !a.test && !a.po && !a.sa).length;   // rows the "Approve all" cutoff can actually pass (plain requests; PO and Staff are decided one by one)
   const subs = [['wait', L('wait')], ['mine', L('mine')], boss ? ['info', L('Info')] : null, boss ? ['hist', L('hist')] : null].filter(Boolean);
   // one inbox: everything that needs the owner lands in d.waiting from every app; filter by the app it came from
   const appsIn = S.sub === 'wait' ? [...new Set((d.waiting || []).map((a) => appName(a.app)))].sort() : [];
@@ -291,13 +293,14 @@ function apprView(d) {
   const saRows = S.sub === 'wait' ? waitRows.filter((a) => tickable(a, boss)) : [];
   [...S.sel].forEach((id) => { if (!saRows.some((a) => a.id === id)) S.sel.delete(id); });
   const nSel = S.sel.size;
+  const showTicks = saRows.length > 1;   // tick-boxes appear as a set with the bulk bar, never a lone orphan checkbox
   const selProd = [...S.sel].filter((id) => { const a = saRows.find((x) => x.id === id); return a && a.open && a.app === 'Production'; }).length;   // selected Production requests — only these can be sent back (Hold)
   const saBar = saRows.length > 1 ? `<div class="ml-bar" data-sabar style="gap:8px;flex-wrap:wrap"><button data-saall>${esc(nSel === saRows.length ? saL('selNone') : `${saL('selAll')} · ${fmtNum(saRows.length)}`)}</button>
     ${nSel ? `<button class="btn-main" data-sabok>${esc(saL('apprN').replace('%n', fmtNum(nSel)))}</button><button data-sabno style="color:#A32B1F">${esc(saL('rejN').replace('%n', fmtNum(nSel)))}</button>${selProd ? `<button data-sabhold>${esc(saL('holdN').replace('%n', fmtNum(selProd)))}</button>` : ''}` : ''}</div>` : '';
   const deptOf = (u) => (d.depts || {})[String(u || '').trim().toLowerCase()] || '';
   const grpf = S.sub === 'wait' && waitRows.length > 1 ? `<div class="ml-bar"><div class="chips" data-wgrpbar>${['none', 'person', 'dept', 'dept-person'].map((g) => `<button class="chip${(S.wgrp || 'none') === g ? ' on' : ''}" data-wgrp="${g}">${esc(gw(g))}</button>`).join('')}</div><select data-wsort aria-label="${esc(gw('g'))}">${['new', 'old'].map((o) => `<option value="${o}"${(S.wsort || 'new') === o ? ' selected' : ''}>${esc(gw(o))}</option>`).join('')}</select></div>` : '';
   const body = S.sub === 'wait' ? arrangeApprovals(waitRows, { deptOf, group: S.wgrp || 'none', sort: S.wsort || 'new' }).map((g) =>
-      (g.label ? `<h3 data-wgh style="margin:14px 0 6px;font-size:15px">${esc(g.label.split(' · ').map((x) => x === '(none)' ? gw('nodept') : who(x)).join(' · '))} · ${g.rows.length}</h3>` : '') + g.rows.map((a) => waitCard(a, sup, boss)).join('')).join('')
+      (g.label ? `<h3 data-wgh style="margin:14px 0 6px;font-size:15px">${esc(g.label.split(' · ').map((x) => x === '(none)' ? gw('nodept') : who(x)).join(' · '))} · ${g.rows.length}</h3>` : '') + g.rows.map((a) => waitCard(a, sup, boss, showTicks)).join('')).join('')
     : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
         status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${t.d === 'Undo' ? L('ownerUndo') : L('Seen')}`, t.d === 'Undo' ? 'amber' : 'green') : statusChip(L('news'), 'red'),
         main: a.seen || t ? '' : `<button class="btn-main" data-dec="Seen" data-id="${esc(a.id)}">${L('seen')}</button>`,
@@ -310,7 +313,7 @@ function apprView(d) {
         status: statusChip(L(a.status || 'Pending') || a.status, TONE[a.status || 'Pending'] || ''),
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), a.note || '')) })).join('');
   return `<div class="ml-bar">${seg('sub', subs, S.sub)}
-      ${sup && S.sub === 'wait' && openWaiting(d).length ? `<button class="btn-main" data-all>${L('allBtn')}</button>` : ''}</div>
+      ${sup && S.sub === 'wait' && nAll ? `<button class="btn-main" data-all>${L('allBtn')}</button>` : ''}</div>
     ${statusChip(masterMap()['Master Links'] ? L('liveDec') : L('testDec'), 'amber')}${appf}${saBar}${grpf}${body ? `<div class="list">${body}</div>` : empty(L('none'))}`;
 }
 /** the bell count in plain words: N waiting for you · N answers to my requests (7 days) · N notes "for your information" */
