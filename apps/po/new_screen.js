@@ -161,6 +161,21 @@ function totTxt(items) {
   if (!qs && !a) return '';   // Ankit 1 Dec: no "0 · ₹0" under an empty item
   return (qs || '0') + (data.rates ? ' · ' + fmtMoney(a) : '');
 }
+// Ankit 18 Dec: the print items (Front, Back+Sleeves, Dupatta …) are positions on the SAME garments, so the piece
+// total must be the garment LOT, not the sum of the item lines (240+240+240 = 720 was a misrepresentation; the lot is 240).
+// Lot pieces of a colour = the typed Lot-pcs if set, else the biggest PCS item (each print position = the garment count).
+const colLot = (c) => { const n = Number(c.lotPcs); if (n > 0) return n;
+  return Math.max(0, ...c.items.filter((x) => String(x.uom || '').toUpperCase() === 'PCS').map((x) => Number(x.qty) || 0)); };
+const dLot = (d) => d.colours.reduce((s, c) => s + colLot(c), 0);
+// pieces = the garment lot (not the summed print positions); metres/kg etc. still sum normally; + the ₹ on the full order.
+function lotTxt(pcs, items) {
+  const { q, a } = sums(items), parts = [];
+  if (pcs > 0) parts.push(fmtQty(pcs, 'pcs'));
+  Object.keys(q).forEach((u) => { if (!/^pcs$/i.test(u)) parts.push(fmtQty(q[u], u)); });   // non-piece units (MTR, KG…) are real sums
+  const qs = parts.join(' & '), money = data.rates ? fmtMoney(a) : '';
+  if (!qs && !money) return '';
+  return [qs, money].filter(Boolean).join(' · ');
+}
 
 // ---- pick lists -------------------------------------------------------------------------------------------
 const lists = () => {
@@ -244,7 +259,7 @@ function skuLine(d, c) {
 }
 function colourHtml(d, di, c, ci) {
   if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
-    <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</span> ▸</span></div></div>`;
+    <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${lotTxt(colLot(c), c.items)}</span> ▸</span></div></div>`;
   return `<div class="cblk"><div class="hd"><span class="label">${L('colour')}</span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     <div class="po-cl"><div>${box(`c:${di}:${ci}`, L('colour'))}</div>
@@ -259,7 +274,7 @@ function colourHtml(d, di, c, ci) {
         <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>
         ${c.items.length > 1 ? `<button class="chip po-x" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span></span>'}</div>
       <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details></div>`).join('')}
-    <div class="tot" data-tot="c:${di}:${ci}">${totTxt(c.items)}</div>
+    <div class="tot" data-tot="c:${di}:${ci}">${lotTxt(colLot(c), c.items)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
       <button class="chip po-act" data-rc="${di}:${ci}">${L('repeat')}</button></div></div>`;
 }
@@ -276,7 +291,7 @@ function newDesignHtml(d, di) {
 function designHtml(d, di) {
   const info = DES.find((x) => x.d === d.design) || {};
   const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<b style="font-size:16px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
-    <span><b data-lsum="${di}">${lotSum(d.colours) ? fmtQty(lotSum(d.colours), 'pcs') + ' · ' : ''}</b>${d.colours.length} ${L(d.colours.length === 1 ? 'colour' : 'colours').toLowerCase()} · <span class="tot" data-tot="d:${di}">${totTxt(allItems(d))}</span> ${d.open ? '▾' : '▸'}</span></div>`;
+    <span><b data-lsum="${di}">${dLot(d) ? fmtQty(dLot(d), 'pcs') + ' · ' : ''}</b>${d.colours.length} ${L(d.colours.length === 1 ? 'colour' : 'colours').toLowerCase()}<span class="tot" data-tot="d:${di}">${lotTxt(0, allItems(d)) ? ' · ' + lotTxt(0, allItems(d)) : ''}</span> ${d.open ? '▾' : '▸'}</span></div>`;
   if (!d.open) return `<div class="card blk">${head}</div>`;
   return `<div class="card blk" style="display:grid;gap:8px">${head}
     ${box(`d:${di}`, L('design'), true)}
@@ -312,8 +327,8 @@ function itemsHtml() {
         <b>${L('poTotal')}:</b> <span class="tot" data-tot="sl">${totTxt(S.lines)}</span></div>`;
   return `${S.designs.map(designHtml).join('')}
       <button id="ad" class="big" style="width:100%">${L('addDesign')}</button>
-      <div class="card po-bt"><span><small>${L('lotTotal')}</small><b data-lsum="po">${fmtQty(lotSum(S.designs.flatMap((d) => d.colours)), 'pcs')}</b></span>
-        <span class="po-btr"><small>${L('poTotal')}</small><b class="po-big" data-tot="po">${totTxt(S.designs.flatMap(allItems))}</b></span></div>`;
+      <div class="card po-bt"><span><small>${L('lotTotal')}</small><b data-lsum="po">${fmtQty(S.designs.reduce((s, d) => s + dLot(d), 0), 'pcs')}</b></span>
+        <span class="po-btr"><small>${L('poTotal')}</small><b class="po-big" data-tot="po">${lotTxt(0, S.designs.flatMap(allItems)) || (data.rates ? fmtMoney(0) : '')}</b></span></div>`;
 }
 const uoms = (cur) => { const base = clean((data.form || {}).uoms).map((u) => String(u).toUpperCase()), L0 = base.length ? base : ['PCS', 'MTR', 'KG'];
   return [...new Set([...L0, ...(cur && !L0.includes(String(cur).toUpperCase()) ? [cur] : [])])]; };   // Ankit 11 Dec: units from Master Links → Units (PCS, MTR, KG); an old row keeps its own unit
@@ -371,9 +386,11 @@ function updTotals() {
     if (t === 'sl') { e.textContent = totTxt(S.lines); return; }
     if (t === 'slot') { e.textContent = mainTxt(S.lines); return; }
     if (t === 'sa') { const l = S.lines[Number(a)]; e.textContent = L('amt') + ' ' + fmtMoney((Number(l.qty) || 0) * (Number(l.rate) || 0)); return; }
-    e.textContent = totTxt(t === 'po' ? S.designs.flatMap(allItems) : t === 'd' ? allItems(d) : d.colours[Number(b)].items);
+    if (t === 'po') { const m = lotTxt(0, S.designs.flatMap(allItems)); e.textContent = m || (data.rates ? fmtMoney(0) : ''); return; }
+    if (t === 'd') { const m = lotTxt(0, allItems(d)); e.textContent = m ? ' · ' + m : ''; return; }
+    e.textContent = lotTxt(colLot(d.colours[Number(b)]), d.colours[Number(b)].items);
   });
-  root.querySelectorAll('[data-lsum]').forEach((e) => { const v = e.dataset.lsum === 'po' ? lotSum(S.designs.flatMap((d) => d.colours)) : lotSum(S.designs[Number(e.dataset.lsum)].colours);
+  root.querySelectorAll('[data-lsum]').forEach((e) => { const v = e.dataset.lsum === 'po' ? S.designs.reduce((s, dd) => s + dLot(dd), 0) : dLot(S.designs[Number(e.dataset.lsum)]);
     e.textContent = e.dataset.lsum === 'po' ? fmtQty(v, 'pcs') : v ? fmtQty(v, 'pcs') + ' · ' : ''; });
 }
 const syncMain = () => root.querySelectorAll('[data-lm]').forEach((e) => { e.checked = !!S.lines[Number(e.dataset.lm)].main; });

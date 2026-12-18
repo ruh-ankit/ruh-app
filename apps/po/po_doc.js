@@ -48,7 +48,7 @@ const qtyTxt = (m) => Object.keys(m).map((u) => q3(m[u]) + (u === '-' ? '' : ' '
 
 /** the PO as HTML (one .po-doc block). d = PO data from the server, po = PO number.
  *  Format approved by Ankit 1 Dec 2026 (sample NB/400 v5): cream page, gold double frame, small header, 4-cell info strip, one block per
- *  design → colour (photo, colour name, colour subtotal, its items), one total row, short terms, 3 signatures. Not printed: lot pieces, remarks. */
+ *  design → colour (photo, colour name, colour subtotal, its items + any item note), one total row, short terms, 3 signatures. Not printed: lot pieces. */
 const DOT = { RED: '#b3261e', MAROON: '#5e1828', CHERRY: '#8e1b2f', MUSTARD: '#c99a1d', YELLOW: '#e0b72b', BLACK: '#222', WHITE: '#f4f1ea', BLUE: '#2a4d8f', NAVY: '#1c2b4a', GREEN: '#2f6b46', PINK: '#d9779a', ORANGE: '#d2691e', PURPLE: '#6d4aa8', GREY: '#8c837b', BROWN: '#6b4a2f', BEIGE: '#d8c7a3', WINE: '#5e1828', TEAL: '#1f6f73' };
 const dotOf = (c) => { const k = String(c || '').toUpperCase(); const hit = Object.keys(DOT).find((n) => k.includes(n)); return hit ? DOT[hit] : '#a8875a'; };
 export function poDocHtml(d, po) {
@@ -70,7 +70,7 @@ export function poDocHtml(d, po) {
         <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
           <span class="pd-sub">${qtyTxt(sub)}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
         ${c.rows.map((l) => { const q = Number(l.qty) || 0;
-          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (l.rate == null ? '—' : money(l.rate)) : ''}</td><td class="r">${rates ? (l.rate == null ? '—' : money(q * (Number(l.rate) || 0))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
+          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${l.remark ? `<div class="pd-rm">${esc(l.remark)}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (l.rate == null ? '—' : money(l.rate)) : ''}</td><td class="r">${rates ? (l.rate == null ? '—' : money(q * (Number(l.rate) || 0))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
   return `<div class="po-doc"><div class="pd-frame"><img class="pd-wm" src="./ruh-logo.png" alt="">
     <table class="pd-head"><tr><td style="width:54px"><img src="./ruh-logo.png" alt="Ruh" style="width:44px;height:44px;object-fit:contain"></td>
       <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</div></td>
@@ -95,7 +95,7 @@ export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;
 .pd-meta{margin:12px 0;border-top:1px solid #a8875a;border-bottom:1px solid #a8875a}.pd-meta td{padding:7px 8px 7px 0;width:25%}.pd-meta b{font-size:12px}
 .pd-d{margin-top:10px}.pd-d .pd-lb{display:inline}.pd-dn{font-size:20px;color:#5e1828;margin-left:6px}
 .pd-items{margin-top:4px}.pd-items th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#8c7a5e;font-weight:500;padding:5px;border-bottom:1px solid #a8875a}
-.pd-items td{padding:4px 5px;vertical-align:middle}.pd-g{border-bottom:1px solid #e6dccb}.po-doc .r{text-align:right}.po-doc .c{text-align:center}
+.pd-items td{padding:4px 5px;vertical-align:middle}.pd-rm{font-size:8.5px;color:#8c7a5e;font-style:italic;margin-top:2px;white-space:normal;overflow-wrap:anywhere}.pd-g{border-bottom:1px solid #e6dccb}.po-doc .r{text-align:right}.po-doc .c{text-align:center}
 .pd-pic{width:96px;padding:6px 8px 6px 0!important;vertical-align:top!important}.pd-pic img{width:84px;height:105px;object-fit:cover;border:1px solid #a8875a;padding:2px;background:#fff}
 .pd-ch{padding-top:8px!important}.pd-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .pd-cn{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#5e1828}.pd-sub{float:right;color:#6f655d;font-size:10px}
