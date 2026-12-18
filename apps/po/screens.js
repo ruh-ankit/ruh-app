@@ -36,6 +36,9 @@ import { dupsHtml, loadDups, wireDups } from '../../shared/dups.js';
 import { askItem, wireAsk } from './ask.js';
 import { sure } from '../../shared/ui.js';
 import { smart, readyHtml, briefHtml, nextChip, SMART_CSS, SW as SMW, setSX, timelineHtml } from './smart.js';
+// ---- PO smart phase 2: promised date + supplier card ----
+import { latestByPo, openPromise, pw as promW } from './promise.js';
+import { supCardHtml } from './supplier_card.js';
 
 const W = {
   en: { prOn: 'Practice', prBar: 'TEST – practice entries only', prOff: 'Back to real', chk: 'Run check now', chkOk: 'All good', chkLines: 'open lines checked', chkK: { missing: 'Details missing', totals: 'Sheet totals differ', unit: 'No unit', rate: 'No rate', name: 'Name will change', error: 'Cell error' }, sim: 'Similar names', same: 'Same', keep: 'keep', diff: 'Different', simNone: 'No look-alike names.', simKinds: { supplier: 'Supplier', colour: 'Colour', item: 'Item' }, lines2: 'lines', roles: 'Roles & powers', rOpens: 'Opens', rPeople: 'People', rEdit: 'Change levels and powers in Master Links.', notReady: 'Not ready on the server yet', delL: 'Deleted', newR: 'New', dups: 'Duplicates', arcd2: 'archived POs', sArc: 'Latest archived first', arcNote: 'Completed and dispute-closed POs are moved here by themselves. You can still view, print and download them.', copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', arcNow: 'Archive closed POs now', arcNowN: 'closed POs moved to the archive', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', rep: 'Report', search: 'Search PO, design, colour, item', home: 'Home', dups: 'Duplicates',
@@ -123,7 +126,18 @@ let smMemo = { k: '', v: null };
 function smartOf() { const d = state.d; if (!d) return null; const k = (d.ver || '') + '|' + todayIST() + '|' + (state.sx ? 1 : 0) + '|' + (d.lines || []).length;
   if (smMemo.k !== k) smMemo = { k, v: smart(d, todayIST(), state.sx) }; return smMemo.v; }
 function smartLoad() { if (state.sxBusy) return; state.sxBusy = true;
-  rpc('ruh_po_smart').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { state.sx = x; setSX(x); if (here() && !state.doc && ['home', 'smart', 'all'].includes(state.tab)) draw(); } }).catch(() => {}).finally(() => { state.sxBusy = false; }); }
+  rpc('ruh_po_smart').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { state.sx = x; setSX(x); if (here() && !state.doc && ['home', 'smart', 'all'].includes(state.tab)) draw(); } }).catch(() => {}).finally(() => { state.sxBusy = false; });
+  promLoad(); }
+// ---- PO smart phase 2: promised dates (ruh_po_promises) — read with the server record and again after a save ----
+function promLoad() { rpc('ruh_po_promises').then((x) => { if (!Array.isArray(x)) return; const k = JSON.stringify(x); if (k === state.pxKey) return;
+  state.pxKey = k; state.plist = x; state.px = latestByPo(x); if (timer && here() && !state.closing && (state.doc || state.tab === 'smart')) draw(); }).catch(() => {}); }
+function promWire() {
+  root.querySelectorAll('[data-promise]').forEach((b) => b.onclick = async () => {
+    const ok = await openPromise({ pos: b.dataset.promise.split('|'), sup: b.dataset.psup || '', lg: lang(), today: todayIST() });
+    if (ok) { state.ok = promW(lang())('saved'); promLoad(); draw(); } });
+  root.querySelectorAll('[data-supback]').forEach((b) => b.onclick = () => { state.supCard = ''; draw(); window.scrollTo(0, 0); });
+}
+// ---- end phase 2 ----
 function closedOf(d, po) { return (d.closures || []).find((c) => c.po === po) || null; }
 /** the PO's data for View PO: open lines, or the archived lines of a flagged PO (problem tabs) */
 const docData = () => (state.d.lines || []).some((l) => l.po === state.doc) ? state.d : { ...state.d, lines: (state.arcx || []).filter((l) => l.po === state.doc) };
@@ -147,7 +161,7 @@ function docView() {
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
     <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>
-    <div class="noprint">${timelineHtml(dd, state.doc, lang(), todayIST())}</div>
+    <div class="noprint">${timelineHtml(dd, state.doc, lang(), todayIST(), state.px ? state.px.of(state.doc) : null)}${pend && d.level !== 'Viewer' && (d.lines || []).some((l) => l.po === state.doc) ? `<button class="chip" data-promise="${esc(state.doc)}" data-psup="${esc(((dd.lines || []).find((l) => l.po === state.doc) || {}).sup || '')}" style="margin-top:8px;min-height:44px">📅 ${esc(promW(lang())('btn'))}</button>` : ''}</div>
     <div class="noprint">${detailHtml(dd, state.doc, ((state.skus || {})[state.doc] || {}).rows, lang())}
       ${poSkuList().length ? `<button class="btn-main" data-po-labels style="width:100%;margin-top:10px">${esc({ hi: 'इस PO के लेबल प्रिंट करें', bn: 'এই PO-র লেবেল প্রিন্ট' }[lang()] || 'Print labels for this PO')} · ${poSkuList().length} SKU</button>` : ''}
       ${poSkuList().length ? `<button data-po-sticker style="width:100%;margin-top:8px">🏷 ${esc({ hi: 'SKU स्टिकर प्रिंट करें', bn: 'SKU স্টিকার প্রিন্ট' }[lang()] || 'Print SKU sticker')}</button>` : ''}</div>
@@ -280,7 +294,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
     on('#dp', () => window.print());
     on('#vrc', () => { stop(); const po = state.doc; state.doc = ''; openGrn(root, state.d, () => openPO(root, onHome), () => load(true), po); });
     root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
-    wireDash(root, () => {}); wireActs(); wireMenus(root, draw);
+    wireDash(root, () => {}); wireActs(); wireMenus(root, draw); promWire();
     on('#vwa', async () => { const k = await askKind(lang()); if (k) docAct(k === 'pdf' ? 'wa-pdf' : 'wa-img'); });
     on('#vsh', () => docAct('share')); on('#vim', () => docAct('img')); on('#vpd', () => docAct('pdf'));
     on('#vml', () => { state.mail = state.mail ? null : { to: supplierEmail(state.d, state.doc), cc: '', msg: '' }; state.msg = ''; draw(); });
@@ -296,7 +310,8 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   let body = '';
   if (!d) body = state.msg ? '' : SKEL;
   else if (state.tab === 'home') body = homeHtml(overview(d, state.hf, today), d, state.hf, lang(), stName, myName(), SMART_CSS + briefHtml(smartOf(), lang(), d.vendors !== false, d.rates !== false));
-  else if (state.tab === 'smart') body = readyHtml(d, smartOf(), lang());
+  else if (state.tab === 'smart' && state.supCard) body = SMART_CSS + supCardHtml(d, smartOf(), state.supCard, lang(), state.px, state.plist);   // phase 2: supplier card
+  else if (state.tab === 'smart') body = readyHtml(d, smartOf(), lang(), state.px);
   else if (state.tab === 'pend') body = buyHtml(d, today, q);   // Purchase tab (live): Pending · Fabric stock · Send back · Rates · Bills
   else if (state.tab === 'dup') body = dupsHtml();
   else if (state.tab === 'all') {
@@ -478,7 +493,8 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   const hmo = root.querySelector('#hmore'); if (hmo) { if (state.hmOpen) hmo.open = true; hmo.ontoggle = () => { state.hmOpen = hmo.open; }; }
   const hfw = root.querySelector('details.ovfw'); if (hfw) { if (state.hfOpen) hfw.open = true; hfw.ontoggle = () => { state.hfOpen = hfw.open; }; }
   wireDash(root, homeGo); root.querySelectorAll(".ph [data-go]").forEach((b) => { if (!b.closest(".dash")) b.onclick = () => homeGo(b.dataset.go); });   // PO Home (calm) is not inside .dash
-  root.querySelectorAll('.sm [data-go]').forEach((b) => b.onclick = () => homeGo(b.dataset.go));   // Ready for you: supplier → its late lines
+  root.querySelectorAll('.sm [data-go]').forEach((b) => b.onclick = () => { if (b.dataset.go.startsWith('sup:')) { state.supCard = b.dataset.go.slice(4); draw(); window.scrollTo(0, 0); return; } homeGo(b.dataset.go); });   // Ready for you: supplier → its card (phase 2)
+  promWire(); if (state.tab !== 'smart') state.supCard = '';
   root.querySelectorAll('[data-smopen]').forEach((b) => b.onclick = () => { state.doc = b.dataset.smopen; state.msg = ''; state.ok = ''; draw(); window.scrollTo(0, 0); });
   const hgrn = root.querySelector('#hgrn'); if (hgrn) hgrn.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); };
   root.querySelectorAll('[data-hrcv]').forEach((b) => b.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true), b.dataset.hrcv); });
@@ -666,6 +682,7 @@ async function poll() {
   { const a = document.activeElement; if (a && root && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; }   // audit #2: never redraw under someone who is typing
   try { const v = await rpc('ruh_po_ver'); if (v && v !== state.ver) await load(); } catch { /* keep showing saved data */ }
   if (state.tab === 'pend' && !state.doc && !state.closing) loadBuy(poTest(), false, draw);
+  if (state.tab === 'smart' || state.doc) promLoad();   // phase 2: promised dates (redraws only when they changed)
 }
 function stop() { clearInterval(timer); timer = null; }
 export function openPO(el, goHome) {

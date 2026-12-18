@@ -4,6 +4,7 @@
 // smart() decides (pure, tested); readyHtml() / briefHtml() draw; waLink() builds a supplier WhatsApp message staff send by hand.
 import { enrich, isOverdue } from './allpos.js';
 import { fmtNum, fmtQty, fmtName, fmtMoney, fmtDate } from '../../shared/format.js';
+import { promTag, pw as promW, promEvent } from './promise.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const canon = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -163,16 +164,18 @@ export function briefHtml(s, lg, vendors = true, rates = true) {
 }
 
 /** the "Ready for you" screen */
-export function readyHtml(d, s, lg) {
-  const t = tw(lg), vendors = d.vendors !== false, rates = d.rates !== false, can = d.can || {}, rcv = d.level !== 'Viewer' && can.receive !== false;
+export function readyHtml(d, s, lg, px) {
+  const t = tw(lg), pt = promW(lg), canProm = d.level !== 'Viewer', vendors = d.vendors !== false, rates = d.rates !== false, can = d.can || {}, rcv = d.level !== 'Viewer' && can.receive !== false;
   const sec = (tone, n, title, sub, body, id) => `<section class="card ${tone}" data-sm="${id}"><h3><i>${n}</i><span>${esc(title)}</span></h3><p class="sub">${esc(sub)}</p>${body || `<p class="sm-none">✓ ${esc(t('allClear'))}</p>`}</section>`;
   const more = (n, max) => (n > max ? `<p class="sub">${esc(t('more', { n: n - max }))}</p>` : '');
   const what = (l) => `${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(l.item)}`;
   const editB = (po) => (can.edit ? `<button class="chip" data-edit="${esc(po)}">${esc(t('fix'))}</button>` : `<button class="chip" data-smopen="${esc(po)}">${esc(t('open'))}</button>`);
   // chase
   const chase = vendors ? s.chase.slice(0, 12).map((c) => { const ph = phoneOf(d, c.sup), st = s.stats[c.sup] || {};
-    return `<div class="sm-r"><span class="sm-g sm-g${st.grade || '0'}">${esc(st.grade || '—')}</span><span class="m"><b>${esc(fmtName(c.sup))}</b><small>${esc(t('chaseS', { n: c.lines.length }))} · ${esc(t('lateBy', { n: c.oldest }))}</small></span>
-      <a class="chip on" data-wa="${esc(c.sup)}" href="${esc(waLink(ph, chaseText(c)))}" target="_blank" rel="noopener">${esc(t('wa'))}</a></div>`; }).join('') + more(s.chase.length, 12) : '';
+    // phase 2: the supplier's promised date (latest promise among its late POs; red when it passed)
+    const pos = [...new Set(c.lines.map((l) => l.po))], pr = px ? pos.map((po) => px.of(po)).filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] : null;
+    return `<div class="sm-r"><span class="sm-g sm-g${st.grade || '0'}">${esc(st.grade || '—')}</span><span class="m"><b>${esc(fmtName(c.sup))}</b><small>${esc(t('chaseS', { n: c.lines.length }))} · ${esc(t('lateBy', { n: c.oldest }))}${pr ? ' · ' + promTag(pr, true, s.today, lg) : ''}</small></span>
+      <span style="display:grid;gap:6px;flex:none"><a class="chip on" data-wa="${esc(c.sup)}" href="${esc(waLink(ph, chaseText(c)))}" target="_blank" rel="noopener">${esc(t('wa'))}</a>${canProm ? `<button class="chip" data-promise="${esc(pos.join('|'))}" data-psup="${esc(c.sup)}">${esc(pt('btn'))}</button>` : ''}</span></div>`; }).join('') + more(s.chase.length, 12) : '';
   // wrong dates — one row per PO
   const badRows = s.badPos.slice(0, 15).map((po) => { const l = s.bad.find((x) => x.po === po), n = s.bad.filter((x) => x.po === po).length;
     return `<div class="sm-r"><span class="m"><b>${esc(po)}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</b><small>PO ${esc(fmtDate(l.date))} · ${esc(t('exp'))} ${esc(fmtDate(l.exp))} · ${n} ${esc(t('lines'))}</small></span>${editB(po)}</div>`; }).join('') + more(s.badPos.length, 15);
@@ -203,7 +206,7 @@ export function readyHtml(d, s, lg) {
 }
 
 /** PO timeline (detail screen): made → each day goods came (GRN) → expected → today. Read-only. */
-export function timelineHtml(d, po, lg, today) {
+export function timelineHtml(d, po, lg, today, prom) {
   const t = tw(lg), ls = (d.lines || []).filter((l) => l.po === po); if (!ls.length) return '';
   const ids = new Set(ls.map((l) => l.id)), first = ls[0], ev = [];
   if (okDate(first.date)) ev.push({ d: first.date.slice(0, 10), k: 'made', txt: t('tlMade') + (first.by ? ' · ' + fmtName(first.by) : '') });
@@ -214,11 +217,12 @@ export function timelineHtml(d, po, lg, today) {
     if (x.can) ev.push({ d: k, k: 'can', txt: t('tlCan') + ' · ' + fmtNum(x.can) }); });
   const exp = ls.map((l) => l.exp).filter(okDate).sort()[0], pend = ls.some((l) => l.pend > 0);
   if (exp) ev.push({ d: exp.slice(0, 10), k: 'exp', txt: t('tlExp') });
+  { const pe = promEvent(prom, pend, today, lg); if (pe) ev.push(pe); }   // phase 2: the supplier's promised date
   if (pend) ev.push({ d: today, k: 'now', txt: t('tlNow') + (Object.keys(days_).length ? '' : ' · ' + t('tlNo')) });
   ev.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k === 'now' ? 1 : -1));
-  const dot = { made: '#6E1E33', got: '#1F6B35', can: '#8A8A8A', exp: '#B7791F', now: '#2B1B1F' };
+  const dot = { made: '#6E1E33', got: '#1F6B35', can: '#8A8A8A', exp: '#B7791F', now: '#2B1B1F', prom: '#2A4D8F', pmiss: '#8E1B1B' };
   const lateExp = exp && pend && exp < today;
   return `<section class="card" data-tl style="padding:12px 16px"><b style="font-size:14px">${esc(t('tl'))}</b><div style="display:grid;gap:0;margin-top:8px">${ev.map((e, i) => `<div style="display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:start;min-height:30px">
     <span style="display:grid;justify-items:center"><i style="width:10px;height:10px;border-radius:5px;background:${e.k === 'exp' && lateExp ? '#8E1B1B' : dot[e.k]};margin-top:4px"></i>${i < ev.length - 1 ? '<i style="width:2px;height:20px;background:#E5DCD2"></i>' : ''}</span>
-    <span style="font-size:13px${e.k === 'now' ? ';font-weight:600' : ''}${e.k === 'exp' && lateExp ? ';color:#8E1B1B' : ''}">${esc(e.txt)}</span><small style="color:#6B5B5F;font-size:12px">${esc(fmtDate(e.d))}</small></div>`).join('')}</div></section>`;
+    <span ${e.k === 'prom' || e.k === 'pmiss' ? `data-tlp="${e.k}" ` : ''}style="font-size:13px${e.k === 'now' ? ';font-weight:600' : ''}${(e.k === 'exp' && lateExp) || e.k === 'pmiss' ? ';color:#8E1B1B' : ''}">${esc(e.txt)}</span><small style="color:#6B5B5F;font-size:12px">${esc(fmtDate(e.d))}</small></div>`).join('')}</div></section>`;
 }
