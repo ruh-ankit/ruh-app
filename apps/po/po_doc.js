@@ -70,12 +70,17 @@ export function poDocHtml(d, po) {
       const colLot = lotField > 0 ? lotField : (pcsQ.length ? Math.max(...pcsQ) : 0);
       c.rows.forEach((l) => { const q = Number(l.qty) || 0; if (!isPcs(l.uom)) { add(sub, l.uom, q); add(all, l.uom, q); } cAmt += Math.round(q * (Number(l.rate) || 0) * 100) / 100; }); amt += cAmt;   // audit #13: the total is the sum of the printed line amounts (each rounded to paise); pieces counted as the garment lot
       if (colLot > 0) { add(sub, 'PCS', colLot); add(all, 'PCS', colLot); }
+      // A "garment set": 2+ print positions on the same garment with the price on ONE line (others ₹0) → one rate per garment.
+      // (Each print rated on its own → per-item, shown as normal rows.) No stored field: it reads the pattern Ankit types.
+      const pcsRows = c.rows.filter((l) => isPcs(l.uom)), ratedPcs = pcsRows.filter((l) => Number(l.rate) > 0);
+      const isSet = rates && pcsRows.length >= 2 && ratedPcs.length <= 1;
+      const setRate = (isSet && colLot > 0) ? Math.round(cAmt / colLot * 100) / 100 : null;
       const pic = c.rows.map((l) => photoFor(l)).find(Boolean) || PHOTOS[String(g.design).toUpperCase()] || '';
       return `<tbody class="pd-g"><tr><td class="pd-pic" rowspan="${c.rows.length + 1}">${pic ? `<img src="${esc(pic)}" alt="">` : ''}</td>
         <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
-          <span class="pd-sub">${qtyTxt(sub)}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
+          <span class="pd-sub">${qtyTxt(sub)}${isSet && setRate ? ' · ' + money(setRate) + '/garment' : ''}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
         ${c.rows.map((l) => { const q = Number(l.qty) || 0;
-          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${l.remark ? `<div class="pd-rm">${esc(l.remark)}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (l.rate == null ? '—' : money(l.rate)) : ''}</td><td class="r">${rates ? (l.rate == null ? '—' : money(q * (Number(l.rate) || 0))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
+          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${l.remark ? `<div class="pd-rm">${esc(l.remark)}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '' : (l.rate == null ? '—' : money(l.rate))) : ''}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '<span class="pd-inset">in set</span>' : (l.rate == null ? '—' : money(q * (Number(l.rate) || 0)))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
   return `<div class="po-doc"><div class="pd-frame"><img class="pd-wm" src="./ruh-logo.png" alt="">
     <table class="pd-head"><tr><td style="width:54px"><img src="./ruh-logo.png" alt="Ruh" style="width:44px;height:44px;object-fit:contain"></td>
       <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</div></td>
@@ -100,7 +105,7 @@ export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;
 .pd-meta{margin:12px 0;border-top:1px solid #a8875a;border-bottom:1px solid #a8875a}.pd-meta td{padding:7px 8px 7px 0;width:25%}.pd-meta b{font-size:12px}
 .pd-d{margin-top:10px}.pd-d .pd-lb{display:inline}.pd-dn{font-size:20px;color:#5e1828;margin-left:6px}
 .pd-items{margin-top:4px}.pd-items th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#8c7a5e;font-weight:500;padding:5px;border-bottom:1px solid #a8875a}
-.pd-items td{padding:4px 5px;vertical-align:middle}.pd-rm{font-size:8.5px;color:#8c7a5e;font-style:italic;margin-top:2px;white-space:normal;overflow-wrap:anywhere}.pd-g{border-bottom:1px solid #e6dccb}.po-doc .r{text-align:right}.po-doc .c{text-align:center}
+.pd-items td{padding:4px 5px;vertical-align:middle}.pd-rm{font-size:8.5px;color:#8c7a5e;font-style:italic;margin-top:2px;white-space:normal;overflow-wrap:anywhere}.pd-inset{font-size:8.5px;color:#8c7a5e;font-style:italic}.pd-g{border-bottom:1px solid #e6dccb}.po-doc .r{text-align:right}.po-doc .c{text-align:center}
 .pd-pic{width:96px;padding:6px 8px 6px 0!important;vertical-align:top!important}.pd-pic img{width:84px;height:105px;object-fit:cover;border:1px solid #a8875a;padding:2px;background:#fff}
 .pd-ch{padding-top:8px!important}.pd-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .pd-cn{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#5e1828}.pd-sub{float:right;color:#6f655d;font-size:10px}
