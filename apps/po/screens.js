@@ -240,7 +240,9 @@ function poCardHtml(d, c, pins, today) {
   const tone = c.flagTxt || /Dispute|⚑|Cancelled/.test(c.status) ? 'red' : c.status === 'Received' || c.status === 'Closed' ? 'green' : c.status === 'Under Review' || late ? 'amber' : '';
   const chip = c.flagTxt ? '⚑ ' + c.flagTxt.replace('Excess', stName('Excess')).replace('Short', A('short')) : stName(c.status);
   const lot = c.lot.map((o) => `${fmtQty(o.qty, o.u)}${o.pen !== o.qty && o.rec ? ` (${n2(o.rec)} ${L('rec').toLowerCase()})` : ''}`).join(' · ');
-  const sub = dots(lot ? `<b class="po-q">${lot}</b>` : '', due ? `<span class="${late ? 'red' : ''}">${L('exp')} ${dm(due)}</span>` : dmy(c.date),
+  const dz = [...new Set((c.all || []).map((l) => String(l.design || '').trim()).filter(Boolean))];   // design no(s) of this PO — Ankit 18 Dec "see the design no. here"
+  const des = dz.length ? (dz.length <= 2 ? dz.join(', ') : dz.slice(0, 2).join(', ') + ' +' + (dz.length - 2)) : '';
+  const sub = dots(des ? `<b>${esc(des)}</b>` : '', lot ? `<b class="po-q">${lot}</b>` : '', due ? `<span class="${late ? 'red' : ''}">${L('exp')} ${dm(due)}</span>` : dmy(c.date),
     plural(c.lines.length, L('line1'), L('lines')), d.rates && c.value ? fmtMoney(c.value) : '', (() => { const f = c.all.find((l) => l.at) || c.all[0] || {}; const st = fmtStamp(f.at, f.by); return st ? `<span data-stamp>${esc(st)}</span>` : ''; })());
   const ph = (c.all.map(photoFor).find(Boolean)) || '', sm = !c.arc && smartOf(), nx = sm ? nextChip(sm.next[c.po], lang()) : '';
   const title = `<span class="lc-t">${ph ? `<img class="po-th" src="${esc(ph)}" alt="" loading="lazy">` : ''}<span>${pinned ? '📌 ' : ''}<b>${esc(c.po)}</b> · ${esc(fmtName(c.sup || ''))}</span></span>`;
