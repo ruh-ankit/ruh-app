@@ -307,7 +307,7 @@ function apprView(d) {
         menu: menu('in:' + a.id, t ? [{ label: L('takeBack'), attr: `data-dec="Back" data-id="${esc(a.id)}"` }] : [{ label: L('ownerUndo'), attr: `data-dec="Undo" data-id="${esc(a.id)}"`, bad: true }]),
         sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at), change(a))) }); }).join('')
     : S.sub === 'hist' ? (S.hist == null ? skel(4) : (S.hist.length ? S.hist.map((a) => { const stt = String(a.status || '').toLowerCase(); const tone = stt.includes('reject') ? 'red' : (stt.includes('sent') || stt.includes('hold')) ? 'amber' : 'green';
-        return listCard({ title: head({ app: a.app, what: a.what, ref: a.ref }), status: statusChip(a.status || '', tone),
+        return listCard({ title: head({ app: a.app, what: a.what, ref: a.ref }), status: statusChip(String(a.status || '').replace(/^./, (x) => x.toUpperCase()), tone),
           sub: esc(dots(a.by ? who(a.by) : '', a.dec ? `${L('decBy')} ${who(a.dec)}` : '', fmtDate(a.at), fmtTime(a.at), a.note || '')) }); }).join('') : empty(L('none'))))
     : d.mine.map((a) => listCard({ title: head(a),
         status: statusChip(L(a.status || 'Pending') || a.status, TONE[a.status || 'Pending'] || ''),

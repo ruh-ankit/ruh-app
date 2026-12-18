@@ -20,21 +20,21 @@ const W = {
     noMic: 'Type here, or use the keyboard mic', mkList: 'Make the list', chk: 'Check and send', send: 'Send', forW: 'For', pickP: 'Pick the person',
     pay: 'Payment', book: 'Booking', out: 'Outside send', needOk: 'Waits for owner OK', waitOk: 'Waiting for OK', ok: 'OK', no: 'No', stuck: 'Stuck',
     notStuck: 'Not stuck now', stuckWhy: 'Write what is stuck', doneWk: 'Done this week', sentN: 'sent', heldN: 'wait for OK', more: 'Speak more',
-    nothing: 'Say or write a task first', whyNo: 'Reason', add: 'Task', noneGiven: 'Nothing given yet', decided: 'Decided', notSent: 'not sent',
+    nothing: 'Say or write a task first', whyNo: 'Reason', add: 'Task', noneGiven: 'Nothing given yet', noP: 'No person', decided: 'Decided', notSent: 'not sent',
     hHub: 'Say one task, stop a moment, then the next. Start with the name: “Nupur ko bolo …”. For someone with no login say “Naina via Nupur …”. Nothing is sent until you check the list.',
     hChk: 'Fix any word, person or day. Untick a task to leave it out. Payment, booking and outside-send tasks made by staff wait for an owner’s OK.' },
   hi: { speak: 'काम बोलें', given: 'मैंने दिए', hubT: 'अपने काम बोलें', micGo: 'छुएँ और बोलें', micOn: 'सुन रहा है… रोकने को छुएँ', micLang: 'मैं बोलूँगा',
     noMic: 'यहाँ लिखें, या कीबोर्ड का माइक लें', mkList: 'सूची बनाएँ', chk: 'देखें और भेजें', send: 'भेजें', forW: 'किसके लिए', pickP: 'व्यक्ति चुनें',
     pay: 'पेमेंट', book: 'बुकिंग', out: 'बाहर भेजना', needOk: 'ओनर की OK तक रुकेगा', waitOk: 'OK का इंतज़ार', ok: 'OK', no: 'नहीं', stuck: 'अटका',
     notStuck: 'अब नहीं अटका', stuckWhy: 'क्या अटका है लिखें', doneWk: 'इस हफ़्ते पूरे', sentN: 'भेजे', heldN: 'OK के लिए रुके', more: 'और बोलें',
-    nothing: 'पहले काम बोलें या लिखें', whyNo: 'कारण', add: 'काम', noneGiven: 'अभी कुछ नहीं दिया', decided: 'तय हुए', notSent: 'नहीं भेजे',
+    nothing: 'पहले काम बोलें या लिखें', whyNo: 'कारण', add: 'काम', noneGiven: 'अभी कुछ नहीं दिया', noP: 'कोई व्यक्ति नहीं', decided: 'तय हुए', notSent: 'नहीं भेजे',
     hHub: 'एक काम बोलें, ज़रा रुकें, फिर अगला। पहले नाम लें: “नूपुर को बोलो …”। जिनका लॉगिन नहीं: “नैना via नूपुर …”। सूची देखने तक कुछ नहीं जाता।',
     hChk: 'शब्द, व्यक्ति या दिन ठीक करें। जो काम नहीं भेजना, उसका टिक हटाएँ। स्टाफ़ के पेमेंट, बुकिंग और बाहर भेजने वाले काम ओनर की OK तक रुकते हैं।' },
   bn: { speak: 'কাজ বলুন', given: 'আমি দিয়েছি', hubT: 'আপনার কাজ বলুন', micGo: 'ছুঁয়ে বলুন', micOn: 'শুনছে… থামাতে ছুঁয়ে দিন', micLang: 'আমি বলব',
     noMic: 'এখানে লিখুন, বা কিবোর্ডের মাইক নিন', mkList: 'তালিকা বানান', chk: 'দেখে পাঠান', send: 'পাঠান', forW: 'কার জন্য', pickP: 'ব্যক্তি বাছুন',
     pay: 'পেমেন্ট', book: 'বুকিং', out: 'বাইরে পাঠানো', needOk: 'ওনারের OK পর্যন্ত থাকবে', waitOk: 'OK-র অপেক্ষা', ok: 'OK', no: 'না', stuck: 'আটকে',
     notStuck: 'এখন আটকে নেই', stuckWhy: 'কী আটকে আছে লিখুন', doneWk: 'এই সপ্তাহে শেষ', sentN: 'পাঠানো', heldN: 'OK-র জন্য আটকে', more: 'আরও বলুন',
-    nothing: 'আগে কাজ বলুন বা লিখুন', whyNo: 'কারণ', add: 'কাজ', noneGiven: 'এখনও কিছু দেননি', decided: 'ঠিক হয়েছে', notSent: 'পাঠানো হয়নি',
+    nothing: 'আগে কাজ বলুন বা লিখুন', whyNo: 'কারণ', add: 'কাজ', noneGiven: 'এখনও কিছু দেননি', noP: 'কোনো ব্যক্তি নেই', decided: 'ঠিক হয়েছে', notSent: 'পাঠানো হয়নি',
     hHub: 'একটা কাজ বলুন, একটু থামুন, তারপর পরেরটা। আগে নাম বলুন: “নূপুরকে বলো …”। যার লগইন নেই: “নয়না via নূপুর …”। তালিকা দেখার আগে কিছু যায় না।',
     hChk: 'শব্দ, ব্যক্তি বা দিন ঠিক করুন। যে কাজ পাঠাবেন না তার টিক তুলুন। স্টাফের পেমেন্ট, বুকিং ও বাইরে পাঠানোর কাজ ওনারের OK পর্যন্ত থাকে।' },
 };
@@ -114,7 +114,7 @@ export function hub(c) {
     return `${back()}${c.head(L('given'), '', c.viewer() ? '' : `<button class="btn-main" data-hub>\u{1F3A4} ${esc(L('speak'))}</button>`)}
       ${wait.length ? sec(L('waitOk'), wait.length, true) + wait.map(holdRow).join('') : ''}
       ${stuck.length ? sec(L('stuck'), stuck.length, true) + stuck.map((t) => c.taskRow(t) + `<small class="hb-why">“${esc(t.stuck.msg || '')}”</small>`).join('') : ''}
-      ${Object.keys(by).sort((a, b) => by[b].length - by[a].length).map((k) => sec(c.person(k), by[k].length) + by[k].map(c.taskRow).join('')).join('')}
+      ${Object.keys(by).sort((a, b) => by[b].length - by[a].length).map((k) => sec(k ? c.person(k) : L('noP'), by[k].length) + by[k].map(c.taskRow).join('')).join('')}
       ${done.length ? `<details class="card" data-k="hbdone"><summary><b>${esc(L('doneWk'))} · ${fmtNum(done.length)}</b></summary>${done.map(c.taskRow).join('')}</details>` : ''}
       ${dec.length ? `<details class="card" data-k="hbdec"><summary><b>${esc(L('decided'))} · ${fmtNum(dec.length)}</b></summary>${dec.map(holdRow).join('')}</details>` : ''}
       ${any ? '' : c.empty(L('noneGiven'))}`; };

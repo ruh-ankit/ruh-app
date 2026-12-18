@@ -131,6 +131,7 @@ button.lk-row{width:100%;border-radius:0;text-align:left;color:var(--ink);font-w
 .lk .lc-1>b,.lk .lc-1>.lc-t{flex:1;min-width:0;overflow-wrap:anywhere}.lk .lc-2 .ic{vertical-align:-2px}
 .lk-foot{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}.lk-foot>button:not(.btn-main){flex:none}
 .lk .card{display:grid;gap:10px}.lk .card>h3{font-size:16px}
+.lk button.card.lk-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r);border-bottom:0}
 .lk-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .lk-cal small{color:var(--mute);font-size:12px;padding:4px 0}
 .lk-cal button{min-height:46px;padding:4px 0;border-radius:10px;color:var(--ink);font-weight:500;display:grid;place-items:center;gap:2px;align-content:center}
