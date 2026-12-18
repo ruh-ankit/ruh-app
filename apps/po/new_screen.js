@@ -26,7 +26,7 @@ import { voiceHtml, wireVoice, resetVoice } from './voice_po.js';   // PO phase 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
     next: 'PO number will be', poDate: 'PO date', exp: 'Expected delivery', orderBy: 'Order by',
-    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs',
+    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs', garmentU: 'garment',
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
@@ -38,7 +38,7 @@ const W = {
     modeLot: 'Lot order (by colour)', modeOne: 'Single items', oneHelp: 'One line for each colour or item. ⧉ repeats a line. Main = the line that counts as the lot.', line: 'Line', main: 'Main', copyLine: '⧉ Copy line', addLine: '+ Add another line', lot: 'Lot', amt: 'Amount', copied: 'Copied from', copiedNote: 'change what you need. A new PO number is made when you save.', noSup: 'supplier not found – please pick one' },
   hi: { title: 'नया PO', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
     next: 'PO नंबर होगा', poDate: 'PO की तारीख', exp: 'माल आने की तारीख', orderBy: 'किसने ऑर्डर दिया',
-    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)',
+    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', garmentU: 'पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)',
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
@@ -50,7 +50,7 @@ const W = {
     modeLot: 'लॉट ऑर्डर (रंग अनुसार)', modeOne: 'अलग आइटम', oneHelp: 'हर रंग या आइटम की एक लाइन। ⧉ लाइन दोहराता है। मेन = जो लाइन लॉट गिनी जाए।', line: 'लाइन', main: 'मेन', copyLine: '⧉ लाइन कॉपी', addLine: '+ एक और लाइन', lot: 'लॉट', amt: 'रकम', copied: 'कॉपी किया', copiedNote: 'जो बदलना है बदलें। सेव करने पर नया PO नंबर बनेगा।', noSup: 'सप्लायर नहीं मिला – चुनें' },
   bn: { title: 'নতুন PO', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
     next: 'PO নম্বর হবে', poDate: 'PO-র তারিখ', exp: 'মাল আসার তারিখ', orderBy: 'কে অর্ডার দিল',
-    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)',
+    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', garmentU: 'পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)',
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
@@ -176,6 +176,18 @@ function lotTxt(pcs, items) {
   if (!qs && !money) return '';
   return [qs, money].filter(Boolean).join(' · ');
 }
+// A "garment set" (same rule as the printed PO): 2+ PCS print items with the rate on ONE line (others blank) → one rate per garment.
+const colSet = (c) => { const pcs = c.items.filter((x) => /^pcs$/i.test(String(x.uom || '').trim())), rated = pcs.filter((x) => Number(x.rate) > 0), lot = colLot(c);
+  if (!(data.rates && pcs.length >= 2 && rated.length <= 1 && lot > 0)) return 0; const a = sums(c.items).a; return a > 0 ? Math.round(a / lot * 100) / 100 : 0; };
+function colTxt(c) {   // the colour line: garments · (set rate /garment, when it is a set) · ₹ total
+  const { q, a } = sums(c.items), lot = colLot(c), sr = colSet(c), qty = [];
+  if (lot > 0) qty.push(fmtQty(lot, 'pcs'));
+  Object.keys(q).forEach((u) => { if (!/^pcs$/i.test(u)) qty.push(fmtQty(q[u], u)); });
+  const bits = [qty.join(' & ')];
+  if (sr) bits.push(fmtMoney(sr) + '/' + L('garmentU'));
+  if (data.rates && (a || qty.length)) bits.push(fmtMoney(a));
+  return bits.filter(Boolean).join(' · ');
+}
 
 // ---- pick lists -------------------------------------------------------------------------------------------
 const lists = () => {
@@ -259,7 +271,7 @@ function skuLine(d, c) {
 }
 function colourHtml(d, di, c, ci) {
   if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
-    <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${lotTxt(colLot(c), c.items)}</span> ▸</span></div></div>`;
+    <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</span> ▸</span></div></div>`;
   return `<div class="cblk"><div class="hd"><span class="label">${L('colour')}</span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     <div class="po-cl"><div>${box(`c:${di}:${ci}`, L('colour'))}</div>
@@ -274,7 +286,7 @@ function colourHtml(d, di, c, ci) {
         <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>
         ${c.items.length > 1 ? `<button class="chip po-x" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span></span>'}</div>
       <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details></div>`).join('')}
-    <div class="tot" data-tot="c:${di}:${ci}">${lotTxt(colLot(c), c.items)}</div>
+    <div class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
       <button class="chip po-act" data-rc="${di}:${ci}">${L('repeat')}</button></div></div>`;
 }
@@ -388,7 +400,7 @@ function updTotals() {
     if (t === 'sa') { const l = S.lines[Number(a)]; e.textContent = L('amt') + ' ' + fmtMoney((Number(l.qty) || 0) * (Number(l.rate) || 0)); return; }
     if (t === 'po') { const m = lotTxt(0, S.designs.flatMap(allItems)); e.textContent = m || (data.rates ? fmtMoney(0) : ''); return; }
     if (t === 'd') { const m = lotTxt(0, allItems(d)); e.textContent = m ? ' · ' + m : ''; return; }
-    e.textContent = lotTxt(colLot(d.colours[Number(b)]), d.colours[Number(b)].items);
+    e.textContent = colTxt(d.colours[Number(b)]);
   });
   root.querySelectorAll('[data-lsum]').forEach((e) => { const v = e.dataset.lsum === 'po' ? S.designs.reduce((s, dd) => s + dLot(dd), 0) : dLot(S.designs[Number(e.dataset.lsum)]);
     e.textContent = e.dataset.lsum === 'po' ? fmtQty(v, 'pcs') : v ? fmtQty(v, 'pcs') + ' · ' : ''; });
