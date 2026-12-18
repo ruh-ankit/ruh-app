@@ -11,6 +11,7 @@ import { esc } from '../../shared/core.js';
 import { fmtNum, fmtDay, fmtMoney, unitText, fmtName } from '../../shared/format.js';
 import { card, grid } from '../../shared/dash.js';
 import { dlBar, wireDl } from '../../shared/dl_bar.js';
+import { useNote, useHead, loadUse } from './reorder.js';   // PO phase 3: used lately + low-stock flag
 
 const W = {
   en: { byDesign: 'By design', byFab: 'By fabric', inHand: 'In hand', value: 'Value', total: 'Fabric value', cameIn: 'Came in', used: 'Used', onOrder: 'On order',
@@ -45,7 +46,7 @@ const itemOpen = () => (F.d && F.d.items || []).find((x) => idOf(x) === F.open);
 function line(x, rates) {
   const sub = `${L('cameIn')} ${q3(x.rec - (x.ret || 0))} · ${L('used')} ${q3(x.used)}${x.lots ? ` · ${x.lots} ${L('lots')}` : ''}${x.onOrder ? ` · ${L('onOrder')} ${q3(x.onOrder)}` : ''}`;
   return `<button class="line" data-fopen="${esc(idOf(x))}" style="width:100%;text-align:left;background:none;border:0">
-    <span style="min-width:0"><b>${esc(title(x))}</b><br><small class="muted">${sub}</small>${x.over ? `<br><small class="amber">${L('over')}</small>` : ''}</span>
+    <span style="min-width:0"><b>${esc(title(x))}</b><br><small class="muted">${sub}</small>${x.over ? `<br><small class="amber">${L('over')}</small>` : ''}${useNote(x)}</span>
     <span class="num" style="white-space:nowrap;text-align:right"><b class="${x.over ? 'red' : ''}">${qty(x.left, x.uom)}</b>${rates ? `<br><small>${x.value == null ? L('noVal') : fmtMoney(x.value)}</small>` : ''}</span></button>`;
 }
 
@@ -53,7 +54,7 @@ function listHtml(d, q) {
   const all = (d.items || []).filter((x) => hit(q, x.code, x.name, ...(x.names || []))), coded = all.filter((x) => x.code), bare = all.filter((x) => !x.code);
   const sum = coded.concat(bare).reduce((a, x) => a + (Number(x.value) || 0), 0);
   const head = d.rates ? card('b-f-sum', 'rupee', L('total'), `<div class="kpi"><span class="label">${L('value')}</span><b>${fmtMoney(sum)}</b></div><small class="muted">${L('fifo')}</small>`) : null;
-  const cs = [head, coded.length ? card('b-f-c', 'box', L('byFab'), coded.slice(0, 120).map((x) => line(x, d.rates)).join('')) : null,
+  const cs = [head, useHead(all, d.superAdmin), coded.length ? card('b-f-c', 'box', L('byFab'), coded.slice(0, 120).map((x) => line(x, d.rates)).join('')) : null,
     bare.length ? card('b-f-n', 'list', L('noCode'), bare.slice(0, 120).map((x) => line(x, d.rates)).join('')) : null].filter(Boolean);
   return grid(cs.length ? cs : [card('b-none', 'box', L('byFab'), `<p class="muted">${L('nothing')}</p>`)]);
 }
@@ -88,6 +89,7 @@ export function fabHtml(q) {
 
 /** read the list (every 30 s at most unless forced); the open fabric's lines are read again with it */
 export async function loadFab(force, redraw) {
+  loadUse(redraw);   // PO phase 3 (its own 60 s gate)
   if (F.busy || (!force && Date.now() - F.at < 29000)) return;
   F.busy = true;
   try {

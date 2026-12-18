@@ -14,6 +14,7 @@ import { card } from '../../shared/dash.js';
 import { photoFor } from './po_doc.js';
 import { fmtNum, fmtDate, fmtQty, unitText, fmtName } from '../../shared/format.js';
 import { setB1 } from '../../shared/b1handoff.js';
+import { readChallan, photoMarks } from './challan_read.js';   // PO phase 3: the challan photo reads itself
 
 const W = {
   en: { poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type challan no. and date', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
@@ -189,11 +190,13 @@ function draw() {
   on('#ggal', 'onclick', () => addPhoto(false));
   on('#gpdf', 'onclick', async () => { if (S.pdfBusy) return; S.pdfBusy = true; draw();
     try { const f = await grnPdf(S.saved); saveBlob(f.blob, f.name); } catch { toast(L('err'), true); } S.pdfBusy = false; draw(); });
+  if (S.po && !S.saved) photoMarks(root, S);   // PO phase 3
 }
 async function addPhoto(camera) {
   const raw = await pickPhoto(camera); if (!raw) return;
   const cut = await cropPhoto(raw); if (!cut) return;
   S.photo = cut; draw();
+  readChallan(S, data, root);   // PO phase 3: fills only empty boxes, marked "from photo — check"; never saves
 }
 async function save(confirmDup) {
   if (S.saving) return;

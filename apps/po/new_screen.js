@@ -21,6 +21,7 @@ import { orderByList } from './allpos.js';
 import { sure, sureLeave } from '../../shared/ui.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 import { supStats, lastRates, cheaper, addDays, swt, SX } from './smart.js';
+import { voiceHtml, wireVoice, resetVoice } from './voice_po.js';   // PO phase 3: speak a PO
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
@@ -328,7 +329,7 @@ function draw() {
       ${doc ? `<style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${doc}</div>` : `<div class="card">${esc({ hi: 'PO सेव हो गया। नेट धीमा है — छापने या भेजने के लिए इसे All POs से खोलें।', bn: 'PO সেভ হয়েছে। নেট ধীর — ছাপতে বা পাঠাতে All POs থেকে খুলুন।' }[lang()] || 'The PO is saved. The network is slow — open it from All POs to print or share.')}</div>`}
       <button id="nw" class="btn-main big noprint" style="width:100%" ${S.sharing ? 'disabled' : ''}>${S.sharing ? '…' : swWords(lang())[0]}</button><button id="np" class="big noprint" style="width:100%">${L('print')}</button><button id="nst" class="big noprint" style="width:100%">🏷 ${esc({ hi: 'SKU स्टिकर प्रिंट करें', bn: 'SKU স্টিকার প্রিন্ট' }[lang()] || 'Print SKU sticker')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
-    body = `${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
+    body = `${S.review ? '' : voiceHtml()}${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
       <label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
       ${supHintHtml()}
       ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}">
@@ -441,6 +442,7 @@ async function fromLast(c, it) {
 function bind() {
   const $ = (s) => root.querySelector(s), on = (s, ev, fn) => { const e = $(s); if (e) e[ev] = fn; }, all = (s, fn) => root.querySelectorAll(s).forEach(fn);
   const ix = (s) => s.split(':').map(Number);
+  wireVoice(root, VOICE);   // PO phase 3: speak a PO
   on('#nb', 'onclick', async () => { if (await sureLeave(!S.saved && !!(S.supplier || S.isNew || poPayload(S).lines.some((l) => l.design || l.item || l.qty)))) onBack(); });
   on('#nsn', 'oninput', (e) => { S.ns.name = e.target.value.toUpperCase(); });
   on('#nsc', 'oninput', (e) => { S.ns.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.value = S.ns.code; });
@@ -564,6 +566,23 @@ function shrink(file) {
 }
 
 /** smart (18 Dec): the supplier's real record + a due date from its usual days (only when the box is empty; staff can change it) */
+// ---- PO phase 3: speak a PO — the spoken draft goes into the form (nothing is saved; staff check it and press Create) ----
+const VOICE = {
+  lists: () => ({ ...lists(), design: designList().map((x) => x.d) }),
+  filled: () => poPayload(S).lines.some((l) => l.design || l.item || l.qty),
+  snap: () => JSON.stringify(poPayload(S)) + '|' + S.supplier,
+  sure: (m) => sure(m),
+  redraw: () => draw(),
+  apply: (p) => {
+    const keep = { poDate: S.poDate, exp: S.exp, orderBy: S.orderBy, supplier: S.supplier }, rows = p.rows.map((r, i) => ({ ...r, sup: i ? '' : p.sup }));
+    if (!rows.length) rows.push({ sup: p.sup, design: '', colour: '', item: '', qty: '', uom: '' });
+    fromPO(S, '', rows, lists().sup);
+    Object.assign(S, { poDate: keep.poDate, exp: keep.exp, orderBy: keep.orderBy, copied: null, mainManual: false, review: false, err: '', focus: '' });
+    if (!p.sup && !p.supSaid) S.supplier = keep.supplier;
+    autoMain(S);
+    if (S.supplier && S.supplier !== keep.supplier) { S.next = ''; supSmart(); nextNo(); }
+  },
+};
 function supSmart() {
   S.supHint = null; if (!S.supplier || !data) return;
   const st = supStats(data, SX)[S.supplier] || null; S.supHint = st;
@@ -609,6 +628,7 @@ async function save() {
 }
 export function openNewPO(el, d, goBack, saved, copy) {
   root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = 'sup'; loadCodes();
+  resetVoice();
   if (copy && copy.po) { fromPO(S, copy.po, copy.lines || [], lists().sup); S.focus = ''; if (S.supplier) { supSmart(); nextNo(); } }
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }

@@ -39,6 +39,7 @@ import { smart, readyHtml, briefHtml, nextChip, SMART_CSS, SW as SMW, setSX, tim
 // ---- PO smart phase 2: promised date + supplier card ----
 import { latestByPo, openPromise, pw as promW } from './promise.js';
 import { supCardHtml } from './supplier_card.js';
+import { cashHtml, cashBtn } from './cashout.js';   // PO phase 3: money-to-pay plan (read-only, rates tick)
 
 const W = {
   en: { prOn: 'Practice', prBar: 'TEST – practice entries only', prOff: 'Back to real', chk: 'Run check now', chkOk: 'All good', chkLines: 'open lines checked', chkK: { missing: 'Details missing', totals: 'Sheet totals differ', unit: 'No unit', rate: 'No rate', name: 'Name will change', error: 'Cell error' }, sim: 'Similar names', same: 'Same', keep: 'keep', diff: 'Different', simNone: 'No look-alike names.', simKinds: { supplier: 'Supplier', colour: 'Colour', item: 'Item' }, lines2: 'lines', roles: 'Roles & powers', rOpens: 'Opens', rPeople: 'People', rEdit: 'Change levels and powers in Master Links.', notReady: 'Not ready on the server yet', delL: 'Deleted', newR: 'New', dups: 'Duplicates', arcd2: 'archived POs', sArc: 'Latest archived first', arcNote: 'Completed and dispute-closed POs are moved here by themselves. You can still view, print and download them.', copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', arcNow: 'Archive closed POs now', arcNowN: 'closed POs moved to the archive', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', rep: 'Report', search: 'Search PO, design, colour, item', home: 'Home', dups: 'Duplicates',
@@ -311,8 +312,9 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   if (!d) body = state.msg ? '' : SKEL;
   else if (state.tab === 'home') body = homeHtml(overview(d, state.hf, today), d, state.hf, lang(), stName, myName(), SMART_CSS + briefHtml(smartOf(), lang(), d.vendors !== false, d.rates !== false));
   else if (state.tab === 'smart' && state.supCard) body = SMART_CSS + supCardHtml(d, smartOf(), state.supCard, lang(), state.px, state.plist);   // phase 2: supplier card
-  else if (state.tab === 'smart') body = readyHtml(d, smartOf(), lang(), state.px);
-  else if (state.tab === 'pend') body = buyHtml(d, today, q);   // Purchase tab (live): Pending · Fabric stock · Send back · Rates · Bills
+  else if (state.tab === 'smart') body = cashBtn(d) + readyHtml(d, smartOf(), lang(), state.px);
+  else if (state.tab === 'cash') body = SMART_CSS + cashHtml(d, today);   // PO phase 3
+  else if (state.tab === 'pend') body = cashBtn(d) + buyHtml(d, today, q);   // Purchase tab (live): Pending · Fabric stock · Send back · Rates · Bills
   else if (state.tab === 'dup') body = dupsHtml();
   else if (state.tab === 'all') {
     const fl = state.f || (state.f = emptyFilter()), pins = getPins(), vb = viewBase(), all = allCards(d, fl, q, today, pins, vb, state.arcx || []), cs = all.slice(0, state.page || PAGE_STEP);
@@ -431,7 +433,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   root.querySelectorAll('.og,.oc:not([data-po-open]),.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
   { const oh = root.querySelector('#oh'); if (oh) oh.onclick = () => { stop(); onHome && onHome(); }; }   // audit #51: no crash when the bar has no Home button
   wireMenus(root, draw);
-  wireAsk(root);
+  wireAsk(root, undefined, () => ({ d: state.d, s: smartOf(), today: todayIST() }));   // PO phase 3: number questions from the data
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { state.tab = b.dataset.bell; state.open = ''; draw(); });
   root.querySelectorAll('[data-practice]').forEach((b) => b.onclick = () => { setPractice(b.dataset.practice === '1'); try { localStorage.removeItem('ruh.po'); } catch { /* cache */ } wipeCaches(); state.d = null; state.tab = 'home'; state.open = ''; load(); });
   root.querySelectorAll('[data-doc]').forEach((b) => b.onclick = () => { state.doc = b.dataset.doc; draw(); });
@@ -495,6 +497,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   wireDash(root, homeGo); root.querySelectorAll(".ph [data-go]").forEach((b) => { if (!b.closest(".dash")) b.onclick = () => homeGo(b.dataset.go); });   // PO Home (calm) is not inside .dash
   root.querySelectorAll('.sm [data-go]').forEach((b) => b.onclick = () => { if (b.dataset.go.startsWith('sup:')) { state.supCard = b.dataset.go.slice(4); draw(); window.scrollTo(0, 0); return; } homeGo(b.dataset.go); });   // Ready for you: supplier → its card (phase 2)
   promWire(); if (state.tab !== 'smart') state.supCard = '';
+  root.querySelectorAll('[data-cash]').forEach((b) => b.onclick = () => { if (b.dataset.cash === 'open') { state.cashFrom = state.tab; state.tab = 'cash'; } else state.tab = state.cashFrom || 'smart'; state.open = ''; draw(); window.scrollTo(0, 0); });   // PO phase 3
   root.querySelectorAll('[data-smopen]').forEach((b) => b.onclick = () => { state.doc = b.dataset.smopen; state.msg = ''; state.ok = ''; draw(); window.scrollTo(0, 0); });
   const hgrn = root.querySelector('#hgrn'); if (hgrn) hgrn.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); };
   root.querySelectorAll('[data-hrcv]').forEach((b) => b.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true), b.dataset.hrcv); });

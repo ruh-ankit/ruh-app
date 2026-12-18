@@ -3,6 +3,7 @@
 // Panel = shared bottom sheet (rh-sheet + card); the mic shows only where the phone has speech typing (Chrome / Android).
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
+import { askNumbers } from './po_answers.js';   // PO phase 3: number questions answered on the phone
 
 const W = {
   en: { ask: 'Ask Ruh', ph: 'Type your question', go: 'Ask', speak: 'Speak', close: 'Close', wait: 'Looking…', none: 'No answer yet. Sent to Ankit.',
@@ -19,12 +20,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 export const askItem = () => ({ label: '? ' + L('ask'), attr: 'id="oask"' });
 
 /** wire the "?" button: opens the panel over the screen; the screen behind is never redrawn, so nothing typed there is lost */
-export function wireAsk(root, call = rpc) {
+export function wireAsk(root, call = rpc, ctx = null) {
   const b = root.querySelector('#oask'); if (!b) return;
-  b.onclick = () => openAsk(call);
+  b.onclick = () => openAsk(call, ctx);
 }
 
-export function openAsk(call = rpc) {
+/** ctx() = { d, s, today } — the PO data on the phone: number questions ("how much pending from Bright") are answered from it first */
+export function openAsk(call = rpc, ctx = null) {
   document.querySelector('.po-ask')?.remove();
   const Rec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
   const ov = document.createElement('div'); ov.className = 'rh-sheet po-ask noprint';
@@ -44,6 +46,8 @@ export function openAsk(call = rpc) {
   const ask = async () => {
     const t = q.value.trim(); if (busy) return;
     if (t.length < 2) { show(esc(L('short')), true); return; }
+    { let a = null; try { a = ctx ? askNumbers(t, ctx(), lang()) : null; } catch { a = null; }
+      if (a) { const [h, ...rest] = a.split('\n'); show(`<b>${esc(h)}</b>\n${esc(rest.join('\n'))}`); return; } }
     busy = true; go.disabled = true; show(esc(L('wait')));
     try {
       const r = await call('ruh_po_ask', { p_q: t, p_lang: lang() });
