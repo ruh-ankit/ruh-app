@@ -14,6 +14,7 @@ import { toast, sure } from '../../shared/ui.js';
 import { esc, LS } from '../../shared/core.js';
 import { score } from '../../shared/find.js';
 import { micBtn } from '../../shared/mic.js';
+import { hub } from './hub.js';
 
 const W = {
   en: { title: 'Tasks', day: 'My day', tasks: 'Tasks', cal: 'Calendar', leave: 'Leave', today: 'Today', late: 'Late', meet: 'Meetings',
@@ -171,12 +172,14 @@ export function openTasks(root, goHome, me) {
   const viewer = () => D().me.level === 'Viewer';
   const ppl = (sel = '', only) => D().people.filter((p) => !only || p.a || String(p.u).toLowerCase() === String(sel).toLowerCase()).map((p) => `<option value="${esc(p.u)}"${String(p.u).toLowerCase() === String(sel).toLowerCase() ? ' selected' : ''}>${esc(p.n)}</option>`).join('');
 
+  // voice hub (18 Dec): speak tasks, check, send; "given by me"; stuck — its own file, wired in below
+  const HB = hub({ S, D, L, root, person, ppl, viewer, head, hd, tile, empty, taskRow: (t) => taskRow(t), draw: () => draw(), load: () => load() });
   const taskRow = (t) => listCard({ attr: ` data-open="${esc(t.id)}"`,
     title: `${tile(t.status === 'Done' ? 'check' : t.late ? 'alert' : t.pri === 'Urgent' ? 'flag' : t.status === 'Working' ? 'clock' : 'list', t.status === 'Done' ? 'green' : t.late || t.pri === 'Urgent' ? 'red' : '')}<button class="lc-t" data-open="${esc(t.id)}">${colDot(t.colour)}${esc(t.title)}</button>`,
     // one chip: late (red) › urgent (red) › status
-    status: t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${nDays(t.late)}`, 'red') : t.pri === 'Urgent' && t.status !== 'Done' ? statusChip(L('urgent'), 'red')
+    status: t.stuck && t.status !== 'Done' ? HB.stuckChip() : t.late && t.status !== 'Done' ? statusChip(`${L('late')} · ${nDays(t.late)}`, 'red') : t.pri === 'Urgent' && t.status !== 'Done' ? statusChip(L('urgent'), 'red')
       : statusChip(stName(t.status), t.status === 'Done' ? 'green' : t.status === 'Working' ? 'amber' : ''),
-    sub: dots(esc(person(t.to)), t.due ? esc(fmtDate(t.due)) : '', t.status !== 'Done' && t.late >= 3 ? esc(L('gmTold')) : t.status !== 'Done' && t.late >= 2 ? esc(L('headTold')) : '', t.check.length ? `${icon('check', 12)} ${t.check.filter((c) => c.d).length}/${t.check.length}` : '',
+    sub: dots(esc(person(t.to) + (t.via ? ' → ' + t.via : '')), t.due ? esc(fmtDate(t.due)) : '', t.gate ? esc(HB.gateName(t.gate)) : '', t.status !== 'Done' && t.late >= 3 ? esc(L('gmTold')) : t.status !== 'Done' && t.late >= 2 ? esc(L('headTold')) : '', t.check.length ? `${icon('check', 12)} ${t.check.filter((c) => c.d).length}/${t.check.length}` : '',
       (t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length ? `${icon('edit', 12)} ${fmtNum((t.log || []).filter((u) => u.type === 'Note' || u.type === 'Help').length)}` : '', t.repeat ? esc(L(String(t.repeat).toLowerCase())) : '', t.remind ? icon('bell', 12) : '', t.private ? esc(L('priv')) : '', t.app && t.app !== 'Tasks' ? esc(t.app) : '', t.test ? esc(L('test')) : '') });
 
   const helpOf = (t) => (t.help || []).filter((h) => String(h.to).toLowerCase() === String(D().me.username || '').toLowerCase());
@@ -200,7 +203,7 @@ export function openTasks(root, goHome, me) {
     const agenda = [...meets.map((e) => `<div class="lk-row">${tile('users')}<span>${esc(e.title)}<br><small>${esc(dots(e.start || '', e.place || ''))}</small></span></div>`),
       ...off.map((l) => `<div class="lk-row">${tile('user', 'green')}<span>${esc(person(l.u))}<br><small>${esc(L('off'))} · ${esc(fmtDate(l.to))}</small></span></div>`)].join('');
     const list = [...help, ...late.filter((t) => !help.includes(t)), ...dueToday.filter((t) => !t.late && !help.includes(t))];
-    return `${head(L('day'), esc(dots(fmtDate(today), line)), viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}${sums}
+    return `${head(L('day'), esc(dots(fmtDate(today), line)), viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}${sums}${HB.dayBar()}
       ${agenda ? `<section class="card">${hd('clock', L('today'))}<div>${agenda}</div></section>` : ''}
       ${viewer() ? '' : `<div class="lk-wrap"><button class="chip" data-newm>+ ${esc(L('meet1'))}</button><button class="chip" data-lgo>+ ${esc(L('newL'))}</button></div>`}
       ${d.me.sa && d.me.checks ? `<button class="card lk-row" data-tab="more" style="color:#A3302B">${tile('alert', 'red')}<span>${esc(L('checks'))} · ${fmtNum(d.me.checks)}</span></button>` : ''}
@@ -275,16 +278,17 @@ export function openTasks(root, goHome, me) {
           ${!locked && !viewer() && t.status === 'Done' ? menu('td', [t.can_move !== false ? { label: L('reopen'), attr: 'data-move="To Do"' } : null, D().me.sa ? { label: L('edit'), attr: 'data-edit' } : { label: L('fix'), attr: 'data-fixform' },
             D().me.sa ? { label: L('archive'), attr: 'data-tarch', bad: true } : null]) : ''}
           ${mv ? `<button class="btn-main" data-move="${next}">${esc(next === 'Done' ? L('finish') : L('start'))}</button>` : ''}</span></div>
+      ${HB.openBits(t, can)}
       ${t.notes || (t.help || []).length || t.check.length ? `<section class="card">${t.notes ? `<p style="margin:0">${esc(t.notes)}</p>` : ''}
       ${(t.help || []).map((h) => `<div class="lk-row">${tile('users')}<span>${esc(person(h.to) + ' ' + L('asked'))}<br><small>${esc(h.msg || '')}</small></span>
         ${!viewer() && !locked && (String(h.by).toLowerCase() === me || String(h.to).toLowerCase() === me || D().me.sa) ? `<button data-hclose="${esc(h.id)}">${esc(L('closeHelp'))}</button>` : ''}</div>`).join('')}
       ${t.check.length ? `<div>${t.check.map((c, i) => `<button class="lk-row" data-tick="${i}" ${can ? '' : 'disabled'}><i class="lk-box${c.d ? ' on' : ''}">${c.d ? icon('check', 14) : ''}</i><span${c.d ? ' class="muted"' : ''}>${esc(c.t)}</span></button>`).join('')}</div>` : ''}
 </section>` : ''}
       ${viewer() || locked ? '' : `<section class="card">${hd('edit', L('note'))}<textarea id="tn" maxlength="500" rows="2"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip" data-note>${esc(L('send'))}</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip" data-note>${esc(L('send'))}</button>${HB.stuckBtn(t)}</div>
         ${(t.help || []).length || t.status === 'Done' ? '' : `<details data-k="help"><summary class="label">${esc(L('needHelp'))}</summary><div style="display:grid;gap:8px;padding-top:8px"><select id="th"><option value="">—</option>${ppl()}</select>
           <input id="thm" maxlength="300" placeholder="${esc(L('whatNeed'))}"><button class="chip" data-help>${esc(L('send'))}</button></div></details>`}</section>`}
-      <section class="card">${hd('clock', L('timeline'))}<div>${(t.log || []).map((u) => `<div class="lk-row"><span>${esc(u.msg || u.type || '')}<br><small>${esc(dots(fmtDate(String(u.at).slice(0, 10)), person(u.by), ['Note', 'Status', 'System', 'Made', 'Changed', u.msg].includes(u.type) ? '' : u.type === 'Help' ? L('needHelp') : u.type, u.at ? fmtTime(u.at) : ''))}</small></span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div>
+      <section class="card">${hd('clock', L('timeline'))}<div>${(t.log || []).map((u) => `<div class="lk-row"><span>${esc(u.msg || u.type || '')}<br><small>${esc(dots(fmtDate(String(u.at).slice(0, 10)), person(u.by), ['Note', 'Status', 'System', 'Made', 'Changed', 'Stuck', u.msg].includes(u.type) ? '' : u.type === 'Help' ? L('needHelp') : u.type, u.at ? fmtTime(u.at) : ''))}</small></span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div>
         <small class="muted">${esc(dots(`${L('made')} ${person(t.by)}`, t.at ? fmtDate(String(t.at).slice(0, 10)) : '', t.upd_by ? `${L('changed')} ${person(t.upd_by)}` : '', t.upd_at ? fmtDate(String(t.upd_at).slice(0, 10)) : ''))}</small></section>`;
   };
   // Calendar (Google): meetings, holidays, leave (waiting = dashed), tasks by due day; filter All / Mine / Tasks / Meetings / Leave / Holidays; "Whose calendar?" for leaders
@@ -426,7 +430,7 @@ export function openTasks(root, goHome, me) {
       ${(() => { const now = d.leave.filter((l) => isWaiting(l.status) || (l.status === 'Approved' && l.to >= d.today)), past = d.leave.filter((l) => !now.includes(l));
         return (now.map(row).join('') || empty(L('none'))) + (past.length ? `<details class="card" data-k="lpast"><summary><b>${esc(L('past'))} · ${fmtNum(past.length)}</b></summary>${past.map(row).join('')}</details>` : ''); })()}`;
   };
-  const listFor = () => S.form === 'task' ? taskForm(null) : S.form === 'edit' ? taskForm(D().tasks.find((x) => x.id === S.open)) : S.form === 'meet' ? meetForm() : S.form === 'mfix' ? meetFix()
+  const listFor = () => /^(hub|hubc|roll)$/.test(S.form || '') ? HB.html() : S.form === 'task' ? taskForm(null) : S.form === 'edit' ? taskForm(D().tasks.find((x) => x.id === S.open)) : S.form === 'meet' ? meetForm() : S.form === 'mfix' ? meetFix()
     : S.form === 'fix' ? fixForm() : S.open ? taskOpen() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'cal' ? calHtml() : S.tab === 'leave' ? leaveHtml() : S.tab === 'more' ? moreHtml() : dayHtml();
 
   const draw = () => {
@@ -572,6 +576,7 @@ export function openTasks(root, goHome, me) {
     const sum = root.querySelector('[data-sum]');
     if (sum) sum.ontoggle = async () => { if (!sum.open || S.sum) return;
       try { S.sum = await rpc('ruh_task_summary', { p_real: viewReal() }); } catch (e) { S.sum = []; toast(String(e.message || e), true); } draw(); };
+    HB.wire(on, val);   // last, so the hub screens own their Back / Open
   };
   const loadMore = async () => {
     try { S.more = await rpc('ruh_tasks_more', { p_real: viewReal() }); } catch (e) { S.more = S.more || { requests: [] }; toast(String(e.message || e), true); }
@@ -581,8 +586,9 @@ export function openTasks(root, goHome, me) {
     try { S.d = await rpc('ruh_tasks_home', { p_real: viewReal() }); LS.put('ruh.tasks', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
     LIVE = !!(S.d && S.d.me && S.d.me.live);   // the server says if Tasks saves are real for me
     if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) draw();
+    HB.load();
   };
   draw(); load();
   // smart refresh: every 20 s while this screen is open and nobody is typing
-  const timer = setInterval(() => { if (!root.querySelector('#tkh')) return clearInterval(timer); if (!S.form) { load(); if (S.tab === 'more') loadMore(); } }, 20000);
+  const timer = setInterval(() => { if (!root.querySelector('#tkh')) { HB.stop(); return clearInterval(timer); } if (!S.form || S.form === 'roll') { load(); if (S.tab === 'more') loadMore(); } }, 20000);
 }
