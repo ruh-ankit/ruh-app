@@ -338,7 +338,8 @@ const scAvail = (me) => { const A = me.apps || {}, sa = isSuper(); return SCUTS.
 function scDefault(me) { const A = me.apps || {}, sa = isSuper(), want = [];
   if (canSeeMasterLinks(me)) want.push('appr'); if (A['Business Analysis']) want.push('ba_tgrid');
   if (A.Production) want.push('prod'); if (A['Purchase Order']) want.push('po');
-  if (!want.length && (sa || (J('ruh.home.sum') || {}).sacc)) want.push('sacc'); return want.slice(0, 4); }
+  if (A.Tasks && A.Tasks !== 'None') want.push('tasks');   // Ankit 18 Dec: Tasks shortcut on everyone's strip by default
+  if (!want.length && (sa || (J('ruh.home.sum') || {}).sacc)) want.push('sacc'); return want.slice(0, 5); }
 const scList = (me) => { const avail = scAvail(me).map((d) => d.key), lay = homeLay();
   return (Array.isArray(lay.scuts) ? lay.scuts : scDefault(me)).filter((k) => avail.includes(k)); };
 let SE = null, pendingDeep = null;   // SE = shortcuts-edit mode { sel }; pendingDeep is read once by the next openBA
