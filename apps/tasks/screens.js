@@ -104,6 +104,18 @@ const RWL = { en: { remind: 'Remind', remDay: 'On the day', remBefore: 'Day befo
   hi: { remind: 'याद दिलाएँ', remDay: 'उसी दिन', remBefore: 'एक दिन पहले', remAt: 'समय पर', rem10: '10 मिनट पहले', rem30: '30 मिनट पहले', rem1h: '1 घंटा पहले', rem1day: '1 दिन पहले' },
   bn: { remind: 'মনে করান', remDay: 'সেই দিন', remBefore: 'এক দিন আগে', remAt: 'সময়ে', rem10: '১০ মিনিট আগে', rem30: '৩০ মিনিট আগে', rem1h: '১ ঘণ্টা আগে', rem1day: '১ দিন আগে' } };
 for (const k of Object.keys(RWL)) Object.assign(W[k], RWL[k]);
+// Insights (18 Dec, premium redesign phase-1): a weekly picture + per-person on-time — leaders / Super Admin, read-only
+const W3 = {
+  en: { insights: 'Insights', insSub: 'Your week at a glance', thisWeek: 'This week', givenW: 'Given', doneW: 'Done', slipping: 'Slipping',
+    doneEachDay: 'Done each day', attention: 'Worth your attention', speed: 'Speed', avgDays: 'avg days to done', onTime: 'on time',
+    scoreboard: 'On-time scoreboard', openN: 'open', blocked: 'stuck', overloaded: 'carrying the most', flowing: 'Work is flowing', allClear: 'All clear this week.', noData: 'Not enough finished tasks yet.' },
+  hi: { insights: 'एक नज़र', insSub: 'आपका हफ़्ता एक नज़र में', thisWeek: 'इस हफ़्ते', givenW: 'दिए', doneW: 'पूरे', slipping: 'पिछड़ रहे',
+    doneEachDay: 'हर दिन पूरे', attention: 'ध्यान देने योग्य', speed: 'रफ़्तार', avgDays: 'औसत दिन में पूरा', onTime: 'समय पर',
+    scoreboard: 'समय-पर स्कोरबोर्ड', openN: 'खुले', blocked: 'अटका', overloaded: 'सबसे ज़्यादा काम', flowing: 'काम अच्छी तरह चल रहा', allClear: 'इस हफ़्ते सब ठीक।', noData: 'अभी पर्याप्त पूरे काम नहीं।' },
+  bn: { insights: 'এক নজরে', insSub: 'আপনার সপ্তাহ এক নজরে', thisWeek: 'এই সপ্তাহ', givenW: 'দেওয়া', doneW: 'শেষ', slipping: 'পিছিয়ে',
+    doneEachDay: 'প্রতিদিন শেষ', attention: 'নজর দেওয়ার মতো', speed: 'গতি', avgDays: 'গড়ে দিনে শেষ', onTime: 'সময়ে',
+    scoreboard: 'সময়-মতো স্কোরবোর্ড', openN: 'খোলা', blocked: 'আটকে', overloaded: 'সবচেয়ে বেশি কাজ', flowing: 'কাজ ভালো চলছে', allClear: 'এই সপ্তাহে সব ঠিক।', noData: 'এখনও যথেষ্ট শেষ কাজ নেই।' } };
+for (const k of Object.keys(W3)) Object.assign(W[k], W3[k]);
 const remChips = (sel, attr, kind) => `<div class="lk-seg scroll-x">${(kind === 'task' ? REM_T : REM_M).map(([v, w]) => `<button type="button" class="chip${(sel || '') === v ? ' on' : ''}" ${attr}="${v}" aria-pressed="${(sel || '') === v}">${esc(L(w))}</button>`).join('')}</div>`;
 const nDays = (n) => `${fmtNum(n)} ${Number(n) === 1 && L('days') === 'days' ? 'day' : L('days')}`;   // "1 day" (Hindi / Bengali use one word)
 // Look (Ruh Look Spec 1 Dec 2026, L6): screen only. Page head = title + the one main button (top-right on PC, sticky bottom on phone),
@@ -141,7 +153,45 @@ button.lk-row{width:100%;border-radius:0;text-align:left;color:var(--ink);font-w
 .lk-mon{display:flex;align-items:center;justify-content:space-between}.lk-mon b{font-size:16px}.lk-mon button{min-width:44px;padding:0;font-size:20px}
 @media (max-width:899px){.lk-h .btn-main{position:fixed;left:16px;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;min-height:48px;font-size:15px}
 body:has(.lk-h .btn-main) main.lk{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}body:has(.lk-h .btn-main) .rp-btn.rp-float{bottom:calc(128px + env(safe-area-inset-bottom))}
-.lk-foot{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--card);padding:8px 0;z-index:3}.lk-foot .btn-main{flex:1;min-height:48px}}`;
+.lk-foot{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--card);padding:8px 0;z-index:3}.lk-foot .btn-main{flex:1;min-height:48px}}
+/* premium lift (v424) — enhances existing classes only, no markup change */
+.lk-h h2{letter-spacing:-.02em;font-weight:650}
+.lk .card{border:1px solid var(--line)}
+.lk-sec{display:flex;align-items:center;gap:8px}
+.lk-sec::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--gold);display:inline-block;flex:none}
+.lk-stats{gap:10px}
+.lk-stats .stat{position:relative;overflow:hidden;border:1px solid var(--line);padding-left:15px}
+.lk-stats .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sand)}
+.lk-stats .stat.red::before{background:var(--red)}.lk-stats .stat.amber::before{background:var(--amber)}.lk-stats .stat.green::before{background:var(--green)}
+.lk-stats .stat b{font-size:22px;letter-spacing:-.01em}
+/* insights screen */
+.ins-k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ins-k .kk{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;position:relative;overflow:hidden}
+.ins-k .kk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sand)}
+.ins-k .kk.red::before{background:var(--red)}.ins-k .kk.green::before{background:var(--green)}
+.ins-k .kn{font:700 22px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ins-k .kn.red{color:var(--red)}.ins-k .kn.green{color:var(--green)}
+.ins-k .kl{font-size:11px;color:var(--mute);margin-top:4px;line-height:1.25}
+.ins-spark{display:flex;align-items:flex-end;gap:5px;height:46px;margin-top:10px}
+.ins-spark i{flex:1;background:linear-gradient(180deg,var(--maroon-2),var(--maroon));border-radius:4px 4px 2px 2px;min-height:3px;opacity:.9}
+.ins-spark i.td{outline:2px solid var(--gold);outline-offset:1px}
+.ins-sl{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:4px}
+.ins-flag{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4}
+.ins-flag:first-of-type{border-top:0}
+.ins-flag .fi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ins-fi-red{background:#FBE9E9;color:#A3302B}.ins-fi-amber{background:var(--gold-soft);color:var(--amber)}.ins-fi-green{background:#EBF0E7;color:var(--green)}
+.ins-p{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.ins-p:first-of-type{border-top:0}
+.ins-rank{width:20px;text-align:center;font-weight:700;color:var(--mute);flex:none;font-variant-numeric:tabular-nums}
+.ins-av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+.ins-pm{flex:1;min-width:0}
+.ins-pn{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.ins-ps{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.ins-ot{text-align:right;flex:none}
+.ins-ot b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.ins-ot small{display:block;font-size:10px;color:var(--mute)}
+.ins-bar{height:6px;border-radius:6px;background:var(--sand);overflow:hidden;display:flex;margin-top:9px}
+.ins-bar i{height:100%}`;
 const lookOn = () => { if (typeof document === 'undefined' || document.getElementById('lk-tasks')) return;
   const s = document.createElement('style'); s.id = 'lk-tasks'; s.textContent = LOOK; document.head.appendChild(s); };
 /** page head: title (+ one grey line) left, the one main button right */
@@ -187,6 +237,65 @@ export function openTasks(root, goHome, me) {
   // late work goes up: day 2 the Head, day 3 GM / Owner
   const upLate = () => { const d = D(); return d.me.top ? d.tasks.filter((t) => t.late >= 3 && !isMine(t))
     : (d.me.heads || []).length ? d.tasks.filter((t) => t.late >= 2 && !isMine(t) && (d.me.heads || []).includes(t.dept)) : []; };
+  // ---- Insights (premium phase-1, read-only, client-side over the tasks already loaded) ----
+  const canSee = () => { const m = D().me || {}; return !!(m.sa || m.owner || m.top || m.leader || (m.heads || []).length); };
+  const dnum = (s) => String(s || '').slice(0, 10);
+  const avc = (u) => { const AV = ['#8a4fb0', '#2E7D4F', '#b4792b', '#3C6E9C', '#84283B', '#7C3AED', '#1F6FEB']; let h = 0; const s = String(u || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return AV[h % AV.length]; };
+  const inits = (nm) => { const p = String(nm || '').trim().split(/\s+/); return (((p[0] || '')[0] || '') + ((p[1] || '')[0] || '')).toUpperCase() || '?'; };
+  const insightsHtml = () => {
+    const d = D(), today = d.today, tasks = d.tasks || [];
+    const days = []; for (let i = 6; i >= 0; i--) days.push(new Date(Date.parse(today + 'T00:00:00Z') - i * 864e5).toISOString().slice(0, 10));
+    const wk0 = days[0], inWk = (k) => k && k >= wk0 && k <= today;
+    const doneAt = (t) => t.status === 'Done' ? dnum(t.upd_at || t.at) : '';
+    const notDone = (t) => t.status !== 'Done';
+    const given = tasks.filter((t) => inWk(dnum(t.at)));
+    const doneWk = tasks.filter((t) => t.status === 'Done' && inWk(doneAt(t)));
+    const slipping = tasks.filter((t) => notDone(t) && (t.late || t.stuck));
+    const perDay = days.map((k) => tasks.filter((t) => t.status === 'Done' && doneAt(t) === k).length);
+    const mx = Math.max(1, ...perDay);
+    const doneDue = tasks.filter((t) => t.status === 'Done' && t.due && doneAt(t));
+    const onTime = doneDue.filter((t) => doneAt(t) <= t.due).length;
+    const otPct = doneDue.length ? Math.round(onTime * 100 / doneDue.length) : null;
+    const spans = doneDue.map((t) => Math.round((Date.parse(doneAt(t) + 'T00:00:00Z') - Date.parse(dnum(t.at) + 'T00:00:00Z')) / 864e5)).filter((n) => !isNaN(n) && n >= 0);
+    const speed = spans.length ? spans.reduce((a, b) => a + b, 0) / spans.length : null;
+    const byP = {};
+    tasks.forEach((t) => { const u = String(t.to || '').toLowerCase(); if (!u) return; const P = (byP[u] = byP[u] || { u: t.to, open: 0, stuck: 0, done: 0, due: 0, ot: 0 });
+      if (t.status === 'Done') { P.done++; if (t.due && doneAt(t)) { P.due++; if (doneAt(t) <= t.due) P.ot++; } } else { P.open++; if (t.stuck) P.stuck++; } });
+    const ppl2 = Object.values(byP).map((P) => ({ ...P, pct: P.due ? Math.round(P.ot * 100 / P.due) : null }))
+      .sort((a, b) => (b.pct == null ? -1 : b.pct) - (a.pct == null ? -1 : a.pct) || b.done - a.done);
+    const medal = (i) => ['🥇', '🥈', '🥉'][i] || String(i + 1);
+    const flags = [];
+    tasks.filter((t) => t.stuck && notDone(t)).slice(0, 3).forEach((t) => flags.push(['red', `<b>${esc(person(t.to))}</b> ${esc(L('blocked'))} — ${esc(t.title)}`]));
+    const over = ppl2.filter((P) => P.open >= 4).sort((a, b) => b.open - a.open)[0];
+    if (over) flags.push(['amber', `<b>${esc(person(over.u))}</b> ${esc(L('overloaded'))} — ${fmtNum(over.open)} ${esc(L('openN'))}${over.stuck ? ` · ${fmtNum(over.stuck)} ${esc(L('blocked'))}` : ''}`]);
+    if (doneWk.length && doneWk.length >= Math.max(1, given.length) * 0.6) flags.push(['green', `<b>${esc(L('flowing'))}</b> — ${fmtNum(doneWk.length)} ${esc(String(L('doneW')).toLowerCase())} ${esc(String(L('thisWeek')).toLowerCase())}`]);
+    const fiCls = { red: 'ins-fi-red', amber: 'ins-fi-amber', green: 'ins-fi-green' }, fIc = { red: 'alert', amber: 'flag', green: 'check' };
+    return `<button class="lk-back" data-back>‹ ${esc(L('back'))}</button>
+      ${head(L('insights'), esc(dots(L('insSub'), fmtDate(wk0) + ' – ' + fmtDate(today))), '')}
+      <div class="ins-k">
+        <div class="kk"><div class="kn">${fmtNum(given.length)}</div><div class="kl">${esc(L('givenW'))}</div></div>
+        <div class="kk green"><div class="kn green">${fmtNum(doneWk.length)}</div><div class="kl">${esc(L('doneW'))}</div></div>
+        <div class="kk${slipping.length ? ' red' : ''}"><div class="kn${slipping.length ? ' red' : ''}">${fmtNum(slipping.length)}</div><div class="kl">${esc(L('slipping'))}</div></div>
+      </div>
+      <section class="card">${hd('chart', L('doneEachDay'))}
+        <div class="ins-spark">${perDay.map((n, i) => `<i class="${days[i] === today ? 'td' : ''}" style="height:${Math.round(n / mx * 100)}%" title="${esc(fmtDate(days[i]))}: ${fmtNum(n)}"></i>`).join('')}</div>
+        <div class="ins-sl"><span>${esc(fmtDate(wk0))}</span><span>${esc(L('today'))}</span></div>
+        ${otPct != null ? `<p class="label" style="margin:10px 0 0"><b style="color:var(--ink)">${fmtNum(otPct)}%</b> ${esc(L('onTime'))}${speed != null ? ` · ${esc(L('speed'))} ${speed.toFixed(1)} ${esc(L('avgDays'))}` : ''}</p>` : ''}
+      </section>
+      <section class="card">${hd('flag', L('attention'))}
+        ${flags.length ? flags.map(([tone, txt]) => `<div class="ins-flag"><span class="fi ${fiCls[tone]}">${icon(fIc[tone], 14)}</span><span>${txt}</span></div>`).join('') : `<p class="muted" style="margin:0">${esc(L('allClear'))}</p>`}
+      </section>
+      <section class="card">${hd('users', L('scoreboard'))}
+        ${ppl2.length ? ppl2.map((P, i) => { const pct = P.pct, g = pct == null ? 0 : pct, r = pct == null ? 0 : 100 - pct;
+          return `<div class="ins-p"><span class="ins-rank">${medal(i)}</span>
+            <span class="ins-av" style="background:${avc(P.u)}">${esc(inits(person(P.u)))}</span>
+            <span class="ins-pm"><span class="ins-pn">${esc(person(P.u))}</span><span class="ins-ps">${esc(dots(fmtNum(P.open) + ' ' + L('openN'), P.stuck ? fmtNum(P.stuck) + ' ' + L('blocked') : '', fmtNum(P.done) + ' ' + String(L('doneW')).toLowerCase()))}</span>
+              ${pct != null ? `<span class="ins-bar"><i style="width:${g}%;background:var(--green)"></i><i style="width:${r}%;background:var(--red)"></i></span>` : ''}</span>
+            <span class="ins-ot">${pct != null ? `<b class="${pct >= 80 ? 'green' : pct < 50 ? 'red' : ''}">${fmtNum(pct)}%</b><small>${esc(L('onTime'))}</small>` : '<small>—</small>'}</span></div>`; }).join('')
+          : `<p class="muted" style="margin:0">${esc(L('noData'))}</p>`}
+      </section>`;
+  };
+
   const dayHtml = () => {
     const d = D(), today = d.today;
     const mine = d.tasks.filter((t) => isMine(t) && t.status !== 'Done');
@@ -204,7 +313,8 @@ export function openTasks(root, goHome, me) {
     const agenda = [...meets.map((e) => `<div class="lk-row">${tile('users')}<span>${esc(e.title)}<br><small>${esc(dots(e.start || '', e.place || ''))}</small></span></div>`),
       ...off.map((l) => `<div class="lk-row">${tile('user', 'green')}<span>${esc(person(l.u))}<br><small>${esc(L('off'))} · ${esc(fmtDate(l.to))}</small></span></div>`)].join('');
     const list = [...help, ...late.filter((t) => !help.includes(t)), ...dueToday.filter((t) => !t.late && !help.includes(t))];
-    return `${head(L('day'), esc(dots(fmtDate(today), line)), viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}${sums}${HB.dayBar()}
+    return `${head(L('day'), esc(dots(fmtDate(today), line)), viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}${sums}
+      ${canSee() ? `<button class="card lk-row" data-ins>${tile('chart')}<span><b style="font-weight:600">${esc(L('insights'))}</b><br><small>${esc(L('insSub'))}</small></span></button>` : ''}${HB.dayBar()}
       ${agenda ? `<section class="card">${hd('clock', L('today'))}<div>${agenda}</div></section>` : ''}
       ${viewer() ? '' : `<div class="lk-wrap"><button class="chip" data-newm>+ ${esc(L('meet1'))}</button><button class="chip" data-lgo>+ ${esc(L('newL'))}</button></div>`}
       ${d.me.sa && d.me.checks ? `<button class="card lk-row" data-tab="more" style="color:#A3302B">${tile('alert', 'red')}<span>${esc(L('checks'))} · ${fmtNum(d.me.checks)}</span></button>` : ''}
@@ -432,7 +542,7 @@ export function openTasks(root, goHome, me) {
         return (now.map(row).join('') || empty(L('none'))) + (past.length ? `<details class="card" data-k="lpast"><summary><b>${esc(L('past'))} · ${fmtNum(past.length)}</b></summary>${past.map(row).join('')}</details>` : ''); })()}`;
   };
   const listFor = () => /^(hub|hubc|roll)$/.test(S.form || '') ? HB.html() : S.form === 'task' ? taskForm(null) : S.form === 'edit' ? taskForm(D().tasks.find((x) => x.id === S.open)) : S.form === 'meet' ? meetForm() : S.form === 'mfix' ? meetFix()
-    : S.form === 'fix' ? fixForm() : S.open ? taskOpen() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'cal' ? calHtml() : S.tab === 'leave' ? leaveHtml() : S.tab === 'more' ? moreHtml() : dayHtml();
+    : S.form === 'fix' ? fixForm() : S.form === 'insights' ? insightsHtml() : S.open ? taskOpen() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'cal' ? calHtml() : S.tab === 'leave' ? leaveHtml() : S.tab === 'more' ? moreHtml() : dayHtml();
 
   const draw = () => {
     const d = D(); const late = d.tasks.filter((t) => isMine(t) && t.late).length;
@@ -470,6 +580,7 @@ export function openTasks(root, goHome, me) {
     on('[data-open]', (b) => { S.open = b.dataset.open; draw(); });
     on('[data-who]', (b) => { S.who = b.dataset.who; draw(); });
     on('[data-new]', () => { S.form = 'task'; S.chk = []; S.pri = 'Normal'; S.priv = false; S.every = ''; draw(); });
+    on('[data-ins]', () => { S.form = 'insights'; S.open = ''; draw(); });
     on('[data-edit]', () => { const t = D().tasks.find((x) => x.id === S.open) || {}; S.form = 'edit'; S.chk = []; S.pri = t.pri || 'Normal'; S.priv = !!t.private; draw(); });
     on('[data-pri]', (b) => { S.pri = b.dataset.pri; root.querySelectorAll('[data-pri]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
     on('[data-colour]', (b) => { S.colour = b.dataset.colour; root.querySelectorAll('[data-colour]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
