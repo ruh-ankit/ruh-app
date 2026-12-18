@@ -14,6 +14,8 @@ import { toast, sure } from '../../shared/ui.js';
 import { esc, LS } from '../../shared/core.js';
 import { score } from '../../shared/find.js';
 import { micBtn } from '../../shared/mic.js';
+import { pickPhoto, lightbox } from '../../shared/photo.js';
+import { putFile, dataUrlBlob, signedUrl } from '../../shared/storage.js';
 import { hub } from './hub.js';
 
 const W = {
@@ -116,6 +118,12 @@ const W3 = {
     doneEachDay: 'প্রতিদিন শেষ', attention: 'নজর দেওয়ার মতো', speed: 'গতি', avgDays: 'গড়ে দিনে শেষ', onTime: 'সময়ে',
     scoreboard: 'সময়-মতো স্কোরবোর্ড', openN: 'খোলা', blocked: 'আটকে', overloaded: 'সবচেয়ে বেশি কাজ', flowing: 'কাজ ভালো চলছে', allClear: 'এই সপ্তাহে সব ঠিক।', noData: 'এখনও যথেষ্ট শেষ কাজ নেই।' } };
 for (const k of Object.keys(W3)) Object.assign(W[k], W3[k]);
+// Attachments on a task (18 Dec, phase-2): photo + voice note, via the existing note door (kind Photo/Voice)
+const W4 = {
+  en: { addPhoto: 'Photo', addVoice: 'Voice', recording: 'Recording…', stopRec: 'Stop', sending: 'Sending…', micNo: 'Mic not available', upFail: 'Could not send', playVoice: 'Voice note' },
+  hi: { addPhoto: 'फोटो', addVoice: 'आवाज़', recording: 'रिकॉर्ड हो रहा…', stopRec: 'रोकें', sending: 'भेज रहा…', micNo: 'माइक नहीं है', upFail: 'भेज नहीं सका', playVoice: 'आवाज़ नोट' },
+  bn: { addPhoto: 'ছবি', addVoice: 'ভয়েস', recording: 'রেকর্ড হচ্ছে…', stopRec: 'থামান', sending: 'পাঠানো হচ্ছে…', micNo: 'মাইক নেই', upFail: 'পাঠানো গেল না', playVoice: 'ভয়েস নোট' } };
+for (const k of Object.keys(W4)) Object.assign(W[k], W4[k]);
 const remChips = (sel, attr, kind) => `<div class="lk-seg scroll-x">${(kind === 'task' ? REM_T : REM_M).map(([v, w]) => `<button type="button" class="chip${(sel || '') === v ? ' on' : ''}" ${attr}="${v}" aria-pressed="${(sel || '') === v}">${esc(L(w))}</button>`).join('')}</div>`;
 const nDays = (n) => `${fmtNum(n)} ${Number(n) === 1 && L('days') === 'days' ? 'day' : L('days')}`;   // "1 day" (Hindi / Bengali use one word)
 // Look (Ruh Look Spec 1 Dec 2026, L6): screen only. Page head = title + the one main button (top-right on PC, sticky bottom on phone),
@@ -191,7 +199,8 @@ body:has(.lk-h .btn-main) main.lk{padding-bottom:calc(190px + env(safe-area-inse
 .ins-ot b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .ins-ot small{display:block;font-size:10px;color:var(--mute)}
 .ins-bar{height:6px;border-radius:6px;background:var(--sand);overflow:hidden;display:flex;margin-top:9px}
-.ins-bar i{height:100%}`;
+.ins-bar i{height:100%}
+.tk-thumb{width:130px;max-width:62%;height:auto;border-radius:12px;box-shadow:var(--shadow);cursor:pointer;display:block;margin:2px 0 2px;background:var(--sand);min-height:44px}`;
 const lookOn = () => { if (typeof document === 'undefined' || document.getElementById('lk-tasks')) return;
   const s = document.createElement('style'); s.id = 'lk-tasks'; s.textContent = LOOK; document.head.appendChild(s); };
 /** page head: title (+ one grey line) left, the one main button right */
@@ -396,10 +405,13 @@ export function openTasks(root, goHome, me) {
       ${t.check.length ? `<div>${t.check.map((c, i) => `<button class="lk-row" data-tick="${i}" ${can ? '' : 'disabled'}><i class="lk-box${c.d ? ' on' : ''}">${c.d ? icon('check', 14) : ''}</i><span${c.d ? ' class="muted"' : ''}>${esc(c.t)}</span></button>`).join('')}</div>` : ''}
 </section>` : ''}
       ${viewer() || locked ? '' : `<section class="card">${hd('edit', L('note'))}<textarea id="tn" maxlength="500" rows="2"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip" data-note>${esc(L('send'))}</button>${HB.stuckBtn(t)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip" data-note>${esc(L('send'))}</button>
+          <button class="chip" data-addphoto>📷 ${esc(L('addPhoto'))}</button><button class="chip" data-addvoice>🎤 ${esc(L('addVoice'))}</button>${HB.stuckBtn(t)}</div>
         ${(t.help || []).length || t.status === 'Done' ? '' : `<details data-k="help"><summary class="label">${esc(L('needHelp'))}</summary><div style="display:grid;gap:8px;padding-top:8px"><select id="th"><option value="">—</option>${ppl()}</select>
           <input id="thm" maxlength="300" placeholder="${esc(L('whatNeed'))}"><button class="chip" data-help>${esc(L('send'))}</button></div></details>`}</section>`}
-      <section class="card">${hd('clock', L('timeline'))}<div>${(t.log || []).map((u) => `<div class="lk-row"><span>${esc(u.msg || u.type || '')}<br><small>${esc(dots(fmtDate(String(u.at).slice(0, 10)), person(u.by), ['Note', 'Status', 'System', 'Made', 'Changed', 'Stuck', u.msg].includes(u.type) ? '' : u.type === 'Help' ? L('needHelp') : u.type, u.at ? fmtTime(u.at) : ''))}</small></span></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div>
+      <section class="card">${hd('clock', L('timeline'))}<div>${(t.log || []).map((u) => { const isP = u.type === 'Photo', isV = u.type === 'Voice';
+        const body = isP ? `<img class="tk-thumb" data-photo="${esc(u.msg)}" alt="${esc(L('addPhoto'))}">` : isV ? `<button class="chip" data-voice="${esc(u.msg)}">▶ ${esc(L('playVoice'))}</button>` : esc(u.msg || u.type || '');
+        return `<div class="lk-row"><span>${body}<br><small>${esc(dots(fmtDate(String(u.at).slice(0, 10)), person(u.by), ['Note', 'Status', 'System', 'Made', 'Changed', 'Stuck', 'Photo', 'Voice', u.msg].includes(u.type) ? '' : u.type === 'Help' ? L('needHelp') : u.type, u.at ? fmtTime(u.at) : ''))}</small></span></div>`; }).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div>
         <small class="muted">${esc(dots(`${L('made')} ${person(t.by)}`, t.at ? fmtDate(String(t.at).slice(0, 10)) : '', t.upd_by ? `${L('changed')} ${person(t.upd_by)}` : '', t.upd_at ? fmtDate(String(t.upd_at).slice(0, 10)) : ''))}</small></section>`;
   };
   // Calendar (Google): meetings, holidays, leave (waiting = dashed), tasks by due day; filter All / Mine / Tasks / Meetings / Leave / Holidays; "Whose calendar?" for leaders
@@ -640,6 +652,34 @@ export function openTasks(root, goHome, me) {
       if (await after(await save('ruh_task_tick', { p: { id: S.open, i } }, b)) && last && await ask(L('allDone'))) await after(await save('ruh_task_move', { p: { id: S.open, status: 'Done' } }));
       draw(); });
     on('[data-note]', async (b) => { await after(await save('ruh_task_note', { p: { id: S.open, msg: val('tn') } }, b)); draw(); });
+    on('[data-addphoto]', async (b) => {
+      const u = await pickPhoto(false); if (!u) return; const blob = dataUrlBlob(u); if (!blob) return toast(L('upFail'), true);
+      const old = b.textContent; b.disabled = true; b.textContent = L('sending');
+      const r = await putFile('task-files', `${D().me.username}/tasks/${S.open}/p-${Date.now()}.jpg`, blob);
+      b.disabled = false; b.textContent = old;
+      if (!r.ok) return toast(r.msg || L('upFail'), true);
+      if (await after(await save('ruh_task_note', { p: { id: S.open, kind: 'Photo', msg: r.path } }))) draw();
+    });
+    on('[data-addvoice]', async (b) => {
+      if (S.rec) { try { S.rec.stop(); } catch { } return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) return toast(L('micNo'), true);
+      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast(L('micNo'), true); }
+      let mr; try { mr = new MediaRecorder(stream); } catch { stream.getTracks().forEach((t) => t.stop()); return toast(L('micNo'), true); }
+      const chunks = []; S.rec = mr;
+      mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = async () => { stream.getTracks().forEach((t) => t.stop()); S.rec = null;
+        const type = mr.mimeType || 'audio/webm', ext = type.includes('mp4') || type.includes('mpeg') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type }); if (!blob.size) { draw(); return; }
+        const r = await putFile('task-files', `${D().me.username}/tasks/${S.open}/v-${Date.now()}.${ext}`, blob);
+        if (!r.ok) { toast(r.msg || L('upFail'), true); draw(); return; }
+        await after(await save('ruh_task_note', { p: { id: S.open, kind: 'Voice', msg: r.path } })); draw();
+      };
+      try { mr.start(); } catch { S.rec = null; stream.getTracks().forEach((t) => t.stop()); return toast(L('micNo'), true); }
+      b.textContent = '● ' + L('stopRec'); b.classList.add('on');
+    });
+    on('[data-photo]', async (b) => { const u = await signedUrl('task-files', b.dataset.photo); if (u) lightbox(u); else toast(L('upFail'), true); });
+    on('[data-voice]', async (b) => { const u = await signedUrl('task-files', b.dataset.voice); if (!u) return toast(L('upFail'), true); try { new Audio(u).play(); } catch { } });
+    root.querySelectorAll('img.tk-thumb[data-photo]').forEach(async (im) => { const s = await signedUrl('task-files', im.dataset.photo); if (s) im.src = s; });
     on('[data-help]', async (b) => { if (!val('th')) return toast(L('who'), true); if (!val('thm').trim()) return toast(L('whatNeed'), true);
       await after(await save('ruh_task_note', { p: { id: S.open, msg: val('thm'), help: val('th') } }, b)); draw(); });
     on('[data-hclose]', async (b) => { if (await ask()) { await after(await save('ruh_task_note', { p: { id: S.open, do: 'closehelp', help_id: b.dataset.hclose } }, b)); draw(); } });
