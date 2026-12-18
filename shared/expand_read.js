@@ -176,7 +176,11 @@ function parseLedger(report, grid) { const rep = REPORTS[report], out = { report
   if (!out.rows.length) out.missing = ['ledger'];
   return out; }
 /** Expand "Ledger Accounts" (all accounts): per ledger its opening, debits and credits month by month, and closing */
-function parseBooks(report, grid) { const out = { report, tab: 'books', head: [], missing: [], rows: [], skipped: 0, asOn: '' }; let hr = -1, H = [];
+function parseBooks(report, grid) {
+  // Format A — flat "Ledger Details" export: ACCOUNTNAME | VOUCHERNUMBER | VOUCHERDATE | AMOUNT | ISDEBIT | REMARKS (one file = one month)
+  for (let i = 0; i < Math.min(30, grid.length); i++) { const k = (grid[i] || []).map(headKey); if (k.indexOf('accountname') > -1 && k.indexOf('isdebit') > -1 && k.indexOf('amount') > -1) return parseBooksFlat(report, grid, i, k); }
+  // Format B — grouped "Ledger Accounts" export (voucher-no / debit / credit columns, one single-cell row per ledger)
+  const out = { report, tab: 'books', head: [], missing: [], rows: [], skipped: 0, asOn: '' }; let hr = -1, H = [];
   for (let i = 0; i < Math.min(30, grid.length); i++) { const k = (grid[i] || []).map(headKey); if (k.indexOf('voucher no') > -1 && k.indexOf('debit') > -1 && k.indexOf('credit') > -1) { hr = i; H = k; break; } }
   if (hr < 0) { out.missing = ['books']; return out; }
   out.head = grid[hr].map(str);
@@ -191,6 +195,31 @@ function parseBooks(report, grid) { const out = { report, tab: 'books', head: []
       if (/^opening balance/i.test(v)) { if (cur.open === null || d < cur.openDate) { cur.open = dr - cr; cur.openDate = d; } return; }
       const m = d.slice(0, 7), x = cur.months[m] = cur.months[m] || { dr: 0, cr: 0, n: 0 }; x.dr += dr; x.cr += cr; x.n++; return; }
     if (r.some((c) => /closing balance/i.test(String(c)))) { cur.close = amt(r[C.dr]) - amt(r[C.cr]); cur = null; } });
+  Object.keys(L).forEach((n) => { const l = L[n];
+    Object.keys(l.months).forEach((m) => { const x = l.months[m]; out.rows.push({ key: (n + '|' + m).toUpperCase(), ledger: n, month: m, debit: r2(x.dr), credit: r2(x.cr), entries: x.n }); });
+    if (l.open !== null) out.rows.push({ key: (n + '|OPEN|' + l.openDate).toUpperCase(), ledger: n, month: null, opening: r2(l.open), opening_date: l.openDate, closing: l.close === null ? null : r2(l.close) }); });
+  if (!out.rows.length) out.missing = ['books'];
+  else if (lines.length) out.also = { report: 'ledgerLines', rows: lines };
+  return out; }
+
+/** Expand "Ledger Details" (flat): one row per voucher with ACCOUNTNAME, VOUCHERNUMBER ("opening"/"closing"/voucher), VOUCHERDATE, AMOUNT, ISDEBIT (dr/cr), REMARKS. Same output as parseBooks. */
+function parseBooksFlat(report, grid, hr, H) {
+  const out = { report, tab: 'books', head: grid[hr].map(str), missing: [], rows: [], skipped: 0, asOn: '' };
+  const C = { a: H.indexOf('accountname'), v: H.indexOf('vouchernumber'), d: H.indexOf('voucherdate'), amt: H.indexOf('amount'), is: H.indexOf('isdebit'), rem: H.indexOf('remarks') };
+  const body = grid.slice(hr + 1);
+  // opening / closing rows carry no date; use the file's dominant month for them (one Expand "Ledger Details" export covers one month)
+  const mc = {}; body.forEach((r) => { const d = ymd((r || [])[C.d]); if (d) { const m = d.slice(0, 7); mc[m] = (mc[m] || 0) + 1; } });
+  let fm = '', bn = -1; for (const m in mc) if (mc[m] > bn) { bn = mc[m]; fm = m; }
+  const L = {}, lines = [], lkey = keyer();
+  body.forEach((r0) => { const r = r0 || []; const acc = str(r[C.a]).trim(); if (!acc) return;
+    const vn = str(r[C.v]).trim(), vl = vn.toLowerCase(), a = amt(r[C.amt]), isd = str(r[C.is]).toLowerCase();
+    const dr = isd === 'dr' ? a : 0, cr = isd === 'cr' ? a : 0;
+    const l = L[acc] = L[acc] || { months: {}, open: null, openDate: '', close: null };
+    if (vl === 'opening') { l.open = r2(dr - cr); l.openDate = fm ? fm + '-01' : ''; return; }
+    if (vl === 'closing') { l.close = r2(dr - cr); return; }
+    const d = ymd(r[C.d]); if (!d || !vn) return;
+    const pk = nameKey(acc); if (pk) lines.push({ key: lkey(['LL', pk, d, vn]), ledger: tidy(acc, 'upper'), party_key: pk, date: d, voucher: vn.slice(0, 80), type: (C.rem > -1 ? str(r[C.rem]) : '').slice(0, 60), debit: r2(dr), credit: r2(cr) });
+    const m = d.slice(0, 7), x = l.months[m] = l.months[m] || { dr: 0, cr: 0, n: 0 }; x.dr += dr; x.cr += cr; x.n++; });
   Object.keys(L).forEach((n) => { const l = L[n];
     Object.keys(l.months).forEach((m) => { const x = l.months[m]; out.rows.push({ key: (n + '|' + m).toUpperCase(), ledger: n, month: m, debit: r2(x.dr), credit: r2(x.cr), entries: x.n }); });
     if (l.open !== null) out.rows.push({ key: (n + '|OPEN|' + l.openDate).toUpperCase(), ledger: n, month: null, opening: r2(l.open), opening_date: l.openDate, closing: l.close === null ? null : r2(l.close) }); });
