@@ -244,7 +244,7 @@ details.ovfw>summary{list-style:none;display:flex;justify-content:space-between;
 /** the Home screen. o = overview(); words lw; stName(status) translates; d for ticks; f = filter; lg = language */
 /** audit #24: Receive shows only to people who may receive, and never on a PO closed with a dispute */
 const mayRcv = (d, po) => d.level !== 'Viewer' && !(d.can && d.can.receive === false) && !(d.closures || []).some((c) => c.po === po);
-export function homeHtml(o, d, f, lg, stName, name) {
+export function homeHtml(o, d, f, lg, stName, name, brief = '') {
   const w = W[lg] || W.en, t = (k) => w[k] ?? W.en[k], rates = d.rates !== false, vendors = d.vendors !== false;
   const mon = (m) => fmtMonth(m);
   const tyName = (r) => { const base = (t('ty') || {})[r.type] || r.type;
@@ -259,7 +259,7 @@ export function homeHtml(o, d, f, lg, stName, name) {
     <span class="ph-q"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('');
   return `<div class="ph" style="display:grid;gap:14px;min-width:0">
   <div class="ph-top"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:22px">${esc(name || '')}</b></div>${D.hero}</div>
-  ${D.strip}
+  ${brief}${D.strip}
   <div class="ph-two">${D.attn}<section class="dcard" data-card="late"><h4>${icon('clock', 18)}<span>${esc(D.t('overTop'))}</span></h4>${late5 || `<p class="muted">✓ ${esc(t('noOver'))}</p>`}
     ${o.overdue.length > 5 ? `<button class="ph-link" data-go="st:Overdue">${esc(D.t('all'))} (${o.overdue.length}) ›</button>` : ''}</section></div>
   <details class="ph-more" id="hmore"${fon ? ' open' : ''}><summary>${icon('chart', 18)}<span>${esc(D.t('moreFig'))}</span><i>›</i></summary><div style="display:grid;gap:10px;margin-top:10px">

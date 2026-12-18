@@ -113,7 +113,10 @@ function draw() {
       <button id="gp" class="big noprint" style="width:100%">${L('print')}</button><button id="gn" class="big noprint" style="width:100%">${L('another')}</button>`;
   } else if (!S.po) {
     const list = openPos(data, S.q.trim().toLowerCase()).slice(0, 80);
-    body = `<label class="label">${L('pickPo')}</label><input id="gq" placeholder="${L('search')}" value="${esc(S.q)}">
+    // smart (18 Dec): receive by supplier — one chip per supplier with goods pending, tap = only that supplier's POs
+    const sups = {}; if (data.vendors !== false) (data.lines || []).forEach((l) => { if (l.pend > 0 && l.sup && l.sup !== '—') { sups[l.sup] = sups[l.sup] || new Set(); sups[l.sup].add(l.po); } });
+    const supChips = Object.keys(sups).length > 1 ? `<div class="chips" data-gsups style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(sups).sort((a, b) => sups[b].size - sups[a].size).map((x) => `<button class="chip${S.q.trim().toLowerCase() === x.toLowerCase() ? ' on' : ''}" data-gsup="${esc(x)}">${esc(fmtName(x))} · ${sups[x].size}</button>`).join('')}</div>` : '';
+    body = `<label class="label">${L('pickPo')}</label>${supChips}<input id="gq" placeholder="${L('search')}" value="${esc(S.q)}">
       ${list.length ? list.map((p) => `<button class="big" data-po="${esc(p.po)}" style="width:100%;text-align:left;height:auto;min-height:56px;padding:8px 14px">
         <b>${esc(p.po)}</b> · ${esc(fmtName(p.sup))}<br><small>${dmy(p.date)} · ${p.n} ${L('pend')}</small></button>`).join('') : `<p>${L('none')}</p>`}`;
   } else {
@@ -156,6 +159,7 @@ function draw() {
   fitGrnDoc(root);
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   on('#gb', 'onclick', async () => { if (S.po && !S.saved) { const dirty = !!(S.challan || S.note || S.photo || Object.values(S.lines).some((x) => x.qty || x.issue || x.rest)); if (!(await sureLeave(dirty))) return; S = fresh(); draw(); } else onBack(); });
+  root.querySelectorAll('[data-gsup]').forEach((b) => b.onclick = () => { const v = b.dataset.gsup; S.q = S.q.trim().toLowerCase() === v.toLowerCase() ? '' : v; draw(); });
   const gq = $('#gq'); if (gq) { gq.oninput = () => { const c = gq.selectionStart; S.q = gq.value; draw(); const n = $('#gq'); n.focus(); n.setSelectionRange(c, c); }; }
   root.querySelectorAll('[data-po]').forEach((b) => b.onclick = () => { S.po = b.dataset.po; draw(); });
   // challan date starts as the "goods came on" date and follows it until it is changed by hand (Chrome test 23:55)

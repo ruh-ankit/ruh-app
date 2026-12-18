@@ -35,6 +35,7 @@ import { stats, menu, listCard, statusChip, dots, topBar, wireMenus, howTo } fro
 import { dupsHtml, loadDups, wireDups } from '../../shared/dups.js';
 import { askItem, wireAsk } from './ask.js';
 import { sure } from '../../shared/ui.js';
+import { smart, readyHtml, briefHtml, nextChip, SMART_CSS, SW as SMW, setSX, timelineHtml } from './smart.js';
 
 const W = {
   en: { prOn: 'Practice', prBar: 'TEST – practice entries only', prOff: 'Back to real', chk: 'Run check now', chkOk: 'All good', chkLines: 'open lines checked', chkK: { missing: 'Details missing', totals: 'Sheet totals differ', unit: 'No unit', rate: 'No rate', name: 'Name will change', error: 'Cell error' }, sim: 'Similar names', same: 'Same', keep: 'keep', diff: 'Different', simNone: 'No look-alike names.', simKinds: { supplier: 'Supplier', colour: 'Colour', item: 'Item' }, lines2: 'lines', roles: 'Roles & powers', rOpens: 'Opens', rPeople: 'People', rEdit: 'Change levels and powers in Master Links.', notReady: 'Not ready on the server yet', delL: 'Deleted', newR: 'New', dups: 'Duplicates', arcd2: 'archived POs', sArc: 'Latest archived first', arcNote: 'Completed and dispute-closed POs are moved here by themselves. You can still view, print and download them.', copyNew: '⧉ Copy as new PO', delPo: 'Delete PO', whyDel: 'Why delete?', delReasons: ['Made by mistake', 'Same PO twice', 'Supplier refused the order', 'Other'], delRecv: 'Goods already came on this PO. Delete anyway?', restore: 'Bring back', arcNow: 'Archive closed POs now', arcNowN: 'closed POs moved to the archive', mine: 'My requests', stR: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected' }, openPos: 'open POs', lateL: 'late lines', moreT: 'More', editPo: 'Edit PO', cancelIt: 'Cancel item', waitAp: 'Waiting for approval', arc: 'Archive', arcHint: 'Type to search closed POs', archived: 'Archived', more: 'more – type to search', newPo: '+ New PO', printPo: 'Print PO', closePo: 'Close (dispute)', reopen: 'Reopen', wait: 'Waiting', why: 'Why close?', note: 'Note (optional)', saveClose: 'Close PO', back: 'Back', print: 'Print / PDF', approve: 'Approve', reject: 'Reject', accept: 'Accept', ret: 'Return to supplier', cancelE: 'Cancel entry', sent: 'Request sent to the Super Admin', done: 'Done', err: 'Could not save. Please try again.', sure: 'Sure?', reasons: ['Supplier stopped supply', 'Rate dispute', 'Quality dispute', 'Late delivery', 'Other'], grnBtn: 'Receive goods (GRN)', title: 'Purchase Order', pending: 'Pending', all: 'All POs', sups: 'Suppliers', rep: 'Report', search: 'Search PO, design, colour, item', home: 'Home', dups: 'Duplicates',
@@ -117,6 +118,12 @@ const SEEN_K = 'ruh.po.seen', seenKey = (r) => r.id + '|' + r.status;
 const seenSet = () => { try { return new Set(JSON.parse(LS.get(SEEN_K) || '[]')); } catch { return new Set(); } };
 export const unseen = (d) => { const s = seenSet(); return ((d && d.mine) || []).filter((r) => r.status !== 'Pending' && !s.has(seenKey(r))); };
 function markSeen(d) { const s = seenSet(); ((d && d.mine) || []).forEach((r) => { if (r.status !== 'Pending') s.add(seenKey(r)); }); LS.set(SEEN_K, JSON.stringify([...s].slice(-300))); }
+/** the smart layer (smart.js): worked out once per data version + day; the server record (ruh_po_smart) adds closed POs */
+let smMemo = { k: '', v: null };
+function smartOf() { const d = state.d; if (!d) return null; const k = (d.ver || '') + '|' + todayIST() + '|' + (state.sx ? 1 : 0) + '|' + (d.lines || []).length;
+  if (smMemo.k !== k) smMemo = { k, v: smart(d, todayIST(), state.sx) }; return smMemo.v; }
+function smartLoad() { if (state.sxBusy) return; state.sxBusy = true;
+  rpc('ruh_po_smart').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { state.sx = x; setSX(x); if (here() && !state.doc && ['home', 'smart', 'all'].includes(state.tab)) draw(); } }).catch(() => {}).finally(() => { state.sxBusy = false; }); }
 function closedOf(d, po) { return (d.closures || []).find((c) => c.po === po) || null; }
 /** the PO's data for View PO: open lines, or the archived lines of a flagged PO (problem tabs) */
 const docData = () => (state.d.lines || []).some((l) => l.po === state.doc) ? state.d : { ...state.d, lines: (state.arcx || []).filter((l) => l.po === state.doc) };
@@ -140,6 +147,7 @@ function docView() {
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
     <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>
+    <div class="noprint">${timelineHtml(dd, state.doc, lang(), todayIST())}</div>
     <div class="noprint">${detailHtml(dd, state.doc, ((state.skus || {})[state.doc] || {}).rows, lang())}
       ${poSkuList().length ? `<button class="btn-main" data-po-labels style="width:100%;margin-top:10px">${esc({ hi: 'इस PO के लेबल प्रिंट करें', bn: 'এই PO-র লেবেল প্রিন্ট' }[lang()] || 'Print labels for this PO')} · ${poSkuList().length} SKU</button>` : ''}
       ${poSkuList().length ? `<button data-po-sticker style="width:100%;margin-top:8px">🏷 ${esc({ hi: 'SKU स्टिकर प्रिंट करें', bn: 'SKU স্টিকার প্রিন্ট' }[lang()] || 'Print SKU sticker')}</button>` : ''}</div>
@@ -219,9 +227,9 @@ function poCardHtml(d, c, pins, today) {
   const lot = c.lot.map((o) => `${fmtQty(o.qty, o.u)}${o.pen !== o.qty && o.rec ? ` (${n2(o.rec)} ${L('rec').toLowerCase()})` : ''}`).join(' · ');
   const sub = dots(lot ? `<b class="po-q">${lot}</b>` : '', due ? `<span class="${late ? 'red' : ''}">${L('exp')} ${dm(due)}</span>` : dmy(c.date),
     plural(c.lines.length, L('line1'), L('lines')), d.rates && c.value ? fmtMoney(c.value) : '', (() => { const f = c.all.find((l) => l.at) || c.all[0] || {}; const st = fmtStamp(f.at, f.by); return st ? `<span data-stamp>${esc(st)}</span>` : ''; })());
-  const ph = (c.all.map(photoFor).find(Boolean)) || '';
+  const ph = (c.all.map(photoFor).find(Boolean)) || '', sm = !c.arc && smartOf(), nx = sm ? nextChip(sm.next[c.po], lang()) : '';
   const title = `<span class="lc-t">${ph ? `<img class="po-th" src="${esc(ph)}" alt="" loading="lazy">` : ''}<span>${pinned ? '📌 ' : ''}<b>${esc(c.po)}</b> · ${esc(fmtName(c.sup || ''))}</span></span>`;
-  return listCard({ title, status: statusChip(chip, tone), sub, attr: ` data-po-open="${esc(c.po)}" data-k="${esc(c.po)}" role="button" tabindex="0"` }).replace('<div class="lc"', '<div class="lc oc"');
+  return listCard({ title, status: statusChip(chip, tone), sub: nx ? sub + ' ' + nx : sub, attr: ` data-po-open="${esc(c.po)}" data-k="${esc(c.po)}" role="button" tabindex="0"` }).replace('<div class="lc"', '<div class="lc oc"');
 }
 /** the PO's own actions, in the detail's ⋯ menu (were on every card) */
 function poActs(d, po) {
@@ -252,7 +260,7 @@ function wireActs() {
 }
 function draw(partial) {   // partial 'q' (A4, typing in search): the search box and what did not change stay as they are
   if (!root) return;
-  setTitle('PO', state.doc ? 'Print PO' : { dup: 'Possible duplicates', home: 'Home', pend: 'Purchase', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive', rep: 'Report', chk: 'Check', sim: 'Similar names', roles: 'Roles' }[state.tab] || 'PO');
+  setTitle('PO', state.doc ? 'Print PO' : { dup: 'Possible duplicates', home: 'Home', pend: 'Purchase', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive', rep: 'Report', smart: 'Ready for you', chk: 'Check', sim: 'Similar names', roles: 'Roles' }[state.tab] || 'PO');
   if (state.closing && state.d) {
     root.innerHTML = closeView();
     root.querySelector('#cb').onclick = () => { state.closing = ''; state.del = false; state.msg = ''; draw(); };
@@ -287,7 +295,8 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   const today = todayIST(), q = state.q.trim().toLowerCase(), d = state.d;
   let body = '';
   if (!d) body = state.msg ? '' : SKEL;
-  else if (state.tab === 'home') body = homeHtml(overview(d, state.hf, today), d, state.hf, lang(), stName, myName());
+  else if (state.tab === 'home') body = homeHtml(overview(d, state.hf, today), d, state.hf, lang(), stName, myName(), SMART_CSS + briefHtml(smartOf(), lang(), d.vendors !== false, d.rates !== false));
+  else if (state.tab === 'smart') body = readyHtml(d, smartOf(), lang());
   else if (state.tab === 'pend') body = buyHtml(d, today, q);   // Purchase tab (live): Pending · Fabric stock · Send back · Rates · Bills
   else if (state.tab === 'dup') body = dupsHtml();
   else if (state.tab === 'all') {
@@ -469,6 +478,8 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   const hmo = root.querySelector('#hmore'); if (hmo) { if (state.hmOpen) hmo.open = true; hmo.ontoggle = () => { state.hmOpen = hmo.open; }; }
   const hfw = root.querySelector('details.ovfw'); if (hfw) { if (state.hfOpen) hfw.open = true; hfw.ontoggle = () => { state.hfOpen = hfw.open; }; }
   wireDash(root, homeGo); root.querySelectorAll(".ph [data-go]").forEach((b) => { if (!b.closest(".dash")) b.onclick = () => homeGo(b.dataset.go); });   // PO Home (calm) is not inside .dash
+  root.querySelectorAll('.sm [data-go]').forEach((b) => b.onclick = () => homeGo(b.dataset.go));   // Ready for you: supplier → its late lines
+  root.querySelectorAll('[data-smopen]').forEach((b) => b.onclick = () => { state.doc = b.dataset.smopen; state.msg = ''; state.ok = ''; draw(); window.scrollTo(0, 0); });
   const hgrn = root.querySelector('#hgrn'); if (hgrn) hgrn.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); };
   root.querySelectorAll('[data-hrcv]').forEach((b) => b.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true), b.dataset.hrcv); });
   const pgap = root.querySelector('[data-pogap]'); if (pgap) pgap.onclick = () => { const b = root.querySelector('#on'); if (b) b.click(); };
@@ -588,6 +599,7 @@ async function arcLoad(more) {
 /** Tabs: the same on phone and PC; when there are more than 4, the extra ones sit under "More ▾" (common point 28 Nov 14:40) */
 export function tabList(d) {
   const t = [['home', L('home')], ['pend', L('buy')], ['all', L('all')]];
+  if (d) t.push(['smart', (SMW[lang()] || SMW.en).ready]);
   if (d && d.can && d.can.super) t.push(['wait', L('wait') + (waiting(d).n ? ' (' + waiting(d).n + ')' : '')]);
   else if (d && (d.mine || []).length) t.push(['mine', L('mine') + ((d.mine || []).filter((r) => r.status === 'Pending').length ? ' (' + d.mine.filter((r) => r.status === 'Pending').length + ')' : '')]);
   if (d && d.vendors) t.push(['sup', L('sups')]);
@@ -624,7 +636,7 @@ function moreSheet(d) {
     if (k === 'pend') loadBuy(poTest(), false, draw); if (k === 'rep') reportLoad().then(draw); };   // audit #1: the phone's More sheet loads Purchase and Report like the PC tabs do
 }
 function goGrn() { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); }
-const NAV_IC = { roles: 'users', home: 'home', pend: 'box', all: 'list', wait: 'check', mine: 'file', sup: 'users', rep: 'file', arc: 'archive', dup: 'alert' };
+const NAV_IC = { smart: 'check', roles: 'users', home: 'home', pend: 'box', all: 'list', wait: 'check', mine: 'file', sup: 'users', rep: 'file', arc: 'archive', dup: 'alert' };
 /** a number on the Home cards opens the exact list behind it (tab:, st:<status>[|sort], view:<problem tab>, sup:<supplier>, act:) */
 function homeGo(v) {
   const [k, rest] = [v.slice(0, v.indexOf(':')), v.slice(v.indexOf(':') + 1)];
@@ -658,7 +670,7 @@ async function poll() {
 function stop() { clearInterval(timer); timer = null; }
 export function openPO(el, goHome) {
   rpc('ruh_po_photos', { p_test: poTest() }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) setPhotos(x); }).catch(() => {});
-  root = el; onHome = goHome;
+  root = el; onHome = goHome; smartLoad();
   if (state.fOpen === undefined) state.fOpen = false;   // clean-screen rule 7: filters closed until opened
   rpc('ruh_po_mytabs').then((t) => { if (Array.isArray(t)) { state.myTabs = t; if (state.tab === 'all' && !state.doc) draw(); } }).catch(() => {});
   // audit #23: saved data is shown at once only to the person it was saved for (shared phones)

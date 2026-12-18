@@ -20,6 +20,7 @@ import { setPhotos } from './po_doc.js';
 import { orderByList } from './allpos.js';
 import { sure, sureLeave } from '../../shared/ui.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
+import { supStats, lastRates, cheaper, addDays, swt, SX } from './smart.js';
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
@@ -172,7 +173,7 @@ function designList() {
 /** where a search box writes: sup | d:di | c:di:ci | i:di:ci:ii */
 function slot(k) {
   const [t, a, b, c] = k.split(':').map((x, i) => (i ? Number(x) : x));
-  if (t === 'sup') return { get: () => S.supplier, set: (v) => { S.supplier = v; S.isNew = false; S.next = ''; nextNo(); } };
+  if (t === 'sup') return { get: () => S.supplier, set: (v) => { S.supplier = v; S.isNew = false; S.next = ''; supSmart(); nextNo(); } };
   if (t[0] === 's') { const l = S.lines[a], f = { sd: 'design', sc: 'colour', si: 'item' }[t];
     return { get: () => l[f], set: (v) => { l[f] = v; if (f === 'design') l.nd = null; autoMain(S); } }; }
   const d = S.designs[a];
@@ -329,6 +330,7 @@ function draw() {
   } else {
     body = `${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
       <label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
+      ${supHintHtml()}
       ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="nsc" placeholder="${L('code')}" autocapitalize="characters" maxlength="8" value="${esc(S.ns.code)}">
         <input id="nss" inputmode="numeric" placeholder="${L('start')}" value="${esc(S.ns.start)}"></div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
@@ -351,6 +353,7 @@ function reviewHtml() {
   const rows = poPayload(S).lines.filter((l) => l.design || l.item || l.qty);
   const gaps = rateGaps();
   return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
+    ${smartNotes()}
     ${gaps.length ? `<div data-rateflag="${gaps.length}" style="color:var(--red);font-weight:600">⚑ ${L('noRate')} ${gaps.join(', ')}</div>` : ''}
     <div>${esc(fmtName(S.isNew ? S.ns.name : S.supplier))} · ${esc(S.next || '')} · ${esc(fmtDate(S.poDate))}${S.exp ? ' → ' + esc(fmtDate(S.exp)) : ''}</div>
     <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
@@ -443,8 +446,8 @@ function bind() {
   on('#nsc', 'oninput', (e) => { S.ns.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.value = S.ns.code; });
   on('#nss', 'oninput', (e) => { S.ns.start = num(e.target.value); e.target.value = S.ns.start; });
   on('#nsx', 'onclick', () => { S.isNew = false; draw(); });
-  on('#nd', 'onchange', (e) => { S.poDate = e.target.value; });
-  on('#ne', 'onchange', (e) => { S.exp = e.target.value; });
+  on('#nd', 'onchange', (e) => { S.poDate = e.target.value; if (S.expAuto && S.supHint && S.supHint.avg != null) { S.exp = addDays(S.poDate, S.supHint.avg); draw(); } });
+  on('#ne', 'onchange', (e) => { S.exp = e.target.value; S.expAuto = false; });
   on('#no', 'onchange', (e) => { S.orderBy = e.target.value; });
   all('[data-ts]', (e) => {
     e.onfocus = () => showList(e); e.oninput = () => showList(e);
@@ -560,6 +563,28 @@ function shrink(file) {
   });
 }
 
+/** smart (18 Dec): the supplier's real record + a due date from its usual days (only when the box is empty; staff can change it) */
+function supSmart() {
+  S.supHint = null; if (!S.supplier || !data) return;
+  const st = supStats(data, SX)[S.supplier] || null; S.supHint = st;
+  if (st && st.avg != null && !S.exp) { S.exp = addDays(S.poDate, st.avg); S.expAuto = true; }
+}
+function supHintHtml() {
+  const t = swt(lang()), h = S.supHint; if (!S.supplier || S.isNew || data.vendors === false) return '';
+  const txt = h && h.grade ? t('usual', { g: h.grade, n: h.avg ?? '—', p: h.pct }) : t('usualNew');
+  return `<div class="muted" data-suphint style="font-size:13px;margin-top:-4px">${esc(txt)}${S.expAuto && S.exp ? '<br>' + esc(t('expAuto')) : ''}</div>`;
+}
+/** smart review notes: the same design + colour + item already on an open PO; a cheaper last rate from another supplier */
+function smartNotes() {
+  const t = swt(lang()), rows = poPayload(S).lines.filter((l) => l.design && l.item), out = [];
+  const open = (data.lines || []).filter((l) => (l.pend > 0 || (l.hold || 0) > 0)), k = (x) => [x.design, x.colour, x.item].map((v) => String(v || '').trim().toUpperCase()).join('|');
+  const seen = new Set();
+  rows.forEach((l) => { const m = open.find((o) => k(o) === k(l)); if (m && !seen.has(k(l))) { seen.add(k(l)); out.push(`⚠ ${esc(t('dupW'))}: ${esc(m.po)} · ${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(fmtName(l.item))} (${esc(fmtQty(m.pend, m.uom))})`); } });
+  if (data.rates && data.vendors !== false && !S.isNew) { const lr = lastRates(data, SX), done = new Set();
+    rows.forEach((l) => { const c = cheaper(lr, S.supplier, l.item, l.rate, l.uom); if (c && !done.has(l.item)) { done.add(l.item);
+      out.push(`₹ ${esc(fmtName(l.item))}: ${esc(t('cheapW'))} — ${esc(fmtName(c.sup))} ${esc(fmtMoney(c.rate))} (${esc(fmtDate(c.date))})`); } }); }
+  return out.length ? `<div data-smartnotes style="display:grid;gap:4px;font-size:13px;color:#7A4F00;background:#FBF0DA;border-radius:10px;padding:8px 10px">${out.join('<br>')}</div>` : '';
+}
 async function nextNo() {
   if (!S.supplier) return;
   const want = S.supplier;
@@ -571,6 +596,7 @@ async function nextNo() {
 async function save() {
   if (S.saving) return;
   const bad = commitPending(); if (bad) return flagBad(bad);   // SF-1: commit any typed-but-not-picked box first
+  if (S.exp && S.poDate && S.exp < S.poDate) { S.err = swt(lang())('badExp'); draw(); return; }   // smart: a due date before the PO date makes the line look late for ever
   S.saving = true; S.err = ''; draw();
   try {
     const body = poPayload(S); body.lines.forEach((l) => { if (!String(l.rate ?? '').trim()) l.rate = '0'; });   // blank rate = 0 + red flag, never a stop
@@ -583,7 +609,7 @@ async function save() {
 }
 export function openNewPO(el, d, goBack, saved, copy) {
   root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = 'sup'; loadCodes();
-  if (copy && copy.po) { fromPO(S, copy.po, copy.lines || [], lists().sup); S.focus = ''; if (S.supplier) nextNo(); }
+  if (copy && copy.po) { fromPO(S, copy.po, copy.lines || [], lists().sup); S.focus = ''; if (S.supplier) { supSmart(); nextNo(); } }
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }
   setPhotos(PH);
