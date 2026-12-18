@@ -501,28 +501,35 @@ export function openAccounts(root, goHome, me) {
       if (S.tab === 'led' && !S.led) { try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); } });
     on('.stats [data-go="late"]', () => { S.late = !S.late; draw(); });
     root.querySelectorAll('.acc-up').forEach((af) => { af.onchange = async () => {
-      S.files = await Promise.all((await expandFiles(Array.from(af.files || []))).map(async (f) => { const r = sortFile(f.name, D().reports) || sortFile(await fileWords(f), D().reports);
+      S.files = await Promise.all((await expandFiles(Array.from(af.files || []))).map(async (f) => { let r = sortFile(f.name, D().reports) || sortFile(await fileWords(f), D().reports);
+        // A "Ledger Details" / "Ledger accounts" export is the all-ledgers report; party names inside it (…SALES, …RETURN) must not mislabel it by content words.
+        if (/ledger[\s_]*(details|accounts?)/i.test(f.name)) { const lg = D().reports.find((x) => x.id === 'RPMWXQ79Z0C5F'); if (lg) r = lg; }
         return { f, name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
       draw(); }; });
     root.querySelectorAll('[data-fr]').forEach((s) => s.onchange = () => { S.files[+s.dataset.fr].rid = s.value; draw(); });
     on('[data-fsave]', async (b) => { b.disabled = true; let ok = 0, loaded = 0, stockN = 0; const bad = []; const user = D().me.user || (me && me.username);
+      const files = S.files.slice();   // snapshot the whole batch: a re-render / refresh / reload cannot shrink it mid-save
+      const willReplace = (f) => { const rr = D().reports.find((x) => x.id === f.rid) || {}; return !!((rr.test_last && rr.test_last.period === f.period) || (rr.last && rr.last.period === f.period)); };
+      // Ask about replacing earlier files ONCE for the whole batch — a per-file prompt stalled the save when many files shared a slot (the ledger upload stopped after 2).
+      const replaceOk = files.some(willReplace) ? await sure(L('replace')) : true;
       const bar = root.querySelector('#fprog') || b.insertAdjacentElement('afterend', Object.assign(document.createElement('div'), { id: 'fprog' }));
-      for (const [i, f] of S.files.entries()) {
-        bar.innerHTML = `<progress max="${S.files.length}" value="${i}" style="width:100%"></progress><small>${esc(L('sending'))} ${esc(ofTxt(i + 1, S.files.length))}</small>`;
+      for (const [i, f] of files.entries()) {
+        bar.innerHTML = `<progress max="${files.length}" value="${i}" style="width:100%"></progress><small>${esc(L('sending'))} ${esc(ofTxt(i + 1, files.length))}</small>`;
         try {
-          const rr = D().reports.find((x) => x.id === f.rid) || {}; let rep = false;
-          if ((rr.test_last && rr.test_last.period === f.period) || (rr.last && rr.last.period === f.period)) { if (!await sure(`${L('replace')} ${f.name}`)) continue; rep = true; }
+          const rep = willReplace(f);
+          if (rep && !replaceOk) continue;   // user chose not to replace: skip just those, keep going with the rest
           const up = user && f.f ? await putFile('accounts-files', `${user}/${f.period}/${f.rid}-${safeName(f.name)}`, f.f) : { ok: false, msg: L('failed') };
           if (!up.ok) { bad.push(`${f.name}: ${up.msg}`); continue; }
           const p = { kind: 'upload', report_id: f.rid, file: f.name, size_kb: Math.round(f.size / 1024), period: f.period, file_path: up.path, replace: rep };
           let r = await sv('ruh_acc_save', { p }, null);
-          if (r && r.code === 'EXISTS' && await sure(`${L('replace')} ${f.name}`)) r = await sv('ruh_acc_save', { p: { ...p, replace: true } }, null);
+          if (r && r.code === 'EXISTS') { if (replaceOk) r = await sv('ruh_acc_save', { p: { ...p, replace: true } }, null); else continue; }
           if (r && r.ok) { ok++;
             try { if (f.f) { const lr = await accLoadToBooks(f.f, f.name); if (lr.loaded) loaded++; } } catch (e) { }   // best-effort: file is already saved
             try { if (f.f) { const sr = await accLoadStock(f.f); if (sr.loaded) stockN += (sr.updated || 0) + (sr.created || 0); } } catch (e) { }   // best-effort: Stock Valuation -> SKU master
           } else if (!(r && r.code === 'EXISTS')) bad.push(`${f.name}: ${(r && r.msg) || L('failed')}`);
         } catch (e) { bad.push(`${f.name}: ${L('failed')}`); }
       }
+      if (bar) bar.innerHTML = '';
       toast(`${ok} ${L('uploaded')}${loaded ? ' · ' + loaded + ' ' + L('intoBooks') : ''}${stockN ? ' · ' + stockN + ' ' + L('intoStock') : ''}`, !!bad.length); S.files = []; S.bad = bad; await load(); draw(); });
     on('[data-et]', (b) => { S.etype = b.dataset.et; root.querySelectorAll('[data-et]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-eb]', (b) => { S.eby = b.dataset.eb; root.querySelectorAll('[data-eb]').forEach((x) => x.classList.toggle('on', x === b)); });
