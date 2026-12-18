@@ -64,7 +64,12 @@ export function poDocHtml(d, po) {
   const body = designs.map((g) => `<div class="pd-d"><span class="pd-lb">Design</span> <b class="pd-dn">${esc(g.design)}</b></div>
     <table class="pd-items"><thead><tr><th style="width:96px">Colour</th><th class="c" style="width:22px">#</th><th>Item</th><th class="r">Qty</th><th>Unit</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr></thead>
     ${g.cols.map((c) => { const sub = {}; let cAmt = 0;
-      c.rows.forEach((l) => { const q = Number(l.qty) || 0; add(sub, l.uom, q); add(all, l.uom, q); cAmt += Math.round(q * (Number(l.rate) || 0) * 100) / 100; }); amt += cAmt;   // audit #13: the total is the sum of the printed line amounts (each rounded to paise)
+      const isPcs = (u) => /^pcs$/i.test(String(u || '').trim());   // print positions (Front/Back/Dupatta) are the SAME garments → count pieces once, as the lot, not summed
+      const lotField = Math.max(0, ...c.rows.map((l) => Number(l.lot_pcs ?? l.lotPcs ?? 0) || 0));
+      const pcsQ = c.rows.filter((l) => isPcs(l.uom)).map((l) => Number(l.qty) || 0);
+      const colLot = lotField > 0 ? lotField : (pcsQ.length ? Math.max(...pcsQ) : 0);
+      c.rows.forEach((l) => { const q = Number(l.qty) || 0; if (!isPcs(l.uom)) { add(sub, l.uom, q); add(all, l.uom, q); } cAmt += Math.round(q * (Number(l.rate) || 0) * 100) / 100; }); amt += cAmt;   // audit #13: the total is the sum of the printed line amounts (each rounded to paise); pieces counted as the garment lot
+      if (colLot > 0) { add(sub, 'PCS', colLot); add(all, 'PCS', colLot); }
       const pic = c.rows.map((l) => photoFor(l)).find(Boolean) || PHOTOS[String(g.design).toUpperCase()] || '';
       return `<tbody class="pd-g"><tr><td class="pd-pic" rowspan="${c.rows.length + 1}">${pic ? `<img src="${esc(pic)}" alt="">` : ''}</td>
         <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
