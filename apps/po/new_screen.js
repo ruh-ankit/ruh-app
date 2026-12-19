@@ -349,7 +349,7 @@ function designHtml(d, di) {
     ${box(`d:${di}`, L('design'), true)}
     ${d.made ? `<small style="color:var(--green)">✓ ${L('made')} ${esc(d.design)}${d.made === 'Waiting' ? ' – ' + L('waitOk') : ''}</small>` : ''}
     ${d.nd ? newDesignHtml(d, di) : ''}
-    ${d.design && !d.nd ? photoRow(photoOf(d.design), `${di}`) : ''}
+    ${d.design && !d.nd ? photoRow('', `${di}`) : ''}   ${''/* 19 Dec (Ankit): the photo is already in the heading of the design — only the camera button stays here */}
     ${d.photoMsg ? `<small style="color:var(--green)">✓ ${esc(d.photoMsg)}</small>` : ''}
     ${d.design && !d.nd ? tabsHtml(`${di}`, d.design, d.tab) : ''}
     ${d.tab === 'hist' && d.design && !d.nd ? panelHtml(`${di}`, d.design, d.hpo, todayIST()) : `${di === 0 ? detailsHtml() : ''}
