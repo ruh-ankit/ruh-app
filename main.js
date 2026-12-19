@@ -8,9 +8,11 @@ import { installBack } from './shared/back.js';
 import './shared/askchange.js';  // delegated 'Ask for a change' → approvals inbox
 import './shared/mic.js';  // delegated 🎤 speak-to-text on text fields
 import { installPull } from './shared/pull.js';
+import { installCalc } from './shared/calc.js';   // type a sum in any number box: 120*1.5 → 180, and keep the formula (Ankit 19 Dec)
 installPull();        // pull down = the screen's own refresh, never a full reload (6 Dec)
 installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay
 installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
+installCalc();       // calculator in every number box (19 Dec): math signs survive while typing, the sum is worked out on blur
 try { window.__ruhCan = loadCan; } catch { }
 import { signIn, pinIn, tiles, signOut, rpc, kind, token } from './shared/auth.js';
 // A3 (FLOW-01): app modules load only when opened — each tile dynamically imports its ./apps/<name> chunk on click — so a

@@ -101,7 +101,7 @@ export function poPayload(st) {
 export function repeatColour(d, ci) {
   const c = d.colours[ci];
   const items = c.items.filter((x) => !x.extra).map((x) => ({ ...x, base: Number(x.qty) > 0 ? Number(x.qty) : 0 }));
-  d.colours.splice(ci + 1, 0, { colour: '', lotPcs: c.lotPcs, basePcs: Number(c.lotPcs) > 0 ? Number(c.lotPcs) : 0, open: true, items: items.length ? items : [item()] });
+  d.colours.splice(ci + 1, 0, { colour: '', pmode: c.pmode, lotPcs: c.lotPcs, basePcs: Number(c.lotPcs) > 0 ? Number(c.lotPcs) : 0, open: true, items: items.length ? items : [item()] });
   c.open = false;
   return ci + 1;
 }
