@@ -23,6 +23,10 @@ import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from 
 import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
 import { staffView, wireStaff, staffReset, STAFF_TITLE } from './staff.js';
 import { listsGo } from './lists.js';
+// Ankit 19 Dec: Directory (nine lists with codes, person card, address) — loaded only when its tile is tapped, so Ruh Central opens as light as before
+let DIRM = null, DIRP = null;
+const dirLoad = (then) => { if (!DIRP) DIRP = import('./directory.js').then((m) => { DIRM = m; then && then(); }).catch(() => { DIRP = null; }); };
+const DIR_TITLE = () => ({ en: 'Directory', hi: 'डायरेक्टरी', bn: 'ডিরেক্টরি' }[lang()] || 'Directory');
 import { openParties, openMissing } from '../../shared/parties.js';
 import { loadPeopleWait, peopleWaitHtml, bindPeopleWait } from '../../shared/cust_people.js';
 
@@ -493,7 +497,7 @@ const CAK = { gst: { en: 'GST number', hi: 'GST नंबर', bn: 'GST নম�
 const custAskCard = () => { const l = custAsks(), can = CA8 && CA8.can; return l.length ? `<section class="card" data-cask style="display:grid;gap:8px;margin-bottom:10px"><b>${esc(cw('cAsk'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="min-width:0;flex:1 1 200px"><b>${esc(fmtName(x.shop || ''))}</b> <small class="muted">${esc((CAK[x.kind] || {})[lang()] || (CAK[x.kind] || {}).en || x.kind)}</small><br><small>${esc(Object.values(x.v || {}).join(', '))}</small></span>${can ? `<span style="display:flex;gap:6px"><button data-cadec="${esc(x.id)}" data-do="reject" style="min-height:40px">${esc(cw('rej'))}</button><button class="btn-main" data-cadec="${esc(x.id)}" data-do="approve" style="min-height:40px">${esc(cw('apv'))}</button></span>` : ''}</div>`).join('')}</section>` : ''; };
 const rcTile = (go, name, ic, n) => `<button data-rc="${go}">${icon(ic, 22)}<span>${esc(name)}</span>${n ? `<i>${n}</i>` : ''}</button>`;
 function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), w8 = (k) => partyWait().filter((x) => x.kind === k).length;
-  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${(d.me.apps_sales !== false ? rcTile('go:sales/clients', cw('customers'), 'users') : '')}${rcTile('party:Agent', cw('agents'), 'user', w8('Agent'))}${rcTile('party:Arat', cw('araths'), 'home', w8('Arat'))}${rcTile('party:Transport', cw('transports'), 'truck', w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}${rcTile('missing:1', cw('missing'), 'alert')}</div>
+  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${(d.me.apps_sales !== false ? rcTile('go:sales/clients', cw('customers'), 'users') : '')}${rcTile('party:Agent', cw('agents'), 'user', w8('Agent'))}${rcTile('party:Arat', cw('araths'), 'home', w8('Arat'))}${rcTile('party:Transport', cw('transports'), 'truck', w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}${rcTile('missing:1', cw('missing'), 'alert')}${rcTile('tab:directory', DIR_TITLE(), 'list')}</div>
     ${sup || d.me.designs || d.me.colours ? `<div class="rc-g">${esc(cw('products'))}</div><div class="rc-t" data-rcproducts>${sup || d.me.designs ? rcTile(sup ? 'setup:designs' : 'tab:designs', cw('designs'), 'scissors') : ''}${sup || d.me.colours ? rcTile(sup ? 'setup:colours' : 'tab:designs', cw('colours'), 'search') : ''}${sup ? rcTile('list:items', cw('items'), 'box') + rcTile('list:sizes', cw('sizes'), 'list') + rcTile('setup:skus', cw('skus'), 'file') : ''}</div>` : ''}
     ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
 function moreView(d) { const sup = !!d.me.super;
@@ -515,7 +519,7 @@ function draw() {
   if (!root || S.old) return;
   const d = S.d, sup = !!(d && d.me.super);
   const boss = sup || !!(d && ['Owner', 'General Manager'].includes(d.me.level));   // business approver: sees the Info count too
-  setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', staff: 'Staff', bell: 'Notifications' }[S.tab]);
+  setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'People', lists: 'Lists', setup: 'Setup', help: 'Help', staff: 'Staff', bell: 'Notifications', directory: 'Directory' }[S.tab]);
   // Ankit 09:25: below Super Admin / Owner / General Manager only Approvals + notifications (from the bell / My requests); Home = Ruh home
   // Ankit 2 Dec 08:36: a senior with 'Can manage people' ON also gets People (the server shows only people below, inside the scope)
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
@@ -526,8 +530,8 @@ function draw() {
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
   const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
-    people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : '') };
-  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs') }[S.tab] || L('home');
+    people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))) };
+  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), directory: DIR_TITLE() }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.filter((a) => (a.status || 'Pending') === 'Pending').length, L('mine'), 0, 'appr:mine'], boss ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
     : S.tab === 'people' && S.m ? [[S.m.people.length, L('people')], [(S.m.departments || []).length, lw('depts')]]
@@ -536,7 +540,7 @@ function draw() {
   const n = d ? bellItems(d).length : 0;
   softSet(root).innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     ${ML_CSS}<main class="ml">
-      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : inMore && full ? 'more' : S.tab)}${body}</main>`;
+      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab === 'directory' ? 'masters' : inMore && full ? 'more' : S.tab)}${body}</main>`;
   wireCentral();
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'home' && onHome) { live && live.stop(); S.tab = 'home'; return onHome(); }   // one home: Ruh home
     S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();
@@ -596,6 +600,7 @@ function draw() {
   if (S.tab === 'people') wirePeople(root, sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })(), draw, sup);
   if (S.tab === 'setup' && sup) wireAdmin(root, draw);
   if (S.tab === 'staff') wireStaff(root, draw);
+  if (S.tab === 'directory' && DIRM) DIRM.wireDirectory(root, draw);
   if (S.tab === 'designs' && !sup && d && (d.me.designs || d.me.colours)) wireDesignsOnly(root, draw);
   if (S.tab === 'apps') wireApps();
   const go = (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (tab === 'help') S.hsub = sub; else if (sub) S.sub = sub; draw(); };
