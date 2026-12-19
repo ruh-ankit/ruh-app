@@ -368,13 +368,13 @@ const jobsOn = () => JOBS_LIVE && !(navigator.webdriver && LS.get('ruh.home.jobs
 const JOB_MAX = 6;   // at most six buttons per person; the rest stay behind "All my apps"
 const JW = {
   en: { slip: 'Give or receive', duel: 'Due list', jobc: 'Job cards', rcv: 'Receive goods', newpo: 'New PO', book: 'Book order', calls: 'Call customers', myord: 'My orders', jdues: 'Dues to collect', jphoto: 'Upload photos',
-    work: 'My work', myTasks: 'My tasks', allApps: 'All my apps', hideApps: 'Hide apps', prev: 'Staff Home', pvT: 'This is what staff see.', pvClose: 'Close', depts: 'Departments',
+    work: 'My work', myTasks: 'My tasks', allApps: 'All my apps', hideApps: 'Hide apps', prev: 'Staff Home', pvT: 'This is what staff see.', pvClose: 'Close', findD: 'Find a design', dno: 'Design number', dopen: 'Open',
     g_buy: 'Buy', g_make: 'Make', g_sell: 'Sell', g_money: 'Money', g_office: 'Office', g_owner: 'Owner' },
   hi: { slip: 'देना या लेना', duel: 'बाकी सूची', jobc: 'जॉब कार्ड', rcv: 'माल लेना', newpo: 'नया PO', book: 'ऑर्डर बुक करें', calls: 'ग्राहकों को कॉल', myord: 'मेरे ऑर्डर', jdues: 'बकाया वसूली', jphoto: 'फोटो अपलोड',
-    work: 'मेरा काम', myTasks: 'मेरे टास्क', allApps: 'मेरे सभी ऐप', hideApps: 'ऐप छिपाएँ', prev: 'स्टाफ होम', pvT: 'स्टाफ को यह दिखता है।', pvClose: 'बंद करें', depts: 'विभाग',
+    work: 'मेरा काम', myTasks: 'मेरे टास्क', allApps: 'मेरे सभी ऐप', hideApps: 'ऐप छिपाएँ', prev: 'स्टाफ होम', pvT: 'स्टाफ को यह दिखता है।', pvClose: 'बंद करें', findD: 'डिज़ाइन खोजें', dno: 'डिज़ाइन नंबर', dopen: 'खोलें',
     g_buy: 'खरीद', g_make: 'बनाना', g_sell: 'बिक्री', g_money: 'पैसा', g_office: 'ऑफिस', g_owner: 'मालिक' },
   bn: { slip: 'দেওয়া বা নেওয়া', duel: 'বাকি তালিকা', jobc: 'জব কার্ড', rcv: 'মাল নেওয়া', newpo: 'নতুন PO', book: 'অর্ডার বুক করুন', calls: 'গ্রাহককে কল', myord: 'আমার অর্ডার', jdues: 'বকেয়া আদায়', jphoto: 'ফটো আপলোড',
-    work: 'আমার কাজ', myTasks: 'আমার টাস্ক', allApps: 'আমার সব অ্যাপ', hideApps: 'অ্যাপ লুকান', prev: 'স্টাফ হোম', pvT: 'স্টাফ এটি দেখে।', pvClose: 'বন্ধ করুন', depts: 'বিভাগ',
+    work: 'আমার কাজ', myTasks: 'আমার টাস্ক', allApps: 'আমার সব অ্যাপ', hideApps: 'অ্যাপ লুকান', prev: 'স্টাফ হোম', pvT: 'স্টাফ এটি দেখে।', pvClose: 'বন্ধ করুন', findD: 'ডিজাইন খুঁজুন', dno: 'ডিজাইন নম্বর', dopen: 'খুলুন',
     g_buy: 'কেনা', g_make: 'তৈরি', g_sell: 'বিক্রি', g_money: 'টাকা', g_office: 'অফিস', g_owner: 'মালিক' },
 };
 const jw = (k) => String((JW[lang()] || JW.en)[k] ?? JW.en[k] ?? k);
@@ -455,12 +455,15 @@ function homeBody(me) {
       + order.map((g) => { const v = all.filter((x) => gOf(x) === g && !pins.includes(x.id)); return v.length ? sec(esc(gname(g) || aw(3)), v.map(tile)) : ''; }).join('');
   if (HA) return `<section class="hm-band hm-ab"><h1 class="hm-hi">${esc(aw(5))}</h1><span class="hm-abtn">${sa ? `<button type="button" id="hm-newg">+ ${esc(aw(3))}</button>` : ''}<button type="button" id="hm-done" class="btn-main">${esc(aw(2))}</button></span></section>${tilesHtml}`;
   // Home by person: job buttons first (Staff level once switched on; the Super Admin's preview now). No job button for this person = the Home as before.
+  // one box on Home: type a design number, the Price List opens that design's card (only for people who have the Price List)
+  const findBox = has('a-pl') ? `<form class="hm-find" data-jfind><label class="hm-lbl" for="hm-dno">${esc(jw('findD'))}</label><div class="hm-find-row"><input id="hm-dno" inputmode="numeric" data-nocalc autocomplete="off" maxlength="12" placeholder="${esc(jw('dno'))}"><button type="submit" class="btn-main">${esc(jw('dopen'))}</button></div></form>` : '';
   const pvBar = sa && HP ? `<section class="hm-pv" data-jpv><p>${esc(jw('pvT'))}</p><div class="hm-pv-row">${[['prod', t('app_production')], ['sales', hw('salesApp')], ['po', t('app_po')]].map(([k, n]) => `<button type="button" class="${k === HP ? 'on' : ''}" data-jpvk="${k}">${esc(n)}</button>`).join('')}<button type="button" data-jpvk="">${esc(jw('pvClose'))}</button></div></section>` : '';
   const pv = sa && HP ? HP : '', jA = pv ? PV_APPS[pv] || {} : A, jl = pv || (jobsOn() && me.level === 'Staff' && !sa) ? jobList(jA) : [];
   if (jl.length) {
     const jb = (j) => `<button type="button" class="hm-job" data-job="${j.key}"><span class="hm-job-ic">${svg(j.ic, 26)}</span><span class="hm-job-nm">${esc(jw(j.key))}</span></button>`;
     return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div><h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1></section>
     ${pvBar}
+    ${findBox}
     <section class="hm-jobs"><h2 class="hm-lbl">${esc(jw('work'))}</h2><div class="hm-jgrid">${jl.map(jb).join('')}</div></section>
     ${useOf(jA, 'Tasks') && has('a-tasks') ? `<button type="button" class="hm-req hm-jrow" data-job="tasks"><span>${esc(jw('myTasks'))}</span><span class="hm-appr-go">›</span></button>` : ''}
     ${N.mine && N.mine.some(Boolean) ? `<button class="hm-req" data-go="ml:appr:mine"><span>${esc(hw('mineReq'))}</span>
@@ -479,6 +482,7 @@ function homeBody(me) {
   return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div>
       <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1>${all.length > 1 ? `<button type="button" id="hm-arr" class="hm-arrb">${esc(aw(0))}</button>` : ''}</section>
     ${canSeeMasterLinks(me) && N.wait ? `<button class="hm-appr" data-go="ml:appr:wait"><span class="hm-appr-l"><b>${fmtNum(N.wait)}</b> ${esc(hw('apprWait'))}</span><span class="hm-appr-go">${esc(hw('review'))} ›</span></button>` : ''}
+    ${findBox}
     ${scStrip}${scSheet}
     ${today.length ? `<section class="hm-today" aria-label="${esc(hw('today'))}"><h2 class="hm-lbl">${esc(hw('today'))}</h2><div class="hm-strip">${today.map((c) =>
       `<button class="hm-sum ${c.tone || ''}" data-go="${c.go}"><b>${esc(c.n)}</b><span>${esc(c.l)}</span></button>`).join('')}</div></section>` : ''}
@@ -513,6 +517,8 @@ function drawHome(me, quiet) {
   const again = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true);
   const shb = $('#a-shome'); if (shb) shb.onclick = () => { HP = HP || 'prod'; HA = null; again(); };
   app.querySelectorAll('[data-jpvk]').forEach((b) => b.onclick = () => { HP = b.dataset.jpvk; JA = false; again(); });
+  const jf = app.querySelector('[data-jfind]'); if (jf) jf.onsubmit = (e) => { e.preventDefault(); const v = String(jf.querySelector('input').value || '').trim(), el = document.getElementById('a-pl'); if (!v || !el) return;
+    el.click(); routePend = { tab: '-', item: ['design', v], t0: Date.now(), until: Date.now() + 8000 }; };
   const jab = app.querySelector('[data-japps]'); if (jab) jab.onclick = () => { JA = !JA; again(); };
   // a job button: open the app's own tile, then ask the router for the tab and the one tap (set after the click — opening an app clears the old request)
   app.querySelectorAll('[data-job]').forEach((b) => b.onclick = () => { const j = b.dataset.job === 'tasks' ? { tile: 'a-tasks' } : JOBS.find((x) => x.key === b.dataset.job), el = j && document.getElementById(j.tile); if (!el) return;
