@@ -757,7 +757,7 @@ function draw() {
       const ffOn = S.type === 'I' && x.design && S.stage, dsAll = cleanList(names['Design']);
       const canPick = S.stage || giveFirst, hist = giveFirst && x.design && !x.sample && x.tab === 'hist';
       const pickHtml = `<div style="display:grid;gap:6px;min-width:0">
-        <label class="label">${L('design')}</label>${canPick && !x.design ? `<input class="ds-q" data-dsq="${i}" placeholder="${esc(G('dsFind'))}" value="${esc(x.q || '')}" autocomplete="off">
+        <label class="label">${L('design')}</label>${canPick && (!x.design || giveFirst) ? `<input class="ds-q" data-dsq="${i}" placeholder="${esc(G('dsFind'))}" value="${esc(x.q || '')}" autocomplete="off">
           <div data-dsl="${i}">${dsCards(i, x.q || '', C, allD)}</div>` : ''}<select data-dz="${i}" ${canPick ? '' : 'disabled'}>${designOpts(x.design)}</select>${canPick ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
 </div>`;
       const tabsHtml = `${giveFirst && !x.sample ? dfTabs(i, x, allOf(data, S.date)) : ''}${hist ? dfHistory(i, x, { bundles: allOf(data, S.date), today: S.date, redraw: draw }) : ''}`;
@@ -766,20 +766,24 @@ function draw() {
           <div data-ffl="${i}">${ffSelect(i, x, dsAll, x.ffq || '')}</div></div>` : '';
       // design 0 of a Give sits on top of the slip (head0), before the stage; its card keeps everything else
       const top0 = giveFirst && i === 0;
-      const pickRow = `<div style="display:grid;grid-template-columns:${ffOn && !hist ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)'};gap:8px;align-items:start">${pickHtml}${hist ? '' : ffHtml}</div>${tabsHtml}`;
+      const smRow = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[[0, S.type === 'R' ? L('recLot') : L('lot')], [1, S.type === 'R' ? L('recSample') : L('sample')]].map(([v, t]) => `<button type="button" class="${(x.sample ? 1 : 0) === v ? 'on' : ''}" data-sm="${i}|${v}" style="border:0;border-radius:0;min-height:32px;padding:2px 16px;font-size:13px;font-weight:600;${(x.sample ? 1 : 0) === v ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${t}</button>`).join('')}</span>
+          ${x.design || S.designs.length > 1 ? xBtn(`data-dx="${i}"`, 'dx|' + i) : ''}</div>`;
+      // 19 Dec (Ankit's saved page): on top the first design keeps its own Lot / Sample and remove button — no empty box further down
+      const pickRow = `<div style="display:grid;grid-template-columns:${ffOn && !hist ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)'};gap:8px;align-items:start">${pickHtml}${hist ? '' : ffHtml}</div>${top0 && !hist ? smRow : ''}${tabsHtml}`;
       if (top0) head0 = `<div class="card" data-dhead style="display:grid;gap:8px;border-radius:16px">${pickRow}</div>`;
       if (hist) return top0 ? '' : `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">${pickRow}</div>`;
-      return `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">
-        ${top0 ? '' : pickRow}
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[[0, S.type === 'R' ? L('recLot') : L('lot')], [1, S.type === 'R' ? L('recSample') : L('sample')]].map(([v, t]) => `<button type="button" class="${(x.sample ? 1 : 0) === v ? 'on' : ''}" data-sm="${i}|${v}" style="border:0;border-radius:0;min-height:32px;padding:2px 16px;font-size:13px;font-weight:600;${(x.sample ? 1 : 0) === v ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${t}</button>`).join('')}</span>
-          ${x.design || S.designs.length > 1 ? xBtn(`data-dx="${i}"`, 'dx|' + i) : ''}</div>
-        ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
+      const inner = `${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
         ${x.design && S.stage && !x.sample && rows.length ? lotSummary(rows, x.qty) + giveAllHtml(i, rows) : ''}
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
           + (rs.find((r) => !r.part && r.sets) ? sizeHeader(i, x, rs.find((r) => !r.part && r.sets)) : '')
           + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
-        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm, canPlan: canOld() && !data.test }) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
+        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm, canPlan: canOld() && !data.test }) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}`;
+      if (top0) return inner.trim() ? `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px"><b data-dname style="font-size:15px">${L('design')} ${esc(x.design)}</b>${inner}</div>` : '';
+      return `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">
+        ${pickRow}
+        ${smRow}
+        ${inner}
       </div>`;
     }).join('');
     const res = S.res, d0 = S.designs[0], histOnly = giveFirst && d0 && d0.design && !d0.sample && d0.tab === 'hist';
