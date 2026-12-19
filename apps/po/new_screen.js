@@ -22,6 +22,7 @@ import { sure, sureLeave } from '../../shared/ui.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 import { supStats, lastRates, cheaper, addDays, swt, SX } from './smart.js';
 import { voiceHtml, wireVoice, resetVoice } from './voice_po.js';   // PO phase 3: speak a PO
+import { index as pxIndex, cheaperItem, lastDesignItem } from './price_lens.js';   // price intelligence: cheaper-before (item + design)
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
@@ -259,6 +260,20 @@ const photoRow = (src, at, small) => `<div style="display:flex;gap:8px;align-ite
 // SKU under each colour (Ankit 5 Dec 16:31, from the approved mock): what will be made on save, or a warning when the colour has no code.
 // For now a warning only — the save is not stopped until every colour has its code (Ankit decides when).
 let CODES = null;   // { codes: { 'RED': 'RD' }, sizes: ['M', …] } from public.ruh_po_colour_codes
+let PX = null;      // price index from ruh_po_prices() — ordered + received rates per item + design, for the cheaper-before hint
+const PHW = { en: { cheap: 'cheaper before', was: 'was', last: 'last time' }, hi: { cheap: 'पहले सस्ता मिला', was: 'था', last: 'पिछली बार' }, bn: { cheap: 'আগে সস্তা ছিল', was: 'ছিল', last: 'গতবার' } };
+// item-to-item + same-design-same-item hint for one item row (live as the rate is typed); only with the rates tick
+function priceHintInner(d, it) {
+  if (!PX || data.rates === false || !it || !it.item) return '';
+  const w = PHW[lang()] || PHW.en, des = String(d.design || '').trim();
+  const ci = cheaperItem(PX, it.item, it.uom, S.supplier, it.rate);
+  const di = des ? lastDesignItem(PX, des, it.item, it.uom, it.rate) : null;
+  const parts = [];
+  if (ci) parts.push(`<span style="color:var(--maroon)">💡 ${w.cheap} — ${esc(fmtName(ci.sup) || '…')} ${fmtMoney(ci.rate)}${ci.date ? ` (${esc(fmtDate(ci.date))})` : ''}</span>`);
+  if (di && di.up) parts.push(`<span style="color:var(--red)">↑ ${esc(des)} ${w.was} ${fmtMoney(di.rate)} ${w.last}</span>`);
+  else if (di && !ci) parts.push(`<span class="muted">${esc(des)} ${w.was} ${fmtMoney(di.rate)}</span>`);
+  return parts.join(' · ');
+}
 const SKW2 = { en: ['SKU', 'to', 'SKUs will be made on save', 'No colour code', 'SKU will not be made. Add the code in Master Links → Colours.'],
   hi: ['SKU', 'से', 'SKU सेव पर बनेंगे', 'रंग का कोड नहीं है', 'SKU नहीं बनेगा। Master Links → Colours में कोड जोड़ें।'],
   bn: ['SKU', 'থেকে', 'SKU সেভে তৈরি হবে', 'রঙের কোড নেই', 'SKU তৈরি হবে না। Master Links → Colours-এ কোড দিন।'] };
@@ -285,7 +300,8 @@ function colourHtml(d, di, c, ci) {
         <input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}">
         <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>
         ${c.items.length > 1 ? `<button class="chip po-x" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span></span>'}</div>
-      <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details></div>`).join('')}
+      <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details>
+      <small class="po-ph" data-phint="${di}:${ci}:${ii}" style="display:block;font-size:12px;margin-top:3px;line-height:1.4">${priceHintInner(d, it)}</small></div>`).join('')}
     <div class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
       <button class="chip po-act" data-rc="${di}:${ci}">${L('repeat')}</button></div></div>`;
@@ -488,7 +504,8 @@ function bind() {
       const s = slot(e.dataset.ts), m = matches(e.dataset.ts, e.value)[0], v = m && (m.d || m);
       if (v && key(v) === key(e.value) && s.get() !== v) { s.set(v); draw(); } else if (key(e.value) !== key(s.get())) e.value = shown(e.dataset.ts, s.get()); }, 150);
   });
-  all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); const it = S.designs[a].colours[b].items[c]; it[e.dataset.n] = e.value; if (e.dataset.n === 'qty') it.qtyHand = !!e.value; updTotals(); });
+  all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); const it = S.designs[a].colours[b].items[c]; it[e.dataset.n] = e.value; if (e.dataset.n === 'qty') it.qtyHand = !!e.value; updTotals();
+    if (e.dataset.n === 'rate') { const ph = root.querySelector(`[data-phint="${e.dataset.k}"]`); if (ph) ph.innerHTML = priceHintInner(S.designs[a], it); } });
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
   all('[data-lot]', (e) => e.oninput = () => { e.value = e.value.replace(/\D/g, ''); const [a, b] = ix(e.dataset.lot), c = S.designs[a].colours[b]; c.lotPcs = e.value;
@@ -663,6 +680,7 @@ export function openNewPO(el, d, goBack, saved, copy) {
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }
   setPhotos(PH);
   rpc('ruh_po_photos', { p_test: poTest() }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; setPhotos(PH); try { localStorage.setItem(LSP, JSON.stringify(x)); } catch { /* full */ } } }).catch(() => {});
+  if (!PX) rpc('ruh_po_prices').then((p) => { if (p && p.ok && p.rates) { PX = pxIndex(p); draw(); } }).catch(() => {});   // prices for the cheaper-before hint
   rpc('ruh_po_colour_codes').then((x) => { if (x && x.codes) { CODES = x; if (root && root.isConnected && !document.activeElement.matches('input,textarea,select')) draw(); } }).catch(() => {});
   draw();
   // the design list with photos: saved copy shows at once, fresh copy quietly after
