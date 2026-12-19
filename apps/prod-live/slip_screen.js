@@ -62,6 +62,13 @@ const opt = (list, v, raw) => `<option value="">${L('pick')}</option>` + (v && !
 let _all = { d: null, t: '', v: null };
 const allOf = (d, today) => { if (_all.d !== d || _all.t !== today) _all = { d, t: today, v: computeAll(d, today) }; return _all.v; };
 const r3 = (v) => Math.round(v * 1000) / 1000;
+const lotPend = (ch, karigar) => { const m = new Map(); ch.forEach((c) => m.set(c.no, r3((m.get(c.no) || 0) + ENG.kPend(c.K, karigar)))); return [...m].map(([no, q]) => ({ no, q })); };
+/** how a received number falls on the lots (oldest first; what is over goes on the last lot, as the save does) → [{ no, q, extra }] */
+export function splitOf(split, qty) { let left = Math.max(0, Number(qty) || 0); const out = [];
+  (split || []).forEach((l) => { const q = Math.min(left, l.q); if (q > 0) { out.push({ no: l.no, q: r3(q), extra: 0 }); left = r3(left - q); } });
+  if (left > 0 && (split || []).length) { const last = split[split.length - 1], hit = out.find((o) => o.no === last.no); if (hit) hit.extra = left; else out.push({ no: last.no, q: 0, extra: left }); }
+  return out; }
+const splitTxt = (split, qty) => splitOf(split, qty).map((o) => `${L('lotNo')} ${shortLot(o.no)}: ${r3(o.q + o.extra)}${o.extra ? ` (+${o.extra})` : ''}`).join(' · ');
 export function slipRows(d, design, stage, type, karigar, today) {
   if (!design || !stage) return [];
   const all = allOf(d, today), SI = {};
@@ -82,7 +89,9 @@ export function slipRows(d, design, stage, type, karigar, today) {
       // Google Give parity (Ankit 09:35): the lot's need for this part here, and whether this is the part's first stage (Available = PO fabric)
       need: r3(ch.reduce((a, c) => a + (c.need || 0), 0)), fabric: u.fabric || '',
       first: !!u.part && ch.some((c) => { const l = lineOf[c.lid]; return l && ENG.sortStages(SI, l.route)[0] === st; }),
-      from: (ch.map((c) => (lineOf[c.lid] || {}).from).find(Boolean)) || '' };
+      from: (ch.map((c) => (lineOf[c.lid] || {}).from).find(Boolean)) || '',
+      // job card centre (19 Dec): what this karigar holds in each lot, oldest lot first — a Receive fills the lots in this order
+      split: type === 'R' ? lotPend(ch, karigar) : [] };
   }).filter((r) => type === 'I' || r.have > 0);
 }
 
@@ -177,13 +186,13 @@ function newBlock(i, x, rows, names) {
       ${(() => { if (!n.colour) return '';   // Ankit 2 Dec 19:49: ONE searchable list — Part + PO fabric + From common stock — one search box filters all of it
         const wc = (raw, disp) => { const c = codeOf(raw); return c ? `${c} · ${disp}` : disp; };   // Ankit 14 Dec: show the item code before the fabric/item name, so typing the code also finds it (the search matches the shown text)
         const it = (byParts ? (names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => ['P', p, wc(p, fmtName(p)), L('fsPart')]) : [])
-          .concat(poRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${l.po} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsPo')]))
-          .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom')]));
+          .concat(poRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${l.po} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsPo'), l.po || '']))
+          .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom'), 'COMMON']));
         // Ankit 3 Dec 11:07: no list of suggestions on the screen — it opens only when something is typed, or the arrow is tapped
         // mock approved 3 Dec 18:32: one clear dashed button "+ Add product to <colour>"; a tap opens the search box with the full list under it
         return it.length ? `<div class="fs-box" style="padding:10px;border-top:1px solid #f1e9df"><button type="button" data-fst="${i}|${j}" style="width:100%;min-height:40px;border:1px dashed var(--gold,#B08D57);border-radius:10px;background:#fff;color:var(--brand,#6a1b2d);font-weight:600">+ ${P('addP')} ${esc(fmtName(n.colour))}</button>
           <input class="ds-q" data-fsq="${i}|${j}" placeholder="${esc(L('fsFind'))}" autocomplete="off" style="width:100%;margin-top:6px" hidden>
-          <div class="fs-list" data-fsl="${i}|${j}" hidden>${it.map(([k, v, t, w]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
+          <div class="fs-list" data-fsl="${i}|${j}" hidden>${it.map(([k, v, t, w, src]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"${src ? ` data-fpo="${esc(src)}"` : ''}><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
       <div style="padding:0 10px 8px">${howTo(esc(L('newColNote')))}</div>
     </div>`; }).join('')}
     ${cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
@@ -250,6 +259,7 @@ function lineHtml(i, x, r) {
   const av = pa != null ? pa : r.have, left = r.need > 0 ? r3(Math.max(0, r.need - r.given)) : null;
   x.left = x.left || {}; x.left[key] = left; x.av = x.av || {}; x.av[key] = av;
   // display-only (Ankit 17 Dec): keep this line's lot context so the printed slip can show To give (target) · Given before · Lot size. Never used for any stock/pay math.
+  x.split = x.split || {}; x.split[key] = r.split || [];
   x.need = x.need || {}; x.need[key] = r.need; x.gaveB = x.gaveB || {}; x.gaveB[key] = r.given; x.lotSz = x.lotSz || {}; x.lotSz[key] = r.lot;
   const over = give && left != null && Number(v) > left ? r3(Number(v) - left) : 0, amber = give && !over && Number(v) > av;
   const bkRaw = (x.bkr || {})[key] || '';
@@ -269,6 +279,7 @@ function lineHtml(i, x, r) {
       ${use > 0 ? `<button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button>` : ''}</div>
     ${/* size breakup (M–5XL) moved OUT of the product line to a colour-group header — see sizeHeader(); same data-sz / data-szo / data-szx keys, so saving and live totals are unchanged */ ''}
     ${S.type === 'R' && !x.sample ? `<div data-rx="${k}" style="display:${Number(v) > r.have ? 'block' : 'none'};background:#FDECEC;border-radius:8px;padding:6px 8px;color:var(--red)"><b>${esc(onlyHas(r.have, r.uom))}</b></div>` : ''}
+    ${S.type === 'R' && !x.sample && (r.split || []).length > 1 ? `<small class="muted" data-lsp="${k}" style="display:${Number(v) > 0 ? 'block' : 'none'}">${esc(splitTxt(r.split, v))}</small>` : ''}
     ${give ? `<div data-fx="${k}" style="display:${over ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${over}</span> ${L('over')}</b>
       <select style="flex:1" data-fl="${k}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, j) => `<option value="${esc(w)}" ${(x.flag || {})[key] === w ? 'selected' : ''}>${esc(fl[j])}</option>`).join('')}</select></div>
       <div class="gs-amb" data-am="${k}" style="display:${amber ? 'block' : 'none'}">⚠ ${G('short')}</div>` : ''}
@@ -543,7 +554,8 @@ export function bkRead(v) {
 const LW = { en: 'lumps', hi: 'लंप', bn: 'লাম্প' }, lumpW = () => LW[lang()] || LW.en;
 const bkLine = (b, uom) => (b.text ? `${b.text.split(' + ').length} ${lumpW()} · ${L('sTot')} <b style="color:var(--ink,#2a2320)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '');
 /** the quantity box: the "+" button is joined to its right side (phone number pads have no plus key) */
-const bkBox = (input, id) => `<span class="bk-g" style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
+// data-nocalc (19 Dec): these boxes have their OWN sum (31+21+31 kept as lumps and printed on the slip), so the app-wide calculator must leave them alone
+const bkBox = (input, id) => `<span class="bk-g" data-nocalc style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
 /** one quiet line under the numbers: "4 lumps · Total 163 pcs" */
 const bkHint = (id, raw, uom) => { const b = bkRead(raw); return `<small class="muted" data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text ? 'block' : 'none'}">${bkLine(b, uom)}</small>`; };
 const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text ? 'block' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
@@ -594,7 +606,7 @@ export function refHtml(i, x, names) { if (S.type !== 'I' || !x.sample || !x.des
   const items = [...new Set(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase()))];
   return `<div data-refs="${i}" style="display:grid;gap:6px;border-top:1px solid var(--sand);padding-top:8px">${(x.refs || []).length ? `<small class="muted"><b>${FR('ref')}</b> · ${FR('note')}</small>` : ''}
     ${(x.refs || []).map((a, j) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 58px 34px;gap:6px;align-items:center">
-      <input data-rfd="${i}|${j}" inputmode="numeric" placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
+      <input data-rfd="${i}|${j}" inputmode="numeric" data-nocalc placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
       <select data-rfi="${i}|${j}" style="width:100%;min-width:0"><option value="">${esc(L('pick'))}</option>${(a.item && !items.includes(a.item) ? [a.item].concat(items) : items).map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
       <input data-rfq="${i}|${j}" inputmode="numeric" placeholder="${A('pcs')}" value="${esc(a.qty || '')}" style="width:100%;min-width:0">
       <button type="button" class="chip" data-rfx="${i}|${j}" style="padding:4px 0">✕</button></div>`).join('')}
@@ -605,7 +617,7 @@ export function alterHtml(state, names, list) {
     const items = [...new Set(cleanList((names || {})['Part']).map((p) => String(p).toUpperCase()))];
     return `<div class="card" data-alt="I" style="display:grid;gap:8px"><b>${A('t')}</b><small>${A('note')}</small>
       ${(state.alter || []).map((a, i) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 58px 34px;gap:6px;align-items:center">
-        <input data-ad="${i}" inputmode="numeric" placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
+        <input data-ad="${i}" inputmode="numeric" data-nocalc placeholder="${A('dz')}" value="${esc(a.design || '')}" autocomplete="off" style="width:100%;min-width:0">
         <select data-ai="${i}" style="width:100%;min-width:0"><option value="">${esc(L('pick'))}</option>${(a.item && !items.includes(a.item) ? [a.item].concat(items) : items).map((p) => `<option value="${esc(p)}" ${p === a.item ? 'selected' : ''}>${esc(fmtName(p))}</option>`).join('')}</select>
         <input data-aq="${i}" inputmode="numeric" placeholder="${A('pcs')}" value="${esc(a.qty || '')}" style="width:100%;min-width:0">
         <button type="button" class="chip" data-ax="${i}" style="padding:4px 0">✕</button></div>`).join('')}
@@ -704,7 +716,7 @@ function draw() {
           <div class="noprint">${shareButtonHtml('id="sh" style="width:100%"')}</div><button id="pr" class="big noprint" style="width:100%">${L('print')}</button>`
         : `<h1 class="pr-st">${F('find')}</h1>
           <label class="label">${L('karigar')}</label><select id="fk"><option value="">${F('allK')}</option>${kgs.map((k) => `<option value="${esc(k)}" ${ENG.nameKey(k) === ENG.nameKey(f.karigar || '') ? 'selected' : ''}>${esc(fmtName(k))}</option>`).join('')}</select>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><span style="min-width:0"><label class="label">${A('dz')}</label><input id="fd" inputmode="numeric" value="${esc(f.design || '')}" autocomplete="off" style="width:100%"></span>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><span style="min-width:0"><label class="label">${A('dz')}</label><input id="fd" inputmode="numeric" data-nocalc value="${esc(f.design || '')}" autocomplete="off" style="width:100%"></span>
             <span style="min-width:0"><label class="label">${F('no')}</label><input id="fq" value="${esc(f.q || '')}" autocomplete="off" style="width:100%"></span></div>
           <div id="fl" style="display:grid;gap:8px;margin-top:8px"></div>`; }
   } else {
@@ -779,7 +791,7 @@ function draw() {
   else if (!S.saved && !S.find && S.type && S.last && S.last.slip) body = `<div data-last style="display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--green);font-weight:600"><span style="min-width:0;overflow-wrap:anywhere">✓ ${L('saved')} ${esc(S.last.slip.doc || '')}</span>
       <button type="button" id="lp" class="chip">${L('print')}</button></div>` + body;
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button data-goback id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
-    <main class="pr-slip" style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}</style>`;
+    <main class="pr-slip" data-calc-show style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)
   root.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { S.type = b.dataset.t; if (S.type === 'I' && !S.dueBack) S.dueBack = plusDays(S.date, 12); draw(); });
@@ -850,6 +862,7 @@ function draw() {
     x.rq = x.rq || {}; if (pm) x.rq[key] = bk.raw; else delete x.rq[key]; bkShow(e.dataset.q, bk); S.res = null; S.ask = null; draftPut();
     const ak = root.querySelector('#askc'); if (ak) ak.remove();   // T1: an old "Save anyway" must never save changed numbers
     const tg = (x.tg || {})[key] || 0, left = (x.left || {})[key], q = Number(qv) || 0, give = S.type === 'I' && !x.sample, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(e.dataset.q)}"]`);
+    { const sp = Q('lsp'); if (sp) { sp.textContent = splitTxt((x.split || {})[key], q); sp.style.display = q > 0 ? 'block' : 'none'; } }   // job card centre: which lot the pieces go to
     const bl = Q('bl'); if (bl) bl.textContent = give ? (left == null ? '–' : r3(left - q)) : pm ? (ra.havePcs ? Math.max(0, ra.havePcs - (Number(bk.qty) || 0)) : '–') : S.type === 'R' ? balOf(tg, qv) : '';
     const am = Q('am'); if (am) am.style.display = give && !(left != null && q > left) && q > ((x.av || {})[key] ?? Infinity) ? 'block' : 'none';
     const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow();
@@ -909,7 +922,7 @@ function draw() {
   root.querySelectorAll('[data-fst]').forEach((b) => b.onclick = () => { const box = root.querySelector(`[data-fsl="${CSS.escape(b.dataset.fst)}"]`), q = root.querySelector(`[data-fsq="${CSS.escape(b.dataset.fst)}"]`); if (!box || !q) return;
     const open = q.hidden; q.hidden = !open; box.hidden = !open; if (open) { q.value = ''; box.querySelectorAll('[data-fsp]').forEach((x) => { x.hidden = false; }); q.focus(); } });
   root.querySelectorAll('[data-fsp]').forEach((b) => b.onclick = () => { const [i, j, kind, ...rest] = b.dataset.fsp.split('|'), n = S.designs[+i].nw[+j], v = rest.join('|');
-    if (kind === 'P') n.rows.push({ part: v, uom: 'PCS', qty: '' }); else { const [f, u] = v.split('|'); n.rows.push({ part: f, fabric: f, uom: UOMS.includes(u) ? u : 'MTR', qty: '' }); }
+    if (kind === 'P') n.rows.push({ part: v, uom: 'PCS', qty: '' }); else { const [f, u] = v.split('|'); n.rows.push({ part: f, fabric: f, uom: UOMS.includes(u) ? u : 'MTR', qty: '', ...(b.dataset.fpo ? { po: b.dataset.fpo } : {}) }); }   // job card centre: where this fabric came from goes with the give
     S.res = null; draw(); });
   const bindFf = () => root.querySelectorAll('[data-ff]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.ff].fabricFrom = e.value; S.res = null; draw(); });
   bindFf();

@@ -3,6 +3,8 @@
 // with no change to the apps themselves. The box keeps the sum you typed (120 × 1.5) so there is a record of how
 // the number was made — shown under the box at once, and saved by apps that pass data-formula on to their save.
 //
+// Inside an area marked data-calc-show (Production: give, receive … stitch) the break-up line also stays through re-draws.
+//
 // How it stays safe and never gets in the way:
 //  - Only boxes that take numbers are touched: <input> with inputmode numeric / decimal (the house rule for a
 //    number box). Opt a box out with data-nocalc, or a whole area with a data-nocalc wrapper.
@@ -65,18 +67,33 @@ export function evalCalc(src) {
   return out;
 }
 
-/** the small grey "120 × 1.5" record shown right under the box (best-effort; an app that re-draws its own
- *  screen will clear it, which is fine — the box also carries data-formula and title for the app to save / show). */
+/** The break-up line is drawn under the box in every app (as since v441). Inside an area marked data-calc-show — Production marks
+ *  its screens (give, receive … stitch) — it is ALSO kept on screen through the app's re-draws (Ankit 19 Dec 13:56). */
+const shows = (el) => !!(el.closest && el.closest('[data-calc-show]'));
+// Production re-draws its screen after most taps, which would wipe the line under the box. So the break-ups shown are remembered
+// (by the box's own id / data- names, with the number they made) and put back after a re-draw while the box still holds that number.
+const KEEP = new Map();
+const keyOf = (el) => (el.id ? '#' + el.id : [...el.attributes].filter((a) => a.name.startsWith('data-') && !/^data-(formula|calcing|settling|nocalc)$/.test(a.name)).map((a) => a.name + '=' + a.value).sort().join('&'));
+function paint(el, f) {
+  let tag = el.nextElementSibling && el.nextElementSibling.classList.contains('ruh-calc-rec') ? el.nextElementSibling : null;
+  if (!tag) { tag = document.createElement('small'); tag.className = 'ruh-calc-rec noprint';
+    tag.style.cssText = 'display:block;color:var(--mute,#8a7f78);font-size:11px;margin-top:2px;line-height:1.2;overflow-wrap:anywhere';
+    el.insertAdjacentElement('afterend', tag); }
+  const t = PRETTY(f) + ' = ' + el.value; if (tag.textContent !== t) tag.textContent = t;
+}
+function unpaint(el) { const k = keyOf(el); if (k) KEEP.delete(k); const n = el.nextElementSibling; if (n && n.classList.contains('ruh-calc-rec')) n.remove(); }
 function showRecord(el) {
   const f = el.dataset.formula; if (!f) return;
-  let tag = el.parentElement && el.parentElement.querySelector(':scope > .ruh-calc-rec');
-  if (!tag || tag.previousElementSibling !== el) {
-    tag = document.createElement('small'); tag.className = 'ruh-calc-rec noprint';
-    tag.style.cssText = 'display:block;color:var(--mute,#8a7f78);font-size:11px;margin-top:2px;line-height:1.2';
-    el.insertAdjacentElement('afterend', tag);
-  }
-  tag.textContent = PRETTY(f) + ' = ' + el.value;
   el.title = PRETTY(f) + ' = ' + el.value;
+  paint(el, f);                       // drawn under the box in every app, exactly as before (v441)
+  if (!shows(el)) return;             // only Production also keeps it through its re-draws
+  const k = keyOf(el); if (k) { if (KEEP.size > 300) KEEP.clear(); KEEP.set(k, { f, v: el.value }); }
+}
+/** after a re-draw: put the remembered break-ups back under their boxes (only where the box still holds the same number) */
+function repaint() {
+  if (!KEEP.size) return;
+  document.querySelectorAll('[data-calc-show] input').forEach((el) => { if (!isNumBox(el)) return; const r = KEEP.get(keyOf(el)); if (!r || el.value !== r.v) return;
+    if (!el.dataset.formula) el.dataset.formula = r.f; paint(el, r.f); });
 }
 
 /** work out the box when the person leaves it or presses Enter */
@@ -101,7 +118,7 @@ export function installCalc(root = document) {
   // 1) while a sum is being typed, hold back the box's own digits-only cleaner so * and / survive
   host.addEventListener('input', (e) => { const el = e.target; if (!isNumBox(el) || el.dataset.settling) return;
     if (OPSTART.test(el.value)) { el.dataset.calcing = '1'; e.stopPropagation(); }   // a sum in progress (a number then an operator)
-    else if (el.dataset.calcing) delete el.dataset.calcing; }, true);
+    else { if (el.dataset.calcing) delete el.dataset.calcing; if (el.dataset.formula) { delete el.dataset.formula; el.title = ''; } unpaint(el); } }, true);   // a plain number typed over a sum: the old break-up goes
   // 2) let an operator key through a box whose own keydown blocks non-digits — but only once the box already has a number,
   //    so a lone leading + / - (a phone "+91…") is never affected
   host.addEventListener('keydown', (e) => { const el = e.target; if (!isNumBox(el)) return;
@@ -109,4 +126,7 @@ export function installCalc(root = document) {
     if ('+-*/()'.includes(e.key) && /\d/.test(el.value)) e.stopPropagation(); }, true);
   // 3) work it out when the box loses focus
   host.addEventListener('blur', (e) => settle(e.target), true);
+  // 4) keep the break-ups on screen through an app's re-draw (only areas marked data-calc-show have any)
+  if (root === document && typeof MutationObserver !== 'undefined') { let due = false;
+    new MutationObserver(() => { if (due || !KEEP.size) return; due = true; requestAnimationFrame(() => { due = false; repaint(); }); }).observe(document.documentElement, { childList: true, subtree: true }); }
 }

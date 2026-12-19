@@ -27,6 +27,8 @@ import { whData, whHtml, WH_CSS, WL } from './warehouse.js';
 import { loadOld, oldData, oldRows, oldOpen, oldFormOpen, oldFormHtml, bindOldForm, bindOldCards, OL, OS_CSS } from './oldstock.js';
 import { karigarLotCard, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
 import { loadPartFlow, PF_CSS } from './part_flow.js';
+import { centreHtml, bindCentre, loadCentre, centreHomeHtml, CX_CSS, XL as CXL } from './centre.js';
+import { repeatPreset } from './centre_calc.js';
 import { topBar, wireMenus, statusChip, dots, stats, menu } from '../../shared/clean.js';
 import { icon } from '../../shared/dash.js';
 import { PR_CSS } from './look.js';
@@ -71,6 +73,9 @@ const testLogin = () => /^test/i.test(String((me && (me.username || me.name)) ||
 // Super Admin on LIVE: "TEST lots" chip shows the TEST-JC lots next to the real ones (saves on a TEST- lot stay TEST on the server)
 // Ankit 5 Dec 22:40: "why TEST? the app is live" — the Super Admin TEST switch is gone; only a TEST login still sees TEST lots.
 const tlOn = () => false; try { localStorage.removeItem('ruh.prod.tl'); } catch { }
+// job card centre: practice (TEST-) lots never show there, and a practice login can look but not save (practice never changes real records)
+let _rl = { src: null, v: [] };
+const realLots = () => { const b = bundles(); if (_rl.src !== b) _rl = { src: b, v: b.filter((x) => !/^TEST-/i.test(String(x.job.no || '')) && !/^TEST-/i.test(String(x.job.design || ''))) }; return _rl.v; };
 const overlay = () => showTest(PROD_MODE) || testLogin() || (tlOn() && (!state.d || state.d.level === 'Super Admin'));
 /** Activity (T1 02:35): slip number, karigar and qty of a movement / sample the phone already has */
 function actLook(tb, ref) {
@@ -125,7 +130,7 @@ function designCards(q) {
 }
 function draw(partial) {   // partial 'body' (A4, typing in search): only the list is redrawn; bar, tabs, search box and styles stay
   if (!root) return;
-  setTitle('Production', { wh: 'Warehouse', due: 'Due list', des: 'Designs', kar: 'Karigars', job: 'Jobs', qcc: 'QC check', bal: 'Balance BKC', tdy: "Today's slips", lvp: 'Lot vs PO', fab: 'Fabric', day: 'My day', act: 'Activity', qc: 'Quality', dup: 'Possible duplicates', flg: 'Problems & red flags' }[state.tab]);
+  setTitle('Production', { wh: 'Warehouse', due: 'Due list', des: 'Designs', kar: 'Karigars', job: 'Jobs', qcc: 'QC check', bal: 'Balance BKC', tdy: "Today's slips", lvp: 'Lot vs PO', fab: 'Fabric', day: 'My day', act: 'Activity', qc: 'Quality', dup: 'Possible duplicates', flg: 'Problems & red flags', ctr: 'Job card centre' }[state.tab]);
   // Common Points §7 (27 Nov 23:15): a refresh never disturbs what a person is typing
   const f = document.activeElement && document.activeElement.id === 'pq' ? document.activeElement.selectionStart : null;
   const rows = build(), q = state.q.trim().toLowerCase();
@@ -138,7 +143,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   const filterable = ['due', 'des', 'kar'].includes(tab), searchable = ['due', 'des', 'kar', 'job', 'lvp', 'fab', 'qc', 'flg'].includes(tab);
   // Due list summary: one number + one unit per card (look spec, 1 Dec)
   const lateLots = shown.filter((r) => r.late).length, hand = {}; shown.forEach((r) => { hand[r.uom] = (hand[r.uom] || 0) + r.pending; });
-  const body = tab === 'krep' && state.d ? karigarReportHtml(state.d) : tab === 'drep' && state.d ? designReportHtml(state.d) : tab === 'bal' && state.d ? balHtml({ bundles: bundles(), d: state.d }) : tab === 'lbl' ? '<div data-lblhost></div>' : tab === 'col' ? '<div data-colhost></div>' : tab === 'hom' && state.d ? homeHtml(homeMemo(), isMgr()) : tab === 'dup' ? dupsHtml() : tab === 'flg' && state.d ? flagsHtml(state.q.trim().toLowerCase()) : tab === 'qc' && state.d ? ((isSA() && (state.d.reqs || []).length ? `<b>${L('reqs')}</b>` + requestsHtml(state.d, true) + `<b>${L('quality')}</b>` : '') + qualityHtml(state.d, q)) : tab === 'kar' && state.d ? karigarHtml(q) : tab === 'job' && state.d ? jobsTab(q) : tab === 'act' && state.d && isSA() ? activityHtml(ACT, actLook) : tab === 'day' && state.d ? teamHtml(kards(), jobList().filter((j) => j.status === 'Open' || j.status === 'In Progress'), (d) => phImg(d, '', 32)) : tab === 'tdy' && state.d && isMgr() ? todayHtml(bundles(), todayIST(), slipCheckHtml, (doc) => entriesBox(bundles().filter((b) => b.moves.some((m) => (m.doc || m.id) === doc)), isSA(), (m) => (m.doc || m.id) === doc, 'T|' + doc)) : tab === 'lvp' && state.d && isMgr() ? lotVsPoHtml(bundles(), q) : tab === 'wh' && state.d && oldFormOpen() ? oldFormHtml({ ...(function () { const P = pickNames(state.d), M = state.d.lists || {}, ml = (k) => ((M[k] || []).length ? M[k] : P[k]); return { designs: P['Design'], colours: ml('Colour'), fabrics: ml('Fabric'), parts: ml('Part'), karigars: P['Karigar / Unit'] }; })(), stageName }) : tab === 'wh' && state.d ? whHtml(wh(), { part: state.whPart || 'house', photoOf: phOf, stageName, canGive: state.d.level !== 'Viewer', kOpen: !!state.whK, old: oldRows(), canOld: !!(oldData() && oldData().can), OL }) : tab === 'fab' && state.d ? fabricHtml(bundles(), pickNames(state.d), q) : tab === 'qcc' && state.d ? qcHtml(bundles(), isSA(), (d) => phImg(d, '', 36)) : tab === 'des' && state.d ? designHtml(q) : !state.d ? skel() : (rows.length ? stats([{ label: L('kWork'), q: groups.length }, { label: L('lateLots'), q: lateLots, tone: lateLots ? 'red' : '' }, { label: L('inHandT'), q: hand }]) : '') + (groups.length ? groups.map((g) => `
+  const body = tab === 'ctr' && state.d ? centreHtml({ bundles: realLots(), today: todayIST(), canWrite: isMgr() && !testLogin(), canSlip }) : tab === 'krep' && state.d ? karigarReportHtml(state.d) : tab === 'drep' && state.d ? designReportHtml(state.d) : tab === 'bal' && state.d ? balHtml({ bundles: bundles(), d: state.d }) : tab === 'lbl' ? '<div data-lblhost></div>' : tab === 'col' ? '<div data-colhost></div>' : tab === 'hom' && state.d ? (isMgr() ? centreHomeHtml(realLots(), todayIST()) : '') + homeHtml(homeMemo(), isMgr()) : tab === 'dup' ? dupsHtml() : tab === 'flg' && state.d ? flagsHtml(state.q.trim().toLowerCase()) : tab === 'qc' && state.d ? ((isSA() && (state.d.reqs || []).length ? `<b>${L('reqs')}</b>` + requestsHtml(state.d, true) + `<b>${L('quality')}</b>` : '') + qualityHtml(state.d, q)) : tab === 'kar' && state.d ? karigarHtml(q) : tab === 'job' && state.d ? jobsTab(q) : tab === 'act' && state.d && isSA() ? activityHtml(ACT, actLook) : tab === 'day' && state.d ? teamHtml(kards(), jobList().filter((j) => j.status === 'Open' || j.status === 'In Progress'), (d) => phImg(d, '', 32)) : tab === 'tdy' && state.d && isMgr() ? todayHtml(bundles(), todayIST(), slipCheckHtml, (doc) => entriesBox(bundles().filter((b) => b.moves.some((m) => (m.doc || m.id) === doc)), isSA(), (m) => (m.doc || m.id) === doc, 'T|' + doc)) : tab === 'lvp' && state.d && isMgr() ? lotVsPoHtml(bundles(), q) : tab === 'wh' && state.d && oldFormOpen() ? oldFormHtml({ ...(function () { const P = pickNames(state.d), M = state.d.lists || {}, ml = (k) => ((M[k] || []).length ? M[k] : P[k]); return { designs: P['Design'], colours: ml('Colour'), fabrics: ml('Fabric'), parts: ml('Part'), karigars: P['Karigar / Unit'] }; })(), stageName }) : tab === 'wh' && state.d ? whHtml(wh(), { part: state.whPart || 'house', photoOf: phOf, stageName, canGive: state.d.level !== 'Viewer', kOpen: !!state.whK, old: oldRows(), canOld: !!(oldData() && oldData().can), OL }) : tab === 'fab' && state.d ? fabricHtml(bundles(), pickNames(state.d), q) : tab === 'qcc' && state.d ? qcHtml(bundles(), isSA(), (d) => phImg(d, '', 36)) : tab === 'des' && state.d ? designHtml(q) : !state.d ? skel() : (rows.length ? stats([{ label: L('kWork'), q: groups.length }, { label: L('lateLots'), q: lateLots, tone: lateLots ? 'red' : '' }, { label: L('inHandT'), q: hand }]) : '') + (groups.length ? groups.map((g) => `
         <div class="lc pr-g${state.open === g.name ? ' open' : ''}"><div class="lc-1"><button class="kr lc-t" data-k="${esc(g.name)}"><b>${esc(fmtName(g.name))}</b></button>
           ${g.late ? statusChip(`${g.late} ${L('late')}`, 'red') : ''}</div>
           <div class="lc-2">${dots(plural(g.rows.length, L('line1'), L('lines')), Object.keys(g.pcs).map((u) => qty(g.pcs[u], u)).join(' · '))}</div>
@@ -151,7 +156,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
         </div>`).join('') : emptyHtml());
   const H = `${state.open ? `<i hidden data-route="open/${esc(encodeURIComponent(state.open))}"></i>` : ''}${topBar({ title: L('title'), me: (me && me.name) || '', live: !state.off, homeId: 'ph', bell: isSA() ? 'data-bell="qc"' : '', n: isSA() ? qcCount() : 0 })}${overlay() && !showTest(PROD_MODE) ? `<div class="testband pr-tl" data-tl>${esc(({ hi: 'TEST लॉट दिख रहे हैं · TEST लॉट की एंट्री TEST रहती है', bn: 'TEST লট দেখানো হচ্ছে · TEST লটের এন্ট্রি TEST থাকে' })[document.documentElement.lang] || 'TEST lots shown · entries on TEST lots stay TEST')}</div>` : ''}
     ${navHtmlP()}
-    <main class="pr-main">
+    <main class="pr-main" data-calc-show>
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${tab === 'kar' && isSA() ? `<button class="pr-addk" data-addkar style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;border:1px solid #d8cfc4;border-radius:10px;background:#fff;color:#3a2a1a;font:600 14px/1 var(--sans,inherit);cursor:pointer">${icon('plus', 18)}<span>${esc(akL('add'))}</span></button>` : ''}${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
       ${searchable ? `<div class="pr-find"><span class="pr-s">${icon('search', 18)}<input id="pq" type="search" placeholder="${L('search')}" value="${esc(state.q)}"></span>
@@ -160,7 +165,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>` : ''}
       <section class="pr-body pr-${tab}">${body}</section>
     </main>
-    ${state.more ? moreSheet() : ''}${state.ak ? addKarSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
+    ${state.more ? moreSheet() : ''}${state.ak ? addKarSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS + CX_CSS : ''}${tab === 'ctr' ? CX_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
   let part = false;
   if (partial === 'body') { const ob = root.querySelector('section.pr-body');
     if (ob) { const t = document.createElement('template'); t.innerHTML = H; const nb = t.content.querySelector('section.pr-body');
@@ -173,7 +178,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   root.querySelectorAll('[data-tlsw]').forEach((b) => b.onclick = () => { LS.set('ruh.prod.tl', tlOn() ? '0' : '1'); LS.set('ruh.prod', 'null'); state.d = null; state.ver = ''; state.more = false; draw(); load(); });   // T1 02:57: load() draws when the data comes
   root.querySelectorAll('[data-fo]').forEach((b) => b.onclick = () => { state.fo = !state.fo; draw(); });
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { state.more = false; if (b.dataset.tab !== state.tab) state.q = '';   // T1: a search never follows to another tab
- state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'dup') loadDups('Production', draw); if (state.tab === 'qcc') loadQc(draw); if (state.tab === 'fab') loadFabric(draw); if (state.tab === 'wh') loadOld(draw); if (state.tab === 'day' || state.tab === 'tdy') loadTeam(draw); if (state.tab === 'bal') loadBal(draw);
+ state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'dup') loadDups('Production', draw); if (state.tab === 'qcc') loadQc(draw); if (state.tab === 'fab') loadFabric(draw); if (state.tab === 'wh') loadOld(draw); if (state.tab === 'day' || state.tab === 'tdy') loadTeam(draw); if (state.tab === 'bal') loadBal(draw); if (state.tab === 'ctr') { loadJobCards(draw); loadCentre(draw); }
     if (state.tab === 'act') { ACT = null; rpc('ruh_prod_activity', { p_q: '', p_sync: false, p_limit: 200 }).then((r) => { ACT = Array.isArray(r) ? r : { err: true }; draw(); }).catch(() => { ACT = { err: true }; draw(); }); } });
   if (state.tab === 'day' || state.tab === 'tdy') bindTeam(root, draw, () => lateOf(kards()));
   // Labels (Ankit 5 Dec 15:44: barcode / QR label printing sits in Production): the screen is made once and put back after every
@@ -181,6 +186,8 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   if (state.tab === 'lbl') { const h = root.querySelector('[data-lblhost]'); if (h) { if (!LBL) { LBL = document.createElement('div'); mountLabels(LBL); } h.replaceWith(LBL); } } else LBL = null;
   // Colour scan (Ankit 5 Dec 17:09: in Production, for everybody): made once and put back after every redraw; the camera stops on leaving
   if (state.tab === 'col') { const h = root.querySelector('[data-colhost]'); if (h) { if (!COL) { COL = document.createElement('div'); mountColourScan(COL); } h.replaceWith(COL); } } else if (COL) { COL = null; stopColourScan(); }
+  if (state.tab === 'ctr') bindCentre(root, draw, () => load(true));   // 19 Dec 2026: job card centre (Fill later, daily list, lots by design)
+  root.querySelectorAll('[data-again]').forEach((b) => b.onclick = () => openAgain(b.dataset.again));   // 19 Dec: "Make this lot again" on the job card
   if (state.tab === 'fab') bindFabric(root, draw);
   if (state.tab === 'kar') bindAltCancel(root, draw, () => loadAlt(true));   // 13 Dec 2026: cancel a wrong alter entry on the Karigar card
   if (state.tab === 'kar') root.querySelectorAll('[data-balk]').forEach((b) => b.onclick = () => { balOpenFor(b.dataset.balk); state.tab = 'bal'; state.open = ''; draw(); loadBal(draw); window.scrollTo(0, 0); });
@@ -257,10 +264,10 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
 }
 /* ---------- look (Ruh Look Spec, 1 Dec 2026): left rail on PC, bottom bar on phone (4 tabs + More), one main button ---------- */
 const NAV = [['hom', 'home'], ['due', 'clock'], ['wh', 'box'], ['des', 'scissors'], ['kar', 'users'], ['job', 'file']];   // wh = Warehouse (6 Dec)
-const extraTabs = () => [['day', 'home'], ['bal', 'file'], ['fab', 'box'], ['qcc', 'check'], state.d && state.d.level !== 'Viewer' && ['lbl', 'file'], ['col', 'search'], isMgr() && ['tdy', 'list'], isMgr() && ['lvp', 'chart'], isMgr() && ['flg', 'alert'], isMgr() && ['krep', 'chart'], isMgr() && ['drep', 'scissors'],
+const extraTabs = () => [['day', 'home'], ['bal', 'file'], ['fab', 'box'], ['qcc', 'check'], state.d && state.d.level !== 'Viewer' && ['lbl', 'file'], ['col', 'search'], isMgr() && ['tdy', 'list'], isMgr() && ['lvp', 'chart'], isMgr() && ['flg', 'alert'], isMgr() && ['ctr', 'list'], isMgr() && ['krep', 'chart'], isMgr() && ['drep', 'scissors'],
   isSA() && ['qc', 'flag'], isSA() && ['dup', 'alert'], isSA() && ['act', 'archive']].filter(Boolean);
 const tabName = (k) => ({ wh: WL('title'), hom: L('home'), due: L('due'), des: L('designs'), kar: L('karigars'), job: L('jobs'), day: L('day'), fab: L('fab'), qcc: L('qcChk'), tdy: L('today'),
-  lvp: L('lvp'), flg: L('flags'), qc: L('quality'), dup: L('dups'), act: L('act'), lbl: L('lbl'), col: L('col'), bal: BL('title'), krep: L('krReport'), drep: L('drReport') })[k] || L('title');
+  lvp: L('lvp'), flg: L('flags'), qc: L('quality'), dup: L('dups'), act: L('act'), lbl: L('lbl'), col: L('col'), bal: BL('title'), krep: L('krReport'), drep: L('drReport'), ctr: CXL('title') })[k] || L('title');
 const uniq = (a) => [...new Set(a.map((x) => String(x || '').trim().toUpperCase()).filter(Boolean))].sort();
 const whDesigns = () => uniq(bundles().map((b) => b.job.design)), whColours = () => uniq(bundles().flatMap((b) => b.cols.map((c) => c.name))), whFabrics = () => uniq(bundles().flatMap((b) => b.lines.map((l) => l.fabric)));
 let whMemo = { d: null, w: null };
@@ -278,7 +285,7 @@ function navHtmlP() {
 }
 // Ankit 5 Dec 22:50 (mock approved): the side bar is short — Home, Due list, Designs, Karigars, Jobs, QC check, More. Every other screen
 // sits under More in three groups. Nothing is removed. Phone: same sheet (Designs, Jobs and QC check are in it too).
-const GRP = [['gDaily', ['des', 'job', 'day', 'bal', 'tdy', 'qcc', 'fab']], ['gTools', ['lbl', 'col']], ['gChecks', ['krep', 'drep', 'lvp', 'flg', 'qc', 'dup', 'act']]];
+const GRP = [['gDaily', ['des', 'job', 'day', 'bal', 'tdy', 'qcc', 'fab']], ['gTools', ['lbl', 'col']], ['gChecks', ['ctr', 'krep', 'drep', 'lvp', 'flg', 'qc', 'dup', 'act']]];
 const GW = { en: { gDaily: 'Daily work', gTools: 'Tools', gChecks: 'Checks' }, hi: { gDaily: 'रोज़ का काम', gTools: 'औज़ार', gChecks: 'जाँच' }, bn: { gDaily: 'রোজের কাজ', gTools: 'টুল', gChecks: 'যাচাই' } };
 function moreSheet() {
   const all = [...NAV.filter(([k]) => ['des', 'job'].includes(k)).map(([k, ic]) => [k, ic, 'pr-ponly']), ...extraTabs().map(([k, ic]) => [k, ic, k === 'qcc' ? 'pr-ponly' : ''])];
@@ -477,6 +484,18 @@ export function openProduction(el, goHome, person) {
     const el2 = root.querySelector(`[data-rq="${q}"]`); if (el2) { el2.scrollIntoView({ block: 'center' }); el2.style.boxShadow = '0 0 0 2px #6B1E2E'; el2.style.borderRadius = '10px'; setTimeout(() => { try { el2.style.boxShadow = ''; } catch (_) { /* gone */ } }, 3000); } } catch (_) { /* the Requests tab is still shown */ } }).catch(() => {});
   rpc('ruh_prod_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; try { localStorage.setItem('ruh.prod.ph', JSON.stringify(x)); } catch { /* full */ } if (root.querySelector('[data-tab]')) draw(); } }).catch(() => {});
   stop(); timer = setInterval(poll, 20000);
+}
+// 19 Dec 2026 (Ankit, job card centre): "Make this lot again" — a Give slip opens with the colours, lot sizes and parts of that lot,
+// as a new lot at its first stage. Nothing is saved until staff press Save; every box can be changed.
+function openAgain(no) {
+  const b = bundleOf(no); if (!b || !state.d) return;
+  const r = repeatPreset(b), first = r.stages[0] || '';
+  const preset = { type: 'I', _again: no, stage: first, karigar: '',
+    designs: [{ design: r.design, sample: false, qty: {}, hold: {}, lot: '', colLots: {},
+      nw: r.colours.map((c) => ({ colour: c.colour, lot: c.lot ? String(c.lot) : '',
+        rows: c.parts.filter((p) => !first || !p.route.length || p.route[0] === first).map((p) => ({ part: p.part, fabric: p.fabric || p.part, uom: p.uom || 'MTR', qty: '' })) })) }] };
+  stop();
+  openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true), preset);
 }
 // B1: build a Give-slip preset from the GRN handoff (design, colours, received fabric as metres, PO lot pieces) and open it.
 // Stage defaults to the lowest-sort stage (fabric's first stage); staff can change it. Nothing is saved until staff press Save.

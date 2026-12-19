@@ -12,6 +12,7 @@ import { stageName } from './stage_words.js';
 import { dueList } from './data.js';
 import { stageTotals } from './clear_nums.js';
 import { loadPartFlow, partFlowHtml } from './part_flow.js';
+import { smartHtml, SMART_CSS } from './centre_smart.js';
 
 const W = {
   en: { card: 'Job card', stop: 'What is stopping this lot', none: 'Nothing. Every piece is back.', withK: 'with', days: 'days', hold: 'on hold for quality check',
@@ -86,6 +87,12 @@ export const jcShow = (jobNo, design) => jcNo(jobNo, design) || String(jobNo || 
 export const lotNoOf = (jobNo) => (JC && JC.lots && JC.lots[jobNo]) || '';
 /** for tests and for showing a saved copy */
 export function setJobCards(o) { JC = o; }
+// 19 Dec 2026 (job card centre): what the centre lists need from this file — the saved size plans, and the owner-only rates
+export const hasPlan = (job, colour) => !!PLAN[planKey(job, colour)];
+export const planOf = (job, colour) => PLAN[planKey(job, colour)] || null;
+export const planStamp = () => PLAN;   // a new object each time the plans are read again
+export const jcSa = () => !!(JC && JC.sa);
+export const jcRates = () => (JC && JC.sa && Array.isArray(JC.rates) ? JC.rates : null);
 /** which job cards are unfolded (kept across redraws and the smart refresh) */
 const JC_OPEN = new Set();
 export function bindJobCard(root, redraw = () => {}) { root.querySelectorAll('details.jc-d[data-jc]').forEach((d) => { d.ontoggle = () => { if (d.open) { JC_OPEN.add(d.dataset.jc); loadPartFlow(d.dataset.jc, redraw); } else JC_OPEN.delete(d.dataset.jc); }; });
@@ -279,10 +286,10 @@ export function jobCardBlock(b, today, stages, canWrite = false) {
     return `<div class="jc-r"><span><b>${esc(fmtName(f.fabric))}</b>${f.colour ? ' · ' + esc(fmtName(f.colour)) : ''}</span><span class="n">${L('planPer')} ${fmtNum(f.planPer)} · ${L('gotPer')} ${f.gotPer ? fmtNum(f.gotPer) : '–'} ${esc(unitText(f.uom))}${Math.abs(d) >= 3 ? ` · <b style="color:${d > 0 ? 'var(--red)' : 'var(--green)'}">${Math.abs(d)}% ${d > 0 ? L('more') : L('less')}</b>` : ''}</span></div>`; }).join('')}</div></div>` : '';
   const costHtml = cost ? `<div class="jc-s jc-own"><b>${L('cost')}</b><div class="jc-y"><span><small>${L('fabCost')}</small><b>${esc(fmtMoney(cost.fab))}</b></span><span><small>${L('per')} (${fmtNum(cost.pcs)})</small><b>${esc(fmtMoney(cost.per, { paise: true }))}</b></span></div>
       ${cost.miss ? `<small style="color:var(--red)">${cost.miss} × ${L('fabCost')}: ${L('noRate')}</small><br>` : ''}${cost.work ? '' : `<small class="muted">${L('workCost')}: ${L('noWork')}</small>`}</div>` : '';
-  return `<div class="jc">${head}${stop}${closeBlock(b, canWrite)}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) || (SZ && SZ.key.startsWith(b.job.no + '|')) || LS.some((r) => r.job === b.job.no && r.status === 'Asked') ? ' open' : ''}><summary>${esc(label)}</summary>${sizeBlock(b, canWrite)}${partFlowHtml(b)}${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
+  return `<div class="jc">${head}${stop}${smartHtml(b, lotsOf(), today, canWrite)}${closeBlock(b, canWrite)}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) || (SZ && SZ.key.startsWith(b.job.no + '|')) || LS.some((r) => r.job === b.job.no && r.status === 'Asked') ? ' open' : ''}><summary>${esc(label)}</summary>${sizeBlock(b, canWrite)}${partFlowHtml(b)}${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
 }
 
-export const JC_CSS = `.jc{display:grid;gap:6px;background:var(--card,#fff);border:1px solid var(--sand,#e7dcc8);border-radius:12px;padding:10px 12px}
+export const JC_CSS = SMART_CSS + `.jc{display:grid;gap:6px;background:var(--card,#fff);border:1px solid var(--sand,#e7dcc8);border-radius:12px;padding:10px 12px}
 .jc-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.jc-no{font-size:18px;font-weight:700;color:var(--maroon,#6B1E32)}.jc-rb{margin-left:auto;font-size:13px}
 .jc-stop{background:#FFF8E8;border-radius:8px;padding:6px 8px;display:grid;gap:2px;font-size:14px}.jc-stop.late{background:#FDECEC}.jc-stop small{color:var(--muted,#7a6f66)}
 .jc-d>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}.jc-s{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
