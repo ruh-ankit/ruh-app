@@ -19,7 +19,10 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
 import { sureLeave } from '../../shared/ui.js';
-import { jcShow, lotNoOf } from './jobcard.js';
+import { jcShow, lotNoOf, planOf } from './jobcard.js';
+import { repeatPreset } from './centre_calc.js';
+import { lotsOfDesign } from './design_first_calc.js';
+import { dfTabs, dfHistory, dfOffers, dfColourNote, DF_CSS } from './design_first.js';
 import { codeOf } from '../../shared/item_codes.js';
 
 const W = {
@@ -149,6 +152,14 @@ const optG = (first, rest, v, head2) => `<option value="">${L('pick')}</option>`
 const UOMS = ['PCS', 'MTR', 'SETS'];
 /** Give: new pieces of a colour that has no open lot here yet (live Give screen "new lot" rows): pick the colour, the usual parts
  *  of this design come by themselves (each with its unit), type only numbers; "+ Part" adds another part from the list. */
+/** design first (19 Dec): fabric on hand for the fabric check — the design's PO lines of the colours typed + common stock. Not known → null. */
+const dfAvail = (x) => (fabric) => { if (!(x.nw || []).some((n) => n.colour)) return null;
+  const fab = fabOf(x.fabricFrom || x.design, draw); if (!fab || fab.ok === false) return null;
+  const k = ENG.nameKey(fabric), cs = new Set((x.nw || []).map((n) => ENG.nameKey(n.colour || '')));
+  const m = (fab.lines || []).filter((l) => ENG.nameKey(l.fabric) === k && cs.has(ENG.nameKey(l.colour))).concat((fab.common || []).filter((l) => ENG.nameKey(l.fabric) === k));
+  return m.length ? r3(m.reduce((a, l) => a + (Number(l.avail) || 0), 0)) : null; };
+/** rows a new colour starts with at this stage (the same as picking the colour from the list) */
+const startRows = (x) => (stageCountsParts(data, S.stage) ? partsFor(data, x.design, S.stage).map((p) => ({ part: p.part, uom: p.uom, qty: '' })) : [{ part: '', uom: 'PCS', qty: '' }]);
 function newBlock(i, x, rows, names) {
   if (S.type !== 'I' || !x.design || !S.stage) return '';
   const used = new Set(rows.map((r) => ENG.nameKey(r.colour))), byParts = stageCountsParts(data, S.stage);
@@ -171,7 +182,7 @@ function newBlock(i, x, rows, names) {
           ${n.colour ? `<small class="muted" style="padding-left:4px">${(n.rows || []).length} ${P('prod')}${exp ? ` · ${G('expLot')} ${exp}` : ''}</small>` : ''}</span>
         ${n.colour ? `<label style="display:grid;gap:2px;flex:none"><small style="font-size:11px;color:var(--muted,#8c7f76)">${G('actLot')}</small><input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}" style="width:72px;min-height:34px;height:34px;text-align:right"></label>` : ''}
         ${n.colour && (n.rows || []).length ? `<button type="button" class="chip" data-ncp="${i}|${j}" style="flex:none">${({ en: 'Copy', hi: 'कॉपी', bn: 'কপি' })[lang()] || 'Copy'}</button>` : ''}${xBtn(`data-nx="${i}|${j}"`, `nx|${i}|${j}`)}</div>
-      ${n.colour && exp && act && exp !== act ? `<div class="gs-amb" style="margin:8px 10px 0">${act > exp ? '+' : '−'}${Math.abs(act - exp)} · ${G('why')}
+      ${dfColourNote(i, j, x, n, allOf(data, S.date))}${n.colour && exp && act && exp !== act ? `<div class="gs-amb" style="margin:8px 10px 0">${act > exp ? '+' : '−'}${Math.abs(act - exp)} · ${G('why')}
         <select data-lw="${i}|${esc(n.colour)}"><option value="">${L('pick')}</option>${WHY.en.map((w, q) => `<option value="${esc(w)}" ${cl.why === w ? 'selected' : ''}>${esc(why[q])}</option>`).join('')}</select></div>` : ''}
       ${n.colour ? (n.rows || []).map((r, k) => { const id = `${i}|${j}|${k}`, av = poAvail(fab, n.colour, r.fabric || r.part), tg = newTg(n, r), q = Number(r.qty) || 0;
         return `<div data-nrow="${id}" style="display:grid;gap:6px;border-top:1px solid #f1e9df;padding:10px"><div style="display:flex;gap:8px;align-items:center">
@@ -722,21 +733,32 @@ function draw() {
   } else {
     const C = candidates(data, S.stage, S.type, S.karigar, S.date);
     const allD = cleanList(names['Design']), haveD = new Set(C.designs.map((x) => ENG.nameKey(x)));
-    const designOpts = (v) => !S.stage ? opt([], v)
+    const giveFirst = S.type === 'I';   // Ankit 19 Dec: on Give the design number comes first — it can be picked before the stage
+    const designOpts = (v) => !S.stage && !giveFirst ? opt([], v)
       : S.type === 'R' ? opt(C.designs.includes(v) || !v ? C.designs : C.designs.concat(v), v)
       : optG(C.designs, allD.filter((x) => !haveD.has(ENG.nameKey(x))), v, L('otherDesigns'));
     const kgList = cleanList(names['Karigar / Unit']), kgOpts = S.type === 'R' && S.stage
       ? optG(C.kgs, kgList.filter((x) => !C.kgs.includes(x)), S.karigar, L('otherKg')) : opt(kgList, S.karigar);
+    let head0 = '';
     const blocks = S.designs.map((x, i) => {
       const rows = slipRows(data, x.design, S.stage, S.type, S.karigar, S.date);
       const ffOn = S.type === 'I' && x.design && S.stage, dsAll = cleanList(names['Design']);
-      return `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">
-        <div style="display:grid;grid-template-columns:${ffOn ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)'};gap:8px;align-items:start"><div style="display:grid;gap:6px;min-width:0">
-        <label class="label">${L('design')}</label>${S.stage && !x.design ? `<input class="ds-q" data-dsq="${i}" placeholder="${esc(G('dsFind'))}" value="${esc(x.q || '')}" autocomplete="off">
-          <div data-dsl="${i}">${dsCards(i, x.q || '', C, allD)}</div>` : ''}<select data-dz="${i}" ${S.stage ? '' : 'disabled'}>${designOpts(x.design)}</select>${S.stage ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
-</div>${ffOn ? `<div style="display:grid;gap:6px;min-width:0"><label class="label">${G('fabFrom')}</label>
+      const canPick = S.stage || giveFirst, hist = giveFirst && x.design && !x.sample && x.tab === 'hist';
+      const pickHtml = `<div style="display:grid;gap:6px;min-width:0">
+        <label class="label">${L('design')}</label>${canPick && !x.design ? `<input class="ds-q" data-dsq="${i}" placeholder="${esc(G('dsFind'))}" value="${esc(x.q || '')}" autocomplete="off">
+          <div data-dsl="${i}">${dsCards(i, x.q || '', C, allD)}</div>` : ''}<select data-dz="${i}" ${canPick ? '' : 'disabled'}>${designOpts(x.design)}</select>${canPick ? (S.type === 'R' && !C.designs.length ? `<small>${L('nothingHere')}</small>` : '') : `<small>${L('stageFirst')}</small>`}
+</div>`;
+      const tabsHtml = `${giveFirst && !x.sample ? dfTabs(i, x, allOf(data, S.date)) : ''}${hist ? dfHistory(i, x, { bundles: allOf(data, S.date), today: S.date, redraw: draw }) : ''}`;
+      const ffHtml = ffOn ? `<div style="display:grid;gap:6px;min-width:0"><label class="label">${G('fabFrom')}</label>
           <input class="ds-q" data-ffq="${i}" placeholder="${esc(G('ffFind'))}" value="${esc(x.ffq || '')}" autocomplete="off" style="width:100%">
-          <div data-ffl="${i}">${ffSelect(i, x, dsAll, x.ffq || '')}</div></div>` : ''}</div>
+          <div data-ffl="${i}">${ffSelect(i, x, dsAll, x.ffq || '')}</div></div>` : '';
+      // design 0 of a Give sits on top of the slip (head0), before the stage; its card keeps everything else
+      const top0 = giveFirst && i === 0;
+      const pickRow = `<div style="display:grid;grid-template-columns:${ffOn && !hist ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)'};gap:8px;align-items:start">${pickHtml}${hist ? '' : ffHtml}</div>${tabsHtml}`;
+      if (top0) head0 = `<div class="card" data-dhead style="display:grid;gap:8px;border-radius:16px">${pickRow}</div>`;
+      if (hist) return top0 ? '' : `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">${pickRow}</div>`;
+      return `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">
+        ${top0 ? '' : pickRow}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[[0, S.type === 'R' ? L('recLot') : L('lot')], [1, S.type === 'R' ? L('recSample') : L('sample')]].map(([v, t]) => `<button type="button" class="${(x.sample ? 1 : 0) === v ? 'on' : ''}" data-sm="${i}|${v}" style="border:0;border-radius:0;min-height:32px;padding:2px 16px;font-size:13px;font-weight:600;${(x.sample ? 1 : 0) === v ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${t}</button>`).join('')}</span>
           ${x.design || S.designs.length > 1 ? xBtn(`data-dx="${i}"`, 'dx|' + i) : ''}</div>
         ${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
@@ -745,13 +767,13 @@ function draw() {
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
           + (rs.find((r) => !r.part && r.sets) ? sizeHeader(i, x, rs.find((r) => !r.part && r.sets)) : '')
           + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
-        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
+        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm }) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
       </div>`;
     }).join('');
-    const res = S.res;
+    const res = S.res, d0 = S.designs[0], histOnly = giveFirst && d0 && d0.design && !d0.sample && d0.tab === 'hist';
     body = `${S.fromDraft ? `<div class="gs-amb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${G('unsaved')} — ${S.type === 'I' ? L('give') : L('back')} · ${S.designs.filter((x) => x.design).length} ${G('designs')}</b>
-        <button type="button" class="chip" id="dk">${G('cont')}</button><button type="button" class="chip" id="dd">${G('discard')}</button></div>` : ''}<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>
-      <label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => { const c = chipCounts(data, S.date)[S.type === 'R' ? 'pend' : 'ready'][kn(x)]; return { v: x, t: stageName(x) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.stage, { max: 12 })}
+        <button type="button" class="chip" id="dk">${G('cont')}</button><button type="button" class="chip" id="dd">${G('discard')}</button></div>` : ''}<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>${head0}`;
+    if (!histOnly) body += `<label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => { const c = chipCounts(data, S.date)[S.type === 'R' ? 'pend' : 'ready'][kn(x)]; return { v: x, t: stageName(x) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.stage, { max: 12 })}
       <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : (stageKarigars(KT, S.stage, kgList).length ? stageKarigars(KT, S.stage, kgList) : topKgs(data, S.stage, S.date, me && me.username))).map((k) => { const c = S.type === 'R' ? (chipCounts(data, S.date).kg[kn(S.stage) + '|' + kn(k)] || 0) : 0; return { v: k, t: fmtName(k) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.karigar, { max: 40 }) : ''}
       ${hisHtml()}
       <div class="slip-hd" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
@@ -791,7 +813,7 @@ function draw() {
   else if (!S.saved && !S.find && S.type && S.last && S.last.slip) body = `<div data-last style="display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--green);font-weight:600"><span style="min-width:0;overflow-wrap:anywhere">✓ ${L('saved')} ${esc(S.last.slip.doc || '')}</span>
       <button type="button" id="lp" class="chip">${L('print')}</button></div>` + body;
   root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button data-goback id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
-    <main class="pr-slip" data-calc-show style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}</style>`;
+    <main class="pr-slip" data-calc-show style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}${DF_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)
   root.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { S.type = b.dataset.t; if (S.type === 'I' && !S.dueBack) S.dueBack = plusDays(S.date, 12); draw(); });
@@ -840,13 +862,30 @@ function draw() {
   root.querySelectorAll('[data-aq]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); S.alter[+e.dataset.aq].qty = e.value; S.res = null; });
   root.querySelectorAll('[data-ax]').forEach((b) => b.onclick = () => { S.alter.splice(+b.dataset.ax, 1); S.res = null; draw(); });
   root.querySelectorAll('[data-ar]').forEach((e) => e.oninput = () => { e.value = e.value.replace(/[^0-9]/g, ''); S.altBack = S.altBack || {}; S.altBack[e.dataset.ar] = e.value; S.res = null; S.err = ''; });
+  // design first (19 Dec): tabs under the design number + the offers. Each one only fills a box; nothing is saved here.
+  root.querySelectorAll('[data-dft]').forEach((b) => b.onclick = () => { const [i, t] = b.dataset.dft.split('|'); S.designs[+i].tab = t === 'hist' ? 'hist' : ''; draw(); });
+  root.querySelectorAll('[data-dfc]').forEach((b) => b.onclick = () => { const [i, ...c] = b.dataset.dfc.split('|'), x = S.designs[+i], colour = c.join('|'); if (!S.stage) return;
+    if ((x.nw || []).some((n) => ENG.nameKey(n.colour || '') === ENG.nameKey(colour))) return;
+    const blank = (x.nw || []).find((n) => !n.colour), n = blank || { colour: '', rows: [] }; n.colour = colour; n.keep = true; if (!n.rows || !n.rows.length) n.rows = startRows(x);
+    if (!blank) x.nw = [...(x.nw || []), n]; S.res = null; draw(); });
+  root.querySelectorAll('[data-dfl]').forEach((b) => b.onclick = () => { const i = +b.dataset.dfl, x = S.designs[i], key = 'dfl|' + i; if (!S.stage) return;
+    const typed = (x.nw || []).some((n) => (n.rows || []).some((r) => r.qty !== '' && r.qty != null));
+    if (typed && S.arm !== key) { S.arm = key; draw(); return; }
+    const lb = lotsOfDesign(allOf(data, S.date), x.design).pop(); S.arm = ''; if (!lb) return;
+    x.nw = repeatPreset(lb).colours.map((c) => { const rs = c.parts.filter((p) => !p.route.length || p.route[0] === S.stage).map((p) => ({ part: p.part, fabric: p.fabric || p.part, uom: p.uom || 'MTR', qty: '' }));
+      return { colour: c.colour, keep: true, lot: c.lot ? String(c.lot) : '', rows: rs.length ? rs : startRows(x) }; });
+    S.res = null; draw(); });
+  root.querySelectorAll('[data-dfk]').forEach((b) => b.onclick = () => { S.karigar = b.dataset.dfk; S.res = null; draw(); });
+  root.querySelectorAll('[data-dfd]').forEach((b) => b.onclick = () => { const n = Number(b.dataset.dfd); if (n > 0 && S.date) { S.dueBack = plusDays(S.date, n); draw(); } });
+  root.querySelectorAll('[data-dfuse]').forEach((b) => b.onclick = () => { const [i, j, ...c] = b.dataset.dfuse.split('|'), n = S.designs[+i].nw[+j]; if (!n) return; n.colour = c.join('|'); n.keep = true; S.res = null; draw(); });
+  root.querySelectorAll('[data-dfkeep]').forEach((b) => b.onclick = () => { const [i, j] = b.dataset.dfkeep.split('|'), n = S.designs[+i].nw[+j]; if (n) { n.keep = true; draw(); } });
   on('#ad', 'onclick', () => { S.designs.push({ design: '', sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }); draw(); });
-  root.querySelectorAll('[data-dz]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.dz] = { ...S.designs[+e.dataset.dz], design: e.value, qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
+  root.querySelectorAll('[data-dz]').forEach((e) => e.onchange = () => { S.designs[+e.dataset.dz] = { ...S.designs[+e.dataset.dz], design: e.value, qty: {}, hold: {}, nw: [], tab: '' }; S.res = null; draw(); });
   root.querySelectorAll('[data-dsq]').forEach((e) => e.oninput = () => { const i = +e.dataset.dsq, x = S.designs[i]; x.q = e.value;
     const C = candidates(data, S.stage, S.type, S.karigar, S.date), box = root.querySelector(`[data-dsl="${i}"]`);
     if (box) { box.innerHTML = dsCards(i, x.q, C, cleanList(pickNames(data)['Design'])); bindDs(); } });
   const bindDs = () => {
-    root.querySelectorAll('[data-dsp]').forEach((b) => b.onclick = () => { const [i, ...d] = b.dataset.dsp.split('|'); S.designs[+i] = { ...S.designs[+i], design: d.join('|'), q: '', qty: {}, hold: {}, nw: [] }; S.res = null; draw(); });
+    root.querySelectorAll('[data-dsp]').forEach((b) => b.onclick = () => { const [i, ...d] = b.dataset.dsp.split('|'); S.designs[+i] = { ...S.designs[+i], design: d.join('|'), q: '', qty: {}, hold: {}, nw: [], tab: '' }; S.res = null; draw(); });
     root.querySelectorAll('[data-dss]').forEach((b) => b.onclick = () => { const st = stars(), d = b.dataset.dss; if (st.has(d)) st.delete(d); else st.add(d);
       try { localStorage.setItem('ruh.prod.star', JSON.stringify([...st])); } catch { /* full */ } b.classList.toggle('on', st.has(d)); b.textContent = st.has(d) ? '★' : '☆'; }); };
   bindDs();
@@ -902,7 +941,7 @@ function draw() {
   root.querySelectorAll('[data-dx]').forEach((b) => b.onclick = () => { const i = +b.dataset.dx, x = S.designs[i];
     armed('dx|' + i, Object.keys(x.qty || {}).some((k) => Number(x.qty[k]) > 0) || (x.nw || []).some(colHas) || (x.refs || []).length > 0,
       () => { if (S.designs.length > 1) S.designs.splice(i, 1); else S.designs = fresh().designs; }); });
-  root.onclick = (e) => { if (S && S.arm && !(e.target.closest && e.target.closest('[data-dx],[data-nx],[data-nrx]'))) S.arm = ''; };
+  root.onclick = (e) => { if (S && S.arm && !(e.target.closest && e.target.closest('[data-dx],[data-nx],[data-nrx],[data-dfl]'))) S.arm = ''; };
   // optional note under a line
   root.querySelectorAll('[data-nopen]').forEach((b) => b.onclick = () => { const [attr, ...rest] = b.dataset.nopen.split('|'), id = rest.join('|');
     if (attr === 'data-nnote') { const [i, j, k] = id.split('|').map(Number); S.designs[i].nw[j].rows[k].noteOpen = true; } else { const [i, ...kk] = id.split('|'), x = S.designs[+i]; x.noteOpen = x.noteOpen || {}; x.noteOpen[kk.join('|')] = true; }
@@ -914,7 +953,7 @@ function draw() {
     x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: r.qty, ...(Number(r.tg) > 0 ? { tg: r.tg, tgAuto: r.tgAuto } : {}), ...(r.tgOff ? { tgOff: true } : {}), ...(r.bkr ? { bkr: r.bkr } : {}), ...(r.fabric ? { fabric: r.fabric } : {}) })) });
     S.res = null; draw(); const sel = root.querySelector(`[data-ncs="${i}|${j + 1}"]`); if (sel) { sel.scrollIntoView({ block: 'center' }); sel.focus(); } });
   root.querySelectorAll('[data-ncs]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'ncs'), x = S.designs[i], n = x.nw[j];
-    n.colour = e.value;
+    n.colour = e.value; n.keep = false;
     if (!n.rows || !n.rows.length) n.rows = stageCountsParts(data, S.stage) ? partsFor(data, x.design, S.stage).map((p) => ({ part: p.part, uom: p.uom, qty: '' })) : [{ part: '', uom: 'PCS', qty: '' }];
     S.res = null; draw(); });
   root.querySelectorAll('[data-fsq]').forEach((e) => e.oninput = () => { const k = e.value.trim().toLowerCase(), box = root.querySelector(`[data-fsl="${CSS.escape(e.dataset.fsq)}"]`);
@@ -1084,5 +1123,6 @@ export function openSlip(el, d, person, goBack, saved, preset) {
   if (preset && preset.find) { S = { ...fresh(), find: { karigar: preset.find.karigar || '', design: preset.find.design || '', q: '', list: null, ext: true } }; draw(); findRun(true); return; }
   const dr = draftGet();   // a half-filled slip always wins over a shortcut (never lose typed work)
   S = !dr && preset ? { ...fresh(), ...preset, dueBack: preset.type === 'I' ? plusDays(todayIST(), 12) : '' } : dr ? { ...fresh(), ...dr, fromDraft: !!dr.type, designs: (dr.designs || []).map((x) => ({ hold: {}, colLots: {}, qty: {}, nw: [], sz: {}, flag: {}, tg: {}, ...x })) } : fresh();
+  S.designs.forEach((x) => { x.tab = ''; });   // a slip always opens on New lot, never on History
   draw();
 }
