@@ -22,7 +22,9 @@ import { sure, sureLeave } from '../../shared/ui.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 import { supStats, lastRates, cheaper, addDays, swt, SX } from './smart.js';
 import { voiceHtml, wireVoice, resetVoice } from './voice_po.js';   // PO phase 3: speak a PO
-import { index as pxIndex, cheaperItem, lastDesignItem } from './price_lens.js';   // price intelligence: cheaper-before (item + design)
+import { index as pxIndex, cheaperItem, lastDesignItem } from './price_lens.js';
+import { HCSS, ensureHist, histOf, dropHist, tabsHtml, panelHtml, prevHtml, warnHtml, hw } from './design_hist.js';   // design first: History tab, colours to reuse, new-colour check (19 Dec)
+import { lastItemsOf, coloursFromPO, isNewColour } from './design_hist_calc.js';   // price intelligence: cheaper-before (item + design)
 
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
@@ -68,6 +70,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const num = (v) => numClean(v || '');
 const clean = (vals) => [...new Set((vals || []).map((x) => String(x ?? '').trim()).filter((x) => /[0-9A-Za-z]/.test(x) && !/^['\-–]/.test(x)))];
+const calcTxt = (f, v) => String(f || '').replace(/\s+/g, '').replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ') + ' = ' + v;   // "120 × 1.5 = 180" (Ankit 19 Dec: keep the record of the calculation)
+const withCalc = (remark, calc) => (calc ? `${String(remark || '').trim()} [${calc}]`.trim() : remark);
+export const noCalc = (remark) => String(remark || '').replace(/\s*\[[^\]]*=[^\]]*\]\s*$/, '');   // a copied line starts without the old calculation note
 const item = (u) => ({ item: '', qty: '', uom: u || 'MTR', rate: '', remark: '' });
 const colour = (u) => ({ colour: '', lotPcs: '', open: true, items: [item(u)] });
 const design = () => ({ design: '', open: true, nd: null, colours: [colour()] });
@@ -90,17 +95,17 @@ export function photoOf(d, c, ph = PH, des = DES) {
 export function poPayload(st) {
   let lines = [];
   if (st.mode === 'simple') lines = st.lines.filter((l) => l.design || l.colour || l.item || l.qty || l.rate || l.remark)
-    .map((l) => ({ design: l.design, colour: l.colour, item: l.item, qty: l.qty, uom: l.uom, rate: l.rate, remark: l.remark, main: !!l.main, lotPcs: '' }));
+    .map((l) => ({ design: l.design, colour: l.colour, item: l.item, qty: l.qty, uom: l.uom, rate: l.rate, remark: withCalc(l.remark, l.calc), main: !!l.main, lotPcs: '' }));
   else st.designs.forEach((d) => d.colours.forEach((c) => c.items.filter((it) => it.item || it.qty || it.rate || it.remark).forEach((it) => lines.push({   // audit #8: an untouched empty item box is not sent
     design: d.design, colour: c.colour, item: it.item,
-    qty: it.qty, uom: it.uom, rate: it.rate, remark: it.remark, main: false, lotPcs: c.lotPcs || '' }))));
+    qty: it.qty, uom: it.uom, rate: it.rate, remark: withCalc(it.remark, it.calc), main: false, lotPcs: c.lotPcs || '' }))));
   return { poDate: st.poDate, expectedDelivery: st.exp || '', orderBy: st.orderBy || '',
     supplier: st.isNew ? '' : st.supplier, newSupplier: st.isNew ? { name: st.ns.name, code: '', start: '400' } : null, lines };
 }
 /** "Repeat for another colour": same items (qty, unit, rate, note) and lot pieces, colour left to pick */
 export function repeatColour(d, ci) {
   const c = d.colours[ci];
-  const items = c.items.filter((x) => !x.extra).map((x) => ({ ...x, base: Number(x.qty) > 0 ? Number(x.qty) : 0 }));
+  const items = c.items.filter((x) => !x.extra).map((x) => ({ ...x, calc: undefined, base: Number(x.qty) > 0 ? Number(x.qty) : 0 }));
   d.colours.splice(ci + 1, 0, { colour: '', pmode: c.pmode, lotPcs: c.lotPcs, basePcs: Number(c.lotPcs) > 0 ? Number(c.lotPcs) : 0, open: true, items: items.length ? items : [item()] });
   c.open = false;
   return ci + 1;
@@ -134,7 +139,7 @@ export function fromPO(st, po, rows, supNames) {
     rows.forEach((r) => {
       let d = st.designs.find((x) => x.design === r.design); if (!d) { d = { ...design(), colours: [], open: false }; d.design = r.design; st.designs.push(d); }
       let c = d.colours.find((x) => key(x.colour) === key(r.colour)); if (!c) { c = { colour: r.colour, lotPcs: r.lotPcs ? String(r.lotPcs) : '', open: false, items: [] }; d.colours.push(c); }
-      c.items.push({ item: r.item, qty: String(r.qty ?? ''), uom: r.uom || 'PCS', rate: r.rate != null ? String(r.rate) : '', remark: r.remark || '' });
+      c.items.push({ item: r.item, qty: String(r.qty ?? ''), uom: r.uom || 'PCS', rate: r.rate != null ? String(r.rate) : '', remark: noCalc(r.remark) });
     });
     // a copied PO whose colour was priced as a set (2+ PCS prints, rate on one) opens in Set mode
     st.designs.forEach((d) => d.colours.forEach((c) => { const pcs = c.items.filter((x) => /^pcs$/i.test(String(x.uom || '').trim())); if (pcs.length >= 2 && pcs.filter((x) => Number(x.rate) > 0).length <= 1) c.pmode = 'set'; }));
@@ -142,7 +147,7 @@ export function fromPO(st, po, rows, supNames) {
   } else {
     st.mode = 'simple'; st.mainManual = true;
     st.lines = rows.map((r) => line({ design: r.design, colour: r.colour, item: r.item, qty: String(r.qty ?? ''), uom: r.uom || 'PCS',
-      rate: r.rate != null ? String(r.rate) : '', remark: r.remark || '', main: r.main === 'Y' || r.main === true }));
+      rate: r.rate != null ? String(r.rate) : '', remark: noCalc(r.remark), main: r.main === 'Y' || r.main === true }));
     if (!st.lines.length) st.lines = [line()];
   }
   return st;
@@ -296,10 +301,11 @@ function colourHtml(d, di, c, ci) {
   if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
     <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</span> ▸</span></div></div>`;
   const pm = curPMode(c), set = pm === 'set', pcs0 = pcsItems(c), setR = (pcs0[0] || {}).rate || '';   // set pricing: ONE rate per garment; the prints show "in set"
-  return `<div class="cblk"><div class="hd"><span class="label">${L('colour')}</span>
+  return `<div class="cblk"><div class="hd"><span><span class="label">${L('colour')} ${ci + 1}</span> <b data-clot="${di}:${ci}">${colLot(c) ? '· ' + fmtQty(colLot(c), 'pcs') : ''}</b></span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
-    <div class="po-cl"><div>${box(`c:${di}:${ci}`, L('colour'))}</div>
-      <input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}"></div>
+    <div class="po-cl"><div><small class="label">${L('colour')}</small>${box(`c:${di}:${ci}`, L('colour'))}</div>
+      <div><small class="label">${L('lotShort')}</small><input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}" style="width:100%"></div></div>
+    ${d.design && !d.nd ? warnHtml(`${di}:${ci}`, d.design, c.colour, c.keep, CODES && CODES.codes) : ''}
     <button class="chip" data-cscan="${di}:${ci}" style="justify-self:start">${esc({ hi: 'रंग स्कैन करें', bn: 'রং স্ক্যান করুন' }[lang()] || 'Scan colour')}</button>
     ${skuLine(d, c)}
     ${pcs0.length >= 2 ? `<div class="po-pm">${['set', 'item'].map((m) => `<button class="chip ${pm === m ? 'btn-main' : ''}" data-pmode="${m}" data-pc="${di}:${ci}">${L(m === 'set' ? 'setMode' : 'itemMode')}</button>`).join('')}</div>
@@ -313,6 +319,7 @@ function colourHtml(d, di, c, ci) {
         <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>`}
         ${c.items.length > 1 ? `<button class="chip po-x" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span></span>'}</div>
       <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details>
+      <small class="noprint" data-calc="${di}:${ci}:${ii}" style="display:block;color:var(--mute,#8a7f78);font-size:12px">${esc(it.calc || '')}</small>
       <small class="po-ph" data-phint="${di}:${ci}:${ii}" style="display:block;font-size:12px;margin-top:3px;line-height:1.4">${inset ? '' : priceHintInner(d, it)}</small></div>`; }).join('')}
     <div class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
@@ -339,8 +346,11 @@ function designHtml(d, di) {
     ${d.nd ? newDesignHtml(d, di) : ''}
     ${d.design && !d.nd ? photoRow(photoOf(d.design), `${di}`) : ''}
     ${d.photoMsg ? `<small style="color:var(--green)">✓ ${esc(d.photoMsg)}</small>` : ''}
+    ${d.design && !d.nd ? tabsHtml(`${di}`, d.design, d.tab) : ''}
+    ${d.tab === 'hist' && d.design && !d.nd ? panelHtml(`${di}`, d.design, d.hpo, todayIST()) : `${di === 0 ? detailsHtml() : ''}
+    ${d.design && !d.nd ? prevHtml(`${di}`, d.design, d.colours.map((c) => c.colour), di === 0 && !S.supplier && !S.isNew) : ''}
     ${d.colours.map((c, ci) => colourHtml(d, di, c, ci)).join('')}
-    <button class="chip po-act" data-ac="${di}" style="justify-self:start">${L('addColour')}</button>
+    <button class="chip po-act" data-ac="${di}" style="justify-self:start">${L('addColour')}</button>`}
     ${S.designs.length > 1 ? `<button class="big" data-xd="${di}" style="justify-self:start">${L('delDesign')}</button>` : ''}</div>`;
 }
 /** Single items (live "simple" mode): one card per line — design, colour, item, qty, unit, Main, rate, note */
@@ -350,7 +360,10 @@ function lineHtml(l, i) {
       <button class="chip" data-lx="${i}">✕</button></span></div>
     ${box(`sd:${i}`, L('design'))}${l.nd ? newDesignHtml(l, 'L' + i) : ''}
     ${l.design && !l.nd ? photoRow(src, 'L' + i, true) : ''}${l.photoMsg ? `<small style="color:var(--green)">✓ ${esc(l.photoMsg)}</small>` : ''}
-    ${box(`sc:${i}`, L('colour'))}${box(`si:${i}`, L('item'))}
+    ${l.design && !l.nd ? tabsHtml('L' + i, l.design, l.tab) : ''}
+    ${l.tab === 'hist' && l.design && !l.nd ? panelHtml('L' + i, l.design, l.hpo, todayIST()) : ''}
+    ${l.design && !l.nd && l.tab !== 'hist' && !l.colour ? prevHtml('L' + i, l.design, [], false) : ''}
+    ${box(`sc:${i}`, L('colour'))}${l.design && !l.nd ? warnHtml('L' + i, l.design, l.colour, l.keep, CODES && CODES.codes) : ''}${box(`si:${i}`, L('item'))}
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
       <input inputmode="decimal" placeholder="${L('qty')}" data-ln="qty" data-li="${i}" value="${esc(l.qty)}">
       <select data-lu="${i}">${uoms(l.uom).map((u) => `<option value="${esc(u)}" ${l.uom === u || String(l.uom || '').toUpperCase() === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
@@ -365,7 +378,7 @@ function itemsHtml() {
       <button id="al" class="big" style="width:100%">${L('addLine')}</button>
       <div class="card"><b>${L('lot')}:</b> <b data-tot="slot">${mainTxt(S.lines)}</b><br>
         <b>${L('poTotal')}:</b> <span class="tot" data-tot="sl">${totTxt(S.lines)}</span></div>`;
-  return `${S.designs.map(designHtml).join('')}
+  return `${S.designs.map((d, di) => designHtml(d, di) + (di === 0 && !d.open ? `<div class="card">${detailsHtml()}</div>` : '')).join('')}
       <button id="ad" class="big" style="width:100%">${L('addDesign')}</button>
       <div class="card po-bt"><span><small>${L('lotTotal')}</small><b data-lsum="po">${fmtQty(S.designs.reduce((s, d) => s + dLot(d), 0), 'pcs')}</b></span>
         <span class="po-btr"><small>${L('poTotal')}</small><b class="po-big" data-tot="po">${lotTxt(0, S.designs.flatMap(allItems)) || (data.rates ? fmtMoney(0) : '')}</b></span></div>`;
@@ -373,9 +386,21 @@ function itemsHtml() {
 const uoms = (cur) => { const base = clean((data.form || {}).uoms).map((u) => String(u).toUpperCase()), L0 = base.length ? base : ['PCS', 'MTR', 'KG'];
   return [...new Set([...L0, ...(cur && !L0.includes(String(cur).toUpperCase()) ? [cur] : [])])]; };   // Ankit 11 Dec: units from Master Links → Units (PCS, MTR, KG); an old row keeps its own unit
 
+/** PO details: supplier (+ new supplier), PO number, PO date, delivery date, order by. Design first (19 Dec): in a lot order it sits inside the first design, under its tabs. */
+function detailsHtml() {
+  const obs = orderByList(data);
+  return `<div data-podetails style="display:grid;gap:8px"><label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
+      ${supHintHtml()}
+      ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}">
+        <div class="muted" data-nsprev style="font-size:13px">${nsPrevHtml()}</div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
+      ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <span style="min-width:0"><label class="label">${L('poDate')}</label><input id="nd" type="date" style="min-width:0;width:100%" value="${esc(S.poDate)}"></span>
+        <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" min="${esc(S.poDate)}" value="${esc(S.exp)}"></span></div>
+      ${obs.length ? `<label class="label">${L('orderBy')}</label><select id="no"><option value="">—</option>${obs.map((n) => `<option value="${esc(n)}" ${S.orderBy === n ? 'selected' : ''}>${esc(fmtName(n))}</option>`).join('')}</select>` : ''}</div>`;
+}
 function draw() {
   setTitle('PO', 'New PO');
-  const obs = orderByList(data);
   const f = data.form || {};
   let body;
   if (S.saved) {
@@ -385,20 +410,11 @@ function draw() {
       <button id="nw" class="btn-main big noprint" style="width:100%" ${S.sharing ? 'disabled' : ''}>${S.sharing ? '…' : swWords(lang())[0]}</button><button id="np" class="big noprint" style="width:100%">${L('print')}</button><button id="nst" class="big noprint" style="width:100%">🏷 ${esc({ hi: 'SKU स्टिकर प्रिंट करें', bn: 'SKU স্টিকার প্রিন্ট' }[lang()] || 'Print SKU sticker')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
     body = `${S.review ? '' : voiceHtml()}${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
-      <label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
-      ${supHintHtml()}
-      ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}">
-        <div class="muted" data-nsprev style="font-size:13px">${nsPrevHtml()}</div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
-      ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <span style="min-width:0"><label class="label">${L('poDate')}</label><input id="nd" type="date" style="min-width:0;width:100%" value="${esc(S.poDate)}"></span>
-        <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" min="${esc(S.poDate)}" value="${esc(S.exp)}"></span></div>
-      ${obs.length ? `<label class="label">${L('orderBy')}</label><select id="no"><option value="">—</option>${obs.map((n) => `<option value="${esc(n)}" ${S.orderBy === n ? 'selected' : ''}>${esc(fmtName(n))}</option>`).join('')}</select>` : ''}
-      ${modeHtml()}${itemsHtml()}
+      ${modeHtml()}${S.mode === 'simple' ? detailsHtml() : ''}${itemsHtml()}
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       ${S.review ? reviewHtml() : `<div data-postick style="position:sticky;bottom:0;z-index:4;background:var(--ivory,#FAF6F0);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -10px rgba(34,27,24,.18)"><button id="nr" class="btn-main big" style="width:100%">${L('review')}</button></div>`}`;
   }
-  root.innerHTML = `${CSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="nb">${L('back')}</button></header>
+  root.innerHTML = `${CSS}${HCSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="nb">${L('back')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">${body}</main>`;
   bind();
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }
@@ -409,6 +425,7 @@ function reviewHtml() {
   const gaps = rateGaps();
   return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
     ${smartNotes()}
+    ${newColourNotes().length ? `<div data-newcolflag="${newColourNotes().length}" style="color:#7A4F00;background:#FBF0DA;border-radius:10px;padding:8px 10px;font-size:13px">⚑ ${newColourNotes().map((x) => esc(x) + ' ' + esc(hw('newCol'))).join('<br>')}</div>` : ''}
     ${gaps.length ? `<div data-rateflag="${gaps.length}" style="color:var(--red);font-weight:600">⚑ ${L('noRate')} ${gaps.join(', ')}</div>` : ''}
     <div>${esc(fmtName(S.isNew ? S.ns.name : S.supplier))} · ${esc(S.next || '')} · ${esc(fmtDate(S.poDate))}${S.exp ? ' → ' + esc(fmtDate(S.exp)) : ''}</div>
     <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
@@ -429,6 +446,7 @@ function updTotals() {
     if (t === 'd') { const m = lotTxt(0, allItems(d)); e.textContent = m ? ' · ' + m : ''; return; }
     e.textContent = colTxt(d.colours[Number(b)]);
   });
+  root.querySelectorAll('[data-clot]').forEach((e) => { const [a, b] = e.dataset.clot.split(':').map(Number), c = S.designs[a] && S.designs[a].colours[b]; if (c) e.textContent = colLot(c) ? '· ' + fmtQty(colLot(c), 'pcs') : ''; });
   root.querySelectorAll('[data-lsum]').forEach((e) => { const v = e.dataset.lsum === 'po' ? S.designs.reduce((s, dd) => s + dLot(dd), 0) : dLot(S.designs[Number(e.dataset.lsum)]);
     e.textContent = e.dataset.lsum === 'po' ? fmtQty(v, 'pcs') : v ? fmtQty(v, 'pcs') + ' · ' : ''; });
 }
@@ -443,9 +461,12 @@ function showList(inp) {
 /** after a pick, go on to the next empty box (design → colour → item), so the hand never hunts for it */
 function afterPick(k) {
   const [t, a, b, c] = k.split(':');
+  if (t === 'sup') { const d0 = S.mode === 'lot' && S.designs[0]; if (d0 && d0.design && !d0.colours[0].colour) S.focus = 'c:0:0'; return; }
+  if (t === 'd' || t === 'sd') { const o = t === 'd' ? S.designs[Number(a)] : S.lines[Number(a)]; o.tab = 'new'; o.hpo = null; }   // a new design number starts on New PO
   if (t[0] === 's') { const l = S.lines[Number(a)]; if (t === 'sd' && !l.colour) S.focus = `sc:${a}`; else if (t === 'sc' && !l.item) S.focus = `si:${a}`; else if (t === 'si') S.focusLQ = a; return; }
   const d = S.designs[Number(a)];
-  if (t === 'd' && !d.colours[0].colour) S.focus = `c:${a}:0`;
+  if (t === 'd' && Number(a) === 0 && !S.supplier && !S.isNew) S.focus = 'sup';   // design first (19 Dec): then the supplier
+  else if (t === 'd' && !d.colours[0].colour) S.focus = `c:${a}:0`;
   else if (t === 'c' && !d.colours[Number(b)].items[0].item) S.focus = `i:${a}:${b}:0`;
   else if (t === 'i') { S.focusQty = `${a}:${b}:${c}`; fromLast(d.colours[Number(b)], d.colours[Number(b)].items[Number(c)]); }
 }
@@ -499,6 +520,7 @@ function bind() {
   const $ = (s) => root.querySelector(s), on = (s, ev, fn) => { const e = $(s); if (e) e[ev] = fn; }, all = (s, fn) => root.querySelectorAll(s).forEach(fn);
   const ix = (s) => s.split(':').map(Number);
   wireVoice(root, VOICE);   // PO phase 3: speak a PO
+  bindHist();
   on('#nb', 'onclick', async () => { if (await sureLeave(!S.saved && !!(S.supplier || S.isNew || poPayload(S).lines.some((l) => l.design || l.item || l.qty)))) onBack(); });
   on('#nsn', 'oninput', (e) => { S.ns.name = e.target.value.toUpperCase(); nsPreview(); });   // one supplier list (19 Dec): the code is made by itself
   on('#nsx', 'onclick', () => { S.isNew = false; draw(); });
@@ -513,7 +535,7 @@ function bind() {
       const s = slot(e.dataset.ts), m = matches(e.dataset.ts, e.value)[0], v = m && (m.d || m);
       if (v && key(v) === key(e.value) && s.get() !== v) { s.set(v); draw(); } else if (key(e.value) !== key(s.get())) e.value = shown(e.dataset.ts, s.get()); }, 150);
   });
-  all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); const it = S.designs[a].colours[b].items[c]; it[e.dataset.n] = e.value; if (e.dataset.n === 'qty') it.qtyHand = !!e.value; updTotals();
+  all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); const it = S.designs[a].colours[b].items[c]; it[e.dataset.n] = e.value; if (e.dataset.n === 'qty') { it.qtyHand = !!e.value; if (e.dataset.settling && e.dataset.formula) it.calc = calcTxt(e.dataset.formula, e.value); else { delete it.calc; delete e.dataset.formula; } const cr = root.querySelector(`[data-calc="${e.dataset.k}"]`); if (cr) cr.textContent = it.calc || ''; } updTotals();
     if (e.dataset.n === 'rate') { const ph = root.querySelector(`[data-phint="${e.dataset.k}"]`); if (ph) ph.innerHTML = priceHintInner(S.designs[a], it); } });
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
@@ -532,8 +554,8 @@ function bind() {
     S.review = true; S.err = ''; draw(); const r = root.querySelector('#rv'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); });
   on('#rb', 'onclick', () => { S.review = false; draw(); });
   on('#nc', 'onclick', () => { const old = S; S = fresh(); Object.assign(S, { supplier: old.supplier, isNew: false, next: '', orderBy: old.orderBy,
-    designs: old.designs.map((d) => ({ ...d, open: true, nd: null, made: '', photoMsg: '', colours: d.colours.map((c) => ({ ...c, items: c.items.map((x) => ({ ...x })) })) })),
-    mode: old.mode, mainManual: old.mainManual, lines: old.lines.map((l) => ({ ...l, nd: null, photoMsg: '' })) }); draw(); nextNo(); });
+    designs: old.designs.map((d) => ({ ...d, open: true, nd: null, made: '', photoMsg: '', tab: 'new', hpo: null, colours: d.colours.map((c) => ({ ...c, items: c.items.map((x) => ({ ...x })) })) })),
+    mode: old.mode, mainManual: old.mainManual, lines: old.lines.map((l) => ({ ...l, nd: null, photoMsg: '', tab: 'new', hpo: null })) }); draw(); nextNo(); });
   all('[data-ai]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ai), its = S.designs[a].colours[c].items;
     its.push(item(its[its.length - 1].uom)); S.focus = `i:${a}:${c}:${its.length - 1}`; draw(); });
   // Scan colour (Ankit 5 Dec 17:43): the camera shows the nearest colours of our list; the one picked goes into this colour box
@@ -554,7 +576,7 @@ function bind() {
   all('[data-ndm]', (b) => b.onclick = () => makeDesign(b.dataset.ndm));
   // mode switch (remembered on this phone, live ruhpo_mode) and Single items lines
   all('[data-mode]', (b) => b.onclick = () => { S.mode = b.dataset.mode; try { localStorage.setItem(LSM, S.mode); } catch { /* private */ } S.review = false; draw(); });
-  all('[data-ln]', (e) => e.oninput = () => { e.value = num(e.value); S.lines[Number(e.dataset.li)][e.dataset.ln] = e.value; updTotals(); });
+  all('[data-ln]', (e) => e.oninput = () => { e.value = num(e.value); const l = S.lines[Number(e.dataset.li)]; l[e.dataset.ln] = e.value; if (e.dataset.ln === 'qty') { if (e.dataset.settling && e.dataset.formula) l.calc = calcTxt(e.dataset.formula, e.value); else { delete l.calc; delete e.dataset.formula; } } updTotals(); });
   all('[data-lu]', (e) => e.onchange = () => { S.lines[Number(e.dataset.lu)].uom = e.value; autoMain(S); syncMain(); updTotals(); });
   all('[data-lr]', (e) => e.oninput = () => { S.lines[Number(e.dataset.lr)].remark = e.value; });
   all('[data-lm]', (e) => e.onchange = () => { S.mainManual = true; S.lines[Number(e.dataset.lm)].main = e.checked; updTotals(); });
@@ -569,6 +591,82 @@ function bind() {
     try { await shareWhatsApp(data, S.saved.poNo, k, lang()); } catch (e) { S.err = String((e && e.message) || e); } S.sharing = false; draw(); });
   on('#nn', 'onclick', () => { S = fresh(); draw(); });
   if (S.focusQty) { const e = root.querySelector(`[data-n="qty"][data-k="${S.focusQty}"]`); S.focusQty = ''; if (e) e.focus(); }
+}
+
+// ---- design first (19 Dec): History tab, colours ordered before, new-colour check --------------------------------
+const hTgt = (ref) => (String(ref)[0] === 'L' ? S.lines[Number(String(ref).slice(1))] : S.designs[Number(ref)]);
+const typing = () => { const a = document.activeElement; return !!(a && root && root.contains(a) && a.matches('input,textarea,select')); };
+/** the history of every design on screen is read once; when it lands only its own pieces are redrawn (typing is never cut) */
+function histLanded() {
+  if (!root || !root.isConnected || !S || S.saved) return;
+  if (!typing()) return draw();
+  root.querySelectorAll('[data-hcount]').forEach((e) => { const o = hTgt(e.dataset.hcount), h = o && histOf(o.design); if (h) e.textContent = h.pos.length; });
+  root.querySelectorAll('[data-hprev]').forEach((e) => { const ref = e.dataset.hprev, o = hTgt(ref); if (!o || !o.design) return; const L1 = String(ref)[0] === 'L';
+    e.outerHTML = L1 ? (o.colour ? '<div data-hprev="' + ref + '"></div>' : prevHtml(ref, o.design, [], false)) : prevHtml(ref, o.design, o.colours.map((c) => c.colour), Number(ref) === 0 && !S.supplier && !S.isNew); });
+  root.querySelectorAll('[data-hwarn]').forEach((e) => { const at = e.dataset.hwarn;
+    if (at[0] === 'L') { const l = hTgt(at); if (l && l.design) e.outerHTML = warnHtml(at, l.design, l.colour, l.keep, CODES && CODES.codes); return; }
+    const [a, b] = at.split(':').map(Number), d = S.designs[a], c = d && d.colours[b]; if (c && d.design) e.outerHTML = warnHtml(at, d.design, c.colour, c.keep, CODES && CODES.codes); });
+  bindHist();
+}
+function bindHist() {
+  const all = (s, fn) => root.querySelectorAll(s).forEach(fn);
+  if (S.saved) return;
+  (S.mode === 'simple' ? S.lines : S.designs).forEach((o) => { if (o.design && !o.nd) ensureHist(o.design, histLanded); });
+  all('[data-htab]', (b) => b.onclick = () => { const o = hTgt(b.dataset.hr); if (!o) return; o.tab = b.dataset.htab; o.hpo = null; S.review = false; draw(); });
+  all('[data-hpo]', (b) => b.onclick = () => { const o = hTgt(b.dataset.hr); if (!o) return; o.hpo = b.dataset.hpo; draw(); const t = root.querySelector('[data-hback]'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' }); });
+  all('[data-hback]', (b) => b.onclick = () => { const o = hTgt(b.dataset.hback); if (!o) return; o.hpo = null; draw(); });
+  all('[data-hcopy]', (b) => b.onclick = () => histCopy(b.dataset.hr, b.dataset.hcopy));
+  all('[data-hsup]', (b) => b.onclick = () => { const v = b.dataset.hsup; if (!lists().sup.includes(v)) return; S.supplier = v; S.isNew = false; S.next = ''; supSmart(); nextNo(); draw(); });
+  all('[data-hcol]', (b) => b.onclick = () => histReuse(b.dataset.hr, b.dataset.hcol));
+  all('[data-hwuse]', (b) => b.onclick = () => { const at = b.dataset.hwuse, v = b.dataset.v;
+    if (at[0] === 'L') { const l = hTgt(at); if (l) { l.colour = v; l.keep = ''; autoMain(S); } }
+    else { const [a, c] = at.split(':').map(Number), d = S.designs[a]; if (d && d.colours[c]) { if (d.colours.some((x, i) => i !== c && key(x.colour) === key(v))) { S.err = hw('added') + ': ' + fmtName(v); } else { d.colours[c].colour = v; d.colours[c].keep = ''; S.err = ''; } } }
+    draw(); });
+  all('[data-hwkeep]', (b) => b.onclick = () => { const at = b.dataset.hwkeep;
+    if (at[0] === 'L') { const l = hTgt(at); if (l) l.keep = l.colour; } else { const [a, c] = at.split(':').map(Number), col = S.designs[a] && S.designs[a].colours[c]; if (col) col.keep = col.colour; }
+    draw(); });
+}
+/** tap a colour ordered before → it comes in under the SAME name (same SKU), with its last items, unit, rate and note; the quantity is typed fresh */
+export function reuseColour(d, hist, colour) {
+  if (d.colours.some((c) => key(c.colour) === key(colour))) return -1;
+  const last = lastItemsOf(hist, colour), blank = (c) => !c.colour && c.items.every((x) => !x.item && !x.qty && !x.rate && !x.remark);
+  let ci = d.colours.findIndex(blank);
+  const fill = { colour, lotPcs: '', open: true, pmode: last && last.pmode, items: last && last.items.length ? last.items.map((x) => ({ ...x })) : [item()] };
+  d.colours.forEach((c) => { c.open = false; });
+  if (ci < 0) { d.colours.push(fill); ci = d.colours.length - 1; } else d.colours[ci] = fill;
+  if (!data.rates) fill.items.forEach((x) => { x.rate = ''; });
+  return ci;
+}
+function histReuse(ref, colour) {
+  const o = hTgt(ref); if (!o) return; const h = histOf(o.design); if (!h) return;
+  if (String(ref)[0] === 'L') { o.colour = colour; o.keep = ''; autoMain(S); if (!o.item) S.focus = `si:${String(ref).slice(1)}`; draw(); return; }
+  const ci = reuseColour(o, h, colour); if (ci < 0) return;
+  draw(); const e = root.querySelector(`[data-lot="${ref}:${ci}"]`); if (e) e.focus();
+}
+/** History › an old PO › "Copy as new": this design's colours, items, quantities and rates come in; a new PO number is made on save */
+async function histCopy(ref, po) {
+  const o = hTgt(ref); if (!o) return; const h = histOf(o.design), p = h && h.pos.find((x) => x.po === po); if (!p) return;
+  const isLine = String(ref)[0] === 'L';
+  const filled = isLine ? !!(o.colour || o.item || o.qty) : o.colours.some((c) => c.colour || c.items.some((x) => x.item || x.qty));
+  if (filled && !(await sure(hw('replaceAsk')))) return;
+  if (isLine) { const i = Number(String(ref).slice(1));
+    const rows = (p.lines || []).map((l) => line({ design: o.design, colour: String(l.colour || '').toUpperCase(), item: l.item || '', qty: l.qty != null ? String(Number(l.qty)) : '', uom: String(l.uom || 'PCS').toUpperCase(),
+      rate: data.rates && Number(l.rate) > 0 ? String(Number(l.rate)) : '', remark: l.remark || '' }));
+    if (rows.length) { S.lines.splice(i, 1, ...rows); S.mainManual = false; autoMain(S); } }
+  else { const cs = coloursFromPO(p); if (!data.rates) cs.forEach((c) => c.items.forEach((x) => { x.rate = ''; }));
+    if (cs.length) o.colours = cs; o.tab = 'new'; o.hpo = null; o.open = true; }
+  if (!S.supplier && !S.isNew && p.sup && lists().sup.includes(p.sup)) { S.supplier = p.sup; S.next = ''; supSmart(); nextNo(); }
+  if (!S.orderBy && p.orderBy && orderByList(data).includes(p.orderBy)) S.orderBy = p.orderBy;
+  S.copied = { po: p.po, found: !!S.supplier }; S.review = false; S.err = '';
+  if (isLine) { const l = hTgt(ref); if (l) { l.tab = 'new'; l.hpo = null; } }
+  draw(); const top = root.querySelector('#cpn'); if (top && top.scrollIntoView) top.scrollIntoView({ block: 'start' });
+}
+/** colours on this PO that are new for their design and not yet confirmed (shown once more on the review card) */
+function newColourNotes() {
+  const out = [];
+  if (S.mode === 'simple') S.lines.forEach((l) => { const h = l.design && histOf(l.design); if (h && l.colour && key(l.keep) !== key(l.colour) && isNewColour(h, l.colour)) out.push(`${l.design} · ${fmtName(l.colour)}`); });
+  else S.designs.forEach((d) => { const h = d.design && histOf(d.design); if (h) d.colours.forEach((c) => { if (c.colour && key(c.keep) !== key(c.colour) && isNewColour(h, c.colour)) out.push(`${d.design} · ${fmtName(c.colour)}`); }); });
+  return [...new Set(out)];
 }
 
 // ---- photos: camera / gallery → crop + rotate → logo + design no. stamp → saved (one per design or colour) --------------
@@ -693,13 +791,13 @@ async function save() {
     const body = poPayload(S); body.lines.forEach((l) => { if (!String(l.rate ?? '').trim()) l.rate = '0'; });   // blank rate = 0 + red flag, never a stop
     const r = await saveOnce('ruh_po_new', { p: body });
     S.saving = false;
-    if (r.ok) { S.saved = r; S.review = false; if (onSaved) { let d = await onSaved().catch(() => null); if (!d || !(d.lines || []).some((l) => l.po === r.poNo)) d = (await new Promise((ok) => setTimeout(ok, 1500)).then(onSaved).catch(() => null)) || d; if (d) data = d; } draw(); return; }   // audit #9: one more try on a slow network
+    if (r.ok) { body.lines.forEach((l) => dropHist(l.design)); S.saved = r; S.review = false; if (onSaved) { let d = await onSaved().catch(() => null); if (!d || !(d.lines || []).some((l) => l.po === r.poNo)) d = (await new Promise((ok) => setTimeout(ok, 1500)).then(onSaved).catch(() => null)) || d; if (d) data = d; } draw(); return; }   // audit #9: one more try on a slow network
     S.err = r.msg || L('err');
   } catch (e) { S.saving = false; S.err = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
   draw();
 }
 export function openNewPO(el, d, goBack, saved, copy) {
-  root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = 'sup'; loadCodes();
+  root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = S.mode === 'lot' ? 'd:0' : 'sup'; loadCodes();   // design first (19 Dec)
   resetVoice();
   if (copy && copy.po) { fromPO(S, copy.po, copy.lines || [], lists().sup); S.focus = ''; if (S.supplier) { supSmart(); nextNo(); } }
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }

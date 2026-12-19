@@ -5,6 +5,7 @@ import { installPicRetry } from '../shared/design_card.js';
 import { installBack } from '../shared/back.js';
 import { installSelectSearch } from '../shared/select_search.js';
 import { installPull } from '../shared/pull.js';
+import { installCalc } from '../shared/calc.js';   // type a sum in any number box (19 Dec)
 import { openVendorSelf, openVendorLogin } from '../apps/vendor/screens.js';
 import { SUPA_URL, SUPA_KEY, APP_VER } from '../shared/config.js';
 import { forceUpgrade } from '../shared/upgrade.js';   // E1: the outside sign-in door also tells an old page to update
@@ -12,7 +13,7 @@ import { kind, token, signOut } from '../shared/auth.js';
 import { lang } from '../shared/words.js';
 import { devFields, putMark, installGuard } from '../shared/guard.js';
 
-installPicRetry(); installBack(); installPull(); installSelectSearch();
+installPicRetry(); installBack(); installPull(); installSelectSearch(); installCalc();
 const app = document.getElementById('app');
 const wipe = () => { try { for (const s of [localStorage, sessionStorage]) Object.keys(s).filter((k) => /^ruh\./.test(k) && !/^ruh\.(lang|session)$/.test(k)).forEach((k) => s.removeItem(k)); } catch { /* private mode */ } };
 const out = () => { signOut(); wipe(); location.reload(); };
