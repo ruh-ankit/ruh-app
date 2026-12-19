@@ -84,8 +84,7 @@ const uses = (n) => (n === 1 ? `1 ${L('use1')}` : `${fmtNum(n)} ${L('useN')}`);
 function listScreen(d) {
   const l = sortNames(names(d, S.kind, S.f, S.q), S.sort), joined = !!JOIN[S.kind];
   const kc = KINDS.filter((k) => !HIDDEN.includes(k) && (S.more || S.kind === k || !FIXED.includes(k))).map((k) => [k, d.filter((n) => inKind(n, k)).length]).filter(([, c]) => c);
-  return `<div class="chips" data-parties style="margin-bottom:8px">${[['Agent', { en: 'Agents', hi: 'एजेंट', bn: 'এজেন্ট' }], ['Arat', { en: 'Araths', hi: 'आढ़त', bn: 'আড়ত' }], ['Transport', { en: 'Transports', hi: 'ट्रांसपोर्ट', bn: 'ট্রান্সপোর্ট' }]].map(([k, n]) => `<button class="chip" data-party="${k}">${esc(n[lang()] || n.en)} ›</button>`).join('')}</div>
-  <div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(kindName(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
+  return `  <div class="ml-bar"><select id="lk" class="ml-grow" aria-label="List">${kc.map(([k, c]) => `<option value="${k}"${S.kind === k ? ' selected' : ''}>${esc(kindName(k))} · ${fmtNum(c)}</option>`).join('')}${S.more ? '' : `<option value="+more">${esc(L('more'))}…</option>`}</select>
     <input id="lq" type="search" placeholder="${L('search')}" value="${esc(S.q)}">
     <select id="lsort" aria-label="${esc(X('sort'))}" style="flex:none;width:auto">${['az', 'za', 'most', 'last'].map((k) => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${esc(X('sort'))}: ${esc(X(k))}</option>`).join('')}</select></div>
     <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['look', L('look')]].map(([k, n]) =>

@@ -20,7 +20,7 @@ import { td, openWaiting } from '../../shared/waiting.js';
 import { arrangeApprovals } from './approvals_filter.js';   // Ankit 12 Dec 19:50: one approvals page, grouped by person / department   // A3: moved to the shell so Home can count approvals without loading this app
 import { peopleView, wirePeople, peopleBusy, ML_CV } from './people.js';
 import { ML_CSS, skel, empty, seg, filterBox, top, appIc, typeIc, ic, lw } from './look.js';
-import { adminView, adminGo, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
+import { adminView, adminGo, adminSub, SETUP_HOME, wireAdmin, adminBusy, designsOnlyView, wireDesignsOnly } from './admin.js';
 import { staffView, wireStaff, staffReset, STAFF_TITLE } from './staff.js';
 import { listsGo } from './lists.js';
 // Ankit 19 Dec: Directory (nine lists with codes, person card, address) — loaded only when its tile is tapped, so Ruh Central opens as light as before
@@ -179,7 +179,6 @@ function hcCard() {
 function homeView(d) {
   const st = (s) => d.mine.filter((m) => m.status === s).length;
   const mine = myServerApps();
-  const tiles = (d.apps || []).filter((a) => a.mine && a.url && !oldG(a.url)).slice(0, 6);
   return grid([
     mine.length ? card('ruh', 'home', L('serverApps'), `<div class="dquick">${mine.map(([n, w, ic]) =>
       `<button class="dq" data-app="${esc(n)}">${icon(ic, 22)}<span>${esc(L(w))}</span></button>`).join('')}</div>`) : null,
@@ -187,9 +186,6 @@ function homeView(d) {
     card('wait', 'bell', L('wait'), rows([{ n: openWaiting(d).length, label: L('appr'), go: 'appr:wait', tone: openWaiting(d).length ? 'rose' : '' }])),
     card('mine', 'inbox', L('mine'), rows([{ n: st('Pending'), label: L('Pending'), go: 'appr:mine' }, { n: st('Approved'), label: L('Approved'), go: 'appr:mine' },
       { n: st('Rejected'), label: L('Rejected'), go: 'appr:mine' }])),
-    card('apps', 'list', L('googleApps'), (tiles.length ? `<div class="dquick">${tiles.map((a) => `<button class="dq" data-url="${esc(a.url)}"><span>${esc(fmtName(a.name))}</span></button>`).join('')}</div>` : '')
-      + rows([{ n: d.apps.length, label: L('apps'), go: 'apps' }])),
-    d.training.length ? card('train', 'file', L('train'), rows([{ n: d.training.length, label: L('train'), go: 'train' }])) : null,
   ].filter(Boolean));
 }
 function appCard(d, a, list) {
@@ -205,7 +201,7 @@ function appCard(d, a, list) {
 function appsView(d) {
   if (S.newTab) return `<section class="card" style="display:grid;gap:12px"><div class="row2"><button data-tback>← ${L('back')}</button><b style="align-self:center">${L('newTab')}</b></div>
     <input id="tname" placeholder="${L('tabName')}" maxlength="30" autocomplete="off"><button class="btn-main big" data-tsave>${L('save')}</button></section>`;
-  const pr = d.prefs || {}, list = appList(d, S.chip, S.q);
+  const pr = d.prefs || {}, list = appList(d, S.chip, S.q).filter((a) => d.me.super || !oldG(a.url));   // staff do not see the closed Google apps at all
   const chips = [['all', L('all')], ['pinned', L('pinned')], ['mine', L('myApps')], ['docs', L('docs')], d.me.super ? ['notshared', L('notShared')] : null,
     ...(pr.tabs || []).map((t) => ['tab:' + t.name, t.name]), (pr.hidden || []).length ? ['hidden', L('hiddenC')] : null].filter(Boolean);
   const groups = pr.sort !== 'new' && list.some((a) => a.opens);
@@ -499,12 +495,12 @@ const CAK = { gst: { en: 'GST number', hi: 'GST नंबर', bn: 'GST নম�
 const custAskCard = () => { const l = custAsks(), can = CA8 && CA8.can; return l.length ? `<section class="card" data-cask style="display:grid;gap:8px;margin-bottom:10px"><b>${esc(cw('cAsk'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="min-width:0;flex:1 1 200px"><b>${esc(fmtName(x.shop || ''))}</b> <small class="muted">${esc((CAK[x.kind] || {})[lang()] || (CAK[x.kind] || {}).en || x.kind)}</small><br><small>${esc(Object.values(x.v || {}).join(', '))}</small></span>${can ? `<span style="display:flex;gap:6px"><button data-cadec="${esc(x.id)}" data-do="reject" style="min-height:40px">${esc(cw('rej'))}</button><button class="btn-main" data-cadec="${esc(x.id)}" data-do="approve" style="min-height:40px">${esc(cw('apv'))}</button></span>` : ''}</div>`).join('')}</section>` : ''; };
 const rcTile = (go, name, ic, n) => `<button data-rc="${go}">${icon(ic, 22)}<span>${esc(name)}</span>${n ? `<i>${n}</i>` : ''}</button>`;
 function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), w8 = (k) => partyWait().filter((x) => x.kind === k).length;
-  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${(d.me.apps_sales !== false ? rcTile('go:sales/clients', cw('customers'), 'users') : '')}${rcTile('party:Agent', cw('agents'), 'user', w8('Agent'))}${rcTile('party:Arat', cw('araths'), 'home', w8('Arat'))}${rcTile('party:Transport', cw('transports'), 'truck', w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}${rcTile('missing:1', cw('missing'), 'alert')}${rcTile('tab:directory', DIR_TITLE(), 'list')}</div>
+  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${rcTile('tab:directory', DIR_TITLE(), 'users', w8('Agent') + w8('Arat') + w8('Transport'))}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}${rcTile('missing:1', cw('missing'), 'alert')}</div>
     ${sup || d.me.designs || d.me.colours ? `<div class="rc-g">${esc(cw('products'))}</div><div class="rc-t" data-rcproducts>${sup || d.me.designs ? rcTile(sup ? 'setup:designs' : 'tab:designs', cw('designs'), 'scissors') : ''}${sup || d.me.colours ? rcTile(sup ? 'setup:colours' : 'tab:designs', cw('colours'), 'search') : ''}${sup ? rcTile('list:items', cw('items'), 'box') + rcTile('list:sizes', cw('sizes'), 'list') + rcTile('setup:skus', cw('skus'), 'file') : ''}</div>` : ''}
     ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
 function moreView(d) { const sup = !!d.me.super;
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
-  return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${mgr ? rcTile('tab:staff', STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())), 'users') : ''}${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('tab:setup', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
+  return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('setup:sheet', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
 const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section class="card" data-pwait style="display:grid;gap:6px;margin-bottom:10px"><b>${esc(cw('pWait'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(fmtName(x.name))}</b> <small class="muted">${esc([cw(x.kind === 'Agent' ? 'agents' : x.kind === 'Arat' ? 'araths' : 'transports'), x.city, x.asked_by ? `${cw('askedBy')} ${fmtName(x.asked_by)}` : ''].filter(Boolean).join(' · '))}</small></span><button class="btn-main" data-rc="party:${x.kind}" style="min-height:40px">${esc(cw('open'))}</button></div>`).join('')}</section>` : ''; };
 function wireCentral() {
   bindPeopleWait(root, () => { if (root && S.tab === 'appr') draw(); });
@@ -532,7 +528,7 @@ function draw() {
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
   const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
-    people: () => peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))) };
+    people: () => (peopleBusy() ? '' : `${RC_CSS}<div class="rc-t" data-rcpeople style="margin-bottom:10px">${mgr ? rcTile('tab:staff', STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())), 'users') : ''}${sup ? rcTile('setup:depts', { en: 'Departments', hi: 'विभाग', bn: 'বিভাগ' }[lang()] || 'Departments', 'home') + rcTile('setup:kpi', { en: 'KPI & Checklists', hi: 'KPI और चेकलिस्ट', bn: 'KPI ও চেকলিস্ট' }[lang()] || 'KPI & Checklists', 'file') : ''}</div>`) + peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))) };
   const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), directory: DIR_TITLE() }[S.tab] || L('home');
   const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.filter((a) => (a.status || 'Pending') === 'Pending').length, L('mine'), 0, 'appr:mine'], boss ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
@@ -542,7 +538,7 @@ function draw() {
   const n = d ? bellItems(d).length : 0;
   softSet(root).innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     ${ML_CSS}<main class="ml">
-      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab === 'directory' ? 'masters' : inMore && full ? 'more' : S.tab)}${body}</main>`;
+      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab === 'directory' ? 'masters' : S.tab === 'staff' && nav.some((n) => n.key === 'people') ? 'people' : S.tab === 'setup' && SETUP_HOME[adminSub()] !== 'more' ? SETUP_HOME[adminSub()] || 'more' : inMore && full ? 'more' : S.tab)}${body}</main>`;
   wireCentral();
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'home' && onHome) { live && live.stop(); S.tab = 'home'; return onHome(); }   // one home: Ruh home
     S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();

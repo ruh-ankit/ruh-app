@@ -180,7 +180,7 @@ const ACH = { en: 'apps and levels are set in People > Access.', hi: 'ऐप औ
 export function peopleView(m, isSuper, owner) {
   if (isSuper && P.view !== null && P.edit) return viewAs();
   if (isSuper && P.d && P.edit) return editor(P.d);
-  const tabs = [['role', L('role')], ['people', L('people')], ['team', L('team')], owner ? ['access', ACW[lang()] || ACW.en] : null];
+  const tabs = [['role', L('role')], ['people', isSuper ? ({ en: 'Role cards', hi: 'रोल कार्ड', bn: 'রোল কার্ড' }[lang()] || 'Role cards') : L('people')], ['team', L('team')], owner ? ['access', ACW[lang()] || ACW.en] : null];
   if (P.who === 'access' && !owner) P.who = 'people';
   const chips = seg('who', tabs, P.who);
   if (P.who === 'access') return (accessBusy() ? '' : chips) + accessView();

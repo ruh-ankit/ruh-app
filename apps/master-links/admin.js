@@ -187,11 +187,15 @@ function powersGrid() {
 export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || !!S.kedit || !!S.dedit || !!S.kadd || !!S.crename || (S.sub === 'lists' && listsBusy());
 /** Ruh Central → Masters / More: open Setup straight at one part */
 export const adminGo = (sub) => { S.sub = sub; S.form = null; };
+/** which part of Setup is open, and where it belongs in Ruh Central: the lists sit under Masters, departments and KPIs under People, the rest under More › Setup (Ankit 19 Dec 2026) */
+export const adminSub = () => S.sub;
+export const SETUP_HOME = { lists: 'masters', designs: 'masters', colours: 'masters', skus: 'masters', depts: 'people', kpi: 'people', sheet: 'more', check: 'more', arch: 'more', levels: 'more' };
 export function adminView() {
   S.only = false;
-  const subs = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', L('sheet')], ['depts', L('depts')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
-  if (S.sub === 'levels') S.sub = 'lists';
-  const chips = seg('asub', subs, S.sub);
+  if (S.sub === 'levels' || !SETUP_HOME[S.sub]) S.sub = 'sheet';
+  const all = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', { en: 'App links', hi: 'ऐप लिंक', bn: 'অ্যাপ লিংক' }[lang()] || 'App links'], ['depts', L('depts')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
+  const home = SETUP_HOME[S.sub], subs = all.filter(([k]) => SETUP_HOME[k] === home);
+  const chips = home === 'masters' ? '' : seg('asub', subs, S.sub);   // a Masters list is opened by its own tile, so it shows no tab row
   if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
   if (S.sub === 'check') return chips + howTo(esc(L('howCheck'))) + checkView();
   if (S.sub === 'lists') return chips + listsView();
