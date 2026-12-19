@@ -261,7 +261,8 @@ export async function openAgents(el, goHome, me, opts) {
         return `<div class="ag-lg" data-lgid="${x.id}"><div><b>${esc(x.name)}</b> ${x.test ? statusChip(L('test'), 'red') : statusChip(L('pilot'), 'amber')} ${st}</div>
           <div class="lc-2">${esc(dots(x.mobile || '', x.last ? `${L('lastIn')} ${fmtDate(String(x.last).slice(0, 10))}` : ''))}</div>
           ${x.mobile ? `<div class="rp-row"><button data-lgdo="reset">${esc(L('resetPin'))}</button><button data-lgdo="${x.active ? 'off' : 'on'}">${esc(L(x.active ? 'turnOff' : 'turnOn'))}</button></div>`
-            : `<div class="rp-row"><input data-lgm type="tel" inputmode="numeric" maxlength="14" placeholder="${esc(L('mobile'))}" style="max-width:180px"><button class="btn-main" data-lgdo="make">${esc(L('makePin'))}</button></div>`}${pin}</div>`; }).join('')}</section>` : '')
+            // 20 Dec (Ankit: fewer boxes): an agent with no login shows one quiet "Make PIN" line; the mobile box and the button open on tap
+            : `<details data-lgset><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mute)">${esc(L('makePin'))} ▾</summary><div class="rp-row"><input data-lgm type="tel" inputmode="numeric" data-nocalc maxlength="14" placeholder="${esc(L('mobile'))}" style="max-width:180px"><button class="btn-main" data-lgdo="make">${esc(L('makePin'))}</button></div></details>`}${pin}</div>`; }).join('')}</section>` : '')
       + list.map((x) => listCard({ attr: ` data-ag="${x.id}"`, title: `<button class="lc-t" data-ag="${x.id}"><b>${esc(x.name)}</b></button>`,
         status: (x.test ? statusChip(L('test'), 'red') : '') + statusChip(L(x.status === 'Active' ? 'active' : 'draft'), x.status === 'Active' ? 'green' : ''),
         sub: dots(L(x.side === 'Customer' ? 'cust' : 'vend'), `${x.links.filter((l) => l.status === 'Confirmed').length}/${x.links.length} ${L('confirmed')}`,

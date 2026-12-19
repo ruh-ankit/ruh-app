@@ -335,13 +335,20 @@ export function openSales(root, goHome, me, how = {}) {
     const bs = {}; all.forEach((c) => { const k = c.st || '—'; (bs[k] = bs[k] || []).push(c); });
     const states = Object.keys(bs).sort((a, b) => bs[b].length - bs[a].length || stN(a).localeCompare(stN(b)));
     return `<div class="sl-list">${states.map((s) => row({ name: esc(stN(s)), act: `<button class="sl-soft" data-pst="${esc(s)}">${fmtNum(bs[s].length)} ›</button>` })).join('')}</div>`; };
-  const bisHtml = () => head({ title: esc(L('bis')) }) + (!S.nudges ? skel(2) : S.nudges.map((x) => `<section class="sl-card"><div style="display:flex;gap:12px;align-items:center">
+  // Back in stock (20 Dec, Ankit: fewer buttons): find a design, 20 designs at a time; a design with more than three customers keeps them folded until tapped.
+  // Every customer row and its Share link is the same as before.
+  const bisHtml = () => { if (!S.nudges) return head({ title: esc(L('bis')) }) + skel(2);
+    const q = String(S.bq || '').trim().toLowerCase(), all = S.nudges.filter((x) => !q || String(x.d).toLowerCase().includes(q)), lim = S.bn || 20, open = S.bo || (S.bo = new Set());
+    return head({ title: esc(L('bis')), note: fmtNum(all.length) }) + `<input id="bisq" type="search" inputmode="numeric" data-nocalc placeholder="${esc(L('search'))} D.No" value="${esc(S.bq || '')}" autocomplete="off" style="width:100%;min-height:44px">`
+    + (all.slice(0, lim).map((x) => { const cl = x.clients || [], rows = cl.map((c) => { const text = `Namaste ${fmtName(c.n)}, Ruh D.No ${x.d} is back in stock${x.rate ? ` at ${fmtMoney(x.rate)}` : ''}. Photo: ${x.photo ? 'https://lh3.googleusercontent.com/d/' + x.photo + '=w1200' : ''} – Ruh (Shree Balaji)`;
+      return `<div class="sl-li"><span>${esc(fmtName(c.n))}<br><small>${dots(`${fmtNum(c.pcs)} pcs ${esc(L('bought'))}`, M(c.amt))}</small></span>${c.ordered ? statusChip(L('ordered'), 'green') : c.sent ? statusChip(L('sent'), 'amber') : ''}
+        ${c.phone ? `<a class="sl-soft" style="${LB}" target="_blank" rel="noopener" data-nsent="${esc(x.d)}|${esc(c.id)}" href="${esc(waLink(c.phone, text))}">${esc(L('share'))}</a>` : statusChip(L('noPhone'), 'red')}</div>`; }).join('');
+      return `<section class="sl-card"><div style="display:flex;gap:12px;align-items:center">
       ${x.photo ? `<img class="sl-thumb" loading="lazy" alt="" src="https://lh3.googleusercontent.com/d/${esc(x.photo)}=w200" onerror="this.remove()">` : ''}
       <div style="display:grid;gap:2px;min-width:0"><span class="sl-big">D.No ${esc(x.d)}</span><span class="sl-sub">${esc(dots(fmtNum(x.qty) + ' pcs', x.rate ? L('rate') + ' ' + M(x.rate) : '', fmtDate(x.since)))}</span></div></div>
-    ${(x.clients || []).map((c) => { const text = `Namaste ${fmtName(c.n)}, Ruh D.No ${x.d} is back in stock${x.rate ? ` at ${fmtMoney(x.rate)}` : ''}. Photo: ${x.photo ? 'https://lh3.googleusercontent.com/d/' + x.photo + '=w1200' : ''} – Ruh (Shree Balaji)`;
-      return `<div class="sl-li"><span>${esc(fmtName(c.n))}<br><small>${dots(`${fmtNum(c.pcs)} pcs ${esc(L('bought'))}`, M(c.amt))}</small></span>${c.ordered ? statusChip(L('ordered'), 'green') : c.sent ? statusChip(L('sent'), 'amber') : ''}
-        ${c.phone ? `<a class="sl-soft" style="${LB}" target="_blank" rel="noopener" data-nsent="${esc(x.d)}|${esc(c.id)}" href="${esc(waLink(c.phone, text))}">${esc(L('share'))}</a>` : statusChip(L('noPhone'), 'red')}</div>`; }).join('')}</section>`).join('')
-    || none());
+    ${cl.length > 3 ? `<details data-bisd="${esc(x.d)}"${open.has(String(x.d)) ? ' open' : ''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;color:var(--mute)"><span>${fmtNum(cl.length)} ${esc(L('clients'))}</span><span aria-hidden="true">▾</span></summary>${rows}</details>` : rows}</section>`; }).join('')
+    + (all.length > lim ? `<button class="sl-soft" data-bismore style="min-height:44px;width:100%">${esc(L('showMore'))} · ${fmtNum(all.length - lim)}</button>` : '')
+    || none()); };
 
   const navItems = () => { const d = D(); return [{ key: 'today', name: L('today'), ic: 'clock', n: (d.list || []).length }, { key: 'clients', name: L('clients'), ic: 'users' }, { key: 'cat', name: L('cat'), ic: 'box' }, { key: 'tasks', name: L('tasks'), ic: 'check', n: (Array.isArray(S.tasks) && !S.who ? S.tasks : d.tasks || []).length },
     { key: 'bis', name: L('bis'), ic: 'box', n: (S.nudges || []).length }, (d.me.super || d.requests) ? { key: 'req', name: L('req'), ic: 'flag', n: d.requests } : null,
@@ -403,6 +410,9 @@ export function openSales(root, goHome, me, how = {}) {
       x.pins = was ? x.pins.filter((v) => v !== id) : [id, ...(x.pins || [])]; draw();
       save('ruh_sales_pin', { p: { id, on: !was } }).then((r) => { if (!r || !r.ok) { toast(msgOf(r), true); loadX(); } }).catch(() => loadX()); });
     const cs = root.querySelector('#csort'); if (cs) cs.onchange = () => { S.sort = cs.value; LS.set('ruh.sales.sort', S.sort); draw(); };
+    on('[data-bismore]', () => { S.bn = (S.bn || 20) + 20; draw(); });
+    root.querySelectorAll('details[data-bisd]').forEach((d) => d.ontoggle = () => { const o = S.bo || (S.bo = new Set()); if (d.open) o.add(d.dataset.bisd); else o.delete(d.dataset.bisd); });
+    const bq = root.querySelector('#bisq'); if (bq) bq.oninput = () => { S.bq = bq.value; S.bn = 20; softly('#bisq', draw); const n = root.querySelector('#bisq'); if (n === bq) return; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
     on('[data-nsent]', (b) => { const [d2, client] = b.dataset.nsent.split('|'); save('ruh_sales_nudge_sent', { p: { d: d2, client } }).then(() => rpc('ruh_sales_nudges')).then((n) => { S.nudges = n; draw(); }).catch(() => {}); });
     // clients: add / edit / archive / give to
     on('[data-cform]', () => { S.form = { kind: 'client', v: {} }; draw(); });
