@@ -19,6 +19,9 @@ const w = pick(W);
 const OWN = { today: 'sl', clients: 'sl', book: 'cu', orders: 'cu', tasks: 'sl', bal: 'cu', team: 'sl', req: 'sl', bis: 'sl', act: 'sl', logins: 'cu', agents: 'ag' };
 // the four most-used first; under More: daily work first (follow-ups, balances, back in stock, agents), then the manager's screens
 const ORDER = ['today', 'clients', 'book', 'orders', 'tasks', 'bal', 'bis', 'agents', 'team', 'req', 'act', 'logins'];
+// 20 Dec (Ankit: fewer tabs): two pairs share one menu place. Balances opens from a switch on top of Customers, Agents from a switch on top of Logins.
+// The second of a pair leaves the menu only when this person has both screens; otherwise it stays in the menu as before.
+const PAIR = { clients: ['clients', 'bal'], bal: ['clients', 'bal'], logins: ['logins', 'agents'], agents: ['logins', 'agents'] }, SECOND = ['bal', 'agents'];
 
 /** apps = { openSales, openCustomer, openCard } — handed in by main.js, so no app imports another app */
 export function openSalesOne(root, goHome, me, apps) {
@@ -27,6 +30,7 @@ export function openSalesOne(root, goHome, me, apps) {
   const el = { sl: root.querySelector('[data-one="sl"]'), cu: root.querySelector('[data-one="cu"]'), ag: root.querySelector('[data-one="ag"]') }, api = {};
   let cur = 'sl', more = false;
   const show = (k) => { if (cur === k) return; const old = cur; cur = k; el.sl.hidden = k !== 'sl'; el.cu.hidden = k !== 'cu'; el.ag.hidden = k !== 'ag'; if (api[old]) api[old].draw(); };
+  const allItems = () => [...(api.sl ? api.sl.items() : []), ...(api.cu ? api.cu.items() : []), ...(api.ag ? api.ag.items() : [])].filter(Boolean).map((x) => (x.key === 'clients' ? { ...x, name: w('custs') } : x));
   const host = {
     w, lang, openCard,
     reg: (k, a) => { api[k] = a; },
@@ -35,8 +39,11 @@ export function openSalesOne(root, goHome, me, apps) {
     title: () => w('title'),
     /** the one bottom bar; the hidden app draws none, so the address always follows the app on screen */
     nav: (k, current) => { if (k !== cur) return '';
-      const items = [...(api.sl ? api.sl.items() : []), ...(api.cu ? api.cu.items() : []), ...(api.ag ? api.ag.items() : [])].filter(Boolean).map((x) => (x.key === 'clients' ? { ...x, name: w('custs') } : x));
-      return nav(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean), current, w('more'), more); },
+      const items = allItems(), both = (key) => PAIR[key] && PAIR[key].every((x) => items.find((y) => y.key === x));
+      return nav(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean).filter((x) => !(SECOND.includes(x.key) && both(x.key))), SECOND.includes(current) && both(current) ? PAIR[current][0] : current, w('more'), more); },
+    /** the switch on top of a paired screen (Customers | Balances, Logins | Agents); '' when this person has only one of the two */
+    pair: (key) => { const items = allItems(), p = (PAIR[key] || []).map((x) => items.find((y) => y.key === x));
+      return p.length === 2 && p.every(Boolean) ? `<div class="sl-chips one-pair" data-pair>${p.map((x) => `<button class="chip${x.key === key ? ' on' : ''}" data-tab="${x.key}">${String(x.name).replace(/[<>&"]/g, '')}</button>`).join('')}</div>` : ''; },
     more: () => { more = !more; api[cur].draw(); },
     go: (key, arg) => { more = false; const k = OWN[key] || (key === 'see' ? 'cu' : 'sl'); if (!api[k]) return;
       if (api[k].tab(key, arg || {}) === false) return void toast(w('notIn'), true);

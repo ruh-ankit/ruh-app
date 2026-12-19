@@ -221,7 +221,7 @@ export function openSales(root, goHome, me, how = {}) {
     const all0 = S.clients || [], hd = (o) => (host ? pmHero({ small: fmtDate(new Date().toISOString()), title: PW('custs'), right: (o.extra || '') + (o.main || ''), stats: [{ v: fmtNum(all0.length), l: PW('custs'), attr: 'data-cf="ALL"' },
       { v: fmtNum(all0.filter((c) => c.grade === 'A').length), l: PW('aGrade'), gold: true, attr: 'data-cf="A"' }, { v: M(all0.reduce((a, c) => a + (Number(c.o90) || 0), 0)), l: PW('o90') },
       d.me.calls ? { v: fmtNum((d.list || []).length), l: PW('toCall'), gold: true, attr: 'data-onego="today"' } : null] }) : head(o));
-    return hd({ title: esc(L('clients')), note: S.clients ? fmtNum(S.clients.length) : '',
+    return (host ? host.pair('clients') : '') + hd({ title: esc(L('clients')), note: S.clients ? fmtNum(S.clients.length) : '',
       extra: d.me.assign ? (S.sel ? `<button class="sl-soft" data-selmode>${esc(L('cancel'))}</button>` : menu('cl', [{ label: L('select'), attr: 'data-selmode' }])) : '',
       main: d.me.calls && !S.sel ? `<button class="btn-main sl-main" data-cform>${esc(L('add'))}</button>` : '' })
       + (S.cf === 'PLACE' ? '' : search())

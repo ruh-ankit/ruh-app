@@ -576,7 +576,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
     return `<div class="cu-chips">${[['on', 'withAccess'], ['nomob', 'noMob'], ['off', 'swOffd'], ['', 'all']].map(([k, w]) => `<button class="chip${(S.cf || '') === k ? ' on' : ''}" data-cf="${k}">${esc(L(w))}<small>${all.filter(CF[k]).length}</small></button>`).join('')}</div>
     <div class="cu-bar"><input id="cq" type="search" placeholder="${esc(L('search'))}" value="${esc(S.cq)}">${sel('csort', by, [['az', 'sortAz'], ['login', 'sortLogin'], ['new', 'sortNew']])}</div>
     <div data-clist>${rows.slice(0, lim('custs', 100)).map((c) => custRow(c, 'data-see')).join('') + moreBtn('custs', 100, rows.length) || none()}</div>`; };
-  const balHtml = () => { if (!S.bal) return skel();
+  const balHtml = () => (host ? host.pair('bal') : '') + balBody();
+  const balBody = () => { if (!S.bal) return skel();
     const k = S.cq.trim().toLowerCase(), list = S.bal.filter((b) => !k || `${b.n} ${b.city || ''}`.toLowerCase().includes(k));
     return `${stats([{ label: L('due'), q: fmtMoney(S.bal.reduce((a, b) => a + (Number(b.due) || 0), 0), { short: true }) }, { label: L('custN'), q: S.bal.length },
       { label: L('over90'), q: fmtMoney(S.bal.reduce((a, b) => a + (Number(b.over90) || 0), 0), { short: true }), hideZero: true }])}
@@ -595,7 +596,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       <label class="cu-s">${esc(L('shopNote'))}<input name="Shop Note" maxlength="200" value="${esc(s.note || '')}"></label>
       <label class="cu-s">${esc(L('colourNames'))}<textarea class="cu-ta" name="Colour Names">${esc(cn)}</textarea></label>
       <button class="btn-main big" data-setsave>${esc(L('saveB'))}</button></section>`; };
-  const loginsHtml = () => `<div class="cu-chips">${['live', 'signups', 'newShop', 'settings', 'checks'].map((k) => `<button class="chip${S.sup === k ? ' on' : ''}" data-sup="${k}">${esc(L(k))}</button>`).join('')}</div>
+  const loginsHtml = () => `${host ? host.pair('logins') : ''}<div class="cu-chips">${['live', 'signups', 'newShop', 'settings', 'checks'].map((k) => `<button class="chip${S.sup === k ? ' on' : ''}" data-sup="${k}">${esc(L(k))}</button>`).join('')}</div>
     ${S.sup === 'settings' ? setHtml() : S.sup === 'checks' ? (!S.checks ? skel() : (S.checks.filter((x) => Number(x.n) > 0).length ? checksHtml() : `<div class="card">${esc(L('allClear'))}</div>`)) : S.sup === 'newShop' ? `<section class="card" data-newshop><input name="name" placeholder="${esc(L('shopName'))}"><input name="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="${esc(L('mobile'))}">
       <input name="city" placeholder="${esc(L('city'))}"><button class="btn-main big" data-mkshop>${esc(L('saveB'))}</button></section>`
     : S.sup === 'signups' ? (!S.sups ? skel() : S.sups.map((g) => listCard({ title: `<span class="lc-t">${esc(fmtName(g.shop))}</span>`,
