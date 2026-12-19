@@ -32,7 +32,7 @@ import { loadPeopleWait, peopleWaitHtml, bindPeopleWait } from '../../shared/cus
 
 const W = {
   en: { title: 'Ruh Central', poReal: 'PO · real', poCheck: 'Check', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Your decisions here are saved', hist: 'History', decBy: 'decided by', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests?', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests', allApps: 'All apps',
-    open: 'Open', sheet: 'Sheet', noLink: 'No link yet', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
+    open: 'Open', sheet: 'Sheet', noLink: 'No link yet', oldApp: 'Old app, closed', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
     approve: 'Approve', reject: 'Reject', pass: 'Pass on', undo: 'Undo', seen: 'Seen', allBtn: 'Approve all', upTo: 'Up to', count: 'requests', yes: 'Yes',
@@ -44,7 +44,7 @@ const W = {
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back', hold: 'Hold', sendBack: 'Send back', backWhat: 'What should they re-check?', sentBack: 'Sent back' },
   hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', poCheck: 'देखें', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'आपके फ़ैसले यहीं सेव होते हैं', hist: 'इतिहास', decBy: 'फ़ैसला', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें?', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट', allApps: 'सभी ऐप',
-    open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
+    open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', oldApp: 'पुराना ऐप, बंद', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
     approve: 'मंज़ूर', reject: 'नामंज़ूर', pass: 'आगे भेजें', undo: 'वापस', seen: 'देखा', allBtn: 'सब मंज़ूर', upTo: 'तक', count: 'रिक्वेस्ट', yes: 'हाँ',
@@ -56,7 +56,7 @@ const W = {
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें', hold: 'होल्ड', sendBack: 'वापस भेजें', backWhat: 'वे क्या दोबारा देखें?', sentBack: 'वापस भेजा' },
   bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', poCheck: 'দেখুন', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'আপনার সিদ্ধান্ত এখানে সেভ হয়', hist: 'ইতিহাস', decBy: 'সিদ্ধান্ত', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন?', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ', allApps: 'সব অ্যাপ',
-    open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
+    open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', oldApp: 'পুরনো অ্যাপ, বন্ধ', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
     approve: 'অনুমোদন', reject: 'বাতিল', pass: 'এগিয়ে দিন', undo: 'ফেরান', seen: 'দেখা', allBtn: 'সব অনুমোদন', upTo: 'পর্যন্ত', count: 'অনুরোধ', yes: 'হ্যাঁ',
@@ -124,7 +124,9 @@ export function bellItems(d, now = Date.now()) {
 }
 const trainName = (t) => (lang() === 'hi' && t.hi) || (lang() === 'bn' && t.bn) || t.card;
 const trainUrl = (t) => (lang() === 'hi' && t.hi_url) || (lang() === 'bn' && t.bn_url) || t.en_url;
-const openBtn = (url, name = '') => (url ? `<button class="btn-main" data-url="${esc(url)}" data-open="${esc(name)}">${L('open')}</button>` : statusChip(L('noLink')));
+/** the old Google Apps Script apps are retired (Ankit 19 Dec 2026): their links are kept in the data but never offered to open */
+const oldG = (u) => /^https?:\/\/script\.google\.com\//i.test(String(u || ''));
+const openBtn = (url, name = '') => (oldG(url) ? statusChip(L('oldApp')) : url ? `<button class="btn-main" data-url="${esc(url)}" data-open="${esc(name)}">${L('open')}</button>` : statusChip(L('noLink')));
 const APPN = { production: 'Production', 'photo-upload': 'Photo Upload', photo: 'Photo Upload', po: 'Purchase Order', purchase: 'Purchase Order', 'purchase-order': 'Purchase Order',
   pricelist: 'Price List', 'price-list': 'Price List', accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels', sales: 'Sales', 'master-links': 'Master Links', 'staff account': 'Staff account' };
 /** one spelling per app ("production" = "Production", "photo-upload" = "Photo Upload") */
@@ -177,7 +179,7 @@ function hcCard() {
 function homeView(d) {
   const st = (s) => d.mine.filter((m) => m.status === s).length;
   const mine = myServerApps();
-  const tiles = (d.apps || []).filter((a) => a.mine && a.url).slice(0, 6);
+  const tiles = (d.apps || []).filter((a) => a.mine && a.url && !oldG(a.url)).slice(0, 6);
   return grid([
     mine.length ? card('ruh', 'home', L('serverApps'), `<div class="dquick">${mine.map(([n, w, ic]) =>
       `<button class="dq" data-app="${esc(n)}">${icon(ic, 22)}<span>${esc(L(w))}</span></button>`).join('')}</div>`) : null,
@@ -192,7 +194,7 @@ function homeView(d) {
 }
 function appCard(d, a, list) {
   const pr = d.prefs || {}, pin = (pr.pins || []).includes(a.name), hid = (pr.hidden || []).includes(a.name);
-  return listCard({ attr: a.url ? ' data-rowopen style="cursor:pointer"' : '', title: `${typeIc(a.type)}<span class="lc-t">${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b></span>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(dots(a.what || '', a.opens ? (lang() === 'en' ? `opened ${fmtNum(a.opens)}×` : `${fmtNum(a.opens)} ${lw('opens')}`) : '')),
+  return listCard({ attr: a.url && !oldG(a.url) ? ' data-rowopen style="cursor:pointer"' : '', title: `${typeIc(a.type)}<span class="lc-t">${pin ? '★ ' : ''}<b>${esc(fmtName(a.name))}</b></span>`, status: a.test ? statusChip(L('test'), 'amber') : '', sub: esc(dots(a.what || '', a.opens ? (lang() === 'en' ? `opened ${fmtNum(a.opens)}×` : `${fmtNum(a.opens)} ${lw('opens')}`) : '')),
     main: openBtn(a.url, a.name),
     menu: menu('ml:' + a.name, [{ label: L(pin ? 'unpin' : 'pin'), attr: `data-pf="pin" data-n="${esc(a.name)}"` },
       { label: L(hid ? 'show' : 'hide'), attr: `data-pf="hide" data-n="${esc(a.name)}"` },
