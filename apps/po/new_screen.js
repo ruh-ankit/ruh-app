@@ -33,7 +33,7 @@ const W = {
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
-    made: 'Design made', none: 'Nothing found', pickColour: 'Pick the colour first', noRate: 'Rate missing on line', pick: '"{v}" is not in the list. Pick one. New ones: Master Links.',
+    made: 'Design made', none: 'Nothing found', dupCol: 'Already added to this design', expEarly: 'Delivery date is before the PO date', poFuture: 'PO date is in the future', pickColour: 'Pick the colour first', noRate: 'Rate missing on line', pick: '"{v}" is not in the list. Pick one. New ones: Master Links.',
     camera: '📷 Camera', gallery: '🖼 Gallery', photoSaved: 'Photo saved', photoWait: 'Photo waits for Super Admin OK', extra: '＋ Extra line (this colour only)', extraTag: 'extra',
     lotTotal: 'Lot total', pcs: 'PCS', setMode: 'Set price', itemMode: 'Per item', setRate: 'Set rate ₹ (per garment)', inSet: 'in set', review: 'Review & Create PO', create: 'Create PO', edit: 'Change', check: 'Please check the details.', copyNew: 'Copy as new', blank: 'Start blank',
     save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
@@ -45,7 +45,7 @@ const W = {
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
-    made: 'डिज़ाइन बन गया', none: 'कुछ नहीं मिला', pickColour: 'पहले रंग चुनें', noRate: 'इस लाइन पर रेट नहीं है:', pick: '"{v}" सूची में नहीं है। सूची से चुनें। नया: Master Links में।',
+    made: 'डिज़ाइन बन गया', none: 'कुछ नहीं मिला', dupCol: 'इस डिज़ाइन में पहले से है', expEarly: 'डिलीवरी की तारीख PO की तारीख से पहले है', poFuture: 'PO की तारीख आगे की है', pickColour: 'पहले रंग चुनें', noRate: 'इस लाइन पर रेट नहीं है:', pick: '"{v}" सूची में नहीं है। सूची से चुनें। नया: Master Links में।',
     camera: '📷 कैमरा', gallery: '🖼 गैलरी', photoSaved: 'फोटो सेव हो गई', photoWait: 'फोटो सुपर एडमिन की मंज़ूरी के लिए', extra: '＋ अलग लाइन (सिर्फ़ इस रंग में)', extraTag: 'अलग',
     lotTotal: 'कुल लॉट', pcs: 'पीस', setMode: 'सेट रेट', itemMode: 'हर आइटम', setRate: 'सेट रेट ₹ (प्रति पीस)', inSet: 'सेट में', review: 'देखें और PO बनाएँ', create: 'PO बनाएँ', edit: 'बदलें', check: 'एक बार सब जाँच लें।', copyNew: 'नया बनाओ (कॉपी)', blank: 'खाली से शुरू',
     save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
@@ -57,7 +57,7 @@ const W = {
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
-    made: 'ডিজাইন তৈরি', none: 'কিছু পাওয়া যায়নি', pickColour: 'আগে রং বাছুন', noRate: 'এই লাইনে রেট নেই:', pick: '"{v}" তালিকায় নেই। তালিকা থেকে বাছুন। নতুন: Master Links-এ।',
+    made: 'ডিজাইন তৈরি', none: 'কিছু পাওয়া যায়নি', dupCol: 'এই ডিজাইনে আগেই আছে', expEarly: 'ডেলিভারির তারিখ PO-র তারিখের আগে', poFuture: 'PO-র তারিখ সামনের দিনের', pickColour: 'আগে রং বাছুন', noRate: 'এই লাইনে রেট নেই:', pick: '"{v}" তালিকায় নেই। তালিকা থেকে বাছুন। নতুন: Master Links-এ।',
     camera: '📷 ক্যামেরা', gallery: '🖼 গ্যালারি', photoSaved: 'ছবি সেভ হয়েছে', photoWait: 'ছবি সুপার অ্যাডমিনের অনুমতির জন্য', extra: '＋ আলাদা লাইন (শুধু এই রঙে)', extraTag: 'আলাদা',
     lotTotal: 'মোট লট', pcs: 'পিস', setMode: 'সেট রেট', itemMode: 'প্রতি আইটেম', setRate: 'সেট রেট ₹ (প্রতি পীস)', inSet: 'সেটে', review: 'দেখে PO বানান', create: 'PO বানান', edit: 'বদলান', check: 'একবার সব দেখে নিন।', copyNew: 'নতুন (কপি)', blank: 'খালি থেকে শুরু',
     save: 'PO সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', saved: 'PO সেভ হয়েছে', print: 'প্রিন্ট / PDF', another: 'আরেকটা PO',
@@ -68,7 +68,10 @@ const L = pick(W);
 const numClean = (v) => { const s = String(v ?? '').replace(/[^0-9.]/g, ''), i = s.indexOf('.'); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); };   // audit #35: digits and one dot only
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const num = (v) => numClean(v || '');
+const num = (v) => (/^\s*-/.test(String(v || '')) ? '' : numClean(v || ''));   // 19 Dec: "-40" is not 40 — a value that starts with a minus is emptied
+/** Lot pcs while typing: digits and one point; a minus empties it. The point is settled to a whole number when the box is left (10.5 → 11), never glued (105). */
+const lotTyping = (v) => (/^\s*-/.test(String(v || '')) ? '' : numClean(v || ''));
+const lotWhole = (v) => { const n = Math.round(Number(v) + Number.EPSILON); return String(v || '').trim() === '' || !isFinite(n) ? '' : String(n); };
 const clean = (vals) => [...new Set((vals || []).map((x) => String(x ?? '').trim()).filter((x) => /[0-9A-Za-z]/.test(x) && !/^['\-–]/.test(x)))];
 const calcTxt = (f, v) => String(f || '').replace(/\s+/g, '').replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ') + ' = ' + v;   // "120 × 1.5 = 180" (Ankit 19 Dec: keep the record of the calculation)
 const withCalc = (remark, calc) => (calc ? `${String(remark || '').trim()} [${calc}]`.trim() : remark);
@@ -247,7 +250,9 @@ function listHtml(k, q) {
   // Ankit 11 Dec 20:01: colour and item come ONLY from the master list (Master Links → Lists) — no "Use … (new)" here; a new design is still allowed
   if (t === 'sup') h += `<button type="button" class="tso" data-newsup="1">＋ ${L('newSup')}</button>`;
   if (isD) h += `<button type="button" class="tso nd" data-nd="${t === 'sd' ? 'L' : ''}${k.split(':')[1]}" data-q="${esc(q || '')}">${L('newDesign')}</button>`;
-  return h || `<div class="tso"><small>${L('none')}</small></div>`;
+  // 19 Dec: a colour that is already on this design says so (it used to say "Nothing found")
+  const dup = t === 'c' && typed && (() => { const [, a, b] = k.split(':').map(Number); return S.designs[a].colours.some((c, i) => i !== b && key(c.colour) && key(c.colour).includes(key(typed))); })();
+  return h || `<div class="tso"${dup ? ' data-dupcol' : ''}><small>${L(dup ? 'dupCol' : 'none')}</small></div>`;
 }
 const shown = (k, v) => (/^s?d(:|$)/.test(k) ? v : fmtName(v));   // designs stay as numbers; names in normal case (saved value unchanged)
 const box = (k, ph, big) => `<div class="ts"><input data-ts="${k}" autocomplete="off" placeholder="${esc(ph)} – ${L('type')}"
@@ -338,7 +343,7 @@ function newDesignHtml(d, di) {
 function designHtml(d, di) {
   const info = DES.find((x) => x.d === d.design) || {};
   const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<b style="font-size:16px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
-    <span><b data-lsum="${di}">${dLot(d) ? fmtQty(dLot(d), 'pcs') + ' · ' : ''}</b>${d.colours.length} ${L(d.colours.length === 1 ? 'colour' : 'colours').toLowerCase()}<span class="tot" data-tot="d:${di}">${lotTxt(0, allItems(d)) ? ' · ' + lotTxt(0, allItems(d)) : ''}</span> ${d.open ? '▾' : '▸'}</span></div>`;
+    <span><b data-lsum="${di}">${dLot(d) ? fmtQty(dLot(d), 'pcs') + ' · ' : ''}</b>${nCol(d)} ${L(nCol(d) === 1 ? 'colour' : 'colours').toLowerCase()}<span class="tot" data-tot="d:${di}">${lotTxt(0, allItems(d)) ? ' · ' + lotTxt(0, allItems(d)) : ''}</span> ${d.open ? '▾' : '▸'}</span></div>`;
   if (!d.open) return `<div class="card blk">${head}</div>`;
   return `<div class="card blk" style="display:grid;gap:8px">${head}
     ${box(`d:${di}`, L('design'), true)}
@@ -420,12 +425,15 @@ function draw() {
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }
 }
 /** live "Review & Create PO": every line once more before it is made */
+/** colours of a design that hold something (19 Dec: an empty colour row is not counted; a fresh design still reads 1) */
+const nCol = (d) => Math.max(1, d.colours.filter((c) => c.colour || c.items.some((x) => x.item || Number(x.qty) > 0)).length);
 function reviewHtml() {
   const rows = poPayload(S).lines.filter((l) => l.design || l.item || l.qty);
   const gaps = rateGaps();
   return `<div class="card" id="rv" style="display:grid;gap:6px;border:2px solid var(--maroon)"><b>${L('check')}</b>
     ${smartNotes()}
     ${newColourNotes().length ? `<div data-newcolflag="${newColourNotes().length}" style="color:#7A4F00;background:#FBF0DA;border-radius:10px;padding:8px 10px;font-size:13px">⚑ ${newColourNotes().map((x) => esc(x) + ' ' + esc(hw('newCol'))).join('<br>')}</div>` : ''}
+    ${S.exp && S.poDate && S.exp < S.poDate ? `<div data-dateflag="exp" style="color:var(--red);font-weight:600">⚑ ${L('expEarly')}</div>` : ''}${S.poDate && S.poDate > todayIST() ? `<div data-dateflag="future" style="color:var(--red);font-weight:600">⚑ ${L('poFuture')}</div>` : ''}
     ${gaps.length ? `<div data-rateflag="${gaps.length}" style="color:var(--red);font-weight:600">⚑ ${L('noRate')} ${gaps.join(', ')}</div>` : ''}
     <div>${esc(fmtName(S.isNew ? S.ns.name : S.supplier))} · ${esc(S.next || '')} · ${esc(fmtDate(S.poDate))}${S.exp ? ' → ' + esc(fmtDate(S.exp)) : ''}</div>
     <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
@@ -453,6 +461,9 @@ function updTotals() {
 const syncMain = () => root.querySelectorAll('[data-lm]').forEach((e) => { e.checked = !!S.lines[Number(e.dataset.lm)].main; });
 function showList(inp) {
   const k = inp.dataset.ts, l = root.querySelector(`[data-tsl="${k}"]`);
+  // 19 Dec: a New design form that is open for an earlier typing (say 5148) must not stay while another number is typed (5184)
+  { const [t, ix] = k.split(':'), ref = t === 'sd' ? 'L' + ix : t === 'd' ? ix : null, o = ref != null ? tgt(ref) : null;
+    if (o && o.nd && !o.nd.busy && String(inp.value) !== String(o.nd.q || '')) { o.nd = null; const f = root.querySelector(`[data-ndno="${ref}"]`); if (f && f.closest('.cblk')) f.closest('.cblk').remove(); } }
   l.innerHTML = listHtml(k, inp.value); l.hidden = false;
   l.querySelectorAll('[data-pick]').forEach((b) => b.onmousedown = (ev) => { ev.preventDefault(); slot(k).set(b.dataset.v); afterPick(k); draw(); });
   const ns = l.querySelector('[data-newsup]'); if (ns) ns.onmousedown = (ev) => { ev.preventDefault(); S.isNew = true; S.supplier = ''; S.next = ''; draw(); };
@@ -544,10 +555,11 @@ function bind() {
     if (m === 'set') { const pcs = col.items.filter((x) => isPcsU(x.uom)), r = (pcs.find((x) => Number(x.rate) > 0) || {}).rate || ''; pcs.forEach((x, i) => { x.rate = i === 0 ? r : ''; }); }   // keep one rate as the set rate, clear the rest
     col.pmode = m; draw(); });
   all('[data-setrate]', (e) => e.oninput = () => { e.value = num(e.value); const [a, c] = ix(e.dataset.setrate), pcs = S.designs[a].colours[c].items.filter((x) => isPcsU(x.uom)); pcs.forEach((x, i) => { x.rate = i === 0 ? e.value : ''; }); updTotals(); });
-  all('[data-lot]', (e) => e.oninput = () => { e.value = e.value.replace(/\D/g, ''); const [a, b] = ix(e.dataset.lot), c = S.designs[a].colours[b]; c.lotPcs = e.value;
+  all('[data-lot]', (e) => { e.onblur = () => { if (!e.dataset.calcing && /\./.test(e.value)) { e.value = lotWhole(e.value); e.oninput(); } };
+    e.oninput = () => { e.value = lotTyping(e.value); const [a, b] = ix(e.dataset.lot), c = S.designs[a].colours[b]; c.lotPcs = lotWhole(e.value);
     let ch = scaleColour(c); c.items.forEach((x) => { if ((!ch || !(x.base > 0)) && lotQty(c, x)) ch = true; });   // audit #29: items added after Repeat follow the lot pieces too
     if (ch) c.items.forEach((x, ii) => { const q = root.querySelector(`[data-n="qty"][data-k="${a}:${b}:${ii}"]`); if (q) q.value = x.qty; });
-    updTotals(); });
+    updTotals(); }; });
   all('[data-lb]', (e) => e.onclick = () => lightbox(e.src));
   all('[data-cam],[data-gal]', (b) => b.onclick = () => takePhoto(b.dataset.cam || b.dataset.gal, !!b.dataset.cam));
   on('#nr', 'onclick', () => { const bad = commitPending(); if (bad) return flagBad(bad);
@@ -692,7 +704,11 @@ async function takePhoto(at, camera) {
 const tgt = (ref) => (String(ref)[0] === 'L' ? S.lines[Number(String(ref).slice(1))] : S.designs[Number(ref)]);
 function startNewDesign(ref, q) {
   const prefix = String(q || '').replace(/\D/g, '').slice(0, 3);
-  tgt(ref).nd = { prefix, next: '', name: '', photo: '', busy: false, err: '' }; draw();
+  // 19 Dec (Ankit: typed 5184, got another number): a full design number that is typed and is free is made exactly as typed;
+  // fewer digits = the next free number of that series, as before. The server checks again that the number is free.
+  const typed = String(q || '').trim().toUpperCase().replace(/\s+/g, ''), exact = /^\d{4}[A-Z]?$/.test(typed) && !/^(9999|7000)/.test(typed) && !DES.some((x) => String(x.d).toUpperCase() === typed) ? typed : '';
+  tgt(ref).nd = { prefix, exact, q: String(q || ''), next: exact, name: '', photo: '', busy: false, err: '' }; draw();
+  if (exact) return;
   rpc('ruh_po_design_next', { p_prefix: prefix }).then((n) => { const o = tgt(ref), nd = o && o.nd; if (nd && nd.prefix === prefix) { nd.next = String(n || ''); const e = root.querySelector(`[data-ndno="${ref}"]`); if (e) e.textContent = nd.next; const mb = root.querySelector(`[data-ndm="${ref}"]`); if (mb && nd.next) mb.disabled = false; } }).catch(() => {});
 }
 async function makeDesign(ref) {
@@ -701,7 +717,7 @@ async function makeDesign(ref) {
   if (!n.prefix && !(await sure(`${L('newNo')} ${n.next}?`))) return;
   n.busy = true; n.err = ''; draw();
   try {
-    const r = await saveOnce('ruh_po_design_new', { p: { prefix: n.prefix, name: n.name, photo: n.photo, confirm: !n.prefix } });   // empty box: only after the Yes card
+    const r = await saveOnce('ruh_po_design_new', { p: { prefix: n.prefix, ...(n.exact ? { exact: n.exact } : {}), name: n.name, photo: n.photo, confirm: !n.prefix } });   // empty box: only after the Yes card
     if (r && r.ok) {
       DES = DES.filter((x) => x.d !== r.design).concat([{ d: r.design, n: r.name, img: n.photo || undefined, w: r.status === 'Waiting' }]);
       try { localStorage.setItem(LSK, JSON.stringify(DES)); } catch { /* full */ }

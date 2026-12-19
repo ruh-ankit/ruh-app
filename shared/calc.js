@@ -106,9 +106,16 @@ function settle(el) {
   const raw = el.value;
   const v = evalCalc(raw);
   const fire = (t) => { el.dataset.settling = '1'; el.dispatchEvent(new Event(t, { bubbles: true })); delete el.dataset.settling; };
+  // 19 Dec: a whole sum that cannot be worked out (100/0) or that comes out below zero (5-10) is emptied — before, the box's own cleaner
+  // dropped the signs and glued the digits into a number nobody typed (100/0 → 1000, 5-10 → 5).
+  const whole_sum = /[\d.)]\s*[-+*/]\s*[-+]?\s*[\d.(]/.test(raw);
+  if ((v == null && whole_sum) || (v != null && v < 0)) { el.value = ''; el.title = ''; fire('input'); fire('change'); return; }
   if (v == null) { el.title = ''; fire('input'); return; }   // half-typed / not a clean sum → let the box's own cleaner tidy it
   el.dataset.formula = raw.trim();
-  el.value = String(round(v));
+  // 19 Dec (Ankit: Lot pcs "150 ÷ .7 = 214286"): a whole-number box (inputmode numeric — pieces, lots) takes no point, and its own cleaner
+  // used to drop the point out of 214.286. Such a box now gets the nearest whole number. Boxes that take a point (inputmode decimal) are unchanged.
+  const whole = (el.getAttribute('inputmode') || el.inputMode || '').toLowerCase() === 'numeric';
+  el.value = String(whole ? Math.round(v + Number.EPSILON) : round(v));
   fire('input');  // now the app's own cleaner + totals run with the final number
   fire('change');
   showRecord(el);

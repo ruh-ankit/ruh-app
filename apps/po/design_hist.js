@@ -3,6 +3,7 @@
 // receipt no., who) and a short Order-vs-Receive analysis, with "Copy as new". On the New PO tab the earlier colours
 // show as chips (tap to reuse → same colour name → same SKU) and a colour that is new for the design asks once.
 // Read-only: nothing here saves. Data = public.ruh_po_design_hist (one call per design, kept for this session).
+import { colourChipStyle } from '../../shared/colour_dot.js';
 import { rpc } from '../../shared/auth.js';
 import { pick, lang } from '../../shared/words.js';
 import { fmtQty, fmtMoney, fmtDate, fmtName, unitText } from '../../shared/format.js';
@@ -131,8 +132,8 @@ export function prevHtml(ref, design, used, wantSup) {
   return `<div data-hprev="${esc(ref)}" style="display:grid;gap:8px">
     ${us ? `<div class="ph-chips" style="align-items:center"><small class="label">${T('usual')}</small><button class="chip" data-hsup="${esc(us)}">${T('use')} ${esc(fmtName(us))}</button></div>` : ''}
     ${pc.length ? `<div><small class="label">${T('prev')}</small><div class="ph-chips" style="margin-top:4px">${pc.map((c) => usedK.includes(K(c.colour))
-      ? `<span class="chip" style="opacity:.55" data-hcolused="${esc(c.colour)}">✓ ${esc(fmtName(c.colour))}</span>`
-      : `<button class="chip" data-hcol="${esc(c.colour)}" data-hr="${esc(ref)}">＋ ${esc(fmtName(c.colour))}</button>`).join('')}</div></div>` : ''}</div>`;
+      ? `<span class="chip dh-col" style="${colourChipStyle(c.colour)};display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 16px;font-size:15px" data-hcolused="${esc(c.colour)}">✓ ${esc(fmtName(c.colour))}</span>`
+      : `<button class="chip dh-col" style="${colourChipStyle(c.colour)};display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 16px;font-size:15px" data-hcol="${esc(c.colour)}" data-hr="${esc(ref)}">＋ ${esc(fmtName(c.colour))}</button>`).join('')}</div></div>` : ''}</div>`;   // 19 Dec: each chip is filled with the colour it names, never faded
 }
 /** a colour that is new for this design: ask once — one of the earlier ones, or really new? */
 export function warnHtml(at, design, colour, kept, codes) {
