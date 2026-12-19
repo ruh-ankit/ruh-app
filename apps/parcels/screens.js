@@ -314,17 +314,19 @@ export function openParcels(root, goHome, me) {
   const actHtml = () => !S.x ? skel() : `<section class="card"><div>${S.x.activity.map((a) => `<button class="lk-row" data-a="view" data-id="${esc(a.id)}">${tile('list')}<span>${esc(fmtName(a.party || ''))}<br><small>${esc(dots(a.t, a.by || '', `${fmtDate(a.at)} ${fmtTime(a.at)}`))}</small></span></button>`).join('')
     || `<p class="muted" style="margin:0">${esc(L('empty'))}</p>`}</div></section>`;
   // "More" (Super Admin): one title, one row of three choices, then the list
+  // More (Super Admin): Approvals, Couriers, Activity, Archive as chips on top. Approvals moved here from the bar on 20 Dec (Ankit: fewer tabs); the bar's More carries its count.
   const moreHtml = () => { const k = sa() ? S.sub || 'Act' : 'Act';
-    return head(L({ Act: 'act', Cour: 'cour', Arch: 'arch' }[k]), '', k === 'Cour' ? `<button class="btn-main" data-a="ce" data-v="">${esc(L('addc'))}</button>` : '')
-      + (sa() ? strip([['Act', 'act', 'list'], ['Cour', 'cour', 'truck'], ['Arch', 'arch', 'archive']].map(([x, w, ic]) => chip(`${icon(ic, 14)} ${esc(L(w))}`, k === x, `data-a="sub" data-v="${x}"`)).join('')) : '')
+    const chips = sa() ? strip([['Req', 'appr', 'check'], ['Cour', 'cour', 'truck'], ['Act', 'act', 'list'], ['Arch', 'arch', 'archive']].map(([x, w, ic]) => chip(`${icon(ic, 14)} ${esc(L(w))}${x === 'Req' && pend() ? ' · ' + fmtNum(pend()) : ''}`, k === x, `data-a="sub" data-v="${x}"`)).join('')) : '';
+    if (k === 'Req') return chips + reqsHtml();
+    return chips + head(L({ Act: 'act', Cour: 'cour', Arch: 'arch' }[k]), '', k === 'Cour' ? `<button class="btn-main" data-a="ce" data-v="">${esc(L('addc'))}</button>` : '')
       + ({ Cour: courHtml, Arch: archHtml }[k] || actHtml)(); };
   const screen = () => !S.d ? skel() : S.nc ? newCourierHtml() : S.f ? formHtml() : S.m ? markHtml() : S.fx ? fixHtml() : S.e ? editHtml()
     : S.ce ? courEditHtml() : S.v ? viewHtml() : S.ck ? checksHtml() : S.tab === 'Act' ? moreHtml() : S.tab === 'Req' ? reqsHtml() : listHtml();
   const draw = () => {
     const lateN = (dir) => D().parcels.filter((p) => p.dir === dir && late(p)).length;
     const tabs = [{ key: 'Send', name: L('Send'), ic: 'give', n: lateN('Send') }, { key: 'Receive', name: L('Receive'), ic: 'receive', n: lateN('Receive') },
-      D().me.can_add || sa() ? { key: 'Req', name: sa() ? L('appr') : L('reqs'), ic: 'check', n: pend() } : null,
-      admin() ? { key: 'Act', name: sa() ? L('more') : L('act'), ic: sa() ? 'more' : 'list' } : null].filter(Boolean);   // Couriers + Archive sit under "More" (Super Admin)
+      D().me.can_add && !sa() ? { key: 'Req', name: L('reqs'), ic: 'check', n: pend() } : null,
+      admin() ? { key: 'Act', name: sa() ? L('more') : L('act'), ic: sa() ? 'more' : 'list', n: sa() ? pend() : 0 } : null].filter(Boolean);   // Couriers + Archive sit under "More" (Super Admin)
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pch', bell: lateN('Send') + lateN('Receive') ? 'data-a="bell"' : '', n: lateN('Send') + lateN('Receive') }) +
       navHtml(tabs, S.tab) + `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${screen()}</main>`;
     setTitle('Parcels', S.f ? 'Add' : S.v ? 'Parcel' : S.ck ? 'Checks' : { Req: 'Requests', Act: { Cour: 'Couriers', Arch: 'Archive' }[S.sub] || 'Activity' }[S.tab] || S.tab);
@@ -354,7 +356,7 @@ export function openParcels(root, goHome, me) {
     view: (b) => { close(); S.v = b.dataset.id; draw(); },
     pin: (b) => { const i = S.pins.indexOf(b.dataset.id); if (i > -1) S.pins.splice(i, 1); else S.pins.unshift(b.dataset.id); S.pins = S.pins.slice(0, 200); LS.put('ruh.parcels.pins.' + ((me && me.username) || ''), S.pins); draw(); },
     checks: () => { S.ck = 1; draw(); },
-    sub: (b) => { S.sub = b.dataset.v; if (S.sub !== 'Act') loadAdm(); draw(); },
+    sub: (b) => { S.sub = b.dataset.v; if (S.sub !== 'Act' && S.sub !== 'Req') loadAdm(); draw(); },
     tidy: async (b) => { await done(await save('ruh_parcel_tidy', {}, b)); loadX(); },
     slip: async (b) => { try { const v = await rpc('ruh_parcel_slip', { p_id: b.dataset.id });
       const m = /^sb:([^/]+)\/(.+)$/.exec(v || ''); const u = m ? await signedUrl(m[1], m[2]) : v; if (u) lightbox(u); } catch { } },
@@ -417,7 +419,7 @@ export function openParcels(root, goHome, me) {
   root.onclick = (e) => { S.down = false; const later = S.later; S.later = false;
     const t = e.target.closest && e.target.closest('[data-a],[data-tab],#pch'); if (!t || !root.contains(t)) { if (later) draw(); return; }
     if (t.id === 'pch') return goHome();
-    if (t.dataset.tab) { close(); S.tab = t.dataset.tab; if (S.tab === 'Act') { loadX(); if (sa() && S.sub && S.sub !== 'Act') loadAdm(); } draw(); return; }
+    if (t.dataset.tab) { close(); S.tab = t.dataset.tab; if (S.tab === 'Act') { loadX(); if (sa() && S.sub && S.sub !== 'Act' && S.sub !== 'Req') loadAdm(); } draw(); return; }
     const f = act[t.dataset.a]; if (f) { e.preventDefault(); f(t); }
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);

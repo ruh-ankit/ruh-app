@@ -68,8 +68,9 @@ export function openCollections(root, goHome, me) {
       + `<input id="colq" type="search" placeholder="${esc(L('find'))}" value="${esc(S.q || '')}" autocomplete="off" style="width:100%;min-height:44px;margin:6px 0">`
       + (shown.length ? `<div class="sl-list">${shown.map(one).join('')}</div>` : empty(L('none')))
       + (old.length ? `<details class="card sl-card"><summary class="sl-sec" style="margin:0;cursor:pointer"><span><b style="color:var(--ink)">${esc(L('decide'))}</b></span>${statusChip(fmtNum(old.length), 'red')}</summary>${old.map((r) =>
-        `<div class="sl-li" style="display:grid;gap:8px"><span>${esc(fmtName(r.party))} <small>${esc(dots(money(r.over365), `${fmtNum(r.oldest_days)} ${L('days')}`))}</small></span>
-         <div class="sl-chips">${['fn', 'settle', 'legal', 'wo'].map((k) => `<button class="chip" data-dec="${esc(r.party_key)}" data-ch="${esc(W.en[k])}">${esc(L(k))}</button>`).join('')}</div></div>`).join('')}</details>` : '');
+        // 20 Dec (Ankit: fewer buttons): a clean row; tapping it opens the same four choices
+        `<details class="sl-li" data-decrow style="display:block"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:44px"><span>${esc(fmtName(r.party))} <small>${esc(dots(money(r.over365), `${fmtNum(r.oldest_days)} ${L('days')}`))}</small></span><span aria-hidden="true" style="color:var(--mute)">▾</span></summary>
+         <div class="sl-chips" style="padding:4px 0 8px">${['fn', 'settle', 'legal', 'wo'].map((k) => `<button class="chip" data-dec="${esc(r.party_key)}" data-ch="${esc(W.en[k])}">${esc(L(k))}</button>`).join('')}</div></details>`).join('')}</details>` : '');
   };
   const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const DEC = Object.fromEntries(['fn', 'settle', 'legal', 'wo'].map((k) => [W.en[k], k]));

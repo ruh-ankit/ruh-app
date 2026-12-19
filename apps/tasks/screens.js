@@ -492,7 +492,9 @@ export function openTasks(root, goHome, me) {
     const chips = `<div class="lk-seg scroll-x">${[['all', 'all'], ['mine', 'mine'], ['task', 'tasksF'], ['meet', 'meet'], ['leave', 'leave'], ['hol', 'holidays']].map(([k, w]) => `<button class="chip${(S.cf || 'all') === k ? ' on' : ''}" data-cf="${k}">${esc(L(w))}</button>`).join('')}
       ${[['month', 'month'], ['list', 'list']].map(([k, w]) => `<button class="chip${(S.cv || 'month') === k ? ' on' : ''}" data-cv="${k}">${esc(L(w))}</button>`).join('')}</div>
       ${leaders.length > 1 ? `<select id="cwho" aria-label="${esc(L('whose'))}"><option value="">${esc(L('whose'))} · ${esc(L('everyone'))}</option>${leaders.map((p) => `<option value="${esc(p.u)}"${String(S.cwho || '') === p.u ? ' selected' : ''}>${esc(p.n)}</option>`).join('')}</select>` : ''}`;
-    const headH = head(L('cal'), S.cwho ? esc(person(S.cwho)) : '', viewer() ? '' : `<button class="btn-main" data-newm>${esc(L('newM'))}</button>`);
+    // 20 Dec (Ankit: fewer tabs): Leave is no longer a bar tab; its door is here, with the waiting count
+    const lvWait = (d.leave || []).filter((l) => l.can_decide).length;
+    const headH = head(L('cal'), S.cwho ? esc(person(S.cwho)) : '', `<button class="chip" data-tab="leave" style="min-height:40px">${esc(L('leave'))}${lvWait ? ' · ' + fmtNum(lvWait) : ''}</button>` + (viewer() ? '' : `<button class="btn-main" data-newm>${esc(L('newM'))}</button>`));
     if (S.cv === 'list') {   // List: the next 60 days, day by day (Google agenda)
       const start = sel > d.today ? sel : d.today, rows = [];
       for (let i = 0; i < 60; i++) { const k = new Date(Date.parse(start + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10), it = dayItems(k); if (it.length) rows.push(`<div class="lk-sec">${esc(k === d.today ? L('today') : fmtDay(k))}</div><section class="card">${it.map((e) => calRow(e, d)).join('')}</section>`); }
@@ -561,8 +563,8 @@ export function openTasks(root, goHome, me) {
     const wait = d.leave.filter((l) => l.can_decide).length;
     const opened = [...root.querySelectorAll('details[data-k][open]')].map((x) => x.dataset.k);   // a refresh keeps open panels open
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'tkh' }) +
-      navHtml([{ key: 'day', name: L('day'), ic: 'home', n: late }, { key: 'tasks', name: L('tasks'), ic: 'check' }, { key: 'cal', name: L('cal'), ic: 'clock' },
-        { key: 'leave', name: L('leave'), ic: 'user', n: wait }, { key: 'more', name: L('more'), ic: 'more', n: S.more && d.me.sa ? (S.more.requests || []).filter((r) => r.status === 'Pending').length : 0 }], S.tab) +
+      navHtml([{ key: 'day', name: L('day'), ic: 'home', n: late }, { key: 'tasks', name: L('tasks'), ic: 'check' }, { key: 'cal', name: L('cal'), ic: 'clock', n: wait },
+        { key: 'more', name: L('more'), ic: 'more', n: S.more && d.me.sa ? (S.more.requests || []).filter((r) => r.status === 'Pending').length : 0 }], S.tab === 'leave' ? 'cal' : S.tab) +
       `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${S.d ? listFor() : skel()}</main>`;
     opened.forEach((k) => { const x = root.querySelector(`details[data-k="${k}"]`); if (x) x.open = true; });
     setTitle('Tasks', S.open ? 'Task' : S.tab);
