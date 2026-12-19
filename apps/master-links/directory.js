@@ -8,19 +8,19 @@ import { fmtName } from '../../shared/format.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { skel, empty, seg } from './look.js';
-import { companyCode, staffCode, personCode, clashes } from './dir_codes.js';
+import { companyCode, staffCode, personCode, clashes, nameCode, placeCode } from './dir_codes.js';
 import { personFields, readPerson, tidyPerson, personMsg, postName, bestCall, bestWa } from '../../shared/person_card.js';
 
 const W = {
-  en: { title: 'Directory', addP: 'Add person', firm: 'Firm', pickFirm: 'Pick the firm.', remove: 'Remove', sureRem: 'Remove this person from the list?', pSaved: 'Person saved', noCard: 'First make the customer card for this customer.', addr: 'Address', pin: 'Pincode', area: 'Area', place: 'City, town or village', dist: 'District', state: 'State', stn: 'Station', noPin: 'This pincode is not on the list.', pickPlace: 'Pick the place.', aSaved: 'Address saved', other: 'New name', onlyOwner: 'Only an owner can add a new name.', admin: 'Only an admin can change this.', twice: 'The same number is written twice.', wa: 'WhatsApp', none6: 'Type the 6 digits.', staff: 'Ruh staff', customer: 'Customers', agent: 'Agents', arath: 'Araths', transport: 'Transports', cstaff: 'Customer staff', astaff: 'Agent staff', rstaff: 'Arath staff', tstaff: 'Transport staff', people: 'All people', tcstaff: 'Customer', tastaff: 'Agent', trstaff: 'Arath', ttstaff: 'Transport', ptype: 'This person belongs to', pickType: 'First pick whose person this is.', find: 'Search name, place or code',
+  en: { title: 'Directory', addP: 'Add person', firm: 'Firm', pickFirm: 'Pick the firm.', remove: 'Remove', sureRem: 'Remove this person from the list?', pSaved: 'Person saved', noCard: 'First make the customer card for this customer.', addr: 'Address', pin: 'Pincode', area: 'Area', place: 'City, town or village', dist: 'District', state: 'State', stn: 'Station', noPin: 'This pincode is not on the list.', pickPlace: 'Pick the place.', aSaved: 'Address saved', other: 'New name', onlyOwner: 'Only an owner can add a new name.', admin: 'Only an admin can change this.', twice: 'The same number is written twice.', wa: 'WhatsApp', none6: 'Type the 6 digits.', staff: 'Ruh staff', customer: 'Customers', agent: 'Agents', arath: 'Araths', transport: 'Transports', cstaff: 'Customer staff', astaff: 'Agent staff', rstaff: 'Arath staff', tstaff: 'Transport staff', brOf: 'Branch of', brHead: 'Head office', brN: 'branches', brMake: 'Make this shop a branch of', brFind: 'Search the main shop', brSure: 'Make this shop a branch of', brRemove: 'Remove from branches', brSureRem: 'Take this shop out of the branches?', brTaken: 'This shop is already on another card.', brIsHead: 'This is the head office. Take out its branches first.', brSaved: 'Branch saved', brList: 'Its branches', people: 'All people', tcstaff: 'Customer', tastaff: 'Agent', trstaff: 'Arath', ttstaff: 'Transport', ptype: 'This person belongs to', pickType: 'First pick whose person this is.', find: 'Search name, place or code',
     prop: 'Proposed', fixed: 'Fixed', same: 'Same code as another', noPlace: 'No place yet', none: 'Nothing here yet.', noHit: 'Nothing matches.', fix: 'Fix this code',
     change: 'Change code', code: 'Code', save: 'Save', cancel: 'Cancel', saved: 'Code saved', taken: 'This code is already used.', bad: 'Use capital letters and numbers, like MSM-BGP.',
     owner: 'Only an owner can fix a code.', more: 'Show more', off: 'Not active', clashOnly: 'Only clashes', all: 'All', err: 'Could not load. Try again.' },
-  hi: { title: 'डायरेक्टरी', addP: 'व्यक्ति जोड़ें', firm: 'फ़र्म', pickFirm: 'फ़र्म चुनें।', remove: 'हटाएँ', sureRem: 'इस व्यक्ति को सूची से हटाएँ?', pSaved: 'व्यक्ति सेव हुआ', noCard: 'पहले इस ग्राहक का कार्ड बनाएँ।', addr: 'पता', pin: 'पिनकोड', area: 'इलाक़ा', place: 'शहर, क़स्बा या गाँव', dist: 'ज़िला', state: 'राज्य', stn: 'स्टेशन', noPin: 'यह पिनकोड सूची में नहीं है।', pickPlace: 'जगह चुनें।', aSaved: 'पता सेव हुआ', other: 'नया नाम', onlyOwner: 'नया नाम सिर्फ़ मालिक जोड़ते हैं।', admin: 'यह सिर्फ़ एडमिन बदल सकते हैं।', twice: 'एक ही नंबर दो बार लिखा है।', wa: 'व्हाट्सऐप', none6: '6 अंक लिखें।', staff: 'रूह स्टाफ़', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', cstaff: 'ग्राहक के लोग', astaff: 'एजेंट के लोग', rstaff: 'आढ़त के लोग', tstaff: 'ट्रांसपोर्ट के लोग', people: 'सब लोग', tcstaff: 'ग्राहक', tastaff: 'एजेंट', trstaff: 'आढ़त', ttstaff: 'ट्रांसपोर्ट', ptype: 'यह व्यक्ति किसका है', pickType: 'पहले चुनें यह किसका व्यक्ति है।', find: 'नाम, जगह या कोड खोजें',
+  hi: { title: 'डायरेक्टरी', addP: 'व्यक्ति जोड़ें', firm: 'फ़र्म', pickFirm: 'फ़र्म चुनें।', remove: 'हटाएँ', sureRem: 'इस व्यक्ति को सूची से हटाएँ?', pSaved: 'व्यक्ति सेव हुआ', noCard: 'पहले इस ग्राहक का कार्ड बनाएँ।', addr: 'पता', pin: 'पिनकोड', area: 'इलाक़ा', place: 'शहर, क़स्बा या गाँव', dist: 'ज़िला', state: 'राज्य', stn: 'स्टेशन', noPin: 'यह पिनकोड सूची में नहीं है।', pickPlace: 'जगह चुनें।', aSaved: 'पता सेव हुआ', other: 'नया नाम', onlyOwner: 'नया नाम सिर्फ़ मालिक जोड़ते हैं।', admin: 'यह सिर्फ़ एडमिन बदल सकते हैं।', twice: 'एक ही नंबर दो बार लिखा है।', wa: 'व्हाट्सऐप', none6: '6 अंक लिखें।', staff: 'रूह स्टाफ़', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', cstaff: 'ग्राहक के लोग', astaff: 'एजेंट के लोग', rstaff: 'आढ़त के लोग', tstaff: 'ट्रांसपोर्ट के लोग', brOf: 'इसकी ब्रांच', brHead: 'मुख्य दुकान', brN: 'ब्रांच', brMake: 'इस दुकान को इसकी ब्रांच बनाएँ', brFind: 'मुख्य दुकान खोजें', brSure: 'इस दुकान को इसकी ब्रांच बनाएँ', brRemove: 'ब्रांच से हटाएँ', brSureRem: 'इस दुकान को ब्रांच से हटाएँ?', brTaken: 'यह दुकान पहले से दूसरे कार्ड पर है।', brIsHead: 'यह मुख्य दुकान है। पहले इसकी ब्रांच हटाएँ।', brSaved: 'ब्रांच सेव हुई', brList: 'इसकी ब्रांच', people: 'सब लोग', tcstaff: 'ग्राहक', tastaff: 'एजेंट', trstaff: 'आढ़त', ttstaff: 'ट्रांसपोर्ट', ptype: 'यह व्यक्ति किसका है', pickType: 'पहले चुनें यह किसका व्यक्ति है।', find: 'नाम, जगह या कोड खोजें',
     prop: 'सुझाया', fixed: 'पक्का', same: 'यही कोड किसी और का भी', noPlace: 'जगह नहीं लिखी', none: 'अभी कुछ नहीं है।', noHit: 'कुछ नहीं मिला।', fix: 'यह कोड पक्का करें',
     change: 'कोड बदलें', code: 'कोड', save: 'सेव करें', cancel: 'रद्द करें', saved: 'कोड सेव हुआ', taken: 'यह कोड पहले से है।', bad: 'बड़े अक्षर और अंक लिखें, जैसे MSM-BGP।',
     owner: 'कोड सिर्फ़ मालिक पक्का करते हैं।', more: 'और दिखाएँ', off: 'चालू नहीं', clashOnly: 'सिर्फ़ टकराते कोड', all: 'सब', err: 'खुल नहीं पाया। फिर कोशिश करें।' },
-  bn: { title: 'ডিরেক্টরি', addP: 'লোক যোগ করুন', firm: 'ফার্ম', pickFirm: 'ফার্ম বেছে নিন।', remove: 'সরান', sureRem: 'এই লোককে তালিকা থেকে সরাবেন?', pSaved: 'লোক সেভ হয়েছে', noCard: 'আগে এই কাস্টমারের কার্ড বানান।', addr: 'ঠিকানা', pin: 'পিনকোড', area: 'এলাকা', place: 'শহর, টাউন বা গ্রাম', dist: 'জেলা', state: 'রাজ্য', stn: 'স্টেশন', noPin: 'এই পিনকোড তালিকায় নেই।', pickPlace: 'জায়গা বেছে নিন।', aSaved: 'ঠিকানা সেভ হয়েছে', other: 'নতুন নাম', onlyOwner: 'নতুন নাম শুধু মালিক যোগ করেন।', admin: 'এটা শুধু অ্যাডমিন বদলাতে পারেন।', twice: 'একই নম্বর দুবার লেখা আছে।', wa: 'হোয়াটসঅ্যাপ', none6: '৬টি সংখ্যা লিখুন।', staff: 'রুহ স্টাফ', customer: 'কাস্টমার', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', cstaff: 'কাস্টমারের লোক', astaff: 'এজেন্টের লোক', rstaff: 'আড়তের লোক', tstaff: 'ট্রান্সপোর্টের লোক', people: 'সব লোক', tcstaff: 'কাস্টমার', tastaff: 'এজেন্ট', trstaff: 'আড়ত', ttstaff: 'ট্রান্সপোর্ট', ptype: 'এই লোক কার', pickType: 'আগে বেছে নিন এই লোক কার।', find: 'নাম, জায়গা বা কোড খুঁজুন',
+  bn: { title: 'ডিরেক্টরি', addP: 'লোক যোগ করুন', firm: 'ফার্ম', pickFirm: 'ফার্ম বেছে নিন।', remove: 'সরান', sureRem: 'এই লোককে তালিকা থেকে সরাবেন?', pSaved: 'লোক সেভ হয়েছে', noCard: 'আগে এই কাস্টমারের কার্ড বানান।', addr: 'ঠিকানা', pin: 'পিনকোড', area: 'এলাকা', place: 'শহর, টাউন বা গ্রাম', dist: 'জেলা', state: 'রাজ্য', stn: 'স্টেশন', noPin: 'এই পিনকোড তালিকায় নেই।', pickPlace: 'জায়গা বেছে নিন।', aSaved: 'ঠিকানা সেভ হয়েছে', other: 'নতুন নাম', onlyOwner: 'নতুন নাম শুধু মালিক যোগ করেন।', admin: 'এটা শুধু অ্যাডমিন বদলাতে পারেন।', twice: 'একই নম্বর দুবার লেখা আছে।', wa: 'হোয়াটসঅ্যাপ', none6: '৬টি সংখ্যা লিখুন।', staff: 'রুহ স্টাফ', customer: 'কাস্টমার', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', cstaff: 'কাস্টমারের লোক', astaff: 'এজেন্টের লোক', rstaff: 'আড়তের লোক', tstaff: 'ট্রান্সপোর্টের লোক', brOf: 'এর ব্রাঞ্চ', brHead: 'মূল দোকান', brN: 'ব্রাঞ্চ', brMake: 'এই দোকানকে এর ব্রাঞ্চ করুন', brFind: 'মূল দোকান খুঁজুন', brSure: 'এই দোকানকে এর ব্রাঞ্চ করুন', brRemove: 'ব্রাঞ্চ থেকে সরান', brSureRem: 'এই দোকানকে ব্রাঞ্চ থেকে সরাবেন?', brTaken: 'এই দোকান আগে থেকেই অন্য কার্ডে আছে।', brIsHead: 'এটা মূল দোকান। আগে এর ব্রাঞ্চ সরান।', brSaved: 'ব্রাঞ্চ সেভ হয়েছে', brList: 'এর ব্রাঞ্চ', people: 'সব লোক', tcstaff: 'কাস্টমার', tastaff: 'এজেন্ট', trstaff: 'আড়ত', ttstaff: 'ট্রান্সপোর্ট', ptype: 'এই লোক কার', pickType: 'আগে বেছে নিন এই লোক কার।', find: 'নাম, জায়গা বা কোড খুঁজুন',
     prop: 'প্রস্তাবিত', fixed: 'পাকা', same: 'একই কোড আরেকজনেরও', noPlace: 'জায়গা লেখা নেই', none: 'এখনও কিছু নেই।', noHit: 'কিছু মেলেনি।', fix: 'এই কোড পাকা করুন',
     change: 'কোড বদলান', code: 'কোড', save: 'সেভ করুন', cancel: 'বাতিল', saved: 'কোড সেভ হয়েছে', taken: 'এই কোড আগে থেকেই আছে।', bad: 'বড় হাতের অক্ষর ও সংখ্যা লিখুন, যেমন MSM-BGP।',
     owner: 'কোড শুধু মালিক পাকা করেন।', more: 'আরও দেখান', off: 'চালু নেই', clashOnly: 'শুধু একই কোড', all: 'সব', err: 'খোলা গেল না। আবার চেষ্টা করুন।' },
@@ -30,7 +30,7 @@ export const DIR_TITLE = () => L('title');
 const KINDS = ['customer', 'cstaff', 'agent', 'astaff', 'arath', 'rstaff', 'transport', 'tstaff', 'staff', 'people'];
 const PKINDS = ['cstaff', 'astaff', 'rstaff', 'tstaff'];
 const PEOPLE = new Set(['cstaff', 'astaff', 'rstaff', 'tstaff']);
-const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '' };
+const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '', bq: '' };
 const FIRM_OF = { cstaff: 'cards', astaff: 'agent', rstaff: 'arath', tstaff: 'transport' };
 const HAS_ADDR = new Set(['customer', 'agent', 'arath', 'transport']);
 const tel = (n) => (n ? `<a href="tel:+91${esc(n)}" data-drtel>${esc(n.slice(0, 5) + ' ' + n.slice(5))}</a>` : '');
@@ -44,6 +44,7 @@ const CSS = `<style>.dr-find{width:100%;min-height:46px;margin:10px 0}.dr-row{di
 .dr-edit div.dr-b{display:flex;gap:8px}.dr-edit .dr-b button{flex:1;min-height:46px}.dr-edit select,.dr-edit input{min-height:48px;width:100%;font-size:16px}.dr-edit label{display:grid;gap:4px;font-size:12.5px;color:var(--muted,#777)}
 .dr-name{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;width:100%;min-height:44px}.dr-wa{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:#E7F3EC;color:#1F7A45}
 .dr-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;color:#fff;background:#6E1F2B}.dr-tag.t-astaff{background:#1F5A7A}.dr-tag.t-rstaff{background:#8A5A00}.dr-tag.t-tstaff{background:#555}
+.dr-br{display:grid;gap:8px;border-top:1px solid var(--line,#eee);padding-top:10px}.dr-br button{min-height:46px;text-align:left}.dr-bh small{color:var(--muted,#777)}
 .dr-add{width:100%;min-height:48px;margin:0 0 8px}.dr-ro{font-size:14px;padding:4px 0}</style>`;
 
 /** every row of one list with its code: the fixed one from the server, else the proposed one from the rules */
@@ -55,9 +56,28 @@ function rowsOf(kind) {
     const code = fixed || (kind === 'staff' ? staffCode(r.name) : PEOPLE.has(kind) ? personCode(companyCode(r.firm, r.place), r.name) : companyCode(r.name, r.sub));
     return { ...r, kind, code, fixed: !!fixed };
   });
+  if (kind === 'customer') branchCodes(rows, d);
   const bad = new Set(clashes(rows.filter((r) => r.code)).map((c) => c[0]));
   rows.forEach((r) => { r.clash = !r.fixed && bad.has(r.code); });
   return rows;
+}
+/** customers that sit on one card are one owner's shops: another city = name + that city; the same city = city then area
+ *  (when every shop there has its own area), else the head office keeps the code and the others end in B2, B3 … */
+function branchCodes(rows, d) {
+  const cbr = d.cbr || {}, addr = d.addr || {}, by = new Map();
+  for (const r of rows) { const c = cbr[r.ref]; r.br = c || null; if (c && c.n > 1) (by.get(c.card) || by.set(c.card, []).get(c.card)).push(r); }
+  for (const g of by.values()) {
+    const head = g.find((r) => r.br.ho) || g[0], nm = nameCode(head.name, head.sub); if (!nm) continue;
+    const city = new Map(); for (const r of g) { const pc = placeCode(r.sub) || ''; (city.get(pc) || city.set(pc, []).get(pc)).push(r); }
+    for (const [pc, list] of city) {
+      const base = pc ? `${nm}-${pc}` : nm;
+      const ar = list.map((r) => placeCode((addr['customer|' + r.ref] || {}).area || ''));
+      const byArea = list.length > 1 && ar.every(Boolean) && new Set(ar).size === ar.length;
+      let n = 1; const ordered = [...list].sort((a, b) => (b.br.ho ? 1 : 0) - (a.br.ho ? 1 : 0));
+      for (const r of ordered) { if (r.fixed) { if (!byArea) n += 1; continue; }
+        r.code = byArea ? `${base}-${ar[list.indexOf(r)]}` : n === 1 ? base : `${base}-B${n}`; n += 1; }
+    }
+  }
 }
 const keyOf = (r) => (D.kind === 'people' ? r.kind + '|' + r.ref : r.ref);
 const tag = (k) => `<span class="dr-tag t-${esc(k)}" data-drtag="${esc(k)}">${esc(L('t' + k))}</span>`;
@@ -91,10 +111,16 @@ export function directoryView() {
     ${g && g.ok ? `<label>${esc(L('area'))}<select data-drarea><option value=""></option>${opt(areas, a.area)}${D.data.can_fix ? `<option value="+">+ ${esc(L('other'))}</option>` : ''}</select></label><input data-drarean data-nocalc autocomplete="off" placeholder="${esc(L('other'))}" hidden>
     <label>${esc(L('place'))}<select data-drplace><option value=""></option>${opt(places, a.place)}${D.data.can_fix ? `<option value="+">+ ${esc(L('other'))}</option>` : ''}</select></label><input data-drplacen data-nocalc autocomplete="off" placeholder="${esc(L('other'))}" hidden>
     <div class="dr-ro">${esc(L('dist'))}: <b>${esc(fmtName(g.district || '—'))}</b> · ${esc(L('state'))}: <b>${esc(fmtName(g.state || '—'))}</b></div>` : ''}
-    <div class="dr-b"><button data-dracancel>${esc(L('cancel'))}</button>${g && g.ok ? `<button class="btn-main" data-drasave>${esc(L('save'))}</button>` : ''}</div></div>`; };
+    <div class="dr-b"><button data-dracancel>${esc(L('cancel'))}</button>${g && g.ok ? `<button class="btn-main" data-drasave>${esc(L('save'))}</button>` : ''}</div>${r.kind === 'customer' ? branchBox(r) : ''}</div>`; };
+  const branchBox = (r) => { const br = r.br, multi = br && br.n > 1;
+    if (multi && !br.ho) return `<div class="dr-br" data-drbr><div class="dr-ro">${esc(L('brOf'))} <b>${esc(fmtName(br.cname))}</b></div><button type="button" data-drbrem="${esc(r.ref)}">${esc(L('brRemove'))}</button></div>`;
+    if (multi) return `<div class="dr-br" data-drbr><div class="dr-ro">${esc(L('brList'))}: <b>${esc(all.filter((x) => x.br && x.br.card === br.card && x.ref !== r.ref).map((x) => fmtName(x.name) + (x.sub ? ', ' + fmtName(x.sub) : '')).join(' · '))}</b></div></div>`;
+    const q = D.bq.trim().toLowerCase(), found = q.length < 2 ? [] : all.filter((x) => x.ref !== r.ref && (!x.br || x.br.ho) && [x.name, x.sub, x.code].some((v) => String(v || '').toLowerCase().includes(q))).slice(0, 8);
+    return `<div class="dr-br" data-drbr><label>${esc(L('brMake'))}<input data-drbq data-nocalc type="search" autocomplete="off" placeholder="${esc(L('brFind'))}" value="${esc(D.bq)}"></label>
+      ${found.map((x) => `<button type="button" class="dr-bh" data-drbh="${esc(x.ref)}" data-drbfor="${esc(r.ref)}"><b>${esc(fmtName(x.name))}</b> <small>${esc(x.sub ? fmtName(x.sub) : '')}</small></button>`).join('')}</div>`; };
   const extra = (r) => (isP ? [tel(bestCall(r)) + waA(bestWa(r))].filter(Boolean).join('') : HAS_ADDR.has(r.kind) ? esc(addrLine((D.data.addr || {})[r.kind + '|' + r.ref])) : '');
   const row = (r) => (D.edit === keyOf(r) ? editBox(r) : D.pedit === keyOf(r) ? personBox(r) : D.aedit === r.ref ? addrBox(r) : `<div class="dr-row" data-drrow="${esc(keyOf(r))}"><span><button type="button" class="dr-name" ${isP ? `data-drp="${esc(keyOf(r))}"` : HAS_ADDR.has(r.kind) ? `data-dra="${esc(r.ref)}"` : 'disabled'}><b>${esc(fmtName(r.name))}</b>
-    <small>${PEOPLE.has(r.kind) ? tag(r.kind) : ''}${esc(PEOPLE.has(r.kind) ? [[r.firm, r.place].filter(Boolean).map(fmtName).join(', '), r.sub ? postName(r.sub) : ''].filter(Boolean).join(' · ') : r.sub ? fmtName(r.sub) : (r.kind === 'staff' ? '' : L('noPlace')))}${r.on === false ? ' · ' + esc(L('off')) : ''}</small></button>${extra(r) ? `<small data-drx>${extra(r)}</small>` : ''}</span>
+    <small>${PEOPLE.has(r.kind) ? tag(r.kind) : ''}${esc(PEOPLE.has(r.kind) ? [[r.firm, r.place].filter(Boolean).map(fmtName).join(', '), r.sub ? postName(r.sub) : ''].filter(Boolean).join(' · ') : r.sub ? fmtName(r.sub) : (r.kind === 'staff' ? '' : L('noPlace')))}${r.br && r.br.n > 1 ? ' · ' + esc(r.br.ho ? `${L('brHead')} · ${r.br.n} ${L('brN')}` : `${L('brOf')} ${fmtName(r.br.cname)}`) : ''}${r.on === false ? ' · ' + esc(L('off')) : ''}</small></button>${extra(r) ? `<small data-drx>${extra(r)}</small>` : ''}</span>
     <button type="button" class="dr-code${r.fixed ? ' fx' : r.clash ? ' cl' : ''}" data-drfix="${esc(keyOf(r))}"><b class="keepcase">${esc(r.code || '—')}</b>
     <small>${esc(r.fixed ? L('fixed') : r.clash ? L('same') : L('prop'))}</small></button></div>`);
   return `${CSS}${tabs}<input class="dr-find" data-drq type="search" data-nocalc placeholder="${esc(L('find'))}" value="${esc(D.q)}">
@@ -137,7 +163,7 @@ function wirePeopleAddr(root, redraw) {
   const adminOnly = () => { if (D.data.can_edit) return false; toast(L('admin'), true); return true; };
   const nw = one('[data-drpnew]'); if (nw) nw.onclick = () => { if (PEOPLE.has(D.kind) && !(D.data[FIRM_OF[D.kind]] || []).length) return toast(L(D.kind === 'cstaff' ? 'noCard' : 'pickFirm'), true); D.ptype = ''; D.pedit = 'new'; D.edit = null; D.aedit = null; redraw(); };
   all('[data-drp]').forEach((b) => b.onclick = () => { if (adminOnly()) return; D.pedit = b.dataset.drp; D.edit = null; D.aedit = null; redraw(); });
-  all('[data-dra]').forEach((b) => b.onclick = () => { if (adminOnly()) return; D.aedit = b.dataset.dra; D.edit = null; D.pedit = null; D.geo = null;
+  all('[data-dra]').forEach((b) => b.onclick = () => { if (adminOnly()) return; D.aedit = b.dataset.dra; D.edit = null; D.pedit = null; D.geo = null; D.bq = '';
     const a = (D.data.addr || {})[D.kind + '|' + D.aedit]; redraw(); if (a && a.pincode) loadPin(a.pincode, redraw); });
   const pb = one('[data-drpedit]');
   if (pb) {
@@ -158,6 +184,13 @@ function wirePeopleAddr(root, redraw) {
     if (rm) rm.onclick = async (e) => { if (!(await sure(L('sureRem')))) return; const r = await send({ kind: pkind, person_id: ref, do: 'archive' }, e.currentTarget); if (!r) return; D.pedit = null; D.data = null; directoryLoad(redraw); redraw(); };
   }
   const ab = one('[data-draedit]'); if (!ab) return;
+  const bq = ab.querySelector('[data-drbq]');
+  if (bq) bq.oninput = () => { D.bq = bq.value; redraw(); const n = root.querySelector('[data-drbq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+  const brSend = async (body, btn) => { try { const r = await save('ruh_dir_branch_set', { p: body }, btn);
+    if (!r || r.ok === false) { toast(L(r && r.msg === 'TAKEN' ? 'brTaken' : r && r.msg === 'IS_HEAD' ? 'brIsHead' : r && r.msg === 'NO_ACCESS' ? 'admin' : 'bad'), true); return false; }
+    D.aedit = null; D.geo = null; D.bq = ''; toast(L('brSaved')); D.data = null; directoryLoad(redraw); redraw(); return true; } catch (x) { toast(String(x.message || x), true); return false; } };
+  ab.querySelectorAll('[data-drbh]').forEach((b) => b.onclick = async (e) => { const btn = e.currentTarget; if (!(await sure(`${L('brSure')} ${btn.querySelector('b').textContent}?`))) return; brSend({ ref: btn.dataset.drbfor, head: btn.dataset.drbh }, btn); });
+  const brm = ab.querySelector('[data-drbrem]'); if (brm) brm.onclick = async (e) => { const btn = e.currentTarget; if (!(await sure(L('brSureRem')))) return; brSend({ ref: btn.dataset.drbrem, do: 'remove' }, btn); };
   const pin = ab.querySelector('[data-drpin]');
   pin.oninput = () => { const v = pin.value.replace(/[^0-9]/g, '').slice(0, 6); if (v !== pin.value) pin.value = v; if (v.length === 6 && (!D.geo || D.geo.pin !== v)) loadPin(v, redraw); };
   ab.querySelector('[data-dracancel]').onclick = () => { D.aedit = null; D.geo = null; redraw(); };
