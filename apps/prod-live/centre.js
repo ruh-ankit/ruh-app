@@ -23,6 +23,7 @@ const W = {
     waste: 'More fabric than the last lot', slow: 'Slower than usual', by: 'by', twice: 'Two lots of one design running', old: 'Fill later, over 7 days', allOk: 'All clear today.',
     cLot: 'Lot', cPcs: 'Pcs', cDays: 'Days', cCost: 'Cost a piece', cMade: 'Made', run: 'running', fCost: 'cost up', fFab: 'more fabric', fSlow: 'slow',
     spT: 'Pieces came back together?', spH: 'Type the pieces. The oldest lot fills first.', extra: 'extra', with: 'with karigar', est: 'estimate', lines: 'lines', find: 'Design no.',
+    sto: 'To store', stoH: 'Finished pieces received from Stitch. They are in the store.', stoNew: 'pieces not yet in the stock file of', stoNone: 'No finished piece has been received from Stitch yet.', stoNoSz: 'no sizes typed', pcs: 'pcs',
     cnt: 'Stock count', book: 'In the app', counted: 'Counted', sendC: 'Send count', waitC: 'Waiting for OK', okC: 'OK', noC: 'No', lastC: 'Last count', never: 'Never counted', minusC: 'given with no receipt', cntH: 'Measure the fabric. Type what you find.', diff: 'Difference',
     com: 'Common stock', oldS: 'Old stock', rc: 'Ready to close', short: 'short', cSold: 'Sold', cLeft: 'Left', soldUp: 'Sales up to', soldOver: 'sold from older stock', join: 'Tick lots to see them as one', joined: 'Together',
     rateBox: 'Rate a piece, all karigars', saveQ: 'Tap again to save', save: 'Save' },
@@ -33,6 +34,7 @@ const W = {
     waste: 'पिछले लॉट से ज़्यादा कपड़ा', slow: 'आम से धीमा', by: '—', twice: 'एक डिज़ाइन के दो लॉट चल रहे हैं', old: 'बाद में भरें, 7 दिन से ज़्यादा', allOk: 'आज सब ठीक है।',
     cLot: 'लॉट', cPcs: 'पीस', cDays: 'दिन', cCost: 'हर पीस की लागत', cMade: 'बने', run: 'चालू', fCost: 'लागत बढ़ी', fFab: 'ज़्यादा कपड़ा', fSlow: 'धीमा',
     spT: 'पीस एक साथ वापस आए?', spH: 'पीस लिखें। सबसे पुराना लॉट पहले भरेगा।', extra: 'ज़्यादा', with: 'कारीगर के पास', est: 'अंदाज़ा', lines: 'लाइन', find: 'डिज़ाइन नं.',
+    sto: 'स्टोर में', stoH: 'सिलाई से आए तैयार पीस। ये स्टोर में हैं।', stoNew: 'पीस अभी स्टॉक फ़ाइल में नहीं, फ़ाइल की तारीख', stoNone: 'सिलाई से अभी कोई तैयार पीस नहीं आया।', stoNoSz: 'साइज़ नहीं लिखे', pcs: 'पीस',
     cnt: 'स्टॉक गिनती', book: 'ऐप में', counted: 'गिना', sendC: 'गिनती भेजें', waitC: 'मंज़ूरी का इंतज़ार', okC: 'ठीक', noC: 'नहीं', lastC: 'पिछली गिनती', never: 'कभी नहीं गिना', minusC: 'बिना रसीद दिया गया', cntH: 'कपड़ा नापें। जो मिले वह लिखें।', diff: 'फ़र्क',
     com: 'कॉमन स्टॉक', oldS: 'पुराना स्टॉक', rc: 'बंद करने को तैयार', short: 'कम', cSold: 'बिके', cLeft: 'बचे', soldUp: 'बिक्री इस तारीख तक', soldOver: 'पुराने स्टॉक से बिके', join: 'लॉट चुनें, एक साथ देखें', joined: 'एक साथ',
     rateBox: 'हर पीस का रेट, सब कारीगर', saveQ: 'सेव करने के लिए फिर दबाएँ', save: 'सेव' },
@@ -43,6 +45,7 @@ const W = {
     waste: 'আগের লটের চেয়ে বেশি কাপড়', slow: 'স্বাভাবিকের চেয়ে ধীর', by: '—', twice: 'এক ডিজাইনের দুটো লট চলছে', old: 'পরে ভরুন, ৭ দিনের বেশি', allOk: 'আজ সব ঠিক আছে।',
     cLot: 'লট', cPcs: 'পিস', cDays: 'দিন', cCost: 'প্রতি পিসের খরচ', cMade: 'হয়েছে', run: 'চলছে', fCost: 'খরচ বেড়েছে', fFab: 'বেশি কাপড়', fSlow: 'ধীর',
     spT: 'পিস একসাথে ফিরেছে?', spH: 'পিস লিখুন। সবচেয়ে পুরনো লট আগে ভরবে।', extra: 'বাড়তি', with: 'কারিগরের কাছে', est: 'আনুমানিক', lines: 'লাইন', find: 'ডিজাইন নং',
+    sto: 'স্টোরে', stoH: 'সেলাই থেকে আসা তৈরি পিস। এগুলো স্টোরে আছে।', stoNew: 'পিস এখনও স্টক ফাইলে নেই, ফাইলের তারিখ', stoNone: 'সেলাই থেকে এখনও কোনো তৈরি পিস আসেনি।', stoNoSz: 'সাইজ লেখা নেই', pcs: 'পিস',
     cnt: 'স্টক গোনা', book: 'অ্যাপে', counted: 'গোনা', sendC: 'গোনা পাঠান', waitC: 'অনুমোদনের অপেক্ষা', okC: 'ঠিক', noC: 'না', lastC: 'শেষ গোনা', never: 'কখনও গোনা হয়নি', minusC: 'রসিদ ছাড়া দেওয়া', cntH: 'কাপড় মাপুন। যা পান লিখুন।', diff: 'পার্থক্য',
     com: 'কমন স্টক', oldS: 'পুরনো স্টক', rc: 'বন্ধ করার জন্য তৈরি', short: 'কম', cSold: 'বিক্রি', cLeft: 'বাকি', soldUp: 'এই তারিখ পর্যন্ত বিক্রি', soldOver: 'পুরনো স্টক থেকে বিক্রি', join: 'লট বাছুন, একসাথে দেখুন', joined: 'একসাথে',
     rateBox: 'প্রতি পিসের রেট, সব কারিগর', saveQ: 'সেভ করতে আবার চাপুন', save: 'সেভ' },
@@ -50,7 +53,7 @@ const W = {
 export const XL = pick(W);
 const L = XL;
 
-const X = { sub: 'fill', k: '', per: undefined, led: null, msg: '', busy: '', q: '', src: null, sales: null, counts: null, items: null, tick: {}, arm: '', rt: {} };
+const X = { sub: 'fill', k: '', per: undefined, led: null, msg: '', busy: '', q: '', src: null, sales: null, counts: null, items: null, store: null, tick: {}, arm: '', rt: {} };
 // src / sales / counts come from doors that are new with this screen (migration 20261219120000). Until they are on the server each read fails quietly and that part stays hidden.   // per: saved fabric-per-piece rows (undefined = not asked, null = could not read)
 export async function loadCentre(redraw = () => {}) {
   if (X.per !== undefined) return; X.per = null;
@@ -65,7 +68,8 @@ export async function loadCentre(redraw = () => {}) {
 }
 async function loadExtra(redraw = () => {}) {
   const get = async (fn) => { try { return await rpc(fn); } catch { return null; } };
-  const [a, b, c] = await Promise.all([get('ruh_prod_src_get'), get('ruh_prod_design_sales'), get('ruh_prod_counts')]);
+  const [a, b, c, d] = await Promise.all([get('ruh_prod_src_get'), get('ruh_prod_design_sales'), get('ruh_prod_counts'), get('ruh_prod_made')]);
+  X.store = d && d.ok && Array.isArray(d.rows) ? d : null;   // 19 Dec: finished pieces that reached the store (hidden until the read is on the server)
   X.src = Array.isArray(a) ? a : null; X.sales = b && b.ok && Array.isArray(b.rows) ? b : null; X.counts = c && c.ok ? c : null; redraw();
 }
 const up = (s) => String(s ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
@@ -169,6 +173,17 @@ function lotsExport() {
 }
 
 /** Stock count: a manager measures a fabric and types the number; the owner says OK or No. A record only — it stops nothing. */
+/** To store (Ankit 19 Dec, choice 1): every whole-piece Receive at Stitch IS the pieces reaching the store — nothing more to enter */
+const SZ = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
+function storeHtml() {
+  const st = X.store; if (!st) return `<p class="muted">${esc(L('none'))}</p>`;
+  const head = `<p class="muted cx-h">${esc(L('stoH'))}</p>${Number(st.newPcs) > 0 && st.asOn ? `<div class="lc cx-c amber" data-stonew><b>${fmtNum(st.newPcs)}</b> ${esc(L('stoNew'))} ${esc(fmtDay(st.asOn))}</div>` : ''}`;
+  if (!st.rows.length) return head + `<p class="muted" data-stonone>${esc(L('stoNone'))}</p>`;
+  return head + st.rows.slice(0, SHOW * 2).map((r) => { const z = r.sizes || {}, ks = SZ.filter((k) => Number(z[k]) > 0).concat(Object.keys(z).filter((k) => !SZ.includes(k) && Number(z[k]) > 0));
+    return `<div class="lc cx-c" data-sto="${esc(r.id)}"><div class="cx-dh"><b>${jobBtn(r.job, r.design)} · ${esc(fmtName(r.colour || ''))}</b><b>${fmtNum(r.qty)} ${esc(L('pcs'))}</b></div>
+      <small class="muted">${esc(fmtDay(r.date))} · ${esc(fmtName(r.karigar || ''))}${r.slip ? ' · ' + esc(r.slip) : ''}</small>
+      <div class="cx-sz">${ks.length ? ks.map((k) => `<span>${esc(k)} <b>${fmtNum(z[k])}</b></span>`).join('') : `<small class="muted">${esc(L('stoNoSz'))}</small>`}</div></div>`; }).join('');
+}
 function countHtml(today, canWrite) {
   if (!X.counts || !X.items) return `<p class="muted">${esc(L('none'))}</p>`;
   const list = countList(X.items, X.counts.rows, today), sa = !!X.counts.sa, u = (r) => esc(String(r.uom || '').toLowerCase());
@@ -184,9 +199,9 @@ function countHtml(today, canWrite) {
 
 /** the whole screen. canWrite = Manager and up (the two one-tap fills); canSlip = may enter a slip (the Receive button) */
 export function centreHtml({ bundles, today, canWrite, canSlip }) {
-  const tabs = [['fill', L('fill')], ['day', L('day')], ['lots', L('lots')]].concat(X.counts && X.items ? [['cnt', L('cnt')]] : []);
+  const tabs = [['fill', L('fill')], ['day', L('day')], ['lots', L('lots')]].concat(X.counts && X.items ? [['cnt', L('cnt')]] : []).concat(X.store ? [['sto', L('sto')]] : []);
   return `<div class="cx"><div class="chips cx-tabs">${tabs.map(([k, t]) => `<button type="button" class="chip${X.sub === k ? ' on' : ''}" data-cx="${k}">${esc(t)}</button>`).join('')}</div>
-    <div class="cx-body" data-cxsub="${X.sub}">${X.sub === 'cnt' ? countHtml(today, canWrite) : X.sub === 'day' ? dayHtml(bundles, today, canSlip) : X.sub === 'lots' ? lotsHtml(bundles, today) : fillHtml(bundles, today, canWrite)}</div></div>`;
+    <div class="cx-body" data-cxsub="${X.sub}">${X.sub === 'sto' ? storeHtml() : X.sub === 'cnt' ? countHtml(today, canWrite) : X.sub === 'day' ? dayHtml(bundles, today, canSlip) : X.sub === 'lots' ? lotsHtml(bundles, today) : fillHtml(bundles, today, canWrite)}</div></div>`;
 }
 
 /** buttons of the screen. redraw() draws again; reload() reads the lots again from the server (after a fill) */
@@ -217,7 +232,7 @@ export function bindCentre(root, redraw, reload = async () => {}) {
 }
 export const centreSub = (k) => { if (k) X.sub = k; return X.sub; };
 
-export const CX_CSS = `.cx{display:grid;gap:10px}.cx-tabs{position:sticky;top:0;z-index:1}.cx-body{display:grid;gap:10px}.cx-h{margin:0}
+export const CX_CSS = `.cx-sz{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}.cx{display:grid;gap:10px}.cx-tabs{position:sticky;top:0;z-index:1}.cx-body{display:grid;gap:10px}.cx-h{margin:0}
 .cx-k{padding:0;overflow:hidden}.cx-kh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
 .cx-n{font-weight:600;font-size:18px;color:var(--maroon,#6b1d2e)}.cx-rows{display:grid;gap:0;padding:0 14px 10px}
 .cx-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8);font-size:14px}.cx-r>span{min-width:0}
