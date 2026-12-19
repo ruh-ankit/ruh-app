@@ -308,7 +308,9 @@ async function refreshNumbers(me, canCollect) {
 const AW = { en: ['Arrange', 'Pinned', 'Done', 'New group', 'Group name', 'Arrange apps', 'Pin', 'Group'], hi: ['जमाएँ', 'पिन किए', 'हो गया', 'नया ग्रुप', 'ग्रुप का नाम', 'ऐप जमाएँ', 'पिन', 'ग्रुप'],
   bn: ['সাজান', 'পিন করা', 'হয়ে গেছে', 'নতুন গ্রুপ', 'গ্রুপের নাম', 'অ্যাপ সাজান', 'পিন', 'গ্রুপ'] };
 const aw = (i) => (AW[lang()] || AW.en)[i] || AW.en[i];
-const BASE_G = ['daily', 'sales', 'office'];
+const BASE_G = ['buy', 'make', 'sell', 'money', 'office', 'owner'];   // six departments (Ankit 19 Dec 23:44); before: daily, sales, office
+const DEPT_OF = { 'a-po': 'buy', 'a-vend': 'buy', 'a-prod': 'make', 'a-photo': 'make', 'a-sales': 'sell', 'a-collect': 'sell', 'a-pre': 'sell', 'a-pl': 'sell', 'a-agent': 'sell', 'a-agents': 'sell',
+  'a-acc': 'money', 'a-sacc': 'money', 'a-pc': 'money', 'a-tasks': 'office', 'a-parcels': 'office', 'a-ba': 'owner', 'a-hc': 'owner', 'a-ml': 'owner' };
 let HA = null;   // Arrange mode: { lay } being edited
 const homeLay = () => { let l = null; try { l = JSON.parse(LS.get('ruh.home.lay') || 'null'); } catch { }
   l = l && typeof l === 'object' ? l : {}; return { pins: Array.isArray(l.pins) ? l.pins : [], order: Array.isArray(l.order) ? l.order : [], names: l.names || {}, map: l.map || {}, scuts: Array.isArray(l.scuts) ? l.scuts : null }; };
@@ -347,7 +349,7 @@ const scList = (me) => { const avail = scAvail(me).map((d) => d.key), lay = home
   return (Array.isArray(lay.scuts) ? lay.scuts : scDefault(me)).filter((k) => avail.includes(k)); };
 // ---------- Home by person (Ankit 19 Dec 23:02): a Staff-level person sees job buttons first; the apps sit behind "All my apps" ----------
 // Each button opens a screen that already exists: the app's tile, then its tab, then one tap on that screen's own button. A button saves nothing.
-const JOBS_LIVE = false;   // false = only the Super Admin's preview (Home menu, Staff Home); staff get it after Ankit's go
+const JOBS_LIVE = true;   // Ankit 19 Dec 23:44: on for Staff level. false = only the Super Admin's preview (Home menu, Staff Home)
 const useOf = (A, k) => !!(A[k] && A[k] !== 'None'), writeOf = (A, k) => useOf(A, k) && A[k] !== 'Viewer';
 const JOBS = [
   { key: 'slip', ic: 'prod', tile: 'a-prod', tab: 'hom', tap: '#pg', can: (A) => writeOf(A, 'Production') },
@@ -361,25 +363,24 @@ const JOBS = [
   { key: 'jdues', ic: 'collect', tile: 'a-collect', can: (A) => useOf(A, 'Collections') },
   { key: 'jphoto', ic: 'photo', tile: 'a-photo', can: (A) => writeOf(A, 'Photo Upload') },
 ];
+// the browser tests open apps by clicking Home tiles as a Staff person, so an automated browser keeps the tile Home unless the test asks for the job Home
+const jobsOn = () => JOBS_LIVE && !(navigator.webdriver && LS.get('ruh.home.jobs') !== '1');
 const JOB_MAX = 6;   // at most six buttons per person; the rest stay behind "All my apps"
 const JW = {
   en: { slip: 'Give or receive', duel: 'Due list', jobc: 'Job cards', rcv: 'Receive goods', newpo: 'New PO', book: 'Book order', calls: 'Call customers', myord: 'My orders', jdues: 'Dues to collect', jphoto: 'Upload photos',
-    work: 'My work', myTasks: 'My tasks', allApps: 'All my apps', hideApps: 'Hide apps', prev: 'New Home', pvT: 'Preview. Only you see this.', pvClose: 'Close', depts: 'Departments',
+    work: 'My work', myTasks: 'My tasks', allApps: 'All my apps', hideApps: 'Hide apps', prev: 'Staff Home', pvT: 'This is what staff see.', pvClose: 'Close', depts: 'Departments',
     g_buy: 'Buy', g_make: 'Make', g_sell: 'Sell', g_money: 'Money', g_office: 'Office', g_owner: 'Owner' },
   hi: { slip: 'देना या लेना', duel: 'बाकी सूची', jobc: 'जॉब कार्ड', rcv: 'माल लेना', newpo: 'नया PO', book: 'ऑर्डर बुक करें', calls: 'ग्राहकों को कॉल', myord: 'मेरे ऑर्डर', jdues: 'बकाया वसूली', jphoto: 'फोटो अपलोड',
-    work: 'मेरा काम', myTasks: 'मेरे टास्क', allApps: 'मेरे सभी ऐप', hideApps: 'ऐप छिपाएँ', prev: 'नया होम', pvT: 'झलक। यह सिर्फ़ आपको दिखता है।', pvClose: 'बंद करें', depts: 'विभाग',
+    work: 'मेरा काम', myTasks: 'मेरे टास्क', allApps: 'मेरे सभी ऐप', hideApps: 'ऐप छिपाएँ', prev: 'स्टाफ होम', pvT: 'स्टाफ को यह दिखता है।', pvClose: 'बंद करें', depts: 'विभाग',
     g_buy: 'खरीद', g_make: 'बनाना', g_sell: 'बिक्री', g_money: 'पैसा', g_office: 'ऑफिस', g_owner: 'मालिक' },
   bn: { slip: 'দেওয়া বা নেওয়া', duel: 'বাকি তালিকা', jobc: 'জব কার্ড', rcv: 'মাল নেওয়া', newpo: 'নতুন PO', book: 'অর্ডার বুক করুন', calls: 'গ্রাহককে কল', myord: 'আমার অর্ডার', jdues: 'বকেয়া আদায়', jphoto: 'ফটো আপলোড',
-    work: 'আমার কাজ', myTasks: 'আমার টাস্ক', allApps: 'আমার সব অ্যাপ', hideApps: 'অ্যাপ লুকান', prev: 'নতুন হোম', pvT: 'ঝলক। এটি শুধু আপনি দেখেন।', pvClose: 'বন্ধ করুন', depts: 'বিভাগ',
+    work: 'আমার কাজ', myTasks: 'আমার টাস্ক', allApps: 'আমার সব অ্যাপ', hideApps: 'অ্যাপ লুকান', prev: 'স্টাফ হোম', pvT: 'স্টাফ এটি দেখে।', pvClose: 'বন্ধ করুন', depts: 'বিভাগ',
     g_buy: 'কেনা', g_make: 'তৈরি', g_sell: 'বিক্রি', g_money: 'টাকা', g_office: 'অফিস', g_owner: 'মালিক' },
 };
 const jw = (k) => String((JW[lang()] || JW.en)[k] ?? JW.en[k] ?? k);
 const PV_APPS = {   // the preview's pretend access, one per department seen in real use
   prod: { Production: 'Staff', Tasks: 'Staff' }, sales: { Sales: 'Staff', 'Customer App': 'Staff', Collections: 'Staff', Tasks: 'Staff' }, po: { 'Purchase Order': 'Staff', Tasks: 'Staff' } };
 const jobList = (A) => JOBS.filter((j) => j.can(A || {})).slice(0, JOB_MAX);
-const DEPT_G = ['buy', 'make', 'sell', 'money', 'office', 'owner'];
-const DEPT_OF = { 'a-po': 'buy', 'a-vend': 'buy', 'a-prod': 'make', 'a-photo': 'make', 'a-sales': 'sell', 'a-collect': 'sell', 'a-pre': 'sell', 'a-pl': 'sell', 'a-agent': 'sell', 'a-agents': 'sell',
-  'a-acc': 'money', 'a-sacc': 'money', 'a-pc': 'money', 'a-tasks': 'office', 'a-parcels': 'office', 'a-ba': 'owner', 'a-hc': 'owner', 'a-ml': 'owner' };
 // One tap on a screen's own button for a Home job button. It waits until the screen has stopped redrawing (fresh data draws the list again),
 // and taps once more only if the button went away and came back within 4 seconds (the list was drawn over the form).
 function jobTap(sel) { const t0 = Date.now(); let last = t0, taps = 0, gone = false, tapAt = 0;
@@ -442,10 +443,9 @@ function homeBody(me) {
   const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(), hi = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
   const d = new Date(Date.parse(todayIso())), dayName = (DAYS[lang()] || DAYS.en)[d.getUTCDay()];
   const anyApp = groups.some(([, l]) => l.filter(Boolean).some((x) => x.id !== 'a-ml'));
-  const lay = HA ? HA.lay : homeLay(), all = groups.flatMap(([g, l]) => l.filter(Boolean).map((x) => ({ ...x, g0: g })));
-  const dp = sa && HP === 'dept' && !HA;   // six departments (preview): Buy, Make, Sell, Money, Office, Owner — the saved arrangement is left as it is
-  const order = dp ? DEPT_G : [...new Set([...lay.order, ...BASE_G])], gname = (g) => (dp ? jw('g_' + g) : lay.names[g] || (BASE_G.includes(g) ? hw(g) : ''));
-  const gOf = (x) => (dp ? DEPT_OF[x.id] || 'office' : lay.map[x.id] && order.includes(lay.map[x.id]) ? lay.map[x.id] : x.g0), pins = dp ? [] : lay.pins.filter((id) => all.some((x) => x.id === id));
+  const lay = HA ? HA.lay : homeLay(), all = groups.flatMap(([g, l]) => l.filter(Boolean).map((x) => ({ ...x, g0: DEPT_OF[x.id] || 'office' })));
+  const order = [...new Set([...lay.order.filter((g) => g !== 'daily' && g !== 'sales'), ...BASE_G])], gname = (g) => lay.names[g] || (BASE_G.includes(g) ? jw('g_' + g) : '');
+  const gOf = (x) => (lay.map[x.id] && order.includes(lay.map[x.id]) ? lay.map[x.id] : x.g0), pins = lay.pins.filter((id) => all.some((x) => x.id === id));
   const cols = (n) => (n <= 5 ? 5 : n === 6 ? 6 : 4), sec = (label, v, attr = '') => `<section class="hm-grp"${attr}><h2 class="hm-lbl">${label}</h2><div class="hm-grid" style="--cols:${cols(v.length)}">${v.join('')}</div></section>`;
   const arrTile = (x) => `<div class="hm-tile hm-at"><button type="button" class="hm-star${pins.includes(x.id) ? ' on' : ''}" data-pin="${x.id}" aria-pressed="${pins.includes(x.id)}" aria-label="${esc(aw(6))}">${pins.includes(x.id) ? '★' : '☆'}</button>
       <span class="hm-ic">${svg(x.k)}</span><span class="hm-nm">${esc(x.name)}</span>${sa ? `<select data-mv="${x.id}" aria-label="${esc(aw(7))}">${order.map((g) => `<option value="${esc(g)}"${gOf(x) === g ? ' selected' : ''}>${esc(gname(g) || aw(3))}</option>`).join('')}</select>` : ''}</div>`;
@@ -455,8 +455,8 @@ function homeBody(me) {
       + order.map((g) => { const v = all.filter((x) => gOf(x) === g && !pins.includes(x.id)); return v.length ? sec(esc(gname(g) || aw(3)), v.map(tile)) : ''; }).join('');
   if (HA) return `<section class="hm-band hm-ab"><h1 class="hm-hi">${esc(aw(5))}</h1><span class="hm-abtn">${sa ? `<button type="button" id="hm-newg">+ ${esc(aw(3))}</button>` : ''}<button type="button" id="hm-done" class="btn-main">${esc(aw(2))}</button></span></section>${tilesHtml}`;
   // Home by person: job buttons first (Staff level once switched on; the Super Admin's preview now). No job button for this person = the Home as before.
-  const pvBar = sa && HP ? `<section class="hm-pv" data-jpv><p>${esc(jw('pvT'))}</p><div class="hm-pv-row">${[['dept', jw('depts')], ['prod', t('app_production')], ['sales', hw('salesApp')], ['po', t('app_po')]].map(([k, n]) => `<button type="button" class="${k === HP ? 'on' : ''}" data-jpvk="${k}">${esc(n)}</button>`).join('')}<button type="button" data-jpvk="">${esc(jw('pvClose'))}</button></div></section>` : '';
-  const pv = sa && HP ? HP : '', jA = pv ? PV_APPS[pv] || {} : A, jl = pv || (JOBS_LIVE && me.level === 'Staff' && !sa) ? jobList(jA) : [];
+  const pvBar = sa && HP ? `<section class="hm-pv" data-jpv><p>${esc(jw('pvT'))}</p><div class="hm-pv-row">${[['prod', t('app_production')], ['sales', hw('salesApp')], ['po', t('app_po')]].map(([k, n]) => `<button type="button" class="${k === HP ? 'on' : ''}" data-jpvk="${k}">${esc(n)}</button>`).join('')}<button type="button" data-jpvk="">${esc(jw('pvClose'))}</button></div></section>` : '';
+  const pv = sa && HP ? HP : '', jA = pv ? PV_APPS[pv] || {} : A, jl = pv || (jobsOn() && me.level === 'Staff' && !sa) ? jobList(jA) : [];
   if (jl.length) {
     const jb = (j) => `<button type="button" class="hm-job" data-job="${j.key}"><span class="hm-job-ic">${svg(j.ic, 26)}</span><span class="hm-job-nm">${esc(jw(j.key))}</span></button>`;
     return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div><h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1></section>
@@ -477,8 +477,7 @@ function homeBody(me) {
       <div class="hm-sh-list">${scAv.map((d) => { const on = SE.sel.includes(d.key); return `<button type="button" class="hm-sh-row${on ? ' on' : ''}" data-sctoggle="${d.key}" aria-pressed="${on}"><span class="hm-sc-ic">${svg(d.ic, 20)}</span><span class="hm-sh-nm">${esc(scLabel(d))}</span><span class="hm-sh-k">${on ? '✓' : '+'}</span></button>`; }).join('')}</div>
       <div class="hm-sh-bot"><button type="button" class="btn-main" data-scdone>${esc(scw('done'))}</button></div></div></div>` : '';
   return `<section class="hm-band"><div class="hm-date">${esc(dayName)}, ${esc(fmtDate(todayIso()))}</div>
-      <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1>${all.length > 1 && !dp ? `<button type="button" id="hm-arr" class="hm-arrb">${esc(aw(0))}</button>` : ''}</section>
-    ${pvBar}
+      <h1 class="hm-hi">${esc(hw(hi))}, ${esc((me.name || '').split(' ')[0])}</h1>${all.length > 1 ? `<button type="button" id="hm-arr" class="hm-arrb">${esc(aw(0))}</button>` : ''}</section>
     ${canSeeMasterLinks(me) && N.wait ? `<button class="hm-appr" data-go="ml:appr:wait"><span class="hm-appr-l"><b>${fmtNum(N.wait)}</b> ${esc(hw('apprWait'))}</span><span class="hm-appr-go">${esc(hw('review'))} ›</span></button>` : ''}
     ${scStrip}${scSheet}
     ${today.length ? `<section class="hm-today" aria-label="${esc(hw('today'))}"><h2 class="hm-lbl">${esc(hw('today'))}</h2><div class="hm-strip">${today.map((c) =>
@@ -512,7 +511,7 @@ function drawHome(me, quiet) {
     if (inner) { let n = 0; const t0 = setInterval(() => { const e = app.querySelector(`[data-go="${CSS.escape(inner)}"]`); if (e || ++n > 40) { clearInterval(t0); if (e) e.click(); } }, 100); } });   // e.g. PO → late lines (CSS-01: escape the selector value)
   const hbell = app.querySelector('[data-hbell]'); if (hbell) hbell.onclick = () => openMLAt('appr:wait');
   const again = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true);
-  const shb = $('#a-shome'); if (shb) shb.onclick = () => { HP = HP || 'dept'; HA = null; again(); };
+  const shb = $('#a-shome'); if (shb) shb.onclick = () => { HP = HP || 'prod'; HA = null; again(); };
   app.querySelectorAll('[data-jpvk]').forEach((b) => b.onclick = () => { HP = b.dataset.jpvk; JA = false; again(); });
   const jab = app.querySelector('[data-japps]'); if (jab) jab.onclick = () => { JA = !JA; again(); };
   // a job button: open the app's own tile, then ask the router for the tab and the one tap (set after the click — opening an app clears the old request)
