@@ -136,6 +136,20 @@ export function lotHint(s, weeks, making) {
 /** sizes for a lot in the share they sold (net of nothing — sales only), whole numbers adding up to the lot. sizes = { M: 40, L: 55 } */
 export const sizeHint = (sizes, lot) => sizeGuess(sizes, lot);
 
+/** planned sizes for each colour of a new lot, to save with the lot (manager and up; staff tick it on the slip).
+ *  Per colour: the sizes that SOLD in their share (sales), else the last lot's plan for that colour — whole numbers adding up to the lot.
+ *  Only the sizes the plan can hold (S … 5XL). A colour with no lot size, or with nothing to go by, is left out — never guessed.
+ *  nw = [{ colour, lot }] · sold = { M: 65, … } | null · lastOf(colour) → { M: 40, … } | null → [{ colour, lot, sizes, from: 'sales' | 'last' }] */
+const PLAN_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
+export function planFor(nw, sold, lastOf) {
+  const only = (o) => { const r = {}; PLAN_SIZES.forEach((k) => { if (o && Number(o[k]) > 0) r[k] = Number(o[k]); }); return Object.keys(r).length ? r : null; };
+  const seen = new Set(), out = [];
+  (nw || []).forEach((n) => { const k = colKey(n && n.colour), lot = Math.round(fin(n && n.lot)); if (!k || seen.has(k) || !(lot > 0)) return; seen.add(k);
+    const s = only(sold), l = !s && lastOf ? only(lastOf(n.colour)) : null, sizes = sizeGuess(s || l, lot);
+    if (sizes) out.push({ colour: n.colour, lot, sizes, from: s ? 'sales' : 'last' }); });
+  return out;
+}
+
 /** "Make again": designs whose stock + pieces being made fall short of the weeks to keep, biggest need first.
  *  rows = [{ d, design, sold, ret, first, stock }] (ruh_prod_make_again) → [{ d, design, need, rate, stock, making }] */
 export function makeAgain(rows, bundles, weeks, upto) {

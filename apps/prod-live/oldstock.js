@@ -63,7 +63,7 @@ export function oldFormHtml(lists) {
   const chips = `<label class="os-l">${esc(L('last'))}</label><div class="os-pick wrap">${[['', L('none')], ...st.map((x) => [x, sn(x)])].map(([k, n]) => `<button data-oslast="${esc(k)}" class="${(ed.stage || '') === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
   const editor = `<section class="os-ed"><b class="os-edt">+ ${esc(L('item'))}</b>
     <div class="os-pick two">${[['Fabric', L('fabric')], ['Work', L('work')]].map(([k, n]) => `<button data-oskind="${k}" class="${ed.kind === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
-    <input data-ed="design" list="os-d" placeholder="${esc(L('design'))}" value="${esc(ed.design)}" autocomplete="off" inputmode="numeric">
+    <input data-ed="design" list="os-d" placeholder="${esc(L('design'))}" value="${esc(ed.design)}" autocomplete="off" data-nocalc inputmode="numeric">
     <input data-ed="colour" list="os-c" placeholder="${esc(L('colour'))}" value="${esc(ed.colour)}" autocomplete="off">
     ${ed.kind === 'Fabric'
       ? `<input data-ed="fabric" list="os-f" placeholder="${esc(L('fab'))}" value="${esc(ed.fabric)}" autocomplete="off">`

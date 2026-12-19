@@ -56,7 +56,7 @@ const S = {
       .map(([v, k]) => `<option value="${v}">${esc(L(k))}</option>`).join('')}</select>
       <span class="label">${esc(L('forpo'))} / ${esc(L('sample'))}</span><div class="chips"><button class="chip on" data-uf="PO">${esc(L('forpo'))}</button><button class="chip" data-uf="Sample">${esc(L('sample'))}</button></div>
       <select data-up><option value="">${esc(L('po'))}</option>${D.pending.concat(D.old.slice(0, 30)).map((P) => `<option>${esc(P.no)}</option>`).join('')}</select>
-      <div data-slip class="row2"><label class="label">${esc(L('courier'))}<input data-uc></label><label class="label">${esc(L('docket'))}<input data-ud inputmode="numeric"></label></div>
+      <div data-slip class="row2"><label class="label">${esc(L('courier'))}<input data-uc></label><label class="label">${esc(L('docket'))}<input data-ud data-nocalc inputmode="numeric"></label></div>
       <label class="label">${esc(L('file'))}<input type="file" data-ufile accept=".pdf,.xls,.xlsx,image/*"></label><button class="btn-main big" data-upl>${esc(L('upload'))}</button></section>` : '')
     + (D.uploads.length ? D.uploads.map((u) => listCard({ title: `<span class="lc-t"><b>${esc(u.kind)}</b> · ${esc(u.po ? `${L('po')} ${u.po}` : u.for)}</span>`,
       status: statusChip(u.status === 'Checked' ? L('st_chk') : L('st_recv'), u.status === 'Checked' ? 'green' : ''),

@@ -9,7 +9,7 @@ import { lang } from '../../shared/words.js';
 import { fmtName, fmtNum, fmtDay, fmtQty, plural } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
 import { dKey } from './centre_calc.js';
-import { designHistory, coloursBefore, colourCheck, lastKarigar, usualDays, karigarFacts, lastLot, fabricCheck, inWork, lotHint, sizeHint, makeAgain, poRows, lotsOfDesign } from './design_first_calc.js';
+import { designHistory, coloursBefore, colourCheck, lastKarigar, usualDays, karigarFacts, lastLot, fabricCheck, inWork, lotHint, makeAgain, poRows, lotsOfDesign, planFor } from './design_first_calc.js';
 
 const W = {
   en: { tNew: 'New lot', tHist: 'History', first: 'First lot of this design.', lots1: 'lot', lots2: 'lots', open: 'running', done: 'done', pcs: 'pcs', made: 'made', short: 'short', rej: 'rejected',
@@ -17,21 +17,21 @@ const W = {
     before: 'Colours made before', tapCol: 'Tap to add', newCol: 'New colour for this design.', near: 'Looks like', keep: 'Keep', useCol: 'Use',
     like: 'Fill like last lot', sure: 'Replace what is typed?', lastK: 'Last time', usual: 'Usual', from1: 'from', give1: 'give', give2: 'gives', dueSet: 'Set receive by',
     holds: 'Holding now', overdue: 'overdue', rejK: 'Rejected from him here', of: 'of',
-    unsold: 'Unsold', inStock: 'in stock', making: 'being made', stockOn: 'Stock on', lot: 'Suggested lot', wk: 'a week', keepW: 'weeks to keep', sizes: 'Sizes that sold', sizesLast: 'Sizes last lot',
+    unsold: 'Unsold', inStock: 'in stock', making: 'being made', stockOn: 'Stock on', lot: 'Suggested lot', wk: 'a week', keepW: 'weeks to keep', sizes: 'Sizes that sold', sizesLast: 'Sizes last lot', szSave: 'Save these sizes with the lot', szOn: 'Sizes will be saved with the lot',
     fab: 'Fabric check', need: 'need', have: 'have', fabShort: 'short by', fabOk: 'enough', again: 'Make again', againNone: 'Nothing to make again.', designs: 'designs', loading: 'Reading…', noHist: 'Could not read the POs.' },
   hi: { tNew: 'नया लॉट', tHist: 'हिस्ट्री', first: 'इस डिज़ाइन का पहला लॉट।', lots1: 'लॉट', lots2: 'लॉट', open: 'चालू', done: 'पूरा', pcs: 'पीस', made: 'बने', short: 'कम', rej: 'रिजेक्ट',
     days: 'दिन', late: 'लेट', withK: 'उसके पास', back: 'वापस', sold: 'बिका', left: 'बचा', soldUp: 'बिक्री इस तारीख तक', pos: 'परचेज़ ऑर्डर', poNone: 'इस डिज़ाइन का कोई PO नहीं।', gotFull: 'मिल गया', gotPart: 'कुछ मिला', gotNone: 'नहीं मिला',
     before: 'पहले बने रंग', tapCol: 'जोड़ने के लिए दबाएँ', newCol: 'इस डिज़ाइन के लिए नया रंग।', near: 'मिलता-जुलता', keep: 'रखें', useCol: 'यह लें',
     like: 'पिछले लॉट जैसा भरें', sure: 'भरा हुआ बदलें?', lastK: 'पिछली बार', usual: 'आम तौर पर', from1: 'आधार', give1: 'बार', give2: 'बार', dueSet: 'वापसी तारीख लगाएँ',
     holds: 'अभी उसके पास', overdue: 'लेट', rejK: 'यहाँ उसके रिजेक्ट', of: 'में से',
-    unsold: 'बिना बिका', inStock: 'स्टॉक में', making: 'बन रहा है', stockOn: 'स्टॉक की तारीख', lot: 'सुझाया लॉट', wk: 'हर हफ़्ते', keepW: 'हफ़्ते का स्टॉक', sizes: 'जो साइज़ बिके', sizesLast: 'पिछले लॉट के साइज़',
+    unsold: 'बिना बिका', inStock: 'स्टॉक में', making: 'बन रहा है', stockOn: 'स्टॉक की तारीख', lot: 'सुझाया लॉट', wk: 'हर हफ़्ते', keepW: 'हफ़्ते का स्टॉक', sizes: 'जो साइज़ बिके', sizesLast: 'पिछले लॉट के साइज़', szSave: 'ये साइज़ लॉट के साथ सेव करें', szOn: 'साइज़ लॉट के साथ सेव होंगे',
     fab: 'कपड़े की जाँच', need: 'चाहिए', have: 'है', fabShort: 'कम', fabOk: 'काफ़ी है', again: 'फिर बनाएँ', againNone: 'फिर बनाने को कुछ नहीं।', designs: 'डिज़ाइन', loading: 'पढ़ रहा है…', noHist: 'PO नहीं पढ़ पाए।' },
   bn: { tNew: 'নতুন লট', tHist: 'হিস্ট্রি', first: 'এই ডিজাইনের প্রথম লট।', lots1: 'লট', lots2: 'লট', open: 'চলছে', done: 'শেষ', pcs: 'পিস', made: 'তৈরি', short: 'কম', rej: 'রিজেক্ট',
     days: 'দিন', late: 'দেরি', withK: 'তার কাছে', back: 'ফেরত', sold: 'বিক্রি', left: 'বাকি', soldUp: 'বিক্রি এই তারিখ পর্যন্ত', pos: 'পারচেজ অর্ডার', poNone: 'এই ডিজাইনের কোনো PO নেই।', gotFull: 'পাওয়া গেছে', gotPart: 'কিছু পাওয়া গেছে', gotNone: 'পাওয়া যায়নি',
     before: 'আগে তৈরি রং', tapCol: 'যোগ করতে চাপুন', newCol: 'এই ডিজাইনের জন্য নতুন রং।', near: 'মিল আছে', keep: 'রাখুন', useCol: 'এটা নিন',
     like: 'আগের লটের মতো ভরুন', sure: 'লেখাটা বদলাবেন?', lastK: 'গতবার', usual: 'সাধারণত', from1: 'ভিত্তি', give1: 'বার', give2: 'বার', dueSet: 'ফেরতের তারিখ বসান',
     holds: 'এখন তার কাছে', overdue: 'দেরি', rejK: 'এখানে তার রিজেক্ট', of: 'এর মধ্যে',
-    unsold: 'অবিক্রিত', inStock: 'স্টকে', making: 'তৈরি হচ্ছে', stockOn: 'স্টকের তারিখ', lot: 'প্রস্তাবিত লট', wk: 'প্রতি সপ্তাহে', keepW: 'সপ্তাহের স্টক', sizes: 'যে সাইজ বিক্রি হয়েছে', sizesLast: 'আগের লটের সাইজ',
+    unsold: 'অবিক্রিত', inStock: 'স্টকে', making: 'তৈরি হচ্ছে', stockOn: 'স্টকের তারিখ', lot: 'প্রস্তাবিত লট', wk: 'প্রতি সপ্তাহে', keepW: 'সপ্তাহের স্টক', sizes: 'যে সাইজ বিক্রি হয়েছে', sizesLast: 'আগের লটের সাইজ', szSave: 'এই সাইজ লটের সাথে সেভ করুন', szOn: 'সাইজ লটের সাথে সেভ হবে',
     fab: 'কাপড় পরীক্ষা', need: 'লাগবে', have: 'আছে', fabShort: 'কম', fabOk: 'যথেষ্ট', again: 'আবার বানান', againNone: 'আবার বানানোর কিছু নেই।', designs: 'ডিজাইন', loading: 'পড়ছে…', noHist: 'PO পড়া গেল না।' },
 };
 export const DL = (k) => (W[lang()] || W.en)[k] || W.en[k] || k;
@@ -105,12 +105,22 @@ export function dfOffers(i, x, ctx) {
     const known = s.stock != null;   // null = the design is not in the newest stock file → no stock figure is shown
     if ((known && s.stock > 0) || making > 0) out.push(`<div class="df-o${known && s.stock > 0 ? ' amb' : ''}" data-dfunsold><small><b>${esc(DL('unsold'))}</b>: ${[known ? `${fmtNum(s.stock)} ${esc(DL('inStock'))}` : '', making > 0 ? `${fmtNum(making)} ${esc(DL('making'))}` : '', known && s.stockOn ? `${esc(DL('stockOn'))} ${esc(fmtDay(s.stockOn))}` : ''].filter(Boolean).join(' · ')}</small></div>`);
     if (hint) out.push(`<div class="df-o" data-dfhint><small><b>${esc(DL('lot'))}: ${fmtNum(hint.need)} ${esc(DL('pcs'))}</b> · ${fmtNum(hint.rate)} ${esc(DL('wk'))} · ${fmtNum(hint.weeks)} ${esc(DL('keepW'))}</small></div>`);
-    const lastSizes = last && last.colours.map((c) => c.sizes).find(Boolean), sz = Object.keys(s.sizes || {}).length ? (pcs > 0 ? sizeHint(s.sizes, pcs) : s.sizes) : null;
-    if (sz) out.push(`<div class="df-o" data-dfsz><small><b>${esc(DL('sizes'))}</b>${pcs > 0 ? ` · ${fmtNum(pcs)} ${esc(DL('pcs'))}` : ''}: ${sizeTxt(sz)}</small></div>`);
-    else if (lastSizes) out.push(`<div class="df-o" data-dfsz><small><b>${esc(DL('sizesLast'))}</b>: ${sizeTxt(lastSizes)}</small></div>`);
   }
+  // sizes: per colour of the new lot, in the share that sold (manager and up) or as the last lot planned them. A manager can tick to save them with the lot.
+  const plan = dfPlan(x, bundles, s, ctx.planOf);
+  if (plan.length) out.push(`<div class="df-o" data-dfsz><small><b>${esc(DL(plan[0].from === 'sales' ? 'sizes' : 'sizesLast'))}</b></small>${plan.map((p) => `<small>${esc(fmtName(p.colour))} ${fmtNum(p.lot)}: ${sizeTxt(p.sizes)}</small>`).join('')}
+    ${ctx.canPlan ? `<button type="button" class="chip${x.planOn ? ' on' : ''}" data-dfpz="${i}">${esc(DL(x.planOn ? 'szOn' : 'szSave'))}</button>` : ''}</div>`);
+  else if (s && Object.keys(s.sizes || {}).length) out.push(`<div class="df-o" data-dfsz><small><b>${esc(DL('sizes'))}</b>: ${sizeTxt(s.sizes)}</small></div>`);
   return out.length ? `<div class="df-offers" data-dfoffers="${i}">${out.join('')}</div>` : '';
 }
+
+/** the sizes to offer (and, when ticked, to save) for the new colours of a design. sales = the brief's sales | null */
+export function dfPlan(x, bundles, sales, planOf) {
+  const last = lastLot(bundles, x.design, planOf), by = {};
+  if (last) last.colours.forEach((c) => { if (c.sizes) by[String(c.colour).toUpperCase().replace(/[^A-Z0-9]/g, '')] = c.sizes; });
+  return planFor(x.nw || [], sales && Object.keys(sales.sizes || {}).length ? sales.sizes : null, (c) => by[String(c).toUpperCase().replace(/[^A-Z0-9]/g, '')] || null);
+}
+export const briefNow = (design) => { const f = BRIEF[dKey(design)]; return f && f.v && !f.v.fail ? f.v : null; };
 
 /** under a colour picked for the new lot: is it new for this design? Shown once, never blocks a save. n = the colour block (n.keep = staff said keep) */
 export function dfColourNote(i, j, x, n, bundles) {

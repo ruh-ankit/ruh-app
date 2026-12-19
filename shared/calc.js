@@ -30,6 +30,9 @@ function isNumBox(el) {
   const im = (el.getAttribute('inputmode') || el.inputMode || '').toLowerCase();
   if (im !== 'numeric' && im !== 'decimal') return false;
   if (el.disabled || el.readOnly) return false;
+  // 19 Dec: a box that holds a phone, PIN, code or a search is not a quantity — "98765-43210" or "4080-02" must never be worked out as a sum.
+  const ty = (el.getAttribute('type') || 'text').toLowerCase(), ac = (el.getAttribute('autocomplete') || '').toLowerCase();
+  if (ty !== 'text' || /^(tel|one-time-code|current-password|new-password|username|email)$/.test(ac) || el.hasAttribute('list')) return false;
   if (el.dataset.nocalc != null || el.closest('[data-nocalc]')) return false;
   return true;
 }

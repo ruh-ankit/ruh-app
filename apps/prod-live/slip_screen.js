@@ -22,7 +22,7 @@ import { sureLeave } from '../../shared/ui.js';
 import { jcShow, lotNoOf, planOf } from './jobcard.js';
 import { repeatPreset } from './centre_calc.js';
 import { lotsOfDesign } from './design_first_calc.js';
-import { dfTabs, dfHistory, dfOffers, dfColourNote, DF_CSS } from './design_first.js';
+import { dfTabs, dfHistory, dfOffers, dfColourNote, dfPlan, briefNow, DF_CSS } from './design_first.js';
 import { codeOf } from '../../shared/item_codes.js';
 
 const W = {
@@ -158,6 +158,18 @@ const dfAvail = (x) => (fabric) => { if (!(x.nw || []).some((n) => n.colour)) re
   const k = ENG.nameKey(fabric), cs = new Set((x.nw || []).map((n) => ENG.nameKey(n.colour || '')));
   const m = (fab.lines || []).filter((l) => ENG.nameKey(l.fabric) === k && cs.has(ENG.nameKey(l.colour))).concat((fab.common || []).filter((l) => ENG.nameKey(l.fabric) === k));
   return m.length ? r3(m.reduce((a, l) => a + (Number(l.avail) || 0), 0)) : null; };
+/** design first (19 Dec): planned sizes ticked on the slip are saved AFTER the give is saved, through the existing planned-sizes door
+ *  (manager and up, never in practice). One call per new colour-lot; a failure is silent — the sizes can still be set on the job card. */
+function dfPlanSave(designs, r) {
+  if (S.type !== 'I' || !canOld() || data.test) return;
+  const lines = (r && r.slip && r.slip.lines) || [];
+  designs.forEach((x) => { if (!x.planOn || x.sample || !x.design) return;
+    const br = briefNow(x.design);
+    dfPlan(x, allOf(data, S.date), br && br.sales ? br.sales : null, planOf).forEach((p) => {
+      const l = lines.find((y) => !y.sample && !y.alter && y.lot && ENG.nameKey(ENG.tidyDesign(y.design || '')) === ENG.nameKey(ENG.tidyDesign(x.design)) && ENG.nameKey(y.colour) === ENG.nameKey(p.colour));
+      if (!l || /^TEST-/i.test(String(l.lot)) || planOf(l.lot, p.colour)) return;   // a lot that already has a plan is never overwritten from here
+      saveOnce('ruh_prod_plan_set', { p: { job: l.lot, colour: p.colour, sizes: p.sizes } }).catch(() => { }); }); });
+}
 /** rows a new colour starts with at this stage (the same as picking the colour from the list) */
 const startRows = (x) => (stageCountsParts(data, S.stage) ? partsFor(data, x.design, S.stage).map((p) => ({ part: p.part, uom: p.uom, qty: '' })) : [{ part: '', uom: 'PCS', qty: '' }]);
 function newBlock(i, x, rows, names) {
@@ -767,7 +779,7 @@ function draw() {
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
           + (rs.find((r) => !r.part && r.sets) ? sizeHeader(i, x, rs.find((r) => !r.part && r.sets)) : '')
           + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
-        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm }) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
+        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm, canPlan: canOld() && !data.test }) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}
       </div>`;
     }).join('');
     const res = S.res, d0 = S.designs[0], histOnly = giveFirst && d0 && d0.design && !d0.sample && d0.tab === 'hist';
@@ -875,6 +887,7 @@ function draw() {
     x.nw = repeatPreset(lb).colours.map((c) => { const rs = c.parts.filter((p) => !p.route.length || p.route[0] === S.stage).map((p) => ({ part: p.part, fabric: p.fabric || p.part, uom: p.uom || 'MTR', qty: '' }));
       return { colour: c.colour, keep: true, lot: c.lot ? String(c.lot) : '', rows: rs.length ? rs : startRows(x) }; });
     S.res = null; draw(); });
+  root.querySelectorAll('[data-dfpz]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.dfpz]; x.planOn = !x.planOn; draw(); });
   root.querySelectorAll('[data-dfk]').forEach((b) => b.onclick = () => { S.karigar = b.dataset.dfk; S.res = null; draw(); });
   root.querySelectorAll('[data-dfd]').forEach((b) => b.onclick = () => { const n = Number(b.dataset.dfd); if (n > 0 && S.date) { S.dueBack = plusDays(S.date, n); draw(); } });
   root.querySelectorAll('[data-dfuse]').forEach((b) => b.onclick = () => { const [i, j, ...c] = b.dataset.dfuse.split('|'), n = S.designs[+i].nw[+j]; if (!n) return; n.colour = c.join('|'); n.keep = true; S.res = null; draw(); });
@@ -1045,7 +1058,7 @@ async function save(confirm, again) {
   try {
     const r = await saveDoor('production', 'slip', { ...payload(S), confirm: !!confirm });
     S.saving = false;
-    if (r.ok) { const sentNow = payload(S), goNext = !!S.nextAfter; S.saved = { ...r, sent: sentNow }; S.ask = null; S.res = null; draftClear(); altAt = 0;
+    if (r.ok) { const sentNow = payload(S), goNext = !!S.nextAfter; S.saved = { ...r, sent: sentNow }; dfPlanSave(S.designs, r); S.ask = null; S.res = null; draftClear(); altAt = 0;
       if (goNext) carryOn(sentNow, { ...r, sent: sentNow }); else draw();
       if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return; }
     if (r.needConfirm) S.ask = { warnings: r.warnings || [] };

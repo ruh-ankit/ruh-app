@@ -150,7 +150,7 @@ export function openVendor(root, goHome, me) {
     const v = S.d.vendors.find((x) => x.k === k), l = (S.lg || {})[k]; if (!v) return;
     const s = sheet(fmtName(v.n), `<div>${statusChip(S.lgOn ? A('sOn') : A('sOff'), S.lgOn ? 'green' : 'amber')}${l ? ' ' + statusChip(l.active ? A('lOn') : A('lOff'), l.active ? 'green' : '') : ''}</div>
       ${l ? `<div class="lc-2">${esc(dots(`${A('mobile')} ${l.m}`, l.test ? 'TEST' : '', l.last ? `${A('last')} ${fmtDate(l.last)}` : ''))}</div>` : ''}
-      <input data-m inputmode="numeric" maxlength="13" placeholder="${esc(A('mobile'))}"><label class="lc-1"><input type="checkbox" data-t${!l || l.test ? ' checked' : ''}> ${esc(A('test'))}</label>
+      <input data-m data-nocalc inputmode="numeric" maxlength="13" placeholder="${esc(A('mobile'))}"><label class="lc-1"><input type="checkbox" data-t${!l || l.test ? ' checked' : ''}> ${esc(A('test'))}</label>
       ${l ? `<button data-onoff="${l.active ? 'off' : 'on'}">${esc(l.active ? A('lOff') : A('lOn'))}</button>` : ''}`, l ? A('newPin') : A('makePin'));
     let going = false;
     s.querySelector('[data-ok]').onclick = async (e) => {

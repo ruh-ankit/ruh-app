@@ -61,7 +61,7 @@ export async function openMyPeople(me, kind = 'cust') {
   function draw() {
     const rows = (d && d.rows) || [], live = rows.filter((r) => r.status !== 'Off').length;
     el.innerHTML = `<div class="cp-in">${form ? `<div class="cp-h"><button class="cp-back" data-cpfback aria-label="Back">←</button><b>${esc(L('addT'))}</b></div>
-      <div class="cp-f" data-cpform><label>${esc(L('name'))}</label><input data-cpn value="${esc(form.name)}" autocomplete="off"><label>${esc(L('mobile'))}</label><input data-cpm inputmode="numeric" maxlength="13" value="${esc(form.mobile)}" autocomplete="off">
+      <div class="cp-f" data-cpform><label>${esc(L('name'))}</label><input data-cpn value="${esc(form.name)}" autocomplete="off"><label>${esc(L('mobile'))}</label><input data-cpm data-nocalc inputmode="numeric" maxlength="13" value="${esc(form.mobile)}" autocomplete="off">
         <label>${esc(L('what'))}</label>${[R1, 'Accounts'].map((r) => `<button class="cp-o${form.role === r ? ' on' : ''}" data-cprole="${r}"><b>${esc(L(r))}</b><span>${can(r)}</span></button>`).join('')}</div>
       <button class="btn-main cp-add" data-cpsend>${esc(L('send'))}</button><div class="cp-note">${esc(L('after'))}</div>`
       : `<div class="cp-h"><button class="cp-back" data-cpback aria-label="Back">←</button><b>${esc(L('title'))}</b></div><div class="cp-note">${esc(L(kind === 'agent' ? 'noteA' : 'note'))}</div>

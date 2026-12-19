@@ -19,7 +19,7 @@ export function openVendorLogin(root, o) {
     root.innerHTML = `<div class="card login"><img src="./ruh-logo.png" alt="Ruh" style="height:56px">
       <div class="langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা'], ['gu', 'ગુજરાતી']].map(([k, n]) => `<button class="chip ${lang() === k ? 'on' : ''}" data-vl="${k}">${n}</button>`).join('')}</div>
       <h1>${esc(L('t'))}</h1>
-      <input id="vm" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="${esc(L('m'))}">
+      <input id="vm" data-nocalc inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="${esc(L('m'))}">
       <input id="vp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="${esc(L('p'))}">
       <label class="keep"><input id="vk" type="checkbox" checked> ${esc(L('keep'))}</label>
       <div class="msg">${esc(msg)}</div>

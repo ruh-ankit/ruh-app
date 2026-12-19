@@ -270,7 +270,7 @@ export function openPhotos(root, goHome, me) {
       <section class="lk-card">${tags.length ? `<div class="lk-tags">${tags.map((t) => statusChip(t)).join('')}</div>` : ''}
       ${step === 1 ? `<div class="lk-choice">${D().me.up_fg !== false ? `<button data-kind="Finish Goods">${icon('box', 30)}<span>${esc(L('fg'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine['Finish Goods'])}</small></button>` : ''}${D().me.up_pr !== false ? `<button data-kind="Production">${icon('scissors', 30)}<span>${esc(L('prod'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine.Production)}</small></button>` : ''}</div>
         ${D().me.admin && Object.keys(tn.who).length ? `<div class="muted">${esc(L('today'))}: ${Object.keys(tn.who).map((k) => `${esc(k)} ${fmtNum(tn.who[k])}`).join(' · ')}</div>` : ''}` : ''}
-      ${step === 2 ? `<label class="lk-field">${esc(L('design'))}<input id="wd" inputmode="numeric" maxlength="10" autofocus value="${esc(w.dv || '')}"></label>
+      ${step === 2 ? `<label class="lk-field">${esc(L('design'))}<input id="wd" data-nocalc inputmode="numeric" maxlength="10" autofocus value="${esc(w.dv || '')}"></label>
         <div class="lk-tags">${['A', 'B', 'C', 'D', 'E', 'R'].map((c) => `<button class="lk-pill" data-key="${c}">${c}</button>`).join('')}</div>
         <div data-sug></div>
         ${rec.length ? `<div class="lk-field">${esc(L('recent'))}<div class="lk-tags">${rec.map((d) => `<button class="lk-pill" data-pickd="${esc(d)}">${esc(d)}</button>`).join('')}</div></div>` : ''}
@@ -304,7 +304,7 @@ export function openPhotos(root, goHome, me) {
     return out.slice(0, 60).map((x) => `<button class="lk-gcell" data-aipick="${esc(x.d)}">${x.thumb || x.url ? `<img src="${esc(x.thumb || small(x.url))}" alt="" loading="lazy">` : icon('camera', 20)}<span>${esc(x.d)}</span></button>`).join(''); };
   const aiHtml = () => { const a = S.ai || (S.ai = { kind: 'AI Clean', d: '', c: '' }); const cols = (D().colours[a.d] || []).filter(Boolean);
     return `${head(L('ai'))}<section class="lk-card">${seg(['AI Clean', 'AI Model', 'Both'].map((k) => [`data-aik="${k}"`, k === 'Both' ? L('both') : L(k === 'AI Clean' ? 'clean' : 'model'), (a.both ? 'Both' : a.kind) === k]))}${a.both ? `<div class="muted">${esc(L(a.kind === 'AI Clean' ? 'clean' : 'model'))} · ${a.kind === 'AI Clean' ? 1 : 2}/2</div>` : ''}
-      <label class="lk-field">${esc(L('design'))}<input id="aid" inputmode="numeric" maxlength="10" value="${esc(a.d)}"></label>
+      <label class="lk-field">${esc(L('design'))}<input id="aid" data-nocalc inputmode="numeric" maxlength="10" value="${esc(a.d)}"></label>
       ${!a.d ? `<div class="lk-grid" data-aigrid>${aiGrid('')}</div>` : ''}
       ${a.d && (a.kind === 'AI Clean' || a.both) && cols.length ? `<div class="lk-chips">${cols.map((c) => `<button class="${a.c === c ? 'on' : ''}" data-aic="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       ${a.d ? `<div class="lk-pair"><button data-aicopy>${icon('file', 18)}<span>${esc(L('copy'))}</span></button><a href="https://gemini.google.com/app" target="_blank" rel="noopener">${icon('give', 18)}<span>${esc(L('gemini'))}</span></a></div>
@@ -317,7 +317,7 @@ export function openPhotos(root, goHome, me) {
   const editHtml = () => { const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
     return `<button class="lk-back" data-back>← ${esc(L('back'))}</button>${head(L('edit'))}<section class="lk-card">
       ${seg([['Finish Goods', 'fg', 'up_fg'], ['Production', 'prod', 'up_pr']].filter((k) => D().me[k[2]] !== false).map((k) => [`data-ek="${k[0]}"`, L(k[1]), w.kind === k[0]]))}
-      <label class="lk-field">${esc(L('design'))}<input id="ed" inputmode="numeric" maxlength="10" value="${esc(w.d)}"></label>
+      <label class="lk-field">${esc(L('design'))}<input id="ed" data-nocalc inputmode="numeric" maxlength="10" value="${esc(w.d)}"></label>
       ${w.kind === 'Finish Goods' ? `<div class="lk-chips"><button class="${!w.c ? 'on' : ''}" data-ec="">${esc(L('all'))}</button>${cols.map((c) => `<button class="${w.c === c ? 'on' : ''}" data-ec="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
       <img class="lk-prev" src="${esc(w.photo)}" alt="">
       ${w.same ? `<div class="lk-warn bad">${esc(L('same'))} ${esc(w.same)}</div>` : ''}${w.nod ? `<div class="lk-warn bad">${esc(L('noD'))}: ${esc(w.nod)}</div>` : ''}
