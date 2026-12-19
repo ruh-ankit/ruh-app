@@ -95,7 +95,7 @@ export function poPayload(st) {
     design: d.design, colour: c.colour, item: it.item,
     qty: it.qty, uom: it.uom, rate: it.rate, remark: it.remark, main: false, lotPcs: c.lotPcs || '' }))));
   return { poDate: st.poDate, expectedDelivery: st.exp || '', orderBy: st.orderBy || '',
-    supplier: st.isNew ? '' : st.supplier, newSupplier: st.isNew ? { name: st.ns.name, code: st.ns.code, start: st.ns.start } : null, lines };
+    supplier: st.isNew ? '' : st.supplier, newSupplier: st.isNew ? { name: st.ns.name, code: '', start: '400' } : null, lines };
 }
 /** "Repeat for another colour": same items (qty, unit, rate, note) and lot pieces, colour left to pick */
 export function repeatColour(d, ci) {
@@ -388,8 +388,7 @@ function draw() {
       <label class="label">${L('sup')}</label>${S.isNew ? '' : box('sup', L('sup'))}
       ${supHintHtml()}
       ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="nsc" placeholder="${L('code')}" autocapitalize="characters" maxlength="8" value="${esc(S.ns.code)}">
-        <input id="nss" inputmode="numeric" placeholder="${L('start')}" value="${esc(S.ns.start)}"></div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
+        <div class="muted" data-nsprev style="font-size:13px">${nsPrevHtml()}</div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
       ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
         <span style="min-width:0"><label class="label">${L('poDate')}</label><input id="nd" type="date" style="min-width:0;width:100%" value="${esc(S.poDate)}"></span>
@@ -501,9 +500,7 @@ function bind() {
   const ix = (s) => s.split(':').map(Number);
   wireVoice(root, VOICE);   // PO phase 3: speak a PO
   on('#nb', 'onclick', async () => { if (await sureLeave(!S.saved && !!(S.supplier || S.isNew || poPayload(S).lines.some((l) => l.design || l.item || l.qty)))) onBack(); });
-  on('#nsn', 'oninput', (e) => { S.ns.name = e.target.value.toUpperCase(); });
-  on('#nsc', 'oninput', (e) => { S.ns.code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); e.target.value = S.ns.code; });
-  on('#nss', 'oninput', (e) => { S.ns.start = num(e.target.value); e.target.value = S.ns.start; });
+  on('#nsn', 'oninput', (e) => { S.ns.name = e.target.value.toUpperCase(); nsPreview(); });   // one supplier list (19 Dec): the code is made by itself
   on('#nsx', 'onclick', () => { S.isNew = false; draw(); });
   on('#nd', 'onchange', (e) => { S.poDate = e.target.value; if (S.expAuto && S.supHint && S.supHint.avg != null) { S.exp = addDays(S.poDate, S.supHint.avg); draw(); } });
   on('#ne', 'onchange', (e) => { S.exp = e.target.value; S.expAuto = false; });
@@ -667,6 +664,18 @@ function smartNotes() {
       out.push(`₹ ${esc(fmtName(l.item))}: ${esc(t('cheapW'))} — ${esc(fmtName(c.sup))} ${esc(fmtMoney(c.rate))} (${esc(fmtDate(c.date))})`); } }); }
   return out.length ? `<div data-smartnotes style="display:grid;gap:4px;font-size:13px;color:#7A4F00;background:#FBF0DA;border-radius:10px;padding:8px 10px">${out.join('<br>')}</div>` : '';
 }
+/** one supplier list (Ankit 19 Dec): a new supplier's code is made by the server — show it before saving */
+let nsT = 0;
+function nsPrevHtml() { const w = WSN[lang()] || WSN.en, p = S.nsPrev;
+  if (!p || !S.ns.name.trim()) return esc(w.auto);
+  if (p.exists) return `${esc(w.have)} <b>${esc(fmtName(p.name))}</b>`;
+  return `${esc(w.code)} <b class="keepcase">${esc(p.code || '')}</b> · ${esc(L('next'))} <b>${esc(p.next || '')}</b>`; }
+function nsPreview() { clearTimeout(nsT); S.nsPrev = null; const want = S.ns.name.trim(); const box = document.querySelector('[data-nsprev]'); if (box) box.innerHTML = nsPrevHtml();
+  if (!want) return;
+  nsT = setTimeout(async () => { try { const r = await rpc('ruh_po_sup_preview', { p_name: want }); if (S.ns.name.trim() === want && r && r.ok) { S.nsPrev = r; const b = document.querySelector('[data-nsprev]'); if (b) b.innerHTML = nsPrevHtml(); } } catch { /* shown on save */ } }, 350); }
+const WSN = { en: { auto: 'The code is made by itself.', have: 'Already in the list — pick it from the box:', code: 'Code' },
+  hi: { auto: 'कोड अपने-आप बनेगा।', have: 'पहले से लिस्ट में है — बॉक्स से चुनें:', code: 'कोड' },
+  bn: { auto: 'কোড নিজে থেকেই তৈরি হবে।', have: 'আগে থেকেই তালিকায় আছে — বাক্স থেকে বাছুন:', code: 'কোড' } };
 async function nextNo() {
   if (!S.supplier) return;
   const want = S.supplier;
