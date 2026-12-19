@@ -1,4 +1,6 @@
 import { fmtNum, fmtDate, fmtMoney, fmtQty, unitText, fmtName } from '../../shared/format.js';
+// The calculation kept in an item note ("… [120 × 1.5 = 180]") is for us only: it never prints on the vendor's PO (Ankit 19 Dec).
+export const noCalc = (r) => String(r || '').replace(/\s*\[[^\]]*=[^\]]*\]\s*$/, '').trim();
 // Purchase Order document (live buildPOHtml_). Since 29 Nov 2026 23:50 (Ankit): no lot size / lot pieces on the vendor's PO —
 // lot pieces stay inside the app (Production's Expected lot).
 // Purchase Order document (live buildPOHtml_): Ruh logo, company, supplier, lines with photo, lot / main-item totals,
@@ -80,7 +82,7 @@ export function poDocHtml(d, po) {
         <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
           <span class="pd-sub">${qtyTxt(sub)}${isSet && setRate ? ' · ' + money(setRate) + '/garment' : ''}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
         ${c.rows.map((l) => { const q = Number(l.qty) || 0;
-          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${l.remark ? `<div class="pd-rm">${esc(l.remark)}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '' : (l.rate == null ? '—' : money(l.rate))) : ''}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '<span class="pd-inset">in set</span>' : (l.rate == null ? '—' : money(q * (Number(l.rate) || 0)))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
+          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${noCalc(l.remark) ? `<div class="pd-rm">${esc(noCalc(l.remark))}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '' : (l.rate == null ? '—' : money(l.rate))) : ''}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '<span class="pd-inset">in set</span>' : (l.rate == null ? '—' : money(q * (Number(l.rate) || 0)))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
   return `<div class="po-doc"><div class="pd-frame"><img class="pd-wm" src="./ruh-logo.png" alt="">
     <table class="pd-head"><tr><td style="width:54px"><img src="./ruh-logo.png" alt="Ruh" style="width:44px;height:44px;object-fit:contain"></td>
       <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</div></td>
