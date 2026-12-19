@@ -78,10 +78,7 @@ function routeSync() {
       const b = p.tab && p.tab !== '-' && nav ? app.querySelector(`.rh-nav [data-tab="${CSS.escape(p.tab)}"]`) : null;   // a tab this person does not have: skip it
       if (b) { const on = app.querySelector('.rh-nav button.on[data-tab]'); if ((!on && !p.sent) || (on && on.dataset.tab !== p.tab)) {   // no 'on' after the item opened = the item screen: leave it
         if ((p.clicked || 0) < 3) { p.clicked = (p.clicked || 0) + 1; b.click(); } return; } }
-      if (p.tap) { const tb = app.querySelector(p.tap);
-        if (p.tapAt) { if (!tb) { p.gone = 1; return; } if (!p.gone || Date.now() < p.tapAt + 400) return; } else if (!tb) return;   // tap again only when the button went away and came back
-        if ((p.tapN || 0) >= 3) { routePend = null; return; }
-        p.tapN = (p.tapN || 0) + 1; p.tapAt = Date.now(); p.gone = 0; p.until = p.tapAt + 5000; tb.click(); return; }   // Home job button: one tap on the screen's own button, once it is drawn; if fresh data redraws the list over it within 4 s, one more tap
+  // Home job button: one tap on the screen's own button, once it is drawn; if fresh data redraws the list over it within 4 s, one more tap
       if (!p.sent) { p.sent = 1; dispatchEvent(new CustomEvent('ruh:route', { detail: { app: k, tab: p.tab, item: p.item } })); }   // apps open (or close) the item
       if (Date.now() < p.t0 + 3000) return;   // an app that jumps to its own first tab once its data arrives is put back (first 3 s)
       routePend = null;
@@ -383,6 +380,16 @@ const jobList = (A) => JOBS.filter((j) => j.can(A || {})).slice(0, JOB_MAX);
 const DEPT_G = ['buy', 'make', 'sell', 'money', 'office', 'owner'];
 const DEPT_OF = { 'a-po': 'buy', 'a-vend': 'buy', 'a-prod': 'make', 'a-photo': 'make', 'a-sales': 'sell', 'a-collect': 'sell', 'a-pre': 'sell', 'a-pl': 'sell', 'a-agent': 'sell', 'a-agents': 'sell',
   'a-acc': 'money', 'a-sacc': 'money', 'a-pc': 'money', 'a-tasks': 'office', 'a-parcels': 'office', 'a-ba': 'owner', 'a-hc': 'owner', 'a-ml': 'owner' };
+// One tap on a screen's own button for a Home job button. It waits until the screen has stopped redrawing (fresh data draws the list again),
+// and taps once more only if the button went away and came back within 4 seconds (the list was drawn over the form).
+function jobTap(sel) { const t0 = Date.now(); let last = t0, taps = 0, gone = false, tapAt = 0;
+  const mo = new MutationObserver(() => { last = Date.now(); }); mo.observe(app, { childList: true, subtree: true });
+  const tick = () => { const now = Date.now(), tb = app.querySelector(sel);
+    if (now > t0 + 10000 || (now > t0 + 1500 && app.querySelector('[data-home]')) || (taps && now > tapAt + 4000)) return mo.disconnect();
+    if (taps && !tb) gone = true;
+    if (tb && now - last > 600 && now > t0 + 800 && (!taps || (gone && taps < 2))) { taps++; tapAt = now; gone = false; tb.click(); }
+    setTimeout(tick, 150); };
+  setTimeout(tick, 300); }
 let HP = '', JA = false;   // HP = the Super Admin's preview ('prod' | 'sales' | 'po'); JA = "All my apps" is open
 let SE = null, pendingDeep = null;   // SE = shortcuts-edit mode { sel }; pendingDeep is read once by the next openBA
 const takeDeep = () => { const d = pendingDeep; pendingDeep = null; return d; };
@@ -438,7 +445,7 @@ function homeBody(me) {
   const lay = HA ? HA.lay : homeLay(), all = groups.flatMap(([g, l]) => l.filter(Boolean).map((x) => ({ ...x, g0: g })));
   const dp = sa && HP === 'dept' && !HA;   // six departments (preview): Buy, Make, Sell, Money, Office, Owner — the saved arrangement is left as it is
   const order = dp ? DEPT_G : [...new Set([...lay.order, ...BASE_G])], gname = (g) => (dp ? jw('g_' + g) : lay.names[g] || (BASE_G.includes(g) ? hw(g) : ''));
-  const gOf = (x) => (dp ? DEPT_OF[x.id] || 'office' : lay.map[x.id] && order.includes(lay.map[x.id]) ? lay.map[x.id] : x.g0), pins = lay.pins.filter((id) => all.some((x) => x.id === id));
+  const gOf = (x) => (dp ? DEPT_OF[x.id] || 'office' : lay.map[x.id] && order.includes(lay.map[x.id]) ? lay.map[x.id] : x.g0), pins = dp ? [] : lay.pins.filter((id) => all.some((x) => x.id === id));
   const cols = (n) => (n <= 5 ? 5 : n === 6 ? 6 : 4), sec = (label, v, attr = '') => `<section class="hm-grp"${attr}><h2 class="hm-lbl">${label}</h2><div class="hm-grid" style="--cols:${cols(v.length)}">${v.join('')}</div></section>`;
   const arrTile = (x) => `<div class="hm-tile hm-at"><button type="button" class="hm-star${pins.includes(x.id) ? ' on' : ''}" data-pin="${x.id}" aria-pressed="${pins.includes(x.id)}" aria-label="${esc(aw(6))}">${pins.includes(x.id) ? '★' : '☆'}</button>
       <span class="hm-ic">${svg(x.k)}</span><span class="hm-nm">${esc(x.name)}</span>${sa ? `<select data-mv="${x.id}" aria-label="${esc(aw(7))}">${order.map((g) => `<option value="${esc(g)}"${gOf(x) === g ? ' selected' : ''}>${esc(gname(g) || aw(3))}</option>`).join('')}</select>` : ''}</div>`;
@@ -510,7 +517,7 @@ function drawHome(me, quiet) {
   const jab = app.querySelector('[data-japps]'); if (jab) jab.onclick = () => { JA = !JA; again(); };
   // a job button: open the app's own tile, then ask the router for the tab and the one tap (set after the click — opening an app clears the old request)
   app.querySelectorAll('[data-job]').forEach((b) => b.onclick = () => { const j = b.dataset.job === 'tasks' ? { tile: 'a-tasks' } : JOBS.find((x) => x.key === b.dataset.job), el = j && document.getElementById(j.tile); if (!el) return;
-    el.click(); if (j.tab || j.tap) routePend = { tab: j.tab || '-', item: [], tap: j.tap || '', t0: Date.now(), until: Date.now() + 8000 }; });
+    el.click(); if (j.tab) routePend = { tab: j.tab, item: [], t0: Date.now(), until: Date.now() + 8000 }; if (j.tap) jobTap(j.tap); });
   const arb = $('#hm-arr'); if (arb) arb.onclick = () => { HA = { lay: JSON.parse(JSON.stringify(homeLay())) }; again(); };
   if (HA) {
     const L0 = HA.lay;
