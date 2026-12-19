@@ -135,7 +135,7 @@ export async function openCard({ key, name }) {
         return `<div class="cc-row" style="align-items:flex-start"><span><b>${esc(fmtName(x.name || ''))}</b> <small>${esc([x.label, x.city].filter(Boolean).join(' · '))}</small><br>
           <small data-lgstate>${x.mobile ? `<b class="num">${esc(x.mobile)}</b>` : esc(L('lgNoMob'))} · ${x.pin_at ? esc(L('lgPinOn')) + ' ' + esc(fmtDate(x.pin_at)) : esc(L('lgNoPin'))}${x.last_login ? ' · ' + esc(L('lgSeen')) + ' ' + esc(fmtDate(x.last_login)) : ''}</small></span>
           ${x.off ? `<span class="chip" data-lgoff>${esc(L('lgOff'))}</span>` : x.mobile ? `<button class="chip" data-lgpin="${esc(x.id)}">${esc(L(x.pin_at ? 'lgNew' : 'lgMake'))}</button>` : ''}</div>
-          ${!x.off && !x.mobile ? `<div class="cc-f"><label>${esc(L('lgMob'))}<input data-lgmob="${esc(x.id)}" inputmode="numeric" maxlength="10" autocomplete="off" value="${esc(fv['lg' + x.id] ?? LG.hint ?? '')}"></label></div>
+          ${!x.off && !x.mobile ? `<div class="cc-f"><label>${esc(L('lgMob'))}<input data-lgmob="${esc(x.id)}" data-nocalc inputmode="numeric" maxlength="10" autocomplete="off" value="${esc(fv['lg' + x.id] ?? LG.hint ?? '')}"></label></div>
             <div class="cc-row" style="border:0;justify-content:flex-end"><button class="btn-main" data-lgpin="${esc(x.id)}">${esc(L('lgSaveMake'))}</button></div>` : ''}
           ${pn ? `<div data-lgshow style="background:#FBF6EC;border:1px solid #EADFCF;border-radius:14px;padding:12px;margin:6px 0 10px"><small>${esc(L('lgPinIs'))} · ${esc(pn.mobile)}</small>
             <div class="num" data-lgnum style="font-size:34px;font-weight:700;color:var(--maroon);margin:2px 0 6px">${esc(pn.pin)}</div><small>${esc(L('lgOnce'))}</small>

@@ -55,7 +55,10 @@ export function placeCode(place) {
 /** the first name in capitals, titles dropped: "Akash Ji" → AKASH */
 export const firstName = (name) => (nameWords(name).find((w) => w.length > 1) || nameWords(name)[0] || '');
 
-export const companyCode = (name, place, placeCodeOf) => { const n = nameCode(name, place); const p = placeCodeOf ? placeCodeOf(place) : placeCode(place); return n && p ? `${n}-${p}` : n; };
+/** "Nx" or "2.0" (or "2") at the end of a name marks the second branch of the same shop (Ankit 19 Dec 2026): the code is the first branch's code + -B2 */
+export const BRANCH2 = /[\s\-]+(nx|2\.0|2)\s*$/i;
+export const isBranch2 = (name) => BRANCH2.test(String(name || '').trim());
+export const companyCode = (name, place, placeCodeOf) => { const b2 = isBranch2(name); if (b2) name = String(name).trim().replace(BRANCH2, ''); const n = nameCode(name, place); const p = placeCodeOf ? placeCodeOf(place) : placeCode(place); const c = n && p ? `${n}-${p}` : n; return c && b2 ? `${c}-B2` : c; };
 export const branchCode = (companyName, branchPlace, placeCodeOf) => companyCode(companyName, branchPlace, placeCodeOf);
 export const personCode = (company, name) => { const f = firstName(name); return company && f ? `${company}-${f}` : ''; };
 export const staffCode = (name) => personCode('RUH', name);
