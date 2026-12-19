@@ -4,6 +4,7 @@
 // Change (Admin and above add, edit, approve, archive). FAIL CLOSED: on any error only a plain message shows.
 import { rpc } from './auth.js';
 import { save } from './save.js';
+import { numberFields, readPerson, tidyPerson, personMsg, POSTS, postName } from './person_card.js';
 import { pick, lang } from './words.js';
 import { esc } from './core.js';
 import { fmtName, fmtNum, fmtStamp } from './format.js';
@@ -41,16 +42,19 @@ const CSS = `.pt-wrap{position:fixed;inset:0;z-index:64;background:#f6f1ea;overf
 .pt-acts{display:flex;gap:8px;justify-content:flex-end;padding:0 0 10px;flex-wrap:wrap}.pt-wrap a[href^="tel"],.cc-wrap a[href^="tel"]{color:var(--maroon);text-decoration:none;font-weight:600}.pt-wa{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:#E7F3EC;color:#1F7A45!important}.pt-note{background:#FFF7E6;border:1px solid #E8C97A;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#7A5A1E}`;
 const inp = (k, label, v, tel) => `<label>${esc(label)}<input data-f="${k}" value="${esc(v ?? '')}"${tel ? ' inputmode="tel"' : ''} autocomplete="off"></label>`;
 // a person has a MAIN phone and may have an OTHER one; each can be marked as on WhatsApp (Ankit 6 Dec)
-const waBox = (k, on) => `<label style="display:flex;grid-auto-flow:column;align-items:center;gap:8px;min-height:46px;color:var(--ink);font-size:14px"><input type="checkbox" data-f="${k}"${on ? ' checked' : ''} style="width:22px;height:22px;min-height:0;flex:none">${esc(L('wa'))}</label>`;
 const digits = (p) => String(p || '').replace(/[^0-9]/g, '');
 const waLink = (p) => { const n = digits(p); return n.length >= 10 ? `https://wa.me/${n.length === 10 ? '91' + n : n}` : ''; };
 const phoneHtml = (p, wa, tag) => (p ? `<span style="white-space:nowrap"><a href="tel:${esc(String(p).replace(/[^0-9+]/g, ''))}">${esc(p)}</a>${tag ? ` <small>${esc(tag)}</small>` : ''}${wa && waLink(p) ? ` <a class="pt-wa" href="${esc(waLink(p))}" target="_blank" rel="noopener">${esc(L('wa'))}</a>` : ''}</span>` : '');
 const PT = ['Office', 'Personal', 'Accounts'];
 const ptSel = (k, v) => `<label>${esc(L('pt'))}<select data-f="${k}"><option value=""></option>${PT.map((t) => `<option value="${t}"${v === t ? ' selected' : ''}>${esc(L(t))}</option>`).join('')}</select></label>`;
 const tick = (k, label, on) => `<label style="display:flex;align-items:center;gap:8px;min-height:46px;color:var(--ink);font-size:14px"><input type="checkbox" data-f="${k}"${on ? ' checked' : ''} style="width:22px;height:22px;min-height:0;flex:none">${esc(label)}</label>`;
-const pFields = (q, brs = []) => inp('name', L('pname'), q.name) + (brs.length ? `<label>${esc(L('atB'))}<select data-f="branch_id"><option value="">${esc(L('mainO'))}</option>${brs.map((b) => `<option value="${esc(b.id)}"${q.branch_id === b.id ? ' selected' : ''}>${esc(fmtName(b.name))}</option>`).join('')}</select></label>` : '') + `<label>${esc(L('role'))}<select data-f="role">${ROLES.map((r) => `<option value="${esc(r)}"${(q.role || 'Sales staff') === r ? ' selected' : ''}>${esc(L(r))}</option>`).join('')}</select></label>`
-  + inp('phone', L('pphone'), q.phone, true) + ptSel('t1', q.t1) + waBox('wa', q.wa) + tick('for_order', L('cOrder'), q.for_order) + tick('for_pay', L('cPay'), q.for_pay)
-  + `<details style="grid-column:1/-1"${q.phone2 || q.phone3 ? ' open' : ''}><summary style="min-height:40px;display:flex;align-items:center;color:var(--maroon);font-weight:600;font-size:13.5px;cursor:pointer">${esc(L('morePh'))}</summary><div class="pt-f" style="padding:4px 0 0">${inp('phone2', L('pphone2'), q.phone2, true) + ptSel('t2', q.t2) + waBox('wa2', q.wa2) + inp('phone3', L('pphone3'), q.phone3, true) + ptSel('t3', q.t3) + waBox('wa3', q.wa3)}</div></details>`;
+const roleName = (r) => (ROLES.includes(r) ? L(r) : postName(r));
+const pFields = (q, brs = [], grp = '') => { const roles = [...ROLES, ...POSTS.filter((x) => !ROLES.includes(x))]; if (q.role && !roles.includes(q.role)) roles.push(q.role);
+  return inp('name', L('pname'), q.name) + (brs.length ? `<label>${esc(L('atB'))}<select data-f="branch_id"><option value="">${esc(L('mainO'))}</option>${brs.map((b) => `<option value="${esc(b.id)}"${q.branch_id === b.id ? ' selected' : ''}>${esc(fmtName(b.name))}</option>`).join('')}</select></label>` : '') + `<label>${esc(L('role'))}<select data-f="role">${roles.map((r) => `<option value="${esc(r)}"${(q.role || 'Sales staff') === r ? ' selected' : ''}>${esc(roleName(r))}</option>`).join('')}</select></label>`
+  + `<div style="grid-column:1/-1">${numberFields(q, grp)}</div>` + tick('for_order', L('cOrder'), q.for_order) + tick('for_pay', L('cPay'), q.for_pay)
+  + `<details style="grid-column:1/-1"${q.t1 || q.t2 || q.t3 ? ' open' : ''}><summary style="min-height:40px;display:flex;align-items:center;color:var(--maroon);font-weight:600;font-size:13.5px;cursor:pointer">${esc(L('pt'))}</summary><div class="pt-f" style="padding:4px 0 0">${ptSel('t1', q.t1) + ptSel('t2', q.t2) + ptSel('t3', q.t3)}</div></details>`; };
+/** the three numbers go through the same check as the Directory person card: 10 digits, no number twice, a tick on each, and the two "first" marks */
+const tidyP = (r) => { const t = tidyPerson({ ...r, role: r.role || '-' }); if (!t.ok) { toast(personMsg(t), true); return null; } return { ...r, ...t.p, role: r.role }; };
 const msgOf = (r, d) => (r && (r['msg_' + lang()] || r.msg)) || d;
 
 /** opens the lists; opt.kind = which list first; opt.onChange() runs after anything is saved (so the caller can reload its picks) */
@@ -68,7 +72,8 @@ export async function openParties(opt = {}) {
     if (S.one && S.one.kind === 'Agent') { try { const a = await rpc('ruh_central_agent_access', { p_id: id }); if (S.one && S.one.party.id === id && a && a.ok) { S.acc = a; draw(); } } catch (_) { /* no access card */ } } };
   const send = async (p, okMsg) => { try { const r = await save('ruh_central_party_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return null; } toast(r.waiting ? L('sent') : okMsg || L('saved')); changed(); return r; } catch (_) { toast(L('err'), true); return null; } };
   const fields = (x, kind) => inp('name', L('name'), x.name) + inp('city', L('city'), x.city) + inp('address', L('address'), x.address) + inp('phone', L('phone'), x.phone, true) + inp('gstin', L('gstin'), x.gstin) + (kind === 'Arat' ? inp('godown', L('godown'), x.godown) : '') + inp('note', L('note'), x.note);
-  const read = (box) => { const p = {}; el.querySelectorAll(`[data-box="${box}"] [data-f]`).forEach((i) => { p[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); return p; };
+  const read = (box) => { const p = {}; el.querySelectorAll(`[data-box="${box}"] [data-f]`).forEach((i) => { p[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
+    const bx = el.querySelector(`[data-box="${box}"]`); if (bx && bx.querySelector('[data-pcn]')) Object.assign(p, readPerson(bx)); return p; };
   function draw() {
     const bar = (t, backAttr) => `<div class="pt-bar"><button ${backAttr}>← ${esc(backAttr === 'data-close' ? L('close') : L('back'))}</button><b>${esc(t)}</b></div>`;
     if (S.one) { const x = S.one.party, k = S.one.kind, can = S.one.can_edit, pe = S.one.people || [], ub = S.one.used_by || [], brs = S.one.branches || [];
@@ -90,7 +95,7 @@ export async function openParties(opt = {}) {
         <div class="pt-card" data-ppl><h3>${esc(L('people'))}${pe.length ? ' · ' + fmtNum(pe.length) : ''}</h3>
           ${pe.map((q) => S.form === 'p:' + q.id ? `<div class="pt-f" data-box="p:${esc(q.id)}">${pFields(q, brs)}</div><div class="pt-acts"><button data-prem="${esc(q.id)}">${esc(L('remove'))}</button><button data-cancel>${esc(L('cancel'))}</button><button class="btn-main" data-save="p:${esc(q.id)}">${esc(L('save'))}</button></div>`
             : `<div class="pt-row"><span><b>${esc(fmtName(q.name))}</b> <small>${esc([L(q.role) || q.role || '', (brs.find((b) => b.id === q.branch_id) || {}).name ? fmtName((brs.find((b) => b.id === q.branch_id) || {}).name) : ''].filter(Boolean).join(' · '))}</small></span><span class="r" style="white-space:normal;display:grid;justify-items:end;gap:2px">${phoneHtml(q.phone, q.wa, q.t1 ? L(q.t1) : q.phone2 ? L('main') : '')}${phoneHtml(q.phone2, q.wa2, q.t2 ? L(q.t2) : L('other'))}${phoneHtml(q.phone3, q.wa3, q.t3 ? L(q.t3) : L('other'))}${q.for_order || q.for_pay ? `<span>${q.for_order ? `<span class="pt-chip" style="background:#E8EEF9;color:#2C56A0">${esc(L('cOrder'))}</span>` : ''}${q.for_pay ? `<span class="pt-chip" style="background:#E7F3EC;color:#1F7A45">${esc(L('cPay'))}</span>` : ''}</span>` : ''}${can ? ` <button data-form="p:${esc(q.id)}" style="min-height:36px;padding:0 10px">${esc(L('edit'))}</button>` : ''}</span></div>`).join('') || `<div class="pt-row"><small>${esc(L('noPeople'))}</small></div>`}
-          ${S.form === 'p:new' ? `${Array.from({ length: S.np || 1 }, (_, i) => `${(S.np || 1) > 1 ? `<h3 style="margin-top:12px">${esc(L('person'))} ${fmtNum(i + 1)}</h3>` : ''}<div class="pt-f" data-box="pn:${i}" data-pnew>${pFields((S.drafts || [])[i] || {}, brs)}</div>`).join('')}
+          ${S.form === 'p:new' ? `${Array.from({ length: S.np || 1 }, (_, i) => `${(S.np || 1) > 1 ? `<h3 style="margin-top:12px">${esc(L('person'))} ${fmtNum(i + 1)}</h3>` : ''}<div class="pt-f" data-box="pn:${i}" data-pnew>${pFields((S.drafts || [])[i] || {}, brs, 'n' + i)}</div>`).join('')}
             <div class="pt-acts"><button data-pmore>${esc(L('another'))}</button><button data-cancel>${esc(L('cancel'))}</button><button class="btn-main" data-saveall>${esc((S.np || 1) > 1 ? L('saveAll') : L('save'))}</button></div>`
             : can ? `<div class="pt-acts" style="padding-top:8px"><button data-form="p:new">${esc(L('addP'))}</button></div>` : ''}</div>
         <div class="pt-card"><h3>${esc(L('used'))} · ${fmtNum(ub.length)} ${esc(L('custs'))}</h3>${ub.slice(0, 40).map((c) => `<div class="pt-row"><span>${esc(fmtName(c.name))}</span><span class="r">${esc(c.id)}</span></div>`).join('') || `<div class="pt-row"><small>${esc(L('none'))}</small></div>`}</div>
@@ -114,7 +119,7 @@ export async function openParties(opt = {}) {
     if (b.dataset.open) return loadOne(b.dataset.open);
     if (b.hasAttribute('data-pmore') || b.hasAttribute('data-saveall')) { const n = S.np || 1, rows = Array.from({ length: n }, (_, i) => read('pn:' + i));
       if (b.hasAttribute('data-pmore')) { S.drafts = rows; S.np = Math.min(12, n + 1); draw(); const f = el.querySelector(`[data-box="pn:${S.np - 1}"] [data-f="name"]`); if (f) f.focus(); return; }
-      const good = rows.filter((r) => r.name); if (!good.length) return toast(L('needName'), true);
+      const good = rows.filter((r) => r.name).map(tidyP); if (!good.length) return toast(L('needName'), true); if (good.includes(null)) return;
       b.disabled = true; let done = 0; for (const r of good) { if (await send({ ...r, id: S.one.party.id, do: 'person', person_id: '' })) done++; else break; }   // many people, one Save
       if (done === good.length) { S.np = 1; S.drafts = []; loadOne(S.one.party.id); } else { S.drafts = good.slice(done); S.np = S.drafts.length; b.disabled = false; draw(); } return; }
     if (b.dataset.app && S.acc && S.acc.agent) { const d0 = b.dataset.app, mob = d0 === 'make' ? read('app').mobile : undefined; b.disabled = true;
@@ -127,7 +132,8 @@ export async function openParties(opt = {}) {
       if (k === 'new') { const r = await send({ ...p, kind: S.kind }); if (r) { S.form = ''; if (r.waiting) loadList(); else loadOne(r.id); } return; }
       if (k.startsWith('b:')) { if (await send({ ...p, id: S.one.party.id, do: 'branch', branch_id: k === 'b:new' ? '' : k.slice(2) })) loadOne(S.one.party.id); return; }
       if (k === 'edit') { if (await send({ ...p, id: S.one.party.id })) loadOne(S.one.party.id); return; }
-      if (await send({ ...p, id: S.one.party.id, do: 'person', person_id: k === 'p:new' ? '' : k.slice(2) })) loadOne(S.one.party.id); } };
+      const pp = tidyP(p); if (!pp) return;
+      if (await send({ ...pp, id: S.one.party.id, do: 'person', person_id: k === 'p:new' ? '' : k.slice(2) })) loadOne(S.one.party.id); } };
   draw(); document.body.appendChild(el); if (opt.open) await loadOne(opt.open); else await loadList(); return el;
 }
 

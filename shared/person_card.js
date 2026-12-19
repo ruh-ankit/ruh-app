@@ -57,19 +57,22 @@ const CSS = `<style>.pc{display:grid;gap:12px}.pc label.pc-f{display:grid;gap:4p
 .pc-t{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.pc-t label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px}
 .pc-t input{width:22px;height:22px;flex:none}.pc-t .d{color:var(--maroon,#7a1f2b)}</style>`;
 /** the form. q = a saved person or {}; posts = extra posts already used (shown after the standard ones) */
-export function personFields(q = {}, posts = []) {
-  const all = [...POSTS, ...posts.filter((x) => x && !POSTS.includes(x))], role = q.role && !all.includes(q.role) ? [...all, q.role] : all;
-  const cd = Number(q.call_def) || 0, wd = Number(q.wa_def) || 0;
+const numBlocks = (q, grp) => { const cd = Number(q.call_def) || 0, wd = Number(q.wa_def) || 0;
   const num = (i) => { const [pk, ck, wk] = KEYS[i], has = !!q[pk], n = i + 1;
     return `<div class="pc-n" data-pcn="${n}"><b>${esc(L('num'))} ${n}</b>
       <input type="tel" inputmode="tel" data-pc="${pk}" data-nocalc autocomplete="off" maxlength="16" value="${esc(q[pk] || '')}">
       <div class="pc-t"><label><input type="checkbox" data-pc="${ck}"${has ? (q[ck] === false ? '' : ' checked') : ' checked'}>${esc(L('phone'))}</label>
         <label><input type="checkbox" data-pc="${wk}"${q[wk] ? ' checked' : ''}>${esc(L('wa'))}</label>
-        <label class="d"><input type="radio" name="pc-call" data-pc="call_def" value="${n}"${cd === n || (!cd && i === 0) ? ' checked' : ''}>${esc(L('callFirst'))}</label>
-        <label class="d"><input type="radio" name="pc-wa" data-pc="wa_def" value="${n}"${wd === n || (!wd && i === 0) ? ' checked' : ''}>${esc(L('waFirst'))}</label></div></div>`; };
+        <label class="d"><input type="radio" name="pc-call${esc(grp)}" data-pc="call_def" value="${n}"${cd === n || (!cd && i === 0) ? ' checked' : ''}>${esc(L('callFirst'))}</label>
+        <label class="d"><input type="radio" name="pc-wa${esc(grp)}" data-pc="wa_def" value="${n}"${wd === n || (!wd && i === 0) ? ' checked' : ''}>${esc(L('waFirst'))}</label></div></div>`; };
+  return num(0) + num(1) + num(2); };
+/** only the three number boxes with their ticks (for the older forms that keep their own name and role boxes); grp keeps two forms on one screen apart */
+export const numberFields = (q = {}, grp = '') => `${CSS}<div class="pc" data-pcform>${numBlocks(q, grp)}</div>`;
+export function personFields(q = {}, posts = []) {
+  const all = [...POSTS, ...posts.filter((x) => x && !POSTS.includes(x))], role = q.role && !all.includes(q.role) ? [...all, q.role] : all;
   return `${CSS}<div class="pc" data-pcform><label class="pc-f">${esc(L('name'))}<input type="text" data-pc="name" autocomplete="off" value="${esc(q.name || '')}"></label>
     <label class="pc-f">${esc(L('post'))}<select data-pc="role"><option value="">${esc(L('pick'))}</option>${role.map((r) => `<option value="${esc(r)}"${q.role === r ? ' selected' : ''}>${esc(L(r))}</option>`).join('')}</select></label>
-    ${num(0)}${num(1)}${num(2)}</div>`;
+    ${numBlocks(q, '')}</div>`;
 }
 /** what is typed in the form, as plain fields for tidyPerson */
 export function readPerson(root) {

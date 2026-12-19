@@ -7,6 +7,7 @@ import { esc } from '../../shared/core.js';
 import { fmtMoney, fmtDate, fmtName, fmtNum } from '../../shared/format.js';
 import { toast, sure } from '../../shared/ui.js';
 import { save } from '../../shared/save.js';
+import { numberFields, readPerson, tidyPerson, personMsg } from '../../shared/person_card.js';
 import { lang } from '../../shared/words.js';
 import { openParties } from '../../shared/parties.js';
 
@@ -104,9 +105,9 @@ export async function openCard({ key, name }) {
           + pickNew('person', L('rperson'), (NM.people || {})[String(fv.accountNew ? '' : fv.account || '').toLowerCase()], fv.person)
           + ((fv.route || 'Agent') === 'Arat' ? inp('godown', L('godown'), fv.godown || '') : '')))}</div>`;
     const people = `<div class="cc-card"><h3><span>${esc(L('people'))}</span>${addBtn('person')}</h3>
-      ${(d.people || []).map((p) => `<div class="cc-row"><span><b>${esc(fmtName(p.name))}</b> <small>${esc(L(p.role) || p.role || '')} · ${esc(bn(p.branch_id))}</small><br><small>${esc(p.phone || '')}${p.birthday ? ' · ' + esc(L('bday')) + ' ' + esc(fmtDate(p.birthday)) : ''}${p.anniversary ? ' · ' + esc(L('anniv')) + ' ' + esc(fmtDate(p.anniversary)) : ''}${p.note ? ' · ' + esc(p.note) : ''}</small>${p.for_order ? ` <span class="chip" data-corder style="min-height:0;padding:1px 8px;font-size:11.5px">${esc(L('cOrder'))}</span>` : ''}${p.for_pay ? ` <span class="chip" data-cpay style="min-height:0;padding:1px 8px;font-size:11.5px">${esc(L('cPay'))}</span>` : ''}</span>
+      ${(d.people || []).map((p) => `<div class="cc-row"><span><b>${esc(fmtName(p.name))}</b> <small>${esc(L(p.role) || p.role || '')} · ${esc(bn(p.branch_id))}</small><br><small>${esc([p.phone, p.phone2, p.phone3].filter(Boolean).join(', '))}${p.birthday ? ' · ' + esc(L('bday')) + ' ' + esc(fmtDate(p.birthday)) : ''}${p.anniversary ? ' · ' + esc(L('anniv')) + ' ' + esc(fmtDate(p.anniversary)) : ''}${p.note ? ' · ' + esc(p.note) : ''}</small>${p.for_order ? ` <span class="chip" data-corder style="min-height:0;padding:1px 8px;font-size:11.5px">${esc(L('cOrder'))}</span>` : ''}${p.for_pay ? ` <span class="chip" data-cpay style="min-height:0;padding:1px 8px;font-size:11.5px">${esc(L('cPay'))}</span>` : ''}</span>
         ${d.can_edit ? `<button class="chip" data-arch="person" data-id="${esc(p.id)}">${esc(L('remove'))}</button>` : ''}</div>`).join('')}
-      ${formBox('person', inp('name', L('name'), '') + sel('role', L('role'), ROLES, 'Purchaser') + inp('phone', L('phone'), '', 'tel') + `<label>${esc(L('at'))}<select data-f="branch_id"><option value="">${esc(L('allBr'))}</option>${br.map((b) => `<option value="${esc(b.id)}">${esc(b.label || b.name || '')}</option>`).join('')}</select></label>` + inp('birthday', L('bday'), '', 'date') + inp('anniversary', L('anniv'), '', 'date') + inp('note', L('note'), '')
+      ${formBox('person', inp('name', L('name'), '') + sel('role', L('role'), ROLES, 'Purchaser') + `<div style="grid-column:1/-1">${numberFields({}, 'cc')}</div>` + `<label>${esc(L('at'))}<select data-f="branch_id"><option value="">${esc(L('allBr'))}</option>${br.map((b) => `<option value="${esc(b.id)}">${esc(b.label || b.name || '')}</option>`).join('')}</select></label>` + inp('birthday', L('bday'), '', 'date') + inp('anniversary', L('anniv'), '', 'date') + inp('note', L('note'), '')
         + ['for_order', 'for_pay'].map((k) => `<label style="display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:14px"><input type="checkbox" data-f="${k}" style="width:22px;height:22px;min-height:0">${esc(L(k === 'for_order' ? 'cOrder' : 'cPay'))}</label>`).join(''))}</div>`;
     const trl = d.transports || [], trNew = !!fv.transport_idNew || !(NM.transports || []).length;
     const trFields = (t) => inp('name', L('trName'), t.name || '') + inp('city', L('trCity'), t.city || '') + inp('phone', L('trPhone'), t.phone || '', 'tel') + inp('gstin', L('trGst'), t.gstin || '') + inp('contact', L('trContact'), t.contact || '');
@@ -164,6 +165,7 @@ export async function openCard({ key, name }) {
     if (b.dataset.arch) return send({ kind: b.dataset.arch, id: b.dataset.id, archive: true });
     if (b.dataset.end) return send({ kind: 'deal', id: b.dataset.end, end: true });
     if (b.dataset.save) { const k = b.dataset.save, p = { kind: k }; el.querySelectorAll(`[data-box="${k}"] [data-f]`).forEach((i) => { p[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim(); });
+      if (k === 'person') { if (!p.name) return toast(L('needName'), true); const t = tidyPerson({ ...readPerson(el.querySelector('[data-box="person"]')), name: p.name, role: p.role || '-' }); if (!t.ok) return toast(personMsg(t), true); Object.assign(p, t.p, { role: p.role }); }   // three numbers, ticks and the two "first" marks, as in the Directory
       if (k === 'route' && PK && p.route !== 'Direct') { const who = p.who || ''; if (!who) return toast(L('needName'), true);
         if (who.startsWith('p:')) p.person_id = who.slice(2); else p.partner_id = who.slice(2);
         p.sub_person_ids = [...el.querySelectorAll('[data-sub]')].filter((x) => x.checked).map((x) => x.dataset.sub); delete p.who; delete p.route; }
