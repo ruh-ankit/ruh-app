@@ -23,7 +23,7 @@ const W = {
     waste: 'More fabric than the last lot', slow: 'Slower than usual', by: 'by', twice: 'Two lots of one design running', old: 'Fill later, over 7 days', allOk: 'All clear today.',
     cLot: 'Lot', cPcs: 'Pcs', cDays: 'Days', cCost: 'Cost a piece', cMade: 'Made', run: 'running', fCost: 'cost up', fFab: 'more fabric', fSlow: 'slow',
     spT: 'Pieces came back together?', spH: 'Type the pieces. The oldest lot fills first.', extra: 'extra', with: 'with karigar', est: 'estimate', lines: 'lines', find: 'Design no.',
-    cnt: 'Stock count', book: 'In the app', counted: 'Counted', sendC: 'Send count', waitC: 'Waiting for OK', okC: 'OK', noC: 'No', lastC: 'Last count', never: 'Never counted', cntH: 'Measure the fabric. Type what you find.', diff: 'Difference',
+    cnt: 'Stock count', book: 'In the app', counted: 'Counted', sendC: 'Send count', waitC: 'Waiting for OK', okC: 'OK', noC: 'No', lastC: 'Last count', never: 'Never counted', minusC: 'given with no receipt', cntH: 'Measure the fabric. Type what you find.', diff: 'Difference',
     com: 'Common stock', oldS: 'Old stock', rc: 'Ready to close', short: 'short', cSold: 'Sold', cLeft: 'Left', soldUp: 'Sales up to', soldOver: 'sold from older stock', join: 'Tick lots to see them as one', joined: 'Together',
     rateBox: 'Rate a piece, all karigars', saveQ: 'Tap again to save', save: 'Save' },
   hi: { title: 'जॉब कार्ड सेंटर', fill: 'बाद में भरें', day: 'रोज़ की लिस्ट', lots: 'डिज़ाइन के लॉट', none: 'यहाँ कुछ नहीं।', hint: 'यहाँ कुछ भी काम नहीं रोकता। पता हो तब भरें।',
@@ -33,7 +33,7 @@ const W = {
     waste: 'पिछले लॉट से ज़्यादा कपड़ा', slow: 'आम से धीमा', by: '—', twice: 'एक डिज़ाइन के दो लॉट चल रहे हैं', old: 'बाद में भरें, 7 दिन से ज़्यादा', allOk: 'आज सब ठीक है।',
     cLot: 'लॉट', cPcs: 'पीस', cDays: 'दिन', cCost: 'हर पीस की लागत', cMade: 'बने', run: 'चालू', fCost: 'लागत बढ़ी', fFab: 'ज़्यादा कपड़ा', fSlow: 'धीमा',
     spT: 'पीस एक साथ वापस आए?', spH: 'पीस लिखें। सबसे पुराना लॉट पहले भरेगा।', extra: 'ज़्यादा', with: 'कारीगर के पास', est: 'अंदाज़ा', lines: 'लाइन', find: 'डिज़ाइन नं.',
-    cnt: 'स्टॉक गिनती', book: 'ऐप में', counted: 'गिना', sendC: 'गिनती भेजें', waitC: 'मंज़ूरी का इंतज़ार', okC: 'ठीक', noC: 'नहीं', lastC: 'पिछली गिनती', never: 'कभी नहीं गिना', cntH: 'कपड़ा नापें। जो मिले वह लिखें।', diff: 'फ़र्क',
+    cnt: 'स्टॉक गिनती', book: 'ऐप में', counted: 'गिना', sendC: 'गिनती भेजें', waitC: 'मंज़ूरी का इंतज़ार', okC: 'ठीक', noC: 'नहीं', lastC: 'पिछली गिनती', never: 'कभी नहीं गिना', minusC: 'बिना रसीद दिया गया', cntH: 'कपड़ा नापें। जो मिले वह लिखें।', diff: 'फ़र्क',
     com: 'कॉमन स्टॉक', oldS: 'पुराना स्टॉक', rc: 'बंद करने को तैयार', short: 'कम', cSold: 'बिके', cLeft: 'बचे', soldUp: 'बिक्री इस तारीख तक', soldOver: 'पुराने स्टॉक से बिके', join: 'लॉट चुनें, एक साथ देखें', joined: 'एक साथ',
     rateBox: 'हर पीस का रेट, सब कारीगर', saveQ: 'सेव करने के लिए फिर दबाएँ', save: 'सेव' },
   bn: { title: 'জব কার্ড সেন্টার', fill: 'পরে ভরুন', day: 'রোজের লিস্ট', lots: 'ডিজাইনের লট', none: 'এখানে কিছু নেই।', hint: 'এখানে কিছুই কাজ থামায় না। জানলে ভরুন।',
@@ -43,7 +43,7 @@ const W = {
     waste: 'আগের লটের চেয়ে বেশি কাপড়', slow: 'স্বাভাবিকের চেয়ে ধীর', by: '—', twice: 'এক ডিজাইনের দুটো লট চলছে', old: 'পরে ভরুন, ৭ দিনের বেশি', allOk: 'আজ সব ঠিক আছে।',
     cLot: 'লট', cPcs: 'পিস', cDays: 'দিন', cCost: 'প্রতি পিসের খরচ', cMade: 'হয়েছে', run: 'চলছে', fCost: 'খরচ বেড়েছে', fFab: 'বেশি কাপড়', fSlow: 'ধীর',
     spT: 'পিস একসাথে ফিরেছে?', spH: 'পিস লিখুন। সবচেয়ে পুরনো লট আগে ভরবে।', extra: 'বাড়তি', with: 'কারিগরের কাছে', est: 'আনুমানিক', lines: 'লাইন', find: 'ডিজাইন নং',
-    cnt: 'স্টক গোনা', book: 'অ্যাপে', counted: 'গোনা', sendC: 'গোনা পাঠান', waitC: 'অনুমোদনের অপেক্ষা', okC: 'ঠিক', noC: 'না', lastC: 'শেষ গোনা', never: 'কখনও গোনা হয়নি', cntH: 'কাপড় মাপুন। যা পান লিখুন।', diff: 'পার্থক্য',
+    cnt: 'স্টক গোনা', book: 'অ্যাপে', counted: 'গোনা', sendC: 'গোনা পাঠান', waitC: 'অনুমোদনের অপেক্ষা', okC: 'ঠিক', noC: 'না', lastC: 'শেষ গোনা', never: 'কখনও গোনা হয়নি', minusC: 'রসিদ ছাড়া দেওয়া', cntH: 'কাপড় মাপুন। যা পান লিখুন।', diff: 'পার্থক্য',
     com: 'কমন স্টক', oldS: 'পুরনো স্টক', rc: 'বন্ধ করার জন্য তৈরি', short: 'কম', cSold: 'বিক্রি', cLeft: 'বাকি', soldUp: 'এই তারিখ পর্যন্ত বিক্রি', soldOver: 'পুরনো স্টক থেকে বিক্রি', join: 'লট বাছুন, একসাথে দেখুন', joined: 'একসাথে',
     rateBox: 'প্রতি পিসের রেট, সব কারিগর', saveQ: 'সেভ করতে আবার চাপুন', save: 'সেভ' },
 };
@@ -174,7 +174,7 @@ function countHtml(today, canWrite) {
   const list = countList(X.items, X.counts.rows, today), sa = !!X.counts.sa, u = (r) => esc(String(r.uom || '').toLowerCase());
   if (!list.length) return `<p class="muted">${esc(L('none'))}</p>`;
   return `<p class="muted cx-h">${esc(L('cntH'))}</p>${X.msg ? `<div class="msg">${esc(X.msg)}</div>` : ''}` + list.slice(0, SHOW).map((r) => { const w = r.wait, l = r.last, df = w ? Math.round((w.counted - w.book) * 100) / 100 : 0;
-    return `<div class="lc cx-c${w ? ' amber' : ''}"><div class="cx-dh"><b>${esc(fmtName(r.item))}</b><small class="muted">${esc(L('book'))} ${fmtNum(r.book)} ${u(r)}</small></div>
+    return `<div class="lc cx-c${w ? ' amber' : ''}"><div class="cx-dh"><b>${esc(fmtName(r.item))}</b><small class="${r.book < 0 ? 'red' : 'muted'}">${esc(L('book'))} ${fmtNum(r.book)} ${u(r)}${r.book < 0 ? ' · ' + esc(L('minusC')) : ''}</small></div>
       ${w ? `<div class="cx-r"><span>${esc(L('counted'))} <b>${fmtNum(w.counted)}</b> · ${esc(L('diff'))} <b class="${df < 0 ? 'red' : ''}">${df > 0 ? '+' : ''}${fmtNum(df)}</b><br><small class="muted">${esc(fmtName(w.by || ''))} · ${esc(fmtDay(String(w.at).slice(0, 10)))}${w.note ? ' · ' + esc(w.note) : ''}</small></span>
           ${sa ? `<span class="chips"><button type="button" class="chip on" data-cxcd='${esc(JSON.stringify({ id: w.id, do: 'ok' }))}'${X.busy ? ' disabled' : ''}>${esc(L('okC'))}</button><button type="button" class="chip" data-cxcd='${esc(JSON.stringify({ id: w.id, do: 'no' }))}'${X.busy ? ' disabled' : ''}>${esc(L('noC'))}</button></span>` : statusChip(L('waitC'), 'amber')}</div>`
         : `<small class="muted">${l ? `${esc(L('lastC'))} ${fmtNum(l.counted)} · ${esc(fmtDay(String(l.decided_at || l.at).slice(0, 10)))}` : esc(L('never'))}</small>
@@ -224,7 +224,7 @@ export const CX_CSS = `.cx{display:grid;gap:10px}.cx-tabs{position:sticky;top:0;
 .cx-j{background:none;border:0;padding:0;font:600 14px/1.3 inherit;color:var(--maroon,#6b1d2e);text-decoration:underline;cursor:pointer}
 .cx-b{display:grid;gap:4px;padding:12px 14px;text-align:left;font:inherit;width:100%}.cx-b>b{font-size:15px}.cx-b.red{border-color:#e7b9b9;background:#FDF6F5}.cx-b.amber{border-color:#ecd9a8;background:#FDFAF1}
 .cx-b .cx-rows{padding:0}.cx-go{cursor:pointer}.cx-sp{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8);font-size:14px}.cx-sp input{max-width:140px}
-.cx-spo{display:flex;flex-wrap:wrap;gap:6px 14px}.cx-spo .red{color:#8a1c1c;font-weight:600}
+.cx-spo{display:flex;flex-wrap:wrap;gap:6px 14px}.cx-spo .red{color:#8a1c1c;font-weight:600}.cx-dh .red{color:#8a1c1c;font-weight:600}
 .cx-d{padding:12px 14px}.cx-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.cx-dh b{font-weight:600;font-size:18px;color:var(--maroon,#6b1d2e)}
 .cx-tw{overflow-x:auto}.cx-t{width:100%;border-collapse:collapse;font-size:14px}.cx-t th{font-size:12px;font-weight:600;color:var(--muted,#7a6a66);text-align:left;padding:4px 6px;border-bottom:1px solid var(--sand,#e7dcc8)}
 .cx-t td{padding:7px 6px;border-bottom:1px solid var(--sand,#e7dcc8);vertical-align:top}.cx-t .n{text-align:right;font-variant-numeric:tabular-nums}.cx-t tr:last-child td{border-bottom:0}.cx-f{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}

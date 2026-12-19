@@ -261,7 +261,7 @@ export function joinLots(lots, today) {
 }
 
 /** common stock to count: the fabric report's items with the book figure, the last count and what is waiting for the owner.
- *  items = [{ k, item, uom, rec, ret, used }] (ruh_po_fabric_ledger) · counts = rows of ruh_prod_counts. Oldest count first; never counted on top. */
+ *  items = [{ k, item, uom, rec, ret, used }] (ruh_po_fabric_ledger) · counts = rows of ruh_prod_counts. Waiting first, then fabrics in minus, then the oldest count (never counted on top). */
 export function countList(items, counts, today) {
   const wait = {}, last = {};
   const key = (k, u) => up(k) + '|' + up(u);   // one line per fabric AND unit, as the fabric report has it (a few old lines have no unit)
@@ -269,5 +269,6 @@ export function countList(items, counts, today) {
   return (items || []).map((x) => { const k = up(x.k), book = r3(x.left != null ? fin(x.left) : fin(x.rec) - fin(x.ret) - fin(x.used)), /* left already holds approved counts */ l = last[key(k, x.uom)], w = wait[key(k, x.uom)];
     return { k, id: key(k, x.uom), item: x.name || x.item || x.k, uom: up(x.uom), book, wait: w || null, last: l || null, since: l ? daysBetween(String(l.decided_at || l.at).slice(0, 10), today) : null,
       due: !w && (!l || daysBetween(String(l.decided_at || l.at).slice(0, 10), today) >= 30) }; })
-    .filter((r) => r.book > 0 || r.wait).sort((a, c) => (c.wait ? 1 : 0) - (a.wait ? 1 : 0) || (c.since == null ? 1e9 : c.since) - (a.since == null ? 1e9 : a.since) || c.book - a.book);
+    .filter((r) => r.book !== 0 || r.wait)   // 19 Dec: a fabric the book shows in MINUS (given out with no receipt entered) must be countable — it comes first
+    .sort((a, c) => (c.wait ? 1 : 0) - (a.wait ? 1 : 0) || (c.book < 0 ? 1 : 0) - (a.book < 0 ? 1 : 0) || (c.since == null ? 1e9 : c.since) - (a.since == null ? 1e9 : a.since) || Math.abs(c.book) - Math.abs(a.book));
 }
