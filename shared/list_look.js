@@ -81,6 +81,8 @@ const CSS = `
 .rmenu > div > a:hover { background: var(--gold-soft); }
 .sl-sticky { display: contents; }
 .rh-nav .sl-more { display: none; }
+.rh-nav .sl-div { display: none; }
+@media (min-width: 900px) { .rh-nav .sl-div { display: block; width: auto; height: 1px; margin: 10px 14px; border: 0; background: var(--sand); } .rh-nav .sl-pc { opacity: .78; } .rh-nav .sl-pc.on, .rh-nav .sl-pc:hover { opacity: 1; } }
 .sl-moremenu { position: fixed; right: 10px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 7; background: #fff; border-radius: 12px; box-shadow: var(--shadow), 0 0 0 1px var(--line); padding: 6px; display: grid; min-width: 200px; }
 .sl-moremenu button { justify-content: flex-start; display: flex; align-items: center; gap: 10px; color: var(--ink); border-radius: 8px; }
 @media (min-width: 900px) { .sl-moremenu { display: none; } }
@@ -129,7 +131,7 @@ export const nums = (list) => `<div class="sl-stats">${list.filter(Boolean).map(
 export const nav = (items, current, moreName, moreOpen) => {
   const list = items.filter(Boolean), many = list.length > 5, onMore = many && list.slice(4).some((x) => x.key === current);
   const b = (x, cls = '') => `<button data-tab="${esc(x.key)}" class="${x.key === current ? 'on' : ''}${cls}" title="${esc(x.name)}">${icon(x.ic, 22)}<span>${esc(x.name)}</span>${x.n ? `<i>${x.n > 99 ? '99+' : x.n}</i>` : ''}</button>`;
-  return `<nav class="rh-nav noprint" aria-label="Menu">${list.map((x, i) => b(x, many && i >= 4 ? ' sl-pc' : '')).join('')}
+  return `<nav class="rh-nav noprint" aria-label="Menu">${list.map((x, i) => (many && i === 4 ? '<hr class="sl-div" aria-hidden="true">' : '') + b(x, many && i >= 4 ? ' sl-pc' : '')).join('')}
     ${many ? `<button class="sl-more${onMore ? ' on' : ''}" data-slmore title="${esc(moreName)}">${icon('more', 22)}<span>${esc(moreName)}</span></button>` : ''}</nav>
     ${many && moreOpen ? `<div class="sl-moremenu noprint">${list.slice(4).map((x) => `<button data-tab="${esc(x.key)}">${icon(x.ic, 20)}<span>${esc(x.name)}</span>${x.n ? ` <small class="muted">${x.n}</small>` : ''}</button>`).join('')}</div>` : ''}`;
 };

@@ -17,7 +17,8 @@ const W = {
 const w = pick(W);
 // which app owns each button of the bar, and the order they sit in (first four show; the rest sit under More)
 const OWN = { today: 'sl', clients: 'sl', book: 'cu', orders: 'cu', tasks: 'sl', bal: 'cu', team: 'sl', req: 'sl', bis: 'sl', act: 'sl', logins: 'cu', agents: 'ag' };
-const ORDER = Object.keys(OWN);
+// the four most-used first; under More: daily work first (follow-ups, balances, back in stock, agents), then the manager's screens
+const ORDER = ['today', 'clients', 'book', 'orders', 'tasks', 'bal', 'bis', 'agents', 'team', 'req', 'act', 'logins'];
 
 /** apps = { openSales, openCustomer, openCard } — handed in by main.js, so no app imports another app */
 export function openSalesOne(root, goHome, me, apps) {
