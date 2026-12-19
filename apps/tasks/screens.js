@@ -322,10 +322,10 @@ export function openTasks(root, goHome, me) {
     const agenda = [...meets.map((e) => `<div class="lk-row">${tile('users')}<span>${esc(e.title)}<br><small>${esc(dots(e.start || '', e.place || ''))}</small></span></div>`),
       ...off.map((l) => `<div class="lk-row">${tile('user', 'green')}<span>${esc(person(l.u))}<br><small>${esc(L('off'))} · ${esc(fmtDate(l.to))}</small></span></div>`)].join('');
     const list = [...help, ...late.filter((t) => !help.includes(t)), ...dueToday.filter((t) => !t.late && !help.includes(t))];
-    return `${head(L('day'), esc(dots(fmtDate(today), line)), viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}${sums}
+    // 20 Dec (Ankit: fewer buttons): "+ meeting" and "+ leave" sit behind ⋯ beside New task (both are also on Calendar)
+    return `${head(L('day'), esc(dots(fmtDate(today), line)), viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>` + menu('day', [{ label: '+ ' + L('meet1'), attr: 'data-newm' }, { label: '+ ' + L('newL'), attr: 'data-lgo' }]))}${sums}
       ${canSee() ? `<button class="card lk-row" data-ins>${tile('chart')}<span><b style="font-weight:600">${esc(L('insights'))}</b><br><small>${esc(L('insSub'))}</small></span></button>` : ''}${HB.dayBar()}
       ${agenda ? `<section class="card">${hd('clock', L('today'))}<div>${agenda}</div></section>` : ''}
-      ${viewer() ? '' : `<div class="lk-wrap"><button class="chip" data-newm>+ ${esc(L('meet1'))}</button><button class="chip" data-lgo>+ ${esc(L('newL'))}</button></div>`}
       ${d.me.sa && d.me.checks ? `<button class="card lk-row" data-tab="more" style="color:#A3302B">${tile('alert', 'red')}<span>${esc(L('checks'))} · ${fmtNum(d.me.checks)}</span></button>` : ''}
       ${help.map((t) => helpOf(t).map((h) => `<button class="card lk-row" data-open="${esc(t.id)}">${tile('users')}<span><b style="font-weight:500">${esc(t.title)}</b><br><small>${esc(person(h.by))}: “${esc(h.msg || '')}”</small></span></button>`).join('')).join('')}
       ${list.filter((t) => !help.includes(t)).length ? list.filter((t) => !help.includes(t)).map(taskRow).join('') : help.length ? '' : empty(L('wellDone'))}${up.length ? `<div class="lk-sec">${esc(L('teamLate'))}</div>${up.map(taskRow).join('')}` : ''}
