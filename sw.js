@@ -4,7 +4,7 @@
 // 30 Nov 2026 (offline test at app.ruh.org.in): files that the browser served from its own short cache never reached this
 // worker, so the offline store held only 3 files. Now every app file is stored when the worker is installed: the list is
 // read from index.html (the preload list that scripts/check.mjs writes), so a new file is never forgotten.
-const CACHE = 'ruh-app-v472';
+const CACHE = 'ruh-app-v473';
 const BASE = ['./', './index.html', './main.js', './shared/ruh.css', './ruh-logo.png', './manifest.webmanifest',
   './c/index.html', './c/main.js', './c/manifest.webmanifest', './a/index.html', './a/main.js', './a/manifest.webmanifest', './v/index.html', './v/main.js', './v/manifest.webmanifest', './apps/agent/signin.js'];   // the customer's and the agent's own doors
 // E2 (atomic install): a new version takes over ONLY when every one of its files is really downloaded. If index.html is a
@@ -46,7 +46,10 @@ self.addEventListener('fetch', (e) => {
     // every page address opens the staff app shell — except the customer's door (/c/) and the agent's door (/a/), which have their own
     const key = navigate ? (/^\/c(\/|$)/.test(u.pathname) ? './c/index.html' : /^\/a(\/|$)/.test(u.pathname) ? './a/index.html' : /^\/v(\/|$)/.test(u.pathname) ? './v/index.html' : './') : r;
     const hit = await c.match(key, { ignoreSearch: true });
-    const fresh = fetch(r).then((res) => { if (cacheable(res, navigate)) c.put(key, res.clone()); return res; }).catch(() => null);
+    // 20 Dec 2026: a file is re-checked with the SITE ('no-cache' = ask the site, which answers "not changed" when it is the same),
+    // never answered from the browser's own store. The site lets the browser keep a file for 10 minutes; right after a new version
+    // that store handed the worker the OLD file, which was then kept inside the NEW version until two more opens after the 10 minutes.
+    const fresh = (navigate ? fetch(r) : fetch(r, { cache: 'no-cache' })).then((res) => { if (cacheable(res, navigate)) c.put(key, res.clone()); return res; }).catch(() => null);
     if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
     const res = await fresh;
     return res || (navigate
