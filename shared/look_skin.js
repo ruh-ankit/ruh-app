@@ -10,6 +10,8 @@ body.ruh-newlook .rh-top{background:linear-gradient(180deg,#fff,#FBF4E8)}
 
 body.ruh-newlook .kpi b,body.ruh-newlook .stat b,body.ruh-newlook .big-num{font-family:'Fraunces',Georgia,serif;color:#5A1B2E}
 body.ruh-newlook .ph-n b{font-family:'Fraunces',Georgia,serif}   /* Production home KPI tiles — serif numbers, keep each tile's own colour */
+body.ruh-newlook .ml-strip b{font-family:'Fraunces',Georgia,serif}   /* Ruh Central app-count KPIs — serif numbers, keep colour */
+body.ruh-newlook .sa-hd b{font-family:'Fraunces',Georgia,serif;color:#5A1B2E}   /* Staff account title — serif maroon, like every other app title */
 body.ruh-newlook .kpi,body.ruh-newlook .stat,body.ruh-newlook .dcard,body.ruh-newlook .ktile,body.ruh-newlook .lc{background:#FFFDF9}
 /* soft depth on the premium cards — subtle, no layout change */
 body.ruh-newlook .sl-card,body.ruh-newlook .dcard,body.ruh-newlook .stat,body.ruh-newlook .kpi,body.ruh-newlook .ktile,body.ruh-newlook .lc,body.ruh-newlook .acc-grp{box-shadow:0 1px 2px rgba(90,27,46,.05),0 2px 8px rgba(90,27,46,.03);border:1px solid #EFE3CE}
