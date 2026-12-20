@@ -158,6 +158,11 @@ export function wireDirectory(root, redraw) {
     all('[data-dcincrow]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'inc', kind: b.dataset.k, ref: b.dataset.r, val: b.dataset.v }; redraw(); });
     all('[data-dccadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cserve' }; redraw(); });
     all('[data-dcpadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cperson' }; redraw(); });
+    const mk = one('[data-dcmake]'); if (mk) mk.onclick = async (e) => {
+      try { const r = await save('ruh_dir_card_make', { p: { ref: D.card } }, e.currentTarget);
+        if (!r || r.ok === false) return toast(r && r.msg === 'NO_ACCESS' ? L('admin') : (r && r.msg) || L('bad'), true);
+        D.cardData = null; D.cardErr = false; D.cardLoad = false; toast(L('saved')); redraw();
+      } catch (x) { toast(String(x.message || x), true); } };
     all('[data-dcrm]').forEach((b) => b.onclick = async () => { if (!(await sure(L('rmTag')))) return;
       try { const r = await save('ruh_dir_serve_set', { p: { cust_key: D.card, serve_kind: b.dataset.dcrm, person_ref: b.dataset.dcrmp || '', remove: '1' } }, b);
         if (!r || r.ok === false) return toast((r && r.msg) || L('bad'), true);
