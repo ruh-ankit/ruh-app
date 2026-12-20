@@ -23,7 +23,9 @@ const W = {
     orderedOn: 'Ordered', due: 'Due', by: 'By', items: 'items', dayCol: 'Days', late: 'late', early: 'early', left: 'left', onDay: 'On day', recOn: 'Received', challan: 'Challan', of: 'of', issue: 'Issue',
     noRec: 'Nothing received yet', retOn: 'Returned', closedOn: 'Short closed', rate: 'Rate', poRate: 'PO', lastRate: 'Last PO', remark: 'Remark', poTotal: 'PO total', page: 'Page', printed: 'Printed',
     lead: '%p still pending. %n lines are over 15 days late.', leadOk: 'Nothing is pending.', leadOn: 'Goods received so far came %o% on time.',
-    xPo: 'PO No', xDate: 'PO date', xRec: 'Receipts', xRet: 'Returns', xClosed: 'Short close' },
+    xPo: 'PO No', xDate: 'PO date', xRec: 'Receipts', xRet: 'Returns', xClosed: 'Short close',
+    itemW: 'Item wise', byItem: 'Orders by item', posN: 'POs', itemOne: 'Order by order',
+    itemL: 'Item', allI: 'All items', findI: 'Type to search an item', vendorsN: 'Vendors', designsN: 'Designs', cmpV: 'Vendor comparison', usedIn: 'Used in these designs', avgRate: 'Rate', lowRate: 'Lowest rate', highRate: 'Highest rate', rateGap: 'Price difference', vsLow: 'Above lowest', lowest: 'Lowest', coloursN: 'Colours', firstIn: 'First goods in', noItem: 'No such item in this report', perItem: 'Item by item' },
   hi: { rtype: 'रिपोर्ट', consol: 'संक्षिप्त', detail: 'विस्तृत', show: 'दिखाएँ', all: 'सभी', complete: 'पूरे', pending: 'बाकी', part: 'कुछ मिला', none: 'नहीं मिला', short: 'कम में बंद',
     vendor: 'वेंडर', allV: 'सभी वेंडर', dates: 'तारीख़', allTime: 'शुरू से आज तक', custom: 'तारीख़ चुनें', from: 'से', to: 'तक', go: 'रिपोर्ट दिखाएँ', rateOn: 'रेट सिर्फ़ %t में से %n लाइनों पर है', noRate: 'रेट नहीं डाला', tapZoom: 'बड़ा या छोटा करने के लिए रिपोर्ट पर दबाएँ', print: 'प्रिंट / PDF', excel: 'एक्सेल', loading: 'लोड हो रहा…', none2: 'कुछ नहीं',
     vr: 'वेंडर रिपोर्ट', start: 'शुरू', showAll: 'पूरे और बाकी', ordered: 'ऑर्डर', received: 'मिला', pendingT: 'बाकी', extra: 'ज़्यादा', shortT: 'कम', returned: 'वापस', fill: 'कितना आया', ontime: 'समय पर',
@@ -35,7 +37,9 @@ const W = {
     orderedOn: 'ऑर्डर', due: 'देना था', by: 'किसने', items: 'आइटम', dayCol: 'दिन', late: 'देर', early: 'पहले', left: 'बचे', onDay: 'उसी दिन', recOn: 'मिला', challan: 'चालान', of: 'का', issue: 'गड़बड़ी',
     noRec: 'अभी कुछ नहीं मिला', retOn: 'वापस', closedOn: 'कम में बंद', rate: 'रेट', poRate: 'PO', lastRate: 'पिछला PO', remark: 'नोट', poTotal: 'PO कुल', page: 'पेज', printed: 'प्रिंट',
     lead: '%p अभी बाकी है। %n लाइनें 15 दिन से ज़्यादा देर हैं।', leadOk: 'कुछ बाकी नहीं।', leadOn: 'अब तक आया माल %o% समय पर आया।',
-    xPo: 'PO नं', xDate: 'PO तारीख़', xRec: 'रसीदें', xRet: 'वापसी', xClosed: 'कम में बंद' },
+    xPo: 'PO नं', xDate: 'PO तारीख़', xRec: 'रसीदें', xRet: 'वापसी', xClosed: 'कम में बंद',
+    itemW: 'आइटम के हिसाब से', byItem: 'आइटम के हिसाब से ऑर्डर', posN: 'PO', itemOne: 'ऑर्डर दर ऑर्डर',
+    itemL: 'आइटम', allI: 'सभी आइटम', findI: 'आइटम खोजने के लिए लिखें', vendorsN: 'वेंडर', designsN: 'डिज़ाइन', cmpV: 'वेंडरों की तुलना', usedIn: 'इन डिज़ाइनों में लगता है', avgRate: 'रेट', lowRate: 'सबसे कम रेट', highRate: 'सबसे ज़्यादा रेट', rateGap: 'रेट का फ़र्क', vsLow: 'सबसे कम से ऊपर', lowest: 'सबसे कम', coloursN: 'रंग', firstIn: 'पहला माल आया', noItem: 'इस रिपोर्ट में ऐसा आइटम नहीं', perItem: 'एक-एक आइटम' },
   bn: { rtype: 'রিপোর্ট', consol: 'সংক্ষিপ্ত', detail: 'বিস্তারিত', show: 'দেখান', all: 'সব', complete: 'সম্পূর্ণ', pending: 'বাকি', part: 'কিছু এসেছে', none: 'আসেনি', short: 'কমে বন্ধ',
     vendor: 'ভেন্ডর', allV: 'সব ভেন্ডর', dates: 'তারিখ', allTime: 'শুরু থেকে আজ', custom: 'তারিখ বাছুন', from: 'থেকে', to: 'পর্যন্ত', go: 'রিপোর্ট দেখান', rateOn: 'রেট শুধু %t এর মধ্যে %n লাইনে আছে', noRate: 'রেট দেওয়া নেই', tapZoom: 'বড় বা ছোট করতে রিপোর্টে চাপুন', print: 'প্রিন্ট / PDF', excel: 'এক্সেল', loading: 'লোড হচ্ছে…', none2: 'কিছু নেই',
     vr: 'ভেন্ডর রিপোর্ট', start: 'শুরু', showAll: 'সম্পূর্ণ ও বাকি', ordered: 'অর্ডার', received: 'এসেছে', pendingT: 'বাকি', extra: 'বেশি', shortT: 'কম', returned: 'ফেরত', fill: 'কতটা এসেছে', ontime: 'সময়ে',
@@ -47,7 +51,9 @@ const W = {
     orderedOn: 'অর্ডার', due: 'দেওয়ার কথা', by: 'কে', items: 'আইটেম', dayCol: 'দিন', late: 'দেরি', early: 'আগে', left: 'বাকি', onDay: 'সেই দিনে', recOn: 'এসেছে', challan: 'চালান', of: 'এর', issue: 'সমস্যা',
     noRec: 'এখনও কিছু আসেনি', retOn: 'ফেরত', closedOn: 'কমে বন্ধ', rate: 'রেট', poRate: 'PO', lastRate: 'আগের PO', remark: 'নোট', poTotal: 'PO মোট', page: 'পাতা', printed: 'প্রিন্ট',
     lead: '%p এখনও বাকি। %n লাইন ১৫ দিনের বেশি দেরি।', leadOk: 'কিছু বাকি নেই।', leadOn: 'এ পর্যন্ত আসা মাল %o% সময়ে এসেছে।',
-    xPo: 'PO নং', xDate: 'PO তারিখ', xRec: 'রসিদ', xRet: 'ফেরত', xClosed: 'কমে বন্ধ' },
+    xPo: 'PO নং', xDate: 'PO তারিখ', xRec: 'রসিদ', xRet: 'ফেরত', xClosed: 'কমে বন্ধ',
+    itemW: 'আইটেম অনুযায়ী', byItem: 'আইটেম অনুযায়ী অর্ডার', posN: 'PO', itemOne: 'অর্ডার ধরে',
+    itemL: 'আইটেম', allI: 'সব আইটেম', findI: 'আইটেম খুঁজতে লিখুন', vendorsN: 'ভেন্ডর', designsN: 'ডিজাইন', cmpV: 'ভেন্ডরদের তুলনা', usedIn: 'এই ডিজাইনগুলোতে লাগে', avgRate: 'রেট', lowRate: 'সবচেয়ে কম রেট', highRate: 'সবচেয়ে বেশি রেট', rateGap: 'রেটের পার্থক্য', vsLow: 'সবচেয়ে কমের উপরে', lowest: 'সবচেয়ে কম', coloursN: 'রং', firstIn: 'প্রথম মাল এসেছে', noItem: 'এই রিপোর্টে এমন আইটেম নেই', perItem: 'একটি একটি আইটেম' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -65,8 +71,8 @@ const stHtml = (s) => `<span class="st ${(ST[s] || ST.none)[1]}">${esc(stTxt(s))
 const pct = (v) => (v == null ? '–' : `${fmtNum(v)}%`);
 
 // The pickers only choose; nothing changes until Show report is pressed (Ankit, 7 Dec 2026). `shown` = what is on the screen now.
-export const rstate = { d: null, vendor: 'ALL', from: '', to: '', show: 'all', type: 'consolidated', dates: 'all', busy: false, err: '', shown: null };
-const pickKey = () => [rstate.type, rstate.show, rstate.vendor, rstate.dates, rstate.dates === 'custom' ? rstate.from + '|' + rstate.to : ''].join('~');
+export const rstate = { d: null, vendor: 'ALL', from: '', to: '', show: 'all', type: 'consolidated', dates: 'all', busy: false, err: '', shown: null, item: '' };   // item: '' = all items (Item wise view only)
+const pickKey = () => [rstate.type, rstate.show, rstate.vendor, rstate.dates, rstate.dates === 'custom' ? rstate.from + '|' + rstate.to : '', rstate.type === 'item' ? itemKey(rstate.item) : ''].join('~');
 const shownType = () => (rstate.shown ? rstate.shown.type : rstate.type);
 const dirty = () => !rstate.shown || rstate.shown.key !== pickKey();
 const canGo = () => rstate.dates !== 'custom' || (rstate.from && rstate.to && rstate.from <= rstate.to);   // audit #48: From is never after To
@@ -77,7 +83,7 @@ export async function reportLoad() {
   const custom = rstate.dates === 'custom';
   try { rstate.d = await rpc('ruh_po_vendor_report', { p_vendor: rstate.vendor || 'ALL', p_from: custom && rstate.from ? rstate.from : null, p_to: custom && rstate.to ? rstate.to : null, p_show: rstate.show, p_real: false }); }
   catch (e) { rstate.err = 'offline'; }
-  if (!rstate.err) rstate.shown = want;
+  if (!rstate.err) rstate.shown = Object.assign(want, { item: rstate.item });
   rstate.busy = false;
 }
 
@@ -185,16 +191,89 @@ function detailedHtml(d) {
   const pos = d.pos || [];
   return headHtml(d, L('detail')) + figsHtml(d) + (pos.length ? pos.map((p) => poHtml(d, p)).join('') : emptyP()) + signHtml();
 }
-const docHtml = (d) => `<div class="vd">${shownType() === 'detailed' ? detailedHtml(d) : consolidatedHtml(d)}</div>`;
+
+// ---------- Item wise (Ankit 20 Dec 2026): the same order lines, grouped by item / fabric. Metres and pieces are never added together,
+// so one item bought in two units is two groups. Most pending first. Built on the phone from the lines the report already carries. ----------
+export function itemGroups(d) {
+  const map = new Map();
+  (d.pos || []).forEach((p) => (p.lines || []).forEach((l) => {
+    const item = String(l.item || '').trim() || '–', u = l.uom || '-', k = item.toUpperCase() + '|' + u;
+    let g = map.get(k); if (!g) { g = { item, u, lines: 0, pos: new Set(), ordered: 0, received: 0, pending: 0, extra: 0, short: 0, rows: [] }; map.set(k, g); }
+    g.lines += 1; g.pos.add(p.po || ''); ['ordered', 'received', 'pending', 'extra', 'short'].forEach((f) => { g[f] += num(l[f]); });
+    g.rows.push({ p, l });
+  }));
+  const out = [...map.values()];
+  out.forEach((g) => { g.npo = g.pos.size; delete g.pos; g.rows.sort((a, b) => String(a.p.date || '').localeCompare(String(b.p.date || '')) || String(a.p.po || '').localeCompare(String(b.p.po || ''))); });
+  return out.sort((a, b) => (b.pending > 0) - (a.pending > 0) || b.pending - a.pending || a.item.localeCompare(b.item) || a.u.localeCompare(b.u));
+}
+const itemKey = (v) => String(v || '').trim().toUpperCase();
+const dayN = (a, b) => (a && b ? Math.round((new Date(String(b).slice(0, 10)) - new Date(String(a).slice(0, 10))) / 86400000) : null);
+const avg = (list) => (list.length ? Math.round(list.reduce((a, b) => a + b, 0) / list.length) : null);
+/** one item's analysis: who supplies it, in how many days, at what rate, and which designs use it */
+export function itemStudy(d, g) {
+  const V = new Map(), D = new Map();
+  g.rows.forEach(({ p, l }) => {
+    const vn = p.vendor || d.vendor || '–', dn = l.design || '–';
+    let v = V.get(vn); if (!v) { v = { vendor: vn, pos: new Set(), lines: 0, ordered: 0, received: 0, pending: 0, rq: 0, rv: 0, last: null, lastAt: '', prom: [], first: [], took: [], on: 0, got: 0 }; V.set(vn, v); }
+    v.pos.add(p.po || ''); v.lines += 1; v.ordered += num(l.ordered); v.received += num(l.received); v.pending += num(l.pending);
+    if (num(l.rate) > 0) { v.rq += num(l.ordered) || 1; v.rv += num(l.rate) * (num(l.ordered) || 1); if (String(p.date || '') >= v.lastAt) { v.lastAt = String(p.date || ''); v.last = num(l.rate); } }
+    const pr = dayN(p.date, p.due); if (pr != null) v.prom.push(pr);
+    const ds = (l.rec || []).map((r) => String(r.d || '').slice(0, 10)).filter(Boolean).sort();
+    if (ds.length) { const f = dayN(p.date, ds[0]), t = dayN(p.date, ds[ds.length - 1]); if (f != null) v.first.push(f); if (t != null) v.took.push(t); v.got += 1; if (p.due && ds[ds.length - 1] <= String(p.due).slice(0, 10)) v.on += 1; }
+    let x = D.get(dn); if (!x) { x = { design: dn, cols: new Set(), vendors: new Set(), lines: 0, ordered: 0, received: 0, pending: 0 }; D.set(dn, x); }
+    x.cols.add(itemKey(l.colour)); x.vendors.add(vn); x.lines += 1; x.ordered += num(l.ordered); x.received += num(l.received); x.pending += num(l.pending);
+  });
+  const vendors = [...V.values()].map((v) => ({ vendor: v.vendor, npo: v.pos.size, lines: v.lines, ordered: v.ordered, received: v.received, pending: v.pending,
+    rate: v.rq ? Math.round((v.rv / v.rq) * 100) / 100 : null, last: v.last, promised: avg(v.prom), first: avg(v.first), taken: avg(v.took), ontime: v.got ? Math.round((v.on / v.got) * 100) : null }));
+  const rated = vendors.filter((v) => v.rate != null), low = rated.length ? Math.min(...rated.map((v) => v.rate)) : null, high = rated.length ? Math.max(...rated.map((v) => v.rate)) : null;
+  vendors.forEach((v) => { v.over = v.rate != null && low != null ? Math.round((v.rate - low) * 100) / 100 : null; v.overPct = v.over != null && low > 0 ? Math.round((v.over / low) * 1000) / 10 : null; });
+  vendors.sort((a, b) => (a.rate == null) - (b.rate == null) || (a.rate || 0) - (b.rate || 0) || b.ordered - a.ordered || a.vendor.localeCompare(b.vendor));
+  const designs = [...D.values()].map((x) => ({ design: x.design, cols: x.cols.size, vendors: [...x.vendors].sort(), lines: x.lines, ordered: x.ordered, received: x.received, pending: x.pending }))
+    .sort((a, b) => b.ordered - a.ordered || String(a.design).localeCompare(String(b.design)));
+  return { vendors, designs, low, high, lowV: low == null ? '' : rated.find((v) => v.rate === low).vendor, highV: high == null ? '' : rated.find((v) => v.rate === high).vendor,
+    gap: low != null && high != null ? Math.round((high - low) * 100) / 100 : null, gapPct: low > 0 && high != null ? Math.round(((high - low) / low) * 1000) / 10 : null };
+}
+const dnum = (v) => (v == null ? '–' : fmtNum(v));
+function itemBlock(d, g, full) {
+  const st = itemStudy(d, g), rt = !!d.rates, u = uShort(g.u);
+  const card = (h, rows) => `<div class="card"><h3>${esc(h)}</h3><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl></div>`;
+  const cards = `<div class="three${rt ? '' : ' two3'}">${card(L('itemL'), [[L('vendorsN'), fmtNum(st.vendors.length)], [L('designsN'), fmtNum(st.designs.length)], [L('posN'), fmtNum(g.npo)]])}
+    ${card(uName(g.u), [[L('ordered'), n2(g.ordered)], [L('received'), n2(g.received)], [L('pendingT'), n2(g.pending)]])}
+    ${rt ? card(L('rateGap'), st.low == null ? [[L('noRate'), '–']] : [[L('lowRate'), `${money(st.low)}<br><small>${esc(fmtName(st.lowV))}</small>`], [L('highRate'), `${money(st.high)}<br><small>${esc(fmtName(st.highV))}</small>`], [L('rateGap'), st.gap ? `<span class="down">${money(st.gap)}${st.gapPct != null ? ` · ${fmtNum(st.gapPct)}%` : ''}</span>` : '–']]) : ''}</div>`;
+  const vt = `<h2>${esc(L('cmpV'))}</h2><table class="t" data-itven><thead><tr><th style="width:${rt ? 22 : 30}%">${esc(L('vendor'))}</th><th class="n">${esc(L('posN'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th>
+      ${rt ? `<th class="n">${esc(L('avgRate'))}</th><th class="n">${esc(L('lastRate'))}</th><th class="n">${esc(L('vsLow'))}</th>` : ''}<th class="n">${esc(L('promised'))}</th><th class="n">${esc(L('firstIn'))}</th><th class="n">${esc(L('taken'))}</th><th class="n">${esc(L('ontime'))}</th></tr></thead>
+    <tbody>${st.vendors.map((v) => `<tr><td class="b">${esc(fmtName(v.vendor))}</td><td class="n">${fmtNum(v.npo)}</td><td class="n">${n2(v.ordered)}</td><td class="n">${nz(v.received)}</td><td class="n b">${nz(v.pending)}</td>
+      ${rt ? `<td class="n b">${v.rate == null ? '–' : money(v.rate)}</td><td class="n">${v.last == null ? '–' : money(v.last)}</td><td class="n">${v.over == null ? '–' : v.over > 0 ? `<span class="down">+${money(v.over)}${v.overPct != null ? ` · ${fmtNum(v.overPct)}%` : ''}</span>` : `<span class="up">${esc(L('lowest'))}</span>`}</td>` : ''}
+      <td class="n">${dnum(v.promised)}</td><td class="n">${dnum(v.first)}</td><td class="n">${v.taken == null ? '–' : v.promised != null && v.taken > v.promised ? `<span class="down">${fmtNum(v.taken)}</span>` : fmtNum(v.taken)}</td><td class="n">${pct(v.ontime)}</td></tr>`).join('')}</tbody></table>`;
+  const dt = `<h2>${esc(L('usedIn'))}</h2><table class="t" data-itdes><thead><tr><th style="width:12%">${esc(L('design'))}</th><th class="n">${esc(L('coloursN'))}</th><th class="n">${esc(L('lines'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th><th style="width:38%">${esc(L('vendor'))}</th></tr></thead>
+    <tbody>${st.designs.map((x) => `<tr><td class="b">${esc(x.design)}</td><td class="n">${fmtNum(x.cols)}</td><td class="n">${fmtNum(x.lines)}</td><td class="n">${n2(x.ordered)}</td><td class="n">${nz(x.received)}</td><td class="n b">${nz(x.pending)}</td><td>${esc(x.vendors.map(fmtName).join(', '))}</td></tr>`).join('')}</tbody></table>`;
+  const ord = full ? `<h2>${esc(L('itemOne'))}</h2><table class="t" data-itord><thead><tr><th>${esc(L('xPo'))}</th><th style="width:17%">${esc(L('vendor'))}</th><th>${esc(L('orderedOn'))}</th><th>${esc(L('design'))}</th><th>${esc(L('colour'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th>${rt ? `<th class="n">${esc(L('rate'))}</th>` : ''}<th class="n">${esc(L('dayCol'))}</th></tr></thead>
+    <tbody>${g.rows.map(({ p, l }) => `<tr><td class="b">${esc(p.po || '–')}</td><td>${esc(fmtName(p.vendor || d.vendor || '–'))}</td><td>${dm(p.date)}</td><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td><td class="n">${n2(l.ordered)}</td><td class="n">${nz(l.received)}</td><td class="n b">${nz(l.pending)}</td>${rt ? `<td class="n">${num(l.rate) > 0 ? money(l.rate) : '–'}</td>` : ''}<td class="n">${gapHtml(l)}</td></tr>`).join('')}</tbody></table>` : '';
+  return `<div class="po" data-itgrp><div class="ph"><b>${esc(fmtName(g.item))}</b><span class="b">${esc(uName(g.u))}</span><span>${fmtNum(g.lines)} ${esc(L('lines'))}</span><em>${g.pending > 0 ? `<span class="st wait">${esc(L('pending'))} ${n2(g.pending)} ${esc(u)}</span>` : stHtml('complete')}</em></div>${cards}${vt}${dt}${ord}</div>`;
+}
+const shownItem = () => (rstate.shown ? rstate.shown.item : rstate.item);
+function itemHtml(d) {
+  const all = itemGroups(d), want = itemKey(shownItem()), gs = want ? all.filter((g) => itemKey(g.item) === want) : all;
+  const head = headHtml(d, want && gs.length ? `${L('itemW')} · ${fmtName(gs[0].item)}` : L('itemW'));
+  if (want) return head + (gs.length ? gs.map((g) => itemBlock(d, g, true)).join('') : `<p class="mut">${esc(L('noItem'))}</p>`) + signHtml();
+  const rt = !!d.rates, sts = gs.map((g) => itemStudy(d, g));
+  const sum = `<h2>${esc(L('byItem'))}</h2>${gs.length ? `<table class="t" data-itsum><thead><tr><th style="width:${rt ? 24 : 32}%">${esc(L('item'))}</th><th>${esc(L('uom'))}</th><th class="n">${esc(L('vendorsN'))}</th><th class="n">${esc(L('designsN'))}</th><th class="n">${esc(L('posN'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('received'))}</th><th class="n">${esc(L('pendingT'))}</th>${rt ? `<th class="n">${esc(L('lowRate'))}</th><th class="n">${esc(L('highRate'))}</th>` : ''}</tr></thead>
+    <tbody>${gs.map((g, i) => `<tr data-itrow><td class="b">${esc(fmtName(g.item))}</td><td>${esc(g.u)}</td><td class="n">${fmtNum(sts[i].vendors.length)}</td><td class="n">${fmtNum(sts[i].designs.length)}</td><td class="n">${fmtNum(g.npo)}</td><td class="n">${n2(g.ordered)}</td><td class="n">${nz(g.received)}</td><td class="n b">${nz(g.pending)}</td>${rt ? `<td class="n">${sts[i].low == null ? '–' : money(sts[i].low)}</td><td class="n">${sts[i].high == null || sts[i].high === sts[i].low ? '–' : `<span class="down">${money(sts[i].high)}</span>`}</td>` : ''}</tr>`).join('')}
+    ${(d.units || []).map((u) => `<tr class="tot"><td colspan="5">${esc(L('total'))} · ${esc(uName(u.u))}</td><td class="n">${n2(u.ordered)}</td><td class="n">${n2(u.received)}</td><td class="n">${n2(u.pending)}</td>${rt ? '<td></td><td></td>' : ''}</tr>`).join('')}</tbody></table>` : emptyP()}`;
+  return head + figsHtml(d) + sum + (gs.length ? `<h2>${esc(L('perItem'))}</h2>${gs.map((g) => itemBlock(d, g, false)).join('')}` : '') + signHtml();
+}
+const docHtml = (d) => `<div class="vd">${shownType() === 'detailed' ? detailedHtml(d) : shownType() === 'item' ? itemHtml(d) : consolidatedHtml(d)}</div>`;
 
 // ---------- screen ----------
+const itemNames = (d) => { const m = new Map(); itemGroups(d || {}).forEach((g) => { if (!m.has(itemKey(g.item))) m.set(itemKey(g.item), fmtName(g.item)); }); return [...m.values()].sort((a, b) => a.localeCompare(b)); };
 const seg = (name, cur, opts) => `<div class="vr-seg"><span class="vr-sl">${esc(name)}</span>${opts.map(([k, v, lbl]) => `<button class="vr-pill${cur === v ? ' on' : ''}" data-rset="${esc(k)}" data-rval="${esc(v)}">${esc(lbl)}</button>`).join('')}</div>`;
 export function reportHtml() {
   const d = rstate.d, vlist = d && Array.isArray(d.vendors) ? d.vendors : [], stale = dirty();
   const head = `<div class="vr-ctrl">
-    ${seg(L('rtype'), rstate.type, [['type', 'consolidated', L('consol')], ['type', 'detailed', L('detail')]])}
+    ${seg(L('rtype'), rstate.type, [['type', 'consolidated', L('consol')], ['type', 'detailed', L('detail')], ['type', 'item', L('itemW')]])}
     ${seg(L('show'), rstate.show, [['show', 'all', L('all')], ['show', 'complete', L('complete')], ['show', 'pending', L('pending')]])}
     <div class="vr-seg"><span class="vr-sl">${esc(L('vendor'))}</span><select id="vrv" class="vr-in"><option value="ALL"${rstate.vendor === 'ALL' ? ' selected' : ''}>${esc(L('allV'))}</option>${vlist.map((v) => `<option value="${esc(v)}"${rstate.vendor === v ? ' selected' : ''}>${esc(fmtName(v))}</option>`).join('')}</select></div>
+    ${rstate.type === 'item' ? `<div class="vr-seg"><span class="vr-sl">${esc(L('itemL'))}</span><input id="vri" class="vr-in" list="vril" placeholder="${esc(L('allI'))}" title="${esc(L('findI'))}" value="${esc(rstate.item)}" autocomplete="off"><datalist id="vril">${itemNames(d).map((n) => `<option value="${esc(n)}">`).join('')}</datalist>${rstate.item ? `<button class="vr-pill" id="vria">${esc(L('allI'))}</button>` : ''}</div>` : ''}
     ${seg(L('dates'), rstate.dates, [['dates', 'all', L('allTime')], ['dates', 'custom', L('custom')]])}
     ${rstate.dates === 'custom' ? `<div class="vr-seg"><span class="vr-sl">${esc(L('from'))}</span><input id="vrf" type="date" class="vr-in" value="${esc(rstate.from)}"><span class="vr-sl">${esc(L('to'))}</span><input id="vrt" type="date" class="vr-in" value="${esc(rstate.to)}"></div>` : ''}
     <div class="vr-dl"><button class="btn-main vr-go${stale ? ' need' : ''}" id="vrgo"${rstate.busy || !canGo() ? ' disabled' : ''}>${esc(L(rstate.busy ? 'loading' : 'go'))}</button>
@@ -205,6 +284,13 @@ export function reportHtml() {
 
 // ---------- Excel (the view on the screen) ----------
 function xlRows(d) {
+  if (shownType() === 'item') {
+    const hi = [L('item'), L('uom'), L('xPo'), L('vendor'), L('xDate'), L('due'), L('design'), L('colour'), L('lot'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('dayCol'), L('status')].concat(d.rates ? [L('rate')] : []);
+    const rows = [];
+    itemGroups(d).filter((g) => !itemKey(shownItem()) || itemKey(g.item) === itemKey(shownItem())).forEach((g) => { g.rows.forEach(({ p, l }) => rows.push([g.item, g.u, p.po || '', p.vendor || '', p.date || '', p.due || '', l.design || '', l.colour || '', num(l.lot), num(l.ordered), num(l.received), num(l.pending), num(l.extra), num(l.short), gapTxt(l), stTxt(l.status)].concat(d.rates ? [num(l.rate) > 0 ? num(l.rate) : ''] : [])));
+      rows.push([`${L('total')} ${g.item}`, g.u, '', '', '', '', '', '', '', g.ordered, g.received, g.pending, g.extra, g.short, '', ''].concat(d.rates ? [''] : [])); });
+    return [hi].concat(rows);
+  }
   if (shownType() === 'detailed') {
     const hd = [L('xPo'), L('vendor'), L('xDate'), L('due'), L('by'), L('design'), L('colour'), L('item'), L('uom'), L('lot'), L('ordered'), L('received'), L('pendingT'), L('extra'), L('shortT'), L('dayCol'), L('status'), L('xRec'), L('xRet'), L('xClosed')]
       .concat(d.rates ? [L('rate'), L('lastRate')] : []).concat([L('remark')]);
@@ -230,7 +316,7 @@ function xlRows(d) {
 const fileName = (d, ext) => `Ruh vendor report ${d.is_all ? 'all vendors' : fmtName(d.vendor)} ${shownType()} ${String(d.to || '').slice(0, 10)}.${ext}`.replace(/[\\/:*?"<>|\x00-\x1F]/g, '');   // audit #48: Hindi / Bengali vendor names stay in the file name
 function downloadExcel() {
   const d = rstate.d; if (!d) return;
-  saveBlob(xlsxBlob(xlRows(d), shownType() === 'detailed' ? 'Detailed' : 'Consolidated'), fileName(d, 'xlsx'));
+  saveBlob(xlsxBlob(xlRows(d), shownType() === 'detailed' ? 'Detailed' : shownType() === 'item' ? 'Item wise' : 'Consolidated'), fileName(d, 'xlsx'));
 }
 
 // ---------- Print / PDF: always A4 portrait, pages grow as needed ----------
@@ -253,6 +339,8 @@ export function wireReport(root, redraw) {
   const v = root.querySelector('#vrv'); if (v) v.onchange = () => { rstate.vendor = v.value; redraw(); };
   const ff = root.querySelector('#vrf'); if (ff) ff.onchange = () => { rstate.from = ff.value; redraw(); };
   const tt = root.querySelector('#vrt'); if (tt) tt.onchange = () => { rstate.to = tt.value; redraw(); };
+  const it = root.querySelector('#vri'); if (it) it.onchange = () => { rstate.item = it.value.trim(); redraw(); };
+  const ia = root.querySelector('#vria'); if (ia) ia.onclick = () => { rstate.item = ''; redraw(); };
   const g = root.querySelector('#vrgo'); if (g) g.onclick = go;
   const sc = root.querySelector('#vrdoc'), vd = sc && sc.firstElementChild, tip = root.querySelector('#vrtip');
   if (vd) { const fit = () => { const w = sc.clientWidth, small = w > 0 && w < PAGE_W; if (tip) tip.hidden = !small; vd.style.zoom = small && !rstate.big ? String(w / PAGE_W) : ''; };
