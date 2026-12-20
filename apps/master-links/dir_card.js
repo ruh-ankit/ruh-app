@@ -15,7 +15,7 @@ const W = {
     scheme: 'Scheme', base: 'on sales − returns, no GST, no freight', ruleQ: 'rule?', back: '‹ Back', add: '+ Add',
     addAgent: '+ Agent', addAStaff: '+ Agent staff', addArath: '+ Arath', addRStaff: '+ Arath staff', addTransport: '+ Transport', addTStaff: '+ Transport staff', addRuh: '+ Ruh salesman', addCStaff: '+ Customer staff', edit: 'Edit', rm: 'Remove', sureRm: 'Remove this tagging?', saved: 'Saved', pickOne: 'Pick one', whose: 'This person belongs to', served: 'Customers served', standard: 'standard', stdRates: 'Standard rates (most clients)',
     cstaff: 'Customer staff', astaff: 'Agent staff', rstaff: 'Arath staff', tstaff: 'Transport staff', addCust: 'Add customer', addPerson: 'Add person',
-    addStaffFirst: 'Add the staff first, then set the %.', needCard: 'No card yet — make one to add people and deal.', makeCard: 'Create customer card',
+    addStaffFirst: 'Add the staff first, then set the %.', needCard: 'No card yet — make one to add people and deal.', makeCard: 'Create customer card', worksFor: 'Works for',
     autolink: 'Add a staff and its firm links by itself.' },
   hi: { serves: 'इस ग्राहक को कौन संभालता है', deal: 'डील और शर्तें', comm: 'कमीशन — एजेंट और आढ़त', inc: 'स्टाफ इंसेंटिव',
     everyone: 'सब कोई', mgr: 'मैनेजर और अकाउंटेंट', owner: 'सिर्फ़ मालिक', cardNo: 'कार्ड नं.', custCode: 'ग्राहक कोड',
@@ -25,7 +25,7 @@ const W = {
     scheme: 'स्कीम', base: 'बिक्री − रिटर्न पर, बिना GST, बिना फ्रेट', ruleQ: 'नियम?', back: '‹ वापस', add: '+ जोड़ें',
     addAgent: '+ एजेंट', addAStaff: '+ एजेंट स्टाफ', addArath: '+ आढ़त', addRStaff: '+ आढ़त स्टाफ', addTransport: '+ ट्रांसपोर्ट', addTStaff: '+ ट्रांसपोर्ट स्टाफ', addRuh: '+ रूह सेल्समैन', addCStaff: '+ ग्राहक स्टाफ', edit: 'बदलें', rm: 'हटाएँ', sureRm: 'यह टैगिंग हटाएँ?', saved: 'सेव हुआ', pickOne: 'एक चुनें', whose: 'यह व्यक्ति किसका है', served: 'इसके ग्राहक', standard: 'स्टैंडर्ड', stdRates: 'स्टैंडर्ड रेट (ज़्यादातर ग्राहक)',
     cstaff: 'ग्राहक स्टाफ', astaff: 'एजेंट स्टाफ', rstaff: 'आढ़त स्टाफ', tstaff: 'ट्रांसपोर्ट स्टाफ', addCust: 'ग्राहक जोड़ें', addPerson: 'व्यक्ति जोड़ें',
-    addStaffFirst: 'पहले स्टाफ जोड़ें, फिर % सेट करें।', needCard: 'कार्ड अभी नहीं — लोग और डील के लिए बनाएँ।', makeCard: 'ग्राहक कार्ड बनाएँ',
+    addStaffFirst: 'पहले स्टाफ जोड़ें, फिर % सेट करें।', needCard: 'कार्ड अभी नहीं — लोग और डील के लिए बनाएँ।', makeCard: 'ग्राहक कार्ड बनाएँ', worksFor: 'किसके यहाँ',
     autolink: 'स्टाफ जोड़ें, उसकी फर्म अपने आप जुड़ जाती है।' },
   bn: { serves: 'এই গ্রাহককে কে সামলায়', deal: 'ডিল ও শর্ত', comm: 'কমিশন — এজেন্ট ও আড়ত', inc: 'স্টাফ ইনসেন্টিভ',
     everyone: 'সবাই', mgr: 'ম্যানেজার ও অ্যাকাউন্ট্যান্ট', owner: 'শুধু মালিক', cardNo: 'কার্ড নং', custCode: 'গ্রাহক কোড',
@@ -35,7 +35,7 @@ const W = {
     scheme: 'স্কিম', base: 'বিক্রি − রিটার্ন-এ, GST ছাড়া, ফ্রেট ছাড়া', ruleQ: 'নিয়ম?', back: '‹ পিছনে', add: '+ যোগ',
     addAgent: '+ এজেন্ট', addAStaff: '+ এজেন্ট স্টাফ', addArath: '+ আড়ত', addRStaff: '+ আড়ত স্টাফ', addTransport: '+ ট্রান্সপোর্ট', addTStaff: '+ ট্রান্সপোর্ট স্টাফ', addRuh: '+ রুহ সেলসম্যান', addCStaff: '+ গ্রাহক স্টাফ', edit: 'বদলান', rm: 'সরান', sureRm: 'এই ট্যাগিং সরাবেন?', saved: 'সেভ হয়েছে', pickOne: 'একটি বেছে নিন', whose: 'এই লোক কার', served: 'এর গ্রাহকরা', standard: 'স্ট্যান্ডার্ড', stdRates: 'স্ট্যান্ডার্ড রেট (বেশির ভাগ গ্রাহক)',
     cstaff: 'গ্রাহক স্টাফ', astaff: 'এজেন্ট স্টাফ', rstaff: 'আড়ত স্টাফ', tstaff: 'ট্রান্সপোর্ট স্টাফ', addCust: 'গ্রাহক যোগ', addPerson: 'লোক যোগ',
-    addStaffFirst: 'আগে স্টাফ যোগ করুন, তারপর % সেট করুন।', needCard: 'কার্ড নেই — লোক ও ডিলের জন্য বানান।', makeCard: 'গ্রাহক কার্ড বানান',
+    addStaffFirst: 'আগে স্টাফ যোগ করুন, তারপর % সেট করুন।', needCard: 'কার্ড নেই — লোক ও ডিলের জন্য বানান।', makeCard: 'গ্রাহক কার্ড বানান', worksFor: 'কোথায় কাজ করে',
     autolink: 'একজন স্টাফ যোগ করুন, তার ফার্ম নিজে থেকেই যুক্ত হয়।' },
 };
 const L = pick(W);
@@ -163,6 +163,22 @@ export function dirCardHtml(c, o = {}) {
     return `<div class="drc-tile"><div class="drc-tl">${esc(label)}</div><div class="drc-tv">${pc(own_val == null ? std_val : own_val)}</div><span class="drc-tm">${useStd ? esc(L('standard')) : esc(hint)}</span></div>`; };
   // form shows in place of the section bodies when open
   const form = e ? cardEditForm(e, lists, c, std) : '';
+  // staff-person card (astaff / rstaff / tstaff / cstaff): who they work for + the customers they serve
+  if (['astaff', 'rstaff', 'tstaff', 'cstaff'].includes(c.kind)) {
+    const firm = c.firm || {}, served = c.served || [];
+    return `<div class="drc">
+      <div class="drc-hero">
+        <div class="drc-codes"><span class="drc-cc"><small>${esc(L('cardNo'))}</small><b class="keepcase">${esc(c.card_no || '—')}</b></span></div>
+        <div class="drc-k">${esc(L(c.kind) || c.kind)}</div>
+        <div class="drc-nm">${esc(fmtName(c.name || '—'))}</div>
+        <div class="drc-meta">${[c.role ? esc(c.role) : '', c.phone ? esc(c.phone) : ''].filter(Boolean).join(' · ')}</div>
+      </div>
+      <div class="drc-sec all"><div class="drc-sh"><h3>${esc(L('worksFor'))}</h3>${tier('all')}</div>
+        <div class="drc-gw"><div class="drc-bl"><div class="drc-rw"><span class="drc-av">${mono(firm.name)}</span><div class="drc-m"><div class="drc-n"><b>${esc(fmtName(firm.name || '—'))}</b>${firm.code ? `<span class="drc-code keepcase">${esc(firm.code)}</span>` : ''}</div><div class="drc-p">${esc(L(firm.kind) || firm.kind || '')}</div></div></div></div></div></div>
+      ${c.kind === 'cstaff' ? '' : `<div class="drc-sec all"><div class="drc-sh"><h3>${esc(L('served'))}</h3>${tier('all')}</div>
+        ${served.length ? `<div class="drc-gw">${served.map((s) => `<div class="drc-bl"><div class="drc-rw"><span class="drc-av">${mono(s.name)}</span><div class="drc-m"><div class="drc-n"><b>${esc(fmtName(s.name))}</b></div><div class="drc-p">${esc(s.card)}</div></div></div></div>`).join('')}</div>` : `<div class="drc-bl empty">${esc(L('none'))}</div>`}</div>`}
+    </div>`;
+  }
   // agent / arath / transport / Ruh-staff card: customers served + staff + (agent/arath) commission + owner incentive
   if (c.kind && c.kind !== 'customer') {
     const served = c.served || [], staff = c.people || [], rate = c.rate, isComm = c.kind === 'agent' || c.kind === 'arath', incRows = c.incentive || [];

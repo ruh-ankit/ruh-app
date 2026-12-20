@@ -33,7 +33,7 @@ const KINDS = ['customer', 'cstaff', 'agent', 'astaff', 'arath', 'rstaff', 'tran
 const PKINDS = ['cstaff', 'astaff', 'rstaff', 'tstaff'];
 const PEOPLE = new Set(['cstaff', 'astaff', 'rstaff', 'tstaff']);
 const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '', bq: '', card: null, cardKind: 'customer', cardData: null, cardErr: false, cardLoad: false, cEdit: null, std: null, stdLoad: false };
-const CARD_KINDS = new Set(['customer', 'agent', 'arath', 'transport', 'staff']); // rows that open a card
+const CARD_KINDS = new Set(['customer', 'agent', 'arath', 'transport', 'staff', 'cstaff', 'astaff', 'rstaff', 'tstaff']); // rows that open a card
 const CARD_KIND_OF = (k) => (k === 'staff' ? 'ruhstaff' : k); // the read door's name for this row kind
 const FIRM_OF = { cstaff: 'cards', astaff: 'agent', rstaff: 'arath', tstaff: 'transport' };
 const HAS_ADDR = new Set(['customer', 'agent', 'arath', 'transport']);
