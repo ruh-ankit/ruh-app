@@ -8,13 +8,13 @@ import { esc } from './core.js';
 
 export const POSTS = ['Owner', 'Partner', 'Manager', 'Accountant', 'Purchaser', 'Salesman', 'Store in-charge', 'Helper', 'Driver'];
 const PW = {
-  en: { name: 'Name', post: 'Post', pick: 'Pick', num: 'Number', phone: 'Phone', wa: 'WhatsApp', callFirst: 'Call first', waFirst: 'WhatsApp first',
+  en: { name: 'Name', post: 'Post', pick: 'Pick', num: 'Number', phone: 'Phone', wa: 'WhatsApp', callFirst: 'Call first', waFirst: 'WhatsApp first', addNum: 'Add another number',
     Owner: 'Owner', Partner: 'Partner', Manager: 'Manager', Accountant: 'Accountant', Purchaser: 'Purchaser', Salesman: 'Salesman', 'Store in-charge': 'Store in-charge', Helper: 'Helper', Driver: 'Driver',
     needName: 'Write the name.', needPost: 'Pick the post.', bad: 'Number {n} must have 10 digits.', twice: 'The same number is written twice.', needTick: 'Number {n}: tick Phone or WhatsApp.' },
-  hi: { name: 'नाम', post: 'पद', pick: 'चुनें', num: 'नंबर', phone: 'फ़ोन', wa: 'व्हाट्सऐप', callFirst: 'पहले यहाँ कॉल', waFirst: 'पहले यहाँ व्हाट्सऐप',
+  hi: { name: 'नाम', post: 'पद', pick: 'चुनें', num: 'नंबर', phone: 'फ़ोन', wa: 'व्हाट्सऐप', callFirst: 'पहले यहाँ कॉल', waFirst: 'पहले यहाँ व्हाट्सऐप', addNum: 'और नंबर जोड़ें',
     Owner: 'मालिक', Partner: 'पार्टनर', Manager: 'मैनेजर', Accountant: 'अकाउंटेंट', Purchaser: 'ख़रीदार', Salesman: 'सेल्समैन', 'Store in-charge': 'स्टोर इंचार्ज', Helper: 'हेल्पर', Driver: 'ड्राइवर',
     needName: 'नाम लिखें।', needPost: 'पद चुनें।', bad: 'नंबर {n} में 10 अंक चाहिए।', twice: 'एक ही नंबर दो बार लिखा है।', needTick: 'नंबर {n}: फ़ोन या व्हाट्सऐप पर टिक करें।' },
-  bn: { name: 'নাম', post: 'পদ', pick: 'বেছে নিন', num: 'নম্বর', phone: 'ফোন', wa: 'হোয়াটসঅ্যাপ', callFirst: 'আগে এখানে কল', waFirst: 'আগে এখানে হোয়াটসঅ্যাপ',
+  bn: { name: 'নাম', post: 'পদ', pick: 'বেছে নিন', num: 'নম্বর', phone: 'ফোন', wa: 'হোয়াটসঅ্যাপ', callFirst: 'আগে এখানে কল', waFirst: 'আগে এখানে হোয়াটসঅ্যাপ', addNum: 'আরও নম্বর যোগ করুন',
     Owner: 'মালিক', Partner: 'পার্টনার', Manager: 'ম্যানেজার', Accountant: 'অ্যাকাউন্ট্যান্ট', Purchaser: 'ক্রেতা', Salesman: 'সেলসম্যান', 'Store in-charge': 'স্টোর ইনচার্জ', Helper: 'হেল্পার', Driver: 'ড্রাইভার',
     needName: 'নাম লিখুন।', needPost: 'পদ বেছে নিন।', bad: 'নম্বর {n}-এ 10টি সংখ্যা লাগবে।', twice: 'একই নম্বর দুবার লেখা আছে।', needTick: 'নম্বর {n}: ফোন বা হোয়াটসঅ্যাপে টিক দিন।' },
 };
@@ -52,20 +52,26 @@ export const bestCall = (p) => { const i = Number(p.call_def) || 0; return i ? p
 export const bestWa = (p) => { const i = Number(p.wa_def) || 0; if (i) return p[KEYS[i - 1][0]] || ''; const k = KEYS.find((x) => p[x[0]] && p[x[2]]); return k ? p[k[0]] : ''; };
 export const personMsg = (r) => L(r.msg).replace('{n}', r.n || '');
 
-const CSS = `<style>.pc{display:grid;gap:12px}.pc label.pc-f{display:grid;gap:4px;font-size:12.5px;color:var(--mute,#777)}.pc input[type=text],.pc input[type=tel],.pc select{min-height:48px;width:100%;font-size:16px}
-.pc-n{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;display:grid;gap:8px;background:#fff}.pc-n>b{font-size:12.5px;color:var(--mute,#777);font-weight:600}
-.pc-t{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.pc-t label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px}
-.pc-t input{width:22px;height:22px;flex:none}.pc-t .d{color:var(--maroon,#7a1f2b)}</style>`;
+const CSS = `<style>.pc{display:grid;gap:9px}.pc label.pc-f{display:grid;gap:3px;font-size:12px;color:var(--mute,#777)}.pc input[type=text],.pc input[type=tel],.pc select{min-height:42px;width:100%;font-size:16px}
+.pc-n{border:1px solid var(--line,#ddd);border-radius:11px;padding:8px 10px;display:grid;gap:6px;background:#fff}.pc-n>b{font-size:12px;color:var(--mute,#777);font-weight:600}
+.pc-t{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.pc-t label{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px}
+.pc-t input{width:20px;height:20px;flex:none}.pc-t .d{color:var(--maroon,#7a1f2b)}
+.pc-more{display:none}.pc-extra{display:none}.pc-more:checked~.pc-extra{display:grid}
+.pc-addlbl{display:inline-flex;align-items:center;min-height:36px;color:var(--gold,#80612A);font-size:13px;font-weight:600;cursor:pointer;width:max-content}.pc-more:checked~.pc-addlbl{display:none}</style>`;
 /** the form. q = a saved person or {}; posts = extra posts already used (shown after the standard ones) */
 const numBlocks = (q, grp) => { const cd = Number(q.call_def) || 0, wd = Number(q.wa_def) || 0;
-  const num = (i) => { const [pk, ck, wk] = KEYS[i], has = !!q[pk], n = i + 1;
-    return `<div class="pc-n" data-pcn="${n}"><b>${esc(L('num'))} ${n}</b>
+  const more = !!(q.phone2 || q.phone3);   // numbers 2/3 shown only when they already have a value, or on tapping "Add another number"
+  const num = (i, extra) => { const [pk, ck, wk] = KEYS[i], has = !!q[pk], n = i + 1;
+    return `<div class="pc-n${extra ? ' pc-extra' : ''}" data-pcn="${n}"><b>${esc(L('num'))} ${n}</b>
       <input type="tel" inputmode="tel" data-pc="${pk}" data-nocalc autocomplete="off" maxlength="16" value="${esc(q[pk] || '')}">
       <div class="pc-t"><label><input type="checkbox" data-pc="${ck}"${has ? (q[ck] === false ? '' : ' checked') : ' checked'}>${esc(L('phone'))}</label>
         <label><input type="checkbox" data-pc="${wk}"${q[wk] ? ' checked' : ''}>${esc(L('wa'))}</label>
         <label class="d"><input type="radio" name="pc-call${esc(grp)}" data-pc="call_def" value="${n}"${cd === n || (!cd && i === 0) ? ' checked' : ''}>${esc(L('callFirst'))}</label>
         <label class="d"><input type="radio" name="pc-wa${esc(grp)}" data-pc="wa_def" value="${n}"${wd === n || (!wd && i === 0) ? ' checked' : ''}>${esc(L('waFirst'))}</label></div></div>`; };
-  return num(0) + num(1) + num(2); };
+  return num(0, false)
+    + `<input type="checkbox" class="pc-more" id="pcmore${esc(grp)}"${more ? ' checked' : ''}>`
+    + `<label class="pc-addlbl" for="pcmore${esc(grp)}">+ ${esc(L('addNum'))}</label>`
+    + num(1, true) + num(2, true); };
 /** only the three number boxes with their ticks (for the older forms that keep their own name and role boxes); grp keeps two forms on one screen apart */
 export const numberFields = (q = {}, grp = '') => `${CSS}<div class="pc" data-pcform>${numBlocks(q, grp)}</div>`;
 export function personFields(q = {}, posts = []) {
