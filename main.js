@@ -10,6 +10,9 @@ import './shared/mic.js';  // delegated 🎤 speak-to-text on text fields
 import { installPull } from './shared/pull.js';
 import { installCalc } from './shared/calc.js';   // type a sum in any number box: 120*1.5 → 180, and keep the formula (Ankit 19 Dec)
 import { HOME_SKIN } from './shared/home_skin.js';   // owner-only opt-in Home "new look" skin (off by default)
+import { LOOK_SKIN } from './shared/look_skin.js';   // owner-only "new look" palette for the staff apps (off by default)
+try { if (typeof document !== 'undefined' && !document.getElementById('look-skin')) document.head.insertAdjacentHTML('beforeend', LOOK_SKIN); } catch { /* no-op */ }
+const LOOK_APPS = new Set(['pricelist', 'sales', 'customer', 'collect', 'preorders', 'agent', 'agents', 'vendor', 'photos', 'tasks', 'parcels', 'health']);   // the 1-10 roll-out; NOT production/po/ba/accounts/staffacc/pettycash/links
 installPull();        // pull down = the screen's own refresh, never a full reload (6 Dec)
 installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay
 installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
@@ -497,6 +500,7 @@ let homeTimer = null;
 function openMLAt(tab) {   // Master Links straight at a tab (Approvals / My requests / Apps); its Home = this Ruh home
   const me = JSON.parse(LS.get('ruh.me') || 'null') || {};
   if (appKey() !== 'links') history.pushState(null, '', '#links'); routeOpen = 'links'; routePend = null; loadConfig('links');
+  try { document.body.classList.remove('ruh-newlook'); } catch { /* no-op */ }
   import('./apps/master-links/index.js').then((m) => m.openMasterLinks(app, () => { routeOpen = ''; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); }, tab));
 }
 try { window.__ruhOpenML = openMLAt; } catch { }
@@ -512,6 +516,7 @@ function drawHome(me, quiet) {
       more: [sa && { label: (nl ? '\u2713 ' : '') + hw('newLook'), attr: 'id="hm-newlook"' }, sa && { label: hw('probs'), attr: 'id="a-probs"' }, sa && { label: jw('prev'), attr: 'id="a-shome"' }, { label: t('signOut'), attr: 'id="out"' }].filter(Boolean) }).replace('class="top rh-top"', 'class="top rh-top hm-top"')}
     <main class="hm" data-home>${homeBody(me)}</main>`;
   app.classList.toggle('hm-newlook', !!nl);
+  try { document.body.classList.remove('ruh-newlook'); } catch { /* no-op */ }
   app.querySelectorAll('.hm-sum[data-go], .hm-req[data-go], .hm-appr[data-go]').forEach((b) => b.onclick = () => { const g = b.dataset.go;
     if (g.startsWith('ml:')) return openMLAt(g.slice(3));
     const [id, inner] = g.split('|'), x = document.getElementById(id); if (!x) return; x.click();
@@ -560,6 +565,7 @@ function drawHome(me, quiet) {
   // and the phone's Back button returns to Home.
   const back = () => { routeOpen = ''; routePend = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me); };
   const go = (h, f) => () => { if (appKey() !== h) { routePend = null; history.pushState(null, '', '#' + h); } routeOpen = h; loadConfig(h);
+    try { document.body.classList.toggle('ruh-newlook', LS.get('ruh.home.newlook') === '1' && LOOK_APPS.has(h)); } catch { /* no-op */ }
     try { const r = f(); if (r && typeof r.catch === 'function') r.catch((e) => screenError(h, f, e)); } catch (e) { screenError(h, f, e); } };   // #po/arc stays #po/arc on a refresh (E3: open wrapped in a crash boundary)
   const pb = $('#a-prod'); if (pb) pb.onclick = go('production', () => import('./apps/prod-live/screens.js').then((m) => m.openProduction(app, back, me)));
   const ob = $('#a-po'); if (ob) ob.onclick = go('po', () => import('./apps/po/screens.js').then((m) => m.openPO(app, back)));

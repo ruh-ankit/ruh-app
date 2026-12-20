@@ -1,0 +1,10 @@
+// Owner-only "new look" palette for the staff apps (1–10 of the roll-out), applied only when an owner turns New look on.
+// Exempt from the plain-look gate like apps/ba and home_skin (owner premium look); staff default stays plain.
+// Pure CSS-variable shift + serif headings + ivory top bar — NO layout change. Scoped under body.ruh-newlook,
+// which main.js sets only while one of the allowed apps is open (never the four held for last).
+export const LOOK_SKIN = `<style id="look-skin">
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+body.ruh-newlook{--ivory:#F7F1E8;--card:#FFFDF9;--maroon:#5A1B2E;--gold:#B88A4A;--gold-soft:#F6ECDA;--sand:#EADFCB}
+body.ruh-newlook h1,body.ruh-newlook h2,body.ruh-newlook h3{font-family:'Fraunces',Georgia,serif;color:#5A1B2E;letter-spacing:-.01em}
+body.ruh-newlook .rh-top{background:linear-gradient(180deg,#fff,#FBF4E8)}
+</style>`;
