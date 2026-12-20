@@ -52,6 +52,7 @@ function lateRows(kards) {
 export function teamHtml(kards, openLots, photo) {
   if (!T) return '<p>…</p>';
   if (T.err) return `<p>${L('notReady')}</p>`;
+  T.called = T.called || {}; T.ticks = T.ticks || {};   // 20 Dec: an answer with a part missing must not break the screen (My day is now also drawn on the way to Today's slips)
   const can = T.can || {}, items = L('items'), rs = L('reasons'), late = lateRows(kards);
   // T1: pieces are said as pieces (SETS = PCS), like the karigar card
   const u = (o) => { const p = {}; Object.keys(o || {}).forEach((x) => { const k = String(x).toUpperCase() === 'SETS' ? 'PCS' : x; p[k] = (p[k] || 0) + o[x]; });

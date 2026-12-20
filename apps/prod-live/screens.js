@@ -276,11 +276,13 @@ const tabName = (k) => ({ wh: WL('title'), hom: L('home'), due: L('due'), des: L
 // 20 Dec (Ankit approved the mocks): screens that are one job share one menu place, with a switch on top of the screen.
 // Quality = QC check | Approvals & quality.  Reports = Karigar report | Design report | Lot vs PO.  The screens themselves are unchanged.
 // A person who has only one screen of a set keeps it in the menu under its own name, as before.
-const SETS = { gq: ['qcc', 'qc'], gr: ['krep', 'drep', 'lvp'] }, SET_OF = { qcc: 'gq', qc: 'gq', krep: 'gr', drep: 'gr', lvp: 'gr' };
-const SETW = { en: { gq: 'Quality', gr: 'Reports' }, hi: { gq: 'क्वालिटी', gr: 'रिपोर्ट' }, bn: { gq: 'কোয়ালিটি', gr: 'রিপোর্ট' } };
-const setMine = (k) => { const g = SET_OF[k]; if (!g) return []; const have = extraTabs().map((x) => x[0]), m = SETS[g].filter((x) => have.includes(x)); return m.length > 1 ? m : []; };
+// 20 Dec, second batch: Problems = Problems & red flags | Duplicates.  Warehouse | Fabric (the main tab keeps its name).  My day | Today's slips.
+const SETS = { gq: ['qcc', 'qc'], gr: ['krep', 'drep', 'lvp'], gp: ['flg', 'dup'], gs: ['wh', 'fab'], gd: ['day', 'tdy'] };
+const SET_OF = Object.fromEntries(Object.entries(SETS).flatMap(([g, ks]) => ks.map((k) => [k, g])));
+const SETW = { en: { gq: 'Quality', gr: 'Reports', gp: 'Problems' }, hi: { gq: 'क्वालिटी', gr: 'रिपोर्ट', gp: 'समस्याएँ' }, bn: { gq: 'কোয়ালিটি', gr: 'রিপোর্ট', gp: 'সমস্যা' } };
+const setMine = (k) => { const g = SET_OF[k]; if (!g) return []; const have = [...NAV.map((x) => x[0]), ...extraTabs().map((x) => x[0])], m = SETS[g].filter((x) => have.includes(x)); return m.length > 1 ? m : []; };
 const setHead = (k) => { const m = setMine(k); return !m.length || m[0] === k; };   // true = this tab keeps a menu place
-const menuName = (k) => (setMine(k).length ? (SETW[lang()] || SETW.en)[SET_OF[k]] : tabName(k));
+const menuName = (k) => (setMine(k).length && (SETW[lang()] || SETW.en)[SET_OF[k]]) || tabName(k);   // a set with no name of its own keeps its first screen's name
 const menuOn = (k) => state.tab === k || setMine(k).includes(state.tab);
 const menuBadge = (k) => { const m = setMine(k); return m.length ? m.reduce((a, x) => a + badge(x), 0) : badge(k); };
 const pairBar = () => { const m = setMine(state.tab); return m.length ? `<div class="pr-pair noprint" data-pair>${m.map((k) => { const n = badge(k); return `<button class="chip${state.tab === k ? ' on' : ''}" data-tab="${k}">${esc(tabName(k))}${n ? ' · ' + n : ''}</button>`; }).join('')}</div>` : ''; };
