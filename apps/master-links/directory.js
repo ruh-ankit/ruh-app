@@ -156,6 +156,7 @@ export function wireDirectory(root, redraw) {
     all('[data-dced]').forEach((b) => b.onclick = () => { const w = b.dataset.dced, cd = D.cardData || {};
       D.cEdit = w === 'deal' ? { t: 'deal' } : w === 'rate' ? { t: 'rate', kind: cd.kind, ref: cd.name, val: cd.rate } : w === 'std' ? { t: 'std' } : { t: 'inc' }; redraw(); });
     all('[data-dcincrow]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'inc', kind: b.dataset.k, ref: b.dataset.r, val: b.dataset.v }; redraw(); });
+    all('[data-dcrsg]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'reassign', sk: b.dataset.dcrsg, firm: b.dataset.dcrsgt, from: b.dataset.dcrsgp }; redraw(); });
     all('[data-dccadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cserve' }; redraw(); });
     all('[data-dcpadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cperson' }; redraw(); });
     all('[data-dccrm]').forEach((b) => b.onclick = async () => { if (!(await sure(L('rmTag')))) return;
@@ -243,6 +244,10 @@ async function cardSave(btn, fc, redraw) {
       p = { kind: e.kind, ref: e.ref, comm_pct: num('comm') }; fn = 'ruh_dir_rate_set';
     } else if (e.t === 'std') {
       p = { discount: num('discount'), comm: num('comm') }; fn = 'ruh_dir_std_set';
+    } else if (e.t === 'reassign') {
+      const pick = fc.querySelector('[data-dcf-pick]'), v = pick ? pick.value : '';
+      if (!v) return toast(L('pickFirm'), true);
+      p = { cust_key: cid, serve_kind: e.sk, target_ref: e.firm, from_person: e.from, to_person: v }; fn = 'ruh_dir_serve_reassign';
     } else if (e.t === 'cserve') {
       const pick = fc.querySelector('[data-dcf-cust]'), v = pick ? pick.value : '';
       if (!v) return toast(L('pickFirm'), true);

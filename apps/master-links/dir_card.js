@@ -15,7 +15,7 @@ const W = {
     scheme: 'Scheme', base: 'on sales − returns, no GST, no freight', ruleQ: 'rule?', back: '‹ Back', add: '+ Add',
     addAgent: '+ Agent', addAStaff: '+ Agent staff', addArath: '+ Arath', addRStaff: '+ Arath staff', addTransport: '+ Transport', addTStaff: '+ Transport staff', addRuh: '+ Ruh salesman', addCStaff: '+ Customer staff', edit: 'Edit', rm: 'Remove', sureRm: 'Remove this tagging?', saved: 'Saved', pickOne: 'Pick one', whose: 'This person belongs to', served: 'Customers served', standard: 'standard', stdRates: 'Standard rates (most clients)',
     cstaff: 'Customer staff', astaff: 'Agent staff', rstaff: 'Arath staff', tstaff: 'Transport staff', addCust: 'Add customer', addPerson: 'Add person',
-    addStaffFirst: 'Add the staff first, then set the %.', needCard: 'No card yet — make one to add people and deal.', makeCard: 'Create customer card', worksFor: 'Works for',
+    addStaffFirst: 'Add the staff first, then set the %.', needCard: 'No card yet — make one to add people and deal.', makeCard: 'Create customer card', worksFor: 'Works for', reassign: 'Reassign to',
     autolink: 'Add a staff and its firm links by itself.' },
   hi: { serves: 'इस ग्राहक को कौन संभालता है', deal: 'डील और शर्तें', comm: 'कमीशन — एजेंट और आढ़त', inc: 'स्टाफ इंसेंटिव',
     everyone: 'सब कोई', mgr: 'मैनेजर और अकाउंटेंट', owner: 'सिर्फ़ मालिक', cardNo: 'कार्ड नं.', custCode: 'ग्राहक कोड',
@@ -25,7 +25,7 @@ const W = {
     scheme: 'स्कीम', base: 'बिक्री − रिटर्न पर, बिना GST, बिना फ्रेट', ruleQ: 'नियम?', back: '‹ वापस', add: '+ जोड़ें',
     addAgent: '+ एजेंट', addAStaff: '+ एजेंट स्टाफ', addArath: '+ आढ़त', addRStaff: '+ आढ़त स्टाफ', addTransport: '+ ट्रांसपोर्ट', addTStaff: '+ ट्रांसपोर्ट स्टाफ', addRuh: '+ रूह सेल्समैन', addCStaff: '+ ग्राहक स्टाफ', edit: 'बदलें', rm: 'हटाएँ', sureRm: 'यह टैगिंग हटाएँ?', saved: 'सेव हुआ', pickOne: 'एक चुनें', whose: 'यह व्यक्ति किसका है', served: 'इसके ग्राहक', standard: 'स्टैंडर्ड', stdRates: 'स्टैंडर्ड रेट (ज़्यादातर ग्राहक)',
     cstaff: 'ग्राहक स्टाफ', astaff: 'एजेंट स्टाफ', rstaff: 'आढ़त स्टाफ', tstaff: 'ट्रांसपोर्ट स्टाफ', addCust: 'ग्राहक जोड़ें', addPerson: 'व्यक्ति जोड़ें',
-    addStaffFirst: 'पहले स्टाफ जोड़ें, फिर % सेट करें।', needCard: 'कार्ड अभी नहीं — लोग और डील के लिए बनाएँ।', makeCard: 'ग्राहक कार्ड बनाएँ', worksFor: 'किसके यहाँ',
+    addStaffFirst: 'पहले स्टाफ जोड़ें, फिर % सेट करें।', needCard: 'कार्ड अभी नहीं — लोग और डील के लिए बनाएँ।', makeCard: 'ग्राहक कार्ड बनाएँ', worksFor: 'किसके यहाँ', reassign: 'किसे दें',
     autolink: 'स्टाफ जोड़ें, उसकी फर्म अपने आप जुड़ जाती है।' },
   bn: { serves: 'এই গ্রাহককে কে সামলায়', deal: 'ডিল ও শর্ত', comm: 'কমিশন — এজেন্ট ও আড়ত', inc: 'স্টাফ ইনসেন্টিভ',
     everyone: 'সবাই', mgr: 'ম্যানেজার ও অ্যাকাউন্ট্যান্ট', owner: 'শুধু মালিক', cardNo: 'কার্ড নং', custCode: 'গ্রাহক কোড',
@@ -35,7 +35,7 @@ const W = {
     scheme: 'স্কিম', base: 'বিক্রি − রিটার্ন-এ, GST ছাড়া, ফ্রেট ছাড়া', ruleQ: 'নিয়ম?', back: '‹ পিছনে', add: '+ যোগ',
     addAgent: '+ এজেন্ট', addAStaff: '+ এজেন্ট স্টাফ', addArath: '+ আড়ত', addRStaff: '+ আড়ত স্টাফ', addTransport: '+ ট্রান্সপোর্ট', addTStaff: '+ ট্রান্সপোর্ট স্টাফ', addRuh: '+ রুহ সেলসম্যান', addCStaff: '+ গ্রাহক স্টাফ', edit: 'বদলান', rm: 'সরান', sureRm: 'এই ট্যাগিং সরাবেন?', saved: 'সেভ হয়েছে', pickOne: 'একটি বেছে নিন', whose: 'এই লোক কার', served: 'এর গ্রাহকরা', standard: 'স্ট্যান্ডার্ড', stdRates: 'স্ট্যান্ডার্ড রেট (বেশির ভাগ গ্রাহক)',
     cstaff: 'গ্রাহক স্টাফ', astaff: 'এজেন্ট স্টাফ', rstaff: 'আড়ত স্টাফ', tstaff: 'ট্রান্সপোর্ট স্টাফ', addCust: 'গ্রাহক যোগ', addPerson: 'লোক যোগ',
-    addStaffFirst: 'আগে স্টাফ যোগ করুন, তারপর % সেট করুন।', needCard: 'কার্ড নেই — লোক ও ডিলের জন্য বানান।', makeCard: 'গ্রাহক কার্ড বানান', worksFor: 'কোথায় কাজ করে',
+    addStaffFirst: 'আগে স্টাফ যোগ করুন, তারপর % সেট করুন।', needCard: 'কার্ড নেই — লোক ও ডিলের জন্য বানান।', makeCard: 'গ্রাহক কার্ড বানান', worksFor: 'কোথায় কাজ করে', reassign: 'কাকে দিন',
     autolink: 'একজন স্টাফ যোগ করুন, তার ফার্ম নিজে থেকেই যুক্ত হয়।' },
 };
 const L = pick(W);
@@ -102,6 +102,7 @@ const FIRM_LIST = { agent: 'agent', arath: 'arath', transport: 'transport', ruhs
 const STAFF_LIST = { agent: 'astaff', arath: 'rstaff', transport: 'tstaff' };
 const INC_LIST = { cstaff: 'cstaff', astaff: 'astaff', rstaff: 'rstaff', tstaff: 'tstaff', ruhstaff: 'staff' };
 const rmx = (sk, person) => `<button type="button" class="drc-x" data-dcrm="${esc(sk)}" data-dcrmp="${esc(person || '')}" title="${esc(L('rm'))}" aria-label="${esc(L('rm'))}">✕</button>`;
+const rsgx = (sk, target, person) => `<button type="button" class="drc-x" data-dcrsg="${esc(sk)}" data-dcrsgt="${esc(target || '')}" data-dcrsgp="${esc(person || '')}" title="${esc(L('reassign'))}" aria-label="${esc(L('reassign'))}">↷</button>`;
 
 // serve[] rows from the door -> grouped blocks (firm + its staff nested); ed = editing allowed (card_staff)
 function serveBlocks(serve, ed) {
@@ -115,7 +116,7 @@ function serveBlocks(serve, ed) {
   if (!names.length) return `<div class="drc-bl empty">${esc(L('none'))}</div>`;
   return names.map((f) => `<div class="drc-bl">
     <div class="drc-rw"><span class="drc-av">${mono(f.target)}</span><div class="drc-m"><div class="drc-n"><b>${esc(fmtName(f.target || '—'))}</b></div></div><span class="drc-type">${esc(L(f.kind) || f.kind)}</span>${ed ? rmx(f.kind, '') : ''}</div>
-    ${f.staff.length ? `<div class="drc-sub">${f.staff.map((p) => `<div class="drc-rw"><span class="drc-av sm">${mono(p)}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(p))}</div></div><span class="drc-type">${esc(L('staff'))}</span>${ed ? rmx(f.kind, p) : ''}</div>`).join('')}</div>` : ''}
+    ${f.staff.length ? `<div class="drc-sub">${f.staff.map((p) => `<div class="drc-rw"><span class="drc-av sm">${mono(p)}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(p))}</div></div><span class="drc-type">${esc(L('staff'))}</span>${ed && STAFF_LIST[f.kind] ? rsgx(f.kind, f.target, p) : ''}${ed ? rmx(f.kind, p) : ''}</div>`).join('')}</div>` : ''}
   </div>`).join('');
 }
 
@@ -139,6 +140,10 @@ function cardEditForm(e, lists, c, std) {
     return frame(L('addCust'), `<select data-dcf-cust class="drc-sel"><option value="">${esc(L('pickOne'))}</option>${list.map((r) => `<option value="${esc(r.ref)}">${esc(fmtName(r.name))}${r.sub ? ' — ' + esc(fmtName(r.sub)) : ''}</option>`).join('')}</select>`);
   }
   if (e.t === 'cperson') return frame(L('addPerson'), personFields({}, []));
+  if (e.t === 'reassign') {
+    const stl = STAFF_LIST[e.sk], list = ((lists || {})[stl] || []).filter((rr) => !e.firm || rr.firm === e.firm);
+    return frame(L('reassign') + (e.firm ? ' — ' + fmtName(e.firm) : ''), `<select data-dcf-pick class="drc-sel"><option value="">${esc(L('pickOne'))}</option>${optRows(list, false)}</select>`);
+  }
   if (e.t === 'deal') return frame(L('deal'), numL('discount', d.discount_pct == null ? s.discount : d.discount_pct) + numL('creditDays', d.credit_days) + numL('creditLimit', d.credit_limit) + numL('comm', d.agent_comm_pct == null ? s.comm : d.agent_comm_pct) + numL('yearEnd', d.year_end_pct));
   if (e.t === 'rate') return frame(fmtName(e.ref || '') + ' · ' + L(e.kind), numL('comm', e.val == null ? s.comm : e.val));
   if (e.t === 'std') return frame(L('stdRates'), numL('discount', s.discount) + numL('comm', s.comm));
@@ -202,7 +207,7 @@ export function dirCardHtml(c, o = {}) {
     </div>`;
   }
   const serve = `<div class="drc-sec all"><div class="drc-sh"><h3>${esc(L('serves'))}</h3>${tier('all')}</div>
-    ${e && e.t === 'serve' ? form : `<div class="drc-gw">${serveBlocks(c.serve || [], true)}</div>
+    ${e && (e.t === 'serve' || e.t === 'reassign') ? form : `<div class="drc-gw">${serveBlocks(c.serve || [], true)}</div>
     <div class="drc-add">${CHIPS.map(([sk, st, w]) => `<button type="button" class="drc-ab" data-dcadd="${sk}" data-dcstaff="${st}">${esc(L(w))}</button>`).join('')}</div>
     <div class="drc-auto">${esc(L('autolink'))}</div>`}</div>`;
   const dealSec = `<div class="drc-sec mgr"><div class="drc-sh"><h3>${esc(L('deal'))}</h3>${editBtn('deal')}${tier('mgr')}</div>
