@@ -1,0 +1,4 @@
+/* Item / Fabric list (21 Dec): short code before the name + category headers */
+.ml-code{display:inline-block;font-size:11px;font-weight:700;color:#6E1F2B;background:#F3E8D2;border-radius:5px;padding:1px 6px;margin-right:7px;vertical-align:middle}
+.ml-cat{font-size:12px;font-weight:700;color:#6E1F2B;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid #EDE6DC}
+.ml-cat:first-child{margin-top:4px}

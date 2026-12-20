@@ -32,10 +32,15 @@ export function wireDl(root, getData, id = 'm') {
   if (pdf) pdf.onclick = () => {
     const d = getData() || {}; if (!d.rows || !d.rows.length) return toast(E('none'), true);
     const cell = (v) => `<td style="padding:4px 6px;border-bottom:1px solid #F4EFE8">${esc(v == null ? '' : String(v))}</td>`;
+    // one table for a set of rows; a shared <thead>
+    const tbl = (rows) => `<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${d.head.map((h) => `<th style="text-align:left;padding:4px 6px;border-bottom:1px solid #EDE6DC;color:#8A7F76">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table>`;
+    // grouped PDF when getData returns groups:[{title, rows}]; otherwise one flat table
+    const body = Array.isArray(d.groups) && d.groups.length
+      ? d.groups.map((g) => `<h3 style="margin:16px 0 4px;font-size:13px;color:#6E1F2B;font-weight:700">${esc(g.title)} · ${g.rows.length}</h3>${tbl(g.rows)}`).join('')
+      : tbl(d.rows);
     try {
       printPaper(d.title || 'Ruh list',
-        `${d.note ? `<p style="color:#8A7F76;font-size:12px;margin:0 0 6px">${esc(d.note)}</p>` : ''}<p style="color:#8A7F76;font-size:12px;margin:0 0 8px">${d.rows.length}</p>` +
-        `<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${d.head.map((h) => `<th style="text-align:left;padding:4px 6px;border-bottom:1px solid #EDE6DC;color:#8A7F76">${esc(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table>`,
+        `${d.note ? `<p style="color:#8A7F76;font-size:12px;margin:0 0 6px">${esc(d.note)}</p>` : ''}<p style="color:#8A7F76;font-size:12px;margin:0 0 8px">${d.rows.length}</p>${body}`,
         d.title || 'Ruh list');
     } catch (e) { toast(String(e.message || e), true); }
   };

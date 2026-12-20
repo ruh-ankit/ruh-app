@@ -90,16 +90,25 @@ function listScreen(d) {
     <div class="ml-bar">${filterBox(`<div class="chips">${[['all', L('all')], ['look', L('look')]].map(([k, n]) =>
       `<button class="chip${S.f === k ? ' on' : ''}" data-lf="${k}">${esc(n)}</button>`).join('')}</div>`, S.f !== 'all')}
     <button class="btn-main" data-lgo="add" data-k="">+ ${L('add')}</button>${dlBar('lx')}${howTo(esc(L('howLists')))}</div>
-    <div class="list" data-llist>${l.map((n) => { const s = state(n), x = det(n);
-      return listCard({ title: `${x.hex ? dotOf(x.hex) : ic('list')}<b>${esc(fmtName(n.v))}</b>`,
-        status: (s.t ? statusChip(`${L('test')} · ${L(s.t.a)}${s.t.to ? ' → ' + fmtName(s.t.to) : ''}`, 'amber') : n.added ? statusChip(`${L('test')} · ${L('added')}`, 'amber')
-          : x.st === 'New' ? statusChip(L('New'), 'amber') : x.st === 'Duplicate' ? statusChip(`${L('Duplicate')}${x.use ? ' → ' + fmtName(x.use) : ''}`, 'red') : (s.active ? '' : statusChip(L('inactive'), 'red'))),
-        main: `<button class="btn-main" data-luse="${esc(n.k)}">${L('used')}</button>`,
-        menu: menu('ll:' + n.kind + n.k, [{ label: L('details'), attr: `data-lgo="det" data-k="${esc(n.k)}"` }, { label: L('edit'), attr: `data-lgo="rename" data-k="${esc(n.k)}"` }, { label: L('merge'), attr: `data-lgo="merge" data-k="${esc(n.k)}"` },
-          // Ankit 4 Dec 01:23: ONE action — Archive — on every name, used or not (old records keep the name; Restore is in Setup › Archive). "Make inactive" is gone.
-          { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
-          s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null, x.tkey ? { label: `${L('undo')} · ${L('details')}`, attr: `data-ldundo="${esc(x.tkey)}"` } : null]),
-        sub: esc(dots(joined ? tagName(n.kind) : '', x.code || '', x.type ? `${typeWord(n.kind)} ${x.type}` : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); }).join('') || `<p class="muted" style="padding:16px">${L('none')}</p>`}</div>`;
+    <div class="list" data-llist>${(() => {
+      const card = (n) => { const s = state(n), x = det(n);
+        return listCard({ title: `${x.hex ? dotOf(x.hex) : ic('list')}${x.code ? `<span class="ml-code keepcase">${esc(x.code)}</span>` : ''}<b>${esc(fmtName(n.v))}</b>`,
+          status: (s.t ? statusChip(`${L('test')} · ${L(s.t.a)}${s.t.to ? ' → ' + fmtName(s.t.to) : ''}`, 'amber') : n.added ? statusChip(`${L('test')} · ${L('added')}`, 'amber')
+            : x.st === 'New' ? statusChip(L('New'), 'amber') : x.st === 'Duplicate' ? statusChip(`${L('Duplicate')}${x.use ? ' → ' + fmtName(x.use) : ''}`, 'red') : (s.active ? '' : statusChip(L('inactive'), 'red'))),
+          main: `<button class="btn-main" data-luse="${esc(n.k)}">${L('used')}</button>`,
+          menu: menu('ll:' + n.kind + n.k, [{ label: L('details'), attr: `data-lgo="det" data-k="${esc(n.k)}"` }, { label: L('edit'), attr: `data-lgo="rename" data-k="${esc(n.k)}"` }, { label: L('merge'), attr: `data-lgo="merge" data-k="${esc(n.k)}"` },
+            { label: L('archive'), attr: `data-lset="Archived" data-k="${esc(n.k)}"`, bad: true },
+            s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null, x.tkey ? { label: `${L('undo')} · ${L('details')}`, attr: `data-ldundo="${esc(x.tkey)}"` } : null]),
+          sub: esc(dots(joined ? tagName(n.kind) : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); };
+      if (!l.length) return `<p class="muted" style="padding:16px">${L('none')}</p>`;
+      // Item / Fabric: group by category (the item's Type), code order within — Ankit 21 Dec "not categorised, no codes before the name"
+      if (S.kind === 'items' && S.f !== 'look') {
+        const byCat = {}; l.forEach((n) => { const cat = det(n).type || '—'; (byCat[cat] = byCat[cat] || []).push(n); });
+        return Object.keys(byCat).sort((a, b) => (a === '—' ? 1 : b === '—' ? -1 : a.localeCompare(b)))
+          .map((cat) => `<div class="ml-cat">${esc(cat)} · ${byCat[cat].length}</div>${byCat[cat].slice().sort((a, b) => String(det(a).code || '~').localeCompare(String(det(b).code || '~'))).map(card).join('')}`).join('');
+      }
+      return l.map(card).join('');
+    })()}</div>`;
 }
 // Download of the list on screen (Ankit 16 Dec): all the columns of the current list, respecting the search + filter + sort.
 const STW = { en: 'Status', hi: 'स्थिति', bn: 'স্থিতি' };
@@ -107,6 +116,16 @@ function listExport(d) {
   if (!d) return { rows: [] };
   const joined = !!JOIN[S.kind], l = sortNames(names(d, S.kind, S.f, S.q), S.sort);
   const stW = STW[lang()] || STW.en, typeH = typeWord(S.kind);
+  // Item / Fabric: PDF grouped by category with the code first; Excel keeps the same columns ordered by category + code
+  if (S.kind === 'items' && S.f !== 'look') {
+    const head = [L('code'), L('name'), L('notes'), L('useN'), L('last'), stW];
+    const row = (n) => { const x = det(n), s = state(n), notes = x.notes && !/^From /.test(x.notes) ? x.notes : '';
+      return [x.code || '', fmtName(n.v), notes, Number(n.uses || 0), n.last ? fmtDate(n.last) : '', s.active ? L('active') : L('inactive')]; };
+    const byCat = {}; l.forEach((n) => { const cat = det(n).type || '—'; (byCat[cat] = byCat[cat] || []).push(n); });
+    const cats = Object.keys(byCat).sort((a, b) => (a === '—' ? 1 : b === '—' ? -1 : a.localeCompare(b)));
+    const groups = cats.map((cat) => ({ title: cat, rows: byCat[cat].slice().sort((a, b) => String(det(a).code || '~').localeCompare(String(det(b).code || '~'))).map(row) }));
+    return { title: `Ruh ${kindName('items')}`, head, rows: groups.flatMap((g) => g.rows), groups };
+  }
   const head = (joined ? [L('name'), X('kindOf'), L('code'), typeH] : [L('name'), L('code'), typeH]).concat([L('notes'), L('useN'), L('last'), stW]);
   const rows = l.map((n) => { const x = det(n), s = state(n), notes = x.notes && !/^From /.test(x.notes) ? x.notes : '';
     const base = joined ? [fmtName(n.v), tagName(n.kind), x.code || '', x.type || ''] : [fmtName(n.v), x.code || '', x.type || ''];
