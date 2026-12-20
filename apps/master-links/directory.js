@@ -11,27 +11,30 @@ import { openParties } from '../../shared/parties.js';
 import { skel, empty, seg } from './look.js';
 import { companyCode, staffCode, personCode, clashes, nameCode, placeCode } from './dir_codes.js';
 import { personFields, readPerson, tidyPerson, personMsg, postName, bestCall, bestWa } from '../../shared/person_card.js';
+import { dirCardHtml, DIR_CARD_CSS } from './dir_card.js';
 
 const W = {
   en: { title: 'Directory', addP: 'Add person', firm: 'Firm', pickFirm: 'Pick the firm.', remove: 'Remove', sureRem: 'Remove this person from the list?', pSaved: 'Person saved', noCard: 'First make the customer card for this customer.', addr: 'Address', pin: 'Pincode', area: 'Area', place: 'City, town or village', dist: 'District', state: 'State', stn: 'Station', noPin: 'This pincode is not on the list.', pickPlace: 'Pick the place.', aSaved: 'Address saved', other: 'New name', onlyOwner: 'Only an owner can add a new name.', admin: 'Only an admin can change this.', twice: 'The same number is written twice.', wa: 'WhatsApp', none6: 'Type the 6 digits.', staff: 'Ruh staff', customer: 'Customers', agent: 'Agents', arath: 'Araths', transport: 'Transports', cstaff: 'Customer staff', astaff: 'Agent staff', rstaff: 'Arath staff', tstaff: 'Transport staff', brOf: 'Branch of', brHead: 'Head office', brN: 'branches', brMake: 'Make this shop a branch of', brFind: 'Search the main shop', brSure: 'Make this shop a branch of', brRemove: 'Remove from branches', brSureRem: 'Take this shop out of the branches?', brTaken: 'This shop is already on another card.', brIsHead: 'This is the head office. Take out its branches first.', brSaved: 'Branch saved', brList: 'Its branches', full: 'Full details', people: 'All people', tcstaff: 'Customer', tastaff: 'Agent', trstaff: 'Arath', ttstaff: 'Transport', ptype: 'This person belongs to', pickType: 'First pick whose person this is.', find: 'Search name, place or code',
     prop: 'Proposed', fixed: 'Fixed', same: 'Same code as another', noPlace: 'No place yet', none: 'Nothing here yet.', noHit: 'Nothing matches.', fix: 'Fix this code',
     change: 'Change code', code: 'Code', save: 'Save', cancel: 'Cancel', saved: 'Code saved', taken: 'This code is already used.', bad: 'Use capital letters and numbers, like MSM-BGP.',
-    owner: 'Only an owner can fix a code.', more: 'Show more', off: 'Not active', clashOnly: 'Only clashes', all: 'All', err: 'Could not load. Try again.' },
+    owner: 'Only an owner can fix a code.', more: 'Show more', off: 'Not active', clashOnly: 'Only clashes', all: 'All', err: 'Could not load. Try again.', back: 'Back', card: 'Card', rmTag: 'Remove this tagging?' },
   hi: { title: 'डायरेक्टरी', addP: 'व्यक्ति जोड़ें', firm: 'फ़र्म', pickFirm: 'फ़र्म चुनें।', remove: 'हटाएँ', sureRem: 'इस व्यक्ति को सूची से हटाएँ?', pSaved: 'व्यक्ति सेव हुआ', noCard: 'पहले इस ग्राहक का कार्ड बनाएँ।', addr: 'पता', pin: 'पिनकोड', area: 'इलाक़ा', place: 'शहर, क़स्बा या गाँव', dist: 'ज़िला', state: 'राज्य', stn: 'स्टेशन', noPin: 'यह पिनकोड सूची में नहीं है।', pickPlace: 'जगह चुनें।', aSaved: 'पता सेव हुआ', other: 'नया नाम', onlyOwner: 'नया नाम सिर्फ़ मालिक जोड़ते हैं।', admin: 'यह सिर्फ़ एडमिन बदल सकते हैं।', twice: 'एक ही नंबर दो बार लिखा है।', wa: 'व्हाट्सऐप', none6: '6 अंक लिखें।', staff: 'रूह स्टाफ़', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', cstaff: 'ग्राहक के लोग', astaff: 'एजेंट के लोग', rstaff: 'आढ़त के लोग', tstaff: 'ट्रांसपोर्ट के लोग', brOf: 'इसकी ब्रांच', brHead: 'मुख्य दुकान', brN: 'ब्रांच', brMake: 'इस दुकान को इसकी ब्रांच बनाएँ', brFind: 'मुख्य दुकान खोजें', brSure: 'इस दुकान को इसकी ब्रांच बनाएँ', brRemove: 'ब्रांच से हटाएँ', brSureRem: 'इस दुकान को ब्रांच से हटाएँ?', brTaken: 'यह दुकान पहले से दूसरे कार्ड पर है।', brIsHead: 'यह मुख्य दुकान है। पहले इसकी ब्रांच हटाएँ।', brSaved: 'ब्रांच सेव हुई', brList: 'इसकी ब्रांच', full: 'पूरी जानकारी', people: 'सब लोग', tcstaff: 'ग्राहक', tastaff: 'एजेंट', trstaff: 'आढ़त', ttstaff: 'ट्रांसपोर्ट', ptype: 'यह व्यक्ति किसका है', pickType: 'पहले चुनें यह किसका व्यक्ति है।', find: 'नाम, जगह या कोड खोजें',
     prop: 'सुझाया', fixed: 'पक्का', same: 'यही कोड किसी और का भी', noPlace: 'जगह नहीं लिखी', none: 'अभी कुछ नहीं है।', noHit: 'कुछ नहीं मिला।', fix: 'यह कोड पक्का करें',
     change: 'कोड बदलें', code: 'कोड', save: 'सेव करें', cancel: 'रद्द करें', saved: 'कोड सेव हुआ', taken: 'यह कोड पहले से है।', bad: 'बड़े अक्षर और अंक लिखें, जैसे MSM-BGP।',
-    owner: 'कोड सिर्फ़ मालिक पक्का करते हैं।', more: 'और दिखाएँ', off: 'चालू नहीं', clashOnly: 'सिर्फ़ टकराते कोड', all: 'सब', err: 'खुल नहीं पाया। फिर कोशिश करें।' },
+    owner: 'कोड सिर्फ़ मालिक पक्का करते हैं।', more: 'और दिखाएँ', off: 'चालू नहीं', clashOnly: 'सिर्फ़ टकराते कोड', all: 'सब', err: 'खुल नहीं पाया। फिर कोशिश करें।', back: 'वापस', card: 'कार्ड', rmTag: 'यह टैगिंग हटाएँ?' },
   bn: { title: 'ডিরেক্টরি', addP: 'লোক যোগ করুন', firm: 'ফার্ম', pickFirm: 'ফার্ম বেছে নিন।', remove: 'সরান', sureRem: 'এই লোককে তালিকা থেকে সরাবেন?', pSaved: 'লোক সেভ হয়েছে', noCard: 'আগে এই কাস্টমারের কার্ড বানান।', addr: 'ঠিকানা', pin: 'পিনকোড', area: 'এলাকা', place: 'শহর, টাউন বা গ্রাম', dist: 'জেলা', state: 'রাজ্য', stn: 'স্টেশন', noPin: 'এই পিনকোড তালিকায় নেই।', pickPlace: 'জায়গা বেছে নিন।', aSaved: 'ঠিকানা সেভ হয়েছে', other: 'নতুন নাম', onlyOwner: 'নতুন নাম শুধু মালিক যোগ করেন।', admin: 'এটা শুধু অ্যাডমিন বদলাতে পারেন।', twice: 'একই নম্বর দুবার লেখা আছে।', wa: 'হোয়াটসঅ্যাপ', none6: '৬টি সংখ্যা লিখুন।', staff: 'রুহ স্টাফ', customer: 'কাস্টমার', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', cstaff: 'কাস্টমারের লোক', astaff: 'এজেন্টের লোক', rstaff: 'আড়তের লোক', tstaff: 'ট্রান্সপোর্টের লোক', brOf: 'এর ব্রাঞ্চ', brHead: 'মূল দোকান', brN: 'ব্রাঞ্চ', brMake: 'এই দোকানকে এর ব্রাঞ্চ করুন', brFind: 'মূল দোকান খুঁজুন', brSure: 'এই দোকানকে এর ব্রাঞ্চ করুন', brRemove: 'ব্রাঞ্চ থেকে সরান', brSureRem: 'এই দোকানকে ব্রাঞ্চ থেকে সরাবেন?', brTaken: 'এই দোকান আগে থেকেই অন্য কার্ডে আছে।', brIsHead: 'এটা মূল দোকান। আগে এর ব্রাঞ্চ সরান।', brSaved: 'ব্রাঞ্চ সেভ হয়েছে', brList: 'এর ব্রাঞ্চ', full: 'পুরো তথ্য', people: 'সব লোক', tcstaff: 'কাস্টমার', tastaff: 'এজেন্ট', trstaff: 'আড়ত', ttstaff: 'ট্রান্সপোর্ট', ptype: 'এই লোক কার', pickType: 'আগে বেছে নিন এই লোক কার।', find: 'নাম, জায়গা বা কোড খুঁজুন',
     prop: 'প্রস্তাবিত', fixed: 'পাকা', same: 'একই কোড আরেকজনেরও', noPlace: 'জায়গা লেখা নেই', none: 'এখনও কিছু নেই।', noHit: 'কিছু মেলেনি।', fix: 'এই কোড পাকা করুন',
     change: 'কোড বদলান', code: 'কোড', save: 'সেভ করুন', cancel: 'বাতিল', saved: 'কোড সেভ হয়েছে', taken: 'এই কোড আগে থেকেই আছে।', bad: 'বড় হাতের অক্ষর ও সংখ্যা লিখুন, যেমন MSM-BGP।',
-    owner: 'কোড শুধু মালিক পাকা করেন।', more: 'আরও দেখান', off: 'চালু নেই', clashOnly: 'শুধু একই কোড', all: 'সব', err: 'খোলা গেল না। আবার চেষ্টা করুন।' },
+    owner: 'কোড শুধু মালিক পাকা করেন।', more: 'আরও দেখান', off: 'চালু নেই', clashOnly: 'শুধু একই কোড', all: 'সব', err: 'খোলা গেল না। আবার চেষ্টা করুন।', back: 'পিছনে', card: 'কার্ড', rmTag: 'এই ট্যাগিং সরাবেন?' },
 };
 const L = (k) => (W[lang()] || W.en)[k] || W.en[k];
 export const DIR_TITLE = () => L('title');
 const KINDS = ['customer', 'cstaff', 'agent', 'astaff', 'arath', 'rstaff', 'transport', 'tstaff', 'staff', 'people'];
 const PKINDS = ['cstaff', 'astaff', 'rstaff', 'tstaff'];
 const PEOPLE = new Set(['cstaff', 'astaff', 'rstaff', 'tstaff']);
-const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '', bq: '' };
+const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '', bq: '', card: null, cardKind: 'customer', cardData: null, cardErr: false, cardLoad: false, cEdit: null };
+const CARD_KINDS = new Set(['customer', 'agent', 'arath', 'transport', 'staff']); // rows that open a card
+const CARD_KIND_OF = (k) => (k === 'staff' ? 'ruhstaff' : k); // the read door's name for this row kind
 const FIRM_OF = { cstaff: 'cards', astaff: 'agent', rstaff: 'arath', tstaff: 'transport' };
 const HAS_ADDR = new Set(['customer', 'agent', 'arath', 'transport']);
 const tel = (n) => (n ? `<a href="tel:+91${esc(n)}" data-drtel>${esc(n.slice(0, 5) + ' ' + n.slice(5))}</a>` : '');
@@ -93,6 +96,8 @@ export function directoryLoad(redraw) {
 export function directoryView() {
   if (D.err && !D.data) return CSS + empty(L('err'), `<button class="btn-main" data-drretry>↻</button>`);
   if (!D.data) return CSS + skel(6);
+  if (D.card) return CSS + DIR_CARD_CSS + `<button class="drc-bk" data-drcback>‹ ${esc(L('back'))}</button>`
+    + (D.cardErr ? empty(L('err'), `<button class="btn-main" data-drcretry>↻</button>`) : !D.cardData ? skel(5) : dirCardHtml(D.cardData, { lists: D.data, edit: D.cEdit }));
   const all = rowsOf(D.kind), q = D.q.trim().toLowerCase(), nClash = all.filter((r) => r.clash).length;
   const list = all.filter((r) => hit(r, q) && (!D.clash || r.clash));
   const tabs = seg('drk', KINDS.map((k) => [k, L(k), String(k === 'people' ? PKINDS.reduce((n, x) => n + (D.data[x] || []).length, 0) : (D.data[k] || []).length)]), D.kind);
@@ -123,7 +128,7 @@ export function directoryView() {
   const extra = (r) => (isP ? [tel(bestCall(r)) + waA(bestWa(r))].filter(Boolean).join('') : HAS_ADDR.has(r.kind) ? esc(addrLine((D.data.addr || {})[r.kind + '|' + r.ref])) : '');
   const row = (r) => (D.edit === keyOf(r) ? editBox(r) : D.pedit === keyOf(r) ? personBox(r) : D.aedit === r.ref ? addrBox(r) : `<div class="dr-row" data-drrow="${esc(keyOf(r))}"><span><button type="button" class="dr-name" ${isP ? `data-drp="${esc(keyOf(r))}"` : HAS_ADDR.has(r.kind) ? `data-dra="${esc(r.ref)}"` : 'disabled'}><b>${esc(fmtName(r.name))}</b>
     <small>${PEOPLE.has(r.kind) ? tag(r.kind) : ''}${esc(PEOPLE.has(r.kind) ? [[r.firm, r.place].filter(Boolean).map(fmtName).join(', '), r.sub ? postName(r.sub) : ''].filter(Boolean).join(' · ') : r.sub ? fmtName(r.sub) : (r.kind === 'staff' ? '' : L('noPlace')))}${r.br && r.br.n > 1 ? ' · ' + esc(r.br.ho ? `${L('brHead')} · ${r.br.n} ${L('brN')}` : `${L('brOf')} ${fmtName(r.br.cname)}`) : ''}${r.on === false ? ' · ' + esc(L('off')) : ''}</small></button>${extra(r) ? `<small data-drx>${extra(r)}</small>` : ''}</span>
-    ${HAS_ADDR.has(r.kind) ? `<button type="button" class="dr-go" data-drfull="${esc(r.ref)}" aria-label="${esc(L('full'))}" title="${esc(L('full'))}">›</button>` : ''}<button type="button" class="dr-code${r.fixed ? ' fx' : r.clash ? ' cl' : ''}" data-drfix="${esc(keyOf(r))}"><b class="keepcase">${esc(r.code || '—')}</b>
+    ${HAS_ADDR.has(r.kind) ? `<button type="button" class="dr-go" data-drfull="${esc(r.ref)}" aria-label="${esc(L('full'))}" title="${esc(L('full'))}">›</button>` : ''}${CARD_KINDS.has(r.kind) ? `<button type="button" class="dr-go" data-drcard="${esc(r.ref)}" data-drck="${esc(CARD_KIND_OF(r.kind))}" aria-label="${esc(L('card'))}" title="${esc(L('card'))}">▦</button>` : ''}<button type="button" class="dr-code${r.fixed ? ' fx' : r.clash ? ' cl' : ''}" data-drfix="${esc(keyOf(r))}"><b class="keepcase">${esc(r.code || '—')}</b>
     <small>${esc(r.fixed ? L('fixed') : r.clash ? L('same') : L('prop'))}</small></button></div>`);
   return `${CSS}${tabs}<input class="dr-find" data-drq type="search" data-nocalc placeholder="${esc(L('find'))}" value="${esc(D.q)}">
     ${nClash ? `<div class="ml-seg" style="margin-bottom:6px"><button type="button" class="${D.clash ? '' : 'on'}" data-drclash="0">${esc(L('all'))}</button><button type="button" class="${D.clash ? 'on' : ''}" data-drclash="1">${esc(L('clashOnly'))}<b>${nClash}</b></button></div>` : ''}
@@ -135,6 +140,31 @@ export function directoryView() {
 export function wireDirectory(root, redraw) {
   if (!D.data && !D.loading) directoryLoad(redraw);
   const one = (s) => root.querySelector(s), all = (s) => root.querySelectorAll(s);
+  if (D.card) {
+    const bk = one('[data-drcback]'); if (bk) bk.onclick = () => { if (D.cEdit) { D.cEdit = null; return redraw(); } D.card = null; D.cardData = null; D.cardErr = false; D.cardLoad = false; redraw(); };
+    const cr = one('[data-drcretry]'); if (cr) cr.onclick = () => { D.cardData = null; D.cardErr = false; D.cardLoad = false; redraw(); };
+    if (!D.cardData && !D.cardErr && !D.cardLoad) { D.cardLoad = true;
+      rpc('ruh_dir_card', { p: { kind: D.cardKind, ref: D.card } })
+        .then((r) => { if (r && r.ok !== false) { D.cardData = r; D.cardErr = false; } else { D.cardErr = true; } })
+        .catch(() => { D.cardErr = true; }).finally(() => { D.cardLoad = false; redraw(); });
+      return;
+    }
+    all('[data-dcadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'serve', sk: b.dataset.dcadd, staff: b.dataset.dcstaff === '1' }; redraw(); });
+    all('[data-dced]').forEach((b) => b.onclick = () => { const w = b.dataset.dced, cd = D.cardData || {};
+      D.cEdit = w === 'deal' ? { t: 'deal' } : w === 'rate' ? { t: 'rate', kind: cd.kind, ref: cd.name, val: cd.rate } : { t: 'inc' }; redraw(); });
+    all('[data-dcincrow]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'inc', kind: b.dataset.k, ref: b.dataset.r, val: b.dataset.v }; redraw(); });
+    all('[data-dcrm]').forEach((b) => b.onclick = async () => { if (!(await sure(L('rmTag')))) return;
+      try { const r = await save('ruh_dir_serve_set', { p: { cust_key: D.card, serve_kind: b.dataset.dcrm, person_ref: b.dataset.dcrmp || '', remove: '1' } }, b);
+        if (!r || r.ok === false) return toast((r && r.msg) || L('bad'), true);
+        D.cardData = null; toast(L('saved')); redraw(); } catch (x) { toast(String(x.message || x), true); } });
+    const fc = one('[data-dcform]');
+    if (fc) {
+      const cx = fc.querySelector('[data-dcf-cancel]'); if (cx) cx.onclick = () => { D.cEdit = null; redraw(); };
+      const kn = fc.querySelector('[data-dcf-kind]'); if (kn) kn.onchange = () => { D.cEdit = { t: 'inc', kind: kn.value }; redraw(); };
+      const sv = fc.querySelector('[data-dcf-save]'); if (sv) sv.onclick = (ev) => cardSave(ev.currentTarget, fc, redraw);
+    }
+    return;
+  }
   const rt = one('[data-drretry]'); if (rt) rt.onclick = () => { D.err = false; directoryLoad(redraw); redraw(); };
   all('[data-drk]').forEach((b) => b.onclick = () => { D.kind = b.dataset.drk; D.n = 60; D.edit = null; D.pedit = null; D.aedit = null; D.geo = null; D.clash = false; D.ptype = ''; redraw(); });
   all('[data-drclash]').forEach((b) => b.onclick = () => { D.clash = b.dataset.drclash === '1'; D.n = 60; redraw(); });
@@ -145,6 +175,7 @@ export function wireDirectory(root, redraw) {
   // the full account screen (GST, branches, app access) for an agent, arath or transport; the Sales client list for a customer
   all('[data-drfull]').forEach((b) => b.onclick = () => { if (D.kind === 'customer') { history.pushState(null, '', '#sales/clients'); return void dispatchEvent(new PopStateEvent('popstate')); }
     openParties({ kind: { agent: 'Agent', arath: 'Arat', transport: 'Transport' }[D.kind], open: b.dataset.drfull, onChange: () => { D.data = null; directoryLoad(redraw); } }); });
+  all('[data-drcard]').forEach((b) => b.onclick = () => { D.card = b.dataset.drcard; D.cardKind = b.dataset.drck || 'customer'; D.cardData = null; D.cardErr = false; D.cardLoad = false; D.cEdit = null; D.edit = null; D.pedit = null; D.aedit = null; redraw(); });
   wirePeopleAddr(root, redraw);
   const box = one('[data-dredit]'); if (!box) return;
   const inp = box.querySelector('[data-drin]'); inp.focus();
@@ -160,7 +191,38 @@ export function wireDirectory(root, redraw) {
     } catch (x) { toast(String(x.message || x), true); }
   };
 }
-export const directoryReset = () => { D.data = null; D.err = false; D.edit = null; D.q = ''; D.n = 60; D.clash = false; };
+export const directoryReset = () => { D.data = null; D.err = false; D.edit = null; D.q = ''; D.n = 60; D.clash = false; D.card = null; D.cardData = null; D.cardErr = false; D.cardLoad = false; D.cEdit = null; };
+
+// save one card edit through the matching door; deal keeps the untouched fields so nothing is wiped
+async function cardSave(btn, fc, redraw) {
+  const e = D.cEdit, cid = D.card; if (!e) return;
+  const num = (k) => { const el = fc.querySelector(`[data-dcf="${k}"]`); return el ? el.value.trim() : ''; };
+  try {
+    let fn, p;
+    if (e.t === 'serve') {
+      const pick = fc.querySelector('[data-dcf-pick]'), v = pick ? pick.value : '';
+      if (!v) return toast(L('bad'), true);
+      const firm = pick.selectedOptions[0] ? pick.selectedOptions[0].dataset.firm : '';
+      p = e.staff ? { cust_key: cid, serve_kind: e.sk, target_ref: firm || '', person_ref: v } : { cust_key: cid, serve_kind: e.sk, target_ref: v };
+      fn = 'ruh_dir_serve_set';
+    } else if (e.t === 'deal') {
+      const d = (D.cardData && D.cardData.deal) || {};
+      p = { card_id: cid, route: d.route || '', account: d.account || '', kind: d.kind || '', extra_pct: d.extra_pct == null ? '' : d.extra_pct,
+        discount_pct: num('discount'), credit_days: num('creditDays'), credit_limit: num('creditLimit'), agent_comm_pct: num('comm'), year_end_pct: num('yearEnd') };
+      fn = 'ruh_dir_deal_set';
+    } else if (e.t === 'inc') {
+      let kind = e.kind, ref = e.ref;
+      if (!ref) { const pick = fc.querySelector('[data-dcf-pick]'), kn = fc.querySelector('[data-dcf-kind]');
+        ref = pick ? pick.value : ''; kind = kn ? kn.value : kind; if (!ref) return toast(L('bad'), true); }
+      p = { kind, ref, pct: num('inc') }; fn = 'ruh_dir_incentive_set';
+    } else if (e.t === 'rate') {
+      p = { kind: e.kind, ref: e.ref, comm_pct: num('comm') }; fn = 'ruh_dir_rate_set';
+    } else return;
+    const r = await save(fn, { p }, btn);
+    if (!r || r.ok === false) return toast((r && r.msg) || L('bad'), true);
+    D.cEdit = null; D.cardData = null; toast(L('saved')); redraw();
+  } catch (x) { toast(String(x.message || x), true); }
+}
 
 /** person card (add / change / remove) and the address from the pincode pool */
 function wirePeopleAddr(root, redraw) {
