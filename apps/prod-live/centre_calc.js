@@ -286,5 +286,17 @@ export function oldStockList(bundles, items, today, days = 60) {
     .sort((a, c) => (a.date < c.date ? 1 : a.date > c.date ? -1 : a.no < c.no ? 1 : -1));
   const gaps = (items || []).map((x) => ({ k: up(x.k), item: x.name || x.item || x.k, uom: up(x.uom), left: r3(x.left != null ? fin(x.left) : fin(x.rec) - fin(x.ret) - fin(x.used)) }))
     .filter((x) => x.left < 0).map((x) => ({ k: x.k, item: x.item, uom: x.uom, gap: r3(-x.left) })).sort((a, c) => c.gap - a.gap);
-  return { lots, gaps, n: lots.length + gaps.length, nAuto: lots.filter((l) => l.auto).length };
+  // stage D (20 Dec 2026): the same slip number given for the same colour + part at two stages — allowed now, shown here for the owner
+  const twice = [];
+  (bundles || []).forEach((b) => { const seen = {};
+    (b.moves || []).filter((m) => m.type === 'I' && m.qty > 0 && m.status !== 'Cancelled' && String(m.slip || '').trim()).forEach((m) => {
+      const k = String(m.slip).trim().toLowerCase() + '|' + m.cid + '|' + (m.lid || ''), a = seen[k];
+      if (!a) { seen[k] = [m]; return; }
+      if (a.some((x) => x.stage === m.stage)) return;
+      a.push(m);
+      if (a.length === 2) twice.push({ no: b.job.no, design: b.job.design, slip: String(m.slip).trim(), qty: m.qty, uom: up(m.uom || 'PCS'), date: m.date || '', stages: a.map((x) => x.stage), karigars: a.map((x) => x.k) });
+      else { const t = twice.filter((x) => x.no === b.job.no && x.slip.toLowerCase() === String(m.slip).trim().toLowerCase())[0]; if (t) { t.stages.push(m.stage); t.karigars.push(m.k); } }
+    }); });
+  twice.sort((a, c) => (a.date < c.date ? 1 : a.date > c.date ? -1 : 0));
+  return { lots, gaps, twice, n: lots.length + gaps.length + twice.length, nAuto: lots.filter((l) => l.auto).length };
 }

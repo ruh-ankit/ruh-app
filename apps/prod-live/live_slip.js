@@ -394,11 +394,13 @@ function moveCore_(u, p) {
         // Ankit 15 Dec 2026: the SAME slip number must not be given for the same colour + part at a DIFFERENT stage — that is how one handover
         // gets entered twice (e.g. the same slip at Hand Emb AND Machine Emb), leaving a phantom balance. The normal flow uses a new slip at each
         // stage, so it is untouched; a Super Admin may still override for a genuinely reused slip number.
+        // Ankit 20 Dec 2026 (stock chain, stage D — "nothing blocks the staff, everything is flagged"): no longer a stop. The person is asked
+        // once ("Save anyway?") and the pair shows in Job card centre › Old stock taken in › Same slip at two stages, for the owner to check.
         if (type === 'I' && slip && u.r !== 'Super Admin') {
           var dupSlip = b.moves.filter(function (m) {
             return m.type === 'I' && m.status !== 'Cancelled' && m.qty > 0 && s_(m.slip) && lc_(m.slip) === lc_(slip) && m.cid === cid && s_(m.lid) === lid && m.stage !== stage;
           })[0];
-          if (dupSlip) fail_('Slip ' + slip + ' is already given for ' + label + ' at ' + dupSlip.stage + '. The same slip cannot be given at two stages. Enter it once, or ask a Super Admin.');
+          if (dupSlip) warns.push('Slip ' + slip + ' is already given for ' + label + ' at ' + dupSlip.stage + '. Is this a second handover? It will show on the owner\'s list.');
         }
         var rate = 0;   // never typed on slips (rates come from Accounts)
         var o = res.units[ENG.keyOf(stage, cid, lid)];
@@ -597,7 +599,8 @@ function slipCore_(u, p) {
     return { no: b.job.no, date: b.job.date, sum: Object.keys(q).map(function (k) { return fq_(q[k]) + ' ' + k; }).join(' + ') };
   });
   var lot = s_(p.lot);
-  if (fresh.length && lot && lot !== 'new' && !lots.some(function (b) { return b.job.no === lot; })) fail_('The lot ' + lot + ' is not open any more. Please choose again.');
+  // Ankit 20 Dec 2026 (stage D): a lot that was closed while the screen was open no longer stops the entry — the goods go on a new lot, with one line to confirm.
+  if (fresh.length && lot && lot !== 'new' && !lots.some(function (b) { return b.job.no === lot; })) { warns.push('The lot ' + lot + ' is not open any more. A new lot will be made for these goods.'); lot = 'new'; }
   if (p.preview) {
     return { ok: true, preview: true, design: design, plan: alloc.map(function (a) { return { no: a.no, label: a.label, qty: a.qty, ext: a.ext }; }),
       fresh: fresh.map(function (f) { return { label: f.label, qty: f.qty, uom: f.uom }; }).concat(old.map(function (f) { return { label: f.label + ' — old goods', qty: f.qty, uom: f.uom, old: true }; })),
