@@ -402,11 +402,12 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-look{max-width:980px;margin:7px auto 0;padding:0 14px;display:flex;justify-content:flex-end}
 .ba-look button{font:600 12px/1 var(--sans);letter-spacing:.04em;color:#8a6a33;background:linear-gradient(180deg,#fff,#F7EFE0);border:1px solid #E6D8BE;padding:7px 13px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;box-shadow:0 1px 4px rgba(90,27,46,.06)}
 .ba-look button.on{color:#F6E9D2;background:linear-gradient(180deg,#6a2238,#4a1422);border-color:#4a1422;box-shadow:0 2px 10px rgba(90,27,46,.22)}
+.ba-newlook{--mute:#726A62}
 .ba-newlook .ba-main{background:#F7F1E8;font-family:'Jost',var(--sans)}
 .ba-newlook .ba-hero{background:linear-gradient(150deg,#FFFDF9,#F6ECDA);border-color:#E7D9BF;border-radius:24px;box-shadow:0 6px 26px rgba(90,27,46,.08)}
-.ba-newlook .ba-hero .k{color:#9A7634;letter-spacing:.16em}
+.ba-newlook .ba-hero .k{color:#80612A;letter-spacing:.16em}
 .ba-newlook .ba-hero .v{font-family:'Fraunces',Lora,serif;font-size:40px;font-weight:600;color:#5A1B2E;letter-spacing:-.01em}
-.ba-newlook .ba-hero .v small{color:#9A7634}
+.ba-newlook .ba-hero .v small{color:#80612A}
 .ba-newlook .ba-hero p{color:#4a3a30}
 .ba-newlook .ba-kpi{background:#FFFDF9;border:1px solid #ECE0CC;border-radius:18px;position:relative;overflow:hidden}
 .ba-newlook .ba-kpi::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:2px;border-radius:2px;background:#EFE1C6}
@@ -421,7 +422,7 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-newlook .ba-tile{border-radius:14px}
 .ba-newlook .ba-tile b,.ba-newlook .ba-row b{font-family:'Fraunces',Lora,serif;font-weight:600}
 .ba-newlook .ba-sib{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:8px 4px 0;font-size:12.5px;color:var(--mute)}
-.ba-newlook .ba-sib button{background:none;border:none;color:#9A7634;font:inherit;font-weight:600;cursor:pointer;padding:2px}
+.ba-newlook .ba-sib button{background:none;border:none;color:#80612A;font:inherit;font-weight:600;cursor:pointer;padding:2px}
 .ba-newlook .ba-sib span{color:#CDBF9F}
 </style>`;
 
@@ -758,7 +759,7 @@ export function openBA(root, goHome, me, deep) {
       ['chk', L('gChk'), [pl.learn ? ['r', L('pCheck')] : null, D().me.approve && D().settings ? ['x', L('pSet')] : null]],
     ].map(([k, n, subs]) => [k, n, subs.filter(Boolean)]).filter(([, , subs]) => subs.length);
     const curG = GROUPS.find((gp) => gp[2].some((s) => s[0] === sub)) || GROUPS[0];
-    const newlook = D().me.money && LS.get('ruh.ba.newlook') === '1';
+    const newlook = D().me.money && LS.get('ruh.home.newlook') === '1';
     let subBar = curG[2].length > 1 ? `<div class="ba-scroll">${seg(curG[2], sub)}</div>` : '';
     let sibs = '';
     if (newlook && curG[0] === 'sell') {   // new look: the 8 Sell screens show as 4 merged tabs; siblings reached by a small link, each screen still renders alone
@@ -938,7 +939,7 @@ export function openBA(root, goHome, me, deep) {
   const VIEW = { home: homeHtml, plan: planHtml, sal: salHtml, cust: custHtml, des: desHtml, gr: grHtml, buy: buyHtml, ag: agHtml, mkt: mktHtml, money: moneyHtml, up: upHtml };
   const draw = () => {
     const d = D(), money = d.me.money;
-    const newlook = money && LS.get('ruh.ba.newlook') === '1';
+    const newlook = money && LS.get('ruh.home.newlook') === '1';
     // Grouped nav (restructure 7 Dec 2026): 11 screens → 5 clear tabs; uploads live only in the Accounts app.
     const G = money ? [
       { key: 'home', name: L('home'), ic: 'chart', mem: [['home', L('home')]] },
@@ -962,7 +963,7 @@ export function openBA(root, goHome, me, deep) {
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     on('#bah', () => goHome());
-    on('[data-newlook]', () => { LS.set('ruh.ba.newlook', newlook ? '0' : '1'); draw(); scrollTo(0, 0); });
+    on('[data-newlook]', () => { LS.set('ruh.home.newlook', newlook ? '0' : '1'); draw(); scrollTo(0, 0); });
     on('[data-tab]', (b) => { const gr = G.find((x) => x.key === b.dataset.tab); S.tab = gr ? gr.mem[0][0] : b.dataset.tab; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); });
     on('[data-screen]', (b) => { S.tab = b.dataset.screen; S.q = ''; S.st = 'all'; S.sub = ''; S.card = null; draw(); scrollTo(0, 0); });
     on('[data-go]', (b) => { S.tab = b.dataset.go; S.sub = ''; S.st = 'all'; S.card = null; draw(); scrollTo(0, 0); });
