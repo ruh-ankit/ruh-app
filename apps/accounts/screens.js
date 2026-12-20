@@ -16,7 +16,7 @@ import { toast, printPaper, sure } from '../../shared/ui.js';
 import { putFile, dataUrlBlob, signedUrl, safeName } from '../../shared/storage.js';
 import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { readAny } from '../../shared/smart_read.js';
-import { pickReport } from '../../shared/expand_read.js';
+import { pickReport, expandKind } from '../../shared/expand_read.js';
 import { readRaw, RAW } from '../../shared/expand_raw.js';
 import { ERP_W, ERP_CSS, erpCoverHtml, erpResultHtml } from './erp_in.js';
 import { parseStockValuation } from './stock_valuation.js';
@@ -522,9 +522,13 @@ export function openAccounts(root, goHome, me) {
       if (S.tab === 'led' && !S.led) { try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); } });
     on('.stats [data-go="late"]', () => { S.late = !S.late; draw(); });
     root.querySelectorAll('.acc-up').forEach((af) => { af.onchange = async () => {
-      S.files = await Promise.all((await expandFiles(Array.from(af.files || []))).map(async (f) => { let r = sortFile(f.name, D().reports) || sortFile(await fileWords(f), D().reports);
-        // A "Ledger Details" / "Ledger accounts" export is the all-ledgers report; party names inside it (…SALES, …RETURN) must not mislabel it by content words.
-        if (/ledger[\s_]*(details|accounts?)/i.test(f.name)) { const lg = D().reports.find((x) => x.id === 'RPMWXQ79Z0C5F'); if (lg) r = lg; }
+      S.files = await Promise.all((await expandFiles(Array.from(af.files || []))).map(async (f) => { let r = sortFile(f.name, D().reports);
+        // Recognise an Expand report by its OWN columns (not by the file name or the party names inside it, which mislabel — e.g. a purchase-return / PO / GRN file all contain the word \"purchase\"). A book report maps to its checklist row by a unique word; a report with no checklist row (orders, POs, GRNs, purchase returns, products, price list, …) is left to auto-detect on save.
+        const CHECKTOKEN = { sales: 'sales register', returns: 'domestic sale return', purchase: 'purchase register', books: 'all ledgers', debtors: 'bills receivable', creditors: 'bills payable', stockAge: 'inventory ageing', contacts: 'contact register' };
+        let known = false;
+        if (f.size <= 6 * 1048576) { try { const rd = await readAny(f); const k = rd && rd.ok ? expandKind(rd.tables) : null;
+          if (k) { known = true; const tok = CHECKTOKEN[k.kind]; r = tok ? (D().reports.find((x) => String(x.match || '').toLowerCase().includes(tok)) || null) : null; } } catch (e) { } }
+        if (!known && !r) { const w = sortFile(await fileWords(f), D().reports); if (w) r = w; }   // not an Expand report we know by its columns: fall back to the words inside the file
         return { f, name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
       draw(); }; });
     root.querySelectorAll('[data-fr]').forEach((s) => s.onchange = () => { S.files[+s.dataset.fr].rid = s.value; draw(); });
