@@ -12,7 +12,7 @@ import { installCalc } from './shared/calc.js';   // type a sum in any number bo
 import { HOME_SKIN } from './shared/home_skin.js';   // owner-only opt-in Home "new look" skin (off by default)
 import { LOOK_SKIN } from './shared/look_skin.js';   // owner-only "new look" palette for the staff apps (off by default)
 try { if (typeof document !== 'undefined' && !document.getElementById('look-skin')) document.head.insertAdjacentHTML('beforeend', LOOK_SKIN); } catch { /* no-op */ }
-const LOOK_APPS = new Set(['pricelist', 'sales', 'customer', 'collect', 'preorders', 'agent', 'agents', 'vendor', 'photos', 'tasks', 'parcels', 'health']);   // the 1-10 roll-out; NOT production/po/ba/accounts/staffacc/pettycash/links
+const LOOK_APPS = new Set(['pricelist', 'sales', 'customer', 'collect', 'preorders', 'agent', 'agents', 'vendor', 'photos', 'tasks', 'parcels', 'health', 'production', 'po', 'accounts', 'staffacc', 'pettycash', 'links']);   // premium "new look" available on every app (owner toggle ruh.home.newlook, off by default); Owner's Desk/BA has its own (ruh.ba.newlook)
 installPull();        // pull down = the screen's own refresh, never a full reload (6 Dec)
 installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay
 installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
