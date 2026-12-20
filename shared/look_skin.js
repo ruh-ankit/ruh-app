@@ -7,4 +7,7 @@ export const LOOK_SKIN = `<style id="look-skin">
 body.ruh-newlook{--ivory:#F7F1E8;--card:#FFFDF9;--maroon:#5A1B2E;--gold:#B88A4A;--gold-soft:#F6ECDA;--sand:#EADFCB}
 body.ruh-newlook h1,body.ruh-newlook h2,body.ruh-newlook h3{font-family:'Fraunces',Georgia,serif;color:#5A1B2E;letter-spacing:-.01em}
 body.ruh-newlook .rh-top{background:linear-gradient(180deg,#fff,#FBF4E8)}
+
+body.ruh-newlook .kpi b,body.ruh-newlook .stat b,body.ruh-newlook .big-num{font-family:'Fraunces',Georgia,serif;color:#5A1B2E}
+body.ruh-newlook .kpi,body.ruh-newlook .stat,body.ruh-newlook .dcard,body.ruh-newlook .ktile,body.ruh-newlook .lc{background:#FFFDF9}
 </style>`;
