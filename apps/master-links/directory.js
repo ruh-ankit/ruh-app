@@ -157,6 +157,10 @@ export function wireDirectory(root, redraw) {
       D.cEdit = w === 'deal' ? { t: 'deal' } : w === 'rate' ? { t: 'rate', kind: cd.kind, ref: cd.name, val: cd.rate } : w === 'std' ? { t: 'std' } : { t: 'inc' }; redraw(); });
     all('[data-dcincrow]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'inc', kind: b.dataset.k, ref: b.dataset.r, val: b.dataset.v }; redraw(); });
     all('[data-dcrsg]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'reassign', sk: b.dataset.dcrsg, firm: b.dataset.dcrsgt, from: b.dataset.dcrsgp }; redraw(); });
+    all('[data-dcdef]').forEach((b) => b.onclick = async () => {
+      try { const r = await save('ruh_dir_serve_default', { p: { cust_key: D.card, serve_kind: b.dataset.dcdef, target_ref: b.dataset.dcdeft } }, b);
+        if (!r || r.ok === false) return toast((r && r.msg) || L('bad'), true);
+        D.cardData = null; toast(L('saved')); redraw(); } catch (x) { toast(String(x.message || x), true); } });
     all('[data-dccadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cserve' }; redraw(); });
     all('[data-dcpadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cperson' }; redraw(); });
     all('[data-dccrm]').forEach((b) => b.onclick = async () => { if (!(await sure(L('rmTag')))) return;
