@@ -223,7 +223,7 @@ const HW = {
     d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_ba: 'Reports and trends', d_hc: 'App and data checks',
     d_ml: 'Lists, people and approvals', d_vend: 'Supplier view',
     openPos: '{n} open POs', late: 'Late PO lines', due7: 'PO lines due this week', wait: 'Waiting approval', toApprove: '{n} to approve', photoWait: 'Photos to approve',
-    dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up', apprWait: 'approvals waiting', review: 'Review' },
+    dues: 'Dues to collect', netFy: 'Net sales (no GST)', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up', apprWait: 'approvals waiting', review: 'Review' },
   hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
     acc: 'अकाउंट्स', sacc: 'स्टाफ खाता', d_sacc: 'घंटे, खर्च, एडवांस', pc: 'ऑफिस कैश', d_pc: 'कैश खर्च', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
     hc: 'हेल्थ चेक', hcOk: 'सब ठीक', hcLook: '{n} देखने हैं', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ', newLook: 'नया रूप',
@@ -232,7 +232,7 @@ const HW = {
     d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
     d_ml: 'सूचियाँ, लोग और मंज़ूरी', d_vend: 'सप्लायर व्यू',
     openPos: '{n} खुले PO', late: 'देर वाली PO लाइनें', due7: 'इस हफ़्ते आने वाली लाइनें', wait: 'मंज़ूरी बाकी', toApprove: '{n} मंज़ूरी बाकी', photoWait: 'फोटो मंज़ूरी बाकी',
-    dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं', apprWait: 'मंज़ूरी बाकी', review: 'देखें' },
+    dues: 'वसूली बाकी', netFy: 'शुद्ध बिक्री (बिना GST)', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं', apprWait: 'मंज़ूरी बाकी', review: 'देखें' },
   bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
     acc: 'অ্যাকাউন্টস', sacc: 'স্টাফ খাতা', d_sacc: 'ঘণ্টা, খরচ, অগ্রিম', pc: 'অফিস ক্যাশ', d_pc: 'ক্যাশ খরচ', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
     hc: 'হেলথ চেক', hcOk: 'সব ঠিক', hcLook: '{n} দেখতে হবে', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা', newLook: 'নতুন রূপ',
@@ -241,7 +241,7 @@ const HW = {
     d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
     d_ml: 'তালিকা, লোক ও অনুমোদন', d_vend: 'সাপ্লায়ার ভিউ',
     openPos: '{n} খোলা PO', late: 'দেরির PO লাইন', due7: 'এই সপ্তাহে আসার লাইন', wait: 'অনুমোদন বাকি', toApprove: '{n} অনুমোদন বাকি', photoWait: 'ছবি অনুমোদন বাকি',
-    dues: 'আদায় বাকি', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি', custChoose: '{n} বাছতে হবে', custAsk: '{n} প্রশ্ন', custSee: '{n} বদলানো', bkBad: 'ব্যাকআপ হয়নি', bkSetup: 'ব্যাকআপ কপি চালু নেই', apprWait: 'অনুমোদন বাকি', review: 'দেখুন' },
+    dues: 'আদায় বাকি', netFy: 'নেট বিক্রি (GST ছাড়া)', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি', custChoose: '{n} বাছতে হবে', custAsk: '{n} প্রশ্ন', custSee: '{n} বদলানো', bkBad: 'ব্যাকআপ হয়নি', bkSetup: 'ব্যাকআপ কপি চালু নেই', apprWait: 'অনুমোদন বাকি', review: 'দেখুন' },
 };
 const hw = (k, n) => String((HW[lang()] || HW.en)[k] ?? HW.en[k] ?? k).replace('{n}', typeof n === 'number' ? fmtNum(n) : (n ?? ''));
 const DAYS = { en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
@@ -292,6 +292,7 @@ function homeNumbers() {
   if (sum.cust) N.cust = sum.cust;
   if (sum.bk) N.bk = sum.bk;
   if (sum.hc) N.hc = sum.hc;   // owners only: last night's backup and its copies outside the server   // Customer App to-do: open lines to choose (late after 24 hours), dispatch asks, edited orders to check
+  if (sum.netfy && sum.netfy.net != null) N.netfy = sum.netfy;   // owner-only: net sales (no GST) this FY so far
   return N;
 }
 async function refreshNumbers(me, canCollect) {
@@ -304,6 +305,7 @@ async function refreshNumbers(me, canCollect) {
     !isSuper() ? rpc('ruh_sa_me').then((r) => { sum.sacc = !!(r && r.on); }).catch(() => {}) : null,   // does this person have a staff account (shows the tile)
     !isSuper() ? rpc('ruh_pc_me').then((r) => { sum.pc = !!(r && r.keeper); }).catch(() => {}) : null,   // is this person the office cash keeper (shows the Office cash tile)
     isSuper() ? rpc('ruh_hc_dot').then((h) => { if (h && h.ok) sum.hc = { dot: h.dot, red: h.red, amber: h.amber }; }).catch(() => {}) : null,
+    me && me.owner ? rpc('ruh_home_netsales').then((r) => { if (r && r.ok && r.net != null) sum.netfy = { net: Number(r.net) || 0, last: r.last }; }).catch(() => {}) : null,   // owner-only: net sales (no GST) this FY
     canCollect ? rpc('ruh_collect_card').then((c) => { if (c && c.total != null) { sum.dues = Number(c.total) || 0; sum.over90 = Number(c.over90) || 0; } }).catch(() => {}) : null,
   ]);
   if (JSON.stringify(sum) !== before) { LS.set('ruh.home.sum', JSON.stringify(sum)); const h = app.querySelector('[data-home]'); if (h) drawHome(me, true); }
@@ -435,7 +437,7 @@ function homeBody(me) {
       <span class="hm-nm">${esc(x.name)}</span><span class="hm-ln">${esc(x.line)}</span></button>`;
   // Today: up to 4 numbers that need someone, each opens its app
   const has = (id) => groups.some(([, l]) => l.some((x) => x && x.id === id));
-  const today = [
+  const today0 = [
     N.bk && N.bk.ok === false && { go: '', n: '!', l: hw((N.bk.bad || []).length === 1 && N.bk.bad[0] === 'nocopy' ? 'bkSetup' : 'bkBad'), tone: 'rose' },
     has('a-po') && N.poLate != null && { go: 'a-po|st:Overdue', n: fmtNum(N.poLate), l: hw('late'), tone: N.poLate ? 'rose' : '' },
     N.wait != null && { go: 'ml:appr:wait', n: fmtNum(N.wait), l: hw('wait'), tone: N.wait ? 'rose' : '' },
@@ -443,7 +445,10 @@ function homeBody(me) {
     has('a-po') && N.poDue != null && { go: 'a-po|st:Due7', n: fmtNum(N.poDue), l: hw('due7') },
     has('a-photo') && N.photoWait != null && { go: 'a-photo', n: fmtNum(N.photoWait), l: hw('photoWait'), tone: N.photoWait ? 'rose' : '' },
     has('a-parcels') && N.parcelsWay != null && { go: 'a-parcels', n: fmtNum(N.parcelsWay), l: hw('parcelsWay') },
-  ].filter(Boolean).slice(0, 4);
+  ].filter(Boolean);
+  // owner-only: net sales (no GST) this FY so far, shown first next to Total outstanding (Ankit 20 Dec)
+  if (me.owner && N.netfy && N.netfy.net != null) today0.unshift({ go: 'a-ba', n: fmtMoney(N.netfy.net, { short: true }), l: hw('netFy') });
+  const today = today0.slice(0, 4);
   const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(), hi = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
   const d = new Date(Date.parse(todayIso())), dayName = (DAYS[lang()] || DAYS.en)[d.getUTCDay()];
   const anyApp = groups.some(([, l]) => l.filter(Boolean).some((x) => x.id !== 'a-ml'));
