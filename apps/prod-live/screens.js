@@ -277,7 +277,8 @@ const tabName = (k) => ({ wh: WL('title'), hom: L('home'), due: L('due'), des: L
 // Quality = QC check | Approvals & quality.  Reports = Karigar report | Design report | Lot vs PO.  The screens themselves are unchanged.
 // A person who has only one screen of a set keeps it in the menu under its own name, as before.
 // 20 Dec, second batch: Problems = Problems & red flags | Duplicates.  Warehouse | Fabric (the main tab keeps its name).  My day | Today's slips.
-const SETS = { gq: ['qcc', 'qc'], gr: ['krep', 'drep', 'lvp'], gp: ['flg', 'dup'], gs: ['wh', 'fab'], gd: ['day', 'tdy'] };
+// 20 Dec 11:38 (Ankit: "its difficult to find"): Fabric and Today's slips are back in More as their own items (the Warehouse | Fabric and My day | Today's slips sets are taken out)
+const SETS = { gq: ['qcc', 'qc'], gr: ['krep', 'drep', 'lvp'], gp: ['flg', 'dup'] };
 const SET_OF = Object.fromEntries(Object.entries(SETS).flatMap(([g, ks]) => ks.map((k) => [k, g])));
 const SETW = { en: { gq: 'Quality', gr: 'Reports', gp: 'Problems' }, hi: { gq: 'क्वालिटी', gr: 'रिपोर्ट', gp: 'समस्याएँ' }, bn: { gq: 'কোয়ালিটি', gr: 'রিপোর্ট', gp: 'সমস্যা' } };
 const setMine = (k) => { const g = SET_OF[k]; if (!g) return []; const have = [...NAV.map((x) => x[0]), ...extraTabs().map((x) => x[0])], m = SETS[g].filter((x) => have.includes(x)); return m.length > 1 ? m : []; };
