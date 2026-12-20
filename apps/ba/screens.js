@@ -418,6 +418,7 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-newlook .ba-lever{background:linear-gradient(135deg,#5A1B2E,#3A1019);border:none;border-radius:20px;color:#F6E9D2}
 .ba-newlook .ba-lever .lic{color:#D8B877}
 .ba-newlook .ba-lever b{color:#fff}
+.ba-newlook .ba-lever p{color:#F6E9D2}   /* body line light on the dark maroon lever (was dark #5c4a3d, unreadable) */
 .ba-newlook .ba-card{background:#FFFDF9;border:1px solid #EEE3D1;border-radius:20px;box-shadow:0 2px 14px rgba(90,27,46,.05)}
 .ba-newlook .ba-tile{border-radius:14px}
 .ba-newlook .ba-tile b,.ba-newlook .ba-row b{font-family:'Fraunces',Lora,serif;font-weight:600}
