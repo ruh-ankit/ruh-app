@@ -164,7 +164,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
         ${filterable ? `<button class="pr-fb${state.late || state.fo || (tab === 'des' && state.df) || (tab === 'kar' && state.kf) ? ' on' : ''}" data-fo="1">${icon('list', 18)}<span>${L('filter')}</span>${state.late || (tab === 'des' && state.df) ? '<i></i>' : ''}</button>` : ''}</div>` : ''}
       ${filterable && tab === 'due' && (state.fo || state.late) ? `<div class="chips pr-fr"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>` : ''}
-      <section class="pr-body pr-${tab}">${body}</section>
+      ${pairBar()}<section class="pr-body pr-${tab}">${body}</section>
     </main>
     ${state.more ? moreSheet() : ''}${state.ak ? addKarSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS + CX_CSS + DF_CSS : ''}${tab === 'ctr' ? CX_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
   let part = false;
@@ -273,19 +273,30 @@ const extraTabs = () => [['day', 'home'], ['bal', 'file'], ['fab', 'box'], ['qcc
   isSA() && ['qc', 'flag'], isSA() && ['dup', 'alert'], isSA() && ['act', 'archive']].filter(Boolean);
 const tabName = (k) => ({ wh: WL('title'), hom: L('home'), due: L('due'), des: L('designs'), kar: L('karigars'), job: L('jobs'), day: L('day'), fab: L('fab'), qcc: L('qcChk'), tdy: L('today'),
   lvp: L('lvp'), flg: L('flags'), qc: L('quality'), dup: L('dups'), act: L('act'), lbl: L('lbl'), col: L('col'), bal: BL('title'), krep: L('krReport'), drep: L('drReport'), ctr: CXL('title') })[k] || L('title');
+// 20 Dec (Ankit approved the mocks): screens that are one job share one menu place, with a switch on top of the screen.
+// Quality = QC check | Approvals & quality.  Reports = Karigar report | Design report | Lot vs PO.  The screens themselves are unchanged.
+// A person who has only one screen of a set keeps it in the menu under its own name, as before.
+const SETS = { gq: ['qcc', 'qc'], gr: ['krep', 'drep', 'lvp'] }, SET_OF = { qcc: 'gq', qc: 'gq', krep: 'gr', drep: 'gr', lvp: 'gr' };
+const SETW = { en: { gq: 'Quality', gr: 'Reports' }, hi: { gq: 'क्वालिटी', gr: 'रिपोर्ट' }, bn: { gq: 'কোয়ালিটি', gr: 'রিপোর্ট' } };
+const setMine = (k) => { const g = SET_OF[k]; if (!g) return []; const have = extraTabs().map((x) => x[0]), m = SETS[g].filter((x) => have.includes(x)); return m.length > 1 ? m : []; };
+const setHead = (k) => { const m = setMine(k); return !m.length || m[0] === k; };   // true = this tab keeps a menu place
+const menuName = (k) => (setMine(k).length ? (SETW[lang()] || SETW.en)[SET_OF[k]] : tabName(k));
+const menuOn = (k) => state.tab === k || setMine(k).includes(state.tab);
+const menuBadge = (k) => { const m = setMine(k); return m.length ? m.reduce((a, x) => a + badge(x), 0) : badge(k); };
+const pairBar = () => { const m = setMine(state.tab); return m.length ? `<div class="pr-pair noprint" data-pair>${m.map((k) => { const n = badge(k); return `<button class="chip${state.tab === k ? ' on' : ''}" data-tab="${k}">${esc(tabName(k))}${n ? ' · ' + n : ''}</button>`; }).join('')}</div>` : ''; };
 const uniq = (a) => [...new Set(a.map((x) => String(x || '').trim().toUpperCase()).filter(Boolean))].sort();
 const whDesigns = () => uniq(bundles().map((b) => b.job.design)), whColours = () => uniq(bundles().flatMap((b) => b.cols.map((c) => c.name))), whFabrics = () => uniq(bundles().flatMap((b) => b.lines.map((l) => l.fabric)));
 let whMemo = { d: null, w: null };
 const wh = () => { if (whMemo.d !== state.d || !whMemo.w) whMemo = { d: state.d, w: whData(bundles(), todayIST()) }; return whMemo.w; };
 const badge = (k) => (k === 'bal' ? balBadge() : k === 'wh' && state.d ? wh().counts.over : k === 'flg' ? flagList().length : k === 'qc' && isSA() ? qcCount() : k === 'dup' && isSA() ? dupCount() : 0);
-const navBtn = (k, ic, cls = '') => { const n = badge(k);
-  return `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}${cls}" title="${esc(tabName(k))}">${icon(ic, 22)}<span>${esc(tabName(k))}</span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>`; };
+const navBtn = (k, ic, cls = '') => { const n = menuBadge(k);
+  return `<button data-tab="${k}" class="${menuOn(k) ? 'on' : ''}${cls}" title="${esc(menuName(k))}">${icon(ic, 22)}<span>${esc(menuName(k))}</span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>`; };
 /** PC: every screen in the rail; phone: the 4 main tabs + More (the rest open from a sheet) */
 function navHtmlP() {
   const ex = extraTabs(), inMore = ex.some(([k]) => k === state.tab), n = ex.reduce((a, [k]) => a + badge(k), 0);
   const canSlip = state.d && state.d.level !== 'Viewer', PH = ['des', 'job'], inMoreP = PH.includes(state.tab);
   return `<nav class="rh-nav pr-nav noprint${canSlip ? ' pr-hasmid' : ''}" aria-label="Menu">${NAV.map(([k, ic]) => navBtn(k, ic, PH.includes(k) ? ' pr-p' : '') + (k === 'due' && canSlip ? `<span class="pr-gap" data-pg2 aria-hidden="true">${esc(L('slip'))}</span>` : '')).join('')}<hr class="pr-x">
-    ${ex.map(([k, ic]) => navBtn(k, ic, k === 'qcc' ? ' pr-x pr-q' : ' pr-x')).join('')}
+    ${ex.filter(([k]) => setHead(k)).map(([k, ic]) => navBtn(k, ic, k === 'qcc' ? ' pr-x pr-q' : ' pr-x')).join('')}
     <button class="pr-m${inMore || state.more ? ' on' : ''}${inMoreP ? ' onp' : ''}" data-more="1">${icon('more', 22)}<span>${esc(L('more'))}</span>${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button></nav>`;
 }
 // Ankit 5 Dec 22:50 (mock approved): the side bar is short — Home, Due list, Designs, Karigars, Jobs, QC check, More. Every other screen
@@ -293,8 +304,8 @@ function navHtmlP() {
 const GRP = [['gDaily', ['des', 'job', 'day', 'bal', 'tdy', 'qcc', 'fab']], ['gTools', ['lbl', 'col']], ['gChecks', ['ctr', 'krep', 'drep', 'lvp', 'flg', 'qc', 'dup', 'act']]];
 const GW = { en: { gDaily: 'Daily work', gTools: 'Tools', gChecks: 'Checks' }, hi: { gDaily: 'रोज़ का काम', gTools: 'औज़ार', gChecks: 'जाँच' }, bn: { gDaily: 'রোজের কাজ', gTools: 'টুল', gChecks: 'যাচাই' } };
 function moreSheet() {
-  const all = [...NAV.filter(([k]) => ['des', 'job'].includes(k)).map(([k, ic]) => [k, ic, 'pr-ponly']), ...extraTabs().map(([k, ic]) => [k, ic, k === 'qcc' ? 'pr-ponly' : ''])];
-  const btn = ([k, ic, c]) => { const n = badge(k); return `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}${c ? ' ' + c : ''}">${icon(ic, 22)}<span>${esc(tabName(k))}</span>${n ? `<i>${n}</i>` : ''}</button>`; };
+  const all = [...NAV.filter(([k]) => ['des', 'job'].includes(k)).map(([k, ic]) => [k, ic, 'pr-ponly']), ...extraTabs().filter(([k]) => setHead(k)).map(([k, ic]) => [k, ic, k === 'qcc' ? 'pr-ponly' : ''])];
+  const btn = ([k, ic, c]) => { const n = menuBadge(k); return `<button data-tab="${k}" class="${menuOn(k) ? 'on' : ''}${c ? ' ' + c : ''}">${icon(ic, 22)}<span>${esc(menuName(k))}</span>${n ? `<i>${n}</i>` : ''}</button>`; };
   const gw = GW[lang()] || GW.en;
   return `<div class="pr-shade" data-more="1"></div><div class="pr-sheet" role="dialog" aria-label="${esc(L('moreT'))}"><div class="pr-sh"><b>${esc(L('moreT'))}</b><button data-more="1" aria-label="${esc(L('close'))}">${icon('x', 20)}</button></div>
     ${GRP.map(([g, ks]) => { const l = ks.map((k) => all.find((x) => x[0] === k)).filter(Boolean); return l.length ? `<div class="pr-sgw${l.every((x) => x[2]) ? ' pr-ponly' : ''}" data-grp="${g}"><h4 class="pr-gh">${esc(gw[g])}</h4><div class="pr-sg">${l.map(btn).join('')}</div></div>` : ''; }).join('')}</div>`;

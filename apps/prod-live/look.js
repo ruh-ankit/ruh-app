@@ -56,7 +56,7 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
 .pr-nav hr{border:0;border-top:1px solid var(--line);margin:6px 8px;width:auto}
 .pr-shade{position:fixed;inset:0;z-index:20;background:rgba(34,27,24,.28)}
 .pr-sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:21;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px 12px 16px;display:grid;gap:8px;animation:rh-in .18s var(--ease)}
-.pr-gh{margin:0 0 6px 6px;font-size:12px;font-weight:600;color:var(--gold,#B08D57)}.pr-sgw{display:block}
+.pr-pair{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pr-gh{margin:0 0 6px 6px;font-size:12px;font-weight:600;color:var(--gold,#B08D57)}.pr-sgw{display:block}
 .pr-sh{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
 .pr-sh button{min-width:40px;padding:0;color:var(--mute)}
 .pr-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
