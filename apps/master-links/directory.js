@@ -156,6 +156,8 @@ export function wireDirectory(root, redraw) {
     all('[data-dced]').forEach((b) => b.onclick = () => { const w = b.dataset.dced, cd = D.cardData || {};
       D.cEdit = w === 'deal' ? { t: 'deal' } : w === 'rate' ? { t: 'rate', kind: cd.kind, ref: cd.name, val: cd.rate } : w === 'std' ? { t: 'std' } : { t: 'inc' }; redraw(); });
     all('[data-dcincrow]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'inc', kind: b.dataset.k, ref: b.dataset.r, val: b.dataset.v }; redraw(); });
+    all('[data-dccadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cserve' }; redraw(); });
+    all('[data-dcpadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'cperson' }; redraw(); });
     all('[data-dcrm]').forEach((b) => b.onclick = async () => { if (!(await sure(L('rmTag')))) return;
       try { const r = await save('ruh_dir_serve_set', { p: { cust_key: D.card, serve_kind: b.dataset.dcrm, person_ref: b.dataset.dcrmp || '', remove: '1' } }, b);
         if (!r || r.ok === false) return toast((r && r.msg) || L('bad'), true);
@@ -222,9 +224,20 @@ async function cardSave(btn, fc, redraw) {
       p = { kind: e.kind, ref: e.ref, comm_pct: num('comm') }; fn = 'ruh_dir_rate_set';
     } else if (e.t === 'std') {
       p = { discount: num('discount'), comm: num('comm') }; fn = 'ruh_dir_std_set';
+    } else if (e.t === 'cserve') {
+      const pick = fc.querySelector('[data-dcf-cust]'), v = pick ? pick.value : '';
+      if (!v) return toast(L('pickFirm'), true);
+      const cd = D.cardData || {}, sk = cd.kind === 'agent' ? 'agent' : cd.kind === 'arath' ? 'arath' : cd.kind === 'transport' ? 'transport' : 'ruhsales';
+      p = { cust_key: v, serve_kind: sk, target_ref: cd.name }; fn = 'ruh_dir_serve_set';
+    } else if (e.t === 'cperson') {
+      const cd = D.cardData || {}, stk = cd.kind === 'agent' ? 'astaff' : cd.kind === 'arath' ? 'rstaff' : cd.kind === 'transport' ? 'tstaff' : '';
+      if (!stk) return toast(L('bad'), true);
+      const t = tidyPerson(readPerson(fc)); if (!t.ok) return toast(personMsg(t), true);
+      p = { kind: stk, owner: cid, ...t.p }; fn = 'ruh_dir_person_save';
     } else return;
     const r = await save(fn, { p }, btn);
-    if (!r || r.ok === false) return toast((r && r.msg) || L('bad'), true);
+    if (!r || r.ok === false) { const m = r && r.msg;
+      return toast(m === 'TWICE' ? L('twice') : m === 'NO_ACCESS' ? L('admin') : m === 'NO_FIRM' ? L('pickFirm') : m === 'BAD_NUM' ? L('none6') : (m || L('bad')), true); }
     D.cEdit = null; D.cardData = null; if (e.t === 'std') D.std = null; toast(L('saved')); redraw();
   } catch (x) { toast(String(x.message || x), true); }
 }
