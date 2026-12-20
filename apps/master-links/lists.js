@@ -80,6 +80,15 @@ export function names(list, kind, f = 'all', q = '') {
   return l;
 }
 const uses = (n) => (n === 1 ? `1 ${L('use1')}` : `${fmtNum(n)} ${L('useN')}`);
+// ONE list/PDF format (Ankit 21 Dec): any list whose Type is a real category (several names share each) is grouped by category,
+// code order within. Per-item Types (Suppliers, Sizes — one value each) stay flat. The short code shows before the name everywhere.
+function catGroups(l) {
+  const typed = l.map((n) => det(n).type).filter(Boolean), uniq = new Set(typed);
+  if (typed.length < l.length * 0.5 || uniq.size < 2 || l.length / uniq.size < 2) return null;
+  const by = {}; l.forEach((n) => { const c = det(n).type || '—'; (by[c] = by[c] || []).push(n); });
+  return Object.keys(by).sort((a, b) => (a === '—' ? 1 : b === '—' ? -1 : a.localeCompare(b)))
+    .map((c) => ({ title: c, rows: by[c].slice().sort((a, b) => String(det(a).code || '~').localeCompare(String(det(b).code || '~'))) }));
+}
 
 function listScreen(d) {
   const l = sortNames(names(d, S.kind, S.f, S.q), S.sort), joined = !!JOIN[S.kind];
@@ -101,12 +110,8 @@ function listScreen(d) {
             s.t ? { label: L('undo'), attr: `data-lundo="${esc(s.t.id)}"` } : null, x.tkey ? { label: `${L('undo')} · ${L('details')}`, attr: `data-ldundo="${esc(x.tkey)}"` } : null]),
           sub: esc(dots(joined ? tagName(n.kind) : '', uses(n.uses), n.last ? `${L('last')} ${fmtDate(n.last)}` : '', S.f === 'look' ? lookKey(n.v) : '', x.notes && !/^From /.test(x.notes) ? x.notes : '')) }); };
       if (!l.length) return `<p class="muted" style="padding:16px">${L('none')}</p>`;
-      // Item / Fabric: group by category (the item's Type), code order within — Ankit 21 Dec "not categorised, no codes before the name"
-      if (S.kind === 'items' && S.f !== 'look') {
-        const byCat = {}; l.forEach((n) => { const cat = det(n).type || '—'; (byCat[cat] = byCat[cat] || []).push(n); });
-        return Object.keys(byCat).sort((a, b) => (a === '—' ? 1 : b === '—' ? -1 : a.localeCompare(b)))
-          .map((cat) => `<div class="ml-cat">${esc(cat)} · ${byCat[cat].length}</div>${byCat[cat].slice().sort((a, b) => String(det(a).code || '~').localeCompare(String(det(b).code || '~'))).map(card).join('')}`).join('');
-      }
+      const groups = S.f !== 'look' ? catGroups(l) : null;
+      if (groups) return groups.map((g) => `<div class="ml-cat">${esc(g.title)} · ${g.rows.length}</div>${g.rows.map(card).join('')}`).join('');
       return l.map(card).join('');
     })()}</div>`;
 }
@@ -116,15 +121,14 @@ function listExport(d) {
   if (!d) return { rows: [] };
   const joined = !!JOIN[S.kind], l = sortNames(names(d, S.kind, S.f, S.q), S.sort);
   const stW = STW[lang()] || STW.en, typeH = typeWord(S.kind);
-  // Item / Fabric: PDF grouped by category with the code first; Excel keeps the same columns ordered by category + code
-  if (S.kind === 'items' && S.f !== 'look') {
+  // ONE format: a category list (Items, Karigars…) downloads grouped by category, the code first — same as it shows on screen
+  const grp = S.f !== 'look' ? catGroups(l) : null;
+  if (grp) {
     const head = [L('code'), L('name'), L('notes'), L('useN'), L('last'), stW];
     const row = (n) => { const x = det(n), s = state(n), notes = x.notes && !/^From /.test(x.notes) ? x.notes : '';
       return [x.code || '', fmtName(n.v), notes, Number(n.uses || 0), n.last ? fmtDate(n.last) : '', s.active ? L('active') : L('inactive')]; };
-    const byCat = {}; l.forEach((n) => { const cat = det(n).type || '—'; (byCat[cat] = byCat[cat] || []).push(n); });
-    const cats = Object.keys(byCat).sort((a, b) => (a === '—' ? 1 : b === '—' ? -1 : a.localeCompare(b)));
-    const groups = cats.map((cat) => ({ title: cat, rows: byCat[cat].slice().sort((a, b) => String(det(a).code || '~').localeCompare(String(det(b).code || '~'))).map(row) }));
-    return { title: `Ruh ${kindName('items')}`, head, rows: groups.flatMap((g) => g.rows), groups };
+    const groups = grp.map((g) => ({ title: g.title, rows: g.rows.map(row) }));
+    return { title: `Ruh ${kindName(S.kind)}`, head, rows: groups.flatMap((g) => g.rows), groups };
   }
   const head = (joined ? [L('name'), X('kindOf'), L('code'), typeH] : [L('name'), L('code'), typeH]).concat([L('notes'), L('useN'), L('last'), stW]);
   const rows = l.map((n) => { const x = det(n), s = state(n), notes = x.notes && !/^From /.test(x.notes) ? x.notes : '';
