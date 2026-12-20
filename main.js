@@ -9,6 +9,7 @@ import './shared/askchange.js';  // delegated 'Ask for a change' → approvals i
 import './shared/mic.js';  // delegated 🎤 speak-to-text on text fields
 import { installPull } from './shared/pull.js';
 import { installCalc } from './shared/calc.js';   // type a sum in any number box: 120*1.5 → 180, and keep the formula (Ankit 19 Dec)
+import { HOME_SKIN } from './shared/home_skin.js';   // owner-only opt-in Home "new look" skin (off by default)
 installPull();        // pull down = the screen's own refresh, never a full reload (6 Dec)
 installBack();        // Back the same everywhere (6 Dec): swipe = the screen's own Back button; unsaved work asks Save / Don't save / Stay
 installPicRetry();   // photo guard, every app (5 Dec): a photo that fails is asked for again from every place, else a calm NA tile
@@ -213,7 +214,7 @@ function showPin(person, msg = '') {
 const HW = {
   en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', today: 'Today', daily: 'Daily work', sales: 'Sales & customers', office: 'Office',
     acc: 'Accounts', sacc: 'Staff account', d_sacc: 'Hours, expenses, advances', pc: 'Office cash', d_pc: 'Cash expenses', photo: 'Photo Upload', tasks: 'Tasks', parcels: 'Parcels', ba: 'Business Analysis', salesApp: 'Sales', cust: 'Customer App', vend: 'Vendor App',
-    hc: 'Health Check', hcOk: 'All OK', hcLook: '{n} to look at', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', ml: 'Ruh Central', probs: 'Problems',
+    hc: 'Health Check', hcOk: 'All OK', hcLook: '{n} to look at', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', ml: 'Ruh Central', probs: 'Problems', newLook: 'New look',
     d_prod: 'Lots, slips and karigars', d_po: 'Orders and goods in', d_photo: 'Design photos', d_acc: 'Bills, expenses and pay', d_pl: 'Prices and stock',
     d_salesApp: 'Calls and follow-ups', d_collect: 'Customer dues', d_pre: 'Advance orders', d_cust: 'Shops and orders', d_agents: 'Agents and parties',
     d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_ba: 'Reports and trends', d_hc: 'App and data checks',
@@ -222,7 +223,7 @@ const HW = {
     dues: 'Dues to collect', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up', apprWait: 'approvals waiting', review: 'Review' },
   hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
     acc: 'अकाउंट्स', sacc: 'स्टाफ खाता', d_sacc: 'घंटे, खर्च, एडवांस', pc: 'ऑफिस कैश', d_pc: 'कैश खर्च', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
-    hc: 'हेल्थ चेक', hcOk: 'सब ठीक', hcLook: '{n} देखने हैं', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ',
+    hc: 'हेल्थ चेक', hcOk: 'सब ठीक', hcLook: '{n} देखने हैं', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ', newLook: 'नया रूप',
     d_prod: 'लॉट, स्लिप और कारीगर', d_po: 'ऑर्डर और आया माल', d_photo: 'डिज़ाइन फोटो', d_acc: 'बिल, खर्च और भुगतान', d_pl: 'दाम और स्टॉक',
     d_salesApp: 'कॉल और फॉलो-अप', d_collect: 'ग्राहकों का बकाया', d_pre: 'एडवांस ऑर्डर', d_cust: 'दुकानें और ऑर्डर', d_agents: 'एजेंट और पार्टियाँ',
     d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
@@ -231,7 +232,7 @@ const HW = {
     dues: 'वसूली बाकी', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं', apprWait: 'मंज़ूरी बाकी', review: 'देखें' },
   bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
     acc: 'অ্যাকাউন্টস', sacc: 'স্টাফ খাতা', d_sacc: 'ঘণ্টা, খরচ, অগ্রিম', pc: 'অফিস ক্যাশ', d_pc: 'ক্যাশ খরচ', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
-    hc: 'হেলথ চেক', hcOk: 'সব ঠিক', hcLook: '{n} দেখতে হবে', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা',
+    hc: 'হেলথ চেক', hcOk: 'সব ঠিক', hcLook: '{n} দেখতে হবে', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা', newLook: 'নতুন রূপ',
     d_prod: 'লট, স্লিপ ও কারিগর', d_po: 'অর্ডার ও আসা মাল', d_photo: 'ডিজাইনের ছবি', d_acc: 'বিল, খরচ ও পেমেন্ট', d_pl: 'দাম ও স্টক',
     d_salesApp: 'কল ও ফলো-আপ', d_collect: 'গ্রাহকের বকেয়া', d_pre: 'অগ্রিম অর্ডার', d_cust: 'দোকান ও অর্ডার', d_agents: 'এজেন্ট ও পার্টি',
     d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
@@ -504,11 +505,13 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 function drawHome(me, quiet) {
   setTitle();
   const lv = (LEVEL_W[lang()] || {})[me.level] || me.level || '', sa = isSuper(), A = me.apps || {};
+  const nl = sa && LS.get('ruh.home.newlook') === '1';   // owner-only premium "new look", off by default
   const ini = String(me.name || '?').trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
   const N0 = homeNumbers();
-  app.innerHTML = `${topBar({ title: 'Ruh', me: me.name || '', level: lv, homeId: 'hm-top', practice: false, bell: 'data-hbell="1"', n: N0.wait || 0,
-      more: [sa && { label: hw('probs'), attr: 'id="a-probs"' }, sa && { label: jw('prev'), attr: 'id="a-shome"' }, { label: t('signOut'), attr: 'id="out"' }].filter(Boolean) }).replace('class="top rh-top"', 'class="top rh-top hm-top"')}
+  app.innerHTML = `${nl ? HOME_SKIN : ''}${topBar({ title: 'Ruh', me: me.name || '', level: lv, homeId: 'hm-top', practice: false, bell: 'data-hbell="1"', n: N0.wait || 0,
+      more: [sa && { label: (nl ? '\u2713 ' : '') + hw('newLook'), attr: 'id="hm-newlook"' }, sa && { label: hw('probs'), attr: 'id="a-probs"' }, sa && { label: jw('prev'), attr: 'id="a-shome"' }, { label: t('signOut'), attr: 'id="out"' }].filter(Boolean) }).replace('class="top rh-top"', 'class="top rh-top hm-top"')}
     <main class="hm" data-home>${homeBody(me)}</main>`;
+  app.classList.toggle('hm-newlook', !!nl);
   app.querySelectorAll('.hm-sum[data-go], .hm-req[data-go], .hm-appr[data-go]').forEach((b) => b.onclick = () => { const g = b.dataset.go;
     if (g.startsWith('ml:')) return openMLAt(g.slice(3));
     const [id, inner] = g.split('|'), x = document.getElementById(id); if (!x) return; x.click();
@@ -516,6 +519,7 @@ function drawHome(me, quiet) {
   const hbell = app.querySelector('[data-hbell]'); if (hbell) hbell.onclick = () => openMLAt('appr:wait');
   const again = () => drawHome(JSON.parse(LS.get('ruh.me') || 'null') || me, true);
   const shb = $('#a-shome'); if (shb) shb.onclick = () => { HP = HP || 'prod'; HA = null; again(); };
+  const nlb = $('#hm-newlook'); if (nlb) nlb.onclick = () => { LS.set('ruh.home.newlook', nl ? '0' : '1'); drawHome(me); scrollTo(0, 0); };
   app.querySelectorAll('[data-jpvk]').forEach((b) => b.onclick = () => { HP = b.dataset.jpvk; JA = false; again(); });
   const jf = app.querySelector('[data-jfind]'); if (jf) jf.onsubmit = (e) => { e.preventDefault(); const v = String(jf.querySelector('input').value || '').trim(), el = document.getElementById('a-pl'); if (!v || !el) return;
     el.click(); routePend = { tab: '-', item: ['design', v], t0: Date.now(), until: Date.now() + 8000 }; };
