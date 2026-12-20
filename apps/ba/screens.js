@@ -269,7 +269,7 @@ const isPhone = () => typeof matchMedia !== 'undefined' && matchMedia('(max-widt
 // ---------- look (L9, 1 Dec 2026): Ruh Look Spec — cream page, white 12 px cards, maroon only for the one main action and the charts,
 // soft greys, one number per card, one row of tabs, filters closed behind one button. Screen only: no data or save changes. ----------
 const CSS = `<style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Jost:wght@300;400;500&display=swap');
 .ba-main{padding:16px 12px 24px;max-width:1100px;margin:0 auto;display:grid;gap:16px;align-content:start;min-width:0}
 @media(min-width:900px){.ba-main{max-width:1100px;padding:20px 24px 40px}}
 .ba-h{display:flex;align-items:center;gap:12px;min-height:40px;flex-wrap:wrap}
@@ -402,14 +402,18 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-look{max-width:980px;margin:7px auto 0;padding:0 14px;display:flex;justify-content:flex-end}
 .ba-look button{font:600 12px/1 var(--sans);letter-spacing:.04em;color:#8a6a33;background:linear-gradient(180deg,#fff,#F7EFE0);border:1px solid #E6D8BE;padding:7px 13px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;box-shadow:0 1px 4px rgba(90,27,46,.06)}
 .ba-look button.on{color:#F6E9D2;background:linear-gradient(180deg,#6a2238,#4a1422);border-color:#4a1422;box-shadow:0 2px 10px rgba(90,27,46,.22)}
-.ba-newlook .ba-main{background:#F7F1E8}
+.ba-newlook .ba-main{background:#F7F1E8;font-family:'Jost',var(--sans)}
 .ba-newlook .ba-hero{background:linear-gradient(150deg,#FFFDF9,#F6ECDA);border-color:#E7D9BF;border-radius:24px;box-shadow:0 6px 26px rgba(90,27,46,.08)}
 .ba-newlook .ba-hero .k{color:#9A7634;letter-spacing:.16em}
-.ba-newlook .ba-hero .v{font-family:'Fraunces',Lora,serif;font-size:36px;font-weight:600;color:#5A1B2E;letter-spacing:-.01em}
+.ba-newlook .ba-hero .v{font-family:'Fraunces',Lora,serif;font-size:40px;font-weight:600;color:#5A1B2E;letter-spacing:-.01em}
 .ba-newlook .ba-hero .v small{color:#9A7634}
 .ba-newlook .ba-hero p{color:#4a3a30}
-.ba-newlook .ba-kpi{background:#FFFDF9;border:1px solid #ECE0CC;border-radius:18px}
+.ba-newlook .ba-kpi{background:#FFFDF9;border:1px solid #ECE0CC;border-radius:18px;position:relative;overflow:hidden}
+.ba-newlook .ba-kpi::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:2px;border-radius:2px;background:#EFE1C6}
+.ba-newlook .ba-kpi[data-go="money"]::before{background:#4A7A54}
+.ba-newlook .ba-kpi[data-go="buy"]::before{background:#5A1B2E}
 .ba-newlook .ba-kpi b{font-family:'Fraunces',Lora,serif;color:#5A1B2E;font-weight:600}
+.ba-newlook .ba-kpi[data-go="money"] b{color:#4A7A54}
 .ba-newlook .ba-lever{background:linear-gradient(135deg,#5A1B2E,#3A1019);border:none;border-radius:20px;color:#F6E9D2}
 .ba-newlook .ba-lever .lic{color:#D8B877}
 .ba-newlook .ba-lever b{color:#fff}
