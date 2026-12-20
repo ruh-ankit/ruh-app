@@ -2,6 +2,7 @@
 // Exempt from the plain-look gate like apps/ba (owner's premium look); the staff Home default stays plain.
 export const HOME_SKIN = `<style id="hm-skin">
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+.hm-newlook{--mute:#726A62}   /* darker secondary text for AA contrast (covers Home + Owner's Desk) */
 .hm-newlook .hm{background:#F7F1E8}
 .hm-newlook .hm-top{background:linear-gradient(180deg,#fff,#FBF4E8)}
 .hm-newlook .hm-hi{font-family:'Fraunces',Georgia,serif;font-weight:600;color:#5A1B2E;letter-spacing:-.01em}

@@ -4,7 +4,8 @@
 // which main.js sets only while one of the allowed apps is open (never the four held for last).
 export const LOOK_SKIN = `<style id="look-skin">
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Jost:wght@400;500;600&display=swap');
-body.ruh-newlook{--ivory:#F7F1E8;--card:#FFFDF9;--maroon:#5A1B2E;--gold:#9A7634;--gold-soft:#F6ECDA;--sand:#EADFCB;font-family:'Jost','Inter','Noto Sans Devanagari','Noto Sans Bengali',system-ui,sans-serif}
+body.ruh-newlook{--ivory:#F7F1E8;--card:#FFFDF9;--maroon:#5A1B2E;--gold:#9A7634;--gold-soft:#F6ECDA;--sand:#EADFCB;--mute:#726A62;font-family:'Jost','Inter','Noto Sans Devanagari','Noto Sans Bengali',system-ui,sans-serif}
+body.ruh-newlook .ph-top .ttl{font-family:'Fraunces',Georgia,serif;color:#5A1B2E}   /* PO/Production greeting name serif, matching Home */
 body.ruh-newlook h1,body.ruh-newlook h2,body.ruh-newlook h3{font-family:'Fraunces',Georgia,serif;color:#5A1B2E;letter-spacing:-.01em}
 body.ruh-newlook .rh-top{background:linear-gradient(180deg,#fff,#FBF4E8)}
 
