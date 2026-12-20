@@ -15,15 +15,15 @@ import { useNote, useHead, loadUse } from './reorder.js';   // PO phase 3: used 
 
 const W = {
   en: { byDesign: 'By design', byFab: 'By fabric', inHand: 'In hand', value: 'Value', total: 'Fabric value', cameIn: 'Came in', used: 'Used', onOrder: 'On order',
-    lots: 'lots', over: 'Given more than received', noCode: 'Names not in the fabric list', sameAs: 'Same fabric as', pickFab: 'Pick the fabric', back: 'Back',
+    lots: 'lots', over: 'Given more than received', oldAs: 'counted as old stock', noCode: 'Names not in the fabric list', sameAs: 'Same fabric as', pickFab: 'Pick the fabric', back: 'Back',
     rate0: 'A rate is missing', fifo: 'Oldest fabric is counted as used first.', left: 'left', save: 'Save', saved: 'Saved', nothing: 'Nothing here.',
     loading: 'Loading…', names: 'Names used', noVal: 'no value yet', rep: 'Fabric report', failed: 'Could not load. Please try again.' },
   hi: { byDesign: 'डिज़ाइन से', byFab: 'कपड़े से', inHand: 'हाथ में', value: 'कीमत', total: 'कपड़े की कीमत', cameIn: 'आया', used: 'लगा', onOrder: 'ऑर्डर पर',
-    lots: 'लॉट', over: 'आए से ज़्यादा दिया गया', noCode: 'ये नाम कपड़े की सूची में नहीं', sameAs: 'यही कपड़ा है', pickFab: 'कपड़ा चुनें', back: 'वापस',
+    lots: 'लॉट', over: 'आए से ज़्यादा दिया गया', oldAs: 'पुराना स्टॉक माना गया', noCode: 'ये नाम कपड़े की सूची में नहीं', sameAs: 'यही कपड़ा है', pickFab: 'कपड़ा चुनें', back: 'वापस',
     rate0: 'एक रेट नहीं है', fifo: 'सबसे पुराना कपड़ा पहले लगा माना जाता है।', left: 'बचा', save: 'सेव करें', saved: 'सेव हुआ', nothing: 'यहाँ कुछ नहीं।',
     loading: 'लोड हो रहा है…', names: 'इस्तेमाल हुए नाम', noVal: 'कीमत अभी नहीं', rep: 'कपड़े की रिपोर्ट', failed: 'लोड नहीं हुआ। फिर कोशिश करें।' },
   bn: { byDesign: 'ডিজাইন অনুযায়ী', byFab: 'কাপড় অনুযায়ী', inHand: 'হাতে', value: 'দাম', total: 'কাপড়ের দাম', cameIn: 'এসেছে', used: 'লেগেছে', onOrder: 'অর্ডারে',
-    lots: 'লট', over: 'আসার চেয়ে বেশি দেওয়া', noCode: 'এই নামগুলো কাপড়ের তালিকায় নেই', sameAs: 'একই কাপড়', pickFab: 'কাপড় বাছুন', back: 'ফিরে যান',
+    lots: 'লট', over: 'আসার চেয়ে বেশি দেওয়া', oldAs: 'পুরনো স্টক ধরা হয়েছে', noCode: 'এই নামগুলো কাপড়ের তালিকায় নেই', sameAs: 'একই কাপড়', pickFab: 'কাপড় বাছুন', back: 'ফিরে যান',
     rate0: 'একটি রেট নেই', fifo: 'সবচেয়ে পুরনো কাপড় আগে লেগেছে ধরা হয়।', left: 'বাকি', save: 'সেভ করুন', saved: 'সেভ হয়েছে', nothing: 'এখানে কিছু নেই।',
     loading: 'লোড হচ্ছে…', names: 'ব্যবহৃত নাম', noVal: 'দাম এখনও নেই', rep: 'কাপড়ের রিপোর্ট', failed: 'লোড হয়নি। আবার চেষ্টা করুন।' },
 };
@@ -46,7 +46,7 @@ const itemOpen = () => (F.d && F.d.items || []).find((x) => idOf(x) === F.open);
 function line(x, rates) {
   const sub = `${L('cameIn')} ${q3(x.rec - (x.ret || 0))} · ${L('used')} ${q3(x.used)}${x.lots ? ` · ${x.lots} ${L('lots')}` : ''}${x.onOrder ? ` · ${L('onOrder')} ${q3(x.onOrder)}` : ''}`;
   return `<button class="line" data-fopen="${esc(idOf(x))}" style="width:100%;text-align:left;background:none;border:0">
-    <span style="min-width:0"><b>${esc(title(x))}</b><br><small class="muted">${sub}</small>${x.over ? `<br><small class="amber">${L('over')}</small>` : ''}${useNote(x)}</span>
+    <span style="min-width:0"><b>${esc(title(x))}</b><br><small class="muted">${sub}</small>${x.over ? `<br><small class="amber" data-fold>${L('over')} · ${qty(-x.left, x.uom)} ${L('oldAs')}</small>` : ''}${useNote(x)}</span>
     <span class="num" style="white-space:nowrap;text-align:right"><b class="${x.over ? 'red' : ''}">${qty(x.left, x.uom)}</b>${rates ? `<br><small>${x.value == null ? L('noVal') : fmtMoney(x.value)}</small>` : ''}</span></button>`;
 }
 
@@ -64,7 +64,7 @@ function detailHtml(d, x) {
   const kp = (l, v) => `<div class="kpi"><span class="label">${l}</span><b>${v}</b></div>`;
   const top = card('b-f-top', 'box', title(x), `<button class="chip" id="fback">‹ ${L('back')}</button>${kp(L('cameIn'), qty(x.rec - (x.ret || 0), x.uom))}${kp(L('used'), qty(x.used, x.uom))}
     <div class="kpi"><span class="label">${L('inHand')}</span><b class="${x.over ? 'red' : ''}">${qty(x.left, x.uom)}</b></div>${d.rates ? kp(L('value'), x.value == null ? L('noVal') : fmtMoney(x.value)) : ''}
-    ${x.over ? `<small class="amber">${L('over')}</small><br>` : ''}${d.rates && x.rate0 ? `<small class="amber">${L('rate0')}</small><br>` : ''}
+    ${x.over ? `<small class="amber" data-fold>${L('over')} · ${qty(-x.left, x.uom)} ${L('oldAs')}</small><br>` : ''}${d.rates && x.rate0 ? `<small class="amber">${L('rate0')}</small><br>` : ''}
     ${uniq.length > 1 ? `<small class="muted">${L('names')}: ${uniq.map((n) => esc(fmtName(n))).join(' · ')}</small>` : ''}
     ${canName ? `<div class="label" style="margin-top:10px">${L('sameAs')}</div><select id="fsel"><option value="">${L('pickFab')}</option>${(d.items || []).filter((i) => i.code).map((i) => `<option value="${esc(i.name)}">${esc(title(i))}</option>`)
       .filter((o, n, a) => a.indexOf(o) === n).join('')}</select><button id="fsame" class="btn-main" style="margin-top:8px">${L('save')}</button>` : ''}

@@ -11,7 +11,7 @@ import { fmtName, fmtNum, fmtQty, fmtMoney, fmtDay, plural } from '../../shared/
 import { statusChip } from '../../shared/clean.js';
 import { dlBar, wireDl } from '../../shared/dl_bar.js';
 import { stageName } from './stage_words.js';
-import { fillLater, dailyList, designLots, splitReceive, sizeGuess, prevLot, groups, dKey, lotCost, readyClose, lotSales, joinLots, countList } from './centre_calc.js';
+import { fillLater, dailyList, designLots, splitReceive, sizeGuess, prevLot, groups, dKey, lotCost, readyClose, lotSales, joinLots, countList, oldStockList } from './centre_calc.js';
 import { posOf, jcShow, hasPlan, planOf, jcRates, jcSa, planStamp, loadJobCards, designKey } from './jobcard.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -23,6 +23,7 @@ const W = {
     waste: 'More fabric than the last lot', slow: 'Slower than usual', by: 'by', twice: 'Two lots of one design running', old: 'Fill later, over 7 days', allOk: 'All clear today.',
     cLot: 'Lot', cPcs: 'Pcs', cDays: 'Days', cCost: 'Cost a piece', cMade: 'Made', run: 'running', fCost: 'cost up', fFab: 'more fabric', fSlow: 'slow',
     spT: 'Pieces came back together?', spH: 'Type the pieces. The oldest lot fills first.', extra: 'extra', with: 'with karigar', est: 'estimate', lines: 'lines', find: 'Design no.',
+    oldT: 'Old stock taken in', oldH: 'Entries with nothing behind them. The app took them as old stock.', oldAuto: 'added by the app', oldTick: 'ticked as old goods', oldGap: 'Given with no receipt', oldGapH: 'Counted as old stock in the store', oldNone: 'No old stock taken in.',
     sto: 'To store', stoH: 'Finished pieces received from Stitch. They are in the store.', stoNew: 'pieces not yet in the stock file of', stoNone: 'No finished piece has been received from Stitch yet.', stoNoSz: 'no sizes typed', pcs: 'pcs',
     cnt: 'Stock count', book: 'In the app', counted: 'Counted', sendC: 'Send count', waitC: 'Waiting for OK', okC: 'OK', noC: 'No', lastC: 'Last count', never: 'Never counted', minusC: 'given with no receipt', cntH: 'Measure the fabric. Type what you find.', diff: 'Difference',
     com: 'Common stock', oldS: 'Old stock', rc: 'Ready to close', short: 'short', cSold: 'Sold', cLeft: 'Left', soldUp: 'Sales up to', soldOver: 'sold from older stock', join: 'Tick lots to see them as one', joined: 'Together',
@@ -34,6 +35,7 @@ const W = {
     waste: 'पिछले लॉट से ज़्यादा कपड़ा', slow: 'आम से धीमा', by: '—', twice: 'एक डिज़ाइन के दो लॉट चल रहे हैं', old: 'बाद में भरें, 7 दिन से ज़्यादा', allOk: 'आज सब ठीक है।',
     cLot: 'लॉट', cPcs: 'पीस', cDays: 'दिन', cCost: 'हर पीस की लागत', cMade: 'बने', run: 'चालू', fCost: 'लागत बढ़ी', fFab: 'ज़्यादा कपड़ा', fSlow: 'धीमा',
     spT: 'पीस एक साथ वापस आए?', spH: 'पीस लिखें। सबसे पुराना लॉट पहले भरेगा।', extra: 'ज़्यादा', with: 'कारीगर के पास', est: 'अंदाज़ा', lines: 'लाइन', find: 'डिज़ाइन नं.',
+    oldT: 'पुराना स्टॉक लिया गया', oldH: 'जिन एंट्री के पीछे कुछ नहीं था। ऐप ने इन्हें पुराना स्टॉक माना।', oldAuto: 'ऐप ने जोड़ा', oldTick: 'पुराना माल चुना गया', oldGap: 'बिना रसीद दिया गया', oldGapH: 'स्टोर का पुराना स्टॉक माना गया', oldNone: 'कोई पुराना स्टॉक नहीं लिया गया।',
     sto: 'स्टोर में', stoH: 'सिलाई से आए तैयार पीस। ये स्टोर में हैं।', stoNew: 'पीस अभी स्टॉक फ़ाइल में नहीं, फ़ाइल की तारीख', stoNone: 'सिलाई से अभी कोई तैयार पीस नहीं आया।', stoNoSz: 'साइज़ नहीं लिखे', pcs: 'पीस',
     cnt: 'स्टॉक गिनती', book: 'ऐप में', counted: 'गिना', sendC: 'गिनती भेजें', waitC: 'मंज़ूरी का इंतज़ार', okC: 'ठीक', noC: 'नहीं', lastC: 'पिछली गिनती', never: 'कभी नहीं गिना', minusC: 'बिना रसीद दिया गया', cntH: 'कपड़ा नापें। जो मिले वह लिखें।', diff: 'फ़र्क',
     com: 'कॉमन स्टॉक', oldS: 'पुराना स्टॉक', rc: 'बंद करने को तैयार', short: 'कम', cSold: 'बिके', cLeft: 'बचे', soldUp: 'बिक्री इस तारीख तक', soldOver: 'पुराने स्टॉक से बिके', join: 'लॉट चुनें, एक साथ देखें', joined: 'एक साथ',
@@ -45,6 +47,7 @@ const W = {
     waste: 'আগের লটের চেয়ে বেশি কাপড়', slow: 'স্বাভাবিকের চেয়ে ধীর', by: '—', twice: 'এক ডিজাইনের দুটো লট চলছে', old: 'পরে ভরুন, ৭ দিনের বেশি', allOk: 'আজ সব ঠিক আছে।',
     cLot: 'লট', cPcs: 'পিস', cDays: 'দিন', cCost: 'প্রতি পিসের খরচ', cMade: 'হয়েছে', run: 'চলছে', fCost: 'খরচ বেড়েছে', fFab: 'বেশি কাপড়', fSlow: 'ধীর',
     spT: 'পিস একসাথে ফিরেছে?', spH: 'পিস লিখুন। সবচেয়ে পুরনো লট আগে ভরবে।', extra: 'বাড়তি', with: 'কারিগরের কাছে', est: 'আনুমানিক', lines: 'লাইন', find: 'ডিজাইন নং',
+    oldT: 'পুরনো স্টক নেওয়া হয়েছে', oldH: 'যে এন্ট্রির পিছনে কিছু ছিল না। অ্যাপ এগুলো পুরনো স্টক ধরেছে।', oldAuto: 'অ্যাপ যোগ করেছে', oldTick: 'পুরনো মাল বাছা হয়েছে', oldGap: 'রসিদ ছাড়া দেওয়া', oldGapH: 'স্টোরের পুরনো স্টক ধরা হয়েছে', oldNone: 'কোনো পুরনো স্টক নেওয়া হয়নি।',
     sto: 'স্টোরে', stoH: 'সেলাই থেকে আসা তৈরি পিস। এগুলো স্টোরে আছে।', stoNew: 'পিস এখনও স্টক ফাইলে নেই, ফাইলের তারিখ', stoNone: 'সেলাই থেকে এখনও কোনো তৈরি পিস আসেনি।', stoNoSz: 'সাইজ লেখা নেই', pcs: 'পিস',
     cnt: 'স্টক গোনা', book: 'অ্যাপে', counted: 'গোনা', sendC: 'গোনা পাঠান', waitC: 'অনুমোদনের অপেক্ষা', okC: 'ঠিক', noC: 'না', lastC: 'শেষ গোনা', never: 'কখনও গোনা হয়নি', minusC: 'রসিদ ছাড়া দেওয়া', cntH: 'কাপড় মাপুন। যা পান লিখুন।', diff: 'পার্থক্য',
     com: 'কমন স্টক', oldS: 'পুরনো স্টক', rc: 'বন্ধ করার জন্য তৈরি', short: 'কম', cSold: 'বিক্রি', cLeft: 'বাকি', soldUp: 'এই তারিখ পর্যন্ত বিক্রি', soldOver: 'পুরনো স্টক থেকে বিক্রি', join: 'লট বাছুন, একসাথে দেখুন', joined: 'একসাথে',
@@ -184,6 +187,14 @@ function storeHtml() {
       <small class="muted">${esc(fmtDay(r.date))} · ${esc(fmtName(r.karigar || ''))}${r.slip ? ' · ' + esc(r.slip) : ''}</small>
       <div class="cx-sz">${ks.length ? ks.map((k) => `<span>${esc(k)} <b>${fmtNum(z[k])}</b></span>`).join('') : `<small class="muted">${esc(L('stoNoSz'))}</small>`}</div></div>`; }).join('');
 }
+/** Old stock taken in (Ankit 20 Dec 2026): what the app counted as old stock because nothing stood behind the entry. Nothing to tap — it is the owner's list. */
+function oldHtml(bundles, today) {
+  const o = oldStockList(bundles, X.items, today), u = (x) => esc(String(x || '').toLowerCase());
+  if (!o.n) return `<p class="muted" data-oldnone>${esc(L('oldNone'))}</p>`;
+  return `<p class="muted cx-h">${esc(L('oldH'))}</p>` + o.lots.slice(0, SHOW * 2).map((r) => `<div class="lc cx-c${r.auto ? ' amber' : ''}" data-old="${esc(r.no)}"><div class="cx-dh"><b>${jobBtn(r.no, r.design)}${r.colours.length ? ' · ' + esc(r.colours.map((c) => fmtName(c)).join(', ')) : ''}</b><b>${r.qty.map((q) => `${fmtNum(q.qty)} ${u(q.uom)}`).join(' + ')}</b></div>
+      <small class="muted">${esc(fmtDay(r.date))}${r.karigar ? ' · ' + esc(fmtName(r.karigar)) : ''} · ${esc(L(r.auto ? 'oldAuto' : 'oldTick'))}</small></div>`).join('')
+    + (o.gaps.length ? `<p class="muted cx-h" data-oldgaph>${esc(L('oldGap'))} · ${esc(L('oldGapH'))}</p>` + o.gaps.slice(0, SHOW * 2).map((g) => `<div class="lc cx-c" data-oldgap="${esc(g.k)}"><div class="cx-dh"><b>${esc(fmtName(g.item))}</b><b>${fmtNum(g.gap)} ${u(g.uom)}</b></div></div>`).join('') : '');
+}
 function countHtml(today, canWrite) {
   if (!X.counts || !X.items) return `<p class="muted">${esc(L('none'))}</p>`;
   const list = countList(X.items, X.counts.rows, today), sa = !!X.counts.sa, u = (r) => esc(String(r.uom || '').toLowerCase());
@@ -199,9 +210,9 @@ function countHtml(today, canWrite) {
 
 /** the whole screen. canWrite = Manager and up (the two one-tap fills); canSlip = may enter a slip (the Receive button) */
 export function centreHtml({ bundles, today, canWrite, canSlip }) {
-  const tabs = [['fill', L('fill')], ['day', L('day')], ['lots', L('lots')]].concat(X.counts && X.items ? [['cnt', L('cnt')]] : []).concat(X.store ? [['sto', L('sto')]] : []);
+  const tabs = [['fill', L('fill')], ['day', L('day')], ['lots', L('lots')]].concat(X.counts && X.items ? [['cnt', L('cnt')]] : []).concat(X.store ? [['sto', L('sto')]] : []).concat(canWrite && oldStockList(bundles, X.items, today).n ? [['old', L('oldT')]] : []);
   return `<div class="cx"><div class="chips cx-tabs">${tabs.map(([k, t]) => `<button type="button" class="chip${X.sub === k ? ' on' : ''}" data-cx="${k}">${esc(t)}</button>`).join('')}</div>
-    <div class="cx-body" data-cxsub="${X.sub}">${X.sub === 'sto' ? storeHtml() : X.sub === 'cnt' ? countHtml(today, canWrite) : X.sub === 'day' ? dayHtml(bundles, today, canSlip) : X.sub === 'lots' ? lotsHtml(bundles, today) : fillHtml(bundles, today, canWrite)}</div></div>`;
+    <div class="cx-body" data-cxsub="${X.sub}">${X.sub === 'old' ? oldHtml(bundles, today) : X.sub === 'sto' ? storeHtml() : X.sub === 'cnt' ? countHtml(today, canWrite) : X.sub === 'day' ? dayHtml(bundles, today, canSlip) : X.sub === 'lots' ? lotsHtml(bundles, today) : fillHtml(bundles, today, canWrite)}</div></div>`;
 }
 
 /** buttons of the screen. redraw() draws again; reload() reads the lots again from the server (after a fill) */

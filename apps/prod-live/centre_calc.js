@@ -272,3 +272,19 @@ export function countList(items, counts, today) {
     .filter((r) => r.book !== 0 || r.wait)   // 19 Dec: a fabric the book shows in MINUS (given out with no receipt entered) must be countable — it comes first
     .sort((a, c) => (c.wait ? 1 : 0) - (a.wait ? 1 : 0) || (c.book < 0 ? 1 : 0) - (a.book < 0 ? 1 : 0) || (c.since == null ? 1e9 : c.since) - (a.since == null ? 1e9 : a.since) || Math.abs(c.book) - Math.abs(a.book));
 }
+
+/** Old stock the app took in with nothing behind it (Ankit 20 Dec 2026, four-gate flow): opening lots made on a Receive (ticked by staff, or
+ *  added by the app when the karigar held nothing in the book) and fabrics given out with no receipt (the book would be in minus).
+ *  Read only — made from the lots and the fabric report already loaded. */
+export function oldStockList(bundles, items, today, days = 60) {
+  const lots = (bundles || []).filter((b) => b && b.job && /^old (goods|stock)/i.test(b.job.remark || '') && daysBetween(b.job.date, today) <= days).map((b) => {
+    const q = {}; (b.lines || []).forEach((l) => { const u = up(l.uom || 'PCS'); q[u] = r3((q[u] || 0) + fin(l.qty)); });
+    if (!Object.keys(q).length) { const n = lotPcs(b); if (n > 0) q.PCS = n; }
+    const ks = b.job.karigars || {}, who = Object.keys(ks).map((k) => ks[k]).filter(Boolean)[0] || '';
+    return { no: b.job.no, design: b.job.design, date: b.job.date, auto: /added by the app/i.test(b.job.remark || ''), karigar: who,
+      colours: (b.cols || []).map((c) => c.name).filter(Boolean), qty: Object.keys(q).map((u) => ({ uom: u, qty: q[u] })) }; })
+    .sort((a, c) => (a.date < c.date ? 1 : a.date > c.date ? -1 : a.no < c.no ? 1 : -1));
+  const gaps = (items || []).map((x) => ({ k: up(x.k), item: x.name || x.item || x.k, uom: up(x.uom), left: r3(x.left != null ? fin(x.left) : fin(x.rec) - fin(x.ret) - fin(x.used)) }))
+    .filter((x) => x.left < 0).map((x) => ({ k: x.k, item: x.item, uom: x.uom, gap: r3(-x.left) })).sort((a, c) => c.gap - a.gap);
+  return { lots, gaps, n: lots.length + gaps.length, nAuto: lots.filter((l) => l.auto).length };
+}

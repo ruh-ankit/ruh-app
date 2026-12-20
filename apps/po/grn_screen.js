@@ -17,7 +17,7 @@ import { setB1 } from '../../shared/b1handoff.js';
 import { readChallan, photoMarks } from './challan_read.js';   // PO phase 3: the challan photo reads itself
 
 const W = {
-  en: { poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type challan no. and date', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
+  en: { noPo: 'Came with no PO', noPoH: 'No order was made for these goods? Tap here.', noPoNote: 'Came with no PO', poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type challan no. and date', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
     challanDate: 'Challan date', pend: 'pending', got: 'Came now', problem: 'Problem?', what: 'What problem', came: 'What came', rest: 'Rest will not come', price: 'Price ₹ (came at)', same: 'same',
     save: 'Save GRN', saving: 'Saving…', back: 'Back', dup: 'This challan is already entered:', saveAnyway: 'Save anyway', saved: 'Saved',
     print: 'Print / PDF', another: 'Another GRN', err: 'Could not save. Please try again.',
@@ -26,7 +26,7 @@ const W = {
     held: 'kept on hold for approval', shortReq: 'request(s) sent to the Super Admin',
     note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…',
     toProd: 'Send to Production', toProdTip: 'Opens a pre-filled Give slip for staff to check and save.' },
-  hi: { poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
+  hi: { noPo: 'बिना PO आया', noPoH: 'इस माल का ऑर्डर नहीं बना था? यहाँ दबाएँ।', noPoNote: 'Came with no PO', poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
     challanDate: 'चालान की तारीख', pend: 'बाकी', got: 'अभी आया', problem: 'खराबी?', what: 'क्या खराबी', came: 'क्या आया', rest: 'बाकी माल नहीं आएगा', price: 'भाव ₹ (जिस पर आया)', same: 'वही',
     save: 'GRN सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', dup: 'यह चालान पहले से भरा है:', saveAnyway: 'फिर भी सेव करें', saved: 'सेव हो गया',
     print: 'प्रिंट / PDF', another: 'एक और GRN', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
@@ -35,7 +35,7 @@ const W = {
     held: 'मंज़ूरी के लिए रोका', shortReq: 'अनुरोध सुपर एडमिन को गया',
     note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…',
     toProd: 'प्रोडक्शन भेजें', toProdTip: 'भरी हुई देने की स्लिप खुलेगी (डिज़ाइन, रंग, यह कपड़ा, लॉट पीस)। प्रोडक्शन स्टाफ जाँच कर सेव करें — लॉट शुरू।' },
-  bn: { poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
+  bn: { noPo: 'PO ছাড়া এসেছে', noPoH: 'এই মালের অর্ডার করা হয়নি? এখানে চাপুন।', noPoNote: 'Came with no PO', poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
     challanDate: 'চালানের তারিখ', pend: 'বাকি', got: 'এখন এল', problem: 'সমস্যা?', what: 'কী সমস্যা', came: 'কী এসেছে', rest: 'বাকি মাল আসবে না', price: 'দাম ₹ (যে দামে এল)', same: 'একই',
     save: 'GRN সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', dup: 'এই চালান আগেই লেখা আছে:', saveAnyway: 'তবুও সেভ করুন', saved: 'সেভ হয়েছে',
     print: 'প্রিন্ট / PDF', another: 'আরেকটা GRN', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
@@ -124,7 +124,8 @@ function draw() {
     const supChips = Object.keys(sups).length > 1 ? `<div class="chips" data-gsups style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(sups).sort((a, b) => sups[b].size - sups[a].size).map((x) => `<button class="chip${S.q.trim().toLowerCase() === x.toLowerCase() ? ' on' : ''}" data-gsup="${esc(x)}">${esc(fmtName(x))} · ${sups[x].size}</button>`).join('')}</div>` : '';
     body = `<label class="label">${L('pickPo')}</label>${supChips}<input id="gq" placeholder="${L('search')}" value="${esc(S.q)}">
       ${list.length ? list.map((p) => `<button class="big" data-po="${esc(p.po)}" style="width:100%;text-align:left;height:auto;min-height:56px;padding:8px 14px">
-        <b>${esc(p.po)}</b> · ${esc(fmtName(p.sup))}<br><small>${dmy(p.date)} · ${p.n} ${L('pend')}</small></button>`).join('') : `<p>${L('none')}</p>`}`;
+        <b>${esc(p.po)}</b> · ${esc(fmtName(p.sup))}<br><small>${dmy(p.date)} · ${p.n} ${L('pend')}</small></button>`).join('') : `<p>${L('none')}</p>`}
+      <button class="big" id="gnopo" style="width:100%;height:auto;min-height:56px;padding:8px 14px;text-align:left"><b>${L('noPo')}</b><br><small class="muted">${L('noPoH')}</small></button>`;
   } else {
     const lines = (data.lines || []).filter((l) => l.po === S.po && l.pend > 0), iss = ISSUES[lang()] || ISSUES.en;
     const h = lines[0] || {}, rq = ' <span style="color:var(--red)">*</span>';
@@ -190,6 +191,7 @@ function draw() {
   root.querySelectorAll('[data-gt]').forEach((e) => e.onchange = () => { L1(e.dataset.gt).itype = e.value; });
   root.querySelectorAll('[data-gw]').forEach((e) => e.oninput = () => { L1(e.dataset.gw).what = e.value; });
   on('#gs', 'onclick', () => save(false));
+  on('#gnopo', 'onclick', noPo);
   on('#gchg', 'onclick', () => { S = { ...fresh(), q: '' }; draw(); });
   on('#gall', 'onclick', () => { (data.lines || []).filter((l) => l.po === S.po && l.pend > 0).forEach((l) => { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; }); draw(); });
   root.querySelectorAll('[data-gfull]').forEach((b) => b.onclick = () => { const l = (data.lines || []).find((x) => x.id === b.dataset.gfull); if (l) { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; draw(); } });
@@ -212,6 +214,16 @@ async function addPhoto(camera) {
   const cut = await cropPhoto(raw); if (!cut) return;
   S.photo = cut; draw();
   readChallan(S, data, root);   // PO phase 3: fills only empty boxes, marked "from photo — check"; never saves
+}
+/** four-gate flow, gate 1 (Ankit 20 Dec 2026): goods that came with no PO. Staff fill what came on the New PO form (its own pickers);
+ *  the order is saved marked "Came with no PO", and Receive goods opens on it with every quantity filled — nobody is stopped. */
+function noPo() {
+  const el = root, back = onBack, done = onSaved, d0 = data;
+  import('./new_screen.js').then((m) => m.openNewPO(el, d0, () => openGrn(el, d0, back, done), done, { noPo: true, then: (po, d) => {
+    openGrn(el, d || d0, back, done, po);
+    (data.lines || []).filter((l) => l.po === po && l.pend > 0).forEach((l) => { S.lines[l.id] = { qty: String(l.pend) }; });
+    S.note = L('noPoNote'); draw();
+  } })).catch(() => toast(L('err'), true));
 }
 async function save(confirmDup) {
   if (S.saving) return;

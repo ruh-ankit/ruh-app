@@ -389,12 +389,14 @@ const WHY = { en: ['Fabric short', 'Fabric extra', 'Cutting waste', 'Rejected fa
   bn: ['কাপড় কম', 'কাপড় বেশি', 'কাটিংয়ে নষ্ট', 'কাপড় বাতিল', 'অঙ্কিত বদলেছেন', 'অন্য কিছু'] };
 // live "Quality Issue Type" list (Details For Dropdown); used only until the synced list arrives with the data
 const ISSUES = ['STITCHING FAULT', 'EMBROIDERY FAULT', 'COLOUR / DYE MISMATCH', 'STAIN / DAMAGE', 'MEASUREMENT'];
+const FLOW_ISSUES = ['COUNT NOT AGREED', 'WRONG ITEM OR COLOUR'];
 /** Take back: quality hold for one line (live "hold" on a receive row): pcs with a problem + what problem (picked) + optional note */
 function holdBox(i, key, x, r) {
   if (S.type !== 'R' || x.sample) return '';
   const h = (x.hold || {})[key];
   if (!h || !x.qty[key]) return `<button class="chip" style="justify-self:start;display:${x.qty[key] ? '' : 'none'}" data-ho="${i}|${esc(key)}">${L('problem')}</button>`;
-  const list = (data.lists && data.lists['Quality Issue Type']) || ISSUES;
+  // four-gate flow (Ankit 20 Dec 2026): a count that is not agreed and a wrong item are problems too — held the same way, so the line waits for the owner's decision
+  const list0 = (data.lists && data.lists['Quality Issue Type']) || ISSUES, list = list0.concat(FLOW_ISSUES.filter((v) => !list0.some((y) => String(y).toUpperCase() === v)));
   const hra = (x.ra || {})[key], hUom = hra && hra.pcs ? 'PCS' : (r && r.uom ? r.uom : 'PCS');
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FFF6E5;border-radius:8px;padding:8px">
     <span><small>${L('holdQty')} · ${esc(unitText(hUom))}</small><input inputmode="decimal" data-hq="${i}|${esc(key)}" value="${esc(h.qty || '')}"></span>

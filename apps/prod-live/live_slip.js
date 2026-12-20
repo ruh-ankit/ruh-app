@@ -550,7 +550,20 @@ function slipCore_(u, p) {
       else {
         var given = (x ? x.chunks : []).filter(function (c) { return Object.keys(c.K).some(function (k) { return lc_(k) === lc_(karigar); }); });
         var to = given.length ? given[given.length - 1] : null;
-        if (!to) fail_('Nothing of ' + label + ' of design ' + design + ' was given to ' + karigar + ' at ' + stage + '. Please check the design, karigar and stage.');
+        if (!to) {
+          // Ankit 20 Dec 2026 (four-gate flow): staff only make the normal Receive. Goods that were never given in the app are OLD STOCK — the app
+          // makes the opening lot itself (same path as a ticked old-goods row), says so in one line, and the owner sees it on his list. Nobody is stopped.
+          // Only when old goods are switched off (setting 'Old Goods Receive' = off) does the old stop stay.
+          if (!canOld_(u) || mine.length || (!part && mode === 'P') || (part && mode !== 'P')) fail_('Nothing of ' + label + ' of design ' + design + ' was given to ' + karigar + ' at ' + stage + '. Please check the design, karigar and stage.');
+          if (seen['old|' + key]) fail_('The same old goods are entered twice: ' + label + '.');
+          seen['old|' + key] = 1;
+          var ahq = r.hold && num_(r.hold.qty) > 0 ? checkQty_(r.hold.qty, uom, 'on-hold quantity of ' + label) : 0;
+          if (ahq > qty) fail_('On-hold quantity cannot be more than the received quantity for ' + label + '.');
+          old.push({ colour: colour, part: part, fabric: canonName_('Fabric', s_(r.fabric)), uom: uom, qty: qty, label: label, sizes: r.sizes || null, auto: true,
+            hold: ahq > 0 ? { qty: String(ahq), itype: s_(r.hold.itype), what: s_(r.hold.what), photo: s_(r.hold.photo) } : null });
+          warns.push(label + ': not in the book for ' + karigar + ' at ' + stage + ' — ' + fq_(qty) + ' taken as OLD STOCK.');
+          return;
+        }
         warns.push(label + ': ' + karigar + ' had only ' + fq_(qty - left) + ' pending — the extra ' + fq_(left) + ' will be marked as EXCESS on ' + to.no + '.');
         var same = mine.filter(function (m) { return m.c === to; })[0];
         if (same) same.qty = r3_(same.qty + left); else mine.push({ c: to, qty: left });
@@ -666,7 +679,7 @@ function slipCore_(u, p) {
   // 1b. old goods: an opening lot is made and given to the karigar first (dated on the slip), then received below
   if (old.length) {
     var gave = slipCore_(u, { type: 'I', design: design, stage: stage, karigar: karigar, date: s_(p.slipDate) && s_(p.slipDate) <= date ? s_(p.slipDate) : date,
-      slip: '', slipType: '', remark: 'Old goods — given before the app', lot: 'new', confirm: true, preview: false, _forceFresh: true, _doc: 'OPENING', _src: 'Old goods',
+      slip: '', slipType: '', remark: old.some(function (f) { return f.auto; }) ? 'Old stock — added by the app' : 'Old goods — given before the app', lot: 'new', confirm: true, preview: false, _forceFresh: true, _doc: 'OPENING', _src: 'Old goods',
       rows: old.map(function (f) { return { colour: f.colour, part: f.part, fabric: f.fabric, uom: f.uom, qty: String(f.qty), sizes: f.sizes }; }) });
     if (!gave.ok || !gave.newLot) fail_('Could not make the opening lot for the old goods.');
     memoReset_();
@@ -677,7 +690,7 @@ function slipCore_(u, p) {
       alloc.push({ no: gave.newLot, cid: c.id, lid: l ? l.id : '', ext: false, qty: f.qty, rate: 0, label: f.label, hold: f.hold, sizes: f.sizes });
     });
     newLot = gave.newLot;
-    log_(u.u, 'Old goods received', gave.newLot, design + ' · ' + stage + ' · ' + karigar + ' · ' + old.map(function (f) { return f.label + ' ' + f.qty; }).join(', '));
+    log_(u.u, old.some(function (f) { return f.auto; }) ? 'Old stock added by the app' : 'Old goods received', gave.newLot, design + ' · ' + stage + ' · ' + karigar + ' · ' + old.map(function (f) { return f.label + ' ' + f.qty; }).join(', '));
   }
   // 2. goods moving on to this stage: add the stage to the part / lot
   lots.forEach(function (b) {

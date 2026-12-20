@@ -36,7 +36,7 @@ const W = {
     made: 'Design made', none: 'Nothing found', dupCol: 'Already added to this design', expEarly: 'Delivery date is before the PO date', poFuture: 'PO date is in the future', pickColour: 'Pick the colour first', noRate: 'Rate missing on line', pick: '"{v}" is not in the list. Pick one. New ones: Master Links.',
     camera: '📷 Camera', gallery: '🖼 Gallery', photoSaved: 'Photo saved', photoWait: 'Photo waits for Super Admin OK', extra: '＋ Extra line (this colour only)', extraTag: 'extra',
     lotTotal: 'Lot total', pcs: 'PCS', setMode: 'Set price', itemMode: 'Per item', setRate: 'Set rate ₹ (per garment)', inSet: 'in set', review: 'Review & Create PO', create: 'Create PO', edit: 'Change', check: 'Please check the details.', copyNew: 'Copy as new', blank: 'Start blank',
-    save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
+    noPoBar: 'Goods that came with no PO. Fill what came, then save.', save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
     err: 'Could not save. Please try again.', signin: 'Please sign in again.',
     modeLot: 'Lot order (by colour)', modeOne: 'Single items', oneHelp: 'One line for each colour or item. ⧉ repeats a line. Main = the line that counts as the lot.', line: 'Line', main: 'Main', copyLine: '⧉ Copy line', addLine: '+ Add another line', lot: 'Lot', amt: 'Amount', copied: 'Copied from', copiedNote: 'change what you need. A new PO number is made when you save.', noSup: 'supplier not found – please pick one' },
   hi: { title: 'नया PO', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
@@ -48,7 +48,7 @@ const W = {
     made: 'डिज़ाइन बन गया', none: 'कुछ नहीं मिला', dupCol: 'इस डिज़ाइन में पहले से है', expEarly: 'डिलीवरी की तारीख PO की तारीख से पहले है', poFuture: 'PO की तारीख आगे की है', pickColour: 'पहले रंग चुनें', noRate: 'इस लाइन पर रेट नहीं है:', pick: '"{v}" सूची में नहीं है। सूची से चुनें। नया: Master Links में।',
     camera: '📷 कैमरा', gallery: '🖼 गैलरी', photoSaved: 'फोटो सेव हो गई', photoWait: 'फोटो सुपर एडमिन की मंज़ूरी के लिए', extra: '＋ अलग लाइन (सिर्फ़ इस रंग में)', extraTag: 'अलग',
     lotTotal: 'कुल लॉट', pcs: 'पीस', setMode: 'सेट रेट', itemMode: 'हर आइटम', setRate: 'सेट रेट ₹ (प्रति पीस)', inSet: 'सेट में', review: 'देखें और PO बनाएँ', create: 'PO बनाएँ', edit: 'बदलें', check: 'एक बार सब जाँच लें।', copyNew: 'नया बनाओ (कॉपी)', blank: 'खाली से शुरू',
-    save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
+    noPoBar: 'बिना PO आया माल। जो आया वह भरें, फिर सेव करें।', save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
     err: 'सेव नहीं हुआ। फिर कोशिश करें।', signin: 'फिर से साइन इन करें।',
     modeLot: 'लॉट ऑर्डर (रंग अनुसार)', modeOne: 'अलग आइटम', oneHelp: 'हर रंग या आइटम की एक लाइन। ⧉ लाइन दोहराता है। मेन = जो लाइन लॉट गिनी जाए।', line: 'लाइन', main: 'मेन', copyLine: '⧉ लाइन कॉपी', addLine: '+ एक और लाइन', lot: 'लॉट', amt: 'रकम', copied: 'कॉपी किया', copiedNote: 'जो बदलना है बदलें। सेव करने पर नया PO नंबर बनेगा।', noSup: 'सप्लायर नहीं मिला – चुनें' },
   bn: { title: 'নতুন PO', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
@@ -60,7 +60,7 @@ const W = {
     made: 'ডিজাইন তৈরি', none: 'কিছু পাওয়া যায়নি', dupCol: 'এই ডিজাইনে আগেই আছে', expEarly: 'ডেলিভারির তারিখ PO-র তারিখের আগে', poFuture: 'PO-র তারিখ সামনের দিনের', pickColour: 'আগে রং বাছুন', noRate: 'এই লাইনে রেট নেই:', pick: '"{v}" তালিকায় নেই। তালিকা থেকে বাছুন। নতুন: Master Links-এ।',
     camera: '📷 ক্যামেরা', gallery: '🖼 গ্যালারি', photoSaved: 'ছবি সেভ হয়েছে', photoWait: 'ছবি সুপার অ্যাডমিনের অনুমতির জন্য', extra: '＋ আলাদা লাইন (শুধু এই রঙে)', extraTag: 'আলাদা',
     lotTotal: 'মোট লট', pcs: 'পিস', setMode: 'সেট রেট', itemMode: 'প্রতি আইটেম', setRate: 'সেট রেট ₹ (প্রতি পীস)', inSet: 'সেটে', review: 'দেখে PO বানান', create: 'PO বানান', edit: 'বদলান', check: 'একবার সব দেখে নিন।', copyNew: 'নতুন (কপি)', blank: 'খালি থেকে শুরু',
-    save: 'PO সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', saved: 'PO সেভ হয়েছে', print: 'প্রিন্ট / PDF', another: 'আরেকটা PO',
+    noPoBar: 'PO ছাড়া আসা মাল। যা এসেছে তা ভরুন, তারপর সেভ করুন।', save: 'PO সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', saved: 'PO সেভ হয়েছে', print: 'প্রিন্ট / PDF', another: 'আরেকটা PO',
     err: 'সেভ হয়নি। আবার চেষ্টা করুন।', signin: 'আবার সাইন ইন করুন।',
     modeLot: 'লট অর্ডার (রং অনুযায়ী)', modeOne: 'আলাদা আইটেম', oneHelp: 'প্রতি রং বা আইটেমের একটা লাইন। ⧉ লাইন আবার করে। মেন = যে লাইন লট গোনা হয়।', line: 'লাইন', main: 'মেন', copyLine: '⧉ লাইন কপি', addLine: '+ আরেকটা লাইন', lot: 'লট', amt: 'টাকা', copied: 'কপি করা', copiedNote: 'যা বদলাবার বদলান। সেভ করলে নতুন PO নম্বর হবে।', noSup: 'সাপ্লায়ার পাওয়া যায়নি – বাছুন' },
 };
@@ -420,7 +420,7 @@ function draw() {
       ${S.review ? reviewHtml() : `<div data-postick style="position:sticky;bottom:0;z-index:4;background:var(--ivory,#FAF6F0);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -10px rgba(34,27,24,.18)"><button id="nr" class="btn-main big" style="width:100%">${L('review')}</button></div>`}`;
   }
   root.innerHTML = `${CSS}${HCSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="nb">${L('back')}</button></header>
-    <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">${body}</main>`;
+    <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">${S.noPo && !S.saved ? `<div class="msg" data-nopo>${esc(L('noPoBar'))}</div>` : ''}${body}</main>`;
   bind();
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }
 }
@@ -804,17 +804,23 @@ async function save() {
   if (S.exp && S.poDate && S.exp < S.poDate) { S.err = swt(lang())('badExp'); draw(); return; }   // smart: a due date before the PO date makes the line look late for ever
   S.saving = true; S.err = ''; draw();
   try {
-    const body = poPayload(S); body.lines.forEach((l) => { if (!String(l.rate ?? '').trim()) l.rate = '0'; });   // blank rate = 0 + red flag, never a stop
+    const body = poPayload(S); body.lines.forEach((l) => { if (!String(l.rate ?? '').trim()) l.rate = '0'; });
+    // four-gate flow (Ankit 20 Dec 2026): goods that came with no PO — the order is made now, marked, and Receive goods opens on it straight away
+    if (S.noPo) body.lines.forEach((l) => { if (!/came with no po/i.test(String(l.remark || ''))) l.remark = (String(l.remark || '').trim() ? String(l.remark).trim() + ' · ' : '') + NO_PO; });   // blank rate = 0 + red flag, never a stop
     const r = await saveOnce('ruh_po_new', { p: body });
     S.saving = false;
-    if (r.ok) { body.lines.forEach((l) => dropHist(l.design)); S.saved = r; S.review = false; if (onSaved) { let d = await onSaved().catch(() => null); if (!d || !(d.lines || []).some((l) => l.po === r.poNo)) d = (await new Promise((ok) => setTimeout(ok, 1500)).then(onSaved).catch(() => null)) || d; if (d) data = d; } draw(); return; }   // audit #9: one more try on a slow network
+    if (r.ok) { body.lines.forEach((l) => dropHist(l.design)); S.saved = r; S.review = false; if (onSaved) { let d = await onSaved().catch(() => null); if (!d || !(d.lines || []).some((l) => l.po === r.poNo)) d = (await new Promise((ok) => setTimeout(ok, 1500)).then(onSaved).catch(() => null)) || d; if (d) data = d; }
+      if (S.noPo && S.then && (data.lines || []).some((l) => l.po === r.poNo)) { const go = S.then; S.then = null; go(r.poNo, data); return; }
+      draw(); return; }   // audit #9: one more try on a slow network
     S.err = r.msg || L('err');
   } catch (e) { S.saving = false; S.err = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
   draw();
 }
+export const NO_PO = 'Came with no PO';   // saved in the item note of an order made from Receive goods (shown on the owner's list)
 export function openNewPO(el, d, goBack, saved, copy) {
   root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); S.focus = S.mode === 'lot' ? 'd:0' : 'sup'; loadCodes();   // design first (19 Dec)
   resetVoice();
+  if (copy && copy.noPo) { S.noPo = true; S.then = copy.then || null; S.mode = 'simple'; S.exp = S.poDate; S.focus = 'sup'; }
   if (copy && copy.po) { fromPO(S, copy.po, copy.lines || [], lists().sup); S.focus = ''; if (S.supplier) { supSmart(); nextNo(); } }
   try { DES = JSON.parse(localStorage.getItem(LSK) || '[]'); } catch { DES = []; }
   try { PH = JSON.parse(localStorage.getItem(LSP) || '{}'); } catch { PH = {}; }
