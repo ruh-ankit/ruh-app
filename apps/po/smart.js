@@ -5,6 +5,7 @@
 import { enrich, isOverdue } from './allpos.js';
 import { fmtNum, fmtQty, fmtName, fmtMoney, fmtDate } from '../../shared/format.js';
 import { promTag, pw as promW, promEvent } from './promise.js';
+import { menu } from '../../shared/clean.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const canon = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -94,7 +95,7 @@ const W = {
     bad: 'Wrong due dates', badS: 'Due date is before the PO date — a typing slip, not late', fix: 'Fix', rate: 'Missing rates', rateS: '{n} open lines have no rate · {m} can take the last rate', last: 'Last rate', noLast: 'No past rate',
     noExp: 'No due date', noExpS: 'Open lines with no expected date', check: 'Came but not entered?', checkS: 'Nothing received in the app yet, older than the usual days', share: 'Send list', open: 'Open', recv: 'Receive', stillC: 'Still coming', wontC: 'Will not come',
     sups: 'Suppliers', supsS: 'Real record from the app: days to deliver and on time', avg: 'usually {n} days', onTime: '{n}% on time', newS: 'new — not enough record', lines: 'lines', late: 'late', openN: 'open', got: 'received',
-    grade: 'Grade', gradeS: 'A ≥ 80% on time · B 50–79% · C below 50%', more: '+{n} more', allClear: 'All clear — nothing to do here.', dueBy: 'due {d}', lateBy: '{n} days late', exp: 'expected', by: 'by',
+    grade: 'Grade', gradeS: 'A ≥ 80% on time · B 50–79% · C below 50%', showAll: 'Show all {n}', more: '+{n} more', allClear: 'All clear — nothing to do here.', dueBy: 'due {d}', lateBy: '{n} days late', exp: 'expected', by: 'by',
     nx: { date: 'Fix date', review: 'Check issue', chase: 'Chase', rate: 'Add rate', likely: 'May be late', wait: 'Waiting' },
     brief0: 'Nothing is late today.', brief1: '{n} lines are late.', brief2: '{s} alone has {n}.', briefS: '{a} suppliers to chase · {b} wrong dates · {c} missing rates', go: 'Open ready list',
     msgHi: 'Namaste {s} ji,', msgL: 'These items for Ruh are pending:', msgEnd: 'Please tell us the ready date.', checkMsg: 'Please check — did these come? Tick what has already come:' },
@@ -102,7 +103,7 @@ const W = {
     bad: 'गलत तारीख', badS: 'माल की तारीख PO की तारीख से पहले है — देर दिखती है पर लिखने की गलती है', fix: 'ठीक करें', rate: 'रेट नहीं है', rateS: '{n} खुली लाइन में रेट नहीं · {m} में पिछला रेट लग सकता है', last: 'पिछला रेट', noLast: 'पिछला रेट नहीं',
     noExp: 'तारीख नहीं', noExpS: 'खुली लाइन जिनमें माल आने की तारीख नहीं', check: 'आया पर चढ़ा नहीं?', checkS: 'ऐप में अभी तक कुछ नहीं आया, आम दिनों से पुराना', share: 'लिस्ट भेजें', open: 'खोलें', recv: 'माल लें', stillC: 'अभी आएगा', wontC: 'नहीं आएगा',
     sups: 'सप्लायर', supsS: 'ऐप से असली रिकॉर्ड: कितने दिन में और समय पर', avg: 'आम तौर पर {n} दिन', onTime: '{n}% समय पर', newS: 'नया — रिकॉर्ड कम', lines: 'लाइन', late: 'देर', openN: 'खुली', got: 'आई',
-    grade: 'ग्रेड', gradeS: 'A ≥ 80% समय पर · B 50–79% · C 50% से कम', more: '+{n} और', allClear: 'सब ठीक — यहाँ कुछ नहीं करना।', dueBy: '{d} तक', lateBy: '{n} दिन देर', exp: 'माल की तारीख', by: 'तक',
+    grade: 'ग्रेड', gradeS: 'A ≥ 80% समय पर · B 50–79% · C 50% से कम', showAll: 'सभी {n} देखें', more: '+{n} और', allClear: 'सब ठीक — यहाँ कुछ नहीं करना।', dueBy: '{d} तक', lateBy: '{n} दिन देर', exp: 'माल की तारीख', by: 'तक',
     nx: { date: 'तारीख ठीक करें', review: 'समस्या देखें', chase: 'याद दिलाएँ', rate: 'रेट डालें', likely: 'देर हो सकती है', wait: 'इंतज़ार' },
     brief0: 'आज कुछ भी देर से नहीं है।', brief1: '{n} लाइन देर से हैं।', brief2: 'अकेले {s} की {n} हैं।', briefS: '{a} सप्लायर को याद दिलाना · {b} गलत तारीख · {c} रेट नहीं', go: 'तैयार लिस्ट खोलें',
     msgHi: 'नमस्ते {s} जी,', msgL: 'Ruh का यह माल बाकी है:', msgEnd: 'कृपया माल तैयार होने की तारीख बताएं।', checkMsg: 'कृपया देखें — क्या यह माल आ गया? जो आ गया उस पर टिक करें:' },
@@ -110,7 +111,7 @@ const W = {
     bad: 'ভুল তারিখ', badS: 'মাল আসার তারিখ PO-র তারিখের আগে — দেরি দেখায় কিন্তু লেখার ভুল', fix: 'ঠিক করুন', rate: 'রেট নেই', rateS: '{n} খোলা লাইনে রেট নেই · {m} লাইনে আগের রেট বসতে পারে', last: 'আগের রেট', noLast: 'আগের রেট নেই',
     noExp: 'তারিখ নেই', noExpS: 'খোলা লাইন যাতে মাল আসার তারিখ নেই', check: 'এসেছে কিন্তু তোলা হয়নি?', checkS: 'অ্যাপে এখনও কিছু আসেনি, সাধারণ দিনের চেয়ে পুরনো', share: 'লিস্ট পাঠান', open: 'খুলুন', recv: 'মাল নিন', stillC: 'এখনও আসবে', wontC: 'আসবে না',
     sups: 'সাপ্লায়ার', supsS: 'অ্যাপের আসল রেকর্ড: কত দিনে ও সময়মতো', avg: 'সাধারণত {n} দিন', onTime: '{n}% সময়মতো', newS: 'নতুন — রেকর্ড কম', lines: 'লাইন', late: 'দেরি', openN: 'খোলা', got: 'এসেছে',
-    grade: 'গ্রেড', gradeS: 'A ≥ 80% সময়মতো · B 50–79% · C 50%-এর কম', more: '+{n} আরও', allClear: 'সব ঠিক — এখানে কিছু করার নেই।', dueBy: '{d} পর্যন্ত', lateBy: '{n} দিন দেরি', exp: 'মাল আসার তারিখ', by: 'পর্যন্ত',
+    grade: 'গ্রেড', gradeS: 'A ≥ 80% সময়মতো · B 50–79% · C 50%-এর কম', showAll: 'সব {n} দেখুন', more: '+{n} আরও', allClear: 'সব ঠিক — এখানে কিছু করার নেই।', dueBy: '{d} পর্যন্ত', lateBy: '{n} দিন দেরি', exp: 'মাল আসার তারিখ', by: 'পর্যন্ত',
     nx: { date: 'তারিখ ঠিক করুন', review: 'সমস্যা দেখুন', chase: 'মনে করান', rate: 'রেট দিন', likely: 'দেরি হতে পারে', wait: 'অপেক্ষা' },
     brief0: 'আজ কিছুই দেরি নয়।', brief1: '{n} লাইন দেরিতে।', brief2: 'শুধু {s}-এর {n}টি।', briefS: '{a} সাপ্লায়ারকে মনে করানো · {b} ভুল তারিখ · {c} রেট নেই', go: 'তৈরি লিস্ট খুলুন',
     msgHi: 'নমস্কার {s} জি,', msgL: 'Ruh-এর এই মাল বাকি আছে:', msgEnd: 'দয়া করে মাল তৈরির তারিখ জানান।', checkMsg: 'দয়া করে দেখুন — এই মাল কি এসেছে? যা এসেছে তাতে টিক দিন:' },
@@ -145,7 +146,7 @@ export function checkText(list, lg) {
 }
 
 // ---------- drawing ----------
-export const SMART_CSS = `<style>.sm{display:grid;gap:14px;min-width:0}.sm h3{margin:0;display:flex;align-items:center;gap:10px;font-size:17px}.sm h3 i{font-style:normal;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border-radius:9px;display:inline-grid;place-items:center;font-size:14px;font-weight:700;background:var(--gold-soft,#F3E9D2);color:var(--ink)}
+export const SMART_CSS = `<style>.sm-all>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;border-top:1px solid var(--sand)}.sm-all>summary::-webkit-details-marker{display:none}.sm-all[open]>summary{display:none}.sm{display:grid;gap:14px;min-width:0}.sm h3{margin:0;display:flex;align-items:center;gap:10px;font-size:17px}.sm h3 i{font-style:normal;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border-radius:9px;display:inline-grid;place-items:center;font-size:14px;font-weight:700;background:var(--gold-soft,#F3E9D2);color:var(--ink)}
 .sm .rd i{background:#F6E3E3;color:#8E1B1B}.sm .am i{background:#FBF0DA;color:#7A4F00}.sm .gy i{background:#ECE6E8;color:#4A3B3F}.sm .sub{margin:4px 0 8px;font-size:13px;color:var(--muted,#6B5B5F)}
 .sm-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line,#EDE6DD);min-width:0}.sm-r:first-of-type{border-top:0}.sm-r .m{flex:1;min-width:0}.sm-r .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm-r small{display:block;color:var(--muted,#6B5B5F);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sm-r .chip,.sm-r a.chip{flex:none;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}.sm-g{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700}.sm-gA{background:#E3F1E6;color:#1F6B35}.sm-gB{background:#FBF0DA;color:#7A4F00}.sm-gC{background:#F6E3E3;color:#8E1B1B}.sm-g0{background:#ECE6E8;color:#6B5B5F;font-size:12px}
@@ -163,38 +164,42 @@ export function briefHtml(s, lg, vendors = true, rates = true) {
     <button class="chip on" data-go="tab:smart">${esc(t('go'))} ›</button></section>`;
 }
 
+// which "Show all" folds are open (kept through redraws); toggle does not bubble, so it is caught on the way down
+const SM_OPEN = new Set();
+if (typeof document !== 'undefined') document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.matches && d.matches('details[data-small]')) { if (d.open) SM_OPEN.add(d.dataset.small); else SM_OPEN.delete(d.dataset.small); } }, true);
 /** the "Ready for you" screen */
 export function readyHtml(d, s, lg, px) {
   const t = tw(lg), pt = promW(lg), canProm = d.level !== 'Viewer', vendors = d.vendors !== false, rates = d.rates !== false, can = d.can || {}, rcv = d.level !== 'Viewer' && can.receive !== false;
   const sec = (tone, n, title, sub, body, id) => `<section class="card ${tone}" data-sm="${id}"><h3><i>${n}</i><span>${esc(title)}</span></h3><p class="sub">${esc(sub)}</p>${body || `<p class="sm-none">✓ ${esc(t('allClear'))}</p>`}</section>`;
   const more = (n, max) => (n > max ? `<p class="sub">${esc(t('more', { n: n - max }))}</p>` : '');
+  // 20 Dec (Ankit approved the mock): a section shows its first five rows; the rest open from one "Show all" line and stay open while the app is open
+  const fold = (id, rows, tail = '') => (rows.length <= 5 ? rows.join('') + tail : rows.slice(0, 5).join('') + `<details class="sm-all" data-small="${id}"${SM_OPEN.has(id) ? ' open' : ''}><summary>${esc(t('showAll', { n: rows.length }))}</summary>${rows.slice(5).join('')}${tail}</details>`);
   const what = (l) => `${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(l.item)}`;
   const editB = (po) => (can.edit ? `<button class="chip" data-edit="${esc(po)}">${esc(t('fix'))}</button>` : `<button class="chip" data-smopen="${esc(po)}">${esc(t('open'))}</button>`);
   // chase
-  const chase = vendors ? s.chase.slice(0, 12).map((c) => { const ph = phoneOf(d, c.sup), st = s.stats[c.sup] || {};
+  const chase = vendors ? fold('chase', s.chase.slice(0, 12).map((c) => { const ph = phoneOf(d, c.sup), st = s.stats[c.sup] || {};
     // phase 2: the supplier's promised date (latest promise among its late POs; red when it passed)
     const pos = [...new Set(c.lines.map((l) => l.po))], pr = px ? pos.map((po) => px.of(po)).filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] : null;
     return `<div class="sm-r"><span class="sm-g sm-g${st.grade || '0'}">${esc(st.grade || '—')}</span><span class="m"><b>${esc(fmtName(c.sup))}</b><small>${esc(t('chaseS', { n: c.lines.length }))} · ${esc(t('lateBy', { n: c.oldest }))}${pr ? ' · ' + promTag(pr, true, s.today, lg) : ''}</small></span>
-      <span style="display:grid;gap:6px;flex:none"><a class="chip on" data-wa="${esc(c.sup)}" href="${esc(waLink(ph, chaseText(c)))}" target="_blank" rel="noopener">${esc(t('wa'))}</a>${canProm ? `<button class="chip" data-promise="${esc(pos.join('|'))}" data-psup="${esc(c.sup)}">${esc(pt('btn'))}</button>` : ''}</span></div>`; }).join('') + more(s.chase.length, 12) : '';
+      <span style="display:grid;gap:6px;flex:none"><a class="chip on" data-wa="${esc(c.sup)}" href="${esc(waLink(ph, chaseText(c)))}" target="_blank" rel="noopener">${esc(t('wa'))}</a>${canProm ? `<button class="chip" data-promise="${esc(pos.join('|'))}" data-psup="${esc(c.sup)}">${esc(pt('btn'))}</button>` : ''}</span></div>`; }), more(s.chase.length, 12)) : '';
   // wrong dates — one row per PO
-  const badRows = s.badPos.slice(0, 15).map((po) => { const l = s.bad.find((x) => x.po === po), n = s.bad.filter((x) => x.po === po).length;
-    return `<div class="sm-r"><span class="m"><b>${esc(po)}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</b><small>PO ${esc(fmtDate(l.date))} · ${esc(t('exp'))} ${esc(fmtDate(l.exp))} · ${n} ${esc(t('lines'))}</small></span>${editB(po)}</div>`; }).join('') + more(s.badPos.length, 15);
+  const badRows = fold('bad', s.badPos.slice(0, 15).map((po) => { const l = s.bad.find((x) => x.po === po), n = s.bad.filter((x) => x.po === po).length;
+    return `<div class="sm-r"><span class="m"><b>${esc(po)}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</b><small>PO ${esc(fmtDate(l.date))} · ${esc(t('exp'))} ${esc(fmtDate(l.exp))} · ${n} ${esc(t('lines'))}</small></span>${editB(po)}</div>`; }), more(s.badPos.length, 15));
   // likely late
-  const likely = s.likely.slice(0, 12).map((l) => `<div class="sm-r"><span class="m"><b>${esc(l.po)} · ${what(l)}</b><small>${esc(t('exp'))} ${esc(fmtDate(l.exp))} · ${esc(t('avg', { n: (s.stats[l.sup] || {}).avg }))}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</small></span><button class="chip" data-smopen="${esc(l.po)}">${esc(t('open'))}</button></div>`).join('') + more(s.likely.length, 12);
+  const likely = fold('likely', s.likely.slice(0, 12).map((l) => `<div class="sm-r"><span class="m"><b>${esc(l.po)} · ${what(l)}</b><small>${esc(t('exp'))} ${esc(fmtDate(l.exp))} · ${esc(t('avg', { n: (s.stats[l.sup] || {}).avg }))}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</small></span><button class="chip" data-smopen="${esc(l.po)}">${esc(t('open'))}</button></div>`), more(s.likely.length, 12));
   // missing rates — suggested ones first
   const rl = s.noRate.slice().sort((a, b) => (b.sug ? 1 : 0) - (a.sug ? 1 : 0));
-  const rateRows = rl.slice(0, 20).map((l) => `<div class="sm-r"><span class="m"><b>${esc(l.po)} · ${what(l)}</b><small>${l.sug ? `${esc(t('last'))} <b style="display:inline">${esc(fmtMoney(l.sug.rate))}</b> · ${esc(l.sug.po)} · ${esc(fmtDate(l.sug.date))}` : esc(t('noLast'))}</small></span>${editB(l.po)}</div>`).join('') + more(rl.length, 20);
+  const rateRows = fold('rate', rl.slice(0, 20).map((l) => `<div class="sm-r"><span class="m"><b>${esc(l.po)} · ${what(l)}</b><small>${l.sug ? `${esc(t('last'))} <b style="display:inline">${esc(fmtMoney(l.sug.rate))}</b> · ${esc(l.sug.po)} · ${esc(fmtDate(l.sug.date))}` : esc(t('noLast'))}</small></span>${editB(l.po)}</div>`), more(rl.length, 20));
   // no due date — one row per PO
   const nePos = [...new Set(s.noExp.map((l) => l.po))];
-  const neRows = nePos.slice(0, 12).map((po) => { const l = s.noExp.find((x) => x.po === po); return `<div class="sm-r"><span class="m"><b>${esc(po)}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</b><small>PO ${esc(fmtDate(l.date))} · ${s.noExp.filter((x) => x.po === po).length} ${esc(t('lines'))}</small></span>${editB(po)}</div>`; }).join('') + more(nePos.length, 12);
+  const neRows = fold('noexp', nePos.slice(0, 12).map((po) => { const l = s.noExp.find((x) => x.po === po); return `<div class="sm-r"><span class="m"><b>${esc(po)}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</b><small>PO ${esc(fmtDate(l.date))} · ${s.noExp.filter((x) => x.po === po).length} ${esc(t('lines'))}</small></span>${editB(po)}</div>`; }), more(nePos.length, 12));
   // came but not entered
   const ckPos = [...new Set(s.check.map((l) => l.po))];
-  const ckRows = ckPos.slice(0, 25).map((po) => { const l = s.check.find((x) => x.po === po); return `<div class="sm-r"><span class="m"><b>${esc(po)}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</b><small>PO ${esc(fmtDate(l.date))} · ${s.check.filter((x) => x.po === po).length} ${esc(t('lines'))}</small></span><span style="display:grid;gap:6px;flex:none">${rcv ? `<button class="chip on" data-hrcv="${esc(po)}">${esc(t('recv'))}</button>` : ''}${canProm ? `<button class="chip" data-promise="${esc(po)}" data-psup="${esc(l.sup || '')}">${esc(t('stillC'))}</button>` : ''}${can.close ? `<button class="chip" data-close="${esc(po)}">${esc(t('wontC'))}</button>` : ''}</span></div>`; }).join('')
-    + more(ckPos.length, 25) + (s.check.length ? `<a class="chip on" style="margin-top:8px;display:inline-flex;min-height:44px;align-items:center;text-decoration:none" data-wack href="${esc(waLink('', checkText(s.check, lg)))}" target="_blank" rel="noopener">${esc(t('share'))}</a>` : '');
+  const ckRows = fold('check', ckPos.slice(0, 25).map((po) => { const l = s.check.find((x) => x.po === po); return `<div class="sm-r"><span class="m"><b>${esc(po)}${vendors ? ' · ' + esc(fmtName(l.sup)) : ''}</b><small>PO ${esc(fmtDate(l.date))} · ${s.check.filter((x) => x.po === po).length} ${esc(t('lines'))}</small></span><span style="display:grid;gap:6px;flex:none">${canProm ? `<button class="chip" data-promise="${esc(po)}" data-psup="${esc(l.sup || '')}">${esc(t('stillC'))}</button>` : ''}${can.close ? `<button class="chip" data-close="${esc(po)}">${esc(t('wontC'))}</button>` : ''}</span>${menu('ck' + po, [rcv && { label: t('recv'), attr: `data-hrcv="${esc(po)}"` }, { label: t('open'), attr: `data-smopen="${esc(po)}"` }])}</div>`; }), more(ckPos.length, 25)) + (s.check.length ? `<a class="chip on" style="margin-top:8px;display:inline-flex;min-height:44px;align-items:center;text-decoration:none" data-wack href="${esc(waLink('', checkText(s.check, lg)))}" target="_blank" rel="noopener">${esc(t('share'))}</a>` : '');
   // suppliers
-  const supRows = vendors ? s.sups.slice(0, 20).map((x) => `<div class="sm-r"><span class="sm-g sm-g${x.grade || '0'}">${esc(x.grade || '—')}</span><span class="m"><b>${esc(fmtName(x.sup))}</b>
+  const supRows = vendors ? fold('sups', s.sups.slice(0, 20).map((x) => `<div class="sm-r"><span class="sm-g sm-g${x.grade || '0'}">${esc(x.grade || '—')}</span><span class="m"><b>${esc(fmtName(x.sup))}</b>
       <small>${x.grade ? `${esc(t('avg', { n: x.avg ?? '—' }))} · ${esc(t('onTime', { n: x.pct }))} · ${x.timed} ${esc(t('lines'))}` : esc(t('newS'))} · ${x.open} ${esc(t('openN'))}${x.late ? ' · ' + x.late + ' ' + esc(t('late')) : ''}</small>
-      ${x.pct != null ? `<div class="sm-bar"><span style="width:${x.pct}%"></span></div>` : ''}</span><button class="chip" data-go="sup:${esc(x.sup)}">${esc(t('open'))}</button></div>`).join('') : '';
+      ${x.pct != null ? `<div class="sm-bar"><span style="width:${x.pct}%"></span></div>` : ''}</span><button class="chip" data-go="sup:${esc(x.sup)}">${esc(t('open'))}</button></div>`)) : '';
   return `${SMART_CSS}<div class="sm"><div><h2 class="ttl" style="margin:0">${esc(t('ready'))}</h2><p class="sub">${esc(t('readyS'))}</p></div>
     ${vendors ? sec('rd', s.chase.length, t('chase'), t('chaseS', { n: s.late.length }), chase, 'chase') : ''}
     ${sec('am', s.badPos.length, t('bad'), t('badS'), badRows, 'bad')}
