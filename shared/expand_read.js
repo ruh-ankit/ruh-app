@@ -272,12 +272,32 @@ export function parseMarket(fileName, tables) {
   return out.length ? { report: 'market', tab: 'market', head: [], rows: out, skipped: 0, missing: [] } : null;
 }
 
+// Expand's own input reports, known by their column heads and never by the file name (20 Dec 2026).
+// kind = the reader that takes it today; '' = known but no reader yet: it is HELD, never filed as something else.
+const EXPAND = [[15, 'sales', 'Domestic Sales', ['billnum', 'billdatetime', 'prodbeforedisc', 'sodateandtime']], [101, 'returns', 'Domestic Sale Return', ['billnum', 'rtnfromcust', 'rtnfromcustdt', 'reason']],
+  [116, 'purchase', 'Purchase Register', ['bill no', 'bill date', 'extended value', 'postingtomainacc']], [61, '', 'GSTR2 Purchase Return on DocDate', ['contacts', 'invoice no', 'composition', 'itc']],
+  [27, '', 'Order Vs. Invoice', ['docnum', 'invnum', 'orderqty', 'invoicedqty', 'pendingvalue']], [83, 'books', 'Ledger Details', ['accountname', 'vouchernumber', 'voucherdate', 'isdebit']],
+  [326, 'debtors', 'Bills Receivable Details Summary', ['customer', 'doc type', 'doc number', 'unadjusted amount', 'receivable']], [358, 'creditors', 'Bills Payable Detail Summary', ['customer', 'invoiceno', 'secondcolumn', 'payable']],
+  [310, '', 'Stock Listing Details', ['product num', 'stock valuation price', 'qtyinhand', 'closevalue']], [351, 'stockAge', 'Inventory Ageing Details', ['prodid', 'prodtransdate', 'prodtransqty', 'prodtransvalue']],
+  [18, '', 'Product Master List', ['sku no', 'prodbarcodenum', 'createdon', 'active inactive']], [228, '', 'Product Price List', ['prodnum', 'pltypename', 'pricelistdate', 'prodplnetsellprice']],
+  [286, 'contacts', 'Contact Register', ['code', 'contact name', 'limitdays', 'creditlimit', 'partyactive']], [404, '', 'List of Ledgers - Nominal Accounts', ['accountname', 'accountindex', 'accgroupname', 'accountactive']],
+  [399, '', 'Store Wise Stock Value', ['prodnum', 'openingqty', 'inpurchesqty', 'closingqty', 'avgrate']], [68, '', 'Purchase Order Register', ['docnum', 'docstatusname', 'supplier', 'docqty', 'totalvalueininr']],
+  [278, '', 'Purchase Goods Receipt Note', ['po num', 'vendor name', 'gin num', 'accepted qty']], [17, '', 'Audit Trail', ['date', 'document voucher no', 'deleted by user', 'metaname']],
+  [13, '', 'BackDateEntry', ['docnum', 'doccreateddate', 'vouchercreateddate', 'voucherapprovedby']]];
+export function expandKind(tables) {
+  for (const t of (tables || [])) for (let i = 0; i < Math.min(6, (t.rows || []).length); i++) { const k = new Set((t.rows[i] || []).map(headKey)); if (k.size < 4) continue;
+    const hit = EXPAND.find((e) => e[3].every((h) => k.has(h))); if (hit) return { index: hit[0], kind: hit[1], name: hit[2] }; }
+  return null;
+}
 export function pickReport(fileName, tables) {
   const tabs = (tables || []).filter((t) => t.rows && t.rows.length), nm = String(fileName || '');
   for (const t of tabs) for (let i = 0; i < Math.min(6, t.rows.length); i++) { const k = (t.rows[i] || []).map(headKey), has = (re) => k.some((h) => re.test(h));
     if ((has(/^seller skus$/) && has(/^channel$/)) || has(/^amazon order id$/) || has(/^bank settlement value|^neft id$/) || (has(/^order item id$/) && (has(/^fsn$/) || has(/^return id$/)))
       || has(/^(seller sku code|myntra sku code|order line id|store order id|order release id)$/)) return { report: 'market', parsed: parseMarket(nm, tabs) }; }
   const best = (k) => { let b = null; for (const t of tabs) { let p; try { p = parseReport(k, t.rows, { fileName: nm }); } catch { p = null; } if (p && !p.missing.length && p.rows.length && (!b || p.rows.length > b.rows.length)) b = p; } return b; };
+  const ex = expandKind(tabs);
+  if (ex) { if (ex.kind === 'contacts') return { report: 'contacts', expand: ex.index, cands: [] }; const p = ex.kind ? best(ex.kind) : null;
+    return p ? { report: ex.kind, parsed: p, expand: ex.index, cands: [] } : { report: 'held', expand: ex.index, name: ex.name, cands: [] }; }
   const title = tabs.map((t) => t.rows.slice(0, 4).map((r) => ((r || []).filter(Boolean).length <= 3 ? (r || []).filter(Boolean).join(' ') : '')).join(' ')).join(' ').slice(0, 2000);
   const cands = REPORT_ORDER.map((k) => ({ report: k, parsed: best(k) })).filter((c) => c.parsed);
   for (const [n, src] of [nm.replace(/[_]+/g, ' '), title].entries()) { const hit = NAMES.find((x) => (n === 0 || x[0] !== 'market') && x[1].test(src)); if (!hit) continue;   // a party called Myntra in the rows is not a marketplace file

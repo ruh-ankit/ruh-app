@@ -17,6 +17,8 @@ import { putFile, dataUrlBlob, signedUrl, safeName } from '../../shared/storage.
 import { pickPhoto, cropPhoto, lightbox } from '../../shared/photo.js';
 import { readAny } from '../../shared/smart_read.js';
 import { pickReport } from '../../shared/expand_read.js';
+import { readRaw, RAW } from '../../shared/expand_raw.js';
+import { ERP_W, ERP_CSS, erpCoverHtml, erpResultHtml } from './erp_in.js';
 import { parseStockValuation } from './stock_valuation.js';
 
 // Expand Stock Valuation -> closing stock per SKU on the master (core.skus). Auto-detected on upload, like the book reports.
@@ -33,13 +35,28 @@ async function accLoadStock(file) {
   return { loaded: true, updated: upd, created: cr };
 }
 
+// Expand reports with no place in the books (orders, POs, GRNs, masters, stock listing, audit): kept in erp.x_rows via ruh_expand_load.
+// A dated file replaces its own period; a master or stock file replaces the whole report. Rows gone from the ERP are archived by the server.
+async function accLoadRaw(pk, rd, name) {
+  let pr = null; for (const t of rd.tables || []) { const x = readRaw(pk.expand, t.rows || []); if (x && (!pr || x.rows.length > pr.rows.length)) pr = x; }
+  if (!pr || !pr.rows.length) return { loaded: false, why: 'fail', report: 'held', expand: pk.expand };
+  const id = 'AXL' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n = Math.ceil(pr.rows.length / 2000); let r = null;
+  for (let c = 0; c < n; c++) { r = null;
+    for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('ruh_expand_load', { p: { id, report: String(pk.expand), file: name, from: pr.from || undefined, to: pr.to || undefined, rows: pr.rows.slice(c * 2000, c * 2000 + 2000), last: c === n - 1 } }); } catch (e) { } if (!r) await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); }
+    if (!r || r.ok === false) return { loaded: false, report: 'held', expand: pk.expand, partial: c > 0 }; }
+  return { loaded: true, report: 'held', expand: pk.expand, ...(r || {}) };
+}
+
 // Reports whose numbers go INTO the books (same engine as Business Analysis).
 // The file is read on the phone, the report is recognised from its own columns,
 // then loaded via ruh_acc_load (gated on the Accounts "upload" right, not BA).
+const isSheet = (n) => /\.(xlsx?|csv)$/i.test(String(n || ''));
 const BOOK_REPORTS = new Set(['sales', 'returns', 'purchase', 'expense', 'debtors', 'creditors', 'bank', 'debtorsLedger', 'creditorsLedger', 'books', 'stockAge', 'salary', 'ads', 'market']);
 async function accLoadToBooks(file, name) {
-  const rd = await readAny(file); if (!rd || !rd.ok) return { loaded: false, need: rd && rd.need };
-  const pk = pickReport(name, rd.tables); if (!pk || !pk.parsed || !BOOK_REPORTS.has(pk.report)) return { loaded: false, report: pk && pk.report };
+  if (file && file.size > 60 * 1048576) return { loaded: false, why: 'big' };   // a 284 MB stock file with photos would freeze the phone
+  const rd = await readAny(file); if (!rd || !rd.ok) return { loaded: false, why: 'fail', need: rd && rd.need };
+  const pk = pickReport(name, rd.tables); if (pk && (pk.report === 'held' || pk.report === 'contacts') && RAW[pk.expand]) return accLoadRaw(pk, rd, name);
+  if (!pk || !pk.parsed || !BOOK_REPORTS.has(pk.report)) return { loaded: false, report: pk && pk.report };
   const type = rd.type, pr = pk.parsed;
   const send = async (p) => { for (let k = 0; k < 3; k++) { try { const r = await rpc('ruh_acc_load', { p }); if (r) return r; } catch (e) { } await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); } return null; };
   const newId = () => 'ACL' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -49,7 +66,8 @@ async function accLoadToBooks(file, name) {
   if (pr.also && pr.also.rows && pr.also.rows.length) { const id2 = newId(), rw = pr.also.rows, n2 = Math.ceil(rw.length / 2000), d2 = rw.map((x) => x.date).filter(Boolean).sort();
     for (let c = 0; c < n2; c++) { const r2 = await send({ id: id2, report: pr.also.report, file: name, type, n: rw.length, head: [], chunk: c, rows: rw.slice(c * 2000, c * 2000 + 2000), last: c === n2 - 1, skipped: 0, from: d2[0], to: d2[d2.length - 1] });
       if (!r2 || r2.ok === false) return { loaded: false, report: pk.report }; } }
-  return { loaded: true, report: pk.report, ...(r || {}) };
+  if (pk.expand && RAW[pk.expand]) { try { await accLoadRaw(pk, rd, name); } catch (e) { } }   // the same file, every useful column, kept beside the books
+  return { loaded: true, report: pk.report, expand: pk.expand, ...(r || {}) };
 }
 import { esc, LS } from '../../shared/core.js';
 
@@ -94,6 +112,7 @@ const W = {
     paidOn: 'দেওয়া', markPay: 'দেওয়া লিখুন', ref: 'রেফ নং', vdocs: 'ভেন্ডর বিল', supplier: 'সাপ্লায়ার', slip: 'স্লিপ', karSlip: 'কারিগর পেমেন্ট',
     salSlip: 'বেতন স্লিপ', expSlip: 'খরচ', sign: 'সই', diff: 'পার্থক্য', view: 'দেখুন', replace: 'পুরনো ফাইল বদলাবেন?', sending: 'আপলোড হচ্ছে', failed: 'আপলোড হয়নি', open: 'খুলুন', noRates: 'এখনও কোনো রেট নেই', addRates: 'রেট দিন', poCheck: 'PO যাচাই বাকি', setRates: 'রেট দিন', wWait: 'অনুমোদন বাকি', wApp: 'অনুমোদন করুন', wRej: 'বাতিল করুন', wRejd: 'বাতিল', wToApp: 'অনুমোদন বাকি', wSpent: 'এই মাসে খরচ', wMonth: 'এই মাসে', wMine: 'আমার', wAll: 'সব', wFix: 'ভুল জানান', wChange: 'বদলান', wWhat: 'কী ভুল?', wNew: 'সঠিক তথ্য', wWhy: 'কেন?', wSend: 'পাঠান', wReqs: 'অনুরোধ', wWd: 'ফিরিয়ে নিন', wArc: 'আর্কাইভ', wOther: 'অন্য কিছু', wToPayK: 'কারিগরদের দিতে হবে', wPcsM: 'এই মাসের পিস', wMissPcs: 'রেট নেই (পিস)', wOff: 'বন্ধ করুন', wOn: 'চালু করুন', wIsOff: 'বন্ধ', wPhone: 'ফোন', wHist: 'আপলোডের তালিকা', wSetup: 'রিপোর্ট', wFreq: 'কতবার', wFor: 'কোন অ্যাপে', wDue: 'কবে (1–28)', wOwner: 'কে আপলোড করে', wMatch: 'ফাইলের শব্দ', wMust: 'দরকারি কলাম', wWhere: 'কোথায় পাবেন', wSteps: 'ধাপ, প্রতি লাইনে একটি', wPics: 'ছবির ID, প্রতি লাইনে একটি', wAddRep: 'রিপোর্ট যোগ', wAlready: 'এই মাসের বেতন আগেই তৈরি হয়েছে', wRepName: 'রিপোর্টের নাম', wPend: 'বাকি', wApd: 'অনুমোদিত', wWdn: 'ফেরানো', wReplaced: 'বদলানো', wDaily: 'প্রতিদিন', wWeekly: 'প্রতি সপ্তাহে', w15: 'প্রতি ১৫ দিনে', wMonthly: 'প্রতি মাসে', pdf: 'PDF', excel: 'Excel', from: 'থেকে', to: 'পর্যন্ত', opening: 'শুরুর', closingX: 'বাকি (Expand)', openBills: 'খোলা বিল', ledgerM: 'খাতা (Expand)', entries: 'বিল ও পেমেন্ট', diffNote: 'বিল-থেকে-পেমেন্ট ফাইলে নেই', balance: 'বাকি', payable: 'দিতে হবে', receivable: 'পেতে হবে', over60: '৬০ দিনের বেশি', payNote: 'Expand খাতা থেকে, পর্যন্ত', ledger: 'খাতা', karigars: 'কারিগর', allDesigns: 'সব ডিজাইন', err: 'সেভ হয়নি, আবার করুন।', needPhoto: 'বিলের ছবি দিন', dDays: 'দিন', dExtra: 'অতিরিক্ত ₹', dDed: 'কাটা ₹', dAdv: 'অ্যাডভান্স ₹', c3Title: 'প্রতি ৩ দিন — বাকি সঠিক রাখুন', c3Fresh: 'বাকি Expand-এর সাথে মেলে', c3Do: 'এখন আপডেট করুন', c3Next: 'পরের বার', c3Old: '৩ দিনের পুরনো', c3Today: 'আজ', c3Yday: 'গতকাল', c3Ago: 'দিন আগে', c3Never: 'আপলোড হয়নি', c3Up: 'এখনই এগুলো আপলোড করুন', c3Week: 'সপ্তাহে একবার: Contact register', c3Cust: 'গ্রাহক বাকি', c3Vend: 'ভেন্ডর বাকি', c3Ledger: 'খাতা (ব্যালেন্স)', c3CustPay: 'গ্রাহক বিল → রসিদ', c3VendPay: 'ভেন্ডর বিল → পেমেন্ট' },
 };
+for (const k of ['en', 'hi', 'bn']) Object.assign(W[k], ERP_W[k]);
 const L = pick(W);
 const M = (v) => fmtMoney(v);
 /** the next due day: the 3rd of this month, or of next month once it has passed */
@@ -167,7 +186,7 @@ const IP = { up: 'M12 16V4M7 9l5-5 5 5M4 20h16', pin: 'M12 21s-6-5.5-6-11a6 6 0 
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', ok: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16 10',
   ring: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', late: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5v5.5M12 16.5h.01', chev: 'M9 6l6 6-6 6' };
 const ic = (k, s = 18) => (IP[k] ? `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[k]}"/></svg>` : icon(k, s));
-const CSS = `.acc .dtabs button,.acc .dtabs button:hover{background:transparent;font-size:14px;min-height:42px;padding:0 14px}
+const CSS = ERP_CSS + `.acc .dtabs button,.acc .dtabs button:hover{background:transparent;font-size:14px;min-height:42px;padding:0 14px}
 .acc-ck{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);min-width:0}.acc-ck:first-of-type{border-top:0;padding-top:0}
 .acc-ck>.ic{flex:none;margin-top:1px;color:var(--mute)}.acc-ck.done>.ic{color:var(--green)}.acc-ck.late>.ic{color:var(--red)}
 .acc-ck>details{flex:1;min-width:0}.acc-ck>details>summary{list-style:none;cursor:pointer;display:grid;gap:2px;min-height:0;color:var(--ink);font-size:14px}
@@ -303,9 +322,10 @@ export function openAccounts(root, goHome, me) {
       ${balanceCard(d)}
       ${S.bad && S.bad.length ? `<div class="sl-warn"><b>${esc(L('failed'))}</b>${S.bad.map((x) => `<span class="bad">${esc(x)}</span>`).join('')}</div>` : ''}
       ${S.files.length ? `<section class="sl-card"><h3><span>${esc(L('upAll'))}</span><small>${fmtNum(S.files.length)}</small></h3><div>${S.files.map((f, i) => `<div class="acc-file"><span><b>${esc(fname(f.name))}</b>
-        <small>${esc(fmtMonth(f.period, 'year'))}${f.rid ? '' : ` · <span class="bad">${esc(L('which'))}</span>`}</small></span><select data-fr="${i}" aria-label="${esc(L('which'))}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
+        <small>${esc(fmtMonth(f.period, 'year'))}${f.rid ? '' : isSheet(f.name) ? ` · ${esc(L('erpChk'))}` : ` · <span class="bad">${esc(L('which'))}</span>`}</small></span><select data-fr="${i}" aria-label="${esc(L('which'))}"><option value="">${esc(L('notSure'))}</option>${d.reports.map((r) =>
         `<option value="${esc(r.id)}"${f.rid === r.id ? ' selected' : ''}>${esc(r.report)}</option>`).join('')}</select></div>`).join('')}</div>
-        <button class="btn-main big" data-fsave ${S.files.some((f) => !f.rid) ? 'disabled' : ''}>${esc(L('saveAll'))}</button>${howTo(esc(L('h2')))}</section>` : ''}
+        <button class="btn-main big" data-fsave ${S.files.some((f) => !f.rid && !isSheet(f.name)) ? 'disabled' : ''}>${esc(L('saveAll'))}</button>${howTo(esc(L('h2')))}</section>` : ''}
+      ${erpResultHtml(S.res, lang(), L, fmtNum)}
       ${rs.length ? (() => {
         const kindBadge = (r) => r.kind ? `<span class="acc-kind ${esc(r.kind)}">${esc(L(r.kind === 'online' ? 'kOnline' : r.kind === 'file' ? 'kFile' : 'kBooks'))}</span>` : '';
         const ckRow = (r) => { const st = state(r); const last = r.test_last || r.last; const path = (r.last && r.last.path) || (r.test_last && r.test_last.path);
@@ -322,6 +342,7 @@ export function openAccounts(root, goHome, me) {
         return order.map((g) => { const done = groups[g].filter((r) => state(r) === 'done').length;
           return `<div class="acc-grp"><span>${esc(L(GK[g] || 'gOther'))}</span><small>${ofTxt(done, groups[g].length)}</small></div><section class="sl-card">${groups[g].map(ckRow).join('')}</section>`; }).join('');
       })() : EMPTY()}
+      ${viewReal() ? erpCoverHtml(S.cover, lang(), L, fmtDate, fmtMonth) : ''}
       ${howTo(esc(L('h1')))}`;
   };
   const expForm = () => { const d = D();
@@ -507,7 +528,8 @@ export function openAccounts(root, goHome, me) {
         return { f, name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
       draw(); }; });
     root.querySelectorAll('[data-fr]').forEach((s) => s.onchange = () => { S.files[+s.dataset.fr].rid = s.value; draw(); });
-    on('[data-fsave]', async (b) => { b.disabled = true; let ok = 0, loaded = 0, stockN = 0; const bad = []; const user = D().me.user || (me && me.username);
+    on('[data-fsave]', async (b) => { b.disabled = true; let ok = 0, loaded = 0, stockN = 0; const bad = [], res = [];
+      const resOf = (f, lr) => ({ name: f.name, ok: !!lr.loaded, why: lr.why, expand: lr.expand, label: lr.report, n: lr.new, changed: lr.changed, gone: lr.gone != null ? lr.gone : lr.archived }); const user = D().me.user || (me && me.username);
       const files = S.files.slice();   // snapshot the whole batch: a re-render / refresh / reload cannot shrink it mid-save
       const willReplace = (f) => { const rr = D().reports.find((x) => x.id === f.rid) || {}; return !!((rr.test_last && rr.test_last.period === f.period) || (rr.last && rr.last.period === f.period)); };
       // Ask about replacing earlier files ONCE for the whole batch — a per-file prompt stalled the save when many files shared a slot (the ledger upload stopped after 2).
@@ -516,6 +538,7 @@ export function openAccounts(root, goHome, me) {
       for (const [i, f] of files.entries()) {
         bar.innerHTML = `<progress max="${files.length}" value="${i}" style="width:100%"></progress><small>${esc(L('sending'))} ${esc(ofTxt(i + 1, files.length))}</small>`;
         try {
+          if (!f.rid) { const lr = f.f ? await accLoadToBooks(f.f, f.name) : { loaded: false }; res.push(resOf(f, lr)); if (lr.loaded) { ok++; loaded++; } else bad.push(`${f.name}: ${L(lr.why === 'big' ? 'erpBig' : lr.why === 'fail' ? 'erpFail' : 'erpNotOurs')}`); continue; }
           const rep = willReplace(f);
           if (rep && !replaceOk) continue;   // user chose not to replace: skip just those, keep going with the rest
           const up = user && f.f ? await putFile('accounts-files', `${user}/${f.period}/${f.rid}-${safeName(f.name)}`, f.f) : { ok: false, msg: L('failed') };
@@ -524,13 +547,13 @@ export function openAccounts(root, goHome, me) {
           let r = await sv('ruh_acc_save', { p }, null);
           if (r && r.code === 'EXISTS') { if (replaceOk) r = await sv('ruh_acc_save', { p: { ...p, replace: true } }, null); else continue; }
           if (r && r.ok) { ok++;
-            try { if (f.f) { const lr = await accLoadToBooks(f.f, f.name); if (lr.loaded) loaded++; } } catch (e) { }   // best-effort: file is already saved
+            try { if (f.f) { const lr = await accLoadToBooks(f.f, f.name); if (lr.loaded) loaded++; if (lr.loaded || lr.expand) res.push(resOf(f, lr)); } } catch (e) { }   // best-effort: file is already saved
             try { if (f.f) { const sr = await accLoadStock(f.f); if (sr.loaded) stockN += (sr.updated || 0) + (sr.created || 0); } } catch (e) { }   // best-effort: Stock Valuation -> SKU master
           } else if (!(r && r.code === 'EXISTS')) bad.push(`${f.name}: ${(r && r.msg) || L('failed')}`);
         } catch (e) { bad.push(`${f.name}: ${L('failed')}`); }
       }
       if (bar) bar.innerHTML = '';
-      toast(`${ok} ${L('uploaded')}${loaded ? ' · ' + loaded + ' ' + L('intoBooks') : ''}${stockN ? ' · ' + stockN + ' ' + L('intoStock') : ''}`, !!bad.length); S.files = []; S.bad = bad; await load(); draw(); });
+      toast(`${ok} ${L('uploaded')}${loaded ? ' · ' + loaded + ' ' + L('intoBooks') : ''}${stockN ? ' · ' + stockN + ' ' + L('intoStock') : ''}`, !!bad.length); S.files = []; S.bad = bad; S.res = res; await load(); draw(); });
     on('[data-et]', (b) => { S.etype = b.dataset.et; root.querySelectorAll('[data-et]').forEach((x) => x.classList.toggle('on', x === b)); });
     on('[data-eb]', (b) => { S.eby = b.dataset.eb; root.querySelectorAll('[data-eb]').forEach((x) => x.classList.toggle('on', x === b)); });
     const keep = () => ({ ed: val('ed'), ea: val('ea'), eto: val('eto'), ebill: val('ebill'), enote: val('enote') });
@@ -655,7 +678,8 @@ export function openAccounts(root, goHome, me) {
     if (lq) lq.oninput = () => { S.q = lq.value; softly('#lq', draw); const n = root.querySelector('#lq'); if (n === lq) return; n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } };
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  const load = async () => { try { S.d = await rpc(viewReal() ? 'ruh_acc_home' : 'ruh_acc_home_test'); LS.put('ruh.acc', S.d); } catch { } if (!typing() && !S.files.length && !formOpen()) draw(); };
+  const load = async () => { try { S.d = await rpc(viewReal() ? 'ruh_acc_home' : 'ruh_acc_home_test'); LS.put('ruh.acc', S.d); } catch { }
+    if (viewReal() && S.tab !== 'exp' && S.tab !== 'kar') { try { const c = await rpc('ruh_expand_cover'); if (c && c.today) S.cover = c; } catch { } } if (!typing() && !S.files.length && !formOpen()) draw(); };
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#ach')) return clearInterval(timer); if (!typing() && !S.files.length && !formOpen()) load(); }, 30000);
 }
