@@ -176,7 +176,7 @@ main.hm > * { min-width: 0; }
 .hm-date { font-size: 13px; color: var(--gold); font-weight: 500; }
 .hm-hi { font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 .hm-lbl { font-size: 13px; font-weight: 500; color: var(--mute); margin: 0 0 12px; }
-.hm-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.hm-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
 .hm-sum { min-height: 92px; height: auto; padding: 16px 18px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); color: var(--ink);
   display: grid; align-content: center; justify-items: start; gap: 4px; text-align: left; white-space: normal; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
 .hm-sum b { font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
