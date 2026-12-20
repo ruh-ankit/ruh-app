@@ -6,8 +6,8 @@ export const HOME_SKIN = `<style id="hm-skin">
 .hm-newlook .hm{background:#F7F1E8}
 .hm-newlook .hm-top{background:linear-gradient(180deg,#fff,#FBF4E8)}
 .hm-newlook .hm-hi{font-family:'Fraunces',Georgia,serif;font-weight:600;color:#5A1B2E;letter-spacing:-.01em}
-.hm-newlook .hm-date{color:#9A7634}
-.hm-newlook .hm-lbl{color:#9A7634;font-weight:600;letter-spacing:.04em}
+.hm-newlook .hm-date{color:#80612A}
+.hm-newlook .hm-lbl{color:#80612A;font-weight:600;letter-spacing:.04em}
 .hm-newlook .hm-tile{background:#FFFDF9;border:1px solid #EADFCB;border-radius:18px;box-shadow:0 2px 12px rgba(90,27,46,.05)}
 .hm-newlook .hm-ic{background:#F6ECDA;color:#5A1B2E}
 .hm-newlook .hm-ln{color:#9A8C78}
