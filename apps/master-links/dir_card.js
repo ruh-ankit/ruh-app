@@ -15,6 +15,7 @@ const W = {
     scheme: 'Scheme', base: 'on sales − returns, no GST, no freight', ruleQ: 'rule?', back: '‹ Back', add: '+ Add',
     addAgent: '+ Agent', addAStaff: '+ Agent staff', addArath: '+ Arath', addRStaff: '+ Arath staff', addTransport: '+ Transport', addTStaff: '+ Transport staff', addRuh: '+ Ruh salesman', addCStaff: '+ Customer staff', edit: 'Edit', rm: 'Remove', sureRm: 'Remove this tagging?', saved: 'Saved', pickOne: 'Pick one', whose: 'This person belongs to', served: 'Customers served', standard: 'standard', stdRates: 'Standard rates (most clients)',
     cstaff: 'Customer staff', astaff: 'Agent staff', rstaff: 'Arath staff', tstaff: 'Transport staff', addCust: 'Add customer', addPerson: 'Add person',
+    addStaffFirst: 'Add the staff first, then set the %.', needCard: 'Make the customer card first to add people.',
     autolink: 'Add a staff and its firm links by itself.' },
   hi: { serves: 'इस ग्राहक को कौन संभालता है', deal: 'डील और शर्तें', comm: 'कमीशन — एजेंट और आढ़त', inc: 'स्टाफ इंसेंटिव',
     everyone: 'सब कोई', mgr: 'मैनेजर और अकाउंटेंट', owner: 'सिर्फ़ मालिक', cardNo: 'कार्ड नं.', custCode: 'ग्राहक कोड',
@@ -24,6 +25,7 @@ const W = {
     scheme: 'स्कीम', base: 'बिक्री − रिटर्न पर, बिना GST, बिना फ्रेट', ruleQ: 'नियम?', back: '‹ वापस', add: '+ जोड़ें',
     addAgent: '+ एजेंट', addAStaff: '+ एजेंट स्टाफ', addArath: '+ आढ़त', addRStaff: '+ आढ़त स्टाफ', addTransport: '+ ट्रांसपोर्ट', addTStaff: '+ ट्रांसपोर्ट स्टाफ', addRuh: '+ रूह सेल्समैन', addCStaff: '+ ग्राहक स्टाफ', edit: 'बदलें', rm: 'हटाएँ', sureRm: 'यह टैगिंग हटाएँ?', saved: 'सेव हुआ', pickOne: 'एक चुनें', whose: 'यह व्यक्ति किसका है', served: 'इसके ग्राहक', standard: 'स्टैंडर्ड', stdRates: 'स्टैंडर्ड रेट (ज़्यादातर ग्राहक)',
     cstaff: 'ग्राहक स्टाफ', astaff: 'एजेंट स्टाफ', rstaff: 'आढ़त स्टाफ', tstaff: 'ट्रांसपोर्ट स्टाफ', addCust: 'ग्राहक जोड़ें', addPerson: 'व्यक्ति जोड़ें',
+    addStaffFirst: 'पहले स्टाफ जोड़ें, फिर % सेट करें।', needCard: 'लोग जोड़ने के लिए पहले ग्राहक कार्ड बनाएँ।',
     autolink: 'स्टाफ जोड़ें, उसकी फर्म अपने आप जुड़ जाती है।' },
   bn: { serves: 'এই গ্রাহককে কে সামলায়', deal: 'ডিল ও শর্ত', comm: 'কমিশন — এজেন্ট ও আড়ত', inc: 'স্টাফ ইনসেন্টিভ',
     everyone: 'সবাই', mgr: 'ম্যানেজার ও অ্যাকাউন্ট্যান্ট', owner: 'শুধু মালিক', cardNo: 'কার্ড নং', custCode: 'গ্রাহক কোড',
@@ -33,6 +35,7 @@ const W = {
     scheme: 'স্কিম', base: 'বিক্রি − রিটার্ন-এ, GST ছাড়া, ফ্রেট ছাড়া', ruleQ: 'নিয়ম?', back: '‹ পিছনে', add: '+ যোগ',
     addAgent: '+ এজেন্ট', addAStaff: '+ এজেন্ট স্টাফ', addArath: '+ আড়ত', addRStaff: '+ আড়ত স্টাফ', addTransport: '+ ট্রান্সপোর্ট', addTStaff: '+ ট্রান্সপোর্ট স্টাফ', addRuh: '+ রুহ সেলসম্যান', addCStaff: '+ গ্রাহক স্টাফ', edit: 'বদলান', rm: 'সরান', sureRm: 'এই ট্যাগিং সরাবেন?', saved: 'সেভ হয়েছে', pickOne: 'একটি বেছে নিন', whose: 'এই লোক কার', served: 'এর গ্রাহকরা', standard: 'স্ট্যান্ডার্ড', stdRates: 'স্ট্যান্ডার্ড রেট (বেশির ভাগ গ্রাহক)',
     cstaff: 'গ্রাহক স্টাফ', astaff: 'এজেন্ট স্টাফ', rstaff: 'আড়ত স্টাফ', tstaff: 'ট্রান্সপোর্ট স্টাফ', addCust: 'গ্রাহক যোগ', addPerson: 'লোক যোগ',
+    addStaffFirst: 'আগে স্টাফ যোগ করুন, তারপর % সেট করুন।', needCard: 'লোক যোগ করতে আগে গ্রাহক কার্ড বানান।',
     autolink: 'একজন স্টাফ যোগ করুন, তার ফার্ম নিজে থেকেই যুক্ত হয়।' },
 };
 const L = pick(W);
@@ -141,10 +144,11 @@ function cardEditForm(e, lists, c, std) {
   if (e.t === 'std') return frame(L('stdRates'), numL('discount', s.discount) + numL('comm', s.comm));
   if (e.t === 'inc') {
     if (e.ref) return frame(fmtName(e.ref) + ' · ' + L(e.kind), numL('inc', e.val));
-    const kinds = Object.keys(INC_LIST);
-    const sel = e.kind || kinds[0], list = (lists || {})[INC_LIST[sel]] || [];
-    return frame(L('inc'), `<label class="drc-nl">${esc(L('whose'))}<select data-dcf-kind class="drc-sel">${kinds.map((k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(L(k === 'ruhstaff' ? 'ruhsales' : k) || k)}</option>`).join('')}</select></label>
-      <label class="drc-nl">${esc(L('pickOne'))}<select data-dcf-pick class="drc-sel"><option value="">${esc(L('pickOne'))}</option>${optRows(list, false)}</select></label>${numL('inc', '')}`);
+    const ck = (c && c.kind) || 'customer';
+    if (ck === 'ruhstaff') return frame(fmtName((c && c.name) || '') + ' · ' + L('ruhsales'), numL('inc', ''));
+    const own = (c && c.people) || [];
+    if (!own.length) return `<div class="drc-edit" data-dcform><div class="drc-et">${esc(L('inc'))}</div><div class="drc-note">${esc(L('addStaffFirst'))}</div><div class="drc-eb"><button type="button" data-dcf-cancel>${esc(L('back'))}</button></div></div>`;
+    return frame(L('inc'), `<label class="drc-nl">${esc(L('pickOne'))}<select data-dcf-pick class="drc-sel"><option value="">${esc(L('pickOne'))}</option>${own.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))).map((pp) => `<option value="${esc(pp.name)}">${esc(fmtName(pp.name))}${pp.role ? ' — ' + esc(pp.role) : ''}</option>`).join('')}</select></label>${numL('inc', '')}`);
   }
   return '';
 }
@@ -203,8 +207,9 @@ export function dirCardHtml(c, o = {}) {
       : `<div class="drc-bl empty">${esc(L('none'))}</div>`}</div><div class="drc-note">${esc(L('base'))}</div>`}</div>`;
   const ppl = (c.people || []);
   const pplSec = `<div class="drc-sec all"><div class="drc-sh"><h3>${esc(L('people'))}</h3>${tier('all')}</div>
-    ${ppl.length ? ppl.map((p) => `<div class="drc-rw"><span class="drc-av sm">${mono(p.name)}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(p.name))}${p.role ? `<span class="drc-code">${esc(p.role)}</span>` : ''}</div><div class="drc-p">${esc(p.phone || '')}</div></div></div>`).join('')
-      : `<div class="drc-bl empty">${esc(L('none'))}</div>`}</div>`;
+    ${e && e.t === 'cperson' ? form : `${ppl.length ? ppl.map((p) => `<div class="drc-rw"><span class="drc-av sm">${mono(p.name)}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(p.name))}${p.role ? `<span class="drc-code">${esc(p.role)}</span>` : ''}</div><div class="drc-p">${esc(p.phone || '')}</div></div></div>`).join('')
+      : `<div class="drc-bl empty">${esc(L('none'))}</div>`}
+    ${c.no_card ? `<div class="drc-note">${esc(L('needCard'))}</div>` : `<div class="drc-add"><button type="button" class="drc-ab" data-dcpadd>+ ${esc(L('addPerson'))}</button></div>`}`}</div>`;
   // owner-only: set the standard discount & commission that fill in for every client without its own value
   const stdSec = !own ? '' : `<div class="drc-sec own"><div class="drc-sh"><h3>${esc(L('stdRates'))}</h3>${e && e.t === 'std' ? '' : editBtn('std')}${tier('own')}</div>
     ${e && e.t === 'std' ? form : `<div class="drc-gt">

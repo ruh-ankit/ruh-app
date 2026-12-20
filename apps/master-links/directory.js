@@ -217,8 +217,11 @@ async function cardSave(btn, fc, redraw) {
       fn = 'ruh_dir_deal_set';
     } else if (e.t === 'inc') {
       let kind = e.kind, ref = e.ref;
-      if (!ref) { const pick = fc.querySelector('[data-dcf-pick]'), kn = fc.querySelector('[data-dcf-kind]');
-        ref = pick ? pick.value : ''; kind = kn ? kn.value : kind; if (!ref) return toast(L('bad'), true); }
+      if (!ref) { const cd = D.cardData || {}, ck = cd.kind;
+        kind = ck === 'customer' ? 'cstaff' : ck === 'agent' ? 'astaff' : ck === 'arath' ? 'rstaff' : ck === 'transport' ? 'tstaff' : 'ruhstaff';
+        if (ck === 'ruhstaff') ref = cd.name;
+        else { const pick = fc.querySelector('[data-dcf-pick]'); ref = pick ? pick.value : ''; }
+        if (!ref) return toast(L('bad'), true); }
       p = { kind, ref, pct: num('inc') }; fn = 'ruh_dir_incentive_set';
     } else if (e.t === 'rate') {
       p = { kind: e.kind, ref: e.ref, comm_pct: num('comm') }; fn = 'ruh_dir_rate_set';
@@ -230,7 +233,7 @@ async function cardSave(btn, fc, redraw) {
       const cd = D.cardData || {}, sk = cd.kind === 'agent' ? 'agent' : cd.kind === 'arath' ? 'arath' : cd.kind === 'transport' ? 'transport' : 'ruhsales';
       p = { cust_key: v, serve_kind: sk, target_ref: cd.name }; fn = 'ruh_dir_serve_set';
     } else if (e.t === 'cperson') {
-      const cd = D.cardData || {}, stk = cd.kind === 'agent' ? 'astaff' : cd.kind === 'arath' ? 'rstaff' : cd.kind === 'transport' ? 'tstaff' : '';
+      const cd = D.cardData || {}, stk = cd.kind === 'customer' ? 'cstaff' : cd.kind === 'agent' ? 'astaff' : cd.kind === 'arath' ? 'rstaff' : cd.kind === 'transport' ? 'tstaff' : '';
       if (!stk) return toast(L('bad'), true);
       const t = tidyPerson(readPerson(fc)); if (!t.ok) return toast(personMsg(t), true);
       p = { kind: stk, owner: cid, ...t.p }; fn = 'ruh_dir_person_save';
