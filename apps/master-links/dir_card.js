@@ -12,7 +12,7 @@ const W = {
     staff: 'staff', none: 'none linked', people: 'People', discount: 'Discount', creditDays: 'Credit days', creditLimit: 'Credit limit',
     noLimit: 'no limit', max: 'max', route: 'Route', bill: 'Billed in', cash: 'Cash', credit: 'Credit', yearEnd: 'Year-end credit note',
     scheme: 'Scheme', base: 'on sales − returns, no GST, no freight', ruleQ: 'rule?', back: '‹ Back', add: '+ Add',
-    addAgent: '+ Agent', addAStaff: '+ Agent staff', addArath: '+ Arath', addRStaff: '+ Arath staff', addTransport: '+ Transport', addTStaff: '+ Transport staff', addRuh: '+ Ruh salesman', addCStaff: '+ Customer staff', edit: 'Edit', rm: 'Remove', sureRm: 'Remove this tagging?', saved: 'Saved', pickOne: 'Pick one', whose: 'This person belongs to', served: 'Customers served',
+    addAgent: '+ Agent', addAStaff: '+ Agent staff', addArath: '+ Arath', addRStaff: '+ Arath staff', addTransport: '+ Transport', addTStaff: '+ Transport staff', addRuh: '+ Ruh salesman', addCStaff: '+ Customer staff', edit: 'Edit', rm: 'Remove', sureRm: 'Remove this tagging?', saved: 'Saved', pickOne: 'Pick one', whose: 'This person belongs to', served: 'Customers served', standard: 'standard', stdRates: 'Standard rates (most clients)',
     autolink: 'Add a staff and its firm links by itself.' },
   hi: { serves: 'इस ग्राहक को कौन संभालता है', deal: 'डील और शर्तें', comm: 'कमीशन — एजेंट और आढ़त', inc: 'स्टाफ इंसेंटिव',
     everyone: 'सब कोई', mgr: 'मैनेजर और अकाउंटेंट', owner: 'सिर्फ़ मालिक', cardNo: 'कार्ड नं.', custCode: 'ग्राहक कोड',
@@ -20,7 +20,7 @@ const W = {
     staff: 'स्टाफ', none: 'कोई नहीं', people: 'लोग', discount: 'छूट', creditDays: 'उधार के दिन', creditLimit: 'उधार सीमा',
     noLimit: 'कोई सीमा नहीं', max: 'अधिकतम', route: 'रूट', bill: 'बिल किसके नाम', cash: 'कैश', credit: 'उधार', yearEnd: 'साल के अंत का क्रेडिट नोट',
     scheme: 'स्कीम', base: 'बिक्री − रिटर्न पर, बिना GST, बिना फ्रेट', ruleQ: 'नियम?', back: '‹ वापस', add: '+ जोड़ें',
-    addAgent: '+ एजेंट', addAStaff: '+ एजेंट स्टाफ', addArath: '+ आढ़त', addRStaff: '+ आढ़त स्टाफ', addTransport: '+ ट्रांसपोर्ट', addTStaff: '+ ट्रांसपोर्ट स्टाफ', addRuh: '+ रूह सेल्समैन', addCStaff: '+ ग्राहक स्टाफ', edit: 'बदलें', rm: 'हटाएँ', sureRm: 'यह टैगिंग हटाएँ?', saved: 'सेव हुआ', pickOne: 'एक चुनें', whose: 'यह व्यक्ति किसका है', served: 'इसके ग्राहक',
+    addAgent: '+ एजेंट', addAStaff: '+ एजेंट स्टाफ', addArath: '+ आढ़त', addRStaff: '+ आढ़त स्टाफ', addTransport: '+ ट्रांसपोर्ट', addTStaff: '+ ट्रांसपोर्ट स्टाफ', addRuh: '+ रूह सेल्समैन', addCStaff: '+ ग्राहक स्टाफ', edit: 'बदलें', rm: 'हटाएँ', sureRm: 'यह टैगिंग हटाएँ?', saved: 'सेव हुआ', pickOne: 'एक चुनें', whose: 'यह व्यक्ति किसका है', served: 'इसके ग्राहक', standard: 'स्टैंडर्ड', stdRates: 'स्टैंडर्ड रेट (ज़्यादातर ग्राहक)',
     autolink: 'स्टाफ जोड़ें, उसकी फर्म अपने आप जुड़ जाती है।' },
   bn: { serves: 'এই গ্রাহককে কে সামলায়', deal: 'ডিল ও শর্ত', comm: 'কমিশন — এজেন্ট ও আড়ত', inc: 'স্টাফ ইনসেন্টিভ',
     everyone: 'সবাই', mgr: 'ম্যানেজার ও অ্যাকাউন্ট্যান্ট', owner: 'শুধু মালিক', cardNo: 'কার্ড নং', custCode: 'গ্রাহক কোড',
@@ -28,7 +28,7 @@ const W = {
     staff: 'স্টাফ', none: 'কেউ নেই', people: 'লোক', discount: 'ছাড়', creditDays: 'বাকির দিন', creditLimit: 'বাকির সীমা',
     noLimit: 'সীমা নেই', max: 'সর্বোচ্চ', route: 'রুট', bill: 'বিল কার নামে', cash: 'ক্যাশ', credit: 'বাকি', yearEnd: 'বছরশেষের ক্রেডিট নোট',
     scheme: 'স্কিম', base: 'বিক্রি − রিটার্ন-এ, GST ছাড়া, ফ্রেট ছাড়া', ruleQ: 'নিয়ম?', back: '‹ পিছনে', add: '+ যোগ',
-    addAgent: '+ এজেন্ট', addAStaff: '+ এজেন্ট স্টাফ', addArath: '+ আড়ত', addRStaff: '+ আড়ত স্টাফ', addTransport: '+ ট্রান্সপোর্ট', addTStaff: '+ ট্রান্সপোর্ট স্টাফ', addRuh: '+ রুহ সেলসম্যান', addCStaff: '+ গ্রাহক স্টাফ', edit: 'বদলান', rm: 'সরান', sureRm: 'এই ট্যাগিং সরাবেন?', saved: 'সেভ হয়েছে', pickOne: 'একটি বেছে নিন', whose: 'এই লোক কার', served: 'এর গ্রাহকরা',
+    addAgent: '+ এজেন্ট', addAStaff: '+ এজেন্ট স্টাফ', addArath: '+ আড়ত', addRStaff: '+ আড়ত স্টাফ', addTransport: '+ ট্রান্সপোর্ট', addTStaff: '+ ট্রান্সপোর্ট স্টাফ', addRuh: '+ রুহ সেলসম্যান', addCStaff: '+ গ্রাহক স্টাফ', edit: 'বদলান', rm: 'সরান', sureRm: 'এই ট্যাগিং সরাবেন?', saved: 'সেভ হয়েছে', pickOne: 'একটি বেছে নিন', whose: 'এই লোক কার', served: 'এর গ্রাহকরা', standard: 'স্ট্যান্ডার্ড', stdRates: 'স্ট্যান্ডার্ড রেট (বেশির ভাগ গ্রাহক)',
     autolink: 'একজন স্টাফ যোগ করুন, তার ফার্ম নিজে থেকেই যুক্ত হয়।' },
 };
 const L = pick(W);
@@ -119,16 +119,17 @@ const optRows = (rows, staff) => (rows || []).slice().sort((a, b) => String(a.na
   .map((r) => `<option value="${esc(r.name)}"${staff && r.firm ? ` data-firm="${esc(r.firm)}"` : ''}>${esc(fmtName(r.name))}${staff && r.firm ? ' — ' + esc(fmtName(r.firm)) : ''}</option>`).join('');
 
 // the inline edit panel, by edit type; lists = ruh_dir_data, c = the card
-function cardEditForm(e, lists, c) {
+function cardEditForm(e, lists, c, std) {
   if (!e) return '';
-  const d = (c && c.deal) || {};
+  const d = (c && c.deal) || {}, s = std || {};
   const frame = (title, body) => `<div class="drc-edit" data-dcform><div class="drc-et">${esc(title)}</div>${body}<div class="drc-eb"><button type="button" data-dcf-cancel>${esc(L('back'))}</button><button type="button" class="btn-main" data-dcf-save>${esc(L('save'))}</button></div></div>`;
   if (e.t === 'serve') {
     const list = (lists || {})[e.staff ? STAFF_LIST[e.sk] : FIRM_LIST[e.sk]] || [];
     return frame(L(e.sk) + (e.staff ? ' · ' + L('staff') : ''), `<select data-dcf-pick class="drc-sel"><option value="">${esc(L('pickOne'))}</option>${optRows(list, e.staff)}</select>`);
   }
-  if (e.t === 'deal') return frame(L('deal'), numL('discount', d.discount_pct) + numL('creditDays', d.credit_days) + numL('creditLimit', d.credit_limit) + numL('comm', d.agent_comm_pct) + numL('yearEnd', d.year_end_pct));
-  if (e.t === 'rate') return frame(fmtName(e.ref || '') + ' · ' + L(e.kind), numL('comm', e.val));
+  if (e.t === 'deal') return frame(L('deal'), numL('discount', d.discount_pct == null ? s.discount : d.discount_pct) + numL('creditDays', d.credit_days) + numL('creditLimit', d.credit_limit) + numL('comm', d.agent_comm_pct == null ? s.comm : d.agent_comm_pct) + numL('yearEnd', d.year_end_pct));
+  if (e.t === 'rate') return frame(fmtName(e.ref || '') + ' · ' + L(e.kind), numL('comm', e.val == null ? s.comm : e.val));
+  if (e.t === 'std') return frame(L('stdRates'), numL('discount', s.discount) + numL('comm', s.comm));
   if (e.t === 'inc') {
     if (e.ref) return frame(fmtName(e.ref) + ' · ' + L(e.kind), numL('inc', e.val));
     const kinds = Object.keys(INC_LIST);
@@ -141,11 +142,14 @@ function cardEditForm(e, lists, c) {
 
 export function dirCardHtml(c, o = {}) {
   if (!c || c.ok === false) return `<div class="drc"><div class="drc-sec all"><div class="drc-bl empty">${esc(L('none'))}</div></div></div>`;
-  const d = c.deal || {}, own = c.owner === true, e = o.edit || null, lists = o.lists || {};
+  const d = c.deal || {}, own = c.owner === true, e = o.edit || null, lists = o.lists || {}, std = o.std || {};
   const tier = (t) => `<span class="drc-tier ${t}"><span class="drc-tdot"></span>${esc(L(t === 'all' ? 'everyone' : t === 'mgr' ? 'mgr' : 'owner'))}</span>`;
   const editBtn = (type, extra) => `<button type="button" class="drc-ed" data-dced="${esc(type)}"${extra || ''}>${esc(L('edit'))}</button>`;
+  // a rate tile: the card's own value, else the standard shown tagged "standard", else —
+  const effTile = (label, own_val, std_val, hint) => { const useStd = own_val == null && std_val != null;
+    return `<div class="drc-tile"><div class="drc-tl">${esc(label)}</div><div class="drc-tv">${pc(own_val == null ? std_val : own_val)}</div><span class="drc-tm">${useStd ? esc(L('standard')) : esc(hint)}</span></div>`; };
   // form shows in place of the section bodies when open
-  const form = e ? cardEditForm(e, lists, c) : '';
+  const form = e ? cardEditForm(e, lists, c, std) : '';
   // agent / arath / transport / Ruh-staff card: customers served + staff + (agent/arath) commission + owner incentive
   if (c.kind && c.kind !== 'customer') {
     const served = c.served || [], staff = c.people || [], rate = c.rate, isComm = c.kind === 'agent' || c.kind === 'arath', incRows = c.incentive || [];
@@ -154,7 +158,7 @@ export function dirCardHtml(c, o = {}) {
     const staffSec = c.kind === 'ruhstaff' ? '' : `<div class="drc-sec all"><div class="drc-sh"><h3>${esc(L('people'))}</h3>${tier('all')}</div>
       ${staff.length ? staff.map((p) => `<div class="drc-rw"><span class="drc-av sm">${mono(p.name)}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(p.name))}${p.role ? `<span class="drc-code">${esc(p.role)}</span>` : ''}</div><div class="drc-p">${esc(p.phone || '')}</div></div></div>`).join('') : `<div class="drc-bl empty">${esc(L('none'))}</div>`}</div>`;
     const commSec = !isComm ? '' : `<div class="drc-sec mgr"><div class="drc-sh"><h3>${esc(L('comm'))}</h3>${own ? editBtn('rate') : ''}${tier('mgr')}</div>
-      ${e && e.t === 'rate' ? form : `<div class="drc-gt"><div class="drc-tile"><div class="drc-tl">${esc(L(c.kind))}</div><div class="drc-tv">${pc(rate)}</div></div></div><div class="drc-note">${esc(L('base'))}</div>`}</div>`;
+      ${e && e.t === 'rate' ? form : `<div class="drc-gt">${effTile(L(c.kind), rate, std.comm, '')}</div><div class="drc-note">${esc(L('base'))}</div>`}</div>`;
     const ownSecP = !own ? '' : `<div class="drc-sec own"><div class="drc-sh"><h3>${esc(L('inc'))}</h3>${e && e.t === 'inc' && !e.ref ? '' : editBtn('inc')}${tier('own')}</div>
       ${e && e.t === 'inc' ? form : `<div class="drc-gp">${incRows.length ? incRows.map((i) => `<div class="drc-pt" data-dcincrow data-k="${esc(i.kind)}" data-r="${esc(i.ref)}" data-v="${esc(i.pct == null ? '' : i.pct)}"><span class="drc-av sm">${mono(i.ref)}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(i.ref))}</div><div class="drc-p">${esc(L(i.kind === 'ruhstaff' ? 'ruhsales' : i.kind) || i.kind)}</div></div><span class="drc-pp">${pc(i.pct)}</span></div>`).join('') : `<div class="drc-bl empty">${esc(L('none'))}</div>`}</div><div class="drc-note">${esc(L('base'))}</div>`}</div>`;
     return `<div class="drc">
@@ -172,14 +176,14 @@ export function dirCardHtml(c, o = {}) {
     <div class="drc-auto">${esc(L('autolink'))}</div>`}</div>`;
   const dealSec = `<div class="drc-sec mgr"><div class="drc-sh"><h3>${esc(L('deal'))}</h3>${editBtn('deal')}${tier('mgr')}</div>
     ${e && e.t === 'deal' ? form : `<div class="drc-gt">
-      <div class="drc-tile"><div class="drc-tl">${esc(L('discount'))}</div><div class="drc-tv">${pc(d.discount_pct)}</div><span class="drc-tm">${esc(L('max'))} 5%</span></div>
+      ${effTile(L('discount'), d.discount_pct, std.discount, L('max') + ' 5%')}
       <div class="drc-tile"><div class="drc-tl">${esc(L('creditDays'))}</div><div class="drc-tv">${d.credit_days == null ? '—' : esc(d.credit_days)}</div><span class="drc-tm">${esc(L('max'))} 60</span></div>
       <div class="drc-tile"><div class="drc-tl">${esc(L('creditLimit'))}</div><div class="drc-tv">${d.credit_limit == null ? '—' : esc(d.credit_limit)}</div><span class="drc-tm">${d.credit_limit == null ? esc(L('noLimit')) : esc(L('credit'))}</span></div>
     </div>`}</div>`;
   const arath = (c.serve || []).find((s) => s.kind === 'arath' && !s.person);
   const commSec = `<div class="drc-sec mgr"><div class="drc-sh"><h3>${esc(L('comm'))}</h3>${tier('mgr')}</div>
     <div class="drc-gp">
-      <div class="drc-pt"><span class="drc-av sm">${mono(c.account || 'A')}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(c.account || L('agent')))}</div><div class="drc-p">${esc(L('agent'))}</div></div><span class="drc-pp">${pc(d.agent_comm_pct)}</span></div>
+      <div class="drc-pt"><span class="drc-av sm">${mono(c.account || 'A')}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(c.account || L('agent')))}</div><div class="drc-p">${esc(L('agent'))}${d.agent_comm_pct == null && std.comm != null ? ' · ' + esc(L('standard')) : ''}</div></div><span class="drc-pp">${pc(d.agent_comm_pct == null ? std.comm : d.agent_comm_pct)}</span></div>
       <div class="drc-pt"><span class="drc-av sm${arath ? '' : ' na'}">${arath ? mono(arath.target) : '—'}</span><div class="drc-m"><div class="drc-n">${arath ? esc(fmtName(arath.target)) : esc(L('arath'))}</div><div class="drc-p">${arath ? esc(L('arath')) : esc(L('none'))}</div></div><span class="drc-pp">—</span></div>
     </div><div class="drc-note">${esc(L('base'))}</div></div>`;
   const incRows = (c.incentive || []);
@@ -190,6 +194,12 @@ export function dirCardHtml(c, o = {}) {
   const pplSec = `<div class="drc-sec all"><div class="drc-sh"><h3>${esc(L('people'))}</h3>${tier('all')}</div>
     ${ppl.length ? ppl.map((p) => `<div class="drc-rw"><span class="drc-av sm">${mono(p.name)}</span><div class="drc-m"><div class="drc-n">${esc(fmtName(p.name))}${p.role ? `<span class="drc-code">${esc(p.role)}</span>` : ''}</div><div class="drc-p">${esc(p.phone || '')}</div></div></div>`).join('')
       : `<div class="drc-bl empty">${esc(L('none'))}</div>`}</div>`;
+  // owner-only: set the standard discount & commission that fill in for every client without its own value
+  const stdSec = !own ? '' : `<div class="drc-sec own"><div class="drc-sh"><h3>${esc(L('stdRates'))}</h3>${e && e.t === 'std' ? '' : editBtn('std')}${tier('own')}</div>
+    ${e && e.t === 'std' ? form : `<div class="drc-gt">
+      <div class="drc-tile"><div class="drc-tl">${esc(L('discount'))}</div><div class="drc-tv">${pc(std.discount)}</div></div>
+      <div class="drc-tile"><div class="drc-tl">${esc(L('comm'))}</div><div class="drc-tv">${pc(std.comm)}</div></div>
+    </div>`}</div>`;
   return `<div class="drc">
     <div class="drc-hero">
       <div class="drc-codes"><span class="drc-cc"><small>${esc(L('cardNo'))}</small><b>${esc(c.card_no || '—')}</b></span>${c.code ? `<span class="drc-cc"><small>${esc(L('custCode'))}</small><b class="keepcase">${esc(c.code)}</b></span>` : ''}</div>
@@ -197,6 +207,6 @@ export function dirCardHtml(c, o = {}) {
       <div class="drc-nm">${esc(fmtName(c.name || '—'))}</div>
       <div class="drc-meta">${[c.grade ? 'Grade ' + esc(c.grade) : '', c.route ? esc(L('route')) + ': ' + esc(c.route) : '', c.salesman ? esc(L('ruhsales')) + ': ' + esc(fmtName(c.salesman)) : ''].filter(Boolean).join(' · ')}</div>
     </div>
-    ${serve}${pplSec}${dealSec}${commSec}${ownSec}
+    ${serve}${pplSec}${dealSec}${commSec}${ownSec}${stdSec}
   </div>`;
 }

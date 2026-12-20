@@ -32,7 +32,7 @@ export const DIR_TITLE = () => L('title');
 const KINDS = ['customer', 'cstaff', 'agent', 'astaff', 'arath', 'rstaff', 'transport', 'tstaff', 'staff', 'people'];
 const PKINDS = ['cstaff', 'astaff', 'rstaff', 'tstaff'];
 const PEOPLE = new Set(['cstaff', 'astaff', 'rstaff', 'tstaff']);
-const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '', bq: '', card: null, cardKind: 'customer', cardData: null, cardErr: false, cardLoad: false, cEdit: null };
+const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '', bq: '', card: null, cardKind: 'customer', cardData: null, cardErr: false, cardLoad: false, cEdit: null, std: null, stdLoad: false };
 const CARD_KINDS = new Set(['customer', 'agent', 'arath', 'transport', 'staff']); // rows that open a card
 const CARD_KIND_OF = (k) => (k === 'staff' ? 'ruhstaff' : k); // the read door's name for this row kind
 const FIRM_OF = { cstaff: 'cards', astaff: 'agent', rstaff: 'arath', tstaff: 'transport' };
@@ -97,7 +97,7 @@ export function directoryView() {
   if (D.err && !D.data) return CSS + empty(L('err'), `<button class="btn-main" data-drretry>↻</button>`);
   if (!D.data) return CSS + skel(6);
   if (D.card) return CSS + DIR_CARD_CSS + `<button class="drc-bk" data-drcback>‹ ${esc(L('back'))}</button>`
-    + (D.cardErr ? empty(L('err'), `<button class="btn-main" data-drcretry>↻</button>`) : !D.cardData ? skel(5) : dirCardHtml(D.cardData, { lists: D.data, edit: D.cEdit }));
+    + (D.cardErr ? empty(L('err'), `<button class="btn-main" data-drcretry>↻</button>`) : !D.cardData ? skel(5) : dirCardHtml(D.cardData, { lists: D.data, edit: D.cEdit, std: D.std }));
   const all = rowsOf(D.kind), q = D.q.trim().toLowerCase(), nClash = all.filter((r) => r.clash).length;
   const list = all.filter((r) => hit(r, q) && (!D.clash || r.clash));
   const tabs = seg('drk', KINDS.map((k) => [k, L(k), String(k === 'people' ? PKINDS.reduce((n, x) => n + (D.data[x] || []).length, 0) : (D.data[k] || []).length)]), D.kind);
@@ -143,6 +143,9 @@ export function wireDirectory(root, redraw) {
   if (D.card) {
     const bk = one('[data-drcback]'); if (bk) bk.onclick = () => { if (D.cEdit) { D.cEdit = null; return redraw(); } D.card = null; D.cardData = null; D.cardErr = false; D.cardLoad = false; redraw(); };
     const cr = one('[data-drcretry]'); if (cr) cr.onclick = () => { D.cardData = null; D.cardErr = false; D.cardLoad = false; redraw(); };
+    if (D.std === null && !D.stdLoad) { D.stdLoad = true;
+      rpc('ruh_dir_std').then((r) => { D.std = r && r.ok ? r : {}; }).catch(() => { D.std = {}; }).finally(() => { D.stdLoad = false; redraw(); });
+    }
     if (!D.cardData && !D.cardErr && !D.cardLoad) { D.cardLoad = true;
       rpc('ruh_dir_card', { p: { kind: D.cardKind, ref: D.card } })
         .then((r) => { if (r && r.ok !== false) { D.cardData = r; D.cardErr = false; } else { D.cardErr = true; } })
@@ -151,7 +154,7 @@ export function wireDirectory(root, redraw) {
     }
     all('[data-dcadd]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'serve', sk: b.dataset.dcadd, staff: b.dataset.dcstaff === '1' }; redraw(); });
     all('[data-dced]').forEach((b) => b.onclick = () => { const w = b.dataset.dced, cd = D.cardData || {};
-      D.cEdit = w === 'deal' ? { t: 'deal' } : w === 'rate' ? { t: 'rate', kind: cd.kind, ref: cd.name, val: cd.rate } : { t: 'inc' }; redraw(); });
+      D.cEdit = w === 'deal' ? { t: 'deal' } : w === 'rate' ? { t: 'rate', kind: cd.kind, ref: cd.name, val: cd.rate } : w === 'std' ? { t: 'std' } : { t: 'inc' }; redraw(); });
     all('[data-dcincrow]').forEach((b) => b.onclick = () => { D.cEdit = { t: 'inc', kind: b.dataset.k, ref: b.dataset.r, val: b.dataset.v }; redraw(); });
     all('[data-dcrm]').forEach((b) => b.onclick = async () => { if (!(await sure(L('rmTag')))) return;
       try { const r = await save('ruh_dir_serve_set', { p: { cust_key: D.card, serve_kind: b.dataset.dcrm, person_ref: b.dataset.dcrmp || '', remove: '1' } }, b);
@@ -217,10 +220,12 @@ async function cardSave(btn, fc, redraw) {
       p = { kind, ref, pct: num('inc') }; fn = 'ruh_dir_incentive_set';
     } else if (e.t === 'rate') {
       p = { kind: e.kind, ref: e.ref, comm_pct: num('comm') }; fn = 'ruh_dir_rate_set';
+    } else if (e.t === 'std') {
+      p = { discount: num('discount'), comm: num('comm') }; fn = 'ruh_dir_std_set';
     } else return;
     const r = await save(fn, { p }, btn);
     if (!r || r.ok === false) return toast((r && r.msg) || L('bad'), true);
-    D.cEdit = null; D.cardData = null; toast(L('saved')); redraw();
+    D.cEdit = null; D.cardData = null; if (e.t === 'std') D.std = null; toast(L('saved')); redraw();
   } catch (x) { toast(String(x.message || x), true); }
 }
 
