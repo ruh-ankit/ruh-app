@@ -32,7 +32,7 @@ import { loadPeopleWait, peopleWaitHtml, bindPeopleWait } from '../../shared/cus
 
 const W = {
   en: { title: 'Ruh Central', poReal: 'PO · real', poCheck: 'Check', accept: 'Accept', ret: 'Return', cancel: 'Cancel', bWait: 'waiting for you', bAnswer: 'answers to my requests', bInfo: 'notes for your information', oldScreen: 'A new version is ready.', update: 'Update now', liveDec: 'Your decisions here are saved', hist: 'History', decBy: 'decided by', agent: 'My parties', collect: 'Collections', agents: 'Agents', pre: 'Pre-orders', health: 'Health Check', testDec: 'TEST practice — decisions are not real', sureAllN: 'Approve {n} requests?', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', wait: 'Waiting for you', mine: 'My requests', allApps: 'All apps',
-    open: 'Open', sheet: 'Sheet', noLink: 'No link yet', oldApp: 'Old app, closed', search: 'Search', all: 'All', myApps: 'My apps', docs: 'Docs & links', none: 'Nothing here',
+    open: 'Open', sheet: 'Sheet', noLink: 'No link yet', oldApp: 'Old app, closed', search: 'Search', all: 'All', myApps: 'My apps', links: 'Links', docs: 'Docs & links', none: 'Nothing here',
     loading: 'Loading…', offline: 'No connection. Saved data.', Pending: 'Waiting', Approved: 'Approved', Rejected: 'Rejected', Info: 'For your information',
     'Passed on': 'Passed on', Seen: 'Seen', howApps: 'Tap Open. The app opens in a new tab.', reason: 'Reason', people: 'People', help: 'Help', lists: 'Lists',
     approve: 'Approve', reject: 'Reject', pass: 'Pass on', undo: 'Undo', seen: 'Seen', allBtn: 'Approve all', upTo: 'Up to', count: 'requests', yes: 'Yes',
@@ -44,7 +44,7 @@ const W = {
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back', hold: 'Hold', sendBack: 'Send back', backWhat: 'What should they re-check?', sentBack: 'Sent back' },
   hi: { title: 'रूह सेंट्रल', poReal: 'PO · असली', poCheck: 'देखें', accept: 'स्वीकार', ret: 'वापस भेजें', cancel: 'रद्द करें', bWait: 'आपके लिए बाकी', bAnswer: 'मेरी रिक्वेस्ट के जवाब', bInfo: 'आपकी जानकारी के लिए', oldScreen: 'नया वर्ज़न तैयार है।', update: 'अभी अपडेट करें', liveDec: 'आपके फ़ैसले यहीं सेव होते हैं', hist: 'इतिहास', decBy: 'फ़ैसला', agent: 'मेरी पार्टियाँ', collect: 'वसूली', agents: 'एजेंट', pre: 'प्री-ऑर्डर', health: 'हेल्थ चेक', testDec: 'टेस्ट अभ्यास — फ़ैसले असली नहीं', sureAllN: '{n} रिक्वेस्ट मंज़ूर करें?', home: 'होम', apps: 'ऐप', appr: 'मंज़ूरी', train: 'ट्रेनिंग', wait: 'आपके लिए बाकी', mine: 'मेरी रिक्वेस्ट', allApps: 'सभी ऐप',
-    open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', oldApp: 'पुराना ऐप, बंद', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
+    open: 'खोलें', sheet: 'शीट', noLink: 'लिंक अभी नहीं', oldApp: 'पुराना ऐप, बंद', search: 'खोजें', all: 'सब', myApps: 'मेरे ऐप', links: 'लिंक', docs: 'डॉक और लिंक', none: 'यहाँ कुछ नहीं',
     loading: 'लोड हो रहा है…', offline: 'कनेक्शन नहीं। सेव डेटा।', Pending: 'बाकी', Approved: 'मंज़ूर', Rejected: 'नामंज़ूर', Info: 'आपकी जानकारी के लिए',
     'Passed on': 'आगे भेजा', Seen: 'देखा', howApps: 'खोलें दबाएँ। ऐप नए टैब में खुलेगा।', reason: 'कारण', people: 'लोग', help: 'मदद', lists: 'लिस्ट',
     approve: 'मंज़ूर', reject: 'नामंज़ूर', pass: 'आगे भेजें', undo: 'वापस', seen: 'देखा', allBtn: 'सब मंज़ूर', upTo: 'तक', count: 'रिक्वेस्ट', yes: 'हाँ',
@@ -56,7 +56,7 @@ const W = {
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें', hold: 'होल्ड', sendBack: 'वापस भेजें', backWhat: 'वे क्या दोबारा देखें?', sentBack: 'वापस भेजा' },
   bn: { title: 'রুহ সেন্ট্রাল', poReal: 'PO · আসল', poCheck: 'দেখুন', accept: 'গ্রহণ', ret: 'ফেরত', cancel: 'বাতিল', bWait: 'আপনার জন্য বাকি', bAnswer: 'আমার অনুরোধের উত্তর', bInfo: 'আপনার জানার জন্য', oldScreen: 'নতুন ভার্সন তৈরি।', update: 'এখনই আপডেট', liveDec: 'আপনার সিদ্ধান্ত এখানে সেভ হয়', hist: 'ইতিহাস', decBy: 'সিদ্ধান্ত', agent: 'আমার পার্টি', collect: 'আদায়', agents: 'এজেন্ট', pre: 'প্রি-অর্ডার', health: 'হেলথ চেক', testDec: 'টেস্ট অনুশীলন — সিদ্ধান্ত আসল নয়', sureAllN: '{n}টি অনুরোধ অনুমোদন করবেন?', home: 'হোম', apps: 'অ্যাপ', appr: 'অনুমোদন', train: 'ট্রেনিং', wait: 'আপনার জন্য বাকি', mine: 'আমার অনুরোধ', allApps: 'সব অ্যাপ',
-    open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', oldApp: 'পুরনো অ্যাপ, বন্ধ', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
+    open: 'খুলুন', sheet: 'শিট', noLink: 'লিংক এখনও নেই', oldApp: 'পুরনো অ্যাপ, বন্ধ', search: 'খুঁজুন', all: 'সব', myApps: 'আমার অ্যাপ', links: 'লিংক', docs: 'ডক ও লিংক', none: 'এখানে কিছু নেই',
     loading: 'লোড হচ্ছে…', offline: 'সংযোগ নেই। সেভ করা ডেটা।', Pending: 'বাকি', Approved: 'অনুমোদিত', Rejected: 'বাতিল', Info: 'আপনার জানার জন্য',
     'Passed on': 'এগিয়ে দেওয়া', Seen: 'দেখা', howApps: 'খুলুন চাপুন। অ্যাপ নতুন ট্যাবে খুলবে।', reason: 'কারণ', people: 'লোক', help: 'সাহায্য', lists: 'তালিকা',
     approve: 'অনুমোদন', reject: 'বাতিল', pass: 'এগিয়ে দিন', undo: 'ফেরান', seen: 'দেখা', allBtn: 'সব অনুমোদন', upTo: 'পর্যন্ত', count: 'অনুরোধ', yes: 'হ্যাঁ',
@@ -500,7 +500,7 @@ function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), 
     ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
 function moreView(d) { const sup = !!d.me.super;
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
-  return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${rcTile('tab:apps', cw('apps'), 'list')}${sup ? rcTile('setup:sheet', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
+  return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${sup ? rcTile('setup:sheet', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
 const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section class="card" data-pwait style="display:grid;gap:6px;margin-bottom:10px"><b>${esc(cw('pWait'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(fmtName(x.name))}</b> <small class="muted">${esc([cw(x.kind === 'Agent' ? 'agents' : x.kind === 'Arat' ? 'araths' : 'transports'), x.city, x.asked_by ? `${cw('askedBy')} ${fmtName(x.asked_by)}` : ''].filter(Boolean).join(' · '))}</small></span><button class="btn-main" data-rc="party:${x.kind}" style="min-height:40px">${esc(cw('open'))}</button></div>`).join('')}</section>` : ''; };
 function wireCentral() {
   bindPeopleWait(root, () => { if (root && S.tab === 'appr') draw(); });
@@ -522,15 +522,19 @@ function draw() {
   // Ankit 2 Dec 08:36: a senior with 'Can manage people' ON also gets People (the server shows only people below, inside the scope)
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
   const full = canSeeMasterLinks(); if (!full && !['appr', 'bell', ...(mgr ? ['people', 'staff'] : [])].includes(S.tab)) S.tab = 'appr';   // below GM: Agents / Araths / Transports are reached from the customer card ("Manage list")
-  const pw8 = partyWait().length, inMore = ['apps', 'setup', 'help', 'designs', 'train', 'staff'].includes(S.tab);
+  if (full && S.tab === 'apps') S.tab = 'masters';   // Apps hub opens on Masters (Masters + People + Links folded into one Apps screen, Ankit 21 Dec)
+  const HUBG = ['masters', 'links', 'people', 'directory', 'staff', 'apps'];   // all highlight the Apps nav button
+  const pw8 = partyWait().length, inMore = ['setup', 'help', 'designs', 'train'].includes(S.tab);
   const nav = full ? [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: (d ? openWaiting(d).length : 0) + pw8 + custAsks().length },
-    { key: 'masters', name: cw('masters'), ic: 'box', n: pw8 }, { key: 'people', name: L('people'), ic: 'users' }, { key: 'more', name: cw('more'), ic: 'more' }]
+    { key: 'apps', name: L('apps'), ic: 'box', n: pw8 }, { key: 'more', name: cw('more'), ic: 'more' }]
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
-  const views = { home: homeView, apps: appsView, masters: mastersView, more: moreView, appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
-    people: () => (peopleBusy() ? '' : `${RC_CSS}<div class="rc-t" data-rcpeople style="margin-bottom:10px">${mgr ? rcTile('tab:staff', STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())), 'users') : ''}${sup ? rcTile('setup:depts', { en: 'Departments', hi: 'विभाग', bn: 'বিভাগ' }[lang()] || 'Departments', 'home') + rcTile('setup:kpi', { en: 'KPI & Checklists', hi: 'KPI और चेकलिस्ट', bn: 'KPI ও চেকলিস্ট' }[lang()] || 'KPI & Checklists', 'file') : ''}</div>`) + peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))) };
-  const ttl = { home: L('home'), apps: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), directory: DIR_TITLE() }[S.tab] || L('home');
-  const nums = !d ? [] : S.tab === 'apps' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
+  const subStrip = (a) => full ? `<div class="ml-seg" style="margin-bottom:12px">${['masters', 'links', 'people'].map((k) => `<button data-tab="${k}" class="${a === k ? 'on' : ''}">${esc(k === 'masters' ? cw('masters') : L(k))}</button>`).join('')}</div>` : '';
+  const views = { home: homeView, masters: () => subStrip('masters') + mastersView(d), links: () => subStrip('links') + appsView(d), more: moreView, appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
+    people: () => subStrip('people') + (peopleBusy() ? '' : `${RC_CSS}<div class="rc-t" data-rcpeople style="margin-bottom:10px">${mgr ? rcTile('tab:staff', STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())), 'users') : ''}${sup ? rcTile('setup:depts', { en: 'Departments', hi: 'विभाग', bn: 'বিভাগ' }[lang()] || 'Departments', 'home') + rcTile('setup:kpi', { en: 'KPI & Checklists', hi: 'KPI और चेकलिस्ट', bn: 'KPI ও চেকলিস্ট' }[lang()] || 'KPI & Checklists', 'file') : ''}</div>`) + peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))) };
+  let ttl = { home: L('home'), apps: L('apps'), links: L('apps'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: L('people'), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), directory: DIR_TITLE() }[S.tab] || L('home');
+  if (full && ['masters', 'links', 'people'].includes(S.tab)) ttl = L('apps');   // hub subs show the Apps heading with the sub-strip
+  const nums = !d ? [] : S.tab === 'links' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
     : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.filter((a) => (a.status || 'Pending') === 'Pending').length, L('mine'), 0, 'appr:mine'], boss ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
     : S.tab === 'people' && S.m ? [[S.m.people.length, L('people')], [(S.m.departments || []).length, lw('depts')]]
     : S.tab === 'help' && S.m ? [[S.m.help.length, lw('q'), 0, 'help:help'], d.training.length ? [d.training.length, L('train'), 0, 'train'] : null] : [];
@@ -538,7 +542,7 @@ function draw() {
   const n = d ? bellItems(d).length : 0;
   softSet(root).innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
     ${ML_CSS}<main class="ml">
-      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : S.tab === 'directory' ? 'masters' : S.tab === 'staff' && nav.some((n) => n.key === 'people') ? 'people' : S.tab === 'setup' && SETUP_HOME[adminSub()] !== 'more' ? SETUP_HOME[adminSub()] || 'more' : inMore && full ? 'more' : S.tab)}${body}</main>`;
+      ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : full && HUBG.includes(S.tab) ? 'apps' : S.tab === 'staff' && nav.some((n) => n.key === 'people') ? 'people' : S.tab === 'setup' && SETUP_HOME[adminSub()] !== 'more' ? (full && ['masters', 'people'].includes(SETUP_HOME[adminSub()]) ? 'apps' : SETUP_HOME[adminSub()] || 'more') : inMore && full ? 'more' : S.tab)}${body}</main>`;
   wireCentral();
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'home' && onHome) { live && live.stop(); S.tab = 'home'; return onHome(); }   // one home: Ruh home
     S.tab = b.dataset.tab; S.rej = null; S.all = false; S.newTab = false; draw();
@@ -600,7 +604,7 @@ function draw() {
   if (S.tab === 'staff') wireStaff(root, draw);
   if (S.tab === 'directory' && DIRM) DIRM.wireDirectory(root, draw);
   if (S.tab === 'designs' && !sup && d && (d.me.designs || d.me.colours)) wireDesignsOnly(root, draw);
-  if (S.tab === 'apps') wireApps();
+  if (S.tab === 'links') wireApps();
   const go = (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (tab === 'help') S.hsub = sub; else if (sub) S.sub = sub; draw(); };
   root.querySelectorAll('.ml-strip [data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
   wireDash(root, (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (sub) S.sub = sub; draw(); });
