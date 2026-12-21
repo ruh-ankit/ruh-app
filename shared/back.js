@@ -39,7 +39,7 @@ const saveBtn = () => [...document.querySelectorAll('#app button.btn-main, #app 
 
 let dirty = false, skip = 0, clicking = 0, chain = 0, chainAt = 0, href = '', asking = null, timer = 0;
 // the first Production screens keep their own full Back (every page has its own address and their Back button uses history)
-const ownBack = () => location.hash.startsWith('#production-new');
+const ownBack = () => location.pathname.startsWith('/production-new');
 const busyPop = () => { try { return typeof window.__ruhPopBusy === 'function' && window.__ruhPopBusy(); } catch { return false; } };
 const isTrap = () => !!(history.state && history.state.rb);
 const note = () => { href = location.href; };

@@ -199,7 +199,7 @@ export function wireDirectory(root, redraw) {
   const more = one('[data-drmore]'); if (more) more.onclick = () => { D.n += 120; redraw(); };
   all('[data-drfix]').forEach((b) => b.onclick = () => { if (!D.data.can_fix) return toast(L('owner'), true); D.edit = b.dataset.drfix; redraw(); });
   // the full account screen (GST, branches, app access) for an agent, arath or transport; the Sales client list for a customer
-  all('[data-drfull]').forEach((b) => b.onclick = () => { if (D.kind === 'customer') { history.pushState(null, '', '#sales/clients'); return void dispatchEvent(new PopStateEvent('popstate')); }
+  all('[data-drfull]').forEach((b) => b.onclick = () => { if (D.kind === 'customer') { history.pushState(null, '', '/sales/clients'); return void dispatchEvent(new PopStateEvent('popstate')); }
     openParties({ kind: { agent: 'Agent', arath: 'Arat', transport: 'Transport' }[D.kind], open: b.dataset.drfull, onChange: () => { D.data = null; directoryLoad(redraw); } }); });
   all('[data-drcard]').forEach((b) => b.onclick = () => { D.card = b.dataset.drcard; D.cardKind = b.dataset.drck || 'customer'; D.cardData = null; D.cardErr = false; D.cardLoad = false; D.cEdit = null; D.edit = null; D.pedit = null; D.aedit = null; redraw(); });
   wirePeopleAddr(root, redraw);

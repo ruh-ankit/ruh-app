@@ -5,15 +5,16 @@ import { shareButtonHtml, shareChooser } from './share.js';
 import { esc, $, $$, todayIST } from './core.js';
 import { t, lang, setLang, LANGS } from './words.js';
 import { fmtDay as dayMonth, fmtTime, fmtName } from './format.js';
+import { routeName, routeKey, pathParts } from './config.js';
 
 export const LOGO = './ruh-logo.png';
 const phone = () => matchMedia('(max-width: 760px)').matches;
 
-/** Address of a screen: #<app>/<tab>[/<item>]. */
-export const route = () => location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+/** Address of a screen: /<app>/<tab>[/<item>] (clean path, no '#'). The app part comes back as its key. */
+export const route = () => { const p = pathParts(); return p.length ? [routeKey(p[0]), ...p.slice(1)] : []; };
 export function go(app, tab, item, replace) {
-  const h = '#' + [app, tab, item].filter((x) => x !== undefined && x !== '').map(encodeURIComponent).join('/');
-  if (location.hash === h) return;
+  const h = '/' + [routeName(app), tab, item].filter((x) => x !== undefined && x !== '').map(encodeURIComponent).join('/');
+  if (location.pathname === h) return;
   replace ? history.replaceState(null, '', h) : history.pushState(null, '', h);
 }
 

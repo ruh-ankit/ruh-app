@@ -23,7 +23,7 @@ const REASONS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** where the person is: "Ruh - PO - All POs" → app "PO", screen "All POs #po" */
-export function where(title = document.title, hash = location.hash) {
+export function where(title = document.title, hash = location.pathname) {
   const parts = String(title).replace(/^TEST - /, '').split(' - ').filter((x) => x && x !== 'Ruh');
   return { app: parts[0] || 'Home', screen: [parts.slice(1).join(' - '), hash].filter(Boolean).join(' ') || 'Home' };
 }

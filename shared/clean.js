@@ -9,7 +9,7 @@ import { esc } from './core.js';
 import { fmtNum, unitText, fmtName, fmtClock } from './format.js';
 import { lang, setLang } from './words.js';
 import { icon } from './dash.js';
-import { RUN_MODE, isLive } from './config.js';
+import { RUN_MODE, isLive, appKey } from './config.js';
 
 /** { PCS: 360, MTR: 32872 } → big "360 pcs" + small "+ 32,872 mtr" (pcs first, then the biggest); a plain number stays one number */
 export function qtyBlock(q) {
@@ -77,7 +77,7 @@ export const topBar = (o) => { const hid = esc(o.homeId || 'oh'), practice = o.p
   const ini = String(o.me || 'R').trim().split(/\s+/).map((x) => x[0] || '').slice(0, 2).join('').toUpperCase();
   return `<header class="top rh-top"><button class="rh-home" data-gohome="${hid}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh"></button>
   <span class="rh-name" data-gohome="${hid}"><span class="ttl rh-ttl">${esc(o.title)}</span>${o.live === false ? `<small class="rh-chip off">${w('off')}</small>` : practice ? `<small class="rh-chip">${w('practice')}</small>` : ''}</span>
-  <span class="rh-right"><button class="rh-rf" data-rrefresh title="${RFW()[0]}" aria-label="${RFW()[0]}">↻</button><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button>${(o = !gbellOk() || (o.bell !== undefined && /^#(vendor|customer|agent|links)/.test(location.hash)) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
+  <span class="rh-right"><button class="rh-rf" data-rrefresh title="${RFW()[0]}" aria-label="${RFW()[0]}">↻</button><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button>${(o = !gbellOk() || (o.bell !== undefined && ['vendor', 'customer', 'agent', 'links'].includes(appKey())) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
   ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(o.me || '')}</b>${o.level ? `<small>${esc(o.level)}</small>` : ''}</span>` }, { label: w('apps'), attr: `id="${hid}"` },
     ...(o.more || []), { label: w('report'), attr: 'data-report' },
     { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` },

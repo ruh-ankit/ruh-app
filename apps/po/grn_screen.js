@@ -199,7 +199,7 @@ function draw() {
   on('#ga', 'onclick', () => save(true));
   on('#gp', 'onclick', () => window.print());
   on('#gn', 'onclick', () => { S = fresh(); draw(); });
-  on('#gprod', 'onclick', () => { const b1 = b1From(S.saved, data.lines); if (!b1 || !setB1(b1)) return toast(L('err'), true); location.hash = 'production'; location.reload(); });
+  on('#gprod', 'onclick', () => { const b1 = b1From(S.saved, data.lines); if (!b1 || !setB1(b1)) return toast(L('err'), true); location.href = '/production'; });
   on('#gnote', 'oninput', (e) => { S.note = e.target.value; });
   on('#gph', 'onclick', () => lightbox(S.photo));
   on('#grm', 'onclick', () => { S.photo = ''; draw(); });

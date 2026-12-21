@@ -6,7 +6,7 @@ export const SUPA_KEY = 'sb_publishable_FB01g9TKTs7KHVXZErgxGg_cklP7r3G';
 // supabase/functions/_shared/ver.ts. The deploy bumps all three together; scripts/check.mjs (E4) refuses a deploy if they
 // differ. Sent as the x-ruh-ver header on our edge-function calls only; the server force-upgrades a version-aware client that
 // is behind (never an old client that sends no version header).
-export const APP_VER = 509;
+export const APP_VER = 510;
 export const PIN_IDLE_MIN = 10; // the Production phone locks after 10 minutes with no use
 // TWO switches per app (1 Dec 2026):
 //  1. REAL VIEW (C1, below): no TEST bar, opens in "Real only"; saves still TEST; Google stays the master.
@@ -22,12 +22,19 @@ export const PO_MODE = isLiveApp('Purchase Order') ? 'live' : 'test';
 export const RUN_MODE = 'test';
 // REAL MODE per app (C1 cutover, 1 Dec 2026): the server switch core.settings 'Server' / 'LIVE <app>' (door ruh_live) is kept in
 // localStorage 'ruh.live'. A live app opens in "Real only" with no TEST bar; a Super Admin's own pick per app ('ruh.view.<app>') wins.
-export const appKey = () => { try { return (location.hash || '').slice(1).split(/[/?&]/)[0]; } catch { return ''; } };
+// Address = a clean path, no '#': /central/master/directory . The first part is a friendly name for the app; the rest is the
+// tab and the open item. ROUTE_NAME gives the friendly name for an app key (apps whose key already reads well keep it).
+export const ROUTE_NAME = { links: 'central', po: 'purchase', collect: 'collections', ba: 'owner' };
+const NAME_KEY = Object.fromEntries(Object.entries(ROUTE_NAME).map(([k, n]) => [n, k]));
+export const routeName = (k) => ROUTE_NAME[k] || k || '';            // app key -> the name shown in the URL
+export const routeKey = (name) => NAME_KEY[name] || name || '';      // a URL name OR a raw key -> the app key (both accepted)
+export const pathParts = () => { try { return (location.pathname || '/').replace(/^\/+|\/+$/g, '').split('/').filter(Boolean).map(decodeURIComponent); } catch { return []; } };
+export const appKey = () => { const p = pathParts(); return p.length ? routeKey(p[0]) : ''; };
 export const liveApps = () => { try { return JSON.parse(localStorage.getItem('ruh.live') || '{}') || {}; } catch { return {}; } };
 // The ONE Sales app holds two sides (5 Dec): order screens belong to the Customer App, the rest to Sales. Each side has its own
 // PRACTICE / LIVE switch, so the mode is read from the screen that is open: #sales/book, /orders, /bal, /logins, /see = 'customer'.
 const CUST_SIDE = ['book', 'orders', 'bal', 'logins', 'see'];
-export const modeKey = () => { try { const [a, b] = (location.hash || '').slice(1).split(/[/?&]/); return a === 'sales' && CUST_SIDE.includes(b) ? 'customer' : a || ''; } catch { return ''; } };
+export const modeKey = () => { try { const p = pathParts(), a = p.length ? routeKey(p[0]) : '', b = p[1]; return a === 'sales' && CUST_SIDE.includes(b) ? 'customer' : a || ''; } catch { return ''; } };
 export const isLive = (k = modeKey()) => !!k && !!liveApps()[k];
 export const viewReal = () => viewRealOf(modeKey());
 /** the same for one named side, whatever screen is open (the Sales and Customer screens are loaded together) */
