@@ -88,7 +88,20 @@ export const SERVER_APPS = [['Purchase Order', 'po', 'file', 'a-po'], ['Producti
   ['Agent', 'agent', 'user', 'a-agent'], ['Collections', 'collect', 'rupee', 'a-collect', 'collect'], ['Agents', 'agents', 'users', 'a-agents', 'only'],
   ['Pre-orders', 'pre', 'inbox', 'a-pre', 'only'], ['Health Check', 'health', 'alert', 'a-hc', 'only']];
 const S = { d: null, m: null, hc: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false, rej: null, all: false, sel: new Set() };
-let root = null, onHome = null, live = null;
+let root = null, onHome = null, live = null, routeWired = false;
+// Deep link restore: open the exact Apps sub-tab (Masters / Links / Ruh Team) from /central/apps/<sub-tab> on a cold load or Back.
+function wireRoute() {
+  if (routeWired) return; routeWired = true;
+  addEventListener('ruh:route', (e) => {
+    if (!root || !e.detail || e.detail.app !== 'links') return;
+    const item = e.detail.item || [], it = item[0];
+    if (it === 'setup') { S.tab = 'setup'; S.rej = null; S.all = false; if (item[1]) adminGo(item[1]); draw(); return; }   // /central/apps/setup/<kpi|depts|…>
+    if (it && ['masters', 'links', 'people'].includes(it) && S.tab !== it) {
+      S.tab = it; S.rej = null; S.all = false; draw();
+      if (it === 'people' && !S.m) loadMore();
+    }
+  });
+}
 
 const meLocal = () => { try { return JSON.parse(LS.get('ruh.me') || 'null') || {}; } catch { return {}; } };
 /** the server apps this person may open (from ruh_me: apps with a level), in the home order */
@@ -503,9 +516,9 @@ const CAK = { gst: { en: 'GST number', hi: 'GST नंबर', bn: 'GST নম�
 const custAskCard = () => { const l = custAsks(), can = CA8 && CA8.can; return l.length ? `<section class="card" data-cask style="display:grid;gap:8px;margin-bottom:10px"><b>${esc(cw('cAsk'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="min-width:0;flex:1 1 200px"><b>${esc(fmtName(x.shop || ''))}</b> <small class="muted">${esc((CAK[x.kind] || {})[lang()] || (CAK[x.kind] || {}).en || x.kind)}</small><br><small>${esc(Object.values(x.v || {}).join(', '))}</small></span>${can ? `<span style="display:flex;gap:6px"><button data-cadec="${esc(x.id)}" data-do="reject" style="min-height:40px">${esc(cw('rej'))}</button><button class="btn-main" data-cadec="${esc(x.id)}" data-do="approve" style="min-height:40px">${esc(cw('apv'))}</button></span>` : ''}</div>`).join('')}</section>` : ''; };
 const rcTile = (go, name, ic, n) => `<button data-rc="${go}">${icon(ic, 22)}<span>${esc(name)}</span>${n ? `<i>${n}</i>` : ''}</button>`;
 function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks(), w8 = (k) => partyWait().filter((x) => x.kind === k).length;
-  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${rcTile('tab:directory', DIR_TITLE(), 'users', w8('Agent') + w8('Arat') + w8('Transport'))}${rcTile('tab:vendors', VEN_TITLE(), 'truck')}${sup ? rcTile('list:suppliers', cw('suppliers'), 'file') + rcTile('list:karigars', cw('karigars'), 'scissors') : ''}${rcTile('missing:1', cw('missing'), 'alert')}</div>
+  return `${RC_CSS}<div class="rc-g">${esc(cw('parties'))}</div><div class="rc-t" data-rcparties>${rcTile('tab:directory', DIR_TITLE(), 'users', w8('Agent') + w8('Arat') + w8('Transport'))}${rcTile('tab:vendors', VEN_TITLE(), 'truck')}${rcTile('missing:1', cw('missing'), 'alert')}</div>
     ${sup || d.me.designs || d.me.colours ? `<div class="rc-g">${esc(cw('products'))}</div><div class="rc-t" data-rcproducts>${sup || d.me.designs ? rcTile(sup ? 'setup:designs' : 'tab:designs', cw('designs'), 'scissors') : ''}${sup || d.me.colours ? rcTile(sup ? 'setup:colours' : 'tab:designs', cw('colours'), 'search') : ''}${sup ? rcTile('list:items', cw('items'), 'box') + rcTile('list:sizes', cw('sizes'), 'list') + rcTile('setup:skus', cw('skus'), 'file') : ''}</div>` : ''}
-    ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
+    ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:suppliers', cw('suppliers'), 'file')}${rcTile('list:karigars', cw('karigars'), 'scissors')}${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
 function moreView(d) { const sup = !!d.me.super;
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();
   return `${RC_CSS}<div class="rc-t" data-rcmore style="margin-top:6px">${sup ? rcTile('setup:sheet', cw('setup'), 'gear') : ''}${!sup && (d.me.designs || d.me.colours) ? rcTile('tab:designs', cw('designs'), 'box') : ''}${rcTile('tab:help', cw('help'), 'search')}</div>`; }
@@ -537,9 +550,9 @@ function draw() {
     { key: 'apps', name: L('apps'), ic: 'box', n: pw8 }, { key: 'reports', name: L('reports'), ic: 'file' }, { key: 'more', name: cw('more'), ic: 'more' }]
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
-  const subStrip = (a) => full ? `<div class="ml-seg" style="margin-bottom:12px">${['masters', 'links', 'people'].map((k) => `<button data-tab="${k}" class="${a === k ? 'on' : ''}">${esc(k === 'masters' ? cw('masters') : k === 'people' ? teamWord() : L(k))}</button>`).join('')}</div>` : '';
+  const subStrip = (a) => full ? `<div class="ml-seg" data-route="${esc(a)}" style="margin-bottom:12px">${['masters', 'links', 'people'].map((k) => `<button data-tab="${k}" class="${a === k ? 'on' : ''}">${esc(k === 'masters' ? cw('masters') : k === 'people' ? teamWord() : L(k))}</button>`).join('')}</div>` : '';   // data-route = the open sub-tab, so the URL reads /central/apps/<sub-tab> and a refresh/Back keeps it
   const views = { home: homeView, masters: () => subStrip('masters') + mastersView(d), links: () => subStrip('links') + appsView(d), more: moreView, reports: () => reportsPanelHtml(RS), appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
-    people: () => subStrip('people') + (peopleBusy() ? '' : `${RC_CSS}<div class="rc-t" data-rcpeople style="margin-bottom:10px">${mgr ? rcTile('tab:staff', STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())), 'users') : ''}${sup ? rcTile('setup:depts', { en: 'Departments', hi: 'विभाग', bn: 'বিভাগ' }[lang()] || 'Departments', 'home') + rcTile('setup:kpi', { en: 'KPI & Checklists', hi: 'KPI और चेकलिस्ट', bn: 'KPI ও চেকলিস্ট' }[lang()] || 'KPI & Checklists', 'file') : ''}</div>`) + peopleView(S.m, mgr, sup), setup: () => (sup ? adminView() : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))),
+    people: () => subStrip('people') + (peopleBusy() ? '' : `${RC_CSS}<div class="rc-t" data-rcpeople style="margin-bottom:10px">${mgr ? rcTile('tab:staff', STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())), 'users') : ''}${sup ? rcTile('setup:depts', { en: 'Departments', hi: 'विभाग', bn: 'বিভাগ' }[lang()] || 'Departments', 'home') + rcTile('setup:kpi', { en: 'KPI & Checklists', hi: 'KPI और चेकलिस्ट', bn: 'KPI ও চেকলিস্ট' }[lang()] || 'KPI & Checklists', 'file') : ''}</div>`) + peopleView(S.m, mgr, sup), setup: () => (sup ? `<div data-route="setup/${esc(adminSub())}">${adminView()}</div>` : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))),
     vendors: () => (!full ? '' : VENM ? VENM.vendorsView() : (venLoad(() => { if (root && S.tab === 'vendors') draw(); }), skel(6))) };
   let ttl = { home: L('home'), apps: L('apps'), links: L('apps'), reports: L('reports'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: teamWord(), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), directory: DIR_TITLE(), vendors: VEN_TITLE() }[S.tab] || L('home');
   if (full && ['masters', 'links', 'people'].includes(S.tab)) ttl = L('apps');   // hub subs show the Apps heading with the sub-strip
@@ -641,7 +654,7 @@ function oldScreen() {
   root.querySelector('[data-upd]').onclick = () => { sessionStorage.removeItem('ruh.ml.upd'); location.reload(); };
 }
 export function openMasterLinks(el, goHome, tab) {
-  root = el; onHome = goHome;
+  root = el; onHome = goHome; wireRoute();
   newestScreen().then((ok) => { if (!ok && root === el) { live && live.stop(); oldScreen(); } });
   if (tab) { const [t, sub] = String(tab).split(':'); S.tab = t; if (sub) S.sub = sub; S.rej = null; S.all = false; }   // Ruh home → straight to Approvals / My requests
   draw();
