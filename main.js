@@ -305,7 +305,9 @@ async function refreshNumbers(me, canCollect) {
     !isSuper() ? rpc('ruh_sa_me').then((r) => { sum.sacc = !!(r && r.on); }).catch(() => {}) : null,   // does this person have a staff account (shows the tile)
     !isSuper() ? rpc('ruh_pc_me').then((r) => { sum.pc = !!(r && r.keeper); }).catch(() => {}) : null,   // is this person the office cash keeper (shows the Office cash tile)
     isSuper() ? rpc('ruh_hc_dot').then((h) => { if (h && h.ok) sum.hc = { dot: h.dot, red: h.red, amber: h.amber }; }).catch(() => {}) : null,
-    me && me.owner ? rpc('ruh_home_netsales').then((r) => { if (r && r.ok && r.net != null) sum.netfy = { net: Number(r.net) || 0, last: r.last }; }).catch(() => {}) : null,   // owner-only: net sales (no GST) this FY
+    me && String(me.username || '').toLowerCase() === 'ankit'
+      ? rpc('ruh_home_netsales').then((r) => { if (r && r.ok && r.net != null) sum.netfy = { net: Number(r.net) || 0, last: r.last }; else delete sum.netfy; }).catch(() => {})
+      : (delete sum.netfy, null),   // Ankit-only (22 Dec): net sales (no GST) this FY; anyone else clears any cached figure
     canCollect ? rpc('ruh_collect_card').then((c) => { if (c && c.total != null) { sum.dues = Number(c.total) || 0; sum.over90 = Number(c.over90) || 0; } }).catch(() => {}) : null,
   ]);
   if (JSON.stringify(sum) !== before) { LS.set('ruh.home.sum', JSON.stringify(sum)); const h = app.querySelector('[data-home]'); if (h) drawHome(me, true); }
@@ -446,8 +448,8 @@ function homeBody(me) {
     has('a-photo') && N.photoWait != null && { go: 'a-photo', n: fmtNum(N.photoWait), l: hw('photoWait'), tone: N.photoWait ? 'rose' : '' },
     has('a-parcels') && N.parcelsWay != null && { go: 'a-parcels', n: fmtNum(N.parcelsWay), l: hw('parcelsWay') },
   ].filter(Boolean);
-  // owner-only: net sales (no GST) this FY so far, shown first next to Total outstanding (Ankit 20 Dec)
-  if (me.owner && N.netfy && N.netfy.net != null) today0.unshift({ go: 'a-ba', n: fmtMoney(N.netfy.net, { short: true }), l: hw('netFy') });
+  // Ankit-only: net sales (no GST) this FY so far, shown first next to Total outstanding (Ankit 20 Dec; 22 Dec restricted to Ankit)
+  if (String(me.username || '').toLowerCase() === 'ankit' && N.netfy && N.netfy.net != null) today0.unshift({ go: 'a-ba', n: fmtMoney(N.netfy.net, { short: true }), l: hw('netFy') });
   const today = today0.slice(0, 4);
   const h = new Date(Date.now() + 5.5 * 3600e3).getUTCHours(), hi = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
   const d = new Date(Date.parse(todayIso())), dayName = (DAYS[lang()] || DAYS.en)[d.getUTCDay()];

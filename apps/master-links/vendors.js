@@ -9,15 +9,15 @@ import { skel, empty, seg } from './look.js';
 import { companyCode } from './dir_codes.js';
 
 const W = {
-  en: { title: 'Vendors Team', supplier: 'Suppliers', agent: 'Supplying agents', arath: 'Buy araths', transport: 'In-transport', people: 'All people',
+  en: { title: 'Vendors Team', supplier: 'Vendors', agent: 'Agents', arath: 'Araths', transport: 'Transport', people: 'Staff',
     find: 'Search name, place or code', editMasters: 'Edit in Masters', login: 'Login: Ruh Team', prop: 'Proposed', code: 'Code', noPlace: 'No place yet',
     pcount: 'people', none: 'Nothing here yet.', noHit: 'Nothing matches.', err: 'Could not load. Try again.', add: 'Add', soon: 'Add — coming with the next build',
     sAgent: 'Supplying agent', sArath: 'Buy arath', sTransport: 'In-transport', sSupplier: 'Supplier' },
-  hi: { title: 'वेंडर टीम', supplier: 'सप्लायर', agent: 'सप्लाई एजेंट', arath: 'ख़रीद आढ़त', transport: 'इन-ट्रांसपोर्ट', people: 'सब लोग',
+  hi: { title: 'वेंडर टीम', supplier: 'वेंडर', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', people: 'स्टाफ़',
     find: 'नाम, जगह या कोड खोजें', editMasters: 'मास्टर में बदलें', login: 'लॉगिन: रूह टीम', prop: 'सुझाया', code: 'कोड', noPlace: 'जगह नहीं लिखी',
     pcount: 'लोग', none: 'अभी कुछ नहीं है।', noHit: 'कुछ नहीं मिला।', err: 'खुल नहीं पाया। फिर कोशिश करें।', add: 'जोड़ें', soon: 'जोड़ना — अगले बिल्ड में',
     sAgent: 'सप्लाई एजेंट', sArath: 'ख़रीद आढ़त', sTransport: 'इन-ट्रांसपोर्ट', sSupplier: 'सप्लायर' },
-  bn: { title: 'ভেন্ডর টিম', supplier: 'সাপ্লায়ার', agent: 'সাপ্লাই এজেন্ট', arath: 'কেনা আড়ত', transport: 'ইন-ট্রান্সপোর্ট', people: 'সব লোক',
+  bn: { title: 'ভেন্ডর টিম', supplier: 'ভেন্ডর', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', people: 'স্টাফ',
     find: 'নাম, জায়গা বা কোড খুঁজুন', editMasters: 'মাস্টারে বদলান', login: 'লগইন: রুহ টিম', prop: 'প্রস্তাবিত', code: 'কোড', noPlace: 'জায়গা লেখা নেই',
     pcount: 'লোক', none: 'এখনও কিছু নেই।', noHit: 'কিছু মেলেনি।', err: 'খোলা গেল না। আবার চেষ্টা করুন।', add: 'যোগ করুন', soon: 'যোগ — পরের বিল্ডে',
     sAgent: 'সাপ্লাই এজেন্ট', sArath: 'কেনা আড়ত', sTransport: 'ইন-ট্রান্সপোর্ট', sSupplier: 'সাপ্লায়ার' },

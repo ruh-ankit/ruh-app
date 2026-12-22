@@ -29,7 +29,7 @@ const W = {
 };
 const L = (k) => (W[lang()] || W.en)[k] || W.en[k];
 export const DIR_TITLE = () => L('title');
-const KINDS = ['customer', 'cstaff', 'agent', 'astaff', 'arath', 'rstaff', 'transport', 'tstaff', 'staff', 'people'];
+const KINDS = ['customer', 'cstaff', 'agent', 'astaff', 'arath', 'rstaff', 'transport', 'tstaff', 'people'];   // Ruh staff ('staff') removed 22 Dec — they live in Ruh Team, not the Directory
 const PKINDS = ['cstaff', 'astaff', 'rstaff', 'tstaff'];
 const PEOPLE = new Set(['cstaff', 'astaff', 'rstaff', 'tstaff']);
 const D = { data: null, err: false, kind: 'customer', q: '', n: 60, edit: null, clash: false, loading: false, pedit: null, aedit: null, geo: null, ptype: '', bq: '', card: null, cardKind: 'customer', cardData: null, cardErr: false, cardLoad: false, cEdit: null, std: null, stdLoad: false };
