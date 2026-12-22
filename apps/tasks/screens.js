@@ -563,7 +563,7 @@ export function openTasks(root, goHome, me) {
     const wait = d.leave.filter((l) => l.can_decide).length;
     const opened = [...root.querySelectorAll('details[data-k][open]')].map((x) => x.dataset.k);   // a refresh keeps open panels open
     // deep link: the open task, or the My-day segment, goes in the URL so refresh/Back keep it — Ankit 22 Dec "every tab its own link"
-    const subRoute = S.open ? `open/${encodeURIComponent(S.open)}` : (S.tab === 'day' && S.who && S.who !== 'mine' ? S.who : '');
+    const subRoute = S.open ? `open/${encodeURIComponent(S.open)}` : (S.tab === 'tasks' && S.who && S.who !== 'mine' ? S.who : '');
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'tkh' }) +
       navHtml([{ key: 'day', name: L('day'), ic: 'home', n: late }, { key: 'tasks', name: L('tasks'), ic: 'check' }, { key: 'cal', name: L('cal'), ic: 'clock', n: wait },
         { key: 'more', name: L('more'), ic: 'more', n: S.more && d.me.sa ? (S.more.requests || []).filter((r) => r.status === 'Pending').length : 0 }], S.tab === 'leave' ? 'cal' : S.tab) +
