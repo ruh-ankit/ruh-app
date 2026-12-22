@@ -170,6 +170,12 @@ const DICT = {
     "Overdue lines": "देर वाली लाइन",
     "Overdue lot": "देर वाला लॉट",
     "Due lot": "देय लॉट",
+    "By status": "स्थिति अनुसार",
+    "By vendor": "सप्लायर अनुसार",
+    "due soon": "जल्द देय",
+    "not due": "अभी देय नहीं",
+    "pending": "बाकी",
+    "by delivery status, or all designs under each vendor": "डिलीवरी स्थिति अनुसार, या हर सप्लायर के नीचे सभी डिज़ाइन",
     "Overview": "एक नज़र",
     "PDF": "PDF",
     "PO": "PO",
@@ -438,6 +444,12 @@ const DICT = {
     "Overdue lines": "দেরি লাইন",
     "Overdue lot": "দেরি লট",
     "Due lot": "দেয় লট",
+    "By status": "অবস্থা অনুযায়ী",
+    "By vendor": "সাপ্লায়ার অনুযায়ী",
+    "due soon": "শীঘ্র দেয়",
+    "not due": "এখনও দেয় নয়",
+    "pending": "বাকি",
+    "by delivery status, or all designs under each vendor": "ডেলিভারি অবস্থা অনুযায়ী, বা প্রতিটি সাপ্লায়ারের নিচে সব ডিজাইন",
     "Overview": "এক নজরে",
     "PDF": "PDF",
     "PO": "PO",
@@ -644,7 +656,7 @@ function mount(root, ALL, TODAY) {
 
   // ---- state (was module-level in the mock) ----
   let UNIT = 'PCS', FILTV = '', FILTQ = '', SORTK = 'pend';
-  let XMEAS = 'pend', DUEMODE = 'consol', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
+  let XMEAS = 'pend', DUEMODE = 'consol', DUEVIEW = 'status', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
   let CUR = 'over', GRP = 0;
 
   // ---- normalise ----
@@ -806,32 +818,54 @@ function mount(root, ALL, TODAY) {
       const soon = pend.filter(x => x.lateDays != null && x.lateDays <= 0 && x.lateDays > -14);
       const nd = pend.filter(x => x.lateDays == null || x.lateDays <= -14);
       // ONE design-card format for all three sections (overdue, due-14, not-yet-due); grouped by vendor, then pending.
+      // ONE design-card builder, reused by the status view and the vendor view.
+      const cardFor = (d, ls, mode) => {
+        const vns = [...new Set(ls.map(x => x.vendor))]; const vlab = vns.length === 1 ? vns[0] : vns[0].split(' ')[0] + ' +' + (vns.length - 1);
+        const pos = [...new Set(ls.map(x => x.po_no))]; const polab = pos.length === 1 ? pos[0] : pos[0] + ' +' + (pos.length - 1);
+        const expset = [...new Set(ls.filter(x => x.exp).map(x => fmtD(x.exp)))]; const explab = expset.length === 1 ? expset[0] : expset.length > 1 ? t('multiple') : '—';
+        const byC = {}; ls.forEach(r => { (byC[r.colour || '—'] = byC[r.colour || '—'] || []).push(r); });
+        const colLot = c => { const l = Math.max(0, ...byC[c].map(x => +x.lot || 0)); return l > 0 ? l : Math.max(0, ...byC[c].map(x => +x.q || 0)); };
+        const lotTot = Object.keys(byC).reduce((s, c) => s + colLot(c), 0);
+        const dls = ls.map(x => x.lateDays).filter(x => x != null); const mxl = dls.length ? Math.max(...dls) : null;  // closest-to-now lateDays
+        const itTiming = r => mode === 'over'
+          ? `<span class="pill ${r.lateDays > 30 ? 'pb' : r.lateDays > 15 ? 'pw' : 'pn'}">${r.lateDays}${t('d late')}</span>`
+          : (r.exp == null || r.lateDays == null ? t('no date') : `${(-r.lateDays)}${t('d left')}`);
+        const inner = Object.keys(byC).sort().map(c => {
+          const cls = byC[c];
+          const cl = colLot(c); const recG = cl ? Math.max(0, Math.min(cl, Math.round(Math.min(...cls.map(x => x.q ? x.rec * cl / x.q : 0))))) : 0;
+          const chead = `<tr class="cg"><td class="cgname" colspan="7">${esc(c)}<span class="clot"> · ${t('lot')} ${cl ? NUM(cl) + ' ' + t('pcs') : '—'} · ${recG} ${t('of')} ${cl || 0} ${t('received')} · ${cls.length} ${t('items')}</span></td></tr>`;
+          const irows = cls.slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)).map(r => `<tr><td class="it">${esc((r.item || '—').slice(0, 32))}</td><td class="n">${NUM(r.q)}</td><td>${esc(r.u)}</td><td class="n">${NUM(r.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td class="n">${itTiming(r)}</td></tr>`).join('');
+          return chead + irows;
+        }).join('');
+        const lotLabel = mode === 'over' ? t('Overdue lot') : t('Due lot');
+        const badge = mode === 'over'
+          ? `<span class="pill pb">${t('max')} ${mxl}${t('d late')}</span>`
+          : (mxl != null ? `<span class="pill ${mode === 'soon' ? 'pw' : 'pn'}">${Math.max(0, -mxl)}${t('d left')}</span>` : `<span class="pill pn">${t('no date')}</span>`);
+        return `<details class="dcard" open><summary><span class="dven">${esc(vlab)}</span><span class="dnum">#${esc(d)}</span><span class="dmeta">${t('PO')} ${esc(polab)} · ${t('Exp')} ${esc(explab)} · ${Object.keys(byC).length} ${Object.keys(byC).length > 1 ? t('colours') : t('colour')}</span><span class="dnums"><b class="pk">${lotLabel}</b> ${NUM(lotTot)} ${t('pcs')}</span>${badge}</summary><div class="scrollx"><table class="mini2"><thead><tr><th>${t('Item')}</th><th class="n">${t('Order qty')}</th><th>${t('UOM')}</th><th class="n">${t('Received')}</th><th class="n">${t('Due')}</th><th>${t('Expected')}</th><th class="n">${mode === 'over' ? t('Late') : t('Timing')}</th></tr></thead><tbody>${inner}</tbody></table></div></details>`;
+      };
+      // a design's own overall status, from its closest-to-now line
+      const designMode = ls => { const dl = ls.map(x => x.lateDays).filter(x => x != null); const m = dl.length ? Math.max(...dl) : null; return m == null ? 'nd' : (m > 0 ? 'over' : (m > -14 ? 'soon' : 'nd')); };
+      // status view: group a status list by design, grouped by vendor then pending
       const designCards = (list, mode) => {
         const byD = {}; list.forEach(r => { (byD[r.design] = byD[r.design] || []).push(r); });
-        return Object.entries(byD).sort((a, b) => ('' + a[1][0].vendor).localeCompare('' + b[1][0].vendor) || (sum(b[1], x => x.pend) - sum(a[1], x => x.pend))).map(([d, ls]) => {
-          const vns = [...new Set(ls.map(x => x.vendor))]; const vlab = vns.length === 1 ? vns[0] : vns[0].split(' ')[0] + ' +' + (vns.length - 1);
-          const pos = [...new Set(ls.map(x => x.po_no))]; const polab = pos.length === 1 ? pos[0] : pos[0] + ' +' + (pos.length - 1);
-          const expset = [...new Set(ls.filter(x => x.exp).map(x => fmtD(x.exp)))]; const explab = expset.length === 1 ? expset[0] : expset.length > 1 ? t('multiple') : '—';
-          const byC = {}; ls.forEach(r => { (byC[r.colour || '—'] = byC[r.colour || '—'] || []).push(r); });
-          const colLot = c => { const l = Math.max(0, ...byC[c].map(x => +x.lot || 0)); return l > 0 ? l : Math.max(0, ...byC[c].map(x => +x.q || 0)); };
-          const lotTot = Object.keys(byC).reduce((s, c) => s + colLot(c), 0);
-          const dls = ls.map(x => x.lateDays).filter(x => x != null); const mxl = dls.length ? Math.max(...dls) : null;  // closest-to-now lateDays
-          const itTiming = r => mode === 'over'
-            ? `<span class="pill ${r.lateDays > 30 ? 'pb' : r.lateDays > 15 ? 'pw' : 'pn'}">${r.lateDays}${t('d late')}</span>`
-            : (r.exp == null || r.lateDays == null ? t('no date') : `${(-r.lateDays)}${t('d left')}`);
-          const inner = Object.keys(byC).sort().map(c => {
-            const cls = byC[c];
-            const cl = colLot(c); const recG = cl ? Math.max(0, Math.min(cl, Math.round(Math.min(...cls.map(x => x.q ? x.rec * cl / x.q : 0))))) : 0;
-            const chead = `<tr class="cg"><td class="cgname" colspan="7">${esc(c)}<span class="clot"> · ${t('lot')} ${cl ? NUM(cl) + ' ' + t('pcs') : '—'} · ${recG} ${t('of')} ${cl || 0} ${t('received')} · ${cls.length} ${t('items')}</span></td></tr>`;
-            const irows = cls.slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)).map(r => `<tr><td class="it">${esc((r.item || '—').slice(0, 32))}</td><td class="n">${NUM(r.q)}</td><td>${esc(r.u)}</td><td class="n">${NUM(r.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td class="n">${itTiming(r)}</td></tr>`).join('');
-            return chead + irows;
-          }).join('');
-          const lotLabel = mode === 'over' ? t('Overdue lot') : t('Due lot');
-          const badge = mode === 'over'
-            ? `<span class="pill pb">${t('max')} ${mxl}${t('d late')}</span>`
-            : (mxl != null ? `<span class="pill ${mode === 'soon' ? 'pw' : 'pn'}">${Math.max(0, -mxl)}${t('d left')}</span>` : `<span class="pill pn">${t('no date')}</span>`);
-          return `<details class="dcard" open><summary><span class="dven">${esc(vlab)}</span><span class="dnum">#${esc(d)}</span><span class="dmeta">${t('PO')} ${esc(polab)} · ${t('Exp')} ${esc(explab)} · ${Object.keys(byC).length} ${Object.keys(byC).length > 1 ? t('colours') : t('colour')}</span><span class="dnums"><b class="pk">${lotLabel}</b> ${NUM(lotTot)} ${t('pcs')}</span>${badge}</summary><div class="scrollx"><table class="mini2"><thead><tr><th>${t('Item')}</th><th class="n">${t('Order qty')}</th><th>${t('UOM')}</th><th class="n">${t('Received')}</th><th class="n">${t('Due')}</th><th>${t('Expected')}</th><th class="n">${mode === 'over' ? t('Late') : t('Timing')}</th></tr></thead><tbody>${inner}</tbody></table></div></details>`;
-        }).join('');
+        return Object.entries(byD).sort((a, b) => ('' + a[1][0].vendor).localeCompare('' + b[1][0].vendor) || (sum(b[1], x => x.pend) - sum(a[1], x => x.pend))).map(([d, ls]) => cardFor(d, ls, mode)).join('');
+      };
+      // vendor view: every pending design under its vendor, overdue-first, each with its own status
+      const vendorView = () => {
+        const vt2 = vendorLotTotals(pend);
+        const byV = {}; pend.forEach(r => { (byV[r.vendor] = byV[r.vendor] || []).push(r); });
+        const rank = { over: 0, soon: 1, nd: 2 };
+        const blocks = Object.keys(byV).map(v => {
+          const byD = {}; byV[v].forEach(r => { (byD[r.design] = byD[r.design] || []).push(r); });
+          const designs = Object.entries(byD).map(([d, ls]) => { const dl = ls.map(x => x.lateDays).filter(x => x != null); return { d, ls, mode: designMode(ls), mxl: dl.length ? Math.max(...dl) : null }; });
+          designs.sort((a, b) => rank[a.mode] - rank[b.mode] || (b.mxl == null ? -1e9 : b.mxl) - (a.mxl == null ? -1e9 : a.mxl));
+          const nOver = designs.filter(x => x.mode === 'over').length, nSoon = designs.filter(x => x.mode === 'soon').length, nNd = designs.filter(x => x.mode === 'nd').length;
+          const tags = [nOver ? `<span class="pill pb">${nOver} ${t('overdue')}</span>` : '', nSoon ? `<span class="pill pw">${nSoon} ${t('due soon')}</span>` : '', nNd ? `<span class="pill pn">${nNd} ${t('not due')}</span>` : ''].filter(Boolean).join(' ');
+          const head = `<div class="sh" style="margin-top:18px;border-top:2px solid var(--line);padding-top:14px"><h2 style="font-size:17px;color:var(--accent)">${esc(v)}</h2><span>${designs.length} ${t('designs')} · ${tags}</span><span style="margin-left:auto;font-weight:700;color:var(--ink)">${NUM(vt2[v] || 0)} ${t('pcs')} ${t('pending')}</span></div>`;
+          return { v, pend: vt2[v] || 0, nOver, html: head + `<div class="dwrap">${designs.map(x => cardFor(x.d, x.ls, x.mode)).join('')}</div>` };
+        });
+        blocks.sort((a, b) => b.nOver - a.nOver || b.pend - a.pend);
+        return blocks.map(b => b.html).join('');
       };
       const nD = l => new Set(l.map(r => r.design)).size;
       const chaseV = {}; od.forEach(r => { const v = (chaseV[r.vendor] = chaseV[r.vendor] || { lots: new Set(), late: 0, oldest: null }); v.lots.add(r.design + '|' + (r.colour || '—') + '|' + r.po_no); if (r.lateDays > v.late) v.late = r.lateDays; if (r.exp && (!v.oldest || r.exp < v.oldest)) v.oldest = r.exp; });
@@ -843,7 +877,9 @@ function mount(root, ALL, TODAY) {
       const ndSection = `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Not due yet / no date')} (${nd.length}) — ${t('by design')}</h2><span>${nD(nd)} ${t('designs')}</span></div><div class="dwrap">${designCards(nd, 'nd') || `<p class="note">${t('None')}</p>`}</div>`;
       const vt = vendorLotTotals(pend); const vk = Object.keys(vt).sort((a, b) => vt[b] - vt[a]); const gtot = vk.reduce((s, k) => s + vt[k], 0);
       const venLotSection = `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Total pending lot — by vendor')}</h2><span>${t('lot pieces · updates with the filter')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Vendor')}</th><th class="n">${t('Pending lot (pcs)')}</th></tr></thead><tbody>${vk.map(k => `<tr><td class="b">${esc(k)}</td><td class="n">${NUM(vt[k])}</td></tr>`).join('')}<tr style="background:#fbf7f1"><td class="b">${t('Grand total')}</td><td class="n b" style="color:var(--accent)">${NUM(gtot)} ${t('pcs')}</td></tr></tbody></table></div>`;
-      return `<div class="sh"><h2>${t('Due — detailed')}</h2><span>${t('every pending line')}</span></div>${toggle}${chaseSection}${odSection}${soonSection}${ndSection}${venLotSection}`;
+      const vtoggle = `<div class="controls" style="margin-top:6px"><div class="seg" id="dueview"><button data-v="status" class="${DUEVIEW === 'status' ? 'on' : ''}">${t('By status')}</button><button data-v="vendor" class="${DUEVIEW === 'vendor' ? 'on' : ''}">${t('By vendor')}</button></div><span class="cl">${t('by delivery status, or all designs under each vendor')}</span></div>`;
+      const body = DUEVIEW === 'vendor' ? vendorView() : `${chaseSection}${odSection}${soonSection}${ndSection}${venLotSection}`;
+      return `<div class="sh"><h2>${t('Due — detailed')}</h2><span>${t('every pending line')}</span></div>${toggle}${vtoggle}${body}`;
     }
     const totPend = sum(pend, x => x.pend), od = pend.filter(x => x.lateDays > 0);
     const buckets = [[t('Not due yet'), x => x.lateDays == null || x.lateDays <= 0, 'var(--good)'], [t('1–15 days late'), x => x.lateDays > 0 && x.lateDays <= 15, 'var(--warn)'], [t('16–30 days late'), x => x.lateDays > 15 && x.lateDays <= 30, 'var(--accent2)'], [t('Over 30 days'), x => x.lateDays > 30, 'var(--bad)']];
@@ -1078,6 +1114,7 @@ function mount(root, ALL, TODAY) {
     const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; $('#s_cross').innerHTML = cross(); bindCross(); });
     const rm = $('#recmode'); if (rm) rm.querySelectorAll('button').forEach(b => b.onclick = () => { RECMODE = b.dataset.r; render(); });
     const dmm = $('#duemode'); if (dmm) dmm.querySelectorAll('button').forEach(b => b.onclick = () => { DUEMODE = b.dataset.u; render(); });
+    const dvv = $('#dueview'); if (dvv) dvv.querySelectorAll('button').forEach(b => b.onclick = () => { DUEVIEW = b.dataset.v; render(); });
     const dlm = $('#delmode'); if (dlm) dlm.querySelectorAll('button').forEach(b => b.onclick = () => { DELMODE = b.dataset.u; render(); });
     bindSort(); bindDet();
   }
