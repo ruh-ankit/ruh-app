@@ -562,10 +562,12 @@ export function openTasks(root, goHome, me) {
     const d = D(); const late = d.tasks.filter((t) => isMine(t) && t.late).length;
     const wait = d.leave.filter((l) => l.can_decide).length;
     const opened = [...root.querySelectorAll('details[data-k][open]')].map((x) => x.dataset.k);   // a refresh keeps open panels open
+    // deep link: the open task, or the My-day segment, goes in the URL so refresh/Back keep it — Ankit 22 Dec "every tab its own link"
+    const subRoute = S.open ? `open/${encodeURIComponent(S.open)}` : (S.tab === 'day' && S.who && S.who !== 'mine' ? S.who : '');
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'tkh' }) +
       navHtml([{ key: 'day', name: L('day'), ic: 'home', n: late }, { key: 'tasks', name: L('tasks'), ic: 'check' }, { key: 'cal', name: L('cal'), ic: 'clock', n: wait },
         { key: 'more', name: L('more'), ic: 'more', n: S.more && d.me.sa ? (S.more.requests || []).filter((r) => r.status === 'Pending').length : 0 }], S.tab === 'leave' ? 'cal' : S.tab) +
-      `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${S.d ? listFor() : skel()}</main>`;
+      `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)"><i hidden data-route="${esc(subRoute)}"></i>${S.d ? listFor() : skel()}</main>`;
     opened.forEach((k) => { const x = root.querySelector(`details[data-k="${k}"]`); if (x) x.open = true; });
     setTitle('Tasks', S.open ? 'Task' : S.tab);
     wireMenus(root, draw);
@@ -742,6 +744,13 @@ export function openTasks(root, goHome, me) {
     if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) draw();
     HB.load();
   };
+  // deep link: restore the open task / My-day segment from the URL on cold load + Back/forward (direct-set, data already loaded) — Ankit 22 Dec
+  const onRoute = (e) => { if (!e.detail || e.detail.app !== 'tasks') return; const it = e.detail.item || [];
+    if (it[0] === 'open' && it[1]) { if (S.open !== it[1] || S.form) { S.open = it[1]; S.form = ''; draw(); } return; }
+    const who = it[0] && ['mine', 'team', 'today', 'late', 'done'].includes(it[0]) ? it[0] : '';
+    let ch = false; if (S.open || S.form) { S.open = ''; S.form = ''; ch = true; } if (who && S.who !== who) { S.who = who; ch = true; } if (ch) draw(); };
+  try { if (window.__ruhTaskRoute) removeEventListener('ruh:route', window.__ruhTaskRoute); window.__ruhTaskRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw(); load();
   // smart refresh: every 20 s while this screen is open and nobody is typing
   const timer = setInterval(() => { if (!root.querySelector('#tkh')) { HB.stop(); return clearInterval(timer); } if (!S.form || S.form === 'roll') { load(); if (S.tab === 'more') loadMore(); } }, 20000);
