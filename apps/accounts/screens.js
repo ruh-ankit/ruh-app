@@ -688,8 +688,9 @@ export function openAccounts(root, goHome, me) {
     if (viewReal() && S.tab !== 'exp' && S.tab !== 'kar') { try { const c = await rpc('ruh_expand_cover'); if (c && c.today) S.cover = c; } catch { } } if (!typing() && !S.files.length && !formOpen()) draw(); };
   // deep link: on cold load + Back, open the sub-tab named in the URL by clicking its button (so the tab's own loader runs) — Ankit 22 Dec
   const onRoute = (e) => { if (!e.detail || e.detail.app !== 'accounts') return; const sub = (e.detail.item || [])[0]; if (!sub) return;
-    const attr = S.tab === 'led' ? 'data-side' : S.tab === 'more' ? 'data-msub' : S.tab === 'exp' ? 'data-ef' : ''; if (!attr) return;
-    const btn = root.querySelector(`[${attr}="${CSS.escape(sub)}"]`); if (btn) btn.click(); };
+    const nav = document.querySelector('.rh-nav button.on[data-tab]'); const tab = nav && nav.dataset ? nav.dataset.tab : '';   // read the live DOM, not a possibly-stale mount closure
+    const attr = tab === 'led' ? 'data-side' : tab === 'more' ? 'data-msub' : tab === 'exp' ? 'data-ef' : ''; if (!attr) return;
+    const btn = document.querySelector(`[${attr}="${CSS.escape(sub)}"]`); if (btn && !btn.classList.contains('on')) btn.click(); };
   try { if (window.__ruhAccRoute) removeEventListener('ruh:route', window.__ruhAccRoute); window.__ruhAccRoute = onRoute; } catch { }
   addEventListener('ruh:route', onRoute);
   draw(); load();
