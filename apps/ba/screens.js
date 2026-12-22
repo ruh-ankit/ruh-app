@@ -958,7 +958,7 @@ export function openBA(root, goHome, me, deep) {
     const subrow = g.mem.length > 1 ? `<div class="ba-scroll">${seg(g.mem, S.tab, 'data-screen')}</div>` : '';
     const lookBar = money ? `<div class="ba-look"><button data-newlook class="${newlook ? 'on' : ''}">\u2726 ${esc(L('newLook'))}</button></div>` : '';
     root.innerHTML = CSS + topBar({ title: newlook ? L('deskTitle') : L('title'), me: me && me.name, homeId: 'bah' }) + navHtml(nav, g.key) + lookBar +
-      `<main class="rh-enter ag ba-main">${!S.d ? skel() : S.card ? cardHtml() : subrow + VIEW[S.tab]()}</main>`;
+      `<main class="rh-enter ag ba-main"><i hidden data-route="${esc(S.tab)}${S.sub ? '/' + esc(S.sub) : ''}"></i>${!S.d ? skel() : S.card ? cardHtml() : subrow + VIEW[S.tab]()}</main>`;
     setTitle(newlook ? L('deskTitle') : 'Business Analysis', S.tab);
     root.classList.toggle('ba-newlook', !!newlook);
     wireMenus(root, draw);
@@ -1095,6 +1095,10 @@ export function openBA(root, goHome, me, deep) {
     try { S.d = await rpc('ruh_ba_home'); LS.put('ruh.ba', S.d); gridReset(); teamReset(); seasonReset(); } catch (e) { /* keep saved data */ }
     if (!document.activeElement || (document.activeElement.id !== 'bq' && !(document.activeElement.dataset && document.activeElement.dataset.setin))) draw();
   };
+  // deep links: restore the exact screen + inner sub-tab from the URL (cold load + Back/forward) — Ankit 22 Dec "every tab its own link"
+  const onRoute = (e) => { if (!e.detail || e.detail.app !== 'ba') return; const it = e.detail.item || []; if (it[0]) { S.tab = it[0]; S.sub = it[1] || ''; S.card = null; S.q = ''; S.st = 'all'; draw(); } };
+  try { if (window.__ruhBaRoute) removeEventListener('ruh:route', window.__ruhBaRoute); window.__ruhBaRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#bah')) return clearInterval(timer); if (!document.body.dataset.saving && !root.querySelector('details.rmenu[open], details[open] [data-hform], [data-setin]:focus')) load(); }, 60000);   // never while a form is open
 }
