@@ -304,7 +304,7 @@ function apprView(d) {
   const sup = d.me.super;
   const boss = sup || ['Owner', 'General Manager'].includes(d.me.level);   // business approver: sees info + decides orders
   const nAll = openWaiting(d).filter((a) => !a.test && !a.po && !a.sa).length;   // rows the "Approve all" cutoff can actually pass (plain requests; PO and Staff are decided one by one)
-  const subs = [['wait', L('wait')], ['mine', L('mine')], boss ? ['info', L('Info')] : null, boss ? ['hist', L('hist')] : null].filter(Boolean);
+  const subs = [['wait', L('wait'), openWaiting(d).length || ''], ['mine', L('mine'), d.mine.filter((a) => (a.status || 'Pending') === 'Pending').length || ''], boss ? ['info', L('Info'), (d.info || []).filter((a) => !a.seen && !td(a)).length || ''] : null, boss ? ['hist', L('hist')] : null].filter(Boolean);   // counts live on the tabs now (count tiles removed 22 Dec)
   // one inbox: everything that needs the owner lands in d.waiting from every app; filter by the app it came from
   const appsIn = S.sub === 'wait' ? [...new Set((d.waiting || []).map((a) => appName(a.app)))].sort() : [];
   const selApp = S.wapp && appsIn.includes(S.wapp) ? S.wapp : '';
@@ -556,9 +556,7 @@ function draw() {
     vendors: () => (!full ? '' : VENM ? VENM.vendorsView() : (venLoad(() => { if (root && S.tab === 'vendors') draw(); }), skel(6))) };
   let ttl = { home: L('home'), apps: L('apps'), links: L('apps'), reports: L('reports'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: teamWord(), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), directory: DIR_TITLE(), vendors: VEN_TITLE() }[S.tab] || L('home');
   if (full && ['masters', 'links', 'people'].includes(S.tab)) ttl = L('apps');   // hub subs show the Apps heading with the sub-strip
-  const nums = !d ? [] : S.tab === 'links' ? [[(d.apps || []).length, L('apps')], [(d.apps || []).filter((a) => a.mine).length, L('myApps')], [((d.prefs || {}).pins || []).length, L('pinned')]]
-    : S.tab === 'appr' && !S.rej && !S.all ? [[openWaiting(d).length, L('wait'), 1, 'appr:wait'], [d.mine.filter((a) => (a.status || 'Pending') === 'Pending').length, L('mine'), 0, 'appr:mine'], boss ? [(d.info || []).filter((a) => !a.seen && !td(a)).length, L('Info'), 1, 'appr:info'] : null]
-    : S.tab === 'help' && S.m ? [[S.m.help.length, lw('q'), 0, 'help:help'], d.training.length ? [d.training.length, L('train'), 0, 'train'] : null] : [];
+  const nums = !d ? [] : S.tab === 'help' && S.m ? [[S.m.help.length, lw('q'), 0, 'help:help'], d.training.length ? [d.training.length, L('train'), 0, 'train'] : null] : [];   // count tiles dropped on Links + Approvals (22 Dec): Links uses its filter chips; Approvals shows the counts on its own tabs
   const body = !d ? skel(6) : (S.tab === 'home' || S.rej || S.all || S.newTab || (S.tab === 'people' && peopleBusy()) || (S.tab === 'setup' && adminBusy()) ? '' : top(ttl, nums, S.tab === 'help' ? '' : L('help'))) + (views[S.tab] || homeView)(d);
   const n = d ? bellItems(d).length : 0;
   softSet(root).innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
