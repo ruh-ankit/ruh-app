@@ -264,8 +264,9 @@ function coloursView(sup) { const z = S.cz, ed = S.cedit, hint = (S.ch && S.ch.h
       menu: sup ? menu('cm:' + r.name, [{ label: cEditName(), attr: `data-crename="${esc(r.name)}"` }, { label: L('archive'), attr: `data-carch="${esc(r.name)}"`, bad: true }]) : '',
       sub: esc(dots(!r.code && hint[r.name] ? `${hint[r.name].code} · ${fmtNum(hint[r.name].skus)} ${cw(13)}` : '', r.pos ? `${fmtNum(r.pos)} ${cw(8)}` : '', r.skus ? `${fmtNum(r.skus)} ${cw(7)}` : '')) })).join('') || empty(L('none'))}</div>
       ${free.length ? `<div class="card" data-cfree style="display:grid;gap:8px;margin-top:12px"><b>${esc(cw(11))} · ${fmtNum(free.length)}</b><div style="display:flex;flex-wrap:wrap;gap:6px">${free.map((f) => `<span class="chip keepcase">${esc(f.code)} · ${fmtNum(f.skus)}</span>`).join('')}</div></div>` : ''}`}`; }
-const loadColours = (redraw) => { rpc('ruh_ml_colour_hints').then((h) => { S.ch = h || {}; redraw(); }).catch(() => { S.ch = S.ch || {}; });
-  return rpc('ruh_ml_colours').then((z) => { S.cz = Array.isArray(z) ? z : []; redraw(); }).catch(() => { S.cz = S.cz || []; }); };
+const loadColours = (redraw) => { if (S.cLoading) return; S.cLoading = true;   // one load at a time: hints redraws before colours resolves, and wireColourTab re-fires loadColours on every redraw while S.cz is null — without this guard that spawned an endless storm of ruh_ml_colours calls (22 Dec). finally → redraw so an error also clears the skeleton.
+  rpc('ruh_ml_colour_hints').then((h) => { S.ch = h || {}; redraw(); }).catch(() => { S.ch = S.ch || {}; });
+  return rpc('ruh_ml_colours').then((z) => { S.cz = Array.isArray(z) ? z : []; }).catch(() => { S.cz = S.cz || []; }).finally(() => { S.cLoading = false; redraw(); }); };
 function wireColourTab(root, redraw) {
   if (!S.cz) return loadColours(redraw);
   wireDl(root, () => ({ title: `Ruh ${cw(0)}`, head: [cw(2), cw(3), cw(13), cw(8)], rows: (S.cz || []).map((r) => [fmtName(r.name), r.code || '', Number(r.skus || 0), Number(r.pos || 0)]) }), 'cx');
