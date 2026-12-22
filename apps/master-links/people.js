@@ -12,6 +12,7 @@ import { viewReal } from '../../shared/config.js';
 import { fmtName, fmtDate } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
 import { accessView, wireAccess, accessBusy } from './access.js';
+import { loginsView, wireLogins, loginsBusy, LOGINS_TITLE } from './logins.js';
 
 const W = {
   en: { mgTitle: 'Managing people', mgCan: 'Can manage people', mgHow: 'ON = may manage people below, inside the scope.', mgScope: 'Scope', mgAll: 'All departments', mgOwn: 'Own department', mgJob: 'Title', pinBtn: 'Reset PIN / Set new PIN', pinNew: 'New PIN (6 or more). Empty = make one', pinSet: 'Set PIN', pinDone: 'New PIN is working now', pinTell: 'Tell the person yourself. Nothing is sent.', pinOnce: 'Shown once', pinClose: 'Done', people: 'People', team: 'Team', role: 'My role', heads: 'Heads', reports: 'Reports to', off: 'Switched off', arch: 'Archived', target: 'Target',
@@ -37,6 +38,11 @@ const W = {
     showArch: 'আর্কাইভ', howPeople: 'বদল টেস্ট কপি। আসল Google অ্যাপই।', noneLvl: '—' },
 };
 export const L = pick(W);
+// Ruh Team extras (Ankit 22 Dec 2026): the area is "Ruh Team"; two new sub-tabs — Logins (logins.js) and Powers & Terms.
+const T2 = { en: { powt: 'Powers & Terms', powLevels: 'Level powers', powLevelsSub: 'What each level can do across the apps', powDeal: 'Deal terms', powDealSub: "Owners only — set on each party's card" },
+  hi: { powt: 'अधिकार और शर्तें', powLevels: 'लेवल के अधिकार', powLevelsSub: 'हर लेवल ऐप में क्या कर सकता है', powDeal: 'डील की शर्तें', powDealSub: 'सिर्फ़ मालिक — हर पार्टी के कार्ड पर' },
+  bn: { powt: 'অধিকার ও শর্ত', powLevels: 'লেভেলের অধিকার', powLevelsSub: 'প্রতিটি লেভেল অ্যাপে কী করতে পারে', powDeal: 'ডিলের শর্ত', powDealSub: 'শুধু মালিক — প্রতিটি পার্টির কার্ডে' } };
+const L2 = (k) => (T2[lang()] || T2.en)[k] || T2.en[k];
 const LANGS = ['English', 'Hindi', 'Bengali'];
 /** screen version: the server refuses saves from a screen older than masterlinks.config min_cv, and index.js updates an old screen on open */
 export const ML_CV = 4;
@@ -177,13 +183,21 @@ function within(p) { let tm; return Promise.race([p, new Promise((_, no) => { tm
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */
 const ACW = { en: 'Access', hi: 'ऐक्सेस', bn: 'অ্যাক্সেস' };
 const ACH = { en: 'apps and levels are set in People > Access.', hi: 'ऐप और लेवल People > Access में तय होते हैं।', bn: 'অ্যাপ ও লেভেল People > Access-এ ঠিক হয়।' };
+// Powers & Terms: links to the existing screens (level powers under Setup; deal terms on each party's card) — no data moved
+function powTermsView(isSuper) {
+  const row = (go, t, s) => `<button type="button" data-rc="${esc(go)}" style="display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line,#eee);border-radius:12px;padding:14px;margin:0 0 10px;min-height:56px;font:inherit;color:inherit"><b>${esc(t)}</b><br><small class="muted">${esc(s)}</small></button>`;
+  return `<div style="margin-top:10px">${isSuper ? row('setup:levels', L2('powLevels'), L2('powLevelsSub')) : ''}${row('tab:directory', L2('powDeal'), L2('powDealSub'))}</div>`;
+}
 export function peopleView(m, isSuper, owner) {
   if (isSuper && P.view !== null && P.edit) return viewAs();
   if (isSuper && P.d && P.edit) return editor(P.d);
-  const tabs = [['role', L('role')], ['people', isSuper ? ({ en: 'Role cards', hi: 'रोल कार्ड', bn: 'রোল কার্ড' }[lang()] || 'Role cards') : L('people')], ['team', L('team')], owner ? ['access', ACW[lang()] || ACW.en] : null];
-  if (P.who === 'access' && !owner) P.who = 'people';
+  const tabs = [['role', L('role')], ['people', isSuper ? ({ en: 'Role cards', hi: 'रोल कार्ड', bn: 'রোল কার্ড' }[lang()] || 'Role cards') : L('people')], ['team', L('team')],
+    owner ? ['access', ACW[lang()] || ACW.en] : null, owner ? ['logins', LOGINS_TITLE()] : null, owner ? ['powterms', L2('powt')] : null];
+  if (['access', 'logins', 'powterms'].includes(P.who) && !owner) P.who = 'people';
   const chips = seg('who', tabs, P.who);
   if (P.who === 'access') return (accessBusy() ? '' : chips) + accessView();
+  if (P.who === 'logins') return (loginsBusy() ? '' : chips) + loginsView();
+  if (P.who === 'powterms') return chips + powTermsView(isSuper);
   if (P.who === 'people' && isSuper) return chips + (P.d ? superList(P.d) : skel());
   if (!m) return chips + skel();
   return chips + { role: roleView, people: readPeople, team: teamView }[P.who](m);
@@ -213,6 +227,7 @@ export function wirePeople(root, isSuper, redraw, owner) {
   root.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => { P.who = b.dataset.who; redraw();
     if (P.who === 'people' && isSuper && !P.d) loadPeople().then(redraw).catch(() => {}); });
   if (owner && P.who === 'access') return wireAccess(root, redraw);
+  if (owner && P.who === 'logins') return wireLogins(root, redraw);
   if (!isSuper) return;
   const q = root.querySelector('#pq');
   if (q) q.oninput = () => { P.q = q.value; const tmp = document.createElement('div'); tmp.innerHTML = superList(P.d); root.querySelector('[data-plist]').replaceWith(tmp.querySelector('[data-plist]'));
@@ -268,7 +283,7 @@ export function wirePeople(root, isSuper, redraw, owner) {
     } catch (e) { toast(String(e.message || e), true); }
   });
 }
-export const peopleBusy = () => !!P.edit || (P.who === 'access' && accessBusy());
+export const peopleBusy = () => !!P.edit || (P.who === 'access' && accessBusy()) || (P.who === 'logins' && loginsBusy());
 
 /** Ankit 2 Dec 08:04: Super Admin sets or resets any staff PIN. Works at once. The PIN goes straight to the server (never through the save log),
  *  a made PIN shows once on this screen only, and nothing is sent to the person — the Super Admin tells them himself. */
