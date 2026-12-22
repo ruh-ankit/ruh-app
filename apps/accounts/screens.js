@@ -225,6 +225,9 @@ function lookCss() { useLook(); if (typeof document === 'undefined' || document.
 export function openAccounts(root, goHome, me) {
   lookCss();
   const S = { d: LS.json('ruh.acc'), tab: 'check', files: [], kar: null, led: null, side: 'Debtor', party: null, pdata: null, q: '', show: '', late: false };
+  // deep link cold-load: pre-set the sub-tab from the URL (NOT S.tab — the shell opens the tab + loads its data for this sub-state); ruh:route below handles Back/forward in-session — Ankit 22 Dec
+  try { const pp = location.pathname.split('/').filter(Boolean); const us = pp[2] ? decodeURIComponent(pp[2]) : '';
+    if (us) { if (pp[1] === 'led') S.side = us; else if (pp[1] === 'more') S.msub = us; else if (pp[1] === 'exp') S.ef = us; } } catch { }
   const D0 = () => S.d || { me: {}, reports: [], expenses: [], lists: { type: [], paid_by: [] } };
   /** Real-only view (shell switch): TEST rows are left out everywhere — uploads, expenses, rates, staff, salary, bills, vendor files */
   const D = () => { const d = D0(); if (!viewReal()) return d;
