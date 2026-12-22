@@ -504,10 +504,12 @@ export function openAccounts(root, goHome, me) {
   const sv = async (fn, args, b) => { try { const r = await save(fn, args, b); return r || { ok: false, msg: L('err') }; } catch { return { ok: false, msg: L('err') }; } };
   const draw = () => {
     const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager', 'General Manager', 'Owner', 'Department Head'].includes(d.me.level);
+    // deep link: the active tab's open sub-tab goes in the URL (/accounts/<tab>/<sub>) so refresh/Back keep it — Ankit 22 Dec "every tab its own link"
+    const subRoute = S.tab === 'led' ? (S.side && S.side !== 'Debtor' ? S.side : '') : S.tab === 'more' ? (S.msub && S.msub !== 'rates' ? S.msub : '') : S.tab === 'exp' ? (S.ef || '') : '';
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
         { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'gear' } : null].filter(Boolean), S.tab) +
-      `<main class="rh-enter ag acc sl">${!S.d ? SK
+      `<main class="rh-enter ag acc sl"><i hidden data-route="${esc(subRoute)}"></i>${!S.d ? SK
         : S.tab === 'exp' ? expHtml() : S.tab === 'kar' ? karHtml() : S.tab === 'led' ? ledHtml() : S.tab === 'more' ? moreHtml() : checkHtml()}</main>`;
     setTitle('Accounts', L({ check: 'check', exp: 'exp', kar: 'kar', led: 'led', more: 'more' }[S.tab] || 'check'));   // tab name in the person's language, not the key
     wireMenus(root, draw);
@@ -684,6 +686,12 @@ export function openAccounts(root, goHome, me) {
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const load = async () => { try { S.d = await rpc(viewReal() ? 'ruh_acc_home' : 'ruh_acc_home_test'); LS.put('ruh.acc', S.d); } catch { }
     if (viewReal() && S.tab !== 'exp' && S.tab !== 'kar') { try { const c = await rpc('ruh_expand_cover'); if (c && c.today) S.cover = c; } catch { } } if (!typing() && !S.files.length && !formOpen()) draw(); };
+  // deep link: on cold load + Back, open the sub-tab named in the URL by clicking its button (so the tab's own loader runs) — Ankit 22 Dec
+  const onRoute = (e) => { if (!e.detail || e.detail.app !== 'accounts') return; const sub = (e.detail.item || [])[0]; if (!sub) return;
+    const attr = S.tab === 'led' ? 'data-side' : S.tab === 'more' ? 'data-msub' : S.tab === 'exp' ? 'data-ef' : ''; if (!attr) return;
+    const btn = root.querySelector(`[${attr}="${CSS.escape(sub)}"]`); if (btn) btn.click(); };
+  try { if (window.__ruhAccRoute) removeEventListener('ruh:route', window.__ruhAccRoute); window.__ruhAccRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#ach')) return clearInterval(timer); if (!typing() && !S.files.length && !formOpen()) load(); }, 30000);
 }
