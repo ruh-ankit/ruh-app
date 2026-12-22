@@ -54,6 +54,9 @@ const C = {
   field: { en: 'Field', hi: 'जानकारी', bn: 'তথ্য' }, missing: { en: 'Missing', hi: 'नहीं भरा', bn: 'পূরণ হয়নি' },
   lots: { en: 'Lots', hi: 'लॉट', bn: 'লট' }, lotpcs: { en: 'Lot pcs', hi: 'लॉट पीस', bn: 'লট পিস' },
   disp: { en: 'Dispute', hi: 'झगड़ा', bn: 'বিরোধ' }, rate: { en: 'Rate', hi: 'रेट', bn: 'রেট' },
+  fabric: { en: 'Fabric', hi: 'फ़ैब्रिक', bn: 'ফ্যাব্রিক' },
+  chase: { en: 'Chase list', hi: 'पीछा सूची', bn: 'তাগাদা তালিকা' },
+  odesigns: { en: 'Overdue designs', hi: 'देर डिज़ाइन', bn: 'দেরি ডিজাইন' },
 };
 
 // ---------- the registry ----------
@@ -92,8 +95,37 @@ export const REPORTS = [
       const T = new Date(), lines = (d && d.lines) || [];
       const meta = [{ k: lw(C.period), v: lw(C.all) }, { k: lw(C.lines), v: fmtNum(lines.length) }];
       if (mode === 'det') {
-        const rows = lines.filter((l) => +l.pending > 0).map((l) => { const e = _d(l.expected_delivery); return { design: l.design, colour: l.colour, item: l.item, vendor: l.vendor, ordered: +l.qty || 0, received: +l.received || 0, pending: +l.pending || 0, expected: l.expected_delivery, late: e ? _days(T, e) : '' }; }).sort((a, b) => (b.late === '' ? -1e9 : b.late) - (a.late === '' ? -1e9 : a.late));
-        return { title: lw(this.name), mode, meta, columns: [{ key: 'design', label: lw(C.design) }, { key: 'colour', label: lw(C.colour), name: true }, { key: 'item', label: lw(C.item), name: true }, { key: 'vendor', label: lw(C.vendor), name: true }, { key: 'ordered', label: lw(C.ordered), num: true }, { key: 'received', label: lw(C.received), num: true }, { key: 'pending', label: lw(C.pending), num: true }, { key: 'expected', label: lw(C.expected), date: true }, { key: 'late', label: lw(C.late), num: true }], rows, totals: sumRows(rows, ['ordered', 'received', 'pending']), fileBase: 'Ruh PO overdue pending' };
+        // garment-lot basis: a design+colour+PO is ONE lot (lot = lot_pcs or the max order qty); received garments = min across its components.
+        const byLot = _grp(lines, (l) => l.design + '|' + (l.colour || '—') + '|' + l.po_no);
+        const colLots = Object.values(byLot).map((ls) => {
+          const lot = _lotOf(ls);
+          const recG = ls.length ? Math.min(...ls.map((x) => (+x.qty ? (+x.received * lot / +x.qty) : 0))) : 0;
+          const rec = Math.max(0, Math.min(lot, Math.round(recG)));
+          const e = _d(ls[0].expected_delivery);
+          return { design: ls[0].design, colour: ls[0].colour || '—', po_no: ls[0].po_no, vendor: ls[0].vendor, expected: ls[0].expected_delivery, lot, received: rec, pending: Math.max(0, lot - rec), late: e ? _days(T, e) : null };
+        }).filter((x) => x.pending > 0 && x.late !== null && x.late > 0); // only overdue garment lots
+        const byDes = _grp(colLots, (x) => x.vendor + '|' + x.design + '|' + x.po_no);
+        const cards = Object.values(byDes).map((cs) => {
+          cs.sort((a, b) => b.late - a.late);
+          const lotTot = cs.reduce((a, x) => a + x.lot, 0), recTot = cs.reduce((a, x) => a + x.received, 0), pendTot = cs.reduce((a, x) => a + x.pending, 0), maxLate = Math.max(...cs.map((x) => x.late));
+          return {
+            vendor: cs[0].vendor, title: '#' + cs[0].design,
+            sub: lw(C.pos) + ' ' + cs[0].po_no + ' · ' + lw(C.expected) + ' ' + (cs[0].expected ? fmtDate(cs[0].expected) : '—') + ' · ' + fmtNum(cs.length) + ' ' + lw(C.colour),
+            badges: [{ label: lw(C.overdue) + ' ' + fmtNum(pendTot) + ' / ' + fmtNum(lotTot) + ' ' + lw(C.lotpcs), tone: 'warn' }, { label: fmtNum(maxLate) + ' ' + lw(C.late), tone: 'warn' }],
+            columns: [{ key: 'colour', label: lw(C.colour), name: true }, { key: 'lot', label: lw(C.lotpcs), num: true }, { key: 'received', label: lw(C.received), num: true }, { key: 'pending', label: lw(C.pending), num: true }, { key: 'late', label: lw(C.late), num: true }],
+            rows: cs, totals: { lot: lotTot, received: recTot, pending: pendTot }, _vendor: cs[0].vendor, _pending: pendTot,
+          };
+        }).sort((a, b) => b._pending - a._pending);
+        const vm = {}; cards.forEach((c) => { const v = (vm[c._vendor] = vm[c._vendor] || { vendor: c._vendor, designs: 0, pending: 0 }); v.designs++; v.pending += c._pending; });
+        const chase = Object.values(vm).sort((a, b) => b.pending - a.pending);
+        const meta2 = [{ k: lw(C.odesigns), v: fmtNum(cards.length) }, { k: lw(C.pending), v: fmtNum(chase.reduce((a, x) => a + x.pending, 0)) + ' ' + lw(C.lotpcs) }];
+        return {
+          title: lw(this.name), mode, meta: meta2, fileBase: 'Ruh PO overdue detailed',
+          blocks: [
+            { kind: 'table', heading: lw(C.chase), columns: [{ key: 'vendor', label: lw(C.vendor), name: true }, { key: 'designs', label: lw(C.odesigns), num: true }, { key: 'pending', label: lw(C.pending), num: true }], rows: chase, totals: sumRows(chase, ['designs', 'pending']) },
+            { kind: 'cards', heading: lw(C.odesigns), cards },
+          ],
+        };
       }
       const m = {}; lines.forEach((l) => { const v = (m[l.vendor] = m[l.vendor] || { vendor: l.vendor, lines: 0, ordered: 0, received: 0, pending: 0, overdue: 0 }); v.lines++; v.ordered += +l.qty || 0; v.received += +l.received || 0; v.pending += +l.pending || 0; const e = _d(l.expected_delivery); if (+l.pending > 0 && e && _days(T, e) > 0) v.overdue++; });
       const rows = Object.values(m).filter((v) => v.pending > 0).sort((a, b) => b.pending - a.pending);
@@ -204,6 +236,23 @@ export const REPORTS = [
       const m = {}; lots.forEach((x) => { const v = (m[x.design] = m[x.design] || { design: x.design, lots: 0, lot: 0, received: 0, pending: 0 }); v.lots++; v.lot += x.lot; v.received += x.received; v.pending += x.pending; });
       const rows = Object.values(m).sort((a, b) => b.pending - a.pending);
       return { title: lw(this.name), mode, meta, columns: [{ key: 'design', label: lw(C.design) }, { key: 'lots', label: lw(C.lots), num: true }, { key: 'lot', label: lw(C.lotpcs), num: true }, { key: 'received', label: lw(C.received), num: true }, { key: 'pending', label: lw(C.pending), num: true }], rows, totals: sumRows(rows, ['lots', 'lot', 'received', 'pending']), fileBase: 'Ruh PO lots by design' };
+    },
+  },
+
+  // PURCHASE — Fabric × Vendor heatmap (who supplies what, and where the pending sits). Summary = pending, Detailed = ordered.
+  {
+    id: 'po-heat', group: 'Purchase', name: { en: 'Fabric × Vendor', hi: 'फ़ैब्रिक × सप्लायर', bn: 'ফ্যাব্রিক × সাপ্লায়ার' },
+    rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null }, modes: true,
+    build(d, mode) {
+      const lines = (d && d.lines) || [];
+      const val = (l) => mode === 'det' ? (+l.qty || 0) : (+l.pending || 0);
+      const fabs = {}, vends = {};
+      lines.forEach((l) => { const f = l.item || '—', v = l.vendor || '—', x = val(l); if (!(x > 0)) return; (fabs[f] = fabs[f] || {})[v] = (fabs[f][v] || 0) + x; vends[v] = (vends[v] || 0) + x; });
+      const vcols = Object.keys(vends).sort((a, b) => vends[b] - vends[a]).slice(0, 12);
+      const frows = Object.keys(fabs).map((f) => ({ f, tot: vcols.reduce((a, v) => a + (fabs[f][v] || 0), 0) })).filter((r) => r.tot > 0).sort((a, b) => b.tot - a.tot);
+      const rows = frows.map((r) => ({ label: r.f, cells: vcols.map((v) => ({ v: fabs[r.f][v] || 0 })) }));
+      const meta = [{ k: lw(C.vendors), v: fmtNum(vcols.length) }, { k: lw(C.fabric), v: fmtNum(frows.length) }];
+      return { title: lw(this.name) + ' · ' + (mode === 'det' ? lw(C.ordered) : lw(C.pending)), mode, meta, fileBase: 'Ruh PO fabric vendor', blocks: [{ kind: 'heatmap', colLabels: vcols, rows }] };
     },
   },
 

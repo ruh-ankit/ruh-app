@@ -49,11 +49,84 @@ function cellRaw(c, v) {
   return v === null || v === undefined ? '' : String(v);
 }
 
+// ---- rich blocks (additive, Stage B): when spec.blocks is set the engine renders these in place of the single table.
+// Existing reports set columns/rows (no blocks) and are rendered EXACTLY as before. Block kinds:
+//   { kind:'table',   heading?, meta?, columns, rows, totals? }
+//   { kind:'cards',   heading?, meta?, cards:[{ vendor?, title?, sub?, badges?:[{label,tone?}], columns, rows, totals? }] }
+//   { kind:'heatmap', heading?, meta?, colLabels:[…], rows:[{ label, cells:[{v}] }], max? }
+const BLKH = 'font-size:13px;font-weight:700;color:#7a1f2b;margin:18px 0 8px';
+function blkMeta(m) {
+  return (m && m.length) ? `<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:#8a7d80;margin:0 0 8px">${m.map((x) => `<span>${esc(x.k)}: <b style="color:#241a1c">${esc(x.v)}</b></span>`).join('')}</div>` : '';
+}
+/** a block's table (same look as the single-table report) */
+function tableHtml(b) {
+  const cols = b.columns || [], rows = b.rows || [];
+  const align = (c) => isNum(c) ? 'text-align:right;' : '';
+  const thead = `<tr>${cols.map((c) => `<th style="${THB};${align(c)}">${esc(c.label)}</th>`).join('')}</tr>`;
+  const bodyR = rows.length
+    ? rows.map((r) => `<tr>${cols.map((c) => `<td style="${TDB};${align(c)}">${esc(cellText(c, r[c.key]))}</td>`).join('')}</tr>`).join('')
+    : `<tr><td style="${TDB};color:#8a7d80" colspan="${cols.length}">${esc(rw('noData'))}</td></tr>`;
+  const totR = b.totals
+    ? `<tr>${cols.map((c, i) => `<td style="${TOTB};${align(c)}">${i === 0 ? esc(rw('total')) : (Object.prototype.hasOwnProperty.call(b.totals, c.key) ? esc(cellText(c, b.totals[c.key])) : '')}</td>`).join('')}</tr>`
+    : '';
+  return `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#241a1c"><thead>${thead}</thead><tbody>${bodyR}${totR}</tbody></table></div>`;
+}
+/** one nested card: a header (vendor bold + big title + sub + badges) over a sub-table */
+function cardHtml(c) {
+  const badges = (c.badges || []).map((b) => { const t = b.tone === 'warn' ? ['#fdeceb', '#b3261e'] : b.tone === 'ok' ? ['#eaf5ec', '#137333'] : ['#f1e4e0', '#7a1f2b']; return `<span style="background:${t[0]};color:${t[1]};border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;margin-left:6px;white-space:nowrap">${esc(b.label)}</span>`; }).join('');
+  const head = `<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:2px;padding:9px 12px;background:#faf5f5;border-bottom:1px solid #eadfe0">${c.vendor ? `<span style="font-weight:700;color:#241a1c;font-size:13px">${esc(c.vendor)}</span>` : ''}${c.title ? `<span style="font-weight:800;color:#7a1f2b;font-size:17px;margin:0 8px">${esc(c.title)}</span>` : ''}${c.sub ? `<span style="color:#8a7d80;font-size:11px">${esc(c.sub)}</span>` : ''}<span style="flex:1"></span>${badges}</div>`;
+  return `<div style="border:1px solid #eadfe0;border-radius:11px;overflow:hidden;margin-bottom:10px">${head}<div style="padding:6px 10px 9px">${tableHtml(c)}</div></div>`;
+}
+/** a matrix with colour by value (rows × colLabels) */
+function heatHtml(b) {
+  const cols = b.colLabels || [], rows = b.rows || [];
+  const max = b.max || Math.max(1, ...rows.map((r) => Math.max(0, ...(r.cells || []).map((c) => Number(c && c.v) || 0))));
+  const cell = (v) => { const n = Number(v) || 0; if (!n) return `<td style="${TDB};text-align:right;color:#cbbfc1">·</td>`; const t = Math.max(0, Math.min(1, n / max)); return `<td style="${TDB};text-align:right;background:rgba(122,31,43,${(0.07 + 0.73 * t).toFixed(3)});color:${t > 0.5 ? '#fff' : '#241a1c'};font-weight:600">${esc(fmtNum(n))}</td>`; };
+  const thead = `<tr><th style="${THB}"></th>${cols.map((c) => `<th style="${THB};text-align:right">${esc(c)}</th>`).join('')}</tr>`;
+  const body = rows.length
+    ? rows.map((r) => `<tr><td style="${TDB};font-weight:600;white-space:nowrap">${esc(r.label)}</td>${(r.cells || []).map((c) => cell(c && c.v)).join('')}</tr>`).join('')
+    : `<tr><td style="${TDB};color:#8a7d80" colspan="${cols.length + 1}">${esc(rw('noData'))}</td></tr>`;
+  return `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#241a1c"><thead>${thead}</thead><tbody>${body}</tbody></table></div>`;
+}
+function renderBlock(b) {
+  const head = b.heading ? `<div style="${BLKH}">${esc(b.heading)}</div>` : '';
+  if (b.kind === 'cards') return `${head}${blkMeta(b.meta)}${(b.cards || []).length ? b.cards.map(cardHtml).join('') : `<p style="color:#8a7d80;font-size:12px;padding:4px 2px">${esc(rw('noData'))}</p>`}`;
+  if (b.kind === 'heatmap') return `${head}${blkMeta(b.meta)}${heatHtml(b)}`;
+  return `${head}${blkMeta(b.meta)}${tableHtml(b)}`;
+}
+/** blocks → a single Excel sheet (headings, sub-tables, heatmap matrix) */
+function blocksToSheet(blocks) {
+  const out = [];
+  blocks.forEach((b, bi) => {
+    if (bi) out.push([]);
+    if (b.heading) out.push([b.heading]);
+    if (b.kind === 'heatmap') {
+      out.push([''].concat(b.colLabels || []));
+      (b.rows || []).forEach((r) => out.push([r.label].concat((r.cells || []).map((c) => (c && c.v) ? Number(c.v) : 0))));
+    } else if (b.kind === 'cards') {
+      (b.cards || []).forEach((c) => {
+        out.push([[c.vendor, c.title, c.sub].filter(Boolean).join('  ·  ')]);
+        const cols = c.columns || [];
+        out.push(cols.map((x) => x.label));
+        (c.rows || []).forEach((r) => out.push(cols.map((x) => cellRaw(x, r[x.key]))));
+        if (c.totals) out.push(cols.map((x, i) => i === 0 ? rw('total') : (Object.prototype.hasOwnProperty.call(c.totals, x.key) ? cellRaw(x, c.totals[x.key]) : '')));
+      });
+    } else {
+      const cols = b.columns || [];
+      out.push(cols.map((x) => x.label));
+      (b.rows || []).forEach((r) => out.push(cols.map((x) => cellRaw(x, r[x.key]))));
+      if (b.totals) out.push(cols.map((x, i) => i === 0 ? rw('total') : (Object.prototype.hasOwnProperty.call(b.totals, x.key) ? cellRaw(x, b.totals[x.key]) : '')));
+    }
+  });
+  return out;
+}
+
 /** the inner body of the report paper: a small meta line, then the table with a bold totals row */
 export function reportBodyHtml(spec) {
   const cols = spec.columns || [], rows = spec.rows || [];
   const meta = (spec.meta || []).length
     ? `<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:#8a7d80;margin:2px 0 12px">${spec.meta.map((m) => `<span>${esc(m.k)}: <b style="color:#241a1c">${esc(m.v)}</b></span>`).join('')}</div>` : '';
+  if (spec.blocks && spec.blocks.length) return `${meta}${spec.blocks.map(renderBlock).join('')}`;
   const align = (c) => isNum(c) ? 'text-align:right;' : '';
   const thead = `<tr>${cols.map((c) => `<th style="${THB};${align(c)}">${esc(c.label)}</th>`).join('')}</tr>`;
   const bodyR = rows.length
@@ -84,11 +157,13 @@ export async function reportPdf(spec) {
 
 /** one-tap Excel: headings + rows + a totals row, numbers kept as numbers */
 export function reportExcel(spec) {
+  const fname = (spec.fileBase || ('Ruh ' + spec.title)).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 90) + '.xlsx';
+  if (spec.blocks && spec.blocks.length) { saveBlob(xlsxBlob(blocksToSheet(spec.blocks), spec.title), fname); return; }
   const cols = spec.columns || [], rows = spec.rows || [];
   const out = [cols.map((c) => c.label)];
   rows.forEach((r) => out.push(cols.map((c) => cellRaw(c, r[c.key]))));
   if (spec.totals) out.push(cols.map((c, i) => i === 0 ? rw('total') : (Object.prototype.hasOwnProperty.call(spec.totals, c.key) ? cellRaw(c, spec.totals[c.key]) : '')));
-  saveBlob(xlsxBlob(out, spec.title), (spec.fileBase || ('Ruh ' + spec.title)).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 90) + '.xlsx');
+  saveBlob(xlsxBlob(out, spec.title), fname);
 }
 
 /** sum helper for a build() to make its totals row */
