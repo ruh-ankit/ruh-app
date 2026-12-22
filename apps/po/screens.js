@@ -27,6 +27,7 @@ import { openEdit, openCancel } from './change_screen.js';
 import { setTitle } from '../../shared/title.js';
 import { setPhotos, mainIndexes, photoFor } from './po_doc.js';
 import { reportHtml, reportLoad, wireReport, rstate } from './vendor_report.js';
+import { openPoReportsFull } from '../../shared/po_reports_full.js';   // premium PO reports screen (mock port, live data, 3 languages)
 import { navHtml, wireDash, icon } from '../../shared/dash.js';
 import { overview, homeHtml } from './home.js';
 import { buyHtml, wireBuy, loadBuy, B as BUY } from './purchase.js';
@@ -397,7 +398,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
         <div class="langs" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="chip on" data-is="${esc(h.id)}" data-a="Accepted">${L('accept')}</button>
           <button class="chip" data-is="${esc(h.id)}" data-a="Returned">${L('ret')}</button><button class="chip" data-is="${esc(h.id)}" data-a="Cancelled">${L('cancelE')}</button></div></div>`).join(''))
       || `<p class="muted">${L('none')}</p>`;
-  } else if (state.tab === 'rep') { body = reportHtml(d);
+  } else if (state.tab === 'rep') { body = '<div id="rpfHost"></div>';
   } else {
     const info = {}; (d.supplierInfo || []).forEach((s) => { info[String(s.name).toUpperCase()] = s; });
     const list = (d.suppliers || []).filter((s) => !q || s.name.toLowerCase().includes(q));
@@ -427,9 +428,9 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   const qi = root.querySelector('#oq');
   if (!soft && qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw('q'); };
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'rcv') return goGrn(); if (b.dataset.tab === '_more') return moreSheet(d); state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'roles') rolesLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(poTest(), false, draw); if (state.tab === 'rep') reportLoad().then(draw); });
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'rcv') return goGrn(); if (b.dataset.tab === '_more') return moreSheet(d); state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'roles') rolesLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(poTest(), false, draw); });
   if (state.tab === 'dup') wireDups(root, draw);
-  if (state.tab === 'rep') wireReport(root, draw);
+  if (state.tab === 'rep') { const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc }); }
   wireActs();
   if (state.tab === 'pend' && d) wireBuy(root, poTest(), draw);
   root.querySelectorAll('.og,.oc:not([data-po-open]),.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
@@ -656,7 +657,7 @@ function moreSheet(d) {
   document.body.appendChild(el);
   el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; el.remove(); const k = b && b.dataset.mt; if (!k) return;
     state.tab = k; state.open = ''; draw(); if (k === 'arc') arcLoad(); if (k === 'roles') rolesLoad(); if (k === 'dup') loadDups('Purchase Order', draw);
-    if (k === 'pend') loadBuy(poTest(), false, draw); if (k === 'rep') reportLoad().then(draw); };   // audit #1: the phone's More sheet loads Purchase and Report like the PC tabs do
+    if (k === 'pend') loadBuy(poTest(), false, draw); };   // audit #1: the phone's More sheet loads Purchase and Report like the PC tabs do
 }
 function goGrn() { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); }
 const NAV_IC = { smart: 'check', roles: 'users', home: 'home', pend: 'box', all: 'list', wait: 'check', mine: 'file', sup: 'users', rep: 'file', arc: 'archive', dup: 'alert' };
@@ -667,7 +668,7 @@ function homeGo(v) {
     ? (stop(), state.ok = '', openNewPO(root, state.d, () => openPO(root, onHome), () => load(true)))
     : (stop(), openGrn(root, state.d, () => openPO(root, onHome), () => load(true))));
   if (k === 'bt') { if (rest === 'all') { state.tab = 'all'; draw(); } else { BUY.only = BUY.only === rest ? '' : rest; draw(); } return; }   // Purchase → Pending numbers
-  if (k === 'tab') { state.tab = rest; state.open = ''; draw(); if (rest === 'arc') arcLoad(); if (rest === 'pend') loadBuy(poTest(), false, draw); if (rest === 'rep') reportLoad().then(draw); return; }
+  if (k === 'tab') { state.tab = rest; state.open = ''; draw(); if (rest === 'arc') arcLoad(); if (rest === 'pend') loadBuy(poTest(), false, draw); return; }
   state.tab = 'all'; state.q = ''; state.page = PAGE_STEP; state.open = '';
   if (k === 'view') { setView(rest); draw(); return; }
   state.view = 'open'; state.f = emptyFilter();
