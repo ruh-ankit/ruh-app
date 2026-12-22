@@ -42,7 +42,7 @@ const qty = (v, u) => `${q3(v)} <small>${esc(unitText(u || ''))}</small>`;
 const hit = (q, ...t) => !q || t.join(' ').toLowerCase().includes(q);
 
 /** buy state, kept while the app is open */
-export const B = { sub: 'pend', only: '', d: null, at: 0, err: '', busy: false, ret: null, bill: { v: '', grns: {}, gst: 5 }, msg: '', ok: '' };
+export const B = { sub: 'pend', only: '', d: null, at: 0, err: '', busy: false, ret: null, bill: { v: '', grns: {}, gst: 5 }, msg: '', ok: '', want: '' };
 
 /** pending by vendor (live buyData part 1): open lines with something pending, oldest PO first; red after N days from the PO date,
  *  late when the expected date has passed; without the vendors tick one group per PO. Sent-back rows (still owed) join their group. */
@@ -157,6 +157,7 @@ function cmpHtml(b, q) {
 /** the tab body: small tabs on top, then the cards of that part */
 export function buyHtml(d, today, q) {
   const b = B.d, subs = subTabs(b);
+  if (B.want) { if (subs.some((s) => s[0] === B.want)) { B.sub = B.want; B.want = ''; } }   // deep link: apply the sub named in the URL once it is available (data/permission-dependent subs)
   if (!subs.some((s) => s[0] === B.sub)) B.sub = 'pend';
   const bar = `<div class="chips" role="tablist" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${subs.map(([k, n]) => `<button class="chip${B.sub === k ? ' on' : ''}" data-bsub="${k}" style="white-space:nowrap;flex:none">${n}</button>`).join('')}</div>`
     + (B.msg ? `<div class="msg">${esc(B.msg)}</div>` : '') + (B.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(B.ok)}</div>` : '');

@@ -409,8 +409,8 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   if (state.tab !== 'mine') state.fresh = null;
   const H = `${PO_CSS}${topBar({ title: L('title'), me: myName(), live: !state.off, bell: sa ? 'data-bell="wait"' : mineBell ? 'data-bell="mine"' : '', n: sa ? waiting(d).n : mineBell ? unseen(d).length : 0,
     more: [askItem(), sa && !practice() && PO_LIVE() ? { label: L('prOn') + ' (TEST)', attr: 'data-practice="1"' } : null].filter(Boolean) })}${practice() ? `<div class="rh-testbar" style="position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:#FBE9E9;color:#A3302B;font-weight:600">${L('prBar')} <button class="chip" data-practice="0">${L('prOff')}</button></div>` : ''}
-    <main class="po-main" style="padding:16px;max-width:${['home', 'all', 'pend'].includes(state.tab) ? 1100 : 860}px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)">
-      
+    <main class="po-main" style="padding:16px;max-width:${['home', 'all', 'pend'].includes(state.tab) ? 1100 : 860}px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)"><i hidden data-route="${esc(state.tab === 'pend' && BUY.sub && BUY.sub !== 'pend' && BUY.sub !== 'cmp' ? BUY.sub : '')}"></i>
+
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       ${state.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
       ${state.tab === 'home' ? '' : (() => { const mk = d && d.can && d.can.create, isAll = state.tab === 'all';   // ONE row: search + Filter + ⋯ + the one main button (Look Spec)
@@ -692,9 +692,16 @@ async function poll() {
   if (state.tab === 'smart' || state.doc) promLoad();   // phase 2: promised dates (redraws only when they changed)
 }
 function stop() { clearInterval(timer); timer = null; }
+// deep link: the Purchase sub-tab in the URL (/purchase/pend/<sub>) — Ankit 22 Dec "every tab its own link". cmp excluded (needs its own load).
+let poRouteOn = false;
+function onPoRoute(e) { const r = e.detail || {}; if (r.app !== 'po' || !root || !timer || state.tab !== 'pend') return;
+  const it = r.item || []; const want = it[0] && it[0] !== 'pend' && it[0] !== 'cmp' ? it[0] : '';
+  if (want) { if (BUY.sub !== want) { BUY.want = want; draw(); } } else if (BUY.sub !== 'pend') { BUY.sub = 'pend'; draw(); } }
 export function openPO(el, goHome) {
   rpc('ruh_po_photos', { p_test: poTest() }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) setPhotos(x); }).catch(() => {});
   root = el; onHome = goHome; smartLoad();
+  if (!poRouteOn) { poRouteOn = true; addEventListener('ruh:route', onPoRoute); }
+  try { const pp = location.pathname.split('/').filter(Boolean); if (pp[1] === 'pend' && pp[2] && pp[2] !== 'cmp') BUY.want = pp[2]; } catch { }
   if (state.fOpen === undefined) state.fOpen = false;   // clean-screen rule 7: filters closed until opened
   rpc('ruh_po_mytabs').then((t) => { if (Array.isArray(t)) { state.myTabs = t; if (state.tab === 'all' && !state.doc) draw(); } }).catch(() => {});
   // audit #23: saved data is shown at once only to the person it was saved for (shared phones)
