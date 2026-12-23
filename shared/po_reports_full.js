@@ -173,6 +173,18 @@ const DICT = {
     "Overdue lines": "देर वाली लाइन",
     "Overdue lot": "देर वाला लॉट",
     "Due lot": "देय लॉट",
+    "Concentrated": "छोटा",
+    "Save this view": "यह व्यू सेव करें",
+    "Remove saved view": "सेव व्यू हटाएँ",
+    "Name of this view": "इस व्यू का नाम",
+    "Save": "सेव",
+    "Share on WhatsApp": "व्हाट्सऐप पर भेजें",
+    "Switch to Detailed for all.": "सब देखने के लिए पूरा चुनें।",
+    "Could not open WhatsApp.": "व्हाट्सऐप नहीं खुला।",
+    "Saved views": "सेव किए व्यू",
+    "View saved": "व्यू सेव हुआ",
+    "Saved view removed": "सेव व्यू हटाया",
+    "Total": "कुल",
     "Nothing here for this filter.": "इस फ़िल्टर में कुछ नहीं।",
     "No date": "तारीख नहीं",
     "No receipt": "रसीद नहीं",
@@ -503,6 +515,18 @@ const DICT = {
     "Overdue lines": "দেরি লাইন",
     "Overdue lot": "দেরি লট",
     "Due lot": "দেয় লট",
+    "Concentrated": "সংক্ষিপ্ত",
+    "Save this view": "এই ভিউ সেভ করুন",
+    "Remove saved view": "সেভ করা ভিউ সরান",
+    "Name of this view": "এই ভিউয়ের নাম",
+    "Save": "সেভ",
+    "Share on WhatsApp": "হোয়াটসঅ্যাপে পাঠান",
+    "Switch to Detailed for all.": "সব দেখতে বিস্তারিত বাছুন।",
+    "Could not open WhatsApp.": "হোয়াটসঅ্যাপ খোলেনি।",
+    "Saved views": "সেভ করা ভিউ",
+    "View saved": "ভিউ সেভ হয়েছে",
+    "Saved view removed": "সেভ করা ভিউ সরানো হয়েছে",
+    "Total": "মোট",
     "Nothing here for this filter.": "এই ফিল্টারে কিছু নেই।",
     "No date": "তারিখ নেই",
     "No receipt": "রসিদ নেই",
@@ -859,7 +883,8 @@ function mount(root, ALL, TODAY) {
   const fmtD = d => d ? fmtDate(d.toISOString().slice(0, 10)) : '—';
 
   // ---- state (was module-level in the mock) ----
-  let UNIT = 'PCS', FILTV = '', FILTQ = '', SORTK = 'pend', FROM = '', TO = '';
+  let UNIT = 'PCS', FILTV = '', FILTQ = '', SORTK = 'pend', FROM = '', TO = '', VIEW = 'con';
+  const CON_ROWS = 15, NOTRIM = { vstmt: 1, dcard: 1, cross: 1, cmp: 1 }, SVKEY = 'ruh_po_rep_views';
   let XMEAS = 'pend', DUEMODE = 'consol', DUEVIEW = 'status', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
   let CUR = 'over', GRP = 0;
 
@@ -1314,7 +1339,7 @@ function mount(root, ALL, TODAY) {
     const head = `<div class="sh"><h2>${t('Vendor statement')}</h2><span>${t('one page per vendor')}</span></div>`;
     if (!v) return head + `<p class="note">${t('Nothing here for this filter.')}</p>`;
     const l = all.filter(r => r.vendor === v).sort((a, b) => lateKey(b) - lateKey(a)), o = l.filter(odl);
-    return head + `<div class="controls" style="margin-top:0"><select id="vsPick" class="sel">${vs.map(x => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div><div class="card"><div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap"><img src="./ruh-logo.png" alt="Ruh" style="width:34px;height:34px;border-radius:8px;object-fit:cover"><div><b style="font-size:16px">${esc(v)}</b><div style="color:var(--mut);font-size:12px">${t('Pending statement')} · ${fmtD(new Date(TODAY))}</div></div><span style="margin-left:auto;text-align:right"><b>${NUM(sum(l, r => r.pend))} ${unitWord()} ${t('pending')}</b><div style="color:var(--bad);font-size:12px">${NUM(sum(o, r => r.pend))} ${t('overdue')}</div></span></div><div class="scrollx"><table class="tbl" style="box-shadow:none"><thead><tr><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th>${t('PO')}</th><th class="n">${t('Pending')}</th><th>${t('Expected')}</th><th>${t('Status')}</th></tr></thead><tbody>${l.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.colour || '—')}</td><td>${esc((r.item || '—').slice(0, 32))}</td><td>${esc(r.po_no)}</td><td class="n b">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td>${stPill(r)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    return head + `<div class="controls" style="margin-top:0"><select id="vsPick" class="sel">${vs.map(x => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><button class="btn" id="vsWa">${t('Share on WhatsApp')}</button></div><div class="card"><div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap"><img src="./ruh-logo.png" alt="Ruh" style="width:34px;height:34px;border-radius:8px;object-fit:cover"><div><b style="font-size:16px">${esc(v)}</b><div style="color:var(--mut);font-size:12px">${t('Pending statement')} · ${fmtD(new Date(TODAY))}</div></div><span style="margin-left:auto;text-align:right"><b>${NUM(sum(l, r => r.pend))} ${unitWord()} ${t('pending')}</b><div style="color:var(--bad);font-size:12px">${NUM(sum(o, r => r.pend))} ${t('overdue')}</div></span></div><div class="scrollx"><table class="tbl" style="box-shadow:none"><thead><tr><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th>${t('PO')}</th><th class="n">${t('Pending')}</th><th>${t('Expected')}</th><th>${t('Status')}</th></tr></thead><tbody>${l.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.colour || '—')}</td><td>${esc((r.item || '—').slice(0, 32))}</td><td>${esc(r.po_no)}</td><td class="n b">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td>${stPill(r)}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
   function dcard() {
     const all = RAW.filter(r => !FILTV || r.vendor === FILTV); const cnt = {}; all.forEach(r => { cnt[r.design] = (cnt[r.design] || 0) + 1; });
@@ -1363,6 +1388,7 @@ function mount(root, ALL, TODAY) {
       <div class="hero"><h1 class="rhead">${t('Purchase Reports')}</h1><p id="heroP"></p></div>
       <div class="controls">
         <div class="seg" id="segUnit"><button data-u="PCS" class="on">${t('Pieces')}</button><button data-u="MTR">${t('Metres')}</button><button data-u="LOT">${t('Lot')}</button></div>
+        <div class="seg" id="segView"><button data-v="con" class="on">${t('Concentrated')}</button><button data-v="det">${t('Detailed')}</button></div>
         <span class="cl" id="dateLbl"></span>
       </div>
       <div class="tabs" id="groups"></div>
@@ -1374,6 +1400,8 @@ function mount(root, ALL, TODAY) {
         <span class="cl">${t('PO date')}</span><input type="date" id="fFrom" class="sel dt"><span class="cl">${t('to')}</span><input type="date" id="fTo" class="sel dt">
         <button class="btn" id="fMonth">${t('This month')}</button><button class="btn" id="f3m">${t('Last 3 months')}</button>
         <button class="btn" id="fClear">${t('Clear')}</button>
+        <select id="svPick" class="sel"></select><button class="btn" id="svSave">★ ${t('Save this view')}</button><button class="btn" id="svDel" title="${t('Remove saved view')}">✕</button>
+        <span id="svNew" style="display:none"><input id="svName" class="inp" maxlength="30" placeholder="${t('Name of this view')}"><button class="btn p" id="svOk">${t('Save')}</button></span>
       </div>
       <section id="s_over" class="on"></section><section id="s_attn"></section><section id="s_arrive"></section><section id="s_reliab"></section><section id="s_vstmt"></section><section id="s_dcard"></section><section id="s_missing"></section><section id="s_cmp"></section><section id="s_ratetrend"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_cross"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_dispute"></section><section id="s_shortrec"></section><section id="s_excessrec"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
       <div class="foot"><span>${t('Ruh · SHREE BALAJI — Purchase Reports.')}</span></div>
@@ -1405,6 +1433,8 @@ function mount(root, ALL, TODAY) {
   function bindCross() { const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; $('#s_cross').innerHTML = cross(); bindCross(); }); }
   function bindDet() {
     const dm = $('#detmode'); if (dm) dm.querySelectorAll('button').forEach(b => b.onclick = () => { DETMODE = b.dataset.d; $('#s_detailTab').innerHTML = detail(); bindDet(); });
+    if (VIEW === 'con' && !NOTRIM[CUR]) $$('#s_' + CUR + ' table.tbl').forEach(tb => { if (tb.closest('.dcard') || !tb.tBodies[0]) return; const rs = [...tb.tBodies[0].rows]; if (rs.length <= CON_ROWS) return; rs.slice(CON_ROWS).forEach(r => r.remove()); (tb.closest('.scrollx') || tb).insertAdjacentHTML('afterend', `<p class="note">${CON_ROWS} / ${rs.length} · ${t('Switch to Detailed for all.')}</p>`); });
+    const wa = $('#vsWa'); if (wa) wa.onclick = () => { const v = $('#vsPick').value, l = rows().filter(r => r.pend > 0 && r.vendor === v).sort((a, b) => lateKey(b) - lateKey(a)); const txt = ['*Ruh · SHREE BALAJI*', `${t('Pending statement')} — ${v}`, fmtD(new Date(TODAY)), ''].concat(l.map(r => `#${r.design} ${r.colour || ''} · ${(r.item || '').slice(0, 28)} · PO ${r.po_no} · ${NUM(r.pend)} ${unitWord()} · ${r.exp ? fmtD(r.exp) : '—'}${odl(r) ? ' · ' + t('overdue') : ''}`)).concat(['', `${t('Total')}: ${NUM(sum(l, r => r.pend))} ${unitWord()} ${t('pending')}`]).join('\n'); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e) { toast(t('Could not open WhatsApp.')); } };
     const ea = $('#expAll'), ca = $('#colAll');
     if (ea) ea.onclick = () => $$('#s_detailTab .dcard').forEach(d => d.open = true);
     if (ca) ca.onclick = () => $$('#s_detailTab .dcard').forEach(d => d.open = false);
@@ -1417,6 +1447,8 @@ function mount(root, ALL, TODAY) {
 
   // unit toggle
   $('#segUnit').querySelectorAll('button').forEach(b => b.onclick = () => { $$('#segUnit button').forEach(x => x.classList.remove('on')); b.classList.add('on'); UNIT = b.dataset.u; render(); });
+  const setView = v => { VIEW = v; DUEMODE = DELMODE = (v === 'det' ? 'detail' : 'consol'); $$('#segView button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); };
+  $('#segView').querySelectorAll('button').forEach(b => b.onclick = () => { setView(b.dataset.v); render(); });
   // filter + sort bar
   const fv = $('#fVendor'); [...new Set(RAW.map(r => r.vendor))].sort().forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; fv.appendChild(o); });
   fv.onchange = () => { FILTV = fv.value; render(); };
@@ -1429,6 +1461,16 @@ function mount(root, ALL, TODAY) {
   $('#fMonth').onclick = () => { const n = new Date(TODAY); setRange(isoD(new Date(n.getFullYear(), n.getMonth(), 1)), isoD(n)); };
   $('#f3m').onclick = () => { const n = new Date(TODAY); setRange(isoD(new Date(n.getFullYear(), n.getMonth() - 3, n.getDate())), isoD(n)); };
   $('#fClear').onclick = () => { FILTV = ''; FILTQ = ''; SORTK = 'pend'; FROM = ''; TO = ''; fv.value = ''; fsE.value = ''; foE.value = 'pend'; fF.value = ''; fT.value = ''; render(); };
+
+  // saved views (this device only)
+  const svRead = () => { try { return JSON.parse(window.localStorage.getItem(SVKEY) || '{}') || {}; } catch (e) { return {}; } };
+  const svWrite = o => { try { window.localStorage.setItem(SVKEY, JSON.stringify(o)); return true; } catch (e) { return false; } };
+  const svP = $('#svPick'), svFill = sel => { const o = svRead(); svP.innerHTML = `<option value="">${t('Saved views')}</option>` + Object.keys(o).sort().map(k => `<option${k === sel ? ' selected' : ''}>${esc(k)}</option>`).join(''); };
+  svFill('');
+  $('#svSave').onclick = () => { const b = $('#svNew'); b.style.display = b.style.display === 'none' ? '' : 'none'; if (b.style.display === '') $('#svName').focus(); };
+  $('#svOk').onclick = () => { const n = $('#svName').value.trim(); if (!n) return; const o = svRead(); o[n] = { u: UNIT, v: VIEW, fv: FILTV, q: FILTQ, s: SORTK, a: FROM, b: TO, tab: CUR }; if (svWrite(o)) { svFill(n); toast(t('View saved')); } $('#svName').value = ''; $('#svNew').style.display = 'none'; };
+  $('#svDel').onclick = () => { const n = svP.value; if (!n) return; const o = svRead(); delete o[n]; svWrite(o); svFill(''); toast(t('Saved view removed')); };
+  svP.onchange = () => { const x = svRead()[svP.value]; if (!x) return; UNIT = x.u || 'PCS'; $$('#segUnit button').forEach(b => b.classList.toggle('on', b.dataset.u === UNIT)); setView(x.v || 'con'); FILTV = x.fv || ''; FILTQ = x.q || ''; SORTK = x.s || 'pend'; FROM = x.a || ''; TO = x.b || ''; fv.value = FILTV; fsE.value = FILTQ; foE.value = SORTK; fF.value = FROM; fT.value = TO; selectTab(R[x.tab] ? x.tab : CUR); };
 
   // toast + exports
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
