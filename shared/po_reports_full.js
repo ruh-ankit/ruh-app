@@ -33,8 +33,10 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 
 @media(max-width:560px){.hero h1{font-size:24px} .rpf .kpi .v{font-size:22px} .rpf .actions .lbl{display:none}}
 
+.rpf .how{margin-top:16px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:11px 15px;font-size:13.5px;color:var(--ink2)} .rpf .how summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none} .rpf .how summary::-webkit-details-marker{display:none} .rpf .how ul{margin:8px 0 2px;padding-left:18px} .rpf .how li{margin:4px 0} .rpf .how b{color:var(--ink)} .rpf #filterbar .dt{max-width:150px}
 @media print{
   @page{size:A4;margin:11mm}
+  .rpf .how{display:none!important}
   .rpf .bar,.rpf .tabs,.rpf .subtabs,.rpf #groups,.rpf #subtabs,.rpf #filterbar,.rpf .controls,.rpf .actions,.rpf .toast,.rpf .foot{display:none!important}
   .rpf section{display:none!important} .rpf section.on{display:block!important;break-inside:auto}
   .rpf .wrap{max-width:none;padding:0} .rpf .hero{margin:0 0 8px} .rpf .hero h1{font-size:20px}
@@ -170,6 +172,14 @@ const DICT = {
     "Overdue lines": "देर वाली लाइन",
     "Overdue lot": "देर वाला लॉट",
     "Due lot": "देय लॉट",
+    "PO date": "PO तारीख",
+    "to": "से",
+    "This month": "इस महीने",
+    "Last 3 months": "पिछले 3 महीने",
+    "How to read this": "इसे कैसे पढ़ें",
+    "What it shows": "यह क्या दिखाता है",
+    "How to read it": "कैसे पढ़ें",
+    "What to do with it": "इससे क्या करें",
     "By status": "स्थिति अनुसार",
     "By vendor": "सप्लायर अनुसार",
     "due soon": "जल्द देय",
@@ -444,6 +454,14 @@ const DICT = {
     "Overdue lines": "দেরি লাইন",
     "Overdue lot": "দেরি লট",
     "Due lot": "দেয় লট",
+    "PO date": "PO তারিখ",
+    "to": "থেকে",
+    "This month": "এই মাস",
+    "Last 3 months": "গত ৩ মাস",
+    "How to read this": "এটি কীভাবে পড়বেন",
+    "What it shows": "এটি কী দেখায়",
+    "How to read it": "কীভাবে পড়বেন",
+    "What to do with it": "এটি দিয়ে কী করবেন",
     "By status": "অবস্থা অনুযায়ী",
     "By vendor": "সাপ্লায়ার অনুযায়ী",
     "due soon": "শীঘ্র দেয়",
@@ -639,6 +657,70 @@ export function _mountForTest(root, ALL, today) {
 // tGlobal used before mount() (loading text) — same picker, module scope.
 function tGlobal(s) { const l = lang(); const d = DICT[l]; return (l === 'en' || !d || d[s] == null) ? s : d[s]; }
 
+// ---- "? How to read this" — one short explanation per report, in 3 languages (opens on tap) ----
+const HELPTXT = {
+  over: { en: ["All purchase orders in a few big numbers.", "Ordered, Received and Pending are for the unit chosen on top. Overdue means the expected date has passed.", "Look here first. If Overdue is large, open Delivery, then Due."],
+    hi: ["सारे परचेज़ ऑर्डर कुछ बड़े आँकड़ों में।", "ऑर्डर, मिला और बाकी ऊपर चुनी इकाई में हैं। देर का मतलब: आने की तारीख निकल चुकी है।", "सबसे पहले यहाँ देखें। देर ज़्यादा हो तो डिलीवरी में बाकी सूची खोलें।"],
+    bn: ["সব পারচেজ অর্ডার কয়েকটি বড় সংখ্যায়।", "অর্ডার, এসেছে ও বাকি উপরে বাছা এককে দেখানো। দেরি মানে আসার তারিখ পেরিয়ে গেছে।", "প্রথমে এখানে দেখুন। দেরি বেশি হলে ডেলিভারিতে বাকি তালিকা খুলুন।"] },
+  unitlot: { en: ["The orders split by pieces, metres and garment lots.", "Pieces and metres are never added together. One lot is one design and one colour on one PO.", "Use it to answer how many pieces and how many metres are on order."],
+    hi: ["ऑर्डर पीस, मीटर और लॉट में अलग-अलग।", "पीस और मीटर कभी जोड़े नहीं जाते। एक लॉट = एक PO पर एक डिज़ाइन का एक रंग।", "इससे पता चलता है कितने पीस और कितने मीटर ऑर्डर पर हैं।"],
+    bn: ["অর্ডার পিস, মিটার ও লটে আলাদা করে।", "পিস ও মিটার কখনও যোগ হয় না। এক লট = এক PO-তে এক ডিজাইনের এক রং।", "কত পিস ও কত মিটার অর্ডারে আছে তা জানতে ব্যবহার করুন।"] },
+  vendor: { en: ["One line for each vendor.", "It shows what was ordered, what came and what is pending. Late columns show how overdue he is.", "A vendor with much pending and much late is holding you up. Call him first."],
+    hi: ["हर सप्लायर की एक लाइन।", "कितना ऑर्डर हुआ, कितना मिला और कितना बाकी है। देर वाले कॉलम बताते हैं वह कितना लेट है।", "जिस सप्लायर का बाकी और देर दोनों ज़्यादा हैं, उसे पहले फ़ोन करें।"],
+    bn: ["প্রতি সাপ্লায়ারের এক লাইন।", "কত অর্ডার, কত এসেছে আর কত বাকি। দেরির কলাম দেখায় সে কতটা লেট।", "যার বাকি ও দেরি দুটোই বেশি, তাকে আগে ফোন করুন।"] },
+  design: { en: ["One line for each design.", "It shows the vendors, what was ordered, what came and what is pending for that design.", "Use it to check if a design's material has fully arrived before starting production."],
+    hi: ["हर डिज़ाइन की एक लाइन।", "उस डिज़ाइन के सप्लायर, ऑर्डर, मिला और बाकी दिखता है।", "प्रोडक्शन शुरू करने से पहले देखें कि डिज़ाइन का पूरा माल आ गया या नहीं।"],
+    bn: ["প্রতি ডিজাইনের এক লাইন।", "সেই ডিজাইনের সাপ্লায়ার, অর্ডার, এসেছে ও বাকি দেখায়।", "প্রোডাকশন শুরুর আগে দেখুন ডিজাইনের সব মাল এসেছে কি না।"] },
+  cross: { en: ["A grid of fabrics against vendors.", "Each row is a fabric and each column is a vendor. The number is the quantity; a darker box means more.", "A row with one filled box has only one supplier. A column with many dark boxes is a vendor to chase."],
+    hi: ["फ़ैब्रिक और सप्लायर की ग्रिड।", "हर लाइन एक फ़ैब्रिक, हर कॉलम एक सप्लायर। खाने में मात्रा है; गहरा रंग = ज़्यादा।", "जिस लाइन में एक ही खाना भरा है उसका एक ही सप्लायर है। जिस कॉलम में कई गहरे खाने हैं उस सप्लायर के पीछे लगें।"],
+    bn: ["ফ্যাব্রিক ও সাপ্লায়ারের গ্রিড।", "প্রতি সারি একটি ফ্যাব্রিক, প্রতি কলাম একজন সাপ্লায়ার। ঘরে পরিমাণ; গাঢ় রং = বেশি।", "যে সারিতে একটিই ঘর ভরা তার একজনই সাপ্লায়ার। যে কলামে অনেক গাঢ় ঘর, সেই সাপ্লায়ারকে তাড়া দিন।"] },
+  split: { en: ["Items bought from more than one vendor.", "Each card shows the vendors for one item with quantity and rate. The best one is marked.", "Use it to compare vendors and give more orders to the better one."],
+    hi: ["वे आइटम जो एक से ज़्यादा सप्लायर से लिए जाते हैं।", "हर कार्ड में एक आइटम के सप्लायर, मात्रा और रेट। सबसे अच्छा चिह्नित है।", "सप्लायरों की तुलना करें और अच्छे वाले को ज़्यादा ऑर्डर दें।"],
+    bn: ["যে আইটেম একাধিক সাপ্লায়ার থেকে কেনা হয়।", "প্রতি কার্ডে এক আইটেমের সাপ্লায়ার, পরিমাণ ও রেট। সেরাটি চিহ্নিত।", "সাপ্লায়ারদের তুলনা করে ভালোজনকে বেশি অর্ডার দিন।"] },
+  risk: { en: ["Items that only one vendor supplies.", "Each row is an item with its only vendor and the quantity ordered and pending.", "If that vendor is late there is no second source. Find another supplier for the big ones."],
+    hi: ["वे आइटम जो सिर्फ़ एक सप्लायर देता है।", "हर लाइन में आइटम, उसका अकेला सप्लायर, ऑर्डर और बाकी।", "वह सप्लायर लेट हुआ तो दूसरा रास्ता नहीं है। बड़े आइटम के लिए दूसरा सप्लायर खोजें।"],
+    bn: ["যে আইটেম শুধু একজন সাপ্লায়ার দেয়।", "প্রতি সারিতে আইটেম, তার একমাত্র সাপ্লায়ার, অর্ডার ও বাকি।", "সে লেট করলে দ্বিতীয় উৎস নেই। বড় আইটেমের জন্য আরেকজন সাপ্লায়ার খুঁজুন।"] },
+  due: { en: ["Everything still to come from vendors.", "Consolidated gives totals. Detailed lists each design. Choose By status or By vendor. Red means late.", "Chase the late ones first. Print the By vendor list to call from."],
+    hi: ["सप्लायरों से जो माल अभी आना बाकी है।", "संक्षिप्त में जोड़ हैं, विस्तृत में हर डिज़ाइन। स्थिति अनुसार या सप्लायर अनुसार चुनें। लाल = देर।", "पहले देर वालों के पीछे लगें। फ़ोन करने के लिए सप्लायर अनुसार सूची छापें।"],
+    bn: ["সাপ্লায়ারদের কাছ থেকে যা এখনও আসা বাকি।", "সংক্ষিপ্তে মোট, বিস্তারিতে প্রতি ডিজাইন। অবস্থা বা সাপ্লায়ার অনুযায়ী বাছুন। লাল = দেরি।", "আগে দেরিগুলো তাড়া দিন। ফোন করার জন্য সাপ্লায়ার অনুযায়ী তালিকা ছাপুন।"] },
+  delivered: { en: ["What has been received against the orders.", "It shows lines fully received and part received, with the last receipt date.", "Check that part received lines are not forgotten."],
+    hi: ["ऑर्डर के सामने जो माल मिल चुका है।", "पूरा मिला और आधा मिला, आख़िरी रसीद की तारीख के साथ।", "ध्यान रखें कि आधा मिला माल भूल न जाए।"],
+    bn: ["অর্ডারের বিপরীতে যা এসে গেছে।", "পুরো এসেছে ও আংশিক এসেছে, শেষ রসিদের তারিখসহ।", "আংশিক আসা লাইন যেন ভুলে না যান।"] },
+  receipts: { en: ["The register of goods received.", "Each row is one receipt with date, challan and quantity. You can also group by challan.", "Use it to match a vendor's bill or challan with what was entered."],
+    hi: ["माल मिलने का रजिस्टर।", "हर लाइन एक रसीद: तारीख, चालान और मात्रा। चालान अनुसार भी देख सकते हैं।", "सप्लायर के बिल या चालान को एंट्री से मिलाने में काम आता है।"],
+    bn: ["মাল আসার রেজিস্টার।", "প্রতি সারি একটি রসিদ: তারিখ, চালান ও পরিমাণ। চালান অনুযায়ীও দেখা যায়।", "সাপ্লায়ারের বিল বা চালান এন্ট্রির সঙ্গে মেলাতে ব্যবহার করুন।"] },
+  quality: { en: ["Receipts where a quality problem was marked.", "Each row shows the receipt, the item and what was wrong.", "Settle each one with the vendor before paying his bill."],
+    hi: ["वे रसीदें जिनमें क्वालिटी की समस्या दर्ज है।", "हर लाइन में रसीद, आइटम और क्या गड़बड़ थी।", "बिल चुकाने से पहले हर मामले को सप्लायर से निपटाएँ।"],
+    bn: ["যে রসিদে মানের সমস্যা চিহ্নিত।", "প্রতি সারিতে রসিদ, আইটেম ও কী ভুল ছিল।", "বিল দেওয়ার আগে প্রতিটি সাপ্লায়ারের সঙ্গে মিটিয়ে নিন।"] },
+  dispute: { en: ["Receipts under dispute with the vendor.", "Each row shows what came and what the disagreement is.", "Decide each dispute quickly. An open dispute holds up payment and closing."],
+    hi: ["वे रसीदें जिन पर सप्लायर से विवाद है।", "हर लाइन में क्या आया और किस बात पर असहमति है।", "हर विवाद जल्दी निपटाएँ। खुला विवाद भुगतान और PO बंद होना रोकता है।"],
+    bn: ["যে রসিদ নিয়ে সাপ্লায়ারের সঙ্গে বিরোধ।", "প্রতি সারিতে কী এসেছে ও কী নিয়ে মতভেদ।", "প্রতিটি বিরোধ দ্রুত মেটান। খোলা বিরোধ পেমেন্ট ও PO বন্ধ আটকে রাখে।"] },
+  shortrec: { en: ["Receipts where less came than expected.", "Each row shows the order, what came and how much is short.", "Ask the vendor when the balance will come, or close the PO."],
+    hi: ["वे रसीदें जिनमें माल कम आया।", "हर लाइन में ऑर्डर, कितना आया और कितना कम है।", "सप्लायर से पूछें बाकी कब आएगा, या PO बंद करें।"],
+    bn: ["যে রসিদে মাল কম এসেছে।", "প্রতি সারিতে অর্ডার, কত এসেছে ও কত কম।", "সাপ্লায়ারকে জিজ্ঞেস করুন বাকি কবে আসবে, নয়তো PO বন্ধ করুন।"] },
+  excessrec: { en: ["Receipts where more came than was ordered.", "Each row shows the order, what came and the extra quantity.", "Decide whether to keep and pay for the extra or send it back."],
+    hi: ["वे रसीदें जिनमें ऑर्डर से ज़्यादा माल आया।", "हर लाइन में ऑर्डर, कितना आया और कितना ज़्यादा है।", "तय करें कि ज़्यादा माल रखकर भुगतान करना है या लौटाना है।"],
+    bn: ["যে রসিদে অর্ডারের চেয়ে বেশি মাল এসেছে।", "প্রতি সারিতে অর্ডার, কত এসেছে ও কত বেশি।", "ঠিক করুন বাড়তি মাল রেখে দাম দেবেন না ফেরত পাঠাবেন।"] },
+  closures: { en: ["POs closed before everything was delivered.", "Each row shows the PO, the vendor, the reason and the date.", "Read the reasons. Many closures with one vendor are a warning."],
+    hi: ["वे PO जो पूरा माल आने से पहले बंद किए गए।", "हर लाइन में PO, सप्लायर, कारण और तारीख।", "कारण पढ़ें। एक ही सप्लायर के कई PO बंद होना चेतावनी है।"],
+    bn: ["যে PO সব মাল আসার আগেই বন্ধ করা হয়েছে।", "প্রতি সারিতে PO, সাপ্লায়ার, কারণ ও তারিখ।", "কারণগুলো পড়ুন। এক সাপ্লায়ারের অনেক PO বন্ধ হওয়া সতর্কবার্তা।"] },
+  gaps: { en: ["Orders with something missing.", "It counts lines without an expected date, a rate or other details.", "Ask the person who made the PO to fill these. Reports are only as good as the entries."],
+    hi: ["वे ऑर्डर जिनमें कुछ भरना बाकी है।", "बिना आने की तारीख, बिना रेट या अधूरी जानकारी वाली लाइनें गिनता है।", "PO बनाने वाले से ये भरवाएँ। रिपोर्ट उतनी ही सही है जितनी एंट्री।"],
+    bn: ["যে অর্ডারে কিছু ভরা বাকি।", "আসার তারিখ, রেট বা অন্য তথ্য ছাড়া লাইন গোনে।", "যিনি PO করেছেন তাঁকে দিয়ে ভরান। এন্ট্রি যত ঠিক, রিপোর্ট তত ঠিক।"] },
+  trend: { en: ["Orders placed month by month.", "Each row is a month with the POs, pieces and metres ordered.", "Use it to see your buying pattern through the season."],
+    hi: ["महीने-दर-महीने दिए गए ऑर्डर।", "हर लाइन एक महीना: PO, पीस और मीटर।", "सीज़न में ख़रीद का ढर्रा देखने के लिए।"],
+    bn: ["মাসে মাসে দেওয়া অর্ডার।", "প্রতি সারি এক মাস: PO, পিস ও মিটার।", "সিজনে কেনার ধারা দেখতে ব্যবহার করুন।"] },
+  staff: { en: ["Who entered the purchase orders.", "Each row is a person with the POs, lines and designs entered and the last entry date.", "Use it to see who is doing the entries and how regularly."],
+    hi: ["परचेज़ ऑर्डर किसने दर्ज किए।", "हर लाइन एक व्यक्ति: PO, लाइनें, डिज़ाइन और आख़िरी एंट्री की तारीख।", "देखें कौन एंट्री कर रहा है और कितनी नियमित।"],
+    bn: ["পারচেজ অর্ডার কে এন্ট্রি করেছেন।", "প্রতি সারি একজন: PO, লাইন, ডিজাইন ও শেষ এন্ট্রির তারিখ।", "কে এন্ট্রি করছেন ও কতটা নিয়মিত তা দেখুন।"] },
+  detailTab: { en: ["Every order line.", "View it by design, as a flat list or lot wise. Search and sort work here too.", "Use it to find anything, and download it to Excel for your own working."],
+    hi: ["हर ऑर्डर लाइन।", "डिज़ाइन अनुसार, सीधी सूची या लॉट अनुसार देखें। खोज और क्रम यहाँ भी चलते हैं।", "कुछ भी खोजने के लिए, और अपने काम के लिए Excel में उतारें।"],
+    bn: ["প্রতিটি অর্ডার লাইন।", "ডিজাইন অনুযায়ী, সোজা তালিকা বা লট অনুযায়ী দেখুন। খোঁজা ও সাজানো এখানেও চলে।", "যে কোনও কিছু খুঁজতে, আর নিজের কাজের জন্য Excel-এ নামান।"] },
+  money: { en: ["Rates and order value.", "Value is quantity multiplied by rate. Lines without a rate are not counted.", "Use it to know how much money is committed to each vendor."],
+    hi: ["रेट और ऑर्डर की रकम।", "रकम = मात्रा x रेट। बिना रेट वाली लाइनें नहीं गिनी जातीं।", "जानें कि हर सप्लायर के पास कितनी रकम फँसी है।"],
+    bn: ["রেট ও অর্ডারের মূল্য।", "মূল্য = পরিমাণ x রেট। রেট ছাড়া লাইন গোনা হয় না।", "কোন সাপ্লায়ারের কাছে কত টাকা বাঁধা তা জানুন।"] },
+};
+
 function mount(root, ALL, TODAY) {
   const L = () => lang();
   const t = s => { const l = L(); const d = DICT[l]; return (l === 'en' || !d || d[s] == null) ? s : d[s]; };
@@ -655,7 +737,7 @@ function mount(root, ALL, TODAY) {
   const fmtD = d => d ? fmtDate(d.toISOString().slice(0, 10)) : '—';
 
   // ---- state (was module-level in the mock) ----
-  let UNIT = 'PCS', FILTV = '', FILTQ = '', SORTK = 'pend';
+  let UNIT = 'PCS', FILTV = '', FILTQ = '', SORTK = 'pend', FROM = '', TO = '';
   let XMEAS = 'pend', DUEMODE = 'consol', DUEVIEW = 'status', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
   let CUR = 'over', GRP = 0;
 
@@ -672,7 +754,7 @@ function mount(root, ALL, TODAY) {
   const dmax = RAW.reduce((m, r) => r.pod && (!m || r.pod > m) ? r.pod : m, null);
 
   // ---- helpers ----
-  function fmatch(r) { if (FILTV && r.vendor !== FILTV) return false; if (FILTQ) { const q = FILTQ.toLowerCase(); if (!(((r.design || '') + ' ' + (r.colour || '') + ' ' + (r.item || '') + ' ' + (r.po_no || '')).toLowerCase().includes(q))) return false; } return true; }
+  function fmatch(r) { if (FILTV && r.vendor !== FILTV) return false; if (FROM || TO) { const pd = String(r.po_date || '').slice(0, 10); if (FROM && pd < FROM) return false; if (TO && pd > TO) return false; } if (FILTQ) { const q = FILTQ.toLowerCase(); if (!(((r.design || '') + ' ' + (r.colour || '') + ' ' + (r.item || '') + ' ' + (r.po_no || '')).toLowerCase().includes(q))) return false; } return true; }
   function lotOf(ls) { return +ls[0].lot > 0 ? Math.max(0, ...ls.map(x => +x.lot || 0)) : Math.max(0, ...ls.map(x => +x.q || 0)); }
   function collapseLots(a) { const m = {}; a.forEach(r => { const k = r.design + '|' + (r.colour || '—') + '|' + r.po_no; (m[k] = m[k] || []).push(r); }); return Object.values(m).map(ls => { const lot = lotOf(ls); const recLot = ls.length ? Math.min(...ls.map(x => x.q ? x.rec * lot / x.q : 0)) : 0; const rec = Math.max(0, Math.min(lot, Math.round(recLot))); return Object.assign({}, ls[0], { q: lot, rec, pend: Math.max(0, lot - rec), cancelled: 0, u: 'PCS', lot, _comp: ls.length }); }); }
   function rows() { let a = RAW.filter(fmatch); if (UNIT === 'MTR') return a.filter(r => r.u === 'MTR'); if (UNIT === 'LOT') return collapseLots(a.filter(r => r.u === 'PCS')); return a.filter(r => r.u === 'PCS'); }
@@ -1095,6 +1177,8 @@ function mount(root, ALL, TODAY) {
         <select id="fVendor" class="sel"><option value="">${t('All vendors')}</option></select>
         <input id="fSearch" class="inp" placeholder="${t('Search design / colour / item / PO')}">
         <select id="fSort" class="sel"><option value="pend">${t('Sort: Pending ↓')}</option><option value="ord">${t('Sort: Ordered ↓')}</option><option value="date">${t('Sort: PO date ↓')}</option><option value="vendor">${t('Sort: Vendor A–Z')}</option><option value="late">${t('Sort: Most late ↓')}</option></select>
+        <span class="cl">${t('PO date')}</span><input type="date" id="fFrom" class="sel dt"><span class="cl">${t('to')}</span><input type="date" id="fTo" class="sel dt">
+        <button class="btn" id="fMonth">${t('This month')}</button><button class="btn" id="f3m">${t('Last 3 months')}</button>
         <button class="btn" id="fClear">${t('Clear')}</button>
       </div>
       <section id="s_over" class="on"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_cross"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_dispute"></section><section id="s_shortrec"></section><section id="s_excessrec"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
@@ -1109,6 +1193,7 @@ function mount(root, ALL, TODAY) {
   // ---- render + binds ----
   function render() {
     $('#s_' + CUR).innerHTML = R[CUR]();
+    { const h = HELPTXT[CUR]; if (h) { const x = h[L()] || h.en; $('#s_' + CUR).insertAdjacentHTML('beforeend', `<details class="how"><summary>? ${t('How to read this')}</summary><ul><li><b>${t('What it shows')}:</b> ${x[0]}</li><li><b>${t('How to read it')}:</b> ${x[1]}</li><li><b>${t('What to do with it')}:</b> ${x[2]}</li></ul></details>`); } }
     $('#heroP').textContent = sent({ en: () => `Live from the Purchase app · ${RAW.length} order lines · ${new Set(RAW.map(r => r.vendor)).size} vendors · ${new Set(RAW.map(r => r.design)).size} designs · ${new Set(RAW.map(r => r.item)).size} fabrics.`, hi: () => `परचेज़ ऐप से लाइव · ${RAW.length} ऑर्डर लाइन · ${new Set(RAW.map(r => r.vendor)).size} सप्लायर · ${new Set(RAW.map(r => r.design)).size} डिज़ाइन · ${new Set(RAW.map(r => r.item)).size} फ़ैब्रिक।`, bn: () => `পারচেজ অ্যাপ থেকে লাইভ · ${RAW.length} অর্ডার লাইন · ${new Set(RAW.map(r => r.vendor)).size} সাপ্লায়ার · ${new Set(RAW.map(r => r.design)).size} ডিজাইন · ${new Set(RAW.map(r => r.item)).size} ফ্যাব্রিক।` })();
     $('#dateLbl').textContent = `${fmtD(dmin)} – ${fmtD(dmax)}`;
     const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; $('#s_cross').innerHTML = cross(); bindCross(); });
@@ -1138,7 +1223,13 @@ function mount(root, ALL, TODAY) {
   fv.onchange = () => { FILTV = fv.value; render(); };
   const fsE = $('#fSearch'); fsE.oninput = () => { FILTQ = fsE.value; render(); };
   const foE = $('#fSort'); foE.onchange = () => { SORTK = foE.value; render(); };
-  $('#fClear').onclick = () => { FILTV = ''; FILTQ = ''; SORTK = 'pend'; fv.value = ''; fsE.value = ''; foE.value = 'pend'; render(); };
+  const fF = $('#fFrom'), fT = $('#fTo');
+  const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const setRange = (a, b) => { FROM = a; TO = b; fF.value = a; fT.value = b; render(); };
+  fF.onchange = () => { FROM = fF.value; render(); }; fT.onchange = () => { TO = fT.value; render(); };
+  $('#fMonth').onclick = () => { const n = new Date(TODAY); setRange(isoD(new Date(n.getFullYear(), n.getMonth(), 1)), isoD(n)); };
+  $('#f3m').onclick = () => { const n = new Date(TODAY); setRange(isoD(new Date(n.getFullYear(), n.getMonth() - 3, n.getDate())), isoD(n)); };
+  $('#fClear').onclick = () => { FILTV = ''; FILTQ = ''; SORTK = 'pend'; FROM = ''; TO = ''; fv.value = ''; fsE.value = ''; foE.value = 'pend'; fF.value = ''; fT.value = ''; render(); };
 
   // toast + exports
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
