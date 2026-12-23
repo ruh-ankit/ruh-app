@@ -33,6 +33,7 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 
 @media(max-width:560px){.hero h1{font-size:24px} .rpf .kpi .v{font-size:22px} .rpf .actions .lbl{display:none}}
 
+.rpf .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} .rpf .pa{background:#efe7f4;color:#6b4a8a}
 .rpf .how{margin-top:16px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:11px 15px;font-size:13.5px;color:var(--ink2)} .rpf .how summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none} .rpf .how summary::-webkit-details-marker{display:none} .rpf .how ul{margin:8px 0 2px;padding-left:18px} .rpf .how li{margin:4px 0} .rpf .how b{color:var(--ink)} .rpf #filterbar .dt{max-width:150px}
 @media print{
   @page{size:A4;margin:11mm}
@@ -172,6 +173,54 @@ const DICT = {
     "Overdue lines": "देर वाली लाइन",
     "Overdue lot": "देर वाला लॉट",
     "Due lot": "देय लॉट",
+    "Nothing here for this filter.": "इस फ़िल्टर में कुछ नहीं।",
+    "No date": "तारीख नहीं",
+    "No receipt": "रसीद नहीं",
+    "Rate changed": "रेट बदला",
+    "nothing received": "कुछ नहीं मिला",
+    "Needs attention": "ध्यान दें",
+    "to act on": "काम बाकी",
+    "design orders": "डिज़ाइन ऑर्डर",
+    "Type": "प्रकार",
+    "Details": "ब्योरा",
+    "Already overdue": "पहले से देर",
+    "Week": "हफ़्ता",
+    "After 4 weeks": "4 हफ़्ते बाद",
+    "Arrival forecast": "आने का अनुमान",
+    "pending by expected date": "आने की तारीख अनुसार बाकी",
+    "Vendor reliability": "सप्लायर भरोसा",
+    "who keeps the promised date": "कौन तारीख पर माल देता है",
+    "Lines judged": "जाँची लाइनें",
+    "Avg days late": "औसत देर (दिन)",
+    "Still overdue": "अब भी देर",
+    "Worst": "सबसे ज़्यादा",
+    "Grade": "ग्रेड",
+    "dependable": "भरोसेमंद",
+    "watch": "नज़र रखें",
+    "chase hard": "पीछे लगें",
+    "Vendor statement": "सप्लायर स्टेटमेंट",
+    "one page per vendor": "हर सप्लायर का एक पन्ना",
+    "Pending statement": "बाकी माल का स्टेटमेंट",
+    "Design card": "डिज़ाइन कार्ड",
+    "one design, all its buying": "एक डिज़ाइन, उसकी पूरी ख़रीद",
+    "Missing entries": "छूटी एंट्री",
+    "15+ days late, nothing received": "15+ दिन देर, कुछ नहीं मिला",
+    "POs placed": "PO दिए",
+    "Order lines": "ऑर्डर लाइनें",
+    "Pieces ordered": "पीस ऑर्डर",
+    "Metres ordered": "मीटर ऑर्डर",
+    "Vendors used": "सप्लायर",
+    "Receipt entries": "रसीद एंट्री",
+    "Compare periods": "तुलना",
+    "Last month": "पिछला महीना",
+    "Measure": "माप",
+    "Change": "बदलाव",
+    "Rate trend": "रेट का रुझान",
+    "items with a rate": "रेट वाले आइटम",
+    "Lowest": "सबसे कम",
+    "Highest": "सबसे ज़्यादा",
+    "First": "पहला",
+    "Latest": "ताज़ा",
     "PO date": "PO तारीख",
     "to": "से",
     "This month": "इस महीने",
@@ -454,6 +503,54 @@ const DICT = {
     "Overdue lines": "দেরি লাইন",
     "Overdue lot": "দেরি লট",
     "Due lot": "দেয় লট",
+    "Nothing here for this filter.": "এই ফিল্টারে কিছু নেই।",
+    "No date": "তারিখ নেই",
+    "No receipt": "রসিদ নেই",
+    "Rate changed": "রেট বদলেছে",
+    "nothing received": "কিছু আসেনি",
+    "Needs attention": "নজর দিন",
+    "to act on": "কাজ বাকি",
+    "design orders": "ডিজাইন অর্ডার",
+    "Type": "ধরন",
+    "Details": "বিবরণ",
+    "Already overdue": "আগেই দেরি",
+    "Week": "সপ্তাহ",
+    "After 4 weeks": "৪ সপ্তাহ পরে",
+    "Arrival forecast": "আসার পূর্বাভাস",
+    "pending by expected date": "আসার তারিখ অনুযায়ী বাকি",
+    "Vendor reliability": "সাপ্লায়ার ভরসা",
+    "who keeps the promised date": "কে তারিখে মাল দেয়",
+    "Lines judged": "যাচাই করা লাইন",
+    "Avg days late": "গড় দেরি (দিন)",
+    "Still overdue": "এখনও দেরি",
+    "Worst": "সবচেয়ে বেশি",
+    "Grade": "গ্রেড",
+    "dependable": "ভরসাযোগ্য",
+    "watch": "নজর রাখুন",
+    "chase hard": "তাড়া দিন",
+    "Vendor statement": "সাপ্লায়ার স্টেটমেন্ট",
+    "one page per vendor": "প্রতি সাপ্লায়ারের এক পাতা",
+    "Pending statement": "বাকি মালের স্টেটমেন্ট",
+    "Design card": "ডিজাইন কার্ড",
+    "one design, all its buying": "এক ডিজাইন, তার সব কেনা",
+    "Missing entries": "বাদ পড়া এন্ট্রি",
+    "15+ days late, nothing received": "১৫+ দিন দেরি, কিছু আসেনি",
+    "POs placed": "PO দেওয়া",
+    "Order lines": "অর্ডার লাইন",
+    "Pieces ordered": "পিস অর্ডার",
+    "Metres ordered": "মিটার অর্ডার",
+    "Vendors used": "সাপ্লায়ার",
+    "Receipt entries": "রসিদ এন্ট্রি",
+    "Compare periods": "তুলনা",
+    "Last month": "গত মাস",
+    "Measure": "মাপ",
+    "Change": "পরিবর্তন",
+    "Rate trend": "রেটের ধারা",
+    "items with a rate": "রেটসহ আইটেম",
+    "Lowest": "সবচেয়ে কম",
+    "Highest": "সবচেয়ে বেশি",
+    "First": "প্রথম",
+    "Latest": "সর্বশেষ",
     "PO date": "PO তারিখ",
     "to": "থেকে",
     "This month": "এই মাস",
@@ -659,6 +756,30 @@ function tGlobal(s) { const l = lang(); const d = DICT[l]; return (l === 'en' ||
 
 // ---- "? How to read this" — one short explanation per report, in 3 languages (opens on tap) ----
 const HELPTXT = {
+  attn: { en: ["One list of everything to act on today.", "Each row is one problem with a coloured tag: overdue, no date, no receipt, or rate changed. Most late comes first.", "Work down from the top. Tap a design or a vendor to open it."],
+    hi: ["आज जिन पर काम करना है उनकी एक सूची।", "हर लाइन एक समस्या है, रंगीन टैग के साथ: देर, तारीख नहीं, रसीद नहीं, या रेट बदला। सबसे देर वाला सबसे ऊपर।", "ऊपर से नीचे काम करें। डिज़ाइन या सप्लायर पर टैप करके खोलें।"],
+    bn: ["আজ যা নিয়ে কাজ করতে হবে তার এক তালিকা।", "প্রতি সারি একটি সমস্যা, রঙিন ট্যাগসহ: দেরি, তারিখ নেই, রসিদ নেই, বা রেট বদলেছে। সবচেয়ে দেরি আগে।", "উপর থেকে নিচে কাজ করুন। ডিজাইন বা সাপ্লায়ারে ট্যাপ করে খুলুন।"] },
+  arrive: { en: ["What should arrive, week by week.", "Each bar is the pending quantity by the vendor's expected date. Red is already overdue. Grey has no date.", "Plan production on the green bars. Call vendors for the red bar and get dates for the grey one."],
+    hi: ["हफ़्ते-दर-हफ़्ते क्या आना चाहिए।", "हर पट्टी सप्लायर की बताई तारीख के हिसाब से बाकी माल है। लाल = पहले से देर। स्लेटी = तारीख नहीं।", "हरी पट्टियों पर प्रोडक्शन की योजना बनाएँ। लाल के लिए फ़ोन करें, स्लेटी के लिए तारीख लें।"],
+    bn: ["সপ্তাহে সপ্তাহে কী আসার কথা।", "প্রতি বার সাপ্লায়ারের দেওয়া তারিখ অনুযায়ী বাকি মাল। লাল = আগেই দেরি। ধূসর = তারিখ নেই।", "সবুজ বার ধরে প্রোডাকশন সাজান। লালের জন্য ফোন করুন, ধূসরের জন্য তারিখ নিন।"] },
+  reliab: { en: ["Which vendors keep their promised date.", "On time is the share of lines that came by the expected date. Grade A is best and C is worst.", "Give more orders to A vendors. For C vendors ask for earlier dates or find another source."],
+    hi: ["कौन सा सप्लायर बताई तारीख पर माल देता है।", "समय पर = कितनी लाइनें बताई तारीख तक आईं। ग्रेड A सबसे अच्छा, C सबसे ख़राब।", "A सप्लायर को ज़्यादा ऑर्डर दें। C से जल्दी की तारीख माँगें या दूसरा सप्लायर खोजें।"],
+    bn: ["কোন সাপ্লায়ার কথা দেওয়া তারিখে মাল দেয়।", "সময়মতো = কত লাইন দেওয়া তারিখের মধ্যে এসেছে। গ্রেড A সেরা, C সবচেয়ে খারাপ।", "A সাপ্লায়ারকে বেশি অর্ডার দিন। C-এর কাছে আগের তারিখ চান বা অন্য সাপ্লায়ার খুঁজুন।"] },
+  vstmt: { en: ["A pending statement for one vendor.", "Choose the vendor on top. It lists every design he still has to deliver, with the expected date and how late.", "Press PDF to print it on A4, then send it or call from it."],
+    hi: ["एक सप्लायर का बाकी माल का स्टेटमेंट।", "ऊपर सप्लायर चुनें। उसे जो-जो डिज़ाइन अभी देना है, आने की तारीख और देर के साथ।", "PDF दबाकर A4 पर छापें, फिर भेजें या इसे देखकर फ़ोन करें।"],
+    bn: ["একজন সাপ্লায়ারের বাকি মালের স্টেটমেন্ট।", "উপরে সাপ্লায়ার বাছুন। তার যে যে ডিজাইন এখনও দেওয়া বাকি, তারিখ ও দেরিসহ।", "PDF টিপে A4-এ ছাপুন, তারপর পাঠান বা দেখে ফোন করুন।"] },
+  dcard: { en: ["Everything bought for one design.", "Choose the design on top. You see its order lines with status, and below every receipt.", "Use it to answer what is still to come for this design."],
+    hi: ["एक डिज़ाइन की पूरी ख़रीद।", "ऊपर डिज़ाइन चुनें। उसकी ऑर्डर लाइनें स्थिति के साथ, और नीचे हर रसीद।", "इससे पता चलता है कि इस डिज़ाइन का क्या आना बाकी है।"],
+    bn: ["এক ডিজাইনের সব কেনাকাটা।", "উপরে ডিজাইন বাছুন। তার অর্ডার লাইন অবস্থাসহ, আর নিচে প্রতিটি রসিদ।", "এই ডিজাইনের কী আসা বাকি তা জানতে ব্যবহার করুন।"] },
+  missing: { en: ["Orders well past due with nothing received.", "Each line is more than 15 days late and has no receipt entered.", "First ask the store if the goods came and were not entered. If not, chase the vendor."],
+    hi: ["वे ऑर्डर जो बहुत देर से हैं और कुछ नहीं मिला।", "हर लाइन 15 दिन से ज़्यादा लेट है और कोई रसीद दर्ज नहीं।", "पहले स्टोर से पूछें माल आया पर एंट्री नहीं हुई क्या। नहीं आया तो सप्लायर के पीछे लगें।"],
+    bn: ["যে অর্ডার অনেক দেরি অথচ কিছুই আসেনি।", "প্রতি লাইন ১৫ দিনের বেশি দেরি এবং কোনও রসিদ এন্ট্রি নেই।", "আগে স্টোরে জিজ্ঞেস করুন মাল এসে এন্ট্রি হয়নি কি না। না এলে সাপ্লায়ারকে তাড়া দিন।"] },
+  cmp: { en: ["This month's buying next to last month's.", "Each row is one measure with both months and the change in percent.", "Use it to see if buying is rising or falling."],
+    hi: ["इस महीने की ख़रीद पिछले महीने के साथ।", "हर लाइन एक माप है: दोनों महीने और प्रतिशत में बदलाव।", "देखें ख़रीद बढ़ रही है या घट रही है।"],
+    bn: ["এই মাসের কেনা গত মাসের পাশে।", "প্রতি সারি একটি মাপ: দুই মাস ও শতাংশে পরিবর্তন।", "কেনা বাড়ছে না কমছে তা দেখুন।"] },
+  ratetrend: { en: ["How the rate of each item has moved.", "Lowest and highest rate paid, first and latest rate, and the change in percent. Red means the rate went up.", "Question every red change with the vendor, and compare vendors for the same item."],
+    hi: ["हर आइटम का रेट कैसे बदला।", "सबसे कम और सबसे ज़्यादा रेट, पहला और ताज़ा रेट, और प्रतिशत में बदलाव। लाल = रेट बढ़ा।", "हर लाल बदलाव पर सप्लायर से पूछें, और एक ही आइटम के सप्लायरों की तुलना करें।"],
+    bn: ["প্রতি আইটেমের রেট কীভাবে বদলেছে।", "সবচেয়ে কম ও বেশি রেট, প্রথম ও সর্বশেষ রেট, আর শতাংশে পরিবর্তন। লাল = রেট বেড়েছে।", "প্রতিটি লাল পরিবর্তন নিয়ে সাপ্লায়ারকে জিজ্ঞেস করুন, একই আইটেমের সাপ্লায়ারদের তুলনা করুন।"] },
   over: { en: ["All purchase orders in a few big numbers.", "Ordered, Received and Pending are for the unit chosen on top. Overdue means the expected date has passed.", "Look here first. If Overdue is large, open Delivery, then Due."],
     hi: ["सारे परचेज़ ऑर्डर कुछ बड़े आँकड़ों में।", "ऑर्डर, मिला और बाकी ऊपर चुनी इकाई में हैं। देर का मतलब: आने की तारीख निकल चुकी है।", "सबसे पहले यहाँ देखें। देर ज़्यादा हो तो डिलीवरी में बाकी सूची खोलें।"],
     bn: ["সব পারচেজ অর্ডার কয়েকটি বড় সংখ্যায়।", "অর্ডার, এসেছে ও বাকি উপরে বাছা এককে দেখানো। দেরি মানে আসার তারিখ পেরিয়ে গেছে।", "প্রথমে এখানে দেখুন। দেরি বেশি হলে ডেলিভারিতে বাকি তালিকা খুলুন।"] },
@@ -1150,11 +1271,83 @@ function mount(root, ALL, TODAY) {
     return `<div class="sh"><h2>${t('Detailed — by design')}</h2><span>${groups.length} ${t('designs · one card each, colours inside')}</span></div>${toggle}${xc}<div class="dwrap">${cards}</div>`;
   }
 
-  const R = { over, vendor: byVendor, design: byDesign, cross, split, risk, due, delivered, detailTab: detail, receipts, quality, dispute, shortrec, excessrec, unitlot, staff, gaps, trend, closures, money };
+  // ===== v2 reports (23 Dec 2026): needs attention, arrival forecast, vendor reliability, vendor statement, design card, missing entries, compare, rate trend =====
+  let SELV = '', SELD = '';
+  const odl = r => r.pend > 0 && r.lateDays > 0;
+  const kpiB = (k, v, s, c) => `<div class="kpi"><div class="k">${k}</div><div class="v"${c ? ` style="color:var(--${c})"` : ''}>${v}</div><div class="s">${s || ''}</div></div>`;
+  const stPill = r => r.pend <= 0 ? `<span class="pill pg">${t('received')}</span>` : r.lateDays == null ? `<span class="pill pn">${t('no date')}</span>` : r.lateDays > 0 ? `<span class="pill pb">${r.lateDays}${t('d late')}</span>` : `<span class="pill ${r.lateDays > -14 ? 'pw' : 'pn'}">${-r.lateDays}${t('d left')}</span>`;
+  const lk = (kind, v, txt) => `<span class="lk" data-${kind}="${esc(v)}">${esc(txt == null ? v : txt)}</span>`;
+  const none = n => `<tr><td colspan="${n}">${t('Nothing here for this filter.')}</td></tr>`;
+  const lateKey = r => r.lateDays == null ? -1e9 : r.lateDays;
+  const linesTbl = a => `<div class="scrollx"><table class="tbl"><thead><tr><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th>${t('PO')}</th><th>${t('Vendor')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th>${t('Expected')}</th><th>${t('Status')}</th></tr></thead><tbody>${a.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.colour || '—')}</td><td>${esc((r.item || '—').slice(0, 34))}</td><td>${esc(r.po_no)}</td><td>${lk('ven', r.vendor)}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td>${stPill(r)}</td></tr>`).join('') || none(10)}</tbody></table></div>`;
+
+  function attn() {
+    const a = rows(), items = [];
+    const TY = { od: ['pb', t('Overdue')], nd: ['pn', t('No date')], nr: ['pw', t('No receipt')], rc: ['pa', t('Rate changed')] };
+    const g = {}; a.filter(odl).forEach(r => { (g[r.po_no + '|' + r.design] = g[r.po_no + '|' + r.design] || []).push(r); });
+    Object.values(g).forEach(l => { const mx = Math.max(...l.map(r => r.lateDays)); items.push([mx, 'od', l[0].design, `${esc(l[0].po_no)} · ${NUM(sum(l, r => r.pend))} · ${mx}${t('d late')}`, l[0].vendor]); });
+    const nd = {}; a.filter(r => r.pend > 0 && r.lateDays == null).forEach(r => { (nd[r.po_no] = nd[r.po_no] || []).push(r); });
+    Object.values(nd).forEach(l => items.push([5, 'nd', l[0].design, `${esc(l[0].po_no)} · ${l.length} ${t('lines')} · ${t('no date')}`, l[0].vendor]));
+    a.filter(r => r.pend > 0 && r.rec === 0 && r.lateDays > 20).forEach(r => items.push([r.lateDays - 10, 'nr', r.design, `${esc(r.po_no)} · ${r.lateDays}${t('d late')} · ${t('nothing received')}`, r.vendor]));
+    RATES.filter(x => +x.rate && +x.ordered_rate && +x.rate !== +x.ordered_rate && (!FILTV || x.vendor === FILTV)).forEach(x => items.push([50, 'rc', x.design, `${esc(x.po_no)} · ${INR(x.ordered_rate)} → ${INR(x.rate)}`, x.vendor]));
+    items.sort((x, y) => y[0] - x[0]);
+    const c = k => items.filter(i => i[1] === k).length;
+    return `<div class="sh"><h2>${t('Needs attention')}</h2><span>${items.length} ${t('to act on')}</span></div><div class="kpis">${kpiB(TY.od[1], c('od'), t('design orders'), 'bad')}${kpiB(TY.nd[1], c('nd'), t('PO'), 'warn')}${kpiB(TY.nr[1], c('nr'), t('lines'), 'warn')}${kpiB(TY.rc[1], c('rc'), t('lines'))}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Type')}</th><th>${t('Design')}</th><th>${t('Details')}</th><th>${t('Vendor')}</th></tr></thead><tbody>${items.map(r => `<tr><td><span class="pill ${TY[r[1]][0]}">${TY[r[1]][1]}</span></td><td class="b">${lk('des', r[2], '#' + r[2])}</td><td>${r[3]}</td><td>${lk('ven', r[4])}</td></tr>`).join('') || none(4)}</tbody></table></div>`;
+  }
+  function arrive() {
+    const p = rows().filter(r => r.pend > 0);
+    const b = [[t('Already overdue'), p.filter(r => r.lateDays > 0), 'var(--bad)']];
+    for (let w = 1; w <= 4; w++) b.push([t('Week') + ' ' + w, p.filter(r => r.lateDays != null && r.lateDays <= 0 && Math.floor(-r.lateDays / 7) + 1 === w), 'var(--good)']);
+    b.push([t('After 4 weeks'), p.filter(r => r.lateDays != null && -r.lateDays >= 28), 'var(--accent2)'], [t('No date'), p.filter(r => r.lateDays == null), 'var(--mut)']);
+    const mx = Math.max(1, ...b.map(x => sum(x[1], r => r.pend)));
+    return `<div class="sh"><h2>${t('Arrival forecast')}</h2><span>${t('pending by expected date')} · ${unitWord()}</span></div><div class="card">${b.map(x => `<div class="bar2"><span class="lab">${x[0]}</span><div class="track"><div class="fill" style="width:${Math.max(2, sum(x[1], r => r.pend) / mx * 100)}%;background:${x[2]}"></div></div><span class="num" style="width:130px">${x[1].length} ${t('lines')} · ${NUM(sum(x[1], r => r.pend))}</span></div>`).join('')}</div>${[1, 2].map(i => b[i][1].length ? `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${b[i][0]}</h2><span>${b[i][1].length} ${t('lines')}</span></div>${linesTbl(b[i][1].slice().sort((x, y) => lateKey(y) - lateKey(x)))}` : '').join('')}`;
+  }
+  function reliab() {
+    const g = {}; rows().filter(r => r.exp).forEach(r => { (g[r.vendor] = g[r.vendor] || []).push(r); });
+    const arr = Object.entries(g).map(([v, l]) => { const done = l.filter(r => r.pend <= 0 && r.lr), late = l.filter(odl); const judged = done.length + late.length; const on = done.filter(r => r.lr <= r.exp).length; const ld = done.map(r => Math.max(0, days(r.lr, r.exp))).concat(late.map(r => r.lateDays)); return { v, judged, pc: judged ? Math.round(on / judged * 100) : 0, avg: ld.length ? Math.round(sum(ld, x => x) / ld.length) : 0, still: late.length, worst: Math.max(0, ...ld) }; }).filter(x => x.judged).sort((a, b) => a.pc - b.pc || b.avg - a.avg);
+    return `<div class="sh"><h2>${t('Vendor reliability')}</h2><span>${t('who keeps the promised date')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Vendor')}</th><th class="n">${t('Lines judged')}</th><th class="n">${t('On time')}</th><th class="n">${t('Avg days late')}</th><th class="n">${t('Still overdue')}</th><th class="n">${t('Worst')}</th><th>${t('Grade')}</th></tr></thead><tbody>${arr.map(x => `<tr><td class="b">${lk('ven', x.v)}</td><td class="n">${x.judged}</td><td class="n"><span class="pill ${x.pc >= 80 ? 'pg' : x.pc >= 50 ? 'pw' : 'pb'}">${x.pc}%</span></td><td class="n">${x.avg}</td><td class="n">${x.still || '—'}</td><td class="n">${x.worst}${t('d')}</td><td>${x.pc >= 80 ? 'A · ' + t('dependable') : x.pc >= 50 ? 'B · ' + t('watch') : 'C · ' + t('chase hard')}</td></tr>`).join('') || none(7)}</tbody></table></div>`;
+  }
+  function vstmt() {
+    const all = rows().filter(r => r.pend > 0); const cnt = {}; all.forEach(r => { cnt[r.vendor] = (cnt[r.vendor] || 0) + (odl(r) ? 1000 : 1); });
+    const vs = Object.keys(cnt).sort(); const v = (SELV && cnt[SELV]) ? SELV : vs.slice().sort((a, b) => cnt[b] - cnt[a])[0];
+    const head = `<div class="sh"><h2>${t('Vendor statement')}</h2><span>${t('one page per vendor')}</span></div>`;
+    if (!v) return head + `<p class="note">${t('Nothing here for this filter.')}</p>`;
+    const l = all.filter(r => r.vendor === v).sort((a, b) => lateKey(b) - lateKey(a)), o = l.filter(odl);
+    return head + `<div class="controls" style="margin-top:0"><select id="vsPick" class="sel">${vs.map(x => `<option value="${esc(x)}"${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div><div class="card"><div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap"><img src="./ruh-logo.png" alt="Ruh" style="width:34px;height:34px;border-radius:8px;object-fit:cover"><div><b style="font-size:16px">${esc(v)}</b><div style="color:var(--mut);font-size:12px">${t('Pending statement')} · ${fmtD(new Date(TODAY))}</div></div><span style="margin-left:auto;text-align:right"><b>${NUM(sum(l, r => r.pend))} ${unitWord()} ${t('pending')}</b><div style="color:var(--bad);font-size:12px">${NUM(sum(o, r => r.pend))} ${t('overdue')}</div></span></div><div class="scrollx"><table class="tbl" style="box-shadow:none"><thead><tr><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th>${t('PO')}</th><th class="n">${t('Pending')}</th><th>${t('Expected')}</th><th>${t('Status')}</th></tr></thead><tbody>${l.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.colour || '—')}</td><td>${esc((r.item || '—').slice(0, 32))}</td><td>${esc(r.po_no)}</td><td class="n b">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td>${stPill(r)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  }
+  function dcard() {
+    const all = RAW.filter(r => !FILTV || r.vendor === FILTV); const cnt = {}; all.forEach(r => { cnt[r.design] = (cnt[r.design] || 0) + 1; });
+    const ds = Object.keys(cnt).sort((a, b) => ('' + a).localeCompare('' + b, undefined, { numeric: true }));
+    const head = `<div class="sh"><h2>${t('Design card')}</h2><span>${t('one design, all its buying')}</span></div>`;
+    if (!ds.length) return head + `<p class="note">${t('Nothing here for this filter.')}</p>`;
+    const d = (SELD && cnt[SELD]) ? SELD : ds.slice().sort((a, b) => cnt[b] - cnt[a])[0];
+    const l = all.filter(r => String(r.design) === String(d)), rc = REC.filter(x => String(x.design) === String(d)).sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0));
+    const first = l.reduce((m, r) => r.pod && (!m || r.pod < m) ? r.pod : m, null);
+    return head + `<div class="controls" style="margin-top:0"><select id="dcPick" class="sel">${ds.map(x => `<option value="${esc(x)}"${String(x) === String(d) ? ' selected' : ''}>#${esc(x)}</option>`).join('')}</select></div><div class="kpis">${kpiB(t('Design'), '#' + esc(d), [...new Set(l.map(r => esc(r.vendor)))].join(', '))}${kpiB(t('PO'), new Set(l.map(r => r.po_no)).size, fmtD(first))}${kpiB(t('Colours'), new Set(l.map(r => r.colour || '—')).size, l.length + ' ' + t('lines'))}${kpiB(t('Received'), l.filter(r => r.pend <= 0).length + ' / ' + l.length, t('lines'))}${kpiB(t('Overdue'), l.filter(odl).length, t('lines'), l.some(odl) ? 'bad' : '')}</div><div style="margin-top:14px">${linesTbl(l.slice().sort((a, b) => lateKey(b) - lateKey(a)))}</div><div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Receipts')}</h2><span>${rc.length}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Date')}</th><th>${t('Challan')}</th><th>${t('Item')}</th><th class="n">${t('Qty')}</th><th>${t('Type')}</th></tr></thead><tbody>${rc.map(x => `<tr><td>${fmtD(D(x.date))}</td><td>${esc(x.challan_no || '—')}</td><td>${esc((x.item || '').slice(0, 32))}</td><td class="n">${NUM(x.qty)}</td><td>${esc(x.type || '')}</td></tr>`).join('') || none(5)}</tbody></table></div>`;
+  }
+  function missingRep() {
+    const a = rows().filter(r => r.pend > 0 && r.rec === 0 && r.lateDays > 15).sort((x, y) => y.lateDays - x.lateDays);
+    return `<div class="sh"><h2>${t('Missing entries')}</h2><span>${a.length} ${t('lines')} · ${t('15+ days late, nothing received')}</span></div>${linesTbl(a)}`;
+  }
+  function cmpRep() {
+    const n = new Date(TODAY), A = ym(n), B = ym(new Date(n.getFullYear(), n.getMonth() - 1, 1));
+    const a = RAW.filter(r => !FILTV || r.vendor === FILTV), rc = REC.filter(x => !FILTV || x.vendor === FILTV);
+    const f = m => { const l = a.filter(r => ym(r.po_date) === m), rr = rc.filter(x => ym(x.date) === m); return [new Set(l.map(r => r.po_no)).size, l.length, sum(l.filter(r => r.u === 'PCS'), r => r.q), sum(l.filter(r => r.u === 'MTR'), r => r.q), new Set(l.map(r => r.vendor)).size, rr.length]; };
+    const x = f(A), y = f(B), lab = [t('POs placed'), t('Order lines'), t('Pieces ordered'), t('Metres ordered'), t('Vendors used'), t('Receipt entries')];
+    const chg = (p, q) => { const d = q ? Math.round((p - q) / q * 100) : 0; return `<span class="pill ${d > 0 ? 'pg' : d < 0 ? 'pw' : 'pn'}">${d > 0 ? '+' : ''}${d}%</span>`; };
+    return `<div class="sh"><h2>${t('Compare periods')}</h2><span>${t('This month')} / ${t('Last month')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Measure')}</th><th class="n">${t('This month')}</th><th class="n">${t('Last month')}</th><th>${t('Change')}</th></tr></thead><tbody>${lab.map((l, i) => `<tr><td class="b">${l}</td><td class="n b">${NUM(x[i])}</td><td class="n">${NUM(y[i])}</td><td>${chg(x[i], y[i])}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function rateTrend() {
+    const a = RAW.filter(fmatch).filter(r => r.priced); const g = {}; a.forEach(r => { (g[r.item || '—'] = g[r.item || '—'] || []).push(r); });
+    const arr = Object.entries(g).map(([it, l]) => { const s = l.slice().sort((p, q) => (p.pod || 0) - (q.pod || 0)); const rs = l.map(r => +r.rate); return { it, vs: new Set(l.map(r => r.vendor)).size, min: Math.min(...rs), max: Math.max(...rs), first: +s[0].rate, last: +s[s.length - 1].rate }; }).map(x => { x.d = x.first ? Math.round((x.last - x.first) / x.first * 100) : 0; return x; }).sort((p, q) => Math.abs(q.d) - Math.abs(p.d) || (q.max - q.min) - (p.max - p.min));
+    return `<div class="sh"><h2>${t('Rate trend')}</h2><span>${arr.length} ${t('items with a rate')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Item')}</th><th class="n">${t('Vendors')}</th><th class="n">${t('Lowest')}</th><th class="n">${t('Highest')}</th><th class="n">${t('First')}</th><th class="n">${t('Latest')}</th><th>${t('Change')}</th></tr></thead><tbody>${arr.map(x => `<tr><td class="b">${esc(x.it)}</td><td class="n">${x.vs}</td><td class="n">${INR(x.min)}</td><td class="n">${INR(x.max)}</td><td class="n">${INR(x.first)}</td><td class="n">${INR(x.last)}</td><td><span class="pill ${x.d > 0 ? 'pb' : x.d < 0 ? 'pg' : 'pn'}">${x.d > 0 ? '+' : ''}${x.d}%</span></td></tr>`).join('') || none(7)}</tbody></table></div>`;
+  }
+
+  const R = { attn, arrive, reliab, vstmt, dcard, missing: missingRep, cmp: cmpRep, ratetrend: rateTrend, over, vendor: byVendor, design: byDesign, cross, split, risk, due, delivered, detailTab: detail, receipts, quality, dispute, shortrec, excessrec, unitlot, staff, gaps, trend, closures, money };
 
   // ---- grouped two-tier nav ----
-  const GROUPS = [[t('Summary'), ['over', 'unitlot']], [t('Breakdown'), ['vendor', 'design', 'cross', 'split', 'risk']], [t('Delivery'), ['due', 'delivered', 'receipts']], [t('Issues'), ['quality', 'dispute', 'shortrec', 'excessrec', 'closures', 'gaps']], [t('Activity'), ['trend', 'staff']], [t('Detail'), ['detailTab']], [t('Money'), ['money']]];
-  const LBL = { over: t('Overview'), unitlot: t('By unit & lot'), vendor: t('Vendor-wise'), design: t('Design-wise'), cross: t('Fabric × Vendor'), split: t('Split sourcing'), risk: t('Single-source risk'), due: t('Due'), delivered: t('Delivered'), receipts: t('Receipts'), quality: t('All issues'), dispute: t('Dispute'), shortrec: t('Short received'), excessrec: t('Excess received'), unitlot2: '', staff: t('Staff activity'), detailTab: t('Detailed'), money: t('Rates & money'), gaps: t('Data gaps'), trend: t('Order trend'), closures: t('Closures') };
+  const GROUPS = [[t('Summary'), ['over', 'attn', 'unitlot']], [t('Breakdown'), ['vendor', 'reliab', 'vstmt', 'design', 'dcard', 'cross', 'split', 'risk']], [t('Delivery'), ['due', 'arrive', 'delivered', 'receipts']], [t('Issues'), ['quality', 'dispute', 'shortrec', 'excessrec', 'closures', 'gaps', 'missing']], [t('Activity'), ['trend', 'cmp', 'staff']], [t('Detail'), ['detailTab']], [t('Money'), ['money', 'ratetrend']]];
+  const LBL = { attn: t('Needs attention'), arrive: t('Arrival forecast'), reliab: t('Vendor reliability'), vstmt: t('Vendor statement'), dcard: t('Design card'), missing: t('Missing entries'), cmp: t('Compare periods'), ratetrend: t('Rate trend'), over: t('Overview'), unitlot: t('By unit & lot'), vendor: t('Vendor-wise'), design: t('Design-wise'), cross: t('Fabric × Vendor'), split: t('Split sourcing'), risk: t('Single-source risk'), due: t('Due'), delivered: t('Delivered'), receipts: t('Receipts'), quality: t('All issues'), dispute: t('Dispute'), shortrec: t('Short received'), excessrec: t('Excess received'), unitlot2: '', staff: t('Staff activity'), detailTab: t('Detailed'), money: t('Rates & money'), gaps: t('Data gaps'), trend: t('Order trend'), closures: t('Closures') };
 
   // ---- scaffold (authored here; scoped in .rpf; Ruh logo + no mock wording) ----
   root.innerHTML = `<div class="rpf">
@@ -1181,7 +1374,7 @@ function mount(root, ALL, TODAY) {
         <button class="btn" id="fMonth">${t('This month')}</button><button class="btn" id="f3m">${t('Last 3 months')}</button>
         <button class="btn" id="fClear">${t('Clear')}</button>
       </div>
-      <section id="s_over" class="on"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_cross"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_dispute"></section><section id="s_shortrec"></section><section id="s_excessrec"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
+      <section id="s_over" class="on"></section><section id="s_attn"></section><section id="s_arrive"></section><section id="s_reliab"></section><section id="s_vstmt"></section><section id="s_dcard"></section><section id="s_missing"></section><section id="s_cmp"></section><section id="s_ratetrend"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_cross"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_dispute"></section><section id="s_shortrec"></section><section id="s_excessrec"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
       <div class="foot"><span>${t('Ruh · SHREE BALAJI — Purchase Reports.')}</span></div>
     </div>
     <div class="toast" id="toast"></div>
@@ -1202,7 +1395,12 @@ function mount(root, ALL, TODAY) {
     const dvv = $('#dueview'); if (dvv) dvv.querySelectorAll('button').forEach(b => b.onclick = () => { DUEVIEW = b.dataset.v; render(); });
     const dlm = $('#delmode'); if (dlm) dlm.querySelectorAll('button').forEach(b => b.onclick = () => { DELMODE = b.dataset.u; render(); });
     bindSort(); bindDet();
+    const vp = $('#vsPick'); if (vp) vp.onchange = () => { SELV = vp.value; render(); };
+    const dp = $('#dcPick'); if (dp) dp.onchange = () => { SELD = dp.value; render(); };
+    $('#s_' + CUR).querySelectorAll('td.b, .dven, .dnum').forEach(e => { if (e.querySelector('.lk') || e.children.length) return; const x = e.textContent.trim(); if (VFULL[x]) { e.classList.add('lk'); e.dataset.ven = VFULL[x]; } else if (DSETX[x.replace(/^#/, '')]) { e.classList.add('lk'); e.dataset.des = x.replace(/^#/, ''); } });
   }
+  const VFULL = {}, DSETX = {}; { const fw = {}; RAW.forEach(r => { VFULL[r.vendor] = r.vendor; const w = String(r.vendor || '').split(' ')[0]; (fw[w] = fw[w] || new Set()).add(r.vendor); DSETX[String(r.design)] = 1; }); Object.entries(fw).forEach(([w, set]) => { if (set.size === 1 && !VFULL[w]) VFULL[w] = [...set][0]; }); }
+  root.addEventListener('click', ev => { const e = ev.target.closest('.lk'); if (!e || !root.contains(e)) return; if (e.dataset.des != null) { SELD = e.dataset.des; selectTab('dcard'); } else if (e.dataset.ven != null) { SELV = e.dataset.ven; if (FILTV && FILTV !== SELV) { FILTV = ''; const f = $('#fVendor'); if (f) f.value = ''; } selectTab('vstmt'); } });
   function bindCross() { const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; $('#s_cross').innerHTML = cross(); bindCross(); }); }
   function bindDet() {
     const dm = $('#detmode'); if (dm) dm.querySelectorAll('button').forEach(b => b.onclick = () => { DETMODE = b.dataset.d; $('#s_detailTab').innerHTML = detail(); bindDet(); });
