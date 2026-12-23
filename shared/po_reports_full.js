@@ -173,6 +173,36 @@ const DICT = {
     "Overdue lines": "देर वाली लाइन",
     "Overdue lot": "देर वाला लॉट",
     "Due lot": "देय लॉट",
+    "Fabric cover": "कपड़े का स्टॉक कवर",
+    "fabric in hand against how fast it is used": "हाथ का कपड़ा बनाम खपत",
+    "Fabric stock could not be loaded.": "कपड़े का स्टॉक नहीं खुला।",
+    "check entries": "एंट्री जाँचें",
+    "Check entries": "एंट्री जाँचें",
+    "low": "कम",
+    "not used lately": "हाल में खपत नहीं",
+    "enough": "काफ़ी",
+    "In hand": "हाथ में",
+    "On order": "ऑर्डर पर",
+    "fabrics under 2 weeks": "कपड़े 2 हफ़्ते से कम",
+    "given more than received": "मिले से ज़्यादा दिया",
+    "Given out": "दिया",
+    "Used per week": "हर हफ़्ते खपत",
+    "Weeks of cover": "कितने हफ़्ते चलेगा",
+    "Used per week = average since": "हर हफ़्ते खपत = औसत, इस तारीख़ से",
+    "PO → production": "PO → प्रोडक्शन",
+    "has the bought fabric gone into a lot": "ख़रीदा कपड़ा लॉट में गया या नहीं",
+    "Needs Production access to show this.": "यह देखने के लिए प्रोडक्शन की पहुँच चाहिए।",
+    "received, no lot yet": "मिला, लॉट नहीं",
+    "Received, no lot yet": "मिला, लॉट नहीं",
+    "fabric overdue": "कपड़ा लेट",
+    "Fabric overdue": "कपड़ा लेट",
+    "in production": "प्रोडक्शन में",
+    "In production": "प्रोडक्शन में",
+    "waiting for fabric": "कपड़े का इंतज़ार",
+    "Waiting for fabric": "कपड़े का इंतज़ार",
+    "Designs on PO": "PO पर डिज़ाइन",
+    "First lot": "पहला लॉट",
+    "Planning": "योजना",
     "Concentrated": "छोटा",
     "Save this view": "यह व्यू सेव करें",
     "Remove saved view": "सेव व्यू हटाएँ",
@@ -515,6 +545,36 @@ const DICT = {
     "Overdue lines": "দেরি লাইন",
     "Overdue lot": "দেরি লট",
     "Due lot": "দেয় লট",
+    "Fabric cover": "কাপড়ের স্টক কভার",
+    "fabric in hand against how fast it is used": "হাতের কাপড় বনাম খরচ",
+    "Fabric stock could not be loaded.": "কাপড়ের স্টক খোলা যায়নি।",
+    "check entries": "এন্ট্রি দেখুন",
+    "Check entries": "এন্ট্রি দেখুন",
+    "low": "কম",
+    "not used lately": "সম্প্রতি খরচ নেই",
+    "enough": "যথেষ্ট",
+    "In hand": "হাতে",
+    "On order": "অর্ডারে",
+    "fabrics under 2 weeks": "কাপড় ২ সপ্তাহের কম",
+    "given more than received": "আসার চেয়ে বেশি দেওয়া",
+    "Given out": "দেওয়া",
+    "Used per week": "প্রতি সপ্তাহে খরচ",
+    "Weeks of cover": "কত সপ্তাহ চলবে",
+    "Used per week = average since": "প্রতি সপ্তাহে খরচ = গড়, এই তারিখ থেকে",
+    "PO → production": "PO → প্রোডাকশন",
+    "has the bought fabric gone into a lot": "কেনা কাপড় লটে গেছে কি না",
+    "Needs Production access to show this.": "এটা দেখতে প্রোডাকশনের অ্যাক্সেস লাগবে।",
+    "received, no lot yet": "এসেছে, লট নেই",
+    "Received, no lot yet": "এসেছে, লট নেই",
+    "fabric overdue": "কাপড় দেরি",
+    "Fabric overdue": "কাপড় দেরি",
+    "in production": "প্রোডাকশনে",
+    "In production": "প্রোডাকশনে",
+    "waiting for fabric": "কাপড়ের অপেক্ষা",
+    "Waiting for fabric": "কাপড়ের অপেক্ষা",
+    "Designs on PO": "PO-তে ডিজাইন",
+    "First lot": "প্রথম লট",
+    "Planning": "পরিকল্পনা",
     "Concentrated": "সংক্ষিপ্ত",
     "Save this view": "এই ভিউ সেভ করুন",
     "Remove saved view": "সেভ করা ভিউ সরান",
@@ -767,6 +827,10 @@ export async function openPoReportsFull(root, opts) {
     root.innerHTML = `<div class="rpf"><div class="rpf-load">${esc(tGlobal('Could not load reports.'))} ${esc(String((e && e.message) || e || ''))}</div></div>`;
     return;
   }
+  // extra read-only data for Fabric cover and PO -> production; a person without that access simply sees a note
+  const soft = (fn, a) => Promise.resolve().then(() => rpc(fn, a)).catch(() => null);
+  const ex = await Promise.all([soft('ruh_po_fabric_ledger', { p_item: null }), soft('ruh_po_fabric_use', { p_days: 60 }), soft('ruh_prod_report_ops')]);
+  ALL = Object.assign({}, ALL, { fab: ex[0], fabuse: ex[1], prod: ex[2] });
   mount(root, ALL || {}, opts.today ? new Date(opts.today) : new Date());
 }
 
@@ -802,6 +866,12 @@ const HELPTXT = {
   cmp: { en: ["This month's buying next to last month's.", "Each row is one measure with both months and the change in percent.", "Use it to see if buying is rising or falling."],
     hi: ["इस महीने की ख़रीद पिछले महीने के साथ।", "हर लाइन एक माप है: दोनों महीने और प्रतिशत में बदलाव।", "देखें ख़रीद बढ़ रही है या घट रही है।"],
     bn: ["এই মাসের কেনা গত মাসের পাশে।", "প্রতি সারি একটি মাপ: দুই মাস ও শতাংশে পরিবর্তন।", "কেনা বাড়ছে না কমছে তা দেখুন।"] },
+  fabcover: { en: ["For each fabric: how much is in hand, how much is on order, and how many weeks it will last.", "In hand = received minus given to production. Weeks of cover = in hand divided by the usual weekly use. Red ‘check entries’ means more was given out than was ever received.", "Order the ‘low’ fabrics now. For ‘check entries’, a receipt or a give slip is missing or wrong — get it corrected."],
+    hi: ["हर कपड़े के लिए: कितना हाथ में है, कितना ऑर्डर पर है और कितने हफ़्ते चलेगा।", "हाथ में = मिला घटा प्रोडक्शन को दिया। कितने हफ़्ते = हाथ में भाग हफ़्ते की आम खपत। लाल ‘एंट्री जाँचें’ मतलब जितना मिला उससे ज़्यादा दे दिया गया।", "‘कम’ वाले कपड़े अभी ऑर्डर करें। ‘एंट्री जाँचें’ में कोई रसीद या पर्ची छूटी या ग़लत है — ठीक कराएँ।"],
+    bn: ["প্রতি কাপড়ের জন্য: কত হাতে আছে, কত অর্ডারে আছে এবং কত সপ্তাহ চলবে।", "হাতে = এসেছে বিয়োগ প্রোডাকশনে দেওয়া। কত সপ্তাহ = হাতে ভাগ সপ্তাহের সাধারণ খরচ। লাল ‘এন্ট্রি দেখুন’ মানে যত এসেছে তার বেশি দেওয়া হয়েছে।", "‘কম’ কাপড়গুলো এখনই অর্ডার করুন। ‘এন্ট্রি দেখুন’ হলে কোনো রসিদ বা স্লিপ বাদ পড়েছে বা ভুল — ঠিক করান।"] },
+  poprod: { en: ["For each design on a PO: how much was ordered and received, and whether a production lot has started.", "Red ‘received, no lot yet’ means the fabric has come but no lot is opened. Amber means the fabric itself is overdue.", "Start lots for the red designs — that fabric is money sitting idle. Chase the vendor for the amber ones."],
+    hi: ["PO के हर डिज़ाइन के लिए: कितना ऑर्डर हुआ, कितना मिला और प्रोडक्शन का लॉट शुरू हुआ या नहीं।", "लाल ‘मिला, लॉट नहीं’ मतलब कपड़ा आ गया पर लॉट नहीं खुला। पीला मतलब कपड़ा ही लेट है।", "लाल डिज़ाइनों के लॉट शुरू करें — वह कपड़ा रुका हुआ पैसा है। पीले के लिए सप्लायर का पीछा करें।"],
+    bn: ["PO-র প্রতি ডিজাইনের জন্য: কত অর্ডার, কত এসেছে এবং প্রোডাকশনের লট শুরু হয়েছে কি না।", "লাল ‘এসেছে, লট নেই’ মানে কাপড় এসেছে কিন্তু লট খোলা হয়নি। হলুদ মানে কাপড়ই দেরি।", "লাল ডিজাইনগুলোর লট শুরু করুন — ওই কাপড় আটকে থাকা টাকা। হলুদের জন্য সাপ্লায়ারের খোঁজ নিন।"] },
   ratetrend: { en: ["How the rate of each item has moved.", "Lowest and highest rate paid, first and latest rate, and the change in percent. Red means the rate went up.", "Question every red change with the vendor, and compare vendors for the same item."],
     hi: ["हर आइटम का रेट कैसे बदला।", "सबसे कम और सबसे ज़्यादा रेट, पहला और ताज़ा रेट, और प्रतिशत में बदलाव। लाल = रेट बढ़ा।", "हर लाल बदलाव पर सप्लायर से पूछें, और एक ही आइटम के सप्लायरों की तुलना करें।"],
     bn: ["প্রতি আইটেমের রেট কীভাবে বদলেছে।", "সবচেয়ে কম ও বেশি রেট, প্রথম ও সর্বশেষ রেট, আর শতাংশে পরিবর্তন। লাল = রেট বেড়েছে।", "প্রতিটি লাল পরিবর্তন নিয়ে সাপ্লায়ারকে জিজ্ঞেস করুন, একই আইটেমের সাপ্লায়ারদের তুলনা করুন।"] },
@@ -1369,11 +1439,34 @@ function mount(root, ALL, TODAY) {
     return `<div class="sh"><h2>${t('Rate trend')}</h2><span>${arr.length} ${t('items with a rate')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Item')}</th><th class="n">${t('Vendors')}</th><th class="n">${t('Lowest')}</th><th class="n">${t('Highest')}</th><th class="n">${t('First')}</th><th class="n">${t('Latest')}</th><th>${t('Change')}</th></tr></thead><tbody>${arr.map(x => `<tr><td class="b">${esc(x.it)}</td><td class="n">${x.vs}</td><td class="n">${INR(x.min)}</td><td class="n">${INR(x.max)}</td><td class="n">${INR(x.first)}</td><td class="n">${INR(x.last)}</td><td><span class="pill ${x.d > 0 ? 'pb' : x.d < 0 ? 'pg' : 'pn'}">${x.d > 0 ? '+' : ''}${x.d}%</span></td></tr>`).join('') || none(7)}</tbody></table></div>`;
   }
 
-  const R = { attn, arrive, reliab, vstmt, dcard, missing: missingRep, cmp: cmpRep, ratetrend: rateTrend, over, vendor: byVendor, design: byDesign, cross, split, risk, due, delivered, detailTab: detail, receipts, quality, dispute, shortrec, excessrec, unitlot, staff, gaps, trend, closures, money };
+  function fabcover() {
+    const head = `<div class="sh"><h2>${t('Fabric cover')}</h2><span>${t('fabric in hand against how fast it is used')}</span></div>`;
+    const F = ALL.fab, U = ALL.fabuse; if (!F || !F.items) return head + `<p class="note">${t('Fabric stock could not be loaded.')}</p>`;
+    const want = UNIT === 'MTR' ? 'MTR' : 'PCS', use = {}; ((U && U.items) || []).forEach(x => { use[x.k + '|' + x.uom] = +x.q || 0; });
+    const days = Math.max(7, Math.min(60, U && U.first ? Math.round((new Date(TODAY) - new Date(U.first)) / 86400000) : 60));
+    const q = FILTQ.trim().toLowerCase();
+    let l = F.items.filter(x => (x.uom === want || (want === 'PCS' && x.uom === 'SETS')) && (!q || ((x.code || '') + ' ' + x.name).toLowerCase().includes(q))).map(x => { const wk = (use[x.k + '|' + x.uom] || 0) / (days / 7); const cov = wk > 0 && x.left > 0 ? x.left / wk : null; return { x, wk, cov, st: x.left < 0 ? 0 : wk > 0 && x.left / wk < 2 ? 1 : wk <= 0 ? 3 : 2 }; });
+    l.sort((a, b) => SORTK === 'vendor' ? a.x.name.localeCompare(b.x.name) : SORTK === 'ord' ? b.x.onOrder - a.x.onOrder : (a.st - b.st) || ((a.cov == null ? 1e9 : a.cov) - (b.cov == null ? 1e9 : b.cov)));
+    const pill = r => r.st === 0 ? `<span class="pill pb">${t('check entries')}</span>` : r.st === 1 ? `<span class="pill pw">${t('low')}</span>` : r.st === 3 ? `<span class="pill pn">${t('not used lately')}</span>` : `<span class="pill pg">${t('enough')}</span>`;
+    const uwd = want === 'MTR' ? t('metres') : t('pcs'); const c = k => l.filter(r => r.st === k).length;
+    return head + `<div class="kpis">${kpiB(t('In hand'), NUM(sum(l.filter(r => r.x.left > 0), r => r.x.left)), uwd)}${kpiB(t('On order'), NUM(sum(l, r => r.x.onOrder)), uwd)}${kpiB(t('Low'), c(1), t('fabrics under 2 weeks'), c(1) ? 'warn' : '')}${kpiB(t('Check entries'), c(0), t('given more than received'), c(0) ? 'bad' : '')}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Fabric')}</th><th class="n">${t('Received')}</th><th class="n">${t('Given out')}</th><th class="n">${t('In hand')}</th><th class="n">${t('On order')}</th><th class="n">${t('Used per week')}</th><th class="n">${t('Weeks of cover')}</th><th>${t('Status')}</th></tr></thead><tbody>${l.map(r => `<tr><td class="b">${r.x.code ? esc(r.x.code) + ' · ' : ''}${esc(r.x.name)}</td><td class="n">${NUM(r.x.rec - r.x.ret)}</td><td class="n">${NUM(r.x.used)}</td><td class="n b"${r.x.left < 0 ? ' style="color:var(--bad)"' : ''}>${NUM(r.x.left)}</td><td class="n">${r.x.onOrder ? NUM(r.x.onOrder) : '—'}</td><td class="n">${r.wk ? NUM(Math.round(r.wk * 10) / 10) : '—'}</td><td class="n b">${r.cov == null ? '—' : NUM(Math.round(r.cov * 10) / 10)}</td><td>${pill(r)}</td></tr>`).join('') || none(8)}</tbody></table></div><p class="note">${t('Used per week = average since')} ${fmtD(new Date(new Date(TODAY) - days * 86400000))}.</p>`;
+  }
+  function poprod() {
+    const head = `<div class="sh"><h2>${t('PO → production')}</h2><span>${t('has the bought fabric gone into a lot')}</span></div>`;
+    const P = ALL.prod; if (!P || !P.lots) return head + `<p class="note">${t('Needs Production access to show this.')}</p>`;
+    const lots = {}; P.lots.filter(x => x.status !== 'Cancelled').forEach(x => { const d = String(x.design || ''); const o = (lots[d] = lots[d] || { jobs: {}, pcs: 0, first: '' }); o.jobs[x.job_no] = 1; o.pcs += +x.lot_pcs || 0; if (x.job_date && (!o.first || x.job_date < o.first)) o.first = x.job_date; });
+    const by = {}; rows().forEach(r => { const d = String(r.design || ''); if (!d) return; const o = (by[d] = by[d] || { d, v: {}, q: 0, rec: 0, pend: 0, late: 0 }); o.v[r.vendor] = 1; o.q += r.q; o.rec += r.rec; o.pend += r.pend; if (odl(r)) o.late++; });
+    let l = Object.values(by).map(o => { const L2 = lots[o.d]; o.lots = L2 ? Object.keys(L2.jobs).length : 0; o.lpcs = L2 ? L2.pcs : 0; o.first = L2 ? L2.first : ''; o.st = o.lots ? 2 : o.rec > 0 ? 0 : o.late ? 1 : 3; return o; });
+    l.sort((a, b) => SORTK === 'vendor' ? Object.keys(a.v)[0].localeCompare(Object.keys(b.v)[0]) : SORTK === 'ord' ? b.q - a.q : (a.st - b.st) || (b.rec - a.rec));
+    const pill = o => o.st === 0 ? `<span class="pill pb">${t('received, no lot yet')}</span>` : o.st === 1 ? `<span class="pill pw">${t('fabric overdue')}</span>` : o.st === 2 ? `<span class="pill pg">${t('in production')}</span>` : `<span class="pill pn">${t('waiting for fabric')}</span>`;
+    const c = k => l.filter(o => o.st === k).length;
+    return head + `<div class="kpis">${kpiB(t('Designs on PO'), l.length, '')}${kpiB(t('In production'), c(2), t('designs'))}${kpiB(t('Received, no lot yet'), c(0), t('designs'), c(0) ? 'bad' : '')}${kpiB(t('Fabric overdue'), c(1), t('designs'), c(1) ? 'warn' : '')}${kpiB(t('Waiting for fabric'), c(3), t('designs'))}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Design')}</th><th>${t('Vendor')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th class="n">${t('Lots')}</th><th class="n">${t('Lot pcs')}</th><th>${t('First lot')}</th><th>${t('Status')}</th></tr></thead><tbody>${l.map(o => `<tr><td class="b">${lk('des', o.d, '#' + o.d)}</td><td>${Object.keys(o.v).map(esc).join(', ')}</td><td class="n">${NUM(o.q)}</td><td class="n">${NUM(o.rec)}</td><td class="n">${NUM(o.pend)}</td><td class="n b">${o.lots || '—'}</td><td class="n">${o.lpcs ? NUM(o.lpcs) : '—'}</td><td>${o.first ? fmtD(new Date(o.first)) : '—'}</td><td>${pill(o)}</td></tr>`).join('') || none(9)}</tbody></table></div>`;
+  }
+  const R = { fabcover, poprod, attn, arrive, reliab, vstmt, dcard, missing: missingRep, cmp: cmpRep, ratetrend: rateTrend, over, vendor: byVendor, design: byDesign, cross, split, risk, due, delivered, detailTab: detail, receipts, quality, dispute, shortrec, excessrec, unitlot, staff, gaps, trend, closures, money };
 
   // ---- grouped two-tier nav ----
-  const GROUPS = [[t('Summary'), ['over', 'attn', 'unitlot']], [t('Breakdown'), ['vendor', 'reliab', 'vstmt', 'design', 'dcard', 'cross', 'split', 'risk']], [t('Delivery'), ['due', 'arrive', 'delivered', 'receipts']], [t('Issues'), ['quality', 'dispute', 'shortrec', 'excessrec', 'closures', 'gaps', 'missing']], [t('Activity'), ['trend', 'cmp', 'staff']], [t('Detail'), ['detailTab']], [t('Money'), ['money', 'ratetrend']]];
-  const LBL = { attn: t('Needs attention'), arrive: t('Arrival forecast'), reliab: t('Vendor reliability'), vstmt: t('Vendor statement'), dcard: t('Design card'), missing: t('Missing entries'), cmp: t('Compare periods'), ratetrend: t('Rate trend'), over: t('Overview'), unitlot: t('By unit & lot'), vendor: t('Vendor-wise'), design: t('Design-wise'), cross: t('Fabric × Vendor'), split: t('Split sourcing'), risk: t('Single-source risk'), due: t('Due'), delivered: t('Delivered'), receipts: t('Receipts'), quality: t('All issues'), dispute: t('Dispute'), shortrec: t('Short received'), excessrec: t('Excess received'), unitlot2: '', staff: t('Staff activity'), detailTab: t('Detailed'), money: t('Rates & money'), gaps: t('Data gaps'), trend: t('Order trend'), closures: t('Closures') };
+  const GROUPS = [[t('Summary'), ['over', 'attn', 'unitlot']], [t('Breakdown'), ['vendor', 'reliab', 'vstmt', 'design', 'dcard', 'cross', 'split', 'risk']], [t('Delivery'), ['due', 'arrive', 'delivered', 'receipts']], [t('Issues'), ['quality', 'dispute', 'shortrec', 'excessrec', 'closures', 'gaps', 'missing']], [t('Planning'), ['fabcover', 'poprod']], [t('Activity'), ['trend', 'cmp', 'staff']], [t('Detail'), ['detailTab']], [t('Money'), ['money', 'ratetrend']]];
+  const LBL = { fabcover: t('Fabric cover'), poprod: t('PO → production'), attn: t('Needs attention'), arrive: t('Arrival forecast'), reliab: t('Vendor reliability'), vstmt: t('Vendor statement'), dcard: t('Design card'), missing: t('Missing entries'), cmp: t('Compare periods'), ratetrend: t('Rate trend'), over: t('Overview'), unitlot: t('By unit & lot'), vendor: t('Vendor-wise'), design: t('Design-wise'), cross: t('Fabric × Vendor'), split: t('Split sourcing'), risk: t('Single-source risk'), due: t('Due'), delivered: t('Delivered'), receipts: t('Receipts'), quality: t('All issues'), dispute: t('Dispute'), shortrec: t('Short received'), excessrec: t('Excess received'), unitlot2: '', staff: t('Staff activity'), detailTab: t('Detailed'), money: t('Rates & money'), gaps: t('Data gaps'), trend: t('Order trend'), closures: t('Closures') };
 
   // ---- scaffold (authored here; scoped in .rpf; Ruh logo + no mock wording) ----
   root.innerHTML = `<div class="rpf">
@@ -1403,7 +1496,7 @@ function mount(root, ALL, TODAY) {
         <select id="svPick" class="sel"></select><button class="btn" id="svSave">★ ${t('Save this view')}</button><button class="btn" id="svDel" title="${t('Remove saved view')}">✕</button>
         <span id="svNew" style="display:none"><input id="svName" class="inp" maxlength="30" placeholder="${t('Name of this view')}"><button class="btn p" id="svOk">${t('Save')}</button></span>
       </div>
-      <section id="s_over" class="on"></section><section id="s_attn"></section><section id="s_arrive"></section><section id="s_reliab"></section><section id="s_vstmt"></section><section id="s_dcard"></section><section id="s_missing"></section><section id="s_cmp"></section><section id="s_ratetrend"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_cross"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_dispute"></section><section id="s_shortrec"></section><section id="s_excessrec"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
+      <section id="s_over" class="on"></section><section id="s_attn"></section><section id="s_arrive"></section><section id="s_reliab"></section><section id="s_vstmt"></section><section id="s_dcard"></section><section id="s_missing"></section><section id="s_cmp"></section><section id="s_ratetrend"></section><section id="s_fabcover"></section><section id="s_poprod"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_cross"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_dispute"></section><section id="s_shortrec"></section><section id="s_excessrec"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
       <div class="foot"><span>${t('Ruh · SHREE BALAJI — Purchase Reports.')}</span></div>
     </div>
     <div class="toast" id="toast"></div>
