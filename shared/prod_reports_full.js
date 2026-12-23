@@ -22,7 +22,8 @@ export async function openProdReportsFull(root, opts) {
   let ALL;
   try { ALL = await opts.rpc('ruh_prod_report_ops'); }
   catch (e) { root.innerHTML = `<div class="rpf"><div class="rpf-load">${esc(tG('Could not load reports.'))} ${esc(String((e && e.message) || e || ''))}</div></div>`; return; }
-  mount(root, ALL || {}, opts.today || todayIST());
+  let fab = null; try { fab = await opts.rpc('ruh_po_fabric_ledger', { p_item: null }); } catch (e) { fab = null; }   // fabric stock: needs Purchase access; without it the report shows a note
+  mount(root, Object.assign({}, ALL || {}, { fab }), opts.today || todayIST());
 }
 export function _mountForTest(root, ALL, today) { injectRpfCss(); mount(root, ALL || {}, today || '2026-12-23'); }
 
@@ -147,7 +148,7 @@ function mount(root, ALL, TODAY) {
   }
   function kstmt() {
     const [k, pick] = karPick('kPick'); const l = BAL.filter(b => b.kar === k && b.u === UNIT && b.out > 0).sort((a, b) => b.lateDays - a.lateDays);
-    return sh(t('Karigar statement'), t('one page per karigar')) + pick + `<div class="card"><div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap"><img src="./ruh-logo.png" alt="Ruh" style="width:34px;height:34px;border-radius:8px;object-fit:cover"><div><b style="font-size:16px">${esc(k)}</b><div style="color:var(--mut);font-size:12px">${t('Pending statement')} · ${fD(TODAY)}</div></div><span style="margin-left:auto;text-align:right"><b>${NUM(sum(l, b => b.out))} ${uw()} ${t('still out')}</b><div style="color:var(--bad);font-size:12px">${NUM(sum(l.filter(b => b.late), b => b.out))} ${t('late')}</div></span></div>${tbl(['Design', 'Colour', 'Item', 'Stage', '#Still out', 'Given on', 'Status'], l.map(b => `<tr><td class="b">${dl(b.design)}</td><td>${esc(b.colour)}</td><td>${esc(b.part.slice(0, 32))}</td><td>${esc(b.stage)}</td><td class="n b">${NUM(b.out)}</td><td>${fD(b.first)}</td><td>${latePill(b)}</td></tr>`).join(''))}</div>`;
+    return sh(t('Karigar statement'), t('one page per karigar')) + pick.replace('</select></div>', `</select><button class="btn" id="ksWa">${t('Share on WhatsApp')}</button></div>`) + `<div class="card"><div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap"><img src="./ruh-logo.png" alt="Ruh" style="width:34px;height:34px;border-radius:8px;object-fit:cover"><div><b style="font-size:16px">${esc(k)}</b><div style="color:var(--mut);font-size:12px">${t('Pending statement')} · ${fD(TODAY)}</div></div><span style="margin-left:auto;text-align:right"><b>${NUM(sum(l, b => b.out))} ${uw()} ${t('still out')}</b><div style="color:var(--bad);font-size:12px">${NUM(sum(l.filter(b => b.late), b => b.out))} ${t('late')}</div></span></div>${tbl(['Design', 'Colour', 'Item', 'Stage', '#Still out', 'Given on', 'Status'], l.map(b => `<tr><td class="b">${dl(b.design)}</td><td>${esc(b.colour)}</td><td>${esc(b.part.slice(0, 32))}</td><td>${esc(b.stage)}</td><td class="n b">${NUM(b.out)}</td><td>${fD(b.first)}</td><td>${latePill(b)}</td></tr>`).join(''))}</div>`;
   }
   function kload() {
     const a = KARS.filter(k => !FK || k === FK).map(k => { const out = sum(BAL.filter(b => b.kar === k && b.u === UNIT), b => b.out); const wk = sum(MOVES.filter(m => m.kar === k && m.u === UNIT && !m.iss && T0 - dn(m.d) < 28), m => m.q) / 4; return { k, out, wk, w: wk ? out / wk : null }; }).filter(x => x.out > 0 || x.wk > 0).sort((x, y) => (y.w == null ? 1e9 : y.w) - (x.w == null ? 1e9 : x.w));
@@ -207,9 +208,32 @@ function mount(root, ALL, TODAY) {
     return sh(t('Entries to complete'), t('missing details make the reports weaker')) + `<div class="kpis">${kpi(t('Lot size missing'), noLot.length, t('lots'), noLot.length ? 'warn' : '')}${kpi(t('No return date'), noDue, t('give entries'), noDue ? 'warn' : '')}</div><div style="margin-top:14px">${tbl(['Design', 'Lot', 'Colour', 'Started'], show.map(l => `<tr><td class="b">${dl(String(l.design))}</td><td>${esc(l.job_no)}</td><td>${esc(l.colour || '—')}</td><td>${fD(l.job_date)}</td></tr>`).join(''))}</div>${note}`;
   }
 
-  const R = { ov, attn, pipe, grid, dcard, dhist, dcolour, wip, open, bydes, stuck, kdue, kledger, kstmt, kload, bottle, cmp, holds, missing, staff, log, gaps };
-  const GROUPS = [[t('Overview'), ['ov', 'attn', 'pipe', 'grid']], [t('Design'), ['dcard', 'dhist', 'dcolour']], [t('Lots'), ['wip', 'open', 'bydes', 'stuck']], [t('Karigars'), ['kdue', 'kledger', 'kstmt', 'kload']], [t('Planning'), ['bottle', 'cmp']], [t('Quality'), ['holds']], [t('Activity'), ['log', 'staff', 'missing', 'gaps']]];
-  const LBL = { ov: 'Floor overview', attn: 'Needs attention', pipe: 'Where is everything', grid: 'Stage × Karigar', dcard: 'Design card', dhist: 'Design history', dcolour: 'Design × colour', wip: 'Pending by stage & karigar', open: 'Open lots', bydes: 'Lots by design', stuck: 'Stuck / late', kdue: 'Karigar dues', kledger: 'Karigar ledger', kstmt: 'Karigar statement', kload: 'Karigar load', bottle: 'Bottleneck & ageing', cmp: 'Compare periods', holds: 'Quality holds', missing: 'Missing entries', staff: 'Entry by staff', log: 'Daily movement log', gaps: 'Entries to complete' };
+  function danal() {
+    const g = Object.entries(grp(bals(), b => b.design)).map(([d, l]) => { const done = l.filter(b => b.back > 0 && b.lastBack); return { design: d, l, kar: d, lots: new Set(l.map(b => b.job)).size, cols: new Set(l.map(b => b.colour)).size, given: sum(l, b => b.given), back: sum(l, b => b.back), out: sum(l, b => b.out), late: l.filter(b => b.late).length, lateDays: Math.max(0, ...l.map(b => b.lateDays)), turn: done.length ? Math.round(sum(done, b => Math.max(0, dn(b.lastBack) - dn(b.first))) / done.length) : null }; });
+    const a = srt(g, x => x.design); const [show, note] = cut(a, 25);
+    return sh(t('Design-wise analysis'), a.length + ' ' + t('designs') + ' · ' + uw()) + tbl(['Design', '#Lots', '#Colours', '#Given', '#Back', '#Still out', '#Back %', '#Avg days', '#Late lines'].concat(det() ? STAGES.map(x => '#' + x) : []), show.map(x => `<tr><td class="b">${dl(x.design)}</td><td class="n">${x.lots}</td><td class="n">${x.cols}</td><td class="n">${NUM(x.given)}</td><td class="n">${NUM(x.back)}</td><td class="n b" style="color:var(--accent)">${NUM(x.out)}</td><td class="n">${x.given ? Math.round(x.back / x.given * 100) + '%' : '—'}</td><td class="n">${x.turn == null ? '—' : x.turn}</td><td class="n">${x.late || '—'}</td>${det() ? STAGES.map(st => { const v = sum(x.l.filter(b => b.stage === st), b => b.out); return `<td class="n">${v ? NUM(v) : '—'}</td>`; }).join('') : ''}</tr>`).join('')) + note;
+  }
+  function drepeat() {
+    const g = Object.entries(grp(Object.values(JOB).filter(j => !Q || j.design.toLowerCase().includes(Q)), j => j.design)).map(([d, js]) => { const ds = js.map(j => j.date).filter(Boolean).sort(); return { d, n: js.length, pcs: sum(js, j => sum(j.cols, c => c.lot)), first: ds[0], last: ds[ds.length - 1], gap: ds.length > 1 ? Math.round((dn(ds[ds.length - 1]) - dn(ds[0])) / (ds.length - 1)) : null }; }).filter(x => x.n > 1).sort((a, b) => b.n - a.n || b.pcs - a.pcs);
+    const [show, note] = cut(g, 25);
+    return sh(t('Repeat designs'), g.length + ' ' + t('designs made more than once')) + tbl(['Design', '#Lots', '#Lot pcs', 'First lot', 'Last lot', '#Days between lots'], show.map(x => `<tr><td class="b">${dl(x.d)}</td><td class="n b">${x.n}</td><td class="n">${x.pcs ? NUM(x.pcs) : '—'}</td><td>${fD(x.first)}</td><td>${fD(x.last)}</td><td class="n">${x.gap == null ? '—' : x.gap}</td></tr>`).join('')) + note;
+  }
+  function dlead() {
+    const g = Object.entries(grp(BAL.filter(b => hit(b, b.first)), b => b.design)).map(([d, l]) => { const first = l.map(b => b.first).sort()[0], open = l.some(b => b.out > 0), lb = l.map(b => b.lastBack).filter(Boolean).sort().pop(); return { design: d, kar: d, first, open, lb, days: open || !lb ? T0 - dn(first) : dn(lb) - dn(first), st: [...new Set(l.map(b => b.stage))], out: l.filter(b => b.out > 0).length, lateDays: 0 }; });
+    const a = g.sort((x, y) => SORT === 'design' || SORT === 'name' ? x.design.localeCompare(y.design, undefined, { numeric: true }) : y.days - x.days); const [show, note] = cut(a, 25);
+    const avg = a.filter(x => !x.open).length ? Math.round(sum(a.filter(x => !x.open), x => x.days) / a.filter(x => !x.open).length) : null;
+    return sh(t('Design lead time'), t('days from first give to last receive')) + `<div class="kpis">${kpi(t('In work'), a.filter(x => x.open).length, t('designs'))}${kpi(t('All back'), a.filter(x => !x.open).length, t('designs'))}${kpi(t('Avg days'), avg == null ? '—' : avg, t('for designs fully back'))}</div><div style="margin-top:14px">${tbl(['Design', 'First given', 'Last back', '#Days', 'Stages', 'Status'], show.map(x => `<tr><td class="b">${dl(x.design)}</td><td>${fD(x.first)}</td><td>${fD(x.lb)}</td><td class="n b">${x.days}</td><td>${x.st.map(esc).join(', ')}</td><td>${x.open ? `<span class="pill pn">${t('in work')}</span>` : `<span class="pill pg">${t('all back')}</span>`}</td></tr>`).join(''))}</div>${note}`;
+  }
+  function fabh() {
+    const head = sh(t('Fabric in hand'), t('received on PO minus given to production'));
+    const F = ALL.fab; if (!F || !F.items) return head + `<p class="note">${t('Needs Purchase access to show this.')}</p>`;
+    const l = F.items.filter(x => (UNIT === 'MTR' ? x.uom === 'MTR' : x.uom !== 'MTR') && (!Q || ((x.code || '') + ' ' + x.name).toLowerCase().includes(Q))).sort((a, b) => SORT === 'name' || SORT === 'design' ? a.name.localeCompare(b.name) : (a.left < 0 ? 0 : 1) - (b.left < 0 ? 0 : 1) || b.left - a.left);
+    const [show, note] = cut(l, 25);
+    return head + `<div class="kpis">${kpi(t('In hand'), NUM(sum(l.filter(x => x.left > 0), x => x.left)), uw())}${kpi(t('On order'), NUM(sum(l, x => x.onOrder)), uw())}${kpi(t('Check entries'), l.filter(x => x.left < 0).length, t('given more than received'), l.some(x => x.left < 0) ? 'bad' : '')}</div><div style="margin-top:14px">${tbl(['Fabric', '#Received', '#Given', '#In hand', '#On order', '#Lots', 'Status'], show.map(x => `<tr><td class="b">${x.code ? esc(x.code) + ' · ' : ''}${esc(x.name)}</td><td class="n">${NUM(x.rec - x.ret)}</td><td class="n">${NUM(x.used)}</td><td class="n b"${x.left < 0 ? ' style="color:var(--bad)"' : ''}>${NUM(x.left)}</td><td class="n">${x.onOrder ? NUM(x.onOrder) : '—'}</td><td class="n">${x.lots || '—'}</td><td>${x.left < 0 ? `<span class="pill pb">${t('check entries')}</span>` : x.left > 0 ? `<span class="pill pg">${t('in hand')}</span>` : `<span class="pill pn">${t('nil')}</span>`}</td></tr>`).join(''))}</div>${note}`;
+  }
+  const R = { danal, drepeat, dlead, fabh, ov, attn, pipe, grid, dcard, dhist, dcolour, wip, open, bydes, stuck, kdue, kledger, kstmt, kload, bottle, cmp, holds, missing, staff, log, gaps };
+  const GROUPS = [[t('Overview'), ['ov', 'attn', 'pipe', 'grid']], [t('Design'), ['dcard', 'dhist', 'danal', 'drepeat', 'dcolour', 'dlead']], [t('Lots'), ['wip', 'open', 'bydes', 'stuck']], [t('Karigars'), ['kdue', 'kledger', 'kstmt', 'kload']], [t('Planning'), ['bottle', 'cmp']], [t('Quality'), ['holds']], [t('Fabric'), ['fabh']], [t('Activity'), ['log', 'staff', 'missing', 'gaps']]];
+  const LBL = { danal: 'Design-wise analysis', drepeat: 'Repeat designs', dlead: 'Design lead time', fabh: 'Fabric in hand', ov: 'Floor overview', attn: 'Needs attention', pipe: 'Where is everything', grid: 'Stage × Karigar', dcard: 'Design card', dhist: 'Design history', dcolour: 'Design × colour', wip: 'Pending by stage & karigar', open: 'Open lots', bydes: 'Lots by design', stuck: 'Stuck / late', kdue: 'Karigar dues', kledger: 'Karigar ledger', kstmt: 'Karigar statement', kload: 'Karigar load', bottle: 'Bottleneck & ageing', cmp: 'Compare periods', holds: 'Quality holds', missing: 'Missing entries', staff: 'Entry by staff', log: 'Daily movement log', gaps: 'Entries to complete' };
 
   // ---- scaffold ----
   root.innerHTML = `<div class="rpf">
@@ -232,6 +256,8 @@ function mount(root, ALL, TODAY) {
         <input id="fSearch" class="inp" placeholder="${t('Search design / colour / item / karigar')}">
         <select id="fSort" class="sel"><option value="urgent">${t('Sort: Most late')}</option><option value="pending">${t('Sort: Most pending')}</option><option value="design">${t('Sort: Design no.')}</option><option value="name">${t('Sort: Name')}</option></select>
         <button class="btn" id="fMonth">${t('This month')}</button><button class="btn" id="fClear">${t('Clear')}</button>
+        <select id="svPick" class="sel"></select><button class="btn" id="svSave">★ ${t('Save this view')}</button><button class="btn" id="svDel" title="${t('Remove saved view')}">✕</button>
+        <span id="svNew" style="display:none"><input id="svName" class="inp" maxlength="30" placeholder="${t('Name of this view')}"><button class="btn p" id="svOk">${t('Save')}</button></span>
       </div>
       ${Object.keys(R).map((k, i) => `<section id="s_${k}"${i ? '' : ' class="on"'}></section>`).join('')}
       <div class="foot"><span>${t('Ruh · SHREE BALAJI — Production Reports.')}</span></div>
@@ -243,9 +269,10 @@ function mount(root, ALL, TODAY) {
   function render() {
     const sec = $('#s_' + CUR); sec.innerHTML = R[CUR]();
     const h = HELP[CUR]; if (h) { const x = h[lang()] || h.en; sec.insertAdjacentHTML('beforeend', `<details class="how"><summary>? ${t('How to read this')}</summary><ul><li><b>${t('What it shows')}:</b> ${x[0]}</li><li><b>${t('How to read it')}:</b> ${x[1]}</li><li><b>${t('What to do with it')}:</b> ${x[2]}</li></ul></details>`); }
-    const wb = $('#wipby'); if (wb) wb.querySelectorAll('button').forEach(b => b.onclick = () => { WIPBY = b.dataset.w; render(); });
-    const kp = $('#kPick'); if (kp) kp.onchange = () => { SELK = kp.value; render(); };
-    const dp = $('#dPick'); if (dp) dp.onchange = () => { SELD = dp.value; render(); };
+    const wb = sec.querySelector('#wipby'); if (wb) wb.querySelectorAll('button').forEach(b => b.onclick = () => { WIPBY = b.dataset.w; render(); });
+    const kp = sec.querySelector('#kPick'); if (kp) kp.onchange = () => { SELK = kp.value; render(); };
+    const dp = sec.querySelector('#dPick'); if (dp) dp.onchange = () => { SELD = dp.value; render(); };
+    const wa = sec.querySelector('#ksWa'); if (wa) wa.onclick = () => { const k = sec.querySelector('#kPick').value, l = BAL.filter(b => b.kar === k && b.u === UNIT && b.out > 0).sort((a, b) => b.lateDays - a.lateDays); const txt = ['*Ruh · SHREE BALAJI*', `${t('Pending statement')} — ${k}`, fD(TODAY), ''].concat(l.map(b => `#${b.design} ${b.colour} · ${b.part.slice(0, 28)} · ${b.stage} · ${NUM(b.out)} ${uw()} · ${fD(b.first)}${b.late ? ' · ' + b.lateDays + t('d late') : ''}`)).concat(['', `${t('Total')}: ${NUM(sum(l, b => b.out))} ${uw()} ${t('still out')}`]).join('\n'); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e) { toast(t('Could not open WhatsApp.')); } };
   }
   function buildGroups() { const g = $('#groups'); g.innerHTML = GROUPS.map((x, i) => `<button data-g="${i}" class="${i === GRP ? 'on' : ''}">${x[0]}</button>`).join(''); g.querySelectorAll('button').forEach(b => b.onclick = () => { GRP = +b.dataset.g; selectTab(GROUPS[GRP][1][0]); }); }
   function buildSub() { const s = $('#subtabs'); s.innerHTML = GROUPS[GRP][1].map(k => `<button data-s="${k}" class="${k === CUR ? 'on' : ''}">${t(LBL[k])}</button>`).join(''); s.querySelectorAll('button').forEach(b => b.onclick = () => selectTab(b.dataset.s)); }
@@ -261,6 +288,16 @@ function mount(root, ALL, TODAY) {
   $('#fClear').onclick = () => { FS = FK = Q = FROM = TO = ''; SORT = 'urgent'; fS.value = fK.value = fF.value = fT.value = fQ.value = ''; fO.value = 'urgent'; render(); };
   root.addEventListener('click', ev => { const e = ev.target.closest('.lk'); if (!e || !root.contains(e)) return; if (e.dataset.des != null) { SELD = e.dataset.des; selectTab('dcard'); } else if (e.dataset.kar != null) { SELK = e.dataset.kar; selectTab('kledger'); } });
 
+  // saved views (this device only)
+  const SVKEY = 'ruh_prod_rep_views';
+  const svRead = () => { try { return JSON.parse(window.localStorage.getItem(SVKEY) || '{}') || {}; } catch (e) { return {}; } };
+  const svWrite = o => { try { window.localStorage.setItem(SVKEY, JSON.stringify(o)); return true; } catch (e) { return false; } };
+  const svP = $('#svPick'), svFill = sel => { const o = svRead(); svP.innerHTML = `<option value="">${t('Saved views')}</option>` + Object.keys(o).sort().map(k => `<option${k === sel ? ' selected' : ''}>${esc(k)}</option>`).join(''); };
+  svFill('');
+  $('#svSave').onclick = () => { const b = $('#svNew'); b.style.display = b.style.display === 'none' ? '' : 'none'; if (b.style.display === '') $('#svName').focus(); };
+  $('#svOk').onclick = () => { const n = $('#svName').value.trim(); if (!n) return; const o = svRead(); o[n] = { u: UNIT, v: VIEW, fs: FS, fk: FK, q: Q, s: SORT, a: FROM, b: TO, tab: CUR }; if (svWrite(o)) { svFill(n); toast(t('View saved')); } $('#svName').value = ''; $('#svNew').style.display = 'none'; };
+  $('#svDel').onclick = () => { const n = svP.value; if (!n) return; const o = svRead(); delete o[n]; svWrite(o); svFill(''); toast(t('Saved view removed')); };
+  svP.onchange = () => { const x = svRead()[svP.value]; if (!x) return; UNIT = x.u || 'PCS'; VIEW = x.v || 'con'; $$('#segUnit button').forEach(b => b.classList.toggle('on', b.dataset.u === UNIT)); $$('#segView button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW)); FS = x.fs || ''; FK = x.fk || ''; Q = x.q || ''; SORT = x.s || 'urgent'; FROM = x.a || ''; TO = x.b || ''; fS.value = FS; fK.value = FK; fQ.value = Q; fO.value = SORT; fF.value = FROM; fT.value = TO; selectTab(R[x.tab] ? x.tab : CUR); };
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
   $('#rpfPdf').onclick = () => { try { window.print(); } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
   $('#rpfExcel').onclick = () => {
