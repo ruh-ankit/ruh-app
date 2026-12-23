@@ -19,7 +19,9 @@ import { viewReal, masterMap, canSeeMasterLinks } from '../../shared/config.js';
 import { td, openWaiting } from '../../shared/waiting.js';
 import { arrangeApprovals } from './approvals_filter.js';   // Ankit 12 Dec 19:50: one approvals page, grouped by person / department   // A3: moved to the shell so Home can count approvals without loading this app
 import { reportsPanelHtml, wireReportsPanel } from '../../shared/reports_panel.js';   // Ankit 21 Dec: one central Reports hub (see + PDF + Excel), reads the shared registry
-import { openPoReportsFull } from '../../shared/po_reports_full.js';   // premium PO reports screen (mock port, live data, 3 languages)
+import { openPoReportsFull } from '../../shared/po_reports_full.js';
+import { openProdReportsFull } from '../../shared/prod_reports_full.js';   // full Production reports screen (read-only)
+const PREM_LBL2 = () => ({ en: '🧵 Production Reports — full view', hi: '🧵 प्रोडक्शन रिपोर्ट — पूरा व्यू', bn: '🧵 প্রোডাকশন রিপোর্ট — সম্পূর্ণ ভিউ' }[lang()] || '🧵 Production Reports — full view');   // premium PO reports screen (mock port, live data, 3 languages)
 const RS = { q: '', group: 'All', mode: {}, premium: false };   // Reports tab state (search, area, Summary/Detailed per report; premium = PO full-view open)
 const PREM_LBL = () => ({ en: '📊 Purchase Reports — full view', hi: '📊 परचेज़ रिपोर्ट — पूरा व्यू', bn: '📊 পারচেজ রিপোর্ট — সম্পূর্ণ ভিউ' }[lang()] || '📊 Purchase Reports — full view');
 const PREM_BACK = () => ({ en: '← All reports', hi: '← सभी रिपोर्ट', bn: '← সব রিপোর্ট' }[lang()] || '← All reports');
@@ -554,7 +556,7 @@ function draw() {
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
   const subStrip = (a) => full ? `<div class="ml-seg" data-route="${esc(a)}" style="margin-bottom:12px">${['masters', 'links', 'people'].map((k) => `<button data-tab="${k}" class="${a === k ? 'on' : ''}">${esc(k === 'masters' ? cw('masters') : k === 'people' ? teamWord() : L(k))}</button>`).join('')}</div>` : '';   // data-route = the open sub-tab, so the URL reads /central/apps/<sub-tab> and a refresh/Back keeps it
-  const views = { home: homeView, masters: () => subStrip('masters') + mastersView(d), links: () => subStrip('links') + appsView(d), more: moreView, reports: () => RS.premium ? `<div class="rpf-hostwrap"><button class="btn" id="rpfBack" style="margin:0 0 10px">${PREM_BACK()}</button><div id="rpfHost"></div></div>` : (`<button class="btn" id="rpfOpen" style="width:100%;margin:0 0 12px;padding:14px;font-size:15px;font-weight:700;background:#7a2e3b;color:#fff;border:0;border-radius:12px;text-align:left">${PREM_LBL()}</button>` + reportsPanelHtml(RS)), appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
+  const views = { home: homeView, masters: () => subStrip('masters') + mastersView(d), links: () => subStrip('links') + appsView(d), more: moreView, reports: () => RS.premium ? `<div class="rpf-hostwrap"><button class="btn" id="rpfBack" style="margin:0 0 10px">${PREM_BACK()}</button><div id="rpfHost"></div></div>` : (`<button class="btn" id="rpfOpen" style="width:100%;margin:0 0 12px;padding:14px;font-size:15px;font-weight:700;background:#7a2e3b;color:#fff;border:0;border-radius:12px;text-align:left">${PREM_LBL()}</button><button class="btn" id="prfOpen" style="width:100%;margin:0 0 12px;padding:14px;font-size:15px;font-weight:700;background:#7a2e3b;color:#fff;border:0;border-radius:12px;text-align:left">${PREM_LBL2()}</button>` + reportsPanelHtml(RS)), appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
     people: () => subStrip('people') + peopleView(S.m, mgr, sup, `${mgr ? `<button type="button" class="keepcase" data-rc="tab:staff">${esc(STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())))}</button>` : ''}${sup ? `<button type="button" class="keepcase" data-rc="setup:depts">${esc({ en: 'Departments', hi: 'विभाग', bn: 'বিভাগ' }[lang()] || 'Departments')}</button><button type="button" class="keepcase" data-rc="setup:kpi">${esc({ en: 'KPI & Checklists', hi: 'KPI और चेकलिस्ट', bn: 'KPI ও চেকলিস্ট' }[lang()] || 'KPI & Checklists')}</button>` : ''}`), setup: () => (sup ? `<div data-route="setup/${esc(adminSub())}">${adminView()}</div>` : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))),
     vendors: () => (!full ? '' : VENM ? VENM.vendorsView() : (venLoad(() => { if (root && S.tab === 'vendors') draw(); }), skel(6))) };
   let ttl = { home: L('home'), apps: L('apps'), links: L('apps'), reports: L('reports'), appr: L('appr'), train: L('train'), bell: L('bell'), help: L('help'), people: teamWord(), setup: L('setup'), masters: cw('masters'), more: cw('more'), staff: STAFF_TITLE(['en','hi','bn'].indexOf(lang())), designs: ({ en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }[lang()] || 'Designs'), directory: DIR_TITLE(), vendors: VEN_TITLE() }[S.tab] || L('home');
@@ -630,11 +632,12 @@ function draw() {
   if (S.tab === 'links') wireApps();
   if (S.tab === 'reports') {
     if (RS.premium) {
-      const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc });
+      const host = root.querySelector('#rpfHost'); if (host) (RS.premium === 'prod' ? openProdReportsFull : openPoReportsFull)(host, { rpc });
       const bk = root.querySelector('#rpfBack'); if (bk) bk.onclick = () => { RS.premium = false; draw(); };
     } else {
       wireReportsPanel(root, RS, draw, { rpc, onOpenApp: (app) => openApp(app) });
       const op = root.querySelector('#rpfOpen'); if (op) op.onclick = () => { RS.premium = true; draw(); };
+      const op2 = root.querySelector('#prfOpen'); if (op2) op2.onclick = () => { RS.premium = 'prod'; draw(); };
     }
   }
   const go = (g) => { const [tab, sub] = g.split(':'); S.tab = tab === 'train' ? 'help' : tab; if (tab === 'train') S.hsub = 'train'; if (tab === 'help') S.hsub = sub; else if (sub) S.sub = sub; draw(); };

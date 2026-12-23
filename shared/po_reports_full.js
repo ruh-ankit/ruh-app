@@ -725,6 +725,7 @@ function injectCss() {
   } catch (e) { /* no-op */ }
   _cssDone = true;
 }
+export function injectRpfCss() { injectCss(); }   // shared look for the Production reports screen
 
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
