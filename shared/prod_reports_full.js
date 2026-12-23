@@ -259,7 +259,7 @@ function mount(root, ALL, TODAY) {
         <select id="svPick" class="sel"></select><button class="btn" id="svSave">★ ${t('Save this view')}</button><button class="btn" id="svDel" title="${t('Remove saved view')}">✕</button>
         <span id="svNew" style="display:none"><input id="svName" class="inp" maxlength="30" placeholder="${t('Name of this view')}"><button class="btn p" id="svOk">${t('Save')}</button></span>
       </div>
-      ${Object.keys(R).map((k, i) => `<section id="s_${k}"${i ? '' : ' class="on"'}></section>`).join('')}
+      ${Object.keys(R).map(k => `<section id="s_${k}"${k === CUR ? ' class="on"' : ''}></section>`).join('')}
       <div class="foot"><span>${t('Ruh · SHREE BALAJI — Production Reports.')}</span></div>
     </div>
     <div class="toast" id="toast"></div>
