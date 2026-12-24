@@ -10,7 +10,7 @@ import { lang, pick } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
-import { printPaper, LOGO, pickList, toast } from '../../shared/ui.js';
+import { printPaper, LOGO, pickList, toast, paperWord } from '../../shared/ui.js';
 import * as PV from './premium_view.js';
 import { openMyPeople, myPeopleWord } from '../../shared/cust_people.js';
 import { askBtn } from '../../shared/askchange.js';
@@ -143,10 +143,10 @@ function partyHtml(p) {
 
 // foot: a <tfoot> row (Ruh logo + "Prepared for"), which the browser repeats at the bottom of every printed page
 function ledgerTable(g, foot = '') {
-  if (g.side === 'Customer') return `<table class="ag-led"><thead><tr><th></th><th></th><th class="n">${esc(L('debit'))}</th><th class="n">${esc(L('credit'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead>${foot}<tbody>
+  if (g.side === 'Customer') return `<table class="ag-led"><thead><tr><th>${esc(paperWord('date'))}</th><th>${esc(paperWord('entry'))}</th><th class="n">${esc(L('debit'))}</th><th class="n">${esc(L('credit'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead>${foot}<tbody>
     ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ Bill: L('bill'), Payment: L('pay'), Return: L('ret') }[r.kind])} ${esc(r.no)}${r.od > 0 ? ` <span class="bad">${fmtNum(r.od)} ${esc(L('days'))}</span>` : ''}</td>
       <td class="n">${r.dr ? fmtMoney(r.dr) : ''}</td><td class="n">${r.cr ? fmtMoney(r.cr) : ''}</td><td class="n">${fmtMoney(r.bal)}</td></tr>`).join('')}</tbody></table>`;
-  return `<table class="ag-led"><thead><tr><th></th><th></th><th></th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('got'))}</th>${g.money ? `<th class="n">₹</th>` : ''}</tr></thead>${foot}<tbody>
+  return `<table class="ag-led"><thead><tr><th>${esc(paperWord('date'))}</th><th>${esc(paperWord('entry'))}</th><th>${esc(paperWord('design'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('got'))}</th>${g.money ? `<th class="n">₹</th>` : ''}</tr></thead>${foot}<tbody>
     ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ PO: L('po'), Received: L('rec'), Cancel: L('cancel'), Payment: L('pay'), Note: L('note') }[r.kind])} ${esc(r.no)}</td><td>${esc(r.design || '')}</td>
       <td class="n">${r.qin ? fmtNum(r.qin) : ''}</td><td class="n">${r.qout ? fmtNum(r.qout) : ''}</td>${g.money ? `<td class="n">${r.amt ? fmtMoney(r.amt) : ''}</td>` : ''}</tr>`).join('')}
     <tr><td></td><td><b>${esc(L('pendingK'))}</b></td><td></td><td></td><td class="n"><b>${fmtNum(g.pending)}</b></td>${g.money ? '<td></td>' : ''}</tr></tbody></table>`;

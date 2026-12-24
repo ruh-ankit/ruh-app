@@ -188,7 +188,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   if (state.tab === 'day' || state.tab === 'tdy') bindTeam(root, draw, () => lateOf(kards()));
   // Labels (Ankit 5 Dec 15:44: barcode / QR label printing sits in Production): the screen is made once and put back after every
   // redraw, so a typed design number and the counts stay while the lists refresh behind
-  if (state.tab === 'prf') { const h = root.querySelector('[data-prfhost]'); if (h) { if (!PRF) { PRF = document.createElement('div'); openProdReportsFull(PRF, { rpc }); } h.replaceWith(PRF); } } else PRF = null;
+  if (state.tab === 'prf') { const h = root.querySelector('[data-prfhost]'); if (h) { if (!PRF) { PRF = document.createElement('div'); openProdReportsFull(PRF, { rpc, me: (me && me.name) || '' }); } h.replaceWith(PRF); } } else PRF = null;
   if (state.tab === 'lbl') { const h = root.querySelector('[data-lblhost]'); if (h) { if (!LBL) { LBL = document.createElement('div'); mountLabels(LBL); } h.replaceWith(LBL); } } else LBL = null;
   // Colour scan (Ankit 5 Dec 17:09: in Production, for everybody): made once and put back after every redraw; the camera stops on leaving
   if (state.tab === 'col') { const h = root.querySelector('[data-colhost]'); if (h) { if (!COL) { COL = document.createElement('div'); mountColourScan(COL); } h.replaceWith(COL); } } else if (COL) { COL = null; stopColourScan(); }

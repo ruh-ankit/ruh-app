@@ -35,6 +35,23 @@ const GW = {
 export const groupName = (g) => lw(GW[g]) || g;
 
 // column labels in all three languages (kept short so the "fewer words" check passes)
+// words for the Owner reports added on 24 Dec 2026
+const OW = {
+  what: { en: 'What', hi: 'क्या', bn: 'কী' }, now: { en: 'Now', hi: 'अभी', bn: 'এখন' }, against: { en: 'Against', hi: 'तुलना', bn: 'তুলনা' }, asOf: { en: 'Figures as of', hi: 'आँकड़े इस तारीख़ तक', bn: 'এই তারিখ পর্যন্ত হিসাব' },
+  salesMonth: { en: 'Sales this month', hi: 'इस महीने की बिक्री', bn: 'এই মাসের বিক্রি' }, lastMonth: { en: 'last month', hi: 'पिछला महीना', bn: 'গত মাস' }, receiptsMonth: { en: 'Receipts this month', hi: 'इस महीने आया पैसा', bn: 'এই মাসে আসা টাকা' },
+  dues: { en: 'Total dues to collect', hi: 'कुल वसूली बाकी', bn: 'মোট আদায় বাকি' }, over90: { en: 'Dues over 90 days', hi: '90 दिन से ऊपर बकाया', bn: '৯০ দিনের বেশি বকেয়া' }, ofDues: { en: 'of dues', hi: 'बकाया का', bn: 'বকেয়ার' },
+  toPay: { en: 'To pay to suppliers', hi: 'सप्लायर को देना', bn: 'সাপ্লায়ারকে দিতে হবে' }, payDays: { en: 'Days to get paid', hi: 'पैसा आने में दिन', bn: 'টাকা পেতে দিন' }, days: { en: 'days', hi: 'दिन', bn: 'দিন' }, pcs: { en: 'pcs', hi: 'पीस', bn: 'পিস' },
+  stock: { en: 'Finished stock', hi: 'तैयार स्टॉक', bn: 'তৈরি স্টক' }, lateLots: { en: 'Late production lines', hi: 'लेट प्रोडक्शन लाइनें', bn: 'দেরির প্রোডাকশন লাইন' }, worst: { en: 'worst', hi: 'सबसे ज़्यादा', bn: 'সবচেয়ে বেশি' },
+  lateVendors: { en: 'Vendors with overdue POs', hi: 'जिन सप्लायर के PO लेट हैं', bn: 'যে সাপ্লায়ারের PO দেরিতে' }, lines: { en: 'lines', hi: 'लाइनें', bn: 'লাইন' }, health: { en: 'Business health score', hi: 'कारोबार की सेहत का स्कोर', bn: 'ব্যবসার স্বাস্থ্য স্কোর' },
+  quiet: { en: 'Quiet', hi: 'शांत', bn: 'চুপচাপ' }, lost: { en: 'Lost', hi: 'छूट गए', bn: 'হারিয়ে গেছে' }, active: { en: 'Active', hi: 'चालू', bn: 'সক্রিয়' }, state: { en: 'State', hi: 'हाल', bn: 'অবস্থা' },
+  parties: { en: 'Parties', hi: 'पार्टियाँ', bn: 'পার্টি' }, s12: { en: 'Sales, 12 months', hi: 'बिक्री, 12 महीने', bn: 'বিক্রি, ১২ মাস' }, party: { en: 'Party', hi: 'पार्टी', bn: 'পার্টি' }, city: { en: 'City', hi: 'शहर', bn: 'শহর' }, agent: { en: 'Agent', hi: 'एजेंट', bn: 'এজেন্ট' },
+  lastBill: { en: 'Last bill', hi: 'आख़िरी बिल', bn: 'শেষ বিল' }, daysSince: { en: 'Days since', hi: 'कितने दिन हुए', bn: 'কত দিন হলো' }, phone: { en: 'Phone', hi: 'फ़ोन', bn: 'ফোন' }, cities: { en: 'Cities', hi: 'शहर', bn: 'শহর' }, share: { en: 'Share', hi: 'हिस्सा', bn: 'ভাগ' },
+  designs: { en: 'Designs', hi: 'डिज़ाइन', bn: 'ডিজাইন' }, withStock: { en: 'With stock', hi: 'स्टॉक वाले', bn: 'স্টক আছে' }, noDesign: { en: 'Sales groups with no design no.', hi: 'बिना डिज़ाइन नं. की बिक्री', bn: 'ডিজাইন নং ছাড়া বিক্রি' },
+  design: { en: 'Design', hi: 'डिज़ाइन', bn: 'ডিজাইন' }, sold: { en: 'Sold', hi: 'बिका', bn: 'বিক্রি' }, inStock: { en: 'In stock', hi: 'स्टॉक में', bn: 'স্টকে' }, soldPct: { en: 'Sold % (of sold + stock)', hi: 'बिका % (बिका + स्टॉक में से)', bn: 'বিক্রি % (বিক্রি + স্টকের মধ্যে)' }, billed: { en: 'Billed', hi: 'बिल', bn: 'বিল' },
+  karigars: { en: 'Karigars', hi: 'कारीगर', bn: 'কারিগর' }, note: { en: 'Note', hi: 'ध्यान दें', bn: 'খেয়াল করুন' }, mixed: { en: 'pieces and metres are added together here', hi: 'यहाँ पीस और मीटर साथ जुड़े हैं', bn: 'এখানে পিস ও মিটার একসাথে যোগ হয়েছে' },
+  karigar: { en: 'Karigar', hi: 'कारीगर', bn: 'কারিগর' }, stage: { en: 'Stage', hi: 'स्टेज', bn: 'স্টেজ' }, given: { en: 'Given', hi: 'दिया', bn: 'দেওয়া' }, back: { en: 'Back', hi: 'वापस', bn: 'ফেরত' }, backPct: { en: 'Back %', hi: 'वापस %', bn: 'ফেরত %' },
+  pending: { en: 'Pending', hi: 'बाकी', bn: 'বাকি' }, lateLines: { en: 'Late lines', hi: 'लेट लाइनें', bn: 'দেরির লাইন' }, mostLate: { en: 'Most late, days', hi: 'सबसे ज़्यादा लेट, दिन', bn: 'সবচেয়ে দেরি, দিন' }, holds: { en: 'Holds', hi: 'रोके हुए', bn: 'আটকে রাখা' }, lastEntry: { en: 'Last entry', hi: 'आख़िरी एंट्री', bn: 'শেষ এন্ট্রি' },
+};
 const C = {
   vendor: { en: 'Vendor', hi: 'सप्लायर', bn: 'সাপ্লায়ার' }, unit: { en: 'Unit', hi: 'यूनिट', bn: 'ইউনিট' },
   lines: { en: 'Lines', hi: 'लाइन', bn: 'লাইন' }, ordered: { en: 'Ordered', hi: 'ऑर्डर', bn: 'অর্ডার' },
@@ -276,6 +293,70 @@ export const REPORTS = [
   },
 
   // Entries that open the app's own report for now (they join the engine area by area — Ankit's phased plan).
+  // OWNER — new reports (24 Dec 2026) read from the Owner's Desk data (ruh_ba_home): only a person with that app's access gets them
+  {
+    id: 'own-brief', group: 'Owner', name: { en: 'Morning brief', hi: 'सुबह का सार', bn: 'সকালের সারাংশ' },
+    rpc: 'ruh_ba_home', params: {},
+    build(d) {
+      const T = (k) => lw(OW[k]), M = (v) => fmtMoney(v), N = (v) => fmtNum(v), ds = (d && d.dash) || {}, n = (d && d.nums) || {}, ll = (d && d.late_lots) || [], pl = (d && d.po_late) || [];
+      const rows = [
+        { what: T('salesMonth'), now: M(ds.month), against: `${T('lastMonth')} ${M(ds.month_prev)}` },
+        { what: T('receiptsMonth'), now: M(ds.receipts_month), against: '' },
+        { what: T('dues'), now: M(n.due), against: '' },
+        { what: T('over90'), now: M(n.over90), against: n.due ? `${N(Math.round(100 * n.over90 / n.due))}% ${T('ofDues')}` : '' },
+        { what: T('toPay'), now: M(ds.payable), against: '' },
+        { what: T('payDays'), now: N(n.pay_days), against: T('days') },
+        { what: T('stock'), now: N(ds.stock_pcs), against: T('pcs') },
+        { what: T('lateLots'), now: N(ll.length), against: ll.length ? `${T('worst')} ${N(Math.max(...ll.map((x) => +x.late || 0)))} ${T('days')}` : '' },
+        { what: T('lateVendors'), now: N(pl.length), against: pl.length ? `${N(pl.reduce((a, x) => a + (+x.lines || 0), 0))} ${T('lines')}` : '' },
+        { what: T('health'), now: N(d && d.health), against: '100' },
+      ];
+      return { title: lw(this.name), meta: [{ k: T('asOf'), v: d && d.last ? fmtDate(d.last) : '' }], columns: [{ key: 'what', label: T('what') }, { key: 'now', label: T('now'), right: true }, { key: 'against', label: T('against') }], rows, fileBase: 'Ruh Owner - Morning brief' };
+    },
+  },
+  {
+    id: 'own-stopped', group: 'Owner', name: { en: 'Customers who stopped buying', hi: 'जिन ग्राहकों ने लेना बंद किया', bn: 'যে গ্রাহকরা কেনা বন্ধ করেছে' },
+    rpc: 'ruh_ba_home', params: {}, modes: true,
+    build(d, mode) {
+      const T = (k) => lw(OW[k]), all = (d && d.customers) || [], asOf = d && d.last ? new Date(d.last) : new Date(), SN = { Quiet: T('quiet'), Lost: T('lost'), Active: T('active') };
+      const st = all.filter((c) => c.state === 'Quiet' || c.state === 'Lost').map((c) => ({ party: c.p, city: c.city || '', agent: c.agent || '', state: SN[c.state] || c.state, last: c.last || '', days: c.last ? _days(asOf, _d(c.last)) : '', s12: +c.s12 || 0, o90: +c.o90 || 0, phone: c.phone || '', _s: c.state }))
+        .sort((a, b) => b.s12 - a.s12 || b.o90 - a.o90);
+      const meta = [{ k: T('quiet'), v: fmtNum(st.filter((x) => x._s === 'Quiet').length) }, { k: T('lost'), v: fmtNum(st.filter((x) => x._s === 'Lost').length) }, { k: T('active'), v: fmtNum(all.filter((c) => c.state === 'Active').length) }, { k: T('asOf'), v: d && d.last ? fmtDate(d.last) : '' }];
+      if (mode !== 'detailed') {
+        const g = ['Quiet', 'Lost'].map((k) => { const l = st.filter((x) => x._s === k); return { state: SN[k], parties: l.length, s12: l.reduce((a, x) => a + x.s12, 0), o90: l.reduce((a, x) => a + x.o90, 0) }; });
+        return { title: lw(this.name), meta, columns: [{ key: 'state', label: T('state') }, { key: 'parties', label: T('parties'), num: true }, { key: 's12', label: T('s12'), money: true }, { key: 'o90', label: T('over90'), money: true }], rows: g, totals: sumRows(g, ['parties', 's12', 'o90']), fileBase: 'Ruh Owner - Customers who stopped buying' };
+      }
+      return { title: lw(this.name), meta, columns: [{ key: 'party', label: T('party'), name: true }, { key: 'city', label: T('city'), name: true }, { key: 'agent', label: T('agent'), name: true }, { key: 'state', label: T('state') }, { key: 'last', label: T('lastBill'), date: true }, { key: 'days', label: T('daysSince'), num: true }, { key: 's12', label: T('s12'), money: true }, { key: 'o90', label: T('over90'), money: true }, { key: 'phone', label: T('phone') }], rows: st, totals: sumRows(st, ['s12', 'o90']), fileBase: 'Ruh Owner - Customers who stopped buying' };
+    },
+  },
+  {
+    id: 'own-city', group: 'Owner', name: { en: 'Sales by city', hi: 'शहर के हिसाब से बिक्री', bn: 'শহর অনুযায়ী বিক্রি' },
+    rpc: 'ruh_ba_home', params: {},
+    build(d) {
+      const T = (k) => lw(OW[k]), g = _grp((d && d.customers) || [], (c) => _tc(c.city || '—'));
+      const rows = Object.entries(g).map(([city, l]) => ({ city, parties: l.length, active: l.filter((c) => c.state === 'Active').length, s12: l.reduce((a, c) => a + (+c.s12 || 0), 0), o90: l.reduce((a, c) => a + (+c.o90 || 0), 0) })).sort((a, b) => b.s12 - a.s12);
+      const tot = rows.reduce((a, r) => a + r.s12, 0); rows.forEach((r) => { r.share = tot ? Math.round(1000 * r.s12 / tot) / 10 : 0; });
+      return { title: lw(this.name), meta: [{ k: T('cities'), v: fmtNum(rows.length) }, { k: T('asOf'), v: d && d.last ? fmtDate(d.last) : '' }], columns: [{ key: 'city', label: T('city') }, { key: 'parties', label: T('parties'), num: true }, { key: 'active', label: T('active'), num: true }, { key: 's12', label: T('s12'), money: true }, { key: 'share', label: T('share'), pct: true }, { key: 'o90', label: T('over90'), money: true }], rows, totals: sumRows(rows, ['parties', 'active', 's12', 'o90']), fileBase: 'Ruh Owner - Sales by city' };
+    },
+  },
+  {
+    id: 'own-sell', group: 'Owner', name: { en: 'Sell-through by design', hi: 'डिज़ाइन कितना बिका', bn: 'ডিজাইন কত বিক্রি হয়েছে' },
+    rpc: 'ruh_ba_home', params: {},
+    build(d) {
+      const T = (k) => lw(OW[k]), all = (d && d.designs) || [], named = all.filter((x) => x.d);
+      const rows = named.map((x) => { const q = +x.qty || 0, s = Math.max(0, +x.stock || 0); return { design: '#' + x.d, sold: q, stock: s, pct: q + s > 0 ? Math.round(1000 * q / (q + s)) / 10 : 0, amt: +x.amt || 0 }; }).sort((a, b) => (b.stock > 0) - (a.stock > 0) || a.pct - b.pct || b.stock - a.stock);
+      return { title: lw(this.name), meta: [{ k: T('designs'), v: fmtNum(rows.length) }, { k: T('withStock'), v: fmtNum(rows.filter((r) => r.stock > 0).length) }, { k: T('noDesign'), v: fmtNum(all.length - named.length) }, { k: T('asOf'), v: d && d.last ? fmtDate(d.last) : '' }], columns: [{ key: 'design', label: T('design') }, { key: 'sold', label: T('sold'), num: true }, { key: 'stock', label: T('inStock'), num: true }, { key: 'pct', label: T('soldPct'), pct: true }, { key: 'amt', label: T('billed'), money: true }], rows, totals: sumRows(rows, ['sold', 'stock', 'amt']), fileBase: 'Ruh Owner - Sell-through by design' };
+    },
+  },
+  {
+    id: 'own-karigar', group: 'Production', name: { en: 'Karigar scorecard', hi: 'कारीगर स्कोरकार्ड', bn: 'কারিগর স্কোরকার্ড' },
+    rpc: 'ruh_ba_home', params: {},
+    build(d) {
+      const T = (k) => lw(OW[k]);
+      const rows = ((d && d.karigars) || []).map((x) => ({ karigar: x.k, stage: x.stages || '', given: +x.given || 0, back: +x.back || 0, pct: +x.given ? Math.round(1000 * (+x.back || 0) / +x.given) / 10 : 0, pend: +x.pend || 0, late: +x.late || 0, worst: +x.late_days || 0, holds: +x.holds || 0, last: x.last || '' })).sort((a, b) => b.late - a.late || b.pend - a.pend);
+      return { title: lw(this.name), meta: [{ k: T('karigars'), v: fmtNum(rows.length) }, { k: T('note'), v: T('mixed') }], columns: [{ key: 'karigar', label: T('karigar'), name: true }, { key: 'stage', label: T('stage'), name: true }, { key: 'given', label: T('given'), num: true }, { key: 'back', label: T('back'), num: true }, { key: 'pct', label: T('backPct'), pct: true }, { key: 'pend', label: T('pending'), num: true }, { key: 'late', label: T('lateLines'), num: true }, { key: 'worst', label: T('mostLate'), num: true }, { key: 'holds', label: T('holds'), num: true }, { key: 'last', label: T('lastEntry'), date: true }], rows, totals: sumRows(rows, ['late', 'holds']), fileBase: 'Ruh Production - Karigar scorecard' };
+    },
+  },
   { id: 'owner-overview', group: 'Owner', name: { en: 'Business overview', hi: 'कारोबार एक नज़र', bn: 'ব্যবসা এক নজরে' }, app: 'Business Analysis' },
   { id: 'owner-pl', group: 'Owner', name: { en: 'Profit & Loss', hi: 'लाभ-हानि', bn: 'লাভ-ক্ষতি' }, app: 'Business Analysis' },
   { id: 'prod-design', group: 'Production', name: { en: 'Design report', hi: 'डिज़ाइन रिपोर्ट', bn: 'ডিজাইন রিপোর্ট' }, app: 'Production' },

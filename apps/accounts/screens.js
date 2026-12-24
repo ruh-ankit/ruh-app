@@ -676,8 +676,8 @@ export function openAccounts(root, goHome, me) {
       loadLedger(); try { S.pdata = await rpc('ruh_acc_party', { p_side: S.side, p_key: S.party.key }); } catch { } draw(); });
     root.querySelectorAll('#lf, #lt').forEach((x) => { x.onchange = () => loadLedger(); });
     on('[data-lpdf]', () => { const g = S.lg; if (!g) return; const rows = ledgerRows();
-      printPaper(`${L('ledger')} · ${fmtName(g.p || S.party.p)} · ${fmtDate(g.from)} – ${fmtDate(g.to)}`, `<table style="width:100%;border-collapse:collapse;font-size:12px">${rows.map((r) =>
-        `<tr>${r.map((c, i) => `<td style="padding:3px 6px;border-bottom:1px solid #eee;${i >= r.length - 3 && typeof c === 'number' ? 'text-align:right' : ''}">${esc(typeof c === 'number' ? fmtNum(c) : String(c ?? ''))}</td>`).join('')}</tr>`).join('')}</table>
+      printPaper(`${L('ledger')} · ${fmtName(g.p || S.party.p)} · ${fmtDate(g.from)} – ${fmtDate(g.to)}`, `<table style="width:100%;border-collapse:collapse;font-size:12px">${rows.map((r, ri) =>
+        `<tr>${r.map((c, i) => `<td style="padding:3px 6px;border-bottom:1px solid #eee;${(ri === 0 || (ri > 0 && !rows[ri - 1].length)) ? 'font-weight:700;border-bottom:1.5px solid #6D1B2E;' + (i >= r.length - 3 ? 'text-align:right;' : '') : ''}${i >= r.length - 3 && typeof c === 'number' ? 'text-align:right' : ''}">${esc(typeof c === 'number' ? fmtNum(c) : String(c ?? ''))}</td>`).join('')}</tr>`).join('')}</table>
         <p style="font-size:12px">${esc(L('closingX'))}: ${esc(bal(g.books_balance))}</p>`); });
     on('[data-lxls]', () => { const g = S.lg; if (!g) return; const csv = [['Ruh — ' + L('ledger'), g.p || S.party.p, g.from + ' to ' + g.to], [], ...ledgerRows(), [], [L('closingX'), '', '', '', Math.round(g.books_balance || 0)]]
         .map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');

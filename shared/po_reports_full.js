@@ -39,6 +39,7 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 @page rpfdue{size:A4;margin:9mm 9mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#777}}
 @media print{
   @page{size:A4;margin:11mm}
+  .rpf .xp{display:none!important}
   .rpf:has(section.on .dueprint) .hero{display:none!important}
   .rpf section.on:has(.dueprint)>*:not(.dueprint){display:none!important}
   .rpf .dueprint{display:block;page:rpfdue;font-family:Arial,Helvetica,sans-serif;color:#222;font-size:9.5px;line-height:1.25}
@@ -828,11 +829,39 @@ function injectCss() {
   } catch (e) { /* no-op */ }
   _cssDone = true;
 }
-export function injectRpfCss() { injectCss(); }   // shared look for the Production reports screen
+export function injectRpfCss() { injectCss(); }
+// One file name for every report, PDF and Excel alike: "Ruh <App> - <Report> - <filter> - <date>".
+export function rpfFileName(app, report, filter, ext) {
+  const clean = x => String(x || '').replace(/[×]/g, 'x').replace(/→/g, 'to').replace(/&/g, 'and').replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const d = fmtDate(new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), 'en');
+  return ['Ruh ' + clean(app), clean(report), clean(filter), d].filter(Boolean).join(' - ') + (ext ? '.' + ext : '');
+}
+// Print the report on screen. Every page carries: print date and time, who printed it, the report name, the page number.
+export function rpfPrint(app, report, user, filter, shown) {
+  const q = x => String(x || '').replace(/[\\"\n\r]/g, ' ');
+  const left = `${fmtDate(new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10))}, ${fmtTime()}${user ? ' · ' + q(user) : ''}`;
+  const right = `${q(app)} — ${q(shown || report)} · `;
+  let st = document.getElementById('rpfFootCss'); if (!st) { st = document.createElement('style'); st.id = 'rpfFootCss'; document.head.appendChild(st); }
+  const box = `@bottom-left{content:"${left}";font-size:8pt;color:#666}@bottom-right{content:"${right}" counter(page) " / " counter(pages);font-size:8pt;color:#666}`;
+  st.textContent = `@media print{@page{margin-bottom:14mm;${box}}@page rpfdue{${box}}}`;
+  const old = document.title, back = () => { document.title = old; window.removeEventListener('afterprint', back); };
+  document.title = rpfFileName(app, report, filter, '');
+  window.addEventListener('afterprint', back);
+  window.print();
+  return { left, right, title: document.title };
+}   // shared look for the Production reports screen
 
 // 24 Dec 2026: the printed Due list (one compact table per vendor, every item on its own line with its unit)
 Object.assign(DICT.hi, { "Purchase — Due list": "परचेज़ — बाकी माल की सूची", "Printed": "प्रिंट", "pieces pending": "पीस बाकी", "metres pending": "मीटर बाकी", "overdue now": "अभी लेट", "vendors · designs": "सप्लायर · डिज़ाइन", "oldest overdue": "सबसे पुराना लेट", "days late": "दिन लेट", "days left": "दिन बाकी", "Lot due": "लॉट बाकी", "Design / PO": "डिज़ाइन / PO", "days": "दिन", "oldest": "सबसे पुराना", "No date": "तारीख नहीं", "total": "जोड़", "Pcs": "पीस", "Mtr": "मीटर", "Every item shows its own ordered, received and due. Lot due = garments still to come.": "हर आइटम का अपना ऑर्डर, मिला और बाकी। लॉट बाकी = जो गारमेंट अभी आने हैं।" });
 Object.assign(DICT.bn, { "Purchase — Due list": "পারচেজ — বাকি মালের তালিকা", "Printed": "প্রিন্ট", "pieces pending": "পিস বাকি", "metres pending": "মিটার বাকি", "overdue now": "এখন লেট", "vendors · designs": "সাপ্লায়ার · ডিজাইন", "oldest overdue": "সবচেয়ে পুরনো লেট", "days late": "দিন লেট", "days left": "দিন বাকি", "Lot due": "লট বাকি", "Design / PO": "ডিজাইন / PO", "days": "দিন", "oldest": "সবচেয়ে পুরনো", "No date": "তারিখ নেই", "total": "মোট", "Pcs": "পিস", "Mtr": "মিটার", "Every item shows its own ordered, received and due. Lot due = garments still to come.": "প্রতিটি আইটেমের নিজের অর্ডার, এসেছে ও বাকি। লট বাকি = যে গারমেন্ট এখনও আসবে।" });
+Object.assign(DICT.hi, { "Lines judged": "जाँची लाइनें", "Avg days late": "औसत दिन लेट", "Worst, days": "सबसे ज़्यादा, दिन", "Grade": "ग्रेड", "to check": "जाँचना है", "not enough data": "डेटा कम है", "Due list": "बाकी की सूची", "By week": "हफ़्ते से", "15+ days, nothing received": "15+ दिन, कुछ नहीं आया", "List": "सूची", "Grid": "ग्रिड", "Tags": "टैग", "No lot yet": "अभी लॉट नहीं", "All designs": "सभी डिज़ाइन", "Production": "प्रोडक्शन", "Days late": "कितने दिन लेट", "Late = past the expected date on the PO.": "लेट = PO की आने की तारीख़ निकल गई।", "A rate is compared only with the same vendor and the same unit.": "रेट की तुलना सिर्फ़ उसी सप्लायर और उसी इकाई से होती है।", "Grade stays \"to check\" until the on-time rule is confirmed. Lines, Designs, Share, Cum. and Fill are on screen and in Excel, not on the print.": "ग्रेड \"जाँचना है\" रहेगा जब तक समय का नियम तय न हो। लाइन, डिज़ाइन, हिस्सा, जोड़ और भराव स्क्रीन और एक्सेल में हैं, प्रिंट में नहीं।" });
+Object.assign(DICT.bn, { "Lines judged": "যাচাই করা লাইন", "Avg days late": "গড় দিন দেরি", "Worst, days": "সবচেয়ে বেশি, দিন", "Grade": "গ্রেড", "to check": "যাচাই করতে হবে", "not enough data": "ডেটা কম", "Due list": "বাকির তালিকা", "By week": "সপ্তাহ অনুযায়ী", "15+ days, nothing received": "১৫+ দিন, কিছু আসেনি", "List": "তালিকা", "Grid": "গ্রিড", "Tags": "ট্যাগ", "No lot yet": "এখনও লট নেই", "All designs": "সব ডিজাইন", "Production": "প্রোডাকশন", "Days late": "কত দিন দেরি", "Late = past the expected date on the PO.": "দেরি = PO-র আসার তারিখ পার।", "A rate is compared only with the same vendor and the same unit.": "রেটের তুলনা শুধু একই সাপ্লায়ার ও একই এককে হয়।", "Grade stays \"to check\" until the on-time rule is confirmed. Lines, Designs, Share, Cum. and Fill are on screen and in Excel, not on the print.": "সময়ের নিয়ম ঠিক না হওয়া পর্যন্ত গ্রেড \"যাচাই করতে হবে\" থাকবে। লাইন, ডিজাইন, ভাগ, মোট ও পূরণ স্ক্রিনে ও এক্সেলে আছে, প্রিন্টে নেই।" });
+Object.assign(DICT.hi, { "PO ageing boxes": "PO कितने दिन से बाकी", "pending by days past the expected date": "आने की तारीख़ के बाद कितने दिन से बाकी", "Past the date": "तारीख़ निकल गई", "Over 30 days": "30 दिन से ऊपर", "Not due yet": "अभी समय है", "1–15 days": "1–15 दिन", "16–30 days": "16–30 दिन", "31–60 days": "31–60 दिन", "Over 60 days": "60 दिन से ऊपर", "Fabric lying idle": "पड़ा हुआ कपड़ा", "received and not yet given to production": "आ गया पर प्रोडक्शन को नहीं दिया", "Fabrics in hand": "हाथ में कपड़े", "Also on order": "ऑर्डर पर भी है", "fabrics": "कपड़े", "Last received": "आख़िरी बार आया", "Days lying": "कितने दिन से पड़ा", "fabrics in hand have no unit (pieces or metres) and are not listed. To fix in the item list.": "हाथ के कपड़ों में इकाई (पीस या मीटर) नहीं है, इसलिए सूची में नहीं हैं। आइटम लिस्ट में ठीक करें।", "Days lying = days since this fabric was last received. Fabric in hand with more on order is the first to question.": "कितने दिन से पड़ा = यह कपड़ा आख़िरी बार आने के बाद के दिन। जो कपड़ा हाथ में है और ऑर्डर पर भी है, पहले उसी पर सवाल करें।" });
+Object.assign(DICT.bn, { "PO ageing boxes": "PO কত দিন ধরে বাকি", "pending by days past the expected date": "আসার তারিখের পরে কত দিন ধরে বাকি", "Past the date": "তারিখ পার", "Over 30 days": "৩০ দিনের বেশি", "Not due yet": "এখনও সময় আছে", "1–15 days": "১–১৫ দিন", "16–30 days": "১৬–৩০ দিন", "31–60 days": "৩১–৬০ দিন", "Over 60 days": "৬০ দিনের বেশি", "Fabric lying idle": "পড়ে থাকা কাপড়", "received and not yet given to production": "এসেছে কিন্তু প্রোডাকশনে দেওয়া হয়নি", "Fabrics in hand": "হাতে থাকা কাপড়", "Also on order": "অর্ডারেও আছে", "fabrics": "কাপড়", "Last received": "শেষ কবে এসেছে", "Days lying": "কত দিন পড়ে আছে", "fabrics in hand have no unit (pieces or metres) and are not listed. To fix in the item list.": "হাতে থাকা কাপড়ের একক (পিস বা মিটার) নেই, তাই তালিকায় নেই। আইটেম লিস্টে ঠিক করুন।", "Days lying = days since this fabric was last received. Fabric in hand with more on order is the first to question.": "কত দিন পড়ে আছে = এই কাপড় শেষ আসার পরের দিন। যে কাপড় হাতে আছে আবার অর্ডারেও আছে, আগে সেটা নিয়ে প্রশ্ন করুন।" });
+Object.assign(DICT.hi, { "Staff work": "स्टाफ़ का काम", "where it is now": "अभी कहाँ है", "No lot entry yet.": "अभी लॉट की कोई एंट्री नहीं।", "No lot started yet.": "अभी कोई लॉट शुरू नहीं हुआ।", "who entered the slips": "स्लिप किसने चढ़ाई", "Give entries": "देने की एंट्री", "Receive entries": "वापसी की एंट्री", "Days worked": "काम के दिन", "Still out": "अभी बाहर", "Given": "दिया", "Back": "वापस", "Karigar": "कारीगर", "Stage": "स्टेज" });
+Object.assign(DICT.bn, { "Staff work": "স্টাফের কাজ", "where it is now": "এখন কোথায়", "No lot entry yet.": "এখনও লটের কোনো এন্ট্রি নেই।", "No lot started yet.": "এখনও কোনো লট শুরু হয়নি।", "who entered the slips": "স্লিপ কে তুলেছে", "Give entries": "দেওয়ার এন্ট্রি", "Receive entries": "ফেরতের এন্ট্রি", "Days worked": "কাজের দিন", "Still out": "এখনও বাইরে", "Given": "দেওয়া", "Back": "ফেরত", "Karigar": "কারিগর", "Stage": "স্টেজ" });
+Object.assign(DICT.hi, { "Short": "कम", "Excess": "ज़्यादा", "All": "सभी", "Other": "अन्य", "Fabric stock": "कपड़े का स्टॉक", "Received = what came on that receipt. Short and Excess are the figures saved with the receipt.": "आया = उस रसीद पर जो माल आया। कम और ज़्यादा ऑर्डर के हिसाब से गिने हैं।" });
+Object.assign(DICT.bn, { "Short": "কম", "Excess": "বেশি", "All": "সব", "Other": "অন্য", "Fabric stock": "কাপড়ের স্টক", "Received = what came on that receipt. Short and Excess are the figures saved with the receipt.": "এসেছে = ওই রসিদে যা মাল এসেছে। কম ও বেশি অর্ডারের হিসেবে গোনা।" });
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 // Public entry — the PO app and Ruh Central call this.
@@ -853,13 +882,13 @@ export async function openPoReportsFull(root, opts) {
   const soft = (fn, a) => Promise.resolve().then(() => rpc(fn, a)).catch(() => null);
   const ex = await Promise.all([soft('ruh_po_fabric_ledger', { p_item: null }), soft('ruh_po_fabric_use', { p_days: 60 }), soft('ruh_prod_report_ops')]);
   ALL = Object.assign({}, ALL, { fab: ex[0], fabuse: ex[1], prod: ex[2] });
-  mount(root, ALL || {}, opts.today ? new Date(opts.today) : new Date());
+  mount(root, ALL || {}, opts.today ? new Date(opts.today) : new Date(), opts.me || '');
 }
 
 // Node/jsdom test hook — pass data + a fixed "today" so the render is deterministic.
-export function _mountForTest(root, ALL, today) {
+export function _mountForTest(root, ALL, today, me) {
   injectCss();
-  mount(root, ALL || {}, today ? new Date(today) : new Date('2026-12-22'));
+  mount(root, ALL || {}, today ? new Date(today) : new Date('2026-12-22'), me || '');
 }
 
 // tGlobal used before mount() (loading text) — same picker, module scope.
@@ -870,30 +899,20 @@ const HELPTXT = {
   attn: { en: ["One list of everything to act on today.", "Each row is one problem with a coloured tag: overdue, no date, no receipt, or rate changed. Most late comes first.", "Work down from the top. Tap a design or a vendor to open it."],
     hi: ["आज जिन पर काम करना है उनकी एक सूची।", "हर लाइन एक समस्या है, रंगीन टैग के साथ: देर, तारीख नहीं, रसीद नहीं, या रेट बदला। सबसे देर वाला सबसे ऊपर।", "ऊपर से नीचे काम करें। डिज़ाइन या सप्लायर पर टैप करके खोलें।"],
     bn: ["আজ যা নিয়ে কাজ করতে হবে তার এক তালিকা।", "প্রতি সারি একটি সমস্যা, রঙিন ট্যাগসহ: দেরি, তারিখ নেই, রসিদ নেই, বা রেট বদলেছে। সবচেয়ে দেরি আগে।", "উপর থেকে নিচে কাজ করুন। ডিজাইন বা সাপ্লায়ারে ট্যাপ করে খুলুন।"] },
-  arrive: { en: ["What should arrive, week by week.", "Each bar is the pending quantity by the vendor's expected date. Red is already overdue. Grey has no date.", "Plan production on the green bars. Call vendors for the red bar and get dates for the grey one."],
-    hi: ["हफ़्ते-दर-हफ़्ते क्या आना चाहिए।", "हर पट्टी सप्लायर की बताई तारीख के हिसाब से बाकी माल है। लाल = पहले से देर। स्लेटी = तारीख नहीं।", "हरी पट्टियों पर प्रोडक्शन की योजना बनाएँ। लाल के लिए फ़ोन करें, स्लेटी के लिए तारीख लें।"],
-    bn: ["সপ্তাহে সপ্তাহে কী আসার কথা।", "প্রতি বার সাপ্লায়ারের দেওয়া তারিখ অনুযায়ী বাকি মাল। লাল = আগেই দেরি। ধূসর = তারিখ নেই।", "সবুজ বার ধরে প্রোডাকশন সাজান। লালের জন্য ফোন করুন, ধূসরের জন্য তারিখ নিন।"] },
-  reliab: { en: ["Which vendors keep their promised date.", "On time is the share of lines that came by the expected date. Grade A is best and C is worst.", "Give more orders to A vendors. For C vendors ask for earlier dates or find another source."],
-    hi: ["कौन सा सप्लायर बताई तारीख पर माल देता है।", "समय पर = कितनी लाइनें बताई तारीख तक आईं। ग्रेड A सबसे अच्छा, C सबसे ख़राब।", "A सप्लायर को ज़्यादा ऑर्डर दें। C से जल्दी की तारीख माँगें या दूसरा सप्लायर खोजें।"],
-    bn: ["কোন সাপ্লায়ার কথা দেওয়া তারিখে মাল দেয়।", "সময়মতো = কত লাইন দেওয়া তারিখের মধ্যে এসেছে। গ্রেড A সেরা, C সবচেয়ে খারাপ।", "A সাপ্লায়ারকে বেশি অর্ডার দিন। C-এর কাছে আগের তারিখ চান বা অন্য সাপ্লায়ার খুঁজুন।"] },
   vstmt: { en: ["A pending statement for one vendor.", "Choose the vendor on top. It lists every design he still has to deliver, with the expected date and how late.", "Press PDF to print it on A4, then send it or call from it."],
     hi: ["एक सप्लायर का बाकी माल का स्टेटमेंट।", "ऊपर सप्लायर चुनें। उसे जो-जो डिज़ाइन अभी देना है, आने की तारीख और देर के साथ।", "PDF दबाकर A4 पर छापें, फिर भेजें या इसे देखकर फ़ोन करें।"],
     bn: ["একজন সাপ্লায়ারের বাকি মালের স্টেটমেন্ট।", "উপরে সাপ্লায়ার বাছুন। তার যে যে ডিজাইন এখনও দেওয়া বাকি, তারিখ ও দেরিসহ।", "PDF টিপে A4-এ ছাপুন, তারপর পাঠান বা দেখে ফোন করুন।"] },
   dcard: { en: ["Everything bought for one design.", "Choose the design on top. You see its order lines with status, and below every receipt.", "Use it to answer what is still to come for this design."],
     hi: ["एक डिज़ाइन की पूरी ख़रीद।", "ऊपर डिज़ाइन चुनें। उसकी ऑर्डर लाइनें स्थिति के साथ, और नीचे हर रसीद।", "इससे पता चलता है कि इस डिज़ाइन का क्या आना बाकी है।"],
     bn: ["এক ডিজাইনের সব কেনাকাটা।", "উপরে ডিজাইন বাছুন। তার অর্ডার লাইন অবস্থাসহ, আর নিচে প্রতিটি রসিদ।", "এই ডিজাইনের কী আসা বাকি তা জানতে ব্যবহার করুন।"] },
-  missing: { en: ["Orders well past due with nothing received.", "Each line is more than 15 days late and has no receipt entered.", "First ask the store if the goods came and were not entered. If not, chase the vendor."],
-    hi: ["वे ऑर्डर जो बहुत देर से हैं और कुछ नहीं मिला।", "हर लाइन 15 दिन से ज़्यादा लेट है और कोई रसीद दर्ज नहीं।", "पहले स्टोर से पूछें माल आया पर एंट्री नहीं हुई क्या। नहीं आया तो सप्लायर के पीछे लगें।"],
-    bn: ["যে অর্ডার অনেক দেরি অথচ কিছুই আসেনি।", "প্রতি লাইন ১৫ দিনের বেশি দেরি এবং কোনও রসিদ এন্ট্রি নেই।", "আগে স্টোরে জিজ্ঞেস করুন মাল এসে এন্ট্রি হয়নি কি না। না এলে সাপ্লায়ারকে তাড়া দিন।"] },
   cmp: { en: ["This month's buying next to last month's.", "Each row is one measure with both months and the change in percent.", "Use it to see if buying is rising or falling."],
     hi: ["इस महीने की ख़रीद पिछले महीने के साथ।", "हर लाइन एक माप है: दोनों महीने और प्रतिशत में बदलाव।", "देखें ख़रीद बढ़ रही है या घट रही है।"],
     bn: ["এই মাসের কেনা গত মাসের পাশে।", "প্রতি সারি একটি মাপ: দুই মাস ও শতাংশে পরিবর্তন।", "কেনা বাড়ছে না কমছে তা দেখুন।"] },
+  poage: { en: ["Pending quantity of each vendor, by how many days it is past the expected date.", "Each column is an age box. Orange is past the date, red is over 30 days.", "Call the vendors with the most in the red boxes first."], hi: ["हर सप्लायर का बाकी माल, आने की तारीख़ के बाद कितने दिन हुए उसके हिसाब से।", "हर कॉलम एक उम्र का डिब्बा है। नारंगी = तारीख़ निकल गई, लाल = 30 दिन से ऊपर।", "जिनके लाल डिब्बों में सबसे ज़्यादा है उन्हें पहले फ़ोन करें।"], bn: ["প্রতি সাপ্লায়ারের বাকি মাল, আসার তারিখের পরে কত দিন হয়েছে সেই হিসেবে।", "প্রতি কলাম একটা বয়সের বাক্স। কমলা = তারিখ পার, লাল = ৩০ দিনের বেশি।", "যাদের লাল বাক্সে সবচেয়ে বেশি তাদের আগে ফোন করুন।"] },
+  idle: { en: ["Fabric that has been received and is still not given to production.", "In hand = received minus given out. Days lying counts from the last receipt.", "Start a lot for fabric lying long, and question fabric that is in hand and also on order."], hi: ["जो कपड़ा आ चुका है पर अभी प्रोडक्शन को नहीं दिया।", "हाथ में = आया − दिया। कितने दिन से पड़ा = आख़िरी बार आने से गिनती।", "जो कपड़ा ज़्यादा दिन से पड़ा है उसका लॉट शुरू करें; जो हाथ में भी है और ऑर्डर पर भी, उस पर सवाल करें।"], bn: ["যে কাপড় এসে গেছে কিন্তু এখনও প্রোডাকশনে দেওয়া হয়নি।", "হাতে = এসেছে − দেওয়া। কত দিন পড়ে আছে = শেষ আসার দিন থেকে গোনা।", "অনেক দিন পড়ে থাকা কাপড়ের লট শুরু করুন; হাতে আছে আবার অর্ডারেও আছে এমন কাপড় নিয়ে প্রশ্ন করুন।"] },
   fabcover: { en: ["For each fabric: how much is in hand, how much is on order, and how many weeks it will last.", "In hand = received minus given to production. Weeks of cover = in hand divided by the usual weekly use. Red ‘check entries’ means more was given out than was ever received.", "Order the ‘low’ fabrics now. For ‘check entries’, a receipt or a give slip is missing or wrong — get it corrected."],
     hi: ["हर कपड़े के लिए: कितना हाथ में है, कितना ऑर्डर पर है और कितने हफ़्ते चलेगा।", "हाथ में = मिला घटा प्रोडक्शन को दिया। कितने हफ़्ते = हाथ में भाग हफ़्ते की आम खपत। लाल ‘एंट्री जाँचें’ मतलब जितना मिला उससे ज़्यादा दे दिया गया।", "‘कम’ वाले कपड़े अभी ऑर्डर करें। ‘एंट्री जाँचें’ में कोई रसीद या पर्ची छूटी या ग़लत है — ठीक कराएँ।"],
     bn: ["প্রতি কাপড়ের জন্য: কত হাতে আছে, কত অর্ডারে আছে এবং কত সপ্তাহ চলবে।", "হাতে = এসেছে বিয়োগ প্রোডাকশনে দেওয়া। কত সপ্তাহ = হাতে ভাগ সপ্তাহের সাধারণ খরচ। লাল ‘এন্ট্রি দেখুন’ মানে যত এসেছে তার বেশি দেওয়া হয়েছে।", "‘কম’ কাপড়গুলো এখনই অর্ডার করুন। ‘এন্ট্রি দেখুন’ হলে কোনো রসিদ বা স্লিপ বাদ পড়েছে বা ভুল — ঠিক করান।"] },
-  poprod: { en: ["For each design on a PO: how much was ordered and received, and whether a production lot has started.", "Red ‘received, no lot yet’ means the fabric has come but no lot is opened. Amber means the fabric itself is overdue.", "Start lots for the red designs — that fabric is money sitting idle. Chase the vendor for the amber ones."],
-    hi: ["PO के हर डिज़ाइन के लिए: कितना ऑर्डर हुआ, कितना मिला और प्रोडक्शन का लॉट शुरू हुआ या नहीं।", "लाल ‘मिला, लॉट नहीं’ मतलब कपड़ा आ गया पर लॉट नहीं खुला। पीला मतलब कपड़ा ही लेट है।", "लाल डिज़ाइनों के लॉट शुरू करें — वह कपड़ा रुका हुआ पैसा है। पीले के लिए सप्लायर का पीछा करें।"],
-    bn: ["PO-র প্রতি ডিজাইনের জন্য: কত অর্ডার, কত এসেছে এবং প্রোডাকশনের লট শুরু হয়েছে কি না।", "লাল ‘এসেছে, লট নেই’ মানে কাপড় এসেছে কিন্তু লট খোলা হয়নি। হলুদ মানে কাপড়ই দেরি।", "লাল ডিজাইনগুলোর লট শুরু করুন — ওই কাপড় আটকে থাকা টাকা। হলুদের জন্য সাপ্লায়ারের খোঁজ নিন।"] },
   ratetrend: { en: ["How the rate of each item has moved.", "Lowest and highest rate paid, first and latest rate, and the change in percent. Red means the rate went up.", "Question every red change with the vendor, and compare vendors for the same item."],
     hi: ["हर आइटम का रेट कैसे बदला।", "सबसे कम और सबसे ज़्यादा रेट, पहला और ताज़ा रेट, और प्रतिशत में बदलाव। लाल = रेट बढ़ा।", "हर लाल बदलाव पर सप्लायर से पूछें, और एक ही आइटम के सप्लायरों की तुलना करें।"],
     bn: ["প্রতি আইটেমের রেট কীভাবে বদলেছে।", "সবচেয়ে কম ও বেশি রেট, প্রথম ও সর্বশেষ রেট, আর শতাংশে পরিবর্তন। লাল = রেট বেড়েছে।", "প্রতিটি লাল পরিবর্তন নিয়ে সাপ্লায়ারকে জিজ্ঞেস করুন, একই আইটেমের সাপ্লায়ারদের তুলনা করুন।"] },
@@ -909,9 +928,6 @@ const HELPTXT = {
   design: { en: ["One line for each design.", "It shows the vendors, what was ordered, what came and what is pending for that design.", "Use it to check if a design's material has fully arrived before starting production."],
     hi: ["हर डिज़ाइन की एक लाइन।", "उस डिज़ाइन के सप्लायर, ऑर्डर, मिला और बाकी दिखता है।", "प्रोडक्शन शुरू करने से पहले देखें कि डिज़ाइन का पूरा माल आ गया या नहीं।"],
     bn: ["প্রতি ডিজাইনের এক লাইন।", "সেই ডিজাইনের সাপ্লায়ার, অর্ডার, এসেছে ও বাকি দেখায়।", "প্রোডাকশন শুরুর আগে দেখুন ডিজাইনের সব মাল এসেছে কি না।"] },
-  cross: { en: ["A grid of fabrics against vendors.", "Each row is a fabric and each column is a vendor. The number is the quantity; a darker box means more.", "A row with one filled box has only one supplier. A column with many dark boxes is a vendor to chase."],
-    hi: ["फ़ैब्रिक और सप्लायर की ग्रिड।", "हर लाइन एक फ़ैब्रिक, हर कॉलम एक सप्लायर। खाने में मात्रा है; गहरा रंग = ज़्यादा।", "जिस लाइन में एक ही खाना भरा है उसका एक ही सप्लायर है। जिस कॉलम में कई गहरे खाने हैं उस सप्लायर के पीछे लगें।"],
-    bn: ["ফ্যাব্রিক ও সাপ্লায়ারের গ্রিড।", "প্রতি সারি একটি ফ্যাব্রিক, প্রতি কলাম একজন সাপ্লায়ার। ঘরে পরিমাণ; গাঢ় রং = বেশি।", "যে সারিতে একটিই ঘর ভরা তার একজনই সাপ্লায়ার। যে কলামে অনেক গাঢ় ঘর, সেই সাপ্লায়ারকে তাড়া দিন।"] },
   split: { en: ["Items bought from more than one vendor.", "Each card shows the vendors for one item with quantity and rate. The best one is marked.", "Use it to compare vendors and give more orders to the better one."],
     hi: ["वे आइटम जो एक से ज़्यादा सप्लायर से लिए जाते हैं।", "हर कार्ड में एक आइटम के सप्लायर, मात्रा और रेट। सबसे अच्छा चिह्नित है।", "सप्लायरों की तुलना करें और अच्छे वाले को ज़्यादा ऑर्डर दें।"],
     bn: ["যে আইটেম একাধিক সাপ্লায়ার থেকে কেনা হয়।", "প্রতি কার্ডে এক আইটেমের সাপ্লায়ার, পরিমাণ ও রেট। সেরাটি চিহ্নিত।", "সাপ্লায়ারদের তুলনা করে ভালোজনকে বেশি অর্ডার দিন।"] },
@@ -930,15 +946,6 @@ const HELPTXT = {
   quality: { en: ["Receipts where a quality problem was marked.", "Each row shows the receipt, the item and what was wrong.", "Settle each one with the vendor before paying his bill."],
     hi: ["वे रसीदें जिनमें क्वालिटी की समस्या दर्ज है।", "हर लाइन में रसीद, आइटम और क्या गड़बड़ थी।", "बिल चुकाने से पहले हर मामले को सप्लायर से निपटाएँ।"],
     bn: ["যে রসিদে মানের সমস্যা চিহ্নিত।", "প্রতি সারিতে রসিদ, আইটেম ও কী ভুল ছিল।", "বিল দেওয়ার আগে প্রতিটি সাপ্লায়ারের সঙ্গে মিটিয়ে নিন।"] },
-  dispute: { en: ["Receipts under dispute with the vendor.", "Each row shows what came and what the disagreement is.", "Decide each dispute quickly. An open dispute holds up payment and closing."],
-    hi: ["वे रसीदें जिन पर सप्लायर से विवाद है।", "हर लाइन में क्या आया और किस बात पर असहमति है।", "हर विवाद जल्दी निपटाएँ। खुला विवाद भुगतान और PO बंद होना रोकता है।"],
-    bn: ["যে রসিদ নিয়ে সাপ্লায়ারের সঙ্গে বিরোধ।", "প্রতি সারিতে কী এসেছে ও কী নিয়ে মতভেদ।", "প্রতিটি বিরোধ দ্রুত মেটান। খোলা বিরোধ পেমেন্ট ও PO বন্ধ আটকে রাখে।"] },
-  shortrec: { en: ["Receipts where less came than expected.", "Each row shows the order, what came and how much is short.", "Ask the vendor when the balance will come, or close the PO."],
-    hi: ["वे रसीदें जिनमें माल कम आया।", "हर लाइन में ऑर्डर, कितना आया और कितना कम है।", "सप्लायर से पूछें बाकी कब आएगा, या PO बंद करें।"],
-    bn: ["যে রসিদে মাল কম এসেছে।", "প্রতি সারিতে অর্ডার, কত এসেছে ও কত কম।", "সাপ্লায়ারকে জিজ্ঞেস করুন বাকি কবে আসবে, নয়তো PO বন্ধ করুন।"] },
-  excessrec: { en: ["Receipts where more came than was ordered.", "Each row shows the order, what came and the extra quantity.", "Decide whether to keep and pay for the extra or send it back."],
-    hi: ["वे रसीदें जिनमें ऑर्डर से ज़्यादा माल आया।", "हर लाइन में ऑर्डर, कितना आया और कितना ज़्यादा है।", "तय करें कि ज़्यादा माल रखकर भुगतान करना है या लौटाना है।"],
-    bn: ["যে রসিদে অর্ডারের চেয়ে বেশি মাল এসেছে।", "প্রতি সারিতে অর্ডার, কত এসেছে ও কত বেশি।", "ঠিক করুন বাড়তি মাল রেখে দাম দেবেন না ফেরত পাঠাবেন।"] },
   closures: { en: ["POs closed before everything was delivered.", "Each row shows the PO, the vendor, the reason and the date.", "Read the reasons. Many closures with one vendor are a warning."],
     hi: ["वे PO जो पूरा माल आने से पहले बंद किए गए।", "हर लाइन में PO, सप्लायर, कारण और तारीख।", "कारण पढ़ें। एक ही सप्लायर के कई PO बंद होना चेतावनी है।"],
     bn: ["যে PO সব মাল আসার আগেই বন্ধ করা হয়েছে।", "প্রতি সারিতে PO, সাপ্লায়ার, কারণ ও তারিখ।", "কারণগুলো পড়ুন। এক সাপ্লায়ারের অনেক PO বন্ধ হওয়া সতর্কবার্তা।"] },
@@ -959,7 +966,7 @@ const HELPTXT = {
     bn: ["রেট ও অর্ডারের মূল্য।", "মূল্য = পরিমাণ x রেট। রেট ছাড়া লাইন গোনা হয় না।", "কোন সাপ্লায়ারের কাছে কত টাকা বাঁধা তা জানুন।"] },
 };
 
-function mount(root, ALL, TODAY) {
+function mount(root, ALL, TODAY, ME) {
   const L = () => lang();
   const t = s => { const l = L(); const d = DICT[l]; return (l === 'en' || !d || d[s] == null) ? s : d[s]; };
   // dynamic sentence: pick the language variant, fall back to English
@@ -977,7 +984,7 @@ function mount(root, ALL, TODAY) {
   // ---- state (was module-level in the mock) ----
   let UNIT = 'PCS', FILTV = '', FILTQ = '', SORTK = 'pend', FROM = '', TO = '', VIEW = 'con';
   const CON_ROWS = 15, NOTRIM = { vstmt: 1, dcard: 1, cross: 1, cmp: 1 }, SVKEY = 'ruh_po_rep_views';
-  let XMEAS = 'pend', DUEMODE = 'consol', DUEVIEW = 'status', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
+  let XMEAS = 'pend', DUETAB = 'list', SPLV = 'list', DESF = 'all', DUEMODE = 'consol', DUEVIEW = 'status', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
   let CUR = 'over', GRP = 0;
 
   // ---- normalise ----
@@ -1042,10 +1049,13 @@ function mount(root, ALL, TODAY) {
     a.forEach(r => { (m[r.vendor] = m[r.vendor] || []).push(r); });
     let arr = Object.entries(m).map(([v, ls]) => ({ v, lines: ls.length, ord: sum(ls, x => x.q), rec: sum(ls, x => x.rec), pend: sum(ls, x => x.pend), designs: new Set(ls.map(x => x.design)).size, ot: onTimePct(ls), fill: fillPct(ls), overdue: ls.filter(x => x.pend > 0 && x.lateDays > 0).length }));
     arr.sort((x, y) => y.ord - x.ord); const totOrd = sum(arr, x => x.ord) || 1; let cum = 0;
-    const body = arr.map(v => { cum += v.ord; return `<tr><td class="b">${esc(v.v)}</td><td class="n">${v.lines}</td><td class="n">${v.designs}</td><td class="n">${NUM(v.ord)}</td><td class="n">${Math.round(100 * v.ord / totOrd)}%</td><td class="n" style="color:var(--mut)">${Math.round(100 * cum / totOrd)}%</td><td class="n">${NUM(v.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(v.pend)}</td><td class="n">${v.fill}%</td><td class="n">${v.ot == null ? '—' : `<span class="pill ${v.ot >= 80 ? 'pg' : v.ot >= 50 ? 'pw' : 'pb'}">${v.ot}%</span>`}</td><td class="n">${v.overdue || '—'}</td></tr>`; }).join('');
+    // reliability (was its own report): lines that had an expected date and are either fully in, or still overdue
+    const rel = {}; { const g = {}; a.filter(r => r.exp).forEach(r => { (g[r.vendor] = g[r.vendor] || []).push(r); }); Object.entries(g).forEach(([v, l]) => { const done = l.filter(r => r.pend <= 0 && r.lr), late = l.filter(odl), ld = done.map(r => Math.max(0, days(r.lr, r.exp))).concat(late.map(r => r.lateDays)); if (done.length + late.length) rel[v] = { judged: done.length + late.length, avg: ld.length ? Math.round(sum(ld, x => x) / ld.length) : 0, worst: Math.max(0, ...ld) }; }); }
+    const relTd = v => { const x = rel[v]; return x ? `<td class="n">${x.judged}</td><td class="n">${x.avg}</td><td class="n">${x.worst}</td><td><span class="pill pn">${t('to check')}</span></td>` : `<td class="n"></td><td class="n"></td><td class="n"></td><td style="color:var(--mut)">${t('not enough data')}</td>`; };
+    const body = arr.map(v => { cum += v.ord; return `<tr><td class="b">${esc(v.v)}</td><td class="n xp">${v.lines}</td><td class="n xp">${v.designs}</td><td class="n">${NUM(v.ord)}</td><td class="n xp">${Math.round(100 * v.ord / totOrd)}%</td><td class="n xp" style="color:var(--mut)">${Math.round(100 * cum / totOrd)}%</td><td class="n">${NUM(v.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(v.pend)}</td><td class="n xp">${v.fill}%</td><td class="n">${v.ot == null ? '—' : `<span class="pill ${v.ot >= 80 ? 'pg' : v.ot >= 50 ? 'pw' : 'pb'}">${v.ot}%</span>`}</td><td class="n">${v.overdue || ''}</td>${relTd(v.v)}</tr>`; }).join('');
     return `<div class="sh"><h2>${t('Vendor scorecard')}</h2><span>${arr.length} ${t('vendors')} · ${unitWord()} · ${t('share of buying included · tap a heading to sort')}</span></div>
-    <div class="scrollx"><table class="tbl" id="vtbl"><thead><tr><th>${t('Vendor')}</th><th class="n">${t('Lines')}</th><th class="n">${t('Designs')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Share')}</th><th class="n">${t('Cum.')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th class="n">${t('Fill')}</th><th class="n">${t('On time')}</th><th class="n">${t('Overdue')}</th></tr></thead><tbody>${body}</tbody></table></div>
-    <p class="note">${t('On-time % is based on lines already received that had an expected date. Overdue counts pending lines past their expected date.')}</p>`;
+    <div class="scrollx"><table class="tbl" id="vtbl"><thead><tr><th>${t('Vendor')}</th><th class="n xp">${t('Lines')}</th><th class="n xp">${t('Designs')}</th><th class="n">${t('Ordered')}</th><th class="n xp">${t('Share')}</th><th class="n xp">${t('Cum.')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th class="n xp">${t('Fill')}</th><th class="n">${t('On time')}</th><th class="n">${t('Overdue')}</th><th class="n">${t('Lines judged')}</th><th class="n">${t('Avg days late')}</th><th class="n">${t('Worst, days')}</th><th>${t('Grade')}</th></tr></thead><tbody>${body}</tbody></table></div>
+    <p class="note">${t('On-time % is based on lines already received that had an expected date. Overdue counts pending lines past their expected date.')}</p><p class="note">${t('Grade stays "to check" until the on-time rule is confirmed. Lines, Designs, Share, Cum. and Fill are on screen and in Excel, not on the print.')}</p>`;
   }
 
   /* ---------- DESIGN ---------- */
@@ -1054,10 +1064,17 @@ function mount(root, ALL, TODAY) {
     a.forEach(r => { (m[r.design] = m[r.design] || []).push(r); });
     let arr = Object.entries(m).map(([d, ls]) => ({ d, vendors: new Set(ls.map(x => x.vendor)).size, ord: sum(ls, x => x.q), rec: sum(ls, x => x.rec), pend: sum(ls, x => x.pend), colours: new Set(ls.map(x => x.colour)).size, status: sum(ls, x => x.pend) <= 0 ? 'Complete' : sum(ls, x => x.rec) > 0 ? 'Part' : 'Not received' }));
     arr.sort((x, y) => y.pend - x.pend || y.ord - x.ord);
+    // production side (was the report "PO -> production"): has the bought fabric gone into a lot
+    const P = ALL.prod, lots = {}; if (P && P.lots) P.lots.filter(x => x.status !== 'Cancelled').forEach(x => { const d = String(x.design || ''); const o = (lots[d] = lots[d] || { jobs: {}, pcs: 0, first: '' }); o.jobs[x.job_no] = 1; o.pcs += +x.lot_pcs || 0; if (x.job_date && (!o.first || x.job_date < o.first)) o.first = x.job_date; });
+    arr.forEach(v => { const L2 = lots[String(v.d)], late = m[v.d].some(odl); v.lots = L2 ? Object.keys(L2.jobs).length : 0; v.lpcs = L2 ? L2.pcs : 0; v.first = L2 ? L2.first : ''; v.ps = v.lots ? 2 : v.rec > 0 ? 0 : late ? 1 : 3; });
+    const pp = v => !P || !P.lots ? '' : v.ps === 0 ? `<span class="pill pb">${t('received, no lot yet')}</span>` : v.ps === 1 ? `<span class="pill pw">${t('fabric overdue')}</span>` : v.ps === 2 ? `<span class="pill pg">${t('in production')}</span>` : `<span class="pill pn">${t('waiting for fabric')}</span>`;
+    const cP = k => arr.filter(v => v.ps === k).length, nAll = arr.length;
+    const chips = P && P.lots ? `<div class="controls" style="margin-top:0"><div class="seg" id="desf"><button data-k="all" class="${DESF === 'all' ? 'on' : ''}">${t('All designs')} · ${nAll}</button><button data-k="nolot" class="${DESF === 'nolot' ? 'on' : ''}">${t('No lot yet')} · ${cP(0)}</button></div></div><div class="kpis">${kpiB(t('Designs on PO'), nAll, '')}${kpiB(t('In production'), cP(2), t('designs'))}${kpiB(t('Received, no lot yet'), cP(0), t('designs'), cP(0) ? 'bad' : '')}${kpiB(t('Fabric overdue'), cP(1), t('designs'), cP(1) ? 'warn' : '')}${kpiB(t('Waiting for fabric'), cP(3), t('designs'))}</div>` : `<p class="note">${t('Needs Production access to show this.')}</p>`;
+    if (P && P.lots && DESF === 'nolot') arr = arr.filter(v => v.ps === 0);
     const st = s => s === 'Complete' ? `<span class="pill pg">${t('Complete')}</span>` : s === 'Part' ? `<span class="pill pw">${t('Part received')}</span>` : `<span class="pill pn">${t('Not received')}</span>`;
-    const body = arr.map(v => `<tr><td class="b">${esc(v.d)}</td><td class="n">${v.vendors}</td><td class="n">${v.colours}</td><td class="n">${NUM(v.ord)}</td><td class="n">${NUM(v.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(v.pend)}</td><td>${st(v.status)}</td></tr>`).join('');
-    return `<div class="sh"><h2>${t('Design-wise')}</h2><span>${arr.length} ${t('designs')} · ${unitWord()}</span></div>
-    <div class="scrollx"><table class="tbl"><thead><tr><th>${t('Design')}</th><th class="n">${t('Vendors')}</th><th class="n">${t('Colours')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th>${t('Status')}</th></tr></thead><tbody>${body}</tbody></table></div>
+    const body = arr.map(v => `<tr><td class="b">${esc(v.d)}</td><td class="n">${v.vendors}</td><td class="n">${v.colours}</td><td class="n">${NUM(v.ord)}</td><td class="n">${NUM(v.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(v.pend)}</td><td>${st(v.status)}</td><td class="n b">${v.lots || ''}</td><td class="n">${v.lpcs ? NUM(v.lpcs) : ''}</td><td>${v.first ? fmtD(new Date(v.first)) : ''}</td><td>${pp(v)}</td></tr>`).join('');
+    return `<div class="sh"><h2>${t('Design-wise')}</h2><span>${arr.length} ${t('designs')} · ${unitWord()}</span></div>${chips}
+    <div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Design')}</th><th class="n">${t('Vendors')}</th><th class="n">${t('Colours')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th>${t('Status')}</th><th class="n">${t('Lots')}</th><th class="n">${t('Lot pcs')}</th><th>${t('First lot')}</th><th>${t('Production')}</th></tr></thead><tbody>${body || none(11)}</tbody></table></div>
     <p class="note">${t('Most designs come from a single vendor — see Single-source risk. The cross-analysis is richer at fabric level, where the same fabric goes to several vendors.')}</p>`;
   }
 
@@ -1091,6 +1108,10 @@ function mount(root, ALL, TODAY) {
 
   /* ---------- SPLIT SOURCING ---------- */
   function split() {
+    const chips = `<div class="controls" style="margin-top:0"><div class="seg" id="splv"><button data-k="list" class="${SPLV === 'list' ? 'on' : ''}">${t('List')}</button><button data-k="grid" class="${SPLV === 'grid' ? 'on' : ''}">${t('Grid')}</button></div></div>`;
+    return chips + (SPLV === 'grid' ? cross() : splitList());
+  }
+  function splitList() {
     const items = {};
     RAW.forEach(r => { const k = r.item || '—'; (items[k] = items[k] || { ls: [], vs: new Set() }); items[k].ls.push(r); items[k].vs.add(r.vendor); });
     const shared = Object.entries(items).filter(([k, o]) => o.vs.size > 1).sort((x, y) => y[1].vs.size - x[1].vs.size);
@@ -1170,6 +1191,11 @@ function mount(root, ALL, TODAY) {
       ${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
   }
   function due() {
+    const miss = rows().filter(r => r.pend > 0 && r.rec === 0 && r.lateDays > 15).length;
+    const chips = `<div class="controls" style="margin-top:0"><div class="seg" id="duetab"><button data-k="list" class="${DUETAB === 'list' ? 'on' : ''}">${t('Due list')}</button><button data-k="week" class="${DUETAB === 'week' ? 'on' : ''}">${t('By week')}</button><button data-k="miss" class="${DUETAB === 'miss' ? 'on' : ''}">${t('15+ days, nothing received')} · ${miss}</button></div></div>`;
+    return chips + (DUETAB === 'week' ? arrive() : DUETAB === 'miss' ? missingRep() : dueList()) + `<p class="note">${t('Late = past the expected date on the PO.')}</p>`;
+  }
+  function dueList() {
     const CU = UNIT === 'MTR' ? 'MTR' : 'PCS';
     const a = RAW.filter(fmatch).filter(r => r.u === CU);
     const toggle = `<div class="controls" style="margin-top:0"><div class="seg" id="duemode"><button data-u="consol" class="${DUEMODE === 'consol' ? 'on' : ''}">${t('Consolidated')}</button><button data-u="detail" class="${DUEMODE === 'detail' ? 'on' : ''}">${t('Detailed')}</button></div><span class="cl">${CU === 'MTR' ? t('metres') : t('component pcs')} · ${t('pending only · lot totals in garments')}</span></div>`;
@@ -1295,28 +1321,29 @@ function mount(root, ALL, TODAY) {
       const body = Object.entries(m).sort((a, b) => (D(b[1][0].challan_date || b[1][0].date) || 0) - (D(a[1][0].challan_date || a[1][0].date) || 0)).map(([c, ls]) => `<tr><td class="b">${esc(c)}</td><td>${fmtD(D(ls[0].challan_date))}</td><td>${esc((ls[0].vendor || '').split(' ')[0])}</td><td class="n">${ls.length}</td><td class="n">${NUM(sum(ls, x => +x.qty || 0))}</td><td>${esc([...new Set(ls.map(x => x.po_no))].join(', '))}</td></tr>`).join('');
       return `<div class="sh"><h2>${t('Challan register')}</h2><span>${t('goods-in grouped by challan')}</span></div>${toggle}<div class="scrollx"><table class="tbl"><thead><tr><th>${t('Challan')}</th><th>${t('Date')}</th><th>${t('Vendor')}</th><th class="n">${t('Lines')}</th><th class="n">${t('Qty')}</th><th>${t('PO(s)')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
     }
-    const body = REC.slice().sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0)).map(r => `<tr><td>${fmtD(D(r.date))}</td><td class="b">${esc(r.po_no)}</td><td>${esc((r.vendor || '').split(' ')[0])}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc((r.item || '').slice(0, 18))}</td><td class="n">${NUM(+r.qty || 0)}</td><td>${esc(r.challan_no || '—')}</td><td>${esc(r.grn_no || '—')}</td><td>${iss(r)}</td><td>${esc(r.entered_by || '')}</td></tr>`).join('');
-    return `<div class="sh"><h2>${t('Receipt register')}</h2><span>${REC.length} ${t('receipts')} · ${t('newest first')}</span></div>${toggle}<div class="scrollx"><table class="tbl" style="font-size:12.5px"><thead><tr><th>${t('Date')}</th><th>${t('PO')}</th><th>${t('Vendor')}</th><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th class="n">${t('Qty')}</th><th>${t('Challan')}</th><th>${t('Receipt no')}</th><th>${t('Issue')}</th><th>${t('By')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    const body = REC.slice().sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0)).map(r => `<tr><td>${fmtD(D(r.date))}</td><td class="b">${esc(r.po_no)}</td><td>${esc((r.vendor || '').split(' ')[0])}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc((r.item || '').slice(0, 18))}</td><td class="n">${isShort(r) ? '' : NUM(+r.qty || 0)}</td><td>${esc(r.challan_no || '—')}</td><td>${esc(r.grn_no || '—')}</td><td>${iss(r)}</td><td>${esc(r.entered_by || '')}</td></tr>`).join('');
+    return `<div class="sh"><h2>${t('Receipt register')}</h2><span>${REC.filter(r => !isShort(r)).length} ${t('receipts')} · ${t('newest first')}</span></div>${toggle}<div class="scrollx"><table class="tbl" style="font-size:12.5px"><thead><tr><th>${t('Date')}</th><th>${t('PO')}</th><th>${t('Vendor')}</th><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th class="n">${t('Qty')}</th><th>${t('Challan')}</th><th>${t('Receipt no')}</th><th>${t('Issue')}</th><th>${t('By')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
   /* ---------- ISSUES (all / dispute / short / excess) ---------- */
   function issueKind(v) { return /short/i.test(v) ? 'Short' : /excess/i.test(v) ? 'Excess' : /dispute/i.test(v) ? 'Dispute' : 'Other'; }
-  function issueView(kind, title) {
+  // A "SHORT n" row is not a receipt: it is the shortfall record that sits next to the real receipt of the same line (same receipt no).
+  const isShort = r => /short/i.test(r.issue_type || r.flag || '');
+  const lineKey = r => [r.grn_no, r.po_no, r.design, r.colour, r.item].join('|');
+  let ISS = 'all';
+  function quality() {
     const all = recRows().filter(r => (r.issue_type || r.flag));
-    const fl = kind === 'all' ? all : all.filter(r => issueKind(r.issue_type || r.flag) === kind);
-    const byV = {}; fl.forEach(r => { const v = (r.vendor || '').split(' ')[0]; byV[v] = (byV[v] || 0) + 1; });
-    let kpis;
-    if (kind === 'all') { const bk = {}; all.forEach(r => { const k = issueKind(r.issue_type || r.flag); bk[k] = (bk[k] || 0) + 1; }); kpis = ['Short', 'Excess', 'Dispute'].filter(k => bk[k]).map(k => `<div class="kpi"><div class="k">${t(k)}</div><div class="v">${bk[k]}</div></div>`).join(''); }
-    else kpis = `<div class="kpi"><div class="k">${title}</div><div class="v" style="color:${kind === 'Excess' ? 'var(--warn)' : 'var(--bad)'}">${fl.length}</div></div>`;
-    const body = fl.sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0)).map(r => `<tr><td>${fmtD(D(r.date))}</td><td>${esc((r.vendor || '').split(' ')[0])}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc((r.item || '').slice(0, 20))}</td><td class="n">${NUM(+r.ordered_qty || 0)}</td><td class="n">${NUM(+r.qty || 0)}</td><td><span class="pill ${/short|dispute/i.test(r.issue_type || r.flag) ? 'pb' : 'pw'}">${esc(r.issue_type || r.flag)}</span></td></tr>`).join('');
-    return `<div class="sh"><h2>${title}</h2><span>${fl.length} ${t('receipts')}${kind === 'all' ? ' ' + t('flagged') : ''}</span></div>
-    <div class="kpis">${kpis}<div class="kpi"><div class="k">${t('Vendors')}</div><div class="v">${Object.keys(byV).length}</div></div></div>
-    <div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Date')}</th><th>${t('Vendor')}</th><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th>${t('Issue')}</th></tr></thead><tbody>${body || `<tr><td colspan=8>${t('None')}</td></tr>`}</tbody></table></div>`;
+    const fl = ISS === 'all' ? all : all.filter(r => issueKind(r.issue_type || r.flag) === ISS);
+    const cnt = k => all.filter(r => issueKind(r.issue_type || r.flag) === k).length;
+    const got = r => isShort(r) ? REC.filter(x => x !== r && !isShort(x) && lineKey(x) === lineKey(r)).reduce((a, x) => a + (+x.qty || 0), 0) : (+r.qty || 0);
+    const hasU = all.some(r => r.uom), uo = r => !r.uom ? '' : String(r.uom).toUpperCase().startsWith('M') ? t('Mtr') : t('Pcs');
+    const chips = `<div class="controls" style="margin-top:0"><div class="seg" id="issk">${[['all', t('All'), all.length], ['Dispute', t('Dispute'), cnt('Dispute')], ['Short', t('Short received'), cnt('Short')], ['Excess', t('Excess received'), cnt('Excess')]].map(x => `<button data-k="${x[0]}" class="${ISS === x[0] ? 'on' : ''}">${x[1]} · ${x[2]}</button>`).join('')}</div></div>`;
+    const body = fl.sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0)).map(r => { const k = issueKind(r.issue_type || r.flag), o = +r.ordered_qty || 0, g = got(r), sh = k === 'Short' ? (+r.qty || 0) : 0, fx = /([\d.]+)\s*$/.exec(String(r.flag || '')), ex = k === 'Excess' ? (fx ? +fx[1] : Math.max(0, Math.round((g - o) * 100) / 100)) : 0;   // the excess is the figure saved on the receipt (it counts earlier receipts of the same line too)
+      return `<tr><td>${fmtD(D(r.date))}</td><td>${esc(r.vendor || '')}</td><td class="b">${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc(r.item || '')}</td>${hasU ? `<td>${uo(r)}</td>` : ''}<td class="n">${NUM(o)}</td><td class="n">${NUM(g)}</td><td class="n b" style="color:var(--bad)">${sh ? NUM(sh) : ''}</td><td class="n b" style="color:var(--warn)">${ex ? NUM(ex) : ''}</td><td><span class="pill ${k === 'Excess' ? 'pw' : 'pb'}">${t(k === 'Short' ? 'Short' : k === 'Excess' ? 'Excess' : k === 'Dispute' ? 'Dispute' : 'Other')}</span></td><td>${esc(r.grn_no || '')}</td></tr>`; }).join('');
+    return `<div class="sh"><h2>${t('Issues')}</h2><span>${fl.length} ${t('receipts')} ${t('flagged')}</span></div>${chips}
+    <div class="kpis"><div class="kpi"><div class="k">${t('Short')}</div><div class="v" style="color:var(--bad)">${cnt('Short')}</div></div><div class="kpi"><div class="k">${t('Excess')}</div><div class="v" style="color:var(--warn)">${cnt('Excess')}</div></div><div class="kpi"><div class="k">${t('Dispute')}</div><div class="v">${cnt('Dispute')}</div></div><div class="kpi"><div class="k">${t('Vendors')}</div><div class="v">${new Set(fl.map(r => r.vendor)).size}</div></div></div>
+    <div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Date')}</th><th>${t('Vendor')}</th><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th>${hasU ? `<th>${t('UOM')}</th>` : ''}<th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Short')}</th><th class="n">${t('Excess')}</th><th>${t('Issue')}</th><th>${t('Receipt no')}</th></tr></thead><tbody>${body || `<tr><td colspan=11>${t('None')}</td></tr>`}</tbody></table></div><p class="note">${t('Received = what came on that receipt. Short and Excess are the figures saved with the receipt.')}</p>`;
   }
-  function quality() { return issueView('all', t('All issues')); }
-  function dispute() { return issueView('Dispute', t('Dispute')); }
-  function shortrec() { return issueView('Short', t('Short received')); }
-  function excessrec() { return issueView('Excess', t('Excess received')); }
 
   /* ---------- BY UNIT & LOT ---------- */
   function unitlot() {
@@ -1339,9 +1366,15 @@ function mount(root, ALL, TODAY) {
     const m = {}; RAW.forEach(r => { const k = tc(r.creator); (m[k] = m[k] || []).push(r); });
     const arr = Object.entries(m).map(([who, ls]) => ({ who, pos: new Set(ls.map(x => x.po_no)).size, lines: ls.length, designs: new Set(ls.map(x => x.design)).size, last: ls.reduce((mx, x) => { const d = D(x.po_date); return d && (!mx || d > mx) ? d : mx; }, null) })).sort((a, b) => b.lines - a.lines);
     const body = arr.map(v => `<tr><td class="b">${esc(v.who)}</td><td class="n">${v.pos}</td><td class="n">${v.lines}</td><td class="n">${v.designs}</td><td>${fmtD(v.last)}</td></tr>`).join('');
-    return `<div class="sh"><h2>${t('Staff activity')}</h2><span>${t('who entered the POs')}</span></div>
+    return `<div class="sh"><h2>${t('Staff work')}</h2><span>${t('who entered the POs')}</span></div>
     <div class="scrollx"><table class="tbl"><thead><tr><th>${t('Person')}</th><th class="n">${t('POs')}</th><th class="n">${t('Lines')}</th><th class="n">${t('Designs')}</th><th>${t('Last entry')}</th></tr></thead><tbody>${body}</tbody></table></div>
-    <p class="note">${t('Name spellings are normalised (e.g. NUPUR / Nupur counted as one person).')}</p>`;
+    <p class="note">${t('Name spellings are normalised (e.g. NUPUR / Nupur counted as one person).')}</p>${prodStaff()}`;
+  }
+  function prodStaff() {
+    const P = ALL.prod; if (!P || !P.moves) return '';
+    const m = {}; P.moves.forEach(x => { const d = String(x.date || x.slip_date || '').slice(0, 10); if (!d) return; const k = x.by || '—'; (m[k] = m[k] || []).push({ iss: x.type === 'Issue', d }); });
+    const arr = Object.entries(m).sort((a, b) => b[1].length - a[1].length);
+    return `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Production')}</h2><span>${t('who entered the slips')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Person')}</th><th class="n">${t('Give entries')}</th><th class="n">${t('Receive entries')}</th><th class="n">${t('Days worked')}</th><th>${t('Last entry')}</th></tr></thead><tbody>${arr.map(([k, l]) => `<tr><td class="b">${esc(k)}</td><td class="n">${l.filter(x => x.iss).length}</td><td class="n">${l.filter(x => !x.iss).length}</td><td class="n">${new Set(l.map(x => x.d)).size}</td><td>${fmtD(D(l.map(x => x.d).sort().pop()))}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   /* ---------- DATA GAPS ---------- */
@@ -1440,17 +1473,18 @@ function mount(root, ALL, TODAY) {
   const linesTbl = a => `<div class="scrollx"><table class="tbl"><thead><tr><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th>${t('PO')}</th><th>${t('Vendor')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th>${t('Expected')}</th><th>${t('Status')}</th></tr></thead><tbody>${a.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.colour || '—')}</td><td>${esc((r.item || '—').slice(0, 34))}</td><td>${esc(r.po_no)}</td><td>${lk('ven', r.vendor)}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td>${stPill(r)}</td></tr>`).join('') || none(10)}</tbody></table></div>`;
 
   function attn() {
-    const a = rows(), items = [];
+    const a = rows(), M = {};
     const TY = { od: ['pb', t('Overdue')], nd: ['pn', t('No date')], nr: ['pw', t('No receipt')], rc: ['pa', t('Rate changed')] };
+    const put = (po, design, vendor, tag, w, late, qty, extra) => { const k = po + '|' + design, o = (M[k] = M[k] || { po, design, vendor, tags: {}, w: 0, late: 0, qty: 0, extra: '' }); o.tags[tag] = 1; o.w = Math.max(o.w, w); o.late = Math.max(o.late, late || 0); if (qty) o.qty = qty; if (extra) o.extra = extra; };
     const g = {}; a.filter(odl).forEach(r => { (g[r.po_no + '|' + r.design] = g[r.po_no + '|' + r.design] || []).push(r); });
-    Object.values(g).forEach(l => { const mx = Math.max(...l.map(r => r.lateDays)); items.push([mx, 'od', l[0].design, `${esc(l[0].po_no)} · ${NUM(sum(l, r => r.pend))} · ${mx}${t('d late')}`, l[0].vendor]); });
+    Object.values(g).forEach(l => { const mx = Math.max(...l.map(r => r.lateDays)); put(l[0].po_no, l[0].design, l[0].vendor, 'od', mx, mx, sum(l, r => r.pend)); });
     const nd = {}; a.filter(r => r.pend > 0 && r.lateDays == null).forEach(r => { (nd[r.po_no] = nd[r.po_no] || []).push(r); });
-    Object.values(nd).forEach(l => items.push([5, 'nd', l[0].design, `${esc(l[0].po_no)} · ${l.length} ${t('lines')} · ${t('no date')}`, l[0].vendor]));
-    a.filter(r => r.pend > 0 && r.rec === 0 && r.lateDays > 20).forEach(r => items.push([r.lateDays - 10, 'nr', r.design, `${esc(r.po_no)} · ${r.lateDays}${t('d late')} · ${t('nothing received')}`, r.vendor]));
-    RATES.filter(x => +x.rate && +x.ordered_rate && +x.rate !== +x.ordered_rate && (!FILTV || x.vendor === FILTV)).forEach(x => items.push([50, 'rc', x.design, `${esc(x.po_no)} · ${INR(x.ordered_rate)} → ${INR(x.rate)}`, x.vendor]));
-    items.sort((x, y) => y[0] - x[0]);
-    const c = k => items.filter(i => i[1] === k).length;
-    return `<div class="sh"><h2>${t('Needs attention')}</h2><span>${items.length} ${t('to act on')}</span></div><div class="kpis">${kpiB(TY.od[1], c('od'), t('design orders'), 'bad')}${kpiB(TY.nd[1], c('nd'), t('PO'), 'warn')}${kpiB(TY.nr[1], c('nr'), t('lines'), 'warn')}${kpiB(TY.rc[1], c('rc'), t('lines'))}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Type')}</th><th>${t('Design')}</th><th>${t('Details')}</th><th>${t('Vendor')}</th></tr></thead><tbody>${items.map(r => `<tr><td><span class="pill ${TY[r[1]][0]}">${TY[r[1]][1]}</span></td><td class="b">${lk('des', r[2], '#' + r[2])}</td><td>${r[3]}</td><td>${lk('ven', r[4])}</td></tr>`).join('') || none(4)}</tbody></table></div>`;
+    Object.values(nd).forEach(l => put(l[0].po_no, l[0].design, l[0].vendor, 'nd', 5, 0, sum(l, r => r.pend)));
+    a.filter(r => r.pend > 0 && r.rec === 0 && r.lateDays > 20).forEach(r => put(r.po_no, r.design, r.vendor, 'nr', r.lateDays - 10, r.lateDays, 0));
+    RATES.filter(x => +x.rate && +x.ordered_rate && +x.rate !== +x.ordered_rate && (!FILTV || x.vendor === FILTV)).forEach(x => put(x.po_no, x.design, x.vendor, 'rc', 50, 0, 0, `${INR(x.ordered_rate)} → ${INR(x.rate)}`));
+    const items = Object.values(M).sort((x, y) => y.w - x.w);
+    const c = k => items.filter(i => i.tags[k]).length;
+    return `<div class="sh"><h2>${t('Needs attention')}</h2><span>${items.length} ${t('to act on')}</span></div><div class="kpis">${kpiB(TY.od[1], c('od'), t('design orders'), 'bad')}${kpiB(TY.nd[1], c('nd'), t('PO'), 'warn')}${kpiB(TY.nr[1], c('nr'), t('design orders'), 'warn')}${kpiB(TY.rc[1], c('rc'), t('lines'))}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Design')}</th><th>${t('PO')}</th><th class="n">${t('Pending')}</th><th class="n">${t('Days late')}</th><th>${t('Vendor')}</th><th>${t('Tags')}</th></tr></thead><tbody>${items.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.po)}</td><td class="n">${r.qty ? NUM(r.qty) : ''}</td><td class="n b" style="color:var(--bad)">${r.late || ''}</td><td>${lk('ven', r.vendor)}</td><td>${['od', 'nr', 'nd', 'rc'].filter(k => r.tags[k]).map(k => `<span class="pill ${TY[k][0]}">${TY[k][1]}</span>`).join(' ')}${r.extra ? ' ' + r.extra : ''}</td></tr>`).join('') || none(6)}</tbody></table></div><p class="note">${t('Late = past the expected date on the PO.')}</p>`;
   }
   function arrive() {
     const p = rows().filter(r => r.pend > 0);
@@ -1459,11 +1493,6 @@ function mount(root, ALL, TODAY) {
     b.push([t('After 4 weeks'), p.filter(r => r.lateDays != null && -r.lateDays >= 28), 'var(--accent2)'], [t('No date'), p.filter(r => r.lateDays == null), 'var(--mut)']);
     const mx = Math.max(1, ...b.map(x => sum(x[1], r => r.pend)));
     return `<div class="sh"><h2>${t('Arrival forecast')}</h2><span>${t('pending by expected date')} · ${unitWord()}</span></div><div class="card">${b.map(x => `<div class="bar2"><span class="lab">${x[0]}</span><div class="track"><div class="fill" style="width:${Math.max(2, sum(x[1], r => r.pend) / mx * 100)}%;background:${x[2]}"></div></div><span class="num" style="width:130px">${x[1].length} ${t('lines')} · ${NUM(sum(x[1], r => r.pend))}</span></div>`).join('')}</div>${[1, 2].map(i => b[i][1].length ? `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${b[i][0]}</h2><span>${b[i][1].length} ${t('lines')}</span></div>${linesTbl(b[i][1].slice().sort((x, y) => lateKey(y) - lateKey(x)))}` : '').join('')}`;
-  }
-  function reliab() {
-    const g = {}; rows().filter(r => r.exp).forEach(r => { (g[r.vendor] = g[r.vendor] || []).push(r); });
-    const arr = Object.entries(g).map(([v, l]) => { const done = l.filter(r => r.pend <= 0 && r.lr), late = l.filter(odl); const judged = done.length + late.length; const on = done.filter(r => r.lr <= r.exp).length; const ld = done.map(r => Math.max(0, days(r.lr, r.exp))).concat(late.map(r => r.lateDays)); return { v, judged, pc: judged ? Math.round(on / judged * 100) : 0, avg: ld.length ? Math.round(sum(ld, x => x) / ld.length) : 0, still: late.length, worst: Math.max(0, ...ld) }; }).filter(x => x.judged).sort((a, b) => a.pc - b.pc || b.avg - a.avg);
-    return `<div class="sh"><h2>${t('Vendor reliability')}</h2><span>${t('who keeps the promised date')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Vendor')}</th><th class="n">${t('Lines judged')}</th><th class="n">${t('On time')}</th><th class="n">${t('Avg days late')}</th><th class="n">${t('Still overdue')}</th><th class="n">${t('Worst')}</th><th>${t('Grade')}</th></tr></thead><tbody>${arr.map(x => `<tr><td class="b">${lk('ven', x.v)}</td><td class="n">${x.judged}</td><td class="n"><span class="pill ${x.pc >= 80 ? 'pg' : x.pc >= 50 ? 'pw' : 'pb'}">${x.pc}%</span></td><td class="n">${x.avg}</td><td class="n">${x.still || '—'}</td><td class="n">${x.worst}${t('d')}</td><td>${x.pc >= 80 ? 'A · ' + t('dependable') : x.pc >= 50 ? 'B · ' + t('watch') : 'C · ' + t('chase hard')}</td></tr>`).join('') || none(7)}</tbody></table></div>`;
   }
   function vstmt() {
     const all = rows().filter(r => r.pend > 0); const cnt = {}; all.forEach(r => { cnt[r.vendor] = (cnt[r.vendor] || 0) + (odl(r) ? 1000 : 1); });
@@ -1481,7 +1510,15 @@ function mount(root, ALL, TODAY) {
     const d = (SELD && cnt[SELD]) ? SELD : ds.slice().sort((a, b) => cnt[b] - cnt[a])[0];
     const l = all.filter(r => String(r.design) === String(d)), rc = REC.filter(x => String(x.design) === String(d)).sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0));
     const first = l.reduce((m, r) => r.pod && (!m || r.pod < m) ? r.pod : m, null);
-    return head + `<div class="controls" style="margin-top:0"><select id="dcPick" class="sel">${ds.map(x => `<option value="${esc(x)}"${String(x) === String(d) ? ' selected' : ''}>#${esc(x)}</option>`).join('')}</select></div><div class="kpis">${kpiB(t('Design'), '#' + esc(d), [...new Set(l.map(r => esc(r.vendor)))].join(', '))}${kpiB(t('PO'), new Set(l.map(r => r.po_no)).size, fmtD(first))}${kpiB(t('Colours'), new Set(l.map(r => r.colour || '—')).size, l.length + ' ' + t('lines'))}${kpiB(t('Received'), l.filter(r => r.pend <= 0).length + ' / ' + l.length, t('lines'))}${kpiB(t('Overdue'), l.filter(odl).length, t('lines'), l.some(odl) ? 'bad' : '')}</div><div style="margin-top:14px">${linesTbl(l.slice().sort((a, b) => lateKey(b) - lateKey(a)))}</div><div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Receipts')}</h2><span>${rc.length}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Date')}</th><th>${t('Challan')}</th><th>${t('Item')}</th><th class="n">${t('Qty')}</th><th>${t('Type')}</th></tr></thead><tbody>${rc.map(x => `<tr><td>${fmtD(D(x.date))}</td><td>${esc(x.challan_no || '—')}</td><td>${esc((x.item || '').slice(0, 32))}</td><td class="n">${NUM(x.qty)}</td><td>${esc(x.type || '')}</td></tr>`).join('') || none(5)}</tbody></table></div>`;
+    return head + `<div class="controls" style="margin-top:0"><select id="dcPick" class="sel">${ds.map(x => `<option value="${esc(x)}"${String(x) === String(d) ? ' selected' : ''}>#${esc(x)}</option>`).join('')}</select></div><div class="kpis">${kpiB(t('Design'), '#' + esc(d), [...new Set(l.map(r => esc(r.vendor)))].join(', '))}${kpiB(t('PO'), new Set(l.map(r => r.po_no)).size, fmtD(first))}${kpiB(t('Colours'), new Set(l.map(r => r.colour || '—')).size, l.length + ' ' + t('lines'))}${kpiB(t('Received'), l.filter(r => r.pend <= 0).length + ' / ' + l.length, t('lines'))}${kpiB(t('Overdue'), l.filter(odl).length, t('lines'), l.some(odl) ? 'bad' : '')}</div><div style="margin-top:14px">${linesTbl(l.slice().sort((a, b) => lateKey(b) - lateKey(a)))}</div><div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Receipts')}</h2><span>${rc.length}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Date')}</th><th>${t('Challan')}</th><th>${t('Item')}</th><th class="n">${t('Qty')}</th><th>${t('Type')}</th></tr></thead><tbody>${rc.map(x => `<tr><td>${fmtD(D(x.date))}</td><td>${esc(x.challan_no || '—')}</td><td>${esc((x.item || '').slice(0, 32))}</td><td class="n">${NUM(x.qty)}</td><td>${esc(x.type || '')}</td></tr>`).join('') || none(5)}</tbody></table></div>${prodOf(d)}`;
+  }
+  function prodOf(d) {
+    const head = `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Production')}</h2><span>${t('where it is now')}</span></div>`;
+    const P = ALL.prod; if (!P || !P.lots) return head + `<p class="note">${t('Needs Production access to show this.')}</p>`;
+    const jobs = {}; P.lots.filter(x => x.status !== 'Cancelled' && String(x.design) === String(d)).forEach(x => { jobs[x.job_no] = 1; });
+    const g = {}; (P.moves || []).filter(m => jobs[m.job_no]).forEach(m => { const u = String(m.uom || '').toUpperCase().startsWith('M') ? 'MTR' : 'PCS', k = [m.stage, m.karigar, u].join('|'), o = (g[k] = g[k] || { stage: m.stage || '—', kar: m.karigar || '—', u, given: 0, back: 0 }); if (m.type === 'Issue') o.given += +m.qty || 0; else o.back += +m.qty || 0; });
+    const l = Object.values(g).sort((a, b) => (b.given - b.back) - (a.given - a.back));
+    return head + `<div class="scrollx"><table class="tbl"><thead><tr><th>${t('Stage')}</th><th>${t('Karigar')}</th><th>${t('UOM')}</th><th class="n">${t('Given')}</th><th class="n">${t('Back')}</th><th class="n">${t('Still out')}</th></tr></thead><tbody>${l.map(o => `<tr><td>${esc(o.stage)}</td><td>${esc(o.kar)}</td><td>${o.u === 'MTR' ? t('Mtr') : t('Pcs')}</td><td class="n">${NUM(o.given)}</td><td class="n">${NUM(o.back)}</td><td class="n b" style="color:var(--accent)">${NUM(Math.max(0, Math.round((o.given - o.back) * 100) / 100))}</td></tr>`).join('') || `<tr><td colspan="6">${Object.keys(jobs).length ? t('No lot entry yet.') : t('No lot started yet.')}</td></tr>`}</tbody></table></div><p class="note">${Object.keys(jobs).length} ${t('lots')}</p>`;
   }
   function missingRep() {
     const a = rows().filter(r => r.pend > 0 && r.rec === 0 && r.lateDays > 15).sort((x, y) => y.lateDays - x.lateDays);
@@ -1496,9 +1533,9 @@ function mount(root, ALL, TODAY) {
     return `<div class="sh"><h2>${t('Compare periods')}</h2><span>${t('This month')} / ${t('Last month')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Measure')}</th><th class="n">${t('This month')}</th><th class="n">${t('Last month')}</th><th>${t('Change')}</th></tr></thead><tbody>${lab.map((l, i) => `<tr><td class="b">${l}</td><td class="n b">${NUM(x[i])}</td><td class="n">${NUM(y[i])}</td><td>${chg(x[i], y[i])}</td></tr>`).join('')}</tbody></table></div>`;
   }
   function rateTrend() {
-    const a = RAW.filter(fmatch).filter(r => r.priced); const g = {}; a.forEach(r => { (g[r.item || '—'] = g[r.item || '—'] || []).push(r); });
-    const arr = Object.entries(g).map(([it, l]) => { const s = l.slice().sort((p, q) => (p.pod || 0) - (q.pod || 0)); const rs = l.map(r => +r.rate); return { it, vs: new Set(l.map(r => r.vendor)).size, min: Math.min(...rs), max: Math.max(...rs), first: +s[0].rate, last: +s[s.length - 1].rate }; }).map(x => { x.d = x.first ? Math.round((x.last - x.first) / x.first * 100) : 0; return x; }).sort((p, q) => Math.abs(q.d) - Math.abs(p.d) || (q.max - q.min) - (p.max - p.min));
-    return `<div class="sh"><h2>${t('Rate trend')}</h2><span>${arr.length} ${t('items with a rate')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Item')}</th><th class="n">${t('Vendors')}</th><th class="n">${t('Lowest')}</th><th class="n">${t('Highest')}</th><th class="n">${t('First')}</th><th class="n">${t('Latest')}</th><th>${t('Change')}</th></tr></thead><tbody>${arr.map(x => `<tr><td class="b">${esc(x.it)}</td><td class="n">${x.vs}</td><td class="n">${INR(x.min)}</td><td class="n">${INR(x.max)}</td><td class="n">${INR(x.first)}</td><td class="n">${INR(x.last)}</td><td><span class="pill ${x.d > 0 ? 'pb' : x.d < 0 ? 'pg' : 'pn'}">${x.d > 0 ? '+' : ''}${x.d}%</span></td></tr>`).join('') || none(7)}</tbody></table></div>`;
+    const a = RAW.filter(fmatch).filter(r => r.priced); const g = {}; a.forEach(r => { const k = (r.item || '—') + '|' + r.vendor + '|' + r.u; (g[k] = g[k] || []).push(r); });
+    const arr = Object.values(g).map(l => { const s2 = l.slice().sort((p, q) => (p.pod || 0) - (q.pod || 0)); const rs = l.map(r => +r.rate); return { it: l[0].item || '—', v: l[0].vendor, u: l[0].u, n: l.length, min: Math.min(...rs), max: Math.max(...rs), first: +s2[0].rate, last: +s2[s2.length - 1].rate }; }).map(x => { x.d = x.first ? Math.round((x.last - x.first) / x.first * 100) : 0; return x; }).sort((p, q) => Math.abs(q.d) - Math.abs(p.d) || ('' + p.it).localeCompare('' + q.it) || (p.min - q.min));
+    return `<div class="sh"><h2>${t('Rate trend')}</h2><span>${arr.length} ${t('lines')} · ${new Set(arr.map(x => x.it)).size} ${t('items with a rate')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Item')}</th><th>${t('Vendor')}</th><th>${t('UOM')}</th><th class="n">${t('Lines')}</th><th class="n">${t('Lowest')}</th><th class="n">${t('Highest')}</th><th class="n">${t('First')}</th><th class="n">${t('Latest')}</th><th>${t('Change')}</th></tr></thead><tbody>${arr.map(x => `<tr><td class="b">${esc(x.it)}</td><td>${esc(x.v)}</td><td>${x.u === 'MTR' ? t('Mtr') : t('Pcs')}</td><td class="n">${x.n}</td><td class="n">${INR(x.min)}</td><td class="n">${INR(x.max)}</td><td class="n">${INR(x.first)}</td><td class="n">${INR(x.last)}</td><td><span class="pill ${x.d > 0 ? 'pb' : x.d < 0 ? 'pg' : 'pn'}">${x.d > 0 ? '▲ +' : x.d < 0 ? '▼ ' : ''}${x.d}%</span></td></tr>`).join('') || none(9)}</tbody></table></div><p class="note">${t('A rate is compared only with the same vendor and the same unit.')}</p>`;
   }
 
   function fabcover() {
@@ -1513,22 +1550,28 @@ function mount(root, ALL, TODAY) {
     const uwd = want === 'MTR' ? t('metres') : t('pcs'); const c = k => l.filter(r => r.st === k).length;
     return head + `<div class="kpis">${kpiB(t('In hand'), NUM(sum(l.filter(r => r.x.left > 0), r => r.x.left)), uwd)}${kpiB(t('On order'), NUM(sum(l, r => r.x.onOrder)), uwd)}${kpiB(t('Low'), c(1), t('fabrics under 2 weeks'), c(1) ? 'warn' : '')}${kpiB(t('Check entries'), c(0), t('given more than received'), c(0) ? 'bad' : '')}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Fabric')}</th><th class="n">${t('Received')}</th><th class="n">${t('Given out')}</th><th class="n">${t('In hand')}</th><th class="n">${t('On order')}</th><th class="n">${t('Used per week')}</th><th class="n">${t('Weeks of cover')}</th><th>${t('Status')}</th></tr></thead><tbody>${l.map(r => `<tr><td class="b">${r.x.code ? esc(r.x.code) + ' · ' : ''}${esc(r.x.name)}</td><td class="n">${NUM(r.x.rec - r.x.ret)}</td><td class="n">${NUM(r.x.used)}</td><td class="n b"${r.x.left < 0 ? ' style="color:var(--bad)"' : ''}>${NUM(r.x.left)}</td><td class="n">${r.x.onOrder ? NUM(r.x.onOrder) : '—'}</td><td class="n">${r.wk ? NUM(Math.round(r.wk * 10) / 10) : '—'}</td><td class="n b">${r.cov == null ? '—' : NUM(Math.round(r.cov * 10) / 10)}</td><td>${pill(r)}</td></tr>`).join('') || none(8)}</tbody></table></div><p class="note">${t('Used per week = average since')} ${fmtD(new Date(new Date(TODAY) - days * 86400000))}.</p>`;
   }
-  function poprod() {
-    const head = `<div class="sh"><h2>${t('PO → production')}</h2><span>${t('has the bought fabric gone into a lot')}</span></div>`;
-    const P = ALL.prod; if (!P || !P.lots) return head + `<p class="note">${t('Needs Production access to show this.')}</p>`;
-    const lots = {}; P.lots.filter(x => x.status !== 'Cancelled').forEach(x => { const d = String(x.design || ''); const o = (lots[d] = lots[d] || { jobs: {}, pcs: 0, first: '' }); o.jobs[x.job_no] = 1; o.pcs += +x.lot_pcs || 0; if (x.job_date && (!o.first || x.job_date < o.first)) o.first = x.job_date; });
-    const by = {}; rows().forEach(r => { const d = String(r.design || ''); if (!d) return; const o = (by[d] = by[d] || { d, v: {}, q: 0, rec: 0, pend: 0, late: 0 }); o.v[r.vendor] = 1; o.q += r.q; o.rec += r.rec; o.pend += r.pend; if (odl(r)) o.late++; });
-    let l = Object.values(by).map(o => { const L2 = lots[o.d]; o.lots = L2 ? Object.keys(L2.jobs).length : 0; o.lpcs = L2 ? L2.pcs : 0; o.first = L2 ? L2.first : ''; o.st = o.lots ? 2 : o.rec > 0 ? 0 : o.late ? 1 : 3; return o; });
-    l.sort((a, b) => SORTK === 'vendor' ? Object.keys(a.v)[0].localeCompare(Object.keys(b.v)[0]) : SORTK === 'ord' ? b.q - a.q : (a.st - b.st) || (b.rec - a.rec));
-    const pill = o => o.st === 0 ? `<span class="pill pb">${t('received, no lot yet')}</span>` : o.st === 1 ? `<span class="pill pw">${t('fabric overdue')}</span>` : o.st === 2 ? `<span class="pill pg">${t('in production')}</span>` : `<span class="pill pn">${t('waiting for fabric')}</span>`;
-    const c = k => l.filter(o => o.st === k).length;
-    return head + `<div class="kpis">${kpiB(t('Designs on PO'), l.length, '')}${kpiB(t('In production'), c(2), t('designs'))}${kpiB(t('Received, no lot yet'), c(0), t('designs'), c(0) ? 'bad' : '')}${kpiB(t('Fabric overdue'), c(1), t('designs'), c(1) ? 'warn' : '')}${kpiB(t('Waiting for fabric'), c(3), t('designs'))}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Design')}</th><th>${t('Vendor')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th class="n">${t('Lots')}</th><th class="n">${t('Lot pcs')}</th><th>${t('First lot')}</th><th>${t('Status')}</th></tr></thead><tbody>${l.map(o => `<tr><td class="b">${lk('des', o.d, '#' + o.d)}</td><td>${Object.keys(o.v).map(esc).join(', ')}</td><td class="n">${NUM(o.q)}</td><td class="n">${NUM(o.rec)}</td><td class="n">${NUM(o.pend)}</td><td class="n b">${o.lots || '—'}</td><td class="n">${o.lpcs ? NUM(o.lpcs) : '—'}</td><td>${o.first ? fmtD(new Date(o.first)) : '—'}</td><td>${pill(o)}</td></tr>`).join('') || none(9)}</tbody></table></div>`;
+  // ---- new reports (24 Dec) ----
+  function poage() {
+    const p = rows().filter(r => r.pend > 0), bk = r => r.lateDays == null ? 0 : r.lateDays <= 0 ? 1 : r.lateDays <= 15 ? 2 : r.lateDays <= 30 ? 3 : r.lateDays <= 60 ? 4 : 5, g = {};
+    p.forEach(r => { const a = (g[r.vendor] = g[r.vendor] || [0, 0, 0, 0, 0, 0]); a[bk(r)] += r.pend; });
+    const arr = Object.entries(g).map(([v, a]) => ({ v, a, tot: sum(a, x => x), past: a[2] + a[3] + a[4] + a[5] })).sort((x, y) => SORTK === 'vendor' ? x.v.localeCompare(y.v) : y.past - x.past || y.tot - x.tot), T = i => sum(arr, x => x.a[i]);
+    const cell = (v, i) => `<td class="n"${v && i >= 2 ? ` style="color:var(--${i >= 4 ? 'bad' : 'warn'});font-weight:700"` : ''}>${v ? NUM(v) : ''}</td>`;
+    return `<div class="sh"><h2>${t('PO ageing boxes')}</h2><span>${t('pending by days past the expected date')} · ${unitWord()}</span></div><div class="kpis">${kpiB(t('Pending'), NUM(sum(arr, x => x.tot)), unitWord())}${kpiB(t('Past the date'), NUM(sum(arr, x => x.past)), unitWord(), 'warn')}${kpiB(t('Over 30 days'), NUM(T(4) + T(5)), unitWord(), T(4) + T(5) ? 'bad' : '')}${kpiB(t('No date'), NUM(T(0)), unitWord())}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Vendor')}</th><th class="n">${t('No date')}</th><th class="n">${t('Not due yet')}</th><th class="n">${t('1–15 days')}</th><th class="n">${t('16–30 days')}</th><th class="n">${t('31–60 days')}</th><th class="n">${t('Over 60 days')}</th><th class="n">${t('Total')}</th></tr></thead><tbody>${arr.map(x => `<tr><td class="b">${lk('ven', x.v)}</td>${x.a.map(cell).join('')}<td class="n b">${NUM(x.tot)}</td></tr>`).join('') || none(8)}${arr.length ? `<tr style="background:#fbf7f1"><td class="b">${t('Total')}</td>${[0, 1, 2, 3, 4, 5].map(i => `<td class="n b">${T(i) ? NUM(T(i)) : ''}</td>`).join('')}<td class="n b">${NUM(sum(arr, x => x.tot))}</td></tr>` : ''}</tbody></table></div><p class="note">${t('Late = past the expected date on the PO.')}</p>`;
   }
-  const R = { fabcover, poprod, attn, arrive, reliab, vstmt, dcard, missing: missingRep, cmp: cmpRep, ratetrend: rateTrend, over, vendor: byVendor, design: byDesign, cross, split, risk, due, delivered, detailTab: detail, receipts, quality, dispute, shortrec, excessrec, unitlot, staff, gaps, trend, closures, money };
+  function idle() {
+    const head = `<div class="sh"><h2>${t('Fabric lying idle')}</h2><span>${t('received and not yet given to production')}</span></div>`;
+    const F = ALL.fab; if (!F || !F.items) return head + `<p class="note">${t('Fabric stock could not be loaded.')}</p>`;
+    const want = UNIT === 'MTR' ? 'MTR' : 'PCS', q = FILTQ.trim().toLowerCase(), lastIn = {}; REC.forEach(r => { if (isShort(r)) return; const k = String(r.item || '').toUpperCase(), d = String(r.date || '').slice(0, 10); if (d && (!lastIn[k] || d > lastIn[k])) lastIn[k] = d; });
+    const l = F.items.filter(x => x.left > 0 && (x.uom === want || (want === 'PCS' && x.uom === 'SETS')) && (!q || ((x.code || '') + ' ' + x.name).toLowerCase().includes(q))).map(x => { const d = [x.k].concat(x.names || []).map(n => lastIn[String(n || '').toUpperCase()]).filter(Boolean).sort().pop() || ''; return { x, d, days: d ? days(new Date(TODAY), new Date(d)) : null }; }).sort((a, b) => SORTK === 'vendor' ? a.x.name.localeCompare(b.x.name) : (b.days == null ? -1 : b.days) - (a.days == null ? -1 : a.days) || b.x.left - a.x.left);
+    const uwd = want === 'MTR' ? t('metres') : t('pcs'), neg = F.items.filter(x => x.left < 0 && (x.uom === want || (want === 'PCS' && x.uom === 'SETS'))).length, noU = F.items.filter(x => x.left > 0 && !['MTR', 'PCS', 'SETS'].includes(x.uom)).length;
+    return head + `<div class="kpis">${kpiB(t('Fabrics in hand'), l.length, '')}${kpiB(t('In hand'), NUM(sum(l, r => r.x.left)), uwd)}${kpiB(t('Also on order'), l.filter(r => r.x.onOrder > 0).length, t('fabrics'), l.some(r => r.x.onOrder > 0) ? 'warn' : '')}${kpiB(t('Check entries'), neg, t('given more than received'), neg ? 'bad' : '')}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Fabric')}</th><th class="n">${t('Received')}</th><th class="n">${t('Given out')}</th><th class="n">${t('In hand')}</th><th class="n">${t('On order')}</th><th>${t('Last received')}</th><th class="n">${t('Days lying')}</th></tr></thead><tbody>${l.map(r => `<tr><td class="b">${r.x.code ? esc(r.x.code) + ' · ' : ''}${esc(r.x.name)}</td><td class="n">${NUM(r.x.rec - r.x.ret)}</td><td class="n">${NUM(r.x.used)}</td><td class="n b" style="color:var(--accent)">${NUM(r.x.left)}</td><td class="n">${r.x.onOrder ? NUM(r.x.onOrder) : ''}</td><td>${r.d ? fmtD(new Date(r.d)) : ''}</td><td class="n b">${r.days == null ? '' : r.days}</td></tr>`).join('') || none(7)}</tbody></table></div><p class="note">${t('Days lying = days since this fabric was last received. Fabric in hand with more on order is the first to question.')}</p>${noU ? `<p class="note" style="color:var(--bad)">${noU} ${t('fabrics in hand have no unit (pieces or metres) and are not listed. To fix in the item list.')}</p>` : ''}`;
+  }
+  const R = { poage, idle, fabcover, attn, vstmt, dcard, cmp: cmpRep, ratetrend: rateTrend, over, vendor: byVendor, design: byDesign, split, risk, due, delivered, detailTab: detail, receipts, quality, unitlot, staff, gaps, trend, closures, money };
 
   // ---- grouped two-tier nav ----
-  const GROUPS = [[t('Summary'), ['over', 'attn', 'unitlot']], [t('Breakdown'), ['vendor', 'reliab', 'vstmt', 'design', 'dcard', 'cross', 'split', 'risk']], [t('Delivery'), ['due', 'arrive', 'delivered', 'receipts']], [t('Issues'), ['quality', 'dispute', 'shortrec', 'excessrec', 'closures', 'gaps', 'missing']], [t('Planning'), ['fabcover', 'poprod']], [t('Activity'), ['trend', 'cmp', 'staff']], [t('Detail'), ['detailTab']], [t('Money'), ['money', 'ratetrend']]];
-  const LBL = { fabcover: t('Fabric cover'), poprod: t('PO → production'), attn: t('Needs attention'), arrive: t('Arrival forecast'), reliab: t('Vendor reliability'), vstmt: t('Vendor statement'), dcard: t('Design card'), missing: t('Missing entries'), cmp: t('Compare periods'), ratetrend: t('Rate trend'), over: t('Overview'), unitlot: t('By unit & lot'), vendor: t('Vendor-wise'), design: t('Design-wise'), cross: t('Fabric × Vendor'), split: t('Split sourcing'), risk: t('Single-source risk'), due: t('Due'), delivered: t('Delivered'), receipts: t('Receipts'), quality: t('All issues'), dispute: t('Dispute'), shortrec: t('Short received'), excessrec: t('Excess received'), unitlot2: '', staff: t('Staff activity'), detailTab: t('Detailed'), money: t('Rates & money'), gaps: t('Data gaps'), trend: t('Order trend'), closures: t('Closures') };
+  const GROUPS = [[t('Summary'), ['over', 'attn', 'unitlot']], [t('Breakdown'), ['vendor', 'vstmt', 'design', 'dcard', 'split', 'risk']], [t('Delivery'), ['due', 'poage', 'delivered', 'receipts']], [t('Issues'), ['quality', 'closures', 'gaps']], [t('Planning'), ['fabcover', 'idle']], [t('Activity'), ['trend', 'cmp', 'staff']], [t('Detail'), ['detailTab']], [t('Money'), ['money', 'ratetrend']]];
+  const LBLEN = { poage: 'PO ageing boxes', idle: 'Fabric lying idle', fabcover: 'Fabric stock', attn: 'Needs attention', vstmt: 'Vendor statement', dcard: 'Design card', cmp: 'Compare periods', ratetrend: 'Rate trend', over: 'Overview', unitlot: 'By unit & lot', vendor: 'Vendor scorecard', design: 'Design-wise', split: 'Split sourcing', risk: 'Single-source risk', due: 'Due', delivered: 'Delivered', receipts: 'Receipts', quality: 'Issues', unitlot2: '', staff: 'Staff work', detailTab: 'Detailed', money: 'Rates & money', gaps: 'Data gaps', trend: 'Order trend', closures: 'Closures' };
+  const LBL = Object.fromEntries(Object.entries(LBLEN).map(([k, v]) => [k, v ? t(v) : v]));
 
   // ---- scaffold (authored here; scoped in .rpf; Ruh logo + no mock wording) ----
   root.innerHTML = `<div class="rpf">
@@ -1558,7 +1601,7 @@ function mount(root, ALL, TODAY) {
         <select id="svPick" class="sel"></select><button class="btn" id="svSave">★ ${t('Save this view')}</button><button class="btn" id="svDel" title="${t('Remove saved view')}">✕</button>
         <span id="svNew" style="display:none"><input id="svName" class="inp" maxlength="30" placeholder="${t('Name of this view')}"><button class="btn p" id="svOk">${t('Save')}</button></span>
       </div>
-      <section id="s_over" class="on"></section><section id="s_attn"></section><section id="s_arrive"></section><section id="s_reliab"></section><section id="s_vstmt"></section><section id="s_dcard"></section><section id="s_missing"></section><section id="s_cmp"></section><section id="s_ratetrend"></section><section id="s_fabcover"></section><section id="s_poprod"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_cross"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_dispute"></section><section id="s_shortrec"></section><section id="s_excessrec"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
+      <section id="s_over" class="on"></section><section id="s_poage"></section><section id="s_idle"></section><section id="s_attn"></section><section id="s_vstmt"></section><section id="s_dcard"></section><section id="s_cmp"></section><section id="s_ratetrend"></section><section id="s_fabcover"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
       <div class="foot"><span>${t('Ruh · SHREE BALAJI — Purchase Reports.')}</span></div>
     </div>
     <div class="toast" id="toast"></div>
@@ -1573,7 +1616,9 @@ function mount(root, ALL, TODAY) {
     { const h = HELPTXT[CUR]; if (h) { const x = h[L()] || h.en; $('#s_' + CUR).insertAdjacentHTML('beforeend', `<details class="how"><summary>? ${t('How to read this')}</summary><ul><li><b>${t('What it shows')}:</b> ${x[0]}</li><li><b>${t('How to read it')}:</b> ${x[1]}</li><li><b>${t('What to do with it')}:</b> ${x[2]}</li></ul></details>`); } }
     $('#heroP').textContent = sent({ en: () => `Live from the Purchase app · ${RAW.length} order lines · ${new Set(RAW.map(r => r.vendor)).size} vendors · ${new Set(RAW.map(r => r.design)).size} designs · ${new Set(RAW.map(r => r.item)).size} fabrics.`, hi: () => `परचेज़ ऐप से लाइव · ${RAW.length} ऑर्डर लाइन · ${new Set(RAW.map(r => r.vendor)).size} सप्लायर · ${new Set(RAW.map(r => r.design)).size} डिज़ाइन · ${new Set(RAW.map(r => r.item)).size} फ़ैब्रिक।`, bn: () => `পারচেজ অ্যাপ থেকে লাইভ · ${RAW.length} অর্ডার লাইন · ${new Set(RAW.map(r => r.vendor)).size} সাপ্লায়ার · ${new Set(RAW.map(r => r.design)).size} ডিজাইন · ${new Set(RAW.map(r => r.item)).size} ফ্যাব্রিক।` })();
     $('#dateLbl').textContent = `${fmtD(dmin)} – ${fmtD(dmax)}`;
-    const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; $('#s_cross').innerHTML = cross(); bindCross(); });
+    const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; render(); });
+    [['#duetab', v => { DUETAB = v; }], ['#splv', v => { SPLV = v; }], ['#desf', v => { DESF = v; }]].forEach(([id, set]) => { const e = $(id); if (e) e.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.k); render(); }); });
+    const ik = $('#issk'); if (ik) ik.querySelectorAll('button').forEach(b => b.onclick = () => { ISS = b.dataset.k; render(); });
     const rm = $('#recmode'); if (rm) rm.querySelectorAll('button').forEach(b => b.onclick = () => { RECMODE = b.dataset.r; render(); });
     const dmm = $('#duemode'); if (dmm) dmm.querySelectorAll('button').forEach(b => b.onclick = () => { DUEMODE = b.dataset.u; render(); });
     const dvv = $('#dueview'); if (dvv) dvv.querySelectorAll('button').forEach(b => b.onclick = () => { DUEVIEW = b.dataset.v; render(); });
@@ -1585,7 +1630,6 @@ function mount(root, ALL, TODAY) {
   }
   const VFULL = {}, DSETX = {}; { const fw = {}; RAW.forEach(r => { VFULL[r.vendor] = r.vendor; const w = String(r.vendor || '').split(' ')[0]; (fw[w] = fw[w] || new Set()).add(r.vendor); DSETX[String(r.design)] = 1; }); Object.entries(fw).forEach(([w, set]) => { if (set.size === 1 && !VFULL[w]) VFULL[w] = [...set][0]; }); }
   root.addEventListener('click', ev => { const e = ev.target.closest('.lk'); if (!e || !root.contains(e)) return; if (e.dataset.des != null) { SELD = e.dataset.des; selectTab('dcard'); } else if (e.dataset.ven != null) { SELV = e.dataset.ven; if (FILTV && FILTV !== SELV) { FILTV = ''; const f = $('#fVendor'); if (f) f.value = ''; } selectTab('vstmt'); } });
-  function bindCross() { const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; $('#s_cross').innerHTML = cross(); bindCross(); }); }
   function bindDet() {
     const dm = $('#detmode'); if (dm) dm.querySelectorAll('button').forEach(b => b.onclick = () => { DETMODE = b.dataset.d; $('#s_detailTab').innerHTML = detail(); bindDet(); });
     if (VIEW === 'con' && !NOTRIM[CUR]) $$('#s_' + CUR + ' table.tbl').forEach(tb => { if (tb.closest('.dcard') || !tb.tBodies[0]) return; const rs = [...tb.tBodies[0].rows]; if (rs.length <= CON_ROWS) return; rs.slice(CON_ROWS).forEach(r => r.remove()); (tb.closest('.scrollx') || tb).insertAdjacentHTML('afterend', `<p class="note">${CON_ROWS} / ${rs.length} · ${t('Switch to Detailed for all.')}</p>`); });
@@ -1629,12 +1673,12 @@ function mount(root, ALL, TODAY) {
 
   // toast + exports
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
-  $('#rpfPdf').onclick = () => { try { window.print(); } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
+  $('#rpfPdf').onclick = () => { try { rpfPrint('Purchase', LBLEN[CUR] || CUR, ME, FILTV, LBL[CUR]); } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
   $('#rpfExcel').onclick = () => {
     const sec = $('#s_' + CUR); const tbls = sec.querySelectorAll('table');
     if (!tbls.length) { toast(t('This view has no table to export')); return; }
     let csv = []; tbls.forEach(tb => { tb.querySelectorAll('tr').forEach(tr => { csv.push([...tr.cells].map(c => '"' + c.innerText.replace(/"/g, '""').trim() + '"').join(',')); }); csv.push(''); });
-    const dataStr = '\ufeff' + csv.join('\n'), filename = 'Ruh_PO_' + CUR + '.csv';
+    const dataStr = '\ufeff' + csv.join('\n'), filename = rpfFileName('Purchase', LBLEN[CUR] || CUR, FILTV, 'csv');
     try { const blob = new Blob([dataStr], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); toast(t('Excel (CSV) downloaded') + ' · ' + CUR); return; } catch (e) { }
     toast(t('Export ready — saves as CSV (opens in Excel)'));
   };

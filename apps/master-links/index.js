@@ -659,7 +659,7 @@ function draw() {
   if (S.tab === 'links') wireApps();
   if (S.tab === 'reports') {
     if (RS.premium) {
-      const host = root.querySelector('#rpfHost'); if (host) (RS.premium === 'prod' ? openProdReportsFull : openPoReportsFull)(host, { rpc });
+      const host = root.querySelector('#rpfHost'); if (host) (RS.premium === 'prod' ? openProdReportsFull : openPoReportsFull)(host, { rpc, me: (S.d && S.d.me && S.d.me.name) || '' });
       const bk = root.querySelector('#rpfBack'); if (bk) bk.onclick = () => { RS.premium = false; draw(); };
     } else {
       wireReportsPanel(root, RS, draw, { rpc, onOpenApp: (app) => openApp(app) });

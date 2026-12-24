@@ -6,7 +6,7 @@ import { pick, lang } from '../../shared/words.js';
 import { statusChip, listCard, dots, stats, howTo, menu } from '../../shared/clean.js';
 import { head, empty, filter } from '../../shared/list_look.js';
 import { fmtDate, fmtNum, fmtMoney, unitText, fmtMonth } from '../../shared/format.js';
-import { printPaper } from '../../shared/ui.js';
+import { printPaper, paperWord } from '../../shared/ui.js';
 import { esc } from '../../shared/core.js';
 import { VW } from './words.js';
 
@@ -85,7 +85,7 @@ const S = {
 function ledRows(D) { const f = D._lf || '', t = D._lt || ''; return D.ledger.rows.filter((r) => (!f || String(r.date) >= f) && (!t || String(r.date) <= t)); }
 function ledTable(D) {
   const rows = ledRows(D);
-  return `<table class="tbl ag-led"><thead><tr><th></th><th></th><th class="n">${esc(L('bill'))}</th><th class="n">${esc(L('paidadj'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead><tbody>
+  return `<table class="tbl ag-led"><thead><tr><th>${esc(paperWord('date'))}</th><th>${esc(paperWord('entry'))}</th><th class="n">${esc(L('bill'))}</th><th class="n">${esc(L('paidadj'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead><tbody>
     ${rows.length ? rows.map((r) => `<tr><td>${esc(fmtDate(r.date))}</td><td>${esc(r.kind)}<br><small class="muted">${esc(r.ref || '')}</small></td><td class="n">${r.cr ? fmtMoney(r.cr) : '–'}</td>
       <td class="n">${r.dr ? fmtMoney(r.dr) : '–'}</td><td class="n">${fmtMoney(r.bal)}</td></tr>`).join('') : `<tr><td colspan="5" class="muted">${esc(L('none'))}</td></tr>`}</tbody></table>`;
 }

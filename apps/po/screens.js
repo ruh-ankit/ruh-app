@@ -430,7 +430,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw('q'); };
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'rcv') return goGrn(); if (b.dataset.tab === '_more') return moreSheet(d); state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'roles') rolesLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(poTest(), false, draw); });
   if (state.tab === 'dup') wireDups(root, draw);
-  if (state.tab === 'rep') { const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc }); }
+  if (state.tab === 'rep') { const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc, me: myName() }); }
   wireActs();
   if (state.tab === 'pend' && d) wireBuy(root, poTest(), draw);
   root.querySelectorAll('.og,.oc:not([data-po-open]),.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });

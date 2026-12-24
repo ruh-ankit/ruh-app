@@ -11,7 +11,7 @@ import { topBar, wireMenus, statusChip, dots } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName } from '../../shared/format.js';
 import { viewReal } from '../../shared/config.js';
-import { printPaper, toast } from '../../shared/ui.js';
+import { printPaper, toast, paperWord } from '../../shared/ui.js';
 import { useLook, head, row, empty, skel, nums } from '../../shared/list_look.js';
 import { openStatement, statementHtml, statementLook } from '../../shared/statement.js';
 
@@ -131,7 +131,7 @@ export function openCollections(root, goHome, me) {
       if (r && r.ok) b.outerHTML = statusChip(L('sentSA'), 'green'); else if (r && r.msg) b.insertAdjacentHTML('afterend', `<div class="bad">${esc(r.msg)}</div>`); });
     on('[data-pdf]', () => {
       const r = ((S.list && S.list.rows) || []).find((x) => x.party_key === S.open) || {};
-      printPaper(`${L('bills')} · ${fmtName(r.party || '')}`, `<table class="ag-led"><tbody>${(S.party ? S.party.bills : []).map((b) =>
+      printPaper(`${L('bills')} · ${fmtName(r.party || '')}`, `<table class="ag-led"><thead><tr><th>${esc(paperWord('date'))}</th><th>${esc(paperWord('bill'))}</th><th>${esc(paperWord('due'))}</th><th class="n">${esc(paperWord('amount'))}</th><th class="n">${esc(paperWord('days'))}</th></tr></thead><tbody>${(S.party ? S.party.bills : []).map((b) =>
         `<tr><td>${esc(fmtDate(b.date))}</td><td>${esc(b.bill)}</td><td>${b.due ? esc(fmtDate(b.due)) : ''}</td><td class="n">${fmtMoney(b.amount)}</td><td class="n">${fmtNum(b.days)} ${esc(L('days'))}</td></tr>`).join('')}
         <tr><td></td><td><b>${esc(L('toPay'))}</b></td><td></td><td class="n"><b>${fmtMoney(r.total)}</b></td><td></td></tr></tbody></table>
         ${Array.isArray(S.hist) && S.hist.length ? `<h3>${esc(L('hist'))}</h3>${histTable(S.hist)}` : ''}`);

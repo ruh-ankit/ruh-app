@@ -107,6 +107,29 @@ export function sure(text) {
     el.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; el.remove(); sureOpen = false; res(b.hasAttribute('data-y')); };
   });
 }
+/** Column headings every app's paper can use (three languages), so no printed table goes out without headings. */
+const PAPER_W = {
+  en: { date: 'Date', entry: 'Entry', bill: 'Bill', due: 'Due date', amount: 'Amount', days: 'Days', pcs: 'Pieces', order: 'Order no.', status: 'Status', total: 'Total', design: 'Design' },
+  hi: { date: 'तारीख़', entry: 'एंट्री', bill: 'बिल', due: 'देय तारीख़', amount: 'रकम', days: 'दिन', pcs: 'पीस', order: 'ऑर्डर नं.', status: 'स्थिति', total: 'कुल', design: 'डिज़ाइन' },
+  bn: { date: 'তারিখ', entry: 'এন্ট্রি', bill: 'বিল', due: 'দেয় তারিখ', amount: 'টাকা', days: 'দিন', pcs: 'পিস', order: 'অর্ডার নং', status: 'অবস্থা', total: 'মোট', design: 'ডিজাইন' },
+};
+export const paperWord = (k) => (PAPER_W[lang()] || PAPER_W.en)[k] || PAPER_W.en[k] || k;
+/** The saved file's name: only letters, digits, spaces and . _ -  (a report gets today's date; a paper with its own name keeps it). */
+export function paperFileName(title, fileBase) {
+  const clean = (x) => String(x || '').replace(/[·–—|/]/g, ' - ').replace(/&/g, ' and ').replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').replace(/( - )+/g, ' - ').trim();
+  if (fileBase) return String(fileBase).replace(/\//g, '-').replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim();   // a paper with its own name (job card, slip): slashes become dashes, as before
+  const d = new Date(Date.now() + 5.5 * 3600e3), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `Ruh ${clean(title)} - ${d.getUTCDate()} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+/** Print the open paper: every page carries print date and time, who printed it, the paper's name and the page number. */
+function paperPrint(title, fileBase, stamp, who) {
+  const q = (x) => String(x || '').replace(/[\\"\n\r]/g, ' ').slice(0, 70);
+  let st = document.getElementById('rhPaperFoot'); if (!st) { st = document.createElement('style'); st.id = 'rhPaperFoot'; document.head.appendChild(st); }
+  st.textContent = `@media print{@page{margin-bottom:14mm;@bottom-left{content:"${q(stamp)}${who ? ' · ' + q(who) : ''}";font-size:8pt;color:#666}@bottom-right{content:"${q(title)} · " counter(page) " / " counter(pages);font-size:8pt;color:#666}}.paper-stamp{display:none}}`;
+  const old = document.title, back = () => { document.title = old; window.removeEventListener('afterprint', back); };
+  document.title = paperFileName(title, fileBase); window.addEventListener('afterprint', back);
+  window.print();
+}
 /** Print / save as PDF: the page shows only this paper, with the Ruh logo on top. */
 /** fileBase (optional): the shared file's name in English, e.g. 'Ruh JC-26-27-0145 job card' */
 export function printPaper(title, bodyHtml, fileBase) {
@@ -114,14 +137,14 @@ export function printPaper(title, bodyHtml, fileBase) {
   // Ankit 5 Dec: every paper carries its time stamp and the login it was made from — on every PDF, slip, report and label, in every app
   let who = ''; try { const m = JSON.parse(localStorage.getItem('ruh.me') || 'null'); who = m ? fmtName(m.name || m.username || '') : ''; } catch { who = ''; }
   const PW = { en: ['Printed', 'by'], hi: ['प्रिंट', 'द्वारा'], bn: ['প্রিন্ট', 'করেছেন'] }[lang()] || ['Printed', 'by'];
-  const stamp = `${dayMonth(todayIST())}, ${fmtTime()}`;
+  const stamp = `${dayMonth(todayIST())} ${todayIST().slice(0, 4)}, ${fmtTime()}`;
   // Ankit 1 Dec: every paper can be shared on WhatsApp (PDF / image, made on the phone) — Share first, then Print
   el.innerHTML = `<div class="paper"><div class="paper-head"><img src="${LOGO}" alt="Ruh"><div><b>${esc(title)}</b><small>${esc(stamp)}</small></div></div>${bodyHtml}<div class="paper-stamp" data-stamp>${esc(PW[0])}: ${esc(stamp)}${who ? ` · ${esc(PW[1])} ${esc(who)}` : ''}</div></div>
     <div class="noprint">${shareButtonHtml('data-sh style="width:100%"')}</div>
     <div class="row2 noprint"><button class="big" data-x>${esc(t('close'))}</button><button class="big" data-p>${esc(t('print'))}</button></div>`;
   document.body.appendChild(el); document.body.classList.add('papering');
   el.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.closest('.rh-share-pick')) return;
-    if (b.hasAttribute('data-sh')) shareChooser(b, { getEl: () => el.querySelector('.paper'), name: fileBase || 'Ruh ' + String(title).replace(/\//g, '-'), title, text: 'Ruh · ' + title, css: 'auto' });   // B4: only the rules this paper uses
-    else if (b.hasAttribute('data-p')) print(); else { el.remove(); document.body.classList.remove('papering'); } };
+    if (b.hasAttribute('data-sh')) shareChooser(b, { getEl: () => el.querySelector('.paper'), name: paperFileName(title, fileBase), title, text: 'Ruh · ' + title, css: 'auto' });   // B4: only the rules this paper uses
+    else if (b.hasAttribute('data-p')) paperPrint(title, fileBase, stamp, who); else { el.remove(); document.body.classList.remove('papering'); } };
 }
 export { $, $$ };

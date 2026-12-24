@@ -14,7 +14,7 @@ import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu, stats } fro
 import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth, fmtTime, fmtStamp } from '../../shared/format.js';
-import { toast, sure, printPaper } from '../../shared/ui.js';
+import { toast, sure, printPaper, paperWord } from '../../shared/ui.js';
 import { askBilling, billingLines } from './billing.js';
 import { openMyDetails } from './mydetails.js';
 const BLW = () => ({ hi: 'बिलिंग', bn: 'বিলিং' }[lang()] || 'Billing');
@@ -813,10 +813,10 @@ export function openCustomer(root, goHome, me, opt = {}) {
     const coHead = `<div style="margin:0 0 8px"><b>SHREE BALAJI</b><br><small>12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007 · GSTIN 19AFWPA1706Q1ZW</small></div>`;
     on('[data-stmt2]', () => { const b = root.querySelector('[data-stmt]'); if (b) b.click(); });
     on('[data-allbills]', () => { const c = byId(S.see) || {}, a = S.acct || {}, B = a.all_bills || [];
-      printPaper(`${fmtName(c.n || '')} · ${L('allBills')}`, `${coHead}<table><tbody>${B.map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.bill)}</td><td style="text-align:right">${fmtNum(x.pcs)} ${esc(L('pcs'))}</td><td style="text-align:right">${M(x.amount)}</td></tr>`).join('')}
+      printPaper(`${fmtName(c.n || '')} · ${L('allBills')}`, `${coHead}<table><thead><tr><th style="text-align:left">${esc(paperWord('date'))}</th><th style="text-align:left">${esc(paperWord('bill'))}</th><th style="text-align:right">${esc(paperWord('pcs'))}</th><th style="text-align:right">${esc(paperWord('amount'))}</th></tr></thead><tbody>${B.map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.bill)}</td><td style="text-align:right">${fmtNum(x.pcs)} ${esc(L('pcs'))}</td><td style="text-align:right">${M(x.amount)}</td></tr>`).join('')}
         <tr><td><b>${fmtNum(B.length)}</b></td><td></td><td style="text-align:right"><b>${fmtNum(B.reduce((t, x) => t + Number(x.pcs || 0), 0))}</b></td><td style="text-align:right"><b>${M(B.reduce((t, x) => t + Number(x.amount || 0), 0))}</b></td></tr></tbody></table>`); });
     on('[data-ordpdf]', () => { const c = byId(S.see) || {}, O = (S.orders || []).filter((o) => o.shop === c.n);
-      printPaper(`${fmtName(c.n || '')} · ${L('orders')}`, `${coHead}<table><tbody>${O.map((o) => `<tr><td>${esc(fmtDate(istDay(o.at)))}</td><td>${esc(o.no || '')}</td><td>${esc(L(o.status) || o.status || '')}</td><td style="text-align:right">${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((t, l) => t + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}</td><td style="text-align:right">${showPrice() ? M(o.total) : ''}</td></tr>`).join('') || `<tr><td>${esc(L('none'))}</td></tr>`}</tbody></table>`); });
+      printPaper(`${fmtName(c.n || '')} · ${L('orders')}`, `${coHead}<table><thead><tr><th style="text-align:left">${esc(paperWord('date'))}</th><th style="text-align:left">${esc(paperWord('order'))}</th><th style="text-align:left">${esc(paperWord('status'))}</th><th style="text-align:right">${esc(paperWord('pcs'))}</th><th style="text-align:right">${esc(paperWord('total'))}</th></tr></thead><tbody>${O.map((o) => `<tr><td>${esc(fmtDate(istDay(o.at)))}</td><td>${esc(o.no || '')}</td><td>${esc(L(o.status) || o.status || '')}</td><td style="text-align:right">${fmtNum(o.pcs != null ? o.pcs : (o.lines || []).reduce((t, l) => t + (Number(l.q) || 0), 0))} ${esc(L('pcs'))}</td><td style="text-align:right">${showPrice() ? M(o.total) : ''}</td></tr>`).join('') || `<tr><td>${esc(L('none'))}</td></tr>`}</tbody></table>`); });
     // open lines in the cart
     on('[data-oadd]', () => { S.ol = [...(S.ol || []), { unit: 'pcs', qty: '', sizes: {}, note: '', mode: 'tot' }]; draw(); });
     on('[data-odel]', (b) => { S.ol.splice(Number(b.dataset.odel), 1); draw(); });
