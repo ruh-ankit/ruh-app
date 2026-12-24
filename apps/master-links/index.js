@@ -161,15 +161,17 @@ export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) 
 const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.sa ? a.ref || '' : whatOf(a), a.sa ? whatOf(a) : a.ref || '').replace(/^/, whatOf(a) || a.ref ? ' · ' : ''))}</span>`;
 // Staff account rows in the one inbox (accounts.sa_waiting, 12 Dec 2026): new entries + change / delete requests of a purchase.
 // The server sends the fields; the line is written here in the person's language. Decided by Staff account's own doors (real).
-const SAW = { en: { act: 'Actual', cnt: 'Counted', hShort: 'h', mShort: 'm', hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', holdN: 'Hold %n', sureN: 'Approve %n requests for real? They may affect money or stock.', nEnt: '%n entries', someBad: '%n could not be done' },
-  hi: { act: 'असल', cnt: 'गिना', hShort: 'घं', mShort: 'मि', hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', holdN: '%n होल्ड', sureN: '%n रिक्वेस्ट असल में मंज़ूर करें? पैसे/स्टॉक पर असर पड़ सकता है।', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
-  bn: { act: 'আসল', cnt: 'গোনা', hShort: 'ঘ', mShort: 'মি', hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', holdN: '%nটি হোল্ড', sureN: '%nটি অনুরোধ আসল হিসেবে অনুমোদন করবেন? টাকা/স্টকে প্রভাব পড়তে পারে।', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
+const SAW = { en: { settle: 'Settlement', upTo: 'up to %d', sWork: 'Work', sSpent: 'Spent', sAdv: 'Advances', sPay: 'To pay', sTake: 'To take back', openSet: 'Open and settle', notNow: 'Not now', act: 'Actual', cnt: 'Counted', hShort: 'h', mShort: 'm', hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', holdN: 'Hold %n', sureN: 'Approve %n requests for real? They may affect money or stock.', nEnt: '%n entries', someBad: '%n could not be done' },
+  hi: { settle: 'हिसाब', upTo: '%d तक', sWork: 'काम', sSpent: 'खर्च', sAdv: 'एडवांस', sPay: 'देना है', sTake: 'वापस लेना है', openSet: 'खोलें और हिसाब करें', notNow: 'अभी नहीं', act: 'असल', cnt: 'गिना', hShort: 'घं', mShort: 'मि', hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', holdN: '%n होल्ड', sureN: '%n रिक्वेस्ट असल में मंज़ूर करें? पैसे/स्टॉक पर असर पड़ सकता है।', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
+  bn: { settle: 'হিসাব', upTo: '%d পর্যন্ত', sWork: 'কাজ', sSpent: 'খরচ', sAdv: 'অ্যাডভান্স', sPay: 'দিতে হবে', sTake: 'ফেরত নিতে হবে', openSet: 'খুলে হিসাব করুন', notNow: 'এখন নয়', act: 'আসল', cnt: 'গোনা', hShort: 'ঘ', mShort: 'মি', hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', holdN: '%nটি হোল্ড', sureN: '%nটি অনুরোধ আসল হিসেবে অনুমোদন করবেন? টাকা/স্টকে প্রভাব পড়তে পারে।', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
 const saL = (k) => (SAW[lang()] || SAW.en)[k] || SAW.en[k] || k;
 const saRs = (v) => '₹' + fmtNum(Math.round(Number(v) || 0));
 const sa12 = (x) => { const m = /^(\d{1,2}):(\d\d)$/.exec(x || ''); if (!m) return ''; const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`; };
 const saSpan = (f, t) => (sa12(f) && sa12(t) ? `${sa12(f)} – ${sa12(t)}` : '');
 const saQty = (q, un) => (q != null && q !== '' ? `${fmtNum(Number(q))} ${String(un || '').toLowerCase()}` : '');
 export function saWhat(a) {
+  if (a.sa === 's') { const c = a.calc || {}, b = Number(c.balance) || 0;   // a settlement asked by the person, up to his date; the sum is worked out now
+    return dots(saL('settle'), saL('upTo').replace('%d', fmtDate(a.d)), `${saL('sWork')} ${saRs(c.pay)}`, `${saL('sSpent')} ${saRs(c.purchases)}`, `${saL('sAdv')} ${saRs(c.advances)}`, `${saL(b < 0 ? 'sTake' : 'sPay')} ${saRs(Math.abs(b))}`); }
   if (a.sa === 'r') { const o = a.was || {}, n = a.now || {};
     if (a.k === 'delete') return dots(saL('delete'), o.item || '', saQty(o.qty, o.unit), saRs(o.amount));
     const diff = [[o.item, n.item], [saQty(o.qty, o.unit), saQty(n.qty, n.unit)], [o.category, n.category], [o.whom, n.whom], [saRs(o.amount), saRs(n.amount)]]
@@ -251,7 +253,7 @@ function appsView(d) {
 // a tick box on every waiting row that can be decided right here (Ankit 12 Dec 18:47: all approvals), so several can be approved
 // or rejected together. Not on: rows already decided in practice, goods-with-issue rows (Accept / Return / Cancel is a 3-way choice)
 // and rows that can only be opened in their own app.
-const tickable = (a, boss) => (a.sa ? true : a.po ? a.po !== 'ruh_po_issue' : a.open ? (a.app === 'Production' ? !a.test : !!(boss && a.app === 'Customer' && !a.test)) : !td(a));
+const tickable = (a, boss) => (a.sa ? a.sa !== 's' : a.po ? a.po !== 'ruh_po_issue' : a.open ? (a.app === 'Production' ? !a.test : !!(boss && a.app === 'Customer' && !a.test)) : !td(a));
 const tick = (a, boss, ticks) => (ticks && tickable(a, boss) ? `<label style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 4px -8px -8px;vertical-align:middle;float:left"><input type="checkbox" data-sack="${esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''} style="width:24px;height:24px;accent-color:#6B1E2E"></label>` : '');
 function waitCard(a, sup, boss, ticks) {
   if (a.open) {   // an item decided inside its own app (e.g. a customer order)
@@ -276,6 +278,12 @@ function waitCard(a, sup, boss, ticks) {
       main: `<button class="btn-main" data-podec="${esc(a.id)}" data-ok="1">${L(goods ? 'accept' : 'approve')}</button>`,
       menu: menu('ap:' + a.id, goods ? [{ label: L('ret'), attr: `data-rej="${esc(a.id)}" data-act="Returned"`, bad: true }, { label: L('cancel'), attr: `data-rej="${esc(a.id)}" data-act="Cancelled"`, bad: true }]
         : [{ label: L('reject'), attr: `data-rej="${esc(a.id)}"`, bad: true }]),
+      sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
+  }
+  if (a.sa === 's') {   // a settlement request: never settled from here — it opens the person's settle screen with the asked date; "Not now" needs a reason
+    return listCard({ title: head(a), status: statusChip(saL('real'), 'green'),
+      main: `<button class="btn-main" data-saset="${esc(a.id)}">${esc(saL('openSet'))}</button>`,
+      menu: menu('ap:' + a.id, [{ label: saL('notNow'), attr: `data-rej="${esc(a.id)}"`, bad: true }]),
       sub: esc(dots(a.by ? who(a.by) : '', fmtDate(a.at))) });
   }
   if (a.sa) {   // Staff account: a new entry, or a change / delete of a purchase — approved here, for real
@@ -411,7 +419,7 @@ async function decide(id, decision, note, btn) {
 async function saDecide(id, ok, note, btn) {
   const a = ((S.d && S.d.waiting) || []).find((x) => x.id === id); if (!a) return;
   try {
-    const r = await save(a.sa === 'r' ? 'ruh_sa_req' : 'ruh_sa_decide', { p: { id: String(a.said), act: ok ? 'ok' : 'no', reason: note || null } }, btn);
+    const r = await save(a.sa === 'r' ? 'ruh_sa_req' : a.sa === 's' ? 'ruh_sa_ask_decide' : 'ruh_sa_decide', { p: { id: String(a.said), act: ok ? 'ok' : 'no', reason: note || null } }, btn);
     if (!r || r.ok === false) return toast((r && (r['msg_' + lang()] || r.msg)) || 'Error', true);
     toast(w('saved')); S.rej = null; S.d = await rpc('ruh_ml_data'); draw();
   } catch (e) { toast(String(e.message || e), true); }
@@ -605,6 +613,8 @@ function draw() {
   root.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => { S.rej = b.dataset.rej; S.rejKind = 'reject'; S.rejAct = b.dataset.act || null; draw(); });
   root.querySelectorAll('[data-hold]').forEach((b) => b.onclick = () => { S.rej = b.dataset.hold; S.rejKind = 'hold'; draw(); });   // Hold = send back, asks for a reason first
   root.querySelectorAll('[data-podec]').forEach((b) => b.onclick = () => poDecide(b.dataset.podec, true, null, null, b));
+  root.querySelectorAll('[data-saset]').forEach((b) => b.onclick = () => { const a = ((S.d && S.d.waiting) || []).find((x) => x.id === b.dataset.saset); if (!a) return;
+    LS.put('ruh.sa.gosettle', { u: a.u, upto: a.d, t: Date.now() }); live && live.stop(); onHome && onHome(); const t = document.getElementById('a-sacc'); if (t) t.click(); });   // the usual settle screen, date filled in
   root.querySelectorAll('[data-sadec]').forEach((b) => b.onclick = () => saDecide(b.dataset.sadec, true, null, b));
   root.querySelectorAll('[data-sack]').forEach((c) => c.onchange = () => { if (c.checked) S.sel.add(c.dataset.sack); else S.sel.delete(c.dataset.sack); draw(); });
   const sall = root.querySelector('[data-saall]'); if (sall) sall.onclick = () => { const l = [...root.querySelectorAll('[data-sack]')].map((c) => c.dataset.sack); if (S.sel.size === l.length) S.sel.clear(); else l.forEach((id) => S.sel.add(id)); draw(); };
