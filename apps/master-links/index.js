@@ -80,9 +80,9 @@ const W = {
     toTab: 'ট্যাবে দিন', delTab: 'ট্যাব সরান', save: 'সেভ', takeBack: 'ফিরিয়ে নিন', hold: 'হোল্ড', sendBack: 'ফেরত পাঠান', backWhat: 'তারা কী আবার দেখবেন?', sentBack: 'ফেরত পাঠানো' },
 };
 const L = pick(W);
-const GW = { en: { g: 'Group', none: 'No groups', person: 'By person', dept: 'By department', 'dept-person': 'Department, then person', new: 'Newest first', old: 'Oldest first', nodept: 'No department' },
-  hi: { g: 'समूह', none: 'समूह नहीं', person: 'व्यक्ति से', dept: 'विभाग से', 'dept-person': 'विभाग, फिर व्यक्ति', new: 'नया पहले', old: 'पुराना पहले', nodept: 'विभाग नहीं' },
-  bn: { g: 'দল', none: 'দল নেই', person: 'ব্যক্তি অনুযায়ী', dept: 'বিভাগ অনুযায়ী', 'dept-person': 'বিভাগ, তারপর ব্যক্তি', new: 'নতুন আগে', old: 'পুরনো আগে', nodept: 'বিভাগ নেই' } };
+const GW = { en: { allOf: 'Approve all %n of %w', g: 'Group', none: 'All in one list', person: 'Employee wise', dept: 'By department', 'dept-person': 'Department, then person', new: 'Newest first', old: 'Oldest first', nodept: 'No department' },
+  hi: { allOf: '%w के सब %n मंज़ूर करें', g: 'समूह', none: 'सब एक सूची में', person: 'कर्मचारी के हिसाब से', dept: 'विभाग से', 'dept-person': 'विभाग, फिर व्यक्ति', new: 'नया पहले', old: 'पुराना पहले', nodept: 'विभाग नहीं' },
+  bn: { allOf: '%w-এর সব %n অনুমোদন করুন', g: 'দল', none: 'সব এক তালিকায়', person: 'কর্মচারী অনুযায়ী', dept: 'বিভাগ অনুযায়ী', 'dept-person': 'বিভাগ, তারপর ব্যক্তি', new: 'নতুন আগে', old: 'পুরনো আগে', nodept: 'বিভাগ নেই' } };
 const gw = (k) => (GW[lang()] || GW.en)[k] || GW.en[k] || k;
 const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', 'Passed on': 'amber', Seen: 'green', 'Sent back': 'amber' };
 // server apps on the home, in this order (target 1 Dec: the first five); [ruh_me app name, word, icon, Home button id in main.js]
@@ -161,11 +161,13 @@ export const who = (x) => { const v = fmtName(x || ''); return /^[a-z]/.test(v) 
 const head = (a) => `${appIc(appName(a.app))}<span class="lc-t"><b>${esc(appName(a.app))}</b>${esc(dots('', a.sa ? a.ref || '' : whatOf(a), a.sa ? whatOf(a) : a.ref || '').replace(/^/, whatOf(a) || a.ref ? ' · ' : ''))}</span>`;
 // Staff account rows in the one inbox (accounts.sa_waiting, 12 Dec 2026): new entries + change / delete requests of a purchase.
 // The server sends the fields; the line is written here in the person's language. Decided by Staff account's own doors (real).
-const SAW = { en: { hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', holdN: 'Hold %n', sureN: 'Approve %n requests for real? They may affect money or stock.', nEnt: '%n entries', someBad: '%n could not be done' },
-  hi: { hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', holdN: '%n होल्ड', sureN: '%n रिक्वेस्ट असल में मंज़ूर करें? पैसे/स्टॉक पर असर पड़ सकता है।', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
-  bn: { hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', holdN: '%nটি হোল্ড', sureN: '%nটি অনুরোধ আসল হিসেবে অনুমোদন করবেন? টাকা/স্টকে প্রভাব পড়তে পারে।', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
+const SAW = { en: { act: 'Actual', cnt: 'Counted', hShort: 'h', mShort: 'm', hours: 'Work hours', purchase: 'Bought', advance: 'Advance taken', personal: 'Personal advance', fuel: 'Fuel', edit: 'Change', delete: 'Delete', hrs: 'hours', forW: 'for %w', real: 'Real', selAll: 'Select all', selNone: 'Clear', apprN: 'Approve %n', rejN: 'Reject %n', holdN: 'Hold %n', sureN: 'Approve %n requests for real? They may affect money or stock.', nEnt: '%n entries', someBad: '%n could not be done' },
+  hi: { act: 'असल', cnt: 'गिना', hShort: 'घं', mShort: 'मि', hours: 'काम के घंटे', purchase: 'खरीदा', advance: 'एडवांस लिया', personal: 'निजी एडवांस', fuel: 'ईंधन', edit: 'बदलाव', delete: 'हटाना', hrs: 'घंटे', forW: '%w के लिए', real: 'असली', selAll: 'सब चुनें', selNone: 'हटाएं', apprN: '%n मंज़ूर करें', rejN: '%n नामंज़ूर करें', holdN: '%n होल्ड', sureN: '%n रिक्वेस्ट असल में मंज़ूर करें? पैसे/स्टॉक पर असर पड़ सकता है।', nEnt: '%n एंट्री', someBad: '%n नहीं हो सकीं' },
+  bn: { act: 'আসল', cnt: 'গোনা', hShort: 'ঘ', mShort: 'মি', hours: 'কাজের ঘণ্টা', purchase: 'কেনা', advance: 'অগ্রিম নেওয়া', personal: 'ব্যক্তিগত অগ্রিম', fuel: 'জ্বালানি', edit: 'পরিবর্তন', delete: 'মোছা', hrs: 'ঘণ্টা', forW: '%w-এর জন্য', real: 'আসল', selAll: 'সব বাছুন', selNone: 'মুছুন', apprN: '%nটি অনুমোদন', rejN: '%nটি বাতিল', holdN: '%nটি হোল্ড', sureN: '%nটি অনুরোধ আসল হিসেবে অনুমোদন করবেন? টাকা/স্টকে প্রভাব পড়তে পারে।', nEnt: '%nটি এন্ট্রি', someBad: '%nটি করা যায়নি' } };
 const saL = (k) => (SAW[lang()] || SAW.en)[k] || SAW.en[k] || k;
 const saRs = (v) => '₹' + fmtNum(Math.round(Number(v) || 0));
+const sa12 = (x) => { const m = /^(\d{1,2}):(\d\d)$/.exec(x || ''); if (!m) return ''; const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`; };
+const saSpan = (f, t) => (sa12(f) && sa12(t) ? `${sa12(f)} – ${sa12(t)}` : '');
 const saQty = (q, un) => (q != null && q !== '' ? `${fmtNum(Number(q))} ${String(un || '').toLowerCase()}` : '');
 export function saWhat(a) {
   if (a.sa === 'r') { const o = a.was || {}, n = a.now || {};
@@ -173,9 +175,13 @@ export function saWhat(a) {
     const diff = [[o.item, n.item], [saQty(o.qty, o.unit), saQty(n.qty, n.unit)], [o.category, n.category], [o.whom, n.whom], [saRs(o.amount), saRs(n.amount)]]
       .filter(([x, y]) => String(x || '') !== String(y || '')).map(([x, y]) => `${x || '—'} → ${y || '—'}`).join(', ');
     return dots(saL('edit'), o.item || '', diff); }
-  if (a.k === 'purchase') return dots(saL('purchase'), a.item || '', saQty(a.q, a.un), saRs(a.a), a.c || '', a.w ? saL('forW').replace('%w', a.w) : '');
-  if (a.k === 'hours') return dots(saL('hours'), `${fmtNum(Number(a.h))} ${saL('hrs')}`);
-  return dots(saL(a.k), saRs(a.a));
+  const day = a.d ? fmtDate(a.d) : '';   // the day of the entry itself (not the day it was typed)
+  if (a.k === 'purchase') return dots(saL('purchase'), day, a.item || '', saQty(a.q, a.un), saRs(a.a), a.c || '', a.w ? saL('forW').replace('%w', a.w) : '');
+  if (a.k === 'hours') {   // actual in – out next to what is counted for pay (whole hours), and that day's pay when the server can tell
+    const act = saSpan(a.tf, a.tt), mins = Math.round((Number(a.h) || 0) * 60);
+    return dots(saL('hours'), day, act ? `${saL('act')} ${act} (${fmtNum(Math.floor(mins / 60))} ${saL('hShort')} ${String(mins % 60).padStart(2, '0')} ${saL('mShort')})` : `${fmtNum(Number(a.h))} ${saL('hrs')}`,
+      a.ch != null ? `${saL('cnt')} ${dots(saSpan(a.cf, a.ct), `${fmtNum(Number(a.ch))} ${saL('hrs')}`)}` : '', a.p != null ? saRs(a.p) : ''); }
+  return dots(saL(a.k), day, saRs(a.a), a.n || '');
 }
 const whatOf = (a) => (a.sa ? saWhat(a) : a.what || '');
 const change = (a) => (a.field ? `${a.field}: ${a.old ?? '—'} → ${a.new ?? '—'}` : '');
@@ -324,9 +330,19 @@ function apprView(d) {
   const saBar = saRows.length > 1 ? `<div class="ml-bar" data-sabar style="gap:8px;flex-wrap:wrap"><button data-saall>${esc(nSel === saRows.length ? saL('selNone') : `${saL('selAll')} · ${fmtNum(saRows.length)}`)}</button>
     ${nSel ? `<button class="btn-main" data-sabok>${esc(saL('apprN').replace('%n', fmtNum(nSel)))}</button><button data-sabno style="color:#A32B1F">${esc(saL('rejN').replace('%n', fmtNum(nSel)))}</button>${selProd ? `<button data-sabhold>${esc(saL('holdN').replace('%n', fmtNum(selProd)))}</button>` : ''}` : ''}</div>` : '';
   const deptOf = (u) => (d.depts || {})[String(u || '').trim().toLowerCase()] || '';
-  const grpf = S.sub === 'wait' && waitRows.length > 1 ? `<div class="ml-bar"><div class="chips" data-wgrpbar>${['none', 'person', 'dept', 'dept-person'].map((g) => `<button class="chip${(S.wgrp || 'none') === g ? ' on' : ''}" data-wgrp="${g}">${esc(gw(g))}</button>`).join('')}</div><select data-wsort aria-label="${esc(gw('g'))}">${['new', 'old'].map((o) => `<option value="${o}"${(S.wsort || 'new') === o ? ' selected' : ''}>${esc(gw(o))}</option>`).join('')}</select></div>` : '';
-  const body = S.sub === 'wait' ? arrangeApprovals(waitRows, { deptOf, group: S.wgrp || 'none', sort: S.wsort || 'new' }).map((g) =>
-      (g.label ? `<h3 data-wgh style="margin:14px 0 6px;font-size:15px">${esc(g.label.split(' · ').map((x) => x === '(none)' ? gw('nodept') : who(x)).join(' · '))} · ${g.rows.length}</h3>` : '') + g.rows.map((a) => waitCard(a, sup, boss, showTicks)).join('')).join('')
+  const grpf = S.sub === 'wait' && waitRows.length > 1 ? `<div class="ml-bar"><div class="chips" data-wgrpbar>${['person', 'dept', 'dept-person', 'none'].map((g) => `<button class="chip${(S.wgrp || 'person') === g ? ' on' : ''}" data-wgrp="${g}">${esc(gw(g))}</button>`).join('')}</div><select data-wsort aria-label="${esc(gw('g'))}">${['new', 'old'].map((o) => `<option value="${o}"${(S.wsort || 'new') === o ? ' selected' : ''}>${esc(gw(o))}</option>`).join('')}</select></div>` : '';
+  // Employee wise first (Ankit 24 Dec 2026): one box per employee — name, what is waiting, every request, and one button for all of that employee
+  const wg = S.wgrp || 'person', byEmp = wg === 'person' || wg === 'dept-person';
+  const body = S.sub === 'wait' ? arrangeApprovals(waitRows, { deptOf, group: wg, sort: S.wsort || 'new' }).map((g) => {
+      const name = g.label ? g.label.split(' · ').map((x) => x === '(none)' ? gw('nodept') : who(x)).join(' · ') : '';
+      const cards = g.rows.map((a) => waitCard(a, sup, boss, showTicks)).join('');
+      if (!g.label) return cards;
+      const apps = {}; g.rows.forEach((a) => { const n = appName(a.app); apps[n] = (apps[n] || 0) + 1; });
+      const can = g.rows.filter((a) => tickable(a, boss)).map((a) => a.id), emp = byEmp ? who(g.person || '') : '';
+      return `<section data-wgbox style="border:1px solid #eadfe0;border-radius:14px;background:#fffdfb;padding:10px;margin:12px 0;display:grid;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:2px 4px">${byEmp ? `<i style="flex:none;width:36px;height:36px;border-radius:50%;background:#7a1f2b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-style:normal">${esc((emp || '?').slice(0, 1))}</i>` : ''}
+          <div style="min-width:0"><h3 data-wgh style="margin:0;font-size:15px">${esc(name)} · ${g.rows.length}</h3><p data-wgsum style="margin:2px 0 0;font-size:12px;color:#8a7d80">${esc(Object.keys(apps).sort().map((n) => `${n} ${fmtNum(apps[n])}`).join(' · '))}</p></div></div>
+        ${cards}${byEmp && can.length > 1 ? `<button class="btn-main" data-grpall="${esc(can.join('|'))}">${esc(gw('allOf').replace('%n', fmtNum(can.length)).replace('%w', emp))}</button>` : ''}</section>`; }).join('')
     : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
         status: a.seen ? statusChip(L('Seen'), 'green') : t ? statusChip(`${L('test')} · ${t.d === 'Undo' ? L('ownerUndo') : L('Seen')}`, t.d === 'Undo' ? 'amber' : 'green') : statusChip(L('news'), 'red'),
         main: a.seen || t ? '' : `<button class="btn-main" data-dec="Seen" data-id="${esc(a.id)}">${L('seen')}</button>`,
@@ -578,6 +594,7 @@ function draw() {
   root.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { S.sub = b.dataset.sub; S.wapp = ''; draw(); if (S.sub === 'hist') loadHist(); });
   root.querySelectorAll('[data-wapp]').forEach((b) => b.onclick = () => { S.wapp = b.dataset.wapp; draw(); });
   root.querySelectorAll('[data-wgrp]').forEach((b) => b.onclick = () => { S.wgrp = b.dataset.wgrp; draw(); });
+  root.querySelectorAll('[data-grpall]').forEach((b) => b.onclick = () => { S.sel = new Set(b.dataset.grpall.split('|')); bulkDecide('approve', null, b); });   // all of one employee: asks once, then the same doors as the tick boxes
   const ws = root.querySelector('[data-wsort]'); if (ws) ws.onchange = (e) => { e.stopPropagation(); S.wsort = ws.value; draw(); };
   root.querySelectorAll('[data-bell]').forEach((b) => b.onclick = () => { S.tab = 'bell'; draw(); });
   root.querySelectorAll('[data-goto]').forEach((b) => b.onclick = () => { S.tab = 'appr'; S.sub = b.dataset.goto; draw(); });
