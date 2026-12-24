@@ -10,7 +10,7 @@ import { rpc } from './auth.js';
 const LOGO = './ruh-logo.png';
 const SHEETS = {
   // left = side margin, pw / ph = distance from one label's edge to the next label's same edge (the maker's "pitch"); without them labels touch
-  a24: { n: 24, w: 64, h: 34, top: 12.5, left: 6, pw: 67, ph: 34, across: 3, cols: 2, rows: 2, fs: 12, hs: 21, ctr: true },   // NovaJet MPL 24L: 3 across × 8 down; 2 × 2 = 4 colours per label
+  a24: { n: 24, w: 64, h: 34, top: 12.5, left: 6, pw: 67, ph: 34, across: 3, cols: 2, rows: 2, fs: 11, hs: 21, ctr: true },   // NovaJet MPL 24L: 3 across × 8 down; 2 × 2 = 4 colours per label
   a16: { n: 16, w: 105, h: 34, top: 12.5, cols: 3, rows: 4, fs: 8, hs: 9 },   // 3 × 4 = 12 colours per label
   a8: { n: 8, w: 105, h: 70, top: 8.5, cols: 2, rows: 11, fs: 9.5, hs: 11 },  // 2 × 11 = 22 colours per label
 };
@@ -62,7 +62,7 @@ const labelHtml = (l, s, pos) => {
   const x = r2((s.left || 0) + col * (s.pw || s.w)), y = r2(s.top + row * (s.ph || s.h));
   if (s.ctr) return `<div class="stk stk-ctr" style="left:${x}mm;top:${y}mm;width:${s.w}mm;height:${s.h}mm">
     <img src="${LOGO}" alt="Ruh"><div class="stk-d" style="font-size:${s.hs}pt">${esc(l.d)}</div>
-    <div class="stk-c" style="grid-template-columns:repeat(${l.codes.length > 1 ? s.cols : 1},auto);font-size:${s.fs}pt">${l.codes.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>`;
+    <div class="stk-c" style="grid-template-columns:repeat(${l.codes.length > 1 ? s.cols : 1},auto);font-size:${s.fs}pt">${l.codes.map((c, i) => `<span${l.codes.length > 1 && l.codes.length % s.cols === 1 && i === l.codes.length - 1 ? ' style="grid-column:1/-1"' : ''}>${esc(c)}</span>`).join('')}</div></div>`;   // a lone last code sits in the middle
   return `<div class="stk" style="left:${x}mm;top:${y}mm;width:${s.w}mm;height:${s.h}mm">
     <div class="stk-h" style="font-size:${s.hs}pt"><img src="${LOGO}" alt="Ruh" style="height:${s.hs * 0.42}mm"><b>${esc(l.d)}</b></div>
     <div class="stk-c" style="grid-template-columns:repeat(${s.cols},1fr);font-size:${s.fs}pt">${l.codes.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>`;
@@ -95,9 +95,9 @@ body.stickering .rh-stkprint{display:block}
 .stk{position:absolute;box-sizing:border-box;padding:3mm 5mm;color:#111;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
 .stk-h{display:flex;align-items:center;justify-content:space-between;border-bottom:0.2mm solid #999;padding-bottom:0.8mm;margin-bottom:1mm}
 .stk-h b{font-weight:400}
-.stk-ctr{padding:4mm 2.5mm 2.5mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.stk-ctr img{position:absolute;left:3mm;top:3mm;height:4mm}
+.stk-ctr{padding:4mm 2.5mm 2.5mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.stk-ctr img{position:absolute;left:3mm;top:3mm;height:5.5mm}
 .stk-d{font-weight:700;line-height:1.1;letter-spacing:0.2mm;white-space:nowrap}
-.stk-ctr .stk-c{justify-content:center;column-gap:3.5mm;row-gap:0.8mm;margin-top:2mm;white-space:nowrap}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}
+.stk-ctr .stk-c{justify-content:center;column-gap:3mm;row-gap:0.8mm;margin-top:2mm;white-space:nowrap}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}
 .stk-cal-ui>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;color:var(--maroon,#6D1B2E);font-weight:600;font-size:14px}
 .stk-cal-ui>summary::-webkit-details-marker{display:none}
 .stk-nudge{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:44px 44px;justify-content:center;gap:4px;margin:6px 0}
