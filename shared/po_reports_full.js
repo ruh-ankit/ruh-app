@@ -6,7 +6,7 @@
 // dynamic sentences through sent({en,hi,bn}). Missing hi/bn fall back to English.
 
 import { lang } from './words.js';
-import { fmtNum, fmtMoney, fmtDate } from './format.js';   // plain-look rule: numbers/dates formatted only here
+import { fmtNum, fmtMoney, fmtDate, fmtTime } from './format.js';   // plain-look rule: numbers/dates formatted only here
 
 const CSS = `.rpf{
   --ink:#241f1d; --ink2:#5d544e; --mut:#8a807a; --line:#e7ddd1; --line2:#f0e9df;
@@ -35,8 +35,27 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 
 .rpf .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} .rpf .pa{background:#efe7f4;color:#6b4a8a}
 .rpf .how{margin-top:16px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:11px 15px;font-size:13.5px;color:var(--ink2)} .rpf .how summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none} .rpf .how summary::-webkit-details-marker{display:none} .rpf .how ul{margin:8px 0 2px;padding-left:18px} .rpf .how li{margin:4px 0} .rpf .how b{color:var(--ink)} .rpf #filterbar .dt{max-width:150px}
+.rpf .dueprint{display:none}
+@page rpfdue{size:A4;margin:9mm 9mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#777}}
 @media print{
   @page{size:A4;margin:11mm}
+  .rpf:has(section.on .dueprint) .hero{display:none!important}
+  .rpf section.on:has(.dueprint)>*:not(.dueprint){display:none!important}
+  .rpf .dueprint{display:block;page:rpfdue;font-family:Arial,Helvetica,sans-serif;color:#222;font-size:9.5px;line-height:1.25}
+  .rpf .dp-top{display:flex;align-items:center;gap:9px;border-bottom:1.2px solid #6D1B2E;padding-bottom:5px}
+  .rpf .dp-top img{height:28px;width:28px;object-fit:contain} .rpf .dp-top b{font-size:16px;color:#6D1B2E;flex:1} .rpf .dp-top small{font-size:9px;color:#666;text-align:right}
+  .rpf .dp-kp{display:flex;gap:6px;margin:7px 0 4px} .rpf .dp-kp div{flex:1;border:1px solid #e6ddd2;border-radius:6px;padding:4px 7px;font-size:8.5px;color:#777} .rpf .dp-kp b{display:block;font-size:13px;color:#222} .rpf .dp-kp .r b{color:#B3261E}
+  .rpf .dp-v{display:flex;align-items:baseline;gap:8px;background:#6D1B2E;color:#fff;padding:4px 7px;border-radius:5px 5px 0 0;margin-top:8px;font-size:10px;break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rpf .dp-v b{font-size:12.5px} .rpf .dp-v span{opacity:.88} .rpf .dp-v em{margin-left:auto;font-style:normal;font-weight:700;font-size:11px}
+  .rpf .dp-t{width:100%;border-collapse:collapse;table-layout:fixed}
+  .rpf .dp-t th{text-align:left;font-size:8px;color:#777;font-weight:600;padding:2.5px 5px;border-bottom:1px solid #cfc4b6;background:#faf6f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rpf .dp-t td{padding:2.2px 5px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis} .rpf .dp-t tr{break-inside:avoid}
+  .rpf .dp-t tr.f td{border-top:1px solid #dcd2c4} .rpf .dp-t tr.c td{border-top:1px dotted #d9cfc1}
+  .rpf .dp-t .n{text-align:right} .rpf .dp-t .d{font-weight:700;font-size:12px;color:#6D1B2E} .rpf .dp-t .d small,.rpf .dp-t .dp-c small{display:block;font-weight:400;font-size:7.5px;color:#777}
+  .rpf .dp-t .it{color:#444} .rpf .dp-t .du{font-weight:700} .rpf .dp-t .lt{font-weight:700;font-size:11px}
+  .rpf .dp-p{font-size:8px;padding:1px 5px;border-radius:8px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact} .rpf .dp-p.l{background:#FBE4E1;color:#B3261E} .rpf .dp-p.s{background:#FBF1DD;color:#7A5A1E} .rpf .dp-p.x{background:#EEE9E1;color:#666}
+  .rpf .dp-t tr.tt td{border-top:1.2px solid #6D1B2E;font-weight:700;background:#faf6f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rpf .dp-ft{margin-top:8px;font-size:8px;color:#888}
   .rpf .how{display:none!important}
   .rpf .bar,.rpf .tabs,.rpf .subtabs,.rpf #groups,.rpf #subtabs,.rpf #filterbar,.rpf .controls,.rpf .actions,.rpf .toast,.rpf .foot{display:none!important}
   .rpf section{display:none!important} .rpf section.on{display:block!important;break-inside:auto}
@@ -811,6 +830,9 @@ function injectCss() {
 }
 export function injectRpfCss() { injectCss(); }   // shared look for the Production reports screen
 
+// 24 Dec 2026: the printed Due list (one compact table per vendor, every item on its own line with its unit)
+Object.assign(DICT.hi, { "Purchase — Due list": "परचेज़ — बाकी माल की सूची", "Printed": "प्रिंट", "pieces pending": "पीस बाकी", "metres pending": "मीटर बाकी", "overdue now": "अभी लेट", "vendors · designs": "सप्लायर · डिज़ाइन", "oldest overdue": "सबसे पुराना लेट", "days late": "दिन लेट", "days left": "दिन बाकी", "Lot due": "लॉट बाकी", "Design / PO": "डिज़ाइन / PO", "days": "दिन", "oldest": "सबसे पुराना", "No date": "तारीख नहीं", "total": "जोड़", "Pcs": "पीस", "Mtr": "मीटर", "Every item shows its own ordered, received and due. Lot due = garments still to come.": "हर आइटम का अपना ऑर्डर, मिला और बाकी। लॉट बाकी = जो गारमेंट अभी आने हैं।" });
+Object.assign(DICT.bn, { "Purchase — Due list": "পারচেজ — বাকি মালের তালিকা", "Printed": "প্রিন্ট", "pieces pending": "পিস বাকি", "metres pending": "মিটার বাকি", "overdue now": "এখন লেট", "vendors · designs": "সাপ্লায়ার · ডিজাইন", "oldest overdue": "সবচেয়ে পুরনো লেট", "days late": "দিন লেট", "days left": "দিন বাকি", "Lot due": "লট বাকি", "Design / PO": "ডিজাইন / PO", "days": "দিন", "oldest": "সবচেয়ে পুরনো", "No date": "তারিখ নেই", "total": "মোট", "Pcs": "পিস", "Mtr": "মিটার", "Every item shows its own ordered, received and due. Lot due = garments still to come.": "প্রতিটি আইটেমের নিজের অর্ডার, এসেছে ও বাকি। লট বাকি = যে গারমেন্ট এখনও আসবে।" });
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 // Public entry — the PO app and Ruh Central call this.
@@ -1107,6 +1129,46 @@ function mount(root, ALL, TODAY) {
   }
 
   /* ---------- DUE (pending / owed to us) ---------- */
+  // The PRINTED Due list (Ankit 24 Dec 2026): on paper the screen's boxed cards ran to 24 pages. Print shows this block instead —
+  // one table per vendor, the design and PO once, the colour once, every item on its own line with its unit, ordered, received and due.
+  // Pieces and metres are both listed and never added together. Lot due = garments still to come (pieces lines only).
+  function duePrint() {
+    const all = RAW.filter(fmatch), pd = all.filter(r => r.pend > 0); if (!pd.length) return '';
+    const UW = { PCS: 'Pcs', MTR: 'Mtr' }, uw = u => t(UW[u] || u);
+    const byU = (ls, f) => { const m = {}; ls.forEach(r => { m[r.u] = (m[r.u] || 0) + f(r); }); return m; };
+    const uq = (m, one) => { const k = Object.keys(m).filter(u => m[u]).sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))); return !k.length ? '0' : (one && k.length === 1) ? NUM(m[k[0]]) : k.map(u => `${NUM(m[u])} ${esc(uw(u))}`).join(' · '); };
+    const lotKey = r => r.design + '|' + (r.colour || '—') + '|' + r.po_no;
+    const lotAll = {}; all.forEach(r => { if (r.u === 'PCS') (lotAll[lotKey(r)] = lotAll[lotKey(r)] || []).push(r); });
+    const lotDue = k => { const ls = lotAll[k]; if (!ls) return null; const cl = lotOf(ls); const rec = cl ? Math.max(0, Math.min(cl, Math.round(Math.min(...ls.map(x => x.q ? x.rec * cl / x.q : 0))))) : 0; return { lot: cl, due: Math.max(0, cl - rec) }; };
+    const pill = m => m == null ? `<span class="dp-p x">${t('No date')}</span>` : m > 0 ? `<span class="dp-p l">${NUM(m)} ${t('days late')}</span>` : `<span class="dp-p ${m > -14 ? 's' : 'x'}">${NUM(-m)} ${t('days left')}</span>`;
+    const mx = ls => { const d = ls.map(x => x.lateDays).filter(x => x != null); return d.length ? Math.max(...d) : null; };
+    const head = `<thead><tr><th style="width:11%">${t('Design / PO')}</th><th style="width:12%">${t('Colour')}</th><th>${t('Item')}</th><th style="width:5%">${t('UOM')}</th><th class="n" style="width:8%">${t('Ordered')}</th><th class="n" style="width:8%">${t('Received')}</th><th class="n" style="width:8%">${t('Due')}</th><th class="n" style="width:8%">${t('Lot due')}</th><th style="width:9%">${t('Expected')}</th><th style="width:11%">${t('Status')}</th></tr></thead>`;
+    const byV = {}; pd.forEach(r => { (byV[r.vendor] = byV[r.vendor] || []).push(r); });
+    const blocks = Object.keys(byV).map(v => {
+      const vls = byV[v], byD = {}; vls.forEach(r => { const k = r.design + '|' + r.po_no; (byD[k] = byD[k] || []).push(r); });
+      const ds = Object.values(byD).map(ls => ({ ls, m: mx(ls) })).sort((a, b) => (b.m == null ? -1e9 : b.m) - (a.m == null ? -1e9 : a.m) || ('' + a.ls[0].design).localeCompare('' + b.ls[0].design, undefined, { numeric: true }));
+      let vLot = 0, vHasLot = false;
+      const body = ds.map(({ ls, m }) => {
+        const byC = {}; ls.forEach(r => { (byC[r.colour || '—'] = byC[r.colour || '—'] || []).push(r); });
+        const cols = Object.keys(byC).sort(), n = ls.length;
+        let dLot = 0, hasLot = false; cols.forEach(c => { const li = lotDue(lotKey(byC[c][0])); if (li) { hasLot = true; dLot += li.due; } });
+        if (hasLot) { vHasLot = true; vLot += dLot; }
+        const exps = [...new Set(ls.filter(x => x.exp).map(x => fmtD(x.exp)))], exp = exps.length === 1 ? exps[0] : exps.length > 1 ? t('multiple') : '—';
+        let first = true;
+        return cols.map(c => { const cls = byC[c].slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)), li = lotDue(lotKey(cls[0]));
+          return cls.map((r, k) => { const o = `<tr class="${first ? 'f' : k === 0 ? 'c' : ''}">${first ? `<td class="d" rowspan="${n}">${esc(r.design)}<small>${esc(r.po_no)}</small></td>` : ''}${k === 0 ? `<td class="dp-c" rowspan="${cls.length}">${esc(c)}${li ? `<small>${t('lot')} ${NUM(li.lot)} ${t('pcs')}</small>` : ''}</td>` : ''}<td class="it">${esc(r.item || '—')}</td><td>${esc(uw(r.u))}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n du">${NUM(r.pend)}</td>${first ? `<td class="n lt" rowspan="${n}">${hasLot ? NUM(dLot) : '—'}</td><td rowspan="${n}">${esc(exp)}</td><td rowspan="${n}">${pill(m)}</td>` : ''}</tr>`; first = false; return o; }).join(''); }).join('');
+      }).join('');
+      const nOver = ds.filter(x => x.m > 0).length, old = Math.max(0, ...ds.map(x => x.m || 0));
+      const sub = [`${NUM(ds.length)} ${t('designs')}`, nOver ? `${NUM(nOver)} ${t('overdue')}` : '', old ? `${t('oldest')} ${NUM(old)} ${t('days late')}` : ''].filter(Boolean).join(' · ');
+      const tot = `<tr class="tt"><td colspan="4">${esc(v)} ${t('total')}</td><td class="n">${uq(byU(vls, r => r.q), true)}</td><td class="n">${uq(byU(vls, r => r.rec), true)}</td><td class="n">${uq(byU(vls, r => r.pend), true)}</td><td class="n">${vHasLot ? NUM(vLot) : '—'}</td><td colspan="2"></td></tr>`;
+      return { nOver, old, pend: sum(vls, r => r.pend), html: `<div class="dp-v"><b>${esc(v)}</b><span>${sub}</span><em>${uq(byU(vls, r => r.pend))} ${t('pending')}</em></div><table class="dp-t">${head}<tbody>${body}${tot}</tbody></table>` };
+    }).sort((a, b) => b.nOver - a.nOver || b.old - a.old || b.pend - a.pend);
+    const od = pd.filter(r => r.lateDays > 0), pm = byU(pd, r => r.pend), oldest = Math.max(0, ...od.map(r => r.lateDays));
+    const flt = [FILTV, (FROM || TO) ? `${FROM ? fmtDate(FROM) : '…'} – ${TO ? fmtDate(TO) : '…'}` : '', FILTQ].filter(Boolean).map(esc).join(' · ');
+    return `<div class="dueprint"><div class="dp-top"><img src="./ruh-logo.png" alt="Ruh"><b>${t('Purchase — Due list')}${flt ? ` · ${flt}` : ''}</b><small>${t('Printed')} ${fmtDate(new Date().toISOString())}, ${fmtTime()}</small></div>
+      <div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>
+      ${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
+  }
   function due() {
     const CU = UNIT === 'MTR' ? 'MTR' : 'PCS';
     const a = RAW.filter(fmatch).filter(r => r.u === CU);
@@ -1178,7 +1240,7 @@ function mount(root, ALL, TODAY) {
       const venLotSection = `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${t('Total pending lot — by vendor')}</h2><span>${t('lot pieces · updates with the filter')}</span></div><div class="scrollx"><table class="tbl"><thead><tr><th>${t('Vendor')}</th><th class="n">${t('Pending lot (pcs)')}</th></tr></thead><tbody>${vk.map(k => `<tr><td class="b">${esc(k)}</td><td class="n">${NUM(vt[k])}</td></tr>`).join('')}<tr style="background:#fbf7f1"><td class="b">${t('Grand total')}</td><td class="n b" style="color:var(--accent)">${NUM(gtot)} ${t('pcs')}</td></tr></tbody></table></div>`;
       const vtoggle = `<div class="controls" style="margin-top:6px"><div class="seg" id="dueview"><button data-v="status" class="${DUEVIEW === 'status' ? 'on' : ''}">${t('By status')}</button><button data-v="vendor" class="${DUEVIEW === 'vendor' ? 'on' : ''}">${t('By vendor')}</button></div><span class="cl">${t('by delivery status, or all designs under each vendor')}</span></div>`;
       const body = DUEVIEW === 'vendor' ? vendorView() : `${chaseSection}${odSection}${soonSection}${ndSection}${venLotSection}`;
-      return `<div class="sh"><h2>${t('Due — detailed')}</h2><span>${t('every pending line')}</span></div>${toggle}${vtoggle}${body}`;
+      return `<div class="sh"><h2>${t('Due — detailed')}</h2><span>${t('every pending line')}</span></div>${toggle}${vtoggle}${body}${duePrint()}`;
     }
     const totPend = sum(pend, x => x.pend), od = pend.filter(x => x.lateDays > 0);
     const buckets = [[t('Not due yet'), x => x.lateDays == null || x.lateDays <= 0, 'var(--good)'], [t('1–15 days late'), x => x.lateDays > 0 && x.lateDays <= 15, 'var(--warn)'], [t('16–30 days late'), x => x.lateDays > 15 && x.lateDays <= 30, 'var(--accent2)'], [t('Over 30 days'), x => x.lateDays > 30, 'var(--bad)']];
