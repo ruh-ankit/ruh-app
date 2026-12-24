@@ -7,7 +7,7 @@
 //     title: 'Purchase orders',            // already in the person's language
 //     mode:  'con' | 'det',                 // Consolidated (summary) or Detailed
 //     meta:  [{ k: 'Period', v: '1–21 Dec' }, …],   // small line under the title
-//     columns: [{ key, label, num?, money?, pct?, date?, name? }],
+//     columns: [{ key, label, num?, money?, pct?, date?, name?, right? }],
 //     rows:    [ { …by key } ],
 //     totals?: { <key>: value },            // bold totals row
 //     fileBase: 'Ruh Purchase orders'       // English file name
@@ -61,7 +61,7 @@ function blkMeta(m) {
 /** a block's table (same look as the single-table report) */
 function tableHtml(b) {
   const cols = b.columns || [], rows = b.rows || [];
-  const align = (c) => isNum(c) ? 'text-align:right;' : '';
+  const align = (c) => isNum(c) || c.right ? 'text-align:right;' : '';   // right: text that is already formatted, set to the right
   const thead = `<tr>${cols.map((c) => `<th style="${THB};${align(c)}">${esc(c.label)}</th>`).join('')}</tr>`;
   const bodyR = rows.length
     ? rows.map((r) => `<tr>${cols.map((c) => `<td style="${TDB};${align(c)}">${esc(cellText(c, r[c.key]))}</td>`).join('')}</tr>`).join('')
@@ -127,7 +127,7 @@ export function reportBodyHtml(spec) {
   const meta = (spec.meta || []).length
     ? `<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:#8a7d80;margin:2px 0 12px">${spec.meta.map((m) => `<span>${esc(m.k)}: <b style="color:#241a1c">${esc(m.v)}</b></span>`).join('')}</div>` : '';
   if (spec.blocks && spec.blocks.length) return `${meta}${spec.blocks.map(renderBlock).join('')}`;
-  const align = (c) => isNum(c) ? 'text-align:right;' : '';
+  const align = (c) => isNum(c) || c.right ? 'text-align:right;' : '';   // right: text that is already formatted, set to the right
   const thead = `<tr>${cols.map((c) => `<th style="${THB};${align(c)}">${esc(c.label)}</th>`).join('')}</tr>`;
   const bodyR = rows.length
     ? rows.map((r) => `<tr>${cols.map((c) => `<td style="${TDB};${align(c)}">${esc(cellText(c, r[c.key]))}</td>`).join('')}</tr>`).join('')

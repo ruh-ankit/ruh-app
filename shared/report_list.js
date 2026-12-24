@@ -11,7 +11,7 @@
 //     app                                // OR an entry that opens the app's own report (until it is wired to the engine)
 //   }
 import { lang } from './words.js';
-import { fmtNum, fmtDate } from './format.js';
+import { fmtNum, fmtDate, fmtMoney } from './format.js';
 import { sumRows } from './report_engine.js';
 
 const lw = (o) => (o && (o[lang()] || o.en)) || '';
@@ -60,6 +60,25 @@ const C = {
 };
 
 // ---------- the registry ----------
+// words of the staff settlement report (en / hi / bn)
+const SA = {
+  what: { en: 'Item', hi: 'मद', bn: 'বিষয়' }, value: { en: 'Value', hi: 'मान', bn: 'মান' }, h: { en: 'h', hi: 'घं', bn: 'ঘ' }, m: { en: 'm', hi: 'मि', bn: 'মি' },
+  period: { en: 'Period', hi: 'अवधि', bn: 'সময়' }, rule: { en: 'Pay rule', hi: 'वेतन नियम', bn: 'বেতনের নিয়ম' }, first: { en: 'for the first', hi: 'पहले', bn: 'প্রথম' }, hrs: { en: 'hours', hi: 'घंटे', bn: 'ঘণ্টা' }, after: { en: 'an hour after', hi: 'हर अगला घंटा', bn: 'পরের প্রতি ঘণ্টা' },
+  whole: { en: 'Whole hours', hi: 'पूरे घंटे', bn: 'পুরো ঘণ্টা' }, wholeHow: { en: 'in by :30 from the hour, out by :40 till the hour', hi: ':30 तक आए तो उसी घंटे से, :40 तक गए तो उसी घंटे तक', bn: ':30-এর মধ্যে এলে সেই ঘণ্টা থেকে, :40-এর মধ্যে গেলে সেই ঘণ্টা পর্যন্ত' },
+  settle: { en: 'Settlement', hi: 'हिसाब', bn: 'হিসাব' }, pay: { en: 'Work pay', hi: 'काम का वेतन', bn: 'কাজের বেতন' }, counted: { en: 'counted hours', hi: 'गिने घंटे', bn: 'গোনা ঘণ্টা' },
+  spent: { en: 'Spent for company and home', hi: 'कंपनी और घर का खर्च', bn: 'কোম্পানি ও বাড়ির খরচ' }, advTaken: { en: 'Advances taken', hi: 'लिया एडवांस', bn: 'নেওয়া অ্যাডভান্স' },
+  cut: { en: 'Cut from old advance', hi: 'पुराने एडवांस से कटा', bn: 'পুরনো অ্যাডভান্স থেকে কাটা' }, add: { en: 'Added to old advance', hi: 'पुराने एडवांस में जुड़ा', bn: 'পুরনো অ্যাডভান্সে যোগ' },
+  toPay: { en: 'To pay', hi: 'देना है', bn: 'দিতে হবে' }, toTake: { en: 'To take back', hi: 'वापस लेना है', bn: 'ফেরত নিতে হবে' }, oldAdv: { en: 'Old personal advance', hi: 'पुराना निजी एडवांस', bn: 'পুরনো ব্যক্তিগত অ্যাডভান্স' },
+  waiting: { en: 'Waiting for approval', hi: 'मंज़ूरी बाकी', bn: 'অনুমোদন বাকি' }, w_hours: { en: 'Work days', hi: 'काम के दिन', bn: 'কাজের দিন' }, w_advance: { en: 'Advance', hi: 'एडवांस', bn: 'অ্যাডভান্স' }, w_purchase: { en: 'Bought', hi: 'खरीद', bn: 'কেনা' },
+  w_fuel: { en: 'Fuel', hi: 'ईंधन', bn: 'জ্বালানি' }, w_parking: { en: 'Parking', hi: 'पार्किंग', bn: 'পার্কিং' }, w_odo: { en: 'Meter reading', hi: 'मीटर रीडिंग', bn: 'মিটার রিডিং' }, w_personal: { en: 'Personal advance', hi: 'निजी एडवांस', bn: 'ব্যক্তিগত অ্যাডভান্স' },
+  work: { en: 'Work', hi: 'काम', bn: 'কাজ' }, days: { en: 'Days worked', hi: 'काम के दिन', bn: 'কাজের দিন' }, actual: { en: 'Actual time', hi: 'असल समय', bn: 'আসল সময়' }, countedH: { en: 'Counted hours', hi: 'गिने घंटे', bn: 'গোনা ঘণ্টা' },
+  byCat: { en: 'Expenses by category', hi: 'खर्च — किस्म से', bn: 'খরচ — ধরন অনুযায়ী' }, cat: { en: 'Category', hi: 'किस्म', bn: 'ধরন' }, entries: { en: 'Entries', hi: 'एंट्री', bn: 'এন্ট্রি' }, amount: { en: 'Amount', hi: 'रकम', bn: 'টাকা' }, noCat: { en: 'No category', hi: 'किस्म नहीं', bn: 'ধরন নেই' },
+  car: { en: 'Car', hi: 'गाड़ी', bn: 'গাড়ি' }, fuel: { en: 'Fuel', hi: 'ईंधन', bn: 'জ্বালানি' }, litres: { en: 'litres', hi: 'लीटर', bn: 'লিটার' }, meter: { en: 'Meter', hi: 'मीटर', bn: 'মিটার' }, mileage: { en: 'Mileage, full tank to full tank', hi: 'माइलेज, फुल टैंक से फुल टैंक', bn: 'মাইলেজ, ফুল ট্যাঙ্ক থেকে ফুল ট্যাঙ্ক' }, kpl: { en: 'km per litre', hi: 'km प्रति लीटर', bn: 'km প্রতি লিটার' },
+  hoursT: { en: 'Work hours', hi: 'काम के घंटे', bn: 'কাজের ঘণ্টা' }, date: { en: 'Date', hi: 'तारीख', bn: 'তারিখ' }, actIO: { en: 'Actual in – out', hi: 'असल आना – जाना', bn: 'আসল আসা – যাওয়া' }, cntIO: { en: 'Counted from – to', hi: 'गिना — से – तक', bn: 'গোনা — থেকে – পর্যন্ত' },
+  bought: { en: 'Bought', hi: 'खरीद', bn: 'কেনা' }, qty: { en: 'Quantity', hi: 'मात्रा', bn: 'পরিমাণ' }, whom: { en: 'For', hi: 'किसके लिए', bn: 'কার জন্য' }, note: { en: 'Note', hi: 'नोट', bn: 'নোট' },
+  full: { en: 'full tank', hi: 'फुल टैंक', bn: 'ফুল ট্যাঙ্ক' }, selfPaid: { en: 'paid by the person', hi: 'खुद दिया', bn: 'নিজে দিয়েছে' }, ownerPaid: { en: 'owner paid', hi: 'मालिक ने दिया', bn: 'মালিক দিয়েছেন' }, rate: { en: 'Rate', hi: 'रेट', bn: 'রেট' },
+};
+
 export const REPORTS = [
   // PURCHASE — purchase orders, fully wired to the engine (Summary = by vendor, Detailed = by design)
   {
@@ -265,6 +284,58 @@ export const REPORTS = [
   { id: 'sales-register', group: 'Sales', name: { en: 'Sales register', hi: 'बिक्री रजिस्टर', bn: 'বিক্রয় রেজিস্টার' }, app: 'Sales' },
   { id: 'sales-dues', group: 'Sales', name: { en: 'Collections & dues', hi: 'वसूली और बकाया', bn: 'আদায় ও বকেয়া' }, app: 'Collections' },
   { id: 'acc-ledger', group: 'Accounts', name: { en: 'Ledger & books', hi: 'बही-खाता', bn: 'খতিয়ান' }, app: 'Accounts' },
+  // STAFF — settlement of a staff account (Ankit 24 Dec 2026): Summary = consolidated, Detailed = every entry.
+  // Work hours show the actual login / logout AND what was counted (whole hours: in by :30 from the hour, out by :40 till the hour).
+  // The Super Admin gets every active person; a staff person gets only their own (the server decides).
+  {
+    id: 'sa-settle', group: 'Staff', name: { en: 'Staff settlement', hi: 'स्टाफ़ का हिसाब', bn: 'স্টাফের হিসাব' },
+    rpc: 'ruh_sa_settle_report', params: { p_user: null }, modes: true,
+    build(d, mode) {
+      const T = (k) => lw(SA[k]), M = (v) => fmtMoney(v), N = (v) => fmtNum(v);
+      const t12 = (x) => { const m = /^(\d{1,2}):(\d\d)$/.exec(x || ''); if (!m) return ''; const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`; };
+      const span = (a, b) => (t12(a) && t12(b) ? `${t12(a)} – ${t12(b)}` : '—');
+      const hm = (h) => { const mins = Math.round((Number(h) || 0) * 60); return `${N(Math.floor(mins / 60))} ${T('h')} ${String(mins % 60).padStart(2, '0')} ${T('m')}`; };
+      const two = [{ key: 'k', label: T('what') }, { key: 'v', label: T('value'), right: true }];
+      const blocks = [];
+      ((d && d.people) || []).forEach((p) => {
+        const c = p.calc || {}, r = p.rule || {}, nm = _tc(p.name || p.user), hs = p.hours || [], ok = hs.filter((x) => x.st === 'approved');
+        const payOf = {}; (c.days || []).forEach((x) => { payOf[x.d] = x.p; });
+        const act = ok.reduce((a, x) => a + (Number(x.a) || 0), 0), cnt = ok.reduce((a, x) => a + (Number(x.ch) || 0), 0);
+        const buy = p.buy || [], adv = p.adv || [], fuel = p.fuel || [], odo = p.odo || {}, wait = p.wait || [];
+        const rule = r.on && r.base_amount != null ? `${M(r.base_amount)} ${T('first')} ${N(r.base_hours)} ${T('hrs')} · ${M(r.extra_rate || 0)} ${T('after')}` : '';
+        const meta = [{ k: T('period'), v: c.from ? `${fmtDate(c.from)} – ${fmtDate(c.to)}` : fmtDate(c.to) }].concat(rule ? [{ k: T('rule'), v: rule }] : []).concat([{ k: T('whole'), v: T('wholeHow') }]);
+        const settle = { kind: 'table', heading: `${nm} — ${T('settle')}`, columns: two, rows: [
+          { k: `${T('pay')} (${N(c.hours || 0)} ${T('counted')})`, v: M(c.pay || 0) }, { k: `${T('spent')} (${N(buy.length)})`, v: '+ ' + M(c.purchases || 0) }, { k: `${T('advTaken')} (${N(adv.length)})`, v: '− ' + M(c.advances || 0) }]
+          .concat(Number(c.cut) > 0 ? [{ k: T('cut'), v: '− ' + M(c.cut) }] : []).concat(Number(c.add) > 0 ? [{ k: T('add'), v: '+ ' + M(c.add) }] : [])
+          .concat([{ k: Number(c.balance) < 0 ? T('toTake') : T('toPay'), v: M(Math.abs(Number(c.balance) || 0)) }, { k: T('oldAdv'), v: M(c.loan_after || 0) }]) };
+        const waitRows = wait.map((w) => ({ k: `${T('w_' + w.k) || w.k} (${N(w.n)})`, v: w.k === 'hours' ? `${N(w.ch)} ${T('counted')}` : M(w.amt) }));
+        const waitB = waitRows.length ? [{ kind: 'table', heading: `${nm} — ${T('waiting')}`, columns: two, rows: waitRows }] : [];
+        const fills = fuel.filter((f) => f.full && f.km != null), kpl = fills.length > 1 && Number(fills[fills.length - 1].l) > 0 ? (fills[fills.length - 1].km - fills[fills.length - 2].km) / Number(fills[fills.length - 1].l) : 0;
+        const fuelAmt = fuel.reduce((a, f) => a + (Number(f.amt) || 0), 0), fuelL = fuel.reduce((a, f) => a + (Number(f.l) || 0), 0), kmRun = odo.n > 1 ? odo.km2 - odo.km1 : 0;
+        if (mode !== 'det') {
+          const cat = {}; buy.forEach((b) => { const k = b.cat || T('noCat'); (cat[k] = cat[k] || { cat: k, n: 0, amt: 0 }); cat[k].n++; cat[k].amt += Number(b.amt) || 0; });
+          const crow = Object.values(cat).sort((a, b) => b.amt - a.amt);
+          blocks.push({ kind: 'table', heading: `${nm} — ${T('work')}`, meta, columns: two, rows: [{ k: T('days'), v: N(new Set(ok.map((x) => x.d)).size) }, { k: T('actual'), v: hm(act) }, { k: T('countedH'), v: `${N(cnt)} ${T('h')}` }, { k: T('pay'), v: M(c.pay || 0) }] });
+          blocks.push({ kind: 'table', heading: `${nm} — ${T('byCat')}`, columns: [{ key: 'cat', label: T('cat') }, { key: 'n', label: T('entries'), num: true }, { key: 'amt', label: T('amount'), money: true }], rows: crow, totals: sumRows(crow, ['n', 'amt']) });
+          blocks.push({ kind: 'table', heading: `${nm} — ${T('advTaken')}`, columns: two, rows: [{ k: `${T('advTaken')} (${N(adv.length)})`, v: M(c.advances || 0) }] });
+          if (fuel.length || kmRun) blocks.push({ kind: 'table', heading: `${nm} — ${T('car')}`, columns: two, rows: (fuel.length ? [{ k: `${T('fuel')} (${N(fuel.length)} · ${N(Math.round(fuelL * 100) / 100)} ${T('litres')})`, v: M(fuelAmt) }] : []).concat(kmRun ? [{ k: `${T('meter')} ${fmtDate(odo.d1)} – ${fmtDate(odo.d2)}`, v: `${N(kmRun)} km` }] : []).concat(kpl ? [{ k: T('mileage'), v: `${N(Math.round(kpl * 10) / 10)} ${T('kpl')}` }] : []) });
+          blocks.push(settle); waitB.forEach((b) => blocks.push(b)); return;
+        }
+        const hrow = hs.map((x) => ({ d: x.d, io: span(x.f, x.t), a: hm(x.a), cio: span(x.cf, x.ct), ch: Number(x.ch) || 0, p: x.st === 'approved' && payOf[x.d] != null ? M(payOf[x.d]) : '', st: x.st === 'approved' ? '' : T('waiting') }));
+        const seen = {}; hrow.forEach((x) => { if (x.p) { if (seen[x.d]) x.p = ''; seen[x.d] = 1; } });   // two entries on one day: the day's pay shows once
+        blocks.push({ kind: 'table', heading: `${nm} — ${T('hoursT')}`, meta, columns: [{ key: 'd', label: T('date'), date: true }, { key: 'io', label: T('actIO') }, { key: 'a', label: T('actual'), right: true }, { key: 'cio', label: T('cntIO') }, { key: 'ch', label: T('countedH'), num: true }, { key: 'p', label: T('pay'), right: true }, { key: 'st', label: lw(C.status) }],
+          rows: hrow, totals: { io: '', a: hm(act), ch: cnt, p: M(c.pay || 0) } });
+        const brow = buy.map((b) => ({ d: b.d, cat: b.cat || T('noCat'), item: b.k === 'parking' ? [b.place, span(b.f, b.t) !== '—' ? span(b.f, b.t) : ''].filter(Boolean).join(' · ') : (b.item || ''), qty: b.qty != null ? `${N(b.qty)} ${b.unit || ''}`.trim() : '', whom: b.whom || '', amt: Number(b.amt) || 0 }));
+        blocks.push({ kind: 'table', heading: `${nm} — ${T('bought')} (${N(brow.length)})`, columns: [{ key: 'd', label: T('date'), date: true }, { key: 'cat', label: T('cat') }, { key: 'item', label: lw(C.item) }, { key: 'qty', label: T('qty') }, { key: 'whom', label: T('whom'), name: true }, { key: 'amt', label: T('amount'), money: true }], rows: brow, totals: sumRows(brow, ['amt']) });
+        const arow = adv.map((a) => ({ d: a.d, note: a.note || '', amt: Number(a.amt) || 0 }));
+        blocks.push({ kind: 'table', heading: `${nm} — ${T('advTaken')}`, columns: [{ key: 'd', label: T('date'), date: true }, { key: 'note', label: T('note') }, { key: 'amt', label: T('amount'), money: true }], rows: arow, totals: sumRows(arow, ['amt']) });
+        if (fuel.length) { const frow = fuel.map((f) => ({ d: f.d, what: [T('fuel'), f.full ? T('full') : '', f.self ? T('selfPaid') : T('ownerPaid'), f.note || ''].filter(Boolean).join(' · '), km: f.km != null ? N(f.km) : '', l: Number(f.l) || 0, rate: f.rate != null ? M(f.rate) : '', amt: Number(f.amt) || 0 }));
+          blocks.push({ kind: 'table', heading: `${nm} — ${T('car')}${kmRun ? ` · ${N(kmRun)} km` : ''}${kpl ? ` · ${N(Math.round(kpl * 10) / 10)} ${T('kpl')}` : ''}`, columns: [{ key: 'd', label: T('date'), date: true }, { key: 'what', label: T('what') }, { key: 'km', label: T('meter'), right: true }, { key: 'l', label: T('litres'), num: true }, { key: 'rate', label: T('rate'), right: true }, { key: 'amt', label: T('amount'), money: true }], rows: frow, totals: sumRows(frow, ['l', 'amt']) }); }
+        blocks.push(settle); waitB.forEach((b) => blocks.push(b));
+      });
+      return { title: lw(this.name), meta: [{ k: lw(C.count), v: fmtNum(((d && d.people) || []).length) }], blocks, fileBase: 'Ruh Staff settlement' };
+    },
+  },
   { id: 'staff-account', group: 'Staff', name: { en: 'Staff account', hi: 'स्टाफ़ खाता', bn: 'স্টাফ অ্যাকাউন্ট' }, app: 'Staff account' },
 ];
 

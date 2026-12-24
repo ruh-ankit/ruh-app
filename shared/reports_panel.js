@@ -87,6 +87,11 @@ export function reportsPanelHtml(RS) {
     </div>${chips}${body}</div>`;
 }
 
+/** open one report on screen from any app (Summary / Detailed toggle, PDF, Excel) — e.g. a staff person's own settlement */
+export function openReportViewer(id, rpc, params, mode) {
+  const r = REPORTS.find((x) => x.id === id); if (!r || !rpc) return;
+  showViewer(params ? Object.assign(Object.create(r), { params }) : r, { mode: { [id]: mode || 'con' } }, rpc);
+}
 export function wireReportsPanel(root, RS, redraw, opts = {}) {
   const rpc = opts.rpc, onOpenApp = opts.onOpenApp;
   const el = root.querySelector('.rh-reports'); if (!el) return;
