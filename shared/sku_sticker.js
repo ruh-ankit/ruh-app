@@ -1,6 +1,7 @@
 // SKU sticker (Ankit 11 Dec 2026 23:07): one small block per design — Ruh logo + design number on top, then one line per colour
 // (RUH3354PK, RUH3354GN …, the SKU without the size). Printed on A4 label sheets: A4-24 (NovaJet MPL 24L WR, product 7128001, bought 24 Dec 2026: label 64 × 34 mm, top margin 12.5, side margin 6, pitch 67 × 34; Ankit 12 Dec 14:43: design
-// number big and centred on top, up to 4 colours under it, more colours go on the next label), A4-16 (105 × 34 mm) or A4-8 (105 × 70 mm).
+// number big and centred on top, up to 4 colours under it, more colours go on the next label), A4-16 (NovaJet MPL 16L: 99 × 34 mm, top 12.5, side 4.5, pitch 102 × 34) or A4-8 (NovaJet MPL 08L: 100 × 72 mm, top 4.5, side 3.5, pitch 103 × 72).
+// Ankit 24 Dec 14:00: all three sheets print in the same look as the 24 (design number big and centred, codes under it).
 // One Print button prints every block at once. Staff tap the first free label on a half-used sheet; the phone remembers
 // the sheet kind and where the last print stopped. Every print is recorded on the server (core.sticker_prints). Opened from a PO (its colours) or from Masters › SKUs (ticked designs).
 import { lang } from './words.js';
@@ -11,13 +12,13 @@ const LOGO = './ruh-logo.png';
 const SHEETS = {
   // left = side margin, pw / ph = distance from one label's edge to the next label's same edge (the maker's "pitch"); without them labels touch
   a24: { n: 24, w: 64, h: 34, top: 12.5, left: 6, pw: 67, ph: 34, across: 3, cols: 2, rows: 2, fs: 11, hs: 21, ctr: true },   // NovaJet MPL 24L: 3 across × 8 down; 2 × 2 = 4 colours per label
-  a16: { n: 16, w: 105, h: 34, top: 12.5, cols: 3, rows: 4, fs: 8, hs: 9 },   // 3 × 4 = 12 colours per label
-  a8: { n: 8, w: 105, h: 70, top: 8.5, cols: 2, rows: 11, fs: 9.5, hs: 11 },  // 2 × 11 = 22 colours per label
+  a16: { n: 16, w: 99, h: 34, top: 12.5, left: 4.5, pw: 102, ph: 34, across: 2, cols: 3, rows: 2, fs: 11, hs: 21, ctr: true },   // NovaJet MPL 16L: 2 across × 8 down; 3 × 2 = 6 colours per label
+  a8: { n: 8, w: 100, h: 72, top: 4.5, left: 3.5, pw: 103, ph: 72, across: 2, cols: 3, rows: 6, fs: 12, hs: 30, ctr: true },   // NovaJet MPL 08L: 2 across × 4 down; 3 × 6 = 18 colours per label
 };
 const W = {
-  en: { title: 'Print sticker', a24: 'A4-24 (64×34)', a16: 'A4-16 (small)', a8: 'A4-8 (big)', tap: 'Tap the first free label', start: 'Starting at label', more: 'more sheet', print: 'Print', close: 'Close', none: 'No SKU yet', need: 'colour needs a code first', needs: 'colours need a code first', used: 'Used', designs: 'designs', design: 'design', tip: 'In the print window set Scale to 100% (Actual size).', copies: 'Copies of each', labels: 'labels', align: 'Alignment', size: 'Size', reset: 'Reset', calTip: 'Print, then nudge the text onto the labels.' },
-  hi: { title: 'स्टिकर प्रिंट करें', a24: 'A4-24 (64×34)', a16: 'A4-16 (छोटा)', a8: 'A4-8 (बड़ा)', tap: 'पहला खाली लेबल छुएँ', start: 'इस लेबल से शुरू', more: 'और शीट', print: 'प्रिंट', close: 'बंद करें', none: 'अभी कोई SKU नहीं', need: 'रंग का कोड पहले चाहिए', needs: 'रंगों का कोड पहले चाहिए', used: 'भरा', designs: 'डिज़ाइन', design: 'डिज़ाइन', tip: 'प्रिंट में स्केल 100% (असली साइज़) रखें।', copies: 'हर एक की कॉपी', labels: 'लेबल', align: 'अलाइनमेंट', size: 'साइज़', reset: 'रीसेट', calTip: 'प्रिंट करें, फिर टेक्स्ट को लेबल पर सरकाएँ।' },
-  bn: { title: 'স্টিকার প্রিন্ট', a24: 'A4-24 (64×34)', a16: 'A4-16 (ছোট)', a8: 'A4-8 (বড়)', tap: 'প্রথম খালি লেবেল ছুঁন', start: 'এই লেবেল থেকে শুরু', more: 'আরও শিট', print: 'প্রিন্ট', close: 'বন্ধ করুন', none: 'এখনও কোনো SKU নেই', need: 'রঙের কোড আগে দরকার', needs: 'রঙের কোড আগে দরকার', used: 'ভরা', designs: 'ডিজাইন', design: 'ডিজাইন', tip: 'প্রিন্টে স্কেল 100% (আসল সাইজ) রাখুন।', copies: 'প্রতিটির কপি', labels: 'লেবেল', align: 'অ্যালাইনমেন্ট', size: 'সাইজ', reset: 'রিসেট', calTip: 'প্রিন্ট করুন, তারপর টেক্সট লেবেলে সরান।' },
+  en: { title: 'Print sticker', a24: 'A4-24 (64×34)', a16: 'A4-16 (99×34)', a8: 'A4-8 (100×72)', tap: 'Tap the first free label', start: 'Starting at label', more: 'more sheet', print: 'Print', close: 'Close', none: 'No SKU yet', need: 'colour needs a code first', needs: 'colours need a code first', used: 'Used', designs: 'designs', design: 'design', tip: 'In the print window set Scale to 100% (Actual size).', copies: 'Copies of each', labels: 'labels', align: 'Alignment', size: 'Size', reset: 'Reset', calTip: 'Print, then nudge the text onto the labels.' },
+  hi: { title: 'स्टिकर प्रिंट करें', a24: 'A4-24 (64×34)', a16: 'A4-16 (99×34)', a8: 'A4-8 (100×72)', tap: 'पहला खाली लेबल छुएँ', start: 'इस लेबल से शुरू', more: 'और शीट', print: 'प्रिंट', close: 'बंद करें', none: 'अभी कोई SKU नहीं', need: 'रंग का कोड पहले चाहिए', needs: 'रंगों का कोड पहले चाहिए', used: 'भरा', designs: 'डिज़ाइन', design: 'डिज़ाइन', tip: 'प्रिंट में स्केल 100% (असली साइज़) रखें।', copies: 'हर एक की कॉपी', labels: 'लेबल', align: 'अलाइनमेंट', size: 'साइज़', reset: 'रीसेट', calTip: 'प्रिंट करें, फिर टेक्स्ट को लेबल पर सरकाएँ।' },
+  bn: { title: 'স্টিকার প্রিন্ট', a24: 'A4-24 (64×34)', a16: 'A4-16 (99×34)', a8: 'A4-8 (100×72)', tap: 'প্রথম খালি লেবেল ছুঁন', start: 'এই লেবেল থেকে শুরু', more: 'আরও শিট', print: 'প্রিন্ট', close: 'বন্ধ করুন', none: 'এখনও কোনো SKU নেই', need: 'রঙের কোড আগে দরকার', needs: 'রঙের কোড আগে দরকার', used: 'ভরা', designs: 'ডিজাইন', design: 'ডিজাইন', tip: 'প্রিন্টে স্কেল 100% (আসল সাইজ) রাখুন।', copies: 'প্রতিটির কপি', labels: 'লেবেল', align: 'অ্যালাইনমেন্ট', size: 'সাইজ', reset: 'রিসেট', calTip: 'প্রিন্ট করুন, তারপর টেক্সট লেবেলে সরান।' },
 };
 const w = (k) => (W[lang()] || W.en)[k] || W.en[k];
 const LS = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* private mode */ } } };
@@ -29,7 +30,8 @@ const CAL = (k) => `ruh.stk.cal.${k}`;
 const DEFCAL = { dx: 0, dy: 0, s: 100 };
 const clampN = (v, lo, hi, d = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.min(Math.max(n, lo), hi) : d; };
 const r2 = (n) => Math.round(n * 100) / 100;
-const getCal = (k) => { try { const v = JSON.parse(LS.get(CAL(k), '') || '{}'); return { dx: clampN(v.dx, -10, 10), dy: clampN(v.dy, -10, 10), s: clampN(v.s, 90, 110, 100) }; } catch { return { ...DEFCAL }; } };
+const getCal = (k) => { try { const v = JSON.parse(LS.get(CAL(k), '') || LS.get(CAL('a24'), '') || '{}');   // no setting for this sheet yet: start from the 24-sheet's (same printer, same drift)
+  return { dx: clampN(v.dx, -10, 10), dy: clampN(v.dy, -10, 10), s: clampN(v.s, 90, 110, 100) }; } catch { return { ...DEFCAL }; } };
 const setCal = (k, c) => LS.set(CAL(k), JSON.stringify(c));
 
 /** the SKU without its size: RUH3354PK_M → RUH3354PK */
@@ -62,7 +64,7 @@ const labelHtml = (l, s, pos) => {
   const x = r2((s.left || 0) + col * (s.pw || s.w)), y = r2(s.top + row * (s.ph || s.h));
   if (s.ctr) return `<div class="stk stk-ctr" style="left:${x}mm;top:${y}mm;width:${s.w}mm;height:${s.h}mm">
     <img src="${LOGO}" alt="Ruh"><div class="stk-d" style="font-size:${s.hs}pt">${esc(l.d)}</div>
-    <div class="stk-c" style="grid-template-columns:repeat(${l.codes.length > 1 ? s.cols : 1},auto);font-size:${s.fs}pt">${l.codes.map((c, i) => `<span${l.codes.length > 1 && l.codes.length % s.cols === 1 && i === l.codes.length - 1 ? ' style="grid-column:1/-1"' : ''}>${esc(c)}</span>`).join('')}</div></div>`;   // a lone last code sits in the middle
+    <div class="stk-c" style="font-size:${s.fs}pt">${l.codes.map((c, i) => `${i && i % s.cols === 0 ? '<i></i>' : ''}<span>${esc(c)}</span>`).join('')}</div></div>`;   // every row of codes sits in the middle
   return `<div class="stk" style="left:${x}mm;top:${y}mm;width:${s.w}mm;height:${s.h}mm">
     <div class="stk-h" style="font-size:${s.hs}pt"><img src="${LOGO}" alt="Ruh" style="height:${s.hs * 0.42}mm"><b>${esc(l.d)}</b></div>
     <div class="stk-c" style="grid-template-columns:repeat(${s.cols},1fr);font-size:${s.fs}pt">${l.codes.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>`;
@@ -97,7 +99,7 @@ body.stickering .rh-stkprint{display:block}
 .stk-h b{font-weight:400}
 .stk-ctr{padding:4mm 2.5mm 2.5mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.stk-ctr img{position:absolute;left:3mm;top:3mm;height:5.5mm}
 .stk-d{font-weight:700;line-height:1.1;letter-spacing:0.2mm;white-space:nowrap}
-.stk-ctr .stk-c{justify-content:center;column-gap:3mm;row-gap:0.8mm;margin-top:2mm;white-space:nowrap}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}
+.stk-ctr .stk-c{display:flex;flex-wrap:wrap;justify-content:center;column-gap:3mm;row-gap:0.8mm;margin-top:2mm;white-space:nowrap}.stk-ctr .stk-c i{flex-basis:100%;height:0}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}
 .stk-cal-ui>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;color:var(--maroon,#6D1B2E);font-weight:600;font-size:14px}
 .stk-cal-ui>summary::-webkit-details-marker{display:none}
 .stk-nudge{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:44px 44px;justify-content:center;gap:4px;margin:6px 0}
