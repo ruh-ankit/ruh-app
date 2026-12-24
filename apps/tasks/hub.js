@@ -107,7 +107,7 @@ export function hub(c) {
       ${h.status !== 'Waiting' ? '' : `<div class="hb-act">${own() ? `<button class="lk-q" data-hno="${esc(h.id)}">${esc(L('no'))}</button><button class="lk-q" data-hok="${esc(h.id)}">${esc(L('ok'))}</button>` : `<button class="lk-q" data-hwd="${esc(h.id)}">${esc(c.L('withdraw'))}</button>`}</div>`}</section>`; };
   const rollHtml = () => { const g = given(), wait = waiting(), dec = holds().filter((h) => h.status !== 'Waiting'), stuck = stuckList().filter((t) => low(t.by) === me() || own());
     const open = g.filter((t) => t.status !== 'Done' && !stuck.includes(t)), wk = D().today ? new Date(Date.parse(D().today) - 7 * 864e5).toISOString().slice(0, 10) : '';
-    const done = g.filter((t) => t.status === 'Done' && String(t.done_at || '').slice(0, 10) >= wk);
+    const done = (D().done_recent || []).filter((t) => low(t.by) === me() && low(t.to) !== me()).concat(g).filter((t) => t.status === 'Done' && String(t.done_at || '').slice(0, 10) >= wk);   // Done tasks are in the archive now
     const by = {}; open.forEach((t) => { const k = low(t.to); (by[k] = by[k] || []).push(t); });
     const sec = (txt, n, red) => `<div class="lk-sec"${red ? ' style="color:#A3302B"' : ''}>${esc(txt)} · ${fmtNum(n)}</div>`;
     const any = wait.length || stuck.length || open.length || done.length || dec.length;

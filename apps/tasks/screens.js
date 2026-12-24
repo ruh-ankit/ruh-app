@@ -14,8 +14,9 @@ import { toast, sure } from '../../shared/ui.js';
 import { esc, LS } from '../../shared/core.js';
 import { score } from '../../shared/find.js';
 import { micBtn } from '../../shared/mic.js';
-import { pickPhoto, lightbox } from '../../shared/photo.js';
-import { putFile, dataUrlBlob, signedUrl } from '../../shared/storage.js';
+import { lightbox } from '../../shared/photo.js';
+import { putFile, signedUrl } from '../../shared/storage.js';
+import { MAX_PHOTOS, VOICE_MS, pickPhotos, clipImages, shrink, record } from './attach.js';
 import { hub } from './hub.js';
 
 const W = {
@@ -124,6 +125,12 @@ const W4 = {
   hi: { addPhoto: 'फोटो', addVoice: 'आवाज़', recording: 'रिकॉर्ड हो रहा…', stopRec: 'रोकें', sending: 'भेज रहा…', micNo: 'माइक नहीं है', upFail: 'भेज नहीं सका', playVoice: 'आवाज़ नोट' },
   bn: { addPhoto: 'ছবি', addVoice: 'ভয়েস', recording: 'রেকর্ড হচ্ছে…', stopRec: 'থামান', sending: 'পাঠানো হচ্ছে…', micNo: 'মাইক নেই', upFail: 'পাঠানো গেল না', playVoice: 'ভয়েস নোট' } };
 for (const k of Object.keys(W4)) Object.assign(W[k], W4[k]);
+// 24 Dec: many photos (camera / files / paste), 1-minute voice, on the new-task form too; the archive shows a task's files
+const W5 = {
+  en: { atCam: 'Camera', atPick: 'Photos', atPaste: 'You can also paste a screenshot.', atMax: 'Only 10 photos on one task', atHead: 'Photos and voice', atFiles: 'Files', atLockOn: 'Files lock on', atLocked: 'Files locked', atDel: 'Remove' },
+  hi: { atCam: 'कैमरा', atPick: 'फोटो चुनें', atPaste: 'स्क्रीनशॉट पेस्ट भी कर सकते हैं।', atMax: 'एक काम पर सिर्फ़ 10 फोटो', atHead: 'फोटो और आवाज़', atFiles: 'फ़ाइलें', atLockOn: 'फ़ाइलें बंद होंगी', atLocked: 'फ़ाइलें बंद', atDel: 'हटाएँ' },
+  bn: { atCam: 'ক্যামেরা', atPick: 'ছবি বাছুন', atPaste: 'স্ক্রিনশট পেস্টও করতে পারেন।', atMax: 'এক কাজে মাত্র 10টি ছবি', atHead: 'ছবি ও ভয়েস', atFiles: 'ফাইল', atLockOn: 'ফাইল বন্ধ হবে', atLocked: 'ফাইল বন্ধ', atDel: 'সরান' } };
+for (const k of Object.keys(W5)) Object.assign(W[k], W5[k]);
 const remChips = (sel, attr, kind) => `<div class="lk-seg scroll-x">${(kind === 'task' ? REM_T : REM_M).map(([v, w]) => `<button type="button" class="chip${(sel || '') === v ? ' on' : ''}" ${attr}="${v}" aria-pressed="${(sel || '') === v}">${esc(L(w))}</button>`).join('')}</div>`;
 const nDays = (n) => `${fmtNum(n)} ${Number(n) === 1 && L('days') === 'days' ? 'day' : L('days')}`;   // "1 day" (Hindi / Bengali use one word)
 // Look (Ruh Look Spec 1 Dec 2026, L6): screen only. Page head = title + the one main button (top-right on PC, sticky bottom on phone),
@@ -150,7 +157,7 @@ button.lk-row{width:100%;border-radius:0;text-align:left;color:var(--ink);font-w
 .lk-box{width:22px;height:22px;flex:none;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--sand);display:grid;place-items:center;color:#fff}.lk-box.on{background:var(--green);box-shadow:none}
 .lk .lc-1>b,.lk .lc-1>.lc-t{flex:1;min-width:0;overflow-wrap:anywhere}.lk .lc-2 .ic{vertical-align:-2px}
 .lk-foot{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}.lk-foot>button:not(.btn-main){flex:none}
-.lk .card{display:grid;gap:10px}.lk .card>h3{font-size:16px}
+.lk .card{display:grid;gap:10px}.lk .card>*{min-width:0}.lk .card>h3{font-size:16px}
 .lk button.card.lk-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r);border-bottom:0}
 .lk-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .lk-cal small{color:var(--mute);font-size:12px;padding:4px 0}
@@ -200,7 +207,10 @@ body:has(.lk-h .btn-main) main.lk{padding-bottom:calc(190px + env(safe-area-inse
 .ins-ot small{display:block;font-size:10px;color:var(--mute)}
 .ins-bar{height:6px;border-radius:6px;background:var(--sand);overflow:hidden;display:flex;margin-top:9px}
 .ins-bar i{height:100%}
-.tk-thumb{width:130px;max-width:62%;height:auto;border-radius:12px;box-shadow:var(--shadow);cursor:pointer;display:block;margin:2px 0 2px;background:var(--sand);min-height:44px}`;
+.tk-thumb{width:130px;max-width:62%;height:auto;border-radius:12px;box-shadow:var(--shadow);cursor:pointer;display:block;margin:2px 0 2px;background:var(--sand);min-height:44px}
+.tk-att{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.tk-ai{position:relative;display:inline-flex;align-items:center}.tk-ai img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--sand)}
+.tk-ai>button[data-attdel]{position:absolute;top:-8px;right:-8px;width:26px;height:26px;min-height:0;border-radius:50%;padding:0;line-height:1;background:#fff;box-shadow:var(--shadow)}.tk-av>button[data-attdel]{position:static;margin-left:4px}
+.tk-af{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}`;
 const lookOn = () => { if (typeof document === 'undefined' || document.getElementById('lk-tasks')) return;
   const s = document.createElement('style'); s.id = 'lk-tasks'; s.textContent = LOOK; document.head.appendChild(s); };
 /** page head: title (+ one grey line) left, the one main button right */
@@ -252,10 +262,10 @@ export function openTasks(root, goHome, me) {
   const avc = (u) => { const AV = ['#8a4fb0', '#2E7D4F', '#b4792b', '#3C6E9C', '#84283B', '#7C3AED', '#1F6FEB']; let h = 0; const s = String(u || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return AV[h % AV.length]; };
   const inits = (nm) => { const p = String(nm || '').trim().split(/\s+/); return (((p[0] || '')[0] || '') + ((p[1] || '')[0] || '')).toUpperCase() || '?'; };
   const insightsHtml = () => {
-    const d = D(), today = d.today, tasks = d.tasks || [];
+    const d = D(), today = d.today, tasks = (d.tasks || []).concat(d.done_recent || []);
     const days = []; for (let i = 6; i >= 0; i--) days.push(new Date(Date.parse(today + 'T00:00:00Z') - i * 864e5).toISOString().slice(0, 10));
     const wk0 = days[0], inWk = (k) => k && k >= wk0 && k <= today;
-    const doneAt = (t) => t.status === 'Done' ? dnum(t.upd_at || t.at) : '';
+    const doneAt = (t) => t.status === 'Done' ? dnum(t.done_at || t.upd_at || t.at) : '';
     const notDone = (t) => t.status !== 'Done';
     const given = tasks.filter((t) => inWk(dnum(t.at)));
     const doneWk = tasks.filter((t) => t.status === 'Done' && inWk(doneAt(t)));
@@ -348,9 +358,9 @@ export function openTasks(root, goHome, me) {
       .filter((t) => (!S.fp || String(t.to).toLowerCase() === S.fp.toLowerCase()) && (!S.fd || t.dept === S.fd) && (!q || score(q, [t.title, person(t.to), t.notes || '', t.dept || ''].join(' ')) >= 0))
       .sort(SO[S.sort || 'due'] || SO.due);
     const depts = [...new Set(d.tasks.map((t) => t.dept).filter(Boolean))].sort();
-    const groups = w === 'done' ? ['Done'] : w === 'today' || w === 'late' ? ['To Do', 'Working'] : ['To Do', 'Working', 'Done'];
+    const groups = ['To Do', 'Working'];   // a Done task goes to the archive at once (24 Dec)
     return `${head(L('tasks'), '', viewer() ? '' : `<button class="btn-main" data-new>${esc(L('newT'))}</button>`)}
-      <div class="lk-seg scroll-x">${['mine', 'team', 'today', 'late', 'done'].map((k) => `<button class="chip${w === k ? ' on' : ''}" data-who="${k}">${esc(L(k))} <small>${fmtNum(d.tasks.filter(F[k]).length)}</small></button>`).join('')}</div>
+      <div class="lk-seg scroll-x">${['mine', 'team', 'today', 'late'].map((k) => `<button class="chip${w === k ? ' on' : ''}" data-who="${k}">${esc(L(k))} <small>${fmtNum(d.tasks.filter(F[k]).length)}</small></button>`).join('')}</div>
       <details data-k="flt"${S.fp || S.fd || q || (S.sort && S.sort !== 'due') ? ' open' : ''}><summary class="label">${esc(L('filter'))}</summary><div style="display:grid;gap:8px;padding-top:8px">
         <input id="fq" maxlength="60" placeholder="${esc(L('search'))}" value="${esc(q)}">
         <div class="frow"><select id="fp"><option value="">${esc(L('who'))}</option>${ppl(S.fp || '')}</select>
@@ -380,6 +390,13 @@ export function openTasks(root, goHome, me) {
       <div class="frow"><input id="tc" maxlength="120" style="flex:1;min-width:0"><button data-cadd>+ ${esc(L('add'))}</button></div></div>
       <div><div class="label">${esc(L('colour'))}</div>${colChips(S.colour, 'data-colour')}</div>
       <div><div class="label">${esc(L('remind'))}</div>${remChips(S.remind, 'data-remind', 'task')}</div>
+      ${!t && !S.every ? `<div><div class="label">${esc(L('atHead'))}</div>
+        <div class="tk-att">${(S.att || []).map((a, i) => a.kind === 'Photo' ? `<span class="tk-ai"><img src="${esc(a.url)}" alt=""><button type="button" data-attdel="${i}" aria-label="${esc(L('atDel'))}">✕</button></span>`
+          : `<span class="tk-ai tk-av"><button type="button" class="chip" data-attplay="${i}">▶ ${esc(L('playVoice'))}</button><button type="button" data-attdel="${i}" aria-label="${esc(L('atDel'))}">✕</button></span>`).join('')}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip" data-fcam>📷 ${esc(L('atCam'))}</button>
+          <button type="button" class="chip" data-fpick>🖼 ${esc(L('atPick'))} <small>${fmtNum((S.att || []).filter((a) => a.kind === 'Photo').length)}/${fmtNum(MAX_PHOTOS)}</small></button>
+          <button type="button" class="chip${S.rec ? ' on' : ''}" data-fvoice>${S.rec ? '● ' + esc(L('stopRec')) : '🎤 ' + esc(L('addVoice'))}</button></div>
+        <small class="muted">${esc(L('atPaste'))}</small></div>` : ''}
       ${!t ? `<details data-k="rep"${S.every ? ' open' : ''}><summary class="label">${esc(L('repeat'))}</summary><div class="lk-seg scroll-x">${['Daily', 'Weekly', 'Monthly'].map((e) => `<button class="chip${S.every === e ? ' on' : ''}" data-every="${e}">${esc(L(e.toLowerCase()))}</button>`).join('')}</div>
         ${S.every === 'Weekly' ? `<div class="lk-seg scroll-x">${L('wk').slice(0, 6).map((n, i) => `<button class="chip${String(S.wday || 1) === String(i + 1) ? ' on' : ''}" data-wday="${i + 1}">${esc(n)}</button>`).join('')}</div>` : ''}
         ${S.every === 'Monthly' ? `<div class="frow"><label>${esc(L('dom'))}<input id="tm" type="number" inputmode="numeric" min="1" max="28"></label>
@@ -406,7 +423,9 @@ export function openTasks(root, goHome, me) {
 </section>` : ''}
       ${viewer() || locked ? '' : `<section class="card">${hd('edit', L('note'))}<textarea id="tn" maxlength="500" rows="2"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip" data-note>${esc(L('send'))}</button>
-          <button class="chip" data-addphoto>📷 ${esc(L('addPhoto'))}</button><button class="chip" data-addvoice>🎤 ${esc(L('addVoice'))}</button>${HB.stuckBtn(t)}</div>
+          <button class="chip" data-addcam>📷 ${esc(L('atCam'))}</button><button class="chip" data-addphotos>🖼 ${esc(L('atPick'))} <small>${fmtNum((t.log || []).filter((u) => u.type === 'Photo').length)}/${fmtNum(MAX_PHOTOS)}</small></button>
+          <button class="chip${S.rec ? ' on' : ''}" data-addvoice>${S.rec ? '● ' + esc(L('stopRec')) : '🎤 ' + esc(L('addVoice'))}</button>${HB.stuckBtn(t)}</div>
+        <small class="muted">${esc(L('atPaste'))}</small>
         ${(t.help || []).length || t.status === 'Done' ? '' : `<details data-k="help"><summary class="label">${esc(L('needHelp'))}</summary><div style="display:grid;gap:8px;padding-top:8px"><select id="th"><option value="">—</option>${ppl()}</select>
           <input id="thm" maxlength="300" placeholder="${esc(L('whatNeed'))}"><button class="chip" data-help>${esc(L('send'))}</button></div></details>`}</section>`}
       <section class="card">${hd('clock', L('timeline'))}<div>${(t.log || []).map((u) => { const isP = u.type === 'Photo', isV = u.type === 'Voice';
@@ -453,6 +472,7 @@ export function openTasks(root, goHome, me) {
     const fl = (r) => L((FIX.find(([k]) => k === r.field) || [])[1] || { Date: 'fDate', Time: 'time', Place: 'fPlace', Cancel: 'fCancel' }[r.field] || 'fOther');
     const val = (r, v) => r.field === 'Person' ? person(v) : r.field === 'Due' || r.field === 'Date' ? (v ? fmtDate(v) : '') : v || '';
     const reqs = (m.requests || []).filter((r) => st === 'All' || r.status === st);
+    const AR = (S.arch && S.arch.archive) || m.archive || [];   // with Done day, lock day and files when the server has them
     // one title, one row of choices, requests as rows (action on the grey line); Super Admin extras as closed cards with an icon
     const row = (ic, a, b, end = '') => `<div class="lk-row">${tile(ic)}<span>${a}${b ? `<br><small>${b}</small>` : ''}</span>${end}</div>`;
     const box = (k, ic, title, n, body, chip = '') => `<details class="card" data-k="${k}"><summary class="lk-hd" style="cursor:pointer">${tile(ic, '', 16)}<b style="flex:1">${esc(title)}${n == null ? '' : ' · ' + fmtNum(n)}</b>${chip}</summary><div>${body || `<p class="muted" style="margin:0">${esc(L('none'))}</p>`}</div></details>`;
@@ -472,9 +492,12 @@ export function openTasks(root, goHome, me) {
         + box('set', 'list', L('settings'), null, (m.settings || []).map((x) => { const opts = { 'Default Language': ['English', 'Hindi', 'Bengali'], 'Google Calendar': ['On', 'Off'], 'Morning Summary': ['On', 'Off'] }[x.k];
             return row('list', esc(x.k), '', opts ? `<select data-set="${esc(x.k)}">${opts.map((o) => `<option${o === x.v ? ' selected' : ''}>${o}</option>`).join('')}</select>`
               : `<input data-set="${esc(x.k)}" value="${esc(x.v || '')}" maxlength="200" style="max-width:160px"${x.k === 'Archive After Days' ? ' inputmode="numeric"' : ''}>`); }).join(''))
-        + box('arc', 'archive', L('archive'), (m.archive || []).length, `<input id="aq" maxlength="60" placeholder="${esc(L('search'))}" value="${esc(S.aq || '')}">`
-          + (m.archive || []).filter((x) => !S.aq || score(S.aq, `${x.title} ${person(x.to)}`) >= 0).slice(0, 100).map((x) => row('archive', esc(x.title), esc(dots(person(x.to), x.status ? stName(x.status) : '', fmtDate(String(x.at || '').slice(0, 10)), x.why || '')),
-            canTouch(x.id) ? `<button class="lk-q" data-trest="${esc(x.id)}">${esc(L('restore'))}</button>` : '')).join('')) : ''}
+        + box('arc', 'archive', L('archive'), AR.length, `<input id="aq" maxlength="60" placeholder="${esc(L('search'))}" value="${esc(S.aq || '')}">`
+          + AR.filter((x) => !S.aq || score(S.aq, `${x.title} ${person(x.to)}`) >= 0).slice(0, 100).map((x) => { const fs = x.files || [], cold = fs.length && fs.every((f) => f.cold); let pn = 0, vn = 0;
+            return row('archive', esc(x.title), esc(dots(person(x.to), x.status ? stName(x.status) : '', fmtDate(String(x.done_at || x.at || '').slice(0, 10)), x.why && x.why !== 'Done' ? x.why : '',
+                fs.length ? `${L('atFiles')} ${fmtNum(fs.length)}` : '', !fs.length ? '' : cold ? L('atLocked') : x.cold_on ? `${L('atLockOn')} ${fmtDate(x.cold_on)}` : ''))
+              + (fs.length ? `<span class="tk-af">${fs.map((f) => f.kind === 'Photo' ? `<button class="chip" data-photo="${esc(f.path)}">📷 ${fmtNum(++pn)}</button>` : `<button class="chip" data-voice="${esc(f.path)}">▶ ${fmtNum(++vn)}</button>`).join('')}</span>` : ''),
+              canTouch(x.id) ? `<button class="lk-q" data-trest="${esc(x.id)}">${esc(L('restore'))}</button>` : ''); }).join('')) : ''}
       ${howTo(esc(L('h7')))}`;
   };
   const calHtml = () => {
@@ -595,7 +618,7 @@ export function openTasks(root, goHome, me) {
     on('[data-back]', () => { if (S.form === 'edit' || S.form === 'fix') S.form = ''; else { S.form = ''; S.open = ''; S.medit = ''; } S.chk = []; draw(); });
     on('[data-open]', (b) => { S.open = b.dataset.open; draw(); });
     on('[data-who]', (b) => { S.who = b.dataset.who; draw(); });
-    on('[data-new]', () => { S.form = 'task'; S.chk = []; S.pri = 'Normal'; S.priv = false; S.every = ''; draw(); });
+    on('[data-new]', () => { S.form = 'task'; S.chk = []; S.pri = 'Normal'; S.priv = false; S.every = ''; S.att = []; draw(); });
     on('[data-ins]', () => { S.form = 'insights'; S.open = ''; draw(); });
     on('[data-edit]', () => { const t = D().tasks.find((x) => x.id === S.open) || {}; S.form = 'edit'; S.chk = []; S.pri = t.pri || 'Normal'; S.priv = !!t.private; draw(); });
     on('[data-pri]', (b) => { S.pri = b.dataset.pri; root.querySelectorAll('[data-pri]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
@@ -621,6 +644,13 @@ export function openTasks(root, goHome, me) {
         const cid = r.id || (S.form === 'edit' ? S.open : '');
         if (cid && !S.every && (S.colour || '') !== (((D().tasks.find((x) => x.id === cid) || {}).colour) || '')) await save('ruh_cal_colour', { p: { id: cid, kind: 'task', colour: S.colour || '' } });
         if (cid && !S.every && (S.remind || '') !== (((D().tasks.find((x) => x.id === cid) || {}).remind) || '')) await save('ruh_cal_remind', { p: { id: cid, kind: 'task', remind: S.remind || '' } });
+        if (r.id && !S.every && S.form === 'task' && (S.att || []).length) { let i = 0;   // the photos and voice picked on the form
+          for (const a of S.att) { const isP = a.kind === 'Photo';
+            const up = await putFile('task-files', `${D().me.username}/tasks/${r.id}/${isP ? 'p' : 'v'}-${Date.now()}-${i++}.${isP ? 'jpg' : a.ext}`, isP ? await shrink(a.blob) : a.blob);
+            if (!up.ok) { toast(up.msg || L('upFail'), true); continue; }
+            await noteQ({ id: r.id, kind: a.kind, msg: up.path }); }
+          await load(); }
+        (S.att || []).forEach((a) => { if (a.url) URL.revokeObjectURL(a.url); }); S.att = [];
         S.form = ''; S.chk = []; S.colour = undefined; S._colKey = null; S.remind = undefined; S._remKey = null; if (r.id && !S.every) S.open = r.id; draw();
       }
     });
@@ -656,30 +686,48 @@ export function openTasks(root, goHome, me) {
       if (await after(await save('ruh_task_tick', { p: { id: S.open, i } }, b)) && last && await ask(L('allDone'))) await after(await save('ruh_task_move', { p: { id: S.open, status: 'Done' } }));
       draw(); });
     on('[data-note]', async (b) => { await after(await save('ruh_task_note', { p: { id: S.open, msg: val('tn') } }, b)); draw(); });
-    on('[data-addphoto]', async (b) => {
-      const u = await pickPhoto(false); if (!u) return; const blob = dataUrlBlob(u); if (!blob) return toast(L('upFail'), true);
-      const old = b.textContent; b.disabled = true; b.textContent = L('sending');
-      const r = await putFile('task-files', `${D().me.username}/tasks/${S.open}/p-${Date.now()}.jpg`, blob);
-      b.disabled = false; b.textContent = old;
-      if (!r.ok) return toast(r.msg || L('upFail'), true);
-      if (await after(await save('ruh_task_note', { p: { id: S.open, kind: 'Photo', msg: r.path } }))) draw();
-    });
+    // photos: camera, many from files, or a pasted screenshot — made small, sent one by one, 10 on a task at most
+    const noteQ = async (p) => { const r = await save('ruh_task_note', { p }); if (!(r && r.ok)) toast((r && r.msg) || L('upFail'), true); return !!(r && r.ok); };
+    S.sendPhotos = async (files, b) => {
+      if (!files.length || !S.open || S.busyUp) return;
+      const id = S.open, t = D().tasks.find((x) => x.id === id), room = MAX_PHOTOS - (t ? (t.log || []).filter((u) => u.type === 'Photo').length : 0);
+      const over = files.length > room; if (room <= 0) return toast(L('atMax'), true);
+      S.busyUp = true; if (b) { b.disabled = true; b.textContent = L('sending'); }
+      let n = 0;
+      try { for (const f of files.slice(0, room)) {
+        const r = await putFile('task-files', `${D().me.username}/tasks/${id}/p-${Date.now()}-${n}.jpg`, await shrink(f));
+        if (!r.ok) { toast(r.msg || L('upFail'), true); break; }
+        if (!(await noteQ({ id, kind: 'Photo', msg: r.path }))) break; n++; } }
+      finally { S.busyUp = false; }
+      await load(); draw(); if (over) toast(L('atMax'), true); else if (n) toast(L('save'));
+    };
+    on('[data-addcam]', async (b) => S.sendPhotos(await pickPhotos(true), b));
+    on('[data-addphotos]', async (b) => S.sendPhotos(await pickPhotos(false), b));
+    const voiceTick = (sel) => (sec) => { const x = root.querySelector(sel); if (x) x.textContent = `● ${L('stopRec')} · ${fmtNum(sec)}`; };
     on('[data-addvoice]', async (b) => {
-      if (S.rec) { try { S.rec.stop(); } catch { } return; }
-      if (!navigator.mediaDevices || !window.MediaRecorder) return toast(L('micNo'), true);
-      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast(L('micNo'), true); }
-      let mr; try { mr = new MediaRecorder(stream); } catch { stream.getTracks().forEach((t) => t.stop()); return toast(L('micNo'), true); }
-      const chunks = []; S.rec = mr;
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-      mr.onstop = async () => { stream.getTracks().forEach((t) => t.stop()); S.rec = null;
-        const type = mr.mimeType || 'audio/webm', ext = type.includes('mp4') || type.includes('mpeg') ? 'mp4' : 'webm';
-        const blob = new Blob(chunks, { type }); if (!blob.size) { draw(); return; }
-        const r = await putFile('task-files', `${D().me.username}/tasks/${S.open}/v-${Date.now()}.${ext}`, blob);
-        if (!r.ok) { toast(r.msg || L('upFail'), true); draw(); return; }
-        await after(await save('ruh_task_note', { p: { id: S.open, kind: 'Voice', msg: r.path } })); draw();
-      };
-      try { mr.start(); } catch { S.rec = null; stream.getTracks().forEach((t) => t.stop()); return toast(L('micNo'), true); }
-      b.textContent = '● ' + L('stopRec'); b.classList.add('on');
+      if (S.rec) return S.rec.stop();
+      const id = S.open, rc = await record(VOICE_MS, voiceTick('[data-addvoice]')); if (!rc) return toast(L('micNo'), true);
+      S.rec = rc; b.textContent = '● ' + L('stopRec'); b.classList.add('on');
+      const v = await rc.done; S.rec = null; if (!v) return draw();
+      const r = await putFile('task-files', `${D().me.username}/tasks/${id}/v-${Date.now()}.${v.ext}`, v.blob);
+      if (!r.ok) { toast(r.msg || L('upFail'), true); return draw(); }
+      if (await noteQ({ id, kind: 'Voice', msg: r.path })) toast(L('save')); await load(); draw();
+    });
+    // the same on the new-task form: kept on the phone until the task is saved, then sent
+    S.addAtt = (files) => { S.att = S.att || []; const room = MAX_PHOTOS - S.att.filter((a) => a.kind === 'Photo').length;
+      if (files.length > room) toast(L('atMax'), true);
+      files.slice(0, Math.max(0, room)).forEach((f) => S.att.push({ kind: 'Photo', blob: f, url: URL.createObjectURL(f) })); keep(); draw(); };
+    on('[data-fcam]', async () => S.addAtt(await pickPhotos(true)));
+    on('[data-fpick]', async () => S.addAtt(await pickPhotos(false)));
+    on('[data-attdel]', (b) => { const a = (S.att || []).splice(+b.dataset.attdel, 1)[0]; if (a && a.url) URL.revokeObjectURL(a.url); keep(); draw(); });
+    on('[data-attplay]', (b) => { const a = (S.att || [])[+b.dataset.attplay]; if (a) { try { new Audio(a.url).play(); } catch { } } });
+    on('[data-fvoice]', async (b) => {
+      if (S.rec) return S.rec.stop();
+      const rc = await record(VOICE_MS, voiceTick('[data-fvoice]')); if (!rc) return toast(L('micNo'), true);
+      S.rec = rc; b.textContent = '● ' + L('stopRec'); b.classList.add('on');
+      const v = await rc.done; S.rec = null;
+      if (v) { S.att = S.att || []; S.att.push({ kind: 'Voice', blob: v.blob, ext: v.ext, url: URL.createObjectURL(v.blob) }); }
+      if (S.form === 'task') { keep(); draw(); }
     });
     on('[data-photo]', async (b) => { const u = await signedUrl('task-files', b.dataset.photo); if (u) lightbox(u); else toast(L('upFail'), true); });
     on('[data-voice]', async (b) => { const u = await signedUrl('task-files', b.dataset.voice); if (!u) return toast(L('upFail'), true); try { new Audio(u).play(); } catch { } });
@@ -736,10 +784,14 @@ export function openTasks(root, goHome, me) {
   };
   const loadMore = async () => {
     try { S.more = await rpc('ruh_tasks_more', { p_real: viewReal() }); } catch (e) { S.more = S.more || { requests: [] }; toast(String(e.message || e), true); }
+    if (D().me.sa) { try { S.arch = await rpc('ruh_task_arch', { p_real: viewReal() }); } catch { S.arch = null; } }   // the archive with files (Super Admin)
     if (S.tab === 'more' && !S.open && !S.form) draw();
   };
   const load = async () => {
-    try { S.d = await rpc('ruh_tasks_home', { p_real: viewReal() }); LS.put('ruh.tasks', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
+    try { const d = await rpc('ruh_tasks_home', { p_real: viewReal() });
+      // finished tasks have left the lists; leaders still get the last 30 days for Insights and "Given by me"
+      if (d && d.me && d.me.leader) { try { d.done_recent = await rpc('ruh_tasks_done_recent', { p_real: viewReal() }); } catch { d.done_recent = (S.d && S.d.done_recent) || []; } }
+      S.d = d; LS.put('ruh.tasks', S.d); } catch (e) { if (!S.d) toast(String(e.message || e), true); }
     LIVE = !!(S.d && S.d.me && S.d.me.live);   // the server says if Tasks saves are real for me
     if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) draw();
     HB.load();
@@ -747,11 +799,17 @@ export function openTasks(root, goHome, me) {
   // deep link: restore the open task / My-day segment from the URL on cold load + Back/forward (direct-set, data already loaded) — Ankit 22 Dec
   const onRoute = (e) => { if (!e.detail || e.detail.app !== 'tasks') return; const it = e.detail.item || [];
     if (it[0] === 'open' && it[1]) { if (S.open !== it[1] || S.form) { S.open = it[1]; S.form = ''; draw(); } return; }
-    const who = it[0] && ['mine', 'team', 'today', 'late', 'done'].includes(it[0]) ? it[0] : '';
+    const who = it[0] && ['mine', 'team', 'today', 'late'].includes(it[0]) ? it[0] : '';
     let ch = false; if (S.open || S.form) { S.open = ''; S.form = ''; ch = true; } if (who && S.who !== who) { S.who = who; ch = true; } if (ch) draw(); };
   try { if (window.__ruhTaskRoute) removeEventListener('ruh:route', window.__ruhTaskRoute); window.__ruhTaskRoute = onRoute; } catch { }
   addEventListener('ruh:route', onRoute);
+  // paste a screenshot (Ctrl+V): onto the new-task form, or onto the open task
+  const onPaste = (e) => { if (!root.querySelector('#tkh')) return; const f = clipImages(e); if (!f.length) return;
+    if (S.form === 'task' && root.querySelector('[data-fpick]')) { e.preventDefault(); S.addAtt && S.addAtt(f); }
+    else if (S.open && !S.form && root.querySelector('[data-addphotos]')) { e.preventDefault(); S.sendPhotos && S.sendPhotos(f, root.querySelector('[data-addphotos]')); } };
+  try { if (window.__ruhTaskPaste) document.removeEventListener('paste', window.__ruhTaskPaste); window.__ruhTaskPaste = onPaste; } catch { }
+  document.addEventListener('paste', onPaste);
   draw(); load();
   // smart refresh: every 20 s while this screen is open and nobody is typing
-  const timer = setInterval(() => { if (!root.querySelector('#tkh')) { HB.stop(); return clearInterval(timer); } if (!S.form || S.form === 'roll') { load(); if (S.tab === 'more') loadMore(); } }, 20000);
+  const timer = setInterval(() => { if (!root.querySelector('#tkh')) { HB.stop(); return clearInterval(timer); } if ((!S.form || S.form === 'roll') && !S.rec && !S.busyUp) { load(); if (S.tab === 'more') loadMore(); } }, 20000);
 }
