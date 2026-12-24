@@ -305,10 +305,10 @@ export function openStaffAcc(root, goHome, me) {
     const days = [...new Set(l.map((e) => e.d))].sort().reverse();
     return `<div class="sb">${sbTop('home')}<h1 class="sb-h">${esc(L('purchase'))}</h1><p class="sb-sub">${esc((admin() ? fmtName(S.d.n) + ' · ' : '') + L('bPeriod').replace('%n', fmtNum(l.length)))}</p>
       <div class="sb-tot"><div><small>${esc(L('bSoFar'))}</small><b>${M(sum(l, (e) => e.s === 'approved'))}</b></div>${wait ? `<span>${esc(L('bWaitAmt').replace('%v', M(wait)))}</span>` : ''}</div>
+      <button class="btn-main sa-btn" style="margin:12px 0 4px" data-sbnew>+ ${esc(L('bAdd'))}</button>
       ${l.length ? days.map((dt) => { const g = l.filter((e) => e.d === dt);
         return `<div class="sap-lb" data-sbday="${esc(dt)}"><span>${esc(dayTxt(dt))}${g.length > 1 ? ' · ' + esc(L('bDayN').replace('%n', fmtNum(g.length))) : ''}</span><b>${M(sum(g, (e) => e.s !== 'rejected'))}</b></div><div class="sb-card sbd-card">${g.map(buyRow).join('')}</div>`; }).join('')
-        : `<p class="sb-note" style="margin-top:22px">${esc(L('bNone'))}</p>`}
-      <button class="sb-plus" data-sbnew>+ ${esc(L('bAdd'))}</button></div>`;
+        : `<p class="sb-note" style="margin-top:22px">${esc(L('bNone'))}</p>`}</div>`;
   }
   function buyFormHtml() {
     const d = S.d, e = S.edit, li = d.lists || { unit: [], cat: [], whom: [] }, has = (v, x) => String(v || '').toLowerCase() === String(x).toLowerCase();
@@ -546,6 +546,10 @@ export function openStaffAcc(root, goHome, me) {
     on('[data-sbg] button', (b) => { const was = b.classList.contains('on'), g = b.parentElement; g.querySelectorAll('button').forEach((x) => x.classList.remove('on')); if (!was || g.dataset.sbg !== 'unit') b.classList.add('on'); sbLabel(); });
     on('[data-sbit]', (b) => { const i = $('[data-b="item"]'); if (i) { i.value = b.dataset.sbit; i.focus(); } });
     const pick = (k) => { const b = $(`[data-sbg="${k}"] button.on`); return b ? b.dataset.v : ''; };
+    // a purchase needs its item (Ankit 24 Dec 2026): the box turns red with the message under it, until something is typed
+    const sbBad = (k) => { if (k === 'bNeedItem') { const i = $('[data-b="item"]'); if (i) { i.style.border = '2px solid #B3261E'; i.style.background = '#FFF5F4';
+        if (!$('[data-itemerr]')) i.insertAdjacentHTML('afterend', `<p class="sa-neg" data-itemerr style="font-weight:600;margin:6px 0 0">${esc(L('bNeedItem'))}</p>`);
+        i.oninput = () => { i.style.border = ''; i.style.background = ''; const e = $('[data-itemerr]'); if (e) e.remove(); }; i.focus(); } } toast(L(k), true); };
     // one item read from the form: { ok, p } or a message; empty = nothing typed at all
     const readItem = () => { const item = String(($('[data-b="item"]') || {}).value || '').trim(), qty = val('[data-b="qty"]'), amount = val('[data-b="amount"]'), unit = pick('unit'), category = pick('cat'), whom = pick('whom');
       if (!item && !qty && !amount) return { empty: true };
@@ -556,16 +560,16 @@ export function openStaffAcc(root, goHome, me) {
     const medianB = (arr) => { const s = arr.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     const sbBig = () => { const bb = $('[data-sbbig]'); if (!bb) return; const raw = val('[data-b="item"]'), it = String(raw || '').toLowerCase(), amt = Number(val('[data-b="amount"]')) || 0, h = histB[it]; if (it && amt > 200 && h && h.length >= 2 && amt > medianB(h) * 3) { bb.hidden = false; bb.textContent = L('amtBig').replace('%i', raw).replace('%v', M(medianB(h))); } else { bb.hidden = true; } };
     $$('[data-b]').forEach((i) => { i.addEventListener('input', () => { sbLabel(); sbBig(); }); }); sbLabel(); sbBig();
-    on('[data-sbmore]', () => { const r = readItem(); if (r.empty) return toast(L('bNeedItem'), true); if (r.bad) return toast(L(r.bad), true);
+    on('[data-sbmore]', () => { const r = readItem(); if (r.empty) return sbBad('bNeedItem'); if (r.bad) return sbBad(r.bad);
       if (S.rc) r.p.receipt = S.rc; S.rc = '';
       S.bill.push(r.p); S.keep = { c: r.p.category, w: r.p.whom }; S.bdate = val('[data-b="date"]'); draw(); const i = $('[data-b="item"]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } });
     on('[data-sbrm]', (b) => { S.typing = { item: String(($('[data-b="item"]') || {}).value || ''), qty: val('[data-b="qty"]'), amount: val('[data-b="amount"]'), unit: pick('unit'), c: pick('cat'), w: pick('whom') };   // the item being typed is kept
       S.bill.splice(Number(b.dataset.sbrm), 1); S.bdate = val('[data-b="date"]'); draw(); });
-    on('[data-sbsave]', async (b) => { const r = readItem(); if (r.bad) return toast(L(r.bad), true);
-      if (S.edit) { if (r.empty) return toast(L('bNeedItem'), true); const q = await call('ruh_sa_ask', { ...r.p, id: String(S.edit.id), act: 'edit' }, b);
+    on('[data-sbsave]', async (b) => { const r = readItem(); if (r.bad) return sbBad(r.bad);
+      if (S.edit) { if (r.empty) return sbBad('bNeedItem'); const q = await call('ruh_sa_ask', { ...r.p, id: String(S.edit.id), act: 'edit' }, b);
         if (q) { toast(q.asked ? L('bSent') : L('saved')); S.edit = null; S.v = 'buy'; await load(); scrollTo(0, 0); } return; }
       if (r.p && S.rc) r.p.receipt = S.rc;
-      const items = S.bill.concat(r.p ? [r.p] : []); if (!items.length) return toast(L('bNeedItem'), true);
+      const items = S.bill.concat(r.p ? [r.p] : []); if (!items.length) return sbBad('bNeedItem');
       const q = await call('ruh_sa_add', { kind: 'purchase', user: S.d.u, date: val('[data-b="date"]'), items }, b);
       if (q) { toast(items.length > 1 ? (admin() ? L('bSavedN') : L('bSentN')).replace('%n', fmtNum(items.length)) : admin() ? L('saved') : L('bSent')); S.bill = []; S.keep = null; S.bdate = null; S.rc = ''; S.v = 'buy'; await load(); scrollTo(0, 0); } });
     on('[data-sbdel]', async (b) => { if (!(await sure(L('bSureDel')))) return; const r = await call('ruh_sa_ask', { id: b.dataset.sbdel, act: 'delete' }, b); if (r) { toast(r.asked ? L('bSent') : L('saved')); await load(); } });
