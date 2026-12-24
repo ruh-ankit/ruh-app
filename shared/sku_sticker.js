@@ -1,5 +1,5 @@
 // SKU sticker (Ankit 11 Dec 2026 23:07): one small block per design — Ruh logo + design number on top, then one line per colour
-// (RUH3354PK, RUH3354GN …, the SKU without the size). Printed on A4 label sheets: A4-24 (70 × 37 mm, Ankit 12 Dec 14:43: design
+// (RUH3354PK, RUH3354GN …, the SKU without the size). Printed on A4 label sheets: A4-24 (NovaJet MPL 24L WR, product 7128001, bought 24 Dec 2026: label 64 × 34 mm, top margin 12.5, side margin 6, pitch 67 × 34; Ankit 12 Dec 14:43: design
 // number big and centred on top, up to 4 colours under it, more colours go on the next label), A4-16 (105 × 34 mm) or A4-8 (105 × 70 mm).
 // One Print button prints every block at once. Staff tap the first free label on a half-used sheet; the phone remembers
 // the sheet kind and where the last print stopped. Every print is recorded on the server (core.sticker_prints). Opened from a PO (its colours) or from Masters › SKUs (ticked designs).
@@ -9,14 +9,15 @@ import { rpc } from './auth.js';
 
 const LOGO = './ruh-logo.png';
 const SHEETS = {
-  a24: { n: 24, w: 70, h: 37, top: 0.5, across: 3, cols: 2, rows: 2, fs: 13, hs: 22, ctr: true },   // 3 across × 8 down; 2 × 2 = 4 colours per label
+  // left = side margin, pw / ph = distance from one label's edge to the next label's same edge (the maker's "pitch"); without them labels touch
+  a24: { n: 24, w: 64, h: 34, top: 12.5, left: 6, pw: 67, ph: 34, across: 3, cols: 2, rows: 2, fs: 12, hs: 21, ctr: true },   // NovaJet MPL 24L: 3 across × 8 down; 2 × 2 = 4 colours per label
   a16: { n: 16, w: 105, h: 34, top: 12.5, cols: 3, rows: 4, fs: 8, hs: 9 },   // 3 × 4 = 12 colours per label
   a8: { n: 8, w: 105, h: 70, top: 8.5, cols: 2, rows: 11, fs: 9.5, hs: 11 },  // 2 × 11 = 22 colours per label
 };
 const W = {
-  en: { title: 'Print sticker', a24: 'A4-24 (70×37)', a16: 'A4-16 (small)', a8: 'A4-8 (big)', tap: 'Tap the first free label', start: 'Starting at label', more: 'more sheet', print: 'Print', close: 'Close', none: 'No SKU yet', need: 'colour needs a code first', needs: 'colours need a code first', used: 'Used', designs: 'designs', design: 'design', tip: 'In the print window set Scale to 100% (Actual size).', copies: 'Copies of each', labels: 'labels', align: 'Alignment', size: 'Size', reset: 'Reset', calTip: 'Print, then nudge the text onto the labels.' },
-  hi: { title: 'स्टिकर प्रिंट करें', a24: 'A4-24 (70×37)', a16: 'A4-16 (छोटा)', a8: 'A4-8 (बड़ा)', tap: 'पहला खाली लेबल छुएँ', start: 'इस लेबल से शुरू', more: 'और शीट', print: 'प्रिंट', close: 'बंद करें', none: 'अभी कोई SKU नहीं', need: 'रंग का कोड पहले चाहिए', needs: 'रंगों का कोड पहले चाहिए', used: 'भरा', designs: 'डिज़ाइन', design: 'डिज़ाइन', tip: 'प्रिंट में स्केल 100% (असली साइज़) रखें।', copies: 'हर एक की कॉपी', labels: 'लेबल', align: 'अलाइनमेंट', size: 'साइज़', reset: 'रीसेट', calTip: 'प्रिंट करें, फिर टेक्स्ट को लेबल पर सरकाएँ।' },
-  bn: { title: 'স্টিকার প্রিন্ট', a24: 'A4-24 (70×37)', a16: 'A4-16 (ছোট)', a8: 'A4-8 (বড়)', tap: 'প্রথম খালি লেবেল ছুঁন', start: 'এই লেবেল থেকে শুরু', more: 'আরও শিট', print: 'প্রিন্ট', close: 'বন্ধ করুন', none: 'এখনও কোনো SKU নেই', need: 'রঙের কোড আগে দরকার', needs: 'রঙের কোড আগে দরকার', used: 'ভরা', designs: 'ডিজাইন', design: 'ডিজাইন', tip: 'প্রিন্টে স্কেল 100% (আসল সাইজ) রাখুন।', copies: 'প্রতিটির কপি', labels: 'লেবেল', align: 'অ্যালাইনমেন্ট', size: 'সাইজ', reset: 'রিসেট', calTip: 'প্রিন্ট করুন, তারপর টেক্সট লেবেলে সরান।' },
+  en: { title: 'Print sticker', a24: 'A4-24 (64×34)', a16: 'A4-16 (small)', a8: 'A4-8 (big)', tap: 'Tap the first free label', start: 'Starting at label', more: 'more sheet', print: 'Print', close: 'Close', none: 'No SKU yet', need: 'colour needs a code first', needs: 'colours need a code first', used: 'Used', designs: 'designs', design: 'design', tip: 'In the print window set Scale to 100% (Actual size).', copies: 'Copies of each', labels: 'labels', align: 'Alignment', size: 'Size', reset: 'Reset', calTip: 'Print, then nudge the text onto the labels.' },
+  hi: { title: 'स्टिकर प्रिंट करें', a24: 'A4-24 (64×34)', a16: 'A4-16 (छोटा)', a8: 'A4-8 (बड़ा)', tap: 'पहला खाली लेबल छुएँ', start: 'इस लेबल से शुरू', more: 'और शीट', print: 'प्रिंट', close: 'बंद करें', none: 'अभी कोई SKU नहीं', need: 'रंग का कोड पहले चाहिए', needs: 'रंगों का कोड पहले चाहिए', used: 'भरा', designs: 'डिज़ाइन', design: 'डिज़ाइन', tip: 'प्रिंट में स्केल 100% (असली साइज़) रखें।', copies: 'हर एक की कॉपी', labels: 'लेबल', align: 'अलाइनमेंट', size: 'साइज़', reset: 'रीसेट', calTip: 'प्रिंट करें, फिर टेक्स्ट को लेबल पर सरकाएँ।' },
+  bn: { title: 'স্টিকার প্রিন্ট', a24: 'A4-24 (64×34)', a16: 'A4-16 (ছোট)', a8: 'A4-8 (বড়)', tap: 'প্রথম খালি লেবেল ছুঁন', start: 'এই লেবেল থেকে শুরু', more: 'আরও শিট', print: 'প্রিন্ট', close: 'বন্ধ করুন', none: 'এখনও কোনো SKU নেই', need: 'রঙের কোড আগে দরকার', needs: 'রঙের কোড আগে দরকার', used: 'ভরা', designs: 'ডিজাইন', design: 'ডিজাইন', tip: 'প্রিন্টে স্কেল 100% (আসল সাইজ) রাখুন।', copies: 'প্রতিটির কপি', labels: 'লেবেল', align: 'অ্যালাইনমেন্ট', size: 'সাইজ', reset: 'রিসেট', calTip: 'প্রিন্ট করুন, তারপর টেক্সট লেবেলে সরান।' },
 };
 const w = (k) => (W[lang()] || W.en)[k] || W.en[k];
 const LS = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* private mode */ } } };
@@ -58,10 +59,11 @@ export function place(count, kind, start) {
 }
 const labelHtml = (l, s, pos) => {
   const ac = s.across || 2, col = pos.slot % ac, row = Math.floor(pos.slot / ac);
-  if (s.ctr) return `<div class="stk stk-ctr" style="left:${col * s.w}mm;top:${s.top + row * s.h}mm;width:${s.w}mm;height:${s.h}mm">
+  const x = r2((s.left || 0) + col * (s.pw || s.w)), y = r2(s.top + row * (s.ph || s.h));
+  if (s.ctr) return `<div class="stk stk-ctr" style="left:${x}mm;top:${y}mm;width:${s.w}mm;height:${s.h}mm">
     <img src="${LOGO}" alt="Ruh"><div class="stk-d" style="font-size:${s.hs}pt">${esc(l.d)}</div>
     <div class="stk-c" style="grid-template-columns:repeat(${l.codes.length > 1 ? s.cols : 1},auto);font-size:${s.fs}pt">${l.codes.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>`;
-  return `<div class="stk" style="left:${col * s.w}mm;top:${s.top + row * s.h}mm;width:${s.w}mm;height:${s.h}mm">
+  return `<div class="stk" style="left:${x}mm;top:${y}mm;width:${s.w}mm;height:${s.h}mm">
     <div class="stk-h" style="font-size:${s.hs}pt"><img src="${LOGO}" alt="Ruh" style="height:${s.hs * 0.42}mm"><b>${esc(l.d)}</b></div>
     <div class="stk-c" style="grid-template-columns:repeat(${s.cols},1fr);font-size:${s.fs}pt">${l.codes.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>`;
 };
@@ -93,9 +95,9 @@ body.stickering .rh-stkprint{display:block}
 .stk{position:absolute;box-sizing:border-box;padding:3mm 5mm;color:#111;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
 .stk-h{display:flex;align-items:center;justify-content:space-between;border-bottom:0.2mm solid #999;padding-bottom:0.8mm;margin-bottom:1mm}
 .stk-h b{font-weight:400}
-.stk-ctr{padding:4.5mm 4mm 3mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.stk-ctr img{position:absolute;left:4mm;top:4.5mm;height:4mm}
+.stk-ctr{padding:4mm 2.5mm 2.5mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.stk-ctr img{position:absolute;left:3mm;top:3mm;height:4mm}
 .stk-d{font-weight:700;line-height:1.1;letter-spacing:0.2mm;white-space:nowrap}
-.stk-ctr .stk-c{justify-content:center;column-gap:5mm;row-gap:0.8mm;margin-top:2.2mm;white-space:nowrap}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}
+.stk-ctr .stk-c{justify-content:center;column-gap:3.5mm;row-gap:0.8mm;margin-top:2mm;white-space:nowrap}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}
 .stk-cal-ui>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;color:var(--maroon,#6D1B2E);font-weight:600;font-size:14px}
 .stk-cal-ui>summary::-webkit-details-marker{display:none}
 .stk-nudge{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:44px 44px;justify-content:center;gap:4px;margin:6px 0}
