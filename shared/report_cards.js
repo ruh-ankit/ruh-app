@@ -8,7 +8,8 @@ import { fmtNum, fmtMoney, fmtDate } from './format.js';
 
 const L = (o) => o[lang()] || o.en;
 const lakh = (v) => '₹' + fmtNum(Math.round(Number(v || 0) / 1e5 * 10) / 10) + ' ' + L({ en: 'lakh', hi: 'लाख', bn: 'লাখ' });
-const money = (v) => fmtMoney(v);
+const money = (v) => fmtMoney(Math.round(Number(v || 0)));
+const duesNote = (d) => !d.dues_as_on ? '' : ' · ' + L({ en: 'as of ' + fmtDate(d.dues_as_on), hi: fmtDate(d.dues_as_on) + ' तक', bn: fmtDate(d.dues_as_on) + ' পর্যন্ত' });
 const pct = (v, dp = 1) => (v == null ? '—' : fmtNum(Math.round(Number(v) * (dp ? 10 : 1)) / (dp ? 10 : 1)) + '%');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -66,6 +67,7 @@ const CSS = `.rcx{--mar:#6D1B2E;--gold:#B08D57;--ink:#2b2326;--mut:#8a7f83;--lin
 .rcx .muted{color:var(--mut)}
 @media(max-width:620px){.rcx .g2{grid-template-columns:1fr}.rcx .parts{grid-template-columns:1fr}}
 @media print{
+  .rcx .pgb{break-after:page}
   .rcx .pick,.rcx .bar{display:none!important}
   .rcx .card{box-shadow:none;border:0;max-width:none;padding:0}
   .rcx .bx,.rcx table{break-inside:avoid}
@@ -175,14 +177,14 @@ function tile(name, val, sub, tone) {
 function custCard(d, copy, logo) {
   const b = d.boxes || {}, g = d.growth || {}, du = d.dues || {}, inn = d.internal || {};
   const grow = g.net_td_ly > 0 ? Math.round((g.net_td / g.net_td_ly - 1) * 100) : null;
-  const idle = b.last_order ? Math.round((Date.now() - new Date(b.last_order)) / 864e5) : null;
+  const idle = b.last_order ? Math.round(((d.as_on ? new Date(d.as_on).getTime() : Date.now()) - new Date(b.last_order)) / 864e5) : null;
   const internal = copy === 'internal';
   const pb = d.price_band || {};
   const tiles = [
     tile(L(T.netSale), lakh(b.net_ytd), internal ? `${L(T.rank)} #${inn.rank} · ${pct(inn.share_pct)} ${L(T.share)}` : L({ en: 'your purchases after returns, this year', hi: 'रिटर्न के बाद आपकी खरीद, इस साल', bn: 'রিটার্নের পর আপনার কেনা, এ বছর' }), 'good'),
     tile(L(T.growth), grow == null ? '—' : (grow > 0 ? '+' : '') + grow + '%', L({ en: 'vs same months last year', hi: 'पिछले साल इन्हीं महीनों से', bn: 'গত বছর একই মাসের তুলনায়' }), toneGrowth(grow)),
     tile(L(T.returns), pct(b.ret_pct), `${money(b.ret_ytd)} ${L(T.back2).toLowerCase()}` + (internal ? ` · ${L({ en: 'co. avg', hi: 'कंपनी औसत', bn: 'কোম্পানি গড়' })} ${pct(inn.co_ret_pct)}` : ''), toneRet(b.ret_pct)),
-    tile(L(T.payment), (b.pay_days == null ? '—' : fmtNum(b.pay_days) + ' ' + L(T.days)), L({ en: 'average time to pay · credit days: ____', hi: 'पैसा देने में औसत समय · क्रेडिट दिन: ____', bn: 'টাকা দিতে গড় সময় · ক্রেডিট দিন: ____' }), tonePay(b.pay_days)),
+    tile(L(T.payment), (b.pay_days == null ? '—' : fmtNum(b.pay_days) + ' ' + L(T.days)), (internal ? L({ en: 'average time to pay · credit days: ____', hi: 'पैसा देने में औसत समय · क्रेडिट दिन: ____', bn: 'টাকা দিতে গড় সময় · ক্রেডিট দিন: ____' }) : L({ en: 'average time to pay', hi: 'पैसा देने में औसत समय', bn: 'টাকা দিতে গড় সময়' })), tonePay(b.pay_days)),
     tile(L(T.regular), (idle == null ? '—' : fmtNum(idle) + ' ' + L(T.days)), L({ en: 'since last bill', hi: 'पिछले बिल से', bn: 'শেষ বিলের পর' }) + (b.last_order ? ' (' + fmtDate(b.last_order) + ')' : ''), toneIdle(idle)),
   ].join('');
   const years = barsYears(d.years || []);
@@ -192,7 +194,7 @@ function custCard(d, copy, logo) {
   const sizes = (d.sizes_bought || []).map((x) => { const r = (d.sizes_ret || []).find((y) => y.size === x.size); const rq = r ? r.qty : 0; const bad = rq >= 0.3 * x.qty; return `<tr><td>${esc(x.size)}</td><td style="width:30%"><svg viewBox="0 0 100 8" width="100%" height="9"><rect x="0" y="1" width="${(100 * x.qty / szMx).toFixed(0)}" height="6" fill="#D9C3C8" rx="1"/><rect x="0" y="1" width="${(100 * rq / szMx).toFixed(0)}" height="6" fill="#6D1B2E" rx="1"/></svg></td><td class="r">${fmtNum(x.qty)}</td><td class="r ${bad ? 'bad' : ''}">${fmtNum(rq)}</td></tr>`; }).join('');
   const cols = (d.colours_bought || []).slice(0, 6).map((x) => { const r = (d.colours_ret || []).find((y) => y.colour === x.colour); const rq = r ? r.qty : 0; const bad = rq >= 0.3 * x.qty; return `<tr><td>${esc(x.colour)}</td><td class="r">${fmtNum(x.qty)}</td><td class="r ${bad ? 'bad' : ''}">${fmtNum(rq)}</td></tr>`; }).join('');
   const bm = (d.best_months || []).map((x) => esc((x.ym || '').slice(5))).join(', ');
-  const acctTitle = internal ? `${L(T.dues)}: ${money(du.total)}` : `${L(T.yourAcct)}: ${money(du.total)}`;
+  const acctTitle = (internal ? `${L(T.dues)}: ${money(du.total)}` : `${L(T.yourAcct)}: ${money(du.total)}`) + `<small style="font-weight:400;color:#8a7f83">${duesNote(d)}</small>`;
   const badge = internal ? '<span class="badge int">INTERNAL USE</span>' : '<span class="badge cus">CUSTOMER COPY</span>';
   const h1 = internal ? L({ en: 'Customer report card', hi: 'कस्टमर रिपोर्ट कार्ड', bn: 'কাস্টমার রিপোর্ট কার্ড' }) : L({ en: 'Your year with Ruh', hi: 'रुह के साथ आपका साल', bn: 'রুহের সাথে আপনার বছর' });
   const p = d.party || {};
@@ -203,14 +205,14 @@ function custCard(d, copy, logo) {
   <div class="tiles">${tiles}</div>
   <div class="g2"><div class="bx"><h2>${internal ? L(T.yearly) : L({ en: 'Your purchases year by year (₹ lakh)', hi: 'साल दर साल आपकी खरीद (₹ लाख)', bn: 'বছরে বছরে আপনার কেনা (₹ লাখ)' })}</h2>${years}<div class="nt">${L({ en: '23-24 & 24-25 from Tally (not verified). This year is to date.', hi: '23-24 और 24-25 Tally से (असत्यापित)। इस साल अब तक।', bn: '২৩-২৪ ও ২৪-২৫ Tally থেকে (অযাচাই)। এ বছর আজ পর্যন্ত।' })}</div></div>
     <div class="bx"><h2>${L(T.last12)}</h2>${months}<div class="key"><span><i style="background:#D9C3C8"></i>${L({ en: 'last year', hi: 'पिछला साल', bn: 'গত বছর' })}</span><span><i style="background:#6D1B2E"></i>${L({ en: 'this year', hi: 'इस साल', bn: 'এ বছর' })}</span><span>${L({ en: 'below line = more returns', hi: 'रेखा के नीचे = ज़्यादा रिटर्न', bn: 'রেখার নিচে = বেশি রিটার্ন' })}</span></div></div></div>
-  <div class="g2"><div class="bx"><h2>${acctTitle}</h2>${ageBar(du)}<table class="kv"><tr><td>${L({ en: 'Credit days agreed', hi: 'तय क्रेडिट दिन', bn: 'নির্ধারিত ক্রেডিট দিন' })}</td><td>____</td></tr></table></div>
+  <div class="g2"><div class="bx"><h2>${acctTitle}</h2>${ageBar(du)}${internal ? `<table class="kv"><tr><td>${L({ en: 'Credit days agreed', hi: 'तय क्रेडिट दिन', bn: 'নির্ধারিত ক্রেডিট দিন' })}</td><td>____</td></tr></table>` : ''}</div>
     <div class="bx"><h2>${L(T.topDesigns)}</h2><table><tr><th>${L({ en: 'Design', hi: 'डिज़ाइन', bn: 'ডিজাইন' })}</th><th class="r">${L({ en: 'Pcs', hi: 'पीस', bn: 'পিস' })}</th><th class="r">${L({ en: 'Billed ₹', hi: 'बिल ₹', bn: 'বিল ₹' })}</th></tr>${topd}</table><div class="nt">${fmtNum(d.designs)} ${L({ en: 'designs this year', hi: 'डिज़ाइन इस साल', bn: 'ডিজাইন এ বছর' })}</div></div></div>
   <div class="bx"><h2>${L(T.sizesCols)} — ${internal ? L({ en: 'their buying', hi: 'उनकी खरीद', bn: 'তাদের কেনা' }) : L({ en: 'your buying', hi: 'आपकी खरीद', bn: 'আপনার কেনা' })}</h2>
     <div class="g2"><table><tr><th>${L(T.size)}</th><th></th><th class="r">${L(T.bought)}</th><th class="r">${L(T.back2)}</th></tr>${sizes}</table>
     <table><tr><th>${L(T.colour)}</th><th class="r">${L(T.bought)}</th><th class="r">${L(T.back2)}</th></tr>${cols}</table></div>
     <div class="nt">${L({ en: 'Red = 30%+ of the pieces came back.', hi: 'लाल = 30%+ पीस वापस आए।', bn: 'লাল = ৩০%+ পিস ফেরত।' })}</div></div>
-  <div class="bx"><h2>${L(T.howBuy)}</h2><div class="g2"><div><b>${L(T.bestMonths)}</b><div class="nt">${bm || '—'}</div></div>
-    <div><b>${L(T.newRepeat)}</b><div style="font-size:16px;font-weight:700;color:#6D1B2E">${fmtNum(d.new_designs)} ${L(T.nw).toLowerCase()} · ${fmtNum((d.designs || 0) - (d.new_designs || 0))} ${L(T.back2).toLowerCase()}</div></div></div>
+  <div class="bx"><h2>${internal ? L(T.howBuy) : L({ en: 'How you buy', hi: 'आप कैसे खरीदते हैं', bn: 'আপনি কীভাবে কেনেন' })}</h2><div class="g2"><div><b>${L(T.bestMonths)}</b><div class="nt">${bm || '—'}</div></div>
+    <div><b>${L(T.newRepeat)}</b><div style="font-size:16px;font-weight:700;color:#6D1B2E">${fmtNum(d.new_designs)} ${L(T.nw).toLowerCase()} · ${fmtNum((d.designs || 0) - (d.new_designs || 0))} ${L({ en: 'repeat', hi: 'दोबारा', bn: 'পুনরায়' })}</div></div></div>
     <div class="nt">${L(T.priceBand)}: ${money(pb.lo)} – ${money(pb.hi)} (${L({ en: 'avg', hi: 'औसत', bn: 'গড়' })} ${money(pb.av)})</div></div>
   ${internal ? `<div class="bx"><h2>${L({ en: 'What to do', hi: 'क्या करें', bn: 'কী করতে হবে' })}</h2><ul style="margin:0;padding-left:16px;font-size:12.5px"><li>${money((du.d60 || 0) + (du.d90 || 0))} ${L({ en: 'is older than 60 days — collect before the next dispatch.', hi: '60 दिन से पुराना — अगली डिस्पैच से पहले वसूलें।', bn: '৬০ দিনের বেশি পুরনো — পরের ডিসপ্যাচের আগে আদায় করুন।' })}</li>${grow != null && grow < 0 ? `<li>${L({ en: 'Sales are', hi: 'बिक्री', bn: 'বিক্রি' })} ${Math.abs(grow)}% ${L({ en: 'below last year — call before the season.', hi: 'पिछले साल से कम — सीज़न से पहले कॉल करें।', bn: 'গত বছরের চেয়ে কম — সিজনের আগে কল করুন।' })}</li>` : ''}</ul><div class="nt">${L({ en: 'Blanks (____) are not in the app yet.', hi: 'खाली (____) अभी ऐप में नहीं हैं।', bn: 'ফাঁকা (____) এখনো অ্যাপে নেই।' })}</div></div>` : `<div class="bx"><div class="nt">${L({ en: 'Thank you for your business. Tell us if a figure looks wrong.', hi: 'आपके व्यापार के लिए धन्यवाद। कोई आँकड़ा गलत लगे तो बताइए।', bn: 'আপনার ব্যবসার জন্য ধন্যবাদ। কোনো সংখ্যা ভুল মনে হলে জানাবেন।' })}</div></div>`}
   </div>`;
@@ -225,7 +227,7 @@ function companyCard(d, logo) {
     tile(L(T.growth), grow == null ? '—' : (grow > 0 ? '+' : '') + grow + '%', L({ en: 'vs same period last year', hi: 'पिछले साल इसी अवधि से', bn: 'গত বছর একই সময়ের তুলনায়' }), toneGrowth(grow)),
     tile(L(T.returns), pct(b.ret_pct), `${fmtMoney(b.ret_ytd, { short: true })} ${L(T.back2).toLowerCase()}`, toneRet(b.ret_pct)),
     tile(L(T.customers), fmtNum(b.customers), L({ en: 'billed this year', hi: 'इस साल बिल हुए', bn: 'এ বছর বিল হয়েছে' }), ''),
-    tile(L(T.dues), fmtMoney(d.dues_total, { short: true }), L({ en: 'to collect', hi: 'वसूलना है', bn: 'আদায় করতে হবে' }), 'bad'),
+    tile(L(T.dues), fmtMoney(d.dues_total, { short: true }), L({ en: 'to collect', hi: 'वसूलना है', bn: 'আদায় করতে হবে' }) + duesNote(d), 'bad'),
   ].join('');
   const cmpRow = (lab, bo, re) => `<tr><td>${lab}</td><td class="r">${money(bo)}</td><td class="r">${money(re)}</td><td class="r">${money((bo || 0) - (re || 0))}</td></tr>`;
   const top = (d.top_customers || []).map((x, i) => `<tr><td>${i + 1}. ${esc(x.name || x.party_key)}</td><td class="r">${fmtNum(x.qty)}</td><td class="r">${money(x.net)}</td><td class="r">${money(x.dues)}</td></tr>`).join('');
@@ -234,39 +236,41 @@ function companyCard(d, logo) {
   <div class="g2"><div class="bx"><h2>${L(T.yearly)}</h2>${barsYears(d.years || [])}</div>
     <div class="bx"><h2>${L(T.last12)}</h2>${barsMonths(d.months12 || [])}<div class="key"><span><i style="background:#D9C3C8"></i>${L({ en: 'last year', hi: 'पिछला साल', bn: 'গত বছর' })}</span><span><i style="background:#6D1B2E"></i>${L({ en: 'this year', hi: 'इस साल', bn: 'এ বছর' })}</span></div></div></div>
   <div class="bx"><h2>${L({ en: 'Bought vs returned', hi: 'खरीद बनाम रिटर्न', bn: 'কেনা বনাম রিটার্ন' })}</h2><table><tr><th></th><th class="r">${L(T.bought)}</th><th class="r">${L(T.back2)}</th><th class="r">${L(T.netSale)}</th></tr>
-    ${cmpRow(L(T.last12), c.last12_b, c.last12_r)}${cmpRow(L({ en: 'This year to date', hi: 'इस साल अब तक', bn: 'এ বছর আজ পর্যন্ত' }), c.ty_b, c.ty_r)}${cmpRow(L({ en: 'Last year to date', hi: 'पिछला साल अब तक', bn: 'গত বছর আজ পর্যন্ত' }), c.ly_b, c.ly_r)}</table></div>
+    ${cmpRow(L({ en: 'Last 12 months', hi: 'पिछले 12 महीने', bn: 'গত ১২ মাস' }), c.last12_b, c.last12_r)}${cmpRow(L({ en: 'This year to date', hi: 'इस साल अब तक', bn: 'এ বছর আজ পর্যন্ত' }), c.ty_b, c.ty_r)}${cmpRow(L({ en: 'Last year to date', hi: 'पिछला साल अब तक', bn: 'গত বছর আজ পর্যন্ত' }), c.ly_b, c.ly_r)}</table></div>
   <div class="bx"><h2>${L({ en: 'Top customers', hi: 'टॉप कस्टमर', bn: 'টপ কাস্টমার' })}</h2><table><tr><th>${L(T.customer)}</th><th class="r">${L({ en: 'Pieces', hi: 'पीस', bn: 'পিস' })}</th><th class="r">${L(T.netSale)}</th><th class="r">${L(T.dues)}</th></tr>${top}</table></div></div>`;
 }
 
 // ---- AGENT card (client-wise monthly) ----
 function agentCard(d, logo) {
   const t = d.totals || {};
-  const growP = (cur, prev) => (prev && prev != 0) ? Math.round((cur - prev) / Math.abs(prev) * 100) : null;
+  const growP = (cur, prev) => (prev > 0) ? Math.round((cur - prev) / prev * 100) : null;
+  const upDown = (cur, prev) => (cur || 0) > (prev || 0) ? 1 : ((cur || 0) < (prev || 0) ? -1 : 0);
   const fyg = growP(t.net_fy, t.net_fy_ly);
   const mg = growP(t.net_tm, t.net_lym);
-  const gBadge = (g) => g == null ? '' : `<b style="font-size:15px;color:${g >= 0 ? '#5c8f57' : '#A63A3A'}">${(g > 0 ? '+' : '') + g}%</b> `;
-  const gTone = (g) => g == null ? '' : (g >= 0 ? 'good' : 'bad');
+  const gBadge = (g, ud) => g != null ? `<b style="font-size:15px;color:${g >= 0 ? '#5c8f57' : '#A63A3A'}">${(g > 0 ? '+' : '') + g}%</b> ` : (ud ? `<b style="font-size:15px;color:${ud > 0 ? '#5c8f57' : '#A63A3A'}">${ud > 0 ? '▲ ' + L({ en: 'up', hi: 'बढ़ा', bn: 'বেড়েছে' }) : '▼ ' + L({ en: 'down', hi: 'घटा', bn: 'কমেছে' })}</b> ` : '');
+  const gTone = (g, ud) => g != null ? (g >= 0 ? 'good' : 'bad') : (ud > 0 ? 'good' : (ud < 0 ? 'bad' : ''));
   const vsLast = L({ en: 'vs last yr', hi: 'पिछले साल से', bn: 'গত বছরের তুলনায়' });
   const tiles = [
     tile(L(T.customers), fmtNum(t.customers), `${fmtNum(t.selling_12m)} ${L({ en: 'bought in 12m', hi: '12म में खरीदे', bn: '১২ম-এ কিনেছে' })}`, ''),
-    tile(L({ en: 'This FY (net)', hi: 'इस FY (नेट)', bn: 'এই FY (নেট)' }), fmtMoney(t.net_fy, { short: true }), `${gBadge(fyg)}${vsLast} ${fmtMoney(t.net_fy_ly, { short: true })}`, gTone(fyg)),
-    tile(L(T.thisMonth), fmtMoney(t.net_tm, { short: true }), `${gBadge(mg)}${vsLast} ${fmtMoney(t.net_lym, { short: true })}`, gTone(mg)),
-    tile(L(T.dues), fmtMoney(t.dues, { short: true }), L({ en: 'to collect', hi: 'वसूलना है', bn: 'আদায় করতে হবে' }), 'bad'),
+    tile(L({ en: 'This FY (net)', hi: 'इस FY (नेट)', bn: 'এই FY (নেট)' }), fmtMoney(t.net_fy, { short: true }), `${gBadge(fyg, upDown(t.net_fy, t.net_fy_ly))}${vsLast} ${fmtMoney(t.net_fy_ly, { short: true })}`, gTone(fyg, upDown(t.net_fy, t.net_fy_ly))),
+    tile(L(T.thisMonth), fmtMoney(t.net_tm, { short: true }), `${gBadge(mg, upDown(t.net_tm, t.net_lym))}${vsLast} ${fmtMoney(t.net_lym, { short: true })}`, gTone(mg, upDown(t.net_tm, t.net_lym))),
+    tile(L(T.dues), fmtMoney(t.dues, { short: true }), L({ en: 'to collect', hi: 'वसूलना है', bn: 'আদায় করতে হবে' }) + duesNote(d), 'bad'),
     tile(L(T.idle), fmtNum(t.idle_60), L({ en: 'idle customers', hi: 'सुस्त कस्टमर', bn: 'নিষ্ক্রিয় কাস্টমার' }), toneIdle(t.idle_60 > 0 ? 61 : 0)),
   ].join('');
   const gCell = (cur, prev) => { const v = (prev > 0) ? Math.round((cur - prev) / prev * 100) : null; return v == null ? `<td class="r muted">—</td>` : `<td class="r" style="color:${v >= 0 ? '#5c8f57' : '#A63A3A'}">${(v > 0 ? '+' : '') + v}%</td>`; };
-  const rows = (d.clients || []).map((x) => `<tr><td class="r">${x.rnk}</td><td>${esc(x.name)}</td><td class="r">${money(x.net_tm)}</td><td class="r">${money(x.net_lym)}</td>${gCell(x.net_tm, x.net_lym)}<td class="r b">${money(x.net_fy)}</td><td class="r">${money(x.net_fy_ly)}</td>${gCell(x.net_fy, x.net_fy_ly)}<td class="r ${x.ret_pct_fy > 15 ? 'bad' : ''}">${pct(x.ret_pct_fy)}</td><td class="r">${money(x.dues)}</td><td class="r ${x.pay_days != null && x.pay_days > 75 ? 'bad' : ''}">${x.pay_days == null ? '—' : fmtNum(x.pay_days)}</td><td class="r ${x.idle_days > 60 ? 'bad' : ''}">${x.idle_days == null ? '—' : fmtNum(x.idle_days)}</td></tr>`).join('');
+  const rows = (d.clients || []).map((x) => `<tr${x.party_key ? ` data-ck="${esc(x.party_key)}" style="cursor:pointer"` : ''}><td class="r">${x.rnk}</td><td>${esc(x.name)}</td><td class="r">${money(x.net_tm)}</td><td class="r">${money(x.net_lym)}</td>${gCell(x.net_tm, x.net_lym)}<td class="r b">${money(x.net_fy)}</td><td class="r">${money(x.net_fy_ly)}</td>${gCell(x.net_fy, x.net_fy_ly)}<td class="r ${x.ret_pct_fy > 15 ? 'bad' : ''}">${pct(x.ret_pct_fy)}</td><td class="r">${money(x.dues)}</td><td class="r ${x.pay_days != null && x.pay_days > 75 ? 'bad' : ''}">${x.pay_days == null ? '—' : fmtNum(x.pay_days)}</td><td class="r ${x.idle_days > 60 ? 'bad' : ''}">${x.idle_days == null ? '—' : fmtNum(x.idle_days)}</td></tr>`).join('');
+  const sumOf = (k) => (d.clients || []).reduce((a, x) => a + Number(x[k] || 0), 0);
+  const totRow = (d.clients || []).length ? `<tr style="font-weight:700;background:#F7F1EA"><td></td><td>${L({ en: 'Total', hi: 'कुल', bn: 'মোট' })}</td><td class="r">${money(sumOf('net_tm'))}</td><td class="r">${money(sumOf('net_lym'))}</td>${gCell(sumOf('net_tm'), sumOf('net_lym'))}<td class="r">${money(sumOf('net_fy'))}</td><td class="r">${money(sumOf('net_fy_ly'))}</td>${gCell(sumOf('net_fy'), sumOf('net_fy_ly'))}<td class="r">${t.ret_pct_fy == null ? '' : pct(t.ret_pct_fy)}</td><td class="r">${money(sumOf('dues'))}</td><td></td><td></td></tr>` : '';
   const payHdr = L({ en: 'Pay days', hi: 'भुगतान दिन', bn: 'পেমেন্ট দিন' });
   const idleHdr = L({ en: 'Idle', hi: 'सुस्त', bn: 'নিষ্ক্রিয়' });
   const bestTbl = (arr) => arr.length ? `<table><tr><th>${L(T.customer)}</th><th class="r">${L(T.netSale)}</th><th class="r">${L(T.returns)}</th></tr>` + arr.map((x) => `<tr><td>${esc(x.name)}</td><td class="r" style="color:#5c8f57;font-weight:700;white-space:nowrap">${money(x.net_fy)}</td><td class="r" style="white-space:nowrap">${pct(x.ret_pct_12)}</td></tr>`).join('') + `</table>` : `<div class="muted">—</div>`;
   const chaseTbl = (arr) => arr.length ? `<table><tr><th>${L(T.customer)}</th><th class="r">${L(T.netSale)}</th><th class="r">${idleHdr}</th></tr>` + arr.map((x) => `<tr><td>${esc(x.name)}</td><td class="r" style="color:#A63A3A;font-weight:700;white-space:nowrap">${money(x.net_fy)}</td><td class="r" style="white-space:nowrap">${x.overdue > 0 ? money(x.overdue) + ' ' + L(T.od) : (x.idle_days == null ? '—' : fmtNum(x.idle_days) + 'd')}</td></tr>`).join('') + `</table>` : `<div class="muted">—</div>`;
   const allBest = d.best || [], allChase = d.chase || [];
-  const idealTbl = (arr) => arr.length ? `<div style="overflow-x:auto"><table><tr><th class="r">#</th><th>${L(T.customer)}</th><th class="r">${L(T.netSale)}</th><th class="r">${L(T.returns)}</th><th class="r">${payHdr}</th><th class="r">${idleHdr}</th></tr>` + arr.map((x, i) => `<tr><td class="r">${i + 1}</td><td>${esc(x.name)}</td><td class="r" style="font-weight:700">${money(x.net_fy)}</td><td class="r ${x.ret_pct_12 > 15 ? 'bad' : ''}">${pct(x.ret_pct_12)}</td><td class="r ${x.pay_days != null && x.pay_days > 75 ? 'bad' : ''}">${x.pay_days == null ? '—' : fmtNum(x.pay_days)}</td><td class="r ${x.idle_days > 60 ? 'bad' : ''}">${x.idle_days == null ? '—' : fmtNum(x.idle_days)}</td></tr>`).join('') + `</table></div>` : `<div class="muted">—</div>`;
   return `<div class="card rcx-card"><div class="hd"><img src="${logo}" alt=""><div><h1>${esc(d.agent || '')} — ${L({ en: 'monthly', hi: 'मंथली', bn: 'মাসিক' })}</h1><div class="s">${L({ en: 'his customers · amounts in ₹, before GST', hi: 'उसके कस्टमर · राशि ₹ में, GST से पहले', bn: 'তার কাস্টমার · পরিমাণ ₹-তে, GST-র আগে' })}${d.as_on ? ` · ${L({ en: 'as on', hi: 'एज ऑन', bn: 'এজ অন' })} ${fmtDate(d.as_on)}` : ''}</div></div><span class="badge agt">AGENT</span></div>
   <div class="tiles">${tiles}</div>
   <div class="g2"><div class="bx"><h2>${L(T.best)}</h2>${bestTbl(allBest.slice(0, 10))}</div><div class="bx"><h2>${L(T.chase)}</h2>${chaseTbl(allChase.slice(0, 10))}</div></div>
-  <div class="bx"><h2>${L({ en: 'Customer by customer', hi: 'कस्टमर दर कस्टमर', bn: 'কাস্টমার ধরে ধরে' })}</h2><div style="overflow-x:auto"><table><tr><th class="r">#</th><th>${L(T.customer)}</th><th class="r">${L(T.thisMonth)}</th><th class="r">${L({ en: 'Same mth last yr', hi: 'वही माह पिछला साल', bn: 'একই মাস গত বছর' })}</th><th class="r">${L({ en: 'Mth growth', hi: 'माह ग्रोथ', bn: 'মাস গ্রোথ' })}</th><th class="r">${L({ en: 'Net this FY', hi: 'नेट इस FY', bn: 'নেট এই FY' })}</th><th class="r">${L({ en: 'Net last FY', hi: 'नेट पिछला FY', bn: 'নেট গত FY' })}</th><th class="r">${L({ en: 'FY growth', hi: 'FY ग्रोथ', bn: 'FY গ্রোথ' })}</th><th class="r">${L(T.returns)}</th><th class="r">${L(T.dues)}</th><th class="r">${payHdr}</th><th class="r">${L({ en: 'Last buy', hi: 'पिछली खरीद', bn: 'শেষ কেনা' })}</th></tr>${rows}</table></div>
-  <div class="nt">${L({ en: "Ranked by this year's net sale. Red = idle 60+ or high returns.", hi: 'इस साल की नेट बिक्री से रैंक। लाल = 60+ दिन सुस्त या ज़्यादा रिटर्न।', bn: 'এ বছরের নেট বিক্রিতে র‍্যাঙ্ক। লাল = ৬০+ দিন নিষ্ক্রিয় বা বেশি রিটার্ন।' })}</div></div></div>`;
+  <div class="bx"><h2>${L({ en: 'Customer by customer', hi: 'कस्टमर दर कस्टमर', bn: 'কাস্টমার ধরে ধরে' })}</h2><div style="overflow-x:auto"><table data-xl="1"><tr><th class="r">#</th><th>${L(T.customer)}</th><th class="r">${L(T.thisMonth)}</th><th class="r">${L({ en: 'Same mth last yr', hi: 'वही माह पिछला साल', bn: 'একই মাস গত বছর' })}</th><th class="r">${L({ en: 'Mth growth', hi: 'माह ग्रोथ', bn: 'মাস গ্রোথ' })}</th><th class="r">${L({ en: 'Net this FY', hi: 'नेट इस FY', bn: 'নেট এই FY' })}</th><th class="r">${L({ en: 'Net last FY', hi: 'नेट पिछला FY', bn: 'নেট গত FY' })}</th><th class="r">${L({ en: 'FY growth', hi: 'FY ग्रोथ', bn: 'FY গ্রোথ' })}</th><th class="r">${L(T.returns)}</th><th class="r">${L(T.dues)}</th><th class="r">${payHdr}</th><th class="r">${L({ en: 'Last buy', hi: 'पिछली खरीद', bn: 'শেষ কেনা' })}</th></tr>${rows}${totRow}</table></div>
+  <div class="nt">${L({ en: "Ranked by net sale. Tap a customer to open the card.", hi: 'नेट बिक्री से रैंक। कार्ड खोलने के लिए कस्टमर दबाएँ।', bn: 'নেট বিক্রিতে র‍্যাঙ্ক। কার্ড খুলতে কাস্টমারে চাপুন।' })}</div></div></div>`;
 }
 
 // ---- shell ----
@@ -276,13 +280,17 @@ function inject() { if (INJECTED) return; const s = document.createElement('styl
 export async function openReportCards(root, opts) {
   const rpc = opts.rpc, logo = opts.logo || '/ruh-logo.png';
   inject();
-  const S = { part: null, lists: null, q: '' };
+  const S = { part: null, lists: null, q: '', asOn: '' };
+  const FY0 = '2026-04-01';
+  const todayIso = () => { const n = new Date(); const p2 = (x) => String(x).padStart(2, '0'); return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()); };
   root.innerHTML = `<div class="rcx"><div id="rcbody"></div></div>`;
   const body = root.querySelector('#rcbody');
 
   const pickScreen = () => {
     const on = (p) => S.part === p ? 'on' : '';
     return `<div class="pick"><p class="muted" style="margin:0 0 10px">${L(T.lead)}</p>
+      <label style="display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:600">${L({ en: 'Report as on', hi: 'रिपोर्ट किस तारीख तक', bn: 'রিপোর্ট কোন তারিখ পর্যন্ত' })}
+        <input type="date" id="rcdate" data-nocalc class="srch" style="width:auto;margin:0" min="${FY0}" max="${todayIso()}" value="${S.asOn || todayIso()}"></label>
       <div class="parts">
         <button class="part ${on('internal')}" data-p="internal"><span class="ic">🔒</span><b>${L(T.internal)}</b><small>${L(T.internalS)}</small></button>
         <button class="part ${on('agent')}" data-p="agent"><span class="ic">👤</span><b>${L(T.agent)}</b><small>${L(T.agentS)}</small></button>
@@ -307,7 +315,7 @@ export async function openReportCards(root, opts) {
   };
   const agentPicker = () => {
     const as = ((S.lists && S.lists.agents) || []).filter((a) => !S.q || (a.name || '').toLowerCase().includes(S.q.toLowerCase()));
-    return `<input class="srch" id="rcq" placeholder="${L(T.searchA)}" value="${esc(S.q)}">
+    return `<button class="btn p" id="allAg" style="width:100%;margin:0 0 12px;text-align:left">${L({ en: '📅 All agents — last month end', hi: '📅 सभी एजेंट — पिछला महीना अंत', bn: '📅 সব এজেন্ট — গত মাসের শেষ' })}</button><input class="srch" id="rcq" placeholder="${L(T.searchA)}" value="${esc(S.q)}">
       <div class="list">${as.map((a) => `<div class="row" data-a="${esc(a.id)}"><span class="nm">${esc(a.name)}</span><span class="nt">${fmtNum(a.selling)} ${L(T.customers)}</span></div>`).join('') || `<div class="row muted">${S.lists ? L({ en: 'No match', hi: 'कुछ नहीं मिला', bn: 'কিছু মেলেনি' }) : L(T.loading)}</div>`}</div>`;
   };
 
@@ -316,31 +324,52 @@ export async function openReportCards(root, opts) {
     const sub = body.querySelector('#rcsub'); if (sub) sub.innerHTML = subScreen();
     body.querySelectorAll('.part').forEach((el) => el.onclick = () => { S.part = el.dataset.p; S.q = ''; drawPick(); if (!S.lists) loadLists(); });
     const co = body.querySelector('#coBtn'); if (co) co.onclick = () => showCompany();
+    const dt = body.querySelector('#rcdate'); if (dt) dt.onchange = () => { const v = dt.value, t = todayIso(); S.asOn = (!v || v >= t) ? '' : (v < FY0 ? FY0 : v); dt.value = S.asOn || t; };
     wirePickerRows();
   }
   function wirePickerRows() {
     const q = body.querySelector('#rcq'); if (q) q.oninput = () => { S.q = q.value; const sub = body.querySelector('#rcsub'); if (sub) { sub.innerHTML = subScreen(); wirePickerRows(); const q2 = body.querySelector('#rcq'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } } };
     body.querySelectorAll('[data-c]').forEach((el) => el.onclick = () => showCust(el.dataset.c, S.part === 'customer' ? 'customer' : 'internal'));
     body.querySelectorAll('[data-a]').forEach((el) => el.onclick = () => showAgent(el.dataset.a));
+    const aa = body.querySelector('#allAg'); if (aa) aa.onclick = () => showAllAgents();
   }
   async function loadLists() { try { S.lists = await rpc('ruh_report_card_lists'); } catch { S.lists = { customers: [], agents: [] }; } if (!S.card) drawPick(); }
 
-  function cardShell(inner) {
-    body.innerHTML = `<div class="bar"><button class="bk" id="rcback">${L(T.back)}</button><span class="sp"></span><button class="btn p" id="rcpdf">${L(T.pdf)}</button></div>${inner}`;
-    body.querySelector('#rcback').onclick = () => { S.card = false; drawPick(); };
+  function cardShell(inner, back) {
+    const xl = inner.includes('data-xl="1"');
+    body.innerHTML = `<div class="bar"><button class="bk" id="rcback">${L(T.back)}</button><span class="sp"></span>${xl ? `<button class="btn" id="rcxl">Excel</button> ` : ''}<button class="btn p" id="rcpdf">${L(T.pdf)}</button></div>${inner}`;
+    body.querySelector('#rcback').onclick = back || (() => { S.card = false; drawPick(); });
     body.querySelector('#rcpdf').onclick = () => window.print();
+    const xb = body.querySelector('#rcxl'); if (xb) xb.onclick = () => {
+      const csv = []; body.querySelectorAll('table[data-xl]').forEach((tb) => { const h = tb.closest('.card') && tb.closest('.card').querySelector('h1'); if (h) csv.push('"' + h.textContent.trim() + '"'); tb.querySelectorAll('tr').forEach((tr) => csv.push([...tr.children].map((c) => '"' + c.textContent.replace(/"/g, '""').trim() + '"').join(','))); csv.push(''); });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'Ruh agent report ' + (S.asOn || todayIso()) + '.csv'; a.click();
+    };
+    body.querySelectorAll('[data-ck]').forEach((el) => el.onclick = () => showCust(el.dataset.ck, 'internal', () => cardShell(inner, back)));
   }
-  async function showCust(key, copy) {
-    S.card = true; cardShell(`<div class="card"><div class="muted">${L(T.loading)}</div></div>`);
-    try { const d = await rpc('ruh_report_cust_card', { p_key: key }); cardShell(custCard(d, copy, logo)); } catch (e) { cardShell(`<div class="card"><div class="muted">${esc(String(e && e.message || e))}</div></div>`); }
+  async function showCust(key, copy, back) {
+    S.card = true; cardShell(`<div class="card"><div class="muted">${L(T.loading)}</div></div>`, back);
+    try { const d = await rpc('ruh_report_cust_card', { p_key: key, p_as_on: S.asOn || null }); cardShell(custCard(d, copy, logo), back); } catch (e) { cardShell(`<div class="card"><div class="muted">${esc(String(e && e.message || e))}</div></div>`, back); }
+  }
+  async function showAllAgents() {
+    const n = new Date(); const e = new Date(n.getFullYear(), n.getMonth(), 0); const p2 = (x) => String(x).padStart(2, '0');
+    const me = e.getFullYear() + '-' + p2(e.getMonth() + 1) + '-' + p2(e.getDate());
+    S.asOn = me < FY0 ? FY0 : me; S.card = true;
+    const list = ((S.lists && S.lists.agents) || []).filter((a) => Number(a.selling) > 0);
+    let out = '';
+    for (let i = 0; i < list.length; i++) {
+      cardShell(`<div class="card"><div class="muted">${L(T.loading)} ${fmtNum(i + 1)} / ${fmtNum(list.length)}</div></div>` + out);
+      try { const d = await rpc('ruh_report_agent_card', { p_agent_id: list[i].id, p_as_on: S.asOn }); out += `<div class="pgb" style="margin-bottom:14px">${agentCard(d, logo)}</div>`; } catch { /* skip one that fails */ }
+      if (!S.card) return;
+    }
+    cardShell(out || `<div class="card"><div class="muted">—</div></div>`);
   }
   async function showCompany() {
     S.card = true; cardShell(`<div class="card"><div class="muted">${L(T.loading)}</div></div>`);
-    try { const d = await rpc('ruh_report_company_card'); cardShell(companyCard(d, logo)); } catch (e) { cardShell(`<div class="card"><div class="muted">${esc(String(e && e.message || e))}</div></div>`); }
+    try { const d = await rpc('ruh_report_company_card', { p_as_on: S.asOn || null }); cardShell(companyCard(d, logo)); } catch (e) { cardShell(`<div class="card"><div class="muted">${esc(String(e && e.message || e))}</div></div>`); }
   }
   async function showAgent(id) {
     S.card = true; cardShell(`<div class="card"><div class="muted">${L(T.loading)}</div></div>`);
-    try { const d = await rpc('ruh_report_agent_card', { p_agent_id: id }); cardShell(agentCard(d, logo)); } catch (e) { cardShell(`<div class="card"><div class="muted">${esc(String(e && e.message || e))}</div></div>`); }
+    try { const d = await rpc('ruh_report_agent_card', { p_agent_id: id, p_as_on: S.asOn || null }); cardShell(agentCard(d, logo)); } catch (e) { cardShell(`<div class="card"><div class="muted">${esc(String(e && e.message || e))}</div></div>`); }
   }
 
   drawPick();
