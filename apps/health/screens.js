@@ -95,7 +95,7 @@ const what = (p) => (p.check_name === 'app_check' ? p.ref : CK(p.check_name || p
 const secs = (ms) => `${fmtNum(Math.round((Number(ms) || 0) / 100) / 10)} ${L('ms')}`;   // 1361 ms → '1.4 sec' (plain words)
 const HINT = (p) => (L('t') || {})[p.check_name || p.check] || '';   // one plain line: what to do
 const GOTO = { photo_job: '/photos/todo', photo_po: '/photos/todo', stock_neg: '/pricelist', design_not_plain: '/central', party_supplier: '/central', dups: '/central',
-  party_os: '/accounts/led', party_agent: '/agents', recv_over_given: '/production', move_orphan: '/production', po_over: '/purchase', rcpt_orphan: '/purchase' };
+  party_os: '/accounts/led', recv_over_given: '/production', move_orphan: '/production', po_over: '/purchase', rcpt_orphan: '/purchase' };
 const goOf = (p) => (p.check_name === 'amt_ne' ? (/^prod/i.test(p.app) ? '/production' : '/purchase') : GOTO[p.check_name] || '');   // the screen where it is fixed
 const STATUS = { Open: 'open', Doing: 'doing', Fixed: 'fixed', Ignored: 'ignored' };
 
