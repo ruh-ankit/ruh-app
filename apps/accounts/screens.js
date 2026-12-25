@@ -557,7 +557,8 @@ export function openAccounts(root, goHome, me) {
         const CHECKTOKEN = { sales: 'sales register', returns: 'domestic sale return', purchase: 'purchase register', books: 'all ledgers', debtors: 'bills receivable', creditors: 'bills payable', stockAge: 'inventory ageing', contacts: 'contact register' };
         let known = false;
         if (f.size <= 6 * 1048576) { try { const rd = await readAny(f); const k = rd && rd.ok ? expandKind(rd.tables) : null;
-          if (k) { known = true; const tok = CHECKTOKEN[k.kind]; r = tok ? (D().reports.find((x) => String(x.match || '').toLowerCase().includes(tok)) || null) : null; } } catch (e) { } }
+          if (rd && rd.ok && gstKind(rd.tables)) { known = true; r = null; }   // a GST register never takes a checklist slot (its name has "Sales" / "Purchase" in it): it goes to the GST loader only (25 Dec 2026)
+          else if (k) { known = true; const tok = CHECKTOKEN[k.kind]; r = tok ? (D().reports.find((x) => String(x.match || '').toLowerCase().includes(tok)) || null) : null; } } catch (e) { } }
         if (!known && !r) { const w = sortFile(await fileWords(f), D().reports); if (w) r = w; }   // not an Expand report we know by its columns: fall back to the words inside the file
         return { f, name: f.name, size: f.size, rid: r ? r.id : '', period: filePeriod(f.name, D().period) }; }));
       draw(); }; });
