@@ -110,8 +110,13 @@ const logo = (h = 64) => `<img src="./ruh-logo.png" alt="Ruh" style="height:${h}
 // E3 (crash-proof render boundary): if an app fails to open (chunk load error, or the screen throws while building),
 // show a calm recovery tile with Try again / Home instead of a blank or half-broken #app — one bad row can't brick a phone.
 // Best-effort logs the crash to core.problems. Success path is untouched (only runs on an error).
+// An old saved file after an update ("failed to fetch module" / "does not provide an export") is not a problem to report:
+// load the fresh files once, quietly. If it fails again within a minute it is real: the card shows and the report is made.
+const MOD_ERR = /dynamically imported module|does not provide an export|module script failed|error loading dynamically/i;
 function screenError(h, f, e) {
   try { console.error('[screen]', h, e); } catch { }
+  try { if (MOD_ERR.test(String((e && e.message) || e)) && Date.now() - Number(sessionStorage.getItem('ruh.modreload') || 0) > 60000) {
+    sessionStorage.setItem('ruh.modreload', String(Date.now())); location.reload(); return; } } catch { }
   try {
     const W = { en: ['This screen didn’t open.', 'Try again', 'Home'], hi: ['यह स्क्रीन नहीं खुली।', 'फिर कोशिश करें', 'होम'], bn: ['এই স্ক্রিন খোলেনি।', 'আবার চেষ্টা করুন', 'হোম'] };
     const w = W[lang()] || W.en;

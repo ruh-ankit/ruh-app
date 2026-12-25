@@ -1,5 +1,5 @@
 // Health Check — server side (rulebook "Rulebook – Health Check"; H16, 30 Nov 2026 night). Super Admins only.
-// Report (7 am) · Problems (owner + status) · Timers · Speed. (Sync tab removed 26 Dec 2026: the Google Sheets copy was retired on 21 Dec.) The night check (health.run) fills everything; this screen only
+// Today (live: reported, for you, the others) · Problems (owner + status) · System (timers + speed). (Sync tab removed 26 Dec 2026: the Google Sheets copy was retired on 21 Dec.) The night check (health.run) fills everything; this screen only
 // reads saved results, so it opens fast. Changes: owner / status / note on a problem (Super Admin, through ruh_save).
 import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
@@ -16,6 +16,12 @@ const W = {
     ok: 'OK', late: 'Late', looked: 'Looked', copied: 'Copied', tabs: 'sheets', fails: 'Failed 24 h', check: 'Check now', ms: 'sec', none: 'Nothing here',
     allok: 'All OK', fixedN: 'Fixed', newN: 'New', staff: 'Stops staff work', newL: 'New since yesterday', owners: 'Who has what', slow: 'Slow screens', verLive: 'App version live', verBehind: '%n on an older version', ppl: 'phones',
     night: 'Night check', noRep: 'No report yet', make: 'Make report', share: 'Share', print: 'Print', open: 'Open', doing: 'Doing',
+    today: 'Today', sys: 'System', forYou: 'For you', reported: 'Reported', goB: 'Open', doneB: 'Done', whatFix: 'What was done?',
+    t: { photo_job: 'Add a design photo for these jobs in Photo Upload.', photo_po: 'Add a design photo for these PO designs in Photo Upload.', stock_neg: 'Stock is below zero. Upload a fresh stock report.',
+      design_not_plain: 'Design numbers should be numbers only. Rename or archive these.', party_supplier: 'Add this supplier to the Suppliers list in Ruh Central.', party_os: 'These dues names are not in the party list. Match them.',
+      party_agent: 'These agent parties are not matched to a customer. Match them.', slow: 'This screen is slow. The server team makes it faster.', job_off: 'A timer is switched off. Ask the server team.',
+      job_failed: 'A timer failed. Ask the server team.', backup_late: 'Last night backup did not finish. Tell the server team now.', recv_over_given: 'More pieces received than given. Check this slip.',
+      po_over: 'More received than ordered. Check this receipt.', amt_ne: 'Amount does not match quantity × rate. Check the entry.', dups: 'Possible copies. Keep one, archive the other.', breaks: 'This screen gave an error. Tell the server team.' },
     speedWait: 'Checking — about 2 minutes', notTimed: 'Not timed from here', fixed: 'Fixed', ignored: 'Not a problem', reopen: 'Open again', owner: 'Owner', note: 'Note', saveB: 'Save', saved: 'Saved', off: 'Off', diff: 'Lines not matching', runs: 'Checks', k: { night: 'Night', quick: 'Quick', speed: 'Speed' }, found: 'found', closed: 'closed',
     h1: 'The night check runs at 2:40 am and the report is ready at 7 am. Green = fine. Red = stops staff work. Fixed problems close by themselves when the next check does not find them.',
     a: { Sync: 'Sync', Jobs: 'Jobs', Reports: 'Staff reports', Copies: 'Copies', Speed: 'Speed', Data: 'Data', Photos: 'Photos', Parties: 'Parties', 'App check': 'App checks' },
@@ -28,6 +34,12 @@ const W = {
     ok: 'ठीक', late: 'देर', looked: 'देखा', copied: 'कॉपी', tabs: 'शीट', fails: '24 घं. में फ़ेल', check: 'अभी जाँचें', ms: 'सेकंड', none: 'कुछ नहीं',
     allok: 'सब ठीक', fixedN: 'ठीक हुए', newN: 'नए', staff: 'स्टाफ़ का काम रुका', newL: 'कल से नए', owners: 'किसके पास क्या', slow: 'धीमी स्क्रीन', verLive: 'ऐप का चालू वर्ज़न', verBehind: '%n पुराने वर्ज़न पर', ppl: 'फ़ोन',
     night: 'रात की जाँच', noRep: 'अभी रिपोर्ट नहीं', make: 'रिपोर्ट बनाएँ', share: 'भेजें', print: 'प्रिंट', open: 'खुला', doing: 'चल रहा',
+    today: 'आज', sys: 'सिस्टम', forYou: 'आपके लिए', reported: 'शिकायत', goB: 'खोलें', doneB: 'हो गया', whatFix: 'क्या किया गया?',
+    t: { photo_job: 'इन जॉब की डिज़ाइन फ़ोटो, फ़ोटो अपलोड में डालें।', photo_po: 'इन PO डिज़ाइन की फ़ोटो, फ़ोटो अपलोड में डालें।', stock_neg: 'स्टॉक शून्य से कम है। नई स्टॉक रिपोर्ट अपलोड करें।',
+      design_not_plain: 'डिज़ाइन नंबर सिर्फ़ अंक हों। इन्हें बदलें या आर्काइव करें।', party_supplier: 'यह सप्लायर रूह सेंट्रल की सप्लायर सूची में जोड़ें।', party_os: 'ये बकाया नाम पार्टी सूची में नहीं हैं। मिलान करें।',
+      party_agent: 'ये एजेंट पार्टियाँ ग्राहक से नहीं जुड़ीं। मिलान करें।', slow: 'यह स्क्रीन धीमी है। सर्वर टीम तेज़ करेगी।', job_off: 'एक टाइमर बंद है। सर्वर टीम से पूछें।',
+      job_failed: 'एक टाइमर फ़ेल हुआ। सर्वर टीम से पूछें।', backup_late: 'रात का बैकअप पूरा नहीं हुआ। सर्वर टीम को अभी बताएँ।', recv_over_given: 'दिए से ज़्यादा पीस मिले। यह स्लिप जाँचें।',
+      po_over: 'ऑर्डर से ज़्यादा माल आया। यह रसीद जाँचें।', amt_ne: 'रकम, मात्रा × रेट से नहीं मिलती। एंट्री जाँचें।', dups: 'शायद दोहराव है। एक रखें, दूसरा आर्काइव करें।', breaks: 'इस स्क्रीन में गड़बड़ी आई। सर्वर टीम को बताएँ।' },
     speedWait: 'जाँच चल रही है — लगभग 2 मिनट', notTimed: 'यहाँ से नापा नहीं गया', fixed: 'ठीक हुआ', ignored: 'समस्या नहीं', reopen: 'फिर खोलें', owner: 'ज़िम्मेदार', note: 'नोट', saveB: 'सेव', saved: 'सेव हुआ', off: 'बंद', diff: 'लाइन मेल नहीं', runs: 'जाँच', k: { night: 'रात', quick: 'जल्दी', speed: 'स्पीड' }, found: 'मिलीं', closed: 'बंद',
     h1: 'रात 2:40 बजे जाँच चलती है, सुबह 7 बजे रिपोर्ट तैयार। हरा = ठीक। लाल = स्टाफ़ का काम रुका। अगली जाँच में न मिले तो समस्या अपने आप बंद।',
     a: { Sync: 'सिंक', Jobs: 'जॉब', Reports: 'स्टाफ़ रिपोर्ट', Copies: 'कॉपी', Speed: 'स्पीड', Data: 'डेटा', Photos: 'फ़ोटो', Parties: 'पार्टी', 'App check': 'ऐप जाँच' },
@@ -40,6 +52,12 @@ const W = {
     ok: 'ঠিক', late: 'দেরি', looked: 'দেখা', copied: 'কপি', tabs: 'শিট', fails: '২৪ ঘণ্টায় ফেল', check: 'এখন দেখুন', ms: 'সেকেন্ড', none: 'কিছু নেই',
     allok: 'সব ঠিক', fixedN: 'ঠিক হয়েছে', newN: 'নতুন', staff: 'স্টাফের কাজ আটকে', newL: 'কাল থেকে নতুন', owners: 'কার কাছে কী', slow: 'ধীর স্ক্রিন', verLive: 'অ্যাপের চালু ভার্সন', verBehind: '%n পুরনো ভার্সনে', ppl: 'ফোন',
     night: 'রাতের চেক', noRep: 'এখনও রিপোর্ট নেই', make: 'রিপোর্ট বানান', share: 'পাঠান', print: 'প্রিন্ট', open: 'খোলা', doing: 'চলছে',
+    today: 'আজ', sys: 'সিস্টেম', forYou: 'আপনার জন্য', reported: 'অভিযোগ', goB: 'খুলুন', doneB: 'হয়ে গেছে', whatFix: 'কী করা হয়েছে?',
+    t: { photo_job: 'এই জবগুলোর ডিজাইন ছবি ফটো আপলোডে দিন।', photo_po: 'এই PO ডিজাইনগুলোর ছবি ফটো আপলোডে দিন।', stock_neg: 'স্টক শূন্যের নিচে। নতুন স্টক রিপোর্ট আপলোড করুন।',
+      design_not_plain: 'ডিজাইন নম্বর শুধু সংখ্যা হবে। এগুলো বদলান বা আর্কাইভ করুন।', party_supplier: 'এই সাপ্লায়ার রুহ সেন্ট্রালের সাপ্লায়ার তালিকায় যোগ করুন।', party_os: 'এই বকেয়া নামগুলো পার্টি তালিকায় নেই। মিলিয়ে দিন।',
+      party_agent: 'এই এজেন্ট পার্টিগুলো গ্রাহকের সঙ্গে মেলেনি। মিলিয়ে দিন।', slow: 'এই স্ক্রিন ধীর। সার্ভার টিম দ্রুত করবে।', job_off: 'একটি টাইমার বন্ধ। সার্ভার টিমকে জিজ্ঞাসা করুন।',
+      job_failed: 'একটি টাইমার ফেল করেছে। সার্ভার টিমকে জিজ্ঞাসা করুন।', backup_late: 'রাতের ব্যাকআপ শেষ হয়নি। সার্ভার টিমকে এখনই জানান।', recv_over_given: 'দেওয়ার চেয়ে বেশি পিস এসেছে। এই স্লিপ দেখুন।',
+      po_over: 'অর্ডারের চেয়ে বেশি এসেছে। এই রসিদ দেখুন।', amt_ne: 'টাকা, পরিমাণ × রেটের সঙ্গে মিলছে না। এন্ট্রি দেখুন।', dups: 'হয়তো কপি। একটি রাখুন, অন্যটি আর্কাইভ করুন।', breaks: 'এই স্ক্রিনে সমস্যা হয়েছে। সার্ভার টিমকে জানান।' },
     speedWait: 'চেক চলছে — প্রায় 2 মিনিট', notTimed: 'এখান থেকে মাপা যায়নি', fixed: 'ঠিক হয়েছে', ignored: 'সমস্যা নয়', reopen: 'আবার খুলুন', owner: 'দায়িত্বে', note: 'নোট', saveB: 'সেভ', saved: 'সেভ হয়েছে', off: 'বন্ধ', diff: 'লাইন মিলছে না', runs: 'চেক', k: { night: 'রাত', quick: 'দ্রুত', speed: 'স্পিড' }, found: 'পাওয়া', closed: 'বন্ধ',
     h1: 'রাত 2:40-এ চেক চলে, সকাল 7টায় রিপোর্ট তৈরি। সবুজ = ঠিক। লাল = স্টাফের কাজ আটকে। পরের চেকে না পেলে সমস্যা নিজে বন্ধ হয়।',
     a: { Sync: 'সিঙ্ক', Jobs: 'জব', Reports: 'স্টাফ রিপোর্ট', Copies: 'কপি', Speed: 'স্পিড', Data: 'ডেটা', Photos: 'ছবি', Parties: 'পার্টি', 'App check': 'অ্যাপ চেক' },
@@ -75,6 +93,10 @@ const detCut = (p) => { const t = plainDet(p), a = t.split(', '); return a.lengt
 const plainDet = (p) => (/^(sync_red|job_failed|breaks)$/.test(p.check_name || p.check) ? plainErr(p.details) : String(p.details || ''));
 const what = (p) => (p.check_name === 'app_check' ? p.ref : CK(p.check_name || p.check));
 const secs = (ms) => `${fmtNum(Math.round((Number(ms) || 0) / 100) / 10)} ${L('ms')}`;   // 1361 ms → '1.4 sec' (plain words)
+const HINT = (p) => (L('t') || {})[p.check_name || p.check] || '';   // one plain line: what to do
+const GOTO = { photo_job: '/photos/todo', photo_po: '/photos/todo', stock_neg: '/pricelist', design_not_plain: '/central', party_supplier: '/central', dups: '/central',
+  party_os: '/accounts/led', party_agent: '/agents', recv_over_given: '/production', move_orphan: '/production', po_over: '/purchase', rcpt_orphan: '/purchase' };
+const goOf = (p) => (p.check_name === 'amt_ne' ? (/^prod/i.test(p.app) ? '/production' : '/purchase') : GOTO[p.check_name] || '');   // the screen where it is fixed
 const STATUS = { Open: 'open', Doing: 'doing', Fixed: 'fixed', Ignored: 'ignored' };
 
 /** the 7 am report as plain lines (share / print use the same words as the screen) */
@@ -144,6 +166,7 @@ button.hc-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .hc-main .lc{border-radius:12px;padding:14px 16px}
 .hc-tt{flex:1;min-width:0;overflow-wrap:anywhere}
 .hc-tt b{font-weight:600}
+.hc-row .hc-q{min-height:30px;padding:0 10px}
 .hc-q{min-height:34px;padding:0 14px;border:1px solid var(--maroon);color:var(--maroon);background:#fff;white-space:nowrap;font-size:13px}
 .hc-list{display:grid;gap:10px}
 @media(max-width:899px){.hc-h .btn-main{display:none}.hc-foot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4}.hc-foot .btn-main{width:100%;box-shadow:0 6px 20px rgba(107,30,50,.25)}}
@@ -170,32 +193,30 @@ const hKpi = (label, n, tone, go, ic = 'flag', st = '') => `<${go ? `button data
 const hRow = (left, right, sub = '', lead = '') => `<div class="hc-row"><div${lead ? ' class="hc-lead"' : ''}>${lead}${lead ? `<span style="min-width:0">${left}</span>` : left}</div><span>${right}</span>${sub ? `<p>${sub}</p>` : ''}</div>`;
 
 export function openHealth(root, goHome, me) {
-  const S = { d: LS.json('ruh.hc'), tab: 'rep', probs: LS.json('ruh.hc.p'), show: 'open', area: '', speed: null, sheet: null };
+  const S = { d: LS.json('ruh.hc'), tab: 'rep', sys: 'jobs', probs: LS.json('ruh.hc.p'), openP: LS.json('ruh.hc.p'), rp: null, show: 'open', area: '', speed: null, sheet: null };
   const D = () => S.d || { apps: [], jobs: [], areas: [], open: {}, people: [] };
 
+  const openList = () => (Array.isArray(S.openP) ? S.openP : []).filter((p) => p.check_name !== 'staff_reports');
+  const rpOpen = () => (S.rp && Array.isArray(S.rp.rows) ? S.rp.rows : []).filter((x) => x.status === 'Open');
+  const pRow = (p) => { const go = goOf(p);
+    return hRow(`<b>${esc(appName(p.app))}</b> · ${esc(what(p))}${p.check_name === 'slow' ? ` · ${esc(doorName(p.ref))} ${esc(secs(p.count))}` : p.count > 1 ? ` · ${fmtNum(p.count)}` : ''}`,
+      `${statusChip(p.severity === 'red' ? L('red') : L('amber'), p.severity === 'red' ? 'red' : 'amber')}${go ? `<button class="hc-q" data-goto="${esc(go)}">${esc(L('goB'))}</button>` : ''}`, esc(HINT(p))); };
+  // Today: live — what was reported from a screen, what waits for you, what the others hold. One "All OK" when nothing is open.
   const repHtml = () => {
-    const d = D(), r = d.report, b = (r && r.body) || {}, o = d.open || {}, n = d.night;
-    const kpis = `<div class="hc-kpis">${hKpi(L('red'), o.red || 0, 'red', 'probs', 'alert', (b.staff || []).length ? esc(`${L('staff')} ${fmtNum(b.staff.length)}`) : '')}${hKpi(L('amber'), o.amber || 0, 'amber', 'probs', 'flag', esc(L('open')))}${hKpi(L('fixedN'), b.fixed_n || 0, 'green', '', 'check', esc(L('closed')))}${hKpi(L('newN'), (b.new || []).length, '', '', 'bell', esc(L('newL')))}</div>`;
-    const nightTxt = n ? esc(dots(L('night'), when(n.started_at), n.ms != null ? secs(n.ms) : '')) : '';
-    if (!r) return `${hHead(L('rep'), `<button class="btn-main" data-make>${esc(L('make'))}</button>`)}${nightTxt ? `<div class="hc-sub">${nightTxt}</div>` : ''}${kpis}
-      ${hEmptyCard(L('noRep'))}<div class="hc-foot"><button class="btn-main big" data-make>${esc(L('make'))}</button></div>`;
-    const more = menu('hc-rep', [{ label: L('share'), attr: 'data-share' }, { label: L('print'), attr: 'data-print' }]);
-    const sMax = Math.max(Number(d.slow_ms) || 1000, ...(b.slow || []).map((x) => Number(x.ms) || 0));
+    const d = D(), o = d.open || {}, n = d.night, list = openList(), rp = rpOpen(), mine = String((me && me.name) || '');
+    const owners = [...new Set(list.map((p) => p.owner || '—'))].sort((x, y) => (y === mine) - (x === mine) || x.localeCompare(y));
     const vr = S.ver && S.ver.ok && S.ver.live ? S.ver : null;
-    const verCard = vr ? hBox('clock', L('verLive'), `<div class="hc-rows"><div class="hc-row"><div><b>v${esc(vr.live)}</b> · ${fmtNum((vr.rows.find((x) => x.ver === vr.live) || {}).people || 0)} ${esc(L('ppl'))}</div>${vr.behind ? statusChip(L('verBehind').replace('%n', fmtNum(vr.behind)), 'amber') : statusChip(L('ok'), 'green')}</div></div>`) : '';
-    const cards = [
-      verCard,
-      b.staff && b.staff.length ? hBox('alert', L('staff'), `<div class="hc-rows">${b.staff.map((x) => hRow(`<b>${esc(appName(x.app))}</b> · ${esc(x.check === 'app_check' ? x.ref : CK(x.check))}${x.details ? `<br><small class="muted">${esc(x.details)}</small>` : ''}`,
-        statusChip(L('red'), 'red'), '', hav(x.app))).join('')}</div>`, { cls: 'hc-red wide', tone: 'rd', note: fmtNum(b.staff.length) }) : '',
-      b.new && b.new.length ? hBox('flag', L('newL'), `<div class="hc-rows">${b.new.map((x) => hRow(`<b>${esc(appName(x.app))}</b> · ${esc(x.check === 'app_check' ? x.ref : CK(x.check))}${x.owner ? `<br><small class="muted">${esc(x.owner)}</small>` : ''}`,
-        fmtNum(x.count), '', hav(x.app))).join('')}</div>`, { note: fmtNum(b.new.length) }) : '',
-      b.owners && b.owners.length ? hBox('users', L('owners'), `<div class="hc-rows">${b.owners.map((x) => hRow(`<b>${esc(x.owner)}</b>`,
-        `${x.red ? statusChip(`${L('red')} ${fmtNum(x.red)}`, 'red') : ''}${x.amber ? statusChip(`${L('amber')} ${fmtNum(x.amber)}`, 'amber') : ''}${!x.red && !x.amber ? statusChip(L('ok'), 'green') : ''}`, '', hav(x.owner))).join('')}</div>`) : '',
-      b.slow && b.slow.length ? hBox('clock', L('slow'), `<div class="hc-rows">${b.slow.map((x) => `<div class="hc-row"><div><b>${esc(appName(x.app))}</b> · ${esc(doorName(x.door))}</div><span>${esc(secs(x.ms))}</span>
-        <em class="hc-bar"><i style="width:${Math.max(2, Math.round((Number(x.ms) || 0) / sMax * 100))}%"></i></em></div>`).join('')}</div>`) : ''].filter(Boolean);
-    return `${hHead(L('rep'), `<button class="btn-main" data-quick>${esc(L('check'))}</button>${more}`)}
-      <div class="hc-sub"><b>${esc(fmtDate(r.day))}</b>${nightTxt ? ' · ' + nightTxt : ''}</div>${kpis}
-      ${cards.length ? `<div class="hc-grid">${cards.join('')}</div>` : `<section class="hc-card"><div class="hc-ok">${ibx('check', 'gr', 22)}<span>${esc(L('allok'))}</span></div></section>`}
+    const sub = dots(n ? `${L('night')} ${when(n.started_at)}` : '', vr ? `v${vr.live}` : '', vr && vr.behind ? L('verBehind').replace('%n', fmtNum(vr.behind)) : '');
+    const kpis = `<div class="hc-kpis">${hKpi(L('red'), o.red || 0, 'red', 'probs', 'alert')}${hKpi(L('amber'), o.amber || 0, 'amber', 'probs', 'flag')}${hKpi(L('forYou'), list.filter((p) => p.owner === mine).length, 'amber', '', 'users')}${hKpi(L('reported'), rp.length, 'red', '', 'bell')}</div>`;
+    const more = d.report ? menu('hc-rep', [{ label: L('share'), attr: 'data-share' }, { label: L('print'), attr: 'data-print' }]) : '';
+    const rpCard = rp.length ? hBox('alert', L('reported'), `<div class="hc-rows">${rp.map((x) => hRow(`<b>${esc(appName(x.app))}</b> · ${esc(x.reason || '')}`,
+      `<button class="hc-q" data-rpdone="${esc(x.id)}">${esc(L('doneB'))}</button><button class="hc-q" data-rpnot="${esc(x.id)}">${esc(L('ignored'))}</button>`,
+      esc(dots(x.screen, x.name, when(x.created_at), x.note)))).join('')}</div>`, { cls: 'hc-red wide', tone: 'rd', note: fmtNum(rp.length) }) : '';
+    const cards = owners.map((w) => { const a = list.filter((p) => (p.owner || '—') === w);
+      return hBox('users', w === mine ? L('forYou') : w, `<div class="hc-rows">${a.map(pRow).join('')}</div>`, { cls: 'wide', note: fmtNum(a.length) }); });
+    return `${hHead(L('today'), `<button class="btn-main" data-quick>${esc(L('check'))}</button>${more}`)}
+      ${sub ? `<div class="hc-sub">${esc(sub)}</div>` : ''}${kpis}
+      ${S.openP === null ? hSkel() : rpCard || cards.length ? `<div class="hc-grid">${rpCard}${cards.join('')}</div>` : `<section class="hc-card"><div class="hc-ok">${ibx('check', 'gr', 22)}<span>${esc(L('allok'))}</span></div></section>`}
       <div class="hc-foot"><button class="btn-main big" data-quick>${esc(L('check'))}</button></div>${howTo(esc(L('h1')))}`;
   };
 
@@ -211,7 +232,7 @@ export function openHealth(root, goHome, me) {
     return listCard({ title: `<span class="hc-tt">${ibx(AIC[p.area] || 'flag', tone === 'red' ? 'rd' : tone === 'amber' ? 'am' : tone === 'green' ? 'gr' : '')}<span><b>${esc(appName(p.app))}</b> · ${esc(what(p))}</span></span>`, status: chip, main, menu: m, attr: ` data-pid="${esc(p.id)}"`,
       sub: esc(dots(p.owner, p.count > 1 ? fmtNum(p.count) : '', p.check_name === 'app_check' ? '' : p.ref, fmtDate(istDay(p.first_seen)), detCut(p)[0]))
         + (detCut(p)[1] ? `<details class="hc-more"><summary>+${fmtNum(detCut(p)[1].length)}</summary>${esc(detCut(p)[1].join(', '))}</details>` : ''),
-      extra: p.note ? `<div class="lc-2"><b>${esc(L('note'))}:</b> ${esc(p.note)}</div>` : '' });
+      extra: (HINT(p) ? `<div class="lc-2">${esc(HINT(p))}</div>` : '') + (p.note ? `<div class="lc-2"><b>${esc(L('note'))}:</b> ${esc(p.note)}</div>` : '') });
   };
   const probsHtml = () => {
     const all = S.probs || [], areas = [...new Set(all.map((p) => p.area))];
@@ -226,20 +247,24 @@ export function openHealth(root, goHome, me) {
   const runsHtml = () => ((D().runs || []).length ? hBox('clock', L('runs'), `<div class="hc-rows">${D().runs.map((r) => hRow(`<b>${esc((L('k') || {})[r.kind] || r.kind)}</b> · ${esc(when(r.started_at))}`,
     r.red != null ? `${r.red ? statusChip(`${L('red')} ${fmtNum(r.red)}`, 'red') : ''}${r.amber ? statusChip(`${L('amber')} ${fmtNum(r.amber)}`, 'amber') : ''}${!r.red && !r.amber ? statusChip(L('ok'), 'green') : ''}` : '…',
     esc(dots(r.finished_at ? (r.ms != null ? secs(r.ms) : '') : '…', (/^(timer|cron|system)$/i.test(r.by_who || '') ? L('auto') : r.by_who), r.fixed ? `${L('closed')} ${fmtNum(r.fixed)}` : '')))).join('')}</div>`) : '');
-  const jobsHtml = () => hHead(L('jobs')) + runsHtml() + `<div class="hc-list">${D().jobs.map((j) => listCard({ title: `<span class="hc-tt">${ibx('clock', j.active && j.fails24 ? 'rd' : '')}<b style="overflow-wrap:anywhere">${esc(jobName(j.job))}</b></span>`, status: statusChip(!j.active ? L('off') : j.fails24 ? L('red') : L('ok'), !j.active ? '' : j.fails24 ? 'red' : 'green'),
+  const jobsHtml = () => runsHtml() + `<div class="hc-list">${D().jobs.map((j) => listCard({ title: `<span class="hc-tt">${ibx('clock', j.active && j.fails24 ? 'rd' : '')}<b style="overflow-wrap:anywhere">${esc(jobName(j.job))}</b></span>`, status: statusChip(!j.active ? L('off') : j.fails24 ? L('red') : L('ok'), !j.active ? '' : j.fails24 ? 'red' : 'green'),
     sub: dots(esc(cronText(j.schedule)), j.last ? esc(when(j.last.at)) : '', j.fails24 ? `<span class="bad">${esc(L('fails'))} ${fmtNum(j.fails24)}</span>` : ''),
     extra: j.fails24 && j.last ? `<div class="lc-2 bad">${esc(plainErr(j.last.msg))} — ${esc(L('todoServer'))}</div>` : '' })).join('') || hEmptyCard()}</div>`;
   const slowMs = () => Number(D().slow_ms) || 1000;
   const speedHtml = () => { const all = S.speed || [], sp = all.filter((s) => s.ok || !/NO_ACCESS/.test(s.msg || '')), nt = all.filter((s) => !sp.includes(s)), mx = Math.max(slowMs(), ...sp.map((s) => Number(s.ms) || 0));
-    return `${hHead(L('speed'), `<button class="btn-main" data-speed${S.wait ? ' disabled' : ''}>${esc(S.wait ? L('speedWait') : L('check'))}</button>`)}
-    ${S.speed === null ? hSkel() : sp.length ? `<div class="hc-list">${sp.map((s) => listCard({ title: `<span class="hc-tt">${ibx('chart', !s.ok || s.ms > slowMs() ? 'rd' : '')}<span><b>${esc(appName(s.app))}</b> · ${esc(doorName(s.door))}</span></span>`,
+    return `${S.speed === null ? hSkel() : sp.length ? `<div class="hc-list">${sp.map((s) => listCard({ title: `<span class="hc-tt">${ibx('chart', !s.ok || s.ms > slowMs() ? 'rd' : '')}<span><b>${esc(appName(s.app))}</b> · ${esc(doorName(s.door))}</span></span>`,
       status: statusChip(secs(s.ms), !s.ok || s.ms > slowMs() ? 'red' : s.ms > slowMs() * 0.3 ? 'amber' : 'green'),
       sub: esc(dots(s.ok ? '' : plainErr(s.msg), s.at ? when(s.at) : '')), extra: `<em class="hc-bar"><i style="width:${Math.max(2, Math.round((Number(s.ms) || 0) / mx * 100))}%"></i></em>` })).join('')}</div>` : hEmptyCard()}
     ${nt.length ? `<details class="hc-more hc-nt"><summary>${esc(L('notTimed'))} · ${fmtNum(nt.length)}</summary>${esc(nt.map((s) => `${appName(s.app)} · ${doorName(s.door)}`).join(', '))}</details>` : ''}
     <div class="hc-foot"><button class="btn-main big" data-speed${S.wait ? ' disabled' : ''}>${esc(S.wait ? L('speedWait') : L('check'))}</button></div>`; };
 
+  const sysHtml = () => `${hHead(L('sys'), S.sys === 'speed' ? `<button class="btn-main" data-speed${S.wait ? ' disabled' : ''}>${esc(S.wait ? L('speedWait') : L('check'))}</button>` : '')}
+    <div class="hc-tools"><div class="hc-seg">${['jobs', 'speed'].map((k) => `<button class="${S.sys === k ? 'on' : ''}" data-sys="${k}">${esc(L(k))}</button>`).join('')}</div></div>
+    ${S.sys === 'speed' ? speedHtml() : jobsHtml()}`;
+
   const sheetHtml = () => {
     const sh = S.sheet; if (!sh) return '';
+    if (sh.kind === 'rp') return `<div class="rh-sheet hc-sheet" data-sheetbg><div class="card"><h3>${esc(L('whatFix'))}</h3><input id="hc-what" maxlength="300"><button class="btn-main big" data-saverp>${esc(L('saveB'))}</button></div></div>`;
     const p = (S.probs || []).find((x) => x.id === sh.id) || {};
     const body = sh.kind === 'owner'
       ? `<div class="chips">${(D().people || []).map((n) => `<button class="chip${p.owner === n ? ' on' : ''}" data-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>`
@@ -249,15 +274,20 @@ export function openHealth(root, goHome, me) {
 
   const draw = () => {
     root.innerHTML = CSS + topBar({ title: L('title'), me: me && me.name, homeId: 'hch' }) +
-      navHtml([{ key: 'rep', name: L('rep'), ic: 'file' }, { key: 'probs', name: L('probs'), ic: 'flag', n: (D().open || {}).red || 0 },
-        { key: 'jobs', name: L('jobs'), ic: 'clock' }, { key: 'speed', name: L('speed'), ic: 'chart' }], S.tab) +
+      navHtml([{ key: 'rep', name: L('today'), ic: 'file', n: ((D().open || {}).red || 0) + rpOpen().length }, { key: 'probs', name: L('probs'), ic: 'flag' },
+        { key: 'sys', name: L('sys'), ic: 'clock' }], S.tab) +
       `<main class="rh-enter ag hc-main">${!S.d ? hSkel()
-        : ({ rep: repHtml, probs: probsHtml, jobs: jobsHtml, speed: speedHtml }[S.tab] || repHtml)()}</main>${sheetHtml()}`;
+        : ({ rep: repHtml, probs: probsHtml, sys: sysHtml }[S.tab] || repHtml)()}</main>${sheetHtml()}`;
     setTitle('Health Check', S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
     on('#hch', () => goHome());
-    on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.sheet = null; draw(); scrollTo(0, 0); if (S.tab === 'probs') loadProbs(); if (S.tab === 'speed' && !S.speed) loadSpeeds(); });
+    on('[data-tab]', (b) => { S.tab = b.dataset.tab; S.sheet = null; draw(); scrollTo(0, 0); if (S.tab === 'probs') loadProbs(); if (S.tab === 'sys' && S.sys === 'speed' && !S.speed) loadSpeeds(); });
+    on('[data-sys]', (b) => { S.sys = b.dataset.sys; draw(); if (S.sys === 'speed' && !S.speed) loadSpeeds(); });
+    on('[data-goto]', (b) => { location.href = b.dataset.goto; });
+    on('[data-rpnot]', (b) => rpDone(b.dataset.rpnot, 'Not a problem', '', b));
+    on('[data-rpdone]', (b) => { S.sheet = { kind: 'rp', id: b.dataset.rpdone }; draw(); const i = root.querySelector('#hc-what'); if (i) i.focus(); });
+    on('[data-saverp]', (b) => { const id = S.sheet.id, i = root.querySelector('#hc-what'), w = i.value.trim(); if (!w) return i.focus(); S.sheet = null; rpDone(id, 'Done', w, b); });
     on('[data-go]', (b) => { S.tab = b.dataset.go; S.sheet = null; draw(); scrollTo(0, 0); if (S.tab === 'probs') loadProbs(); });
     on('[data-show]', (b) => { S.show = b.dataset.show; S.area = ''; S.probs = null; draw(); loadProbs(); });
     on('[data-area]', (b) => { S.area = b.dataset.area; draw(); });
@@ -283,18 +313,26 @@ export function openHealth(root, goHome, me) {
     if (!r || r.ok === false) { toast((r && r.msg) || L('none'), true); return; }
     toast(L('saved')); await loadProbs(); load();
   }
+  // a problem reported from a screen: close it here, then a quick check so the Red clears at once
+  async function rpDone(id, status, what, btn) {
+    const r = await save('ruh_problem_done', { p: { id, status, what } }, btn).catch(() => null);
+    if (!r || r.ok === false) { toast((r && r.msg) || L('none'), true); draw(); return; }
+    toast(L('saved')); await save('ruh_hc_run', { p_kind: 'quick' }).catch(() => null); load();
+  }
   async function loadProbs() {
-    try { S.probs = await rpc('ruh_hc_problems', { p_show: S.show }); if (S.show === 'open') LS.put('ruh.hc.p', S.probs); } catch { S.probs = S.probs || []; }
+    try { S.probs = await rpc('ruh_hc_problems', { p_show: S.show }); if (S.show === 'open') { S.openP = S.probs; LS.put('ruh.hc.p', S.probs); } } catch { S.probs = S.probs || []; }
     if (S.tab === 'probs' && !S.sheet && !root.querySelector('details[open]:not(.hc-filter)')) draw();
   }
   const lastAt = () => Math.max(0, ...(S.speed || []).map((x) => Date.parse(x.at) || 0));
   function waitSpeed() { if (S.wait) return; const was = lastAt(); let n = 0;
     S.wait = setInterval(async () => { n++; await loadSpeeds();
-      if (lastAt() > was || n > 16 || !root.querySelector('#hch')) { clearInterval(S.wait); S.wait = null; if (S.tab === 'speed' && root.querySelector('#hch')) draw(); } }, 15000); }
-  async function loadSpeeds() { try { S.speed = await rpc('ruh_hc_speeds'); } catch { } if (S.tab === 'speed') draw(); }
+      if (lastAt() > was || n > 16 || !root.querySelector('#hch')) { clearInterval(S.wait); S.wait = null; if (S.tab === 'sys' && root.querySelector('#hch')) draw(); } }, 15000); }
+  async function loadSpeeds() { try { S.speed = await rpc('ruh_hc_speeds'); } catch { } if (S.tab === 'sys' && !S.sheet) draw(); }
   async function load() {
     try { S.d = await rpc('ruh_hc_home'); LS.put('ruh.hc', S.d); } catch { }
     try { S.ver = await rpc('ruh_hc_versions'); } catch { }
+    try { S.openP = await rpc('ruh_hc_problems', { p_show: 'open' }); LS.put('ruh.hc.p', S.openP); } catch { S.openP = S.openP || []; }
+    try { S.rp = await rpc('ruh_problems', { p_all: false }); } catch { }
     if (!S.sheet && !root.querySelector('details[open]:not(.hc-filter)')) draw();
   }
   draw(); load();
