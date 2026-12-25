@@ -65,9 +65,21 @@ async function accLoadRaw(pk, rd, name) {
 // then loaded via ruh_acc_load (gated on the Accounts "upload" right, not BA).
 const isSheet = (n) => /\.(xlsx?|csv)$/i.test(String(n || ''));
 const BOOK_REPORTS = new Set(['sales', 'returns', 'purchase', 'expense', 'debtors', 'creditors', 'bank', 'debtorsLedger', 'creditorsLedger', 'books', 'stockAge', 'salary', 'ads', 'market']);
+// Expand's GST registers (GSTR Domestic Sales, Sales Return, GSTR-2 Purchase, Debit Note), known by their own column heads (25 Dec 2026).
+// They are NOT book reports: read as ordinary sales / returns / purchases they blank rate and discount (sales) or add wrong-dated rows
+// with no bill number on top of the books (returns, purchases). Until their own readers are live they are held and nothing is loaded.
+const GST_HEADS = [['sales', ['invnum', 'invdate', 'taxablevalue', 'prodhsncode', 'typeofsupply']], ['return', ['creditnoteno', 'creditnotedate', 'taxablevalue']],
+  ['purchase', ['invnum', 'invrcvdate', 'itc', 'composition']], ['debit', ['billnum', 'docrefnum', 'prodassessablevalue', 'igstper']]];
+export function gstKind(tables) {
+  for (const t of (tables || [])) for (let i = 0; i < Math.min(6, (t.rows || []).length); i++) {
+    const k = new Set((t.rows[i] || []).map((h) => String(h == null ? '' : h).toLowerCase().replace(/[^a-z0-9]/g, ''))); if (k.size < 4) continue;
+    const hit = GST_HEADS.find((g) => g[1].every((h) => k.has(h))); if (hit) return hit[0]; }
+  return '';
+}
 async function accLoadToBooks(file, name) {
   if (file && file.size > 60 * 1048576) return { loaded: false, why: 'big' };   // a 284 MB stock file with photos would freeze the phone
   const rd = await readAny(file); if (!rd || !rd.ok) return { loaded: false, why: 'fail', need: rd && rd.need };
+  if (gstKind(rd.tables)) return { loaded: false, why: 'gst' };
   const pk = pickReport(name, rd.tables); if (pk && (pk.report === 'held' || pk.report === 'contacts') && RAW[pk.expand]) return accLoadRaw(pk, rd, name);
   if (!pk || !pk.parsed || !BOOK_REPORTS.has(pk.report)) return { loaded: false, report: pk && pk.report };
   const type = rd.type, pr = pk.parsed;
@@ -567,7 +579,7 @@ export function openAccounts(root, goHome, me) {
             if (!lr.loaded && f.f) { try { const br = await accLoadBalances(f.f, f.name); if (br.loaded) { const mp = br.map && br.map.ok ? br.map : null, out = Math.max(0, (br.rows || 0) - (br.matched || 0));
                 const bits = mp ? [`${fmtNum(mp.mapped || 0)} ${L('balMap')}`, mp.no_agent ? `${fmtNum(mp.no_agent)} ${L('balNoAg')}` : '', mp.differs ? `${fmtNum(mp.differs)} ${L('balDiff')}` : '', out ? `${fmtNum(out)} ${L('balOut')}` : ''].filter(Boolean) : [];
                 lr = { loaded: true, report: [L('balRes')].concat(bits).join(' · '), new: br.new || 0, changed: br.changed || 0, rows: br.rows || 0 }; } } catch (e) { } }
-            res.push(resOf(f, lr)); if (lr.loaded) { ok++; loaded++; } else bad.push(`${f.name}: ${L(lr.why === 'big' ? 'erpBig' : lr.why === 'fail' ? 'erpFail' : 'erpNotOurs')}`); continue; }
+            res.push(resOf(f, lr)); if (lr.loaded) { ok++; loaded++; } else bad.push(`${f.name}: ${L(lr.why === 'big' ? 'erpBig' : lr.why === 'fail' ? 'erpFail' : lr.why === 'gst' ? 'erpGst' : 'erpNotOurs')}`); continue; }
           const rep = willReplace(f);
           if (rep && !replaceOk) continue;   // user chose not to replace: skip just those, keep going with the rest
           const up = user && f.f ? await putFile('accounts-files', `${user}/${f.period}/${f.rid}-${safeName(f.name)}`, f.f) : { ok: false, msg: L('failed') };
@@ -576,7 +588,7 @@ export function openAccounts(root, goHome, me) {
           let r = await sv('ruh_acc_save', { p }, null);
           if (r && r.code === 'EXISTS') { if (replaceOk) r = await sv('ruh_acc_save', { p: { ...p, replace: true } }, null); else continue; }
           if (r && r.ok) { ok++;
-            try { if (f.f) { const lr = await accLoadToBooks(f.f, f.name); if (lr.loaded) loaded++; if (lr.loaded || lr.expand) res.push(resOf(f, lr)); } } catch (e) { }   // best-effort: file is already saved
+            try { if (f.f) { const lr = await accLoadToBooks(f.f, f.name); if (lr.loaded) loaded++; if (lr.loaded || lr.expand || lr.why === 'gst') res.push(resOf(f, lr)); } } catch (e) { }   // best-effort: file is already saved
             try { if (f.f) { const sr = await accLoadStock(f.f); if (sr.loaded) stockN += (sr.updated || 0) + (sr.created || 0); } } catch (e) { }   // best-effort: Stock Valuation -> SKU master
           } else if (!(r && r.code === 'EXISTS')) bad.push(`${f.name}: ${(r && r.msg) || L('failed')}`);
         } catch (e) { bad.push(`${f.name}: ${L('failed')}`); }
