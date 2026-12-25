@@ -1,5 +1,5 @@
 // Health Check — server side (rulebook "Rulebook – Health Check"; H16, 30 Nov 2026 night). Super Admins only.
-// Report (7 am) · Problems (owner + status) · Sync · Jobs · Speed. The night check (health.run) fills everything; this screen only
+// Report (7 am) · Problems (owner + status) · Timers · Speed. (Sync tab removed 26 Dec 2026: the Google Sheets copy was retired on 21 Dec.) The night check (health.run) fills everything; this screen only
 // reads saved results, so it opens fast. Changes: owner / status / note on a problem (Super Admin, through ruh_save).
 import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
@@ -223,12 +223,6 @@ export function openHealth(root, goHome, me) {
       ${S.probs === null ? hSkel() : `<div class="hc-list">${list.map(probCard).join('') || hEmptyCard()}</div>`}`;
   };
 
-  const appsSum = () => { const A = D().apps || [], lk = A.filter((a) => a.red24).length, lt = A.filter((a) => !a.red24 && a.late).length;
-    return `<div class="hc-kpis">${hKpi(L('look'), lk, 'red', '', 'alert')}${hKpi(L('late'), lt, 'red', '', 'clock')}${hKpi(L('ok'), A.length - lk - lt, 'green', '', 'list')}</div>`; };
-  const appsHtml = () => hHead(L('apps')) + appsSum() + `<div class="hc-list">${D().apps.map((a) => listCard({ title: `<span class="hc-tt">${ibx('list', a.red24 || a.late ? 'rd' : '')}<b>${esc(appName(a.app))}</b></span>`, status: statusChip(a.red24 ? L('look') : a.late ? L('late') : L('ok'), a.red24 || a.late ? 'red' : 'green'),
-    sub: dots(`${fmtNum(a.tabs)} ${esc(L('tabs'))}`, `${esc(L('looked'))} ${esc(when(a.looked))}`, `${esc(L('copied'))} ${esc(when(a.copied))}`, a.diff ? `<span class="bad">${esc(L('diff'))} ${fmtNum(a.diff)}</span>` : ''),
-    extra: a.red24 ? `<div class="lc-2 bad">${esc(a.last_red ? plainErr(a.last_red.note) : L('look'))} — ${esc(L('todoServer'))}</div>`
-      : a.late ? `<div class="lc-2 bad">${esc(L('lateTodo'))}</div>` : '' })).join('') || hEmptyCard()}</div>`;
   const runsHtml = () => ((D().runs || []).length ? hBox('clock', L('runs'), `<div class="hc-rows">${D().runs.map((r) => hRow(`<b>${esc((L('k') || {})[r.kind] || r.kind)}</b> · ${esc(when(r.started_at))}`,
     r.red != null ? `${r.red ? statusChip(`${L('red')} ${fmtNum(r.red)}`, 'red') : ''}${r.amber ? statusChip(`${L('amber')} ${fmtNum(r.amber)}`, 'amber') : ''}${!r.red && !r.amber ? statusChip(L('ok'), 'green') : ''}` : '…',
     esc(dots(r.finished_at ? (r.ms != null ? secs(r.ms) : '') : '…', (/^(timer|cron|system)$/i.test(r.by_who || '') ? L('auto') : r.by_who), r.fixed ? `${L('closed')} ${fmtNum(r.fixed)}` : '')))).join('')}</div>`) : '');
@@ -255,10 +249,10 @@ export function openHealth(root, goHome, me) {
 
   const draw = () => {
     root.innerHTML = CSS + topBar({ title: L('title'), me: me && me.name, homeId: 'hch' }) +
-      navHtml([{ key: 'rep', name: L('rep'), ic: 'file' }, { key: 'probs', name: L('probs'), ic: 'flag', n: (D().open || {}).red || 0 }, { key: 'apps', name: L('apps'), ic: 'list' },
+      navHtml([{ key: 'rep', name: L('rep'), ic: 'file' }, { key: 'probs', name: L('probs'), ic: 'flag', n: (D().open || {}).red || 0 },
         { key: 'jobs', name: L('jobs'), ic: 'clock' }, { key: 'speed', name: L('speed'), ic: 'chart' }], S.tab) +
       `<main class="rh-enter ag hc-main">${!S.d ? hSkel()
-        : { rep: repHtml, probs: probsHtml, apps: appsHtml, jobs: jobsHtml, speed: speedHtml }[S.tab]()}</main>${sheetHtml()}`;
+        : ({ rep: repHtml, probs: probsHtml, jobs: jobsHtml, speed: speedHtml }[S.tab] || repHtml)()}</main>${sheetHtml()}`;
     setTitle('Health Check', S.tab);
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = (e) => { e.stopPropagation(); f(e.currentTarget); });
