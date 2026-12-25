@@ -4,6 +4,7 @@
 // ruh_report_company_card(), ruh_report_agent_card(agent_id). No money/floor change.
 // Plain-look: every number/date through web/shared/format.js. Scoped under .rcx.
 import { lang } from './words.js';
+import { htmlCanvas, canvasPdf, shareFile, fileName } from './share.js';
 import { fmtNum, fmtMoney, fmtDate } from './format.js';
 
 const L = (o) => o[lang()] || o.en;
@@ -16,7 +17,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 const CSS = `.rcx{--mar:#6D1B2E;--gold:#B08D57;--ink:#2b2326;--mut:#8a7f83;--line:#E3D9CE;--paper:#F7F1EA;--good:#5c8f57;--warn:#9a6f12;--bad:#A63A3A;
   font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
 .rcx *{box-sizing:border-box;min-width:0}
-.rcx .pick{max-width:720px;margin:0 auto}
+.rcx .rcpk{max-width:720px;margin:0 auto}
 .rcx .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 18px}
 .rcx .part{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;cursor:pointer;text-align:left;transition:.15s}
 .rcx .part:hover{border-color:var(--gold);box-shadow:0 6px 18px rgba(40,25,20,.07);transform:translateY(-1px)}
@@ -24,7 +25,7 @@ const CSS = `.rcx{--mar:#6D1B2E;--gold:#B08D57;--ink:#2b2326;--mut:#8a7f83;--lin
 .rcx .part .ic{font-size:22px}.rcx .part b{display:block;margin:6px 0 2px;font-size:15px}.rcx .part small{color:var(--mut);font-size:12px}
 .rcx .srch{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit;margin:2px 0 10px}
 .rcx .srch:focus{outline:none;border-color:var(--gold)}
-.rcx .list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.rcx .rclist{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
 .rcx .row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid #f0e9df;cursor:pointer}
 .rcx .row:last-child{border-bottom:0}.rcx .row:hover{background:#fdfbf7}
 .rcx .row .nm{flex:1;font-weight:600}.rcx .row .ci{color:var(--mut);font-size:12px}.rcx .row .nt{color:var(--mar);font-weight:600;font-variant-numeric:tabular-nums}
@@ -68,7 +69,7 @@ const CSS = `.rcx{--mar:#6D1B2E;--gold:#B08D57;--ink:#2b2326;--mut:#8a7f83;--lin
 @media(max-width:620px){.rcx .g2{grid-template-columns:1fr}.rcx .parts{grid-template-columns:1fr}}
 @media print{
   .rcx .pgb{break-after:page}
-  .rcx .pick,.rcx .bar{display:none!important}
+  .rcx .rcpk,.rcx .bar{display:none!important}
   .rcx .card{box-shadow:none;border:0;max-width:none;padding:0}
   .rcx .bx,.rcx table{break-inside:avoid}
   @page{size:A4;margin:11mm}
@@ -258,14 +259,14 @@ function agentCard(d, logo) {
     tile(L(T.idle), fmtNum(t.idle_60), L({ en: 'idle customers', hi: 'सुस्त कस्टमर', bn: 'নিষ্ক্রিয় কাস্টমার' }), toneIdle(t.idle_60 > 0 ? 61 : 0)),
   ].join('');
   const gCell = (cur, prev) => { const v = (prev > 0) ? Math.round((cur - prev) / prev * 100) : null; return v == null ? `<td class="r muted">—</td>` : `<td class="r" style="color:${v >= 0 ? '#5c8f57' : '#A63A3A'}">${(v > 0 ? '+' : '') + v}%</td>`; };
-  const rows = (d.clients || []).map((x) => `<tr${x.party_key ? ` data-ck="${esc(x.party_key)}" style="cursor:pointer"` : ''}><td class="r">${x.rnk}</td><td>${esc(x.name)}</td><td class="r">${money(x.net_tm)}</td><td class="r">${money(x.net_lym)}</td>${gCell(x.net_tm, x.net_lym)}<td class="r b">${money(x.net_fy)}</td><td class="r">${money(x.net_fy_ly)}</td>${gCell(x.net_fy, x.net_fy_ly)}<td class="r ${x.ret_pct_fy > 15 ? 'bad' : ''}">${pct(x.ret_pct_fy)}</td><td class="r">${money(x.dues)}</td><td class="r ${x.pay_days != null && x.pay_days > 75 ? 'bad' : ''}">${x.pay_days == null ? '—' : fmtNum(x.pay_days)}</td><td class="r ${x.idle_days > 60 ? 'bad' : ''}">${x.idle_days == null ? '—' : fmtNum(x.idle_days)}</td></tr>`).join('');
+  const rows = (d.clients || []).map((x) => `<tr${x.party_key ? ` data-ck="${esc(x.party_key)}" style="cursor:pointer"` : ''}><td class="r">${x.rnk}</td><td style="min-width:150px">${esc(x.name)}</td><td class="r">${money(x.net_tm)}</td><td class="r">${money(x.net_lym)}</td>${gCell(x.net_tm, x.net_lym)}<td class="r b">${money(x.net_fy)}</td><td class="r">${money(x.net_fy_ly)}</td>${gCell(x.net_fy, x.net_fy_ly)}<td class="r ${x.ret_pct_fy > 15 ? 'bad' : ''}">${pct(x.ret_pct_fy)}</td><td class="r">${money(x.dues)}</td><td class="r ${x.pay_days != null && x.pay_days > 75 ? 'bad' : ''}">${x.pay_days == null ? '—' : fmtNum(x.pay_days)}</td><td class="r ${x.idle_days > 60 ? 'bad' : ''}">${x.idle_days == null ? '—' : fmtNum(x.idle_days)}</td></tr>`).join('');
   const sumOf = (k) => (d.clients || []).reduce((a, x) => a + Number(x[k] || 0), 0);
   const totRow = (d.clients || []).length ? `<tr style="font-weight:700;background:#F7F1EA"><td></td><td>${L({ en: 'Total', hi: 'कुल', bn: 'মোট' })}</td><td class="r">${money(sumOf('net_tm'))}</td><td class="r">${money(sumOf('net_lym'))}</td>${gCell(sumOf('net_tm'), sumOf('net_lym'))}<td class="r">${money(sumOf('net_fy'))}</td><td class="r">${money(sumOf('net_fy_ly'))}</td>${gCell(sumOf('net_fy'), sumOf('net_fy_ly'))}<td class="r">${t.ret_pct_fy == null ? '' : pct(t.ret_pct_fy)}</td><td class="r">${money(sumOf('dues'))}</td><td></td><td></td></tr>` : '';
   const payHdr = L({ en: 'Pay days', hi: 'भुगतान दिन', bn: 'পেমেন্ট দিন' });
   const idleHdr = L({ en: 'Idle', hi: 'सुस्त', bn: 'নিষ্ক্রিয়' });
   const bestTbl = (arr) => arr.length ? `<table><tr><th>${L(T.customer)}</th><th class="r">${L(T.netSale)}</th><th class="r">${L(T.returns)}</th></tr>` + arr.map((x) => `<tr><td>${esc(x.name)}</td><td class="r" style="color:#5c8f57;font-weight:700;white-space:nowrap">${money(x.net_fy)}</td><td class="r" style="white-space:nowrap">${pct(x.ret_pct_12)}</td></tr>`).join('') + `</table>` : `<div class="muted">—</div>`;
-  const chaseTbl = (arr) => arr.length ? `<table><tr><th>${L(T.customer)}</th><th class="r">${L(T.netSale)}</th><th class="r">${idleHdr}</th></tr>` + arr.map((x) => `<tr><td>${esc(x.name)}</td><td class="r" style="color:#A63A3A;font-weight:700;white-space:nowrap">${money(x.net_fy)}</td><td class="r" style="white-space:nowrap">${x.overdue > 0 ? money(x.overdue) + ' ' + L(T.od) : (x.idle_days == null ? '—' : fmtNum(x.idle_days) + 'd')}</td></tr>`).join('') + `</table>` : `<div class="muted">—</div>`;
-  const allBest = d.best || [], allChase = d.chase || [];
+  const chaseTbl = (arr) => arr.length ? `<table><tr><th>${L(T.customer)}</th><th class="r">${L(T.netSale)}</th><th class="r">${idleHdr}</th></tr>` + arr.map((x) => `<tr><td>${esc(x.name)}</td><td class="r" style="color:#A63A3A;font-weight:700;white-space:nowrap">${money(x.net_fy)}</td><td class="r" style="white-space:nowrap">${x.idle_days == null ? '—' : fmtNum(x.idle_days) + 'd'}</td></tr>`).join('') + `</table>` : `<div class="muted">—</div>`;
+  const allBest = d.best || [], allChase = (d.chase || []).filter((x) => x.idle_days > 60);
   return `<div class="card rcx-card"><div class="hd"><img src="${logo}" alt=""><div><h1>${esc(d.agent || '')} — ${L({ en: 'monthly', hi: 'मंथली', bn: 'মাসিক' })}</h1><div class="s">${L({ en: 'his customers · amounts in ₹, before GST', hi: 'उसके कस्टमर · राशि ₹ में, GST से पहले', bn: 'তার কাস্টমার · পরিমাণ ₹-তে, GST-র আগে' })}${d.as_on ? ` · ${L({ en: 'as on', hi: 'एज ऑन', bn: 'এজ অন' })} ${fmtDate(d.as_on)}` : ''}</div></div><span class="badge agt">AGENT</span></div>
   <div class="tiles">${tiles}</div>
   <div class="g2"><div class="bx"><h2>${L(T.best)}</h2>${bestTbl(allBest.slice(0, 10))}</div><div class="bx"><h2>${L(T.chase)}</h2>${chaseTbl(allChase.slice(0, 10))}</div></div>
@@ -283,14 +284,14 @@ export async function openReportCards(root, opts) {
   const S = { part: null, lists: null, q: '', asOn: '' };
   const FY0 = '2026-04-01';
   const todayIso = () => { const n = new Date(); const p2 = (x) => String(x).padStart(2, '0'); return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()); };
-  root.innerHTML = `<div class="rcx"><div id="rcbody"></div></div>`;
+  root.innerHTML = `<div class="rcx keepcase"><div id="rcbody"></div></div>`;
   const body = root.querySelector('#rcbody');
 
   const pickScreen = () => {
     const on = (p) => S.part === p ? 'on' : '';
-    return `<div class="pick"><p class="muted" style="margin:0 0 10px">${L(T.lead)}</p>
+    return `<div class="rcpk"><p class="muted" style="margin:0 0 10px">${L(T.lead)}</p>
       <label style="display:flex;align-items:center;gap:10px;margin:0 0 12px;font-weight:600">${L({ en: 'Report as on', hi: 'रिपोर्ट किस तारीख तक', bn: 'রিপোর্ট কোন তারিখ পর্যন্ত' })}
-        <input type="date" id="rcdate" data-nocalc class="srch" style="width:auto;margin:0" min="${FY0}" max="${todayIso()}" value="${S.asOn || todayIso()}"></label>
+        <input type="date" id="rcdate" data-nocalc class="srch" style="width:auto;min-width:160px;margin:0" min="${FY0}" max="${todayIso()}" value="${S.asOn || todayIso()}"></label>
       <div class="parts">
         <button class="part ${on('internal')}" data-p="internal"><span class="ic">🔒</span><b>${L(T.internal)}</b><small>${L(T.internalS)}</small></button>
         <button class="part ${on('agent')}" data-p="agent"><span class="ic">👤</span><b>${L(T.agent)}</b><small>${L(T.agentS)}</small></button>
@@ -311,12 +312,12 @@ export async function openReportCards(root, opts) {
   const custPicker = () => {
     const cs = ((S.lists && S.lists.customers) || []).filter((c) => !S.q || (c.name || '').toLowerCase().includes(S.q.toLowerCase())).slice(0, 60);
     return `<input class="srch" id="rcq" placeholder="${L(T.searchC)}" value="${esc(S.q)}">
-      <div class="list">${cs.map((c) => `<div class="row" data-c="${esc(c.key)}"><span class="nm">${esc(c.name)}</span><span class="ci">${esc(c.city || '')}</span><span class="nt">${money(c.net)}</span></div>`).join('') || `<div class="row muted">${S.lists ? L({ en: 'No match', hi: 'कुछ नहीं मिला', bn: 'কিছু মেলেনি' }) : L(T.loading)}</div>`}</div>`;
+      <div class="rclist">${cs.map((c) => `<div class="row" data-c="${esc(c.key)}"><span class="nm">${esc(c.name)}</span><span class="ci">${esc(c.city || '')}</span><span class="nt">${money(c.net)}</span></div>`).join('') || `<div class="row muted">${S.lists ? L({ en: 'No match', hi: 'कुछ नहीं मिला', bn: 'কিছু মেলেনি' }) : L(T.loading)}</div>`}</div>`;
   };
   const agentPicker = () => {
     const as = ((S.lists && S.lists.agents) || []).filter((a) => !S.q || (a.name || '').toLowerCase().includes(S.q.toLowerCase()));
     return `<button class="btn p" id="allAg" style="width:100%;margin:0 0 12px;text-align:left">${L({ en: '📅 All agents — last month end', hi: '📅 सभी एजेंट — पिछला महीना अंत', bn: '📅 সব এজেন্ট — গত মাসের শেষ' })}</button><input class="srch" id="rcq" placeholder="${L(T.searchA)}" value="${esc(S.q)}">
-      <div class="list">${as.map((a) => `<div class="row" data-a="${esc(a.id)}"><span class="nm">${esc(a.name)}</span><span class="nt">${fmtNum(a.selling)} ${L(T.customers)}</span></div>`).join('') || `<div class="row muted">${S.lists ? L({ en: 'No match', hi: 'कुछ नहीं मिला', bn: 'কিছু মেলেনি' }) : L(T.loading)}</div>`}</div>`;
+      <div class="rclist">${as.map((a) => `<div class="row" data-a="${esc(a.id)}"><span class="nm">${esc(a.name)}</span><span class="nt">${fmtNum(a.selling)} ${L(T.customers)}</span></div>`).join('') || `<div class="row muted">${S.lists ? L({ en: 'No match', hi: 'कुछ नहीं मिला', bn: 'কিছু মেলেনি' }) : L(T.loading)}</div>`}</div>`;
   };
 
   function drawPick() {
@@ -337,7 +338,8 @@ export async function openReportCards(root, opts) {
 
   function cardShell(inner, back) {
     const xl = inner.includes('data-xl="1"');
-    body.innerHTML = `<div class="bar"><button class="bk" id="rcback">${L(T.back)}</button><span class="sp"></span>${xl ? `<button class="btn" id="rcxl">Excel</button> ` : ''}<button class="btn p" id="rcpdf">${L(T.pdf)}</button></div>${inner}`;
+    const one = inner.split('rcx-card').length === 2;
+    body.innerHTML = `<div class="bar"><button class="bk" id="rcback">${L(T.back)}</button><span class="sp"></span>${xl ? `<button class="btn" id="rcxl">Excel</button> ` : ''}${one ? `<button class="btn" id="rcwa">WhatsApp</button> ` : ''}<button class="btn p" id="rcpdf">${L(T.pdf)}</button></div><div id="rcwabox"></div><div class="rcx keepcase" id="rcdoc">${inner}</div>`;
     body.querySelector('#rcback').onclick = back || (() => { S.card = false; drawPick(); });
     body.querySelector('#rcpdf').onclick = () => window.print();
     const xb = body.querySelector('#rcxl'); if (xb) xb.onclick = () => {
@@ -345,6 +347,22 @@ export async function openReportCards(root, opts) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'Ruh agent report ' + (S.asOn || todayIso()) + '.csv'; a.click();
     };
     body.querySelectorAll('[data-ck]').forEach((el) => el.onclick = () => showCust(el.dataset.ck, 'internal', () => cardShell(inner, back)));
+    const wa = body.querySelector('#rcwa'); if (wa) wa.onclick = () => {
+      const box = body.querySelector('#rcwabox'); if (box.innerHTML) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:0 0 10px"><small class="muted" id="rcwamsg"></small><button class="btn" data-k="pdf">PDF</button><button class="btn" data-k="image">${L({ en: 'Image', hi: 'फ़ोटो', bn: 'ছবি' })}</button></div>`;
+      box.querySelectorAll('button').forEach((b) => b.onclick = async () => {
+        const msg = box.querySelector('#rcwamsg'); msg.textContent = L({ en: 'Making the file…', hi: 'फ़ाइल बन रही है…', bn: 'ফাইল তৈরি হচ্ছে…' });
+        const doc = body.querySelector('#rcdoc'), h = doc.querySelector('h1'), nm = doc.querySelector('.idr .nm');
+        const base = 'Ruh ' + (h ? h.textContent : 'report') + (nm ? ' ' + nm.textContent : '') + ' ' + (S.asOn || todayIso());
+        try {
+          const c = await _shareCanvas(doc);
+          const blob = b.dataset.k === 'image' ? await new Promise((ok) => c.toBlob(ok, 'image/png')) : canvasPdf(c);
+          const r = await shareFile({ blob, name: fileName(base, b.dataset.k === 'image' ? 'png' : 'pdf') }, base, base);
+          msg.textContent = r === 'saved' ? L({ en: 'File saved. Attach it in WhatsApp.', hi: 'फ़ाइल सेव हो गई। WhatsApp में जोड़ें।', bn: 'ফাইল সেভ হয়েছে। WhatsApp-এ যোগ করুন।' }) : '';
+          if (r === 'shared') box.innerHTML = '';
+        } catch { msg.textContent = L({ en: 'Could not make the file. Use Download PDF.', hi: 'फ़ाइल नहीं बनी। Download PDF दबाएँ।', bn: 'ফাইল তৈরি হয়নি। Download PDF চাপুন।' }); }
+      });
+    };
   }
   async function showCust(key, copy, back) {
     S.card = true; cardShell(`<div class="card"><div class="muted">${L(T.loading)}</div></div>`, back);
@@ -379,3 +397,7 @@ export async function openReportCards(root, opts) {
 // test hook
 export const _cards = { custCard, companyCard, agentCard };
 export const _css = CSS;
+// the open report as a picture (wide for the agent table), used for WhatsApp PDF / image
+export function _shareCanvas(doc) {
+  return htmlCanvas(doc, { width: doc.querySelector('table[data-xl]') ? 1180 : 820, css: CSS + '\n.rcx [style*="overflow-x"]{overflow:visible!important}.rcx .card{max-width:none;box-shadow:none}' });
+}
