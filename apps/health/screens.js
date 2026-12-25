@@ -16,7 +16,7 @@ const W = {
     ok: 'OK', late: 'Late', looked: 'Looked', copied: 'Copied', tabs: 'sheets', fails: 'Failed 24 h', check: 'Check now', ms: 'sec', none: 'Nothing here',
     allok: 'All OK', fixedN: 'Fixed', newN: 'New', staff: 'Stops staff work', newL: 'New since yesterday', owners: 'Who has what', slow: 'Slow screens', verLive: 'App version live', verBehind: '%n on an older version', ppl: 'phones',
     night: 'Night check', noRep: 'No report yet', make: 'Make report', share: 'Share', print: 'Print', open: 'Open', doing: 'Doing',
-    notTimed: 'Not timed from here', fixed: 'Fixed', ignored: 'Not a problem', reopen: 'Open again', owner: 'Owner', note: 'Note', saveB: 'Save', saved: 'Saved', off: 'Off', diff: 'Lines not matching', runs: 'Checks', k: { night: 'Night', quick: 'Quick', speed: 'Speed' }, found: 'found', closed: 'closed',
+    speedWait: 'Checking — about 2 minutes', notTimed: 'Not timed from here', fixed: 'Fixed', ignored: 'Not a problem', reopen: 'Open again', owner: 'Owner', note: 'Note', saveB: 'Save', saved: 'Saved', off: 'Off', diff: 'Lines not matching', runs: 'Checks', k: { night: 'Night', quick: 'Quick', speed: 'Speed' }, found: 'found', closed: 'closed',
     h1: 'The night check runs at 2:40 am and the report is ready at 7 am. Green = fine. Red = stops staff work. Fixed problems close by themselves when the next check does not find them.',
     a: { Sync: 'Sync', Jobs: 'Jobs', Reports: 'Staff reports', Copies: 'Copies', Speed: 'Speed', Data: 'Data', Photos: 'Photos', Parties: 'Parties', 'App check': 'App checks' },
     c: { sync_red: 'Sync failed', sync_late: 'Sync late', rows_diff: 'Lines not matching sheet / server', job_failed: 'Timer failed', job_off: 'Timer off',
@@ -28,7 +28,7 @@ const W = {
     ok: 'ठीक', late: 'देर', looked: 'देखा', copied: 'कॉपी', tabs: 'शीट', fails: '24 घं. में फ़ेल', check: 'अभी जाँचें', ms: 'सेकंड', none: 'कुछ नहीं',
     allok: 'सब ठीक', fixedN: 'ठीक हुए', newN: 'नए', staff: 'स्टाफ़ का काम रुका', newL: 'कल से नए', owners: 'किसके पास क्या', slow: 'धीमी स्क्रीन', verLive: 'ऐप का चालू वर्ज़न', verBehind: '%n पुराने वर्ज़न पर', ppl: 'फ़ोन',
     night: 'रात की जाँच', noRep: 'अभी रिपोर्ट नहीं', make: 'रिपोर्ट बनाएँ', share: 'भेजें', print: 'प्रिंट', open: 'खुला', doing: 'चल रहा',
-    notTimed: 'यहाँ से नापा नहीं गया', fixed: 'ठीक हुआ', ignored: 'समस्या नहीं', reopen: 'फिर खोलें', owner: 'ज़िम्मेदार', note: 'नोट', saveB: 'सेव', saved: 'सेव हुआ', off: 'बंद', diff: 'लाइन मेल नहीं', runs: 'जाँच', k: { night: 'रात', quick: 'जल्दी', speed: 'स्पीड' }, found: 'मिलीं', closed: 'बंद',
+    speedWait: 'जाँच चल रही है — लगभग 2 मिनट', notTimed: 'यहाँ से नापा नहीं गया', fixed: 'ठीक हुआ', ignored: 'समस्या नहीं', reopen: 'फिर खोलें', owner: 'ज़िम्मेदार', note: 'नोट', saveB: 'सेव', saved: 'सेव हुआ', off: 'बंद', diff: 'लाइन मेल नहीं', runs: 'जाँच', k: { night: 'रात', quick: 'जल्दी', speed: 'स्पीड' }, found: 'मिलीं', closed: 'बंद',
     h1: 'रात 2:40 बजे जाँच चलती है, सुबह 7 बजे रिपोर्ट तैयार। हरा = ठीक। लाल = स्टाफ़ का काम रुका। अगली जाँच में न मिले तो समस्या अपने आप बंद।',
     a: { Sync: 'सिंक', Jobs: 'जॉब', Reports: 'स्टाफ़ रिपोर्ट', Copies: 'कॉपी', Speed: 'स्पीड', Data: 'डेटा', Photos: 'फ़ोटो', Parties: 'पार्टी', 'App check': 'ऐप जाँच' },
     c: { sync_red: 'सिंक फ़ेल', sync_late: 'सिंक देर से', rows_diff: 'शीट / सर्वर लाइन मेल नहीं', job_failed: 'टाइमर फ़ेल', job_off: 'टाइमर बंद',
@@ -40,7 +40,7 @@ const W = {
     ok: 'ঠিক', late: 'দেরি', looked: 'দেখা', copied: 'কপি', tabs: 'শিট', fails: '২৪ ঘণ্টায় ফেল', check: 'এখন দেখুন', ms: 'সেকেন্ড', none: 'কিছু নেই',
     allok: 'সব ঠিক', fixedN: 'ঠিক হয়েছে', newN: 'নতুন', staff: 'স্টাফের কাজ আটকে', newL: 'কাল থেকে নতুন', owners: 'কার কাছে কী', slow: 'ধীর স্ক্রিন', verLive: 'অ্যাপের চালু ভার্সন', verBehind: '%n পুরনো ভার্সনে', ppl: 'ফোন',
     night: 'রাতের চেক', noRep: 'এখনও রিপোর্ট নেই', make: 'রিপোর্ট বানান', share: 'পাঠান', print: 'প্রিন্ট', open: 'খোলা', doing: 'চলছে',
-    notTimed: 'এখান থেকে মাপা যায়নি', fixed: 'ঠিক হয়েছে', ignored: 'সমস্যা নয়', reopen: 'আবার খুলুন', owner: 'দায়িত্বে', note: 'নোট', saveB: 'সেভ', saved: 'সেভ হয়েছে', off: 'বন্ধ', diff: 'লাইন মিলছে না', runs: 'চেক', k: { night: 'রাত', quick: 'দ্রুত', speed: 'স্পিড' }, found: 'পাওয়া', closed: 'বন্ধ',
+    speedWait: 'চেক চলছে — প্রায় 2 মিনিট', notTimed: 'এখান থেকে মাপা যায়নি', fixed: 'ঠিক হয়েছে', ignored: 'সমস্যা নয়', reopen: 'আবার খুলুন', owner: 'দায়িত্বে', note: 'নোট', saveB: 'সেভ', saved: 'সেভ হয়েছে', off: 'বন্ধ', diff: 'লাইন মিলছে না', runs: 'চেক', k: { night: 'রাত', quick: 'দ্রুত', speed: 'স্পিড' }, found: 'পাওয়া', closed: 'বন্ধ',
     h1: 'রাত 2:40-এ চেক চলে, সকাল 7টায় রিপোর্ট তৈরি। সবুজ = ঠিক। লাল = স্টাফের কাজ আটকে। পরের চেকে না পেলে সমস্যা নিজে বন্ধ হয়।',
     a: { Sync: 'সিঙ্ক', Jobs: 'জব', Reports: 'স্টাফ রিপোর্ট', Copies: 'কপি', Speed: 'স্পিড', Data: 'ডেটা', Photos: 'ছবি', Parties: 'পার্টি', 'App check': 'অ্যাপ চেক' },
     c: { sync_red: 'সিঙ্ক ফেল', sync_late: 'সিঙ্ক দেরিতে', rows_diff: 'শিট / সার্ভার লাইন মিলছে না', job_failed: 'টাইমার ফেল', job_off: 'টাইমার বন্ধ',
@@ -231,12 +231,12 @@ export function openHealth(root, goHome, me) {
     extra: j.fails24 && j.last ? `<div class="lc-2 bad">${esc(plainErr(j.last.msg))} — ${esc(L('todoServer'))}</div>` : '' })).join('') || hEmptyCard()}</div>`;
   const slowMs = () => Number(D().slow_ms) || 1000;
   const speedHtml = () => { const all = S.speed || [], sp = all.filter((s) => s.ok || !/NO_ACCESS/.test(s.msg || '')), nt = all.filter((s) => !sp.includes(s)), mx = Math.max(slowMs(), ...sp.map((s) => Number(s.ms) || 0));
-    return `${hHead(L('speed'), `<button class="btn-main" data-speed>${esc(L('check'))}</button>`)}
+    return `${hHead(L('speed'), `<button class="btn-main" data-speed${S.wait ? ' disabled' : ''}>${esc(S.wait ? L('speedWait') : L('check'))}</button>`)}
     ${S.speed === null ? hSkel() : sp.length ? `<div class="hc-list">${sp.map((s) => listCard({ title: `<span class="hc-tt">${ibx('chart', !s.ok || s.ms > slowMs() ? 'rd' : '')}<span><b>${esc(appName(s.app))}</b> · ${esc(doorName(s.door))}</span></span>`,
       status: statusChip(secs(s.ms), !s.ok || s.ms > slowMs() ? 'red' : s.ms > slowMs() * 0.3 ? 'amber' : 'green'),
       sub: esc(dots(s.ok ? '' : plainErr(s.msg), s.at ? when(s.at) : '')), extra: `<em class="hc-bar"><i style="width:${Math.max(2, Math.round((Number(s.ms) || 0) / mx * 100))}%"></i></em>` })).join('')}</div>` : hEmptyCard()}
     ${nt.length ? `<details class="hc-more hc-nt"><summary>${esc(L('notTimed'))} · ${fmtNum(nt.length)}</summary>${esc(nt.map((s) => `${appName(s.app)} · ${doorName(s.door)}`).join(', '))}</details>` : ''}
-    <div class="hc-foot"><button class="btn-main big" data-speed>${esc(L('check'))}</button></div>`; };
+    <div class="hc-foot"><button class="btn-main big" data-speed${S.wait ? ' disabled' : ''}>${esc(S.wait ? L('speedWait') : L('check'))}</button></div>`; };
 
   const sheetHtml = () => {
     const sh = S.sheet; if (!sh) return '';
@@ -267,7 +267,9 @@ export function openHealth(root, goHome, me) {
     on('[data-pick]', (b) => { const id = S.sheet.id; S.sheet = null; setOne({ id, owner: b.dataset.pick }, b); });
     on('[data-savenote]', (b) => { const id = S.sheet.id, note = root.querySelector('#hc-note').value; S.sheet = null; setOne({ id, note }, b); });
     const bg = root.querySelector('[data-sheetbg]'); if (bg) bg.onclick = (e) => { if (e.target === bg) { S.sheet = null; draw(); } };
-    on('[data-speed]', async (b) => { b.disabled = true; try { S.speed = await rpc('ruh_hc_speed'); } catch { toast(L('none'), true); } draw(); });
+    on('[data-speed]', async (b) => { b.disabled = true; let r = null; try { r = await rpc('ruh_hc_speed'); } catch { toast(L('none'), true); }
+      if (Array.isArray(r)) S.speed = r; else if (r && r.queued) { toast(L('speedWait')); waitSpeed(); }   // the check runs in the background; the screen reads the saved result
+      draw(); });
     on('[data-quick]', async (b) => { const r = await save('ruh_hc_run', { p_kind: 'quick' }, b).catch(() => null); if (r && r.ok === false) toast(r.msg, true); await load(); });
     on('[data-make]', async (b) => { await save('ruh_hc_report_now', {}, b).catch(() => null); await load(); });
     on('[data-share]', async () => { const txt = reportLines(D().report).join('\n');
@@ -285,6 +287,10 @@ export function openHealth(root, goHome, me) {
     try { S.probs = await rpc('ruh_hc_problems', { p_show: S.show }); if (S.show === 'open') LS.put('ruh.hc.p', S.probs); } catch { S.probs = S.probs || []; }
     if (S.tab === 'probs' && !S.sheet && !root.querySelector('details[open]:not(.hc-filter)')) draw();
   }
+  const lastAt = () => Math.max(0, ...(S.speed || []).map((x) => Date.parse(x.at) || 0));
+  function waitSpeed() { if (S.wait) return; const was = lastAt(); let n = 0;
+    S.wait = setInterval(async () => { n++; await loadSpeeds();
+      if (lastAt() > was || n > 16 || !root.querySelector('#hch')) { clearInterval(S.wait); S.wait = null; if (S.tab === 'speed' && root.querySelector('#hch')) draw(); } }, 15000); }
   async function loadSpeeds() { try { S.speed = await rpc('ruh_hc_speeds'); } catch { } if (S.tab === 'speed') draw(); }
   async function load() {
     try { S.d = await rpc('ruh_hc_home'); LS.put('ruh.hc', S.d); } catch { }
