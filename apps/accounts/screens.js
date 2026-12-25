@@ -20,6 +20,7 @@ import { pickReport, expandKind } from '../../shared/expand_read.js';
 import { readRaw, RAW } from '../../shared/expand_raw.js';
 import { ERP_W, ERP_CSS, erpCoverHtml, erpResultHtml } from './erp_in.js';
 import { parseStockValuation } from './stock_valuation.js';
+import { parseGroupBalances } from './group_balances.js';
 
 // Expand Stock Valuation -> closing stock per SKU on the master (core.skus). Auto-detected on upload, like the book reports.
 async function accLoadStock(file) {
@@ -33,6 +34,18 @@ async function accLoadStock(file) {
     upd += r.updated || 0; cr += r.created || 0;
   }
   return { loaded: true, updated: upd, created: cr };
+}
+
+// Expand Group Balances (Sundry Debtors / Creditors): closing balance of every party with its agent group and sub-group -> erp.party_balances (25 Dec 2026).
+// A snapshot for its "to" date; it changes no ledger, no Collections figure and no party record.
+async function accLoadBalances(file, name) {
+  const rd = await readAny(file); if (!rd || !rd.ok) return { loaded: false };
+  const gb = parseGroupBalances(rd.tables); if (!gb || !gb.rows.length || !gb.asof) return { loaded: false };
+  const id = 'AGB' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n = Math.ceil(gb.rows.length / 2000); let r = null;
+  for (let c = 0; c < n; c++) { r = null;
+    for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('ruh_group_balances_load', { p: { id, group: gb.group, asof: gb.asof, from: gb.from || undefined, file: name, rows: gb.rows.slice(c * 2000, c * 2000 + 2000), last: c === n - 1 } }); } catch (e) { } if (!r) await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); }
+    if (!r || r.ok === false) return { loaded: false, partial: c > 0 }; }
+  return { loaded: true, group: gb.group, ...(r || {}) };
 }
 
 // Expand reports with no place in the books (orders, POs, GRNs, masters, stock listing, audit): kept in erp.x_rows via ruh_expand_load.
@@ -72,7 +85,7 @@ async function accLoadToBooks(file, name) {
 import { esc, LS } from '../../shared/core.js';
 
 const W = {
-  en: { title: 'Accounts', check: 'Checklist', exp: 'Expenses', kar: 'Karigar pay', led: 'Ledgers', upAll: 'Upload all files', of: 'of', uploaded: 'Uploaded', intoBooks: 'into the books', stockRes: 'Stock valuation · SKU stock updated', intoStock: 'into stock',
+  en: { title: 'Accounts', check: 'Checklist', exp: 'Expenses', kar: 'Karigar pay', led: 'Ledgers', upAll: 'Upload all files', of: 'of', uploaded: 'Uploaded', intoBooks: 'into the books', balRes: 'Party balances · saved with agent groups', stockRes: 'Stock valuation · SKU stock updated', intoStock: 'into stock',
     gExpand: 'From Expand ERP', gOnline: 'Online marketplaces', gUni: 'Unicommerce (Uniware)', gBank: 'Bank', gMonthly: 'Monthly', gOther: 'Other',
     kBooks: 'Books', kOnline: 'Online', kFile: 'File',
     done: 'Uploaded', late: 'Late', wait: 'Waiting', read: 'Read by Business Analysis', rows: 'rows', where: 'Where to find', show: 'Show me', which: 'Which report is this?',
@@ -85,7 +98,7 @@ const W = {
     lastPay: 'Last payment', noPay: 'No payment', parties: 'Parties', sales: 'Sales', ret: 'Returns', got: 'Received', paidOut: 'Paid', asOn: 'As on', vouchers: 'bills', photo: 'Bill photo', photoOn: 'Photo added', print: 'Print', bills2: 'Bills to pay', ready: 'Ready to pay',
     paidOn: 'Paid', markPay: 'Mark paid', ref: 'Ref. no.', vdocs: 'Vendor invoices', supplier: 'Supplier', slip: 'Slip', karSlip: 'Karigar pay',
     salSlip: 'Salary slip', expSlip: 'Expense', sign: 'Signature', diff: 'Difference', view: 'View', replace: 'Replace old file?', sending: 'Uploading', failed: 'Not uploaded', open: 'Open', noRates: 'No rates set yet', addRates: 'Add rates', poCheck: 'Waiting for PO check', setRates: 'Set rates', wWait: 'Waiting', wApp: 'Approve', wRej: 'Reject', wRejd: 'Rejected', wToApp: 'Waiting for approval', wSpent: 'Spent this month', wMonth: 'This month', wMine: 'Mine', wAll: 'All', wFix: 'Report mistake', wChange: 'Change', wWhat: 'What is wrong?', wNew: 'Correct value', wWhy: 'Why?', wSend: 'Send', wReqs: 'Requests', wWd: 'Withdraw', wArc: 'Archive', wOther: 'Other', wToPayK: 'To pay karigars', wPcsM: 'Pieces this month', wMissPcs: 'Rate missing (pcs)', wOff: 'Switch off', wOn: 'Switch on', wIsOff: 'Off', wPhone: 'Phone', wHist: 'Upload history', wSetup: 'Reports', wFreq: 'How often', wFor: 'Used by app', wDue: 'Due day (1–28)', wOwner: 'Uploads it (username)', wMatch: 'Words in the file', wMust: 'Columns it must have', wWhere: 'Where to find', wSteps: 'Steps, one per line', wPics: 'Picture IDs, one per line', wAddRep: 'Add report', wAlready: 'Salary for this month is already made', wRepName: 'Report name', wPend: 'Pending', wApd: 'Approved', wWdn: 'Withdrawn', wReplaced: 'Replaced', wDaily: 'Daily', wWeekly: 'Weekly', w15: 'Every 15 days', wMonthly: 'Monthly', pdf: 'PDF', excel: 'Excel', from: 'From', to: 'To', opening: 'Opening', closingX: 'Balance (Expand)', openBills: 'Open bills', ledgerM: 'Ledger (Expand)', entries: 'Bills & payments', diffNote: 'Not in the bill-to-payment file', balance: 'Balance', payable: 'Payable', receivable: 'Receivable', over60: 'Over 60 days', payNote: 'From the Expand ledger, up to', ledger: 'Ledger', karigars: 'karigars', allDesigns: 'All designs', err: 'Not saved. Try again.', needPhoto: 'Add the bill photo', dDays: 'Days', dExtra: 'Extra ₹', dDed: 'Cut ₹', dAdv: 'Advance ₹', c3Title: 'Every 3 days — keep balances correct', c3Fresh: 'Balances match Expand', c3Do: 'Update now', c3Next: 'Next by', c3Old: 'over 3 days old', c3Today: 'today', c3Yday: 'yesterday', c3Ago: 'days ago', c3Never: 'Not uploaded', c3Up: 'Upload these now', c3Week: 'Also once a week: Contact register', c3Cust: 'Customer dues', c3Vend: 'Vendor dues', c3Ledger: 'Ledger (balances)', c3CustPay: 'Customer bill → receipt', c3VendPay: 'Vendor bill → payment' },
-  hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड', intoBooks: 'किताबों में', stockRes: 'स्टॉक वैल्यूएशन · SKU स्टॉक अपडेट हुआ', intoStock: 'स्टॉक में',
+  hi: { title: 'अकाउंट्स', check: 'चेकलिस्ट', exp: 'खर्च', kar: 'कारीगर भुगतान', led: 'खाते', upAll: 'सारी फ़ाइलें अपलोड', of: 'में से', uploaded: 'अपलोड', intoBooks: 'किताबों में', balRes: 'पार्टी बैलेंस · एजेंट ग्रुप के साथ सेव हुआ', stockRes: 'स्टॉक वैल्यूएशन · SKU स्टॉक अपडेट हुआ', intoStock: 'स्टॉक में',
     gExpand: 'Expand ERP से', gOnline: 'ऑनलाइन मार्केटप्लेस', gUni: 'Unicommerce (Uniware)', gBank: 'बैंक', gMonthly: 'हर महीने', gOther: 'अन्य',
     kBooks: 'किताबें', kOnline: 'ऑनलाइन', kFile: 'फ़ाइल',
     done: 'अपलोड हुआ', late: 'देर', wait: 'बाकी', read: 'बिज़नेस एनालिसिस ने पढ़ा', rows: 'लाइन', where: 'कहाँ मिलेगी', show: 'दिखाएँ', which: 'यह कौन सी रिपोर्ट है?',
@@ -98,7 +111,7 @@ const W = {
     lastPay: 'आख़िरी भुगतान', noPay: 'कोई भुगतान नहीं', parties: 'पार्टी', sales: 'बिक्री', ret: 'वापसी', got: 'मिला', paidOut: 'दिया', asOn: 'तारीख', vouchers: 'बिल', photo: 'बिल फोटो', photoOn: 'फोटो लगी', print: 'प्रिंट', bills2: 'देने वाले बिल', ready: 'देने को तैयार',
     paidOn: 'दिया', markPay: 'दिया लिखें', ref: 'रेफ़ नं.', vdocs: 'वेंडर बिल', supplier: 'सप्लायर', slip: 'पर्ची', karSlip: 'कारीगर भुगतान',
     salSlip: 'वेतन पर्ची', expSlip: 'खर्च', sign: 'हस्ताक्षर', diff: 'फ़र्क', view: 'देखें', replace: 'पुरानी फ़ाइल बदलें?', sending: 'अपलोड हो रहा है', failed: 'अपलोड नहीं हुआ', open: 'खोलें', noRates: 'अभी कोई रेट नहीं', addRates: 'रेट डालें', poCheck: 'PO जाँच बाकी', setRates: 'रेट डालें', wWait: 'मंज़ूरी बाकी', wApp: 'मंज़ूर करें', wRej: 'नामंज़ूर करें', wRejd: 'नामंज़ूर', wToApp: 'मंज़ूरी बाकी', wSpent: 'इस महीने खर्च', wMonth: 'इस महीने', wMine: 'मेरे', wAll: 'सभी', wFix: 'गलती बताएँ', wChange: 'बदलें', wWhat: 'क्या गलत है?', wNew: 'सही जानकारी', wWhy: 'क्यों?', wSend: 'भेजें', wReqs: 'अनुरोध', wWd: 'वापस लें', wArc: 'आर्काइव', wOther: 'और कुछ', wToPayK: 'कारीगरों को देना है', wPcsM: 'इस महीने के पीस', wMissPcs: 'रेट नहीं (पीस)', wOff: 'बंद करें', wOn: 'चालू करें', wIsOff: 'बंद', wPhone: 'फ़ोन', wHist: 'अपलोड का रिकॉर्ड', wSetup: 'रिपोर्ट', wFreq: 'कितनी बार', wFor: 'किस ऐप में', wDue: 'कब तक (1–28)', wOwner: 'कौन अपलोड करता है', wMatch: 'फ़ाइल के शब्द', wMust: 'ज़रूरी कॉलम', wWhere: 'कहाँ मिलेगी', wSteps: 'कदम, हर लाइन में एक', wPics: 'तस्वीर ID, हर लाइन में एक', wAddRep: 'रिपोर्ट जोड़ें', wAlready: 'इस महीने का वेतन पहले ही बन चुका है', wRepName: 'रिपोर्ट का नाम', wPend: 'बाकी', wApd: 'मंज़ूर', wWdn: 'वापस लिया', wReplaced: 'बदली गई', wDaily: 'रोज़', wWeekly: 'हर हफ़्ते', w15: 'हर 15 दिन', wMonthly: 'हर महीने', pdf: 'PDF', excel: 'Excel', from: 'से', to: 'तक', opening: 'शुरुआती', closingX: 'बाकी (Expand)', openBills: 'खुले बिल', ledgerM: 'खाता (Expand)', entries: 'बिल और भुगतान', diffNote: 'बिल-से-भुगतान फ़ाइल में नहीं', balance: 'बाकी', payable: 'देना है', receivable: 'लेना है', over60: '60 दिन से ऊपर', payNote: 'Expand खाते से, तक', ledger: 'खाता', karigars: 'कारीगर', allDesigns: 'सभी डिज़ाइन', err: 'सेव नहीं हुआ, फिर करें।', needPhoto: 'बिल की फोटो लगाएँ', dDays: 'दिन', dExtra: 'अतिरिक्त ₹', dDed: 'कटौती ₹', dAdv: 'एडवांस ₹', c3Title: 'हर 3 दिन — बकाया सही रखें', c3Fresh: 'बकाया Expand से मिलते हैं', c3Do: 'अभी अपडेट करें', c3Next: 'अगली बार', c3Old: '3 दिन से पुरानी', c3Today: 'आज', c3Yday: 'कल', c3Ago: 'दिन पहले', c3Never: 'अपलोड नहीं', c3Up: 'अभी ये अपलोड करें', c3Week: 'हफ़्ते में एक बार: Contact register', c3Cust: 'ग्राहक बकाया', c3Vend: 'वेंडर बकाया', c3Ledger: 'खाता (बैलेंस)', c3CustPay: 'ग्राहक बिल → रसीद', c3VendPay: 'वेंडर बिल → भुगतान' },
-  bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড', intoBooks: 'বইয়ে', stockRes: 'স্টক ভ্যালুয়েশন · SKU স্টক আপডেট হয়েছে', intoStock: 'স্টকে',
+  bn: { title: 'অ্যাকাউন্টস', check: 'চেকলিস্ট', exp: 'খরচ', kar: 'কারিগর পেমেন্ট', led: 'খাতা', upAll: 'সব ফাইল আপলোড', of: 'এর মধ্যে', uploaded: 'আপলোড', intoBooks: 'বইয়ে', balRes: 'পার্টির বাকি · এজেন্ট দল সহ সেভ হয়েছে', stockRes: 'স্টক ভ্যালুয়েশন · SKU স্টক আপডেট হয়েছে', intoStock: 'স্টকে',
     gExpand: 'Expand ERP থেকে', gOnline: 'অনলাইন মার্কেটপ্লেস', gUni: 'Unicommerce (Uniware)', gBank: 'ব্যাংক', gMonthly: 'প্রতি মাসে', gOther: 'অন্যান্য',
     kBooks: 'বই', kOnline: 'অনলাইন', kFile: 'ফাইল',
     done: 'আপলোড হয়েছে', late: 'দেরি', wait: 'বাকি', read: 'বিজনেস অ্যানালিসিস পড়েছে', rows: 'লাইন', where: 'কোথায় পাবেন', show: 'দেখান', which: 'এটা কোন রিপোর্ট?',
@@ -550,6 +563,8 @@ export function openAccounts(root, goHome, me) {
           if (!f.rid) { let lr = f.f ? await accLoadToBooks(f.f, f.name) : { loaded: false };
             // a Stock Valuation file dropped with no checklist slot: it is not a book report, so try the SKU stock loader before saying "not ours" (25 Dec 2026)
             if (!lr.loaded && f.f) { try { const sr = await accLoadStock(f.f); if (sr.loaded) { stockN += (sr.updated || 0) + (sr.created || 0); lr = { loaded: true, report: L('stockRes'), new: sr.created || 0, changed: sr.updated || 0 }; } } catch (e) { } }
+            // a Group Balances file (party balances with agent group / sub-group): not a book report either (25 Dec 2026)
+            if (!lr.loaded && f.f) { try { const br = await accLoadBalances(f.f, f.name); if (br.loaded) lr = { loaded: true, report: L('balRes'), new: br.new || 0, changed: br.changed || 0, rows: br.rows || 0 }; } catch (e) { } }
             res.push(resOf(f, lr)); if (lr.loaded) { ok++; loaded++; } else bad.push(`${f.name}: ${L(lr.why === 'big' ? 'erpBig' : lr.why === 'fail' ? 'erpFail' : 'erpNotOurs')}`); continue; }
           const rep = willReplace(f);
           if (rep && !replaceOk) continue;   // user chose not to replace: skip just those, keep going with the rest
