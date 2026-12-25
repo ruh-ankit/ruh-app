@@ -115,6 +115,11 @@ const T = {
   mom: { en: 'MoM', hi: 'महीना-दर-महीना', bn: 'মাসে মাসে' }, yoy: { en: 'YoY', hi: 'साल-दर-साल', bn: 'বছরে বছরে' },
   book: { en: "Agent's book", hi: 'एजेंट का बुक', bn: 'এজেন্টের বুক' },
   nw: { en: 'New', hi: 'नया', bn: 'নতুন' },
+  netFy: { en: 'Net FY', hi: 'नेट FY', bn: 'নেট FY' },
+  best: { en: 'Best customers', hi: 'सबसे अच्छे कस्टमर', bn: 'সেরা কাস্টমার' },
+  chase: { en: 'To chase / revive', hi: 'पीछा करें / जगाएँ', bn: 'তাগাদা / জাগান' },
+  od: { en: 'overdue', hi: 'ओवरड्यू', bn: 'বকেয়া' },
+  idleD: { en: 'idle', hi: 'सुस्त', bn: 'নিষ্ক্রিয়' },
 };
 
 // ---- chart helpers (inline SVG) ----
@@ -244,11 +249,14 @@ function agentCard(d, logo) {
     tile(L(T.dues), fmtMoney(t.dues, { short: true }), L({ en: 'across his customers', hi: 'उसके कस्टमरों में', bn: 'তার কাস্টমারদের মধ্যে' }), 'bad'),
   ].join('');
   const growCell = (v) => v == null ? `<td class="r muted">${L(T.nw)}</td>` : `<td class="r" style="color:${v >= 0 ? '#5c8f57' : '#A63A3A'}">${(v > 0 ? '+' : '') + v}%</td>`;
-  const rows = (d.clients || []).map((x) => `<tr><td>${esc(x.name)}</td><td class="r">${money(x.b_tm)}</td><td class="r">${money(x.b_lym)}</td><td class="r">${money(x.b_12)}</td><td class="r ${x.ret_pct_12 > 15 ? 'bad' : ''}">${pct(x.ret_pct_12)}</td>${growCell(x.mom_pct)}${growCell(x.yoy_pct)}<td class="r">${money(x.dues)}</td><td class="r ${x.idle_days > 60 ? 'bad' : ''}">${x.idle_days == null ? '—' : fmtNum(x.idle_days)}</td></tr>`).join('');
+  const rows = (d.clients || []).map((x) => `<tr><td class="r">${x.rnk}</td><td>${esc(x.name)}</td><td class="r b">${money(x.net_fy)}</td><td class="r">${money(x.b_tm)}</td><td class="r">${money(x.b_lym)}</td><td class="r">${money(x.b_12)}</td><td class="r ${x.ret_pct_12 > 15 ? 'bad' : ''}">${pct(x.ret_pct_12)}</td>${growCell(x.mom_pct)}${growCell(x.yoy_pct)}<td class="r">${money(x.dues)}</td><td class="r ${x.idle_days > 60 ? 'bad' : ''}">${x.idle_days == null ? '—' : fmtNum(x.idle_days)}</td></tr>`).join('');
+  const bestList = (d.best || []).length ? (d.best || []).map((x) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #f0e9df"><span>${esc(x.name)}</span><b style="color:#5c8f57">${money(x.net_fy)} · ${pct(x.ret_pct_12)} ${L(T.back2).toLowerCase()}</b></div>`).join('') : `<div class="muted">—</div>`;
+  const chaseList = (d.chase || []).length ? (d.chase || []).map((x) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #f0e9df"><span>${esc(x.name)}</span><b style="color:#A63A3A">${money(x.net_fy)} · ${x.overdue > 0 ? money(x.overdue) + ' ' + L(T.od) : (x.idle_days == null ? '—' : fmtNum(x.idle_days) + 'd ' + L(T.idleD))}</b></div>`).join('') : `<div class="muted">—</div>`;
   return `<div class="card rcx-card"><div class="hd"><img src="${logo}" alt=""><div><h1>${esc(d.agent || '')} — ${L({ en: 'monthly', hi: 'मंथली', bn: 'মাসিক' })}</h1><div class="s">${L({ en: 'his customers · amounts in ₹, before GST', hi: 'उसके कस्टमर · राशि ₹ में, GST से पहले', bn: 'তার কাস্টমার · পরিমাণ ₹-তে, GST-র আগে' })}</div></div><span class="badge agt">AGENT</span></div>
   <div class="tiles">${tiles}</div>
-  <div class="bx"><h2>${L({ en: 'Customer by customer', hi: 'कस्टमर दर कस्टमर', bn: 'কাস্টমার ধরে ধরে' })}</h2><div style="overflow-x:auto"><table><tr><th>${L(T.customer)}</th><th class="r">${L(T.thisMonth)}</th><th class="r">${L(T.lastYr)}</th><th class="r">${L(T.net12)}</th><th class="r">${L(T.returns)}</th><th class="r">${L(T.mom)}</th><th class="r">${L(T.yoy)}</th><th class="r">${L(T.dues)}</th><th class="r">${L(T.idle)}</th></tr>${rows}</table></div>
-  <div class="nt">${L({ en: 'Growth is on net sale. Red = idle 60+ days or high returns.', hi: 'ग्रोथ नेट बिक्री पर। लाल = 60+ दिन सुस्त या ज़्यादा रिटर्न।', bn: 'গ্রোথ নেট বিক্রিতে। লাল = ৬০+ দিন নিষ্ক্রিয় বা বেশি রিটার্ন।' })}</div></div></div>`;
+  <div class="g2"><div class="bx"><h2>${L(T.best)}</h2>${bestList}</div><div class="bx"><h2>${L(T.chase)}</h2>${chaseList}</div></div>
+  <div class="bx"><h2>${L({ en: 'Customer by customer', hi: 'कस्टमर दर कस्टमर', bn: 'কাস্টমার ধরে ধরে' })}</h2><div style="overflow-x:auto"><table><tr><th class="r">#</th><th>${L(T.customer)}</th><th class="r">${L(T.netFy)}</th><th class="r">${L(T.thisMonth)}</th><th class="r">${L(T.lastYr)}</th><th class="r">${L(T.net12)}</th><th class="r">${L(T.returns)}</th><th class="r">${L(T.mom)}</th><th class="r">${L(T.yoy)}</th><th class="r">${L(T.dues)}</th><th class="r">${L(T.idle)}</th></tr>${rows}</table></div>
+  <div class="nt">${L({ en: "Ranked by this year's net sale. Red = idle 60+ or high returns.", hi: 'इस साल की नेट बिक्री से रैंक। लाल = 60+ दिन सुस्त या ज़्यादा रिटर्न।', bn: 'এ বছরের নেট বিক্রিতে র‍্যাঙ্ক। লাল = ৬০+ দিন নিষ্ক্রিয় বা বেশি রিটার্ন।' })}</div></div></div>`;
 }
 
 // ---- shell ----
