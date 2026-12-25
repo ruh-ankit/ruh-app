@@ -37,6 +37,11 @@ export const groupName = (g) => lw(GW[g]) || g;
 // column labels in all three languages (kept short so the "fewer words" check passes)
 // words for the Owner reports added on 24 Dec 2026
 const OW = {
+  tally: { en: 'Tally', hi: 'टैली', bn: 'ট্যালি' },
+  tallyOnly: { en: 'Only in Tally', hi: 'सिर्फ़ टैली में', bn: 'শুধু ট্যালিতে' },
+  tallyNot: { en: 'From Tally, not verified', hi: 'टैली से, जाँचा नहीं गया', bn: 'ট্যালি থেকে, যাচাই হয়নি' },
+  tallyOk: { en: 'From Tally, verified', hi: 'टैली से, जाँचा हुआ', bn: 'ট্যালি থেকে, যাচাই করা' },
+  beforeGst: { en: 'Net sale = sales minus returns, before GST', hi: 'शुद्ध बिक्री = बिक्री घटा वापसी, GST से पहले', bn: 'নিট বিক্রি = বিক্রি বাদ ফেরত, GST-এর আগে' },
   what: { en: 'What', hi: 'क्या', bn: 'কী' }, now: { en: 'Now', hi: 'अभी', bn: 'এখন' }, against: { en: 'Against', hi: 'तुलना', bn: 'তুলনা' }, asOf: { en: 'Figures as of', hi: 'आँकड़े इस तारीख़ तक', bn: 'এই তারিখ পর্যন্ত হিসাব' },
   salesMonth: { en: 'Sales this month', hi: 'इस महीने की बिक्री', bn: 'এই মাসের বিক্রি' }, lastMonth: { en: 'last month', hi: 'पिछला महीना', bn: 'গত মাস' }, receiptsMonth: { en: 'Receipts this month', hi: 'इस महीने आया पैसा', bn: 'এই মাসে আসা টাকা' },
   dues: { en: 'Total dues to collect', hi: 'कुल वसूली बाकी', bn: 'মোট আদায় বাকি' }, over90: { en: 'Dues over 90 days', hi: '90 दिन से ऊपर बकाया', bn: '৯০ দিনের বেশি বকেয়া' }, ofDues: { en: 'of dues', hi: 'बकाया का', bn: 'বকেয়ার' },
@@ -337,6 +342,16 @@ export const REPORTS = [
       const rows = Object.entries(g).map(([city, l]) => ({ city, parties: l.length, active: l.filter((c) => c.state === 'Active').length, s12: l.reduce((a, c) => a + (+c.s12 || 0), 0), o90: l.reduce((a, c) => a + (+c.o90 || 0), 0) })).sort((a, b) => b.s12 - a.s12);
       const tot = rows.reduce((a, r) => a + r.s12, 0); rows.forEach((r) => { r.share = tot ? Math.round(1000 * r.s12 / tot) / 10 : 0; });
       return { title: lw(this.name), meta: [{ k: T('cities'), v: fmtNum(rows.length) }, { k: T('asOf'), v: d && d.last ? fmtDate(d.last) : '' }], columns: [{ key: 'city', label: T('city') }, { key: 'parties', label: T('parties'), num: true }, { key: 'active', label: T('active'), num: true }, { key: 's12', label: T('s12'), money: true }, { key: 'share', label: T('share'), pct: true }, { key: 'o90', label: T('over90'), money: true }], rows, totals: sumRows(rows, ['parties', 'active', 's12', 'o90']), fileBase: 'Ruh Owner - Sales by city' };
+    },
+  },
+  {
+    id: 'own-custyears', group: 'Owner', name: { en: 'Customer sales, year by year', hi: 'ग्राहक बिक्री, साल दर साल', bn: 'গ্রাহক বিক্রি, বছর অনুযায়ী' },
+    rpc: 'ruh_cust_sales_years', params: {},
+    build(d) {
+      const T = (k) => lw(OW[k]), ver = !!(d && d.tally_verified), tag = ' (' + T('tally') + ')';
+      const rows = ((d && d.rows) || []).map((r) => ({ party: r.p, city: r.to ? T('tallyOnly') : _tc(r.city || '—'), y2324: +r.y2324 || 0, y2425: +r.y2425 || 0, y2526: +r.y2526 || 0, y2627: +r.y2627 || 0 }));
+      const meta = [{ k: T('parties'), v: fmtNum(rows.length) }, { k: T('asOf'), v: d && d.last ? fmtDate(d.last) : '' }, { k: '2023-24, 2024-25', v: T(ver ? 'tallyOk' : 'tallyNot') }, { k: T('note'), v: T('beforeGst') }];
+      return { title: lw(this.name), meta, columns: [{ key: 'party', label: T('party'), name: true }, { key: 'city', label: T('city'), name: true }, { key: 'y2324', label: '2023-24' + tag, money: true }, { key: 'y2425', label: '2024-25' + tag, money: true }, { key: 'y2526', label: '2025-26', money: true }, { key: 'y2627', label: '2026-27', money: true }], rows, totals: sumRows(rows, ['y2324', 'y2425', 'y2526', 'y2627']), fileBase: 'Ruh Owner - Customer sales year by year' };
     },
   },
   {
