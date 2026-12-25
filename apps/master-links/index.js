@@ -187,7 +187,96 @@ export function saWhat(a) {
       a.ch != null ? `${saL('cnt')} ${dots(saSpan(a.cf, a.ct), `${fmtNum(Number(a.ch))} ${saL('hrs')}`)}` : '', a.p != null ? saRs(a.p) : ''); }
   return dots(saL(a.k), day, saRs(a.a), a.n || '');
 }
-const whatOf = (a) => (a.sa ? saWhat(a) : a.what || '');
+// Purpose lines on every waiting row: why it is here, and what Approve will do (Ankit 25 Dec 2026).
+const PW = {
+  en: { why: 'Why this is here', then: 'If you approve', chk: 'Check first', how: 'How it is counted', in: 'In', out: 'Out', hrs: 'Hours', pay: 'Pay', cnt: 'counted', first: 'First', hours: 'hours', pcs: 'pcs', openOrd: 'Open order',
+    rule: 'In by :30 counts from that hour. Out by :40 counts till that hour.',
+    wHours: 'Work day to be paid', tHours: '%a is added to his pay', tHours0: 'The day is counted for his pay',
+    wBuy: 'Money spent for the company', tBuy: '%a is added to what the company owes him',
+    wAdv: 'Advance taken', tAdv: '%a will be cut at settlement',
+    wSa: 'Staff account entry to check', tSa: 'The entry is saved in his account',
+    wSet: 'He asked to settle his account', tSet: 'Opens his settlement. Nothing is paid from here.',
+    wEdit: 'He asked to change a saved purchase', tEdit: 'The saved purchase is changed',
+    wDel: 'He asked to remove a saved purchase', tDel: 'The saved purchase is removed',
+    wOrd: 'New customer order to confirm', tOrd: 'Stock is checked and the order is approved',
+    wOpen: 'Open order to confirm, designs to be chosen later', tOpen: 'The open order is approved',
+    cZero: 'This order has no pieces',
+    wProd: 'Staff asked to correct a saved production entry', tProd: 'The correction is made in the live entry',
+    wPo: 'Purchase Order request', tPo: 'The request is approved in Purchase Order',
+    wGoods: 'Goods came with a problem', tGoods: 'Accept keeps the goods as received',
+    wChg: 'Change to saved data asked', tChg: 'The change is saved' },
+  hi: { why: 'यह यहाँ क्यों है', then: 'मंज़ूर करने पर', chk: 'पहले जाँचें', how: 'गिनती कैसे हुई', in: 'आना', out: 'जाना', hrs: 'घंटे', pay: 'भुगतान', cnt: 'गिना गया', first: 'पहले', hours: 'घंटे', pcs: 'पीस', openOrd: 'ओपन ऑर्डर',
+    rule: ':30 तक आने पर उसी घंटे से गिनती। :40 तक जाने पर उसी घंटे तक गिनती।',
+    wHours: 'काम का दिन, भुगतान के लिए', tHours: '%a उसके भुगतान में जुड़ेगा', tHours0: 'यह दिन उसके भुगतान में गिना जाएगा',
+    wBuy: 'कंपनी के लिए खर्च किया पैसा', tBuy: '%a कंपनी की देनदारी में जुड़ेगा',
+    wAdv: 'एडवांस लिया', tAdv: '%a हिसाब के समय कटेगा',
+    wSa: 'स्टाफ खाते की एंट्री जाँचनी है', tSa: 'एंट्री उसके खाते में सेव होगी',
+    wSet: 'उसने हिसाब करने को कहा है', tSet: 'उसका हिसाब खुलेगा। यहाँ से कोई भुगतान नहीं होगा।',
+    wEdit: 'उसने सेव की हुई खरीद बदलने को कहा', tEdit: 'सेव की हुई खरीद बदल जाएगी',
+    wDel: 'उसने सेव की हुई खरीद हटाने को कहा', tDel: 'सेव की हुई खरीद हट जाएगी',
+    wOrd: 'नया ग्राहक ऑर्डर, पक्का करना है', tOrd: 'स्टॉक जाँचकर ऑर्डर मंज़ूर होगा',
+    wOpen: 'ओपन ऑर्डर पक्का करना है, डिज़ाइन बाद में चुने जाएँगे', tOpen: 'ओपन ऑर्डर मंज़ूर होगा',
+    cZero: 'इस ऑर्डर में कोई पीस नहीं है',
+    wProd: 'स्टाफ ने प्रोडक्शन की सेव एंट्री सुधारने को कहा', tProd: 'लाइव एंट्री में सुधार हो जाएगा',
+    wPo: 'परचेज़ ऑर्डर की रिक्वेस्ट', tPo: 'रिक्वेस्ट परचेज़ ऑर्डर में मंज़ूर होगी',
+    wGoods: 'माल में गड़बड़ी आई है', tGoods: 'स्वीकार करने पर माल जैसा आया वैसा रखा जाएगा',
+    wChg: 'सेव डेटा बदलने की रिक्वेस्ट', tChg: 'बदलाव सेव होगा' },
+  bn: { why: 'এটি এখানে কেন', then: 'অনুমোদন করলে', chk: 'আগে দেখে নিন', how: 'কীভাবে গোনা হয়েছে', in: 'আসা', out: 'যাওয়া', hrs: 'ঘণ্টা', pay: 'পাওনা', cnt: 'গোনা হয়েছে', first: 'প্রথম', hours: 'ঘণ্টা', pcs: 'পিস', openOrd: 'ওপেন অর্ডার',
+    rule: ':30 পর্যন্ত এলে সেই ঘণ্টা থেকে গোনা। :40 পর্যন্ত গেলে সেই ঘণ্টা পর্যন্ত গোনা।',
+    wHours: 'কাজের দিন, পাওনার জন্য', tHours: '%a তার পাওনায় যোগ হবে', tHours0: 'দিনটি তার পাওনায় গোনা হবে',
+    wBuy: 'কোম্পানির জন্য খরচ করা টাকা', tBuy: '%a কোম্পানির দেনায় যোগ হবে',
+    wAdv: 'অগ্রিম নেওয়া', tAdv: '%a হিসাবের সময় কাটা হবে',
+    wSa: 'স্টাফ খাতার এন্ট্রি দেখতে হবে', tSa: 'এন্ট্রি তার খাতায় সেভ হবে',
+    wSet: 'সে হিসাব মেটাতে বলেছে', tSet: 'তার হিসাব খুলবে। এখান থেকে কিছু দেওয়া হবে না।',
+    wEdit: 'সে সেভ করা কেনাকাটা বদলাতে বলেছে', tEdit: 'সেভ করা কেনাকাটা বদলে যাবে',
+    wDel: 'সে সেভ করা কেনাকাটা মুছতে বলেছে', tDel: 'সেভ করা কেনাকাটা সরে যাবে',
+    wOrd: 'নতুন গ্রাহক অর্ডার, নিশ্চিত করতে হবে', tOrd: 'স্টক দেখে অর্ডার অনুমোদন হবে',
+    wOpen: 'ওপেন অর্ডার নিশ্চিত করতে হবে, ডিজাইন পরে বাছা হবে', tOpen: 'ওপেন অর্ডার অনুমোদন হবে',
+    cZero: 'এই অর্ডারে কোনো পিস নেই',
+    wProd: 'স্টাফ প্রোডাকশনের সেভ এন্ট্রি ঠিক করতে বলেছে', tProd: 'লাইভ এন্ট্রিতে সংশোধন হবে',
+    wPo: 'পারচেজ অর্ডারের অনুরোধ', tPo: 'অনুরোধ পারচেজ অর্ডারে অনুমোদন হবে',
+    wGoods: 'মালে সমস্যা এসেছে', tGoods: 'গ্রহণ করলে মাল যেমন এসেছে তেমন রাখা হবে',
+    wChg: 'সেভ ডেটা বদলের অনুরোধ', tChg: 'বদল সেভ হবে' },
+};
+const pw = (k) => (PW[lang()] || PW.en)[k] || PW.en[k] || k;
+const isOrd = (a) => String(a.id || '').startsWith('ord:') && a.pcs != null;
+const ordWhat = (a) => (isOrd(a) ? dots(String(a.what || '').split(' · ')[0], a.city || '', Number(a.pcs) > 0 ? `${fmtNum(Number(a.pcs))} ${pw('pcs')}` : '',
+  Number(a.opn) > 0 ? `${pw('openOrd')} ${fmtNum(Number(a.opn))} ${pw('pcs')}` : '', a.onote || '', Number(a.amt) > 0 ? saRs(a.amt) : '') : '');
+export function hoursDetail(a) {   // actual in / out next to what is counted, and the pay sum when the person's rule explains it exactly
+  if (!(a.sa && a.k === 'hours' && a.ch != null && sa12(a.tf) && sa12(a.tt))) return '';
+  const mins = Math.round((Number(a.h) || 0) * 60), ch = Number(a.ch), r = a.rule || {}, row = (l, x, y) => `<tr><td style="padding:3px 8px 3px 0;color:#7A6A5E">${esc(l)}</td><td style="padding:3px 8px 3px 0">${esc(x)}</td><td style="padding:3px 0;font-weight:600">${esc(y)}</td></tr>`;
+  let sum = '';
+  if (r.basis === 'day' && a.p != null && Number(r.h) > 0) {
+    const b = Number(r.b) || 0, h = Number(r.h), x = Number(r.x) || 0;
+    if (ch >= h && b + (ch - h) * x === Number(a.p)) sum = `${pw('first')} ${fmtNum(h)} ${pw('hours')} ${saRs(b)}${ch > h ? ` + ${fmtNum(ch - h)} ${pw('hours')} × ${saRs(x)}` : ''}`;
+    else if (ch < h && r.s && ch * x === Number(a.p)) sum = `${fmtNum(ch)} ${pw('hours')} × ${saRs(x)}`;
+  }
+  return `<details class="apv-d" style="margin:0 0 8px;border:1px solid #E7DCCB;border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;color:#6B1E2E;font-size:13px">${esc(pw('how'))}</summary>
+    <table style="font-size:13px;margin-top:6px;border-collapse:collapse">${row(pw('in'), sa12(a.tf), `${pw('cnt')} ${sa12(a.cf)}`)}${row(pw('out'), sa12(a.tt), `${pw('cnt')} ${sa12(a.ct)}`)}
+    ${row(pw('hrs'), `${fmtNum(Math.floor(mins / 60))} ${saL('hShort')} ${String(mins % 60).padStart(2, '0')} ${saL('mShort')}`, `${fmtNum(ch)} ${pw('hours')}`)}${a.p != null ? row(pw('pay'), sum, saRs(a.p)) : ''}</table>
+    <div style="font-size:12px;color:#7A6A5E;margin-top:4px">${esc(pw('rule'))}</div></details>`;
+}
+export function purposeOf(a) {   // { why, then, warn } for one waiting row
+  if (a.sa === 's') return { why: pw('wSet'), then: pw('tSet') };
+  if (a.sa === 'r') return a.k === 'delete' ? { why: pw('wDel'), then: pw('tDel') } : { why: pw('wEdit'), then: pw('tEdit') };
+  if (a.sa) {
+    if (a.k === 'hours') return { why: pw('wHours'), then: a.p != null ? pw('tHours').replace('%a', saRs(a.p)) : pw('tHours0') };
+    if (a.k === 'purchase') return { why: pw('wBuy'), then: pw('tBuy').replace('%a', saRs(a.a)) };
+    if (a.k === 'advance') return { why: pw('wAdv'), then: pw('tAdv').replace('%a', saRs(a.a)) };
+    return { why: pw('wSa'), then: pw('tSa') };
+  }
+  if (a.po) return a.po === 'ruh_po_issue' ? { why: pw('wGoods'), then: pw('tGoods') } : { why: pw('wPo'), then: pw('tPo') };
+  if (a.open && a.app === 'Production') return { why: pw('wProd'), then: pw('tProd') };
+  if (a.open && a.app === 'Customer') {
+    const open = Number(a.opn) > 0 && !(Number(a.pcs) > 0);
+    if (isOrd(a) && !(Number(a.pcs) > 0) && !(Number(a.opn) > 0)) return { why: pw('wOrd'), warn: pw('cZero') };
+    return open ? { why: pw('wOpen'), then: pw('tOpen') } : { why: pw('wOrd'), then: pw('tOrd') };
+  }
+  if (a.open) return null;
+  return { why: pw('wChg'), then: pw('tChg') };
+}
+const purBox = (lab, txt, bg, c1, c2) => `<div class="apv-p" style="background:${bg};border-radius:10px;padding:7px 10px;margin:0 0 8px"><div style="font-size:12px;color:${c1}">${esc(lab)}</div><div style="font-size:14px;font-weight:600;color:${c2};line-height:1.35">${esc(txt)}</div></div>`;
+const whatOf = (a) => (a.sa ? saWhat(a) : ordWhat(a) || a.what || '');
 const change = (a) => (a.field ? `${a.field}: ${a.old ?? '—'} → ${a.new ?? '—'}` : '');
 
 // Server-health dot on Home: one green/amber/red for "is the system running" (public.ruh_hc_badge, operational areas only).
@@ -257,7 +346,14 @@ function appsView(d) {
 // and rows that can only be opened in their own app.
 const tickable = (a, boss) => (a.sa ? a.sa !== 's' : a.po ? a.po !== 'ruh_po_issue' : a.open ? (a.app === 'Production' ? !a.test : !!(boss && a.app === 'Customer' && !a.test)) : !td(a));
 const tick = (a, boss, ticks) => (ticks && tickable(a, boss) ? `<label style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 4px -8px -8px;vertical-align:middle;float:left"><input type="checkbox" data-sack="${esc(a.id)}"${S.sel.has(a.id) ? ' checked' : ''} style="width:24px;height:24px;accent-color:#6B1E2E"></label>` : '');
-function waitCard(a, sup, boss, ticks) {
+function waitCard(a, sup, boss, ticks) {   // the row, with its purpose on top and the effect of Approve under it
+  const card = waitCard0(a, sup, boss, ticks), p = purposeOf(a);
+  if (!p) return card;
+  const top = purBox(pw('why'), p.why, '#F6ECDD', '#8A6A3B', '#6B1E2E');
+  const end = hoursDetail(a) + (p.warn ? purBox(pw('chk'), p.warn, '#FBE9E7', '#A33A2C', '#7A241A') : purBox(pw('then'), p.then, '#E9F3E4', '#4B7A32', '#2F5A1B'));
+  return card.replace(/^<div class="lc"([^>]*)>/, (m) => m + top).replace(/<\/div>\s*$/, `<div class="apv-e" style="margin-top:8px">${end}</div></div>`);
+}
+function waitCard0(a, sup, boss, ticks) {
   if (a.open) {   // an item decided inside its own app (e.g. a customer order)
     if (a.app === 'Production') {   // a Production fix request (pf:): the row is shown only to a Production Super Admin, who decides it right here
       return listCard({ title: tick(a, boss, ticks) + head(a), status: '',
