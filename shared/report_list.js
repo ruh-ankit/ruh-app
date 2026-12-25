@@ -38,6 +38,10 @@ export const groupName = (g) => lw(GW[g]) || g;
 // words for the Owner reports added on 24 Dec 2026
 const OW = {
   tally: { en: 'Tally', hi: 'टैली', bn: 'ট্যালি' },
+  agGroup: { en: 'Agent group', hi: 'एजेंट ग्रुप', bn: 'এজেন্ট দল' }, agSub: { en: 'Sub-group', hi: 'उप-ग्रुप', bn: 'উপ-দল' }, agDue: { en: 'To collect', hi: 'लेना है', bn: 'পেতে হবে' },
+  agAdv: { en: 'Advance with us', hi: 'हमारे पास एडवांस', bn: 'আমাদের কাছে অ্যাডভান্স' }, agNet: { en: 'Net', hi: 'शुद्ध', bn: 'নিট' }, agBal: { en: 'Balance', hi: 'बाकी', bn: 'বাকি' },
+  agApp: { en: 'Agent in the app', hi: 'ऐप में एजेंट', bn: 'অ্যাপে এজেন্ট' }, agNot: { en: 'Not mapped', hi: 'मैप नहीं', bn: 'ম্যাপ হয়নি' }, agNoParty: { en: 'Not in party list', hi: 'पार्टी सूची में नहीं', bn: 'পার্টি তালিকায় নেই' },
+  agSrc: { en: 'From the Expand Group Balances file', hi: 'Expand Group Balances फ़ाइल से', bn: 'Expand Group Balances ফাইল থেকে' }, agGroups: { en: 'Agent groups', hi: 'एजेंट ग्रुप', bn: 'এজেন্ট দল' },
   tallyOnly: { en: 'Only in Tally', hi: 'सिर्फ़ टैली में', bn: 'শুধু ট্যালিতে' },
   tallyNot: { en: 'From Tally, not verified', hi: 'टैली से, जाँचा नहीं गया', bn: 'ট্যালি থেকে, যাচাই হয়নি' },
   tallyOk: { en: 'From Tally, verified', hi: 'टैली से, जाँचा हुआ', bn: 'ট্যালি থেকে, যাচাই করা' },
@@ -352,6 +356,28 @@ export const REPORTS = [
       const rows = ((d && d.rows) || []).map((r) => ({ party: r.p, city: r.to ? T('tallyOnly') : _tc(r.city || '—'), y2324: +r.y2324 || 0, y2425: +r.y2425 || 0, y2526: +r.y2526 || 0, y2627: +r.y2627 || 0 }));
       const meta = [{ k: T('parties'), v: fmtNum(rows.length) }, { k: T('asOf'), v: d && d.last ? fmtDate(d.last) : '' }, { k: '2023-24, 2024-25', v: T(ver ? 'tallyOk' : 'tallyNot') }, { k: T('note'), v: T('beforeGst') }];
       return { title: lw(this.name), meta, columns: [{ key: 'party', label: T('party'), name: true }, { key: 'city', label: T('city'), name: true }, { key: 'y2324', label: '2023-24' + tag, money: true }, { key: 'y2425', label: '2024-25' + tag, money: true }, { key: 'y2526', label: '2025-26', money: true }, { key: 'y2627', label: '2026-27', money: true }], rows, totals: sumRows(rows, ['y2324', 'y2425', 'y2526', 'y2627']), fileBase: 'Ruh Owner - Customer sales year by year' };
+    },
+  },
+  {
+    id: 'own-agentdues', group: 'Owner', name: { en: 'Customer dues by agent group', hi: 'एजेंट ग्रुप के हिसाब से ग्राहक बकाया', bn: 'এজেন্ট দল অনুযায়ী গ্রাহকের বাকি' },
+    rpc: 'ruh_agent_balances', params: {}, modes: true,
+    build(d, mode) {
+      const T = (k) => lw(OW[k]), src = (d && d.rows) || [], n = (x) => +x || 0;
+      const meta = [{ k: T('asOf'), v: d && d.as_on ? fmtDate(d.as_on) : '' }, { k: T('parties'), v: fmtNum(src.length) }, { k: T('agGroups'), v: fmtNum(new Set(src.map((r) => r.agent)).size) }, { k: T('note'), v: T('agSrc') }];
+      const tot = {}; for (const r of src) tot[r.agent || '—'] = (tot[r.agent || '—'] || 0) + n(r.bal);
+      const byAgent = (a, b) => (tot[b.agent] - tot[a.agent]) || String(a.agent).localeCompare(String(b.agent));
+      if (mode === 'det') {
+        const rows = src.map((r) => ({ agent: r.agent || '—', area: r.area || '—', party: r.p, bal: n(r.bal), app: !r.in_master ? T('agNoParty') : r.app_agent || T('agNot') }))
+          .sort((a, b) => byAgent(a, b) || String(a.area).localeCompare(String(b.area)) || b.bal - a.bal);
+        return { title: lw(this.name), mode, meta, columns: [{ key: 'agent', label: T('agGroup'), name: true }, { key: 'area', label: T('agSub'), name: true }, { key: 'party', label: T('party'), name: true },
+          { key: 'bal', label: T('agBal'), money: true }, { key: 'app', label: T('agApp'), name: true }], rows, totals: sumRows(rows, ['bal']), fileBase: 'Ruh Owner - Customer dues by agent group detailed' };
+      }
+      const g = new Map();
+      for (const r of src) { const k = r.agent + '|' + r.area; const x = g.get(k) || { agent: r.agent || '—', area: r.area || '—', parties: 0, due: 0, adv: 0, net: 0 };
+        x.parties++; if (n(r.bal) > 0) x.due += n(r.bal); else x.adv += -n(r.bal); x.net += n(r.bal); g.set(k, x); }
+      const rows = [...g.values()].sort((a, b) => byAgent(a, b) || b.net - a.net);
+      return { title: lw(this.name), mode, meta, columns: [{ key: 'agent', label: T('agGroup'), name: true }, { key: 'area', label: T('agSub'), name: true }, { key: 'parties', label: T('parties'), num: true },
+        { key: 'due', label: T('agDue'), money: true }, { key: 'adv', label: T('agAdv'), money: true }, { key: 'net', label: T('agNet'), money: true }], rows, totals: sumRows(rows, ['parties', 'due', 'adv', 'net']), fileBase: 'Ruh Owner - Customer dues by agent group' };
     },
   },
   {
