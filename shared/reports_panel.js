@@ -73,9 +73,10 @@ export function reportsPanelHtml(RS) {
   const q = (RS.q || '').toLowerCase().trim();
   const only = RS.only || null;
   const group = only || RS.group || 'All';
-  let list = REPORTS.filter((r) => (only ? r.group === only : (group === 'All' || r.group === group)));
+  const SHOWN = REPORTS.filter((r) => !r.inFull || RS.all);   // reports that live only in a full page (Purchase) are not listed twice
+  let list = SHOWN.filter((r) => (only ? r.group === only : (group === 'All' || r.group === group)));
   if (q) list = list.filter((r) => (nm(r) + ' ' + r.group).toLowerCase().includes(q));
-  const chips = only ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 4px">${[['All', pw('all')]].concat(GROUPS.filter((g) => REPORTS.some((r) => r.group === g)).map((g) => [g, groupName(g)]))
+  const chips = only ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 4px">${[['All', pw('all')]].concat(GROUPS.filter((g) => SHOWN.some((r) => r.group === g)).map((g) => [g, groupName(g)]))
     .map(([k, lab]) => `<button data-rgrp="${esc(k)}" style="border:1px solid ${group === k ? '#7a1f2b' : '#eadfe0'};background:${group === k ? '#7a1f2b' : '#fff'};color:${group === k ? '#fff' : '#8a7d80'};border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">${esc(lab)}</button>`).join('')}</div>`;
   const groups = only ? [only] : (group === 'All' ? GROUPS : [group]);
   const body = groups.map((g) => { const rs = list.filter((r) => r.group === g); if (!rs.length) return '';

@@ -872,6 +872,10 @@ Object.assign(DICT.hi, { "Waiting for acceptance": "मंज़ूरी का
 Object.assign(DICT.bn, { "Waiting for acceptance": "অনুমোদনের অপেক্ষায়", "received, waiting for acceptance": "মাল এসেছে, অনুমোদনের অপেক্ষায়" });
 Object.assign(DICT.hi, { "Short": "कम", "Excess": "ज़्यादा", "All": "सभी", "Other": "अन्य", "Fabric stock": "कपड़े का स्टॉक", "Received = what came on that receipt. Short and Excess are the figures saved with the receipt.": "आया = उस रसीद पर जो माल आया। कम और ज़्यादा ऑर्डर के हिसाब से गिने हैं।" });
 Object.assign(DICT.bn, { "Short": "কম", "Excess": "বেশি", "All": "সব", "Other": "অন্য", "Fabric stock": "কাপড়ের স্টক", "Received = what came on that receipt. Short and Excess are the figures saved with the receipt.": "এসেছে = ওই রসিদে যা মাল এসেছে। কম ও বেশি অর্ডারের হিসেবে গোনা।" });
+Object.assign(DICT.hi, {"No unit set": "यूनिट नहीं भरी", "Set the unit on these PO lines": "इन PO लाइनों में यूनिट भरें", "Count pieces as garment lots": "पीस को गारमेंट लॉट में गिनें", "Pieces (garment lots)": "पीस (गारमेंट लॉट)", "units": "यूनिट"}); Object.assign(DICT.bn, {"No unit set": "ইউনিট দেওয়া নেই", "Set the unit on these PO lines": "এই PO লাইনগুলোতে ইউনিট দিন", "Count pieces as garment lots": "পিস গার্মেন্ট লট হিসেবে গুনুন", "Pieces (garment lots)": "পিস (গার্মেন্ট লট)", "units": "ইউনিট"});   // all units on one screen (26 Dec 2026)
+Object.assign(DICT.hi, {"Only with issue": "सिर्फ़ गड़बड़ी वाले", "All colours": "सभी रंग", "All fabrics / items": "सभी कपड़े / आइटम", "All units": "सभी यूनिट", "Entered by: all": "किसने भरा: सभी", "Filters": "फ़िल्टर"}); Object.assign(DICT.bn, {"Only with issue": "শুধু সমস্যা থাকা", "All colours": "সব রং", "All fabrics / items": "সব কাপড় / আইটেম", "All units": "সব ইউনিট", "Entered by: all": "কে তুলেছে: সবাই", "Filters": "ফিল্টার"});   // more filters (26 Dec 2026)
+Object.assign(DICT.hi, {"All status": "सभी स्थिति", "More filters": "और फ़िल्टर", "Expected date": "आने की तारीख", "Only late": "सिर्फ़ देर वाले", "Only waiting for acceptance": "सिर्फ़ मंज़ूरी के इंतज़ार वाले", "Search": "खोज"});   // filter bar words (26 Dec 2026)
+Object.assign(DICT.bn, {"All status": "সব অবস্থা", "More filters": "আরও ফিল্টার", "Expected date": "আসার তারিখ", "Only late": "শুধু দেরি হওয়া", "Only waiting for acceptance": "শুধু অনুমোদনের অপেক্ষায়", "Search": "খোঁজ"});
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 // Public entry — the PO app and Ruh Central call this.
@@ -993,6 +997,11 @@ function mount(root, ALL, TODAY, ME) {
 
   // ---- state (was module-level in the mock) ----
   let UNIT = 'PCS', FILTV = '', FILTQ = '', SORTK = 'pend', FROM = '', TO = '', VIEW = 'con';
+  let ALLU = true, LOTB = false;   // every unit on one screen (Ankit 26 Dec 2026): Pieces, Metres and lines with no unit one under the other, nothing hidden by a switch; LOTB = count pieces as garment lots
+  let FST = '', EXA = '', EXB = '', FLATE = false, FWAIT = false;
+  const MF = { des: '', col: '', itm: '', by: '', un: '', iss: false }, MFDEF = JSON.stringify(MF);   // more filters: design, colour, fabric / item, entered by, unit, only with issue   // more filters (26 Dec 2026): status, expected date from / to, only late, only waiting for acceptance
+  const UNIT_ON = { poage: 1, idle: 1, fabcover: 1, attn: 1, vstmt: 1, over: 1, vendor: 1, design: 1, due: 1, delivered: 1, detailTab: 1, quality: 1 };   // the reports the Pieces / Metres / Lot switch really changes
+  const SORT_ON = { received: 1, pendall: 1, poage: 1, idle: 1, fabcover: 1, delivered: 1, detailTab: 1 };   // the reports the Sort pick really changes; every other table sorts by a tap on its heading
   const CON_ROWS = 15, NOTRIM = { vstmt: 1, dcard: 1, cross: 1, cmp: 1 }, SVKEY = 'ruh_po_rep_views';
   let XMEAS = 'pend', DUETAB = 'list', SPLV = 'list', DESF = 'all', DUEMODE = 'consol', DUEVIEW = 'status', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
   let CUR = 'over', GRP = 0;
@@ -1010,14 +1019,23 @@ function mount(root, ALL, TODAY, ME) {
   const dmax = RAW.reduce((m, r) => r.pod && (!m || r.pod > m) ? r.pod : m, null);
 
   // ---- helpers ----
-  function fmatch(r) { if (FILTV && r.vendor !== FILTV) return false; if (FROM || TO) { const pd = String(r.po_date || '').slice(0, 10); if (FROM && pd < FROM) return false; if (TO && pd > TO) return false; } if (FILTQ) { const q = FILTQ.toLowerCase(); if (!(((r.design || '') + ' ' + (r.colour || '') + ' ' + (r.item || '') + ' ' + (r.po_no || '')).toLowerCase().includes(q))) return false; } return true; }
+  const stOk = l => !FST || (FST === 'pend' ? l.pend > 0 : FST === 'late' ? l.pend > 0 && l.lateDays > 0 : FST === 'part' ? l.rec > 0 && l.pend > 0 : FST === 'recd' ? l.rec > 0 && !(l.pend > 0) : FST === 'wait' ? !!l.wait : FST === 'closed' ? !!l.closed : true);
+  const ISSL = new Set();   // PO lines that have a receipt with an issue (filled once the receipts are tied to their lines)
+  const lineOk = l => { if (!stOk(l)) return false; if (MF.des && String(l.design) !== MF.des) return false; if (MF.col && (l.colour || '') !== MF.col) return false; if (MF.itm && (l.item || '') !== MF.itm) return false; if (MF.by && (l.creator || '') !== MF.by) return false; if (MF.un && (MF.un === 'NONE' ? (l.u === 'PCS' || l.u === 'MTR') : l.u !== MF.un)) return false; if (MF.iss && !ISSL.has(l)) return false; if (FLATE && !(l.pend > 0 && l.lateDays > 0)) return false; if (FWAIT && !l.wait) return false; if (EXA || EXB) { const e = String(l.expected_delivery || '').slice(0, 10); if (!e || (EXA && e < EXA) || (EXB && e > EXB)) return false; } return true; };
+  const moreOn = () => !!(FST || FLATE || FWAIT || EXA || EXB || JSON.stringify(MF) !== MFDEF);
+  const LID = {}, LKEY = {}, lkey = r => [r.po_no, r.design, r.colour || '', r.item || ''].join('|');
+  const recLine = r => (r.line_id != null && LID[r.line_id]) || LKEY[lkey(r)] || null;   // a receipt's own PO line: by line id when the server sends it, else by PO + design + colour + item
+  RAW.forEach(l => { if (l.line_id != null) LID[l.line_id] = l; LKEY[lkey(l)] = l; });
+  REC.forEach(r => { if (r.issue_type || r.flag) { const l = recLine(r); if (l) ISSL.add(l); } });
+  function fmatch(r) { if (moreOn()) { const l = ('pend' in r) ? r : recLine(r); if (l && !lineOk(l)) return false; if (!l && !('pend' in r)) return false; }
+    if (FILTV && r.vendor !== FILTV) return false; if (FROM || TO) { const pd = String(r.po_date || '').slice(0, 10); if (FROM && pd < FROM) return false; if (TO && pd > TO) return false; } if (FILTQ) { const q = FILTQ.toLowerCase(); if (!(((r.design || '') + ' ' + (r.colour || '') + ' ' + (r.item || '') + ' ' + (r.po_no || '')).toLowerCase().includes(q))) return false; } return true; }
   function lotOf(ls) { return +ls[0].lot > 0 ? Math.max(0, ...ls.map(x => +x.lot || 0)) : Math.max(0, ...ls.map(x => +x.q || 0)); }
   function collapseLots(a) { const m = {}; a.forEach(r => { const k = r.design + '|' + (r.colour || '—') + '|' + r.po_no; (m[k] = m[k] || []).push(r); }); return Object.values(m).map(ls => { const lot = lotOf(ls); const recLot = ls.length ? Math.min(...ls.map(x => x.q ? x.rec * lot / x.q : 0)) : 0; const rec = Math.max(0, Math.min(lot, Math.round(recLot))); return Object.assign({}, ls[0], { q: lot, rec, pend: Math.max(0, lot - rec), cancelled: 0, u: 'PCS', lot, _comp: ls.length }); }); }
-  function rows() { let a = RAW.filter(fmatch); if (UNIT === 'MTR') return a.filter(r => r.u === 'MTR'); if (UNIT === 'LOT') return collapseLots(a.filter(r => r.u === 'PCS')); return a.filter(r => r.u === 'PCS'); }
+  function rows() { let a = RAW.filter(fmatch); if (UNIT === 'NONE') return a.filter(r => r.u !== 'PCS' && r.u !== 'MTR'); if (UNIT === 'MTR') return a.filter(r => r.u === 'MTR'); if (UNIT === 'LOT') return collapseLots(a.filter(r => r.u === 'PCS')); return a.filter(r => r.u === 'PCS'); }
   function recRows() { return REC.filter(fmatch); }
   function sortRows(a) { const by = { pend: (x, y) => y.pend - x.pend, ord: (x, y) => y.q - x.q, date: (x, y) => (y.pod || 0) - (x.pod || 0), vendor: (x, y) => ('' + x.vendor).localeCompare('' + y.vendor), late: (x, y) => ((y.lateDays == null ? -1e9 : y.lateDays) - (x.lateDays == null ? -1e9 : x.lateDays)) }; return a.slice().sort(by[SORTK] || by.pend); }
   function vendorLotTotals(lines) { const uniq = {}; lines.forEach(r => { const k = r.vendor + '|' + r.design + '|' + (r.colour || '—'); (uniq[k] = uniq[k] || { v: r.vendor, ls: [] }).ls.push(r); }); const vt = {}; Object.values(uniq).forEach(u => { vt[u.v] = (vt[u.v] || 0) + lotOf(u.ls); }); return vt; }
-  function unitWord() { return UNIT === 'MTR' ? t('metres') : UNIT === 'LOT' ? t('garment lots') : t('component pcs'); }
+  function unitWord() { return UNIT === 'NONE' ? t('units') : UNIT === 'MTR' ? t('metres') : UNIT === 'LOT' ? t('garment lots') : t('component pcs'); }
   function sum(a, f) { return a.reduce((s, x) => s + f(x), 0); }
   function onTimePct(a) { const done = a.filter(x => x.onTime !== null); return done.length ? Math.round(100 * done.filter(x => x.onTime === 1).length / done.length) : null; }
   function fillPct(a) { const o = sum(a, x => x.q); return o ? Math.round(100 * sum(a, x => Math.min(x.rec, x.q)) / o) : 0; }
@@ -1327,9 +1345,8 @@ function mount(root, ALL, TODAY, ME) {
   // Tab 3 "Received" as ONE table (Ankit 26 Dec 2026): every receipt, every unit together, with the line's fill and timing beside it.
   // It follows the search / vendor / date filters (the old Receipt register did not) and never hides a unit.
   function received() {
-    const key = r => [r.po_no, r.design, r.colour || '', r.item || ''].join('|'), lineOf = {}; RAW.forEach(l => { lineOf[key(l)] = l; });
     const uOf = r => { const u = String(r.uom || '').toUpperCase(); return u.startsWith('M') ? 'MTR' : u.startsWith('P') ? 'PCS' : '—'; };
-    let a = recRows().map(r => { const l = lineOf[key(r)], d = D(r.date); return { r, l, d, u: uOf(r), q: +r.qty || 0, iss: r.issue_type || r.flag || '', fill: l && l.q ? Math.round(100 * Math.min(l.rec, l.q) / l.q) : null, ot: l && l.exp && d ? (d <= l.exp ? 1 : 0) : null }; });
+    let a = recRows().map(r => { const l = recLine(r), d = D(r.date); return { r, l, d, u: uOf(r), q: +r.qty || 0, iss: r.issue_type || r.flag || '', fill: l && l.q ? Math.round(100 * Math.min(l.rec, l.q) / l.q) : null, ot: l && l.exp && d ? (d <= l.exp ? 1 : 0) : null }; });
     const by = { vendor: (x, y) => ('' + x.r.vendor).localeCompare('' + y.r.vendor), ord: (x, y) => y.q - x.q };
     a.sort(by[SORTK] || ((x, y) => (y.d || 0) - (x.d || 0)));
     const tot = u => sum(a.filter(x => x.u === u), x => x.q), nIss = a.filter(x => x.iss).length, nWait = a.filter(x => x.iss && x.l && x.l.wait).length, noU = a.filter(x => x.u === '—');
@@ -1360,11 +1377,11 @@ function mount(root, ALL, TODAY, ME) {
     const toggle = `<div class="controls" style="margin-top:0"><div class="seg" id="recmode"><button data-r="reg" class="${RECMODE === 'reg' ? 'on' : ''}">${t('By receipt')}</button><button data-r="chalan" class="${RECMODE === 'chalan' ? 'on' : ''}">${t('By challan')}</button></div><span class="cl">${REC.length} ${t('receipts')} · ${new Set(REC.filter(r => r.challan_no).map(r => r.challan_no)).size} ${t('challans')}</span></div>`;
     const iss = r => { const v = r.issue_type || r.flag || ''; return v ? `<span class="pill ${/short|dispute/i.test(v) ? 'pb' : /excess/i.test(v) ? 'pw' : 'pn'}">${esc(v)}</span>` : '—'; };
     if (RECMODE === 'chalan') {
-      const m = {}; REC.forEach(r => { const k = r.challan_no || t('(no challan)'); (m[k] = m[k] || []).push(r); });
+      const m = {}; recRows().forEach(r => { const k = r.challan_no || t('(no challan)'); (m[k] = m[k] || []).push(r); });
       const body = Object.entries(m).sort((a, b) => (D(b[1][0].challan_date || b[1][0].date) || 0) - (D(a[1][0].challan_date || a[1][0].date) || 0)).map(([c, ls]) => `<tr><td class="b">${esc(c)}</td><td>${fmtD(D(ls[0].challan_date))}</td><td>${esc((ls[0].vendor || '').split(' ')[0])}</td><td class="n">${ls.length}</td><td class="n">${NUM(sum(ls, x => +x.qty || 0))}</td><td>${esc([...new Set(ls.map(x => x.po_no))].join(', '))}</td></tr>`).join('');
       return `<div class="sh"><h2>${t('Challan register')}</h2><span>${t('goods-in grouped by challan')}</span></div>${toggle}<div class="scrollx"><table class="tbl"><thead><tr><th>${t('Challan')}</th><th>${t('Date')}</th><th>${t('Vendor')}</th><th class="n">${t('Lines')}</th><th class="n">${t('Qty')}</th><th>${t('PO(s)')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
     }
-    const body = REC.slice().sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0)).map(r => `<tr><td>${fmtD(D(r.date))}</td><td class="b">${esc(r.po_no)}</td><td>${esc((r.vendor || '').split(' ')[0])}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc((r.item || '').slice(0, 18))}</td><td class="n">${isShort(r) ? '' : NUM(+r.qty || 0)}</td><td>${esc(r.challan_no || '—')}</td><td>${esc(r.grn_no || '—')}</td><td>${iss(r)}</td><td>${esc(r.entered_by || '')}</td></tr>`).join('');
+    const body = recRows().sort((a, b) => (D(b.date) || 0) - (D(a.date) || 0)).map(r => `<tr><td>${fmtD(D(r.date))}</td><td class="b">${esc(r.po_no)}</td><td>${esc((r.vendor || '').split(' ')[0])}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc((r.item || '').slice(0, 18))}</td><td class="n">${isShort(r) ? '' : NUM(+r.qty || 0)}</td><td>${esc(r.challan_no || '—')}</td><td>${esc(r.grn_no || '—')}</td><td>${iss(r)}</td><td>${esc(r.entered_by || '')}</td></tr>`).join('');
     return `<div class="sh"><h2>${t('Receipt register')}</h2><span>${REC.filter(r => !isShort(r)).length} ${t('receipts')} · ${t('newest first')}</span></div>${toggle}<div class="scrollx"><table class="tbl" style="font-size:12.5px"><thead><tr><th>${t('Date')}</th><th>${t('PO')}</th><th>${t('Vendor')}</th><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th class="n">${t('Qty')}</th><th>${t('Challan')}</th><th>${t('Receipt no')}</th><th>${t('Issue')}</th><th>${t('By')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
 
@@ -1538,7 +1555,7 @@ function mount(root, ALL, TODAY, ME) {
     return `<div class="sh"><h2>${t('Arrival forecast')}</h2><span>${t('pending by expected date')} · ${unitWord()}</span></div><div class="card">${b.map(x => `<div class="bar2"><span class="lab">${x[0]}</span><div class="track"><div class="fill" style="width:${Math.max(2, sum(x[1], r => r.pend) / mx * 100)}%;background:${x[2]}"></div></div><span class="num" style="width:130px">${x[1].length} ${t('lines')} · ${NUM(sum(x[1], r => r.pend))}</span></div>`).join('')}</div>${[1, 2].map(i => b[i][1].length ? `<div class="sh" style="margin-top:18px"><h2 style="font-size:16px">${b[i][0]}</h2><span>${b[i][1].length} ${t('lines')}</span></div>${linesTbl(b[i][1].slice().sort((x, y) => lateKey(y) - lateKey(x)))}` : '').join('')}`;
   }
   function vstmt() {
-    const all = rows().filter(r => r.pend > 0); const cnt = {}; all.forEach(r => { cnt[r.vendor] = (cnt[r.vendor] || 0) + (odl(r) ? 1000 : 1); });
+    const all = rows().filter(r => r.pend > 0); const cnt = {}; (ALLU ? RAW.filter(fmatch).filter(r => r.pend > 0) : all).forEach(r => { cnt[r.vendor] = (cnt[r.vendor] || 0) + (odl(r) ? 1000 : 1); });   // the vendor list covers every unit
     const vs = Object.keys(cnt).sort(); const v = (SELV && cnt[SELV]) ? SELV : vs.slice().sort((a, b) => cnt[b] - cnt[a])[0];
     const head = `<div class="sh"><h2>${t('Vendor statement')}</h2><span>${t('one page per vendor')}</span></div>`;
     if (!v) return head + `<p class="note">${t('Nothing here for this filter.')}</p>`;
@@ -1629,7 +1646,8 @@ function mount(root, ALL, TODAY, ME) {
     <div class="wrap">
       <div class="hero"><h1 class="rhead">${t('Purchase Reports')}</h1><p id="heroP"></p></div>
       <div class="controls">
-        <div class="seg" id="segUnit"><button data-u="PCS" class="on">${t('Pieces')}</button><button data-u="MTR">${t('Metres')}</button><button data-u="LOT">${t('Lot')}</button></div>
+        <label id="lotBw" class="cl" style="display:none;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="lotB"> ${t('Count pieces as garment lots')}</label>
+        <div class="seg" id="segUnit" style="display:none"><button data-u="PCS" class="on">${t('Pieces')}</button><button data-u="MTR">${t('Metres')}</button><button data-u="LOT">${t('Lot')}</button></div>
         <div class="seg" id="segView"><button data-v="con" class="on">${t('Concentrated')}</button><button data-v="det">${t('Detailed')}</button></div>
         <span class="cl" id="dateLbl"></span>
       </div>
@@ -1641,10 +1659,15 @@ function mount(root, ALL, TODAY, ME) {
         <select id="fSort" class="sel"><option value="pend">${t('Sort: Pending ↓')}</option><option value="ord">${t('Sort: Ordered ↓')}</option><option value="date">${t('Sort: PO date ↓')}</option><option value="vendor">${t('Sort: Vendor A–Z')}</option><option value="late">${t('Sort: Most late ↓')}</option></select>
         <span class="cl">${t('PO date')}</span><input type="date" id="fFrom" class="sel dt"><span class="cl">${t('to')}</span><input type="date" id="fTo" class="sel dt">
         <button class="btn" id="fMonth">${t('This month')}</button><button class="btn" id="f3m">${t('Last 3 months')}</button>
+        <select id="fStatus" class="sel"><option value="">${t('All status')}</option><option value="pend">${t('Pending')}</option><option value="late">${t('Late')}</option><option value="part">${t('Part received')}</option><option value="recd">${t('Received')}</option><option value="wait">${t('Waiting for acceptance')}</option><option value="closed">${t('Closed')}</option></select>
+        <button class="btn" id="fMoreBtn">${t('More filters')}</button>
         <button class="btn" id="fClear">${t('Clear')}</button>
+        <span id="fMore" style="display:none;flex-basis:100%;gap:8px;align-items:center;flex-wrap:wrap"><span class="cl">${t('Expected date')}</span><input type="date" id="fExA" class="sel dt"><span class="cl">${t('to')}</span><input type="date" id="fExB" class="sel dt"><label class="cl" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="fLate"> ${t('Only late')}</label><label class="cl" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="fWait"> ${t('Only waiting for acceptance')}</label><label class="cl" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="fIss"> ${t('Only with issue')}</label><select id="fDes" class="sel"><option value="">${t('All designs')}</option></select><select id="fCol" class="sel"><option value="">${t('All colours')}</option></select><select id="fItm" class="sel"><option value="">${t('All fabrics / items')}</option></select><select id="fUn" class="sel"><option value="">${t('All units')}</option><option value="PCS">${t('Pieces')}</option><option value="MTR">${t('Metres')}</option><option value="NONE">${t('No unit set')}</option></select><select id="fBy" class="sel"><option value="">${t('Entered by: all')}</option></select></span>
         <select id="svPick" class="sel"></select><button class="btn" id="svSave">★ ${t('Save this view')}</button><button class="btn" id="svDel" title="${t('Remove saved view')}">✕</button>
         <span id="svNew" style="display:none"><input id="svName" class="inp" maxlength="30" placeholder="${t('Name of this view')}"><button class="btn p" id="svOk">${t('Save')}</button></span>
       </div>
+      <style>.rpf .fprint{display:none}@media print{.rpf .fprint{display:block;font-size:11px;color:#444;margin:0 0 8px;padding:4px 0;border-bottom:1px solid #ccc}.rpf .dueprint ~ .fprint,.rpf .fprint:has(~ .dueprint){display:none}}</style>
+      <div id="fChips" class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:13px"></div>
       <section id="s_over" class="on"></section><section id="s_received"></section><section id="s_pendall"></section><section id="s_poage"></section><section id="s_idle"></section><section id="s_attn"></section><section id="s_vstmt"></section><section id="s_dcard"></section><section id="s_cmp"></section><section id="s_ratetrend"></section><section id="s_fabcover"></section><section id="s_vendor"></section><section id="s_design"></section><section id="s_split"></section><section id="s_risk"></section><section id="s_due"></section><section id="s_delivered"></section><section id="s_detailTab"></section><section id="s_receipts"></section><section id="s_quality"></section><section id="s_unitlot"></section><section id="s_staff"></section><section id="s_gaps"></section><section id="s_trend"></section><section id="s_closures"></section><section id="s_money"></section>
       <div class="foot"><span>${t('Ruh · SHREE BALAJI — Purchase Reports.')}</span></div>
     </div>
@@ -1655,12 +1678,39 @@ function mount(root, ALL, TODAY, ME) {
   const $$ = sel => root.querySelectorAll(sel);
 
   // ---- render + binds ----
+  let FLINE = '';   // the filters now on, in words: printed under the title and written on top of the Excel file
+  function drawChips() {
+    const box = $('#fChips'); if (!box) return; const N = RAW.length, n = RAW.filter(fmatch).length, c = [];
+    const stN = { pend: 'Pending', late: 'Late', part: 'Part received', recd: 'Received', wait: 'Waiting for acceptance', closed: 'Closed' };
+    if (FILTQ) c.push(['q', `${t('Search')}: ${esc(FILTQ)}`]); if (FILTV) c.push(['v', esc(FILTV)]); if (FST) c.push(['st', t(stN[FST])]);
+    if (FROM || TO) c.push(['pd', `${t('PO date')} ${FROM ? fmtD(D(FROM)) : '…'} – ${TO ? fmtD(D(TO)) : '…'}`]); if (EXA || EXB) c.push(['ex', `${t('Expected date')} ${EXA ? fmtD(D(EXA)) : '…'} – ${EXB ? fmtD(D(EXB)) : '…'}`]);
+    if (FLATE) c.push(['late', t('Only late')]); if (FWAIT) c.push(['wait', t('Only waiting for acceptance')]);
+    if (MF.iss) c.push(['iss', t('Only with issue')]); if (MF.des) c.push(['des', '#' + esc(MF.des)]); if (MF.col) c.push(['col', esc(MF.col)]); if (MF.itm) c.push(['itm', esc(MF.itm)]); if (MF.un) c.push(['un', t(MF.un === 'PCS' ? 'Pieces' : MF.un === 'MTR' ? 'Metres' : 'No unit set')]); if (MF.by) c.push(['by', `${t('By')}: ${esc(MF.by)}`]);
+    FLINE = c.length ? c.map(x => String(x[1]).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")).join(' · ') + ` · ${n} / ${N} ${t('lines')}` : '';
+    box.innerHTML = c.length ? `<b id="fCount">${L() === 'hi' ? `${N} में से ${n} लाइन` : L() === 'bn' ? `${N}-এর মধ্যে ${n} লাইন` : `${n} of ${N} lines`}</b>` + c.map(([k, x]) => `<button class="btn" data-chip="${k}" style="min-height:32px;padding:4px 10px;border-radius:16px">${x} ✕</button>`).join('') : '';
+    box.querySelectorAll('[data-chip]').forEach(b => { b.onclick = () => { const k = b.dataset.chip, set = (id, v) => { const e = $(id); if (e) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v; } };
+      if (k === 'q') { FILTQ = ''; set('#fSearch', ''); } else if (k === 'v') { FILTV = ''; set('#fVendor', ''); } else if (k === 'st') { FST = ''; set('#fStatus', ''); } else if (k === 'pd') { FROM = ''; TO = ''; set('#fFrom', ''); set('#fTo', ''); } else if (k === 'ex') { EXA = ''; EXB = ''; set('#fExA', ''); set('#fExB', ''); } else if (k === 'late') { FLATE = false; set('#fLate', false); } else if (k === 'wait') { FWAIT = false; set('#fWait', false); } else if (k === 'iss') { MF.iss = false; set('#fIss', false); } else if (MF[k] !== undefined) { MF[k] = ''; set({ des: '#fDes', col: '#fCol', itm: '#fItm', un: '#fUn', by: '#fBy' }[k], ''); }
+      render(); }; });
+  }
   function render() {
-    $('#s_' + CUR).innerHTML = R[CUR]();
+    linkSet();
+    if (ALLU && UNIT_ON[CUR]) {   // one block per unit that has lines for this search; a line with no unit gets its own red block
+      let fa = RAW.filter(fmatch);
+      if (CUR === 'vstmt') { const pa = fa.filter(r => r.pend > 0), c = {}; pa.forEach(r => { c[r.vendor] = (c[r.vendor] || 0) + (odl(r) ? 1000 : 1); }); if (!(SELV && c[SELV])) SELV = Object.keys(c).sort().sort((a, b) => c[b] - c[a])[0] || ''; fa = pa.filter(r => r.vendor === SELV); }   // one vendor's statement: only the units that vendor has
+      const has = { PCS: fa.filter(r => r.u === 'PCS').length, MTR: fa.filter(r => r.u === 'MTR').length }; has.NONE = fa.length - has.PCS - has.MTR;
+      const us = ['PCS', 'MTR', 'NONE'].filter(u => has[u]), nm = { PCS: LOTB ? 'Pieces (garment lots)' : 'Pieces', MTR: 'Metres', NONE: 'No unit set' };
+      if (!us.length) { UNIT = 'PCS'; $('#s_' + CUR).innerHTML = R[CUR](); }
+      else { $('#s_' + CUR).innerHTML = us.map(u => { UNIT = u === 'PCS' && LOTB ? 'LOT' : u; return `<div class="ublock" data-un="${UNIT}"><div class="uhead" style="display:flex;gap:8px;align-items:baseline;margin:${u === us[0] ? '0' : '26px'} 0 10px;padding:8px 12px;border-radius:10px;background:${u === 'NONE' ? '#FBE9E7' : '#F6EFE6'};border-left:4px solid ${u === 'NONE' ? '#C62828' : '#7a2e3b'}"><b style="font-size:16px">${t(nm[u])}</b><span style="opacity:.75;font-size:13px">${has[u]} ${t('lines')}</span>${u === 'NONE' ? `<span style="color:#C62828;font-size:13px">${t('Set the unit on these PO lines')}</span>` : ''}</div>${R[CUR]()}</div>`; }).join(''); UNIT = us[0] === 'PCS' && LOTB ? 'LOT' : us[0]; }
+      { const dp = [...$$('#s_' + CUR + ' .ublock .dueprint')]; if (dp.length) { $('#s_' + CUR).prepend(dp[0]); dp.slice(1).forEach(e => e.remove()); } }   // the compact Due print already holds every unit: one copy, at the top of the tab
+      const pw = $('#lotBw'); if (pw) pw.style.display = has.PCS ? 'inline-flex' : 'none';
+    } else { $('#s_' + CUR).innerHTML = R[CUR](); const pw = $('#lotBw'); if (pw) pw.style.display = 'none'; }
+    { const su = $('#segUnit'); if (su) su.style.display = !ALLU && UNIT_ON[CUR] ? '' : 'none'; const so = $('#fSort'); if (so) so.style.display = SORT_ON[CUR] ? '' : 'none'; }   // a control is on screen only where it changes the report
+    drawChips();
+    if (FLINE) $('#s_' + CUR).insertAdjacentHTML('afterbegin', `<div class="fprint">${t('Filters')}: ${esc(FLINE)}</div>`);
     {   // the Pieces / Metres / Lot switch shows how many lines each holds for the current search, and an empty view says where the goods are
       const fa = RAW.filter(fmatch), nP = fa.filter(r => r.u === 'PCS'), nM = fa.filter(r => r.u === 'MTR'), cnt = { PCS: nP.length, MTR: nM.length, LOT: nP.length ? collapseLots(nP).length : 0 }, nmOf = k => t(k === 'PCS' ? 'Pieces' : k === 'MTR' ? 'Metres' : 'Lot');
       $$('#segUnit button').forEach(b => { b.innerHTML = `${nmOf(b.dataset.u)} <span class="ucnt" style="opacity:.75;font-size:11px">${cnt[b.dataset.u]}</span>`; });
-      if (!cnt[UNIT] && (cnt.PCS || cnt.MTR)) {
+      if (!ALLU && !cnt[UNIT] && (cnt.PCS || cnt.MTR) && UNIT_ON[CUR]) {
         const o = cnt.MTR && UNIT !== 'MTR' ? 'MTR' : 'PCS', ls = o === 'MTR' ? nM : nP;
         $('#s_' + CUR).insertAdjacentHTML('afterbegin', `<div class="unithint" style="background:#FBF1DD;border:1px solid #E3C98A;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5"><b>${t('Nothing here in')} ${nmOf(UNIT)}.</b> ${t('This search has')} ${ls.length} ${t('lines')} ${t('in')} <b>${nmOf(o)}</b>: ${t('Ordered')} ${NUM(sum(ls, x => x.q))} · ${t('Received')} ${NUM(sum(ls, x => x.rec))} · ${t('Pending')} ${NUM(sum(ls, x => x.pend))}. <button class="btn p" id="unitGo" style="margin-left:8px">${t('Show')} ${nmOf(o)}</button></div>`);
         $('#unitGo').onclick = () => { UNIT = o; $$('#segUnit button').forEach(b => b.classList.toggle('on', b.dataset.u === UNIT)); render(); };
@@ -1670,38 +1720,43 @@ function mount(root, ALL, TODAY, ME) {
     $('#heroP').textContent = sent({ en: () => `Live from the Purchase app · ${RAW.length} order lines · ${new Set(RAW.map(r => r.vendor)).size} vendors · ${new Set(RAW.map(r => r.design)).size} designs · ${new Set(RAW.map(r => r.item)).size} fabrics.`, hi: () => `परचेज़ ऐप से लाइव · ${RAW.length} ऑर्डर लाइन · ${new Set(RAW.map(r => r.vendor)).size} सप्लायर · ${new Set(RAW.map(r => r.design)).size} डिज़ाइन · ${new Set(RAW.map(r => r.item)).size} फ़ैब्रिक।`, bn: () => `পারচেজ অ্যাপ থেকে লাইভ · ${RAW.length} অর্ডার লাইন · ${new Set(RAW.map(r => r.vendor)).size} সাপ্লায়ার · ${new Set(RAW.map(r => r.design)).size} ডিজাইন · ${new Set(RAW.map(r => r.item)).size} ফ্যাব্রিক।` })();
     $('#dateLbl').textContent = `${fmtD(dmin)} – ${fmtD(dmax)}`;
     const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; render(); });
-    [['#duetab', v => { DUETAB = v; }], ['#splv', v => { SPLV = v; }], ['#desf', v => { DESF = v; }]].forEach(([id, set]) => { const e = $(id); if (e) e.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.k); render(); }); });
-    const ik = $('#issk'); if (ik) ik.querySelectorAll('button').forEach(b => b.onclick = () => { ISS = b.dataset.k; render(); });
-    const rm = $('#recmode'); if (rm) rm.querySelectorAll('button').forEach(b => b.onclick = () => { RECMODE = b.dataset.r; render(); });
-    const dmm = $('#duemode'); if (dmm) dmm.querySelectorAll('button').forEach(b => b.onclick = () => { DUEMODE = b.dataset.u; render(); });
-    const dvv = $('#dueview'); if (dvv) dvv.querySelectorAll('button').forEach(b => b.onclick = () => { DUEVIEW = b.dataset.v; render(); });
-    const dlm = $('#delmode'); if (dlm) dlm.querySelectorAll('button').forEach(b => b.onclick = () => { DELMODE = b.dataset.u; render(); });
+    [['#duetab', v => { DUETAB = v; }], ['#splv', v => { SPLV = v; }], ['#desf', v => { DESF = v; }]].forEach(([id, set]) => { $$(id + ' button').forEach(b => b.onclick = () => { set(b.dataset.k); render(); }); });
+    $$('#issk button').forEach(b => b.onclick = () => { ISS = b.dataset.k; render(); });
+    $$('#recmode button').forEach(b => b.onclick = () => { RECMODE = b.dataset.r; render(); });
+    $$('#duemode button').forEach(b => b.onclick = () => { DUEMODE = b.dataset.u; render(); });
+    $$('#dueview button').forEach(b => b.onclick = () => { DUEVIEW = b.dataset.v; render(); });
+    $$('#delmode button').forEach(b => b.onclick = () => { DELMODE = b.dataset.u; render(); });
     bindSort(); bindDet();
-    for (const tb0 of [$('#rcvtbl'), $('#pndtbl')]) { if (tb0 && tb0.tBodies[0]) tb0.querySelectorAll('th').forEach((th, i) => { th.style.cursor = 'pointer'; th.onclick = () => { const tb = tb0.tBodies[0], rs = [...tb.rows].filter(x => x.cells.length > 1), num = th.classList.contains('n'), dir = th.dataset.d === '1' ? -1 : 1; th.dataset.d = dir === 1 ? '1' : '0';
-      const val = (row) => { const x = row.cells[i].innerText.trim(); if (num) return parseFloat(x.replace(/[^\d.-]/g, '')) || 0; if (/^\d{1,2} [A-Za-z]{3}/.test(x)) return (D(x) || new Date(x)).getTime() || 0; return x.toLowerCase(); };
+    const tx = c => (c.innerText != null ? c.innerText : c.textContent) || '';
+    for (const tb0 of $$('#s_' + CUR + ' table')) { if (tb0 && tb0.id !== 'vtbl' && tb0.tHead && tb0.tHead.rows.length === 1 && tb0.tBodies[0] && ![...tb0.tHead.rows[0].cells].some(c => c.colSpan > 1)) tb0.tHead.querySelectorAll('th').forEach((th, i) => { th.style.cursor = 'pointer'; th.onclick = () => { const tb = tb0.tBodies[0], rs = [...tb.rows].filter(x => x.cells.length > i && ![...x.cells].some(c => c.colSpan > 1)), num = th.classList.contains('n') || rs.every(x => /^[\s₹,.\d%+-]*$/.test(tx(x.cells[i])) || tx(x.cells[i]).trim() === '—'), dir = th.dataset.d === '1' ? -1 : 1; th.dataset.d = dir === 1 ? '1' : '0';
+      const val = (row) => { const x = tx(row.cells[i]).trim(); if (num) return parseFloat(x.replace(/[^\d.-]/g, '')) || 0; if (/^\d{1,2} [A-Za-z]{3}/.test(x)) return (D(x) || new Date(x)).getTime() || 0; return x.toLowerCase(); };
       rs.sort((p, q) => { const x = val(p), y = val(q); return (x < y ? -1 : x > y ? 1 : 0) * dir; }).forEach(x => tb.appendChild(x)); }; }); }
-    const vp = $('#vsPick'); if (vp) vp.onchange = () => { SELV = vp.value; render(); };
-    const dp = $('#dcPick'); if (dp) dp.onchange = () => { SELD = dp.value; render(); };
+    $$('#vsPick').forEach(vp => { vp.onchange = () => { SELV = vp.value; render(); }; });
+    $$('#dcPick').forEach(dp => { dp.onchange = () => { SELD = dp.value; render(); }; });
     $('#s_' + CUR).querySelectorAll('td.b, .dven, .dnum').forEach(e => { if (e.querySelector('.lk') || e.children.length) return; const x = e.textContent.trim(); if (VFULL[x]) { e.classList.add('lk'); e.dataset.ven = VFULL[x]; } else if (DSETX[x.replace(/^#/, '')]) { e.classList.add('lk'); e.dataset.des = x.replace(/^#/, ''); } });
   }
   const VFULL = {}, DSETX = {}; { const fw = {}; RAW.forEach(r => { VFULL[r.vendor] = r.vendor; const w = String(r.vendor || '').split(' ')[0]; (fw[w] = fw[w] || new Set()).add(r.vendor); DSETX[String(r.design)] = 1; }); Object.entries(fw).forEach(([w, set]) => { if (set.size === 1 && !VFULL[w]) VFULL[w] = [...set][0]; }); }
+  root.addEventListener('click', ev => { const ub = ALLU && ev.target.closest ? ev.target.closest('.ublock') : null; if (ub) UNIT = ub.dataset.un; }, true);
   root.addEventListener('click', ev => { const e = ev.target.closest('.lk'); if (!e || !root.contains(e)) return; if (e.dataset.des != null) { SELD = e.dataset.des; selectTab('dcard'); } else if (e.dataset.ven != null) { SELV = e.dataset.ven; if (FILTV && FILTV !== SELV) { FILTV = ''; const f = $('#fVendor'); if (f) f.value = ''; } selectTab('vstmt'); } });
   function bindDet() {
-    const dm = $('#detmode'); if (dm) dm.querySelectorAll('button').forEach(b => b.onclick = () => { DETMODE = b.dataset.d; $('#s_detailTab').innerHTML = detail(); bindDet(); });
+    $$('#detmode button').forEach(b => b.onclick = () => { DETMODE = b.dataset.d; render(); });
     if (VIEW === 'con' && !NOTRIM[CUR]) $$('#s_' + CUR + ' table.tbl').forEach(tb => { if (tb.closest('.dcard') || !tb.tBodies[0]) return; const rs = [...tb.tBodies[0].rows]; if (rs.length <= CON_ROWS) return; rs.slice(CON_ROWS).forEach(r => r.remove()); (tb.closest('.scrollx') || tb).insertAdjacentHTML('afterend', `<p class="note">${CON_ROWS} / ${rs.length} · ${t('Switch to Detailed for all.')}</p>`); });
-    const wa = $('#vsWa'); if (wa) wa.onclick = () => { const v = $('#vsPick').value, l = rows().filter(r => r.pend > 0 && r.vendor === v).sort((a, b) => lateKey(b) - lateKey(a)); const txt = ['*Ruh · SHREE BALAJI*', `${t('Pending statement')} — ${v}`, fmtD(new Date(TODAY)), ''].concat(l.map(r => `#${r.design} ${r.colour || ''} · ${(r.item || '').slice(0, 28)} · PO ${r.po_no} · ${NUM(r.pend)} ${unitWord()} · ${r.exp ? fmtD(r.exp) : '—'}${odl(r) ? ' · ' + t('overdue') : ''}`)).concat(['', `${t('Total')}: ${NUM(sum(l, r => r.pend))} ${unitWord()} ${t('pending')}`]).join('\n'); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e) { toast(t('Could not open WhatsApp.')); } };
+    const wa = $('#vsWa'); if (wa) wa.onclick = () => { const v = $('#vsPick').value, l = (ALLU ? RAW.filter(fmatch) : rows()).filter(r => r.pend > 0 && r.vendor === v).sort((a, b) => lateKey(b) - lateKey(a)), uw = r => !ALLU ? unitWord() : r.u === 'MTR' ? t('metres') : r.u === 'PCS' ? t('pcs') : '', tot = !ALLU ? `${NUM(sum(l, r => r.pend))} ${unitWord()}` : [['PCS', t('pcs')], ['MTR', t('metres')], ['', '']].map(([u, w]) => { const a = l.filter(r => u ? r.u === u : r.u !== 'PCS' && r.u !== 'MTR'); return a.length ? `${NUM(sum(a, r => r.pend))} ${w}`.trim() : ''; }).filter(Boolean).join(' + '); const txt = ['*Ruh · SHREE BALAJI*', `${t('Pending statement')} — ${v}`, fmtD(new Date(TODAY)), ''].concat(l.map(r => `#${r.design} ${r.colour || ''} · ${(r.item || '').slice(0, 28)} · PO ${r.po_no} · ${NUM(r.pend)} ${uw(r)} · ${r.exp ? fmtD(r.exp) : '—'}${odl(r) ? ' · ' + t('overdue') : ''}`)).concat(['', `${t('Total')}: ${tot} ${t('pending')}`]).join('\n'); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e) { toast(t('Could not open WhatsApp.')); } };
     const ea = $('#expAll'), ca = $('#colAll');
     if (ea) ea.onclick = () => $$('#s_detailTab .dcard').forEach(d => d.open = true);
     if (ca) ca.onclick = () => $$('#s_detailTab .dcard').forEach(d => d.open = false);
+    [['#vsWa', wa], ['#expAll', ea], ['#colAll', ca]].forEach(([id, first]) => { if (first) $$(id).forEach(x => { if (x !== first) x.onclick = first.onclick; }); });   // the same button in the other unit blocks
   }
-  function bindSort() { const tb0 = $('#vtbl'); if (!tb0) return; tb0.querySelectorAll('th').forEach((th, i) => { th.onclick = () => { const tb = tb0.tBodies[0]; const rs = [...tb.rows]; const num = i > 0; const dir = th.dataset.d === '1' ? -1 : 1; rs.sort((a, b) => { let x = a.cells[i].innerText.replace(/[^\d.-]/g, ''), y = b.cells[i].innerText.replace(/[^\d.-]/g, ''); return num ? (parseFloat(y || 0) - parseFloat(x || 0)) * dir : x.localeCompare(y) * dir; }); th.dataset.d = dir === 1 ? '1' : ''; rs.forEach(r => tb.appendChild(r)); }; }); }
+  function bindSort() { $$('#vtbl').forEach(bindSort1); }
+  function bindSort1(tb0) { tb0.querySelectorAll('th').forEach((th, i) => { th.onclick = () => { const tb = tb0.tBodies[0]; const rs = [...tb.rows]; const num = i > 0; const dir = th.dataset.d === '1' ? -1 : 1; rs.sort((a, b) => { let x = a.cells[i].innerText.replace(/[^\d.-]/g, ''), y = b.cells[i].innerText.replace(/[^\d.-]/g, ''); return num ? (parseFloat(y || 0) - parseFloat(x || 0)) * dir : x.localeCompare(y) * dir; }); th.dataset.d = dir === 1 ? '1' : ''; rs.forEach(r => tb.appendChild(r)); }; }); }
 
   function buildGroups() { const g = $('#groups'); g.innerHTML = GROUPS.map((x, i) => `<button data-g="${i}" class="${i === GRP ? 'on' : ''}">${x[0]}</button>`).join(''); g.querySelectorAll('button').forEach(b => b.onclick = () => { GRP = +b.dataset.g; buildGroups(); buildSub(); selectTab(GROUPS[GRP][1][0]); }); }
   function buildSub() { const s = $('#subtabs'); s.style.display = GROUPS[GRP][1].length > 1 ? '' : 'none'; s.innerHTML = GROUPS[GRP][1].map(k => `<button data-s="${k}" class="${k === CUR ? 'on' : ''}">${LBL[k]}</button>`).join(''); s.querySelectorAll('button').forEach(b => b.onclick = () => selectTab(b.dataset.s)); }
-  function selectTab(key) { CUR = key; const gi = GROUPS.findIndex(x => x[1].includes(key)); if (gi >= 0) GRP = gi; buildGroups(); buildSub(); $$('section').forEach(s => s.classList.remove('on')); $('#s_' + key).classList.add('on'); render(); }
+  function selectTab(key) { CUR = key; linkSet(); const gi = GROUPS.findIndex(x => x[1].includes(key)); if (gi >= 0) GRP = gi; buildGroups(); buildSub(); $$('section').forEach(s => s.classList.remove('on')); $('#s_' + key).classList.add('on'); render(); }
 
   // unit toggle
-  $('#segUnit').querySelectorAll('button').forEach(b => b.onclick = () => { $$('#segUnit button').forEach(x => x.classList.remove('on')); b.classList.add('on'); UNIT = b.dataset.u; render(); });
+  $('#segUnit').querySelectorAll('button').forEach(b => b.onclick = () => { $$('#segUnit button').forEach(x => x.classList.remove('on')); b.classList.add('on'); ALLU = false; UNIT = b.dataset.u; render(); });   // old single-unit view (not on screen any more; kept one week for the old tests)
+  { const lb = $('#lotB'); if (lb) lb.onchange = () => { LOTB = lb.checked; render(); }; }
   const setView = v => { VIEW = v; DUEMODE = DELMODE = (v === 'det' ? 'detail' : 'consol'); $$('#segView button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); };
   $('#segView').querySelectorAll('button').forEach(b => b.onclick = () => { setView(b.dataset.v); render(); });
   // filter + sort bar
@@ -1715,7 +1770,16 @@ function mount(root, ALL, TODAY, ME) {
   fF.onchange = () => { FROM = fF.value; render(); }; fT.onchange = () => { TO = fT.value; render(); };
   $('#fMonth').onclick = () => { const n = new Date(TODAY); setRange(isoD(new Date(n.getFullYear(), n.getMonth(), 1)), isoD(n)); };
   $('#f3m').onclick = () => { const n = new Date(TODAY); setRange(isoD(new Date(n.getFullYear(), n.getMonth() - 3, n.getDate())), isoD(n)); };
-  $('#fClear').onclick = () => { FILTV = ''; FILTQ = ''; SORTK = 'pend'; FROM = ''; TO = ''; fv.value = ''; fsE.value = ''; foE.value = 'pend'; fF.value = ''; fT.value = ''; render(); };
+  const fSt = $('#fStatus'), fEA = $('#fExA'), fEB = $('#fExB'), fLa = $('#fLate'), fWa = $('#fWait'), fMo = $('#fMore');
+  fSt.onchange = () => { FST = fSt.value; render(); }; fEA.onchange = () => { EXA = fEA.value; render(); }; fEB.onchange = () => { EXB = fEB.value; render(); };
+  fLa.onchange = () => { FLATE = fLa.checked; render(); }; fWa.onchange = () => { FWAIT = fWa.checked; render(); };
+  const fIs = $('#fIss'), MFSEL = { des: $('#fDes'), col: $('#fCol'), itm: $('#fItm'), un: $('#fUn'), by: $('#fBy') };
+  { const fill = (el, vals) => { [...new Set(vals.filter(Boolean).map(String))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); }); };
+    fill(MFSEL.des, RAW.map(r => r.design)); fill(MFSEL.col, RAW.map(r => r.colour)); fill(MFSEL.itm, RAW.map(r => r.item)); fill(MFSEL.by, RAW.map(r => r.creator)); }
+  fIs.onchange = () => { MF.iss = fIs.checked; render(); }; Object.entries(MFSEL).forEach(([k, el]) => { el.onchange = () => { MF[k] = el.value; render(); }; });
+  const mfShow = () => { fIs.checked = MF.iss; Object.entries(MFSEL).forEach(([k, el]) => { el.value = MF[k]; }); };
+  $('#fMoreBtn').onclick = () => { fMo.style.display = fMo.style.display === 'none' ? 'flex' : 'none'; };
+  $('#fClear').onclick = () => { FILTV = ''; FILTQ = ''; SORTK = 'pend'; FROM = ''; TO = ''; FST = ''; EXA = ''; EXB = ''; FLATE = false; FWAIT = false; Object.assign(MF, JSON.parse(MFDEF)); mfShow(); fv.value = ''; fsE.value = ''; foE.value = 'pend'; fF.value = ''; fT.value = ''; fSt.value = ''; fEA.value = ''; fEB.value = ''; fLa.checked = false; fWa.checked = false; render(); };
 
   // saved views (this device only)
   const svRead = () => { try { return JSON.parse(window.localStorage.getItem(SVKEY) || '{}') || {}; } catch (e) { return {}; } };
@@ -1723,21 +1787,28 @@ function mount(root, ALL, TODAY, ME) {
   const svP = $('#svPick'), svFill = sel => { const o = svRead(); svP.innerHTML = `<option value="">${t('Saved views')}</option>` + Object.keys(o).sort().map(k => `<option${k === sel ? ' selected' : ''}>${esc(k)}</option>`).join(''); };
   svFill('');
   $('#svSave').onclick = () => { const b = $('#svNew'); b.style.display = b.style.display === 'none' ? '' : 'none'; if (b.style.display === '') $('#svName').focus(); };
-  $('#svOk').onclick = () => { const n = $('#svName').value.trim(); if (!n) return; const o = svRead(); o[n] = { u: UNIT, v: VIEW, fv: FILTV, q: FILTQ, s: SORTK, a: FROM, b: TO, tab: CUR }; if (svWrite(o)) { svFill(n); toast(t('View saved')); } $('#svName').value = ''; $('#svNew').style.display = 'none'; };
+  $('#svOk').onclick = () => { const n = $('#svName').value.trim(); if (!n) return; const o = svRead(); o[n] = { lb: LOTB, v: VIEW, fv: FILTV, q: FILTQ, s: SORTK, a: FROM, b: TO, tab: CUR, st: FST, ea: EXA, eb: EXB, la: FLATE, wa: FWAIT, mf: { ...MF } }; if (svWrite(o)) { svFill(n); toast(t('View saved')); } $('#svName').value = ''; $('#svNew').style.display = 'none'; };
   $('#svDel').onclick = () => { const n = svP.value; if (!n) return; const o = svRead(); delete o[n]; svWrite(o); svFill(''); toast(t('Saved view removed')); };
-  svP.onchange = () => { const x = svRead()[svP.value]; if (!x) return; UNIT = x.u || 'PCS'; $$('#segUnit button').forEach(b => b.classList.toggle('on', b.dataset.u === UNIT)); setView(x.v || 'con'); FILTV = x.fv || ''; FILTQ = x.q || ''; SORTK = x.s || 'pend'; FROM = x.a || ''; TO = x.b || ''; fv.value = FILTV; fsE.value = FILTQ; foE.value = SORTK; fF.value = FROM; fT.value = TO; selectTab(R[x.tab] ? x.tab : CUR); };
+  svP.onchange = () => { const x = svRead()[svP.value]; if (!x) return; LOTB = x.lb != null ? !!x.lb : x.u === 'LOT'; { const lb = $('#lotB'); if (lb) lb.checked = LOTB; } setView(x.v || 'con'); FILTV = x.fv || ''; FILTQ = x.q || ''; SORTK = x.s || 'pend'; FROM = x.a || ''; TO = x.b || ''; FST = x.st || ''; EXA = x.ea || ''; EXB = x.eb || ''; FLATE = !!x.la; FWAIT = !!x.wa; fSt.value = FST; fEA.value = EXA; fEB.value = EXB; fLa.checked = FLATE; fWa.checked = FWAIT; Object.assign(MF, JSON.parse(MFDEF), x.mf || {}); mfShow(); fv.value = FILTV; fsE.value = FILTQ; foE.value = SORTK; fF.value = FROM; fT.value = TO; selectTab(R[x.tab] ? x.tab : CUR); };
 
   // toast + exports
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
-  $('#rpfPdf').onclick = () => { try { rpfPrint('Purchase', LBLEN[CUR] || CUR, ME, FILTV, LBL[CUR]); } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
+  $('#rpfPdf').onclick = () => { try { rpfPrint('Purchase', LBLEN[CUR] || CUR, ME, FILTV, LBL[CUR]);   /* the filters in words print under the title (.fprint) */ } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
   $('#rpfExcel').onclick = () => {
     const sec = $('#s_' + CUR); const tbls = sec.querySelectorAll('table');
     if (!tbls.length) { toast(t('This view has no table to export')); return; }
-    let csv = []; tbls.forEach(tb => { tb.querySelectorAll('tr').forEach(tr => { csv.push([...tr.cells].map(c => '"' + c.innerText.replace(/"/g, '""').trim() + '"').join(',')); }); csv.push(''); });
+    let csv = [['"Ruh · SHREE BALAJI — ' + String(LBL[CUR] || CUR).replace(/"/g, '""') + '"'], FLINE ? ['"' + t('Filters') + ': ' + FLINE.replace(/"/g, '""') + '"'] : null, ['']].filter(Boolean).map(x => x.join(',')); let lastUb = null;
+    tbls.forEach(tb => { const ub = tb.closest('.ublock'); if (ub && ub !== lastUb) { lastUb = ub; const h = ub.querySelector('.uhead b'); if (h) csv.push('"' + h.textContent.trim() + '"'); } tb.querySelectorAll('tr').forEach(tr => { csv.push([...tr.cells].map(c => '"' + c.innerText.replace(/"/g, '""').trim() + '"').join(',')); }); csv.push(''); });
     const dataStr = '\ufeff' + csv.join('\n'), filename = rpfFileName('Purchase', LBLEN[CUR] || CUR, FILTV, 'csv');
     try { const blob = new Blob([dataStr], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); toast(t('Excel (CSV) downloaded') + ' · ' + CUR); return; } catch (e) { }
     toast(t('Export ready — saves as CSV (opens in Excel)'));
   };
 
+  // Own link for every report (Ankit 26 Dec 2026): the address carries the report (?rep=) and the search (?q=), so a link or a refresh opens the same report.
+  function linkSet() { try { const u = new URL(location.href); u.searchParams.set('rep', CUR); if (FILTQ) u.searchParams.set('q', FILTQ); else u.searchParams.delete('q'); history.replaceState(history.state, '', u); } catch (e) { /* no address bar (print window) */ } }
+  { let p0 = null; try { p0 = new URLSearchParams(location.search); } catch (e) { p0 = null; }
+    const k0 = p0 && p0.get('rep'), q0 = p0 && p0.get('q');
+    if (q0) { FILTQ = q0; const fs = $('#fSearch'); if (fs) fs.value = q0; }
+    if (k0 && R[k0] && $('#s_' + k0)) { CUR = k0; const gi = GROUPS.findIndex(x => x[1].includes(k0)); if (gi >= 0) GRP = gi; $$('section').forEach(x => x.classList.remove('on')); $('#s_' + k0).classList.add('on'); } }
   buildGroups(); buildSub(); render();
 }

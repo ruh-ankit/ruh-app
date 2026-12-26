@@ -10,7 +10,7 @@
 // archived PO back ("Bring back" in the Archive tab); Reopen also brings an archived PO back first, like the live app.
 import { softDraw } from '../../shared/soft.js';
 import { save as saveOnce, saveDoor, poTest, practice, setPractice } from './po_save.js';
-import { PO_MODE } from '../../shared/config.js';
+import { PO_MODE, canSeeMasterLinks } from '../../shared/config.js';
 const PO_LIVE = () => PO_MODE === 'live';
 import { rpc } from '../../shared/auth.js';
 import { openLabels } from '../../shared/labels.js';
@@ -153,11 +153,23 @@ const poSkuList = () => [...new Set((((state.skus || {})[state.doc] || {}).rows 
 if (typeof document !== 'undefined' && !window.__ruhPoLbl) { window.__ruhPoLbl = 1; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-po-labels]'); if (!b) return; const l = poSkuList(); if (l.length) openLabels(l); }); }
 // SKU sticker (Ankit 11 Dec 23:07): one small block per design of this PO (design no. + RUH…colour codes) on A4-16 / A4-8 label sheets
 if (typeof document !== 'undefined' && !window.__ruhPoStk) { window.__ruhPoStk = 1; document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-po-sticker]'); if (!b) return; import('../../shared/sku_sticker.js').then((m) => m.openPoSticker(state.doc, ((state.skus || {})[state.doc] || {}).rows)); }); }
+// Own link for every screen (Ankit 26 Dec 2026): the address names the sub-tab, the Deleted list, Money to pay, an open supplier and an open PO.
+// One place for reports (Ankit 26 Dec 2026): Ruh Central > Reports > Purchase. People who can open Ruh Central go there;
+// everyone else keeps the same 12 tabs here, so nobody loses a report.
+const REPW = { en: ['Purchase reports are in Ruh Central', 'Reports › Purchase — every purchase report in one place.', 'Open Purchase reports'], hi: ['परचेज़ रिपोर्ट Ruh Central में हैं', 'रिपोर्ट › परचेज़ — हर परचेज़ रिपोर्ट एक ही जगह।', 'परचेज़ रिपोर्ट खोलें'], bn: ['পারচেজ রিপোর্ট Ruh Central-এ আছে', 'রিপোর্ট › পারচেজ — সব পারচেজ রিপোর্ট এক জায়গায়।', 'পারচেজ রিপোর্ট খুলুন'] };
+function goCentralReports() { stop(); location.assign('/central/reports/purchase'); }   // a plain address change: the app reopens straight on that page (the shared Back helper would treat a made-up Back as the person's own)
+function routeItem() {
+  if (state.tab === 'pend') return BUY.sub && BUY.sub !== 'pend' ? BUY.sub : '';
+  if (state.tab === 'arc') return state.arcView === 'del' ? 'deleted' : '';
+  if (state.tab === 'cash') return 'cash';
+  if (state.tab === 'sup' && state.open) return 'open/' + encodeURIComponent(state.open);
+  return '';
+}
 function docView() {
   loadSkus(state.doc);
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(d.can && d.can.receive === false) && !closedOf(d, state.doc) && (d.lines || []).some((l) => l.po === state.doc);   // audit #24 / #27: may receive, not closed with a dispute, and the PO is open (not an archive copy)
-  return `${PO_CSS}<header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><span class="rh-right">${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
+  return `${PO_CSS}<i hidden data-route="po/${esc(encodeURIComponent(state.doc))}"></i><header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><span class="rh-right">${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
         canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null, d.can && d.can.create ? { label: L('copyNew'), attr: `id="vcp" data-copy="${esc(state.doc)}"` } : null,
         canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...poActs(d, state.doc)])}<button data-goback id="db">← ${L('back')}</button></span></header>
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
@@ -278,6 +290,9 @@ function wireActs() {
 }
 function draw(partial) {   // partial 'q' (A4, typing in search): the search box and what did not change stay as they are
   if (!root) return;
+  if (state.d && state.wantDoc) { const po = state.wantDoc; state.wantDoc = ''; if ((state.d.lines || []).some((l) => l.po === po)) state.doc = po; }   // a link to one open PO
+  if (state.out) return;   // the New PO form (opened from its link) is on screen: a late data answer must not draw over it
+  if (state.d && state.wantNew && state.fresh) { state.wantNew = false; if (hasMid(state.d)) { stop(); state.ok = ''; state.out = true; openNewPO(root, state.d, () => openPO(root, onHome), () => load(true)); return; } }   // a link to the New PO form (only for people who may create)
   setTitle('PO', state.doc ? 'Print PO' : { dup: 'Possible duplicates', home: 'Home', pend: 'Purchase', all: 'All POs', wait: 'Waiting', mine: 'My requests', sup: 'Suppliers', arc: 'Archive', rep: 'Report', smart: 'Ready for you', chk: 'Check', sim: 'Similar names', roles: 'Roles' }[state.tab] || 'PO');
   if (state.closing && state.d) {
     root.innerHTML = closeView();
@@ -374,7 +389,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
         : `<p class="muted">${L('none')}</p>`) : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <small class="muted">${A('showing')} ${a.pos.length} ${A('of')} ${a.all ?? (a.total || a.pos.length)} ${L('arcd2')}</small>
         <span style="display:flex;gap:6px;align-items:center"><select id="oas" style="width:auto">${[['arc', L('sArc')], ['new', { hi: 'नया पहले', bn: 'নতুন আগে' }[lang()] || 'Newest first'], ['old', { hi: 'पुराना पहले', bn: 'পুরনো আগে' }[lang()] || 'Oldest first'], ['value', { hi: 'सबसे ज़्यादा कीमत', bn: 'সবচেয়ে বেশি দাম' }[lang()] || 'Highest value'], ['sup', { hi: 'सप्लायर A–Z', bn: 'সাপ্লায়ার A–Z' }[lang()] || 'Supplier A–Z'], ['po', { hi: 'PO नं. A–Z', bn: 'PO নং A–Z' }[lang()] || 'PO No. A–Z']]
-          .map(([k, t]) => `<option value="${k}"${so === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${d.can && d.can.super ? menu('arcnow', [{ label: L('arcNow'), attr: 'data-arcnow="1"' }, { label: L('roles'), attr: 'data-roles="1"' }, { label: L('sim'), attr: 'data-sim="1"' }, { label: L('chk'), attr: 'data-chk="1"' }]) : ''}</span></div>
+          .map(([k, t]) => `<option value="${k}"${so === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${d.can && d.can.super ? menu('arcnow', [{ label: L('arcNow'), attr: 'data-arcnow="1"' }])   /* Roles & powers, Similar names and Run check now moved to More (Ankit 26 Dec 2026: they are not archive jobs) */ : ''}</span></div>
       ${howTo(esc(L('arcNote')))}`
       + (a.pos.length ? a.pos.slice().sort(srt).map((p) => `<div class="card" style="display:grid;gap:10px">
         <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px;display:grid;gap:2px">
@@ -398,7 +413,8 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
         <div class="langs" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="chip on" data-is="${esc(h.id)}" data-a="Accepted">${L('accept')}</button>
           <button class="chip" data-is="${esc(h.id)}" data-a="Returned">${L('ret')}</button><button class="chip" data-is="${esc(h.id)}" data-a="Cancelled">${L('cancelE')}</button></div></div>`).join(''))
       || `<p class="muted">${L('none')}</p>`;
-  } else if (state.tab === 'rep') { body = '<div id="rpfHost"></div>';
+  } else if (state.tab === 'rep') { const w = REPW[lang()] || REPW.en;
+    body = canSeeMasterLinks() ? `<div class="card" style="padding:18px;text-align:center"><p style="font-weight:700;font-size:17px;margin:0 0 6px">${esc(w[0])}</p><p class="muted" style="margin:0 0 14px">${esc(w[1])}</p><button id="repGo" class="btn-main" style="min-height:48px;padding:0 22px">${esc(w[2])} ›</button></div>` : '<div id="rpfHost"></div>';
   } else {
     const info = {}; (d.supplierInfo || []).forEach((s) => { info[String(s.name).toUpperCase()] = s; });
     const list = (d.suppliers || []).filter((s) => !q || s.name.toLowerCase().includes(q));
@@ -410,7 +426,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   if (state.tab !== 'mine') state.fresh = null;
   const H = `${PO_CSS}${topBar({ title: L('title'), me: myName(), live: !state.off, bell: sa ? 'data-bell="wait"' : mineBell ? 'data-bell="mine"' : '', n: sa ? waiting(d).n : mineBell ? unseen(d).length : 0,
     more: [askItem(), sa && !practice() && PO_LIVE() ? { label: L('prOn') + ' (TEST)', attr: 'data-practice="1"' } : null].filter(Boolean) })}${practice() ? `<div class="rh-testbar" style="position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 10px;background:#FBE9E9;color:#A3302B;font-weight:600">${L('prBar')} <button class="chip" data-practice="0">${L('prOff')}</button></div>` : ''}
-    <main class="po-main" style="padding:16px;max-width:${['home', 'all', 'pend'].includes(state.tab) ? 1100 : 860}px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)"><i hidden data-route="${esc(state.tab === 'pend' && BUY.sub && BUY.sub !== 'pend' && BUY.sub !== 'cmp' ? BUY.sub : '')}"></i>
+    <main class="po-main" style="padding:16px;max-width:${['home', 'all', 'pend'].includes(state.tab) ? 1100 : 860}px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)"><i hidden data-route="${esc(routeItem())}"></i>
 
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
       ${state.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(state.ok)}</div>` : ''}
@@ -428,9 +444,9 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   const qi = root.querySelector('#oq');
   if (!soft && qi && f !== null) { qi.focus(); qi.setSelectionRange(f, f); }
   if (qi) qi.oninput = () => { state.q = qi.value; if (state.tab === 'arc') { clearTimeout(arcT); arcT = setTimeout(arcLoad, 400); } else draw('q'); };
-  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'rcv') return goGrn(); if (b.dataset.tab === '_more') return moreSheet(d); state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'roles') rolesLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(poTest(), false, draw); });
+  root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'rcv') return goGrn(); if (b.dataset.tab === '_more') return moreSheet(d); if (b.dataset.tab === 'rep' && canSeeMasterLinks()) return goCentralReports(); state.tab = b.dataset.tab; state.open = ''; draw(); if (state.tab === 'arc') arcLoad(); if (state.tab === 'roles') rolesLoad(); if (state.tab === 'dup') loadDups('Purchase Order', draw); if (state.tab === 'pend') loadBuy(poTest(), false, draw); });
   if (state.tab === 'dup') wireDups(root, draw);
-  if (state.tab === 'rep') { const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc, me: myName() }); }
+  if (state.tab === 'rep') { const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc, me: myName() }); const g = root.querySelector('#repGo'); if (g) g.onclick = goCentralReports; }
   wireActs();
   if (state.tab === 'pend' && d) wireBuy(root, poTest(), draw);
   root.querySelectorAll('.og,.oc:not([data-po-open]),.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
@@ -503,6 +519,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   root.querySelectorAll('[data-cash]').forEach((b) => b.onclick = () => { if (b.dataset.cash === 'open') { state.cashFrom = state.tab; state.tab = 'cash'; } else state.tab = state.cashFrom || 'smart'; state.open = ''; draw(); window.scrollTo(0, 0); });   // PO phase 3
   root.querySelectorAll('[data-smopen]').forEach((b) => b.onclick = () => { state.doc = b.dataset.smopen; state.msg = ''; state.ok = ''; draw(); window.scrollTo(0, 0); });
   const hgrn = root.querySelector('#hgrn'); if (hgrn) hgrn.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); };
+  root.querySelectorAll('[data-hrep]').forEach((b) => b.onclick = () => { if (canSeeMasterLinks()) return goCentralReports(); state.tab = 'rep'; state.open = ''; draw(); });   // Home's charts live in Reports now
   root.querySelectorAll('[data-hrcv]').forEach((b) => b.onclick = () => { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true), b.dataset.hrcv); });
   const pgap = root.querySelector('[data-pogap]'); if (pgap) pgap.onclick = () => { const b = root.querySelector('#on'); if (b) b.click(); };
   const on_ = root.querySelector('#on');
@@ -652,11 +669,13 @@ function poNav(d) {
 function moreSheet(d) {
   const pc = typeof matchMedia === 'function' && matchMedia('(min-width:900px)').matches;
   const it = navItems(d).slice(!pc && hasMid(d) ? 3 : 4), el = document.createElement('div'); el.className = 'rh-sheet';
-  el.innerHTML = `<div class="card po-more">${it.map((x) => `<button class="big" data-mt="${esc(x.key)}">${icon(x.ic, 20)}<span>${esc(x.name)}</span>${x.n ? `<i>${x.n}</i>` : ''}</button>`).join('')}
+  el.innerHTML = `<div class="card po-more">${it.map((x) => `<button class="big" data-mt="${esc(x.key)}">${icon(x.ic, 20)}<span>${esc(x.name)}</span>${x.n ? `<i>${x.n}</i>` : ''}</button>`).join('')}${d && d.can && d.can.super ? `<div class="label" style="margin:10px 4px 4px">${esc({ hi: 'एडमिन', bn: 'অ্যাডমিন' }[lang()] || 'Admin')}</div>` + [['roles', L('roles')], ['sim', L('sim')], ['chk', L('chk')]].map(([k, n]) => `<button class="big" data-mt="${k}">${icon('list', 20)}<span>${esc(n)}</span></button>`).join('') : ''}
     <button class="big" data-mt="">${L('back')}</button></div>`;
   document.body.appendChild(el);
   el.onclick = (e) => { const b = e.target.closest('button'); if (!b && e.target !== el) return; el.remove(); const k = b && b.dataset.mt; if (!k) return;
-    state.tab = k; state.open = ''; draw(); if (k === 'arc') arcLoad(); if (k === 'roles') rolesLoad(); if (k === 'dup') loadDups('Purchase Order', draw);
+    if (k === 'rep' && canSeeMasterLinks()) return goCentralReports();   // reports live in Ruh Central
+    if (k === 'sim') state.sim = null; if (k === 'chk') state.chk = null; if (k === 'roles') state.roles = null;
+    state.tab = k; state.open = ''; draw(); if (k === 'sim') simLoad(); if (k === 'chk') chkLoad(); if (k === 'arc') arcLoad(); if (k === 'roles') rolesLoad(); if (k === 'dup') loadDups('Purchase Order', draw);
     if (k === 'pend') loadBuy(poTest(), false, draw); };   // audit #1: the phone's More sheet loads Purchase and Report like the PC tabs do
 }
 function goGrn() { stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true)); }
@@ -677,7 +696,7 @@ function homeGo(v) {
   state.fOpen = true; draw();
 }
 async function load(quiet) {
-  try { const d = await rpc(poTest() ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.ver = d.ver; state.msg = ''; state.off = false; LS.set('ruh.po', JSON.stringify(d)); LS.set('ruh.po.u', meKey()); }
+  try { const d = await rpc(poTest() ? 'ruh_po_test_data' : 'ruh_po_data'); state.d = d; state.fresh = true; state.ver = d.ver; state.msg = ''; state.off = false; LS.set('ruh.po', JSON.stringify(d)); LS.set('ruh.po.u', meKey()); }
   catch (e) { state.off = true; state.msg = String(e.message) === 'server' && !state.d ? L('noAccess') : L('offline'); }
   if (!quiet && here()) draw();     // quiet = the GRN screen is open: only the data is refreshed
   return state.d;
@@ -693,16 +712,27 @@ async function poll() {
   if (state.tab === 'smart' || state.doc) promLoad();   // phase 2: promised dates (redraws only when they changed)
 }
 function stop() { clearInterval(timer); timer = null; }
-// deep link: the Purchase sub-tab in the URL (/purchase/pend/<sub>) — Ankit 22 Dec "every tab its own link". cmp excluded (needs its own load).
+// deep link: the Purchase sub-tab in the URL (/purchase/pend/<sub>) — Ankit 22 Dec "every tab its own link"; 26 Dec: Compare, Deleted, Money to pay, an open supplier, one PO and New PO too.
 let poRouteOn = false;
-function onPoRoute(e) { const r = e.detail || {}; if (r.app !== 'po' || !root || !timer || state.tab !== 'pend') return;
-  const it = r.item || []; const want = it[0] && it[0] !== 'pend' && it[0] !== 'cmp' ? it[0] : '';
+function onPoRoute(e) { const r = e.detail || {}; if (r.app !== 'po' || !root || !timer) return;
+  const it = r.item || [];
+  if (it[0] === 'po' && it[1]) { if (state.doc !== it[1]) { state.wantDoc = it[1]; draw(); } return; }   // a link to one PO: opened as soon as its data is here
+  if (state.doc && !state.wantDoc) { state.doc = ''; state.mail = null; draw(); }   // Back from a PO
+  if (it[0] === 'new') { state.wantNew = true; draw(); return; }
+  if (it[0] === 'cash') { if (state.tab !== 'cash') { state.cashFrom = state.tab; state.tab = 'cash'; draw(); } return; }
+  if (state.tab === 'cash') { state.tab = state.cashFrom || 'smart'; draw(); return; }
+  if (state.tab === 'arc') { const v = it[0] === 'deleted' && state.d && state.d.can && state.d.can.super ? 'del' : 'arc'; if ((state.arcView || 'arc') !== v) { state.arcView = v; state.arc = null; draw(); arcLoad(); } return; }
+  if (state.tab === 'sup') { const k = it[0] === 'open' && it[1] ? it[1] : ''; if (state.open !== k) { state.open = k; draw(); } return; }
+  if (state.tab !== 'pend') return;
+  const want = it[0] && it[0] !== 'pend' ? it[0] : '';
   if (want) { if (BUY.sub !== want) { BUY.want = want; draw(); } } else if (BUY.sub !== 'pend') { BUY.sub = 'pend'; draw(); } }
 export function openPO(el, goHome) {
   rpc('ruh_po_photos', { p_test: poTest() }).then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) setPhotos(x); }).catch(() => {});
-  root = el; onHome = goHome; smartLoad();
-  if (!poRouteOn) { poRouteOn = true; addEventListener('ruh:route', onPoRoute); }
-  try { const pp = location.pathname.split('/').filter(Boolean); if (pp[1] === 'pend' && pp[2] && pp[2] !== 'cmp') BUY.want = pp[2]; } catch { }
+  root = el; onHome = goHome; state.out = false; state.fresh = false; smartLoad();
+  if (!poRouteOn) { poRouteOn = true; addEventListener('ruh:route', onPoRoute);
+    // phone Back from an open PO closes it at once (its address is /purchase/<tab>/po/<number>)
+    addEventListener('popstate', () => { if (!root || !timer || !state.doc) return; let pp = []; try { pp = location.pathname.split('/').filter(Boolean); } catch { return; } if (pp[2] !== 'po') { state.doc = ''; state.mail = null; draw(); } }); }
+  try { const pp = location.pathname.split('/').filter(Boolean); if (pp[1] === 'pend' && pp[2]) BUY.want = pp[2]; } catch { }
   if (state.fOpen === undefined) state.fOpen = false;   // clean-screen rule 7: filters closed until opened
   rpc('ruh_po_mytabs').then((t) => { if (Array.isArray(t)) { state.myTabs = t; if (state.tab === 'all' && !state.doc) draw(); } }).catch(() => {});
   // audit #23: saved data is shown at once only to the person it was saved for (shared phones)

@@ -7,7 +7,7 @@ import { mainIndexes, photoFor } from './po_doc.js';
 import { qtyBlock, howTo } from '../../shared/clean.js';
 import { card, tints, rows, icon } from '../../shared/dash.js';
 import { settingNum } from '../../shared/settings.js';
-import { fmtNum, fmtMoney, fmtDate, fmtMonth, fmtQty, unitText, fmtName, fmtStamp, fmtTime } from '../../shared/format.js';
+import { fmtNum, fmtMoney, fmtDate, fmtQty, unitText, fmtName, fmtStamp, fmtTime } from '../../shared/format.js';
 
 const lotKey = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase();
 const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
@@ -246,12 +246,10 @@ details.ovfw>summary{list-style:none;display:flex;justify-content:space-between;
 const mayRcv = (d, po) => d.level !== 'Viewer' && !(d.can && d.can.receive === false) && !(d.closures || []).some((c) => c.po === po);
 export function homeHtml(o, d, f, lg, stName, name, brief = '') {
   const w = W[lg] || W.en, t = (k) => w[k] ?? W.en[k], rates = d.rates !== false, vendors = d.vendors !== false;
-  const mon = (m) => fmtMonth(m);
   const tyName = (r) => { const base = (t('ty') || {})[r.type] || r.type;
     if (r.type === 'Received with Issue') { const ap = r.approval || 'Pending'; return `<span class="ovtag" style="background:#FFF3D6">${esc(base)}</span> <span class="ovtag">${esc((t('ap') || {})[ap] || ap)}</span>`; }
     const fl = /^EXCESS/.test(r.flag) ? ` <span class="ovbad">⚑ ${esc(t('excess'))}${esc(r.flag.replace(/^EXCESS/, ''))}</span>` : '';
     return `<span class="ovtag">${esc(base)}</span>${fl}`; };
-  const S = o.posOpen || 1, M = Math.max(1, ...o.months.map((x) => x.v)), V = Math.max(1, ...o.supBars.map((x) => x.o));
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const D = dashHtml(d, lg, o.today)   /* audit #39: the same day as the figures above */, fon = !!(f.sup || f.from || f.to);
   const late5 = o.overdue.slice(0, 5).map((x) => `<div class="ph-row">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}<span class="ph-m"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}</span>
@@ -282,26 +280,7 @@ export function homeHtml(o, d, f, lg, stName, name, brief = '') {
     ${kpi('tOver', fmtN(o.over), `${fmtN(o.over)} ${esc(t('lines'))} ${esc(t('pastExp'))}`, o.over ? ' style="border-color:#f0c9c6"' : '')}
   </div>
   <div class="ovg">
-    <div class="card" id="hst"><h3>${esc(t('stT'))}</h3>${howTo(esc(t('stS')))}
-      <div class="ovst">${o.posOpen ? ST_ORDER.filter((k) => o.st[k]).map((k) => `<div style="flex:${o.st[k]};background:${ST_CLS[k]}" title="${esc(stName(k))}: ${o.st[k]}"></div>`).join('') : '<div style="flex:1;background:#f0ece4"></div>'}</div>
-      <div class="ovsr">${ST_ORDER.map((k) => `<div><i style="background:${ST_CLS[k]}"></i>${esc(stName(k))}</div><b>${o.st[k]}</b><span>${Math.round((o.st[k] / S) * 100)}%</span>`).join('')}</div></div>
-    ${rates ? `<div class="card" id="hmo"><h3>${esc(t('moT'))}</h3>${howTo(esc(t('moS')))}
-      <div class="ovm">${o.months.map((x) => `<div title="${esc(mon(x.m))} ${x.m.slice(0, 4)}: ${fmtL(x.v)}"><span>${x.v ? fmtL(x.v).replace('₹', '') : ''}</span><b style="height:${x.v ? Math.max(2, (x.v / M) * 100) : 0}%"></b></div>`).join('')}</div>
-      <div class="ovml">${o.months.map((x) => `<span>${esc(mon(x.m))}${x.m.slice(5) === '01' ? ' ' + x.m.slice(2, 4) : ''}</span>`).join('')}</div></div>` : ''}
-    ${vendors ? `<div class="card" id="hsu"><h3>${esc(t('suT'))}</h3>${howTo(esc(t('suS')))}
-      <div class="ovlg"><span><i style="background:${C.done}"></i>${esc(t('lgR'))}</span><span><i style="background:${C.pend}"></i>${esc(t('lgP'))}</span><span><i style="background:${C.hold}"></i>${esc(t('lgH'))}</span><span><i style="background:${C.can}"></i>${esc(t('lgC'))}</span></div>
-      ${o.supBars.length ? o.supBars.map((x) => `<div class="ovh" title="${esc(x.name)} — ${esc(t('lgR'))} ${fmtN(x.r)} · ${esc(t('lgP'))} ${fmtN(x.p)}${x.h ? ' · ' + esc(t('lgH')) + ' ' + fmtN(x.h) : ''}${x.c ? ' · ' + esc(t('lgC')) + ' ' + fmtN(x.c) : ''}">
-        <span class="lb">${esc(fmtName(x.name))}</span><span class="tr" style="width:${(x.o / V) * 100}%">${[['r', C.done], ['p', C.pend], ['h', C.hold], ['c', C.can]].filter(([k2]) => x[k2] > 0).map(([k2, c]) => `<i style="flex:${x[k2]};background:${c}"></i>`).join('')}</span>
-        <b>${fmtN(x.o)}${x.u && x.u !== 'mixed' ? ' <span class="ovu">' + esc(x.u) + '</span>' : ''}</b></div>`).join('') : `<p>${esc(t('noData'))}</p>`}</div>` : ''}
-    <div class="card" id="hit"><h3>${esc(t('itT'))}</h3><div class="cs">${esc(t('itS'))}</div>
-      ${o.items.length ? o.items.map((x) => `<div class="ovh"><span class="lb">${esc(x.n)}</span><span class="tr" style="width:${x.w * 100}%"><i style="flex:1;background:${C.pend}"></i></span><b>${fmtN(x.v)}${x.u ? ' <span class="ovu">' + esc(x.u) + '</span>' : ''}</b></div>`).join('') : `<p>${esc(t('nothingPend'))}</p>`}</div>
-    <div class="card" id="hov" style="grid-column:1/-1"><h3>${esc(t('ovT'))}</h3><div class="cs">${esc(t('ovS'))}</div><div class="ovw ovpc"><table class="ovt">
-      <tr><th>${esc(t('hPo'))}</th>${vendors ? `<th>${esc(t('hSup'))}</th>` : ''}<th>${esc(t('hDes'))}</th><th>${esc(t('hCol'))}</th><th class="num">${esc(t('hPen'))}</th><th>${esc(t('hExp'))}</th><th class="num">${esc(t('hLate'))}</th><th></th></tr>
-      ${o.overdue.length ? o.overdue.map((x) => `<tr><td><b>${esc(x.po)}</b></td>${vendors ? `<td>${esc(fmtName(x.sup))}</td>` : ''}<td>${esc(x.design)}</td><td>${esc(fmtName(x.colour))}</td><td class="num">${fmtQty(x.pend, x.uom)}</td>
-        <td>${dmy(x.exp)}</td><td class="num ovbad">${x.late}${esc(t('d'))}</td><td>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</td></tr>`).join('')
-        : `<tr><td colspan="${vendors ? 8 : 7}">${esc(t('noOver'))}</td></tr>`}</table></div>
-      <div class="ovsm">${o.overdue.length ? o.overdue.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}<small>${vendors ? esc(fmtName(x.sup)) + ' · ' : ''}${dmy(x.exp)}</small></span>
-        <span class="num"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('') : `<p class="muted">${esc(t('noOver'))}</p>`}</div></div>
+    <button class="ph-link" data-hrep="1" style="grid-column:1/-1;text-align:left">${icon('chart', 18)} ${esc({ hi: 'चार्ट और पूरी सूची रिपोर्ट में हैं', bn: 'চার্ট ও পুরো তালিকা রিপোর্টে আছে' }[lg] || 'Charts and full lists are in Reports')} ›</button>
     <div class="card" id="hac" style="grid-column:1/-1"><h3>${esc(t('acT'))}</h3><div class="cs">${esc(t('acS'))}</div><div class="ovw ovpc"><table class="ovt">
       <tr><th>${esc(t('hDate'))}</th><th>${esc(t('hPo'))}</th><th>${esc(t('hDes'))}</th><th>${esc(t('hType'))}</th><th class="num">${esc(t('hQty'))}</th><th>${esc(t('hBy'))}</th></tr>
       ${o.recent.length ? o.recent.map((x) => `<tr><td>${dmy(x.date)}${x.at ? `<br><small data-stamp>${esc(fmtTime(x.at))}</small>` : ''}</td><td><b>${esc(x.po)}</b>${x.grn ? `<br><small>${esc(x.grn)}</small>` : ''}</td><td>${esc(x.design)}</td><td>${tyName(x)}</td>

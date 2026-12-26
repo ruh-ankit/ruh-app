@@ -414,12 +414,12 @@ function draw() {
       ${doc ? `<style>${PO_DOC_CSS}</style><div class="slip" style="padding:0">${doc}</div>` : `<div class="card">${esc({ hi: 'PO सेव हो गया। नेट धीमा है — छापने या भेजने के लिए इसे All POs से खोलें।', bn: 'PO সেভ হয়েছে। নেট ধীর — ছাপতে বা পাঠাতে All POs থেকে খুলুন।' }[lang()] || 'The PO is saved. The network is slow — open it from All POs to print or share.')}</div>`}
       <button id="nw" class="btn-main big noprint" style="width:100%" ${S.sharing ? 'disabled' : ''}>${S.sharing ? '…' : swWords(lang())[0]}</button><button id="np" class="big noprint" style="width:100%">${L('print')}</button><button id="nst" class="big noprint" style="width:100%">🏷 ${esc({ hi: 'SKU स्टिकर प्रिंट करें', bn: 'SKU স্টিকার প্রিন্ট' }[lang()] || 'Print SKU sticker')}</button><button id="nc" class="big noprint" style="width:100%">${L('copyNew')}</button><button id="nn" class="big noprint" style="width:100%">${L('blank')}</button>`;
   } else {
-    body = `${S.review ? '' : voiceHtml()}${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
+    body = `${S.copied ? `<div class="card" id="cpn" style="border-left:4px solid var(--gold)">${L('copied')} <b>${esc(S.copied.po)}</b>${S.copied.found ? '' : ' (' + L('noSup') + ')'}${howTo(esc(L('copiedNote')))}</div>` : ''}
       ${modeHtml()}${S.mode === 'simple' ? detailsHtml() : ''}${itemsHtml()}
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       ${S.review ? reviewHtml() : `<div data-postick style="position:sticky;bottom:0;z-index:4;background:var(--ivory,#FAF6F0);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -10px rgba(34,27,24,.18)"><button id="nr" class="btn-main big" style="width:100%">${L('review')}</button></div>`}`;
   }
-  root.innerHTML = `${CSS}${HCSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="nb">${L('back')}</button></header>
+  root.innerHTML = `${CSS}${HCSS}${S.noPo ? '' : '<i hidden data-route="new"></i>'}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="nb">${L('back')}</button></header>
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">${S.noPo && !S.saved ? `<div class="msg" data-nopo>${esc(L('noPoBar'))}</div>` : ''}${body}</main>`;
   bind();
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }

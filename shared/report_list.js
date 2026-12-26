@@ -105,10 +105,12 @@ const SA = {
   full: { en: 'full tank', hi: 'फुल टैंक', bn: 'ফুল ট্যাঙ্ক' }, selfPaid: { en: 'paid by the person', hi: 'खुद दिया', bn: 'নিজে দিয়েছে' }, ownerPaid: { en: 'owner paid', hi: 'मालिक ने दिया', bn: 'মালিক দিয়েছেন' }, rate: { en: 'Rate', hi: 'रेट', bn: 'রেট' },
 };
 
+// inFull: true = this report now lives only in the 12-tab Purchase reports page (Ruh Central > Reports > Purchase). Ankit 26 Dec 2026: one place, no copies.
+// The entry stays here (links and the builder still work) but the hub list does not show it. To bring one back, remove the flag.
 export const REPORTS = [
   // PURCHASE — purchase orders, fully wired to the engine (Summary = by vendor, Detailed = by design)
   {
-    id: 'po-orders', group: 'Purchase',
+    id: 'po-orders', group: 'Purchase', inFull: true,
     name: { en: 'Purchase orders', hi: 'परचेज़ ऑर्डर', bn: 'পারচেজ অর্ডার' },
     rpc: 'ruh_po_vendor_report', params: { p_vendor: 'ALL', p_from: null, p_to: null, p_show: 'all', p_real: false }, modes: true,
     build(d, mode) {
@@ -134,7 +136,7 @@ export const REPORTS = [
 
   // PURCHASE — overdue & pending (ops feed). Summary = by vendor, Detailed = pending lines by days late.
   {
-    id: 'po-due', group: 'Purchase', name: { en: 'Overdue & pending', hi: 'देर और बाकी', bn: 'দেরি ও বাকি' },
+    id: 'po-due', group: 'Purchase', inFull: true, name: { en: 'Overdue & pending', hi: 'देर और बाकी', bn: 'দেরি ও বাকি' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null }, modes: true,
     build(d, mode) {
       const T = new Date(), lines = (d && d.lines) || [];
@@ -179,7 +181,7 @@ export const REPORTS = [
   },
   // PURCHASE — delivered (received goods)
   {
-    id: 'po-delivered', group: 'Purchase', name: { en: 'Delivered', hi: 'जो आया', bn: 'যা এসেছে' },
+    id: 'po-delivered', group: 'Purchase', inFull: true, name: { en: 'Delivered', hi: 'जो आया', bn: 'যা এসেছে' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null }, modes: true,
     build(d, mode) {
       const lines = (d && d.lines) || [], rec = lines.filter((l) => +l.received > 0);
@@ -195,7 +197,7 @@ export const REPORTS = [
   },
   // PURCHASE — goods received (receipts). Summary = by challan, Detailed = each receipt.
   {
-    id: 'po-receipts', group: 'Purchase', name: { en: 'Goods received', hi: 'माल रसीद', bn: 'মাল রসিদ' },
+    id: 'po-receipts', group: 'Purchase', inFull: true, name: { en: 'Goods received', hi: 'माल रसीद', bn: 'মাল রসিদ' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null }, modes: true,
     build(d, mode) {
       const rc = (d && d.receipts) || [];
@@ -211,7 +213,7 @@ export const REPORTS = [
   },
   // PURCHASE — quality issues (flagged receipts). Summary = by vendor kind counts, Detailed = each.
   {
-    id: 'po-issues', group: 'Purchase', name: { en: 'Quality issues', hi: 'गड़बड़ी रिपोर्ट', bn: 'সমস্যা রিপোর্ট' },
+    id: 'po-issues', group: 'Purchase', inFull: true, name: { en: 'Quality issues', hi: 'गड़बड़ी रिपोर्ट', bn: 'সমস্যা রিপোর্ট' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null }, modes: true,
     build(d, mode) {
       const fl = ((d && d.receipts) || []).filter((r) => r.issue_type || r.flag);
@@ -227,7 +229,7 @@ export const REPORTS = [
   },
   // PURCHASE — closed / disputed POs
   {
-    id: 'po-closures', group: 'Purchase', name: { en: 'Closed POs', hi: 'बंद PO', bn: 'বন্ধ PO' },
+    id: 'po-closures', group: 'Purchase', inFull: true, name: { en: 'Closed POs', hi: 'बंद PO', bn: 'বন্ধ PO' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null },
     build(d) {
       const rows = ((d && d.closures) || []).map((c) => ({ po_no: c.po_no, vendor: c.supplier, reason: c.reason, status: c.status, closed: c.closed_at, reopened: c.reopened_at || '' }));
@@ -236,7 +238,7 @@ export const REPORTS = [
   },
   // PURCHASE — who entered the POs
   {
-    id: 'po-staff', group: 'Purchase', name: { en: 'PO entry by staff', hi: 'स्टाफ़ ने भरे PO', bn: 'স্টাফের তোলা PO' },
+    id: 'po-staff', group: 'Purchase', inFull: true, name: { en: 'PO entry by staff', hi: 'स्टाफ़ ने भरे PO', bn: 'স্টাফের তোলা PO' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null },
     build(d) {
       const m = {}; ((d && d.lines) || []).forEach((l) => { const k = _tc(l.creator); const v = (m[k] = m[k] || { person: k, _pos: new Set(), lines: 0, _des: new Set(), _lt: null, last: '' }); v._pos.add(l.po_no); v.lines++; v._des.add(l.design); const dd = _d(l.po_date); if (dd && (!v._lt || dd > v._lt)) { v._lt = dd; v.last = l.po_date; } });
@@ -246,7 +248,7 @@ export const REPORTS = [
   },
   // PURCHASE — PO data still to complete
   {
-    id: 'po-gaps', group: 'Purchase', name: { en: 'PO to complete', hi: 'अधूरे PO', bn: 'অসম্পূর্ণ PO' },
+    id: 'po-gaps', group: 'Purchase', inFull: true, name: { en: 'PO to complete', hi: 'अधूरे PO', bn: 'অসম্পূর্ণ PO' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null },
     build(d) {
       const L = (d && d.lines) || [];
@@ -257,7 +259,7 @@ export const REPORTS = [
   },
   // PURCHASE — order trend by month
   {
-    id: 'po-trend', group: 'Purchase', name: { en: 'Order trend', hi: 'ऑर्डर चलन', bn: 'অর্ডার প্রবণতা' },
+    id: 'po-trend', group: 'Purchase', inFull: true, name: { en: 'Order trend', hi: 'ऑर्डर चलन', bn: 'অর্ডার প্রবণতা' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null },
     build(d) {
       const m = {}; ((d && d.lines) || []).forEach((l) => { const k = _ym(l.po_date); const v = (m[k] = m[k] || { month: k, _pos: new Set(), lines: 0, ordered: 0 }); v._pos.add(l.po_no); v.lines++; v.ordered += +l.qty || 0; });
@@ -267,7 +269,7 @@ export const REPORTS = [
   },
   // PURCHASE — garment lots by design (lot basis, not component count)
   {
-    id: 'po-lot', group: 'Purchase', name: { en: 'Lots by design', hi: 'डिज़ाइन लॉट', bn: 'ডিজাইন লট' },
+    id: 'po-lot', group: 'Purchase', inFull: true, name: { en: 'Lots by design', hi: 'डिज़ाइन लॉट', bn: 'ডিজাইন লট' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null }, modes: true,
     build(d, mode) {
       const lines = ((d && d.lines) || []).filter((l) => (l.uom || '').toUpperCase().startsWith('P') || +l.lot > 0);
@@ -286,7 +288,7 @@ export const REPORTS = [
 
   // PURCHASE — Fabric × Vendor heatmap (who supplies what, and where the pending sits). Summary = pending, Detailed = ordered.
   {
-    id: 'po-heat', group: 'Purchase', name: { en: 'Fabric × Vendor', hi: 'फ़ैब्रिक × सप्लायर', bn: 'ফ্যাব্রিক × সাপ্লায়ার' },
+    id: 'po-heat', group: 'Purchase', inFull: true, name: { en: 'Fabric × Vendor', hi: 'फ़ैब्रिक × सप्लायर', bn: 'ফ্যাব্রিক × সাপ্লায়ার' },
     rpc: 'ruh_po_report_ops', params: { p_from: null, p_to: null }, modes: true,
     build(d, mode) {
       const lines = (d && d.lines) || [];

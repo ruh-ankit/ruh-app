@@ -188,6 +188,7 @@ export function wireBuy(root, test, redraw) {
   const on = (sel, fn) => root.querySelectorAll(sel).forEach((e) => e.onclick = () => fn(e));
   wireFab(root, redraw);
   const keepBill = () => { const v = (id) => (root.querySelector(id) || {}).value; if (root.querySelector('#bybn')) Object.assign(B.bill, { no: v('#bybn'), date: v('#bybd'), amount: v('#byba') }); };
+  if (B.sub === 'cmp' && !CMP) loadCmp(redraw);   // Compare opened from its own link
   on('[data-bsub]', (e) => { B.sub = e.dataset.bsub; B.ret = null; B.msg = ''; B.ok = ''; redraw(); if (B.sub === 'cmp') loadCmp(redraw); else if (B.sub !== 'pend') loadBuy(test, false, redraw); });
   // audit #2 / #35: what is being typed is kept in B as it is typed, so the 30-second refresh never wipes it; numbers take one dot and no commas
   const typed = (sel, dec, put) => { const e = root.querySelector(sel); if (e) e.oninput = () => { if (dec !== null) { const c = numClean(e.value, dec); if (c !== e.value) e.value = c; } put(e.value); }; };
