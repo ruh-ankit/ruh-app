@@ -860,6 +860,8 @@ Object.assign(DICT.hi, { "PO ageing boxes": "PO कितने दिन से
 Object.assign(DICT.bn, { "PO ageing boxes": "PO কত দিন ধরে বাকি", "pending by days past the expected date": "আসার তারিখের পরে কত দিন ধরে বাকি", "Past the date": "তারিখ পার", "Over 30 days": "৩০ দিনের বেশি", "Not due yet": "এখনও সময় আছে", "1–15 days": "১–১৫ দিন", "16–30 days": "১৬–৩০ দিন", "31–60 days": "৩১–৬০ দিন", "Over 60 days": "৬০ দিনের বেশি", "Fabric lying idle": "পড়ে থাকা কাপড়", "received and not yet given to production": "এসেছে কিন্তু প্রোডাকশনে দেওয়া হয়নি", "Fabrics in hand": "হাতে থাকা কাপড়", "Also on order": "অর্ডারেও আছে", "fabrics": "কাপড়", "Last received": "শেষ কবে এসেছে", "Days lying": "কত দিন পড়ে আছে", "fabrics in hand have no unit (pieces or metres) and are not listed. To fix in the item list.": "হাতে থাকা কাপড়ের একক (পিস বা মিটার) নেই, তাই তালিকায় নেই। আইটেম লিস্টে ঠিক করুন।", "Days lying = days since this fabric was last received. Fabric in hand with more on order is the first to question.": "কত দিন পড়ে আছে = এই কাপড় শেষ আসার পরের দিন। যে কাপড় হাতে আছে আবার অর্ডারেও আছে, আগে সেটা নিয়ে প্রশ্ন করুন।" });
 Object.assign(DICT.hi, { "Staff work": "स्टाफ़ का काम", "where it is now": "अभी कहाँ है", "No lot entry yet.": "अभी लॉट की कोई एंट्री नहीं।", "No lot started yet.": "अभी कोई लॉट शुरू नहीं हुआ।", "who entered the slips": "स्लिप किसने चढ़ाई", "Give entries": "देने की एंट्री", "Receive entries": "वापसी की एंट्री", "Days worked": "काम के दिन", "Still out": "अभी बाहर", "Given": "दिया", "Back": "वापस", "Karigar": "कारीगर", "Stage": "स्टेज" });
 Object.assign(DICT.bn, { "Staff work": "স্টাফের কাজ", "where it is now": "এখন কোথায়", "No lot entry yet.": "এখনও লটের কোনো এন্ট্রি নেই।", "No lot started yet.": "এখনও কোনো লট শুরু হয়নি।", "who entered the slips": "স্লিপ কে তুলেছে", "Give entries": "দেওয়ার এন্ট্রি", "Receive entries": "ফেরতের এন্ট্রি", "Days worked": "কাজের দিন", "Still out": "এখনও বাইরে", "Given": "দেওয়া", "Back": "ফেরত", "Karigar": "কারিগর", "Stage": "স্টেজ" });
+Object.assign(DICT.hi, { "Waiting for acceptance": "मंज़ूरी का इंतज़ार", "received, waiting for acceptance": "माल आ गया, मंज़ूरी का इंतज़ार" });
+Object.assign(DICT.bn, { "Waiting for acceptance": "অনুমোদনের অপেক্ষায়", "received, waiting for acceptance": "মাল এসেছে, অনুমোদনের অপেক্ষায়" });
 Object.assign(DICT.hi, { "Short": "कम", "Excess": "ज़्यादा", "All": "सभी", "Other": "अन्य", "Fabric stock": "कपड़े का स्टॉक", "Received = what came on that receipt. Short and Excess are the figures saved with the receipt.": "आया = उस रसीद पर जो माल आया। कम और ज़्यादा ऑर्डर के हिसाब से गिने हैं।" });
 Object.assign(DICT.bn, { "Short": "কম", "Excess": "বেশি", "All": "সব", "Other": "অন্য", "Fabric stock": "কাপড়ের স্টক", "Received = what came on that receipt. Short and Excess are the figures saved with the receipt.": "এসেছে = ওই রসিদে যা মাল এসেছে। কম ও বেশি অর্ডারের হিসেবে গোনা।" });
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -989,7 +991,7 @@ function mount(root, ALL, TODAY, ME) {
 
   // ---- normalise ----
   RAW.forEach(r => {
-    r.q = +r.qty || 0; r.rec = +r.received || 0; r.pend = Math.max(0, +r.pending || 0); r.can = +r.cancelled || 0;
+    r.q = +r.qty || 0; r.hold = +r.hold || 0; r.wait = r.hold > 0; r.rec = (+r.received || 0) + r.hold;   /* goods in but waiting for acceptance (excess / issue) count as received and are marked */ r.pend = Math.max(0, +r.pending || 0); r.can = +r.cancelled || 0;
     r.u = (r.uom || '').toUpperCase().startsWith('M') ? 'MTR' : (r.uom || '').toUpperCase().startsWith('P') ? 'PCS' : (r.uom || '—');
     r.exp = D(r.expected_delivery); r.pod = D(r.po_date); r.lr = D(r.last_recv);
     r.priced = +r.rate > 0; r.val = +r.amount || 0;
@@ -1026,12 +1028,13 @@ function mount(root, ALL, TODAY, ME) {
     const bmax = Math.max(1, ...buckets.map(b => sum(a.filter(b[1]), x => x.pend)));
     const ageHtml = buckets.map(b => { const v = sum(a.filter(b[1]), x => x.pend); return `<div class="bar2"><span class="lab">${b[0]}</span><span class="track"><span class="fill" style="width:${100 * v / bmax}%;background:${b[2]}"></span></span><span class="num">${NUM(v)}</span></div>`; }).join('');
     const priced = a.filter(x => x.priced), val = sum(priced, x => x.val), cov = a.length ? Math.round(100 * priced.length / a.length) : 0;
+    const waitL = a.filter(x => x.wait), waitNote = waitL.length ? `<p class="note" style="color:var(--warn);font-weight:600">${NUM(sum(waitL, x => x.hold))} ${uName} ${t('received, waiting for acceptance')} · ${waitL.length} ${t('lines')}</p>` : '';
     const lead = sent({
       en: () => `<b>${NUM(pend)} ${uName} still pending</b> across ${vendors} vendors. ${overdue.length} lines are overdue${late15.length ? `, of which ${late15.length} are over 15 days late` : ''}. Goods received so far are <b>${ot == null ? '—' : ot + '%'}</b> on time.`,
       hi: () => `<b>${NUM(pend)} ${uName} अभी बाकी</b> — ${vendors} सप्लायरों में। ${overdue.length} लाइनें देर से हैं${late15.length ? `, जिनमें ${late15.length} पंद्रह दिन से ज़्यादा देर` : ''}। अब तक आया माल <b>${ot == null ? '—' : ot + '%'}</b> समय पर।`,
       bn: () => `<b>${NUM(pend)} ${uName} এখনো বাকি</b> — ${vendors} সাপ্লায়ারে। ${overdue.length} লাইন দেরিতে${late15.length ? `, যার মধ্যে ${late15.length}টি পনেরো দিনের বেশি দেরি` : ''}। এ পর্যন্ত আসা মাল <b>${ot == null ? '—' : ot + '%'}</b> সময়মতো।`
     })();
-    return `<div class="lead">${lead}</div>
+    return `<div class="lead">${lead}</div>${waitNote}
     <div class="kpis">
       <div class="kpi"><div class="k">${t('Ordered')}</div><div class="v">${NUM(ord)} <small>${uName}</small></div><div class="s">${a.length} ${t('lines')}</div></div>
       <div class="kpi"><div class="k">${t('Received')}</div><div class="v">${NUM(rec)}</div><div class="s">${fl}% ${t('fill rate')}</div></div>
@@ -1062,7 +1065,7 @@ function mount(root, ALL, TODAY, ME) {
   function byDesign() {
     const a = rows(); const m = {};
     a.forEach(r => { (m[r.design] = m[r.design] || []).push(r); });
-    let arr = Object.entries(m).map(([d, ls]) => ({ d, vendors: new Set(ls.map(x => x.vendor)).size, ord: sum(ls, x => x.q), rec: sum(ls, x => x.rec), pend: sum(ls, x => x.pend), colours: new Set(ls.map(x => x.colour)).size, status: sum(ls, x => x.pend) <= 0 ? 'Complete' : sum(ls, x => x.rec) > 0 ? 'Part' : 'Not received' }));
+    let arr = Object.entries(m).map(([d, ls]) => ({ d, vendors: new Set(ls.map(x => x.vendor)).size, ord: sum(ls, x => x.q), rec: sum(ls, x => x.rec), pend: sum(ls, x => x.pend), colours: new Set(ls.map(x => x.colour)).size, status: ls.some(x => x.wait) ? 'Waiting' : sum(ls, x => x.pend) <= 0 ? 'Complete' : sum(ls, x => x.rec) > 0 ? 'Part' : 'Not received' }));
     arr.sort((x, y) => y.pend - x.pend || y.ord - x.ord);
     // production side (was the report "PO -> production"): has the bought fabric gone into a lot
     const P = ALL.prod, lots = {}; if (P && P.lots) P.lots.filter(x => x.status !== 'Cancelled').forEach(x => { const d = String(x.design || ''); const o = (lots[d] = lots[d] || { jobs: {}, pcs: 0, first: '' }); o.jobs[x.job_no] = 1; o.pcs += +x.lot_pcs || 0; if (x.job_date && (!o.first || x.job_date < o.first)) o.first = x.job_date; });
@@ -1071,7 +1074,7 @@ function mount(root, ALL, TODAY, ME) {
     const cP = k => arr.filter(v => v.ps === k).length, nAll = arr.length;
     const chips = P && P.lots ? `<div class="controls" style="margin-top:0"><div class="seg" id="desf"><button data-k="all" class="${DESF === 'all' ? 'on' : ''}">${t('All designs')} · ${nAll}</button><button data-k="nolot" class="${DESF === 'nolot' ? 'on' : ''}">${t('No lot yet')} · ${cP(0)}</button></div></div><div class="kpis">${kpiB(t('Designs on PO'), nAll, '')}${kpiB(t('In production'), cP(2), t('designs'))}${kpiB(t('Received, no lot yet'), cP(0), t('designs'), cP(0) ? 'bad' : '')}${kpiB(t('Fabric overdue'), cP(1), t('designs'), cP(1) ? 'warn' : '')}${kpiB(t('Waiting for fabric'), cP(3), t('designs'))}</div>` : `<p class="note">${t('Needs Production access to show this.')}</p>`;
     if (P && P.lots && DESF === 'nolot') arr = arr.filter(v => v.ps === 0);
-    const st = s => s === 'Complete' ? `<span class="pill pg">${t('Complete')}</span>` : s === 'Part' ? `<span class="pill pw">${t('Part received')}</span>` : `<span class="pill pn">${t('Not received')}</span>`;
+    const st = s => s === 'Waiting' ? `<span class="pill pw">${t('Waiting for acceptance')}</span>` : s === 'Complete' ? `<span class="pill pg">${t('Complete')}</span>` : s === 'Part' ? `<span class="pill pw">${t('Part received')}</span>` : `<span class="pill pn">${t('Not received')}</span>`;
     const body = arr.map(v => `<tr><td class="b">${esc(v.d)}</td><td class="n">${v.vendors}</td><td class="n">${v.colours}</td><td class="n">${NUM(v.ord)}</td><td class="n">${NUM(v.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(v.pend)}</td><td>${st(v.status)}</td><td class="n b">${v.lots || ''}</td><td class="n">${v.lpcs ? NUM(v.lpcs) : ''}</td><td>${v.first ? fmtD(new Date(v.first)) : ''}</td><td>${pp(v)}</td></tr>`).join('');
     return `<div class="sh"><h2>${t('Design-wise')}</h2><span>${arr.length} ${t('designs')} · ${unitWord()}</span></div>${chips}
     <div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Design')}</th><th class="n">${t('Vendors')}</th><th class="n">${t('Colours')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th>${t('Status')}</th><th class="n">${t('Lots')}</th><th class="n">${t('Lot pcs')}</th><th>${t('First lot')}</th><th>${t('Production')}</th></tr></thead><tbody>${body || none(11)}</tbody></table></div>
@@ -1436,23 +1439,23 @@ function mount(root, ALL, TODAY, ME) {
       return `<div class="sh"><h2>${t('Detailed — lot wise')}</h2><span>${a.length} ${t('lots · each lot a row')}</span></div><div class="scrollx"><table class="tbl" style="font-size:12.5px"><thead><tr><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th class="n">${t('Lot pcs')}</th><th>${t('PO')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th>${t('Vendor')}</th><th class="n">${t('Timing')}</th></tr></thead><tbody>${b}</tbody></table></div>`;
     }
     const toggle = `<div class="controls" style="margin-top:2px"><div class="seg" id="detmode"><button data-d="design" class="${DETMODE === 'design' ? 'on' : ''}">${t('By design')}</button><button data-d="flat" class="${DETMODE === 'flat' ? 'on' : ''}">${t('Flat lines')}</button></div><span class="cl">${a.length} ${UNIT === 'MTR' ? t('metre') : t('piece')} ${t('lines')} · ${fmtD(dmin)} – ${fmtD(dmax)}</span></div>`;
-    const stP = (p, r) => p <= 0 ? `<span class="pill pg">${t('Complete')}</span>` : r > 0 ? `<span class="pill pw">${t('Part')}</span>` : `<span class="pill pn">${t('Pending')}</span>`;
+    const stP = (p, r, w) => w ? `<span class="pill pw">${t('Waiting for acceptance')}</span>` : p <= 0 ? `<span class="pill pg">${t('Complete')}</span>` : r > 0 ? `<span class="pill pw">${t('Part')}</span>` : `<span class="pill pn">${t('Pending')}</span>`;
     const gap = r => { if (r.pend > 0 && r.lateDays > 0) return `<span style="color:var(--bad)">${r.lateDays}${t('d late')}</span>`; if (r.pend > 0 && r.lateDays != null) return `${-r.lateDays}${t('d left')}`; return r.onTime === 1 ? `<span style="color:var(--good)">${t('on time')}</span>` : r.onTime === 0 ? `<span style="color:var(--bad)">${t('late')}</span>` : '—'; };
     if (DETMODE === 'flat') {
-      const b = sortRows(a).map(r => `<tr><td class="b">${esc(r.po_no)}</td><td>${fmtD(r.pod)}</td><td>${esc(r.vendor.split(' ').slice(0, 2).join(' '))}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc((r.item || '').slice(0, 22))}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n b">${NUM(r.pend)}</td><td class="n">${r.priced ? '₹' + NUM(r.rate) : '—'}</td><td>${stP(r.pend, r.rec)}</td><td class="n">${gap(r)}</td></tr>`).join('');
+      const b = sortRows(a).map(r => `<tr><td class="b">${esc(r.po_no)}</td><td>${fmtD(r.pod)}</td><td>${esc(r.vendor.split(' ').slice(0, 2).join(' '))}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td>${esc((r.item || '').slice(0, 22))}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n b">${NUM(r.pend)}</td><td class="n">${r.priced ? '₹' + NUM(r.rate) : '—'}</td><td>${stP(r.pend, r.rec, r.wait)}</td><td class="n">${gap(r)}</td></tr>`).join('');
       return `<div class="sh"><h2>${t('Detailed lines')}</h2><span>${t('flat · every line')}</span></div>${toggle}<div class="scrollx"><table class="tbl" style="font-size:12.5px"><thead><tr><th>${t('PO')}</th><th>${t('Date')}</th><th>${t('Vendor')}</th><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Fabric')}</th><th class="n">${t('Ord')}</th><th class="n">${t('Rec')}</th><th class="n">${t('Pend')}</th><th class="n">${t('Rate')}</th><th>${t('Status')}</th><th class="n">${t('Timing')}</th></tr></thead><tbody>${b}</tbody></table></div>`;
     }
     const m = {}; a.forEach(r => { (m[r.design] = m[r.design] || []).push(r); });
     let groups = Object.entries(m).map(([d, ls]) => ({ d, ls, ord: sum(ls, x => x.q), rec: sum(ls, x => x.rec), pend: sum(ls, x => x.pend), vendors: [...new Set(ls.map(x => x.vendor))], colours: [...new Set(ls.map(x => x.colour))] }));
-    groups.forEach(g => g.status = g.pend <= 0 ? 'Complete' : g.rec > 0 ? 'Part' : 'Not received');
+    groups.forEach(g => g.status = g.ls.some(x => x.wait) ? 'Waiting' : g.pend <= 0 ? 'Complete' : g.rec > 0 ? 'Part' : 'Not received');
     groups.sort((x, y) => y.pend - x.pend || y.ord - x.ord);
-    const stPill = s => s === 'Complete' ? `<span class="pill pg">${t('Complete')}</span>` : s === 'Part' ? `<span class="pill pw">${t('Part received')}</span>` : `<span class="pill pn">${t('Not received')}</span>`;
+    const stPill = s => s === 'Waiting' ? `<span class="pill pw">${t('Waiting for acceptance')}</span>` : s === 'Complete' ? `<span class="pill pg">${t('Complete')}</span>` : s === 'Part' ? `<span class="pill pw">${t('Part received')}</span>` : `<span class="pill pn">${t('Not received')}</span>`;
     const cards = groups.map((g) => {
       const byC = {}; g.ls.forEach(r => { (byC[r.colour || '—'] = byC[r.colour || '—'] || []).push(r); });
       const inner = Object.keys(byC).sort().map(c => {
         const ls = byC[c]; const co = sum(ls, x => x.q), cr = sum(ls, x => x.rec), cp = sum(ls, x => x.pend);
-        const head = `<tr class="cg"><td class="cgname">${esc(c)}</td><td></td><td></td><td class="n">${NUM(co)}</td><td class="n">${NUM(cr)}</td><td class="n b" style="color:var(--accent)">${NUM(cp)}</td><td>${stP(cp, cr)}</td><td></td></tr>`;
-        const items = ls.slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)).map(r => `<tr><td class="it">${esc((r.item || '—').slice(0, 30))}</td><td>${esc(r.vendor.split(' ')[0])}</td><td>${esc(r.po_no)}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(r.pend)}</td><td>${stP(r.pend, r.rec)}</td><td class="n">${gap(r)}</td></tr>`).join('');
+        const head = `<tr class="cg"><td class="cgname">${esc(c)}</td><td></td><td></td><td class="n">${NUM(co)}</td><td class="n">${NUM(cr)}</td><td class="n b" style="color:var(--accent)">${NUM(cp)}</td><td>${stP(cp, cr, ls.some(x => x.wait))}</td><td></td></tr>`;
+        const items = ls.slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)).map(r => `<tr><td class="it">${esc((r.item || '—').slice(0, 30))}</td><td>${esc(r.vendor.split(' ')[0])}</td><td>${esc(r.po_no)}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(r.pend)}</td><td>${stP(r.pend, r.rec, r.wait)}</td><td class="n">${gap(r)}</td></tr>`).join('');
         return head + items;
       }).join('');
       const vlab = g.vendors.length === 1 ? g.vendors[0] : g.vendors[0].split(' ')[0] + ' +' + (g.vendors.length - 1);
@@ -1466,7 +1469,7 @@ function mount(root, ALL, TODAY, ME) {
   let SELV = '', SELD = '';
   const odl = r => r.pend > 0 && r.lateDays > 0;
   const kpiB = (k, v, s, c) => `<div class="kpi"><div class="k">${k}</div><div class="v"${c ? ` style="color:var(--${c})"` : ''}>${v}</div><div class="s">${s || ''}</div></div>`;
-  const stPill = r => r.pend <= 0 ? `<span class="pill pg">${t('received')}</span>` : r.lateDays == null ? `<span class="pill pn">${t('no date')}</span>` : r.lateDays > 0 ? `<span class="pill pb">${r.lateDays}${t('d late')}</span>` : `<span class="pill ${r.lateDays > -14 ? 'pw' : 'pn'}">${-r.lateDays}${t('d left')}</span>`;
+  const stPill = r => r.wait ? `<span class="pill pw">${t('Waiting for acceptance')}</span>` : r.pend <= 0 ? `<span class="pill pg">${t('received')}</span>` : r.lateDays == null ? `<span class="pill pn">${t('no date')}</span>` : r.lateDays > 0 ? `<span class="pill pb">${r.lateDays}${t('d late')}</span>` : `<span class="pill ${r.lateDays > -14 ? 'pw' : 'pn'}">${-r.lateDays}${t('d left')}</span>`;
   const lk = (kind, v, txt) => `<span class="lk" data-${kind}="${esc(v)}">${esc(txt == null ? v : txt)}</span>`;
   const none = n => `<tr><td colspan="${n}">${t('Nothing here for this filter.')}</td></tr>`;
   const lateKey = r => r.lateDays == null ? -1e9 : r.lateDays;
