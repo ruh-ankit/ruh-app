@@ -163,12 +163,13 @@ export function dashHtml(d, lg, today) {
     { n: pos((l) => l.forced > 0 || !!closed[l.po]), label: t('dispute'), go: 'view:dispute', tone: 'red' },
     { n: all.filter((l) => (l.flags || []).length).length, label: t('flagLines'), go: 'st:Flag', tone: 'red' },
     { n: all.filter((l) => l.pend > 0 && !l.exp).length, label: t('noExp'), go: 'st:NoExp', tone: 'amber' },
-    ...supRows].filter((r) => r.n);
+  ].filter((r) => r.n);
   const attn = card('flags', 'flag', t('attn'), attnRows.length ? rows(attnRows) : `<p class="muted">✓ ${esc(t('allClear'))}</p>`).html;
   const activity = card('activity', 'list', t('act'), rows([{ n: open.filter((l) => l.pend > 0).length, label: t('toRecv'), go: 'st:Open' }, { n: due7, label: t('due7'), go: 'st:Due7' },
     { n: partialPos, label: t('partial'), go: 'st:Partial' }, { n: all.filter((l) => (l.hold || 0) > 0).length, label: t('review'), go: 'st:Under Review', tone: 'amber' },
     { n: recvWeek, label: t('recvWeek'), go: 'tab:all', tone: 'green' }])).html;
-  return { hero, strip, attn, activity, t };
+  return { hero, strip, attn, activity, t, sups: supRows.map((r) => ({ s: r.go.slice(4), n: r.n })),
+    nums: { due7, noExp: all.filter((l) => l.pend > 0 && !l.exp).length, wait: sa ? reqs.length + held.length : mineWait, waitGo: sa ? 'tab:wait' : 'tab:mine' } };
 }
 
 // ---------- drawing ----------
@@ -211,6 +212,15 @@ const W = {
     ap: { Pending: 'আটকে', Accepted: 'নেওয়া হল', Returned: 'ফেরত', Cancelled: 'বাতিল' }, excess: 'বেশি' },
 };
 export const HOME_WORDS = W;
+// 28 Dec 2026 (Ankit "build" on the mock): dark band, Do next cards, Late by supplier
+const PW = {
+  en: { needs: 'Needs you today', doNext: 'Do next', chase: 'Chase {k}', chaseWhy: 'Late lines, the most of all.', due7T: 'Confirm this week', due7Why: 'Lines due in the next 7 days.',
+    noExpT: 'Add expected date', noExpWhy: 'Open lines with no date.', waitWhy: 'Requests waiting for a yes or no.', openList: 'Open list', open1: 'Open', bySup: 'Late by supplier' },
+  hi: { needs: 'आज आपका ध्यान चाहिए', doNext: 'अब यह करें', chase: '{k} से पूछें', chaseWhy: 'देर की लाइनें, सबसे ज़्यादा।', due7T: 'इस हफ़्ते की पक्की करें', due7Why: 'अगले 7 दिन में आने वाली लाइनें।',
+    noExpT: 'आने की तारीख डालें', noExpWhy: 'बिना तारीख की खुली लाइनें।', waitWhy: 'हाँ या ना का इंतज़ार।', openList: 'सूची खोलें', open1: 'खोलें', bySup: 'सप्लायर के हिसाब से देर' },
+  bn: { needs: 'আজ আপনার নজর দরকার', doNext: 'এখন এটা করুন', chase: '{k}-কে তাগাদা দিন', chaseWhy: 'দেরির লাইন, সবচেয়ে বেশি।', due7T: 'এই সপ্তাহের নিশ্চিত করুন', due7Why: 'আগামী ৭ দিনে আসার লাইন।',
+    noExpT: 'আসার তারিখ দিন', noExpWhy: 'তারিখ ছাড়া খোলা লাইন।', waitWhy: 'হ্যাঁ বা না-র অপেক্ষায়।', openList: 'তালিকা খুলুন', open1: 'খুলুন', bySup: 'সাপ্লায়ার অনুযায়ী দেরি' },
+};
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmtN = (n) => fmtNum(Math.round(Number(n) || 0));
 const fmtQ = fmtNum;
@@ -239,6 +249,26 @@ export const HOME_CSS = `.ph-top{display:flex;justify-content:space-between;alig
 details.ovfw>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-top:4px}details.ovfw>summary::-webkit-details-marker{display:none}details.ovfw[open]>summary{margin-bottom:8px}
 #hkpi{cursor:pointer}#hkpi:not(.show) .s{display:none}.ovsm{display:none}.ovli{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line,#EDE6DD)}.ovli:first-child{border-top:0}
 .ovli>span{display:grid;gap:2px;min-width:0}.ovli small{font-size:12px;color:var(--mute)}.ovli .num{text-align:right;white-space:nowrap;display:grid;gap:4px;justify-items:end}
+.ph-band{background:#4A1420;border-radius:18px;padding:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.ph-bl{flex:1 1 280px;min-width:0;display:grid;gap:8px}.ph-bl>small{color:#E3C792;font-weight:600;font-size:13px}
+.ph .ph-band .sm-brief{background:none;border:0;padding:0;box-shadow:none}.ph .ph-band .sm-brief p{font-size:24px;line-height:1.25;color:#fff}.ph .ph-band .sm-brief small{color:#EBDCD0}
+.ph .ph-band .sm-brief .chip{background:transparent!important;border:1px solid #B98F97;color:#fff!important}
+.ph .ph-band .ph-hero button{border-radius:999px;box-shadow:none}.ph .ph-band .ph-hero .btn-main{background:#fff!important;color:#4A1420!important;border:0}
+.ph .ph-band .ph-hero .ph-soft{background:transparent!important;color:#fff!important;border:1px solid #B98F97}
+.ph-h3{font-size:15px;font-weight:600;margin:4px 0 -4px;color:#221B18}
+.ph-do{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ph-dc{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid #EFE7DB;border-radius:16px;padding:16px;font:inherit;color:inherit;cursor:pointer;min-height:0}
+.ph .ph-dc,.ph .ph-dc.red,.ph .ph-dc.amber{background:#fff}
+.ph-dc b{font-size:26px;font-weight:600;line-height:1.1}.ph-dc.red b{color:#A8322A}.ph-dc.amber b{color:#8A5A00}
+.ph-dc strong{font-size:15px;font-weight:600}.ph-dc span{font-size:13px;color:#6B625A;flex:1}
+.ph-dc em{font-style:normal;margin-top:8px;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;border:1px solid #D9C7A3;color:#6B1E2E;font-weight:600;font-size:14px}
+.ph-dc:first-child em{background:#6B1E2E;border-color:#6B1E2E;color:#fff}
+.ph-kr{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line,#EDE6DD);border-radius:0;padding:10px 0;min-height:56px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.ph-kr:first-of-type{border-top:0}
+.ph-av{width:36px;height:36px;border-radius:99px;background:#F6EEE9;color:#6B1E2E;font-weight:600;display:flex;align-items:center;justify-content:center}
+.ph-kn{font-weight:600;display:grid;gap:6px;min-width:0}.ph-bar{display:block;height:5px;border-radius:99px;background:#F3ECE2}.ph-bar span{display:block;height:5px;border-radius:99px;background:#A8322A}
+.ph-kr b{color:#A8322A;font-weight:600;white-space:nowrap}
+@media (min-width:761px){.ph-two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 @media (max-width:760px){.ovpc{display:none}.ovsm{display:block}.ovk{grid-template-columns:1fr 1fr}.ovg{grid-template-columns:1fr}.ovf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovf label:first-child{grid-column:1/-1}.ovq b{font-size:13.5px}}`;
 
 /** the Home screen. o = overview(); words lw; stName(status) translates; d for ticks; f = filter; lg = language */
@@ -255,11 +285,20 @@ export function homeHtml(o, d, f, lg, stName, name, brief = '') {
   const late5 = o.overdue.slice(0, 5).map((x) => `<div class="ph-row">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}<span class="ph-m"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}</span>
       <small>${vendors ? esc(fmtName(x.sup)) + ' · ' : ''}${esc(t('hExp'))} ${dmy(x.exp)}</small></span>
     <span class="ph-q"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('');
+  const pw = PW[lg] || PW.en, top = D.sups[0], maxS = Math.max(1, ...D.sups.map((x) => x.n));
+  const doC = (go, tone, n, title, why, btn) => `<button class="ph-dc ${tone}" data-go="${esc(go)}"><b>${fmtN(n)}</b><strong>${esc(title)}</strong><span>${esc(why)}</span><em>${esc(btn)}</em></button>`;
+  const todo = [vendors && top ? doC('sup:' + top.s, 'red', top.n, pw.chase.replace('{k}', fmtName(top.s)), pw.chaseWhy, pw.openList) : '',
+    D.nums.due7 ? doC('st:Due7', 'amber', D.nums.due7, pw.due7T, pw.due7Why, pw.openList) : '',
+    D.nums.noExp ? doC('st:NoExp', '', D.nums.noExp, pw.noExpT, pw.noExpWhy, pw.openList) : '',
+    D.nums.wait ? doC(D.nums.waitGo, 'amber', D.nums.wait, D.t('wait'), pw.waitWhy, pw.open1) : ''].filter(Boolean);
   return `<div class="ph" style="display:grid;gap:14px;min-width:0">
-  <div class="ph-top"><div><div class="label">${esc(t('hello'))}</div><b class="ttl" style="font-size:22px">${esc(name || '')}</b></div>${D.hero}</div>
-  ${brief}${D.strip}
-  <div class="ph-two">${D.attn}<section class="dcard" data-card="late"><h4>${icon('clock', 18)}<span>${esc(D.t('overTop'))}</span></h4>${late5 || `<p class="muted">✓ ${esc(t('noOver'))}</p>`}
-    ${o.overdue.length > 5 ? `<button class="ph-link" data-go="st:Overdue">${esc(D.t('all'))} (${o.overdue.length}) ›</button>` : ''}</section></div>
+  <section class="ph-band"><div class="ph-bl"><small>${esc(pw.needs)}${name ? ' · ' + esc(name) : ''}</small>${brief}</div>${D.hero}</section>
+  ${todo.length ? `<h4 class="ph-h3">${esc(pw.doNext)}</h4><div class="ph-do">${todo.join('')}</div>` : ''}
+  ${D.strip}
+  <div class="ph-two"><section class="dcard" data-card="late"><h4>${icon('clock', 18)}<span>${esc(D.t('overTop'))}</span></h4>${late5 || `<p class="muted">✓ ${esc(t('noOver'))}</p>`}
+    ${o.overdue.length > 5 ? `<button class="ph-link" data-go="st:Overdue">${esc(D.t('all'))} (${o.overdue.length}) ›</button>` : ''}</section>
+    ${vendors && D.sups.length ? `<section class="dcard" data-card="latesup"><h4>${icon('flag', 18)}<span>${esc(pw.bySup)}</span></h4>${D.sups.map((x) => `<button class="ph-kr" data-go="sup:${esc(x.s)}"><span class="ph-av">${esc(fmtName(x.s).slice(0, 1))}</span><span class="ph-kn">${esc(fmtName(x.s))}<span class="ph-bar"><span style="width:${Math.round((x.n / maxS) * 100)}%"></span></span></span><b>${fmtN(x.n)}</b></button>`).join('')}</section>` : D.attn}</div>
+  ${vendors && D.sups.length ? D.attn : ''}
   <details class="ph-more" id="hmore"${fon ? ' open' : ''}><summary>${icon('chart', 18)}<span>${esc(D.t('moreFig'))}</span><i>›</i></summary><div style="display:grid;gap:10px;margin-top:10px">
   ${D.activity}
   <details class="ovfw"${(f.sup || f.from || f.to) ? ' open' : ''}><summary><span class="label">${esc(t('summary'))}</span><span class="chip${(f.sup || f.from || f.to) ? ' on' : ''}">${esc(t('filter'))}${(f.sup || f.from || f.to) ? ' · ' + [f.sup, f.from, f.to].filter(Boolean).length : ''}</span></summary>

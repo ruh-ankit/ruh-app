@@ -1,4 +1,6 @@
 // Production — Home (Ankit 1 Dec: "a Production HOME screen so he has more clarity and a better view").
+// 28 Dec 2026 (Ankit "build" on the mock): one dark band that says what needs him today, then Do next (ready actions with their number
+// and reason), the stages in order (busiest one dark), Late by karigar and Today so far. Same numbers, same data-hg doors as before.
 // One job per block, numbers only from the data already on the phone (no new saves):
 // 1 Today (given / received today, QC waiting, rework out) · 2 Late (late lots, most late karigars) · 3 In hand (pcs / mtr with karigars)
 // 4 Stages (lots and pieces at each stage, a bar each) · 5 Needs action (corrections, quality holds, lots with no receive-by date).
@@ -11,13 +13,25 @@ import { stageName } from './stage_words.js';
 const W = {
   en: { today: 'Today', given: 'Given today', back: 'Received today', qcw: 'QC waiting', rwk: 'Rework out', late: 'Late', lateLots: 'Late lots', none: 'Nothing late.',
     most: 'Most late', inHand: 'With karigars', stages: 'Stages', lot1: 'lot', lots: 'lots', act: 'Needs action', corr: 'Corrections waiting', holds: 'Quality on hold',
-    noDue: 'No receive-by date', allOk: 'Nothing waiting.', slips: 'slips', slip1: 'slip', waitFab: 'Not given yet' },
+    noDue: 'No receive-by date', allOk: 'Nothing waiting.', slips: 'slips', slip1: 'slip', waitFab: 'Not given yet',
+    needs: 'Needs you today', lateN: '{n} lots are late.', late1: '{n} lot is late.', alone: '{k} alone has {n}.', noneToday: 'Nothing is late today.', mostIn: '{s} has the most work',
+    dueList: 'Due list', doNext: 'Do next', chase: 'Chase {k}', chaseWhy: 'Late lots, the most of all.', holdWhy: 'Lots waiting for a pass or reject.', noDueWhy: 'Lots given out with no date.',
+    corrWhy: 'Staff asked for a change.', qcwWhy: 'Lots received, not checked yet.', openList: 'Open list', openQ: 'Open Quality', open1: 'Open', byKar: 'Late by karigar',
+    todaySo: 'Today so far', where: 'Where the work is', most2: 'most work here' },
   hi: { today: 'आज', given: 'आज दिया', back: 'आज प्राप्त', qcw: 'QC बाकी', rwk: 'रीवर्क बाहर', late: 'देर', lateLots: 'देर वाले लॉट', none: 'कुछ देर नहीं।',
     most: 'सबसे ज़्यादा देर', inHand: 'कारीगरों के पास', stages: 'स्टेज', lot1: 'लॉट', lots: 'लॉट', act: 'काम बाकी', corr: 'सुधार बाकी', holds: 'क्वालिटी में रुका',
-    noDue: 'वापसी की तारीख नहीं', allOk: 'कुछ बाकी नहीं।', slips: 'स्लिप', slip1: 'स्लिप', waitFab: 'अभी नहीं दिया' },
+    noDue: 'वापसी की तारीख नहीं', allOk: 'कुछ बाकी नहीं।', slips: 'स्लिप', slip1: 'स्लिप', waitFab: 'अभी नहीं दिया',
+    needs: 'आज आपका ध्यान चाहिए', lateN: '{n} लॉट देर से हैं।', late1: '{n} लॉट देर से है।', alone: 'अकेले {k} के पास {n}।', noneToday: 'आज कुछ देर नहीं।', mostIn: 'सबसे ज़्यादा काम {s} में',
+    dueList: 'ड्यू लिस्ट', doNext: 'अब यह करें', chase: '{k} से पूछें', chaseWhy: 'देर वाले लॉट, सबसे ज़्यादा।', holdWhy: 'पास या रिजेक्ट के इंतज़ार में लॉट।', noDueWhy: 'बिना तारीख दिए गए लॉट।',
+    corrWhy: 'स्टाफ ने बदलाव माँगा है।', qcwWhy: 'मिले लॉट, जाँच बाकी।', openList: 'सूची खोलें', openQ: 'क्वालिटी खोलें', open1: 'खोलें', byKar: 'कारीगर के हिसाब से देर',
+    todaySo: 'आज अब तक', where: 'काम कहाँ है', most2: 'सबसे ज़्यादा काम' },
   bn: { today: 'আজ', given: 'আজ দেওয়া', back: 'আজ গ্রহণ', qcw: 'QC বাকি', rwk: 'রিওয়ার্ক বাইরে', late: 'দেরি', lateLots: 'দেরির লট', none: 'কিছু দেরি নেই।',
     most: 'সবচেয়ে দেরি', inHand: 'কারিগরদের কাছে', stages: 'স্টেজ', lot1: 'লট', lots: 'লট', act: 'কাজ বাকি', corr: 'সংশোধন বাকি', holds: 'কোয়ালিটিতে আটকে',
-    noDue: 'ফেরতের তারিখ নেই', allOk: 'কিছু বাকি নেই।', slips: 'স্লিপ', slip1: 'স্লিপ', waitFab: 'এখনও দেওয়া হয়নি' },
+    noDue: 'ফেরতের তারিখ নেই', allOk: 'কিছু বাকি নেই।', slips: 'স্লিপ', slip1: 'স্লিপ', waitFab: 'এখনও দেওয়া হয়নি',
+    needs: 'আজ আপনার নজর দরকার', lateN: '{n}টি লট দেরিতে।', late1: '{n}টি লট দেরিতে।', alone: 'শুধু {k}-এর কাছে {n}টি।', noneToday: 'আজ কিছু দেরি নেই।', mostIn: 'সবচেয়ে বেশি কাজ {s}-এ',
+    dueList: 'ডিউ লিস্ট', doNext: 'এখন এটা করুন', chase: '{k}-কে তাগাদা দিন', chaseWhy: 'দেরির লট, সবচেয়ে বেশি।', holdWhy: 'পাস বা রিজেক্টের অপেক্ষায় লট।', noDueWhy: 'তারিখ ছাড়া দেওয়া লট।',
+    corrWhy: 'স্টাফ পরিবর্তন চেয়েছে।', qcwWhy: 'পাওয়া লট, চেক বাকি।', openList: 'তালিকা খুলুন', openQ: 'কোয়ালিটি খুলুন', open1: 'খুলুন', byKar: 'কারিগর অনুযায়ী দেরি',
+    todaySo: 'আজ এখন পর্যন্ত', where: 'কাজ কোথায়', most2: 'সবচেয়ে বেশি কাজ' },
 };
 const L = pick(W);
 const uomOf = (u) => (/^(pcs|sets)$/i.test(String(u || 'PCS')) ? 'PCS' : String(u).toUpperCase());
@@ -48,47 +62,74 @@ export function homeData({ bundles, rows, d, today, qc, holds }) {
     corr: ((d.reqs || []).filter((r) => (r.status || 'Pending') === 'Pending')).length, holds, noDue };
 }
 
-const big = (go, label, value, sub, tone = '') => `<button class="ph-n ${tone}" data-hg="${esc(go)}"><span>${esc(label)}</span><b>${value}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</button>`;
+const say = (k, o) => Object.keys(o).reduce((t, x) => t.split('{' + x + '}').join(o[x]), L(k));
+const card = (go, hk, tone, n, title, why, btn) => `<button class="ph-dc ${tone}" data-hg="${esc(go)}"${hk ? ` data-hk="${esc(hk)}"` : ''}><b>${esc(fmtNum(n))}</b><strong>${esc(title)}</strong><span>${esc(why)}</span><em>${esc(btn)}</em></button>`;
 
 /** the Home page body. canMgr = Manager and above (Today's slips, corrections) */
 export function homeHtml(h, canMgr) {
-  const max = Math.max(1, ...h.stages.map((s) => s.lots));   // bar = lots at the stage (pieces and metres cannot share one bar)
+  const top = h.top[0], busy = h.stages.slice().sort((a, b) => b.lots - a.lots)[0], maxK = Math.max(1, ...h.top.map((t) => t.n));
+  const line = !h.lateN ? L('noneToday') : say(h.lateN === 1 ? 'late1' : 'lateN', { n: fmtNum(h.lateN) }) + (top && h.top.length > 1 ? ' ' + say('alone', { k: fmtName(top.k), n: fmtNum(top.n) }) : '');
+  const sub = [`${L('inHand')}: ${qtys(h.hand)}`, busy && h.stages.length > 1 ? say('mostIn', { s: stageName(busy.stage) }) : ''].filter(Boolean).join(' · ');
+  const todo = [
+    top ? card('late', top.k, 'red', top.n, say('chase', { k: fmtName(top.k) }), L('chaseWhy'), L('openList')) : '',
+    h.holds ? card('qc', '', 'amber', h.holds, L('holds'), L('holdWhy'), L('openQ')) : '',
+    h.qcw ? card('qcc', '', 'amber', h.qcw, L('qcw'), L('qcwWhy'), L('openQ')) : '',
+    h.noDue ? card('due', '', 'amber', h.noDue, L('noDue'), L('noDueWhy'), L('openList')) : '',
+    canMgr && h.corr ? card('qc', '', 'amber', h.corr, L('corr'), L('corrWhy'), L('open1')) : ''].filter(Boolean).slice(0, 4);
+  const slipTxt = (q, n) => esc((n ? qtys(q) + ' · ' : '') + plural(n, L('slip1'), L('slips')));
+  const tr = (go, label, value, tone = '') => `<button class="ph-tr ${tone}" data-hg="${esc(go)}"><span>${esc(label)}</span><b>${value}</b></button>`;
   return `<div class="ph-home">
-    <section class="ph-b"><h2>${esc(L('today'))}</h2><div class="ph-g">
-      ${big(canMgr ? 'tdy' : 'due', L('given'), esc(qtys(h.giv)), plural(h.nG, L('slip1'), L('slips')))}
-      ${big(canMgr ? 'tdy' : 'due', L('back'), esc(qtys(h.bak)), plural(h.nB, L('slip1'), L('slips')))}
-      ${big('qcc', L('qcw'), h.qcw === null ? '…' : esc(fmtNum(h.qcw)), plural(h.qcw || 0, L('lot1'), L('lots')), h.qcw ? 'amber' : '')}
-      ${big('qcc', L('rwk'), esc(fmtQty(h.rwk, 'PCS')), '', h.rwk ? 'amber' : '')}</div></section>
-    <section class="ph-b"><h2>${esc(L('late'))}</h2>
-      ${big('late', L('lateLots'), esc(fmtNum(h.lateN)), '', h.lateN ? 'red' : 'green')}
-      ${h.top.length ? `<div class="ph-list"><small>${esc(L('most'))}</small>${h.top.map((t) => `<button class="ph-row" data-hg="late" data-hk="${esc(t.k)}"><span>${esc(fmtName(t.k))}</span><b>${esc(plural(t.n, L('lot1'), L('lots')))}</b></button>`).join('')}</div>` : `<p class="muted">${esc(L('none'))}</p>`}</section>
-    <section class="ph-b"><h2>${esc(L('inHand'))}</h2>${big('due', L('inHand'), esc(qtys(h.hand)), '')}</section>
-    <section class="ph-b ph-wide"><h2>${esc(L('stages'))}</h2><div class="ph-pipe">
-      ${h.wait ? `<button class="ph-st" data-hg="job"><span>${esc(L('waitFab'))}</span><i style="width:0"></i><b>${esc(plural(h.wait, L('lot1'), L('lots')))}</b></button>` : ''}
-      ${h.stages.map((s) => `<button class="ph-st" data-hg="due" data-hs="${esc(s.stage)}"><span>${esc(stageName(s.stage))}</span><i style="width:${Math.round((s.lots / max) * 100)}%"></i><b>${esc(plural(s.lots, L('lot1'), L('lots')))} · ${esc(qtys(s.q))}</b></button>`).join('')}
+    <section class="ph-hero"><div><small>${esc(L('needs'))}</small><h2>${esc(line)}</h2><p>${esc(sub)}</p></div>
+      <div class="ph-hb"><button class="ph-hbtn" data-hg="due">${esc(L('dueList'))}</button>${h.lateN ? `<button class="ph-hbtn main" data-hg="late">${esc(L('lateLots'))}</button>` : ''}</div></section>
+    <h2 class="ph-h3">${esc(L('doNext'))}</h2>
+    ${todo.length ? `<div class="ph-do">${todo.join('')}</div>` : `<p class="muted">${esc(L('allOk'))}</p>`}
+    <section class="ph-card"><h2>${esc(L('where'))}</h2><div class="ph-sgs">
+      ${h.wait ? `<button class="ph-sg" data-hg="job"><span>${esc(L('waitFab'))}</span><b>${esc(plural(h.wait, L('lot1'), L('lots')))}</b></button>` : ''}
+      ${h.stages.map((s, i) => `<button class="ph-sg${s === busy && h.stages.length > 1 ? ' on' : ''}" data-hg="due" data-hs="${esc(s.stage)}"><span>${i + 1} · ${esc(stageName(s.stage))}${s === busy && h.stages.length > 1 ? ' · ' + esc(L('most2')) : ''}</span><b>${esc(qtys(s.q))}</b><i>${esc(plural(s.lots, L('lot1'), L('lots')))}</i></button>`).join('')}
     </div></section>
-    <section class="ph-b ph-wide"><h2>${esc(L('act'))}</h2>${h.corr || h.holds || h.noDue ? `<div class="ph-g">
-      ${canMgr && h.corr ? big('qc', L('corr'), esc(fmtNum(h.corr)), '', 'amber') : ''}
-      ${h.holds ? big('qc', L('holds'), esc(fmtNum(h.holds)), '', 'red') : ''}
-      ${h.noDue ? big('due', L('noDue'), esc(fmtNum(h.noDue)), plural(h.noDue, L('lot1'), L('lots')), 'amber') : ''}</div>` : `<p class="muted">${esc(L('allOk'))}</p>`}</section>
+    <div class="ph-two">
+      <section class="ph-card"><h2>${esc(L('byKar'))}</h2>${h.top.length ? `<div class="ph-list">${h.top.map((t) => `<button class="ph-kr" data-hg="late" data-hk="${esc(t.k)}"><span class="ph-av">${esc(fmtName(t.k).slice(0, 1))}</span><span class="ph-kn">${esc(fmtName(t.k))}<span class="ph-bar"><span style="width:${Math.round((t.n / maxK) * 100)}%"></span></span></span><b>${esc(plural(t.n, L('lot1'), L('lots')))}</b></button>`).join('')}</div>` : `<p class="muted">${esc(L('none'))}</p>`}</section>
+      <section class="ph-card"><h2>${esc(L('todaySo'))}</h2><div class="ph-list">
+        ${tr(canMgr ? 'tdy' : 'due', L('given'), slipTxt(h.giv, h.nG))}
+        ${tr(canMgr ? 'tdy' : 'due', L('back'), slipTxt(h.bak, h.nB))}
+        ${tr('qcc', L('qcw'), h.qcw === null ? '…' : esc(plural(h.qcw || 0, L('lot1'), L('lots'))), h.qcw ? 'amber' : '')}
+        ${tr('qcc', L('rwk'), esc(fmtQty(h.rwk, 'PCS')), h.rwk ? 'amber' : '')}</div></section>
+    </div>
   </div>`;
 }
 
-/** Home look (Ruh look spec: white cards, 12 px radius, maroon accents, one number + one unit) */
+/** Home look (28 Dec 2026 mock: ivory page, white cards with a thin line, one dark maroon band; red = late, amber = hold / due) */
 export const HOME_CSS = `
-.ph-home{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.ph-b{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(43,36,33,.08);padding:16px;display:grid;gap:10px;align-content:start}
-.ph-b h2{font-size:15px;font-weight:600;margin:0;color:#6B1E32}
-.ph-wide{grid-column:1/-1}
-.ph-g{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-.ph-n{display:grid;gap:2px;text-align:left;background:#FAF6F0;border:1px solid #EDE6DD;border-radius:12px;padding:12px;min-height:84px;cursor:pointer;font:inherit;color:inherit}
-.ph-n span{font-size:13px;color:#6F6863}.ph-n b{font-size:22px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ph-n i{font-style:normal;font-size:12px;color:#6F6863}
-.ph-n.red b{color:#A3302B}.ph-n.amber b{color:#9A6A14}.ph-n.green b{color:#2E7D32}
-.ph-list{display:grid;gap:4px}.ph-row{display:flex;justify-content:space-between;gap:8px;background:none;border:0;border-bottom:1px solid #EDE6DD;padding:8px 2px;font:inherit;color:inherit;cursor:pointer;text-align:left}
-.ph-row b{color:#A3302B;font-weight:600;white-space:nowrap}
-.ph-pipe{display:grid;gap:6px}
-.ph-st{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;align-items:center;gap:10px;background:none;border:0;padding:6px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
-.ph-st i{display:block;height:10px;border-radius:6px;background:#6B1E32;opacity:.85;min-width:4px}
-.ph-st b{font-weight:500;font-size:13px;white-space:nowrap}
-@media (max-width:480px){.ph-st{grid-template-columns:1fr auto}.ph-st i{grid-column:1/-1;order:3}}
+.ph-home{display:grid;gap:14px}
+.ph-hero{background:#4A1420;border-radius:18px;padding:22px;color:#fff;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.ph-hero>div:first-child{flex:1 1 280px;min-width:0}
+.ph-hero small{color:#E3C792;font-weight:600;font-size:13px;display:block;margin-bottom:8px}
+.ph-hero h2{margin:0;font-size:24px;line-height:1.25;font-weight:600;color:#fff}
+.ph-hero p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#EBDCD0}
+.ph-hb{display:flex;flex-wrap:wrap;gap:8px}
+.ph-hbtn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid #B98F97;background:transparent;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.ph-hbtn.main{background:#fff;color:#4A1420;border-color:#fff}
+.ph-h3{font-size:15px;font-weight:600;margin:4px 0 -4px;color:#221B18}
+.ph-do{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ph-dc{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid #EFE7DB;border-radius:16px;padding:16px;font:inherit;color:inherit;cursor:pointer}
+.ph-home .ph-dc,.ph-home .ph-dc.red,.ph-home .ph-dc.amber{background:#fff}
+.ph-dc b{font-size:26px;font-weight:600;line-height:1.1}.ph-dc.red b{color:#A8322A}.ph-dc.amber b{color:#8A5A00}
+.ph-dc strong{font-size:15px;font-weight:600}.ph-dc span{font-size:13px;color:#6B625A;flex:1}
+.ph-dc em{font-style:normal;margin-top:8px;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;border:1px solid #D9C7A3;color:#6B1E2E;font-weight:600;font-size:14px}
+.ph-dc:first-child em{background:#6B1E2E;border-color:#6B1E2E;color:#fff}
+.ph-card{background:#fff;border:1px solid #EFE7DB;border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start}
+.ph-card h2{font-size:15px;font-weight:600;margin:0;color:#221B18}
+.ph-sgs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.ph-sg{text-align:left;background:#FAF6F0;border:0;border-radius:12px;padding:14px;font:inherit;color:inherit;cursor:pointer;display:grid;gap:4px;align-content:start}
+.ph-sg span{font-size:13px;font-weight:600;color:#6B625A}.ph-sg b{font-size:17px;font-weight:600;overflow-wrap:anywhere}.ph-sg i{font-style:normal;font-size:13px;color:#6B625A}
+.ph-sg.on{background:#4A1420;color:#fff}.ph-sg.on span{color:#E3C792}.ph-sg.on i{color:#EBDCD0}
+.ph-two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.ph-list{display:grid}
+.ph-kr{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;background:none;border:0;border-bottom:1px solid #F3ECE2;padding:10px 0;min-height:56px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.ph-kr,.ph-tr{border-radius:0}.ph-kr:last-child,.ph-tr:last-child{border-bottom:0}
+.ph-av{width:36px;height:36px;border-radius:99px;background:#F6EEE9;color:#6B1E2E;font-weight:600;display:flex;align-items:center;justify-content:center}
+.ph-kn{font-weight:600;display:grid;gap:6px;min-width:0}.ph-bar{display:block;height:5px;border-radius:99px;background:#F3ECE2}.ph-bar span{display:block;height:5px;border-radius:99px;background:#A8322A}
+.ph-kr b{color:#A8322A;font-weight:600;white-space:nowrap}
+.ph-tr{display:flex;justify-content:space-between;gap:10px;align-items:center;background:none;border:0;border-bottom:1px solid #F3ECE2;padding:8px 0;min-height:48px;font:inherit;color:#6B625A;cursor:pointer;text-align:left}
+.ph-tr b{color:#221B18;font-weight:600;text-align:right}.ph-tr.amber b{color:#8A5A00}
 `;
