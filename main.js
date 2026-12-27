@@ -75,7 +75,7 @@ function routeSync() {
   const k = routeOpen;
   if (!k || k === 'production-new' || app.querySelector('[data-home]') || app.querySelector('.login')) return;
   if (routePend) {
-    if (Date.now() > routePend.until || (routePend.sent && Date.now() > routePend.t0 + 3000)) routePend = null;
+    if (Date.now() > routePend.until || (routePend.sent && Date.now() > routePend.t0 + (routePend.subWait ? 6500 : 3000))) routePend = null;   // a link to an inner part waits a little longer for its screen to be drawn
     else {
       const p = routePend;
       const nav = app.querySelector('.rh-nav'); if (!nav && Date.now() < p.t0 + 2500) return;   // menu not drawn yet (data loading)
@@ -83,10 +83,11 @@ function routeSync() {
       if (b) { const on = app.querySelector('.rh-nav button.on[data-tab]'); if ((!on && !p.sent) || (on && on.dataset.tab !== p.tab)) {   // no 'on' after the item opened = the item screen: leave it
         if ((p.clicked || 0) < 3) { p.clicked = (p.clicked || 0) + 1; b.click(); } return; } }
   // Home job button: one tap on the screen's own button, once it is drawn; if fresh data redraws the list over it within 4 s, one more tap
-      if (p.item && p.item.indexOf('s') > -1 && p.item[p.item.indexOf('s') + 1] && p.sent && !p.subDone) {   // a link to an inner part: tap it once it is drawn (a part this person does not have is skipped after 3 s)
+      if (p.item && p.item.indexOf('s') > -1 && p.item[p.item.indexOf('s') + 1] && p.sent && (p.subN || 0) < 3) {   // a link to an inner part: tap it once it is drawn (a part this person does not have is skipped after 3 s)
         const sx = String(p.item[p.item.indexOf('s') + 1]), i = sx.indexOf('.'), sk = sx.slice(0, i), sv = sx.slice(i + 1);
         const el = i > 0 && /^[a-zA-Z][a-zA-Z0-9]*$/.test(sk) ? [...app.querySelectorAll('main button')].find((x) => x.dataset[sk] === sv && x.offsetParent) : null;
-        if (el) { p.subDone = 1; if (!el.classList.contains('on')) el.click(); } else if (Date.now() < p.t0 + 3000) return; else p.subDone = 1;
+        if (el) { p.subWait = 0; if (!el.classList.contains('on')) { p.subN = (p.subN || 0) + 1; el.click(); } }   // tapped again (3 times at most) if the app put its first part back when its data came
+        else if (Date.now() < p.t0 + 6000) { p.subWait = 1; return; } else { p.subN = 3; p.subWait = 0; }
       }
       if (!p.sent) { p.sent = 1; dispatchEvent(new CustomEvent('ruh:route', { detail: { app: k, tab: p.tab, item: p.item } })); }   // apps open (or close) the item
       if (Date.now() < p.t0 + 3000) return;   // an app that jumps to its own first tab once its data arrives is put back (first 3 s)

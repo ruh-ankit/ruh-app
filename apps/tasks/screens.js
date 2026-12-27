@@ -590,7 +590,7 @@ export function openTasks(root, goHome, me) {
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'tkh' }) +
       navHtml([{ key: 'day', name: L('day'), ic: 'home', n: late }, { key: 'tasks', name: L('tasks'), ic: 'check' }, { key: 'cal', name: L('cal'), ic: 'clock', n: wait },
         { key: 'more', name: L('more'), ic: 'more', n: S.more && d.me.sa ? (S.more.requests || []).filter((r) => r.status === 'Pending').length : 0 }], S.tab === 'leave' ? 'cal' : S.tab) +
-      `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)"><i hidden data-route="${esc(subRoute)}"></i>${S.d ? listFor() : skel()}</main>`;
+      `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)"><i hidden data-route="${esc(subRoute)}"${!subRoute && S.tab !== 'tasks' ? ' data-route-sub' : ''}></i>${S.d ? listFor() : skel()}</main>`;   // data-route-sub (Ankit 27 Dec 2026, every screen has its own link): on Calendar and More the part chosen is added to the address by the shared rule
     opened.forEach((k) => { const x = root.querySelector(`details[data-k="${k}"]`); if (x) x.open = true; });
     setTitle('Tasks', S.open ? 'Task' : S.tab);
     wireMenus(root, draw);
