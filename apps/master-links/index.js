@@ -96,6 +96,9 @@ export const SERVER_APPS = [['Purchase Order', 'po', 'file', 'a-po'], ['Producti
   ['Pre-orders', 'pre', 'inbox', 'a-pre', 'only'], ['Health Check', 'health', 'alert', 'a-hc', 'only']];
 const S = { d: null, m: null, hc: null, tab: 'home', sub: 'wait', chip: 'all', q: '', hq: '', off: false, rej: null, all: false, sel: new Set() };
 let root = null, onHome = null, live = null, routeWired = false;
+// EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): screens opened from a card or from More, which no menu tab stands for,
+// get /central/<menu tab>/v/<screen> (Help, Training, Directory, Vendors Team, Staff, Designs, Notices).
+const OWN_LINK = ['help', 'directory', 'vendors', 'staff', 'designs', 'bell'];
 // Deep link restore: open the exact Apps sub-tab (Masters / Links / Ruh Team) from /central/apps/<sub-tab> on a cold load or Back.
 function wireRoute() {
   if (routeWired) return; routeWired = true;
@@ -103,6 +106,8 @@ function wireRoute() {
     if (!root || !e.detail || e.detail.app !== 'links') return;
     const item = e.detail.item || [], it = item[0];
     if (e.detail.tab === 'reports') { const want = { purchase: true, production: 'prod', cards: 'cards' }[it] || false; if (RS.premium !== want || S.tab !== 'reports') { RS.premium = want; S.tab = 'reports'; draw(); } return; }   // /central/reports/purchase opens the Purchase reports page
+    if (it === 'v' && OWN_LINK.includes(item[1])) { if (S.tab !== item[1] || (item[1] === 'help' && (S.hsub === 'train') !== (item[2] === 'train'))) { S.tab = item[1]; S.rej = null; S.all = false; S.newTab = false; if (item[1] === 'help') S.hsub = item[2] === 'train' ? 'train' : 'help'; draw(); if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); } return; }   // /central/more/v/help, /central/apps/v/directory …
+    if (!it && OWN_LINK.includes(S.tab)) { S.tab = e.detail.tab && e.detail.tab !== '-' ? e.detail.tab : 'more'; draw(); return; }   // Back from such a screen
     if (it === 'setup') { S.tab = 'setup'; S.rej = null; S.all = false; if (item[1]) adminGo(item[1]); draw(); return; }   // /central/apps/setup/<kpi|depts|…>
     if (it && ['masters', 'links', 'people'].includes(it) && S.tab !== it) {
       S.tab = it; S.rej = null; S.all = false; draw();
@@ -678,7 +683,7 @@ function draw() {
     { key: 'apps', name: L('apps'), ic: 'box', n: pw8 }, { key: 'reports', name: L('reports'), ic: 'file' }, { key: 'more', name: cw('more'), ic: 'more' }]
     : [{ key: 'home', name: L('home'), ic: 'home' }, { key: 'appr', name: L('appr'), ic: 'check', n: d ? openWaiting(d).length : 0 }, mgr ? { key: 'people', name: L('people'), ic: 'users' } : null].filter(Boolean);
   loadPartyWait(); if (full) { loadCustAsks(); loadPeopleWait(() => { if (root && S.tab === 'appr') draw(); }); }
-  const subStrip = (a) => full ? `<div class="ml-seg" data-route="${esc(a)}" style="margin-bottom:12px">${['masters', 'links', 'people'].map((k) => `<button data-tab="${k}" class="${a === k ? 'on' : ''}">${esc(k === 'masters' ? cw('masters') : k === 'people' ? teamWord() : L(k))}</button>`).join('')}</div>` : '';   // data-route = the open sub-tab, so the URL reads /central/apps/<sub-tab> and a refresh/Back keeps it
+  const subStrip = (a) => full ? `<div class="ml-seg" data-route="${esc(a)}"${a === 'people' ? ' data-route-sub' : ''} style="margin-bottom:12px">${['masters', 'links', 'people'].map((k) => `<button data-tab="${k}" class="${a === k ? 'on' : ''}">${esc(k === 'masters' ? cw('masters') : k === 'people' ? teamWord() : L(k))}</button>`).join('')}</div>` : '';   // data-route = the open sub-tab, so the URL reads /central/apps/<sub-tab> and a refresh/Back keeps it
   const views = { home: homeView, masters: () => subStrip('masters') + mastersView(d), links: () => subStrip('links') + appsView(d), more: moreView, reports: () => RS.premium ? `<div class="rpf-hostwrap" data-route="${RS.premium === 'prod' ? 'production' : RS.premium === 'cards' ? 'cards' : 'purchase'}"><style>main.ml:has(.rpf-hostwrap) .ml-top{display:none}</style><button class="btn" id="rpfBack" style="margin:0 0 2px;min-height:32px;padding:2px 10px;font-size:13px;border:0;background:none;box-shadow:none">${PREM_BACK()}</button><div id="rpfHost"></div></div>` : (`<button class="btn" id="rpfOpen" style="width:100%;margin:0 0 12px;padding:14px;font-size:15px;font-weight:700;background:#7a2e3b;color:#fff;border:0;border-radius:12px;text-align:left">${PREM_LBL()}</button><button class="btn" id="prfOpen" style="width:100%;margin:0 0 12px;padding:14px;font-size:15px;font-weight:700;background:#7a2e3b;color:#fff;border:0;border-radius:12px;text-align:left">${PREM_LBL2()}</button><button class="btn" id="rcOpen" style="width:100%;margin:0 0 12px;padding:14px;font-size:15px;font-weight:700;background:#7a2e3b;color:#fff;border:0;border-radius:12px;text-align:left">${PREM_LBL3()}</button>` + reportsPanelHtml(RS)), appr: (x) => partyWaitCard() + custAskCard() + peopleWaitHtml() + apprView(x), train: trainView, bell: bellView, help: helpView,
     people: () => subStrip('people') + peopleView(S.m, mgr, sup, `${mgr ? `<button type="button" class="keepcase" data-rc="tab:staff">${esc(STAFF_TITLE(['en', 'hi', 'bn'].indexOf(lang())))}</button>` : ''}${sup ? `<button type="button" class="keepcase" data-rc="setup:depts">${esc({ en: 'Departments', hi: 'विभाग', bn: 'বিভাগ' }[lang()] || 'Departments')}</button><button type="button" class="keepcase" data-rc="setup:kpi">${esc({ en: 'KPI & Checklists', hi: 'KPI और चेकलिस्ट', bn: 'KPI ও চেকলিস্ট' }[lang()] || 'KPI & Checklists')}</button>` : ''}`), setup: () => (sup ? `<div data-route="setup/${esc(adminSub())}">${adminView()}</div>` : ''), staff: () => staffView(['en', 'hi', 'bn'].indexOf(lang())), designs: () => (!sup && (d.me.designs || d.me.colours) ? designsOnlyView(d.me) : ''), directory: () => (!full ? '' : DIRM ? DIRM.directoryView() : (dirLoad(() => { if (root && S.tab === 'directory') draw(); }), skel(6))),
     vendors: () => (!full ? '' : VENM ? VENM.vendorsView() : (venLoad(() => { if (root && S.tab === 'vendors') draw(); }), skel(6))) };
@@ -688,7 +693,7 @@ function draw() {
   const body = !d ? skel(6) : (S.tab === 'home' || S.rej || S.all || S.newTab || (S.tab === 'people' && peopleBusy()) || (S.tab === 'setup' && adminBusy()) ? '' : top(ttl, nums, S.tab === 'help' ? '' : L('help'))) + (views[S.tab] || homeView)(d);
   const n = d ? bellItems(d).length : 0;
   softSet(root).innerHTML = `${topBar({ title: L('title'), me: d ? d.me.name : '', live: !S.off, bell: 'data-bell="1"', n })}
-    ${ML_CSS}<main class="ml">
+    ${ML_CSS}<main class="ml">${OWN_LINK.includes(S.tab) && d ? `<i hidden data-route="v/${S.tab}${S.tab === 'help' && S.hsub === 'train' ? '/train' : ''}"></i>` : ''}
       ${S.off ? `<div class="msg">${L('offline')}</div>` : ''}${navHtml(nav, S.tab === 'bell' ? '' : full && HUBG.includes(S.tab) ? 'apps' : S.tab === 'staff' && nav.some((n) => n.key === 'people') ? 'people' : S.tab === 'setup' && SETUP_HOME[adminSub()] !== 'more' ? (full && ['masters', 'people'].includes(SETUP_HOME[adminSub()]) ? 'apps' : SETUP_HOME[adminSub()] || 'more') : inMore && full ? 'more' : S.tab)}${body}</main>`;
   wireCentral();
   root.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'home' && onHome) { live && live.stop(); S.tab = 'home'; return onHome(); }   // one home: Ruh home
