@@ -36,12 +36,21 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 .rpf .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} .rpf .pa{background:#efe7f4;color:#6b4a8a}
 .rpf .how{margin-top:16px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:11px 15px;font-size:13.5px;color:var(--ink2)} .rpf .how summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none} .rpf .how summary::-webkit-details-marker{display:none} .rpf .how ul{margin:8px 0 2px;padding-left:18px} .rpf .how li{margin:4px 0} .rpf .how b{color:var(--ink)} .rpf #filterbar .dt{max-width:150px}
 .rpf .dueprint{display:none}
+@media screen{.rpf.tidy .bar{display:none}}
+.rpf.tidy .hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 4px;margin:0} .rpf.tidy .hero h1{font-size:19px;margin:0;line-height:1.2} .rpf.tidy .hero .actions{display:flex;gap:6px}
+.rpf.tidy #groups,.rpf.tidy #subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none;margin:4px 0;padding-bottom:2px} .rpf.tidy #groups::-webkit-scrollbar,.rpf.tidy #subtabs::-webkit-scrollbar{display:none} .rpf.tidy #groups button,.rpf.tidy #subtabs button{flex:0 0 auto;white-space:nowrap}
+.rpf.tidy #filterbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;margin:4px 0 8px} .rpf.tidy #fSearch{flex:1 1 160px;min-width:0}
+.rpf.tidy #fMore{flex-direction:column;align-items:stretch!important;gap:8px!important;border-top:1px solid #e6ddd2;padding-top:8px;margin-top:2px}
+.rpf.tidy .frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .rpf.tidy .frow .flab{min-width:92px;font-weight:600} .rpf.tidy .frow .sel{max-width:100%} .rpf.tidy .frow input[type=date]{height:36px;padding:4px 8px;width:150px}
+.rpf.tidy input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;flex:0 0 18px;appearance:auto;-webkit-appearance:checkbox}
+.rpf details.ublock>summary::-webkit-details-marker{display:none}
+.rpf .duea details.its summary{cursor:pointer;list-style:none;color:#6D1B2E} .rpf .duea details.its summary::-webkit-details-marker{display:none} .rpf .duea details.its[open]{font-size:12px;color:#555}
 .rpf .duea{font-size:13px;color:var(--ink,#222)}
 .rpf .duea .dp-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0 4px}
 .rpf .duea .dp-kp div{border:1px solid #e6ddd2;border-radius:10px;padding:8px 10px;font-size:12px;color:#777;background:#fff} .rpf .duea .dp-kp b{display:block;font-size:19px;color:#222} .rpf .duea .dp-kp .r b{color:#B3261E}
-.rpf .duea .dpa{margin-top:10px;border:1px solid #e6ddd2;border-radius:10px;overflow:hidden;background:#fff}
-.rpf .duea .dp-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:#6D1B2E;color:#fff;padding:11px 12px;cursor:pointer;list-style:none;min-height:44px} .rpf .duea .dp-v::-webkit-details-marker{display:none}
-.rpf .duea .dp-v b{font-size:15px} .rpf .duea .dp-v span{opacity:.88;font-size:12px} .rpf .duea .dp-v em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px}
+.rpf .duea .dpa{margin-top:6px;border:1px solid #e6ddd2;border-radius:10px;overflow:hidden;background:#fff}
+.rpf .duea .dp-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;background:#fff;color:#333;padding:10px 12px;cursor:pointer;list-style:none;min-height:44px} .rpf .duea .dpa[open]>.dp-v{background:#F6EFE6;border-bottom:1px solid #e6ddd2} .rpf .duea .dp-v::-webkit-details-marker{display:none}
+.rpf .duea .dp-v b{font-size:15px;color:#6D1B2E;text-transform:none} .rpf .duea .dp-v span{color:#777;font-size:12px} .rpf .duea .dp-v em{margin-left:auto;font-style:normal;font-weight:600;font-size:13px;color:#222}
 .rpf .duea .dp-t{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed}
 .rpf .duea .dp-t th{text-align:left;font-size:11px;color:#777;font-weight:600;padding:6px 8px;border-bottom:1px solid #cfc4b6;background:#faf6f0}
 .rpf .duea .dp-t td{padding:6px 8px;vertical-align:middle;overflow-wrap:anywhere} .rpf .duea .dp-t tr.f td{border-top:1px solid #dcd2c4} .rpf .duea .dp-t tr.c td{border-top:1px dotted #d9cfc1}
@@ -50,7 +59,7 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 .rpf .duea .dp-p{font-size:11px;padding:2px 7px;border-radius:9px;white-space:nowrap;display:inline-block} .rpf .duea .dp-p.l{background:#FBE4E1;color:#B3261E} .rpf .duea .dp-p.s{background:#FBF1DD;color:#7A5200} .rpf .duea .dp-p.x{background:#eee;color:#555}
 .rpf .duea .dp-ft{margin-top:10px;font-size:12px;color:#888}
 .rpf .nu{display:none}
-@media (max-width:640px){.rpf .duea .dp-t{min-width:0;table-layout:auto} .rpf .duea .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea .dp-t th{white-space:nowrap;font-size:10px} .rpf .duea .dp-p{white-space:normal} .rpf .duea .nu{display:inline-block!important} .rpf .duea .x-u,.rpf .duea .x-o,.rpf .duea .x-l,.rpf .duea .x-e,.rpf .duea tr.tt{display:none} .rpf .duea .dp-t td,.rpf .duea .dp-t th{padding:6px 4px}}
+@media (max-width:640px){.rpf .duea .dp-t{min-width:0;table-layout:auto} .rpf .duea .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea .dp-t th{white-space:nowrap;font-size:10px} .rpf .duea .dp-p{white-space:nowrap;padding:2px 5px} .rpf .duea .nu{display:inline-block!important} .rpf .duea .x-u,.rpf .duea .x-o,.rpf .duea .x-l,.rpf .duea .x-e,.rpf .duea tr.tt{display:none} .rpf .duea .dp-t td,.rpf .duea .dp-t th{padding:6px 4px}}
 @media print{.rpf .duea{display:none}}
 @page rpfdue{size:A4;margin:9mm 9mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#777}}
 @media print{
@@ -892,6 +901,7 @@ Object.assign(DICT.hi, {"No unit set": "यूनिट नहीं भरी",
 Object.assign(DICT.hi, {"Only with issue": "सिर्फ़ गड़बड़ी वाले", "All colours": "सभी रंग", "All fabrics / items": "सभी कपड़े / आइटम", "All units": "सभी यूनिट", "Entered by: all": "किसने भरा: सभी", "Filters": "फ़िल्टर"}); Object.assign(DICT.bn, {"Only with issue": "শুধু সমস্যা থাকা", "All colours": "সব রং", "All fabrics / items": "সব কাপড় / আইটেম", "All units": "সব ইউনিট", "Entered by: all": "কে তুলেছে: সবাই", "Filters": "ফিল্টার"});   // more filters (26 Dec 2026)
 Object.assign(DICT.hi, {"every unit together": "सभी यूनिट साथ", "Nothing pending for this search.": "इस खोज में कुछ बाकी नहीं।", "Open all": "सब खोलें", "Close all": "सब बंद करें", "tap a vendor to open": "वेंडर पर टैप करके खोलें"}); Object.assign(DICT.bn, {"every unit together": "সব ইউনিট একসাথে", "Nothing pending for this search.": "এই খোঁজে কিছু বাকি নেই।", "Open all": "সব খুলুন", "Close all": "সব বন্ধ করুন", "tap a vendor to open": "ভেন্ডরে ট্যাপ করে খুলুন"});   // format A on screen (27 Dec 2026)
 Object.assign(DICT.hi, {"Pending — vendor-wise": "बाकी — वेंडर-वार"}); Object.assign(DICT.bn, {"Pending — vendor-wise": "বাকি — ভেন্ডর অনুযায়ী"});
+Object.assign(DICT.hi, {"Vendor / status": "वेंडर / स्थिति", "View": "दृश्य", "tap to open or close": "खोलने या बंद करने के लिए टैप करें", "each": "प्रत्येक"}); Object.assign(DICT.bn, {"Vendor / status": "ভেন্ডর / অবস্থা", "View": "ভিউ", "tap to open or close": "খুলতে বা বন্ধ করতে ট্যাপ করুন", "each": "প্রতিটি"});   // tidy frame (27 Dec 2026)
 Object.assign(DICT.hi, {"All status": "सभी स्थिति", "More filters": "और फ़िल्टर", "Expected date": "आने की तारीख", "Only late": "सिर्फ़ देर वाले", "Only waiting for acceptance": "सिर्फ़ मंज़ूरी के इंतज़ार वाले", "Search": "खोज"});   // filter bar words (26 Dec 2026)
 Object.assign(DICT.bn, {"All status": "সব অবস্থা", "More filters": "আরও ফিল্টার", "Expected date": "আসার তারিখ", "Only late": "শুধু দেরি হওয়া", "Only waiting for acceptance": "শুধু অনুমোদনের অপেক্ষায়", "Search": "খোঁজ"});
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -1225,8 +1235,11 @@ function mount(root, ALL, TODAY, ME) {
         if (hasLot) { vHasLot = true; vLot += dLot; }
         const exps = [...new Set(ls.filter(x => x.exp).map(x => fmtD(x.exp)))], exp = exps.length === 1 ? exps[0] : exps.length > 1 ? t('multiple') : '—';
         let first = true;
-        return cols.map(c => { const cls = byC[c].slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)), li = lotDue(lotKey(cls[0]));
-          return cls.map((r, k) => { const o = `<tr class="${first ? 'f' : k === 0 ? 'c' : ''}">${first ? `<td class="d" rowspan="${n}">${esc(r.design)}<small>${esc(r.po_no)}</small></td>` : ''}${k === 0 ? `<td class="dp-c" rowspan="${cls.length}">${esc(c)}${li ? `<small>${t('lot')} ${NUM(li.lot)} ${t('pcs')}</small>` : ''}</td>` : ''}<td class="it">${esc(r.item || '—')}${r.u === 'PCS' || r.u === 'MTR' ? '' : ` <span class="dp-p l nu">${t('no unit')}</span>`}</td><td class="x-u">${r.u === 'PCS' || r.u === 'MTR' ? esc(uw(r.u)) : `<span class="dp-p l">${t('no unit')}</span>`}</td><td class="n x-o">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n du">${NUM(r.pend)}</td>${first ? `<td class="n lt x-l" rowspan="${n}">${hasLot ? NUM(dLot) : '—'}</td><td class="x-e" rowspan="${n}">${esc(exp)}</td><td rowspan="${n}">${pill(m)}${ls.some(x => x.wait) ? ` <span class="dp-p s">${t('Waiting for acceptance')}</span>` : ''}</td>` : ''}</tr>`; first = false; return o; }).join(''); }).join('');
+        // on screen a colour whose items all carry the same unit and numbers is ONE line ("3 items · 240 each"); a tap shows the item names
+        const fold = c0 => { const a = byC[c0], z = a[0]; return !!scr && a.length > 1 && a.every(x => x.u === z.u && x.q === z.q && x.rec === z.rec && x.pend === z.pend); };
+        const n2 = cols.reduce((a, c0) => a + (fold(c0) ? 1 : byC[c0].length), 0);
+        return cols.map(c => { const srt = byC[c].slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)), cls = fold(c) ? [Object.assign({}, srt[0], { _fold: srt })] : srt, li = lotDue(lotKey(srt[0]));
+          return cls.map((r, k) => { const o = `<tr class="${first ? 'f' : k === 0 ? 'c' : ''}">${first ? `<td class="d" rowspan="${n2}">${esc(r.design)}<small>${esc(r.po_no)}</small></td>` : ''}${k === 0 ? `<td class="dp-c" rowspan="${cls.length}">${esc(c)}${li ? `<small>${t('lot')} ${NUM(li.lot)} ${t('pcs')}</small>` : ''}</td>` : ''}<td class="it">${r._fold ? `<details class="its"><summary>${r._fold.length} ${t('items')} · ${NUM(r.q)} ${t('each')}</summary>${r._fold.map(x => esc(x.item || '—')).join('<br>')}</details>` : esc(r.item || '—')}${r.u === 'PCS' || r.u === 'MTR' ? '' : ` <span class="dp-p l nu">${t('no unit')}</span>`}</td><td class="x-u">${r.u === 'PCS' || r.u === 'MTR' ? esc(uw(r.u)) : `<span class="dp-p l">${t('no unit')}</span>`}</td><td class="n x-o">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n du">${NUM(r.pend)}</td>${first ? `<td class="n lt x-l" rowspan="${n2}">${hasLot ? NUM(dLot) : '—'}</td><td class="x-e" rowspan="${n2}">${esc(exp)}</td><td rowspan="${n2}">${pill(m)}${ls.some(x => x.wait) ? ` <span class="dp-p s">${t('Waiting for acceptance')}</span>` : ''}</td>` : ''}</tr>`; first = false; return o; }).join(''); }).join('');
       }).join('');
       const nOver = ds.filter(x => x.m > 0).length, old = Math.max(0, ...ds.map(x => x.m || 0));
       const sub = [`${NUM(ds.length)} ${t('designs')}`, nOver ? `${NUM(nOver)} ${t('overdue')}` : '', old ? `${t('oldest')} ${NUM(old)} ${t('days late')}` : ''].filter(Boolean).join(' · ');
@@ -1236,7 +1249,7 @@ function mount(root, ALL, TODAY, ME) {
     }).sort(scr && SORTK === 'vendor' ? (a, b) => a.name.localeCompare(b.name) : scr && SORTK === 'ord' ? (a, b) => b.pend - a.pend : (a, b) => b.nOver - a.nOver || b.old - a.old || b.pend - a.pend);
     const od = pd.filter(r => r.lateDays > 0), pm = byU(pd, r => r.pend), oldest = Math.max(0, ...od.map(r => r.lateDays));
     const flt = [FILTV, (FROM || TO) ? `${FROM ? fmtDate(FROM) : '…'} – ${TO ? fmtDate(TO) : '…'}` : '', FILTQ].filter(Boolean).map(esc).join(' · ');
-    const kp = `<div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>`;
+    const kp = `<div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${NUM(od.length)} ${t('lines')}</b>${t('overdue')} · ${t('oldest')} ${NUM(oldest)} ${t('days')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div></div>`;   // four boxes on screen
     if (scr) return `<div class="duea">${kp}<div class="controls" style="margin:10px 0 0"><button class="btn" id="dpaAll">${t(OPENV ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(blocks.length)} ${t('vendors')} · ${t('tap a vendor to open')}</span></div>${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
     return `<div class="dueprint"><div class="dp-top"><img src="./ruh-logo.png" alt="Ruh"><b>${t('Purchase — Due list')}${flt ? ` · ${flt}` : ''}</b><small>${t('Printed')} ${fmtDate(new Date().toISOString())}, ${fmtTime()}</small></div>
       <div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>
@@ -1386,8 +1399,7 @@ function mount(root, ALL, TODAY, ME) {
     const all = RAW.filter(fmatch), a = all.filter(r => r.pend > 0), noU = a.filter(r => r.u !== 'PCS' && r.u !== 'MTR'), wait = all.filter(r => r.wait);
     const nv = new Set(a.map(r => r.vendor)).size; { const sig = [FILTQ, FILTV, FROM, TO, FLINE].join('|'); if (sig !== OPENSIG) { OPENSIG = sig; OPENALL = null; } }   // a new search or filter: back to opening by itself
     OPENV = OPENALL != null ? OPENALL : !!(FILTQ || FILTV || moreOn() || nv <= 3);
-    return `<div class="sh"><h2>${t('Pending and overdue')}</h2><span>${a.length} ${t('lines')} · ${nv} ${t('vendors')} · ${t('every unit together')}</span></div>
-    ${noU.length ? `<p class="note" style="color:var(--bad);font-weight:600">${noU.length} ${t('lines have no unit set')} · ${NUM(sum(noU, r => r.pend))} ${t('pending')}</p>` : ''}
+    return `${noU.length ? `<p class="note" style="color:var(--bad);font-weight:600">${noU.length} ${t('lines have no unit set')} · ${NUM(sum(noU, r => r.pend))} ${t('pending')}</p>` : ''}
     ${wait.length ? `<p class="note" style="color:var(--warn);font-weight:600">${wait.length} ${t('lines')} · ${t('received, waiting for acceptance')}: ${wait.slice(0, 6).map(r => '#' + esc(r.design) + ' ' + esc((r.vendor || '').split(' ')[0]) + ' ' + NUM(r.hold)).join(', ')}</p>` : ''}
     ${a.length ? duePrint(true) + duePrint(false) : `<p class="note">${t('Nothing pending for this search.')}</p>`}`;
   }
@@ -1534,7 +1546,7 @@ function mount(root, ALL, TODAY, ME) {
         return head + items;
       }).join('');
       const vlab = g.vendors.length === 1 ? g.vendors[0] : g.vendors[0].split(' ')[0] + ' +' + (g.vendors.length - 1);
-      return `<details class="dcard" open><summary><span class="dven">${esc(vlab)}</span><span class="dnum">#${esc(g.d)}</span><span class="dmeta">${g.colours.length} ${g.colours.length > 1 ? t('colours') : t('colour')} · ${g.ls.length} ${t('lines')}</span><span class="dnums"><b>${t('Ord')}</b> ${NUM(g.ord)} <b>${t('Rec')}</b> ${NUM(g.rec)} <b class="pk">${t('Pend')}</b> ${NUM(g.pend)}</span>${stPill(g.status)}</summary><div class="scrollx"><table class="mini2"><thead><tr><th>${t('Colour / item')}</th><th>${t('Vendor')}</th><th>${t('PO')}</th><th class="n">${t('Ord')}</th><th class="n">${t('Rec')}</th><th class="n">${t('Pend')}</th><th>${t('Status')}</th><th class="n">${t('Timing')}</th></tr></thead><tbody>${inner}</tbody></table></div></details>`;
+      return `<details class="dcard"${FILTQ || FILTV || moreOn() ? ' open' : ''}><summary><span class="dven">${esc(vlab)}</span><span class="dnum">#${esc(g.d)}</span><span class="dmeta">${g.colours.length} ${g.colours.length > 1 ? t('colours') : t('colour')} · ${g.ls.length} ${t('lines')}</span><span class="dnums"><b>${t('Ord')}</b> ${NUM(g.ord)} <b>${t('Rec')}</b> ${NUM(g.rec)} <b class="pk">${t('Pend')}</b> ${NUM(g.pend)}</span>${stPill(g.status)}</summary><div class="scrollx"><table class="mini2"><thead><tr><th>${t('Colour / item')}</th><th>${t('Vendor')}</th><th>${t('PO')}</th><th class="n">${t('Ord')}</th><th class="n">${t('Rec')}</th><th class="n">${t('Pend')}</th><th>${t('Status')}</th><th class="n">${t('Timing')}</th></tr></thead><tbody>${inner}</tbody></table></div></details>`;
     }).join('');
     const xc = `<div class="controls" style="margin-top:0;margin-bottom:8px"><button class="btn" id="expAll">${t('Expand all')}</button><button class="btn" id="colAll">${t('Collapse all')}</button><span class="cl">${groups.length} ${t('designs, highest pending first')}</span></div>`;
     return `<div class="sh"><h2>${t('Detailed — by design')}</h2><span>${groups.length} ${t('designs · one card each, colours inside')}</span></div>${toggle}${xc}<div class="dwrap">${cards}</div>`;
@@ -1678,7 +1690,7 @@ function mount(root, ALL, TODAY, ME) {
         <span class="cl">${t('PO date')}</span><input type="date" id="fFrom" class="sel dt"><span class="cl">${t('to')}</span><input type="date" id="fTo" class="sel dt">
         <button class="btn" id="fMonth">${t('This month')}</button><button class="btn" id="f3m">${t('Last 3 months')}</button>
         <select id="fStatus" class="sel"><option value="">${t('All status')}</option><option value="pend">${t('Pending')}</option><option value="late">${t('Late')}</option><option value="part">${t('Part received')}</option><option value="recd">${t('Received')}</option><option value="wait">${t('Waiting for acceptance')}</option><option value="closed">${t('Closed')}</option></select>
-        <button class="btn" id="fMoreBtn">${t('More filters')}</button>
+        <button class="btn" id="fMoreBtn">☰ ${t('Filters')}</button>
         <button class="btn" id="fClear">${t('Clear')}</button>
         <span id="fMore" style="display:none;flex-basis:100%;gap:8px;align-items:center;flex-wrap:wrap"><span class="cl">${t('Expected date')}</span><input type="date" id="fExA" class="sel dt"><span class="cl">${t('to')}</span><input type="date" id="fExB" class="sel dt"><label class="cl" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="fLate"> ${t('Only late')}</label><label class="cl" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="fWait"> ${t('Only waiting for acceptance')}</label><label class="cl" style="display:inline-flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" id="fIss"> ${t('Only with issue')}</label><select id="fDes" class="sel"><option value="">${t('All designs')}</option></select><select id="fCol" class="sel"><option value="">${t('All colours')}</option></select><select id="fItm" class="sel"><option value="">${t('All fabrics / items')}</option></select><select id="fUn" class="sel"><option value="">${t('All units')}</option><option value="PCS">${t('Pieces')}</option><option value="MTR">${t('Metres')}</option><option value="NONE">${t('No unit set')}</option></select><select id="fBy" class="sel"><option value="">${t('Entered by: all')}</option></select></span>
         <select id="svPick" class="sel"></select><button class="btn" id="svSave">★ ${t('Save this view')}</button><button class="btn" id="svDel" title="${t('Remove saved view')}">✕</button>
@@ -1699,6 +1711,20 @@ function mount(root, ALL, TODAY, ME) {
   let OPENALL = null;   // format A blocks: null = by itself (open when a search or filter is on, or 3 vendors or fewer), true / false = the person's choice
   let OPENV = false, OPENSIG = '';
   let FLINE = '';   // the filters now on, in words: printed under the title and written on top of the Excel file
+  // TIDY FRAME: the same controls, moved so the report shows on the first screen. Ids stay, so every handler keeps working.
+  function tidyFrame() {
+    const fm = $('#fMore'), fb = $('#filterbar'), hero = $('.hero'), act = $('.bar .actions'); if (!fm || !fb) return;
+    const row = (label, els) => { const e = els.filter(Boolean); if (!e.length) return; const d = document.createElement('div'); d.className = 'frow'; if (label) { const l = document.createElement('span'); l.className = 'cl flab'; l.textContent = label; d.appendChild(l); } e.forEach(x => d.appendChild(x)); return d; };
+    const kids = [...fm.children], ctl = $('.wrap > .controls:not(#filterbar)');
+    const lone = [...fb.children].filter(x => x !== fm && x.id !== 'fSearch' && x.id !== 'fMoreBtn' && x.id !== 'fClear');
+    const pick = id => lone.find(x => x.id === id), dates = lone.filter(x => x.id === 'fFrom' || x.id === 'fTo' || x.id === 'fMonth' || x.id === 'f3m' || (x.classList.contains('cl') && !x.id));
+    const used = new Set([pick('fVendor'), pick('fStatus'), pick('fSort'), ...dates]);
+    const rows = [row(t('Vendor / status'), [pick('fVendor'), pick('fStatus'), pick('fSort')]), row('', dates), row('', kids), row(t('Saved views'), lone.filter(x => !used.has(x))), row(t('View'), ctl ? [...ctl.children] : [])].filter(Boolean);
+    fm.textContent = ''; rows.forEach(r => fm.appendChild(r)); if (ctl) ctl.remove();
+    const hp = $('#heroP'); if (hp) { hp.className = 'cl'; fm.appendChild(hp); }
+    if (hero && act) { act.classList.add('noprint'); hero.appendChild(act); }
+    $('.rpf').classList.add('tidy');
+  }
   function drawChips() {
     const box = $('#fChips'); if (!box) return; const N = RAW.length, n = RAW.filter(fmatch).length, c = [];
     const stN = { pend: 'Pending', late: 'Late', part: 'Part received', recd: 'Received', wait: 'Waiting for acceptance', closed: 'Closed' };
@@ -1707,6 +1733,7 @@ function mount(root, ALL, TODAY, ME) {
     if (FLATE) c.push(['late', t('Only late')]); if (FWAIT) c.push(['wait', t('Only waiting for acceptance')]);
     if (MF.iss) c.push(['iss', t('Only with issue')]); if (MF.des) c.push(['des', '#' + esc(MF.des)]); if (MF.col) c.push(['col', esc(MF.col)]); if (MF.itm) c.push(['itm', esc(MF.itm)]); if (MF.un) c.push(['un', t(MF.un === 'PCS' ? 'Pieces' : MF.un === 'MTR' ? 'Metres' : 'No unit set')]); if (MF.by) c.push(['by', `${t('By')}: ${esc(MF.by)}`]);
     FLINE = c.length ? c.map(x => String(x[1]).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")).join(' · ') + ` · ${n} / ${N} ${t('lines')}` : '';
+    { const fc = $('#fClear'); if (fc && $('.rpf').classList.contains('tidy')) fc.style.display = c.length || SORTK !== 'pend' ? '' : 'none'; }   // Clear shows only when there is something to clear
     box.innerHTML = c.length ? `<b id="fCount">${L() === 'hi' ? `${N} में से ${n} लाइन` : L() === 'bn' ? `${N}-এর মধ্যে ${n} লাইন` : `${n} of ${N} lines`}</b>` + c.map(([k, x]) => `<button class="btn" data-chip="${k}" style="min-height:32px;padding:4px 10px;border-radius:16px">${x} ✕</button>`).join('') : '';
     box.querySelectorAll('[data-chip]').forEach(b => { b.onclick = () => { const k = b.dataset.chip, set = (id, v) => { const e = $(id); if (e) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v; } };
       if (k === 'q') { FILTQ = ''; set('#fSearch', ''); } else if (k === 'v') { FILTV = ''; set('#fVendor', ''); } else if (k === 'st') { FST = ''; set('#fStatus', ''); } else if (k === 'pd') { FROM = ''; TO = ''; set('#fFrom', ''); set('#fTo', ''); } else if (k === 'ex') { EXA = ''; EXB = ''; set('#fExA', ''); set('#fExB', ''); } else if (k === 'late') { FLATE = false; set('#fLate', false); } else if (k === 'wait') { FWAIT = false; set('#fWait', false); } else if (k === 'iss') { MF.iss = false; set('#fIss', false); } else if (MF[k] !== undefined) { MF[k] = ''; set({ des: '#fDes', col: '#fCol', itm: '#fItm', un: '#fUn', by: '#fBy' }[k], ''); }
@@ -1721,7 +1748,7 @@ function mount(root, ALL, TODAY, ME) {
       const has = { PCS: fa.filter(r => r.u === 'PCS').length, MTR: fa.filter(r => r.u === 'MTR').length }; has.NONE = fa.length - has.PCS - has.MTR;
       const us = ['PCS', 'MTR', 'NONE'].filter(u => has[u]), nm = { PCS: LOTB ? 'Pieces (garment lots)' : 'Pieces', MTR: 'Metres', NONE: 'No unit set' };
       if (!us.length) { UNIT = 'PCS'; $('#s_' + CUR).innerHTML = R[CUR](); }
-      else { $('#s_' + CUR).innerHTML = us.map(u => { UNIT = u === 'PCS' && LOTB ? 'LOT' : u; return `<div class="ublock" data-un="${UNIT}"><div class="uhead" style="display:flex;gap:8px;align-items:baseline;margin:${u === us[0] ? '0' : '26px'} 0 10px;padding:8px 12px;border-radius:10px;background:${u === 'NONE' ? '#FBE9E7' : '#F6EFE6'};border-left:4px solid ${u === 'NONE' ? '#C62828' : '#7a2e3b'}"><b style="font-size:16px">${t(nm[u])}</b><span style="opacity:.75;font-size:13px">${has[u]} ${t('lines')}</span>${u === 'NONE' ? `<span style="color:#C62828;font-size:13px">${t('Set the unit on these PO lines')}</span>` : ''}</div>${R[CUR]()}</div>`; }).join(''); UNIT = us[0] === 'PCS' && LOTB ? 'LOT' : us[0]; }
+      else { $('#s_' + CUR).innerHTML = us.map(u => { UNIT = u === 'PCS' && LOTB ? 'LOT' : u; return `<details class="ublock" data-un="${UNIT}"${u === us[0] || FILTQ || FILTV || moreOn() ? ' open' : ''}><summary class="uhead" style="cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;margin:${u === us[0] ? '0' : '10px'} 0 10px;padding:8px 12px;border-radius:10px;background:${u === 'NONE' ? '#FBE9E7' : '#F6EFE6'};border-left:4px solid ${u === 'NONE' ? '#C62828' : '#7a2e3b'}"><b style="font-size:16px">${t(nm[u])}</b><span style="opacity:.75;font-size:13px">${has[u]} ${t('lines')}</span>${u === 'NONE' ? `<span style="color:#C62828;font-size:13px">${t('Set the unit on these PO lines')}</span>` : ''}<span style="margin-left:auto;font-size:12px;opacity:.7">${t('tap to open or close')}</span></summary>${R[CUR]()}</details>`; }).join(''); UNIT = us[0] === 'PCS' && LOTB ? 'LOT' : us[0]; }
       { const dp = [...$$('#s_' + CUR + ' .ublock .dueprint')]; if (dp.length) { $('#s_' + CUR).prepend(dp[0]); dp.slice(1).forEach(e => e.remove()); } }   // the compact Due print already holds every unit: one copy, at the top of the tab
       const pw = $('#lotBw'); if (pw) pw.style.display = has.PCS ? 'inline-flex' : 'none';
     } else { $('#s_' + CUR).innerHTML = R[CUR](); const pw = $('#lotBw'); if (pw) pw.style.display = 'none'; }
@@ -1815,7 +1842,8 @@ function mount(root, ALL, TODAY, ME) {
 
   // toast + exports
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
-  $('#rpfPdf').onclick = () => { try { rpfPrint('Purchase', LBLEN[CUR] || CUR, ME, FILTV, LBL[CUR]);   /* the filters in words print under the title (.fprint) */ } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
+  $('#rpfPdf').onclick = () => { try { $$('#s_' + CUR + ' details.ublock').forEach(d => { d.open = true; }); try { addEventListener('afterprint', () => render(), { once: true }); } catch (e) { /* no window */ }
+    rpfPrint('Purchase', LBLEN[CUR] || CUR, ME, FILTV, LBL[CUR]);   /* the filters in words print under the title (.fprint) */ } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
   $('#rpfExcel').onclick = () => {
     const sec = $('#s_' + CUR); const tbls = [...sec.querySelectorAll('table')].filter(tb => !(sec.querySelector('.duea') && tb.closest('.dueprint')));   // format A is on screen: its print copy is not written twice
     const cellTxt = c => [...c.childNodes].map(n => (n.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
@@ -1834,5 +1862,6 @@ function mount(root, ALL, TODAY, ME) {
     const k0 = p0 && p0.get('rep'), q0 = p0 && p0.get('q');
     if (q0) { FILTQ = q0; const fs = $('#fSearch'); if (fs) fs.value = q0; }
     if (k0 && R[k0] && $('#s_' + k0)) { CUR = k0; const gi = GROUPS.findIndex(x => x[1].includes(k0)); if (gi >= 0) GRP = gi; $$('section').forEach(x => x.classList.remove('on')); $('#s_' + k0).classList.add('on'); } }
+  tidyFrame();
   buildGroups(); buildSub(); render();
 }
