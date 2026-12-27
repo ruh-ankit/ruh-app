@@ -36,11 +36,13 @@ export function openSalesOne(root, goHome, me, apps) {
     reg: (k, a) => { api[k] = a; },
     owner: (key) => OWN[key],
     cur: () => cur,
+    show: (k) => { if (api[k]) show(k); },
     title: () => w('title'),
     /** the one bottom bar; the hidden app draws none, so the address always follows the app on screen */
     nav: (k, current) => { if (k !== cur) return '';
       const items = allItems(), both = (key) => PAIR[key] && PAIR[key].every((x) => items.find((y) => y.key === x));
-      return nav(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean).filter((x) => !(SECOND.includes(x.key) && both(x.key))), SECOND.includes(current) && both(current) ? PAIR[current][0] : current, w('more'), more); },
+      const second = SECOND.includes(current) && both(current);   /* EVERY SCREEN HAS ITS OWN LINK (27 Dec): the second of a pair sits under the first one's button, so it adds its own mark to the address */
+      return nav(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean).filter((x) => !(SECOND.includes(x.key) && both(x.key))), second ? PAIR[current][0] : current, w('more'), more) + (second ? `<i hidden data-route="p/${current}" data-route-sub></i>` : ''); },
     /** the switch on top of a paired screen (Customers | Balances, Logins | Agents); '' when this person has only one of the two */
     pair: (key) => { const items = allItems(), p = (PAIR[key] || []).map((x) => items.find((y) => y.key === x));
       return p.length === 2 && p.every(Boolean) ? `<div class="sl-chips one-pair" data-pair>${p.map((x) => `<button class="chip${x.key === key ? ' on' : ''}" data-tab="${x.key}">${String(x.name).replace(/[<>&"]/g, '')}</button>`).join('')}</div>` : ''; },
@@ -52,6 +54,11 @@ export function openSalesOne(root, goHome, me, apps) {
     counts: () => (api.cu ? api.cu.counts() : {}),
     redraw: (k) => { if (api[k] && cur === k) api[k].draw(); },
   };
+  // a link to the second of a pair (/sales/clients/p/bal, /sales/logins/p/agents) opens it; the plain address goes back to the first
+  const onRoute = (e) => { const r = e.detail || {}, it = r.item || []; if (r.app !== 'sales' || !root.isConnected || !el.sl.isConnected) return;
+    if (it[0] === 'p' && SECOND.includes(it[1]) && api[OWN[it[1]]] && allItems().find((x) => x.key === it[1])) host.go(it[1]); };
+  try { if (window.__ruhOneRoute) removeEventListener('ruh:route', window.__ruhOneRoute); window.__ruhOneRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   openSales(el.sl, goHome, me, { host });
   openCustomer(el.cu, goHome, me, { host });
   if (openAgents) openAgents(el.ag, goHome, me, { host });   // the staff Agents screen, folded in for Super Admin (8 Dec)

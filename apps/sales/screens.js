@@ -366,7 +366,7 @@ export function openSales(root, goHome, me, how = {}) {
     useLook();
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
       (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : nav(navItems(), S.tab, L('moreT'), S.more)) +
-      `<main class="rh-enter ag sl">${!S.d ? head({ title: esc(L('today')) }) + skel(4)
+      `<main class="rh-enter ag sl">${(!host || host.cur() === 'sl') && S.open && !S.call && !S.form ? `<i hidden data-route="client/${esc(encodeURIComponent(S.open))}"></i>` : ''}${!S.d ? head({ title: esc(L('today')) }) + skel(4)
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'cat' ? catHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
         : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'act' ? actHtml() : todayHtml()}</main>`;
     if (!host || host.cur() === 'sl') setTitle('Sales', S.call ? 'Call' : S.form ? S.form.kind : S.open ? 'Client' : S.tab);
@@ -480,6 +480,14 @@ export function openSales(root, goHome, me, how = {}) {
   const loadReqs = async () => { try { S.reqs = await rpc('ruh_sales_requests'); } catch { } if (S.tab === 'req') draw(); };
   const reloadCard = async () => { if (S.open) { try { S.card = await rpc('ruh_sales_client', { p_id: S.open, p_real: R() }); } catch { } } draw(); };
   const loadX = async () => { try { S.x = await rpc('ruh_sales_extra', { p_real: R() }); LS.put(K('ruh.sales.x'), S.x); } catch { } if (quiet()) draw(); };
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): /sales/clients/client/<id> opens that client; the plain address closes it (Back)
+  const onRoute = (e) => { const r = e.detail || {}, it = r.item || []; if (r.app !== 'sales' || !root.isConnected) return;
+    if (it[0] === 'p' || it[0] === 'see' || (host && host.owner(r.tab) !== 'sl')) return;   // the other side's screens
+    if (it[0] === 'client' && it[1]) { if (S.call || S.form || (S.open === it[1] && (!host || host.cur() === 'sl'))) return; S.tab = 'clients'; S.more = false; if (host) host.show('sl'); return void openClient(it[1]); }
+    if (host && host.cur() !== 'sl') { host.show('sl'); S.open = ''; S.card = null; return S.tab !== r.tab && navItems().find((x) => x && x.key === r.tab) ? void goTab(r.tab) : draw(); }   // Back from the order side to this side's list
+    if (S.open && !S.call && !S.form) { S.open = ''; S.card = null; draw(); } };
+  try { if (window.__ruhSlRoute) removeEventListener('ruh:route', window.__ruhSlRoute); window.__ruhSlRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   if (host) host.reg('sl', { items: navItems, draw: () => draw(),
     tab: (key, arg) => { if (arg.open) { const c = (S.clients || []).find((x) => x.key && x.key === arg.open); S.tab = 'clients'; S.more = false; S.form = null; if (c) openClient(c.id); else { S.open = ''; draw(); } return true; } goTab(key); return true; } });
   draw(); load(); loadX();

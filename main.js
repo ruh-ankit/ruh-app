@@ -115,7 +115,7 @@ const subTouch = {};   // tab + mark of an inner part the person has tapped
 const subDef = {};   // the part each tab opens on by itself, learnt the first time the tab is seen (never from a link)
 /** the first group of inner parts on the screen: 2+ sibling buttons carrying the same data mark, one of them chosen (.on) */
 function subPick() {
-  const m = app.querySelector('main'); if (!m) return null;
+  const m = [...app.querySelectorAll('main')].find((x) => x.offsetParent) || app.querySelector('main'); if (!m) return null;   /* the main on screen: the joined Sales app holds three, two of them hidden */
   for (const b of m.querySelectorAll('button.on')) {
     if (!b.offsetParent || b.closest('.rh-nav, form, dialog, details, .rpf, .rh-paper')) continue;
     const key = Object.keys(b.dataset).find((x) => x !== 'tab' && /^[a-zA-Z][a-zA-Z0-9]*$/.test(x) && /^[\w.-]{1,40}$/.test(b.dataset[x])); if (!key) continue;   // data-tab buttons are tabs of the app itself: they have their own address
@@ -126,7 +126,10 @@ function subPick() {
 }
 let routeTap = 0, routeWrote = 0;   // a screen change right after the person's own tap = a new Back step; the app moving by itself (data arrived) = same step
 addEventListener('click', (e) => { if (!e.isTrusted) return; routeTap = Date.now(); { const sb = e.target.closest && e.target.closest('main button'), rp = routeParts(); if (sb && rp[1]) Object.keys(sb.dataset).forEach((x) => { subTouch[rp[0] + '/' + rp[1] + '/' + x] = 1; }); } if (e.target.closest && e.target.closest('.rh-nav, [data-tab], [data-open], button')) routePend = null; }, true);   // the person's own tap wins
-const routeRestore = () => { const p = routeParts(); routePend = p[1] ? { tab: p[1], item: p.slice(2), t0: Date.now(), until: Date.now() + 8000 } : null; };
+const routeRestore = () => { const p = routeParts(); routePend = p[1] ? { tab: p[1], item: p.slice(2), t0: Date.now(), until: Date.now() + 8000 } : null;  routeKick(); };
+// a link to an inner part is tapped once its screen is drawn; a screen that is already still gives no further change to wake the check, so a short timer does (27 Dec)
+let routeTick = 0;
+const routeKick = () => { if (routeTick) return; routeTick = setInterval(() => { if (!routePend) { clearInterval(routeTick); routeTick = 0; return; } if (routePend.sent && routePend.item && routePend.item.indexOf('s') > -1) routeSync(); }, 300); };
 // (clean-URL routing: no hash is ever written, so there is no hashchange listener — the test bar is refreshed by the #app MutationObserver below, and Back/forward by the popstate handler.)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };

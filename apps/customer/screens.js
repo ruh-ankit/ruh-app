@@ -612,14 +612,17 @@ export function openCustomer(root, goHome, me, opt = {}) {
   // phone Back goes ONE step back inside the app (Ankit 4 Dec): every inner page has its own address (#customer/book/c/<id>/cart …) through the
   // shell's data-route, so Back walks cart → shop → pick customer, the group pages, a customer's page and "choose for an open line".
   const enc = (v) => encodeURIComponent(String(v));
-  const routeNow = () => { if (self || host) return '';
+  const routeNow = () => { if (self || (host && host.cur() !== 'cu')) return '';   /* inside the joined Sales app too (27 Dec): only the side on screen writes its mark */
     if (S.ed) return `edit/${enc(S.ed.o.id)}`;
     if (S.fill) return `fill/${enc(S.fill.e.id)}`;
     if ((S.tab === 'book' || S.tab === 'cart') && S.cust && !S.as) return `c/${enc(S.cust)}${S.tab === 'cart' ? '/cart' : ''}`;
     if (S.tab === 'book' && S.grpOn) return 'g' + (S.grp ? `/${enc(S.grp.id || 'new')}${S.gadd ? '/add' : ''}` : '');
-    if (S.tab === 'custs' && S.see) return `see/${enc(S.see)}`;
+    if (S.tab === 'custs' && S.see) return `see/${enc(S.see)}${S.sub && S.sub !== 'orders' && !S.as ? '/' + enc(S.sub) : ''}`;
     return ''; };
-  const onRoute = (e) => { const r = e.detail || {}; if (r.app !== 'customer' || self || !root.isConnected) return; const it = r.item || [];
+  const onRoute = (e) => { const r = e.detail || {}; if ((r.app !== 'customer' && !(host && r.app === 'sales')) || self || !root.isConnected) return; let it = r.item || [];
+    if (it.indexOf('s') > -1) it = it.slice(0, it.indexOf('s'));   // an inner part of a list (/s/st.sent) is opened by the shell
+    if (host) { if (it[0] === 'p' || it[0] === 'client' || (it[0] !== 'see' && host.owner(r.tab) !== 'cu')) return;   // the call side's screens
+      if (host.cur() !== 'cu' && it[0] !== 'see') { host.show('cu'); if (S.tab !== r.tab && staffNav().find((x) => x && x.key === r.tab)) goTab(r.tab); } }
     if (it.join('/') === routeNow().split('/').map(decodeURIComponent).join('/')) return;
     if (it[0] === 'c' && it[1]) { if (S.cust !== it[1]) { S.tab = it[2] === 'cart' ? 'cart' : 'book'; S.grpOn = false; S.fill = null; return void pickCust(it[1]).then(() => { S.tab = it[2] === 'cart' ? 'cart' : 'book'; draw(); }); }
       S.tab = it[2] === 'cart' ? 'cart' : 'book'; S.fill = null; return draw(); }
@@ -629,7 +632,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
           S.grp.members.forEach((m) => { S.grp.carts[m.k] = ((x.carts || {})[m.k] || []).map((l) => ({ d: l.d, c: l.c, s: l.s, qty: Number(l.qty) || 0 })); }); } }
       S.grpOn = true; S.cust = null; S.cart = []; S.fill = null; S.tab = 'book'; S.gadd = !!(S.grp && it[2] === 'add'); draw();
       if (!S.grp) gChain.then(() => rpc('ruh_cust_groups')).then((g) => { S.grps = g; draw(); }).catch(() => {}); return; }
-    if (it[0] === 'see' && it[1]) { S.tab = 'custs'; S.fill = null; if (S.see !== it[1]) { S.see = it[1]; S.sub = S.sub || 'orders'; loadCust(); } return draw(); }
+    if (it[0] === 'see' && it[1]) { S.tab = 'custs'; S.fill = null; S.as = false; if (host) host.show('cu'); if (S.see !== it[1]) { S.see = it[1]; S.sub = it[2] || S.sub || 'orders'; loadCust(); } else if (it[2] || host) S.sub = it[2] || 'orders'; return draw(); }
     if (it[0] === 'edit' && it[1]) { if (S.ed) return; const o = (S.orders || []).find((x) => x.id === it[1]); if (o && canEdit(o)) { S.ed = edStart(o); S.tab = 'orders'; } return draw(); }
     if (it[0] === 'fill' && it[1]) { if (S.fill) return; const o = (S.orders || []).find((x) => (x.extras || []).some((y) => y.id === it[1])), e2 = o && o.extras.find((y) => y.id === it[1]);
       if (e2 && e2.status === 'Waiting') { S.fill = { o, e: e2, lines: [] }; S.tab = 'orders'; } return draw(); }
