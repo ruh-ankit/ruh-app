@@ -17,6 +17,7 @@ body.ruh-newlook .dt b,body.ruh-newlook .hc-kpi b{font-family:'Fraunces',Georgia
 body.ruh-newlook .kpi,body.ruh-newlook .stat,body.ruh-newlook .dcard,body.ruh-newlook .ktile,body.ruh-newlook .lc{background:#FFFDF9}
 /* soft depth on the premium cards — subtle, no layout change */
 body.ruh-newlook .sl-card,body.ruh-newlook .dcard,body.ruh-newlook .stat,body.ruh-newlook .kpi,body.ruh-newlook .ktile,body.ruh-newlook .lc,body.ruh-newlook .acc-grp{box-shadow:0 1px 2px rgba(90,27,46,.05),0 2px 8px rgba(90,27,46,.03);border:1px solid #EFE3CE}
+body.ruh-newlook .dcard .kpi{border:0;box-shadow:none;background:transparent;border-radius:0}   /* figures inside a card stay flat (ruh.css .dcard .kpi has no padding): a frame here ran through the words */
 body.ruh-newlook .sl-row,body.ruh-newlook .sl-card{background:#FFFDF9}   /* list-row cards cream too, matching the dashboard cards */
 /* Sales desktop left rail: was dark maroon (the only app like that) — make it light like every other app's rail */
 @media (min-width:900px){
