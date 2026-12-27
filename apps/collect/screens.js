@@ -100,19 +100,20 @@ export function openCollections(root, goHome, me) {
         <div class="sl-acts" style="justify-content:flex-end"><button class="btn-main" data-fsave>${esc(L('save'))}</button></div>
         ${p.followups.map((f) => `<div class="sl-li"><span>${esc(L(KIND[f.kind] || '') || f.kind)}${f.promise_amount ? ` · ${fmtMoney(f.promise_amount)} · ${esc(fmtDate(f.promise_date))}` : ''} <small>${esc(f.by_username || '')}</small>${f.test ? ' ' + statusChip(L('test'), 'amber') : ''}</span><span class="n">${esc(fmtDate(istDay(f.at)))}</span></div>`).join('')}</section>`}`;
   };
+  const openParty = async (key) => { S.open = key; S.party = null; S.hist = null; draw();
+    const [p, rem] = await Promise.all([rpc('ruh_collect_party', { p_party: S.open, p_real: R() }), S.rem ? S.rem : rpc('ruh_collect_reminders')]); S.party = p; S.rem = rem; draw();
+    try { S.hist = await rpc('ruh_collect_history', { p_party: S.open }); } catch { S.hist = []; } draw();
+    try { statementLook(); const st = await rpc('ruh_collect_statement', { p_party: S.open }); S.stmt = st && st.party_key === S.open ? st : null; } catch { S.stmt = null; } draw();  };
   const draw = () => {
     useLook();
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'colh' }) +
-      `<main class="rh-enter ag sl">${S.open ? partyHtml() : listHtml() + askBtn('collect')}</main>`;
+      `<main class="rh-enter ag sl"><i hidden data-route="${S.open ? 'p/' + esc(encodeURIComponent(S.open)) : S.np ? 'np' : S.all ? 'all' : ''}"></i>${S.open ? partyHtml() : listHtml() + askBtn('collect')}</main>`;
     setTitle('Collections', S.open ? 'Party' : 'List');
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
     on('#colh', () => goHome());
     on('[data-all]', () => { S.all = true; draw(); });
-    on('[data-p]', async (e) => { e.stopPropagation(); S.open = e.currentTarget.dataset.p; S.party = null; S.hist = null; draw();
-      const [p, rem] = await Promise.all([rpc('ruh_collect_party', { p_party: S.open, p_real: R() }), S.rem ? S.rem : rpc('ruh_collect_reminders')]); S.party = p; S.rem = rem; draw();
-      try { S.hist = await rpc('ruh_collect_history', { p_party: S.open }); } catch { S.hist = []; } draw();
-      try { statementLook(); const st = await rpc('ruh_collect_statement', { p_party: S.open }); S.stmt = st && st.party_key === S.open ? st : null; } catch { S.stmt = null; } draw(); });
+    on('[data-p]', (e) => { e.stopPropagation(); openParty(e.currentTarget.dataset.p); });
     on('[data-stmt]', () => { const key = S.open, r = ((S.list && S.list.rows) || []).find((x) => x.party_key === key) || {};
       openStatement({ side: 'customer', name: r.party || '', load: (f, t) => rpc('ruh_collect_statement', { p_party: key, p_from: f, p_to: t }) }); });
     const cq = root.querySelector('#colq'); if (cq) cq.oninput = () => { S.q = cq.value; softly('#colq', draw); const n = root.querySelector('#colq'); if (n && n !== cq) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
@@ -142,5 +143,12 @@ export function openCollections(root, goHome, me) {
     try { const [c, l] = await Promise.all([rpc('ruh_collect_card', { p_real: R() }), rpc('ruh_collect_list', { p_real: R() })]); S.card = c; S.list = l; LS.set(K('ruh.col.card'), c); LS.set(K('ruh.col.list'), l); } catch { }
     if (!S.open) draw();
   };
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): /collections/-/p/<party> opens that party, /all and /np the two longer lists; the plain address is the first list (Back)
+  const onRoute = (e) => { const r = e.detail || {}, it = r.item || []; if (r.app !== 'collect' || !root.isConnected) return;
+    if (it[0] === 'p' && it[1]) { if (S.open !== it[1]) openParty(it[1]); return; }
+    const np = it[0] === 'np', all = it[0] === 'all'; if (!S.open && S.np === np && (S.all === all || !all && !np && S.all)) return;
+    S.open = ''; S.np = np; if (all) S.all = true; draw(); };
+  try { if (window.__ruhColRoute) removeEventListener('ruh:route', window.__ruhColRoute); window.__ruhColRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw(); load();
 }
