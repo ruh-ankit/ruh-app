@@ -276,7 +276,7 @@ export function openHealth(root, goHome, me) {
     root.innerHTML = CSS + topBar({ title: L('title'), me: me && me.name, homeId: 'hch' }) +
       navHtml([{ key: 'rep', name: L('today'), ic: 'file', n: ((D().open || {}).red || 0) + rpOpen().length }, { key: 'probs', name: L('probs'), ic: 'flag' },
         { key: 'sys', name: L('sys'), ic: 'clock' }], S.tab) +
-      `<main class="rh-enter ag hc-main">${!S.d ? hSkel()
+      `<main class="rh-enter ag hc-main">${S.tab === 'probs' && S.area ? `<i hidden data-route-sub data-route="a/${esc(encodeURIComponent(S.area))}"></i>` : ''}${!S.d ? hSkel()
         : ({ rep: repHtml, probs: probsHtml, sys: sysHtml }[S.tab] || repHtml)()}</main>${sheetHtml()}`;
     setTitle('Health Check', S.tab);
     wireMenus(root, draw);
@@ -289,7 +289,7 @@ export function openHealth(root, goHome, me) {
     on('[data-rpdone]', (b) => { S.sheet = { kind: 'rp', id: b.dataset.rpdone }; draw(); const i = root.querySelector('#hc-what'); if (i) i.focus(); });
     on('[data-saverp]', (b) => { const id = S.sheet.id, i = root.querySelector('#hc-what'), w = i.value.trim(); if (!w) return i.focus(); S.sheet = null; rpDone(id, 'Done', w, b); });
     on('[data-go]', (b) => { S.tab = b.dataset.go; S.sheet = null; draw(); scrollTo(0, 0); if (S.tab === 'probs') loadProbs(); });
-    on('[data-show]', (b) => { S.show = b.dataset.show; S.area = ''; S.probs = null; draw(); loadProbs(); });
+    on('[data-show]', (b) => { const w = S.wantArea && Date.now() < S.wantArea.until ? S.wantArea.v : ''; S.wantArea = null; S.show = b.dataset.show; S.area = w; S.probs = null; draw(); loadProbs(); });   // w: the area named in a link being opened (the shell taps Fixed / Ignored after it)
     on('[data-area]', (b) => { S.area = b.dataset.area; draw(); });
     on('[data-set]', (b) => { const [id, status] = b.dataset.set.split('|'); setOne({ id, status }, b); });
     on('[data-owner]', (b) => { S.sheet = { kind: 'owner', id: b.dataset.owner }; draw(); });
@@ -335,6 +335,11 @@ export function openHealth(root, goHome, me) {
     try { S.rp = await rpc('ruh_problems', { p_all: false }); } catch { }
     if (!S.sheet && !root.querySelector('details[open]:not(.hc-filter)')) draw();
   }
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): Problems > an area = /health/probs/a/<area>[/s/show.<x>]; the plain address shows all areas (Back)
+  const onRoute = (e) => { const q = e.detail || {}, it = q.item || []; if (q.app !== 'health' || q.tab !== 'probs' || !root.isConnected) return;
+    const a = it[0] === 'a' && it[1] ? it[1] : ''; S.wantArea = a ? { v: a, until: Date.now() + 7000 } : null; if (S.area !== a) { S.area = a; draw(); } };
+  try { if (window.__ruhHcRoute) removeEventListener('ruh:route', window.__ruhHcRoute); window.__ruhHcRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#hch')) return clearInterval(timer); load(); if (S.tab === 'probs') loadProbs(); }, 30000);
 }
