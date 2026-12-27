@@ -720,6 +720,10 @@ function stop() { clearInterval(timer); timer = null; }
 let poRouteOn = false;
 function onPoRoute(e) { const r = e.detail || {}; if (r.app !== 'po' || !root || !timer) return;
   const it = r.item || [];
+  if (it[0] === 'receive') {   // a link to Receive goods (and to one PO being received): Ankit 27 Dec 2026, every screen has its own link
+    const t0 = Date.now(); const go = () => { if (Date.now() > t0 + 5000 || !root) return;
+      if (!root.querySelector('#gb') && state.d && root.querySelector('[data-tab="rcv"]')) { const po = it[1] && (state.d.lines || []).some((l) => l.po === it[1] && l.pend > 0) ? it[1] : undefined; stop(); openGrn(root, state.d, () => openPO(root, onHome), () => load(true), po); }
+      if (Date.now() < t0 + 2800) setTimeout(go, 300); }; go(); return; }   // the list may not be drawn yet, and fresh data can draw over it once in the first seconds
   if (it[0] === 'po' && it[1]) { if (state.doc !== it[1]) { state.wantDoc = it[1]; draw(); } return; }   // a link to one PO: opened as soon as its data is here
   if (state.doc && !state.wantDoc) { state.doc = ''; state.mail = null; draw(); }   // Back from a PO
   if (it[0] === 'new') { state.wantNew = true; draw(); return; }
