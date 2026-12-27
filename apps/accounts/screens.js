@@ -506,6 +506,9 @@ export function openAccounts(root, goHome, me) {
         `<div class="sl-li"><span>${esc(b.bill || '')}<br><small>${esc(fmtDate(b.date))}</small></span>${statusChip(`${fmtNum(b.days)} ${L('days')}`, b.days > 90 ? 'red' : '')}<b class="sl-amt">${M(b.amount)}</b></div>`).join('') || `<p class="muted">${esc(L('none'))}</p>`}</div></section>` : ''}`; };
   const loadLedger = async () => { const f = (document.getElementById('lf') || {}).value || '', t = (document.getElementById('lt') || {}).value || ''; S.lg = null; draw();
     try { S.lg = await rpc('ruh_acc_ledger', { p_side: S.party.side || S.side, p_key: S.party.key, p_from: f || null, p_to: t || null }); } catch { S.lg = { months: [], entries: [] }; } draw(); };
+  /** open one party's ledger (a tap on the list, or its own link). coll = from the Collection list (dues only, as before) */
+  const openParty = async (r, coll) => { if (!r) return; S.party = coll ? { key: r.key, p: r.p } : { ...r, side: S.side }; S.pdata = null; if (!coll) S.lg = null; draw();
+    if (!coll) loadLedger(); try { S.pdata = await rpc('ruh_acc_party', { p_side: coll ? 'Debtor' : S.side, p_key: r.key }); } catch { } draw(); };
   const ledgerRows = () => { const g = S.lg || {}; return [[L('month'), 'Dr', 'Cr', L('balance')], ...(g.months || []).map((x) => [x.m, x.dr || 0, x.cr || 0, Math.round(x.bal || 0)]), [],
     [L('date'), L('entries'), 'Dr', 'Cr', L('balance')], ...(g.entries || []).map((x) => [x.date, dots(x.kind, x.ref), x.dr || 0, x.cr || 0, Math.round(x.bal || 0)])]; };
   const ledHtml = () => {
@@ -533,7 +536,7 @@ export function openAccounts(root, goHome, me) {
   const draw = () => {
     const d = D(); const ledOk = ['Super Admin', 'Admin', 'Manager', 'General Manager', 'Owner', 'Department Head'].includes(d.me.level);
     // deep link: the active tab's open sub-tab goes in the URL (/accounts/<tab>/<sub>) so refresh/Back keep it — Ankit 22 Dec "every tab its own link"
-    const subRoute = S.tab === 'led' ? (S.side && S.side !== 'Debtor' ? S.side : '') : S.tab === 'more' ? (S.msub && S.msub !== 'rates' ? S.msub : '') : S.tab === 'exp' ? (S.ef || '') : '';
+    const subRoute = S.tab === 'led' ? (S.party && S.party.key ? (S.side || 'Debtor') + '/p/' + encodeURIComponent(S.party.key) : S.side && S.side !== 'Debtor' ? S.side : '') :   /* one party's ledger has its own link (Ankit 27 Dec 2026) */ S.tab === 'more' ? (S.msub && S.msub !== 'rates' ? S.msub : '') : S.tab === 'exp' ? (S.ef || '') : '';
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'ach' }) +
       navHtml([{ key: 'check', name: L('check'), ic: 'file', n: d.reports.filter((r) => state(r) === 'late').length }, { key: 'exp', name: L('exp'), ic: 'rupee' },
         { key: 'kar', name: L('kar'), ic: 'scissors' }, ledOk ? { key: 'led', name: L('led'), ic: 'list' } : null, d.me.rates ? { key: 'more', name: L('more'), ic: 'gear' } : null].filter(Boolean), S.tab) +
@@ -699,14 +702,12 @@ export function openAccounts(root, goHome, me) {
       if (S.side === 'Months') { draw(); try { S.erp = await rpc('ruh_acc_erp', { p_view: 'months' }); } catch { } return draw(); }
       if (S.side === 'Bills') { draw(); try { S.bills = await rpc('ruh_acc_bills'); } catch { } return draw(); }
       S.led = null; draw(); try { S.led = await rpc('ruh_acc_ledgers', { p_side: S.side }); } catch { } draw(); });
-    on('[data-ck]', async (b) => { const r = (S.coll.rows || []).find((x) => x.key === b.dataset.ck); S.party = { key: r.key, p: r.p }; S.pdata = null; draw();
-      try { S.pdata = await rpc('ruh_acc_party', { p_side: 'Debtor', p_key: r.key }); } catch { } draw(); });
+    on('[data-ck]', (b) => openParty((S.coll.rows || []).find((x) => x.key === b.dataset.ck), true));
     const eload = async () => { S.elist = null; draw(); try { S.elist = await rpc('ruh_acc_erp', { p_view: S.ev, p_month: S.em }); } catch { S.elist = []; } draw(); };
     on('[data-em]', (b) => { S.em = b.dataset.em; S.ev = 'sales'; eload(); });
     on('[data-ev]', (b) => { S.ev = b.dataset.ev; eload(); });
     on('[data-eback]', () => { S.em = ''; draw(); });
-    on('[data-pk]', async (b) => { S.party = { ...(S.led.rows || []).find((r) => r.key === b.dataset.pk), side: S.side }; S.pdata = null; S.lg = null; draw();
-      loadLedger(); try { S.pdata = await rpc('ruh_acc_party', { p_side: S.side, p_key: S.party.key }); } catch { } draw(); });
+    on('[data-pk]', (b) => openParty((S.led.rows || []).find((r) => r.key === b.dataset.pk), false));
     root.querySelectorAll('#lf, #lt').forEach((x) => { x.onchange = () => loadLedger(); });
     on('[data-lpdf]', () => { const g = S.lg; if (!g) return; const rows = ledgerRows();
       printPaper(`${L('ledger')} · ${fmtName(g.p || S.party.p)} · ${fmtDate(g.from)} – ${fmtDate(g.to)}`, `<table style="width:100%;border-collapse:collapse;font-size:12px">${rows.map((r, ri) =>
@@ -723,10 +724,18 @@ export function openAccounts(root, goHome, me) {
   const load = async () => { try { S.d = await rpc(viewReal() ? 'ruh_acc_home' : 'ruh_acc_home_test'); LS.put('ruh.acc', S.d); } catch { }
     if (viewReal() && S.tab !== 'exp' && S.tab !== 'kar') { try { const c = await rpc('ruh_expand_cover'); if (c && c.today) S.cover = c; } catch { } } if (!typing() && !S.files.length && !formOpen()) draw(); };
   // deep link: on cold load + Back, open the sub-tab named in the URL by clicking its button (so the tab's own loader runs) — Ankit 22 Dec
-  const onRoute = (e) => { if (!e.detail || e.detail.app !== 'accounts') return; const sub = (e.detail.item || [])[0]; if (!sub) return;
+  const onRoute = (e) => { if (!e.detail || e.detail.app !== 'accounts') return; const it = e.detail.item || [];
+    if (e.detail.tab === 'led' && !it[1] && S.tab === 'led' && S.party) { S.party = null; draw(); }   // Back from a party's ledger
+    if (e.detail.tab === 'led' && it[0] && it[1] === 'p' && it[2]) { const side = it[0], key = it[2], t0 = Date.now(); let tapped = false;   // a link to one party's ledger (Ankit 27 Dec 2026): opened once the tab and that side's list have come (tries for 7 s)
+      const go = () => { if ((S.party && S.party.key === key) || Date.now() > t0 + 7000) return;
+        if (S.tab === 'led') { if (S.side !== side) { const sb = document.querySelector(`[data-side="${window.CSS.escape(side)}"]`); if (sb && !tapped) { tapped = true; sb.click(); } }
+          else { const rows = side === 'Coll' ? (S.coll && S.coll.rows) : (S.led && S.led.rows), r = rows && rows.find((x) => x.key === key); if (r) return openParty(r, side === 'Coll'); if (rows) return; } }
+        setTimeout(go, 300); }; go(); }
+    const sub = it[0]; if (!sub) return;
     const nav = document.querySelector('.rh-nav button.on[data-tab]'); const tab = nav && nav.dataset ? nav.dataset.tab : '';   // read the live DOM, not a possibly-stale mount closure
     const attr = tab === 'led' ? 'data-side' : tab === 'more' ? 'data-msub' : tab === 'exp' ? 'data-ef' : ''; if (!attr) return;
-    const btn = document.querySelector(`[${attr}="${CSS.escape(sub)}"]`); if (btn && !btn.classList.contains('on')) btn.click(); };
+    const btn = document.querySelector(`[${attr}="${window.CSS.escape(sub)}"]`); if (btn && !btn.classList.contains('on')) btn.click();
+  };
   try { if (window.__ruhAccRoute) removeEventListener('ruh:route', window.__ruhAccRoute); window.__ruhAccRoute = onRoute; } catch { }
   addEventListener('ruh:route', onRoute);
   draw(); load();
