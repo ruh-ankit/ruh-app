@@ -59,8 +59,8 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 .rpf .duea .dp-p{font-size:11px;padding:2px 7px;border-radius:9px;white-space:nowrap;display:inline-block} .rpf .duea .dp-p.l{background:#FBE4E1;color:#B3261E} .rpf .duea .dp-p.s{background:#FBF1DD;color:#7A5200} .rpf .duea .dp-p.x{background:#eee;color:#555}
 .rpf .duea .dp-ft{margin-top:10px;font-size:12px;color:#888}
 .rpf .nu{display:none}
-@media (max-width:640px){.rpf .duea .dp-t{min-width:0;table-layout:auto} .rpf .duea .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea .dp-t th{white-space:nowrap;font-size:10px} .rpf .duea .dp-p{white-space:nowrap;padding:2px 5px} .rpf .duea .nu{display:inline-block!important} .rpf .duea .x-u,.rpf .duea .x-o,.rpf .duea .x-l,.rpf .duea .x-e,.rpf .duea tr.tt{display:none} .rpf .duea .dp-t td,.rpf .duea .dp-t th{padding:6px 4px}}
-@media print{.rpf .duea{display:none}}
+@media (max-width:640px){.rpf .duea.prt .dp-t{font-size:12px} .rpf .duea.prt .dp-t td,.rpf .duea.prt .dp-t th{padding:5px 3px} .rpf .duea.prt .dp-t .d{font-size:13px} .rpf .duea .dp-t{min-width:0;table-layout:auto} .rpf .duea .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea .dp-t th{white-space:nowrap;font-size:10px} .rpf .duea .dp-p{white-space:nowrap;padding:2px 5px} .rpf .duea .nu{display:inline-block!important} .rpf .duea .x-u,.rpf .duea .x-o,.rpf .duea .x-l,.rpf .duea .x-e,.rpf .duea .x-h,.rpf .duea tr.tt{display:none} .rpf .duea .dp-t td,.rpf .duea .dp-t th{padding:6px 4px}}
+@media print{.rpf .duea:not(.prt){display:none} .rpf .duea.prt .controls{display:none} .rpf .duea.prt .dpa{break-inside:auto;border:0;margin-top:8px} .rpf .duea.prt .dp-v{background:#fff;color:#000;border-top:1.5px solid #6D1B2E;padding:4px 0;min-height:0} .rpf .duea.prt .dp-t{min-width:0;font-size:10px} .rpf .duea.prt .dp-t td,.rpf .duea.prt .dp-t th{padding:2px 4px}}
 @page rpfdue{size:A4;margin:9mm 9mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#777}}
 @media print{
   @page{size:A4;margin:11mm}
@@ -902,6 +902,7 @@ Object.assign(DICT.hi, {"Only with issue": "सिर्फ़ गड़बड�
 Object.assign(DICT.hi, {"every unit together": "सभी यूनिट साथ", "Nothing pending for this search.": "इस खोज में कुछ बाकी नहीं।", "Open all": "सब खोलें", "Close all": "सब बंद करें", "tap a vendor to open": "वेंडर पर टैप करके खोलें"}); Object.assign(DICT.bn, {"every unit together": "সব ইউনিট একসাথে", "Nothing pending for this search.": "এই খোঁজে কিছু বাকি নেই।", "Open all": "সব খুলুন", "Close all": "সব বন্ধ করুন", "tap a vendor to open": "ভেন্ডরে ট্যাপ করে খুলুন"});   // format A on screen (27 Dec 2026)
 Object.assign(DICT.hi, {"Pending — vendor-wise": "बाकी — वेंडर-वार"}); Object.assign(DICT.bn, {"Pending — vendor-wise": "বাকি — ভেন্ডর অনুযায়ী"});
 Object.assign(DICT.hi, {"Vendor / status": "वेंडर / स्थिति", "View": "दृश्य", "tap to open or close": "खोलने या बंद करने के लिए टैप करें", "each": "प्रत्येक"}); Object.assign(DICT.bn, {"Vendor / status": "ভেন্ডর / অবস্থা", "View": "ভিউ", "tap to open or close": "খুলতে বা বন্ধ করতে ট্যাপ করুন", "each": "প্রতিটি"});   // tidy frame (27 Dec 2026)
+Object.assign(DICT.hi, {"line": "लाइन"}); Object.assign(DICT.bn, {"line": "লাইন"});
 Object.assign(DICT.hi, {"All status": "सभी स्थिति", "More filters": "और फ़िल्टर", "Expected date": "आने की तारीख", "Only late": "सिर्फ़ देर वाले", "Only waiting for acceptance": "सिर्फ़ मंज़ूरी के इंतज़ार वाले", "Search": "खोज"});   // filter bar words (26 Dec 2026)
 Object.assign(DICT.bn, {"All status": "সব অবস্থা", "More filters": "আরও ফিল্টার", "Expected date": "আসার তারিখ", "Only late": "শুধু দেরি হওয়া", "Only waiting for acceptance": "শুধু অনুমোদনের অপেক্ষায়", "Search": "খোঁজ"});
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -1397,7 +1398,7 @@ function mount(root, ALL, TODAY, ME) {
   // Tab 2 "Pending and overdue" as ONE table (Ankit 26 Dec 2026): every line still to come, every unit together, most late first.
   function pendingAll() {
     const all = RAW.filter(fmatch), a = all.filter(r => r.pend > 0), noU = a.filter(r => r.u !== 'PCS' && r.u !== 'MTR'), wait = all.filter(r => r.wait);
-    const nv = new Set(a.map(r => r.vendor)).size; { const sig = [FILTQ, FILTV, FROM, TO, FLINE].join('|'); if (sig !== OPENSIG) { OPENSIG = sig; OPENALL = null; } }   // a new search or filter: back to opening by itself
+    const nv = new Set(a.map(r => r.vendor)).size; 
     OPENV = OPENALL != null ? OPENALL : !!(FILTQ || FILTV || moreOn() || nv <= 3);
     return `${noU.length ? `<p class="note" style="color:var(--bad);font-weight:600">${noU.length} ${t('lines have no unit set')} · ${NUM(sum(noU, r => r.pend))} ${t('pending')}</p>` : ''}
     ${wait.length ? `<p class="note" style="color:var(--warn);font-weight:600">${wait.length} ${t('lines')} · ${t('received, waiting for acceptance')}: ${wait.slice(0, 6).map(r => '#' + esc(r.design) + ' ' + esc((r.vendor || '').split(' ')[0]) + ' ' + NUM(r.hold)).join(', ')}</p>` : ''}
@@ -1725,6 +1726,53 @@ function mount(root, ALL, TODAY, ME) {
     if (hero && act) { act.classList.add('noprint'); hero.appendChild(act); }
     $('.rpf').classList.add('tidy');
   }
+  // FORMAT A for the line reports (Ankit 27 Dec 2026 "make format A the standard format for every report where suitable"):
+  // the report still makes its own flat table; this turns it into one block per vendor, with the leading columns written once.
+  // n = columns the flat table must have · g = the Vendor column (null = one vendor only) · o = column order in the block ·
+  // m = how many leading columns are written once · s = columns to total (only where one unit is on screen) · h = columns tucked away on a phone
+  const FMTA = {
+    attn: { n: 6, g: 4, o: [0, 1, 2, 3, 5], m: 1, s: [2] },
+    received: { n: 16, g: 4, o: [1, 0, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 2, 15], m: 4, h: [0, 3, 8, 9, 11, 12, 13, 2, 15] },
+    delivered: { n: 10, g: 1, o: [2, 0, 3, 4, 5, 6, 7, 8, 9], m: 3, s: [5, 6], h: [5, 8] },
+    receipts: { n: 11, g: 2, o: [7, 0, 1, 3, 4, 5, 6, 9, 8, 10], m: 4, h: [0, 1, 8, 10] },
+    vstmt: { n: 7, g: null, o: [0, 3, 1, 2, 4, 5, 6], m: 3, s: [4], h: [3, 5] },
+    quality: { n: 12, g: 1, o: [2, 3, 4, 0, 5, 6, 7, 8, 9, 10, 11], m: 2, h: [0, 5, 6, 7, 11] },
+    closures: { n: 6, g: 1, o: [0, 2, 3, 4, 5], m: 1 },
+    gaps: { n: 5, g: 1, o: [2, 0, 3, 4], m: 2 },
+  };
+  function toFormatA(sec, cfg) {
+    const txt = c => (c.textContent || '').replace(/\s+/g, ' ').trim(), num = c => { const m = txt(c).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : 0; };
+    let made = 0;
+    [...sec.querySelectorAll('table.tbl')].forEach(tb => {
+      if (!tb.tHead || !tb.tBodies[0] || tb.closest('details:not(.ublock)')) return; const hc = [...tb.tHead.rows[0].cells]; if (hc.length !== cfg.n) return;
+      if (cfg.g != null && txt(hc[cfg.g]) !== t('Vendor')) return;
+      const rows = [...tb.tBodies[0].rows].filter(r => r.cells.length === cfg.n); if (!rows.length) return;
+      const groups = new Map(); rows.forEach(r => { const k = cfg.g != null ? txt(r.cells[cfg.g]) || '—' : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+      const ord = cfg.o, M = cfg.m, hide = new Set(cfg.h || []), sums = new Set(cfg.s || []);
+      const cls = i => ((hc[i].classList.contains('n') ? 'n ' : '') + (hide.has(i) ? 'x-h' : '')).trim();
+      const head = '<thead><tr>' + ord.map(i => `<th class="${cls(i)}">${hc[i].innerHTML}</th>`).join('') + '</tr></thead>';
+      const keyOf = (r, d) => ord.slice(0, d + 1).map(i => txt(r.cells[i])).join('\u0001');
+      const open = OPENALL != null ? OPENALL : !!(FILTQ || FILTV || moreOn() || groups.size <= 3);
+      const block = (name, rs) => {
+        const first = new Map(); rs.forEach((r, x) => { for (let d = 0; d < M; d++) { const k = d + ':' + keyOf(r, d); if (!first.has(k)) first.set(k, x); } });
+        const sorted = rs.slice().sort((a, b) => { for (let d = 0; d < M; d++) { const x = first.get(d + ':' + keyOf(a, d)), y = first.get(d + ':' + keyOf(b, d)); if (x !== y) return x - y; } return 0; });
+        let body = ''; sorted.forEach((r, ri) => { let tds = '', top = false;
+          ord.forEach((i, pos) => { const c = r.cells[i];
+            if (pos < M) { const k = keyOf(r, pos); if (ri > 0 && keyOf(sorted[ri - 1], pos) === k) return; let span = 1; while (ri + span < sorted.length && keyOf(sorted[ri + span], pos) === k) span++; if (pos === 0) top = true; tds += `<td class="${((pos === 0 ? 'd ' : '') + cls(i)).trim()}" rowspan="${span}">${c.innerHTML}</td>`; }
+            else tds += `<td class="${cls(i)}">${c.innerHTML}</td>`; });
+          body += `<tr class="${top ? 'f' : 'c'}">${tds}</tr>`; });
+        const fs = ord.findIndex(i => sums.has(i)), tot = sums.size && fs > 0 ? `<tr class="tt"><td colspan="${fs}">${name ? esc(name) + ' ' : ''}${t('total')}</td>` + ord.slice(fs).map(i => `<td class="${cls(i)}">${sums.has(i) ? NUM(Math.round(sum(rs, r => num(r.cells[i])) * 100) / 100) : ''}</td>`).join('') + '</tr>' : '';
+        const right = [...sums].map(i => `${NUM(Math.round(sum(rs, r => num(r.cells[i])) * 100) / 100)} ${txt(hc[i]).toLowerCase()}`).join(' · ');
+        const table = `<div class="scrollx"><table class="dp-t">${head}<tbody>${body}${tot}</tbody></table></div>`;
+        return cfg.g == null ? `<div class="dpa">${table}</div>` : `<details class="dpa"${open ? ' open' : ''}><summary class="dp-v"><b>${esc(name)}</b><span>${rs.length} ${t(rs.length === 1 ? 'line' : 'lines')}</span>${right ? `<em>${right}</em>` : ''}</summary>${table}</details>`;
+      };
+      const w = document.createElement('div'); w.className = 'duea prt';
+      w.innerHTML = (cfg.g != null && groups.size > 1 ? `<div class="controls" style="margin:6px 0 0"><button class="btn dpaAll">${t(open ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(groups.size)} ${t('vendors')} · ${t('tap a vendor to open')}</span></div>` : '') + [...groups].map(([k, rs]) => block(k, rs)).join('');
+      w.querySelectorAll('.dpaAll').forEach(b => { b.onclick = () => { OPENALL = !open; render(); }; });
+      (tb.parentElement && tb.parentElement.classList.contains('scrollx') && tb.parentElement.children.length === 1 ? tb.parentElement : tb).replaceWith(w); made++;
+    });
+    return made;
+  }
   function drawChips() {
     const box = $('#fChips'); if (!box) return; const N = RAW.length, n = RAW.filter(fmatch).length, c = [];
     const stN = { pend: 'Pending', late: 'Late', part: 'Part received', recd: 'Received', wait: 'Waiting for acceptance', closed: 'Closed' };
@@ -1741,6 +1789,7 @@ function mount(root, ALL, TODAY, ME) {
   }
   function render() {
     linkSet();
+    { const sig = [CUR, FILTQ, FILTV, FROM, TO, FST, EXA, EXB, FLATE, FWAIT, JSON.stringify(MF)].join('|'); if (sig !== OPENSIG) { OPENSIG = sig; OPENALL = null; } }   // a new report, search or filter: blocks go back to opening by themselves
     $$('section').forEach(x => { if (x.id !== 's_' + CUR && x.firstChild) x.innerHTML = ''; });   // only the report on screen is kept in the page (lighter, and nothing stale is printed or exported)
     if (ALLU && UNIT_ON[CUR]) {   // one block per unit that has lines for this search; a line with no unit gets its own red block
       let fa = RAW.filter(fmatch);
@@ -1752,6 +1801,7 @@ function mount(root, ALL, TODAY, ME) {
       { const dp = [...$$('#s_' + CUR + ' .ublock .dueprint')]; if (dp.length) { $('#s_' + CUR).prepend(dp[0]); dp.slice(1).forEach(e => e.remove()); } }   // the compact Due print already holds every unit: one copy, at the top of the tab
       const pw = $('#lotBw'); if (pw) pw.style.display = has.PCS ? 'inline-flex' : 'none';
     } else { $('#s_' + CUR).innerHTML = R[CUR](); const pw = $('#lotBw'); if (pw) pw.style.display = 'none'; }
+    if (FMTA[CUR]) toFormatA($('#s_' + CUR), FMTA[CUR]);
     { const su = $('#segUnit'); if (su) su.style.display = !ALLU && UNIT_ON[CUR] ? '' : 'none'; const so = $('#fSort'); if (so) so.style.display = SORT_ON[CUR] ? '' : 'none'; }   // a control is on screen only where it changes the report
     { const oa = $('#s_' + CUR + ' #dpaAll'); if (oa) oa.onclick = () => { OPENALL = !OPENV; render(); }; }
     drawChips();
@@ -1842,7 +1892,7 @@ function mount(root, ALL, TODAY, ME) {
 
   // toast + exports
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
-  $('#rpfPdf').onclick = () => { try { $$('#s_' + CUR + ' details.ublock').forEach(d => { d.open = true; }); try { addEventListener('afterprint', () => render(), { once: true }); } catch (e) { /* no window */ }
+  $('#rpfPdf').onclick = () => { try { $$('#s_' + CUR + ' details.ublock, #s_' + CUR + ' .duea.prt details').forEach(d => { d.open = true; }); try { addEventListener('afterprint', () => render(), { once: true }); } catch (e) { /* no window */ }
     rpfPrint('Purchase', LBLEN[CUR] || CUR, ME, FILTV, LBL[CUR]);   /* the filters in words print under the title (.fprint) */ } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
   $('#rpfExcel').onclick = () => {
     const sec = $('#s_' + CUR); const tbls = [...sec.querySelectorAll('table')].filter(tb => !(sec.querySelector('.duea') && tb.closest('.dueprint')));   // format A is on screen: its print copy is not written twice
