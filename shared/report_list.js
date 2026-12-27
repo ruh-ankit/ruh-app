@@ -36,6 +36,18 @@ export const groupName = (g) => lw(GW[g]) || g;
 
 // column labels in all three languages (kept short so the "fewer words" check passes)
 // words for the Owner reports added on 24 Dec 2026
+// the job card report (28 Dec 2026)
+const JW = {
+  cards: { en: 'Job cards', hi: 'जॉब कार्ड', bn: 'জব কার্ড' }, running: { en: 'Running', hi: 'चालू', bn: 'চলছে' }, asOf: { en: 'As of', hi: 'तारीख', bn: 'তারিখ' }, lateCards: { en: 'Late', hi: 'देर', bn: 'দেরি' },
+  flow: { en: 'how the goods moved', hi: 'माल कैसे चला', bn: 'মাল কীভাবে চলল' }, lot: { en: 'Lot', hi: 'लॉट', bn: 'লট' }, card: { en: 'Job card no.', hi: 'जॉब कार्ड नं.', bn: 'জব কার্ড নং' },
+  step: { en: 'Step', hi: 'क़दम', bn: 'ধাপ' }, stage: { en: 'Job', hi: 'काम', bn: 'কাজ' }, karigar: { en: 'Karigar', hi: 'कारीगर', bn: 'কারিগর' },
+  first: { en: 'First given', hi: 'पहली बार दिया', bn: 'প্রথম দেওয়া' }, last: { en: 'Last back', hi: 'आख़िरी वापसी', bn: 'শেষ ফেরত' }, due: { en: 'Due back', hi: 'वापसी तारीख', bn: 'ফেরতের তারিখ' },
+  gp: { en: 'Given pcs', hi: 'दिए पीस', bn: 'দেওয়া পিস' }, bp: { en: 'Back pcs', hi: 'वापस पीस', bn: 'ফেরত পিস' }, op: { en: 'Out pcs', hi: 'बाहर पीस', bn: 'বাইরে পিস' },
+  gm: { en: 'Given mtr', hi: 'दिए मीटर', bn: 'দেওয়া মিটার' }, bm: { en: 'Back mtr', hi: 'वापस मीटर', bn: 'ফেরত মিটার' }, om: { en: 'Out mtr', hi: 'बाहर मीटर', bn: 'বাইরে মিটার' },
+  start: { en: 'Started', hi: 'शुरू', bn: 'শুরু' }, pcs: { en: 'Lot pcs', hi: 'लॉट पीस', bn: 'লট পিস' }, now: { en: 'Now with', hi: 'अभी किसके पास', bn: 'এখন কার কাছে' },
+  late: { en: 'Days late', hi: 'दिन देर', bn: 'দিন দেরি' }, days: { en: 'Days running', hi: 'कितने दिन', bn: 'কত দিন' }, status: { en: 'Status', hi: 'स्थिति', bn: 'অবস্থা' },
+  allBack: { en: 'All back', hi: 'सब वापस', bn: 'সব ফেরত' }, noSlip: { en: 'No slip yet', hi: 'अभी पर्ची नहीं', bn: 'এখনও স্লিপ নেই' },
+};
 const OW = {
   tally: { en: 'Tally', hi: 'टैली', bn: 'ট্যালি' },
   agGroup: { en: 'Agent group', hi: 'एजेंट ग्रुप', bn: 'এজেন্ট দল' }, agSub: { en: 'Sub-group', hi: 'उप-ग्रुप', bn: 'উপ-দল' }, agDue: { en: 'To collect', hi: 'लेना है', bn: 'পেতে হবে' },
@@ -402,6 +414,41 @@ export const REPORTS = [
   },
   { id: 'owner-overview', group: 'Owner', name: { en: 'Business overview', hi: 'कारोबार एक नज़र', bn: 'ব্যবসা এক নজরে' }, app: 'Business Analysis' },
   { id: 'owner-pl', group: 'Owner', name: { en: 'Profit & Loss', hi: 'लाभ-हानि', bn: 'লাভ-ক্ষতি' }, app: 'Business Analysis' },
+  {
+    // 28 Dec 2026 (Ankit): the job card report — every lot from start to end; Detailed shows how the goods flowed, step by step by date (nobody picks a route).
+    id: 'prod-jc', group: 'Production', name: { en: 'Job card report', hi: 'जॉब कार्ड रिपोर्ट', bn: 'জব কার্ড রিপোর্ট' },
+    rpc: 'ruh_prod_jc_report', params: {}, modes: true,
+    build(d, mode) {
+      const T = (k) => lw(JW[k]), today = new Date(), r1 = (n) => Math.round(n * 10) / 10;
+      const jobs = ((d && d.jobs) || []).map((j) => {
+        const daily = j.lot ? j.d + '/' + j.lot : j.no, full = j.lot ? 'JC/' + (j.fy || '') + '/' + (j.n ? j.n + '/' : '') + j.d + '/' + j.lot : j.no;
+        const steps = (j.steps || []).map((x, i) => ({ ...x, i: i + 1, op: Math.max(0, r1((+x.gp || 0) - (+x.bp || 0))), om: Math.max(0, r1((+x.gm || 0) - (+x.bm || 0))) }));
+        return { ...j, daily, full, steps };
+      });
+      const open = jobs.filter((j) => !/Completed|Closed/i.test(j.status || ''));
+      const meta = [{ k: T('cards'), v: fmtNum(jobs.length) }, { k: T('running'), v: fmtNum(open.length) }, { k: T('asOf'), v: d && d.asof ? fmtDate(d.asof) : '' }];
+      if (mode === 'det') {
+        const rows = jobs.flatMap((j) => (j.steps.length ? j.steps : [{ i: 0, stage: T('noSlip'), k: '', first: '', last: '', due: '', gp: 0, bp: 0, op: 0, gm: 0, bm: 0, om: 0 }]).map((x) => ({
+          lot: j.daily, card: j.full, step: x.i || '', stage: x.i ? _tc(x.stage) : x.stage, karigar: _tc(x.k || ''), first: x.first || '', last: x.last || '', due: x.due || '',
+          gp: +x.gp || 0, bp: +x.bp || 0, op: x.op, gm: +x.gm || 0, bm: +x.bm || 0, om: x.om })));
+        return { title: lw(this.name) + ' — ' + T('flow'), meta, columns: [{ key: 'lot', label: T('lot'), name: true }, { key: 'card', label: T('card'), name: true }, { key: 'step', label: T('step'), num: true }, { key: 'stage', label: T('stage'), name: true }, { key: 'karigar', label: T('karigar'), name: true },
+          { key: 'first', label: T('first'), date: true }, { key: 'last', label: T('last'), date: true }, { key: 'due', label: T('due'), date: true },
+          { key: 'gp', label: T('gp'), num: true }, { key: 'bp', label: T('bp'), num: true }, { key: 'op', label: T('op'), num: true }, { key: 'gm', label: T('gm'), num: true }, { key: 'bm', label: T('bm'), num: true }, { key: 'om', label: T('om'), num: true }],
+          rows, totals: sumRows(rows, ['gp', 'bp', 'op', 'gm', 'bm', 'om']), fileBase: 'Ruh Production - Job card report (detailed)' };
+      }
+      const rows = jobs.map((j) => {
+        const out = j.steps.filter((x) => x.op > 0 || x.om > 0), now = out.length ? out[out.length - 1] : null, due = now && now.due ? _d(now.due) : null;
+        return { lot: j.daily, card: j.full, start: j.date || '', pcs: +j.pcs || 0, po: j.po || '', steps: j.steps.length,
+          now: now ? _tc(now.stage) + ' · ' + _tc(now.k) : j.steps.length ? T('allBack') : T('noSlip'),
+          op: r1(j.steps.reduce((a, x) => a + x.op, 0)), om: r1(j.steps.reduce((a, x) => a + x.om, 0)), due: now && now.due ? now.due : '',
+          late: due && _days(today, due) > 0 ? _days(today, due) : 0, days: j.date ? Math.max(0, _days(today, _d(j.date))) : 0, status: j.status || '' };
+      }).sort((a, b) => b.late - a.late || b.days - a.days);
+      return { title: lw(this.name), meta: meta.concat([{ k: T('lateCards'), v: fmtNum(rows.filter((r) => r.late > 0).length) }]),
+        columns: [{ key: 'lot', label: T('lot'), name: true }, { key: 'card', label: T('card'), name: true }, { key: 'start', label: T('start'), date: true }, { key: 'pcs', label: T('pcs'), num: true }, { key: 'po', label: 'PO', name: true },
+          { key: 'now', label: T('now'), name: true }, { key: 'op', label: T('op'), num: true }, { key: 'om', label: T('om'), num: true }, { key: 'due', label: T('due'), date: true }, { key: 'late', label: T('late'), num: true }, { key: 'days', label: T('days'), num: true }, { key: 'status', label: T('status'), name: true }],
+        rows, totals: sumRows(rows, ['pcs', 'op', 'om']), fileBase: 'Ruh Production - Job card report' };
+    },
+  },
   { id: 'prod-design', group: 'Production', name: { en: 'Design report', hi: 'डिज़ाइन रिपोर्ट', bn: 'ডিজাইন রিপোর্ট' }, app: 'Production' },
   { id: 'prod-karigar', group: 'Production', name: { en: 'Karigar report', hi: 'कारीगर रिपोर्ट', bn: 'কারিগর রিপোর্ট' }, app: 'Production' },
   { id: 'prod-fabric', group: 'Production', name: { en: 'Fabric card', hi: 'फ़ैब्रिक कार्ड', bn: 'ফ্যাব্রিক কার্ড' }, app: 'Production' },
