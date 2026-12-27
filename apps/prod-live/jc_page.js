@@ -15,7 +15,7 @@ const W = {
     ord: 'Ordered', rec: 'Received', oldStock: 'no PO (old stock)', fromPo: 'PO', oldNote: 'Old stock: given with no PO. Counted, never stops staff.',
     given: 'Given', back: 'Back', out: 'Still out', fab: 'Fabric', pcsRow: 'pieces', givenOn: 'Given {d}', lastBack: 'last back {d}', dueBack: 'due back {d}', partBack: 'part back', allIn: 'all back', toCheck: 'To check',
     twice: '{p} is entered twice for {s}: in {a} and in {b}.', order: '{p}: {b} on {d2}, but {a} on {d1}. Dates out of order.',
-    fin: 'Finished', finOf: 'of {n} pcs', finNone: 'not started', sizesNo: 'Sizes are not planned yet.', sold: 'Sold', soldAfter: 'after finished', soldNote: 'Sold and stock show here after finished pieces come in.',
+    fin: 'Finished', finOf: 'of {n} pcs', finNone: 'not started', sizesNo: 'Sizes are not planned yet.', szMade: 'made', szSold: 'sold', szOlder: 'Sold from older stock: {n} pcs', sold: 'Sold', soldAfter: 'after finished', soldNote: 'Sold and stock show here after finished pieces come in.',
     soldPcs: 'sold', inStock: 'in stock', moved: 'How the goods moved', movedNote: 'Built from the slips, by date. Nobody picked a route.', gaveTo: 'Given to {k}', backFrom: 'Back from {k}', next: 'next', waitBack: 'Waiting: back from {k}',
     stop: 'What is stopping this lot', stopNone: 'Nothing. Every piece is back.', withK: 'with', days: 'days', hold: 'on hold for quality check', toGive: 'waiting in house to be given for',
     cost: 'Cost', owner: 'owner only', fabCost: 'Fabric', perPc: 'Cost a piece', noRate: 'rate not filled', workNo: 'Karigar rates are not in the app yet.', print: 'Print / PDF', readOnly: 'Read only. Use Give / Receive.' },
@@ -25,7 +25,7 @@ const W = {
     ord: 'ऑर्डर', rec: 'आया', oldStock: 'PO नहीं (पुराना स्टॉक)', fromPo: 'PO', oldNote: 'पुराना स्टॉक: बिना PO दिया। गिना जाता है, स्टाफ नहीं रुकता।',
     given: 'दिया', back: 'वापस', out: 'अभी बाहर', fab: 'कपड़ा', pcsRow: 'पीस', givenOn: '{d} को दिया', lastBack: 'आख़िरी वापसी {d}', dueBack: '{d} तक वापस', partBack: 'कुछ वापस', allIn: 'सब वापस', toCheck: 'जाँचें',
     twice: '{s} में {p} दो बार लिखा है: {a} और {b} में।', order: '{p}: {b} {d2} को, पर {a} {d1} को। तारीखें आगे-पीछे।',
-    fin: 'तैयार', finOf: '{n} पीस में से', finNone: 'शुरू नहीं', sizesNo: 'साइज़ अभी तय नहीं।', sold: 'बिका', soldAfter: 'तैयार होने के बाद', soldNote: 'तैयार पीस आने पर यहाँ बिका और स्टॉक दिखेगा।',
+    fin: 'तैयार', finOf: '{n} पीस में से', finNone: 'शुरू नहीं', sizesNo: 'साइज़ अभी तय नहीं।', szMade: 'बने', szSold: 'बिके', szOlder: 'पुराने स्टॉक से बिके: {n} पीस', sold: 'बिका', soldAfter: 'तैयार होने के बाद', soldNote: 'तैयार पीस आने पर यहाँ बिका और स्टॉक दिखेगा।',
     soldPcs: 'बिके', inStock: 'स्टॉक में', moved: 'माल कैसे चला', movedNote: 'पर्चियों से, तारीख के हिसाब से बना। रास्ता किसी ने नहीं चुना।', gaveTo: '{k} को दिया', backFrom: '{k} से वापस', next: 'आगे', waitBack: 'इंतज़ार: {k} से वापसी',
     stop: 'यह लॉट कहाँ रुका है', stopNone: 'कुछ नहीं। सारे पीस वापस आ गए।', withK: '— पास है', days: 'दिन', hold: 'क्वालिटी जाँच के लिए रुके', toGive: 'घर में पड़े हैं, देना है —',
     cost: 'लागत', owner: 'सिर्फ़ मालिक', fabCost: 'कपड़ा', perPc: 'हर पीस की लागत', noRate: 'रेट नहीं भरा', workNo: 'कारीगर के रेट अभी ऐप में नहीं हैं।', print: 'प्रिंट / PDF', readOnly: 'सिर्फ़ देखें। देना / प्राप्त करें से भरें।' },
@@ -35,7 +35,7 @@ const W = {
     ord: 'অর্ডার', rec: 'এসেছে', oldStock: 'PO নেই (পুরোনো স্টক)', fromPo: 'PO', oldNote: 'পুরোনো স্টক: PO ছাড়া দেওয়া। গোনা হয়, স্টাফ আটকায় না।',
     given: 'দেওয়া', back: 'ফেরত', out: 'এখনও বাইরে', fab: 'কাপড়', pcsRow: 'পিস', givenOn: '{d} দেওয়া', lastBack: 'শেষ ফেরত {d}', dueBack: '{d}-এ ফেরার কথা', partBack: 'কিছু ফেরত', allIn: 'সব ফেরত', toCheck: 'দেখুন',
     twice: '{s}-এ {p} দু’বার লেখা: {a} আর {b}-এ।', order: '{p}: {b} {d2}-এ, কিন্তু {a} {d1}-এ। তারিখ উল্টো।',
-    fin: 'তৈরি', finOf: '{n} পিসের মধ্যে', finNone: 'শুরু হয়নি', sizesNo: 'সাইজ এখনও ঠিক হয়নি।', sold: 'বিক্রি', soldAfter: 'তৈরি হওয়ার পর', soldNote: 'তৈরি পিস এলে এখানে বিক্রি আর স্টক দেখাবে।',
+    fin: 'তৈরি', finOf: '{n} পিসের মধ্যে', finNone: 'শুরু হয়নি', sizesNo: 'সাইজ এখনও ঠিক হয়নি।', szMade: 'তৈরি', szSold: 'বিক্রি', szOlder: 'পুরনো স্টক থেকে বিক্রি: {n} পিস', sold: 'বিক্রি', soldAfter: 'তৈরি হওয়ার পর', soldNote: 'তৈরি পিস এলে এখানে বিক্রি আর স্টক দেখাবে।',
     soldPcs: 'বিক্রি', inStock: 'স্টকে', moved: 'মাল কীভাবে চলল', movedNote: 'স্লিপ থেকে, তারিখ ধরে বানানো। কেউ রাস্তা বাছেনি।', gaveTo: '{k}-কে দেওয়া', backFrom: '{k}-এর থেকে ফেরত', next: 'পরে', waitBack: 'অপেক্ষা: {k}-এর থেকে ফেরত',
     stop: 'এই লট কোথায় আটকে', stopNone: 'কিছু না। সব পিস ফিরে এসেছে।', withK: '— কাছে', days: 'দিন', hold: 'কোয়ালিটি দেখার জন্য আটকে', toGive: 'ঘরে পড়ে আছে, দিতে হবে —',
     cost: 'খরচ', owner: 'শুধু মালিক', fabCost: 'কাপড়', perPc: 'প্রতি পিসের খরচ', noRate: 'রেট ভরা নেই', workNo: 'কারিগরের রেট এখনও অ্যাপে নেই।', print: 'প্রিন্ট / PDF', readOnly: 'শুধু দেখা। দেওয়া / গ্রহণ দিয়ে লিখুন।' },
@@ -129,6 +129,26 @@ const lineTable = (head, lines) => `<div class="jp-g"><small>${esc(head)}</small
 const stopLine = (x) => (x.t === 'k' ? `<b>${q(x.q, x.uom)}</b> ${L('withK')} <b>${esc(fmtName(x.who))}</b> · ${esc(stageName(x.stage))} · ${x.days} ${L('days')}${x.late ? ` · <b>${L('lateW')}</b>` : ''}`
   : x.t === 'hold' ? `<b>${q(x.q, x.uom)}</b> ${L('hold')}` : `<b>${q(x.q, x.uom)}</b> ${L('toGive')} <b>${esc(stageName(x.stage))}</b>`);
 
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', 'XXL', '3XL', '4XL', '5XL', '6XL'];
+const szKey = (x) => String(x || '').trim().toUpperCase();
+const szSort = (a, c) => { const i = SIZE_ORDER.indexOf(a), j = SIZE_ORDER.indexOf(c); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(c); };
+/** "2XL:23, XL:30" (the size split typed on a receive slip) → { '2XL': 23, XL: 30 } */
+export function parseSizes(t) { const o = {}; String(t || '').split(/[,;]+/).forEach((x) => { const m = x.match(/^\s*([^:=]+?)\s*[:=]\s*([\d.]+)\s*$/); if (m && Number(m[2]) > 0) o[szKey(m[1])] = (o[szKey(m[1])] || 0) + Number(m[2]); }); return o; }
+/** Finished pieces of ONE lot by colour and size (28 Dec 2026): the size split of every receive slip of finished pieces. Nobody types anything new.
+ *  → [{ colour, size, qty }] */
+export function finishedSizes(b) {
+  const col = {}, out = {}; (b.cols || []).forEach((c) => { col[c.id] = c.name; });
+  (b.moves || []).filter((m) => m.type === 'R' && m.status !== 'Cancelled' && !m.lid && m.sizes).forEach((m) => { const sz = parseSizes(m.sizes), c = String(col[m.cid] || '').toUpperCase();
+    Object.keys(sz).forEach((k) => { const key = c + '|' + k; (out[key] = out[key] || { colour: c, size: k, qty: 0 }).qty += sz[k]; }); });
+  return Object.values(out).sort((a, c) => a.colour.localeCompare(c.colour) || szSort(a.size, c.size));
+}
+/** the size table: one line per colour, a chip per size. sold = [{ colour, size, made, sold, left }] from the oldest-lot-first sum, when known */
+export function sizesHtml(rows, sold) {
+  if (!rows.length) return '';
+  const by = {}, sm = {}; rows.forEach((r) => { (by[r.colour] = by[r.colour] || []).push(r); }); (sold || []).forEach((x) => { sm[String(x.colour).toUpperCase() + '|' + szKey(x.size)] = x; });
+  return `<div class="jp-sz">${Object.keys(by).map((c) => `<div><b>${esc(fmtName(c))}</b>${by[c].map((r) => { const x = sm[r.colour + '|' + r.size];
+    return `<span><i>${esc(r.size)}</i> ${fmtNum(r.qty)}${x ? ` <small>${L('szSold')} ${fmtNum(x.sold)}</small>` : ''}</span>`; }).join('')}</div>`).join('')}</div>`;
+}
 /** the whole page. o = { today, sold: { sold, stock } | undefined (filled when lot-wise sales are known), print: true = no buttons } */
 export function jcPageHtml(b, o = {}) {
   const today = o.today, nm = jcNames(b), w = whereNow(b, today), boxes = stageBoxes(b), flow = flowRows(b), odd = oddities(b), fab = fabricRows(b), po = posOf(b), y = yieldOf(b), st = stoppers(b, today), cost = costOf(b);
@@ -156,8 +176,9 @@ export function jcPageHtml(b, o = {}) {
       <small class="jp-m2">${[x.first ? T('givenOn', { d: fmtDay(x.first) }) : '', x.last ? T('lastBack', { d: fmtDay(x.last) }) : '', x.out && x.due ? T('dueBack', { d: fmtDay(x.due) }) : ''].filter(Boolean).map(esc).join(' · ')}</small>
       ${lineTable(L('fab'), x.lines)}${oddFor(x).map((d) => `<div class="jp-odd"><b>${L('toCheck')}:</b> ${esc(oddText(d))}</div>`).join('')}</div>`; }).join('');
   const n0 = boxes.length + 2;
-  const fin = `<div class="jp-c"><div class="jp-r"><b class="jp-t">${n0} · ${L('fin')}</b>${y.fresh > 0 ? '' : chip(L('finNone'), '')}</div><div class="jp-big">${fmtNum(y.fresh)} <small>${esc(T('finOf', { n: fmtNum(lot) }))}</small></div>${o.sizes ? o.sizes : `<small class="jp-m2">${L('sizesNo')}</small>`}</div>`;
-  const sold = `<div class="jp-c"><div class="jp-r"><b class="jp-t">${n0 + 1} · ${L('sold')}</b>${o.sold ? '' : chip(L('soldAfter'), '')}</div>${o.sold ? `<div class="jp-big">${fmtNum(o.sold.sold)} <small>${L('soldPcs')} · ${fmtNum(o.sold.stock)} ${L('inStock')}</small></div>` : `<small class="jp-m2">${L('soldNote')}</small>`}</div>`;
+  const sz = finishedSizes(b);
+  const fin = `<div class="jp-c"><div class="jp-r"><b class="jp-t">${n0} · ${L('fin')}</b>${y.fresh > 0 ? '' : chip(L('finNone'), '')}</div><div class="jp-big">${fmtNum(y.fresh)} <small>${esc(T('finOf', { n: fmtNum(lot) }))}</small></div>${o.sizes ? o.sizes : sz.length ? sizesHtml(sz, o.sold && o.sold.by) : `<small class="jp-m2">${L('sizesNo')}</small>`}</div>`;
+  const sold = `<div class="jp-c"><div class="jp-r"><b class="jp-t">${n0 + 1} · ${L('sold')}</b>${o.sold ? '' : chip(L('soldAfter'), '')}</div>${o.sold ? `<div class="jp-big">${fmtNum(o.sold.sold)} <small>${L('soldPcs')} · ${fmtNum(o.sold.stock)} ${L('inStock')}</small></div>${o.sold.older > 0 ? `<small class="jp-m2">${esc(T('szOlder', { n: fmtNum(o.sold.older) }))}</small>` : ''}` : `<small class="jp-m2">${L('soldNote')}</small>`}</div>`;
   const dot = (f) => (f.type === 'R' ? 'green' : 'amber');
   const wait = w.t === 'k' ? `<div class="jp-f"><b>${L('next')}</b><i class="grey"></i><span><b>${esc(T('waitBack', { k: fmtName(w.who) }))} · ${esc(stageName(w.stage))}</b></span></div>` : '';
   const moved = flow.length ? `<div class="jp-c"><b class="jp-t">${L('moved')}</b><small class="jp-m2">${L('movedNote')}</small>
@@ -171,7 +192,8 @@ export function jcPageHtml(b, o = {}) {
     ${o.print ? '' : `<small class="jp-m2">${L('readOnly')}</small><button class="big noprint" data-jp="${esc(b.job.no)}">${L('print')}</button>`}</div>`;
 }
 
-export const JP_CSS = `.jp{display:grid;gap:10px;border-top:1px solid var(--sand);padding-top:10px}.jp .n{text-align:right}.jp small{color:var(--muted,#6B5F58)}
+export const JP_CSS = `.jp-sz{display:grid;gap:6px;margin-top:6px}.jp-sz>div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.jp-sz span{border:1px solid var(--line,#ddd);border-radius:8px;padding:2px 8px}.jp-sz i{font-style:normal;color:var(--muted,#777)}.jp-sz small{color:var(--muted,#777)}
+.jp{display:grid;gap:10px;border-top:1px solid var(--sand);padding-top:10px}.jp .n{text-align:right}.jp small{color:var(--muted,#6B5F58)}
 .jp-c{display:grid;gap:6px;background:var(--card,#fff);border:1px solid var(--sand,#e7dcc8);border-radius:14px;padding:12px 14px}.jp-c.jp-red{border:2px solid var(--red,#8E1F14)}.jp-c.jp-own{border-style:dashed}
 .jp-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jp-no{font-size:28px;color:var(--maroon,#5A1B2E)}.jp-t{font-size:16px}.jp-m{font-size:14px;color:var(--ink2,#4A403A)}.jp-m2{font-size:12.5px}
 .jp-chip{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:#F1EBE4;color:#4A403A;white-space:nowrap}.jp-chip.red{background:#F9E3E0;color:#8E1F14}.jp-chip.amber{background:#FBF0D9;color:#7A4F0C}.jp-chip.green{background:#E3F1E5;color:#22592C}

@@ -27,7 +27,7 @@ import { whData, whHtml, WH_CSS, WL } from './warehouse.js';
 import { loadOld, oldData, oldRows, oldOpen, oldFormOpen, oldFormHtml, bindOldForm, bindOldCards, OL, OS_CSS } from './oldstock.js';
 import { karigarLotCard, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
 import { loadPartFlow, PF_CSS } from './part_flow.js';
-import { centreHtml, bindCentre, loadCentre, centreHomeHtml, jobSold, CX_CSS, XL as CXL } from './centre.js';
+import { centreHtml, bindCentre, loadCentre, centreHomeHtml, jobSold, jobSoldSku, CX_CSS, XL as CXL } from './centre.js';
 import { repeatPreset } from './centre_calc.js';
 import { againHtml, loadAgain, DF_CSS } from './design_first.js';
 import { openFind } from './find.js';
@@ -108,7 +108,7 @@ let jmemo = { d: null, list: [] };
 const jobList = () => { if (jmemo.d !== state.d) jmemo = { d: state.d, list: bundles().map(jobSummary) }; return jmemo.list; };
 function jobsTab(q) {
   return jobsHtml(jobList(), { ...state.jf, q, open: state.open.startsWith('J|') ? state.open.slice(2) : '',
-    view: (no) => { const b = bundleOf(no); return b ? jobPageHtml(b, { today: todayIST(), sold: jobSold(realLots(), todayIST(), b.job.no, b.job.design) || undefined }) + entriesHtml(b, isSA()) + closeHtml(b, isSA(), state.d.level !== 'Viewer', isMgr()) : ''; } }   /* 27 Dec 2026: the job card page, PO to sold (jc_page.js); the old table stays in jobs.js for the other screens */, (d) => phImg(d, '', 36));
+    view: (no) => { const b = bundleOf(no); return b ? jobPageHtml(b, { today: todayIST(), sold: jobSoldSku(realLots(), b.job.no, b.job.design) || jobSold(realLots(), todayIST(), b.job.no, b.job.design) || undefined }) + entriesHtml(b, isSA()) + closeHtml(b, isSA(), state.d.level !== 'Viewer', isMgr()) : ''; } }   /* 27 Dec 2026: the job card page, PO to sold (jc_page.js); the old table stays in jobs.js for the other screens */, (d) => phImg(d, '', 36));
 }
 setLots(() => bundles());   // job card: "given to every lot of the design" (function is hoisted-safe: called only when a card is drawn)
 const bundles = () => { if (memo.d !== state.d) memo = { d: state.d, all: state.d ? computeAll(state.d, todayIST()) : [] }; return memo.all; };

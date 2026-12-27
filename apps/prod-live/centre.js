@@ -12,6 +12,8 @@ import { statusChip } from '../../shared/clean.js';
 import { dlBar, wireDl } from '../../shared/dl_bar.js';
 import { stageName } from './stage_words.js';
 import { fillLater, dailyList, designLots, splitReceive, sizeGuess, prevLot, groups, dKey, lotCost, readyClose, lotSales, joinLots, countList, oldStockList } from './centre_calc.js';
+import { salesFifo, skuKey } from './fifo.js';
+import { finishedSizes } from './jc_page.js';
 import { posOf, jcShow, hasPlan, planOf, jcRates, jcSa, planStamp, loadJobCards, designKey } from './jobcard.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -71,7 +73,8 @@ export async function loadCentre(redraw = () => {}) {
 }
 async function loadExtra(redraw = () => {}) {
   const get = async (fn) => { try { return await rpc(fn); } catch { return null; } };
-  const [a, b, c, d] = await Promise.all([get('ruh_prod_src_get'), get('ruh_prod_design_sales'), get('ruh_prod_counts'), get('ruh_prod_made')]);
+  const [a, b, c, d, e] = await Promise.all([get('ruh_prod_src_get'), get('ruh_prod_design_sales'), get('ruh_prod_counts'), get('ruh_prod_made'), get('ruh_prod_sku_sales')]);
+  X.sku = e && e.ok && Array.isArray(e.rows) ? e : null;   // 28 Dec: sold by design + colour + size (from the SKU of each bill line)
   X.store = d && d.ok && Array.isArray(d.rows) ? d : null;   // 19 Dec: finished pieces that reached the store (hidden until the read is on the server)
   X.src = Array.isArray(a) ? a : null; X.sales = b && b.ok && Array.isArray(b.rows) ? b : null; X.counts = c && c.ok ? c : null; redraw();
 }
@@ -253,6 +256,20 @@ export function jobSold(bundles, today, jobNo, design) {
   return row && row.made > 0 ? { sold: row.sold, stock: row.left, made: row.made } : null;
 }
 
+/** 28 Dec 2026 (job card page): sold pieces of ONE lot by colour and size, oldest lot of the SKU first (FIFO — nobody links a sale to a lot).
+ *  Needs finished pieces entered with their sizes on this design; null otherwise (the page then shows the design-level sum of jobSold).
+ *  → { sold, stock, made, by: [{ colour, size, made, sold, left }], older } · older = sold with no sized lot stock behind it (old stock) */
+export function jobSoldSku(bundles, jobNo, design) {
+  if (!X.sku) return null;
+  const dk = designKey(design), lots = bundles.filter((b) => designKey(b.job.design) === dk), made = [];
+  lots.forEach((b) => finishedSizes(b).forEach((r) => made.push({ job: b.job.no, date: b.job.date, design: dk, colour: r.colour, size: r.size, qty: r.qty })));
+  if (!made.some((m) => m.job === jobNo)) return null;
+  const sold = X.sku.rows.filter((r) => r.d === dk).map((r) => ({ design: dk, colour: r.c, size: r.s, qty: (Number(r.sold) || 0) - (Number(r.ret) || 0) }));
+  const f = salesFifo(made, sold), j = f.byJob[jobNo]; if (!j) return null;
+  const by = []; Object.keys(f.bySku).forEach((k) => { const row = f.bySku[k].find((x) => x.job === jobNo), p = k.split('|'); if (row) by.push({ colour: p[1], size: p[2], made: row.made, sold: row.sold, left: row.left }); });
+  const mine = new Set(by.map((x) => skuKey(dk, x.colour, x.size)));
+  return { sold: j.sold, stock: j.left, made: j.made, by, older: Object.keys(f.older).filter((k) => mine.has(k)).reduce((a, k) => a + f.older[k], 0) };
+}
 export const CX_CSS = `.cx-sz{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}.cx{display:grid;gap:10px}.cx-tabs{position:sticky;top:0;z-index:1}.cx-body{display:grid;gap:10px}.cx-h{margin:0}
 .cx-k{padding:0;overflow:hidden}.cx-kh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
 .cx-n{font-weight:600;font-size:18px;color:var(--maroon,#6b1d2e)}.cx-rows{display:grid;gap:0;padding:0 14px 10px}
