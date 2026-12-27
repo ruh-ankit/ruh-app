@@ -168,13 +168,17 @@ function routeItem() {
 function docView() {
   loadSkus(state.doc);
   const d = state.d, m = state.mail, canMail = d.can && (d.can.email ?? d.can.create), dd = docData();
+  // Ankit 27 Dec 2026: Edit, Copy, Close and Delete sit on the PO screen itself, not inside the ⋯ menu (Share / Image / PDF / Email / Print / Pin stay there)
+  const acts = poActs(d, state.doc).filter(Boolean), onMain = (x) => /data-(edit|close|reopen|del)=/.test(x.attr || '') || (x.html && !x.attr);
+  const mainActs = [...acts.filter((x) => onMain(x) && !x.bad), d.can && d.can.create ? { label: L('copyNew'), attr: `id="vcp" data-copy="${esc(state.doc)}"` } : null, ...acts.filter((x) => onMain(x) && x.bad)].filter(Boolean);
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(d.can && d.can.receive === false) && !closedOf(d, state.doc) && (d.lines || []).some((l) => l.po === state.doc);   // audit #24 / #27: may receive, not closed with a dispute, and the PO is open (not an archive copy)
   return `${PO_CSS}<i hidden data-route="po/${esc(encodeURIComponent(state.doc))}"></i><header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><span class="rh-right">${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
-        canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null, d.can && d.can.create ? { label: L('copyNew'), attr: `id="vcp" data-copy="${esc(state.doc)}"` } : null,
-        canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...poActs(d, state.doc)])}<button data-goback id="db">← ${L('back')}</button></span></header>
+        canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null,
+        canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...acts.filter((x) => !onMain(x))])}<button data-goback id="db">← ${L('back')}</button></span></header>
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
     <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>
+    ${mainActs.length ? `<div class="noprint bar po-dact po-dact2" style="justify-content:flex-end;flex-wrap:wrap;gap:8px">${mainActs.map((x) => x.html ? `<span class="chip" style="min-height:44px;display:inline-flex;align-items:center">${x.html}</span>` : `<button ${x.attr} style="min-height:44px${x.bad ? ';color:var(--red,#b3261e);border-color:currentColor' : ''}">${esc(x.label)}</button>`).join('')}</div>` : ''}
     <div class="noprint">${timelineHtml(dd, state.doc, lang(), todayIST(), state.px ? state.px.of(state.doc) : null)}${pend && d.level !== 'Viewer' && (d.lines || []).some((l) => l.po === state.doc) ? `<button class="chip" data-promise="${esc(state.doc)}" data-psup="${esc(((dd.lines || []).find((l) => l.po === state.doc) || {}).sup || '')}" style="margin-top:8px;min-height:44px">📅 ${esc(promW(lang())('btn'))}</button>` : ''}</div>
     <div class="noprint">${detailHtml(dd, state.doc, ((state.skus || {})[state.doc] || {}).rows, lang())}
       ${poSkuList().length ? `<button class="btn-main" data-po-labels style="width:100%;margin-top:10px">${esc({ hi: 'इस PO के लेबल प्रिंट करें', bn: 'এই PO-র লেবেল প্রিন্ট' }[lang()] || 'Print labels for this PO')} · ${poSkuList().length} SKU</button>` : ''}

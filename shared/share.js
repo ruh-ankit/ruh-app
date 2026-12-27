@@ -94,7 +94,7 @@ export async function htmlCanvas(el, { width = 760, scale = 2, css = null } = {}
   for (const img of Array.from(box.querySelectorAll('img'))) {
     const src = img.getAttribute('src') || '';
     try {
-      const u = new URL(src, location.href);
+      const u = new URL(src, document.baseURI);   // follows <base href>: a screen with its own address (/purchase/all/po/…) must still find ./ruh-logo.png
       if (u.origin !== location.origin && !src.startsWith('data:')) { img.remove(); continue; }
       if (!src.startsWith('data:')) img.setAttribute('src', await dataUrl(await (await fetch(u.href)).blob()));
     } catch (_) { img.remove(); }

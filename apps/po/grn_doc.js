@@ -43,11 +43,9 @@ export function grnDocHtml(r, now = new Date()) {
   const totRow = (k, v) => `<tr class="tot"><td colspan="5" style="text-align:right">${k}</td><td class="r" colspan="2">${v}</td><td colspan="2"></td></tr>`;
   const gen = `${fmtDate(new Date(now.getTime() + 19800e3).toISOString().slice(0, 10), true)} ${fmtTime(now)}`;
   return `<div class="grn-doc">${r.test ? '<div class="tb">TEST — practice only</div>' : ''}
-    <table><tr><td style="vertical-align:top;width:72px;padding-right:12px"><img src="./ruh-logo.png" alt="Ruh" style="width:64px;height:64px;object-fit:contain"></td>
-      <td style="vertical-align:top"><h1>${esc(COMPANY.name)}</h1><div class="sub">${esc(COMPANY.address)}<br><b>GSTIN:</b> ${esc(COMPANY.gstin)}</div>
-        <div style="margin-top:6px;font-weight:bold;color:#1F1A17;">Goods receipt note</div></td>
-      <td style="text-align:right;vertical-align:top"><div style="font-size:15px;font-weight:bold;color:#a07a3c">${esc(r.grn)}</div><div class="sub">Received on: ${dmy(r.date)}</div></td></tr></table>
-    <div class="bar"></div>
+    <table class="hd"><tr><td class="lg"><img src="./ruh-logo.png" alt="Ruh"></td>
+      <td><h1>${esc(COMPANY.name)}</h1><div class="sub">${esc(COMPANY.address)}</div><div class="sub">GSTIN ${esc(COMPANY.gstin)}</div></td>
+      <td class="tb2"><div class="tt">Goods Receipt Note</div><div class="no">${esc(r.grn)}</div><div class="sub">Received on · <b>${dmy(r.date)}</b></div></td></tr></table>
     <table class="meta"><tr><td class="k">Supplier</td><td class="v">${esc(fmtName(r.supplier))}</td><td class="k">Against PO</td><td class="v">${esc(r.po)}</td></tr>
       <tr><td class="k">Challan / Invoice No.</td><td class="v">${esc(r.challan)}</td><td class="k">Challan / Invoice Date</td><td class="v">${dmy(r.challanDate)}</td></tr>
       <tr><td class="k">Received by</td><td class="v">${esc(fmtName(r.by))}</td><td></td><td></td></tr>
@@ -57,16 +55,20 @@ export function grnDocHtml(r, now = new Date()) {
     <table class="sign"><tr><td><div class="ln"></div>Received by: ${esc(fmtName(r.by))}</td><td><div class="ln"></div>Quality Checked by</td><td><div class="ln"></div>Store In-charge</td></tr></table>
     <div class="gen">Generated on ${esc(gen)}</div></div>`;
 }
-export const GRN_DOC_CSS = `.grn-doc{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#222;padding:18px 24px;background:#fff;overflow-x:auto}
-.grn-doc h1{margin:0;font-size:18px;color:#1F1A17;font-weight:normal}
-.grn-doc .sub{color:#444;font-size:11px;margin-top:4px;line-height:1.5}.grn-doc .bar{border-top:3px solid #1F1A17;margin:12px 0 14px}
+export const GRN_DOC_CSS = `.grn-doc{font-family:Inter,Arial,Helvetica,sans-serif;font-size:11px;color:#231f1c;padding:18px 20px 14px;background:#fff;overflow-x:auto;border:1px solid #d9cfbd;border-top:4px solid #5e1828;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.grn-doc h1{margin:0;font-size:20px;font-weight:700;color:#5e1828;line-height:1.1}
+.grn-doc .sub{color:#5f5750;font-size:9.5px;margin-top:1px;line-height:1.5}.grn-doc .sub b{color:#231f1c}
 .grn-doc table{width:100%;border-collapse:collapse}.grn-doc td,.grn-doc th{font-size:11px;border:0;padding:0;text-align:left;vertical-align:top}
-.grn-doc .meta td{padding:4px 6px}.grn-doc .meta .k{color:#777;width:110px}.grn-doc .meta .v{font-weight:bold}
-.grn-doc .items th{background:#1F1A17;color:#fff;padding:6px;font-size:10px}.grn-doc .items td{border-bottom:1px solid #ddd;padding:6px;vertical-align:middle}
-.grn-doc .r,.grn-doc th.r{text-align:right}.grn-doc .c{text-align:center}.grn-doc .tot td{font-weight:bold;background:#f6f3ee;padding:7px 6px}
-.grn-doc .sign{margin-top:34px}.grn-doc .sign td{width:33%;text-align:center;font-size:10px;padding:0 10px}.grn-doc .sign .ln{border-top:1px solid #999;margin-bottom:5px}
-.grn-doc .gen{margin-top:16px;text-align:right;font-size:9px;color:#aaa}.grn-doc .red{color:#b3261e;font-weight:bold}.grn-doc .mu{color:#777}
-.grn-doc .tb{background:#b00020;color:#fff;text-align:center;font-weight:bold;padding:3px;margin:-18px -24px 10px}`;
+.grn-doc .hd .lg{width:58px}.grn-doc .hd .lg img{width:48px;height:48px;object-fit:contain;display:block}.grn-doc .tb2{width:230px;text-align:right}
+.grn-doc .tt{display:inline-block;background:#5e1828;color:#fff;font-size:9.5px;font-weight:600;padding:4px 10px}
+.grn-doc .no{font-size:21px;font-weight:700;color:#5e1828;line-height:1.2;margin-top:4px}
+.grn-doc .meta{margin:14px 0 0;border:1px solid #d9cfbd;background:#fbf8f2}.grn-doc .meta td{padding:5px 12px}.grn-doc .meta tr:first-child td{padding-top:9px}.grn-doc .meta tr:last-child td{padding-bottom:9px}
+.grn-doc .meta .k{color:#7d6f58;width:130px;font-size:9.5px;font-weight:600;vertical-align:middle}.grn-doc .meta .v{font-weight:bold;font-size:11.5px}
+.grn-doc .items{border:1px solid #d9cfbd}.grn-doc .items th{background:#5e1828;color:#fff;padding:6px 8px;font-size:10px;font-weight:600}.grn-doc .items td{border-top:1px solid #ece4d6;padding:5px 8px;vertical-align:middle}
+.grn-doc .r,.grn-doc th.r{text-align:right}.grn-doc .c{text-align:center}.grn-doc .tot td{font-weight:bold;background:#f4eee2;padding:7px 8px;border-top:1px solid #d9cfbd}
+.grn-doc .sign{margin-top:44px}.grn-doc .sign td{width:33%;text-align:center;font-size:9.5px;padding:0 10px}.grn-doc .sign .ln{border-top:1px solid #6f655d;margin-bottom:4px}
+.grn-doc .gen{margin-top:16px;padding-top:7px;border-top:1px solid #ece4d6;text-align:center;font-size:8.5px;color:#7d6f58}.grn-doc .red{color:#b3261e;font-weight:bold}.grn-doc .mu{color:#7d6f58}
+.grn-doc .tb{background:#b00020;color:#fff;text-align:center;font-weight:bold;padding:3px;margin:-18px -20px 10px}`;
 
 /** on a narrow phone the page is shown whole and made smaller to fit (live viewGRN zoom), not cut or squashed */
 export function fitGrnDoc(root) {

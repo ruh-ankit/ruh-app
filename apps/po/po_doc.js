@@ -101,7 +101,7 @@ export function poDocHtml(d, po) {
       <td><div class="ln"></div>Authorised signatory · for ${esc(COMPANY.name)}</td></tr></table>
     <div class="pd-foot">Ruh · ${esc(COMPANY.name)} · Purchase order ${esc(po)}</div></div></div>`;
 }
-export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;font-size:11px;color:#231f1c;background:#fff;padding:10px;border-radius:8px;overflow-x:auto}
+export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;font-size:11px;color:#231f1c;background:#fff;padding:10px;border-radius:8px;overflow-x:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pd-frame{position:relative;border:1px solid #d9cfbd;border-top:4px solid #5e1828;padding:18px 20px 14px}
 .po-doc table{width:100%;border-collapse:collapse}.po-doc td,.po-doc th{text-align:left;vertical-align:top;padding:0}
 .pd-h1,.pd-no,.pd-amt{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
