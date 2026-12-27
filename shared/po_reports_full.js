@@ -36,6 +36,22 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 .rpf .lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} .rpf .pa{background:#efe7f4;color:#6b4a8a}
 .rpf .how{margin-top:16px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:11px 15px;font-size:13.5px;color:var(--ink2)} .rpf .how summary{cursor:pointer;font-weight:700;color:var(--accent);list-style:none} .rpf .how summary::-webkit-details-marker{display:none} .rpf .how ul{margin:8px 0 2px;padding-left:18px} .rpf .how li{margin:4px 0} .rpf .how b{color:var(--ink)} .rpf #filterbar .dt{max-width:150px}
 .rpf .dueprint{display:none}
+.rpf .duea{font-size:13px;color:var(--ink,#222)}
+.rpf .duea .dp-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0 4px}
+.rpf .duea .dp-kp div{border:1px solid #e6ddd2;border-radius:10px;padding:8px 10px;font-size:12px;color:#777;background:#fff} .rpf .duea .dp-kp b{display:block;font-size:19px;color:#222} .rpf .duea .dp-kp .r b{color:#B3261E}
+.rpf .duea .dpa{margin-top:10px;border:1px solid #e6ddd2;border-radius:10px;overflow:hidden;background:#fff}
+.rpf .duea .dp-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:#6D1B2E;color:#fff;padding:11px 12px;cursor:pointer;list-style:none;min-height:44px} .rpf .duea .dp-v::-webkit-details-marker{display:none}
+.rpf .duea .dp-v b{font-size:15px} .rpf .duea .dp-v span{opacity:.88;font-size:12px} .rpf .duea .dp-v em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px}
+.rpf .duea .dp-t{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed}
+.rpf .duea .dp-t th{text-align:left;font-size:11px;color:#777;font-weight:600;padding:6px 8px;border-bottom:1px solid #cfc4b6;background:#faf6f0}
+.rpf .duea .dp-t td{padding:6px 8px;vertical-align:middle;overflow-wrap:anywhere} .rpf .duea .dp-t tr.f td{border-top:1px solid #dcd2c4} .rpf .duea .dp-t tr.c td{border-top:1px dotted #d9cfc1}
+.rpf .duea .dp-t .n{text-align:right} .rpf .duea .dp-t .d{font-weight:700;font-size:15px;color:#6D1B2E} .rpf .duea .dp-t .d small,.rpf .duea .dp-t .dp-c small{display:block;font-weight:400;font-size:11px;color:#777}
+.rpf .duea .dp-t .du,.rpf .duea .dp-t .lt{font-weight:700} .rpf .duea .dp-t tr.tt td{border-top:1.5px solid #6D1B2E;font-weight:700;background:#faf6f0}
+.rpf .duea .dp-p{font-size:11px;padding:2px 7px;border-radius:9px;white-space:nowrap;display:inline-block} .rpf .duea .dp-p.l{background:#FBE4E1;color:#B3261E} .rpf .duea .dp-p.s{background:#FBF1DD;color:#7A5200} .rpf .duea .dp-p.x{background:#eee;color:#555}
+.rpf .duea .dp-ft{margin-top:10px;font-size:12px;color:#888}
+.rpf .nu{display:none}
+@media (max-width:640px){.rpf .duea .dp-t{min-width:0;table-layout:auto} .rpf .duea .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea .dp-t th{white-space:nowrap;font-size:10px} .rpf .duea .dp-p{white-space:normal} .rpf .duea .nu{display:inline-block!important} .rpf .duea .x-u,.rpf .duea .x-o,.rpf .duea .x-l,.rpf .duea .x-e,.rpf .duea tr.tt{display:none} .rpf .duea .dp-t td,.rpf .duea .dp-t th{padding:6px 4px}}
+@media print{.rpf .duea{display:none}}
 @page rpfdue{size:A4;margin:9mm 9mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#777}}
 @media print{
   @page{size:A4;margin:11mm}
@@ -874,6 +890,8 @@ Object.assign(DICT.hi, { "Short": "कम", "Excess": "ज़्यादा", "
 Object.assign(DICT.bn, { "Short": "কম", "Excess": "বেশি", "All": "সব", "Other": "অন্য", "Fabric stock": "কাপড়ের স্টক", "Received = what came on that receipt. Short and Excess are the figures saved with the receipt.": "এসেছে = ওই রসিদে যা মাল এসেছে। কম ও বেশি অর্ডারের হিসেবে গোনা।" });
 Object.assign(DICT.hi, {"No unit set": "यूनिट नहीं भरी", "Set the unit on these PO lines": "इन PO लाइनों में यूनिट भरें", "Count pieces as garment lots": "पीस को गारमेंट लॉट में गिनें", "Pieces (garment lots)": "पीस (गारमेंट लॉट)", "units": "यूनिट"}); Object.assign(DICT.bn, {"No unit set": "ইউনিট দেওয়া নেই", "Set the unit on these PO lines": "এই PO লাইনগুলোতে ইউনিট দিন", "Count pieces as garment lots": "পিস গার্মেন্ট লট হিসেবে গুনুন", "Pieces (garment lots)": "পিস (গার্মেন্ট লট)", "units": "ইউনিট"});   // all units on one screen (26 Dec 2026)
 Object.assign(DICT.hi, {"Only with issue": "सिर्फ़ गड़बड़ी वाले", "All colours": "सभी रंग", "All fabrics / items": "सभी कपड़े / आइटम", "All units": "सभी यूनिट", "Entered by: all": "किसने भरा: सभी", "Filters": "फ़िल्टर"}); Object.assign(DICT.bn, {"Only with issue": "শুধু সমস্যা থাকা", "All colours": "সব রং", "All fabrics / items": "সব কাপড় / আইটেম", "All units": "সব ইউনিট", "Entered by: all": "কে তুলেছে: সবাই", "Filters": "ফিল্টার"});   // more filters (26 Dec 2026)
+Object.assign(DICT.hi, {"every unit together": "सभी यूनिट साथ", "Nothing pending for this search.": "इस खोज में कुछ बाकी नहीं।", "Open all": "सब खोलें", "Close all": "सब बंद करें", "tap a vendor to open": "वेंडर पर टैप करके खोलें"}); Object.assign(DICT.bn, {"every unit together": "সব ইউনিট একসাথে", "Nothing pending for this search.": "এই খোঁজে কিছু বাকি নেই।", "Open all": "সব খুলুন", "Close all": "সব বন্ধ করুন", "tap a vendor to open": "ভেন্ডরে ট্যাপ করে খুলুন"});   // format A on screen (27 Dec 2026)
+Object.assign(DICT.hi, {"Pending — vendor-wise": "बाकी — वेंडर-वार"}); Object.assign(DICT.bn, {"Pending — vendor-wise": "বাকি — ভেন্ডর অনুযায়ী"});
 Object.assign(DICT.hi, {"All status": "सभी स्थिति", "More filters": "और फ़िल्टर", "Expected date": "आने की तारीख", "Only late": "सिर्फ़ देर वाले", "Only waiting for acceptance": "सिर्फ़ मंज़ूरी के इंतज़ार वाले", "Search": "खोज"});   // filter bar words (26 Dec 2026)
 Object.assign(DICT.bn, {"All status": "সব অবস্থা", "More filters": "আরও ফিল্টার", "Expected date": "আসার তারিখ", "Only late": "শুধু দেরি হওয়া", "Only waiting for acceptance": "শুধু অনুমোদনের অপেক্ষায়", "Search": "খোঁজ"});
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -1182,9 +1200,11 @@ function mount(root, ALL, TODAY, ME) {
   // The PRINTED Due list (Ankit 24 Dec 2026): on paper the screen's boxed cards ran to 24 pages. Print shows this block instead —
   // one table per vendor, the design and PO once, the colour once, every item on its own line with its unit, ordered, received and due.
   // Pieces and metres are both listed and never added together. Lot due = garments still to come (pieces lines only).
-  function duePrint() {
+  // FORMAT A — the standard Ruh report format (Ankit 27 Dec 2026): one block per vendor, design and colour written once,
+  // item rows under it, a total per block, number boxes on top. scr = the same thing on screen (blocks open and close).
+  function duePrint(scr) {
     const all = RAW.filter(fmatch), pd = all.filter(r => r.pend > 0); if (!pd.length) return '';
-    const UW = { PCS: 'Pcs', MTR: 'Mtr' }, uw = u => t(UW[u] || u);
+    const UW = { PCS: 'Pcs', MTR: 'Mtr' }, uw = u => UW[u] ? t(UW[u]) : t('no unit');
     const byU = (ls, f) => { const m = {}; ls.forEach(r => { m[r.u] = (m[r.u] || 0) + f(r); }); return m; };
     const uq = (m, one) => { const k = Object.keys(m).filter(u => m[u]).sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))); return !k.length ? '0' : (one && k.length === 1) ? NUM(m[k[0]]) : k.map(u => `${NUM(m[u])} ${esc(uw(u))}`).join(' · '); };
     const lotKey = r => r.design + '|' + (r.colour || '—') + '|' + r.po_no;
@@ -1192,7 +1212,7 @@ function mount(root, ALL, TODAY, ME) {
     const lotDue = k => { const ls = lotAll[k]; if (!ls) return null; const cl = lotOf(ls); const rec = cl ? Math.max(0, Math.min(cl, Math.round(Math.min(...ls.map(x => x.q ? x.rec * cl / x.q : 0))))) : 0; return { lot: cl, due: Math.max(0, cl - rec) }; };
     const pill = m => m == null ? `<span class="dp-p x">${t('No date')}</span>` : m > 0 ? `<span class="dp-p l">${NUM(m)} ${t('days late')}</span>` : `<span class="dp-p ${m > -14 ? 's' : 'x'}">${NUM(-m)} ${t('days left')}</span>`;
     const mx = ls => { const d = ls.map(x => x.lateDays).filter(x => x != null); return d.length ? Math.max(...d) : null; };
-    const head = `<thead><tr><th style="width:11%">${t('Design / PO')}</th><th style="width:12%">${t('Colour')}</th><th>${t('Item')}</th><th style="width:5%">${t('UOM')}</th><th class="n" style="width:8%">${t('Ordered')}</th><th class="n" style="width:8%">${t('Received')}</th><th class="n" style="width:8%">${t('Due')}</th><th class="n" style="width:8%">${t('Lot due')}</th><th style="width:9%">${t('Expected')}</th><th style="width:11%">${t('Status')}</th></tr></thead>`;
+    const head = `<thead><tr><th style="width:11%">${t('Design / PO')}</th><th style="width:12%">${t('Colour')}</th><th>${t('Item')}</th><th class="x-u" style="width:${scr ? 9 : 5}%">${t('UOM')}</th><th class="n x-o" style="width:8%">${t('Ordered')}</th><th class="n" style="width:8%">${t('Received')}</th><th class="n" style="width:8%">${t('Due')}</th><th class="n x-l" style="width:8%">${t('Lot due')}</th><th class="x-e" style="width:9%">${t('Expected')}</th><th style="width:${scr ? 14 : 11}%">${t('Status')}</th></tr></thead>`;
     const byV = {}; pd.forEach(r => { (byV[r.vendor] = byV[r.vendor] || []).push(r); });
     const blocks = Object.keys(byV).map(v => {
       const vls = byV[v], byD = {}; vls.forEach(r => { const k = r.design + '|' + r.po_no; (byD[k] = byD[k] || []).push(r); });
@@ -1206,15 +1226,18 @@ function mount(root, ALL, TODAY, ME) {
         const exps = [...new Set(ls.filter(x => x.exp).map(x => fmtD(x.exp)))], exp = exps.length === 1 ? exps[0] : exps.length > 1 ? t('multiple') : '—';
         let first = true;
         return cols.map(c => { const cls = byC[c].slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)), li = lotDue(lotKey(cls[0]));
-          return cls.map((r, k) => { const o = `<tr class="${first ? 'f' : k === 0 ? 'c' : ''}">${first ? `<td class="d" rowspan="${n}">${esc(r.design)}<small>${esc(r.po_no)}</small></td>` : ''}${k === 0 ? `<td class="dp-c" rowspan="${cls.length}">${esc(c)}${li ? `<small>${t('lot')} ${NUM(li.lot)} ${t('pcs')}</small>` : ''}</td>` : ''}<td class="it">${esc(r.item || '—')}</td><td>${esc(uw(r.u))}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n du">${NUM(r.pend)}</td>${first ? `<td class="n lt" rowspan="${n}">${hasLot ? NUM(dLot) : '—'}</td><td rowspan="${n}">${esc(exp)}</td><td rowspan="${n}">${pill(m)}</td>` : ''}</tr>`; first = false; return o; }).join(''); }).join('');
+          return cls.map((r, k) => { const o = `<tr class="${first ? 'f' : k === 0 ? 'c' : ''}">${first ? `<td class="d" rowspan="${n}">${esc(r.design)}<small>${esc(r.po_no)}</small></td>` : ''}${k === 0 ? `<td class="dp-c" rowspan="${cls.length}">${esc(c)}${li ? `<small>${t('lot')} ${NUM(li.lot)} ${t('pcs')}</small>` : ''}</td>` : ''}<td class="it">${esc(r.item || '—')}${r.u === 'PCS' || r.u === 'MTR' ? '' : ` <span class="dp-p l nu">${t('no unit')}</span>`}</td><td class="x-u">${r.u === 'PCS' || r.u === 'MTR' ? esc(uw(r.u)) : `<span class="dp-p l">${t('no unit')}</span>`}</td><td class="n x-o">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n du">${NUM(r.pend)}</td>${first ? `<td class="n lt x-l" rowspan="${n}">${hasLot ? NUM(dLot) : '—'}</td><td class="x-e" rowspan="${n}">${esc(exp)}</td><td rowspan="${n}">${pill(m)}${ls.some(x => x.wait) ? ` <span class="dp-p s">${t('Waiting for acceptance')}</span>` : ''}</td>` : ''}</tr>`; first = false; return o; }).join(''); }).join('');
       }).join('');
       const nOver = ds.filter(x => x.m > 0).length, old = Math.max(0, ...ds.map(x => x.m || 0));
       const sub = [`${NUM(ds.length)} ${t('designs')}`, nOver ? `${NUM(nOver)} ${t('overdue')}` : '', old ? `${t('oldest')} ${NUM(old)} ${t('days late')}` : ''].filter(Boolean).join(' · ');
       const tot = `<tr class="tt"><td colspan="4">${esc(v)} ${t('total')}</td><td class="n">${uq(byU(vls, r => r.q), true)}</td><td class="n">${uq(byU(vls, r => r.rec), true)}</td><td class="n">${uq(byU(vls, r => r.pend), true)}</td><td class="n">${vHasLot ? NUM(vLot) : '—'}</td><td colspan="2"></td></tr>`;
-      return { nOver, old, pend: sum(vls, r => r.pend), html: `<div class="dp-v"><b>${esc(v)}</b><span>${sub}</span><em>${uq(byU(vls, r => r.pend))} ${t('pending')}</em></div><table class="dp-t">${head}<tbody>${body}${tot}</tbody></table>` };
-    }).sort((a, b) => b.nOver - a.nOver || b.old - a.old || b.pend - a.pend);
+      return { nOver, old, pend: sum(vls, r => r.pend), name: v, html: scr ? `<details class="dpa"${OPENV ? ' open' : ''}><summary class="dp-v"><b>${esc(v)}</b><span>${sub}</span><em>${uq(byU(vls, r => r.pend))} ${t('pending')}</em></summary><div class="scrollx"><table class="dp-t">${head}<tbody>${body}${tot}</tbody></table></div></details>`
+        : `<div class="dp-v"><b>${esc(v)}</b><span>${sub}</span><em>${uq(byU(vls, r => r.pend))} ${t('pending')}</em></div><table class="dp-t">${head}<tbody>${body}${tot}</tbody></table>` };
+    }).sort(scr && SORTK === 'vendor' ? (a, b) => a.name.localeCompare(b.name) : scr && SORTK === 'ord' ? (a, b) => b.pend - a.pend : (a, b) => b.nOver - a.nOver || b.old - a.old || b.pend - a.pend);
     const od = pd.filter(r => r.lateDays > 0), pm = byU(pd, r => r.pend), oldest = Math.max(0, ...od.map(r => r.lateDays));
     const flt = [FILTV, (FROM || TO) ? `${FROM ? fmtDate(FROM) : '…'} – ${TO ? fmtDate(TO) : '…'}` : '', FILTQ].filter(Boolean).map(esc).join(' · ');
+    const kp = `<div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>`;
+    if (scr) return `<div class="duea">${kp}<div class="controls" style="margin:10px 0 0"><button class="btn" id="dpaAll">${t(OPENV ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(blocks.length)} ${t('vendors')} · ${t('tap a vendor to open')}</span></div>${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
     return `<div class="dueprint"><div class="dp-top"><img src="./ruh-logo.png" alt="Ruh"><b>${t('Purchase — Due list')}${flt ? ` · ${flt}` : ''}</b><small>${t('Printed')} ${fmtDate(new Date().toISOString())}, ${fmtTime()}</small></div>
       <div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>
       ${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
@@ -1360,18 +1383,13 @@ function mount(root, ALL, TODAY, ME) {
   }
   // Tab 2 "Pending and overdue" as ONE table (Ankit 26 Dec 2026): every line still to come, every unit together, most late first.
   function pendingAll() {
-    const all = RAW.filter(fmatch), a = all.filter(r => r.pend > 0), isU = (r, u) => r.u === u, noU = a.filter(r => r.u !== 'PCS' && r.u !== 'MTR'), wait = all.filter(r => r.wait);
-    const by = { ord: (x, y) => y.q - x.q, date: (x, y) => (y.pod || 0) - (x.pod || 0), vendor: (x, y) => ('' + x.vendor).localeCompare('' + y.vendor), pend: (x, y) => y.pend - x.pend };
-    a.sort(by[SORTK] && SORTK !== 'pend' ? by[SORTK] : (x, y) => ((y.lateDays == null ? -1e9 : y.lateDays) - (x.lateDays == null ? -1e9 : x.lateDays)) || y.pend - x.pend);
-    const late = a.filter(r => r.lateDays > 0), box = (lab, f, tone) => kpiB(lab, NUM(a.filter(f).length), t('lines'), tone);
-    const st = r => r.lateDays == null ? `<span class="pill pn">${t('no date')}</span>` : r.lateDays > 0 ? `<span class="pill pb">${r.lateDays} ${t('days late')}</span>` : `<span class="pill ${r.lateDays > -14 ? 'pw' : 'pn'}">${t('due in')} ${-r.lateDays} ${t('days')}</span>`;
-    const body = a.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.colour || '—')}</td><td>${esc((r.item || '—').slice(0, 30))}</td><td>${esc(r.po_no)}</td><td>${lk('ven', r.vendor, (r.vendor || '').split(' ')[0])}</td><td>${r.u === 'MTR' ? t('Mtr') : r.u === 'PCS' ? t('Pcs') : `<span class="pill pb">${t('no unit')}</span>`}</td><td class="n">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n b" style="color:var(--accent)">${NUM(r.pend)}</td><td>${fmtD(r.exp)}</td><td class="n">${r.lateDays > 0 ? r.lateDays : ''}</td><td>${st(r)}${r.rec > 0 ? ` <span class="pill pw">${t('Part received')}</span>` : ''}</td></tr>`).join('');
-    return `<div class="sh"><h2>${t('All pending goods')}</h2><span>${a.length} ${t('lines')} · ${new Set(a.map(r => r.vendor)).size} ${t('vendors')} · ${t('every unit in one list')}</span></div>
-    <div class="kpis">${kpiB(t('Pieces pending'), NUM(sum(a.filter(r => isU(r, 'PCS')), r => r.pend)), late.filter(r => isU(r, 'PCS')).length + ' ' + t('lines late'), 'accent')}${kpiB(t('Metres pending'), NUM(sum(a.filter(r => isU(r, 'MTR')), r => r.pend)), late.filter(r => isU(r, 'MTR')).length + ' ' + t('lines late'), 'accent')}${box(t('1–15 days late'), r => r.lateDays > 0 && r.lateDays <= 15, 'warn')}${box(t('16–30 days late'), r => r.lateDays > 15 && r.lateDays <= 30, 'warn')}${box(t('Over 30 days late'), r => r.lateDays > 30, 'bad')}${box(t('No date'), r => r.lateDays == null)}</div>
+    const all = RAW.filter(fmatch), a = all.filter(r => r.pend > 0), noU = a.filter(r => r.u !== 'PCS' && r.u !== 'MTR'), wait = all.filter(r => r.wait);
+    const nv = new Set(a.map(r => r.vendor)).size; { const sig = [FILTQ, FILTV, FROM, TO, FLINE].join('|'); if (sig !== OPENSIG) { OPENSIG = sig; OPENALL = null; } }   // a new search or filter: back to opening by itself
+    OPENV = OPENALL != null ? OPENALL : !!(FILTQ || FILTV || moreOn() || nv <= 3);
+    return `<div class="sh"><h2>${t('Pending and overdue')}</h2><span>${a.length} ${t('lines')} · ${nv} ${t('vendors')} · ${t('every unit together')}</span></div>
     ${noU.length ? `<p class="note" style="color:var(--bad);font-weight:600">${noU.length} ${t('lines have no unit set')} · ${NUM(sum(noU, r => r.pend))} ${t('pending')}</p>` : ''}
     ${wait.length ? `<p class="note" style="color:var(--warn);font-weight:600">${wait.length} ${t('lines')} · ${t('received, waiting for acceptance')}: ${wait.slice(0, 6).map(r => '#' + esc(r.design) + ' ' + esc((r.vendor || '').split(' ')[0]) + ' ' + NUM(r.hold)).join(', ')}</p>` : ''}
-    <div class="scrollx" style="margin-top:14px"><table class="tbl" id="pndtbl"><thead><tr><th>${t('Design')}</th><th>${t('Colour')}</th><th>${t('Item')}</th><th>${t('PO')}</th><th>${t('Vendor')}</th><th>${t('Unit')}</th><th class="n">${t('Ordered')}</th><th class="n">${t('Received')}</th><th class="n">${t('Pending')}</th><th>${t('Expected')}</th><th class="n">${t('Days late')}</th><th>${t('Status')}</th></tr></thead><tbody>${body || none(12)}</tbody></table></div>
-    <p class="note">${t('Most late first. Tap a heading to sort. Late = past the expected date on the PO.')}</p>`;
+    ${a.length ? duePrint(true) + duePrint(false) : `<p class="note">${t('Nothing pending for this search.')}</p>`}`;
   }
   function receipts() {
     const toggle = `<div class="controls" style="margin-top:0"><div class="seg" id="recmode"><button data-r="reg" class="${RECMODE === 'reg' ? 'on' : ''}">${t('By receipt')}</button><button data-r="chalan" class="${RECMODE === 'chalan' ? 'on' : ''}">${t('By challan')}</button></div><span class="cl">${REC.length} ${t('receipts')} · ${new Set(REC.filter(r => r.challan_no).map(r => r.challan_no)).size} ${t('challans')}</span></div>`;
@@ -1631,7 +1649,7 @@ function mount(root, ALL, TODAY, ME) {
   // ---- grouped two-tier nav ----
   // 12 tabs, one subject each (Ankit 26 Dec 2026: one report, one tab). Stage 1: the old reports sit under their new tab; they are merged into one table tab by tab.
   const GROUPS = [[t('Overview'), ['over', 'unitlot', 'cmp']], [t('Pending and overdue'), ['pendall', 'due', 'poage', 'attn']], [t('Received'), ['received', 'delivered', 'receipts']], [t('By vendor'), ['vendor', 'vstmt']], [t('By design'), ['design', 'dcard', 'detailTab']], [t('Sourcing'), ['split', 'risk']], [t('Issues'), ['quality']], [t('Closed POs'), ['closures']], [t('PO to complete'), ['gaps']], [t('Fabric stock'), ['fabcover', 'idle']], [t('Rates and money'), ['money', 'ratetrend']], [t('Activity'), ['trend', 'staff']]];
-  const LBLEN = { received: 'All goods received', pendall: 'All pending goods', poage: 'PO ageing boxes', idle: 'Fabric lying idle', fabcover: 'Fabric stock', attn: 'Needs attention', vstmt: 'Vendor statement', dcard: 'Design card', cmp: 'Compare periods', ratetrend: 'Rate trend', over: 'Overview', unitlot: 'By unit & lot', vendor: 'Vendor scorecard', design: 'Design-wise', split: 'Split sourcing', risk: 'Single-source risk', due: 'Due', delivered: 'Delivered', receipts: 'Receipts', quality: 'Issues', unitlot2: '', staff: 'Staff work', detailTab: 'Detailed', money: 'Rates & money', gaps: 'Data gaps', trend: 'Order trend', closures: 'Closures' };
+  const LBLEN = { received: 'All goods received', pendall: 'Pending — vendor-wise', poage: 'PO ageing boxes', idle: 'Fabric lying idle', fabcover: 'Fabric stock', attn: 'Needs attention', vstmt: 'Vendor statement', dcard: 'Design card', cmp: 'Compare periods', ratetrend: 'Rate trend', over: 'Overview', unitlot: 'By unit & lot', vendor: 'Vendor scorecard', design: 'Design-wise', split: 'Split sourcing', risk: 'Single-source risk', due: 'Due', delivered: 'Delivered', receipts: 'Receipts', quality: 'Issues', unitlot2: '', staff: 'Staff work', detailTab: 'Detailed', money: 'Rates & money', gaps: 'Data gaps', trend: 'Order trend', closures: 'Closures' };
   const LBL = Object.fromEntries(Object.entries(LBLEN).map(([k, v]) => [k, v ? t(v) : v]));
 
   // ---- scaffold (authored here; scoped in .rpf; Ruh logo + no mock wording) ----
@@ -1678,6 +1696,8 @@ function mount(root, ALL, TODAY, ME) {
   const $$ = sel => root.querySelectorAll(sel);
 
   // ---- render + binds ----
+  let OPENALL = null;   // format A blocks: null = by itself (open when a search or filter is on, or 3 vendors or fewer), true / false = the person's choice
+  let OPENV = false, OPENSIG = '';
   let FLINE = '';   // the filters now on, in words: printed under the title and written on top of the Excel file
   function drawChips() {
     const box = $('#fChips'); if (!box) return; const N = RAW.length, n = RAW.filter(fmatch).length, c = [];
@@ -1694,6 +1714,7 @@ function mount(root, ALL, TODAY, ME) {
   }
   function render() {
     linkSet();
+    $$('section').forEach(x => { if (x.id !== 's_' + CUR && x.firstChild) x.innerHTML = ''; });   // only the report on screen is kept in the page (lighter, and nothing stale is printed or exported)
     if (ALLU && UNIT_ON[CUR]) {   // one block per unit that has lines for this search; a line with no unit gets its own red block
       let fa = RAW.filter(fmatch);
       if (CUR === 'vstmt') { const pa = fa.filter(r => r.pend > 0), c = {}; pa.forEach(r => { c[r.vendor] = (c[r.vendor] || 0) + (odl(r) ? 1000 : 1); }); if (!(SELV && c[SELV])) SELV = Object.keys(c).sort().sort((a, b) => c[b] - c[a])[0] || ''; fa = pa.filter(r => r.vendor === SELV); }   // one vendor's statement: only the units that vendor has
@@ -1705,6 +1726,7 @@ function mount(root, ALL, TODAY, ME) {
       const pw = $('#lotBw'); if (pw) pw.style.display = has.PCS ? 'inline-flex' : 'none';
     } else { $('#s_' + CUR).innerHTML = R[CUR](); const pw = $('#lotBw'); if (pw) pw.style.display = 'none'; }
     { const su = $('#segUnit'); if (su) su.style.display = !ALLU && UNIT_ON[CUR] ? '' : 'none'; const so = $('#fSort'); if (so) so.style.display = SORT_ON[CUR] ? '' : 'none'; }   // a control is on screen only where it changes the report
+    { const oa = $('#s_' + CUR + ' #dpaAll'); if (oa) oa.onclick = () => { OPENALL = !OPENV; render(); }; }
     drawChips();
     if (FLINE) $('#s_' + CUR).insertAdjacentHTML('afterbegin', `<div class="fprint">${t('Filters')}: ${esc(FLINE)}</div>`);
     {   // the Pieces / Metres / Lot switch shows how many lines each holds for the current search, and an empty view says where the goods are
@@ -1728,7 +1750,7 @@ function mount(root, ALL, TODAY, ME) {
     $$('#delmode button').forEach(b => b.onclick = () => { DELMODE = b.dataset.u; render(); });
     bindSort(); bindDet();
     const tx = c => (c.innerText != null ? c.innerText : c.textContent) || '';
-    for (const tb0 of $$('#s_' + CUR + ' table')) { if (tb0 && tb0.id !== 'vtbl' && tb0.tHead && tb0.tHead.rows.length === 1 && tb0.tBodies[0] && ![...tb0.tHead.rows[0].cells].some(c => c.colSpan > 1)) tb0.tHead.querySelectorAll('th').forEach((th, i) => { th.style.cursor = 'pointer'; th.onclick = () => { const tb = tb0.tBodies[0], rs = [...tb.rows].filter(x => x.cells.length > i && ![...x.cells].some(c => c.colSpan > 1)), num = th.classList.contains('n') || rs.every(x => /^[\s₹,.\d%+-]*$/.test(tx(x.cells[i])) || tx(x.cells[i]).trim() === '—'), dir = th.dataset.d === '1' ? -1 : 1; th.dataset.d = dir === 1 ? '1' : '0';
+    for (const tb0 of $$('#s_' + CUR + ' table')) { if (tb0 && tb0.id !== 'vtbl' && !tb0.classList.contains('dp-t') && tb0.tHead && tb0.tHead.rows.length === 1 && tb0.tBodies[0] && ![...tb0.tHead.rows[0].cells].some(c => c.colSpan > 1)) tb0.tHead.querySelectorAll('th').forEach((th, i) => { th.style.cursor = 'pointer'; th.onclick = () => { const tb = tb0.tBodies[0], rs = [...tb.rows].filter(x => x.cells.length > i && ![...x.cells].some(c => c.colSpan > 1)), num = th.classList.contains('n') || rs.every(x => /^[\s₹,.\d%+-]*$/.test(tx(x.cells[i])) || tx(x.cells[i]).trim() === '—'), dir = th.dataset.d === '1' ? -1 : 1; th.dataset.d = dir === 1 ? '1' : '0';
       const val = (row) => { const x = tx(row.cells[i]).trim(); if (num) return parseFloat(x.replace(/[^\d.-]/g, '')) || 0; if (/^\d{1,2} [A-Za-z]{3}/.test(x)) return (D(x) || new Date(x)).getTime() || 0; return x.toLowerCase(); };
       rs.sort((p, q) => { const x = val(p), y = val(q); return (x < y ? -1 : x > y ? 1 : 0) * dir; }).forEach(x => tb.appendChild(x)); }; }); }
     $$('#vsPick').forEach(vp => { vp.onchange = () => { SELV = vp.value; render(); }; });
@@ -1795,10 +1817,12 @@ function mount(root, ALL, TODAY, ME) {
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
   $('#rpfPdf').onclick = () => { try { rpfPrint('Purchase', LBLEN[CUR] || CUR, ME, FILTV, LBL[CUR]);   /* the filters in words print under the title (.fprint) */ } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
   $('#rpfExcel').onclick = () => {
-    const sec = $('#s_' + CUR); const tbls = sec.querySelectorAll('table');
+    const sec = $('#s_' + CUR); const tbls = [...sec.querySelectorAll('table')].filter(tb => !(sec.querySelector('.duea') && tb.closest('.dueprint')));   // format A is on screen: its print copy is not written twice
+    const cellTxt = c => [...c.childNodes].map(n => (n.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+    const gridA = tb => { const carry = {}; return [...tb.rows].map(tr => { const out = [], cells = [...tr.cells]; let ci = 0, k = 0; while (k < cells.length || carry[ci]) { if (carry[ci]) { out.push(carry[ci].v); if (--carry[ci].n === 0) delete carry[ci]; ci++; continue; } const c = cells[k++], v = cellTxt(c); for (let j = 0; j < (c.colSpan || 1); j++) { out.push(j ? '' : v); if (c.rowSpan > 1) carry[ci] = { v: j ? '' : v, n: c.rowSpan - 1 }; ci++; } } return out; }); };   // format A: a design / colour written once on screen is written on every row of the file
     if (!tbls.length) { toast(t('This view has no table to export')); return; }
     let csv = [['"Ruh · SHREE BALAJI — ' + String(LBL[CUR] || CUR).replace(/"/g, '""') + '"'], FLINE ? ['"' + t('Filters') + ': ' + FLINE.replace(/"/g, '""') + '"'] : null, ['']].filter(Boolean).map(x => x.join(',')); let lastUb = null;
-    tbls.forEach(tb => { const ub = tb.closest('.ublock'); if (ub && ub !== lastUb) { lastUb = ub; const h = ub.querySelector('.uhead b'); if (h) csv.push('"' + h.textContent.trim() + '"'); } tb.querySelectorAll('tr').forEach(tr => { csv.push([...tr.cells].map(c => '"' + c.innerText.replace(/"/g, '""').trim() + '"').join(',')); }); csv.push(''); });
+    tbls.forEach(tb => { const ub = tb.closest('.ublock'); if (ub && ub !== lastUb) { lastUb = ub; const h = ub.querySelector('.uhead b'); if (h) csv.push('"' + h.textContent.trim() + '"'); } if (tb.classList.contains('dp-t')) { const dv = tb.closest('.dpa'), vb = dv && dv.querySelector('.dp-v b'); if (vb) csv.push('"' + vb.textContent.trim().replace(/"/g, '""') + '"'); gridA(tb).forEach(r => csv.push(r.map(v => '"' + v.replace(/"/g, '""') + '"').join(','))); } else tb.querySelectorAll('tr').forEach(tr => { csv.push([...tr.cells].map(c => '"' + c.innerText.replace(/"/g, '""').trim() + '"').join(',')); }); csv.push(''); });
     const dataStr = '\ufeff' + csv.join('\n'), filename = rpfFileName('Purchase', LBLEN[CUR] || CUR, FILTV, 'csv');
     try { const blob = new Blob([dataStr], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); toast(t('Excel (CSV) downloaded') + ' · ' + CUR); return; } catch (e) { }
     toast(t('Export ready — saves as CSV (opens in Excel)'));
