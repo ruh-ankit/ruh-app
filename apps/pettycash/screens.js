@@ -213,7 +213,7 @@ export function openPettyCash(root, goHome, me) {
     const onHome = S.view === 'home';
     const backBar = onHome ? '' : `<button class="pc-chip" data-pcback style="margin:8px 2px 0;min-height:44px">← ${esc(L('back'))}</button>`;
     softSet(root).innerHTML = topBar({ title: L(titleFor[S.view] || 'title'), me: me && me.name, homeId: 'pch' })
-      + `<main class="rh-enter" data-route="pc/${S.view}">${backBar}${bodyFor()}</main>`;
+      + `<main class="rh-enter" data-route-bare data-route="pc/${S.view}">${backBar}${bodyFor()}</main>`;
     setTitle('Office cash', onHome ? '' : L(titleFor[S.view] || ''));
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);
@@ -284,6 +284,12 @@ export function openPettyCash(root, goHome, me) {
 
   const load = async (redraw) => { try { const d = await rpc('ruh_pc_home'); if (d && d.ok) S.d = d; } catch {} if (redraw || S.view === 'home') draw(); };
 
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): the address already named the screen (/pettycash/-/pc/all); now opening that address, or Back, shows it
+  const onRoute = (e) => { const q = e.detail || {}, it = q.item || []; if (q.app !== 'pettycash' || !root.isConnected) return;
+    const v = it[0] === 'pc' && titleFor[it[1]] ? it[1] : 'home'; if (v === S.view) return;
+    S.view = v; S.msg = ''; S.pick = -1; if (v === 'add' && !S.expDate) S.expDate = istDay(); draw(); };
+  try { if (window.__ruhPtRoute) removeEventListener('ruh:route', window.__ruhPtRoute); window.__ruhPtRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw(); load(true);
   const timer = setInterval(() => { if (!root.querySelector('[data-route^="pc/"]')) return clearInterval(timer); if (!document.hidden && S.view === 'home') load(false); }, 25000);
 }

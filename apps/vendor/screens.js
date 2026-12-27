@@ -100,7 +100,7 @@ export function openVendor(root, goHome, me) {
     const PV = P && real() ? (S.pr && S.pr.src === P ? S.pr.v : (S.pr = { src: P, v: realOnly(P) }).v) : P;   // one copy, so the ledger dates stay
     softSet(root).innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P || real() ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P || real() ? 0 : wq + wu })
       + nav(P ? vTabs() : TABS(), P ? S.ptab : S.tab, P ? L('moreT') : A('moreT'), S.more)
-      + `<main class="rh-enter sl">`
+      + `<main class="rh-enter sl">${P ? `<i hidden data-route="v/${esc(encodeURIComponent(P.me.key))}"></i>` : ''}`
       + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
           .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${S.pg && S.pg.g && S.pg.key === P.me.key ? `<div class="pm-grline" data-vgrade>${pmGradeBig(S.pg.g, ({ en: 'Grade', hi: 'ग्रेड', bn: 'গ্রেড' })[lang()] || 'Grade')}<span>${esc(fmtName(P.me.name || ''))}${S.pg.score != null ? ` · ${esc(({ en: 'Score', hi: 'अंक', bn: 'নম্বর' })[lang()] || 'Score')} ${fmtNum(S.pg.score)}` : ''}</span></div>` : ''}${real() ? vendorBody(PV, S.ptab, false, false) : vendorBody(P, S.ptab, sa(), rank() >= 2)}`
         : !S.d ? head({ title: esc(A('vendors')) }) + skel(4) : `${B[S.tab]()}${howTo(esc(A('h_side')), S.tab === 'vendors' ? esc(A('h_list')) : '')}${askBtn('vendor')}`) + '</main>';
@@ -198,6 +198,14 @@ export function openVendor(root, goHome, me) {
       const forw = /^\s*all\s*$/i.test(g('f')) || !g('f').trim() ? 'All' : g('f').split(',').map((x) => x.toLowerCase().replace(/[^a-z0-9]/g, '')).filter(Boolean).join(',');
       if (await staff({ do: 'notice', id: id || '', title: g('t'), text: g('x'), hi: g('hi'), bn: g('bn'), gu: g('gu'), for: forw, from: g('a'), to: g('b'), active: s.querySelector('[data-on]').checked }, e.currentTarget)) s.remove(); };
   }
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): one vendor opened by staff = /vendor/<his tab>/v/<vendor>; the plain address closes it (Back)
+  const onRoute = (e) => { const q = e.detail || {}, it = q.item || []; if (q.app !== 'vendor' || !root.isConnected || busy()) return;
+    if (it[0] === 'v' && it[1]) { const want = /^[a-z]{2,12}$/.test(q.tab || '') ? q.tab : 'pend';
+      if (S.prev && S.prev.me && S.prev.me.key === it[1]) { if (S.ptab !== want && vTabs().some((x) => x.key === want)) { S.ptab = want; draw(); } return; }
+      return void openPreview(it[1], true).then(() => { if (S.prev) { S.ptab = vTabs().some((x) => x.key === want) ? want : 'pend'; draw(); } }); }
+    if (S.prev) { S.prev = null; if (S.lang0 && lang() !== S.lang0) setLang(S.lang0); S.lang0 = null; draw(); } };
+  try { if (window.__ruhVnRoute) removeEventListener('ruh:route', window.__ruhVnRoute); window.__ruhVnRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw();
   // saved copy first, then only what changed (every 20 s; never while a form is open)
   feed = liveData({ key: 'ruh.vendor.home', load: () => rpc('ruh_vendor_home'), version: () => rpc('ruh_vendor_ver'), verOf: (d) => d && d.ver, busy,

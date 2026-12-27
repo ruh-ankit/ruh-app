@@ -322,13 +322,15 @@ export function openParcels(root, goHome, me) {
       + ({ Cour: courHtml, Arch: archHtml }[k] || actHtml)(); };
   const screen = () => !S.d ? skel() : S.nc ? newCourierHtml() : S.f ? formHtml() : S.m ? markHtml() : S.fx ? fixHtml() : S.e ? editHtml()
     : S.ce ? courEditHtml() : S.v ? viewHtml() : S.ck ? checksHtml() : S.tab === 'Act' ? moreHtml() : S.tab === 'Req' ? reqsHtml() : listHtml();
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): one parcel, Checks, and the parts of More. A form being filled keeps the address of its list.
+  const routeNow = () => (S.f || S.m || S.fx || S.e || S.ce || S.nc ? '' : S.v ? 'p/' + encodeURIComponent(S.v) : S.ck ? 'checks' : S.tab === 'Act' && sa() && S.sub && S.sub !== 'Act' ? 'sub/' + S.sub : '');
   const draw = () => {
     const lateN = (dir) => D().parcels.filter((p) => p.dir === dir && late(p)).length;
     const tabs = [{ key: 'Send', name: L('Send'), ic: 'give', n: lateN('Send') }, { key: 'Receive', name: L('Receive'), ic: 'receive', n: lateN('Receive') },
       D().me.can_add && !sa() ? { key: 'Req', name: L('reqs'), ic: 'check', n: pend() } : null,
       admin() ? { key: 'Act', name: sa() ? L('more') : L('act'), ic: sa() ? 'more' : 'list', n: sa() ? pend() : 0 } : null].filter(Boolean);   // Couriers + Archive sit under "More" (Super Admin)
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'pch', bell: lateN('Send') + lateN('Receive') ? 'data-a="bell"' : '', n: lateN('Send') + lateN('Receive') }) +
-      navHtml(tabs, S.tab) + `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${screen()}</main>`;
+      navHtml(tabs, S.tab) + `<main class="rh-enter ag lk" style="margin:0 auto;display:grid;gap:var(--gap)">${routeNow() ? `<i hidden data-route="${esc(routeNow())}"></i>` : ''}${screen()}</main>`;
     setTitle('Parcels', S.f ? 'Add' : S.v ? 'Parcel' : S.ck ? 'Checks' : { Req: 'Requests', Act: { Cour: 'Couriers', Arch: 'Archive' }[S.sub] || 'Activity' }[S.tab] || S.tab);
     const ps = root.querySelector('#ps'); if (ps) ps.onchange = () => { S.sort = ps.value; LS.set('ruh.parcels.sort', S.sort); draw(); };
     wireMenus(root, draw);
@@ -417,16 +419,25 @@ export function openParcels(root, goHome, me) {
   root.onpointerdown = () => { S.down = true; };
   root.onpointerup = () => setTimeout(() => { if (!S.down) return; S.down = false; if (S.later) { S.later = false; draw(); } }, 400);
   root.onclick = (e) => { S.down = false; const later = S.later; S.later = false;
-    const t = e.target.closest && e.target.closest('[data-a],[data-tab],#pch'); if (!t || !root.contains(t)) { if (later) draw(); return; }
+    const t = e.target.closest && e.target.closest('[data-a],[data-st],[data-tab],#pch');   /* data-st: the list filter chips (On way / Done / All) carried no data-a, so a tap on them did nothing (found 28 Dec) */ if (!t || !root.contains(t)) { if (later) draw(); return; }
     if (t.id === 'pch') return goHome();
     if (t.dataset.tab) { close(); S.tab = t.dataset.tab; if (S.tab === 'Act') { loadX(); if (sa() && S.sub && S.sub !== 'Act' && S.sub !== 'Req') loadAdm(); } draw(); return; }
-    const f = act[t.dataset.a]; if (f) { e.preventDefault(); f(t); }
+    const f = act[t.dataset.a || (t.dataset.st ? 'st' : '')]; if (f) { e.preventDefault(); f(t); }
   };
   const typing = () => document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   let daily = false;   // first open of the day runs the archive (once a day)
   const load = async () => { if (!daily) { daily = true; rpc('ruh_parcel_daily', {}).catch(() => { }); } try { S.d = await rpc('ruh_parcels_home', { p_real: viewReal() }); LS.put('ruh.parcels', S.d); } catch { } if (!typing() || !formOpen()) draw(); loadX(); };
   const loadX = async () => { if (!admin()) return; try { S.x = await rpc('ruh_parcel_extra', {}); } catch { } if (!formOpen()) draw(); };
   const loadAdm = async () => { if (!sa()) return; try { S.adm = await rpc('ruh_parcel_admin', { p_q: S.aq }); } catch { } if (!formOpen()) { draw(); if (S.sub === 'Arch') refocus('#aq'); } };
+  const openP = (id, n = 0) => { if (!root.isConnected) return; if (!S.d) { if (n < 30) setTimeout(() => openP(id, n + 1), 300); return; } if (P(id) && S.v !== id) { close(); S.v = id; draw(); } };   // waits for the list, so a parcel that is not there is simply not opened
+  const onRoute = (e) => { const q = e.detail || {}, it = q.item || []; if (q.app !== 'parcels' || !root.isConnected || S.f || S.m || S.fx || S.e || S.ce || S.nc) return;
+    if (it[0] === 'p' && it[1]) return openP(it[1]);
+    if (it[0] === 'checks') { if (!S.ck || S.v) { close(); S.ck = 1; draw(); } return; }
+    if (it[0] === 'sub' && ['Req', 'Cour', 'Arch'].includes(it[1]) && q.tab === 'Act') { if (S.sub !== it[1] || S.v || S.ck) { close(); S.sub = it[1]; if (S.sub !== 'Req') loadAdm(); draw(); } return; }
+    if (it[0] === 's') return;   // the list's own filter: the shell taps it
+    if (S.v || S.ck) { close(); draw(); } else if (q.tab === 'Act' && S.sub && S.sub !== 'Act') { S.sub = 'Act'; draw(); } };
+  try { if (window.__ruhPcRoute) removeEventListener('ruh:route', window.__ruhPcRoute); window.__ruhPcRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   draw(); load();
   const timer = setInterval(() => { if (!root.querySelector('#pch')) return clearInterval(timer); if (!formOpen() && !typing()) load(); }, 20000);
 }
