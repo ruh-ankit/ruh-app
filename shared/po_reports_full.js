@@ -1743,13 +1743,16 @@ function mount(root, ALL, TODAY, ME) {
     quality: { n: 12, g: 1, o: [2, 3, 4, 0, 5, 6, 7, 8, 9, 10, 11], m: 2, h: [0, 5, 6, 7, 11] },
     closures: { n: 6, g: 1, o: [0, 2, 3, 4, 5], m: 1 },
     gaps: { n: 5, g: 1, o: [2, 0, 3, 4], m: 2 },
+    dcard: { n: 10, g: 4, o: [3, 1, 2, 5, 6, 7, 8, 9], m: 2, h: [8] },                       // Design card: one design, a block per vendor, PO and colour written once
+    money: { n: 6, g: 1, o: [2, 0, 3, 4, 5], m: 2 },                                          // Rates and money: rate differences, a block per vendor
+    // ratetrend is left as one flat table: 25 items, most with one vendor - blocks would hide the rates behind taps
   };
   function toFormatA(sec, cfg) {
     const txt = c => (c.textContent || '').replace(/\s+/g, ' ').trim(), num = c => { const m = txt(c).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : 0; };
     let made = 0;
     [...sec.querySelectorAll('table.tbl')].forEach(tb => {
       if (!tb.tHead || !tb.tBodies[0] || tb.closest('details:not(.ublock)')) return; const hc = [...tb.tHead.rows[0].cells]; if (hc.length !== cfg.n) return;
-      if (cfg.g != null && txt(hc[cfg.g]) !== t('Vendor')) return;
+      if (cfg.g != null && txt(hc[cfg.g]) !== t(cfg.gh || 'Vendor')) return;
       const rows = [...tb.tBodies[0].rows].filter(r => r.cells.length === cfg.n); if (!rows.length) return;
       const groups = new Map(); rows.forEach(r => { const k = cfg.g != null ? txt(r.cells[cfg.g]) || '—' : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
       const ord = cfg.o, M = cfg.m, hide = new Set(cfg.h || []), sums = new Set(cfg.s || []);
@@ -1771,7 +1774,7 @@ function mount(root, ALL, TODAY, ME) {
         return cfg.g == null ? `<div class="dpa">${table}</div>` : `<details class="dpa"${open ? ' open' : ''}><summary class="dp-v"><b>${esc(name)}</b><span>${rs.length} ${t(rs.length === 1 ? 'line' : 'lines')}</span>${right ? `<em>${right}</em>` : ''}</summary>${table}</details>`;
       };
       const w = document.createElement('div'); w.className = 'duea prt';
-      w.innerHTML = (cfg.g != null && groups.size > 1 ? `<div class="controls" style="margin:6px 0 0"><button class="btn dpaAll">${t(open ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(groups.size)} ${t('vendors')} · ${t('tap a vendor to open')}</span></div>` : '') + [...groups].map(([k, rs]) => block(k, rs)).join('');
+      w.innerHTML = (cfg.g != null && groups.size > 1 ? `<div class="controls" style="margin:6px 0 0"><button class="btn dpaAll">${t(open ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(groups.size)} ${t(cfg.gw || 'vendors')} · ${t('tap a line to open')}</span></div>` : '') + [...groups].map(([k, rs]) => block(k, rs)).join('');
       w.querySelectorAll('.dpaAll').forEach(b => { b.onclick = () => { OPENALL = !open; render(); }; });
       (tb.parentElement && tb.parentElement.classList.contains('scrollx') && tb.parentElement.children.length === 1 ? tb.parentElement : tb).replaceWith(w); made++;
     });
@@ -1799,7 +1802,8 @@ function mount(root, ALL, TODAY, ME) {
       let fa = RAW.filter(fmatch);
       if (CUR === 'vstmt') { const pa = fa.filter(r => r.pend > 0), c = {}; pa.forEach(r => { c[r.vendor] = (c[r.vendor] || 0) + (odl(r) ? 1000 : 1); }); if (!(SELV && c[SELV])) SELV = Object.keys(c).sort().sort((a, b) => c[b] - c[a])[0] || ''; fa = pa.filter(r => r.vendor === SELV); }   // one vendor's statement: only the units that vendor has
       const has = { PCS: fa.filter(r => r.u === 'PCS').length, MTR: fa.filter(r => r.u === 'MTR').length }; has.NONE = fa.length - has.PCS - has.MTR;
-      const us = ['PCS', 'MTR', 'NONE'].filter(u => has[u]), nm = { PCS: LOTB ? 'Pieces (garment lots)' : 'Pieces', MTR: 'Metres', NONE: 'No unit set' };
+      const us = ['PCS', 'MTR', 'NONE'].filter(u => has[u] && !(u === 'NONE' && (CUR === 'fabcover' || CUR === 'idle'))),   // fabric stock is kept in pieces and metres only
+      nm = { PCS: LOTB ? 'Pieces (garment lots)' : 'Pieces', MTR: 'Metres', NONE: 'No unit set' };
       if (!us.length) { UNIT = 'PCS'; $('#s_' + CUR).innerHTML = R[CUR](); }
       else { $('#s_' + CUR).innerHTML = us.map(u => { UNIT = u === 'PCS' && LOTB ? 'LOT' : u; return `<details class="ublock" data-un="${UNIT}"${u === us[0] || FILTQ || FILTV || moreOn() ? ' open' : ''}><summary class="uhead" style="cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;margin:${u === us[0] ? '0' : '10px'} 0 10px;padding:8px 12px;border-radius:10px;background:${u === 'NONE' ? '#FBE9E7' : '#F6EFE6'};border-left:4px solid ${u === 'NONE' ? '#C62828' : '#7a2e3b'}"><b style="font-size:16px">${t(nm[u])}</b><span style="opacity:.75;font-size:13px">${has[u]} ${t('lines')}</span>${u === 'NONE' ? `<span style="color:#C62828;font-size:13px">${t('Set the unit on these PO lines')}</span>` : ''}<span style="margin-left:auto;font-size:12px;opacity:.7">${t('tap to open or close')}</span></summary>${R[CUR]()}</details>`; }).join(''); UNIT = us[0] === 'PCS' && LOTB ? 'LOT' : us[0]; }
       { const dp = [...$$('#s_' + CUR + ' .ublock .dueprint')]; if (dp.length) { $('#s_' + CUR).prepend(dp[0]); dp.slice(1).forEach(e => e.remove()); } }   // the compact Due print already holds every unit: one copy, at the top of the tab
