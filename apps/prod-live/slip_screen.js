@@ -830,7 +830,7 @@ function draw() {
       <div class="noprint">${shareButtonHtml('id="sh" style="width:100%"')}</div><button id="pr" class="big noprint" style="width:100%">${L('print')}</button>`;
   else if (!S.saved && !S.find && S.type && S.last && S.last.slip) body = `<div data-last style="display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--green);font-weight:600"><span style="min-width:0;overflow-wrap:anywhere">✓ ${L('saved')} ${esc(S.last.slip.doc || '')}</span>
       <button type="button" id="lp" class="chip">${L('print')}</button></div>` + body;
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button data-goback id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
+  root.innerHTML = `<i hidden data-route="give"></i><header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button data-goback id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
     <main class="pr-slip" data-calc-show style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}${DF_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)

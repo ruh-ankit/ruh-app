@@ -135,7 +135,7 @@ function designCards(q) {
 }
 function draw(partial) {   // partial 'body' (A4, typing in search): only the list is redrawn; bar, tabs, search box and styles stay
   if (!root) return;
-  setTitle('Production', { wh: 'Warehouse', due: 'Due list', des: 'Designs', kar: 'Karigars', job: 'Jobs', qcc: 'QC check', bal: 'Balance BKC', tdy: "Today's slips", lvp: 'Lot vs PO', fab: 'Fabric', day: 'My day', act: 'Activity', qc: 'Quality', dup: 'Possible duplicates', flg: 'Problems & red flags', ctr: 'Job card centre' }[state.tab]);
+  setTitle('Production', { wh: 'Warehouse', due: 'Due list', des: 'Designs', kar: 'Karigars', job: 'Jobs', qcc: 'QC check', bal: 'Balance BKC', tdy: "Today's slips", lvp: 'Lot vs PO', fab: 'Fabric', day: 'My day', act: 'Activity', qc: 'Quality', dup: 'Possible duplicates', flg: 'Problems & red flags', ctr: 'Job card centre', hom: 'Home', lbl: 'Labels', col: 'Colour scan', krep: 'Reports' }[state.tab]);
   // Common Points §7 (27 Nov 23:15): a refresh never disturbs what a person is typing
   const f = document.activeElement && document.activeElement.id === 'pq' ? document.activeElement.selectionStart : null;
   const rows = build(), q = state.q.trim().toLowerCase();
@@ -492,7 +492,8 @@ function stop() { clearInterval(timer); timer = null; }
 
 // address of the open card (shell router, Ankit 13:21): #production/<tab>/open/<design | karigar | job>; refresh / Back reopen or close it
 let routeOn = false;
-function onRoute(e) { const r = e.detail || {}; if (r.app !== 'production' || !root || !timer) return;   /* audit #14: while a slip (or Home) owns the screen, Back never redraws the lists over it */ const it = r.item || [];
+function onRoute(e) { const r = e.detail || {}; if (r.app === 'production' && (r.item || [])[0] === 'give') { const t0 = Date.now(); const go = () => { if (Date.now() > t0 + 5000 || !root) return; const g = !root.querySelector('main.pr-slip') && root.querySelector('#pg'); if (g) g.click(); if (Date.now() < t0 + 2800) setTimeout(go, 300); }; go(); return; }   // a link to Give / Receive opens it: the button may not be drawn yet, and fresh data arriving in the first seconds can draw the lists over it once, so it looks again for 2.8 s
+  if (r.app !== 'production' || !root || !timer) return;   /* audit #14: while a slip (or Home) owns the screen, Back never redraws the lists over it */ const it = r.item || [];
   const want = it[0] === 'open' && it[1] ? it[1] : ''; if (state.open !== want) { state.open = want; draw(); } }
 export function openProduction(el, goHome, person) {
   if (!routeOn) { routeOn = true; addEventListener('ruh:route', onRoute); }

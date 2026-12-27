@@ -83,6 +83,11 @@ function routeSync() {
       if (b) { const on = app.querySelector('.rh-nav button.on[data-tab]'); if ((!on && !p.sent) || (on && on.dataset.tab !== p.tab)) {   // no 'on' after the item opened = the item screen: leave it
         if ((p.clicked || 0) < 3) { p.clicked = (p.clicked || 0) + 1; b.click(); } return; } }
   // Home job button: one tap on the screen's own button, once it is drawn; if fresh data redraws the list over it within 4 s, one more tap
+      if (p.item && p.item[0] === 's' && p.item[1] && !p.subDone) {   // a link to an inner part: tap it once it is drawn (a part this person does not have is skipped after 3 s)
+        const i = String(p.item[1]).indexOf('.'), sk = String(p.item[1]).slice(0, i), sv = String(p.item[1]).slice(i + 1);
+        const el = i > 0 && /^[a-zA-Z][a-zA-Z0-9]*$/.test(sk) ? [...app.querySelectorAll('main button')].find((x) => x.dataset[sk] === sv && x.offsetParent) : null;
+        if (el) { p.subDone = 1; if (!el.classList.contains('on')) el.click(); } else if (Date.now() < p.t0 + 3000) return; else p.subDone = 1;
+      }
       if (!p.sent) { p.sent = 1; dispatchEvent(new CustomEvent('ruh:route', { detail: { app: k, tab: p.tab, item: p.item } })); }   // apps open (or close) the item
       if (Date.now() < p.t0 + 3000) return;   // an app that jumps to its own first tab once its data arrives is put back (first 3 s)
       routePend = null;
@@ -92,14 +97,34 @@ function routeSync() {
   const on = app.querySelector('.rh-nav button.on[data-tab]'), r = app.querySelector('[data-route]'); if (!on && !r) return;
   const item = r ? String(r.dataset.route || '').split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } }) : [];
   const cur0 = routeParts(), tab = on ? on.dataset.tab : (cur0[0] === k && cur0[1]) || '-';   // an open item hides the menu's "on": keep the tab
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): a screen with inner parts (Warehouse: Fabric / In house / With karigar; Job card
+  // centre's six lists …) and no address mark of its own gets /<app>/<tab>/s/<key>.<value> for the part now chosen. The part the tab
+  // opens on by itself keeps the plain address. Opening such a link taps that part once the screen is drawn (routeSync above).
+  if (!r) { const sp = subPick(); if (sp) { const dk = k + '/' + tab + '/' + sp.key, sv = sp.key + '.' + sp.val, fromLink = cur0[0] === k && cur0[1] === tab && cur0[2] === 's' && String(cur0[3] || '').startsWith(sp.key + '.');
+      if (!(dk in subDef) && !fromLink && !subTouch[dk]) subDef[dk] = sp.val;   // learnt only while the person has not yet tapped a part of this tab
+      if (subDef[dk] !== sp.val) item.push('s', sv); } }
   const h = '/' + [routeName(k), tab, ...item].map(encodeURIComponent).join('/');
   if (h === location.pathname) return;
   const cur = routeParts();
-  if (cur[0] === k && cur.length > 1 && routeTap > routeWrote) history.pushState(null, '', h); else history.replaceState(null, '', h);   // first screen of an app / the app moving by itself: no extra step
+  const partOnly = !r && cur[0] === k && cur[1] === tab && (item[0] === 's' || cur[2] === 's');   // moving between a tab's inner parts: the address follows, but it is not a new Back step (Back still leaves the screen in one go)
+  if (cur[0] === k && cur.length > 1 && routeTap > routeWrote && !partOnly) history.pushState(null, '', h); else history.replaceState(null, '', h);   // first screen of an app / the app moving by itself: no extra step
   routeWrote = Date.now();
 }
+const subTouch = {};   // tab + mark of an inner part the person has tapped
+const subDef = {};   // the part each tab opens on by itself, learnt the first time the tab is seen (never from a link)
+/** the first group of inner parts on the screen: 2+ sibling buttons carrying the same data mark, one of them chosen (.on) */
+function subPick() {
+  const m = app.querySelector('main'); if (!m) return null;
+  for (const b of m.querySelectorAll('button.on')) {
+    if (!b.offsetParent || b.closest('.rh-nav, form, dialog, details, .rpf, .rh-paper')) continue;
+    const key = Object.keys(b.dataset).find((x) => /^[a-zA-Z][a-zA-Z0-9]*$/.test(x) && /^[\w.-]{1,40}$/.test(b.dataset[x])); if (!key) continue;
+    if ([...b.parentElement.children].filter((x) => x.tagName === 'BUTTON' && x.dataset[key] != null).length < 2) continue;
+    return { key, val: b.dataset[key] };
+  }
+  return null;
+}
 let routeTap = 0, routeWrote = 0;   // a screen change right after the person's own tap = a new Back step; the app moving by itself (data arrived) = same step
-addEventListener('click', (e) => { if (!e.isTrusted) return; routeTap = Date.now(); if (e.target.closest && e.target.closest('.rh-nav, [data-tab], [data-open], button')) routePend = null; }, true);   // the person's own tap wins
+addEventListener('click', (e) => { if (!e.isTrusted) return; routeTap = Date.now(); { const sb = e.target.closest && e.target.closest('main button'), rp = routeParts(); if (sb && rp[1]) Object.keys(sb.dataset).forEach((x) => { subTouch[rp[0] + '/' + rp[1] + '/' + x] = 1; }); } if (e.target.closest && e.target.closest('.rh-nav, [data-tab], [data-open], button')) routePend = null; }, true);   // the person's own tap wins
 const routeRestore = () => { const p = routeParts(); routePend = p[1] ? { tab: p[1], item: p.slice(2), t0: Date.now(), until: Date.now() + 8000 } : null; };
 // (clean-URL routing: no hash is ever written, so there is no hashchange listener — the test bar is refreshed by the #app MutationObserver below, and Back/forward by the popstate handler.)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
