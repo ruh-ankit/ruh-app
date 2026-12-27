@@ -62,7 +62,7 @@ function mount(root, ALL, TODAY, ME) {
   const DSET = {}; LOTS.forEach(l => { DSET[String(l.design)] = 1; }); const KSET = {}; KARS.forEach(k => { KSET[k] = 1; });
 
   // ---- state ----
-  let UNIT = 'PCS', VIEW = 'con', SORT = 'urgent', FS = '', FK = '', Q = '', FROM = '', TO = '', CUR = 'ov', GRP = 0, WIPBY = 'stage', STK = 'all', SELD = '', SELK = '';
+  let UNIT = 'PCS', VIEW = 'con', SORT = 'urgent', FS = '', FK = '', Q = '', FROM = '', TO = '', CUR = 'ov', GRP = 0, WIPBY = 'stage', STK = 'all', SELD = '', SELK = '', KGRP = 'kar', KOPEN = null, KSIG = '';
   const det = () => VIEW === 'det';
   const uw = () => UNIT === 'MTR' ? t('metres') : t('pcs');
   const hit = (x, d) => (!FS || x.stage === FS) && (!FK || x.kar === FK) && (!FROM || d >= FROM) && (!TO || d <= TO) && (!Q || [x.design, x.colour, x.part, x.kar, x.job].join(' ').toLowerCase().includes(Q));
@@ -138,6 +138,34 @@ function mount(root, ALL, TODAY, ME) {
     const a = srt(STK === 'nb' ? nb : all); const [show, note] = cut(a, 25);
     const chips = `<div class="controls" style="margin-top:0"><div class="seg" id="stk"><button data-k="all" class="${STK === 'all' ? 'on' : ''}">${t('All late')} · ${all.length}</button><button data-k="nb" class="${STK === 'nb' ? 'on' : ''}">${t('Nothing back')} · ${nb.length}</button></div></div>`;
     return sh(t('Stuck / late'), `${a.length} ${t('lines')} · ${NUM(sum(a, b => b.out))} ${uw()}`) + chips + `<div class="kpis">${kpi(t('Late'), NUM(sum(all, b => b.out)), all.length + ' ' + t('lines'), 'bad')}${kpi(t('Oldest, days'), all.length ? Math.max(...all.map(b => b.lateDays)) : 0, t('days late'))}${kpi(t('Karigars'), new Set(all.map(b => b.kar)).size, t('with late work'))}${kpi(t('Nothing back'), nb.length, t('given 12+ days ago, nothing entered back'), nb.length ? 'warn' : '')}</div><div style="margin-top:14px">${balTbl(show)}</div>` + note + lateRule();
+  }
+  // PENDING LIST in the standard report format (Ankit 27 Dec 2026: the same format as the Purchase Pending list, karigar-wise):
+  // number boxes, one block per karigar (or design, or stage) that opens and closes, design and colour written once, block total.
+  // Every unit on one screen: pieces and metres are shown side by side and never added together.
+  function kpend() {
+    const a = BAL.filter(b => b.out > 0 && hit(b, b.first));
+    const q2 = l => { const p = sum(l.filter(b => b.u === 'PCS'), b => b.out), m = sum(l.filter(b => b.u === 'MTR'), b => b.out); return [p ? NUM(p) + ' ' + t('pcs') : '', m ? NUM(m) + ' ' + t('metres') : ''].filter(Boolean).join(' + ') || '0'; };
+    const late = a.filter(b => b.late), oldest = Math.max(0, ...late.map(b => b.lateDays));
+    const keyF = KGRP === 'design' ? (b => b.design) : KGRP === 'stage' ? (b => b.stage) : (b => b.kar);
+    const cmpN = (x, y) => ('' + x).localeCompare('' + y, undefined, { numeric: true });
+    const groups = Object.entries(grp(a, keyF)).map(([k, l]) => ({ k, l, late: l.filter(b => b.late).length, ld: Math.max(0, ...l.map(b => b.lateDays)), out: sum(l, b => b.out) }))
+      .sort((x, y) => SORT === 'name' || SORT === 'design' ? cmpN(x.k, y.k) : SORT === 'pending' ? y.out - x.out : (y.ld - x.ld) || (y.out - x.out));
+    const sig = [KGRP, Q, FS, FK, FROM, TO].join('|'); if (sig !== KSIG) { KSIG = sig; KOPEN = null; }
+    const open = KOPEN != null ? KOPEN : !!(Q || FS || FK || groups.length <= 3);
+    const c1 = b => KGRP === 'kar' ? b.design : b.kar, c2 = b => KGRP === 'stage' ? '#' + b.design + ' ' + b.colour : b.colour, c4 = b => KGRP === 'stage' ? b.job : b.stage;
+    const H = KGRP === 'kar' ? ['Design', 'Colour', 'Item', 'Stage'] : KGRP === 'design' ? ['Karigar', 'Colour', 'Item', 'Stage'] : ['Karigar', 'Design', 'Item', 'Job'];
+    const block = g => { const l = g.l.slice().sort((x, y) => cmpN(c1(x), c1(y)) || cmpN(c2(x), c2(y)) || (y.lateDays - x.lateDays));
+      const rows = l.map((b, i) => { const f1 = !i || c1(l[i - 1]) !== c1(b), f2 = f1 || c2(l[i - 1]) !== c2(b);
+        let n1 = 0, n2 = 0; if (f1) { n1 = 1; while (i + n1 < l.length && c1(l[i + n1]) === c1(b)) n1++; } if (f2) { n2 = 1; while (i + n2 < l.length && c1(l[i + n2]) === c1(b) && c2(l[i + n2]) === c2(b)) n2++; }
+        return `<tr class="${f1 ? 'f' : f2 ? 'c' : ''}">${f1 ? `<td class="d" rowspan="${n1}">${KGRP === 'kar' ? dl(b.design) : kl(b.kar)}</td>` : ''}${f2 ? `<td class="dp-c" rowspan="${n2}">${esc(c2(b))}</td>` : ''}<td>${esc(b.part.slice(0, 40))}</td><td class="x-h">${esc(c4(b))}</td><td class="n x-h">${NUM(b.given)}</td><td class="n x-h">${NUM(b.back)}</td><td class="n du">${NUM(b.out)} <small>${b.u === 'MTR' ? t('metres') : t('pcs')}</small></td><td class="x-h">${fD(b.first)}</td><td>${b.late ? `<span class="pill pb dp-p">${b.lateDays} ${t('days late')}</span>` : `<span class="pill pg dp-p">${t('on time')}</span>`}</td></tr>`; }).join('');
+      return `<details class="dpa"${open ? ' open' : ''}><summary class="dp-v"><b>${KGRP === 'design' ? '#' : ''}${esc(g.k)}</b><span>${g.l.length} ${t(g.l.length === 1 ? 'line' : 'lines')}${g.late ? ' · ' + g.late + ' ' + t('late') + ' · ' + t('oldest') + ' ' + g.ld + ' ' + t('days') : ''}</span><em>${q2(g.l)}</em></summary>
+        ${KGRP === 'kar' ? `<div class="controls noprint" style="margin:6px 8px 0;justify-content:flex-end"><button class="btn kpWa" data-k="${esc(g.k)}">${t('Send on WhatsApp')}</button></div>` : ''}
+        <table class="dp-t"><thead><tr>${H.map((h, i) => `<th${i === 3 ? ' class="x-h"' : ''}>${t(h)}</th>`).join('')}<th class="n x-h">${t('Given')}</th><th class="n x-h">${t('Back')}</th><th class="n">${t('Still out')}</th><th class="x-h">${t('Given on')}</th><th>${t('Days late')}</th></tr></thead><tbody>${rows}<tr class="tt"><td colspan="3">${esc(g.k)} ${t('total')}</td><td class="x-h"></td><td class="x-h"></td><td class="x-h"></td><td class="n">${q2(g.l)}</td><td class="x-h"></td><td></td></tr></tbody></table></details>`; };
+    const nK = new Set(a.map(b => b.kar)).size, nD = new Set(a.map(b => b.design)).size;
+    return sh(t('Pending list'), t('Given − Back = Still out') + ' · ' + t('every unit in one list')) +
+      `<div class="kpis">${kpi(t('Pieces out'), NUM(sum(a.filter(b => b.u === 'PCS'), b => b.out)), a.filter(b => b.u === 'PCS').length + ' ' + t('lines'))}${kpi(t('Metres out'), NUM(sum(a.filter(b => b.u === 'MTR'), b => b.out)), a.filter(b => b.u === 'MTR').length + ' ' + t('lines'))}${kpi(t('Late lines'), late.length, late.length ? t('oldest') + ' ' + oldest + ' ' + t('days') : '', late.length ? 'bad' : '')}${kpi(t('Karigars'), nK, nD + ' ' + t('designs'))}</div>` +
+      `<div class="duea prt"><div class="controls noprint" style="margin:8px 0"><div class="seg" id="kpGrp"><button data-g="kar"${KGRP === 'kar' ? ' class="on"' : ''}>${t('By karigar')}</button><button data-g="design"${KGRP === 'design' ? ' class="on"' : ''}>${t('By design')}</button><button data-g="stage"${KGRP === 'stage' ? ' class="on"' : ''}>${t('By stage')}</button></div><button class="btn" id="kpAll">${open ? t('Close all') : t('Open all')}</button></div>
+      ${groups.length ? groups.map(block).join('') : `<p class="note">${t('Nothing here for this filter.')}</p>`}</div>` + lateRule();
   }
   function kdue() {
     const g = Object.entries(grp(bals(), b => det() ? b.kar + '|' + b.stage : b.kar)).map(([k, l]) => ({ kar: l[0].kar, stage: l[0].stage, l, given: sum(l, b => b.given), back: sum(l, b => b.back), out: sum(l, b => b.out), late: l.filter(b => b.late).length, lateDays: Math.max(0, ...l.map(b => b.lateDays)) })).filter(x => x.out > 0 || det());
@@ -262,9 +290,9 @@ function mount(root, ALL, TODAY, ME) {
     const [show, note] = cut(all, 14), tot = (d, i) => sum(STAGES, x => ((by[d] || {})[x] || [0, 0])[i]), gap = T0 - dn(lastD);
     return sh(t('Daily production sheet'), t('given and back, by stage') + ' · ' + uw()) + `<div class="kpis">${kpi(t('Last entry'), fD(lastD), gap > 0 ? gap + ' ' + t('days ago') : t('today'), gap > 1 ? 'warn' : '')}${kpi(t('Days with entries'), ds.length, '')}${kpi(t('Given'), NUM(sum(ds, d => tot(d, 0))), uw())}${kpi(t('Back'), NUM(sum(ds, d => tot(d, 1))), uw())}</div><div style="margin-top:14px">${tbl(['Date'].concat(...STAGES.map(x => ['#' + x + ' ↑', '#' + x + ' ↓'])).concat(['#Given', '#Back']), show.map(d => by[d] ? `<tr><td class="b">${fD(d)}</td>${STAGES.map(x => { const v = by[d][x] || [0, 0]; return `<td class="n">${v[0] ? NUM(v[0]) : ''}</td><td class="n">${v[1] ? NUM(v[1]) : ''}</td>`; }).join('')}<td class="n b">${NUM(tot(d, 0))}</td><td class="n b">${NUM(tot(d, 1))}</td></tr>` : `<tr><td class="b">${fD(d)}</td><td colspan="${STAGES.length * 2 + 2}" style="color:var(--bad)">${t('no entry')}</td></tr>`).join(''))}</div>${note}<p class="note">${t('↑ given to the karigar · ↓ back from him. Sundays with no entry are left out.')}</p>`;
   }
-  const R = { sets, oos, daily, danal, drepeat, dlead, fabh, ov, attn, dcard, dhist, dcolour, wip, open, bydes, stuck, kdue, kstmt, bottle, cmp, holds, staff, log, gaps };
-  const GROUPS = [[t('Overview'), ['ov', 'attn']], [t('Design'), ['dcard', 'dhist', 'danal', 'drepeat', 'dcolour', 'dlead']], [t('Lots'), ['wip', 'open', 'bydes', 'stuck', 'sets', 'oos']], [t('Karigars'), ['kdue', 'kstmt']], [t('Planning'), ['bottle', 'cmp']], [t('Quality'), ['holds']], [t('Fabric'), ['fabh']], [t('Activity'), ['daily', 'log', 'staff', 'gaps']]];
-  const LBL = { sets: 'Set completeness', oos: 'Parts out of step', daily: 'Daily production sheet', danal: 'Design-wise analysis', drepeat: 'Repeat designs', dlead: 'Design lead time', fabh: 'Fabric stock', ov: 'Floor overview', attn: 'Needs attention', dcard: 'Design card', dhist: 'Design history', dcolour: 'Design × colour', wip: 'Pending by stage & karigar', open: 'Open lots', bydes: 'Lots by design', stuck: 'Stuck / late', kdue: 'Karigar balance', kstmt: 'Karigar statement', bottle: 'Bottleneck & ageing', cmp: 'Compare periods', holds: 'Quality holds', staff: 'Staff work', log: 'Movement log', gaps: 'To fix' };
+  const R = { kpend, sets, oos, daily, danal, drepeat, dlead, fabh, ov, attn, dcard, dhist, dcolour, wip, open, bydes, stuck, kdue, kstmt, bottle, cmp, holds, staff, log, gaps };
+  const GROUPS = [[t('Overview'), ['ov', 'attn']], [t('Design'), ['dcard', 'dhist', 'danal', 'drepeat', 'dcolour', 'dlead']], [t('Lots'), ['wip', 'open', 'bydes', 'stuck', 'sets', 'oos']], [t('Karigars'), ['kpend', 'kdue', 'kstmt']], [t('Planning'), ['bottle', 'cmp']], [t('Quality'), ['holds']], [t('Fabric'), ['fabh']], [t('Activity'), ['daily', 'log', 'staff', 'gaps']]];
+  const LBL = { kpend: 'Pending list', sets: 'Set completeness', oos: 'Parts out of step', daily: 'Daily production sheet', danal: 'Design-wise analysis', drepeat: 'Repeat designs', dlead: 'Design lead time', fabh: 'Fabric stock', ov: 'Floor overview', attn: 'Needs attention', dcard: 'Design card', dhist: 'Design history', dcolour: 'Design × colour', wip: 'Pending by stage & karigar', open: 'Open lots', bydes: 'Lots by design', stuck: 'Stuck / late', kdue: 'Karigar balance', kstmt: 'Karigar statement', bottle: 'Bottleneck & ageing', cmp: 'Compare periods', holds: 'Quality holds', staff: 'Staff work', log: 'Movement log', gaps: 'To fix' };
 
   // ---- scaffold ----
   root.innerHTML = `<div class="rpf">
@@ -303,6 +331,11 @@ function mount(root, ALL, TODAY, ME) {
     const sk = sec.querySelector('#stk'); if (sk) sk.querySelectorAll('button').forEach(b => b.onclick = () => { STK = b.dataset.k; render(); });
     const wb = sec.querySelector('#wipby'); if (wb) wb.querySelectorAll('button').forEach(b => b.onclick = () => { WIPBY = b.dataset.w; render(); });
     const kp = sec.querySelector('#kPick'); if (kp) kp.onchange = () => { SELK = kp.value; render(); };
+    const kg = sec.querySelector('#kpGrp'); if (kg) kg.querySelectorAll('button').forEach(b => b.onclick = () => { KGRP = b.dataset.g; render(); });
+    const ka = sec.querySelector('#kpAll'); if (ka) ka.onclick = () => { KOPEN = !sec.querySelector('.duea details[open]'); render(); };
+    sec.querySelectorAll('.kpWa').forEach(wb2 => wb2.onclick = () => { const k = wb2.dataset.k, l = BAL.filter(b => b.kar === k && b.out > 0).sort((x, y) => y.lateDays - x.lateDays), uo = u => sum(l.filter(b => b.u === u), b => b.out);
+      const txt = ['*Ruh · SHREE BALAJI*', `${t('Pending statement')} — ${k}`, fD(TODAY), ''].concat(l.map(b => `#${b.design} ${b.colour} · ${b.part.slice(0, 28)} · ${b.stage} · ${NUM(b.out)} ${b.u === 'MTR' ? t('metres') : t('pcs')} · ${fD(b.first)}${b.late ? ' · ' + b.lateDays + t('d late') : ''}`)).concat(['', `${t('Total')}: ${[uo('PCS') ? NUM(uo('PCS')) + ' ' + t('pcs') : '', uo('MTR') ? NUM(uo('MTR')) + ' ' + t('metres') : ''].filter(Boolean).join(' + ')}`]).join('\n');
+      try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e) { toast(t('Could not open WhatsApp')); } });
     const dp = sec.querySelector('#dPick'); if (dp) dp.onchange = () => { SELD = dp.value; render(); };
     const wa = sec.querySelector('#ksWa'); if (wa) wa.onclick = () => { const k = sec.querySelector('#kPick').value, l = BAL.filter(b => b.kar === k && b.u === UNIT && b.out > 0).sort((a, b) => b.lateDays - a.lateDays); const txt = ['*Ruh · SHREE BALAJI*', `${t('Pending statement')} — ${k}`, fD(TODAY), ''].concat(l.map(b => `#${b.design} ${b.colour} · ${b.part.slice(0, 28)} · ${b.stage} · ${NUM(b.out)} ${uw()} · ${fD(b.first)}${b.late ? ' · ' + b.lateDays + t('d late') : ''}`)).concat(['', `${t('Total')}: ${NUM(sum(l, b => b.out))} ${uw()} ${t('still out')}`]).join('\n'); try { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); } catch (e) { toast(t('Could not open WhatsApp.')); } };
   }
@@ -332,13 +365,32 @@ function mount(root, ALL, TODAY, ME) {
   svP.onchange = () => { const x = svRead()[svP.value]; if (!x) return; UNIT = x.u || 'PCS'; VIEW = x.v || 'con'; $$('#segUnit button').forEach(b => b.classList.toggle('on', b.dataset.u === UNIT)); $$('#segView button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW)); FS = x.fs || ''; FK = x.fk || ''; Q = x.q || ''; SORT = x.s || 'urgent'; FROM = x.a || ''; TO = x.b || ''; fS.value = FS; fK.value = FK; fQ.value = Q; fO.value = SORT; fF.value = FROM; fT.value = TO; selectTab(R[x.tab] ? x.tab : CUR); };
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
   const filt = () => [FK, FS, CUR === 'kstmt' ? ((root.querySelector('#s_kstmt #kPick') || {}).value || '') : '', CUR === 'dcard' && SELD ? SELD : ''].filter(Boolean).join(' ');
-  $('#rpfPdf').onclick = () => { try { rpfPrint('Production', LBL[CUR], ME, filt()); } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
+  $('#rpfPdf').onclick = () => { try { $$('#s_' + CUR + ' .duea.prt details').forEach(d => { d.open = true; }); try { addEventListener('afterprint', () => render(), { once: true }); } catch (e) { /* no window */ } rpfPrint('Production', LBL[CUR], ME, filt()); } catch (e) { toast(t('Use your browser’s print to save a PDF.')); } };
   $('#rpfExcel').onclick = () => {
     const tbls = $('#s_' + CUR).querySelectorAll('table');
     if (!tbls.length) { toast(t('This view has no table to export')); return; }
-    const csv = []; tbls.forEach(tb => { tb.querySelectorAll('tr').forEach(tr => { csv.push([...tr.cells].map(c => '"' + (c.innerText || c.textContent || '').replace(/"/g, '""').trim() + '"').join(',')); }); csv.push(''); });
+    // a value written once on screen (design, colour) is filled in on every row of the file; the block's name is written before its rows
+    const cellTxt = c => (c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim();
+    const grid = tb => { const carry = {}; return [...tb.rows].map(tr => { const out = [], cells = [...tr.cells]; let ci = 0, k = 0; while (k < cells.length || carry[ci]) { if (carry[ci]) { out.push(carry[ci].v); if (--carry[ci].n === 0) delete carry[ci]; ci++; continue; } const c = cells[k++], v = cellTxt(c); for (let j = 0; j < (c.colSpan || 1); j++) { out.push(j ? '' : v); if (c.rowSpan > 1) carry[ci] = { v: j ? '' : v, n: c.rowSpan - 1 }; ci++; } } return out; }); };
+    const csv = ['"Ruh · SHREE BALAJI — ' + String(t(LBL[CUR])).replace(/"/g, '""') + '"', filt() ? '"' + t('Filters') + ': ' + filt().replace(/"/g, '""') + '"' : null, ''].filter(x => x != null);
+    tbls.forEach(tb => { const dv = tb.closest('.dpa'), vb = dv && dv.querySelector('.dp-v b'); if (vb) csv.push('"' + cellTxt(vb).replace(/"/g, '""') + '"'); grid(tb).forEach(r => csv.push(r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','))); csv.push(''); });
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = rpfFileName('Production', LBL[CUR], filt(), 'csv'); a.click(); toast(t('Excel (CSV) downloaded')); } catch (e) { toast(t('Export ready — saves as CSV (opens in Excel)')); }
   };
 
+  // TIDY FRAME (the same page frame as the Purchase reports): one title row with Excel / PDF, tabs on one sliding row,
+  // filter row = Search + Filters (+ Clear); stage, karigar, dates, sort, saved views, unit and view sit inside Filters.
+  (function tidyFrame() {
+    const fb = $('#filterbar'), hero = $('.hero'), act = $('.bar .actions'), ctl = $('.wrap > .controls:not(#filterbar)'); if (!fb) return;
+    const fm = document.createElement('div'); fm.id = 'fMore'; fm.className = 'controls'; fm.style.display = 'none';
+    const row = (label, els) => { const e = els.filter(Boolean); if (!e.length) return; const d = document.createElement('div'); d.className = 'frow'; if (label) { const l = document.createElement('span'); l.className = 'cl flab'; l.textContent = label; d.appendChild(l); } e.forEach(x => d.appendChild(x)); fm.appendChild(d); };
+    const kids = [...fb.children], id = x => kids.find(k => k.id === x), dates = kids.filter(x => x.id === 'fFrom' || x.id === 'fTo' || x.id === 'fMonth' || (x.classList.contains('cl') && !x.id));
+    row(t('Stage / karigar'), [id('fStage'), id('fKar'), id('fSort')]); row('', dates); row(t('Saved views'), [id('svPick'), id('svSave'), id('svDel'), id('svNew')]); row(t('View'), ctl ? [...ctl.children] : []); if (ctl) ctl.remove();
+    const hp = hero && hero.querySelector('p'); if (hp) { hp.className = 'cl'; fm.appendChild(hp); }
+    const mb = document.createElement('button'); mb.className = 'btn'; mb.id = 'fMoreBtn'; mb.textContent = '☰ ' + t('Filters'); mb.onclick = () => { fm.style.display = fm.style.display === 'none' ? 'flex' : 'none'; };
+    const fq = id('fSearch'), fc = id('fClear'); fb.textContent = ''; [fq, mb, fc, fm].filter(Boolean).forEach(x => fb.appendChild(x));
+    if (hero && act) { act.classList.add('noprint'); hero.appendChild(act); }
+    if (hero && !hero.querySelector('.plogo')) { const im = document.createElement('img'); im.className = 'plogo'; im.src = './ruh-logo.png'; im.alt = 'Ruh'; hero.insertBefore(im, hero.firstChild); }   // Ruh logo on every printed report
+    $('.rpf').classList.add('tidy');
+  })();
   buildGroups(); buildSub(); render();
 }
