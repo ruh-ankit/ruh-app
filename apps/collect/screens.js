@@ -107,7 +107,7 @@ export function openCollections(root, goHome, me) {
   const draw = () => {
     useLook();
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'colh' }) +
-      `<main class="rh-enter ag sl"><i hidden data-route="${S.open ? 'p/' + esc(encodeURIComponent(S.open)) : S.np ? 'np' : S.all ? 'all' : ''}"></i>${S.open ? partyHtml() : listHtml() + askBtn('collect')}</main>`;
+      `<main class="rh-enter ag sl"><i hidden data-route-bare data-route="${S.open ? 'p/' + esc(encodeURIComponent(S.open)) : S.np ? 'np' : S.all ? 'all' : ''}"></i>${S.open ? partyHtml() : listHtml() + askBtn('collect')}</main>`;
     setTitle('Collections', S.open ? 'Party' : 'List');
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => b.onclick = f);

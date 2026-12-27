@@ -78,7 +78,7 @@ function routeSync() {
     if (Date.now() > routePend.until || (routePend.sent && Date.now() > routePend.t0 + (routePend.subWait ? 6500 : 3000))) routePend = null;   // a link to an inner part waits a little longer for its screen to be drawn
     else {
       const p = routePend;
-      const nav = app.querySelector('.rh-nav'); if (!nav && Date.now() < p.t0 + 2500) return;   // menu not drawn yet (data loading)
+      const nav = app.querySelector('.rh-nav'); if (!nav && !app.querySelector('[data-route-bare]') && Date.now() < p.t0 + 2500) return;   /* data-route-bare: an app that has no menu at all (Collections, Staff account) is not waited for */   // menu not drawn yet (data loading)
       const b = p.tab && p.tab !== '-' && nav ? app.querySelector(`.rh-nav [data-tab="${CSS.escape(p.tab)}"]`) : null;   // a tab this person does not have: skip it
       if (b) { const on = app.querySelector('.rh-nav button.on[data-tab]'); if ((!on && !p.sent) || (on && on.dataset.tab !== p.tab)) {   // no 'on' after the item opened = the item screen: leave it
         if ((p.clicked || 0) < 3) { p.clicked = (p.clicked || 0) + 1; b.click(); } return; } }
@@ -89,7 +89,9 @@ function routeSync() {
         if (el) { p.subWait = 0; if (!el.classList.contains('on')) { p.subN = (p.subN || 0) + 1; el.click(); } }   // tapped again (3 times at most) if the app put its first part back when its data came
         else if (Date.now() < p.t0 + 6000) { p.subWait = 1; return; } else { p.subN = 3; p.subWait = 0; }
       }
-      if (!p.sent) { p.sent = 1; dispatchEvent(new CustomEvent('ruh:route', { detail: { app: k, tab: p.tab, item: p.item } })); }   // apps open (or close) the item
+      if (!p.sent) { p.sent = 1; p.sentAt = Date.now(); dispatchEvent(new CustomEvent('ruh:route', { detail: { app: k, tab: p.tab, item: p.item } })); }
+      else { const bare = app.querySelector('[data-route-bare]');   /* an app with no menu is asked again (3 times at most) while its screen is not yet the one in the address — the first ask can land before the app is ready */
+        if (bare && (p.resent || 0) < 3 && Date.now() > p.sentAt + 700 && String(bare.dataset.route || '').split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } }).join('/') !== (p.item || []).join('/')) { p.resent = (p.resent || 0) + 1; p.sentAt = Date.now(); dispatchEvent(new CustomEvent('ruh:route', { detail: { app: k, tab: p.tab, item: p.item } })); } }   // apps open (or close) the item
       if (Date.now() < p.t0 + 3000) return;   // an app that jumps to its own first tab once its data arrives is put back (first 3 s)
       routePend = null;
       return;
@@ -129,7 +131,7 @@ addEventListener('click', (e) => { if (!e.isTrusted) return; routeTap = Date.now
 const routeRestore = () => { const p = routeParts(); routePend = p[1] ? { tab: p[1], item: p.slice(2), t0: Date.now(), until: Date.now() + 8000 } : null;  routeKick(); };
 // a link to an inner part is tapped once its screen is drawn; a screen that is already still gives no further change to wake the check, so a short timer does (27 Dec)
 let routeTick = 0;
-const routeKick = () => { if (routeTick) return; routeTick = setInterval(() => { if (!routePend) { clearInterval(routeTick); routeTick = 0; return; } if ((routePend.sent && routePend.item && routePend.item.indexOf('s') > -1) || (!routePend.sent && !app.querySelector('.rh-nav'))) routeSync();   /* an app with no menu (Collections) waits 2.5 s for one, then opens its item */ }, 300); };
+const routeKick = () => { if (routeTick) return; routeTick = setInterval(() => { if (!routePend) { clearInterval(routeTick); routeTick = 0; return; } if ((routePend.sent && routePend.item && routePend.item.indexOf('s') > -1) || (!routePend.sent && !app.querySelector('.rh-nav')) || app.querySelector('[data-route-bare]')) routeSync();   /* an app with no menu (Collections) waits 2.5 s for one, then opens its item */ }, 300); };
 // (clean-URL routing: no hash is ever written, so there is no hashchange listener — the test bar is refreshed by the #app MutationObserver below, and Back/forward by the popstate handler.)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };

@@ -505,10 +505,24 @@ export function openStaffAcc(root, goHome, me) {
       ${ln(`${L('pay')} (${L('hoursN').replace('%n', N(s.hours))})`, M(s.pay))}${ln('+ ' + L('bought'), M(s.purchases))}${ln('− ' + L('adv'), M(s.advances))}${Number(s.loan_add) > 0 ? ln('+ ' + L('addL'), M(s.loan_add)) : ln('− ' + L('cut'), M(s.loan_cut))}
       <tr><td colspan="2" style="border-top:1px solid #000"></td></tr>${ln(L('bal'), M(s.balance), true)}${ln(L('loan') + ' · ' + L('left'), M(s.loan_after), true)}</table>`, `Ruh staff account ${S.d.n} ${s.d_to}`);
   }
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): /staffacc/-/u/<person>/<screen>. A form being filled keeps the address of the list it belongs to.
+  const LINKV = { buy: 'buy', buyf: 'buy', park: 'park', parkf: 'park', places: 'places', car: 'car', care: 'car', rule: 'rule', settle: 'settle', rep: 'rep' };
+  const routeNow = () => [S.user ? 'u/' + encodeURIComponent(S.user) : '', LINKV[S.v] || ''].filter(Boolean).join('/');
+  const onRoute = (e) => { const q = e.detail || {}, it = q.item || []; if (q.app !== 'staffacc' || !root.isConnected) return;
+    const user = it[0] === 'u' ? it[1] || '' : '', v0 = it[0] === 'u' ? it[2] : it[0], v = ['buy', 'park', 'places', 'car', 'rule', 'settle', 'rep'].includes(v0) ? v0 : 'home';
+    if ([user ? 'u/' + encodeURIComponent(user) : '', v === 'home' ? '' : v].filter(Boolean).join('/') === routeNow()) return;
+    const rep = () => { let n = 0; const t = setInterval(() => { const b = root.querySelector('[data-sarep]'); if (b || ++n > 20 || !root.isConnected) { clearInterval(t); if (b && S.v === 'home') b.click(); } }, 300); };   // the report is asked for by its own button, once the list is drawn
+    S.edit = null; S.cedit = null; S.cdone = null; S.calc = null; S.rc = ''; S.pl = null;
+    S.kind = v === 'buy' ? 'purchase' : v === 'park' ? 'parking' : v === 'car' ? 'odo' : S.kind;
+    S.v = v === 'rep' ? 'home' : v;
+    if ((user || null) !== (S.user || null)) { S.user = user || null; S.d = null; draw(); load().then(() => { if (v === 'rep') rep(); }); return; }
+    draw(); if (v === 'rep') rep(); };
+  try { if (window.__ruhSaRoute) removeEventListener('ruh:route', window.__ruhSaRoute); window.__ruhSaRoute = onRoute; } catch { }
+  addEventListener('ruh:route', onRoute);
   function draw() {
     if (!document.getElementById('sa-css')) document.head.insertAdjacentHTML('beforeend', CSS);
     const d = S.d;
-    root.innerHTML = `<div class="sa" data-sa>${S.err ? `<div class="sa-hd"><button data-sab="app">←</button><b>${esc(L('title'))}</b></div><p class="sa-neg">${esc(S.err)}</p>` : !d ? `<p class="sa-mu">${esc(L('wait'))}</p>`
+    root.innerHTML = `<div class="sa" data-sa><i hidden data-route-bare data-route="${esc(routeNow())}"></i>${S.err ? `<div class="sa-hd"><button data-sab="app">←</button><b>${esc(L('title'))}</b></div><p class="sa-neg">${esc(S.err)}</p>` : !d ? `<p class="sa-mu">${esc(L('wait'))}</p>`
       : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'ask' ? askHtml() : S.v === 'buy' ? buyHtml() : S.v === 'buyf' ? buyFormHtml() : S.v === 'park' ? parkHtml() : S.v === 'parkf' ? parkFormHtml() : S.v === 'places' ? placesHtml() : S.v === 'car' ? carHtml() : S.v === 'care' ? carEditHtml() : S.v === 'hours' ? hoursHtml() : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : S.v === 'rep' ? repHtml() : homeHtml()}</div>`;
     wire();
   }
