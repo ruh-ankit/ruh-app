@@ -8,7 +8,7 @@
 import { esc } from '../../shared/core.js';
 import { fmtNum, fmtDate } from '../../shared/format.js';
 import { pick } from '../../shared/words.js';
-import { jcNo } from './jobcard.js';
+import { jcShow } from './jobcard.js';
 import { dueList } from './data.js';
 
 export const LYING_DAYS = 2;   // Ankit 6 Dec: red after 2 days in house
@@ -92,7 +92,7 @@ export function whHtml(w0, o) {
   const addOld = o.canOld && part !== 'out' ? `<button class="wh-old" data-osadd>+ ${esc(OLw('add'))}</button>` : '';
   const seg = [['fab', L('fab'), c.fab], ['house', L('house'), c.house], ['out', L('out'), c.out]];
   // the new job-card number (JC/design/lot) when it is known, same as the Jobs / Designs lists; falls back to "Lot <old no.>"
-  const lotLbl = (x) => { const jn = jcNo(x.job, x.design); return jn ? esc(jn) : `${esc(L('lot'))} ${esc(x.job)}`; };
+  const lotLbl = (x) => { const jn = jcShow(x.job, x.design); return jn && jn !== x.job ? esc(jn) : `${esc(L('lot'))} ${esc(x.job)}`; };   /* 27 Dec: the daily name 4078/2 */
   const title = (x) => `<b>${esc(x.design)}${x.colour ? ` · ${esc(x.colour)}` : ''}${tag(x)}</b><small>${x.old ? `${esc(x.job)}${x.by ? ` · ${esc(OLw('by'))} ${esc(x.by)}` : ''}` : lotLbl(x)}${x.part ? ` · ${esc(x.part)}` : ''}</small>`;
   const nextLine = (lab, stage, k) => `<div class="wh-next"><i>➜</i><span>${esc(lab)}: <b>${esc(stage ? sn(stage) : L('finish'))}</b>${stage ? ` · ${k ? esc(k) : `<u>${esc(L('pick'))}</u>`}` : ''}</span></div>`;
   const cards = part === 'fab' ? w.fab.slice(0, SHOW).map((x) => `<article class="wh-card" data-whrow="fab"${x.po ? ' data-whpo' : ''}><div class="wh-row">${ph(o.photoOf, x)}<div class="wh-t">${title(x)}

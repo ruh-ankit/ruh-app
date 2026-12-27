@@ -82,9 +82,18 @@ export const showOldNo = (b) => !lotLabel(b) || String(b.job.date || '') < NEW_O
 /** the new number of a job card from its old number + design ('' when not known yet): lists, search and the printed slips use this */
 export const jcNo = (jobNo, design) => { const n = JC && JC.lots && JC.lots[jobNo]; return n ? `JC/${String(design || '').trim()}/${n}` : ''; };
 /** what a list shows for a lot: the new number; the old one only until the server has answered */
-export const jcShow = (jobNo, design) => jcNo(jobNo, design) || String(jobNo || '');
+export const jcShow = (jobNo, design) => jcDaily(jobNo, design) || String(jobNo || '');
+/** Ankit 27 Dec 2026: the DAILY name of a lot, "4078/2" (design/lot) — what staff say, search and write; shown big on every screen and slip */
+export const jcDaily = (jobNo, design) => { const n = JC && JC.lots && JC.lots[jobNo]; return n ? `${String(design || '').trim()}/${n}` : ''; };
+/** financial year of a day, "26-27" (April to March) */
+export const fyOf = (day) => { const d = String(day || ''), y = Number(d.slice(0, 4)) || 0, m = Number(d.slice(5, 7)) || 4; const a = m >= 4 ? y : y - 1; return a ? `${String(a).slice(2)}-${String(a + 1).slice(2)}` : ''; };
+/** the FULL number, "JC/26-27/53/4078/2" (year / serial / design / lot); shown small on the job card, papers and reports. Without a lot number: the old number */
+export const jcFull = (jobNo, design, date) => { const n = JC && JC.lots && JC.lots[jobNo], s = (JC && JC.serials && JC.serials[jobNo]) || null;
+  return n ? ['JC', (s && s.fy) || fyOf(date), s && s.n ? String(s.n) : '', String(design || '').trim(), String(n)].filter(Boolean).join('/') : String(jobNo || ''); };
 /** "lot 2" number alone (the design is already on the line) */
 export const lotNoOf = (jobNo) => (JC && JC.lots && JC.lots[jobNo]) || '';
+/** Ankit 27 Dec 2026: the running serial of a job card in its financial year, { fy: '26-27', n: 53 } (given once by the server in start order; null until it has answered) */
+export const serialOf = (jobNo) => (JC && JC.serials && JC.serials[jobNo]) || null;
 /** for tests and for showing a saved copy */
 export function setJobCards(o) { JC = o; }
 // 19 Dec 2026 (job card centre): what the centre lists need from this file — the saved size plans, and the owner-only rates
@@ -273,7 +282,7 @@ function sizeBlock(b, canWrite) {
 export function jobCardBlock(b, today, stages, canWrite = false) {
   const label = lotLabel(b); if (!label) return '';
   const shut = DONE.includes(b.res.status), st = stoppers(b, today), rb = readyBy(b, today, stages), y = yieldOf(b), clock = stageClock(b, today, stages), po = posOf(b), cost = costOf(b);
-  const head = `<div class="jc-h"><span class="jc-no">${esc(label)}</span><small class="muted">${L('card')}${showOldNo(b) ? ' · ' + esc(b.job.no) : ''}</small>${rb ? `<span class="jc-rb">${L('ready')}: <b>${esc(fmtDay(rb))}</b> <small class="muted">(${L('est')})</small></span>` : ''}</div>`;
+  const head = `<div class="jc-h"><span class="jc-no">${esc(jcDaily(b.job.no, b.job.design) || label)}</span><small class="muted">${L('card')} ${esc(jcFull(b.job.no, b.job.design, b.job.date))}${showOldNo(b) ? ' · ' + esc(b.job.no) : ''}</small>${rb ? `<span class="jc-rb">${L('ready')}: <b>${esc(fmtDay(rb))}</b> <small class="muted">(${L('est')})</small></span>` : ''}</div>`;
   const stop = shut ? '' : `<div class="jc-stop${st.some((x) => x.late) ? ' late' : ''}"><small>${L('stop')}</small>${st.length ? st.slice(0, 4).map((x) => `<div>${stopLine(x)}</div>`).join('') + (st.length > 4 ? `<div class="muted">+${st.length - 4}</div>` : '') : `<div>${L('none')}</div>`}</div>`;
   const poHtml = `<div class="jc-s"><b>${L('po')}</b>${po.length ? `<div class="jc-t">${po.map((p) => `<div class="jc-r"><span><b>${esc(p.po)}</b> · ${esc(fmtName(p.item))}${p.colour ? ' · ' + esc(fmtName(p.colour)) : ''}${p.sup ? `<br><small class="muted">${esc(fmtName(p.sup))}${p.date ? ' · ' + esc(fmtDay(p.date)) : ''}</small>` : ''}</span>
       <span class="n">${L('ord')} ${qty(p.ord, p.uom)}<br><span style="color:${Number(p.rec) >= Number(p.ord) ? 'var(--green)' : 'var(--amber,#9a5b00)'}">${L('rec')} ${qty(p.rec, p.uom)}</span>${p.rate != null ? `<br><small class="muted">${esc(fmtMoney(p.rate, { paise: true }))}</small>` : ''}</span></div>`).join('')}</div>` : `<p class="muted">${L('noPo')}</p>`}</div>`;

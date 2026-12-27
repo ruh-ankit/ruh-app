@@ -480,6 +480,20 @@ function moveCore_(u, p) {
       return { ok: true, doc: doc, ver: ver_(), status: b2.job.status };
     }
 }
+/** FIFO lot for new goods of a design (28 Dec 2026). lots = open lots, oldest first · fresh = [{ colour, part, uom }] · stage = where they are given.
+ *  → the number of the oldest lot that has NONE of these goods yet at this stage, or 'new' when every open lot already has them. */
+function fifoLot_(lots, fresh, stage) {
+  for (var i = 0; i < lots.length; i++) {
+    var b = lots[i], has = fresh.some(function (f) {
+      var c = b.cols.filter(function (x) { return nameKey_(x.name) === nameKey_(f.colour); })[0];
+      if (!c) return false;
+      if (f.part) return b.lines.some(function (l) { return l.cid === c.id && nameKey_(l.part) === nameKey_(f.part) && l.route[0] === stage && l.uom === f.uom; });
+      return (b.moves || []).some(function (m) { return m.type === 'I' && m.status !== 'Cancelled' && m.stage === stage && m.cid === c.id && !m.lid && m.qty > 0; });
+    });
+    if (!has) return b.job.no;
+  }
+  return 'new';
+}
 function slipCore_(u, p) {
   var st = stageInfo_(), SI = st.SI;
   var type = p.type === 'R' ? 'R' : 'I';
@@ -548,7 +562,7 @@ function slipCore_(u, p) {
       if (take > 0) { mine.push({ c: c, qty: take }); left = r3_(left - take); }
     });
     if (left > 0) {
-      if (type === 'I') fresh.push({ colour: colour, part: part, fabric: canonName_('Fabric', s_(r.fabric)), uom: uom, qty: left, rate: rate, label: label, toGive: mine.length ? '' : s_(r.toGive), flag: s_(r.flag), po: s_(r.po), old: !!r.old });
+      if (type === 'I') fresh.push({ colour: colour, part: part, fabric: canonName_('Fabric', s_(r.fabric)), uom: uom, qty: left, rate: rate, label: label, toGive: mine.length ? '' : s_(r.toGive), flag: s_(r.flag), po: s_(r.po), old: !!r.old, over: mine.length ? mine[mine.length - 1].c.no : '' });
       else {
         var given = (x ? x.chunks : []).filter(function (c) { return Object.keys(c.K).some(function (k) { return lc_(k) === lc_(karigar); }); });
         var to = given.length ? given[given.length - 1] : null;
@@ -601,13 +615,18 @@ function slipCore_(u, p) {
   var lot = s_(p.lot);
   // Ankit 20 Dec 2026 (stage D): a lot that was closed while the screen was open no longer stops the entry — the goods go on a new lot, with one line to confirm.
   if (fresh.length && lot && lot !== 'new' && !lots.some(function (b) { return b.job.no === lot; })) { warns.push('The lot ' + lot + ' is not open any more. A new lot will be made for these goods.'); lot = 'new'; }
+  // Ankit 28 Dec 2026 (FIFO — "the staff does not have to maintain the JC, it is maintained automatically"): the lot is never asked.
+  // New goods go to the OLDEST open lot that does not have them yet; when every open lot already has them (the lot is fully given), a new lot starts by itself.
+  var autoLot = '';
+  // A little more than the lot had ready (Ankit 3 Dec: the lot grows by itself) stays on the lot it was given from — it is never a new lot of a few pieces.
+  if (fresh.length && !lot) { var ov = fresh.filter(function (f) { return f.over; })[0];
+    autoLot = ov ? ov.over : lots.length ? fifoLot_(lots, fresh, stage) : 'new'; lot = autoLot; }
   if (p.preview) {
-    return { ok: true, preview: true, design: design, plan: alloc.map(function (a) { return { no: a.no, label: a.label, qty: a.qty, ext: a.ext }; }),
-      fresh: fresh.map(function (f) { return { label: f.label, qty: f.qty, uom: f.uom }; }).concat(old.map(function (f) { return { label: f.label + ' — old goods', qty: f.qty, uom: f.uom, old: true }; })),
+    return { ok: true, preview: true, design: design, autoLot: autoLot, plan: alloc.map(function (a) { return { no: a.no, label: a.label, qty: a.qty, ext: a.ext }; }),
+      fresh: fresh.map(function (f) { return { label: f.label, qty: f.qty, uom: f.uom, to: lot && lot !== 'new' ? lot : '' }; }).concat(old.map(function (f) { return { label: f.label + ' — old goods', qty: f.qty, uom: f.uom, old: true }; })),
       lots: fresh.length ? lotList : [], pass: passTo, warnings: warns };
   }
   if (warns.length && !p.confirm) return { ok: false, needConfirm: true, warnings: warns };
-  if (fresh.length && lots.length && !lot) return { ok: false, needLot: true, lots: lotList };
   var at = stamp_(), newLot = '';
   // lot pieces per colour: PO lot (from the PO) and the expected lot typed in production (e.g. PO 200, expected 225)
   var colLots = {};
@@ -767,8 +786,6 @@ function slipMulti_(u, p) {
     return { ok: true, preview: true, multi: true, designs: pre.map(function (r) { return { design: r.design, plan: r.plan, fresh: r.fresh, lots: r.lots }; }), samples: sRows, warnings: warns };
   }
   if (warns.length && !p.confirm) return { ok: false, needConfirm: true, warnings: warns };
-  var needLot = pre.filter(function (r, i) { return r.fresh.length && r.lots.length && !s_(list[i].lot); });
-  if (needLot.length) return { ok: false, needLot: true, designs: needLot.map(function (r) { return { design: r.design, lots: r.lots }; }) };
   // 2. save all under one slip number
   var date = checkDate_(s_(p.date) || todayStr_(), p.type === 'R' ? 'receive date' : 'issue date', { required: true, notFuture: true });
   var doc = nextNo_(p.type === 'R' ? 'RCV' : 'ISS', date), jobs = [], newLots = [];

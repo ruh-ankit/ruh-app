@@ -805,7 +805,7 @@ function draw() {
       ${res ? `<div class="card">${!res.ok && res.msg ? `<div class="msg">${esc(res.msg)}</div>` : ''}
         ${(res.warnings || []).length ? `<b>${L('warn')}</b><ul>${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
         ${(res.designs || [res]).filter((x) => x && x.plan).map((x) => `<div><b>${esc(x.design)}</b>${x.plan.map((p) => `<div>${esc(p.label)}: <b>${p.qty}</b> → ${esc(p.no)}</div>`).join('')}
-          ${(x.fresh || []).map((f) => `<div>${esc(f.label)}: <b>${f.qty}</b> → ${L('newLot')}</div>`).join('')}${lotBoxes(x)}</div>`).join('')}
+          ${(x.fresh || []).map((f) => `<div>${esc(f.label)}: <b>${f.qty}</b> → ${f.to ? esc(jcShow(f.to, x.design)) : L('newLot')}</div>`).join('')}${lotBoxes(x)}</div>`).join('')}
         ${res.ok && !(res.warnings || []).length ? `<div style="color:var(--green)">${L('ok')}</div>` : ''}</div>` : ''}
       ${S.ask && S.ask.warnings ? `<div class="card" id="askc"><b>${L('warn')}</b><ul>${S.ask.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
         <button id="sa" class="btn-main big" style="width:100%">${L('saveAnyway')}</button></div>` : ''}

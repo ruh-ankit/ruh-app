@@ -27,7 +27,7 @@ import { whData, whHtml, WH_CSS, WL } from './warehouse.js';
 import { loadOld, oldData, oldRows, oldOpen, oldFormOpen, oldFormHtml, bindOldForm, bindOldCards, OL, OS_CSS } from './oldstock.js';
 import { karigarLotCard, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
 import { loadPartFlow, PF_CSS } from './part_flow.js';
-import { centreHtml, bindCentre, loadCentre, centreHomeHtml, CX_CSS, XL as CXL } from './centre.js';
+import { centreHtml, bindCentre, loadCentre, centreHomeHtml, jobSold, CX_CSS, XL as CXL } from './centre.js';
 import { repeatPreset } from './centre_calc.js';
 import { againHtml, loadAgain, DF_CSS } from './design_first.js';
 import { openFind } from './find.js';
@@ -39,7 +39,8 @@ import { icon } from '../../shared/dash.js';
 import { PR_CSS } from './look.js';
 import { dupsHtml, loadDups, wireDups, dupCount } from '../../shared/dups.js';
 import { lightbox } from '../../shared/photo.js';
-import { jobSummary, jobsHtml, jobsCsv, jobCardHtml, printJob, todayHtml, lotVsPoHtml, activityHtml } from './jobs.js';
+import { jobSummary, jobsHtml, jobsCsv, jobCardHtml, jobPageHtml, printJob, todayHtml, lotVsPoHtml, activityHtml } from './jobs.js';
+import { JP_CSS } from './jc_page.js';
 import { qcHtml, bindQc, loadQc, qcFormOpen, qcHomeCounts } from './qc.js';
 import { fabricHtml, bindFabric, loadFabric, fabricFormOpen } from './fabric.js';
 import { pickNames } from './sheets.js';
@@ -107,7 +108,7 @@ let jmemo = { d: null, list: [] };
 const jobList = () => { if (jmemo.d !== state.d) jmemo = { d: state.d, list: bundles().map(jobSummary) }; return jmemo.list; };
 function jobsTab(q) {
   return jobsHtml(jobList(), { ...state.jf, q, open: state.open.startsWith('J|') ? state.open.slice(2) : '',
-    view: (no) => { const b = bundleOf(no); return b ? jobCardHtml(b) + entriesHtml(b, isSA()) + closeHtml(b, isSA(), state.d.level !== 'Viewer', isMgr()) : ''; } }, (d) => phImg(d, '', 36));
+    view: (no) => { const b = bundleOf(no); return b ? jobPageHtml(b, { today: todayIST(), sold: jobSold(realLots(), todayIST(), b.job.no, b.job.design) || undefined }) + entriesHtml(b, isSA()) + closeHtml(b, isSA(), state.d.level !== 'Viewer', isMgr()) : ''; } }   /* 27 Dec 2026: the job card page, PO to sold (jc_page.js); the old table stays in jobs.js for the other screens */, (d) => phImg(d, '', 36));
 }
 setLots(() => bundles());   // job card: "given to every lot of the design" (function is hoisted-safe: called only when a card is drawn)
 const bundles = () => { if (memo.d !== state.d) memo = { d: state.d, all: state.d ? computeAll(state.d, todayIST()) : [] }; return memo.all; };
@@ -170,7 +171,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
         <button class="chip ${state.late ? 'on' : ''}" data-l="1">${L('lateOnly')}</button></div>` : ''}
       ${pairBar()}<section class="pr-body pr-${tab}">${body}</section>
     </main>
-    ${state.more ? moreSheet() : ''}${state.ak ? addKarSheet() : ''}<style>${PR_CSS}${tab === 'hom' ? HOME_CSS + CX_CSS + DF_CSS : ''}${tab === 'ctr' ? CX_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
+    ${state.more ? moreSheet() : ''}${state.ak ? addKarSheet() : ''}<style>${PR_CSS}${tab === 'job' ? JP_CSS : ''}${tab === 'hom' ? HOME_CSS + CX_CSS + DF_CSS : ''}${tab === 'ctr' ? CX_CSS : ''}${tab === 'des' ? LOT_CSS : ''}${tab === 'kar' ? KG_CSS : ''}${tab === 'wh' ? WH_CSS + OS_CSS : ''}${tab === 'bal' ? BAL_CSS : ''}</style>`;
   let part = false;
   if (partial === 'body') { const ob = root.querySelector('section.pr-body');
     if (ob) { const t = document.createElement('template'); t.innerHTML = H; const nb = t.content.querySelector('section.pr-body');
@@ -251,7 +252,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   if (state.tab === 'des' || state.tab === 'job' || state.tab === 'kar' || state.tab === 'due') bindClose(root, draw, () => load());   // 15 Dec: short close also from the Karigar card (Ankit "from anywhere"); 16 Dec: and the Due list (3rd place)
   if (state.tab === 'des') bindLotView(root, draw);
   root.querySelectorAll('.jz').forEach((b) => b.onclick = () => { if (b.dataset.go === 'job') { state.tab = 'job'; state.jf = { ...state.jf, filter: 'all' }; state.open = 'J|' + b.dataset.j; draw(); return; }
-    state.open = state.open === 'J|' + b.dataset.j ? '' : 'J|' + b.dataset.j; draw(); });
+    state.open = state.open === 'J|' + b.dataset.j ? '' : 'J|' + b.dataset.j; draw(); if (state.open) loadCentre(draw); });   // 27 Dec: the Sold box of the job card page
   root.querySelectorAll('[data-jf]').forEach((b) => b.onclick = () => { state.jf = { ...state.jf, filter: b.dataset.jf, more: 60 }; state.open = ''; draw(); });
   root.querySelectorAll('details.pr-flt').forEach((x) => { x.ontoggle = () => { state.jf.fo = x.open; }; });
   root.querySelectorAll('[data-jcsv]').forEach((b) => b.onclick = () => saveBlob(new Blob([jobsCsv(jobList(), { ...state.jf, q: state.q })], { type: 'text/csv' }), `Ruh job cards ${todayIST()}.csv`));

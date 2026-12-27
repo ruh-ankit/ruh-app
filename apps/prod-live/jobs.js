@@ -8,6 +8,7 @@ import { stageName } from './stage_words.js';
 import { statusChip, dots, listCard } from '../../shared/clean.js';
 import { printPaper } from '../../shared/ui.js';
 import { jcNo, jcShow } from './jobcard.js';
+import { jcPageHtml, jcNames, JP_CSS } from './jc_page.js';
 
 const W = {
   en: { filter: 'Filter', jobs: 'Jobs', running: 'Running', done: 'Done', closed: 'Closed', problems: 'Problems', all: 'All', newest: 'Newest', oldest: 'Oldest', pend: 'Most pending', late: 'Most late',
@@ -112,9 +113,18 @@ export function jobCardHtml(b) {
     <button class="big noprint" data-jp="${esc(b.job.no)}">${L('print')}</button></div>`;
 }
 
+/** the job card PAGE (27 Dec 2026: PO to sold, jc_page.js) with what the old card also showed: the lot strip, the PO lot of each colour, the red flags */
+export function jobPageHtml(b, o = {}) {
+  const lotNote = b.cols.filter((c) => c.poLot && c.poLot !== c.lot).map((c) => `<small class="muted">${esc(fmtName(c.name))}: ${L('poLot')} ${fmtNum(c.poLot)}</small>`).join(' ');
+  const fl = (b.res.flags || []).filter((f) => PROB.includes(f.t) || f.t === 'closed');
+  const flags = fl.length ? `<div style="background:#FDECEC;border-radius:8px;padding:8px"><b>${L('flags')}</b>${fl.map((f) => `<div><small>${esc(f.msg)}</small></div>`).join('')}</div>` : '';
+  return jcPageHtml(b, { ...o, strip: lotStripHtml(b), lotNote, flags });
+}
 /** print / PDF of one job card (shared paper: Ruh logo on top) */
-export function printJob(b) {
-  printPaper(`${L('job')} ${b.job.no}`, `<p>${L('design')} <b>${esc(b.job.design)}</b> · ${L('date')} ${esc(fmtDay(b.job.date))} · ${esc((L('st'))[b.res.status] || b.res.status)}</p>` + jobCardHtml(b).replace(/<button[^>]*data-jp[^>]*>.*?<\/button>/, ''), `Ruh ${String(b.job.no).replace(/\//g, '-')} job card`);
+export function printJob(b, today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10)) {
+  // 27 Dec 2026: the paper is the same page as the screen (PO to sold), under the lot's full number
+  const nm = jcNames(b);
+  printPaper(`${L('job')} ${nm.full}`, `<style>${JP_CSS}</style>` + jobPageHtml(b, { today, print: true }), `Ruh ${nm.full.replace(/\//g, '-')} job card`);
 }
 
 /** Today's slips (rulebook: Manager+, evening check): every ISS / RCV of the day, one card per slip number, never a rate.

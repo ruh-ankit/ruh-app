@@ -10,7 +10,7 @@ import { stageName } from './stage_words.js';
 import { entriesHtml } from './cancel.js';
 import { closeHtml } from './close.js';
 import { designNumsHtml, stageTotals, N, CN_CSS } from './clear_nums.js';
-import { jobCardBlock, JC_CSS, bindJobCard, lotLabel, showOldNo } from './jobcard.js';
+import { jobCardBlock, JC_CSS, bindJobCard, showOldNo, jcFull } from './jobcard.js';
 import { PF_CSS } from './part_flow.js';
 
 const W = {
@@ -60,7 +60,7 @@ export function lotViewHtml(b, opts) {
   // Ankit 2 Dec 19:08: no bare '459 in lot · 116 back' — the labelled block below the top card says Lot total / Received back / Still with karigars
   const line1 = now && now.H ? `<b style="color:var(--red)">${now.H}</b> ${L('hold')}` : '', ST = stageTotals(b);
   const menu = opts.canWrite ? closeHtml(b, opts.isSA, opts.canWrite, opts.canLot) : '';
-  const top = `<div class="lv-top">${opts.photo || ''}<div class="lv-t"><b class="lv-d">${esc(b.job.design)}</b><small class="muted">${esc(showOldNo(b) ? b.job.no : lotLabel(b))} · ${fmtDay(b.job.date)}${b.cols.length ? ' · ' + b.cols.map((c) => `${esc(fmtName(c.name))} ${Number(c.lot) || 0}`).join(', ') : ''}${late ? ` · <b style="color:var(--red)">${b.res.late} ${L('days')} ${L('late')}</b>` : ''}</small>
+  const top = `<div class="lv-top">${opts.photo || ''}<div class="lv-t"><b class="lv-d">${esc(b.job.design)}</b><small class="muted">${esc(showOldNo(b) ? b.job.no : jcFull(b.job.no, b.job.design, b.job.date))} · ${fmtDay(b.job.date)}${b.cols.length ? ' · ' + b.cols.map((c) => `${esc(fmtName(c.name))} ${Number(c.lot) || 0}`).join(', ') : ''}${late ? ` · <b style="color:var(--red)">${b.res.late} ${L('days')} ${L('late')}</b>` : ''}</small>
       <div>${line1 || '&nbsp;'}</div></div>${menu ? `<details class="lv-dots lv-menu"${/▴|class="msg"/.test(menu) ? ' open' : ''}><summary aria-label="${L('more')}">⋯</summary><div class="lv-pop">${menu}</div></details>` : ''}</div>`;
   // 2 action card: open holds of this lot
   const holds = (b.holds || []).filter((h) => h.st === 'On Hold' && h.qty > 0), byK = {};

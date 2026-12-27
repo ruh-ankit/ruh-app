@@ -244,6 +244,14 @@ export function bindCentre(root, redraw, reload = async () => {}) {
       o.innerHTML = s.parts.map((p) => `<span><b>${esc(jcShow(p.job, (ls[0] || {}).design))}</b> ${fmtNum(p.qty)}</span>`).join('') + (s.extra > 0 ? `<span class="red">${esc(L('extra'))} ${fmtNum(s.extra)}</span>` : ''); }; });
 }
 export const centreSub = (k) => { if (k) X.sub = k; return X.sub; };
+/** 27 Dec 2026 (job card page, "Sold" box): pieces of ONE lot taken as sold, oldest lot of the design first — the same sum as "Lots by design".
+ *  null until the sales figures have come from the server (the page then shows its note). → { sold, stock, made } */
+export function jobSold(bundles, today, jobNo, design) {
+  if (!X.sales) return null;
+  const g = lotsOf(bundles, today).find((x) => designKey(x.design) === designKey(design)); if (!g) return null;
+  const r = X.sales.rows.find((y) => y.d === designKey(design)), x = lotSales(g.lots, r ? r.sold : 0, r ? r.ret : 0), row = x.rows.find((y) => y.job === jobNo);
+  return row && row.made > 0 ? { sold: row.sold, stock: row.left, made: row.made } : null;
+}
 
 export const CX_CSS = `.cx-sz{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}.cx{display:grid;gap:10px}.cx-tabs{position:sticky;top:0;z-index:1}.cx-body{display:grid;gap:10px}.cx-h{margin:0}
 .cx-k{padding:0;overflow:hidden}.cx-kh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
