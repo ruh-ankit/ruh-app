@@ -958,7 +958,7 @@ export function openBA(root, goHome, me, deep) {
     const subrow = g.mem.length > 1 ? `<div class="ba-scroll">${seg(g.mem, S.tab, 'data-screen')}</div>` : '';
     const lookBar = money ? `<div class="ba-look"><button data-newlook class="${newlook ? 'on' : ''}">\u2726 ${esc(L('newLook'))}</button></div>` : '';
     root.innerHTML = CSS + topBar({ title: newlook ? L('deskTitle') : L('title'), me: me && me.name, homeId: 'bah' }) + navHtml(nav, g.key) + lookBar +
-      `<main class="rh-enter ag ba-main"><i hidden data-route="${esc(S.tab)}${S.sub ? '/' + esc(S.sub) : ''}"></i>${!S.d ? skel() : S.card ? cardHtml() : subrow + VIEW[S.tab]()}</main>`;
+      `<main class="rh-enter ag ba-main"><i hidden data-route="${esc(S.tab)}${S.card && S.card.key ? '/card/' + esc(encodeURIComponent(S.card.key)) : (S.sub ? '/' + esc(S.sub) : '') + (S.st && S.st !== 'all' ? '/flt/' + esc(S.st) : '')}"></i>${!S.d ? skel() : S.card ? cardHtml() : subrow + VIEW[S.tab]()}</main>`;
     setTitle(newlook ? L('deskTitle') : 'Business Analysis', S.tab);
     root.classList.toggle('ba-newlook', !!newlook);
     wireMenus(root, draw);
@@ -1096,7 +1096,11 @@ export function openBA(root, goHome, me, deep) {
     if (!document.activeElement || (document.activeElement.id !== 'bq' && !(document.activeElement.dataset && document.activeElement.dataset.setin))) draw();
   };
   // deep links: restore the exact screen + inner sub-tab from the URL (cold load + Back/forward) — Ankit 22 Dec "every tab its own link"
-  const onRoute = (e) => { if (!e.detail || e.detail.app !== 'ba') return; const it = e.detail.item || []; if (it[0]) { S.tab = it[0]; S.sub = it[1] || ''; S.card = null; S.q = ''; S.st = 'all'; draw(); } };
+  // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): /owner/<group>/<screen>/<part>, …/card/<party key> for one customer's card, …/flt/<filter> for a list filter
+  const onRoute = (e) => { if (!e.detail || e.detail.app !== 'ba') return; const it = e.detail.item || []; if (!it[0]) return;
+    const fi = it.indexOf('flt'), card = it[1] === 'card' && it[2] ? it[2] : '';
+    S.tab = it[0]; S.sub = card || it[1] === 'flt' ? '' : (it[1] || ''); S.q = ''; S.st = fi > 0 && /^[a-z0-9_-]{1,20}$/i.test(it[fi + 1] || '') ? it[fi + 1] : 'all';
+    if (card) { if (!S.card || S.card.key !== card) openCard(card); else draw(); } else { S.card = null; draw(); } };
   try { if (window.__ruhBaRoute) removeEventListener('ruh:route', window.__ruhBaRoute); window.__ruhBaRoute = onRoute; } catch { }
   addEventListener('ruh:route', onRoute);
   draw(); load();
