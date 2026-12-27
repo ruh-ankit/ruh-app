@@ -49,9 +49,10 @@ export function mainIndexes(lines) {
 const qtyTxt = (m) => Object.keys(m).map((u) => q3(m[u]) + (u === '-' ? '' : ' ' + esc(unitText(u)))).join(' &amp; ');
 
 /** the PO as HTML (one .po-doc block). d = PO data from the server, po = PO number.
- *  Format approved by Ankit 1 Dec 2026 (sample NB/400 v5): cream page, gold double frame, small header, 4-cell info strip, one block per
- *  design → colour (photo, colour name, colour subtotal, its items + any item note), one total row, short terms, 3 signatures. Not printed: lot pieces. */
-const DOT = { RED: '#b3261e', MAROON: '#5e1828', CHERRY: '#8e1b2f', MUSTARD: '#c99a1d', YELLOW: '#e0b72b', BLACK: '#222', WHITE: '#f4f1ea', BLUE: '#2a4d8f', NAVY: '#1c2b4a', GREEN: '#2f6b46', PINK: '#d9779a', ORANGE: '#d2691e', PURPLE: '#6d4aa8', GREY: '#8c837b', BROWN: '#6b4a2f', BEIGE: '#d8c7a3', WINE: '#5e1828', TEAL: '#1f6f73' };
+ *  Format of 27 Dec 2026 (Ankit: "make the PO look professional"; the 1 Dec cream / gold-frame page is replaced): white page, letterhead with the
+ *  PO number box, supplier box + order box, ONE ruled table for the whole PO (design band → colour written once with its photo → items),
+ *  totals box, amount in words, terms, 3 signatures. Same figures and rules as before (garment set, lot pieces counted once, no calc note). Not printed: lot pieces. */
+const DOT = { RED: '#b3261e', MAROON: '#5e1828', CHERRY: '#8e1b2f', MUSTARD: '#c99a1d', YELLOW: '#e0b72b', BLACK: '#222', WHITE: '#f4f1ea', BLUE: '#2a4d8f', NAVY: '#1c2b4a', GREEN: '#2f6b46', PINK: '#d9779a', RANI: '#b0296b', PEACH: '#f0b79a', SKY: '#8ec5e8', FIROZA: '#1aa6b7', RAMA: '#0f7a6b', ORANGE: '#d2691e', PURPLE: '#6d4aa8', GREY: '#8c837b', BROWN: '#6b4a2f', BEIGE: '#d8c7a3', WINE: '#5e1828', TEAL: '#1f6f73' };
 const dotOf = (c) => { const k = String(c || '').toUpperCase(); const hit = Object.keys(DOT).find((n) => k.includes(n)); return hit ? DOT[hit] : '#a8875a'; };
 export function poDocHtml(d, po) {
   const rows = (d.lines || []).filter((l) => l.po === po);
@@ -63,68 +64,76 @@ export function poDocHtml(d, po) {
   rows.forEach((l) => { const dk = String(l.design).toUpperCase(), ck = String(l.colour).toUpperCase();
     if (!(dk in di)) { di[dk] = designs.length; designs.push({ design: l.design, cols: [], ci: {} }); }
     const g = designs[di[dk]]; if (!(ck in g.ci)) { g.ci[ck] = g.cols.length; g.cols.push({ colour: l.colour, rows: [] }); } g.cols[g.ci[ck]].rows.push(l); });
-  const body = designs.map((g) => `<div class="pd-d"><span class="pd-lb">Design</span> <b class="pd-dn">${esc(g.design)}</b></div>
-    <table class="pd-items"><thead><tr><th style="width:96px">Colour</th><th class="c" style="width:22px">#</th><th>Item</th><th class="r">Qty</th><th>Unit</th><th class="r">${rates ? 'Rate' : ''}</th><th class="r">${rates ? 'Amount' : ''}</th></tr></thead>
-    ${g.cols.map((c) => { const sub = {}; let cAmt = 0;
-      const isPcs = (u) => /^pcs$/i.test(String(u || '').trim());   // print positions (Front/Back/Dupatta) are the SAME garments → count pieces once, as the lot, not summed
+  const nCols = designs.reduce((a, g) => a + g.cols.length, 0), span = rates ? 7 : 5;
+  const isPcs = (u) => /^pcs$/i.test(String(u || '').trim());   // print positions (Front/Back/Dupatta) are the SAME garments → count pieces once, as the lot, not summed
+  const body = designs.map((g) => { const dq = {}; let dAmt = 0;
+    const cols = g.cols.map((c) => { const sub = {}; let cAmt = 0;
       const lotField = Math.max(0, ...c.rows.map((l) => Number(l.lot_pcs ?? l.lotPcs ?? 0) || 0));
       const pcsQ = c.rows.filter((l) => isPcs(l.uom)).map((l) => Number(l.qty) || 0);
       const colLot = lotField > 0 ? lotField : (pcsQ.length ? Math.max(...pcsQ) : 0);
-      c.rows.forEach((l) => { const q = Number(l.qty) || 0; if (!isPcs(l.uom)) { add(sub, l.uom, q); add(all, l.uom, q); } cAmt += Math.round(q * (Number(l.rate) || 0) * 100) / 100; }); amt += cAmt;   // audit #13: the total is the sum of the printed line amounts (each rounded to paise); pieces counted as the garment lot
-      if (colLot > 0) { add(sub, 'PCS', colLot); add(all, 'PCS', colLot); }
+      c.rows.forEach((l) => { const q = Number(l.qty) || 0; if (!isPcs(l.uom)) { add(sub, l.uom, q); add(all, l.uom, q); add(dq, l.uom, q); } cAmt += Math.round(q * (Number(l.rate) || 0) * 100) / 100; }); amt += cAmt; dAmt += cAmt;   // audit #13: the total is the sum of the printed line amounts (each rounded to paise); pieces counted as the garment lot
+      if (colLot > 0) { add(sub, 'PCS', colLot); add(all, 'PCS', colLot); add(dq, 'PCS', colLot); }
       // A "garment set": 2+ print positions on the same garment with the price on ONE line (others ₹0) → one rate per garment.
       // (Each print rated on its own → per-item, shown as normal rows.) No stored field: it reads the pattern Ankit types.
       const pcsRows = c.rows.filter((l) => isPcs(l.uom)), ratedPcs = pcsRows.filter((l) => Number(l.rate) > 0);
       const isSet = rates && pcsRows.length >= 2 && ratedPcs.length <= 1;
       const setRate = (isSet && colLot > 0) ? Math.round(cAmt / colLot * 100) / 100 : null;
       const pic = c.rows.map((l) => photoFor(l)).find(Boolean) || PHOTOS[String(g.design).toUpperCase()] || '';
-      return `<tbody class="pd-g"><tr><td class="pd-pic" rowspan="${c.rows.length + 1}">${pic ? `<img src="${esc(pic)}" alt="">` : ''}</td>
-        <td colspan="6" class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b>
-          <span class="pd-sub">${qtyTxt(sub)}${isSet && setRate ? ' · ' + money(setRate) + '/garment' : ''}${rates && cAmt ? ' · ' + money(cAmt) : ''}</span></td></tr>
-        ${c.rows.map((l) => { const q = Number(l.qty) || 0;
-          return `<tr><td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${noCalc(l.remark) ? `<div class="pd-rm">${esc(noCalc(l.remark))}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '' : (l.rate == null ? '—' : money(l.rate))) : ''}</td><td class="r">${rates ? (isSet && isPcs(l.uom) ? '<span class="pd-inset">in set</span>' : (l.rate == null ? '—' : money(q * (Number(l.rate) || 0)))) : ''}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`).join('');
-  return `<div class="po-doc"><div class="pd-frame"><img class="pd-wm" src="./ruh-logo.png" alt="">
-    <table class="pd-head"><tr><td style="width:54px"><img src="./ruh-logo.png" alt="Ruh" style="width:44px;height:44px;object-fit:contain"></td>
-      <td><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)} · GSTIN ${esc(COMPANY.gstin)}</div></td>
-      <td style="text-align:right"><div class="pd-lb">Purchase order</div><div class="pd-no">${esc(po)}</div><div class="pd-s">${dmy(h.date)}</div></td></tr></table>
-    <table class="pd-meta"><tr>${[['Supplier', fmtName(h.sup)], ['Deliver by', dmy(h.exp)], ['Order by', fmtName(h.orderBy || '') || '-'], ['Made by', fmtName(h.by || '') || '-']]
-      .map(([k, v]) => `<td><span class="pd-lb">${k}</span><b>${esc(v)}</b></td>`).join('')}</tr></table>
-    ${body}
-    <table class="pd-tot"><tr><td><span class="pd-lb">Total quantity</span><b>${qtyTxt(all)}</b></td>
-      <td>${rates ? `<span class="pd-lb">Amount in words</span><span class="pd-w">${esc(amountInWords(amt))}</span>` : ''}</td>
-      <td class="r">${rates ? `<span class="pd-lb">Total amount</span><b class="pd-amt">${money(amt)}</b>` : ''}</td></tr></table>
-    <div class="pd-terms">${PO_TERMS.map((t, i) => `<div>${i + 1}. ${esc(t)}</div>`).join('')}</div>
+      // the colour's own total is written only when it says something the rows do not: 2+ items under one of several colours, or a garment set
+      const subTxt = (c.rows.length > 1 && nCols > 1) || isSet ? [qtyTxt(sub), isSet && setRate ? money(setRate) + '/garment' : '', rates && cAmt && c.rows.length > 1 && nCols > 1 ? money(cAmt) : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('') : '';
+      return c.rows.map((l, i) => { const q = Number(l.qty) || 0;
+        return `<tr class="${i ? '' : 'pd-c1'}">${i ? '' : `<td class="pd-col" rowspan="${c.rows.length}"><div class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b></div>${pic ? `<div class="pd-pic"><img src="${esc(pic)}" alt=""></div>` : ''}${subTxt ? `<div class="pd-sub">${subTxt}</div>` : ''}</td>`}
+          <td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${noCalc(l.remark) ? `<div class="pd-rm">${esc(noCalc(l.remark))}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>${rates ? `<td class="r">${isSet && isPcs(l.uom) ? '' : (l.rate == null ? '—' : money(l.rate))}</td><td class="r">${isSet && isPcs(l.uom) ? '<span class="pd-inset">in set</span>' : (l.rate == null ? '—' : money(q * (Number(l.rate) || 0)))}</td>` : ''}</tr>`; }).join(''); }).join('');
+    return `<tbody class="pd-g"><tr class="pd-d"><td colspan="${span}"><span class="pd-lb">Design</span> <b class="pd-dn">${esc(fmtName(g.design))}</b>${designs.length > 1 ? `<span class="pd-ds">${qtyTxt(dq)}${rates && dAmt ? ' · ' + money(dAmt) : ''}</span>` : ''}</td></tr>${cols}</tbody>`; }).join('');
+  const si = (d.supplierInfo || []).find((x) => String(x.name || '').toUpperCase() === String(h.sup || '').toUpperCase()) || {};   // printed only when it is saved on the supplier's card
+  const supMore = [si.address, si.gstin ? 'GSTIN ' + si.gstin : '', [si.contact, si.phone].filter(Boolean).join(' · ')].filter(Boolean).map((x) => `<div class="pd-s">${esc(x)}</div>`).join('');
+  return `<div class="po-doc"><div class="pd-frame">
+    <table class="pd-head"><tr><td class="pd-logo"><img src="./ruh-logo.png" alt="Ruh"></td>
+      <td class="pd-co"><div class="pd-h1">${esc(COMPANY.name)}</div><div class="pd-s">${esc(COMPANY.address)}</div><div class="pd-s">GSTIN ${esc(COMPANY.gstin)}</div></td>
+      <td class="pd-tb"><div class="pd-tt">Purchase Order</div><div class="pd-no">${esc(po)}</div><div class="pd-s">Date · <b>${dmy(h.date)}</b></div></td></tr></table>
+    <table class="pd-meta"><tr><td class="pd-box"><span class="pd-lb">Supplier</span><b class="pd-sn">${esc(fmtName(h.sup))}</b>${supMore}</td>
+      <td class="pd-box"><table class="pd-kv">${[['Deliver by', dmy(h.exp)], ['Order by', fmtName(h.orderBy || '') || '-'], ['Made by', fmtName(h.by || '') || '-']].map(([k, v]) => `<tr><td><span class="pd-lb">${k}</span></td><td><b>${esc(v)}</b></td></tr>`).join('')}</table></td></tr></table>
+    <table class="pd-items"><thead><tr><th class="pd-colh">Colour</th><th class="c">#</th><th>Item</th><th class="r">Qty</th><th>Unit</th>${rates ? '<th class="r">Rate</th><th class="r">Amount</th>' : ''}</tr></thead>${body}</table>
+    <table class="pd-tot"><tr><td class="pd-wd">${rates ? `<span class="pd-lb">Amount in words</span><span class="pd-w">${esc(amountInWords(amt))}</span>` : ''}</td>
+      <td class="pd-tbx"><table class="pd-kv"><tr><td><span class="pd-lb">Total quantity</span></td><td class="r"><b>${qtyTxt(all)}</b></td></tr>${rates ? `<tr class="pd-gt"><td><span class="pd-lb">Total amount</span></td><td class="r"><b class="pd-amt">${money(amt)}</b></td></tr>` : ''}</table></td></tr></table>
+    <div class="pd-terms"><span class="pd-lb">Terms</span>${PO_TERMS.map((t, i) => `<div>${i + 1}. ${esc(t)}</div>`).join('')}</div>
     <table class="pd-sign"><tr><td><div class="ln"></div>Prepared by · ${esc(fmtName(h.by || ''))}</td><td><div class="ln"></div>Supplier acceptance</td>
       <td><div class="ln"></div>Authorised signatory · for ${esc(COMPANY.name)}</td></tr></table>
-    <div class="pd-foot">RUH</div></div></div>`;
+    <div class="pd-foot">Ruh · ${esc(COMPANY.name)} · Purchase order ${esc(po)}</div></div></div>`;
 }
-export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;font-size:11px;color:#2b2421;background:#fffcf6;padding:10px;border-radius:8px;overflow-x:auto}
-.pd-frame{position:relative;border:3px double #a8875a;padding:16px 18px}.pd-wm{position:absolute;right:18px;bottom:40px;width:170px;opacity:.035;pointer-events:none}
+export const PO_DOC_CSS = `.po-doc{font-family:Inter,Arial,Helvetica,sans-serif;font-size:11px;color:#231f1c;background:#fff;padding:10px;border-radius:8px;overflow-x:auto}
+.pd-frame{position:relative;border:1px solid #d9cfbd;border-top:4px solid #5e1828;padding:18px 20px 14px}
 .po-doc table{width:100%;border-collapse:collapse}.po-doc td,.po-doc th{text-align:left;vertical-align:top;padding:0}
-.pd-h1,.pd-no,.pd-dn,.pd-amt,.pd-w{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
-.pd-h1{font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:#5e1828}.pd-s{color:#6f655d;font-size:9.5px;line-height:1.5;margin-top:2px}
-.pd-lb{display:block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#8c7a5e}.pd-no{font-size:24px;font-weight:600;color:#5e1828;line-height:1.1}
-.pd-meta{margin:12px 0;border-top:1px solid #a8875a;border-bottom:1px solid #a8875a}.pd-meta td{padding:7px 8px 7px 0;width:25%}.pd-meta b{font-size:12px}
-.pd-d{margin-top:10px}.pd-d .pd-lb{display:inline}.pd-dn{font-size:20px;color:#5e1828;margin-left:6px}
-.pd-items{margin-top:4px}.pd-items th{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#8c7a5e;font-weight:500;padding:5px;border-bottom:1px solid #a8875a}
-.pd-items td{padding:4px 5px;vertical-align:middle}.pd-rm{font-size:8.5px;color:#8c7a5e;font-style:italic;margin-top:2px;white-space:normal;overflow-wrap:anywhere}.pd-inset{font-size:8.5px;color:#8c7a5e;font-style:italic}.pd-g{border-bottom:1px solid #e6dccb}.po-doc .r{text-align:right}.po-doc .c{text-align:center}
-.pd-pic{width:96px;padding:6px 8px 6px 0!important;vertical-align:top!important}.pd-pic img{width:84px;height:105px;object-fit:cover;border:1px solid #a8875a;padding:2px;background:#fff}
-.pd-ch{padding-top:8px!important}.pd-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.pd-cn{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#5e1828}.pd-sub{float:right;color:#6f655d;font-size:10px}
-.pd-tot{margin-top:12px;border-top:1px solid #a8875a;border-bottom:1px solid #a8875a}.pd-tot td{padding:8px 6px 8px 0;vertical-align:middle}.pd-tot b{font-size:12px}
-.pd-w{font-style:italic;font-size:13px}.pd-amt{font-size:22px!important;color:#5e1828}
-.pd-terms{margin-top:10px;font-size:9.5px;color:#6f655d;line-height:1.6}
-.pd-sign{margin-top:34px}.pd-sign td{width:33%;text-align:center;font-size:9.5px;padding:0 8px}.pd-sign .ln{border-top:1px solid #8c7a5e;margin-bottom:4px}
-.pd-foot{text-align:center;margin-top:14px;letter-spacing:.5em;font-size:10px;color:#a8875a}
-.po-doc{container-type:inline-size;container-name:po}.pd-frame{min-width:min-content;box-sizing:border-box}.pd-items td,.pd-items th{white-space:nowrap}.pd-items .pd-it,.pd-items .pd-ch{white-space:normal;overflow-wrap:anywhere}
-.pd-items .r,.pd-tot .r,.pd-sub{white-space:nowrap;font-variant-numeric:tabular-nums}.pd-items td:last-child,.pd-items th:last-child{padding-right:4px}
-@container po (max-width:560px){.pd-frame{padding:10px 10px 12px;border-width:3px}.pd-wm{width:110px;right:10px}
-.pd-head,.pd-head tbody,.pd-head tr{display:block}.pd-head td{display:inline-block;vertical-align:top}.pd-head td:nth-child(2){width:calc(100% - 60px)}
-.pd-head td:last-child{display:block;text-align:left!important;margin-top:8px}.pd-h1{font-size:14px;letter-spacing:.12em}.pd-no{font-size:20px}
-.pd-meta tr{display:grid;grid-template-columns:1fr 1fr}.pd-meta td{width:auto;padding:5px 6px 5px 0}.pd-meta b{font-size:11px}
-.pd-items{font-size:10px}.pd-items th{font-size:7.5px;letter-spacing:.06em;padding:4px 3px}.pd-items td{padding:3px 3px}
-.pd-items .c{display:none}.pd-pic{width:40px;padding:5px 5px 5px 0!important}.pd-pic img{width:34px;height:43px;padding:1px}.pd-items th:first-child{width:40px!important}
-.pd-ch{padding-top:6px!important}.pd-cn{font-size:9.5px;letter-spacing:.08em}.pd-sub{float:none;display:block;text-align:right;font-size:9.5px;margin-top:2px}
-.pd-dn{font-size:17px}.pd-tot,.pd-tot tbody,.pd-tot tr{display:block}.pd-tot td{display:block;padding:5px 0}.pd-tot td.r{text-align:right}.pd-w{font-size:12px}.pd-amt{font-size:20px!important}
-.pd-sign{margin-top:26px}.pd-sign td{font-size:8px;padding:0 3px}.pd-terms{font-size:9px}}
-@media print{.po-doc{container-type:normal}}`;
+.pd-h1,.pd-no,.pd-amt{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif}
+.pd-logo{width:58px}.pd-logo img{width:48px;height:48px;object-fit:contain;display:block}
+.pd-h1{font-size:21px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5e1828;line-height:1.1}.pd-s{color:#5f5750;font-size:9.5px;line-height:1.5;margin-top:1px}.pd-s b{color:#231f1c}
+.pd-lb{display:block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#7d6f58;font-weight:600}
+.pd-tb{width:200px;text-align:right!important}.pd-tt{display:inline-block;background:#5e1828;color:#fff;font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;padding:4px 10px}
+.pd-no{font-size:25px;font-weight:700;color:#5e1828;line-height:1.15;margin-top:4px}
+.pd-meta{margin:14px 0 12px;border-collapse:separate!important;border-spacing:0}.pd-box{width:50%;border:1px solid #d9cfbd;background:#fbf8f2;padding:9px 12px!important}.pd-box+.pd-box{border-left:0}
+.pd-sn{display:block;font-size:14px;margin-top:2px}.pd-kv td{padding:2px 0!important;vertical-align:baseline!important}.pd-kv td:first-child{width:92px}.pd-kv b{font-size:11.5px}
+.pd-items{border:1px solid #d9cfbd}.pd-items th{background:#5e1828;color:#fff;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:6px 8px}
+.pd-items td{padding:5px 8px;vertical-align:middle;border-top:1px solid #ece4d6}.pd-colh{width:112px}
+.pd-d td{background:#f4eee2;border-top:1px solid #d9cfbd!important;padding:5px 8px!important}.pd-d .pd-lb{display:inline}.pd-dn{font-size:13px;color:#5e1828;margin-left:6px;letter-spacing:.02em}.pd-ds{float:right;color:#5f5750;font-size:10px}
+.pd-col{vertical-align:top!important;border-right:1px solid #ece4d6}.pd-ch{white-space:nowrap}.pd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid rgba(0,0,0,.15)}
+.pd-cn{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:#231f1c}.pd-sub{color:#5f5750;font-size:9px;margin-top:3px}.pd-sub span{display:block;white-space:nowrap}
+.pd-pic{margin-top:5px}.pd-pic img{width:84px;height:105px;object-fit:cover;border:1px solid #d9cfbd;background:#fff;display:block}
+.pd-rm{font-size:8.5px;color:#7d6f58;font-style:italic;margin-top:2px;white-space:normal;overflow-wrap:anywhere}.pd-inset{font-size:8.5px;color:#7d6f58;font-style:italic}.po-doc .r{text-align:right}.po-doc .c{text-align:center}.pd-items .c{width:22px;color:#7d6f58}
+.pd-tot{margin-top:12px}.pd-wd{vertical-align:middle!important;padding-right:14px!important}.pd-w{display:block;font-size:11.5px;font-weight:600;margin-top:2px}
+.pd-tbx{width:270px;border:1px solid #d9cfbd;padding:6px 12px!important}.pd-tbx .pd-kv td{padding:4px 0!important;vertical-align:middle!important}.pd-tbx .pd-kv td:first-child{width:auto}
+.pd-gt td{border-top:1px solid #d9cfbd}.pd-amt{font-size:21px!important;color:#5e1828;font-weight:700}
+.pd-terms{margin-top:12px;font-size:9.5px;color:#5f5750;line-height:1.6}.pd-terms .pd-lb{margin-bottom:2px}
+.pd-sign{margin-top:44px}.pd-sign td{width:33%;text-align:center;font-size:9.5px;padding:0 10px}.pd-sign .ln{border-top:1px solid #6f655d;margin-bottom:4px}
+.pd-foot{text-align:center;margin-top:16px;padding-top:7px;border-top:1px solid #ece4d6;font-size:8.5px;letter-spacing:.08em;color:#7d6f58}
+.po-doc{container-type:inline-size;container-name:po}.pd-frame{min-width:min-content;box-sizing:border-box}.pd-items td,.pd-items th{white-space:nowrap}.pd-items .pd-it,.pd-items .pd-col{white-space:normal;overflow-wrap:anywhere}
+.pd-items .r,.pd-tot .r,.pd-sub,.pd-ds{font-variant-numeric:tabular-nums}.pd-items .r,.pd-tot .r{white-space:nowrap}
+@container po (max-width:560px){.pd-frame{padding:12px 10px}
+.pd-head,.pd-head tbody,.pd-head tr{display:block}.pd-head td{display:inline-block;vertical-align:top}.pd-logo{width:46px}.pd-logo img{width:38px;height:38px}.pd-head .pd-co{width:calc(100% - 52px)}
+.pd-head .pd-tb{display:block;width:auto;text-align:left!important;margin-top:10px}.pd-h1{font-size:16px}.pd-no{font-size:21px}
+.pd-meta,.pd-meta>tbody,.pd-meta>tbody>tr{display:block}.pd-box{display:block;width:auto;box-sizing:border-box}.pd-box+.pd-box{border-left:1px solid #d9cfbd;border-top:0}
+.pd-items{font-size:10px}.pd-items th{font-size:7.5px;letter-spacing:.04em;padding:5px 4px}.pd-items td{padding:4px 4px}
+.pd-items .c{display:none}.pd-colh{width:62px}.pd-ch{white-space:normal}.pd-cn{font-size:9px;letter-spacing:0}.pd-dot{margin-right:3px}.pd-pic img{width:44px;height:55px}
+.pd-ds{float:none;display:block;margin-top:1px}
+.pd-tot,.pd-tot>tbody,.pd-tot>tbody>tr{display:block}.pd-wd,.pd-tbx{display:block;width:auto;box-sizing:border-box}.pd-wd{padding:0 0 8px!important}.pd-amt{font-size:19px!important}
+.pd-sign{margin-top:32px}.pd-sign td{font-size:8px;padding:0 3px}.pd-terms{font-size:9px}}
+@media print{.po-doc{container-type:normal;padding:0}}`;

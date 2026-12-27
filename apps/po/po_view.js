@@ -12,7 +12,7 @@ async function inlineImages(box) {
     const src = i.getAttribute('src') || '';
     if (src.startsWith('data:')) return;
     try {
-      const r = await fetch(new URL(src, location.href).href, { mode: 'cors', credentials: 'omit' }); if (!r.ok) throw 0;
+      const r = await fetch(new URL(src, document.baseURI).href, { mode: 'cors', credentials: 'omit' }); if (!r.ok) throw 0;
       const b = await r.blob();
       i.setAttribute('src', await new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }));
     } catch { i.removeAttribute('src'); i.style.background = '#f1ede6'; }
