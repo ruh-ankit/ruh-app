@@ -44,6 +44,7 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 .rpf.tidy .frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .rpf.tidy .frow .flab{min-width:92px;font-weight:600} .rpf.tidy .frow .sel{max-width:100%} .rpf.tidy .frow input[type=date]{height:36px;padding:4px 8px;width:150px}
 .rpf.tidy input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;flex:0 0 18px;appearance:auto;-webkit-appearance:checkbox}
 .rpf details.ublock>summary::-webkit-details-marker{display:none}
+.rpf .plogo{display:none} @media print{.rpf .plogo{display:block;height:30px;width:auto;margin-right:10px} .rpf.tidy .hero{justify-content:flex-start} .rpf .noprint{display:none!important}}
 .rpf .duea details.its summary{cursor:pointer;list-style:none;color:#6D1B2E} .rpf .duea details.its summary::-webkit-details-marker{display:none} .rpf .duea details.its[open]{font-size:12px;color:#555}
 .rpf .duea{font-size:13px;color:var(--ink,#222)}
 .rpf .duea .dp-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0 4px}
@@ -60,11 +61,12 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 .rpf .duea .dp-ft{margin-top:10px;font-size:12px;color:#888}
 .rpf .nu{display:none}
 @media (max-width:640px){.rpf .duea.prt .dp-t{font-size:12px} .rpf .duea.prt .dp-t td,.rpf .duea.prt .dp-t th{padding:5px 3px} .rpf .duea.prt .dp-t .d{font-size:13px} .rpf .duea .dp-t{min-width:0;table-layout:auto} .rpf .duea .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea .dp-t th{white-space:nowrap;font-size:10px} .rpf .duea .dp-p{white-space:nowrap;padding:2px 5px} .rpf .duea .nu{display:inline-block!important} .rpf .duea .x-u,.rpf .duea .x-o,.rpf .duea .x-l,.rpf .duea .x-e,.rpf .duea .x-h,.rpf .duea tr.tt{display:none} .rpf .duea .dp-t td,.rpf .duea .dp-t th{padding:6px 4px}}
-@media print{.rpf .duea:not(.prt){display:none} .rpf .duea.prt .controls{display:none} .rpf .duea.prt .dpa{break-inside:auto;border:0;margin-top:8px} .rpf .duea.prt .dp-v{background:#fff;color:#000;border-top:1.5px solid #6D1B2E;padding:4px 0;min-height:0} .rpf .duea.prt .dp-t{min-width:0;font-size:10px} .rpf .duea.prt .dp-t td,.rpf .duea.prt .dp-t th{padding:2px 4px}}
+@media print{.rpf .duea:not(.prt){display:none} .rpf .duea.prt .controls{display:none} .rpf .duea.prt .dpa{break-inside:auto;border:0;margin-top:8px} .rpf .duea.prt .dp-v{background:#fff;color:#000;border-top:1.5px solid #6D1B2E;padding:4px 0;min-height:0} .rpf .duea.prt .dp-t{min-width:0;font-size:9.5px;table-layout:auto} .rpf .duea.prt .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea.prt .dp-p{white-space:nowrap} .rpf .duea.prt .x-h{display:table-cell} .rpf .duea.prt .dp-t td,.rpf .duea.prt .dp-t th{padding:2px 4px}}
 @page rpfdue{size:A4;margin:9mm 9mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#777}}
 @media print{
   @page{size:A4;margin:11mm}
   .rpf .xp{display:none!important}
+  :root:has(.rpf section.on .dueprint),:root:has(.rpf section.on .dueprint) body{page:rpfdue}   /* the whole document is on the same named page, so the list starts on page 1 (it used to leave page 1 blank) */
   .rpf:has(section.on .dueprint) .hero{display:none!important}
   .rpf section.on:has(.dueprint)>*:not(.dueprint){display:none!important}
   .rpf .dueprint{display:block;page:rpfdue;font-family:Arial,Helvetica,sans-serif;color:#222;font-size:9.5px;line-height:1.25}
@@ -905,6 +907,7 @@ Object.assign(DICT.hi, {"Vendor / status": "वेंडर / स्थिति
 Object.assign(DICT.hi, {"line": "लाइन"}); Object.assign(DICT.bn, {"line": "লাইন"});
 Object.assign(DICT.hi, {"Send on WhatsApp": "WhatsApp पर भेजें", "Vendor / PO": "वेंडर / PO", "tap a line to open": "खोलने के लिए लाइन पर टैप करें"}); Object.assign(DICT.bn, {"Send on WhatsApp": "WhatsApp-এ পাঠান", "Vendor / PO": "ভেন্ডর / PO", "tap a line to open": "খুলতে লাইনে ট্যাপ করুন"});   // group by + WhatsApp per vendor (27 Dec 2026)
 Object.assign(DICT.hi, {"vendor": "वेंडर", "Pending list": "बाकी सूची"}); Object.assign(DICT.bn, {"vendor": "ভেন্ডর", "Pending list": "বাকি তালিকা"});
+Object.assign(DICT.hi, {"Purchase — Pending list": "परचेज़ — बाकी सूची"}); Object.assign(DICT.bn, {"Purchase — Pending list": "পারচেজ — বাকি তালিকা"});
 Object.assign(DICT.hi, {"All status": "सभी स्थिति", "More filters": "और फ़िल्टर", "Expected date": "आने की तारीख", "Only late": "सिर्फ़ देर वाले", "Only waiting for acceptance": "सिर्फ़ मंज़ूरी के इंतज़ार वाले", "Search": "खोज"});   // filter bar words (26 Dec 2026)
 Object.assign(DICT.bn, {"All status": "সব অবস্থা", "More filters": "আরও ফিল্টার", "Expected date": "আসার তারিখ", "Only late": "শুধু দেরি হওয়া", "Only waiting for acceptance": "শুধু অনুমোদনের অপেক্ষায়", "Search": "খোঁজ"});
 const esc = s => (s == null ? '' : String(s)).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -1215,7 +1218,7 @@ function mount(root, ALL, TODAY, ME) {
   // Pieces and metres are both listed and never added together. Lot due = garments still to come (pieces lines only).
   // FORMAT A — the standard Ruh report format (Ankit 27 Dec 2026): one block per vendor, design and colour written once,
   // item rows under it, a total per block, number boxes on top. scr = the same thing on screen (blocks open and close).
-  function duePrint(scr) {
+  function duePrint(scr, ttl) {
     const all = RAW.filter(fmatch), pd = all.filter(r => r.pend > 0); if (!pd.length) return '';
     const UW = { PCS: 'Pcs', MTR: 'Mtr' }, uw = u => UW[u] ? t(UW[u]) : t('no unit');
     const byU = (ls, f) => { const m = {}; ls.forEach(r => { m[r.u] = (m[r.u] || 0) + f(r); }); return m; };
@@ -1255,7 +1258,7 @@ function mount(root, ALL, TODAY, ME) {
     const flt = [FILTV, (FROM || TO) ? `${FROM ? fmtDate(FROM) : '…'} – ${TO ? fmtDate(TO) : '…'}` : '', FILTQ].filter(Boolean).map(esc).join(' · ');
     const kp = `<div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${NUM(od.length)} ${t('lines')}</b>${t('overdue')} · ${t('oldest')} ${NUM(oldest)} ${t('days')}</div><div><b>${NUM(new Set(pd.map(r => r.vendor)).size)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div></div>`;   // four boxes on screen
     if (scr) return `<div class="duea">${kp}<div class="controls" style="margin:10px 0 0"><div class="seg" id="dpaGrp"><button data-g="vendor" class="${byDes ? '' : 'on'}">${t('By vendor')}</button><button data-g="design" class="${byDes ? 'on' : ''}">${t('By design')}</button></div><button class="btn" id="dpaAll">${t(OPENV ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(blocks.length)} ${t(byDes ? 'designs' : 'vendors')} · ${t('tap a line to open')}</span></div>${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
-    return `<div class="dueprint"><div class="dp-top"><img src="./ruh-logo.png" alt="Ruh"><b>${t('Purchase — Due list')}${flt ? ` · ${flt}` : ''}</b><small>${t('Printed')} ${fmtDate(new Date().toISOString())}, ${fmtTime()}</small></div>
+    return `<div class="dueprint"><div class="dp-top"><img src="./ruh-logo.png" alt="Ruh"><b>${t(ttl || 'Purchase — Due list')}${flt ? ` · ${flt}` : ''}</b><small>${t('Printed')} ${fmtDate(new Date().toISOString())}, ${fmtTime()}</small></div>
       <div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>
       ${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
   }
@@ -1405,7 +1408,7 @@ function mount(root, ALL, TODAY, ME) {
     OPENV = OPENALL != null ? OPENALL : !!(FILTQ || FILTV || moreOn() || nv <= 3);
     return `${noU.length ? `<p class="note" style="color:var(--bad);font-weight:600">${noU.length} ${t('lines have no unit set')} · ${NUM(sum(noU, r => r.pend))} ${t('pending')}</p>` : ''}
     ${wait.length ? `<p class="note" style="color:var(--warn);font-weight:600">${wait.length} ${t(wait.length === 1 ? 'line' : 'lines')} · ${t('received, waiting for acceptance')}: ${wait.slice(0, 6).map(r => '#' + esc(r.design) + ' ' + esc((r.vendor || '').split(' ')[0]) + ' ' + NUM(r.hold)).join(', ')}</p>` : ''}
-    ${a.length ? duePrint(true) + duePrint(false) : `<p class="note">${t('Nothing pending for this search.')}</p>`}`;
+    ${a.length ? duePrint(true) + duePrint(false, 'Purchase — Pending list') : `<p class="note">${t('Nothing pending for this search.')}</p>`}`;
   }
   function receipts() {
     const toggle = `<div class="controls" style="margin-top:0"><div class="seg" id="recmode"><button data-r="reg" class="${RECMODE === 'reg' ? 'on' : ''}">${t('By receipt')}</button><button data-r="chalan" class="${RECMODE === 'chalan' ? 'on' : ''}">${t('By challan')}</button></div><span class="cl">${REC.length} ${t('receipts')} · ${new Set(REC.filter(r => r.challan_no).map(r => r.challan_no)).size} ${t('challans')}</span></div>`;
@@ -1728,6 +1731,7 @@ function mount(root, ALL, TODAY, ME) {
     fm.textContent = ''; rows.forEach(r => fm.appendChild(r)); if (ctl) ctl.remove();
     const hp = $('#heroP'); if (hp) { hp.className = 'cl'; fm.appendChild(hp); }
     if (hero && act) { act.classList.add('noprint'); hero.appendChild(act); }
+    if (hero && !hero.querySelector('.plogo')) { const im = document.createElement('img'); im.className = 'plogo'; im.src = './ruh-logo.png'; im.alt = 'Ruh'; hero.insertBefore(im, hero.firstChild); }   // Ruh logo on every printed report (the screen bar that carried it does not print)
     $('.rpf').classList.add('tidy');
   }
   // FORMAT A for the line reports (Ankit 27 Dec 2026 "make format A the standard format for every report where suitable"):
@@ -1805,7 +1809,7 @@ function mount(root, ALL, TODAY, ME) {
       const us = ['PCS', 'MTR', 'NONE'].filter(u => has[u] && !(u === 'NONE' && (CUR === 'fabcover' || CUR === 'idle'))),   // fabric stock is kept in pieces and metres only
       nm = { PCS: LOTB ? 'Pieces (garment lots)' : 'Pieces', MTR: 'Metres', NONE: 'No unit set' };
       if (!us.length) { UNIT = 'PCS'; $('#s_' + CUR).innerHTML = R[CUR](); }
-      else { $('#s_' + CUR).innerHTML = us.map(u => { UNIT = u === 'PCS' && LOTB ? 'LOT' : u; return `<details class="ublock" data-un="${UNIT}"${u === us[0] || FILTQ || FILTV || moreOn() ? ' open' : ''}><summary class="uhead" style="cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;margin:${u === us[0] ? '0' : '10px'} 0 10px;padding:8px 12px;border-radius:10px;background:${u === 'NONE' ? '#FBE9E7' : '#F6EFE6'};border-left:4px solid ${u === 'NONE' ? '#C62828' : '#7a2e3b'}"><b style="font-size:16px">${t(nm[u])}</b><span style="opacity:.75;font-size:13px">${has[u]} ${t('lines')}</span>${u === 'NONE' ? `<span style="color:#C62828;font-size:13px">${t('Set the unit on these PO lines')}</span>` : ''}<span style="margin-left:auto;font-size:12px;opacity:.7">${t('tap to open or close')}</span></summary>${R[CUR]()}</details>`; }).join(''); UNIT = us[0] === 'PCS' && LOTB ? 'LOT' : us[0]; }
+      else { $('#s_' + CUR).innerHTML = us.map(u => { UNIT = u === 'PCS' && LOTB ? 'LOT' : u; return `<details class="ublock" data-un="${UNIT}"${u === us[0] || FILTQ || FILTV || moreOn() ? ' open' : ''}><summary class="uhead" style="cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;margin:${u === us[0] ? '0' : '10px'} 0 10px;padding:8px 12px;border-radius:10px;background:${u === 'NONE' ? '#FBE9E7' : '#F6EFE6'};border-left:4px solid ${u === 'NONE' ? '#C62828' : '#7a2e3b'}"><b style="font-size:16px">${t(nm[u])}</b><span style="opacity:.75;font-size:13px">${has[u]} ${t('lines')}</span>${u === 'NONE' ? `<span style="color:#C62828;font-size:13px">${t('Set the unit on these PO lines')}</span>` : ''}<span class="noprint" style="margin-left:auto;font-size:12px;opacity:.7">${t('tap to open or close')}</span></summary>${R[CUR]()}</details>`; }).join(''); UNIT = us[0] === 'PCS' && LOTB ? 'LOT' : us[0]; }
       { const dp = [...$$('#s_' + CUR + ' .ublock .dueprint')]; if (dp.length) { $('#s_' + CUR).prepend(dp[0]); dp.slice(1).forEach(e => e.remove()); } }   // the compact Due print already holds every unit: one copy, at the top of the tab
       const pw = $('#lotBw'); if (pw) pw.style.display = has.PCS ? 'inline-flex' : 'none';
     } else { $('#s_' + CUR).innerHTML = R[CUR](); const pw = $('#lotBw'); if (pw) pw.style.display = 'none'; }
