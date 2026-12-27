@@ -357,7 +357,7 @@ function cardTile(c) {
       ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</span></span></button>`;
 }
 const empty = (t) => `<div class="card" style="text-align:center;padding:24px 12px;display:grid;gap:8px;justify-items:center"><img src="./ruh-logo.png" alt="" style="height:28px;opacity:.4"><span class="label">${t}</span></div>`;
-const sub = (on, attr, t) => `<button ${attr} style="border:0;background:none;padding:6px 2px;min-height:0;font:inherit;color:${on ? 'inherit' : '#8A8178'};font-weight:${on ? 600 : 400};border-bottom:2px solid ${on ? 'currentColor' : 'transparent'}">${t}</button>`;
+const sub = (on, attr, t) => `<button ${attr}${on ? ' class="on"' : ''} style="border:0;background:none;padding:6px 2px;min-height:0;font:inherit;color:${on ? 'inherit' : '#8A8178'};font-weight:${on ? 600 : 400};border-bottom:2px solid ${on ? 'currentColor' : 'transparent'}">${t}</button>`;
 const grid = (list) => `<div class="pl-grid">${list}</div>`;
 function listView() {
   const d = state.d, cats0 = categories(d), liveN = (d.cards || []).filter((c) => !c.arch).length, cats = cats0.length >= 2 && cats0.reduce((t, c) => t + c.count, 0) >= liveN * 0.05 ? cats0 : [];
