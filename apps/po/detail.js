@@ -43,7 +43,8 @@ export function poState(rows, closed) {
 const SKW = { en: ['SKU', 'Colour code needed', 'Add the ERP code for this colour in Master Links.'], hi: ['SKU', 'रंग का कोड चाहिए', 'मास्टर लिंक्स में इस रंग का ERP कोड जोड़ें।'], bn: ['SKU', 'রঙের কোড দরকার', 'মাস্টার লিংকসে এই রঙের ERP কোড যোগ করুন।'] };
 export function skuHtml(skus, design, colour, lg = 'en') { const w = SKW[lg] || SKW.en, k = (v) => String(v || '').trim().toUpperCase().replace(/\s+/g, ' ');
   const x = (skus || []).find((y) => k(y.design) === k(design) && k(y.colour) === k(colour)); if (!x) return '';
-  if (!x.code || !(x.skus || []).length) return `<div class="po-sku need" data-sku-need><b class="amber">${esc(w[1])}</b><br><small class="muted">${esc(w[2])}</small></div>`;
+  if (x.code && !(x.skus || []).length) return '';   // the colour has its code but no SKU exists (undyed fabric — RFD / Dyable, common stock): nothing to ask for
+  if (!x.code) return `<div class="po-sku need" data-sku-need><b class="amber">${esc(w[1])}</b><br><small class="muted">${esc(w[2])}</small></div>`;
   const base = String(x.skus[0].sku).replace(/_[^_]*$/, '_');
   return `<div class="po-sku" data-sku="${esc(base)}"><small class="muted">${esc(w[0])}</small> <span class="num">${esc(base)}</span><div class="po-sku-z">${x.skus.map((y) => `<span class="${y.stock ? 'on' : ''}">${esc(y.size)}</span>`).join('')}</div></div>`; }
 export const SKU_CSS = '<style>.po-sku{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--gold-soft);font-size:13px;line-height:1.5}.po-sku .num{font-weight:600}.po-sku-z{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.po-sku-z span{padding:1px 8px;border-radius:999px;background:#fff;font-size:12px;color:var(--mute)}.po-sku-z span.on{color:var(--green);font-weight:600}.po-sku.need{background:#FBF1DF}</style>';
