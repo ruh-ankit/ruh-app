@@ -8,7 +8,11 @@ export function tabTitle(app, screen) {
   const t = ['Ruh', app, screen].filter(Boolean).join(' - ');
   return (app && TEST[app] && TEST[app]() ? 'TEST - ' : '') + t;
 }
+// A screen given by its short code ("sal", "probs", "cal") is shown by the name on the app's own menu button (Ankit 27 Dec 2026: no short codes in the tab name).
+const nice = (screen) => { if (typeof document === 'undefined' || typeof screen !== 'string' || !/^[a-z][a-z0-9_-]{0,11}$/.test(screen)) return screen;
+  try { const b = document.querySelector(`.rh-nav [data-tab="${screen}"]`) || [...document.querySelectorAll(`main [data-screen="${screen}"], main [data-pair] [data-tab="${screen}"]`)].find((x) => x.offsetParent);
+    const n = b ? String(b.getAttribute('title') || b.textContent || '').replace(/\s+/g, ' ').trim() : ''; return n && n.length <= 40 ? n : screen; } catch { return screen; } };
 export function setTitle(app, screen) {
-  const t = tabTitle(app, screen);
+  const t = tabTitle(app, nice(screen));
   if (typeof document !== 'undefined' && document.title !== t) document.title = t;
 }
