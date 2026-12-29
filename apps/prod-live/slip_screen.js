@@ -22,6 +22,7 @@ import { stageName } from './stage_words.js';
 import { sureLeave } from '../../shared/ui.js';
 import { jcShow, lotNoOf, planOf } from './jobcard.js';
 import { repeatPreset } from './centre_calc.js';
+import { evalCalc } from '../../shared/calc.js';
 import { lotsOfDesign } from './design_first_calc.js';
 import { dfTabs, dfHistory, dfOffers, dfColourNote, dfPlan, briefNow, DF_CSS } from './design_first.js';
 import { codeOf } from '../../shared/item_codes.js';
@@ -471,6 +472,9 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps-dh2{font-size:13px;font-weight:800;color:#2a2320;margin-bottom:3px}
 .ps-prow{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(34px,.7fr));gap:6px;font-size:13px;padding:4px 0 3px;border-top:1px solid #f3ece3;align-items:baseline}
 .ps-prow.h{font-size:11px;color:#8c7f76;border-top:0;padding:2px 0}
+.ps-prow.p2{grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(70px,.8fr))}.ps-due{color:#b3261e;font-weight:700}.ps-bk span{margin-right:2px}
+.ps-pend{margin:10px 14px;padding:9px 12px;border:1.5px solid #e7b4b0;border-radius:10px;background:#fdeeee;font-size:13px}.ps-pend b{color:#b3261e;display:block;margin-bottom:3px}.ps-pend div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
+.ps-sign{display:flex;justify-content:space-between;gap:20px;padding:22px 14px 4px;font-size:11.5px;color:#5f554e}.ps-sign span{flex:1;border-top:1px solid #8c7f76;padding-top:4px}
 .ps-prow .ps-q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}.ps-prow .ps-q b{font-weight:700}
 .ps-cbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding:3px 8px;border-radius:6px;background:#f6eef0}
 .ps.skc-give .ps-cbar{background:#f7f0df}.ps.recv .ps-cbar{background:#e9f1ec}
@@ -486,6 +490,29 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps-cbar:has(+ .ps-sz.hdr){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .ps-szt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;padding:6px 10px;background:#faf5ec;border-radius:8px;font-size:11.5px;color:#5f554e}.ps-szt>small{font-weight:700;color:#2a2320}.ps-szt .ps-sz{padding:0;flex:1}`;
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
+// words of the simple slip (29 Dec 2026)
+const SLW = { en: { due: 'Still due', still: 'Still to give to {k}', givBy: 'Given by', recBy: 'Received by' },
+  hi: { due: 'अभी बाकी', still: '{k} को अभी देना बाकी', givBy: 'देने वाला', recBy: 'लेने वाला' },
+  bn: { due: 'এখনও বাকি', still: '{k}-কে এখনও দিতে বাকি', givBy: 'দিয়েছেন', recBy: 'নিয়েছেন' } };
+const SW = (k) => (SLW[lang()] || SLW.en)[k];
+/** lump sizes in one neat line, equal lumps together: "8 × 14 · 32 · 45" (no count column — Ankit 29 Dec) */
+export function lumpText(breakup) {
+  const a = String(breakup || '').split('+').map((p) => p.trim()).filter(Boolean), out = [];
+  for (let i = 0; i < a.length;) { let j = i; while (j < a.length && a[j] === a[i]) j++; out.push(j - i > 1 ? `${a[i]} × ${j - i}` : a[i]); i = j; }
+  return out.join(' · ');
+}
+const lumpLine = (breakup) => (breakup ? `<div class="ps-bk" data-ps-bk style="justify-content:flex-start"><span>${lumpW()}</span> ${esc(lumpText(breakup))}</div>` : '');
+/** what is still to be given at this job, for the lots on a slip: [{ lot, colour, part, qty, uom }] — from the live lots (empty when they are not loaded) */
+function pendingOf(lines, stage) {
+  try { if (!data) return [];
+    const lots = new Set((lines || []).filter((l) => l.lot && !l.sample && !l.alter && !l.ref).map((l) => l.lot)), st = String(stage || '').trim().toUpperCase(), out = [];
+    if (!lots.size || !st) return [];
+    allOf(data, todayIST()).filter((b) => lots.has(b.job.no)).forEach((b) => { const U = b.res.units || {};
+      (b.res.order || Object.keys(U)).forEach((k) => { const u = U[k]; if (!u || u.closed || String(u.stage).toUpperCase() !== st || !(u.toIssue > 0)) return;
+        const c = b.cols.find((z) => z.id === u.cid), ln = u.lid ? b.lines.find((z) => z.id === u.lid) : null;
+        out.push({ lot: b.job.no, colour: c ? c.name : '', part: ln ? ln.part : '', qty: r3(u.toIssue), uom: ln ? (ln.uom || 'PCS') : 'PCS' }); }); });
+    return out; } catch { return []; }
+}
 export function slipView(r) {
   const x = r.slip || {}, recv = x.type === 'R', skc = /^skc$/i.test(String(x.slipType || '').trim());
   const all = {}, smpAll = {}, altAll = {}, refAll = {};
@@ -500,12 +527,16 @@ export function slipView(r) {
       const dd = rw.disp || {}, tg = Number(dd.n) || 0, gb = Number(dd.g) || 0, ls = Number(dd.l) || 0, now = Number(l.qty) || 0;
       if (l.tg == null && tg) l.tg = r3(tg); if (l.gb == null && gb) l.gb = r3(gb); if (!l.lotSize && ls) l.lotSize = r3(ls);
       if (l.due == null && tg) l.due = Math.max(0, r3(tg - gb - now)); if (!l.sizes && rw.sizes) l.sizes = rw.sizes; }); }
+  // Ankit 29 Dec 2026: every Give slip says what is STILL DUE to the karigar — for each line, and in one red box for the whole lot at this job
+  // (also on a duplicate copy). Read from the live lots, so it is what is pending today.
+  const pend = recv ? [] : pendingOf(lines, x.stage);
+  if (!recv) lines.forEach((l) => { if (l.sample || l.alter || l.ref || l.due != null) return; const h = pend.find((q) => q.lot === l.lot && ENG.nameKey(q.colour) === ENG.nameKey(l.colour) && ENG.nameKey(q.part) === ENG.nameKey(l.part || '')); l.due = h ? h.qty : 0; });
   lines.forEach((l) => { const u = U(l), q = Q(l); if (l.ref) refAll[u] = (refAll[u] || 0) + q; else if (l.alter) altAll[u] = (altAll[u] || 0) + q; else if (l.sample) smpAll[u] = (smpAll[u] || 0) + q; else all[u] = (all[u] || 0) + q; });
   // three prominent sections on the one slip (Ankit 7 Dec): the production lot, then Samples (to return), then Alter (to return)
   const isAlt = (l) => l.alter, isSmp = (l) => !l.alter && (l.sample || l.ref), isProd = (l) => !l.alter && !l.sample && !l.ref;
   const groupBy = (ls) => { const gs = [], gi = {}; ls.forEach((l) => { const k = ENG.nameKey(ENG.tidyDesign(l.design || '')); if (!(k in gi)) { gi[k] = gs.length; gs.push({ design: l.design, lines: [] }); } gs[gi[k]].lines.push(l); }); return gs; };
   const rowHtml = (l) => `<div class="ps-row${l.alter ? ' alt' : l.sample || l.ref ? ' smp' : ''}"><span>${esc(fmtName(l.colour)) || '—'}${l.ref ? `<span class="ps-tag">${FR('ref')}${l.refFor ? ' → ' + esc(l.refFor) : ''}</span>` : ''}</span><span>${esc(fmtName(l.part))}</span>
-      <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}${l.flag ? `<br><small>${esc(fmtName(l.flag))}</small>` : ''}${extraOf(r.sent, l)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`;
+      <span class="ps-q">${l.qty} ${esc(unitText(l.uom))}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}${extraOf(r.sent, l)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${lumpLine(l.breakup)}`;
   const designBlock = (g, lot) => { const sub = {}, lots = lot ? [...new Set(g.lines.filter((l) => l.lot).map((l) => l.lot))] : [];
     g.lines.forEach((l) => { const u = U(l); sub[u] = (sub[u] || 0) + Q(l); });
     return `<div class="ps-d"><div class="ps-dh"><b>${L('sDesign')} ${esc(g.design)} <small>· ${esc(stageName(x.stage))}</small></b><small>${lots.length ? lots.map((n) => { const j = jcShow(n, g.design); return (j === n ? L('lotH') + ' ' : '') + esc(j); }).join(', ') : ''}</small></div>
@@ -527,8 +558,8 @@ export function slipView(r) {
   // rich Give block (Ankit 17/18 Dec, approved mock): design · one "Given now" column · colour patch with lot number + job card + lot size · planned sizes
   const richProdBlock = (g) => {
     const groups = colGroups(g.lines);
-    const rowP = (l) => `<div class="ps-prow"><span>${esc(fmtName(l.part)) || L('pieces')}${l.flag ? ` <small>${esc(fmtName(l.flag))}</small>` : ''}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}</span>
-        <span class="ps-q">${num(l.tg)}</span><span class="ps-q"><b>${l.qty} ${esc(unitText(l.uom))}</b></span><span class="ps-q">${num(l.due)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${l.breakup ? `<div class="ps-bk" data-ps-bk><span>${String(l.breakup).split('+').length} ${lumpW()}</span>${String(l.breakup).split('+').map((p) => `<i>${esc(p.trim())}</i>`).join('')}</div>` : ''}`;
+    const rowP = (l) => `<div class="ps-prow p2"><span>${esc(fmtName(l.part)) || L('pieces')}${l.nat ? `<br><small data-ps-nat>= ${esc(l.nat)}</small>` : ''}</span>
+        <span class="ps-q"><b>${l.qty} ${esc(unitText(l.uom))}</b></span><span class="ps-q${Number(l.due) > 0 ? ' ps-due' : ''}" data-ps-due>${Number(l.due) > 0 ? `${num(l.due)} ${esc(unitText(l.uom))}` : num(l.due)}</span></div>${l.note ? `<div class="ps-nt" data-ps-note>✎ ${esc(l.note)}</div>` : ''}${lumpLine(l.breakup)}`;
     const colBlock = ([colour, ls]) => {
       const jobNos = [...new Set(ls.filter((l) => l.lot).map((l) => l.lot))];
       const lotNos = jobNos.map((n) => lotNoOf(n)).filter(Boolean), jcs = jobNos.map((n) => jcShow(n, g.design));
@@ -537,13 +568,13 @@ export function slipView(r) {
       return `<div class="ps-cbar"><span class="ps-col">${esc(fmtName(colour)) || '—'}</span>${pill}${lotSz ? `<span class="ps-lotsz"><b>${lotSz}</b><small>${L('sLotSz')}</small></span>` : ''}</div>${planStrip(plan)}
         ${ls.map(rowP).join('')}`; };
     return `<div class="ps-d"><div class="ps-dh2">${L('sDesign')} ${esc(g.design)}</div>
-      <div class="ps-prow h"><span>${L('sItem')}</span><span class="ps-q">${L('toGiveW')}</span><span class="ps-q">${L('sGivenNow')}</span><span class="ps-q">${L('sDue')}</span></div>
+      <div class="ps-prow p2 h"><span>${L('sItem')}</span><span class="ps-q">${L('sGivenNow')}</span><span class="ps-q">${SW('due')}</span></div>
       ${groups.map(colBlock).join('')}</div>`;
   };
   const ret = recv ? '' : ' · ' + L('sRet');
   const prodLs = lines.filter(isProd), smpLs = lines.filter(isSmp), altLs = lines.filter(isAlt);
   // old slips saved before 17 Dec have no lot context — those keep the plain Colour · Part · Qty view (designBlock)
-  const hasDisp = prodLs.some((l) => l.tg != null || l.gb != null || l.due != null || Number(l.lotSize) > 0 || (l.sizes && Object.keys(l.sizes).length));
+  const hasDisp = (!recv && prodLs.some((l) => l.lot)) || prodLs.some((l) => l.tg != null || l.gb != null || l.due != null || Number(l.lotSize) > 0 || (l.sizes && Object.keys(l.sizes).length));
   const secs = [['prod', L('sProd'), all, prodLs, true], ['smp', L('sSample') + ret, sTot(smpLs), smpLs, false],
     ['alt', A('tag') + ret, sTot(altLs), altLs, false]].filter((sc) => sc[3].length);
   const multi = secs.length > 1;   // one kind only: no section bars, looks like before. Mixed: a bar before each chunk
@@ -560,7 +591,7 @@ export function slipView(r) {
   const extras = `${hasSmp ? `<small data-ps-smp>+ ${L('sSample')} ${sumTxt(smpAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(refAll).some((u) => refAll[u]) ? `<small data-ps-ref>+ ${FR('ref')} ${sumTxt(refAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}${Object.keys(altAll).some((u) => altAll[u]) ? `<small data-ps-alt>+ ${A('tag')} ${sumTxt(altAll)}${recv ? '' : ` (${L('sRet')})`}</small>` : ''}`;
   const grand = (giveTotal && totalLot)
     ? `<div class="ps-grand lot"><b data-ps-total>${L('sTotLot')} — ${totalLot}</b>${nCol ? `<small>${nCol} ${nCol === 1 ? L('sColour') : L('sColours')}</small>` : ''}${extras}</div>`
-    : `<div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${lumpsAll ? `<small data-ps-lumps>${lumpsAll} ${lumpW()}</small>` : ''}${extras}</div>`;
+    : `<div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${extras}</div>`;
   const metaBits = [x.stage ? `<span>${L('stage')} <b>${esc(stageName(x.stage))}</b></span>` : '', !recv && x.dueBack ? `<span>${L('recvBy')} <b>${dmy(x.dueBack)}</b></span>` : ''].filter(Boolean).join('');
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
     <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
@@ -569,6 +600,8 @@ export function slipView(r) {
     ${metaBits ? `<div class="ps-meta" data-ps-meta>${metaBits}</div>` : ''}
     ${r.dup ? `<div class="ps-dup" data-ps-dup>${F('dup')} · ${dmy(todayIST())}</div>` : ''}<div class="ps-body">${body}${szTable}</div>
     ${grand}
+    ${pend.length ? `<div class="ps-pend" data-ps-pend><b>${esc(SW('still').replace('{k}', fmtName(x.karigar)))}</b>${pend.map((q) => `<div><span>${esc(fmtName(q.colour))}${q.part ? ' · ' + esc(fmtName(q.part)) : ''}</span><span>${r3(q.qty)} ${esc(unitText(q.uom))}</span></div>`).join('')}</div>` : ''}
+    <div class="ps-sign" data-ps-sign><span>${recv ? SW('recBy') : SW('givBy')}: ${esc(fmtName(x.by))}</span><span>${recv ? SW('givBy') : SW('recBy')}: ${esc(fmtName(x.karigar))}</span></div>
     <div class="ps-foot"><span>${L('by')}: ${esc(fmtName(x.by))}</span><b>Ruh</b></div></div>`;
 }
 
@@ -587,7 +620,22 @@ const noteHtml = (attr, id, v, open) => (open || v ? `<span data-note-box style=
 
 /** Break-up (Ankit 3 Dec 10:34): "Given now" / "Received now" takes one total, or lumps typed as 31+21+31 (a space also makes a +).
  *  The total is the quantity everywhere; the break-up is kept on the line and printed under the total on the slip. */
+// Ankit 29 Dec 2026: the quantity boxes work as a full calculator — + − × ÷ and brackets — not only addition.
+//   8*14            → 112, kept as 14 lumps of 8          (a "size × count" piece counts as that many lumps)
+//   32+45+31+30+1.2 → 139.2, 5 lumps                      (as before)
+//   (106+61+112)-4.5 → 274.5, one figure (a sum with − ÷ or brackets is a calculation, not a lump list)
+// The box keeps what was typed; the answer shows under it at once. Worked out by the shared parser (shared/calc.js), never eval().
+const CALC_RE = /[*\/()x×÷]|[\d.)]\s*-\s*[\d.(]/i;
+function bkCalc(v) {
+  const expr = String(v ?? '').replace(/[x×]/gi, '*').replace(/÷/g, '/').replace(/[^0-9.+\-*/() ]/g, '').replace(/ +/g, '');
+  const val = evalCalc(expr), ok = val != null && Number.isFinite(val);
+  // lump list: only "+" between plain numbers or "size*count" pieces, no brackets, minus or divide
+  const terms = expr.split('+'), lumpy = ok && !/[()\-/]/.test(expr) && terms.every((t) => /^\d+(\.\d+)?(\*\d+)?$/.test(t));
+  const parts = lumpy ? terms.flatMap((t) => { const [a, n] = t.split('*'); return n == null ? [a] : Array(Math.min(Number(n), 500)).fill(a); }) : [];
+  return { raw: expr, qty: ok ? String(r3(val)) : '', text: parts.length > 1 ? parts.join(' + ') : '', calc: true };
+}
 export function bkRead(v) {
+  if (CALC_RE.test(String(v ?? ''))) return bkCalc(v);
   const raw = String(v ?? '').replace(/[^0-9.+\- ]/g, '').replace(/ +/g, '+').replace(/\++/g, '+').replace(/^\+/, '')
     .split('+').map((t) => { const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, ''); }).join('+');   // audit #9: one dot per number (12.5.2 is shown and counted as 12.52, never dropped)
   if (!raw.includes('+')) return { raw, qty: raw, text: '' };
@@ -595,13 +643,18 @@ export function bkRead(v) {
   return { raw, qty: String(r3(parts.reduce((a, x) => a + (Number(x) || 0), 0))), text: parts.length > 1 && parts.every((x) => /^\d+(\.\d+)?$/.test(x)) ? parts.join(' + ') : '' };
 }
 const LW = { en: 'lumps', hi: 'लंप', bn: 'লাম্প' }, lumpW = () => LW[lang()] || LW.en;
-const bkLine = (b, uom) => (b.text ? `${b.text.split(' + ').length} ${lumpW()} · ${L('sTot')} <b style="color:var(--ink,#2a2320)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '');
+const bkLine = (b, uom) => (b.calc && !b.text ? (b.qty !== '' ? `= <b style="color:var(--ink,#2a2320)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '') : b.text ? `${b.text.split(' + ').length} ${lumpW()} · ${L('sTot')} <b style="color:var(--ink,#2a2320)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '');
 /** the quantity box: the "+" button is joined to its right side (phone number pads have no plus key) */
 // data-nocalc (19 Dec): these boxes have their OWN sum (31+21+31 kept as lumps and printed on the slip), so the app-wide calculator must leave them alone
-const bkBox = (input, id) => `<span class="bk-g" data-nocalc style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
+// 29 Dec 2026: phone number pads have no − × ÷ ( ) keys either — a small key row shows above the box while it is in use
+const BK_KEYS = [['-', '−'], ['*', '×'], ['/', '÷'], ['(', '('], [')', ')']];
+const bkKeys = (id) => `<span class="bk-keys noprint">${BK_KEYS.map(([c, t]) => `<button type="button" data-bkk="${c}" data-bki="${id}" tabindex="-1">${t}</button>`).join('')}</span>`;
+// the key row floats ABOVE the box (no room is taken or given back), so nothing on the screen moves when a box is entered or left — a tap elsewhere always lands
+const BK_CSS = `.gs-1l>span,.bk-at{position:relative}.bk-keys{display:none;gap:3px;position:absolute;right:0;bottom:calc(100% - 14px);z-index:6;background:#fff;border:1px solid var(--sand,#dccdb8);border-radius:10px;padding:3px;box-shadow:0 4px 12px rgba(0,0,0,.12);width:max-content}.bk-keys:has(+ .bk-g:focus-within),.bk-keys:active{display:flex}.bk-keys button{flex:none;width:34px;min-height:32px;padding:0;border:1px solid var(--sand,#dccdb8);border-radius:8px;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:16px;font-weight:700;line-height:1}`;
+const bkBox = (input, id) => bkKeys(id) + `<span class="bk-g" data-nocalc style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
 /** one quiet line under the numbers: "4 lumps · Total 163 pcs" */
-const bkHint = (id, raw, uom) => { const b = bkRead(raw); return `<small class="muted" data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text ? 'block' : 'none'}">${bkLine(b, uom)}</small>`; };
-const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text ? 'block' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
+const bkHint = (id, raw, uom) => { const b = bkRead(raw); return `<small class="muted" data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text || (b.calc && b.qty !== '') ? 'block' : 'none'}">${bkLine(b, uom)}</small>`; };
+const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text || (b.calc && b.qty !== '') ? 'block' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
 
 /** Find an old slip and print it again (Ankit 3 Dec 10:20): search by karigar and design no. (or the paper / app number), newest first.
  *  A tap opens the same coloured slip with Share and Print; every reprint is marked "Duplicate copy" with today's date. Nothing is changed. */
@@ -837,11 +890,12 @@ function draw() {
   }
   if (S.saved) {
     // Ankit 1 Dec: Share on WhatsApp is the main button after a save, then Print
-    body = `<div style="color:var(--green);font-weight:600">✓ ${L('saved')}</div>${slipView(S.saved)}
+    // Ankit 29 Dec 2026: the buttons come FIRST, right under "Saved" — staff did not find Print under the long slip
+    body = `<div style="color:var(--green);font-weight:600">✓ ${L('saved')}</div>
       <div class="noprint">${shareButtonHtml('id="sh" style="width:100%"')}</div>
       <button id="pr" class="big noprint" style="width:100%">${L('print')}</button>
       <button id="nsk" class="big noprint" style="width:100%">${NX('same')}</button>
-      <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>`;
+      <button id="ns" class="big noprint" style="width:100%">${L('newSlip')}</button>${slipView(S.saved)}`;
   }
   // the slip saved just before this one (Save + next): one green line on top, with Print; a tap shows that slip
   if (S.peek) body = `<button data-goback type="button" id="pb" class="chip noprint">‹ ${L('newSlip')}</button>${slipView(S.peek)}
@@ -849,7 +903,7 @@ function draw() {
   else if (!S.saved && !S.find && S.type && S.last && S.last.slip) body = `<div data-last style="display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--green);font-weight:600"><span style="min-width:0;overflow-wrap:anywhere">✓ ${L('saved')} ${esc(S.last.slip.doc || '')}</span>
       <button type="button" id="lp" class="chip">${L('print')}</button></div>` + body;
   root.innerHTML = `<i hidden data-route="give"></i><header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button data-goback id="bk" class="pr-bk">‹ ${L('back2')}</button></header>
-    <main class="pr-slip" data-calc-show style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}${DF_CSS}</style>`;
+    <main class="pr-slip" data-calc-show style="padding:16px 12px;max-width:680px;margin:0 auto;display:grid;gap:10px">${body}</main><style>${BK_CSS}${PR_CSS}${CHIPS_CSS}${GIVE_CSS}${SLIP_CSS}${DF_CSS}</style>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
   root.oninput = root.onchange = () => draftPut();      // every typed number is kept in the draft (runs after the box's own handler)
   root.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { S.type = b.dataset.t; if (S.type === 'I' && !S.dueBack) S.dueBack = plusDays(S.date, 12); draw(); });
@@ -931,10 +985,13 @@ function draw() {
     x.ru = x.ru || {}; if (x.ru[key] === m) return; x.ru[key] = m; x.qty[key] = ''; if (x.rq) delete x.rq[key]; if (x.bkr) delete x.bkr[key];
     try { localStorage.setItem(RU_KEY(S.stage), m); } catch { /* private mode */ } S.res = null; S.err = ''; draw(); });
   root.querySelectorAll('[data-rl]').forEach((e) => e.onchange = () => { const [i, ...k] = e.dataset.rl.split('|'), x = S.designs[+i]; x.rl = x.rl || {}; x.rl[k.join('|')] = e.value.replace(/[^0-9]/g, ''); x.qty[k.join('|')] = ''; if (x.rq) delete x.rq[k.join('|')]; draw(); });
+  root.querySelectorAll('[data-bkk]').forEach((b) => { b.onpointerdown = (ev) => ev.preventDefault();   // the box keeps the cursor, so the key row stays
+    b.onclick = () => { const id = b.dataset.bki, e = id.charAt(0) === 'n' && root.querySelector(`[data-nq="${CSS.escape(id.slice(1))}"]`) || root.querySelector(`[data-q="${CSS.escape(id)}"]`);
+      if (!e || e.readOnly) return; e.value += b.dataset.bkk; e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch { /* number pads */ } e.oninput(); }; });
   root.querySelectorAll('[data-bp]').forEach((b) => b.onclick = () => { const id = b.dataset.bp, e = id.charAt(0) === 'n' && root.querySelector(`[data-nq="${CSS.escape(id.slice(1))}"]`) || root.querySelector(`[data-q="${CSS.escape(id)}"]`);
     if (!e || e.readOnly || !/\d$/.test(e.value)) { if (e) e.focus(); return; } e.value += '+'; e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch { /* number pads */ } e.oninput(); });
   root.querySelectorAll('[data-q]').forEach((e) => e.oninput = () => { const [i, ...k] = e.dataset.q.split('|');
-    noNeg(e); const bk = bkRead(e.value); e.value = bk.raw; const x = S.designs[+i], key = k.join('|'), ra = (x.ra || {})[key], pm = !!(ra && ra.pcs), qv = pm ? String(pcsToNat(ra, Number(bk.qty) || 0) || '') : bk.qty; x.qty[key] = qv; x.bkr = x.bkr || {}; if (bk.raw.includes('+')) x.bkr[key] = bk.raw; else delete x.bkr[key];
+    noNeg(e); const bk = bkRead(e.value); e.value = bk.raw; const x = S.designs[+i], key = k.join('|'), ra = (x.ra || {})[key], pm = !!(ra && ra.pcs), qv = pm ? String(pcsToNat(ra, Number(bk.qty) || 0) || '') : bk.qty; x.qty[key] = qv; x.bkr = x.bkr || {}; if (bk.raw.includes('+') || bk.calc) x.bkr[key] = bk.raw; else delete x.bkr[key];
     x.rq = x.rq || {}; if (pm) x.rq[key] = bk.raw; else delete x.rq[key]; bkShow(e.dataset.q, bk); S.res = null; S.ask = null; draftPut();
     const ak = root.querySelector('#askc'); if (ak) ak.remove();   // T1: an old "Save anyway" must never save changed numbers
     const tg = (x.tg || {})[key] || 0, left = (x.left || {})[key], q = Number(qv) || 0, give = S.type === 'I' && !x.sample, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(e.dataset.q)}"]`);
@@ -1014,7 +1071,7 @@ function draw() {
     const a = Q('nam'); if (a) a.style.display = !(tg && q > tg) && a.dataset.av !== '' && q > Number(a.dataset.av) ? 'block' : 'none';
     const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow(); };
   root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); const bk = bkRead(e.value); e.value = bk.raw;
-    const n = S.designs[i].nw[j], rr = n.rows[k]; rr.qty = bk.qty; rr.qAuto = false; if (bk.raw.includes('+')) rr.bkr = bk.raw; else delete rr.bkr; bkShow('n' + e.dataset.nq, bk);
+    const n = S.designs[i].nw[j], rr = n.rows[k]; rr.qty = bk.qty; rr.qAuto = false; if (bk.raw.includes('+') || bk.calc) rr.bkr = bk.raw; else delete rr.bkr; bkShow('n' + e.dataset.nq, bk);
     // Given now fills To give while To give is empty (or was filled by itself) and the Actual lot does not already set it
     if ((!(Number(rr.tg) > 0) || rr.tgAuto) && (rr.tgOff || !((rr.uom || 'PCS') === 'PCS' && Number(n.lot) > 0))) { rr.tg = Number(bk.qty) > 0 ? bk.qty : ''; rr.tgAuto = true; const t = root.querySelector(`[data-ntg="${CSS.escape(e.dataset.nq)}"]`); if (t) t.value = rr.tg; }
     S.res = null; draftPut(); nUpd(e.dataset.nq); });
@@ -1121,7 +1178,7 @@ export function newRows(x) {
 /** the slip as the live saveSlip expects it (the same body for the check and for the save) */
 /** T1 03:10: a minus sign is never dropped silently — it stays in the box with "Cannot be minus." under it; Check / Save refuse it */
 function noNeg(e) {
-  const at = e.closest('.bk-g') || e, neg = /-/.test(e.value), n = at.nextElementSibling, has = n && n.classList && n.classList.contains('negw');
+  const at = e.closest('.bk-g') || e, neg = /^\s*-/.test(e.value) || Number(bkRead(e.value).qty) < 0 || (/-/.test(e.value) && !bkRead(e.value).calc), n = at.nextElementSibling, has = n && n.classList && n.classList.contains('negw');
   if (neg && !has) { const m = document.createElement('small'); m.className = 'negw'; m.style.cssText = 'display:block;color:var(--red)'; m.textContent = L('noNeg'); at.insertAdjacentElement('afterend', m); }
   if (!neg && has) n.remove();
   return neg;
