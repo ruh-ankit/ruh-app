@@ -515,7 +515,7 @@ function slipCore_(u, p) {
   lots.forEach(function (b) { b.res = computeB_(b, SI); });
   var units = ENG.slipUnits(lots, stage, type, SI), byKey = {};
   units.forEach(function (x) { byKey[x.key] = x; });
-  var alloc = [], fresh = [], warns = [], seen = {};
+  var alloc = [], fresh = [], warns = [], seen = {}, dues = [], dueSaved = [];
   var old = [];
   (p.rows || []).forEach(function (r) {
     var colour = canonName_('Colour', checkText_(r.colour, 'colour', 60, true));
@@ -549,6 +549,13 @@ function slipCore_(u, p) {
     var uom = part ? (x ? x.uom : (canonUom_(r.uom) || 'PCS')) : 'PCS';
     if (['PCS', 'MTR', 'KG', 'SETS'].indexOf(uom) < 0) fail_('Unit must be PCS, MTR or KG (' + colour + ' ' + part + ').');
     var label = (part || (mode === 'A' ? 'full sets' : 'pieces')) + ' (' + colour + ')';
+    // Ankit 29 Dec 2026: a product planned for this karigar but NOT given now (To give filled, Given now blank) is kept as "still to give" —
+    // it used to be dropped on Save, so nobody saw that it was pending. Only where nothing of it is on an open lot yet (then it is already due there).
+    if (type === 'I' && r.due && part && !(num_(r.qty) > 0)) {
+      var dq = num_(r.toGive) > 0 ? checkQty_(r.toGive, uom, 'To give of ' + label) : 0;
+      if (dq > 0 && !(x && x.chunks && x.chunks.length)) dues.push({ colour: colour, part: part, fabric: canonName_('Fabric', s_(r.fabric)), uom: uom, qty: dq, label: label, po: s_(r.po) });
+      return;
+    }
     var qty = checkQty_(r.qty, uom, 'quantity of ' + label, true);
     if (!qty) return;
     // Ankit 1 Dec (Google Give parity): giving more than "To give" is a red flag and must carry a reason — the server forces it too
@@ -622,7 +629,7 @@ function slipCore_(u, p) {
   if (fresh.length && !lot) { var ov = fresh.filter(function (f) { return f.over; })[0];
     autoLot = ov ? ov.over : lots.length ? fifoLot_(lots, fresh, stage) : 'new'; lot = autoLot; }
   if (p.preview) {
-    return { ok: true, preview: true, design: design, autoLot: autoLot, plan: alloc.map(function (a) { return { no: a.no, label: a.label, qty: a.qty, ext: a.ext }; }),
+    return { ok: true, preview: true, design: design, autoLot: autoLot, due: fresh.length ? dues.map(function (f) { return { label: f.label, qty: f.qty, uom: f.uom }; }) : [], plan: alloc.map(function (a) { return { no: a.no, label: a.label, qty: a.qty, ext: a.ext }; }),
       fresh: fresh.map(function (f) { return { label: f.label, qty: f.qty, uom: f.uom, to: lot && lot !== 'new' ? lot : '' }; }).concat(old.map(function (f) { return { label: f.label + ' — old goods', qty: f.qty, uom: f.uom, old: true }; })),
       lots: fresh.length ? lotList : [], pass: passTo, warnings: warns };
   }
@@ -667,6 +674,18 @@ function slipCore_(u, p) {
         lRows.push(jrow);
         alloc.push({ no: target.job.no, cid: c.id, lid: lid, ext: false, qty: f.qty, rate: f.rate, label: f.label, toGive: f.toGive, flag: f.flag });
       }
+    });
+    // products saved as due (29 Dec 2026): a planned line with nothing given — it shows as "to give" on the lot, the slip and the karigar page
+    dues.forEach(function (f) {
+      var ck = nameKey_(f.colour), c = colIds[ck];
+      if (!c) { c = { id: uid_('C'), name: f.colour, lot: 0, isNew: true }; colIds[ck] = c; sortC++; cRows.push({ 'Job No': target.job.no, 'Colour ID': c.id, 'Colour': f.colour, 'Lot Pcs': 0, 'Sort': sortC, 'Status': 'Open', _c: c }); }
+      if (target.lines.some(function (l) { return l.cid === c.id && nameKey_(l.part) === nameKey_(f.part) && l.uom === f.uom; })) return;
+      if (lRows.some(function (l) { return l['Colour ID'] === c.id && nameKey_(l['Part']) === nameKey_(f.part) && l['UOM'] === f.uom; })) return;
+      if (f.uom === 'PCS' && c.isNew) colUpd[c.id] = Math.max(colUpd[c.id] || 0, f.qty);
+      sortL++;
+      var drow = { 'Job No': target.job.no, 'Line ID': uid_('L'), 'Colour ID': c.id, 'Colour': f.colour, 'Part': f.part, 'Fabric': f.fabric, 'Qty': f.qty, 'UOM': f.uom, 'Rate': '', 'Amount': '', 'Route': stage, 'Sort': sortL, 'Status': 'Open', 'Fabric From': fabricFrom, 'Remark': 'Due — not given on the first slip' };
+      if (f.po) drow['PO'] = f.po;
+      lRows.push(drow); dueSaved.push({ label: f.label, qty: f.qty, uom: f.uom });
     });
     cRows.forEach(function (r) {
       var cl = colLots[nameKey_(r['Colour'])] || {};

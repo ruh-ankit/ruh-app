@@ -491,9 +491,9 @@ export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-rad
 .ps-szt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;padding:6px 10px;background:#faf5ec;border-radius:8px;font-size:11.5px;color:#5f554e}.ps-szt>small{font-weight:700;color:#2a2320}.ps-szt .ps-sz{padding:0;flex:1}`;
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
 // words of the simple slip (29 Dec 2026)
-const SLW = { en: { due: 'Still due', still: 'Still to give to {k}', givBy: 'Given by', recBy: 'Received by' },
-  hi: { due: 'अभी बाकी', still: '{k} को अभी देना बाकी', givBy: 'देने वाला', recBy: 'लेने वाला' },
-  bn: { due: 'এখনও বাকি', still: '{k}-কে এখনও দিতে বাকি', givBy: 'দিয়েছেন', recBy: 'নিয়েছেন' } };
+const SLW = { en: { due: 'Still due', dueNote: 'Not given now. Saved as due:', still: 'Still to give to {k}', givBy: 'Given by', recBy: 'Received by' },
+  hi: { due: 'अभी बाकी', dueNote: 'अभी नहीं दिया। बाकी में सेव होगा:', still: '{k} को अभी देना बाकी', givBy: 'देने वाला', recBy: 'लेने वाला' },
+  bn: { due: 'এখনও বাকি', dueNote: 'এখন দেওয়া হয়নি। বাকি হিসেবে সেভ হবে:', still: '{k}-কে এখনও দিতে বাকি', givBy: 'দিয়েছেন', recBy: 'নিয়েছেন' } };
 const SW = (k) => (SLW[lang()] || SLW.en)[k];
 /** lump sizes in one neat line, equal lumps together: "8 × 14 · 32 · 45" (no count column — Ankit 29 Dec) */
 export function lumpText(breakup) {
@@ -876,7 +876,7 @@ function draw() {
       ${res ? `<div class="card">${!res.ok && res.msg ? `<div class="msg">${esc(res.msg)}</div>` : ''}
         ${(res.warnings || []).length ? `<b>${L('warn')}</b><ul>${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
         ${(res.designs || [res]).filter((x) => x && x.plan).map((x) => `<div><b>${esc(x.design)}</b>${x.plan.map((p) => `<div>${esc(p.label)}: <b>${p.qty}</b> → ${esc(p.no)}</div>`).join('')}
-          ${(x.fresh || []).map((f) => `<div>${esc(f.label)}: <b>${f.qty}</b> → ${f.to ? esc(jcShow(f.to, x.design)) : L('newLot')}</div>`).join('')}${lotBoxes(x)}</div>`).join('')}
+          ${(x.fresh || []).map((f) => `<div>${esc(f.label)}: <b>${f.qty}</b> → ${f.to ? esc(jcShow(f.to, x.design)) : L('newLot')}</div>`).join('')}${(x.due || []).length ? `<div data-due-note style="margin-top:6px;color:var(--red);font-weight:600">${esc(SW('dueNote'))}</div>${x.due.map((f) => `<div style="color:var(--red)">${esc(f.label)}: <b>${f.qty}</b> ${esc(unitText(f.uom))}</div>`).join('')}` : ''}${lotBoxes(x)}</div>`).join('')}
         ${res.ok && !(res.warnings || []).length ? `<div style="color:var(--green)">${L('ok')}</div>` : ''}</div>` : ''}
       ${S.ask && S.ask.warnings ? `<div class="card" id="askc"><b>${L('warn')}</b><ul>${S.ask.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
         <button id="sa" class="btn-main big" style="width:100%">${L('saveAnyway')}</button></div>` : ''}
@@ -1162,7 +1162,10 @@ export function check(state = S, d = data, user = me) {
 /** new-colour rows of one design block, as live slip rows (colour · part · unit · qty) */
 export function newRows(x) {
   const out = [];
-  (x.nw || []).forEach((n) => { if (!n.colour) return; (n.rows || []).forEach((r) => { if (r.qty !== '' && r.qty != null) { const tg = newTg(n, r), ls = Number(n.lot) || 0;
+  (x.nw || []).forEach((n) => { if (!n.colour) return; (n.rows || []).forEach((r) => {
+    // Ankit 29 Dec 2026: To give filled, Given now blank = the product is saved as DUE (still to give), not dropped
+    if ((r.qty === '' || r.qty == null) && r.part && Number(newTg(n, r)) > 0) { out.push({ colour: n.colour, part: r.part, uom: r.uom || 'PCS', qty: '', due: true, toGive: String(newTg(n, r)), ...(r.fabric ? { fabric: r.fabric } : {}), ...(r.po ? { po: String(r.po) } : {}) }); return; }
+    if (r.qty !== '' && r.qty != null) { const tg = newTg(n, r), ls = Number(n.lot) || 0;
     out.push({ colour: n.colour, part: r.part || '', uom: r.uom || 'PCS', qty: r.qty, ...(r.fabric ? { fabric: r.fabric } : {}), ...(r.po ? { po: String(r.po) } : {}), ...(tg ? { toGive: String(tg) } : {}), ...(r.flag ? { flag: r.flag } : {}), ...(bkRead(r.bkr || '').text ? { breakup: bkRead(r.bkr).text } : {}), ...(String(r.note || '').trim() ? { note: String(r.note).trim().slice(0, 120) } : {}), ...(tg || ls ? { disp: { n: r3(tg), g: 0, l: r3(ls) } } : {}) }); } }); });
   // repeat lines of one colour: the same colour + part + unit typed twice goes as ONE line with the quantities added (the save refuses the same colour and part twice)
   const by = {}, merged = [];

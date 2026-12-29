@@ -25,7 +25,7 @@ import { printPaper, toast } from '../../shared/ui.js';
 import { stageName } from './stage_words.js';
 import { whData, whHtml, WH_CSS, WL } from './warehouse.js';
 import { loadOld, oldData, oldRows, oldOpen, oldFormOpen, oldFormHtml, bindOldForm, bindOldCards, OL, OS_CSS } from './oldstock.js';
-import { karigarLotCard, karigarStageHtml, N as NUM, CN_CSS } from './clear_nums.js';
+import { karigarLotCard, karSimpleCard, karTopHtml, KS_CSS, N as NUM, CN_CSS } from './clear_nums.js';
 import { loadPartFlow, PF_CSS } from './part_flow.js';
 import { centreHtml, bindCentre, loadCentre, centreHomeHtml, jobSold, jobSoldSku, CX_CSS, XL as CXL } from './centre.js';
 import { repeatPreset } from './centre_calc.js';
@@ -374,9 +374,10 @@ function karigarHtml(q) {
       ${k.late ? statusChip(`${k.late} ${L('late')}`, 'red') : ''}${altN(k.n) ? statusChip(`${ALTW[lang()] || ALTW.en} ${fmtNum(altN(k.n))}`, 'amber') : ''}${refN(k.n) ? statusChip(`${REFW[lang()] || REFW.en} ${fmtNum(refN(k.n))}`, 'amber') : ''}</div>
       <div class="lc-2">${dots(k.pcs ? `${NUM('stillHim')}: <b>${fmtQty(k.pcs, 'pcs')}</b>` : '', plural(k.inHand, K.lot1 || K.lots, K.lots), Object.keys(k.fab).length ? u(k.fab) : '')}</div>
       ${state.open === 'K|' + k.n ? `<div class="lc-2">${dots(k.avg !== null ? k.avg + ' ' + K.avg : '', k.on !== null ? k.on + '% ' + K.on : '', (Number(k.rejPct) || 0) + '% ' + K.rej)}</div>` : ''}
-    ${state.open === 'K|' + k.n ? kgButtons(k.n) + balDueHtml(k.n) + altDueHtml(altFor(ALT, k.n), isSA()) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
-        ? karigarStageHtml(arr.filter((y) => y.stage === x.stage).map((y) => bundleOf(y.job)).filter(Boolean), k.n, x.stage) : ''}${(() => { const bb = bundleOf(x.job), sub = `${x.job} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}`;
-        const card = bb ? karigarLotCard(bb, k.n, x.stage, { design: x.d, sub, late: x.late, photo: phImg(x.d, '', 36) }) : '';
+    ${state.open === 'K|' + k.n ? karTopHtml(k.lots.map((y) => [bundleOf(y.job), k.n, y.stage]).filter((y) => y[0])) + kgButtons(k.n) + balDueHtml(k.n) + altDueHtml(altFor(ALT, k.n), isSA()) + [...k.lots].sort((a, c) => String(a.stage).localeCompare(String(c.stage))).map((x, qi, arr) => `${qi === 0 || arr[qi - 1].stage !== x.stage
+        ? '' : ''}${(() => { const bb = bundleOf(x.job), sub = `${x.job} · ${K.from} ${dm(x.from)} · ${x.days} ${L('days')}`;
+        // 29 Dec 2026 (approved mock): one simple table per lot — To give · Given · Due · Back · With him + lump sizes; the old card stays only as a fallback
+        const kmeta = { design: x.d, sub, late: x.late, photo: phImg(x.d, '', 36) }, card = bb ? (karSimpleCard(bb, k.n, x.stage, kmeta) || karigarLotCard(bb, k.n, x.stage, kmeta)) : '';
         return (card || `<div class="pr-row1${x.late ? ' late' : ''}">${phImg(x.d, '', 32)}<b>${esc(x.d)}</b> · ${esc(stageName(x.stage))}<br><small>${L('job')} ${esc(sub)}</small><div><b>${u(x.out)}</b> ${NUM('stillHim')}</div></div>`)
           + (bb ? entriesBox(bb, isSA(), (m) => m.stage === x.stage && sameK(m.k, k.n), `K|${k.n}|${x.job}|${x.stage}`) + closeHtml(bb, isSA(), state.d.level !== 'Viewer', isMgr()) : ''); })()}`).join('')
       + (Object.keys(k.st).length ? `<div class="pr-row1"><small>${Object.keys(k.st).filter((s) => k.st[s].done).map((s) => { const S = k.st[s];
@@ -405,7 +406,7 @@ function addKarSheet() {
       <button class="btn-main big" data-aksave>${esc(akL('save'))}</button>
     </div></div>`;
 }
-const KG_CSS = CN_CSS + PF_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#F7F1E6;color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
+const KG_CSS = CN_CSS + PF_CSS + KS_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#F7F1E6;color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
 .kg-load{display:grid;gap:6px}.kg-bar{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;background:none;border:0;padding:4px 0;min-height:40px;text-align:left}
 .kg-bar i{display:block;height:14px;border-radius:7px;background:var(--gold,#B08D57)}.kg-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kg-av i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--red,#B00020);border:2px solid #fff}

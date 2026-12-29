@@ -92,6 +92,50 @@ const dot = (c) => { const k = ENG.nameKey(c).toUpperCase(), h = DOTS[k] || DOTS
 const KW = { en: { lot: 'Lot', lumps: 'lumps' }, hi: { lot: 'लॉट', lumps: 'लंप' }, bn: { lot: 'লট', lumps: 'লাম্প' } }, KL = pick(KW);
 /** Karigar card, one lot at one stage (mock approved 3 Dec 13:59): design + stage, one line "Returned x / y" with a slim bar, then one block per colour —
  *  with him (big), Given · Back, the lot size, and the lumps given — and a total bar. meta = { design, job, since, days, late, photo, chip } */
+// ---- the simple karigar page (Ankit 29 Dec 2026, approved mock): ONE table per lot — To give · Given · Due · Back · With him — colour by colour,
+// with the lump sizes of what he took in one line under the item. It replaces the lot card + the separate "What is needed (inputs)" box,
+// which showed the same goods twice. Every number is counted from the lot's own slips and the engine's "still to give".
+const KS = { en: { item: 'Item', toGive: 'To give', given: 'Given', due: 'Due', back: 'Back', him: 'With him', lumps: 'lumps', total: 'Total', pieces: 'Pieces', lot: 'lot', dueTo: 'Due to him', none: 'Nothing with him on this lot.' },
+  hi: { item: 'आइटम', toGive: 'देना है', given: 'दिया', due: 'बाकी', back: 'वापस', him: 'इनके पास', lumps: 'लम्प', total: 'कुल', pieces: 'पीस', lot: 'लॉट', dueTo: 'इन्हें देना बाकी', none: 'इस लॉट में इनके पास कुछ नहीं।' },
+  bn: { item: 'আইটেম', toGive: 'দিতে হবে', given: 'দেওয়া', due: 'বাকি', back: 'ফেরত', him: 'ওনার কাছে', lumps: 'লাম্প', total: 'মোট', pieces: 'পিস', lot: 'লট', dueTo: 'ওনাকে দিতে বাকি', none: 'এই লটে ওনার কাছে কিছু নেই।' } };
+const ks = pick(KS);
+const lumpTxt = (list) => { const a = list.flatMap((t) => String(t || '').split('+').map((p) => p.trim()).filter(Boolean)), out = [];
+  for (let i = 0; i < a.length;) { let j = i; while (j < a.length && a[j] === a[i]) j++; out.push(j - i > 1 ? `${a[i]} × ${j - i}` : a[i]); i = j; } return out.join(' · '); };
+/** rows of one lot for one karigar at one job: [{ colour, lotPcs, part, uom, toGive, given, due, back, him, lumps }] */
+export function karRows(b, karigar, stage) {
+  const st = String(stage || '').toUpperCase(), kk = ENG.nameKey(karigar), U = (b.res && b.res.units) || {}, out = [];
+  const mv = (b.moves || []).filter((m) => m.status !== 'Cancelled' && m.qty > 0 && String(m.stage).toUpperCase() === st);
+  const his = mv.some((m) => m.type === 'I' && ENG.nameKey(m.k) === kk);   // he is the karigar of this job on this lot: what is still to give is due to HIM
+  ((b.res && b.res.order) || Object.keys(U)).forEach((key) => { const u = U[key]; if (!u || String(u.stage).toUpperCase() !== st) return;
+    const mine = mv.filter((m) => m.cid === u.cid && (m.lid || '') === (u.lid || '') && ENG.nameKey(m.k) === kk);
+    const given = r3(mine.filter((m) => m.type === 'I').reduce((a, m) => a + m.qty, 0)), back = r3(mine.filter((m) => m.type === 'R').reduce((a, m) => a + m.qty, 0));
+    const due = his && !u.closed ? r3(Math.max(0, u.toIssue || 0)) : 0; if (!(given > 0) && !(due > 0)) return;
+    const c = (b.cols || []).find((z) => z.id === u.cid), ln = u.lid ? (b.lines || []).find((z) => z.id === u.lid) : null;
+    out.push({ colour: c ? c.name : '', lotPcs: c ? Number(c.lot) || 0 : 0, part: ln ? ln.part : '', uom: ln ? (ln.uom || 'PCS') : 'PCS', toGive: r3(given + due), given, due, back, him: r3(Math.max(0, given - back)),
+      lumps: lumpTxt(mine.filter((m) => m.type === 'I' && m.bk).map((m) => m.bk)) }); });
+  return out;
+}
+export function karSimpleCard(b, karigar, stage, meta = {}) {
+  const rows = karRows(b, karigar, stage); if (!rows.length) return '';
+  const cols = [...new Set(rows.map((r) => r.colour))], n = (v) => fmtNum(v), un = (r) => esc(unitText(r.uom));
+  const tot = {}; rows.forEach((r) => { const t = (tot[r.uom] = tot[r.uom] || { given: 0, due: 0, back: 0, him: 0 }); t.given += r.given; t.due += r.due; t.back += r.back; t.him += r.him; });
+  const body = cols.map((cn) => { const rs = rows.filter((r) => r.colour === cn), lp = rs[0].lotPcs;
+    return `<tr class="ks-c"><td colspan="6"><b>${esc(fmtName(cn)) || '—'}</b>${lp ? ` · <span data-kc-lot>${ks('lot')} ${n(lp)} ${esc(unitText('PCS'))}</span>` : ''}</td></tr>` + rs.map((r) => `<tr><td>${esc(fmtName(r.part)) || ks('pieces')}</td><td class="n">${n(r.toGive)}</td><td class="n">${n(r.given)}</td><td class="n${r.due > 0 ? ' ks-due' : ''}" data-ks-due>${r.due > 0 ? `${n(r.due)} ${un(r)}` : '0'}</td><td class="n">${n(r.back)}</td><td class="n"><b>${n(r.him)}</b> ${un(r)}</td></tr>${r.lumps ? `<tr class="ks-l" data-kc-lumps><td colspan="6"><span>${ks('lumps')}</span> <i data-ks-lumps style="font-style:normal">${esc(r.lumps)}</i></td></tr>` : ''}`).join(''); }).join('');
+  const totRows = Object.keys(tot).sort().map((uo) => `<tr class="ks-t"><td>${ks('total')} ${esc(unitText(uo))}</td><td class="n"></td><td class="n">${n(r3(tot[uo].given))}</td><td class="n${tot[uo].due > 0 ? ' ks-due' : ''}">${n(r3(tot[uo].due))}</td><td class="n">${n(r3(tot[uo].back))}</td><td class="n">${n(r3(tot[uo].him))}</td></tr>`).join('');
+  return `<div class="kc ks${meta.late ? ' late' : ''}" data-cn="karigar" data-ks="${esc(b.job.no)}"><div class="kc-h"><div class="kc-t">${meta.photo || ''}<span><button class="jz kc-jc" data-go="job" data-j="${esc(b.job.no)}"><b>${esc(meta.design || '')}</b><span class="kc-go" aria-hidden="true">›</span></button><small>${esc(meta.sub || '')}</small></span></div><span class="kc-st">${esc(stageName(stage))}</span></div>
+    <div class="ks-w"><table class="ks-tb"><tr><th>${ks('item')}</th><th class="n">${ks('toGive')}</th><th class="n">${ks('given')}</th><th class="n">${ks('due')}</th><th class="n">${ks('back')}</th><th class="n">${ks('him')}</th></tr>${body}${totRows}</table></div></div>`;
+}
+/** the numbers on top of an opened karigar: Given · Due to him · Back · With him, over all his lots (each unit on its own) */
+export function karTopHtml(list) {
+  const t = {}; list.forEach(([b, karigar, stage]) => karRows(b, karigar, stage).forEach((r) => { const x = (t[r.uom] = t[r.uom] || { given: 0, due: 0, back: 0, him: 0 }); x.given += r.given; x.due += r.due; x.back += r.back; x.him += r.him; }));
+  const us = Object.keys(t).sort(); if (!us.length) return '';
+  const cell = (k, lbl, cls) => `<div><small>${lbl}</small>${us.filter((uo) => t[uo][k] > 0 || us.length === 1).map((uo) => `<b class="${cls && t[uo][k] > 0 ? cls : ''}">${fmtNum(r3(t[uo][k]))} <i>${esc(unitText(uo))}</i></b>`).join('') || '<b>0</b>'}</div>`;
+  return `<div class="ks-top" data-ks-top>${cell('given', ks('given'))}${cell('due', ks('dueTo'), 'ks-due')}${cell('back', ks('back'))}${cell('him', ks('him'))}</div>`;
+}
+export const KS_CSS = `.ks-w{overflow-x:auto}.ks-tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.ks-tb th{font-size:11px;font-weight:600;color:var(--muted,#8c7f76);text-align:left;padding:4px 3px}.ks-tb td{padding:5px 3px;border-top:1px solid var(--sand,#eee6d8)}
+.ks-tb .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ks-c td{background:#FBF7F1;border-top:0}.ks-l td{border-top:0;padding:0 3px 6px;font-size:12px;color:var(--muted,#8c7f76)}.ks-l span{margin-right:3px}
+.ks-t td{font-weight:700;border-top:2px solid var(--ink,#2a2320)}.ks-due{color:var(--red,#b3261e);font-weight:700}
+.ks-top{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}.ks-top div{background:#fff;border:1px solid var(--sand,#e7dcc8);border-radius:12px;padding:6px 4px;text-align:center}.ks-top small{display:block;font-size:11px;color:var(--muted,#8c7f76)}.ks-top b{display:block;font-size:15px}.ks-top i{font-style:normal;font-size:11px;font-weight:400;color:var(--muted,#8c7f76)}`;
 export function karigarLotCard(b, karigar, stage, meta = {}) {
   const x = gbsBlocks(b, karigar).find((y) => y.stage === stage); if (!x) return '';
   const lot = (b.cols || []).reduce((a, c) => a + (Number(c.lot) || 0), 0), u = esc(unitText(x.uom)), pct = x.g > 0 ? Math.min(100, Math.round(100 * x.b / x.g)) : 0;
