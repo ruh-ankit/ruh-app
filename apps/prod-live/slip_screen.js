@@ -197,7 +197,7 @@ function newBlock(i, x, rows, names) {
     return `<div data-ncb="${i}|${j}" style="display:grid;gap:0;border:1px solid #eadfd4;border-radius:14px;overflow:hidden;background:#fff">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:#FAF5EC"><span style="flex:1 1 120px;min-width:0;display:grid;gap:2px"><select style="width:100%;font-weight:600" data-ncs="${i}|${j}">${opt(list, n.colour)}</select>
           ${n.colour ? `<small class="muted" style="padding-left:4px">${(n.rows || []).length} ${P('prod')}${exp ? ` · ${G('expLot')} ${exp}` : ''}</small>` : ''}</span>
-        ${n.colour ? `<label style="display:grid;gap:2px;flex:none"><small style="font-size:11px;color:var(--muted,#8c7f76)">${G('actLot')}</small><input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}" style="width:72px;min-height:34px;height:34px;text-align:right"></label>` : ''}
+        ${n.colour && !n.addTo ? `<label style="display:grid;gap:2px;flex:none"><small style="font-size:11px;color:var(--muted,#8c7f76)">${G('actLot')}</small><input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}" style="width:72px;min-height:34px;height:34px;text-align:right"></label>` : ''}
         ${n.colour && (n.rows || []).length ? `<button type="button" class="chip" data-ncp="${i}|${j}" style="flex:none">${({ en: 'Copy to another colour', hi: 'दूसरे रंग में कॉपी', bn: 'অন্য রঙে কপি' })[lang()] || 'Copy to another colour'}</button>` : ''}${xBtn(`data-nx="${i}|${j}"`, `nx|${i}|${j}`)}</div>
       ${dfColourNote(i, j, x, n, allOf(data, S.date))}${n.colour && exp && act && exp !== act ? `<div class="gs-amb" style="margin:8px 10px 0">${act > exp ? '+' : '−'}${Math.abs(act - exp)} · ${G('why')}
         <select data-lw="${i}|${esc(n.colour)}"><option value="">${L('pick')}</option>${WHY.en.map((w, q) => `<option value="${esc(w)}" ${cl.why === w ? 'selected' : ''}>${esc(why[q])}</option>`).join('')}</select></div>` : ''}
@@ -651,7 +651,18 @@ const BK_KEYS = [['-', '−'], ['*', '×'], ['/', '÷'], ['(', '('], [')', ')']]
 const bkKeys = (id) => `<span class="bk-keys noprint">${BK_KEYS.map(([c, t]) => `<button type="button" data-bkk="${c}" data-bki="${id}" tabindex="-1">${t}</button>`).join('')}</span>`;
 // the key row floats ABOVE the box (no room is taken or given back), so nothing on the screen moves when a box is entered or left — a tap elsewhere always lands
 const BK_CSS = `.gs-1l>span,.bk-at{position:relative}.bk-keys{display:none;gap:3px;position:absolute;right:0;bottom:calc(100% - 14px);z-index:6;background:#fff;border:1px solid var(--sand,#dccdb8);border-radius:10px;padding:3px;box-shadow:0 4px 12px rgba(0,0,0,.12);width:max-content}.bk-keys:has(+ .bk-g:focus-within),.bk-keys:active{display:flex}.bk-keys button{flex:none;width:34px;min-height:32px;padding:0;border:1px solid var(--sand,#dccdb8);border-radius:8px;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:16px;font-weight:700;line-height:1}`;
-const bkBox = (input, id) => bkKeys(id) + `<span class="bk-g" data-nocalc style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
+// Ankit 29 Dec 2026 (approved mock "SKC final"): on Give, a running lot is shown ONCE — a one-line heading for the lot and one for each colour
+// (the second table Lot size · Given before · Giving now · Balance said the same thing again), and "+ Add product" under every colour.
+// A product added that way goes on the same lot (the server picks the lot, oldest first); it has no lot box — the lot was set on the first slip.
+const NEATW = { en: { addP: 'Add product', lot: 'lot' }, hi: { addP: 'प्रोडक्ट जोड़ें', lot: 'लॉट' }, bn: { addP: 'প্রোডাক্ট যোগ করুন', lot: 'লট' } };
+const NEAT = (k) => (NEATW[lang()] || NEATW.en)[k];
+const lotHead = (x, rows) => { const nos = [...new Set(rows.flatMap((r) => r.lots || []))], cl = {}; rows.forEach((r) => { const k = ENG.nameKey(r.colour); cl[k] = Math.max(cl[k] || 0, Number(r.lot) || 0); });
+  const pcs = Object.values(cl).reduce((a, v) => a + v, 0);
+  return `<div data-lot-head style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">${nos.map((no) => esc(jcShow(no, x.design))).join(' · ') || esc(x.design)}</b>${pcs ? `<small style="color:var(--muted,#8c7f76)">${NEAT('lot')} ${fmtNum(pcs)} ${esc(unitText('PCS'))}</small>` : ''}</div>`; };
+const colHead = (c, rs) => { const lot = rs.reduce((a, r) => Math.max(a, Number(r.lot) || 0), 0);
+  return `<div data-col-head style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:#FBF7F1;border-radius:10px;padding:6px 10px;margin-top:4px"><b>${esc(fmtName(c))}</b>${lot ? `<small style="color:var(--muted,#8c7f76)">${NEAT('lot')} ${fmtNum(lot)} ${esc(unitText('PCS'))}</small>` : ''}</div>`; };
+// Ankit 29 Dec 2026 23:42: no key row of − × ÷ ( ) on the screen — it looked busy. The box still works out a sum that is typed (8*14, (106+61)-4.5); only the + key stays.
+const bkBox = (input, id) => `<span class="bk-g" data-nocalc style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
 /** one quiet line under the numbers: "4 lumps · Total 163 pcs" */
 const bkHint = (id, raw, uom) => { const b = bkRead(raw); return `<small class="muted" data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text || (b.calc && b.qty !== '') ? 'block' : 'none'}">${bkLine(b, uom)}</small>`; };
 const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text || (b.calc && b.qty !== '') ? 'block' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
@@ -846,11 +857,13 @@ function draw() {
       if (top0) head0 = `<div class="card" data-dhead style="display:grid;gap:8px;border-radius:16px">${pickRow}</div>`;
       if (hist) return top0 ? '' : `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">${pickRow}</div>`;
       const inner = `${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
-        ${x.design && S.stage && !x.sample && rows.length ? lotSummary(rows, x.qty) + giveAllHtml(i, rows) : ''}
+        ${x.design && S.stage && !x.sample && rows.length ? (S.type === 'I' ? lotHead(x, rows) : lotSummary(rows, x.qty)) + giveAllHtml(i, rows) : ''}
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
+          + (S.type === 'I' ? colHead(c, rs) : '')
           + (rs.find((r) => !r.part && r.sets) ? sizeHeader(i, x, rs.find((r) => !r.part && r.sets)) : '')
-          + rs.map((r) => lineHtml(i, x, r)).join('')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
+          + rs.map((r) => lineHtml(i, x, r)).join('')
+          + (S.type === 'I' && !x.sample ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ncc="${i}|${esc(c)}">+ ${NEAT('addP')}</button>` : '')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
         ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm, canPlan: canOld() && !data.test }) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}`;
       if (top0) return inner.trim() ? `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px"><b data-dname style="font-size:15px">${L('design')} ${esc(x.design)}</b>${inner}</div>` : '';
       return `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">
@@ -1026,6 +1039,8 @@ function draw() {
   root.querySelectorAll('[data-hi]').forEach((e) => e.onchange = () => { const [H, k] = hk(e, 'hi'); H[k].itype = e.value; S.res = null; });
   root.querySelectorAll('[data-hw]').forEach((e) => e.oninput = () => { const [H, k] = hk(e, 'hw'); H[k].what = e.value; S.res = null; });
   const nk = (e, a) => e.dataset[a].split('|').map(Number);
+  root.querySelectorAll('[data-ncc]').forEach((b) => b.onclick = () => { const cut = b.dataset.ncc.indexOf('|'), x = S.designs[+b.dataset.ncc.slice(0, cut)];
+    x.nw = [...(x.nw || []), { colour: b.dataset.ncc.slice(cut + 1), addTo: true, rows: [{ part: '', uom: 'MTR', qty: '' }] }]; S.res = null; draw(); });
   root.querySelectorAll('[data-nc]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.nc]; x.nw = [...(x.nw || []), { colour: '', rows: [] }]; draw(); });
   // a cross removes at once when the block is empty; when numbers are already typed in it, the first tap asks ("Remove?") and the second removes
   const armed = (key, hasData, go) => { if (!hasData || S.arm === key) { S.arm = ''; go(); S.res = null; S.err = ''; draftPut(); draw(); } else { S.arm = key; draw(); } };
