@@ -188,6 +188,13 @@ const hEmpty = (t = L('none')) => `<div class="hc-empty">${ibx('inbox', '', 20)}
 const hEmptyCard = (t) => `<section class="hc-card">${hEmpty(t)}</section>`;
 const hSkel = () => '<div class="hc-sk"><i></i><i></i><i></i></div>';
 const hHead = (title, right = '') => `<div class="hc-h"><h2>${esc(title)}</h2>${right}</div>`;
+// 30 Dec 2026: the emergency copy of ALL code in Google Drive — last update, live version, file size, green / red (public.ruh_code_mirror)
+const MW = { en: { t: 'Code backup in Drive', at: 'Last update', ver: 'Live version', size: 'File size', ok: 'Matches live', bad: 'Does not match', wait: 'Not set up yet', asked: 'Drive script last asked' },
+  hi: { t: 'Drive में कोड बैकअप', at: 'आख़िरी अपडेट', ver: 'लाइव वर्शन', size: 'फ़ाइल साइज़', ok: 'लाइव से मिलता है', bad: 'मेल नहीं खाता', wait: 'अभी सेट नहीं', asked: 'Drive स्क्रिप्ट ने आख़िरी बार पूछा' },
+  bn: { t: 'Drive-এ কোড ব্যাকআপ', at: 'শেষ আপডেট', ver: 'লাইভ ভার্সন', size: 'ফাইল সাইজ', ok: 'লাইভের সাথে মিলছে', bad: 'মিলছে না', wait: 'এখনও সেট হয়নি', asked: 'Drive স্ক্রিপ্ট শেষ জিজ্ঞেস করেছে' } };
+const mirrorCard = (m) => { if (!m) return ''; const w = pick(MW), g = m.hash_match === 'green', grey = m.hash_match === 'grey';
+  return `<section class="hc-card wide${g || grey ? '' : ' hc-red'}" data-mirror="${esc(m.hash_match || '')}"><h3>${ibx('file', g ? 'gr' : grey ? '' : 'rd')}<span>${esc(w('t'))}</span><em>${esc(grey ? w('wait') : g ? w('ok') : w('bad'))}</em></h3>
+    <div class="hc-rows">${hRow(esc(w('at')), `<b>${esc(when(m.last_code_backup_at))}</b>`)}${hRow(esc(w('ver')), `<b>v${esc(m.live_version == null ? '—' : m.live_version)}</b>`)}${hRow(esc(w('size')), `<b>${fmtNum(Math.round((Number(m.drive_file_size) || 0) / 1024))} KB</b>`)}${hRow(esc(w('asked')), `<b>${esc(when(m.last_poll_at))}</b>`, g || grey ? '' : esc(m.why || ''))}</div></section>`; };
 const hBox = (ic, title, body, o = {}) => `<section class="hc-card${o.cls ? ' ' + o.cls : ''}"><h3>${ibx(ic, o.tone || '')}<span>${esc(title)}</span>${o.note != null ? `<em>${o.note}</em>` : ''}</h3>${body}</section>`;
 const hKpi = (label, n, tone, go, ic = 'flag', st = '') => `<${go ? `button data-go="${esc(go)}"` : 'div'} class="hc-kpi ${n ? tone || '' : 'zero'}"><span>${ibx(ic, n ? ({ red: 'rd', amber: 'am', green: 'gr' })[tone] || '' : '', 16)}${esc(label)}</span><b>${fmtNum(n || 0)}</b>${st ? `<i>${st}</i>` : ''}</${go ? 'button' : 'div'}>`;
 const hRow = (left, right, sub = '', lead = '') => `<div class="hc-row"><div${lead ? ' class="hc-lead"' : ''}>${lead}${lead ? `<span style="min-width:0">${left}</span>` : left}</div><span>${right}</span>${sub ? `<p>${sub}</p>` : ''}</div>`;
@@ -216,6 +223,7 @@ export function openHealth(root, goHome, me) {
       return hBox('users', w === mine ? L('forYou') : w, `<div class="hc-rows">${a.map(pRow).join('')}</div>`, { cls: 'wide', note: fmtNum(a.length) }); });
     return `${hHead(L('today'), `<button class="btn-main" data-quick>${esc(L('check'))}</button>${more}`)}
       ${sub ? `<div class="hc-sub">${esc(sub)}</div>` : ''}${kpis}
+      ${mirrorCard(S.mir)}
       ${S.openP === null ? hSkel() : rpCard || cards.length ? `<div class="hc-grid">${rpCard}${cards.join('')}</div>` : `<section class="hc-card"><div class="hc-ok">${ibx('check', 'gr', 22)}<span>${esc(L('allok'))}</span></div></section>`}
       <div class="hc-foot"><button class="btn-main big" data-quick>${esc(L('check'))}</button></div>${howTo(esc(L('h1')))}`;
   };
@@ -331,6 +339,7 @@ export function openHealth(root, goHome, me) {
   async function load() {
     try { S.d = await rpc('ruh_hc_home'); LS.put('ruh.hc', S.d); } catch { }
     try { S.ver = await rpc('ruh_hc_versions'); } catch { }
+    try { S.mir = await rpc('ruh_code_mirror'); } catch { S.mir = S.mir || null; }
     try { S.openP = await rpc('ruh_hc_problems', { p_show: 'open' }); LS.put('ruh.hc.p', S.openP); } catch { S.openP = S.openP || []; }
     try { S.rp = await rpc('ruh_problems', { p_all: false }); } catch { }
     if (!S.sheet && !root.querySelector('details[open]:not(.hc-filter)')) draw();
