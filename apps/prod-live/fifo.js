@@ -55,3 +55,15 @@ export function salesFifo(made, sold) {
   Object.values(byJob).forEach((j) => { j.left = r3(j.made - j.sold); });
   return { byJob, older, bySku };
 }
+
+/** GIVE SCREEN (Ankit 29 Dec 2026): the Actual lot of a colour is changed (116 -> 120) — every To give of that colour is re-worked in the same ratio, decimals kept.
+ *  A To give that staff change by hand AFTER that (r.tgHand) is theirs: a later lot change does not touch it. A pieces row with no typed To give follows the lot box by itself.
+ *  n = { lot, rows: [{ tg, tgAuto, tgHand, tgWas }] } · → how many rows were re-worked. Sets n.lotWas and r.tgWas (the first numbers, to show "was 139"). */
+export function lotScale(n, oldLot, newLot) {
+  const a = Number(oldLot) || 0, b = Number(newLot) || 0; if (!(a > 0) || !(b > 0) || a === b) return 0;
+  let c = 0; n.lotWas = n.lotWas || String(a);
+  (n.rows || []).forEach((r) => { if (r.tgHand || !(Number(r.tg) > 0)) return;
+    if (r.tgWas == null) r.tgWas = String(r.tg);
+    r.tg = String(r3(Number(r.tg) * b / a)); r.tgAuto = false; c++; });
+  return c;
+}

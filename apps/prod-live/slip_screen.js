@@ -9,6 +9,7 @@ import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { computeAll, dueList, partsFor, stageCountsParts } from './data.js';
 import { ENG } from './engine.js';
 import { G, fabOf, poAvail, poLot, lotSummary, cells, GIVE_CSS } from './give_cols.js';
+import { lotScale } from './fifo.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
 import { fn, rpc } from '../../shared/auth.js';
@@ -177,12 +178,15 @@ function newBlock(i, x, rows, names) {
   const used = new Set(rows.map((r) => ENG.nameKey(r.colour))), byParts = stageCountsParts(data, S.stage);
   const nw = x.nw || [];
   // Ankit 3 Dec 08:10: a colour can be picked any number of times for the same design + lot (e.g. given in 2 parts) — no 'already used' exclusion
-  const cols = names['Colour'] || [];
+  // Ankit 29 Dec 2026: every colour of the Purchase colour list can be picked here too (not only colours Production has used); this design's PO colours come first
+  const cols0 = names['Colour'] || [], seenC = new Set(cols0.map((c) => ENG.nameKey(c)));
+  const cols = cols0.concat(poColours(draw).filter((c) => !seenC.has(ENG.nameKey(c)) && seenC.add(ENG.nameKey(c)))).sort();
   // P6 (Google Give): whose fabric this lot uses — this design (default) or another design's PO — and what each PO still has
   const src = x.fabricFrom || x.design, fab = nw.length ? fabOf(src, draw) : null, fl = FLAGS[lang()] || FLAGS.en, why = WHY[lang()] || WHY.en;
   return `${nw.length && fab && !(fab.lines || []).length ? `<small class="muted">${esc(G('noPo').replace('{d}', src))}</small>` : ''}
     ${nw.map((n, j) => {
-    const list = cols;
+    const poC = [...new Set(((fab && fab.lines) || []).map((l) => String(l.colour || '').trim().toUpperCase()).filter(Boolean))], poK = new Set(poC.map((c) => ENG.nameKey(c)));
+    const list = poC.concat(cols.filter((c) => !poK.has(ENG.nameKey(c))));
     const have = new Set((n.rows || []).map((r) => ENG.nameKey(r.part)));
     const ck = ENG.nameKey(n.colour || ''), exp = n.colour ? poLot(fab, n.colour) : 0, act = Number(n.lot) || 0, cl = x.colLots[ck] || {};
     // a repeat line of a colour (already on the lot, or picked again above) never changes that colour's expected lot
@@ -193,15 +197,16 @@ function newBlock(i, x, rows, names) {
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:#FAF5EC"><span style="flex:1 1 120px;min-width:0;display:grid;gap:2px"><select style="width:100%;font-weight:600" data-ncs="${i}|${j}">${opt(list, n.colour)}</select>
           ${n.colour ? `<small class="muted" style="padding-left:4px">${(n.rows || []).length} ${P('prod')}${exp ? ` · ${G('expLot')} ${exp}` : ''}</small>` : ''}</span>
         ${n.colour ? `<label style="display:grid;gap:2px;flex:none"><small style="font-size:11px;color:var(--muted,#8c7f76)">${G('actLot')}</small><input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}" style="width:72px;min-height:34px;height:34px;text-align:right"></label>` : ''}
-        ${n.colour && (n.rows || []).length ? `<button type="button" class="chip" data-ncp="${i}|${j}" style="flex:none">${({ en: 'Copy', hi: 'कॉपी', bn: 'কপি' })[lang()] || 'Copy'}</button>` : ''}${xBtn(`data-nx="${i}|${j}"`, `nx|${i}|${j}`)}</div>
+        ${n.colour && (n.rows || []).length ? `<button type="button" class="chip" data-ncp="${i}|${j}" style="flex:none">${({ en: 'Copy to another colour', hi: 'दूसरे रंग में कॉपी', bn: 'অন্য রঙে কপি' })[lang()] || 'Copy to another colour'}</button>` : ''}${xBtn(`data-nx="${i}|${j}"`, `nx|${i}|${j}`)}</div>
       ${dfColourNote(i, j, x, n, allOf(data, S.date))}${n.colour && exp && act && exp !== act ? `<div class="gs-amb" style="margin:8px 10px 0">${act > exp ? '+' : '−'}${Math.abs(act - exp)} · ${G('why')}
         <select data-lw="${i}|${esc(n.colour)}"><option value="">${L('pick')}</option>${WHY.en.map((w, q) => `<option value="${esc(w)}" ${cl.why === w ? 'selected' : ''}>${esc(why[q])}</option>`).join('')}</select></div>` : ''}
+      ${n.colour && n.lotWas && String(n.lotWas) !== String(n.lot || '') ? `<div class="gs-amb" style="margin:8px 10px 0;display:block">${esc(lw('lot').replace('{a}', n.lotWas).replace('{b}', n.lot || ''))}</div>` : ''}
       ${n.colour ? (n.rows || []).map((r, k) => { const id = `${i}|${j}|${k}`, av = poAvail(fab, n.colour, r.fabric || r.part), tg = newTg(n, r), q = Number(r.qty) || 0;
         return `<div data-nrow="${id}" style="display:grid;gap:6px;border-top:1px solid #f1e9df;padding:10px"><div style="display:flex;gap:8px;align-items:center">
         <span style="flex:none;width:22px;height:22px;border-radius:50%;background:#f6e8eb;color:var(--brand,#6a1b2d);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${k + 1}</span>
         <span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${r.part ? esc(fmtName(r.part)) : L('pieces')}</b>${r.fabric && ENG.nameKey(r.fabric) !== ENG.nameKey(r.part) ? ` <small class="muted">${esc(r.fabric)}</small>` : ''}</span>
         ${r.part ? `<select style="width:auto;min-height:30px;padding:2px 8px;border-radius:999px;font-size:13px" data-nu="${id}">${UOMS.map((u) => `<option ${u === r.uom ? 'selected' : ''}>${u}</option>`).join('')}</select>` : ''}${xBtn(`data-nrx="${id}"`, 'nrx|' + id)}</div>
-        ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id)], [G('due'), dueHtml(`data-nd="${id}"`, tg ? r3(tg - q) : '–')]])}${bkHint('n' + id, r.bkr || '', r.uom)}
+        ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id)], [G('due'), dueHtml(`data-nd="${id}"`, tg ? r3(tg - q) : '–')]])}${bkHint('n' + id, r.bkr || '', r.uom)}<div data-nwas="${id}">${wasHtml(r)}</div>
         <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
         <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div>
@@ -240,6 +245,19 @@ function oldBlock(i, x, names) {
 // r.tgOff: staff wiped the To give box by hand — the Actual lot no longer fills it; what is typed in Given now does (Ankit 3 Dec 13:43)
 const newTg = (n, r) => (Number(r.tg) > 0 ? Number(r.tg) : !r.tgOff && (r.uom || 'PCS') === 'PCS' && Number(n.lot) > 0 ? Number(n.lot) : 0);
 // Give numbers (mock approved 3 Dec 11:10): Available · To give · Given now · Due on ONE line, same height, Given now the widest
+// Ankit 29 Dec 2026: when the Actual lot of a colour is changed (116 -> 120), every To give of that colour is re-worked in the same ratio, full decimals kept.
+// A To give that staff change by hand AFTER that is theirs: a later lot change does not touch it. Every number stays editable.
+const LOTW = { en: { was: 'was', mine: 'edited by you', lot: 'Lot {a} → {b}. To give re-worked. Tap a number to change.' },
+  hi: { was: 'पहले', mine: 'आपने बदला', lot: 'लॉट {a} → {b}। देना है बदला। बदलने को नंबर दबाएँ।' },
+  bn: { was: 'আগে', mine: 'আপনি বদলেছেন', lot: 'লট {a} → {b}। দিতে হবে বদলেছে। বদলাতে নম্বরে চাপুন।' } };
+const lw = (k) => (LOTW[lang()] || LOTW.en)[k];
+const wasHtml = (r) => (r.tgWas == null ? '' : r.tgHand ? `<span class="chip" style="font-size:11px">${lw('mine')}</span>` : `<small class="muted">${lw('was')} ${esc(r.tgWas)}</small>`);
+// colours of the Purchase colour list (asked once; the screen is drawn again when they arrive)
+let PO_COLS = null, PO_ASK = false;
+function poColours(redraw) {
+  if (!PO_ASK) { PO_ASK = true; rpc('ruh_po_colour_codes').then((x) => { PO_COLS = x && x.codes ? Object.keys(x.codes).map((c) => String(c).trim().toUpperCase()).filter(Boolean) : []; if (PO_COLS.length && typeof redraw === 'function' && !(document.activeElement && document.activeElement.matches('input,textarea,select'))) redraw(); }).catch(() => { PO_COLS = []; }); }
+  return PO_COLS || [];
+}
 const cells4 = (list) => `<div class="gs-1l">${list.map(([l, h]) => `<span><small>${esc(l)}</small>${h}</span>`).join('')}</div>`;
 const dueHtml = (attr, v) => `<b ${attr} style="${Number(v) < 0 ? 'color:var(--red)' : ''}">${v}</b>`;
 
@@ -969,7 +987,7 @@ function draw() {
   root.querySelectorAll('[data-lnote]').forEach((e) => e.oninput = () => { const [i, ...kk] = e.dataset.lnote.split('|'), x = S.designs[+i]; x.notes = x.notes || {}; x.notes[kk.join('|')] = e.value; draftPut(); });
   // Ankit 3 Dec 10:25: Copy a colour block — same parts, units and pieces; only the colour is left to pick (pieces can be changed)
   root.querySelectorAll('[data-ncp]').forEach((b) => b.onclick = () => { const [i, j] = nk(b, 'ncp'), x = S.designs[i], n = x.nw[j];
-    x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: r.qty, ...(Number(r.tg) > 0 ? { tg: r.tg, tgAuto: r.tgAuto } : {}), ...(r.tgOff ? { tgOff: true } : {}), ...(r.bkr ? { bkr: r.bkr } : {}), ...(r.fabric ? { fabric: r.fabric } : {}) })) });
+    x.nw.splice(j + 1, 0, { colour: '', lot: n.lot || '', rows: (n.rows || []).map((r) => ({ part: r.part, uom: r.uom, qty: '', ...(Number(r.tg) > 0 ? { tg: r.tg, tgAuto: false } : {}), ...(r.tgOff ? { tgOff: true } : {}), ...(r.fabric ? { fabric: r.fabric } : {}) })) });   // 29 Dec: all products and To give are copied; Given now starts blank (the new colour has its own lumps)
     S.res = null; draw(); const sel = root.querySelector(`[data-ncs="${i}|${j + 1}"]`); if (sel) { sel.scrollIntoView({ block: 'center' }); sel.focus(); } });
   root.querySelectorAll('[data-ncs]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'ncs'), x = S.designs[i], n = x.nw[j];
     n.colour = e.value; n.keep = false;
@@ -987,7 +1005,7 @@ function draw() {
   root.querySelectorAll('[data-ffq]').forEach((e) => e.oninput = () => { const i = +e.dataset.ffq, x = S.designs[i]; x.ffq = e.value;
     const box = root.querySelector(`[data-ffl="${i}"]`); if (box) { box.innerHTML = ffSelect(i, x, cleanList(pickNames(data)['Design']), x.ffq); bindFf(); } });
   root.querySelectorAll('[data-nu]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nu'); S.designs[i].nw[j].rows[k].uom = e.value; S.res = null; });
-  root.querySelectorAll('[data-nl]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'nl'); e.value = e.value.replace(/[^0-9]/g, ''); S.designs[i].nw[j].lot = e.value; S.res = null; draw(); });
+  root.querySelectorAll('[data-nl]').forEach((e) => e.onchange = () => { const [i, j] = nk(e, 'nl'); e.value = e.value.replace(/[^0-9]/g, ''); const n = S.designs[i].nw[j]; lotScale(n, n.lot, e.value); n.lot = e.value; S.res = null; draftPut(); draw(); });
   root.querySelectorAll('[data-nfl]').forEach((e) => e.onchange = () => { const [i, j, k] = nk(e, 'nfl'); S.designs[i].nw[j].rows[k].flag = e.value; S.err = ''; S.res = null; });
   // one place to redraw a new line's numbers (Due, the red "over" line, the amber "short" line, the total)
   const nUpd = (id) => { const [i, j, k] = id.split('|').map(Number), n = S.designs[i].nw[j], r = n.rows[k], tg = newTg(n, r), q = Number(r.qty) || 0, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(id)}"]`);
@@ -1000,7 +1018,7 @@ function draw() {
     // Given now fills To give while To give is empty (or was filled by itself) and the Actual lot does not already set it
     if ((!(Number(rr.tg) > 0) || rr.tgAuto) && (rr.tgOff || !((rr.uom || 'PCS') === 'PCS' && Number(n.lot) > 0))) { rr.tg = Number(bk.qty) > 0 ? bk.qty : ''; rr.tgAuto = true; const t = root.querySelector(`[data-ntg="${CSS.escape(e.dataset.nq)}"]`); if (t) t.value = rr.tg; }
     S.res = null; draftPut(); nUpd(e.dataset.nq); });
-  root.querySelectorAll('[data-ntg]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'ntg'); e.value = e.value.replace(/[^0-9.]/g, ''); const rr = S.designs[i].nw[j].rows[k]; rr.tg = e.value; rr.tgAuto = false; rr.tgOff = e.value === '';
+  root.querySelectorAll('[data-ntg]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'ntg'); e.value = e.value.replace(/[^0-9.]/g, ''); const rr = S.designs[i].nw[j].rows[k]; rr.tg = e.value; rr.tgAuto = false; rr.tgOff = e.value === ''; if (rr.tgWas != null) { rr.tgHand = true; const w = root.querySelector(`[data-nwas="${CSS.escape(e.dataset.ntg)}"]`); if (w) w.innerHTML = wasHtml(rr); }
     // To give fills Given now while Given now is empty (or was filled by itself)
     if (rr.qty === '' || rr.qty == null || rr.qAuto) { rr.qty = e.value; rr.qAuto = true; delete rr.bkr; const g = root.querySelector(`[data-nq="${CSS.escape(e.dataset.ntg)}"]`); if (g) g.value = e.value; bkShow('n' + e.dataset.ntg, bkRead(e.value)); }
     S.res = null; draftPut(); nUpd(e.dataset.ntg); });
