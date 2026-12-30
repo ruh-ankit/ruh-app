@@ -195,10 +195,10 @@ function newBlock(i, x, rows, names) {
     const poRows = n.colour ? ((fab && fab.lines) || []).filter((l) => ENG.nameKey(l.colour) === ck && !have.has(ENG.nameKey(l.fabric))) : [];
     const comRows = n.colour ? ((fab && fab.common) || []).filter((l) => !have.has(ENG.nameKey(l.fabric))) : [];
     return `<div data-ncb="${i}|${j}" style="display:grid;gap:0;border:1px solid #eadfd4;border-radius:14px;overflow:hidden;background:#fff">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:#FAF5EC"><span style="flex:1 1 120px;min-width:0;display:grid;gap:2px"><select style="width:100%;font-weight:600" data-ncs="${i}|${j}">${opt(list, n.colour)}</select>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:#FAF5EC"><span style="flex:1 1 120px;min-width:0;display:grid;gap:2px"><select style="width:100%;font-weight:600" data-ncs="${i}|${j}" ${n.addTo ? 'disabled' : ''}>${opt(list, n.colour)}</select>
           ${n.colour ? `<small class="muted" style="padding-left:4px">${(n.rows || []).length} ${P('prod')}${exp ? ` · ${G('expLot')} ${exp}` : ''}</small>` : ''}</span>
         ${n.colour && !n.addTo ? `<label style="display:grid;gap:2px;flex:none"><small style="font-size:11px;color:var(--muted,#8c7f76)">${G('actLot')}</small><input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}" style="width:72px;min-height:34px;height:34px;text-align:right"></label>` : ''}
-        ${n.colour && (n.rows || []).length ? `<button type="button" class="chip" data-ncp="${i}|${j}" style="flex:none">${({ en: 'Copy to another colour', hi: 'दूसरे रंग में कॉपी', bn: 'অন্য রঙে কপি' })[lang()] || 'Copy to another colour'}</button>` : ''}${xBtn(`data-nx="${i}|${j}"`, `nx|${i}|${j}`)}</div>
+        ${n.colour && (n.rows || []).length && !isSkc() ? `<button type="button" class="chip" data-ncp="${i}|${j}" style="flex:none">${({ en: 'Copy to another colour', hi: 'दूसरे रंग में कॉपी', bn: 'অন্য রঙে কপি' })[lang()] || 'Copy to another colour'}</button>` : ''}${xBtn(`data-nx="${i}|${j}"`, `nx|${i}|${j}`)}</div>
       ${dfColourNote(i, j, x, n, allOf(data, S.date))}${n.colour && exp && act && exp !== act ? `<div class="gs-amb" style="margin:8px 10px 0">${act > exp ? '+' : '−'}${Math.abs(act - exp)} · ${G('why')}
         <select data-lw="${i}|${esc(n.colour)}"><option value="">${L('pick')}</option>${WHY.en.map((w, q) => `<option value="${esc(w)}" ${cl.why === w ? 'selected' : ''}>${esc(why[q])}</option>`).join('')}</select></div>` : ''}
       ${n.colour && n.lotWas && String(n.lotWas) !== String(n.lot || '') ? `<div class="gs-amb" style="margin:8px 10px 0;display:block">${esc(lw('lot').replace('{a}', n.lotWas).replace('{b}', n.lot || ''))}</div>` : ''}
@@ -210,7 +210,7 @@ function newBlock(i, x, rows, names) {
         ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id)], [G('due'), dueHtml(`data-nd="${id}"`, tg ? r3(tg - q) : '–')]])}${bkHint('n' + id, r.bkr || '', r.uom)}<div data-nwas="${id}">${wasHtml(r)}</div>
         <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
-        <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div>
+        <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > 0 && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div>
         ${noteHtml('data-nnote', id, r.note, r.noteOpen)}</div>`; }).join('') : ''}
       ${(() => { if (!n.colour) return '';   // Ankit 2 Dec 19:49: ONE searchable list — Part + PO fabric + From common stock — one search box filters all of it
         const wc = (raw, disp) => { const c = codeOf(raw); return c ? `${c} · ${disp}` : disp; };   // Ankit 14 Dec: show the item code before the fabric/item name, so typing the code also finds it (the search matches the shown text)
@@ -224,7 +224,7 @@ function newBlock(i, x, rows, names) {
           <div class="fs-list" data-fsl="${i}|${j}" hidden>${it.map(([k, v, t, w, src]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"${src ? ` data-fpo="${esc(src)}"` : ''}><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
       <div style="padding:0 10px 8px">${howTo(esc(L('newColNote')))}</div>
     </div>`; }).join('')}
-    ${cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
+    ${isSkc() && !x.sample ? `<small class="muted keepcase" data-need-bkc>${esc(NEAT('needBkc'))}</small>` : cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
 }
 /** T1 P22 (Google Receive "Old goods"): goods given before this app, coming back now — Manager and above, Receive only.
  *  The live code (old rows) books them against the lot; staff pick colour (and part where the stage counts parts) and type the number. */
@@ -303,22 +303,24 @@ function lineHtml(i, x, r) {
   // display-only (Ankit 17 Dec): keep this line's lot context so the printed slip can show To give (target) · Given before · Lot size. Never used for any stock/pay math.
   x.split = x.split || {}; x.split[key] = r.split || [];
   x.need = x.need || {}; x.need[key] = r.need; x.gaveB = x.gaveB || {}; x.gaveB[key] = r.given; x.lotSz = x.lotSz || {}; x.lotSz[key] = r.lot;
-  const over = give && left != null && Number(v) > left ? r3(Number(v) - left) : 0, amber = give && !over && Number(v) > av;
+  const over = give && left != null && Number(v) > left ? r3(Number(v) - left) : 0, amber = give && !over && Number(v) > 0 && Number(v) > av;
   const bkRaw = (x.bkr || {})[key] || '';
   const ra = recvAlt(x, key, r); x.ra = x.ra || {}; x.ra[key] = ra; const pm = !!(ra && ra.pcs), pcsNow = pm ? Number(bkRead((x.rq || {})[key] || '').qty) || 0 : 0;
   const box = bkBox(`<input inputmode="decimal" style="width:100%" data-q="${k}" value="${esc(pm ? (x.rq || {})[key] || '' : bkRaw || v)}" ${Object.keys(sz).some((z) => Number(sz[z]) > 0) ? 'readonly' : ''}>`, k);
   const use = give ? av : r.have;
   return `<div style="display:grid;gap:6px;border-top:1px solid var(--sand);padding-top:6px">
-    <div><b>${esc(fmtName(r.colour))}</b>${r.part ? ' · ' + esc(fmtName(r.part)) : ''} <small class="muted">${r.lots.length ? `${L('lotNo')} ${esc(lotsText(r.lots))}${r.lot ? ` (${r.lot})` : ''} · ` : ''}${u}</small></div>
-    ${give ? cells4([[G('avl'), `<b>${av}</b>`], [G('tg'), `<b>${left == null ? '–' : left}</b>`], [G('gnow'), box], [G('due'), dueHtml(`data-bl="${k}"`, left == null ? '–' : r3(left - (Number(v) || 0)))]])
+    ${give ? '' : `<div><b>${esc(fmtName(r.colour))}</b>${r.part ? ' · ' + esc(fmtName(r.part)) : ''} <small class="muted">${r.lots.length ? `${L('lotNo')} ${esc(lotsText(r.lots))}${r.lot ? ` (${r.lot})` : ''} · ` : ''}${u}</small></div>`}
+    ${give ? `<div class="gs-1l" data-row3 style="grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1.7fr)">
+        <span><b style="min-height:0;font-size:15px;overflow-wrap:anywhere;line-height:1.25">${r.part ? esc(fmtName(r.part)) : L('pieces')}</b><small>${u}${left != null && av < left ? ` · ${G('ready')} ${av}` : ''}</small></span>
+        <span><small>${G('due')}</small>${dueHtml(`data-bl="${k}"`, left == null ? '–' : r3(left - (Number(v) || 0)))}</span>
+        <span><small>${G('gnow')}</small>${box}</span></div>`
       : S.type === 'R' && !x.sample ? (ra ? `<div data-rub="${k}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted">${RL('given')} ${r.given} ${u}${ra.lot ? ` · ${RL('lot')} ${ra.lot} ${esc(unitText('PCS'))}` : ''}</small>
           <span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[['PCS', unitText('PCS')], ['NAT', unitText(r.uom)]].map(([m, t]) => `<button type="button" data-ru="${k}|${m}" style="border:0;border-radius:0;min-height:30px;padding:2px 14px;font-size:13px;font-weight:600;${(ra.pcs ? 'PCS' : 'NAT') === m ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${esc(t)}</button>`).join('')}</span></div>
           ${pm && ra.ask ? `<label style="display:flex;gap:8px;align-items:center"><small style="flex:1">${RL('lotPcs')}</small><input inputmode="numeric" data-rl="${k}" value="${esc((x.rl || {})[key] || '')}" style="width:96px;text-align:right"></label>` : ''}` : '')
         + cells([[G('withK'), `<b>${pm ? `${ra.havePcs || '–'} ${esc(unitText('PCS'))}` : r.have}</b>`], [G('recNow'), box], [G('still'), `<b data-bl="${k}">${pm ? (ra.havePcs ? Math.max(0, ra.havePcs - pcsNow) : '–') : balOf(r.have, v)}</b>`]])
       : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}${bkHint(k, pm ? (x.rq || {})[key] || '' : bkRaw, pm ? 'PCS' : r.uom)}
     ${noteHtml('data-lnote', k, (x.notes || {})[key], (x.noteOpen || {})[key])}
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">${give ? `${G('ready')}: ${r.have} ${u} · ${G('soFar')} ${r.given}` : ''}</small>
-      ${use > 0 ? `<button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button>` : ''}</div>
+    ${use > 0 ? `<div style="display:flex;justify-content:flex-end"><button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button></div>` : ''}
     ${/* size breakup (M–5XL) moved OUT of the product line to a colour-group header — see sizeHeader(); same data-sz / data-szo / data-szx keys, so saving and live totals are unchanged */ ''}
     ${S.type === 'R' && !x.sample ? `<div data-rx="${k}" style="display:${Number(v) > r.have ? 'block' : 'none'};background:#FDECEC;border-radius:8px;padding:6px 8px;color:var(--red)"><b>${esc(onlyHas(r.have, r.uom))}</b></div>` : ''}
     ${S.type === 'R' && !x.sample && (r.split || []).length > 1 ? `<small class="muted" data-lsp="${k}" style="display:${Number(v) > 0 ? 'block' : 'none'}">${esc(splitTxt(r.split, v))}</small>` : ''}
@@ -344,8 +346,8 @@ function sizeHeader(i, x, r) {
 /** T1 P7 (Google Give): lines with nothing ready to give are hidden (unless a number is typed) — "N lines are hidden … Show" */
 const hideRow = (x, r) => S.type === 'I' && !x.sample && !x.showAll && !(r.have > 0) && !(Number(x.qty[r.colour + '|' + r.part]) > 0);
 const shownRows = (x, rows) => rows.filter((r) => !hideRow(x, r));
-const hiddenNote = (i, x, rows) => { const n = rows.filter((r) => hideRow(x, r)).length;
-  return n ? `<div style="display:flex;gap:8px;align-items:center"><small class="muted" style="flex:1">${esc(G('hidN').replace('{n}', n))}</small><button type="button" class="gs-lnk" data-sha="${i}">${G('show')}</button></div>` : ''; };
+const hiddenNote = (i, x, rows) => { const hid = rows.filter((r) => hideRow(x, r)), n = hid.length, full = n && hid.every((r) => r.need > 0 && r.given >= r.need);
+  return n ? `<div data-hid="${full ? 'full' : 'wait'}" style="display:flex;gap:8px;align-items:center"><small class="muted" style="flex:1">${esc((full ? NEAT('full') : G('hidN')).replace('{n}', n))}</small><button type="button" class="gs-lnk" data-sha="${i}">${G('show')}</button></div>` : ''; };
 /** rows grouped by colour, in order */
 const colGroups = (rows) => { const m = new Map(); rows.forEach((r) => { const k = ENG.nameKey(r.colour); if (!m.has(k)) m.set(k, [r.colour, []]); m.get(k)[1].push(r); }); return [...m.values()]; };
 /** P4 / P19: one tap fills every line with what is ready (Give) or with the karigar (Receive) */
@@ -592,7 +594,7 @@ export function slipView(r) {
   const grand = (giveTotal && totalLot)
     ? `<div class="ps-grand lot"><b data-ps-total>${L('sTotLot')} — ${totalLot}</b>${nCol ? `<small>${nCol} ${nCol === 1 ? L('sColour') : L('sColours')}</small>` : ''}${extras}</div>`
     : `<div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${extras}</div>`;
-  const metaBits = [x.stage ? `<span>${L('stage')} <b>${esc(stageName(x.stage))}</b></span>` : '', !recv && x.dueBack ? `<span>${L('recvBy')} <b>${dmy(x.dueBack)}</b></span>` : ''].filter(Boolean).join('');
+  const metaBits = [x.stage ? `<span>${L('stage')} <b>${esc(stageName(x.stage))}</b></span>` : '', !recv && x.dueBack ? `<span>${L('recvBy')} <b>${dmy(x.dueBack)}</b></span>` : '', ...(skc && r.sent ? [...new Set((r.sent.designs || []).map((dz) => dz && dz.against).filter(Boolean))].map((n) => `<span data-ps-against class="keepcase"><b>${esc(NEAT('ag').replace('{n}', n))}</b></span>`) : [])].filter(Boolean).join('');
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
     <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
         <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType || x.slipNo ? `<span class="ps-chip" data-ps-no>${esc([x.slipType, x.slipNo].filter(Boolean).join(' '))}</span>` : ''}</div></div>
@@ -654,7 +656,20 @@ const BK_CSS = `.gs-1l>span,.bk-at{position:relative}.bk-keys{display:none;gap:3
 // Ankit 29 Dec 2026 (approved mock "SKC final"): on Give, a running lot is shown ONCE — a one-line heading for the lot and one for each colour
 // (the second table Lot size · Given before · Giving now · Balance said the same thing again), and "+ Add product" under every colour.
 // A product added that way goes on the same lot (the server picks the lot, oldest first); it has no lot box — the lot was set on the first slip.
-const NEATW = { en: { addP: 'Add product', lot: 'lot' }, hi: { addP: 'प्रोडक्ट जोड़ें', lot: 'लॉट' }, bn: { addP: 'প্রোডাক্ট যোগ করুন', lot: 'লট' } };
+const NEATW = { en: { addP: 'Add product', lot: 'lot', full: '{n} products fully given', needBkc: 'A new colour needs a fresh BKC.', ag: 'Against BKC {n}' },
+  hi: { addP: 'प्रोडक्ट जोड़ें', lot: 'लॉट', full: '{n} प्रोडक्ट पूरे दिए जा चुके', needBkc: 'नए रंग के लिए नई BKC चाहिए।', ag: 'BKC {n} के सामने' },
+  bn: { addP: 'প্রোডাক্ট যোগ করুন', lot: 'লট', full: '{n}টি প্রোডাক্ট পুরো দেওয়া হয়েছে', needBkc: 'নতুন রঙের জন্য নতুন BKC লাগবে।', ag: 'BKC {n}-এর বিপরীতে' } };
+// Ankit 29–30 Dec 2026: an SKC is given AGAINST the BKC of the running lot — the lot pieces line is not shown again (size split only on the BKC), a new colour needs a fresh BKC,
+// and the BKC is picked by itself: this design + this karigar + the open lot, oldest lot first.
+const isSkc = (st = S) => st.type === 'I' && /^skc$/i.test(String(st.slipType || '').trim());
+export function bkcOf(d, lots, stage, karigar) { const lk = (v) => ENG.nameKey(v || '');
+  for (const no of lots || []) { let best = null;
+    ((d && d.moves) || []).forEach((m) => { if (String(m.job_no) !== String(no) || lk(m.stage) !== lk(stage) || lk(m.karigar_unit) !== lk(karigar) || !/^i/i.test(String(m.type || '')) || !/^bkc$/i.test(String(m.slip_type || '').trim()) || !String(m.slip_no || '').trim() || /^cancel/i.test(String(m.status || ''))) return;
+      if (!best || String(m.date || '') < String(best.date || '')) best = m; });
+    if (best) return String(best.slip_no).trim(); }
+  return ''; }
+const againstHtml = (x, rows) => { if (!isSkc() || x.sample) return ''; const n = bkcOf(data, [...new Set(rows.flatMap((r) => r.lots || []))], S.stage, S.karigar); x.against = n;
+  return n ? `<div data-skc-of class="keepcase" style="justify-self:start;background:#FFF6E5;color:#8a5a10;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600">${esc(NEAT('ag').replace('{n}', n))}</div>` : ''; };
 const NEAT = (k) => (NEATW[lang()] || NEATW.en)[k];
 const lotHead = (x, rows) => { const nos = [...new Set(rows.flatMap((r) => r.lots || []))], cl = {}; rows.forEach((r) => { const k = ENG.nameKey(r.colour); cl[k] = Math.max(cl[k] || 0, Number(r.lot) || 0); });
   const pcs = Object.values(cl).reduce((a, v) => a + v, 0);
@@ -837,7 +852,9 @@ function draw() {
       ? optG(C.kgs, kgList.filter((x) => !C.kgs.includes(x)), S.karigar, L('otherKg')) : opt(kgList, S.karigar);
     let head0 = '';
     const blocks = S.designs.map((x, i) => {
-      const rows = slipRows(data, x.design, S.stage, S.type, S.karigar, S.date);
+      const rows0 = slipRows(data, x.design, S.stage, S.type, S.karigar, S.date), skc = isSkc() && !x.sample;
+      if (skc) rows0.filter((r) => !r.part && r.sets).forEach((r) => { const key = r.colour + '|' + r.part; [x.qty, x.sz, x.bkr, x.szo].forEach((o) => { if (o) delete o[key]; }); });
+      const rows = skc ? rows0.filter((r) => r.part || !r.sets) : rows0;
       const ffOn = S.type === 'I' && x.design && S.stage, dsAll = cleanList(names['Design']);
       const canPick = S.stage || giveFirst, hist = giveFirst && x.design && !x.sample && x.tab === 'hist';
       const pickHtml = `<div style="display:grid;gap:6px;min-width:0">
@@ -857,7 +874,7 @@ function draw() {
       if (top0) head0 = `<div class="card" data-dhead style="display:grid;gap:8px;border-radius:16px">${pickRow}</div>`;
       if (hist) return top0 ? '' : `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">${pickRow}</div>`;
       const inner = `${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
-        ${x.design && S.stage && !x.sample && rows.length ? (S.type === 'I' ? lotHead(x, rows) : lotSummary(rows, x.qty)) + giveAllHtml(i, rows) : ''}
+        ${x.design && S.stage && !x.sample && rows.length ? (S.type === 'I' ? lotHead(x, rows) + againstHtml(x, rows) : lotSummary(rows, x.qty)) + giveAllHtml(i, rows) : ''}
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
           ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ga="${i}|${esc(ENG.nameKey(c))}">${S.type === 'I' ? G('giveCol') : G('allCol')} · ${esc(fmtName(c))}</button>` : '')
           + (S.type === 'I' ? colHead(c, rs) : '')
@@ -950,7 +967,7 @@ function draw() {
   on('#st', 'onchange', (e) => { S.stage = e.target.value; S.res = null; S.designs.forEach((x) => { x.nw = []; }); draw(); });
   on('#kg', 'onchange', (e) => { S.karigar = e.target.value; S.res = null; draw(); });
   on('#dt', 'onchange', (e) => { const was = S.date; S.date = e.target.value; if (S.slipDate && S.slipDate > S.date) S.slipDate = ''; if (S.type === 'I' && (!S.dueBack || S.dueBack === plusDays(was, 12))) S.dueBack = plusDays(S.date, 12); S.res = null; draw(); });
-  on('#sty', 'onchange', (e) => { S.slipType = e.target.value; });
+  on('#sty', 'onchange', (e) => { S.slipType = e.target.value; draw(); });
   on('#sl', 'oninput', (e) => { S.slip = e.target.value.replace(/[^0-9A-Za-z\/\-. ]/g, ''); });
   const rf = (e, a) => { const [i, j] = e.dataset[a].split('|').map(Number); return [S.designs[i], j]; };
   root.querySelectorAll('[data-rfa]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.rfa]; x.refs = (x.refs || []).concat([{ design: '', item: '', qty: '1' }]); S.res = null; draw();
@@ -1083,7 +1100,7 @@ function draw() {
   const nUpd = (id) => { const [i, j, k] = id.split('|').map(Number), n = S.designs[i].nw[j], r = n.rows[k], tg = newTg(n, r), q = Number(r.qty) || 0, Q = (a) => root.querySelector(`[data-${a}="${CSS.escape(id)}"]`);
     const d = Q('nd'); if (d) { d.textContent = tg ? r3(tg - q) : '–'; d.style.color = tg && q > tg ? 'var(--red)' : ''; }
     const f = Q('nfx'); if (f) { f.style.display = tg && q > tg ? 'flex' : 'none'; f.querySelector('span').textContent = r3(q - tg); }
-    const a = Q('nam'); if (a) a.style.display = !(tg && q > tg) && a.dataset.av !== '' && q > Number(a.dataset.av) ? 'block' : 'none';
+    const a = Q('nam'); if (a) a.style.display = !(tg && q > tg) && a.dataset.av !== '' && q > 0 && q > Number(a.dataset.av) ? 'block' : 'none';
     const gt = root.querySelector('#gtot'); if (gt) gt.textContent = totalNow(); };
   root.querySelectorAll('[data-nq]').forEach((e) => e.oninput = () => { const [i, j, k] = nk(e, 'nq'); noNeg(e); const bk = bkRead(e.value); e.value = bk.raw;
     const n = S.designs[i].nw[j], rr = n.rows[k]; rr.qty = bk.qty; rr.qAuto = false; if (bk.raw.includes('+') || bk.calc) rr.bkr = bk.raw; else delete rr.bkr; bkShow('n' + e.dataset.nq, bk);
@@ -1147,6 +1164,7 @@ async function save(confirm, again) {
   const over = overReceive();
   if (over.length) { S.err = onlyHas(over[0], ''); draw(); return; }
   if (alterOver()) { S.err = A('over'); draw(); return; }
+  if (isSkc() && S.designs.some((x) => !x.sample && (x.nw || []).some((n) => n.colour && !n.addTo))) { S.err = NEAT('needBkc'); draw(); return; }
   if (S.type === 'I' && S.designs.some((x) => !x.sample && (x.nw || []).some((n) => (n.rows || []).some((r) => { const t = newTg(n, r); return t && Number(r.qty) > t && !r.flag; })))) { S.err = L('pickWhy'); draw(); return; }
   if (S.type === 'I' && S.designs.some((x) => !x.sample && Object.keys(x.qty).some((k) => Number(x.qty[k]) > ((x.left || {})[k] ?? Infinity) && !(x.flag || {})[k]))) { S.err = L('pickWhy'); draw(); return; }
   shortFix();
@@ -1202,7 +1220,7 @@ function noNeg(e) {
   return neg;
 }
 export function payload(state) {
-  const designs = state.designs.filter((x) => x.design).map((x) => ({ design: x.design, sample: x.sample, lot: x.lot, colLots: x.colLots, ...(x.fabricFrom ? { fabricFrom: x.fabricFrom } : {}),
+  const designs = state.designs.filter((x) => x.design).map((x) => ({ design: x.design, sample: x.sample, lot: x.lot, colLots: x.colLots, ...(x.fabricFrom ? { fabricFrom: x.fabricFrom } : {}), ...(isSkc(state) && !x.sample && x.against ? { against: String(x.against) } : {}),
     rows: Object.keys(x.qty).filter((k) => x.qty[k] !== '').map((k) => { const [colour, part] = k.split('|'), h = (x.hold || {})[k];
       // hold: the live code needs "what was wrong"; staff only pick the problem, so the note defaults to the problem's name
       // Ankit 15 Dec: when a fabric line is received in pieces mode, the "Problem?" quantity is typed in pieces too — convert it to the
