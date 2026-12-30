@@ -8,8 +8,10 @@
 import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor, poTest, practice as practiceOn } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
-import { openColourPick } from '../../shared/colour_scan.js';
-import { colourHex } from '../../shared/colour_dot.js';   // 30 Dec: colour swatch on the entry blocks (demarcation)
+import { colourHex } from '../../shared/colour_dot.js';   // 30 Dec: a distinct colour on each entry block's left spine (demarcation)
+// 30 Dec: every colour name gets a distinct stable shade for its spine — known names from colourHex, the rest from a name hash (so no two colours look the same)
+const hashCol = (name) => { const s = String(name || ''); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return `hsl(${h % 360} 52% 58%)`; };
+const spineCol = (name) => name ? (colourHex(name) || hashCol(name)) : '#d9cfbd';
 import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { askKind, shareWhatsApp, swWords } from './po_view.js';
@@ -302,7 +304,7 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:15px;border-radius:0}
   .tsc{min-width:38px;color:#8a7a6e;font-weight:700;font-size:12px}.tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
   justify-content:center;font-size:11px;font-weight:700;color:var(--maroon)}.blk{border-left:4px solid var(--maroon)}.cblk{background:#fbf9f5;border:1px solid var(--sand);
-  border-radius:10px;padding:10px;display:grid;gap:8px}.cblk+.cblk{margin-top:10px}.po-sw{width:16px;height:16px;border-radius:5px;border:1px solid rgba(0,0,0,.22);display:inline-block;flex:0 0 auto}.po-chd{display:flex;align-items:center;gap:9px;min-width:0}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+  border-radius:10px;padding:10px;display:grid;gap:8px}.cblk+.cblk{margin-top:10px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
   .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}
   .po-cl{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:start}.po-ir{display:grid;grid-template-columns:minmax(0,1.6fr) 72px 64px 84px minmax(70px,auto) 36px;gap:6px;align-items:center}
   .po-ir input,.po-ir select{min-width:0;width:100%}.po-un{padding:0 4px;border-radius:999px;background:var(--gold-soft);color:var(--maroon);font-weight:600}.po-am{text-align:right;font-variant-numeric:tabular-nums}
@@ -341,17 +343,15 @@ function skuLine(d, c) {
     : `<div data-skuline="need" style="background:#FBF1DD;color:#7A5A1E;border-radius:10px;padding:8px 12px;font-size:13px"><b>${w[3]}</b><br><small>${w[4]}</small></div>`;
 }
 function colourHtml(d, di, c, ci) {
-  const hxc = colourHex(c.colour) || '#d9cfbd';   // 30 Dec: the colour's own shade is the block's spine + swatch, so colours are told apart at a glance
-  if (!c.open) return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd" data-fc="${di}:${ci}"><span class="po-chd"><span class="po-sw" style="background:${hxc}"></span><b>${esc(fmtName(c.colour) || '—')}</b></span>
+  const hxc = spineCol(c.colour);   // 30 Dec: a distinct colour per block spine, so colours are told apart at a glance
+  if (!c.open) return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
     <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</span> ▸</span></div></div>`;
   const pm = curPMode(c), set = pm === 'set', pcs0 = pcsItems(c), setR = (pcs0[0] || {}).rate || '';   // set pricing: ONE rate per garment; the prints show "in set"
-  return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd"><span class="po-chd"><span class="po-sw" style="background:${hxc}"></span><span><span class="label">${L('colour')} ${ci + 1}</span> <b data-clot="${di}:${ci}">${colLot(c) ? '· ' + fmtQty(colLot(c), 'pcs') : ''}</b></span></span>
+  return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd"><span><span class="label">${L('colour')} ${ci + 1}</span> <b data-clot="${di}:${ci}">${colLot(c) ? '· ' + fmtQty(colLot(c), 'pcs') : ''}</b></span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     <div class="po-cl"><div><small class="label">${L('colour')}</small>${box(`c:${di}:${ci}`, L('colour'))}</div>
       <div><small class="label">${L('lotShort')}</small><input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}" style="width:100%"></div></div>
     ${d.design && !d.nd ? warnHtml(`${di}:${ci}`, d.design, c.colour, c.keep, CODES && CODES.codes) : ''}
-    <button class="chip" data-cscan="${di}:${ci}" style="justify-self:start">${esc({ hi: 'रंग स्कैन करें', bn: 'রং স্ক্যান করুন' }[lang()] || 'Scan colour')}</button>
-    ${skuLine(d, c)}
     ${pcs0.length >= 2 ? `<div class="po-pm">${['set', 'item'].map((m) => `<button class="chip ${pm === m ? 'btn-main' : ''}" data-pmode="${m}" data-pc="${di}:${ci}">${L(m === 'set' ? 'setMode' : 'itemMode')}</button>`).join('')}</div>
       ${set && data.rates ? `<div class="po-setr"><label class="label">${L('setRate')}</label><input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('setRate')}" data-setrate="${di}:${ci}" value="${esc(setR)}"></div>` : ''}` : ''}
     ${c.items.map((it, ii) => { const inset = set && isPcsU(it.uom);   // a print position inside a set: no separate rate, counted once
@@ -365,7 +365,6 @@ function colourHtml(d, di, c, ci) {
       <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details>
       <small class="noprint" data-calc="${di}:${ci}:${ii}" style="display:block;color:var(--mute,#8a7f78);font-size:12px">${esc(it.calc || '')}</small>
       <small class="po-ph" data-phint="${di}:${ci}:${ii}" style="display:block;font-size:12px;margin-top:3px;line-height:1.4">${inset ? '' : priceHintInner(d, it)}</small></div>`; }).join('')}
-    <div class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
       <button class="chip po-act" data-rc="${di}:${ci}">${L('repeat')}</button></div></div>`;
 }
@@ -612,7 +611,6 @@ function bind() {
   all('[data-ai]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.ai), its = S.designs[a].colours[c].items;
     its.push(item(its[its.length - 1].uom)); S.focus = `i:${a}:${c}:${its.length - 1}`; draw(); });
   // Scan colour (Ankit 5 Dec 17:43): the camera shows the nearest colours of our list; the one picked goes into this colour box
-  all('[data-cscan]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.cscan); openColourPick((col) => { const row = S.designs[a] && S.designs[a].colours[c]; if (!row) return; row.colour = String(col.n || '').toUpperCase(); S.focus = ''; draw(); }); });
   all('[data-rc]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.rc); const n = repeatColour(S.designs[a], c); S.focus = `c:${a}:${n}`; draw(); });
   all('[data-ac]', (b) => b.onclick = () => { const a = Number(b.dataset.ac), d = S.designs[a]; d.colours.forEach((c) => { c.open = false; });
     d.colours.push(colour()); S.focus = `c:${a}:${d.colours.length - 1}`; draw(); });
