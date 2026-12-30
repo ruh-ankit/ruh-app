@@ -3,7 +3,7 @@
 // or save as PDF (A4, written here: one JPEG per page). Light: nothing extra is downloaded.
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 
-export const fileName = (po, ext) => 'PO ' + String(po).replace(/[\\/:*?"<>|]+/g, '-') + '.' + ext;
+export const fileName = (po, ext) => 'Ruh PO ' + String(po).replace(/[\\/:*?"<>|]+/g, '-') + '.' + ext;
 const WIDTH = 820, SCALE = 2;
 
 /** every picture inside the page as a data: address (a picture from another site that cannot be read is left out) */

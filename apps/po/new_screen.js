@@ -9,6 +9,7 @@ import { howTo } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor, poTest, practice as practiceOn } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { openColourPick } from '../../shared/colour_scan.js';
+import { colourHex } from '../../shared/colour_dot.js';   // 30 Dec: colour swatch on the entry blocks (demarcation)
 import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { askKind, shareWhatsApp, swWords } from './po_view.js';
@@ -68,6 +69,43 @@ const L = pick(W);
 const numClean = (v) => { const s = String(v ?? '').replace(/[^0-9.]/g, ''), i = s.indexOf('.'); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, ''); };   // audit #35: digits and one dot only
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+// 30 Dec: print the PO from a clean hidden iframe (not window.print()), so the browser's own
+// "Ruh - PO - New PO" header/footer is gone, the Save-as-PDF name is "Ruh PO <no>", and a small
+// PO prints on half an A4 sheet (A5 landscape, same width) while a big PO takes a full A4.
+let _poPrinting = false;
+function printPoDoc(poNo) {
+  const doc = document.querySelector('.slip .po-doc') || document.querySelector('.po-doc');
+  if (!doc) { try { window.print(); } catch (_) {} return; }
+  if (_poPrinting) return;
+  _poPrinting = true;
+  const title = 'Ruh PO ' + String(poNo || '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+  const fr = document.createElement('iframe');
+  fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:210mm;height:10mm;border:0;visibility:hidden';
+  document.body.appendChild(fr);
+  const idoc = fr.contentDocument;
+  idoc.open();
+  idoc.write('<!doctype html><html><head><meta charset="utf-8"><title>' + title.replace(/[<>&]/g, '') +
+    '</title><style>' + PO_DOC_CSS + ' html,body{margin:0;background:#fff}#pw{box-sizing:border-box;width:210mm;padding:10mm}.po-doc{padding:0}</style></head><body><div id="pw">' +
+    doc.outerHTML + '</div></body></html>');
+  idoc.close();
+  let fired = false;
+  const go = () => {
+    if (fired) return; fired = true;
+    let small = false;
+    try { const h = idoc.getElementById('pw').scrollHeight; small = h <= Math.round(150 / 25.4 * 96); } catch (_) {}   // fits half an A4 (≈148mm)
+    const st = idoc.createElement('style');
+    st.textContent = '@page{size:' + (small ? 'A5 landscape' : 'A4') + ';margin:0}';
+    idoc.head.appendChild(st);
+    try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (_) {}
+    setTimeout(() => { fr.remove(); _poPrinting = false; }, 1500);
+  };
+  const imgs = Array.from(idoc.images || []);
+  let pend = imgs.length;
+  if (!pend) setTimeout(go, 60);
+  else { imgs.forEach((im) => { if (im.complete) { if (--pend <= 0) go(); } else { im.onload = im.onerror = () => { if (--pend <= 0) go(); }; } }); setTimeout(go, 1800); }
+}
 const num = (v) => (/^\s*-/.test(String(v || '')) ? '' : numClean(v || ''));   // 19 Dec: "-40" is not 40 — a value that starts with a minus is emptied
 /** Lot pcs while typing: digits and one point; a minus empties it. The point is settled to a whole number when the box is left (10.5 → 11), never glued (105). */
 const lotTyping = (v) => (/^\s*-/.test(String(v || '')) ? '' : numClean(v || ''));
@@ -264,7 +302,7 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:15px;border-radius:0}
   .tsc{min-width:38px;color:#8a7a6e;font-weight:700;font-size:12px}.tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
   justify-content:center;font-size:11px;font-weight:700;color:var(--maroon)}.blk{border-left:4px solid var(--maroon)}.cblk{background:#fbf9f5;border:1px solid var(--sand);
-  border-radius:10px;padding:10px;display:grid;gap:8px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+  border-radius:10px;padding:10px;display:grid;gap:8px}.cblk+.cblk{margin-top:10px}.po-sw{width:16px;height:16px;border-radius:5px;border:1px solid rgba(0,0,0,.22);display:inline-block;flex:0 0 auto}.po-chd{display:flex;align-items:center;gap:9px;min-width:0}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
   .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}
   .po-cl{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:start}.po-ir{display:grid;grid-template-columns:minmax(0,1.6fr) 72px 64px 84px minmax(70px,auto) 36px;gap:6px;align-items:center}
   .po-ir input,.po-ir select{min-width:0;width:100%}.po-un{padding:0 4px;border-radius:999px;background:var(--gold-soft);color:var(--maroon);font-weight:600}.po-am{text-align:right;font-variant-numeric:tabular-nums}
@@ -303,10 +341,11 @@ function skuLine(d, c) {
     : `<div data-skuline="need" style="background:#FBF1DD;color:#7A5A1E;border-radius:10px;padding:8px 12px;font-size:13px"><b>${w[3]}</b><br><small>${w[4]}</small></div>`;
 }
 function colourHtml(d, di, c, ci) {
-  if (!c.open) return `<div class="cblk"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
+  const hxc = colourHex(c.colour) || '#d9cfbd';   // 30 Dec: the colour's own shade is the block's spine + swatch, so colours are told apart at a glance
+  if (!c.open) return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd" data-fc="${di}:${ci}"><span class="po-chd"><span class="po-sw" style="background:${hxc}"></span><b>${esc(fmtName(c.colour) || '—')}</b></span>
     <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</span> ▸</span></div></div>`;
   const pm = curPMode(c), set = pm === 'set', pcs0 = pcsItems(c), setR = (pcs0[0] || {}).rate || '';   // set pricing: ONE rate per garment; the prints show "in set"
-  return `<div class="cblk"><div class="hd"><span><span class="label">${L('colour')} ${ci + 1}</span> <b data-clot="${di}:${ci}">${colLot(c) ? '· ' + fmtQty(colLot(c), 'pcs') : ''}</b></span>
+  return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd"><span class="po-chd"><span class="po-sw" style="background:${hxc}"></span><span><span class="label">${L('colour')} ${ci + 1}</span> <b data-clot="${di}:${ci}">${colLot(c) ? '· ' + fmtQty(colLot(c), 'pcs') : ''}</b></span></span>
       <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
     <div class="po-cl"><div><small class="label">${L('colour')}</small>${box(`c:${di}:${ci}`, L('colour'))}</div>
       <div><small class="label">${L('lotShort')}</small><input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}" style="width:100%"></div></div>
@@ -401,7 +440,7 @@ function detailsHtml() {
       ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
         <span style="min-width:0"><label class="label">${L('poDate')}</label><input id="nd" type="date" style="min-width:0;width:100%" value="${esc(S.poDate)}"></span>
-        <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" min="${esc(S.poDate)}" value="${esc(S.exp)}"></span></div>
+        <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" value="${esc(S.exp)}"></span></div>
       ${obs.length ? `<label class="label">${L('orderBy')}</label><select id="no"><option value="">—</option>${obs.map((n) => `<option value="${esc(n)}" ${S.orderBy === n ? 'selected' : ''}>${esc(fmtName(n))}</option>`).join('')}</select>` : ''}</div>`;
 }
 function draw() {
@@ -536,7 +575,9 @@ function bind() {
   on('#nsn', 'oninput', (e) => { S.ns.name = e.target.value.toUpperCase(); nsPreview(); });   // one supplier list (19 Dec): the code is made by itself
   on('#nsx', 'onclick', () => { S.isNew = false; draw(); });
   on('#nd', 'onchange', (e) => { S.poDate = e.target.value; if (S.expAuto && S.supHint && S.supHint.avg != null) { S.exp = addDays(S.poDate, S.supHint.avg); draw(); } });
-  on('#ne', 'onchange', (e) => { S.exp = e.target.value; S.expAuto = false; });
+  on('#ne', 'onchange', async (e) => { const v = e.target.value, prev = S.exp;   // 30 Dec: a backdated delivery (old PO) is allowed, but ask once
+    if (v && v < todayIST() && !(await sure({ hi: 'यह डिलीवरी तारीख़ आज से पहले की है — पुराना PO डाल रहे हैं? पक्का?', bn: 'এই ডেলিভারি তারিখ আজকের আগে — পুরনো PO দিচ্ছেন? নিশ্চিত?' }[lang()] || 'This delivery date is before today — entering an old (back-dated) PO? Are you sure?'))) { e.target.value = prev || ''; return; }
+    S.exp = v; S.expAuto = false; });
   on('#no', 'onchange', (e) => { S.orderBy = e.target.value; });
   all('[data-ts]', (e) => {
     e.onfocus = () => showList(e); e.oninput = () => showList(e);
@@ -597,7 +638,7 @@ function bind() {
   on('#al', 'onclick', () => { const u = S.lines.length ? S.lines[S.lines.length - 1].uom : 'PCS'; S.lines.push(line({ uom: u })); autoMain(S); S.focus = `sd:${S.lines.length - 1}`; draw(); });
   if (S.focusLQ != null) { const e = root.querySelector(`[data-ln="qty"][data-li="${S.focusLQ}"]`); S.focusLQ = null; if (e) e.focus(); }
   on('#nv', 'onclick', save);
-  on('#np', 'onclick', () => window.print());
+  on('#np', 'onclick', () => printPoDoc(S.saved && S.saved.poNo));
   on('#nst', 'onclick', () => { if (S.saved && S.saved.poNo) import('../../shared/sku_sticker.js').then((m) => m.openPoSticker(S.saved.poNo)); });
   on('#nw', 'onclick', async () => { const k = await askKind(lang()); if (!k || S.sharing) return; S.sharing = true; draw();
     try { await shareWhatsApp(data, S.saved.poNo, k, lang()); } catch (e) { S.err = String((e && e.message) || e); } S.sharing = false; draw(); });
