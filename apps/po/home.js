@@ -10,6 +10,7 @@ import { settingNum } from '../../shared/settings.js';
 import { fmtNum, fmtMoney, fmtDate, fmtQty, unitText, fmtName, fmtStamp, fmtTime } from '../../shared/format.js';
 
 import { PO_WORDS } from './words.js';
+import { KIT_CSS } from '../../shared/look_kit.js';
 const lotKey = (l) => String(l.design).trim().toUpperCase() + '|' + String(l.colour).trim().toUpperCase();
 const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
@@ -128,8 +129,8 @@ export function dashHtml(d, lg, today) {
   const can = d.can || {}, lv = d.level || 'Viewer';
   // Home (Ankit 08:26, Look Spec): one title row with ONE main button, 4 key numbers, one "Needs attention" list (only what is not zero).
   // Every number keeps its old data-go hook; the Activity counts move into the "All figures" fold.
-  const hero = `<div class="ph-hero">${can.create ? `<button class="btn-main" id="on" data-go="act:new">${icon('plus', 18)} ${esc(t('newPo'))}</button>` : ''}
-    ${lv !== 'Viewer' ? `<button class="${can.create ? 'ph-soft' : 'btn-main'}" id="hgrn" data-go="act:grn">${icon('receive', 18)} ${esc(t('recv'))}</button>` : ''}</div>`;
+  const hero = `<div class="ph-hero lk-hero">${can.create ? `<button class="btn-main" id="on" data-go="act:new">${icon('plus', 18)} ${esc(t('newPo'))}</button>` : ''}
+    ${lv !== 'Viewer' ? `<button class="${can.create ? 'ph-soft lk-soft' : 'btn-main'}" id="hgrn" data-go="act:grn">${icon('receive', 18)} ${esc(t('recv'))}</button>` : ''}</div>`;
   const strip = tints([{ n: openPos, label: t('open'), tone: 'mist', go: 'st:Open' }, { n: due7, label: t('due7'), tone: 'sand', go: 'st:Due7' },
     { n: late.length, label: t('late'), tone: 'rose', go: 'st:Overdue' },
     sa ? { n: reqs.length + held.length, label: t('wait'), tone: 'sage', go: 'tab:wait' } : { n: mineWait, label: t('mine'), tone: 'sage', go: 'tab:mine' }]);
@@ -168,7 +169,7 @@ const dmy = (s) => fmtDate(s);
 const ST_CLS = { Pending: '#C9A227', Partial: '#5B8DB8', 'Under Review': '#B7791F', Received: '#2E7D32', Closed: '#7A7A7A', 'Closed ⚑': '#B3261E', Dispute: '#8E244D', Cancelled: '#BDB5AA' };
 const C = { done: '#2E7D32', pend: '#C9A227', hold: '#B7791F', can: '#BDB5AA' };
 
-export const HOME_CSS = `.ph-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.ph-hero{display:flex;gap:10px;align-items:center}.ph-hero button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;font-weight:600}.ph-soft{background:#F4E9EC;color:var(--maroon);border:0}.ph .dtints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ph .dtints .dt{min-height:96px;padding:16px 18px;border-radius:16px;align-items:flex-start;justify-content:space-between}.ph .dtints .dt b{font-size:30px;line-height:1}.ph-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}.ph-two .dcard{margin:0}.ph-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line,#EDE6DD)}.ph-row:first-of-type{border-top:0}.ph-row img{width:44px;height:54px;object-fit:cover;border-radius:10px;flex:none}.ph-m{display:grid;gap:3px;min-width:0;flex:1}.ph-m small,.ph-q small{font-size:12px;color:var(--mute)}.ph-q{display:grid;gap:4px;justify-items:end;text-align:right;white-space:nowrap}.ph-q small.ovbad{color:var(--red)}.ph-link{background:none;border:0;color:var(--maroon);font-weight:600;padding:10px 0 0;min-height:0}.ph-more{background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(43,36,33,.05),0 4px 16px rgba(43,36,33,.05);padding:14px 18px}.ph-more>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:600;min-height:32px}.ph-more>summary::-webkit-details-marker{display:none}.ph-more>summary .ic{color:var(--maroon);background:#F4E9EC;border-radius:10px;padding:6px;box-sizing:content-box}.ph-more>summary i{margin-left:auto;font-style:normal;color:var(--mute);transition:transform .15s}.ph-more[open]>summary i{transform:rotate(90deg)}@media (max-width:760px){.ph .dtints{grid-template-columns:1fr 1fr}.ph .dtints .dt{min-height:80px}.ph .dtints .dt b{font-size:26px}.ph-two{grid-template-columns:1fr}.ph-hero #on{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:7;box-shadow:0 6px 16px rgba(107,30,50,.28)}.ph-hero #hgrn{display:none}.ph{padding-bottom:72px}}.ovq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovq button{height:auto;min-height:74px;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r)}
+export const HOME_CSS = `.ph-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.ph-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}.ph-two .dcard{margin:0}.ph-m{display:grid;gap:3px;min-width:0;flex:1}.ph-m small,.ph-q small{font-size:12px;color:var(--mute)}.ph-q{display:grid;gap:4px;justify-items:end;text-align:right;white-space:nowrap}.ph-q small.ovbad{color:var(--red)}.ph-link{background:none;border:0;color:var(--maroon);font-weight:600;padding:10px 0 0;min-height:0}.ph-more{background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 2px rgba(43,36,33,.05),0 4px 16px rgba(43,36,33,.05);padding:14px 18px}.ph-more>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:600;min-height:32px}.ph-more>summary::-webkit-details-marker{display:none}.ph-more>summary .ic{color:var(--maroon);background:#F4E9EC;border-radius:10px;padding:6px;box-sizing:content-box}.ph-more>summary i{margin-left:auto;font-style:normal;color:var(--mute);transition:transform .15s}.ph-more[open]>summary i{transform:rotate(90deg)}@media (max-width:760px){.ph .dtints{grid-template-columns:1fr 1fr}.ph .dtints .dt{min-height:80px}.ph .dtints .dt b{font-size:26px}.ph-two{grid-template-columns:1fr}.ph-hero #on{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:7;box-shadow:0 6px 16px rgba(107,30,50,.28)}.ph-hero #hgrn{display:none}.ph{padding-bottom:72px}}.ovq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovq button{height:auto;min-height:74px;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:var(--r)}
 .ovq b{font-size:15px}.ovq small{font-size:12px;color:var(--gold)}.ovq .n{font-size:16px;font-weight:700}.ovq .red .n{color:var(--red)}
 .ovf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}.ovf label{display:grid;gap:2px;font-size:12px;color:var(--mute);min-width:0}.ovf input,.ovf select{min-width:0;min-height:36px}
 .ovk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ovk .card{padding:10px 12px}.ovk .v{font-size:16px;font-weight:700;line-height:1.25}.ovk .s{font-size:11.5px;color:#6b625a}
@@ -184,25 +185,6 @@ export const HOME_CSS = `.ph-top{display:flex;justify-content:space-between;alig
 details.ovfw>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-top:4px}details.ovfw>summary::-webkit-details-marker{display:none}details.ovfw[open]>summary{margin-bottom:8px}
 #hkpi{cursor:pointer}#hkpi:not(.show) .s{display:none}.ovsm{display:none}.ovli{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line,#EDE6DD)}.ovli:first-child{border-top:0}
 .ovli>span{display:grid;gap:2px;min-width:0}.ovli small{font-size:12px;color:var(--mute)}.ovli .num{text-align:right;white-space:nowrap;display:grid;gap:4px;justify-items:end}
-.ph-band{background:#4A1420;border-radius:18px;padding:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.ph-bl{flex:1 1 280px;min-width:0;display:grid;gap:8px}.ph-bl>small{color:#E3C792;font-weight:600;font-size:13px}
-.ph .ph-band .sm-brief{background:none;border:0;padding:0;box-shadow:none}.ph .ph-band .sm-brief p{font-size:24px;line-height:1.25;color:#fff}.ph .ph-band .sm-brief small{color:#EBDCD0}
-.ph .ph-band .sm-brief .chip{background:transparent!important;border:1px solid #B98F97;color:#fff!important}
-.ph .ph-band .ph-hero button{border-radius:999px;box-shadow:none}.ph .ph-band .ph-hero .btn-main{background:#fff!important;color:#4A1420!important;border:0}
-.ph .ph-band .ph-hero .ph-soft{background:transparent!important;color:#fff!important;border:1px solid #B98F97}
-.ph-h3{font-size:15px;font-weight:600;margin:4px 0 -4px;color:#221B18}
-.ph-do{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.ph-dc{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid #EFE7DB;border-radius:16px;padding:16px;font:inherit;color:inherit;cursor:pointer;min-height:0}
-.ph .ph-dc,.ph .ph-dc.red,.ph .ph-dc.amber{background:#fff}
-.ph-dc b{font-size:26px;font-weight:600;line-height:1.1}.ph-dc.red b{color:#A8322A}.ph-dc.amber b{color:#8A5A00}
-.ph-dc strong{font-size:15px;font-weight:600}.ph-dc span{font-size:13px;color:#6B625A;flex:1}
-.ph-dc em{font-style:normal;margin-top:8px;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;border:1px solid #D9C7A3;color:#6B1E2E;font-weight:600;font-size:14px}
-.ph-dc:first-child em{background:#6B1E2E;border-color:#6B1E2E;color:#fff}
-.ph-kr{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line,#EDE6DD);border-radius:0;padding:10px 0;min-height:56px;font:inherit;color:inherit;cursor:pointer;text-align:left}
-.ph-kr:first-of-type{border-top:0}
-.ph-av{width:36px;height:36px;border-radius:99px;background:#F6EEE9;color:#6B1E2E;font-weight:600;display:flex;align-items:center;justify-content:center}
-.ph-kn{font-weight:600;display:grid;gap:6px;min-width:0}.ph-bar{display:block;height:5px;border-radius:99px;background:#F3ECE2}.ph-bar span{display:block;height:5px;border-radius:99px;background:#A8322A}
-.ph-kr b{color:#A8322A;font-weight:600;white-space:nowrap}
 @media (min-width:761px){.ph-two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 @media (max-width:760px){.ovpc{display:none}.ovsm{display:block}.ovk{grid-template-columns:1fr 1fr}.ovg{grid-template-columns:1fr}.ovf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ovf label:first-child{grid-column:1/-1}.ovq b{font-size:13.5px}}`;
 
@@ -217,22 +199,22 @@ export function homeHtml(o, d, f, lg, stName, name, brief = '') {
     return `<span class="ovtag">${esc(base)}</span>${fl}`; };
   const kpi = (k, v, s, cls = '') => `<div class="card"${cls}><div class="label">${esc(t(k))}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const D = dashHtml(d, lg, o.today)   /* audit #39: the same day as the figures above */, fon = !!(f.sup || f.from || f.to);
-  const late5 = o.overdue.slice(0, 5).map((x) => `<div class="ph-row">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}<span class="ph-m"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}</span>
+  const late5 = o.overdue.slice(0, 5).map((x) => `<div class="ph-row lk-row">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}<span class="ph-m"><span><b>${esc(x.po)}</b> · ${esc(x.design)} · ${esc(fmtName(x.colour))}</span>
       <small>${vendors ? esc(fmtName(x.sup)) + ' · ' : ''}${esc(t('hExp'))} ${dmy(x.exp)}</small></span>
     <span class="ph-q"><b>${fmtQty(x.pend, x.uom)}</b><small class="ovbad">${x.late}${esc(t('d'))}</small>${mayRcv(d, x.po) ? `<button class="chip" data-hrcv="${esc(x.po)}">${esc(t('rcvBtn'))}</button>` : ''}</span></div>`).join('');
   const pw = PW[lg] || PW.en, top = D.sups[0], maxS = Math.max(1, ...D.sups.map((x) => x.n));
-  const doC = (go, tone, n, title, why, btn) => `<button class="ph-dc ${tone}" data-go="${esc(go)}"><b>${fmtN(n)}</b><strong>${esc(title)}</strong><span>${esc(why)}</span><em>${esc(btn)}</em></button>`;
+  const doC = (go, tone, n, title, why, btn) => `<button class="ph-dc lk-dc ${tone}" data-go="${esc(go)}"><b>${fmtN(n)}</b><strong>${esc(title)}</strong><span>${esc(why)}</span><em>${esc(btn)}</em></button>`;
   const todo = [vendors && top ? doC('sup:' + top.s, 'red', top.n, pw.chase.replace('{k}', fmtName(top.s)), pw.chaseWhy, pw.openList) : '',
     D.nums.due7 ? doC('st:Due7', 'amber', D.nums.due7, pw.due7T, pw.due7Why, pw.openList) : '',
     D.nums.noExp ? doC('st:NoExp', '', D.nums.noExp, pw.noExpT, pw.noExpWhy, pw.openList) : '',
     D.nums.wait ? doC(D.nums.waitGo, 'amber', D.nums.wait, D.t('wait'), pw.waitWhy, pw.open1) : ''].filter(Boolean);
-  return `<div class="ph" style="display:grid;gap:14px;min-width:0">
-  <section class="ph-band"><div class="ph-bl"><small>${esc(pw.needs)}${name ? ' · ' + esc(name) : ''}</small>${brief}</div>${D.hero}</section>
-  ${todo.length ? `<h4 class="ph-h3">${esc(pw.doNext)}</h4><div class="ph-do">${todo.join('')}</div>` : ''}
+  return `<div class="ph lk" style="display:grid;gap:14px;min-width:0">
+  <section class="ph-band lk-band"><div class="ph-bl lk-bl"><small>${esc(pw.needs)}${name ? ' · ' + esc(name) : ''}</small>${brief}</div>${D.hero}</section>
+  ${todo.length ? `<h4 class="ph-h3 lk-h3">${esc(pw.doNext)}</h4><div class="ph-do lk-do">${todo.join('')}</div>` : ''}
   ${D.strip}
   <div class="ph-two"><section class="dcard" data-card="late"><h4>${icon('clock', 18)}<span>${esc(D.t('overTop'))}</span></h4>${late5 || `<p class="muted">✓ ${esc(t('noOver'))}</p>`}
     ${o.overdue.length > 5 ? `<button class="ph-link" data-go="st:Overdue">${esc(D.t('all'))} (${o.overdue.length}) ›</button>` : ''}</section>
-    ${vendors && D.sups.length ? `<section class="dcard" data-card="latesup"><h4>${icon('flag', 18)}<span>${esc(pw.bySup)}</span></h4>${D.sups.map((x) => `<button class="ph-kr" data-go="sup:${esc(x.s)}"><span class="ph-av">${esc(fmtName(x.s).slice(0, 1))}</span><span class="ph-kn">${esc(fmtName(x.s))}<span class="ph-bar"><span style="width:${Math.round((x.n / maxS) * 100)}%"></span></span></span><b>${fmtN(x.n)}</b></button>`).join('')}</section>` : D.attn}</div>
+    ${vendors && D.sups.length ? `<section class="dcard" data-card="latesup"><h4>${icon('flag', 18)}<span>${esc(pw.bySup)}</span></h4>${D.sups.map((x) => `<button class="ph-kr lk-kr" data-go="sup:${esc(x.s)}"><span class="ph-av lk-av">${esc(fmtName(x.s).slice(0, 1))}</span><span class="ph-kn lk-kn">${esc(fmtName(x.s))}<span class="ph-bar lk-bar"><span style="width:${Math.round((x.n / maxS) * 100)}%"></span></span></span><b>${fmtN(x.n)}</b></button>`).join('')}</section>` : D.attn}</div>
   ${vendors && D.sups.length ? D.attn : ''}
   <details class="ph-more" id="hmore"${fon ? ' open' : ''}><summary>${icon('chart', 18)}<span>${esc(D.t('moreFig'))}</span><i>›</i></summary><div style="display:grid;gap:10px;margin-top:10px">
   ${D.activity}
@@ -261,5 +243,5 @@ export function homeHtml(o, d, f, lg, stName, name, brief = '') {
         <td class="num">${fmtQty(x.qty, x.uom)}</td><td>${esc(fmtName(x.by))}</td></tr>`).join('') : `<tr><td colspan="6">${esc(t('noAct'))}</td></tr>`}</table></div>
       <div class="ovsm">${o.recent.length ? o.recent.map((x) => `<div class="ovli"><span><b>${esc(x.po)}</b> · ${esc(x.design)}<small data-stamp>${x.at ? esc(fmtStamp(x.at, x.by)) : `${dmy(x.date)} · ${esc(fmtName(x.by))}`}</small></span>
         <span class="num"><b>${fmtQty(x.qty, x.uom)}</b><small>${tyName(x)}</small></span></div>`).join('') : `<p class="muted">${esc(t('noAct'))}</p>`}</div></div>
-  </div></div></details></div><style>${HOME_CSS}</style>`;
+  </div></div></details></div><style>${KIT_CSS}${HOME_CSS}</style>`;
 }
