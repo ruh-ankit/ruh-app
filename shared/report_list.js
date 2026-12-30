@@ -265,7 +265,7 @@ export const REPORTS = [
     build(d) {
       const L = (d && d.lines) || [];
       const mk = (label, f) => ({ field: label, missing: L.filter(f).length });
-      const rows = [mk(lw(C.expected), (l) => !l.expected_delivery), mk(lw(C.rate), (l) => !(+l.rate > 0)), mk(lw(C.colour), (l) => !l.colour), mk(lw(C.item), (l) => !l.item)];
+      const rows = [mk(lw(C.expected), (l) => !l.expected_delivery), ...(d && d.can && d.can.rates === false ? [] : [mk(lw(C.rate), (l) => !(+l.rate > 0))]), mk(lw(C.colour), (l) => !l.colour), mk(lw(C.item), (l) => !l.item)];
       return { title: lw(this.name), meta: [{ k: lw(C.lines), v: fmtNum(L.length) }], columns: [{ key: 'field', label: lw(C.field), name: true }, { key: 'missing', label: lw(C.missing), num: true }], rows, fileBase: 'Ruh PO data gaps' };
     },
   },

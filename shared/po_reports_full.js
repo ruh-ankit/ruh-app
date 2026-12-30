@@ -1021,6 +1021,7 @@ function mount(root, ALL, TODAY, ME) {
   const sent = fns => (fns[L()] || fns.en);
 
   const RAW = ALL.lines || [], REC = ALL.receipts || [], CLOS = ALL.closures || [], RATES = ALL.rates || [];
+  const CAN = ALL.can || { rates: true, vendors: true };   // ticks, sent by the server (30 Dec 2026): no rates tick = no rate, amount or received price; no vendors tick = every name is '—'
 
   const INR = n => fmtMoney(n);
   const NUM = n => fmtNum(n);
@@ -1090,9 +1091,9 @@ function mount(root, ALL, TODAY, ME) {
     const priced = a.filter(x => x.priced), val = sum(priced, x => x.val), cov = a.length ? Math.round(100 * priced.length / a.length) : 0;
     const waitL = a.filter(x => x.wait), waitNote = waitL.length ? `<p class="note" style="color:var(--warn);font-weight:600">${NUM(sum(waitL, x => x.hold))} ${uName} ${t('received, waiting for acceptance')} · ${waitL.length} ${t('lines')}</p>` : '';
     const lead = sent({
-      en: () => `<b>${NUM(pend)} ${uName} still pending</b> across ${vendors} vendors. ${overdue.length} lines are overdue${late15.length ? `, of which ${late15.length} are over 15 days late` : ''}. Goods received so far are <b>${ot == null ? '—' : ot + '%'}</b> on time.`,
-      hi: () => `<b>${NUM(pend)} ${uName} अभी बाकी</b> — ${vendors} सप्लायरों में। ${overdue.length} लाइनें देर से हैं${late15.length ? `, जिनमें ${late15.length} पंद्रह दिन से ज़्यादा देर` : ''}। अब तक आया माल <b>${ot == null ? '—' : ot + '%'}</b> समय पर।`,
-      bn: () => `<b>${NUM(pend)} ${uName} এখনো বাকি</b> — ${vendors} সাপ্লায়ারে। ${overdue.length} লাইন দেরিতে${late15.length ? `, যার মধ্যে ${late15.length}টি পনেরো দিনের বেশি দেরি` : ''}। এ পর্যন্ত আসা মাল <b>${ot == null ? '—' : ot + '%'}</b> সময়মতো।`
+      en: () => `<b>${NUM(pend)} ${uName} still pending</b>${CAN.vendors ? ` across ${vendors} vendors` : ''}. ${overdue.length} lines are overdue${late15.length ? `, of which ${late15.length} are over 15 days late` : ''}. Goods received so far are <b>${ot == null ? '—' : ot + '%'}</b> on time.`,
+      hi: () => `<b>${NUM(pend)} ${uName} अभी बाकी</b>${CAN.vendors ? ` — ${vendors} सप्लायरों में` : ''}। ${overdue.length} लाइनें देर से हैं${late15.length ? `, जिनमें ${late15.length} पंद्रह दिन से ज़्यादा देर` : ''}। अब तक आया माल <b>${ot == null ? '—' : ot + '%'}</b> समय पर।`,
+      bn: () => `<b>${NUM(pend)} ${uName} এখনো বাকি</b>${CAN.vendors ? ` — ${vendors} সাপ্লায়ারে` : ''}। ${overdue.length} লাইন দেরিতে${late15.length ? `, যার মধ্যে ${late15.length}টি পনেরো দিনের বেশি দেরি` : ''}। এ পর্যন্ত আসা মাল <b>${ot == null ? '—' : ot + '%'}</b> সময়মতো।`
     })();
     return `<div class="lead">${lead}</div>${waitNote}
     <div class="kpis">
@@ -1100,10 +1101,10 @@ function mount(root, ALL, TODAY, ME) {
       <div class="kpi"><div class="k">${t('Received')}</div><div class="v">${NUM(rec)}</div><div class="s">${fl}% ${t('fill rate')}</div></div>
       <div class="kpi"><div class="k">${t('Pending')}</div><div class="v" style="color:var(--accent)">${NUM(pend)}</div><div class="s">${overdue.length} ${t('overdue')}</div></div>
       <div class="kpi"><div class="k">${t('On time')}</div><div class="v">${ot == null ? '—' : ot + '%'}</div><div class="s">${t('of received lines')}</div></div>
-      <div class="kpi"><div class="k">${t('Vendors')}</div><div class="v">${vendors}</div><div class="s">${designs} ${t('designs')} · ${items} ${t('fabrics')}</div></div>
-      <div class="kpi"><div class="k">${t('Value (priced)')}</div><div class="v">${val ? INR(val) : '—'}</div><div class="s">${t('rate on')} ${cov}% ${t('of lines')}</div></div>
+      ${CAN.vendors ? `<div class="kpi"><div class="k">${t('Vendors')}</div><div class="v">${vendors}</div><div class="s">${designs} ${t('designs')} · ${items} ${t('fabrics')}</div></div>` : `<div class="kpi"><div class="k">${t('Designs')}</div><div class="v">${designs}</div><div class="s">${items} ${t('fabrics')}</div></div>`}
+      ${CAN.rates ? `<div class="kpi"><div class="k">${t('Value (priced)')}</div><div class="v">${val ? INR(val) : '—'}</div><div class="s">${t('rate on')} ${cov}% ${t('of lines')}</div></div>` : ''}
     </div>
-    <p class="note" style="margin-top:14px">${sent({ en: () => `Overview rolls up the chosen basis only — <b>component pcs, garment lots and metres are never added together</b> (switch at the top). Pending-by-age and due-date breakdowns live in the <b>Due</b> report. Value shows only priced lines (${cov}% have a rate).`, hi: () => `एक नज़र सिर्फ़ चुने आधार का जोड़ है — <b>कंपोनेंट पीस, गारमेंट लॉट और मीटर कभी एक साथ नहीं जोड़े जाते</b> (ऊपर से बदलें)। बाकी-की-उम्र और देय-तारीख़ का ब्यौरा <b>बाकी</b> रिपोर्ट में है। मूल्य सिर्फ़ रेट वाली लाइनों का (${cov}% में रेट है)।`, bn: () => `এক নজরে শুধু বেছে নেওয়া ভিত্তির যোগ — <b>কম্পোনেন্ট পিস, গারমেন্ট লট ও মিটার কখনো একসাথে যোগ হয় না</b> (উপর থেকে বদলান)। বাকির-বয়স ও দেওয়ার-তারিখের বিশ্লেষণ <b>বাকি</b> রিপোর্টে আছে। মূল্য শুধু রেট থাকা লাইনের (${cov}%-এ রেট আছে)।` })()}</p>`;
+    <p class="note" style="margin-top:14px">${sent({ en: () => `Overview rolls up the chosen basis only — <b>component pcs, garment lots and metres are never added together</b> (switch at the top). Pending-by-age and due-date breakdowns live in the <b>Due</b> report.${CAN.rates ? ` Value shows only priced lines (${cov}% have a rate).` : ''}`, hi: () => `एक नज़र सिर्फ़ चुने आधार का जोड़ है — <b>कंपोनेंट पीस, गारमेंट लॉट और मीटर कभी एक साथ नहीं जोड़े जाते</b> (ऊपर से बदलें)। बाकी-की-उम्र और देय-तारीख़ का ब्यौरा <b>बाकी</b> रिपोर्ट में है।${CAN.rates ? ` मूल्य सिर्फ़ रेट वाली लाइनों का (${cov}% में रेट है)।` : ''}`, bn: () => `এক নজরে শুধু বেছে নেওয়া ভিত্তির যোগ — <b>কম্পোনেন্ট পিস, গারমেন্ট লট ও মিটার কখনো একসাথে যোগ হয় না</b> (উপর থেকে বদলান)। বাকির-বয়স ও দেওয়ার-তারিখের বিশ্লেষণ <b>বাকি</b> রিপোর্টে আছে।${CAN.rates ? ` মূল্য শুধু রেট থাকা লাইনের (${cov}%-এ রেট আছে)।` : ''}` })()}</p>`;
   }
 
   /* ---------- VENDOR ---------- */
@@ -1228,7 +1229,7 @@ function mount(root, ALL, TODAY, ME) {
     const lotDue = k => { const ls = lotAll[k]; if (!ls) return null; const cl = lotOf(ls); const rec = cl ? Math.max(0, Math.min(cl, Math.round(Math.min(...ls.map(x => x.q ? x.rec * cl / x.q : 0))))) : 0; return { lot: cl, due: Math.max(0, cl - rec) }; };
     const pill = m => m == null ? `<span class="dp-p x">${t('No date')}</span>` : m > 0 ? `<span class="dp-p l">${NUM(m)} ${t('days late')}</span>` : `<span class="dp-p ${m > -14 ? 's' : 'x'}">${NUM(-m)} ${t('days left')}</span>`;
     const mx = ls => { const d = ls.map(x => x.lateDays).filter(x => x != null); return d.length ? Math.max(...d) : null; };
-    const head = `<thead><tr><th style="width:11%">${t(scr && GRPBY === 'design' ? 'Vendor / PO' : 'Design / PO')}</th><th style="width:12%">${t('Colour')}</th><th>${t('Item')}</th><th class="x-u" style="width:${scr ? 9 : 5}%">${t('UOM')}</th><th class="n x-o" style="width:8%">${t('Ordered')}</th><th class="n" style="width:8%">${t('Received')}</th><th class="n" style="width:8%">${t('Due')}</th><th class="n x-l" style="width:8%">${t('Lot due')}</th><th class="x-e" style="width:9%">${t('Expected')}</th><th style="width:${scr ? 14 : 11}%">${t('Status')}</th></tr></thead>`;
+    const head = `<thead><tr><th style="width:11%">${t(scr && GRPBY === 'design' ? (CAN.vendors ? 'Vendor / PO' : 'PO') : 'Design / PO')}</th><th style="width:12%">${t('Colour')}</th><th>${t('Item')}</th><th class="x-u" style="width:${scr ? 9 : 5}%">${t('UOM')}</th><th class="n x-o" style="width:8%">${t('Ordered')}</th><th class="n" style="width:8%">${t('Received')}</th><th class="n" style="width:8%">${t('Due')}</th><th class="n x-l" style="width:8%">${t('Lot due')}</th><th class="x-e" style="width:9%">${t('Expected')}</th><th style="width:${scr ? 14 : 11}%">${t('Status')}</th></tr></thead>`;
     const byDes = !!scr && GRPBY === 'design', gk = r => byDes ? String(r.design) : r.vendor;
     const byV = {}; pd.forEach(r => { (byV[gk(r)] = byV[gk(r)] || []).push(r); });
     const blocks = Object.keys(byV).map(v => {
@@ -1246,20 +1247,20 @@ function mount(root, ALL, TODAY, ME) {
         const fold = c0 => { const a = byC[c0], z = a[0]; return !!scr && a.length > 1 && a.every(x => x.u === z.u && x.q === z.q && x.rec === z.rec && x.pend === z.pend); };
         const n2 = cols.reduce((a, c0) => a + (fold(c0) ? 1 : byC[c0].length), 0);
         return cols.map(c => { const srt = byC[c].slice().sort((x, y) => ('' + x.item).localeCompare('' + y.item)), cls = fold(c) ? [Object.assign({}, srt[0], { _fold: srt })] : srt, li = lotDue(lotKey(srt[0]));
-          return cls.map((r, k) => { const o = `<tr class="${first ? 'f' : k === 0 ? 'c' : ''}">${first ? `<td class="d" rowspan="${n2}"${byDes ? ' style="font-size:12px;font-weight:600;color:#333"' : ''}>${esc(byDes ? r.vendor : r.design)}<small>${esc(r.po_no)}</small></td>` : ''}${k === 0 ? `<td class="dp-c" rowspan="${cls.length}">${esc(c)}${li ? `<small>${t('lot')} ${NUM(li.lot)} ${t('pcs')}</small>` : ''}</td>` : ''}<td class="it">${r._fold ? `<details class="its"><summary>${r._fold.length} ${t('items')} · ${NUM(r.q)} ${t('each')}</summary>${r._fold.map(x => esc(x.item || '—')).join('<br>')}</details>` : esc(r.item || '—')}${r.u === 'PCS' || r.u === 'MTR' ? '' : ` <span class="dp-p l nu">${t('no unit')}</span>`}</td><td class="x-u">${r.u === 'PCS' || r.u === 'MTR' ? esc(uw(r.u)) : `<span class="dp-p l">${t('no unit')}</span>`}</td><td class="n x-o">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n du">${NUM(r.pend)}</td>${first ? `<td class="n lt x-l" rowspan="${n2}">${hasLot ? NUM(dLot) : '—'}</td><td class="x-e" rowspan="${n2}">${esc(exp)}</td><td rowspan="${n2}">${pill(m)}${ls.some(x => x.wait) ? ` <span class="dp-p s">${t('Waiting for acceptance')}</span>` : ''}</td>` : ''}</tr>`; first = false; return o; }).join(''); }).join('');
+          return cls.map((r, k) => { const o = `<tr class="${first ? 'f' : k === 0 ? 'c' : ''}">${first ? `<td class="d" rowspan="${n2}"${byDes ? ' style="font-size:12px;font-weight:600;color:#333"' : ''}>${esc(byDes ? (CAN.vendors ? r.vendor : '') : r.design)}<small>${esc(r.po_no)}</small></td>` : ''}${k === 0 ? `<td class="dp-c" rowspan="${cls.length}">${esc(c)}${li ? `<small>${t('lot')} ${NUM(li.lot)} ${t('pcs')}</small>` : ''}</td>` : ''}<td class="it">${r._fold ? `<details class="its"><summary>${r._fold.length} ${t('items')} · ${NUM(r.q)} ${t('each')}</summary>${r._fold.map(x => esc(x.item || '—')).join('<br>')}</details>` : esc(r.item || '—')}${r.u === 'PCS' || r.u === 'MTR' ? '' : ` <span class="dp-p l nu">${t('no unit')}</span>`}</td><td class="x-u">${r.u === 'PCS' || r.u === 'MTR' ? esc(uw(r.u)) : `<span class="dp-p l">${t('no unit')}</span>`}</td><td class="n x-o">${NUM(r.q)}</td><td class="n">${NUM(r.rec)}</td><td class="n du">${NUM(r.pend)}</td>${first ? `<td class="n lt x-l" rowspan="${n2}">${hasLot ? NUM(dLot) : '—'}</td><td class="x-e" rowspan="${n2}">${esc(exp)}</td><td rowspan="${n2}">${pill(m)}${ls.some(x => x.wait) ? ` <span class="dp-p s">${t('Waiting for acceptance')}</span>` : ''}</td>` : ''}</tr>`; first = false; return o; }).join(''); }).join('');
       }).join('');
       const nOver = ds.filter(x => x.m > 0).length, old = Math.max(0, ...ds.map(x => x.m || 0));
-      const nvd = new Set(vls.map(r => r.vendor)).size, sub = [byDes ? `${NUM(nvd)} ${t(nvd === 1 ? 'vendor' : 'vendors')}` : `${NUM(ds.length)} ${t('designs')}`, nOver ? `${NUM(nOver)} ${t('overdue')}` : '', old ? `${t('oldest')} ${NUM(old)} ${t('days late')}` : ''].filter(Boolean).join(' · ');
+      const nvd = new Set(vls.map(r => r.vendor)).size, sub = [byDes ? (CAN.vendors ? `${NUM(nvd)} ${t(nvd === 1 ? 'vendor' : 'vendors')}` : '') : `${NUM(ds.length)} ${t('designs')}`, nOver ? `${NUM(nOver)} ${t('overdue')}` : '', old ? `${t('oldest')} ${NUM(old)} ${t('days late')}` : ''].filter(Boolean).join(' · ');
       const tot = `<tr class="tt"><td colspan="4">${esc(v)} ${t('total')}</td><td class="n">${uq(byU(vls, r => r.q), true)}</td><td class="n">${uq(byU(vls, r => r.rec), true)}</td><td class="n">${uq(byU(vls, r => r.pend), true)}</td><td class="n">${vHasLot ? NUM(vLot) : '—'}</td><td colspan="2"></td></tr>`;
       return { nOver, old, pend: sum(vls, r => r.pend), name: v, html: scr ? `<details class="dpa"${OPENV ? ' open' : ''}><summary class="dp-v"><b>${byDes ? '#' : ''}${esc(v)}</b><span>${sub}</span><em>${uq(byU(vls, r => r.pend))} ${t('pending')}</em></summary>${byDes ? '' : `<div class="noprint" style="padding:8px 10px 0;text-align:right"><button class="btn dpaWa" data-v="${esc(v)}">${t('Send on WhatsApp')}</button></div>`}<div class="scrollx"><table class="dp-t">${head}<tbody>${body}${tot}</tbody></table></div></details>`
         : `<div class="dp-v"><b>${esc(v)}</b><span>${sub}</span><em>${uq(byU(vls, r => r.pend))} ${t('pending')}</em></div><table class="dp-t">${head}<tbody>${body}${tot}</tbody></table>` };
     }).sort(scr && SORTK === 'vendor' ? (a, b) => a.name.localeCompare(b.name) : scr && SORTK === 'ord' ? (a, b) => b.pend - a.pend : (a, b) => b.nOver - a.nOver || b.old - a.old || b.pend - a.pend);
     const od = pd.filter(r => r.lateDays > 0), pm = byU(pd, r => r.pend), oldest = Math.max(0, ...od.map(r => r.lateDays));
     const flt = [FILTV, (FROM || TO) ? `${FROM ? fmtDate(FROM) : '…'} – ${TO ? fmtDate(TO) : '…'}` : '', FILTQ].filter(Boolean).map(esc).join(' · ');
-    const kp = `<div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${NUM(od.length)} ${t('lines')}</b>${t('overdue')} · ${t('oldest')} ${NUM(oldest)} ${t('days')}</div><div><b>${NUM(new Set(pd.map(r => r.vendor)).size)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div></div>`;   // four boxes on screen
-    if (scr) return `<div class="duea">${kp}<div class="controls" style="margin:10px 0 0"><div class="seg" id="dpaGrp"><button data-g="vendor" class="${byDes ? '' : 'on'}">${t('By vendor')}</button><button data-g="design" class="${byDes ? 'on' : ''}">${t('By design')}</button></div><button class="btn" id="dpaAll">${t(OPENV ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(blocks.length)} ${t(byDes ? 'designs' : 'vendors')} · ${t('tap a line to open')}</span></div>${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
+    const kp = `<div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${NUM(od.length)} ${t('lines')}</b>${t('overdue')} · ${t('oldest')} ${NUM(oldest)} ${t('days')}</div><div>${CAN.vendors ? `<b>${NUM(new Set(pd.map(r => r.vendor)).size)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}` : `<b>${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('designs')}`}</div></div>`;   // four boxes on screen
+    if (scr) return `<div class="duea">${kp}<div class="controls" style="margin:10px 0 0">${CAN.vendors ? `<div class="seg" id="dpaGrp"><button data-g="vendor" class="${byDes ? '' : 'on'}">${t('By vendor')}</button><button data-g="design" class="${byDes ? 'on' : ''}">${t('By design')}</button></div>` : ''}<button class="btn" id="dpaAll">${t(OPENV ? 'Close all' : 'Open all')}</button><span class="cl">${NUM(blocks.length)} ${t(byDes ? 'designs' : 'vendors')} · ${t('tap a line to open')}</span></div>${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
     return `<div class="dueprint"><div class="dp-top"><img src="./ruh-logo.png" alt="Ruh"><b>${t(ttl || 'Purchase — Due list')}${flt ? ` · ${flt}` : ''}</b><small>${t('Printed')} ${fmtDate(new Date().toISOString())}, ${fmtTime()}</small></div>
-      <div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div><b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>
+      <div class="dp-kp"><div><b>${NUM(pm.PCS || 0)}</b>${t('pieces pending')}</div><div><b>${NUM(pm.MTR || 0)}</b>${t('metres pending')}</div><div class="r"><b>${uq(byU(od, r => r.pend))}</b>${t('overdue now')}</div><div>${CAN.vendors ? `<b>${NUM(blocks.length)} · ${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('vendors · designs')}` : `<b>${NUM(new Set(pd.map(r => r.design)).size)}</b>${t('designs')}`}</div><div class="r"><b>${NUM(oldest)} ${t('days')}</b>${t('oldest overdue')}</div></div>
       ${blocks.map(b => b.html).join('')}<div class="dp-ft">${t('Every item shows its own ordered, received and due. Lot due = garments still to come.')}</div></div>`;
   }
   function due() {
@@ -1476,13 +1477,13 @@ function mount(root, ALL, TODAY, ME) {
 
   /* ---------- DATA GAPS ---------- */
   function gaps() {
-    const noExp = RAW.filter(r => !r.expected_delivery), noRate = RAW.filter(r => !(+r.rate > 0)), noCol = RAW.filter(r => !r.colour), noItem = RAW.filter(r => !r.item);
+    const noExp = RAW.filter(r => !r.expected_delivery), noRate = CAN.rates ? RAW.filter(r => !(+r.rate > 0)) : [], noCol = RAW.filter(r => !r.colour), noItem = RAW.filter(r => !r.item);
     const pc = n => Math.round(100 * n / RAW.length);
     const list = noExp.slice(0, 40).map(r => `<tr><td class="b">${esc(r.po_no)}</td><td>${esc((r.vendor || '').split(' ')[0])}</td><td>${esc(r.design)}</td><td>${esc(r.colour || '')}</td><td class="n">${NUM(r.pend)}</td></tr>`).join('');
     return `<div class="sh"><h2>${t('Data gaps')}</h2><span>${t('fields staff still need to fill')}</span></div>
     <div class="kpis">
       <div class="kpi"><div class="k">${t('No expected date')}</div><div class="v" style="color:var(--bad)">${noExp.length}</div><div class="s">${pc(noExp.length)}% ${t('of lines')}</div></div>
-      <div class="kpi"><div class="k">${t('No rate')}</div><div class="v" style="color:var(--warn)">${noRate.length}</div><div class="s">${pc(noRate.length)}% ${t('of lines')}</div></div>
+      ${CAN.rates ? `<div class="kpi"><div class="k">${t('No rate')}</div><div class="v" style="color:var(--warn)">${noRate.length}</div><div class="s">${pc(noRate.length)}% ${t('of lines')}</div></div>` : ''}
       <div class="kpi"><div class="k">${t('No colour')}</div><div class="v">${noCol.length}</div></div>
       <div class="kpi"><div class="k">${t('No item / fabric')}</div><div class="v">${noItem.length}</div></div>
     </div>
@@ -1581,7 +1582,7 @@ function mount(root, ALL, TODAY, ME) {
     RATES.filter(x => +x.rate && +x.ordered_rate && +x.rate !== +x.ordered_rate && (!FILTV || x.vendor === FILTV)).forEach(x => put(x.po_no, x.design, x.vendor, 'rc', 50, 0, 0, `${INR(x.ordered_rate)} → ${INR(x.rate)}`));
     const items = Object.values(M).sort((x, y) => y.w - x.w);
     const c = k => items.filter(i => i.tags[k]).length;
-    return `<div class="sh"><h2>${t('Needs attention')}</h2><span>${items.length} ${t('to act on')}</span></div><div class="kpis">${kpiB(TY.od[1], c('od'), t('design orders'), 'bad')}${kpiB(TY.nd[1], c('nd'), t('PO'), 'warn')}${kpiB(TY.nr[1], c('nr'), t('design orders'), 'warn')}${kpiB(TY.rc[1], c('rc'), t('lines'))}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Design')}</th><th>${t('PO')}</th><th class="n">${t('Pending')}</th><th class="n">${t('Days late')}</th><th>${t('Vendor')}</th><th>${t('Tags')}</th></tr></thead><tbody>${items.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.po)}</td><td class="n">${r.qty ? NUM(r.qty) : ''}</td><td class="n b" style="color:var(--bad)">${r.late || ''}</td><td>${lk('ven', r.vendor)}</td><td>${['od', 'nr', 'nd', 'rc'].filter(k => r.tags[k]).map(k => `<span class="pill ${TY[k][0]}">${TY[k][1]}</span>`).join(' ')}${r.extra ? ' ' + r.extra : ''}</td></tr>`).join('') || none(6)}</tbody></table></div><p class="note">${t('Late = past the expected date on the PO.')}</p>`;
+    return `<div class="sh"><h2>${t('Needs attention')}</h2><span>${items.length} ${t('to act on')}</span></div><div class="kpis">${kpiB(TY.od[1], c('od'), t('design orders'), 'bad')}${kpiB(TY.nd[1], c('nd'), t('PO'), 'warn')}${kpiB(TY.nr[1], c('nr'), t('design orders'), 'warn')}${CAN.rates ? kpiB(TY.rc[1], c('rc'), t('lines')) : ''}</div><div class="scrollx" style="margin-top:14px"><table class="tbl"><thead><tr><th>${t('Design')}</th><th>${t('PO')}</th><th class="n">${t('Pending')}</th><th class="n">${t('Days late')}</th><th>${t('Vendor')}</th><th>${t('Tags')}</th></tr></thead><tbody>${items.map(r => `<tr><td class="b">${lk('des', r.design, '#' + r.design)}</td><td>${esc(r.po)}</td><td class="n">${r.qty ? NUM(r.qty) : ''}</td><td class="n b" style="color:var(--bad)">${r.late || ''}</td><td>${lk('ven', r.vendor)}</td><td>${['od', 'nr', 'nd', 'rc'].filter(k => r.tags[k]).map(k => `<span class="pill ${TY[k][0]}">${TY[k][1]}</span>`).join(' ')}${r.extra ? ' ' + r.extra : ''}</td></tr>`).join('') || none(6)}</tbody></table></div><p class="note">${t('Late = past the expected date on the PO.')}</p>`;
   }
   function arrive() {
     const p = rows().filter(r => r.pend > 0);
@@ -1667,7 +1668,9 @@ function mount(root, ALL, TODAY, ME) {
 
   // ---- grouped two-tier nav ----
   // 12 tabs, one subject each (Ankit 26 Dec 2026: one report, one tab). Stage 1: the old reports sit under their new tab; they are merged into one table tab by tab.
-  const GROUPS = [[t('Overview'), ['over', 'unitlot', 'cmp']], [t('Pending and overdue'), ['pendall', 'due', 'poage', 'attn']], [t('Received'), ['received', 'delivered', 'receipts']], [t('By vendor'), ['vendor', 'vstmt']], [t('By design'), ['design', 'dcard', 'detailTab']], [t('Sourcing'), ['split', 'risk']], [t('Issues'), ['quality']], [t('Closed POs'), ['closures']], [t('PO to complete'), ['gaps']], [t('Fabric stock'), ['fabcover', 'idle']], [t('Rates and money'), ['money', 'ratetrend']], [t('Activity'), ['trend', 'staff']]];
+  const GROUPS = [[t('Overview'), ['over', 'unitlot', 'cmp']], [t('Pending and overdue'), ['pendall', 'due', 'poage', 'attn']], [t('Received'), ['received', 'delivered', 'receipts']], [t('By vendor'), ['vendor', 'vstmt']], [t('By design'), ['design', 'dcard', 'detailTab']], [t('Sourcing'), ['split', 'risk']], [t('Issues'), ['quality']], [t('Closed POs'), ['closures']], [t('PO to complete'), ['gaps']], [t('Fabric stock'), ['fabcover', 'idle']], [t('Rates and money'), ['money', 'ratetrend']], [t('Activity'), ['trend', 'staff']]]
+    .filter(([, ids]) => (CAN.rates || !ids.includes('money')) && (CAN.vendors || (!ids.includes('vendor') && !ids.includes('split'))))
+    .map(([n, ids]) => [n, CAN.vendors ? ids : ids.filter(k => k !== 'poage')]);   // a tab the user's ticks do not cover is not drawn
   const LBLEN = { received: 'All goods received', pendall: 'Pending list', poage: 'PO ageing boxes', idle: 'Fabric lying idle', fabcover: 'Fabric stock', attn: 'Needs attention', vstmt: 'Vendor statement', dcard: 'Design card', cmp: 'Compare periods', ratetrend: 'Rate trend', over: 'Overview', unitlot: 'By unit & lot', vendor: 'Vendor scorecard', design: 'Design-wise', split: 'Split sourcing', risk: 'Single-source risk', due: 'Due', delivered: 'Delivered', receipts: 'Receipts', quality: 'Issues', unitlot2: '', staff: 'Staff work', detailTab: 'Detailed', money: 'Rates & money', gaps: 'Data gaps', trend: 'Order trend', closures: 'Closures' };
   const LBL = Object.fromEntries(Object.entries(LBLEN).map(([k, v]) => [k, v ? t(v) : v]));
 
@@ -1717,7 +1720,7 @@ function mount(root, ALL, TODAY, ME) {
   // ---- render + binds ----
   let OPENALL = null;   // format A blocks: null = by itself (open when a search or filter is on, or 3 vendors or fewer), true / false = the person's choice
   let OPENV = false, OPENSIG = '';
-  let GRPBY = 'vendor';   // format A on screen: blocks by vendor (default) or by design; print stays vendor-wise
+  let GRPBY = CAN.vendors ? 'vendor' : 'design';   // format A on screen: blocks by vendor (default) or by design; print stays vendor-wise
   let FLINE = '';   // the filters now on, in words: printed under the title and written on top of the Excel file
   // TIDY FRAME: the same controls, moved so the report shows on the first screen. Ids stay, so every handler keeps working.
   function tidyFrame() {
@@ -1798,6 +1801,18 @@ function mount(root, ALL, TODAY, ME) {
       if (k === 'q') { FILTQ = ''; set('#fSearch', ''); } else if (k === 'v') { FILTV = ''; set('#fVendor', ''); } else if (k === 'st') { FST = ''; set('#fStatus', ''); } else if (k === 'pd') { FROM = ''; TO = ''; set('#fFrom', ''); set('#fTo', ''); } else if (k === 'ex') { EXA = ''; EXB = ''; set('#fExA', ''); set('#fExB', ''); } else if (k === 'late') { FLATE = false; set('#fLate', false); } else if (k === 'wait') { FWAIT = false; set('#fWait', false); } else if (k === 'iss') { MF.iss = false; set('#fIss', false); } else if (MF[k] !== undefined) { MF[k] = ''; set({ des: '#fDes', col: '#fCol', itm: '#fItm', un: '#fUn', by: '#fBy' }[k], ''); }
       render(); }; });
   }
+  // A user without the vendors tick gets every name as '—' from the server: boxes, columns and rows that only count or list vendors are taken off the page.
+  function tickTidy() {
+    const sec = $('#s_' + CUR); if (!sec || CAN.vendors) return;
+    const VW = [t('Vendor'), t('Vendors'), t('Vendors used')], VC = [t('Top vendors — pending'), t('Received by vendor')], is = (e, list) => !!e && list.includes(e.textContent.trim());
+    sec.querySelectorAll('.card').forEach(c => { if (is(c.querySelector('h3'), VC)) c.remove(); });
+    sec.querySelectorAll('.kpi').forEach(k => { if (is(k.querySelector('.k'), VW)) k.remove(); });
+    sec.querySelectorAll('tbody tr').forEach(r => { if (is(r.children[0], VW)) r.remove(); });
+    sec.querySelectorAll('p.note').forEach(n => { if (n.textContent.trim() === t('Most designs come from a single vendor — see Single-source risk. The cross-analysis is richer at fabric level, where the same fabric goes to several vendors.')) n.remove(); });
+    sec.querySelectorAll('table').forEach(tb => { const hs = [...tb.querySelectorAll('thead tr:last-child th')], rows = [...tb.querySelectorAll('tbody tr, tfoot tr')];
+      if (!rows.every(r => r.children.length === hs.length && [...r.children].every(c => c.colSpan === 1 && c.rowSpan === 1))) return;   // only plain tables: a merged cell would shift the columns
+      for (let i = hs.length - 1; i > 0; i--) if (VW.includes(hs[i].textContent.trim())) { hs[i].remove(); rows.forEach(r => r.children[i].remove()); } });
+  }
   function render() {
     linkSet();
     { const sig = [CUR, FILTQ, FILTV, FROM, TO, FST, EXA, EXB, FLATE, FWAIT, JSON.stringify(MF)].join('|'); if (sig !== OPENSIG) { OPENSIG = sig; OPENALL = null; } }   // a new report, search or filter: blocks go back to opening by themselves
@@ -1845,6 +1860,7 @@ function mount(root, ALL, TODAY, ME) {
     $$('#vsPick').forEach(vp => { vp.onchange = () => { SELV = vp.value; render(); }; });
     $$('#dcPick').forEach(dp => { dp.onchange = () => { SELD = dp.value; render(); }; });
     $('#s_' + CUR).querySelectorAll('td.b, .dven, .dnum').forEach(e => { if (e.querySelector('.lk') || e.children.length) return; const x = e.textContent.trim(); if (VFULL[x]) { e.classList.add('lk'); e.dataset.ven = VFULL[x]; } else if (DSETX[x.replace(/^#/, '')]) { e.classList.add('lk'); e.dataset.des = x.replace(/^#/, ''); } });
+    tickTidy();
   }
   const VFULL = {}, DSETX = {}; { const fw = {}; RAW.forEach(r => { VFULL[r.vendor] = r.vendor; const w = String(r.vendor || '').split(' ')[0]; (fw[w] = fw[w] || new Set()).add(r.vendor); DSETX[String(r.design)] = 1; }); Object.entries(fw).forEach(([w, set]) => { if (set.size === 1 && !VFULL[w]) VFULL[w] = [...set][0]; }); }
   root.addEventListener('click', ev => { const ub = ALLU && ev.target.closest ? ev.target.closest('.ublock') : null; if (ub) UNIT = ub.dataset.un; }, true);
