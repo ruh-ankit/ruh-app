@@ -1013,6 +1013,21 @@ const HELPTXT = {
     hi: ["रेट और ऑर्डर की रकम।", "रकम = मात्रा x रेट। बिना रेट वाली लाइनें नहीं गिनी जातीं।", "जानें कि हर सप्लायर के पास कितनी रकम फँसी है।"],
     bn: ["রেট ও অর্ডারের মূল্য।", "মূল্য = পরিমাণ x রেট। রেট ছাড়া লাইন গোনা হয় না।", "কোন সাপ্লায়ারের কাছে কত টাকা বাঁধা তা জানুন।"] },
 };
+// "How to read this" for a user WITHOUT the rates / vendors ticks: only the sentences that differ (by position); the rest come from HELPTXT.
+const HELPNT = {
+  attn: { en: [, "Each row is one problem with a coloured tag: overdue, no date or no receipt. Most late comes first.", "Work down from the top. Tap a design to open it."],
+    hi: [, "हर लाइन एक समस्या है, रंगीन टैग के साथ: देर, तारीख नहीं या रसीद नहीं। सबसे देर वाला सबसे ऊपर।", "ऊपर से नीचे काम करें। डिज़ाइन पर टैप करके खोलें।"],
+    bn: [, "প্রতি সারি একটি সমস্যা, রঙিন ট্যাগসহ: দেরি, তারিখ নেই বা রসিদ নেই। সবচেয়ে দেরি আগে।", "উপর থেকে নিচে কাজ করুন। ডিজাইনে ট্যাপ করে খুলুন।"] },
+  due: { en: ["Everything still to come against the orders.", "Consolidated gives totals. Detailed lists each design. Red means late.", "Chase the late ones first."],
+    hi: ["ऑर्डर का जो माल अभी आना बाकी है।", "संक्षिप्त में जोड़ हैं, विस्तृत में हर डिज़ाइन। लाल = देर।", "पहले देर वालों के पीछे लगें।"],
+    bn: ["অর্ডারের যা এখনও আসা বাকি।", "সংক্ষিপ্তে মোট, বিস্তারিতে প্রতি ডিজাইন। লাল = দেরি।", "আগে দেরিগুলো তাড়া দিন।"] },
+  receipts: { en: [, , "Use it to match a bill or challan with what was entered."], hi: [, , "बिल या चालान को एंट्री से मिलाने में काम आता है।"], bn: [, , "বিল বা চালান এন্ট্রির সঙ্গে মেলাতে ব্যবহার করুন।"] },
+  design: { en: [, "It shows what was ordered, what came and what is pending for that design."], hi: [, "उस डिज़ाइन का ऑर्डर, मिला और बाकी दिखता है।"], bn: [, "সেই ডিজাইনের অর্ডার, এসেছে ও বাকি দেখায়।"] },
+  quality: { en: [, , "Get each one settled before the bill is paid."], hi: [, , "बिल चुकाने से पहले हर मामला निपटवाएँ।"], bn: [, , "বিল দেওয়ার আগে প্রতিটি মিটিয়ে নিন।"] },
+  closures: { en: [, "Each row shows the PO, the reason and the date.", "Read the reasons. Many closures are a warning."], hi: [, "हर लाइन में PO, कारण और तारीख।", "कारण पढ़ें। बहुत से PO बंद होना चेतावनी है।"], bn: [, "প্রতি সারিতে PO, কারণ ও তারিখ।", "কারণগুলো পড়ুন। অনেক PO বন্ধ হওয়া সতর্কবার্তা।"] },
+  gaps: { en: [, "It counts lines without an expected date or other details."], hi: [, "बिना आने की तारीख या अधूरी जानकारी वाली लाइनें गिनता है।"], bn: [, "আসার তারিখ বা অন্য তথ্য ছাড়া লাইন গোনে।"] }
+};
+
 
 function mount(root, ALL, TODAY, ME) {
   const L = () => lang();
@@ -1842,7 +1857,7 @@ function mount(root, ALL, TODAY, ME) {
         $('#unitGo').onclick = () => { UNIT = o; $$('#segUnit button').forEach(b => b.classList.toggle('on', b.dataset.u === UNIT)); render(); };
       }
     }
-    { const h = HELPTXT[CUR]; if (h) { const x = h[L()] || h.en; $('#s_' + CUR).insertAdjacentHTML('beforeend', `<details class="how"><summary>? ${t('How to read this')}</summary><ul><li><b>${t('What it shows')}:</b> ${x[0]}</li><li><b>${t('How to read it')}:</b> ${x[1]}</li><li><b>${t('What to do with it')}:</b> ${x[2]}</li></ul></details>`); } }
+    { const h = HELPTXT[CUR]; if (h) { let x = h[L()] || h.en; const n = (!CAN.vendors || !CAN.rates) && HELPNT[CUR]; if (n) { const y = n[L()] || n.en; x = x.map((v, i) => y[i] || v); } $('#s_' + CUR).insertAdjacentHTML('beforeend', `<details class="how"><summary>? ${t('How to read this')}</summary><ul><li><b>${t('What it shows')}:</b> ${x[0]}</li><li><b>${t('How to read it')}:</b> ${x[1]}</li><li><b>${t('What to do with it')}:</b> ${x[2]}</li></ul></details>`); } }
     $('#heroP').textContent = sent({ en: () => `Live from the Purchase app · ${RAW.length} order lines · ${new Set(RAW.map(r => r.vendor)).size} vendors · ${new Set(RAW.map(r => r.design)).size} designs · ${new Set(RAW.map(r => r.item)).size} fabrics.`, hi: () => `परचेज़ ऐप से लाइव · ${RAW.length} ऑर्डर लाइन · ${new Set(RAW.map(r => r.vendor)).size} सप्लायर · ${new Set(RAW.map(r => r.design)).size} डिज़ाइन · ${new Set(RAW.map(r => r.item)).size} फ़ैब्रिक।`, bn: () => `পারচেজ অ্যাপ থেকে লাইভ · ${RAW.length} অর্ডার লাইন · ${new Set(RAW.map(r => r.vendor)).size} সাপ্লায়ার · ${new Set(RAW.map(r => r.design)).size} ডিজাইন · ${new Set(RAW.map(r => r.item)).size} ফ্যাব্রিক।` })();
     $('#dateLbl').textContent = `${fmtD(dmin)} – ${fmtD(dmax)}`;
     const xm = $('#xmeas'); if (xm) xm.querySelectorAll('button').forEach(b => b.onclick = () => { XMEAS = b.dataset.m; render(); });
