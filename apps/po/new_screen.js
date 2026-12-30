@@ -306,12 +306,16 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   justify-content:center;font-size:11px;font-weight:700;color:var(--maroon)}.blk{border-left:4px solid var(--maroon)}.cblk{background:#fbf9f5;border:1px solid var(--sand);
   border-radius:10px;padding:10px;display:grid;gap:8px}.cblk+.cblk{margin-top:10px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
   .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}
-  .po-cl{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:start}.po-ir{display:grid;grid-template-columns:minmax(0,1.6fr) 72px 64px 84px minmax(70px,auto) 36px;gap:6px;align-items:center}
+  .po-cl{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:end}.po-ca{display:flex;gap:6px;align-items:center;flex:none}.po-ca .chip{white-space:nowrap}.po-rx{color:#A3342D;border-color:#ECC9C5}
+  .po-ir{display:grid;grid-template-columns:minmax(0,1.6fr) 72px 64px 84px minmax(70px,auto) 36px 36px;gap:6px;align-items:center}.po-ir.po-long .po-in{grid-column:1/-1}
+  .po-nb.on{background:#FBF1D6;border-color:#E6CF8F;color:#6B4A05}.po-nl{display:flex;gap:6px;align-items:center;background:#FBF1D6;border-radius:10px;padding:4px 6px}.po-nl input{flex:1;min-width:0;border:0;background:transparent}
+  .po-full{display:block;color:var(--mute);font-size:12px;line-height:1.35}.po-ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#7A221C}.po-ask span{flex:1 1 160px}.po-ask .po-rm{background:#A3342D;color:#fff;border-color:#A3342D}
+  .po-dh{align-items:flex-start}.po-dr{flex:1;min-width:0;display:grid;gap:4px}.po-dr small{color:var(--mute);font-size:13px}.po-d2{display:flex;gap:8px;align-items:center;justify-content:space-between}.po-d2 .ph-tabs{display:flex}.po-d2 .ph-tabs button{min-height:34px;padding:4px 12px;font-size:13px}
   .po-ir input,.po-ir select{min-width:0;width:100%}.po-un{padding:0 4px;border-radius:999px;background:var(--gold-soft);color:var(--maroon);font-weight:600}.po-am{text-align:right;font-variant-numeric:tabular-nums}
   .po-bt{display:flex;justify-content:space-between;gap:12px;align-items:flex-end}.po-bt span{display:grid}.po-bt small{color:var(--mute)}.po-btr{text-align:right}.po-big{font-size:20px;color:var(--maroon)}
   .po-x{min-width:36px;padding:0}.po-nt summary{color:var(--mute);font-size:13px;cursor:pointer;min-height:28px}
   .po-pm{display:flex;gap:6px;margin-top:2px}.po-setr{display:flex;gap:8px;align-items:center;margin:2px 0}.po-setr input{width:120px}.po-setr label{flex:1}.po-inset{color:var(--mute);font-size:12px;align-self:center}
-  @media(max-width:560px){.po-ir{grid-template-columns:1fr 64px 1fr minmax(64px,auto) 36px}.po-in{grid-column:1/-1}}</style>`;
+  @media(max-width:560px){.po-ir,.po-ir.po-long{grid-template-columns:1fr 64px 1fr 30px 36px 36px}.po-ir .po-in,.po-ir.po-long .po-in{grid-column:1/5;grid-row:1}.po-ir .po-nb{grid-column:5;grid-row:1}.po-ir .po-xd{grid-column:6;grid-row:1}.po-ir .po-am,.po-ir .po-inset+span{grid-column:4/7}}</style>`;
 
 const photoRow = (src, at, small) => `<div style="display:flex;gap:8px;align-items:center">${src ? `<img src="${esc(src)}" alt="" data-lb="${esc(at)}" style="width:${small ? 48 : 72}px;height:${small ? 60 : 90}px;object-fit:cover;border-radius:6px;cursor:zoom-in">` : ''}
   <button class="chip" data-gal="${at}" aria-label="${L('camera')} / ${L('gallery')}" title="${L('camera')} / ${L('gallery')}">📷</button></div>`;
@@ -342,27 +346,35 @@ function skuLine(d, c) {
   return code ? `<div data-skuline="ok" style="background:#EAF3EC;color:#22543A;border-radius:10px;padding:8px 12px;font-size:13px"><b>${w[0]}</b> <span class="num">RUH${esc(des)}${esc(code)}</span>${z.length ? ` · ${esc(z[0])} ${w[1]} ${esc(z[z.length - 1])}<br><small>${z.length} ${w[2]}</small>` : ''}</div>`
     : `<div data-skuline="need" style="background:#FBF1DD;color:#7A5A1E;border-radius:10px;padding:8px 12px;font-size:13px"><b>${w[3]}</b><br><small>${w[4]}</small></div>`;
 }
+// 30 Dec (Ankit, mock approved): remove a colour asks on the row itself first; [question, keep]
+const RMW = { en: ['Remove this colour and its items?', 'Keep'], hi: ['यह रंग और इसके आइटम हटाएँ?', 'रखें'], bn: ['এই রং ও এর আইটেম সরাবেন?', 'রাখুন'] };
 function colourHtml(d, di, c, ci) {
   const hxc = spineCol(c.colour);   // 30 Dec: a distinct colour per block spine, so colours are told apart at a glance
-  if (!c.open) return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd" data-fc="${di}:${ci}"><b>${esc(fmtName(c.colour) || '—')}</b>
-    <span>${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</span> ▸</span></div></div>`;
+  const many = d.colours.length > 1, rmw = RMW[lang()] || RMW.en, rx = many ? `<button class="chip po-x po-rx" data-xc="${di}:${ci}" aria-label="${L('del')}">✕</button>` : '';
+  if (c.ask && many) return `<div class="cblk" style="border-left:5px solid #D9534A;background:#FDF1EF"><div class="po-ask"><span><b>${esc(fmtName(c.colour) || '—')}</b> · ${plural(c.items.length, L('item1'), L('items'))}<br>${rmw[0]}</span>
+    <button class="chip" data-xk="${di}:${ci}">${rmw[1]}</button><button class="chip po-rm" data-xy="${di}:${ci}">${L('del')}</button></div></div>`;
+  if (!c.open) return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd" data-fc="${di}:${ci}"><span><b>${esc(fmtName(c.colour) || '—')}</b><br>
+    <small style="color:var(--mute)">${colLot(c) ? fmtQty(colLot(c), 'pcs') + ' · ' : ''}${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</span></small></span>
+    <span class="po-ca"><button class="chip" data-fc="${di}:${ci}">${L('open')} ▸</button>${rx}</span></div></div>`;
   const pm = curPMode(c), set = pm === 'set', pcs0 = pcsItems(c), setR = (pcs0[0] || {}).rate || '';   // set pricing: ONE rate per garment; the prints show "in set"
-  return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd"><span><span class="label">${L('colour')} ${ci + 1}</span> <b data-clot="${di}:${ci}">${colLot(c) ? '· ' + fmtQty(colLot(c), 'pcs') : ''}</b></span>
-      <span>${d.colours.length > 1 ? `<button class="chip" data-xc="${di}:${ci}">${L('del')}</button> ` : ''}<button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button></span></div>
+  return `<div class="cblk" style="border-left:5px solid ${hxc}">
     <div class="po-cl"><div><small class="label">${L('colour')}</small>${box(`c:${di}:${ci}`, L('colour'))}</div>
-      <div><small class="label">${L('lotShort')}</small><input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}" style="width:100%"></div></div>
+      <div><small class="label">${L('lotShort')}</small><input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}" style="width:100%"></div>
+      <div class="po-ca"><button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button>${rx}</div></div>
     ${d.design && !d.nd ? warnHtml(`${di}:${ci}`, d.design, c.colour, c.keep, CODES && CODES.codes) : ''}
     ${pcs0.length >= 2 ? `<div class="po-pm">${['set', 'item'].map((m) => `<button class="chip ${pm === m ? 'btn-main' : ''}" data-pmode="${m}" data-pc="${di}:${ci}">${L(m === 'set' ? 'setMode' : 'itemMode')}</button>`).join('')}</div>
       ${set && data.rates ? `<div class="po-setr"><label class="label">${L('setRate')}</label><input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('setRate')}" data-setrate="${di}:${ci}" value="${esc(setR)}"></div>` : ''}` : ''}
     ${c.items.map((it, ii) => { const inset = set && isPcsU(it.uom);   // a print position inside a set: no separate rate, counted once
       return `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}
-      <div class="po-ir"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
+      <div class="po-ir${String(it.item || '').length > 28 ? ' po-long' : ''}"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
         <input inputmode="decimal" placeholder="${L('qty')}" aria-label="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
         <select class="po-un" aria-label="${L('uom')}" data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u || String(it.uom || '').toUpperCase() === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
         ${inset ? `<small class="po-inset">${L('inSet')}</small><span></span>` : `<input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}">
         <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>`}
-        ${c.items.length > 1 ? `<button class="chip po-x" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span></span>'}</div>
-      <details class="po-nt"${it.remark ? ' open' : ''}><summary>+ ${L('remark')}</summary><input placeholder="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}" style="width:100%"></details>
+        <button class="chip po-x po-nb${it.remark ? ' on' : ''}" data-nt="${di}:${ci}:${ii}" aria-label="${L('remark')}" title="${L('remark')}">✎</button>
+        ${c.items.length > 1 ? `<button class="chip po-x po-xd" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span class="po-xd"></span>'}</div>
+      ${String(it.item || '').length > 40 ? `<small class="po-full">${esc(fmtName(it.item))}</small>` : ''}
+      ${it.remark || it.noteOpen ? `<div class="po-nl"><input placeholder="${L('remark')}" aria-label="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}"><button class="chip po-x" data-ntx="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button></div>` : ''}
       <small class="noprint" data-calc="${di}:${ci}:${ii}" style="display:block;color:var(--mute,#8a7f78);font-size:12px">${esc(it.calc || '')}</small>
       <small class="po-ph" data-phint="${di}:${ci}:${ii}" style="display:block;font-size:12px;margin-top:3px;line-height:1.4">${inset ? '' : priceHintInner(d, it)}</small></div>`; }).join('')}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="chip po-act" data-ai="${di}:${ci}">${L('addItem')}</button>
@@ -383,13 +395,13 @@ function designHtml(d, di) {
   const head = `<div class="hd" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<b style="font-size:16px;flex:1">${esc(d.design || L('design') + ' ' + (di + 1))}</b>
     <span><b data-lsum="${di}">${dLot(d) ? fmtQty(dLot(d), 'pcs') + ' · ' : ''}</b>${nCol(d)} ${L(nCol(d) === 1 ? 'colour' : 'colours').toLowerCase()}<span class="tot" data-tot="d:${di}">${lotTxt(0, allItems(d)) ? ' · ' + lotTxt(0, allItems(d)) : ''}</span> ${d.open ? '▾' : '▸'}</span></div>`;
   if (!d.open) return `<div class="card blk">${head}</div>`;
-  return `<div class="card blk" style="display:grid;gap:8px">${head}
-    ${box(`d:${di}`, L('design'), true)}
+  // 30 Dec (Ankit, mock approved): open card — the design number is written once, beside the photo; camera and New PO / History share the next line
+  const headOpen = `<div class="hd po-dh" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<div class="po-dr">${box(`d:${di}`, L('design'), true)}<small>${head.slice(head.indexOf('<span><b data-lsum'), head.lastIndexOf('</div>'))}</small></div></div>`;
+  return `<div class="card blk" style="display:grid;gap:8px">${headOpen}
     ${d.made ? `<small style="color:var(--green)">✓ ${L('made')} ${esc(d.design)}${d.made === 'Waiting' ? ' – ' + L('waitOk') : ''}</small>` : ''}
     ${d.nd ? newDesignHtml(d, di) : ''}
-    ${d.design && !d.nd ? photoRow('', `${di}`) : ''}   ${''/* 19 Dec (Ankit): the photo is already in the heading of the design — only the camera button stays here */}
+    ${d.design && !d.nd ? `<div class="po-d2"><button class="chip" data-gal="${di}" aria-label="${L('camera')} / ${L('gallery')}" title="${L('camera')} / ${L('gallery')}">${L('camera')}</button>${tabsHtml(`${di}`, d.design, d.tab)}</div>` : ''}
     ${d.photoMsg ? `<small style="color:var(--green)">✓ ${esc(d.photoMsg)}</small>` : ''}
-    ${d.design && !d.nd ? tabsHtml(`${di}`, d.design, d.tab) : ''}
     ${d.tab === 'hist' && d.design && !d.nd ? panelHtml(`${di}`, d.design, d.hpo, todayIST()) : `${di === 0 ? detailsHtml() : ''}
     ${d.design && !d.nd ? prevHtml(`${di}`, d.design, d.colours.map((c) => c.colour), di === 0 && !S.supplier && !S.isNew) : ''}
     ${d.colours.map((c, ci) => colourHtml(d, di, c, ci)).join('')}
@@ -615,7 +627,12 @@ function bind() {
   all('[data-ac]', (b) => b.onclick = () => { const a = Number(b.dataset.ac), d = S.designs[a]; d.colours.forEach((c) => { c.open = false; });
     d.colours.push(colour()); S.focus = `c:${a}:${d.colours.length - 1}`; draw(); });
   all('[data-xi]', (b) => b.onclick = () => { const [a, c, i] = ix(b.dataset.xi); S.designs[a].colours[c].items.splice(i, 1); draw(); });
-  all('[data-xc]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.xc); S.designs[a].colours.splice(c, 1); draw(); });
+  all('[data-xc]', (b) => b.onclick = (ev) => { ev.stopPropagation(); const [a, c] = ix(b.dataset.xc); S.designs[a].colours[c].ask = true; draw(); });   // asks on the row first
+  all('[data-xk]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.xk); S.designs[a].colours[c].ask = false; draw(); });
+  all('[data-xy]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.xy); S.designs[a].colours.splice(c, 1); draw(); });
+  all('[data-nt]', (b) => b.onclick = () => { const [a, c, i] = ix(b.dataset.nt), it = S.designs[a].colours[c].items[i]; if (!it.remark) it.noteOpen = !it.noteOpen; draw();
+    const f = root.querySelector(`[data-rm="${b.dataset.nt}"]`); if (f) f.focus(); });
+  all('[data-ntx]', (b) => b.onclick = () => { const [a, c, i] = ix(b.dataset.ntx), it = S.designs[a].colours[c].items[i]; it.remark = ''; it.noteOpen = false; draw(); });
   all('[data-xd]', (b) => b.onclick = () => { S.designs.splice(Number(b.dataset.xd), 1); draw(); });
   all('[data-fd]', (h) => h.onclick = (ev) => { if (ev.target.closest('input,button:not([data-fd])')) return; const d = S.designs[Number(h.dataset.fd)]; d.open = !d.open; draw(); });
   all('[data-fc]', (h) => h.onclick = () => { const [a, c] = ix(h.dataset.fc), x = S.designs[a].colours[c]; x.open = !x.open; draw(); });
