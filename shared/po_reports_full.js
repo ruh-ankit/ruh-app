@@ -1050,7 +1050,7 @@ function mount(root, ALL, TODAY, ME) {
   let ALLU = true, LOTB = false;   // every unit on one screen (Ankit 26 Dec 2026): Pieces, Metres and lines with no unit one under the other, nothing hidden by a switch; LOTB = count pieces as garment lots
   let FST = '', EXA = '', EXB = '', FLATE = false, FWAIT = false;
   const MF = { des: '', col: '', itm: '', by: '', un: '', iss: false }, MFDEF = JSON.stringify(MF);   // more filters: design, colour, fabric / item, entered by, unit, only with issue   // more filters (26 Dec 2026): status, expected date from / to, only late, only waiting for acceptance
-  const UNIT_ON = { poage: 1, idle: 1, fabcover: 1, attn: 1, vstmt: 1, over: 1, vendor: 1, design: 1, due: 1, delivered: 1, detailTab: 1, quality: 1 };   // the reports the Pieces / Metres / Lot switch really changes
+  const UNIT_ON = { poage: 1, idle: 1, fabcover: 1, attn: 1, vstmt: 1, over: 1, vendor: 1, design: 1, due: 1, delivered: 1, detailTab: 1 };   // the reports the Pieces / Metres / Lot switch really changes
   const SORT_ON = { received: 1, pendall: 1, poage: 1, idle: 1, fabcover: 1, delivered: 1, detailTab: 1 };   // the reports the Sort pick really changes; every other table sorts by a tap on its heading
   const CON_ROWS = 15, NOTRIM = { vstmt: 1, dcard: 1, cross: 1, cmp: 1 }, SVKEY = 'ruh_po_rep_views';
   let XMEAS = 'pend', DUETAB = 'list', SPLV = 'list', DESF = 'all', DUEMODE = 'consol', DUEVIEW = 'status', DELMODE = 'consol', DETMODE = 'design', RECMODE = 'reg';
