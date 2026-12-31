@@ -319,6 +319,7 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   .po-bt{display:flex;justify-content:space-between;gap:12px;align-items:flex-end}.po-bt span{display:grid}.po-bt small{color:var(--mute)}.po-btr{text-align:right}.po-big{font-size:20px;color:var(--maroon)}
   .po-x{min-width:36px;padding:0}.po-nt summary{color:var(--mute);font-size:13px;cursor:pointer;min-height:28px}
   .po-pm{display:flex;gap:6px;margin-top:2px}.po-setr{display:flex;gap:8px;align-items:center;margin:2px 0}.po-setr input{width:120px}.po-setr label{flex:1}.po-inset{color:var(--mute);font-size:12px;align-self:center}
+  .po-vc{margin-top:2px}.po-vc input{max-width:240px;min-height:36px;padding:7px 10px;font-size:13px}
   @media(max-width:560px){.po-ir,.po-ir.po-long{grid-template-columns:1fr 64px 1fr 30px 36px 36px}.po-ir .po-in,.po-ir.po-long .po-in{grid-column:1/5;grid-row:1}.po-ir .po-nb{grid-column:5;grid-row:1}.po-ir .po-xd{grid-column:6;grid-row:1}.po-ir .po-am,.po-ir .po-inset+span{grid-column:4/7}}</style>`;
 
 const photoRow = (src, at, small) => `<div style="display:flex;gap:8px;align-items:center">${src ? `<img src="${esc(src)}" alt="" data-lb="${esc(at)}" style="width:${small ? 48 : 72}px;height:${small ? 60 : 90}px;object-fit:cover;border-radius:6px;cursor:zoom-in">` : ''}
@@ -378,7 +379,7 @@ function colourHtml(d, di, c, ci) {
         <button class="chip po-x po-nb${it.remark ? ' on' : ''}" data-nt="${di}:${ci}:${ii}" aria-label="${L('remark')}" title="${L('remark')}">✎</button>
         ${c.items.length > 1 ? `<button class="chip po-x po-xd" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span class="po-xd"></span>'}</div>
       ${String(it.item || '').length > 40 ? `<small class="po-full">${esc(fmtName(it.item))}</small>` : ''}
-      ${it.item ? `<div class="po-vc"><small class="label">${L('vcode')}</small><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-vc="${di}:${ci}:${ii}" value="${esc(it.vcode)}" autocapitalize="characters" style="width:100%"></div>` : ''}
+      ${it.item ? `<div class="po-vc"><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-vc="${di}:${ci}:${ii}" value="${esc(it.vcode)}" autocapitalize="characters"></div>` : ''}
       ${it.remark || it.noteOpen ? `<div class="po-nl"><input placeholder="${L('remark')}" aria-label="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}"><button class="chip po-x" data-ntx="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button></div>` : ''}
       <small class="noprint" data-calc="${di}:${ci}:${ii}" style="display:block;color:var(--mute,#8a7f78);font-size:12px">${esc(it.calc || '')}</small>
       <small class="po-ph" data-phint="${di}:${ci}:${ii}" style="display:block;font-size:12px;margin-top:3px;line-height:1.4">${inset ? '' : priceHintInner(d, it)}</small></div>`; }).join('')}
@@ -404,7 +405,7 @@ function designHtml(d, di) {
   const headOpen = `<div class="hd po-dh" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<div class="po-dr">${box(`d:${di}`, L('design'), true)}<small>${head.slice(head.indexOf('<span><b data-lsum'), head.lastIndexOf('</div>'))}</small></div></div>`;
   const obs = orderByList(data), g2 = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
   // 31 Dec (Ankit, mock): design 0 is a "Details" block — Design + Supplier side by side, dates, Vendor no. + Order by side by side. Photo / Camera / History stay below.
-  const detBlock = `<div class="po-det" style="display:grid;gap:8px">
+  const detBlock = `<div class="po-det" style="display:grid;gap:8px;background:#fbf9f5;border:1px solid var(--sand);border-radius:12px;padding:12px">
     <small class="label" style="font-weight:800;color:var(--maroon)">${L('details')}</small>
     <div style="display:flex;gap:10px;align-items:flex-start">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}
       <div style="flex:1;min-width:0;display:grid;gap:8px"><div style="${g2}">
