@@ -195,7 +195,11 @@ const GRN_ORD_CSS = `.grn-ord{width:100%;border-collapse:collapse;font-size:13px
 .grn-ord .gnm{display:flex;flex-direction:column;gap:5px;align-items:stretch;min-width:118px}
 .grn-ord .nowin{width:100%;border:1.6px solid var(--maroon,#5c1f2a);background:#fffdf7;border-radius:9px;padding:9px;font-size:16px;text-align:center;font-weight:700;font-family:inherit}
 .grn-ord .ratein{width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:9px;padding:7px;font-size:13px;text-align:center;font-family:inherit}
-.grn-ord .gvc{width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:8px;padding:6px 8px;font-size:12px;margin-top:4px;font-family:inherit}`;
+.grn-ord .gvc{width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:8px;padding:6px 8px;font-size:12px;margin-top:4px;font-family:inherit}
+.grn-col{border:1px solid var(--line,#ece1d2);border-radius:12px;margin-bottom:10px;overflow:hidden;min-width:520px}
+.grn-colh{display:flex;align-items:center;gap:7px;padding:8px 11px;background:#faf4ee;border-bottom:1px solid var(--line,#ece1d2);font-size:13px}
+.grn-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.grn-col .grn-ord{min-width:0}`;
 // Challan card (challan no. + date first, goods-came below). Ankit 31 Dec: filled FIRST, before the PO is chosen.
 const challanCard = () => card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
     <span><label class="label">${L('challan')} <span style="color:var(--red)">*</span></label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
@@ -232,30 +236,33 @@ function draw() {
       const d = Number(e) - Number(l.rate), c = d > 0 ? 'var(--red)' : d < 0 ? 'var(--green)' : 'var(--muted)';
       return `${L('ordered')} ₹${n2(l.rate)} → ₹${n2(e)} <b style="color:${c}">(${d === 0 ? L('same') : (d > 0 ? '+' : '−') + '₹' + n2(Math.abs(d))})</b>`; };
     // live Receive goods window, in cards: the PO, the challan, one card per item, then note + photo (Ankit 30 Nov: cards everywhere)
-    body = `${card('g-po', 'file', L('po'), `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span class="label">${L('po')}</span><b style="font-size:16px">${esc(S.po)}</b></div>
-        <div class="kpi"><span class="label">${L('supplier')}</span><b style="font-size:15px;font-family:var(--sans)">${esc(h.sup || '')}</b></div><div class="kpi"><span class="label">${L('poDate')}</span><b style="font-size:15px;font-family:var(--sans)">${dmy(h.date)}</b></div></div>`).html}
+    body = `${card('g-po', 'file', L('supplier'), `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span class="label">${L('supplier')}</span><b style="font-size:15px;font-family:var(--sans)">${esc(h.sup || '')}</b></div>
+        <div class="kpi"><span class="label">${L('po')}</span><b style="font-size:16px">${esc(S.po)}</b></div><div class="kpi"><span class="label">${L('poDate')}</span><b style="font-size:15px;font-family:var(--sans)">${dmy(h.date)}</b></div></div>`).html}
       ${card('g-ch', 'inbox', L('challanT'), `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px"><b>${esc(S.challan || '—')}</b> · ${S.challanDate ? dmy(S.challanDate) : '—'} · <span class="muted">${L('date')}:</span> ${S.date ? dmy(S.date) : '—'} <button class="chip" id="gchg2" style="margin-left:auto">${L('change')}</button></div>`).html}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
       <style>${GRN_ORD_CSS}</style>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px">
-      <table class="grn-ord"><thead><tr><th>${L('item')}</th><th>${L('ordered')}</th><th>${L('already')}</th><th>${L('howMany')}</th></tr></thead><tbody>
-      ${lines.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
-        return `<tr>
-          <td><div style="display:flex;gap:8px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:40px;height:52px;flex:none">` : ''}
-            <div style="min-width:0"><b>${esc(l.design)} · ${esc(fmtName(l.colour))}</b><div class="gsub">${esc(fmtName(l.item))}</div>
-              <input class="gvc" data-gvc="${esc(l.id)}" maxlength="40" autocapitalize="characters" placeholder="${esc(l.vendorCode ? l.vendorCode : L('vcode'))}" value="${esc(x.vcode != null ? x.vcode : (l.vendorCode || ''))}">
-              ${l.remark ? `<div class="gsub" style="margin-top:3px">${L('remark')}: ${esc(l.remark)}</div>` : ''}</div></div></td>
-          <td><span class="oq">${n2(l.qty)}</span>${showPrice && l.rate != null ? `<span class="orr">₹${n2(l.rate)}</span>` : ''}<span class="orr">${esc(unitText(l.uom))}</span></td>
-          <td>${l.rec ? `<span class="oq">${n2(l.rec)}</span>` : '<span class="muted">—</span>'}<span class="orr">${L('waiting')} ${n2(l.pend)}</span></td>
-          <td><div class="gnm">
-            <input class="nowin" inputmode="decimal" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">
-            <button class="chip" data-gfull="${esc(l.id)}" style="padding:5px 8px;font-size:11px">${L('all')} ${n2(l.pend)}</button>
-            ${showPrice ? `<input class="ratein" inputmode="decimal" placeholder="${l.rate != null ? n2(l.rate) : '₹'}" data-gp="${esc(l.id)}" value="${esc(x.rate || '')}"><small data-gpd="${esc(l.id)}" style="font-size:10.5px">${priceCmp(l, x.rate)}</small>` : ''}
-            <div class="chips" style="justify-content:center;gap:4px"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}" style="padding:5px 8px;font-size:11px">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}" style="padding:5px 8px;font-size:11px">${L('rest')}</button></div>
-            ${x.issue ? `<select data-gt="${esc(l.id)}" style="font-size:12px;padding:6px"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}" style="font-size:12px;padding:6px">` : ''}
-          </div></td>
-        </tr>`; }).join('')}
-      </tbody></table></div>
+      ${(() => { const byCol = {}; lines.forEach((l) => { const ck = String(l.colour || '').toUpperCase(); (byCol[ck] = byCol[ck] || { colour: l.colour, rows: [] }).rows.push(l); });
+        return Object.values(byCol).map((g) => `<div class="grn-col"><div class="grn-colh"><i class="grn-dot" style="background:${dotColour(g.colour)}"></i><b>${esc(fmtName(g.colour) || '—')}</b></div>
+        <table class="grn-ord"><thead><tr><th>${L('item')}</th><th>${L('ordered')}</th><th>${L('already')}</th><th>${L('howMany')}</th></tr></thead><tbody>
+        ${g.rows.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
+          return `<tr>
+            <td><div style="display:flex;gap:8px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:40px;height:52px;flex:none">` : ''}
+              <div style="min-width:0"><b>${esc(l.design)}</b><div class="gsub">${esc(fmtName(l.item))}</div>
+                <input class="gvc" data-gvc="${esc(l.id)}" maxlength="40" autocapitalize="characters" placeholder="${esc(l.vendorCode ? l.vendorCode : L('vcode'))}" value="${esc(x.vcode != null ? x.vcode : (l.vendorCode || ''))}">
+                ${l.remark ? `<div class="gsub" style="margin-top:3px">${L('remark')}: ${esc(l.remark)}</div>` : ''}</div></div></td>
+            <td><span class="oq">${n2(l.qty)}</span>${showPrice && l.rate != null ? `<span class="orr">₹${n2(l.rate)}</span>` : ''}<span class="orr">${esc(unitText(l.uom))}</span></td>
+            <td>${l.rec ? `<span class="oq">${n2(l.rec)}</span>` : '<span class="muted">—</span>'}<span class="orr">${L('waiting')} ${n2(l.pend)}</span></td>
+            <td><div class="gnm">
+              <input class="nowin" inputmode="decimal" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">
+              ${showPrice ? `<input class="ratein" inputmode="decimal" placeholder="${l.rate != null ? n2(l.rate) : '₹'}" data-gp="${esc(l.id)}" value="${esc(x.rate || '')}"><small data-gpd="${esc(l.id)}" style="font-size:10.5px">${priceCmp(l, x.rate)}</small>` : ''}
+              <div class="chips" style="justify-content:center;gap:4px"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}" style="padding:5px 8px;font-size:11px">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}" style="padding:5px 8px;font-size:11px">${L('rest')}</button></div>
+              ${x.issue ? `<select data-gt="${esc(l.id)}" style="font-size:12px;padding:6px"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}" style="font-size:12px;padding:6px">` : ''}
+            </div></td>
+          </tr>`; }).join('')}
+        </tbody></table></div>`).join('');
+      })()}
+      </div>
       <div id="ganlive" style="margin-top:2px">${(() => { const anyQ = Object.values(S.lines).some((x) => String(x.qty == null ? '' : x.qty).trim() !== ''); if (!anyQ) return ''; try { const a = grnAnalysis(lines, S.lines, S.date, S.po, showPrice); return a.designs.length ? analysisHtml(a) + `<button type="button" id="ganp" class="big noprint" style="width:100%;margin-top:6px">${L('anPrint')}</button>` : ''; } catch (e) { return ''; } })()}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><span><label class="label">${L('note')}</label><input id="gnote" maxlength="200" value="${esc(S.note)}"></span>
       <span><label class="label">${L('photo')}</label>
@@ -301,7 +308,6 @@ function draw() {
   on('#gchg', 'onclick', () => { S = { ...fresh(), q: '' }; draw(); });
   on('#gchg2', 'onclick', () => { S.po = ''; draw(); });   // edit challan: back to step 1, keep challan + entered qty
   on('#gall', 'onclick', () => { (data.lines || []).filter((l) => l.po === S.po && l.pend > 0).forEach((l) => { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; }); draw(); });
-  root.querySelectorAll('[data-gfull]').forEach((b) => b.onclick = () => { const l = (data.lines || []).find((x) => x.id === b.dataset.gfull); if (l) { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; draw(); } });
   root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
   on('#ga', 'onclick', () => save(true));
   on('#gp', 'onclick', () => window.print());

@@ -323,7 +323,9 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   .po-ir input,.po-ir select{min-width:0;width:100%}.po-un{padding:0 4px;border-radius:999px;background:var(--gold-soft);color:var(--maroon);font-weight:600}.po-am{text-align:right;font-variant-numeric:tabular-nums}
   .po-bt{display:flex;justify-content:space-between;gap:12px;align-items:flex-end}.po-bt span{display:grid}.po-bt small{color:var(--mute)}.po-btr{text-align:right}.po-big{font-size:20px;color:var(--maroon)}
   .po-x{min-width:36px;padding:0}.po-nt summary{color:var(--mute);font-size:13px;cursor:pointer;min-height:28px}
-  .po-pm{display:flex;gap:6px;margin-top:2px}.po-setr{display:flex;gap:8px;align-items:center;margin:2px 0}.po-setr input{width:120px}.po-setr label{flex:1}.po-inset{color:var(--mute);font-size:12px;align-self:center}
+  .po-pm{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap;align-items:center}.po-setr{display:flex;gap:8px;align-items:center;margin:2px 0}.po-setr input{width:120px}.po-setr label{flex:1}.po-inset{color:var(--mute);font-size:12px;align-self:center}
+  .po-setr2{display:flex;align-items:center;gap:6px;background:#fbf2ea;border:1px solid var(--sand);border-radius:999px;padding:4px 6px 4px 11px;font-size:11.5px;color:#6f6459;font-weight:700}.po-setr2 input{width:62px;border:1.4px solid var(--sand);background:#fff;border-radius:999px;padding:6px;font-size:13px;text-align:center;font-family:inherit}
+  .po-row4{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.po-row4 .chip{min-height:30px;padding:4px 11px;font-size:11.5px}.po-optb.on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
   .po-vc{margin-top:2px}.po-vc input{max-width:240px;min-height:36px;padding:7px 10px;font-size:13px}
   .po-ownt{display:flex;gap:6px;margin-top:4px}.po-ownt .chip{min-height:30px;padding:3px 12px;font-size:12px}
   @media(max-width:560px){.po-ir,.po-ir.po-long{grid-template-columns:1fr 64px 1fr 30px 36px 36px}.po-ir .po-in,.po-ir.po-long .po-in{grid-column:1/5;grid-row:1}.po-ir .po-nb{grid-column:5;grid-row:1}.po-ir .po-xd{grid-column:6;grid-row:1}.po-ir .po-am,.po-ir .po-inset+span{grid-column:4/7}}</style>`;
@@ -373,8 +375,7 @@ function colourHtml(d, di, c, ci) {
       <div><small class="label">${L('lotShort')}</small><input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}" style="width:100%"></div>
       <div class="po-ca"><button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button>${rx}</div></div>
     ${d.design && !d.nd ? warnHtml(`${di}:${ci}`, d.design, c.colour, c.keep, CODES && CODES.codes) : ''}
-    ${pcs0.length >= 2 ? `<div class="po-pm">${['set', 'item'].map((m) => `<button class="chip ${pm === m ? 'btn-main' : ''}" data-pmode="${m}" data-pc="${di}:${ci}">${L(m === 'set' ? 'setMode' : 'itemMode')}</button>`).join('')}</div>
-      ${set && data.rates ? `<div class="po-setr"><label class="label">${L('setRate')}</label><input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('setRate')}" data-setrate="${di}:${ci}" value="${esc(setR)}"></div>` : ''}` : ''}
+    ${pcs0.length >= 2 ? `<div class="po-pm">${['set', 'item'].map((m) => `<button class="chip ${pm === m ? 'btn-main' : ''}" data-pmode="${m}" data-pc="${di}:${ci}">${L(m === 'set' ? 'setMode' : 'itemMode')}</button>`).join('')}${set && data.rates ? `<span class="po-setr2"><span>₹ / ${L('garmentU')}</span><input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('setRate')}" data-setrate="${di}:${ci}" value="${esc(setR)}"></span>` : ''}</div>` : ''}
     ${c.items.map((it, ii) => { const pcsU = isPcsU(it.uom), inset = set && pcsU && !it.own;   // in-set print position: no separate rate, counted once in the garment set
       return `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}
       <div class="po-ir${String(it.item || '').length > 28 ? ' po-long' : ''}"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
@@ -382,11 +383,11 @@ function colourHtml(d, di, c, ci) {
         <select class="po-un" aria-label="${L('uom')}" data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u || String(it.uom || '').toUpperCase() === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
         ${inset ? `<small class="po-inset">${L('inSet')}</small><span></span>` : (data.rates ? `<input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}">
         <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>` : '<span></span><span></span>')}
-        <button class="chip po-x po-nb${it.remark ? ' on' : ''}" data-nt="${di}:${ci}:${ii}" aria-label="${L('remark')}" title="${L('remark')}">✎</button>
+        <span class="po-x po-nb" aria-hidden="true"></span>
         ${c.items.length > 1 ? `<button class="chip po-x po-xd" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span class="po-xd"></span>'}</div>
-      ${set && pcsU && pcs0.length >= 2 ? `<div class="po-ownt"><button class="chip ${it.own ? '' : 'btn-main'}" data-own="${di}:${ci}:${ii}:set">${L('inSet')}</button><button class="chip ${it.own ? 'btn-main' : ''}" data-own="${di}:${ci}:${ii}:own">${L('ownRate')}</button></div>` : ''}
       ${String(it.item || '').length > 40 ? `<small class="po-full">${esc(fmtName(it.item))}</small>` : ''}
-      ${it.item ? `<div class="po-vc"><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-vc="${di}:${ci}:${ii}" value="${esc(it.vcode)}" autocapitalize="characters"></div>` : ''}
+      ${it.item ? `<div class="po-row4">${set && pcsU && pcs0.length >= 2 ? `<button class="chip ${it.own ? '' : 'btn-main'}" data-own="${di}:${ci}:${ii}:set">${L('inSet')}</button><button class="chip ${it.own ? 'btn-main' : ''}" data-own="${di}:${ci}:${ii}:own">${L('ownRate')}</button>` : ''}<button class="chip po-optb${(it.vcOpen || it.vcode) ? ' on' : ''}" data-vctog="${di}:${ci}:${ii}">${L('vcode')}</button><button class="chip po-optb${(it.noteOpen || it.remark) ? ' on' : ''}" data-nt="${di}:${ci}:${ii}">${L('remark')}</button></div>` : ''}
+      ${it.item && (it.vcOpen || it.vcode) ? `<div class="po-vc"><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-vc="${di}:${ci}:${ii}" value="${esc(it.vcode)}" autocapitalize="characters"></div>` : ''}
       ${it.remark || it.noteOpen ? `<div class="po-nl"><input placeholder="${L('remark')}" aria-label="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}"><button class="chip po-x" data-ntx="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button></div>` : ''}
       <small class="noprint" data-calc="${di}:${ci}:${ii}" style="display:block;color:var(--mute,#8a7f78);font-size:12px">${esc(it.calc || '')}</small>
       <small class="po-ph" data-phint="${di}:${ci}:${ii}" style="display:block;font-size:12px;margin-top:3px;line-height:1.4">${inset ? '' : priceHintInner(d, it)}</small></div>`; }).join('')}
@@ -648,6 +649,7 @@ function bind() {
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
   all('[data-vc]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.vc); S.designs[a].colours[b].items[c].vcode = e.value; });   // vendor code per part
+  all('[data-vctog]', (b) => b.onclick = () => { const [a, c, i] = ix(b.dataset.vctog), it = S.designs[a].colours[c].items[i]; it.vcOpen = !it.vcOpen; draw(); const f = root.querySelector(`[data-vc="${b.dataset.vctog}"]`); if (f) f.focus(); });   // Vendor code chip: show/hide the code box
   all('[data-vno]', (e) => e.oninput = () => { S.designs[Number(e.dataset.vno)].vendorNo = e.value; });   // vendor's design no. per design
   // Set price / Per item (Ankit 19 Dec): switch a colour between one rate for the garment set and a rate on each print.
   all('[data-pmode]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.pc), col = S.designs[a].colours[c], m = b.dataset.pmode;
