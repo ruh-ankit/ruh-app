@@ -1,4 +1,4 @@
-// Purchase Order — Receive goods (GRN): several lines of ONE PO in one go (live receiveGRN). Staff pick the PO and type only numbers.
+// Purchase Order — Receive goods (GRN): several lines of one PO (or of several POs on one challan — one GRN each) in one go. Staff pick the PO and type only numbers.
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
 import { toast, sureLeave } from '../../shared/ui.js';
@@ -26,7 +26,7 @@ const W = {
     held: 'kept on hold for approval', shortReq: 'request(s) sent to the Super Admin',
     note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…',
     toProd: 'Send to Production', toProdTip: 'Opens a pre-filled Give slip for staff to check and save.',
-    anTitle: 'Receipt analysis', anRecd: 'Received now', anDiff: 'Diff', anLate: 'Late', anExtra: 'Extra ₹', anExcess: 'Excess', anShort: 'Short', anDone: 'Complete', anWhole: 'Whole challan', anPrint: '🖨 Print analysis', anColItem: 'colour · item', anDays: 'd', vcode: 'Vendor code', supChallan: 'Supplier & challan', supPh: 'Supplier – type to search', whichPo: 'Which design / PO?', designNo: 'Design no.', suggested: 'POs for design', addEx: '＋ Add item', exHint: 'came, not on the PO', exItem: 'Item that came' },
+    anTitle: 'Receipt analysis', anRecd: 'Received now', anDiff: 'Diff', anLate: 'Late', anExtra: 'Extra ₹', anExcess: 'Excess', anShort: 'Short', anDone: 'Complete', anWhole: 'Whole challan', anPrint: '🖨 Print analysis', anColItem: 'colour · item', anDays: 'd', vcode: 'Vendor code', supChallan: 'Supplier & challan', supPh: 'Supplier – type to search', whichPo: 'Which design / PO?', designNo: 'Design no.', suggested: 'POs for design', addEx: '＋ Add item', exHint: 'came, not on the PO', exItem: 'Item that came', qtyL: 'Qty', rateL: 'Rate ₹', pickHint: 'Type a design, PO or supplier. Its POs show here.', openN: 'Receive together', notePhoto: 'Note & photo', exTitle: 'Extra item', savedSome: 'Saved so far:' },
   hi: { noPo: 'बिना PO आया', noPoH: 'इस माल का ऑर्डर नहीं बना था? यहाँ दबाएँ।', noPoNote: 'Came with no PO', poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'डिज़ाइन नं., PO या सप्लायर खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
     challanDate: 'चालान की तारीख', pend: 'बाकी', got: 'अभी आया', problem: 'खराबी?', what: 'क्या खराबी', came: 'क्या आया', rest: 'बाकी माल नहीं आएगा', price: 'भाव ₹ (जिस पर आया)', same: 'वही',
     save: 'GRN सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', dup: 'यह चालान पहले से भरा है:', saveAnyway: 'फिर भी सेव करें', saved: 'सेव हो गया',
@@ -36,7 +36,7 @@ const W = {
     held: 'मंज़ूरी के लिए रोका', shortReq: 'अनुरोध सुपर एडमिन को गया',
     note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…',
     toProd: 'प्रोडक्शन भेजें', toProdTip: 'भरी हुई देने की स्लिप खुलेगी (डिज़ाइन, रंग, यह कपड़ा, लॉट पीस)। प्रोडक्शन स्टाफ जाँच कर सेव करें — लॉट शुरू।',
-    anTitle: 'रसीद एनालिसिस', anRecd: 'अभी आया', anDiff: 'फ़र्क', anLate: 'देरी', anExtra: 'एक्स्ट्रा ₹', anExcess: 'ज़्यादा', anShort: 'कम', anDone: 'पूरा', anWhole: 'पूरा चालान', anPrint: '🖨 एनालिसिस प्रिंट', anColItem: 'रंग · आइटम', anDays: 'दिन', vcode: 'वेंडर कोड', supChallan: 'सप्लायर और चालान', supPh: 'सप्लायर – खोजें', whichPo: 'कौन सा डिज़ाइन / PO?', designNo: 'डिज़ाइन नं.', suggested: 'इस डिज़ाइन के PO', addEx: '＋ आइटम जोड़ें', exHint: 'आया, पर PO में नहीं', exItem: 'जो आइटम आया' },
+    anTitle: 'रसीद एनालिसिस', anRecd: 'अभी आया', anDiff: 'फ़र्क', anLate: 'देरी', anExtra: 'एक्स्ट्रा ₹', anExcess: 'ज़्यादा', anShort: 'कम', anDone: 'पूरा', anWhole: 'पूरा चालान', anPrint: '🖨 एनालिसिस प्रिंट', anColItem: 'रंग · आइटम', anDays: 'दिन', vcode: 'वेंडर कोड', supChallan: 'सप्लायर और चालान', supPh: 'सप्लायर – खोजें', whichPo: 'कौन सा डिज़ाइन / PO?', designNo: 'डिज़ाइन नं.', suggested: 'इस डिज़ाइन के PO', addEx: '＋ आइटम जोड़ें', exHint: 'आया, पर PO में नहीं', exItem: 'जो आइटम आया', qtyL: 'मात्रा', rateL: 'भाव ₹', pickHint: 'डिज़ाइन, PO या सप्लायर लिखें। उसके PO यहाँ दिखेंगे।', openN: 'साथ में लें', notePhoto: 'नोट और फोटो', exTitle: 'एक्स्ट्रा आइटम', savedSome: 'अब तक सेव:' },
   bn: { noPo: 'PO ছাড়া এসেছে', noPoH: 'এই মালের অর্ডার করা হয়নি? এখানে চাপুন।', noPoNote: 'Came with no PO', poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'ডিজাইন নং, PO বা সাপ্লায়ার খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
     challanDate: 'চালানের তারিখ', pend: 'বাকি', got: 'এখন এল', problem: 'সমস্যা?', what: 'কী সমস্যা', came: 'কী এসেছে', rest: 'বাকি মাল আসবে না', price: 'দাম ₹ (যে দামে এল)', same: 'একই',
     save: 'GRN সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', dup: 'এই চালান আগেই লেখা আছে:', saveAnyway: 'তবুও সেভ করুন', saved: 'সেভ হয়েছে',
@@ -46,7 +46,7 @@ const W = {
     held: 'অনুমোদনের জন্য আটকে', shortReq: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে',
     note: 'নোট (ইচ্ছে হলে)', photo: 'চালানের ছবি (ইচ্ছে হলে)', cam: '📷 ক্যামেরা', gal: '🖼 গ্যালারি', rm: 'সরান', pdf: 'PDF ডাউনলোড', making: 'PDF তৈরি হচ্ছে…',
     toProd: 'প্রোডাকশনে পাঠান', toProdTip: 'ভরা Give স্লিপ খুলবে (ডিজাইন, রং, এই কাপড়, লট পিস)। প্রোডাকশন স্টাফ দেখে সেভ করলে লট শুরু।',
-    anTitle: 'রসিদ বিশ্লেষণ', anRecd: 'এখন এল', anDiff: 'পার্থক্য', anLate: 'দেরি', anExtra: 'অতিরিক্ত ₹', anExcess: 'বেশি', anShort: 'কম', anDone: 'সম্পূর্ণ', anWhole: 'পুরো চালান', anPrint: '🖨 বিশ্লেষণ প্রিন্ট', anColItem: 'রং · আইটেম', anDays: 'দিন', vcode: 'ভেন্ডর কোড', supChallan: 'সাপ্লায়ার ও চালান', supPh: 'সাপ্লায়ার – খুঁজুন', whichPo: 'কোন ডিজাইন / PO?', designNo: 'ডিজাইন নং', suggested: 'এই ডিজাইনের PO', addEx: '＋ আইটেম যোগ করুন', exHint: 'এসেছে, PO-তে নেই', exItem: 'যে আইটেম এল' },
+    anTitle: 'রসিদ বিশ্লেষণ', anRecd: 'এখন এল', anDiff: 'পার্থক্য', anLate: 'দেরি', anExtra: 'অতিরিক্ত ₹', anExcess: 'বেশি', anShort: 'কম', anDone: 'সম্পূর্ণ', anWhole: 'পুরো চালান', anPrint: '🖨 বিশ্লেষণ প্রিন্ট', anColItem: 'রং · আইটেম', anDays: 'দিন', vcode: 'ভেন্ডর কোড', supChallan: 'সাপ্লায়ার ও চালান', supPh: 'সাপ্লায়ার – খুঁজুন', whichPo: 'কোন ডিজাইন / PO?', designNo: 'ডিজাইন নং', suggested: 'এই ডিজাইনের PO', addEx: '＋ আইটেম যোগ করুন', exHint: 'এসেছে, PO-তে নেই', exItem: 'যে আইটেম এল', qtyL: 'পরিমাণ', rateL: 'দাম ₹', pickHint: 'ডিজাইন, PO বা সাপ্লায়ার লিখুন। তার PO এখানে দেখাবে।', openN: 'একসাথে নিন', notePhoto: 'নোট ও ছবি', exTitle: 'অতিরিক্ত আইটেম', savedSome: 'এ পর্যন্ত সেভ:' },
 };
 // issue types for "Received with Issue" (value in English, shown in the person's language)
 // 10 Dec: saved with the same six words as the line screen (ISSUE_TYPES); shown in the person's language
@@ -67,7 +67,7 @@ const priceCmp = (l, entered) => { if (!l || l.rate == null) return ''; const e 
   return `${L('ordered')} ₹${n2(l.rate)} → ₹${n2(e)} <b style="color:${c}">(${d === 0 ? L('same') : (d > 0 ? '+' : '−') + '₹' + n2(Math.abs(d))})</b>`; };
 
 let S = null, root = null, data = null, onBack = null, onSaved = null;
-const fresh = () => ({ po: '', q: '', sup: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, extras: [], note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
+const fresh = () => ({ po: '', pos: [], sel: [], done: [], q: '', sup: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, extras: [], note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
 
 /** POs that still have pending goods, newest first (one button each) */
 export function openPos(d, q = '', sup = '') {
@@ -80,12 +80,13 @@ export function openPos(d, q = '', sup = '') {
   return Object.values(by).sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 /** the body the server expects (live receiveGRN p) */
-export function grnPayload(st) {
+export function grnPayload(st, ids) {
+  const keep = ids ? (id) => ids.has(id) : () => true;   // several POs in one go: only this PO's lines travel in its own save
   return { po: st.po, date: st.date, challan: st.challan, challanDate: st.challanDate, confirmDup: !!st.confirmDup, remark: st.note || '', photo: st.photo || '',
-    lines: Object.keys(st.lines).map((id) => { const x = st.lines[id];
+    lines: Object.keys(st.lines).filter(keep).map((id) => { const x = st.lines[id];
       return { lineId: id, qty: x.qty || '0', rate: (String(x.rate == null ? '' : x.rate).trim() || null), issue: !!x.issue, issueType: x.issue ? x.itype || '' : '', what: x.issue ? (x.what || '').trim() : '', closeShort: !!x.rest }; })
       .filter((x) => Number(x.qty) > 0 || x.closeShort),
-    extras: (st.extras || []).filter((e) => String(e.item || '').trim() && Number(e.qty) > 0).map((e) => ({ design: (e.design || '').trim(), colour: (e.colour || '').trim(), item: (e.item || '').trim(), uom: e.uom || 'PCS', qty: String(e.qty) })) };
+    extras: (st.extras || []).filter((e) => (!e.po || !st.po || e.po === st.po) && String(e.item || '').trim() && Number(e.qty) > 0).map((e) => ({ design: (e.design || '').trim(), colour: (e.colour || '').trim(), item: (e.item || '').trim(), uom: e.uom || 'PCS', qty: String(e.qty), rate: (String(e.rate == null ? '' : e.rate).trim() || null) })) };
 }
 /** the GRN page (live buildGRNHtml_) with its own look; shown on the screen, printed, or made into a PDF */
 export function grnSlip(r) { return `<div class="slip" style="padding:0;overflow-x:auto"><style>${GRN_DOC_CSS}</style>${grnDocHtml(r)}</div>`; }
@@ -178,7 +179,7 @@ export function analysisHtml(a) {
   </div>`;
 }
 function printAnalysis(a) {
-  const html = analysisHtml(a); if (!html) return;
+  const html = [].concat(a || []).map(analysisHtml).join(''); if (!html) return;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(f); const d = f.contentDocument;
   d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><base href="${location.origin}/"><style>@page{size:A4;margin:12mm}body{margin:0;font-family:sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.gan{border:0;margin:0}</style></head><body>${html}</body></html>`); d.close();
@@ -186,54 +187,81 @@ function printAnalysis(a) {
   f.onload = go; setTimeout(go, 400);
 }
 // Receive entry (Ankit 31 Dec, mock match): colour-wise, each item showing Ordered · Already came · Now (qty + rate) as three tiles.
-const GRN_ORD_CSS = `.rcol{border-left:4px solid var(--line,#ece1d2);padding:3px 0 7px 11px;margin-top:12px}
-.rcolh{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+const GRN_ORD_CSS = `.rblk{display:grid;gap:0;padding:14px}
+.rblkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rblkh .rttl{font-weight:800;font-size:13px;color:var(--maroon,#5c1f2a)}
+.rblkh .rpo{font-weight:800;font-size:16px}.rblkh .rmeta{color:var(--mut,#a89c8c);font-size:12px}
+.rblkh .chip{margin-left:auto}
+.rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.rsum>div{background:#fbf9f5;border:1px solid var(--sand,#ece1d2);border-radius:10px;padding:8px 10px;min-width:0}
+.rsum small{display:block;font-size:10px;font-weight:700;color:var(--mut,#a89c8c);margin-bottom:2px}
+.rsum b{font-size:13.5px;font-family:var(--sans);overflow-wrap:anywhere}
+.rhelp{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rdone{background:#eaf4ef;color:#2f7d4f;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px}
+.rcol{background:#fbf9f5;border:1px solid var(--sand,#ece1d2);border-left:5px solid var(--cc,#ece1d2);border-radius:12px;padding:12px;margin-top:12px}
+.rcolh{display:flex;align-items:center;gap:7px}
 .rcol .cdot{width:13px;height:13px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.12)}
-.rcol .cname{font-weight:800;font-size:13px}
-.ritem{display:flex;gap:9px;align-items:flex-start;margin-top:9px}
+.rcol .cname{font-weight:800;font-size:13.5px}
+.ritemb{background:#fff;border:1px solid var(--line,#ece1d2);border-radius:11px;padding:10px;margin-top:9px}
+.ritem{display:flex;gap:9px;align-items:flex-start}
 .ritem .rthumb{width:38px;height:48px;border-radius:7px;flex:none;object-fit:cover}
-.ritem b{font-size:12.5px}.ritem .gsub{color:var(--mut,#a89c8c);display:block;font-size:11px}
+.ritem b{font-size:13px}.ritem .gsub{color:var(--mut,#a89c8c);display:block;font-size:11px}
 .ritem .gvc{max-width:200px;width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:9px;padding:6px 9px;font-size:12px;margin-top:5px;font-family:inherit}
-.r3{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px;margin-top:9px;align-items:stretch}
-.rc{background:#faf6ef;border:1px solid var(--line,#ece1d2);border-radius:10px;padding:8px 6px;text-align:center}
-.rc.now{background:#fff;border-color:#efd9c6}
-.rcl{display:block;font-size:9px;color:var(--mut,#a89c8c);text-transform:none;font-weight:800;letter-spacing:.2px;margin-bottom:4px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:7px;margin-top:9px;align-items:stretch}
+.rc{background:#faf6ef;border:1px solid var(--line,#ece1d2);border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
+.rc.now{background:#fffdf7;border-color:var(--maroon,#5c1f2a);text-align:left;padding:8px}
+.rcl{display:block;font-size:9.5px;color:var(--mut,#a89c8c);font-weight:800;letter-spacing:.2px;margin-bottom:4px}
+.rc.now .rcl{color:var(--maroon,#5c1f2a);text-align:center}
 .rc b{font-size:15px;display:block;line-height:1.1}.rc small{font-size:10.5px;color:var(--mut,#a89c8c)}
-.rc.now .nowin{width:100%;border:1.6px solid var(--maroon,#5c1f2a);background:#fffdf7;border-radius:8px;padding:7px;font-size:15px;text-align:center;font-weight:700;margin-bottom:4px;font-family:inherit}
-.rc.now .ratein{width:100%;border:1.4px solid var(--line,#ece1d2);border-radius:7px;padding:5px;font-size:12px;text-align:center;font-family:inherit}
-.rbtns2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rbtns2 .chip{padding:5px 11px;font-size:11px}
+.nf{display:block;margin-top:5px}.nf>span{display:block;font-size:10px;font-weight:700;color:#6b5e4a;margin-bottom:2px}
+.rc.now .nowin{width:100%;border:1.6px solid var(--maroon,#5c1f2a);background:#fff;border-radius:8px;padding:7px 4px;font-size:15px;text-align:center;font-weight:700;font-family:inherit}
+.rc.now .ratein{width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:8px;padding:6px 4px;font-size:13px;text-align:center;font-family:inherit}
+.rbtns2{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.rbtns2 .chip{padding:5px 11px;font-size:11px}
 .r-iss{display:grid;gap:6px;margin-top:6px}.r-iss select,.r-iss input{font-size:12px;padding:6px}
-.additem{margin-top:9px;font-size:12.5px;color:var(--maroon,#5c1f2a);font-weight:700;border:1px dashed var(--maroon,#5c1f2a);border-radius:10px;padding:8px 10px;text-align:center;background:#fdf7f3;width:100%;font-family:inherit;cursor:pointer}
-.exrow{display:grid;grid-template-columns:1fr 70px 30px;gap:6px;align-items:center;margin-top:7px}
-.exrow .exin,.exrow .exq{border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:9px;padding:8px;font-size:13px;font-family:inherit}
-.exrow .exq{text-align:center}
-.exrow .exx{width:28px;height:28px;border-radius:50%;border:none;background:var(--beige,#ece0cb);color:#6b5e4a;font-size:12px;cursor:pointer}`;
-// Block 2 pick list (Ankit 31 Dec, mock): Design no. → the POs for that design as tap rows, plus a dashed "No PO" row.
-const PICK_CSS = `.polist{margin-top:4px}
-.porow{display:flex;align-items:center;gap:10px;border:1.4px solid var(--line,#ece1d2);border-radius:12px;padding:11px;margin:7px 0;cursor:pointer;background:#fff;width:100%;text-align:left;font-family:inherit}
-.porow .pradio{width:18px;height:18px;border-radius:50%;border:2px solid #c9bcb2;flex:none}
-.porow.nopo{border-style:dashed}.porow.nopo .pradio{border-style:dashed}
-.porow .pometa{flex:1;min-width:0}.porow .pometa b{font-size:14px}.porow .pometa small{color:var(--mut,#a89c8c)}`;
+.additem{margin-top:10px;font-size:12.5px;color:var(--maroon,#5c1f2a);font-weight:700;border:1px dashed var(--maroon,#5c1f2a);border-radius:10px;padding:9px 10px;text-align:center;background:#fff;width:100%;font-family:inherit;cursor:pointer}
+.exbox{background:#fff;border:1px dashed var(--maroon,#5c1f2a);border-radius:11px;padding:10px;margin-top:9px}
+.exh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--maroon,#5c1f2a)}
+.exf{display:block;margin-top:6px;min-width:0}.exf>span{display:block;font-size:10px;font-weight:700;color:#6b5e4a;margin-bottom:2px}
+.exf input{width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:9px;padding:8px;font-size:13px;font-family:inherit}
+.ex2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ex2 input{text-align:center}
+.exx{width:28px;height:28px;border-radius:50%;border:none;background:var(--beige,#ece0cb);color:#6b5e4a;font-size:12px;cursor:pointer}`;
+// Block 2 pick list (Ankit 31 Dec night): nothing listed until a design / PO / supplier is typed; then its POs drop down, tick one or more.
+const PICK_CSS = `.pickhint{color:var(--mut,#a89c8c);font-size:12.5px;margin:8px 0 0}
+.polist{margin-top:6px;border:1.4px solid var(--line,#ece1d2);border-radius:12px;background:#fff;max-height:330px;overflow:auto;box-shadow:0 8px 18px -12px rgba(34,27,24,.35)}
+.porow{display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line,#ece1d2);padding:11px;cursor:pointer;background:#fff;width:100%;text-align:left;font-family:inherit}
+.polist .porow:last-child{border-bottom:0}
+.porow.on{background:#fdf7f3}
+.porow .pbox{width:22px;height:22px;border-radius:6px;border:2px solid #c9bcb2;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.porow.on .pbox{background:var(--maroon,#5c1f2a);border-color:var(--maroon,#5c1f2a)}
+.porow.nopo{border:1.4px dashed var(--maroon,#5c1f2a);border-radius:12px;margin-top:10px;background:#fdf7f3}
+.porow .pometa{flex:1;min-width:0}.porow .pometa b{font-size:14px}.porow .pometa small{color:var(--mut,#a89c8c)}
+.poor{display:flex;align-items:center;gap:8px;color:var(--mut,#a89c8c);font-size:11px;margin-top:12px}.poor:before,.poor:after{content:"";flex:1;border-top:1px solid var(--line,#ece1d2)}`;
 // Challan card (challan no. + date first, goods-came below). Ankit 31 Dec: filled FIRST, before the PO is chosen.
 const challanCard = () => card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
     <span><label class="label">${L('challan')} <span style="color:var(--red)">*</span></label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
     <span><label class="label">${L('challanDate')} <span style="color:var(--red)">*</span></label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span>
     <span><label class="label">${L('date')} <span style="color:var(--red)">*</span></label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span></div>`).html;
+// live receipt analysis for every chosen PO (only the ones with a quantity typed)
+const anaList = (pos, lines, rates) => pos.map((po) => { try { return grnAnalysis(lines, S.lines, S.date, po, rates); } catch (e) { return null; } }).filter((a) => a && a.designs.length);
+const anaLive = (pos, lines, rates) => { const anyQ = Object.values(S.lines).some((x) => String(x.qty == null ? '' : x.qty).trim() !== ''); if (!anyQ) return '';
+  const l = anaList(pos, lines, rates); return l.length ? l.map(analysisHtml).join('') + `<button type="button" id="ganp" class="big noprint" style="width:100%;margin-top:6px">${L('anPrint')}</button>` : ''; };
 function draw() {
   setTitle('PO', 'Receive goods');
   let body;
   if (S.saved) {
-    const r = S.saved;
-    const b1 = b1From(r, data.lines);
-    body = `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${L('saved')}${r.held ? ` · ${r.held} ${L('held')}` : ''}${r.shortRequests ? ` · ${r.shortRequests} ${L('shortReq')}` : ''}</div>${grnSlip(r)}
-      ${r.analysis && r.analysis.designs.length ? analysisHtml(r.analysis) + `<button id="gan" class="big noprint" style="width:100%">${L('anPrint')}</button>` : ''}
-      ${S.photo ? `<img class="noprint" id="gph" src="${S.photo}" alt="" style="max-width:120px;max-height:120px;border-radius:8px;cursor:zoom-in">` : ''}
-      ${b1 ? `<button id="gprod" class="btn-main big noprint" style="width:100%">${L('toProd')}</button><p class="muted noprint" style="margin:-4px 0 6px;font-size:12px">${esc(L('toProdTip'))}</p>` : ''}
-      <button id="gpdf" class="${b1 ? '' : 'btn-main '}big noprint" style="width:100%" ${S.pdfBusy ? 'disabled' : ''}>${S.pdfBusy ? L('making') : L('pdf')}</button>
+    const all = S.done && S.done.length ? S.done : [S.saved];   // several POs on one challan: one GRN each, shown one after the other
+    body = all.map((r, i) => { const b1 = b1From(r, data.lines), x = i ? String(i) : '';
+      return `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${L('saved')}${r.held ? ` · ${r.held} ${L('held')}` : ''}${r.shortRequests ? ` · ${r.shortRequests} ${L('shortReq')}` : ''}</div>${grnSlip(r)}
+      ${r.analysis && r.analysis.designs.length ? analysisHtml(r.analysis) + `<button id="gan${x}" class="big noprint" style="width:100%">${L('anPrint')}</button>` : ''}
+      ${!i && S.photo ? `<img class="noprint" id="gph" src="${S.photo}" alt="" style="max-width:120px;max-height:120px;border-radius:8px;cursor:zoom-in">` : ''}
+      ${b1 ? `<button id="gprod${x}" class="btn-main big noprint" style="width:100%">${L('toProd')}</button><p class="muted noprint" style="margin:-4px 0 6px;font-size:12px">${esc(L('toProdTip'))}</p>` : ''}
+      <button id="gpdf${x}" class="${b1 ? '' : 'btn-main '}big noprint" style="width:100%" ${S.pdfBusy ? 'disabled' : ''}>${S.pdfBusy ? L('making') : L('pdf')}</button>`; }).join('') + `
       <button id="gp" class="big noprint" style="width:100%">${L('print')}</button><button id="gn" class="big noprint" style="width:100%">${L('another')}</button>`;
   } else if (!S.po) {
-    const supF = (S.sup || '').trim().toLowerCase(), qF = (S.q || '').trim().toLowerCase();
-    const list = openPos(data, qF, supF).slice(0, 80);
+    const supF = (S.sup || '').trim().toLowerCase(), qF = (S.q || '').trim().toLowerCase(), sel = S.sel || [];
+    const every = openPos(data, '', ''), showList = !!(supF || qF) || every.length <= 8;   // a long list never opens by itself: type first
+    const match = showList ? openPos(data, qF, supF).slice(0, 40) : [];
+    const rows = [...every.filter((p) => sel.includes(p.po) && !match.some((m) => m.po === p.po)), ...match];   // ticked POs stay on top while searching for the next one
     body = `<style>${PICK_CSS}</style>
       ${card('g-s1', 'inbox', L('supChallan'), `<span><label class="label">${L('supplier')}</label><input id="gsup" autocapitalize="characters" placeholder="${L('supPh')}" value="${esc(S.sup)}"></span>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px">
@@ -241,46 +269,52 @@ function draw() {
           <span><label class="label">${L('challanDate')} <span style="color:var(--red)">*</span></label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span>
           <span><label class="label">${L('date')} <span style="color:var(--red)">*</span></label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span></div>`).html}
       ${card('g-s2', 'file', L('whichPo'), `<span><label class="label">${L('designNo')}</label><input id="gq" placeholder="${L('search')}" value="${esc(S.q)}"></span>
-        <div class="label" style="margin-top:9px">${qF ? L('suggested') + ' ' + esc(S.q.trim()) : L('pickPo')}</div>
-        <div class="polist">${list.length ? list.map((p) => `<button class="porow" data-po="${esc(p.po)}"><span class="pradio"></span><span class="pometa"><b>${esc(p.po)}</b> · ${esc(fmtName(p.sup))} · ${dmy(p.date)}<br><small>${p.n} ${L('pend')}</small></span></button>`).join('') : `<p class="muted">${L('none')}</p>`}
-        <button class="porow nopo" id="gnopo"><span class="pradio"></span><span class="pometa"><b>${L('noPo')}</b><br><small class="muted">${L('noPoH')}</small></span></button></div>`).html}`;
+        ${rows.length ? `<div class="polist">${rows.map((p) => { const on = sel.includes(p.po); return `<button class="porow${on ? ' on' : ''}" data-po="${esc(p.po)}"><span class="pbox" data-pick="${esc(p.po)}">${on ? '✓' : ''}</span><span class="pometa"><b>${esc(p.po)}</b> · ${esc(fmtName(p.sup))} · ${dmy(p.date)}<br><small>${p.n} ${L('pend')}</small></span></button>`; }).join('')}</div>` : ''}
+        ${showList ? (rows.length ? '' : `<p class="muted">${L('none')}</p>`) : `<p class="pickhint">${L('pickHint')}</p>`}
+        ${sel.length ? `<button id="gnext" class="btn-main big" style="width:100%;margin-top:10px">${L('openN')} · ${sel.length} ${L('po')}</button>` : ''}
+        <button class="porow nopo" id="gnopo"><span class="pometa"><b>${L('noPo')}</b><br><small class="muted">${L('noPoH')}</small></span></button>`).html}`;
   } else {
-    const lines = (data.lines || []).filter((l) => l.po === S.po && l.pend > 0), iss = ISSUES[lang()] || ISSUES.en;
-    const h = lines[0] || {}, rq = ' <span style="color:var(--red)">*</span>';
+    const pos = S.pos && S.pos.length ? S.pos : [S.po];
+    const lines = (data.lines || []).filter((l) => pos.includes(l.po) && l.pend > 0), iss = ISSUES[lang()] || ISSUES.en;
+    const sups = [...new Set(lines.map((l) => l.sup).filter(Boolean))];
     const showPrice = data.rates !== false;   // the received-price box + compare only show to people with the rates tick
-    const priceCmp = (l, entered) => { if (l.rate == null) return ''; const e = String(entered == null ? '' : entered).trim();
-      if (!e) return `<span class="muted">${L('ordered')} ₹${n2(l.rate)}</span>`;
-      const d = Number(e) - Number(l.rate), c = d > 0 ? 'var(--red)' : d < 0 ? 'var(--green)' : 'var(--muted)';
-      return `${L('ordered')} ₹${n2(l.rate)} → ₹${n2(e)} <b style="color:${c}">(${d === 0 ? L('same') : (d > 0 ? '+' : '−') + '₹' + n2(Math.abs(d))})</b>`; };
-    // live Receive goods window, in cards: the PO, the challan, one card per item, then note + photo (Ankit 30 Nov: cards everywhere)
-    body = `${card('g-po', 'file', L('supplier'), `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span class="label">${L('supplier')}</span><b style="font-size:15px;font-family:var(--sans)">${esc(h.sup || '')}</b></div>
-        <div class="kpi"><span class="label">${L('po')}</span><b style="font-size:16px">${esc(S.po)}</b></div><div class="kpi"><span class="label">${L('poDate')}</span><b style="font-size:15px;font-family:var(--sans)">${dmy(h.date)}</b></div></div>`).html}
-      ${card('g-ch', 'inbox', L('challanT'), `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px"><b>${esc(S.challan || '—')}</b> · ${S.challanDate ? dmy(S.challanDate) : '—'} · <span class="muted">${L('date')}:</span> ${S.date ? dmy(S.date) : '—'} <button class="chip" id="gchg2" style="margin-left:auto">${L('change')}</button></div>`).html}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
-      <style>${GRN_ORD_CSS}</style>
-      ${(() => { const byCol = {}; lines.forEach((l) => { const ck = String(l.colour || '').toUpperCase(); (byCol[ck] = byCol[ck] || { colour: l.colour, rows: [], lot: 0 }); byCol[ck].rows.push(l); byCol[ck].lot = Math.max(byCol[ck].lot, Number(l.lotPcs) || 0); });
-        return Object.values(byCol).map((g) => `<div class="rcol" style="border-left-color:${dotColour(g.colour)}">
+    const itemHtml = (l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
+      return `<div class="ritemb"><div class="ritem">${ph ? `<img class="rthumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1">` : ''}<div style="min-width:0"><b>${esc(l.design)} · ${esc(fmtName(l.item))}</b>
+          <input class="gvc" data-gvc="${esc(l.id)}" maxlength="40" autocapitalize="characters" placeholder="${esc(l.vendorCode ? l.vendorCode : L('vcode'))}" value="${esc(x.vcode != null ? x.vcode : (l.vendorCode || ''))}">
+          ${l.remark ? `<div class="gsub" style="margin-top:3px">${L('remark')}: ${esc(l.remark)}</div>` : ''}</div></div>
+        <div class="r3">
+          <div class="rc"><span class="rcl">${L('ordered')}</span><b>${n2(l.qty)}</b><small>${showPrice && l.rate != null ? '₹' + n2(l.rate) : esc(unitText(l.uom))}</small></div>
+          <div class="rc"><span class="rcl">${L('already')}</span><b>${l.rec ? n2(l.rec) : '—'}</b><small>${L('waiting')} ${n2(l.pend)}</small></div>
+          <div class="rc now"><span class="rcl">${L('got')}</span><label class="nf"><span>${L('qtyL')}</span><input class="nowin" inputmode="decimal" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}"></label>${showPrice ? `<label class="nf"><span>${L('rateL')}</span><input class="ratein" inputmode="decimal" placeholder="${l.rate != null ? n2(l.rate) : '0'}" data-gp="${esc(l.id)}" value="${esc(x.rate || '')}"></label>` : ''}</div>
+        </div>
+        <div class="rbtns2"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
+        ${x.issue ? `<div class="r-iss"><select data-gt="${esc(l.id)}"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}"></div>` : ''}</div>`; };
+    const exHtml = (e) => `<div class="exbox"><div class="exh"><span>${L('exTitle')}</span><button class="exx" data-exx="${esc(e.id)}" aria-label="${L('rm')}">✕</button></div>
+        <label class="exf"><span>${L('item')}</span><input data-exi="${esc(e.id)}" placeholder="${L('exItem')}" value="${esc(e.item || '')}"></label>
+        <div class="ex2"><label class="exf"><span>${L('qtyL')}</span><input inputmode="decimal" data-exq="${esc(e.id)}" placeholder="0" value="${esc(e.qty || '')}"></label>${showPrice ? `<label class="exf"><span>${L('rateL')}</span><input inputmode="decimal" data-exr="${esc(e.id)}" placeholder="0" value="${esc(e.rate || '')}"></label>` : ''}</div></div>`;
+    // one block per PO (like New PO), one box per colour inside it, one white panel per item (Ankit 31 Dec night: nothing may merge)
+    const poHtml = (po) => { const pl = lines.filter((l) => l.po === po), h = pl[0] || {}, byCol = {};
+      pl.forEach((l) => { const ck = String(l.colour || '').toUpperCase(); (byCol[ck] = byCol[ck] || { colour: l.colour, rows: [], lot: 0 }); byCol[ck].rows.push(l); byCol[ck].lot = Math.max(byCol[ck].lot, Number(l.lotPcs) || 0); });
+      return `<div class="card blk rblk" data-rpo="${esc(po)}"><div class="rblkh"><span class="rpo">${L('po')} ${esc(po)}</span><span class="rmeta">${dmy(h.date)}${sups.length > 1 ? ' · ' + esc(fmtName(h.sup)) : ''}</span></div>
+        ${Object.values(byCol).map((g) => `<div class="rcol" style="--cc:${dotColour(g.colour)}">
           <div class="rcolh"><span class="cdot" style="background:${dotColour(g.colour)}"></span><span class="cname">${esc(fmtName(g.colour) || '—')}${g.lot > 0 ? ' · ' + n2(g.lot) + ' pcs' : ''}</span></div>
-          ${g.rows.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
-            return `<div class="ritem">${ph ? `<img class="rthumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1">` : ''}<div style="min-width:0"><b>${esc(l.design)} · ${esc(fmtName(l.item))}</b>
-                <input class="gvc" data-gvc="${esc(l.id)}" maxlength="40" autocapitalize="characters" placeholder="${esc(l.vendorCode ? l.vendorCode : L('vcode'))}" value="${esc(x.vcode != null ? x.vcode : (l.vendorCode || ''))}">
-                ${l.remark ? `<div class="gsub" style="margin-top:3px">${L('remark')}: ${esc(l.remark)}</div>` : ''}</div></div>
-            <div class="r3">
-              <div class="rc"><span class="rcl">${L('ordered')}</span><b>${n2(l.qty)}</b><small>${showPrice && l.rate != null ? '₹' + n2(l.rate) : esc(unitText(l.uom))}</small></div>
-              <div class="rc"><span class="rcl">${L('already')}</span><b>${l.rec ? n2(l.rec) : '—'}</b><small>${L('waiting')} ${n2(l.pend)}</small></div>
-              <div class="rc now"><span class="rcl">${L('got')}</span><input class="nowin" inputmode="decimal" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">${showPrice ? `<input class="ratein" inputmode="decimal" placeholder="${l.rate != null ? n2(l.rate) : '₹'}" data-gp="${esc(l.id)}" value="${esc(x.rate || '')}">` : ''}</div>
-            </div>
-            <div class="rbtns2"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
-            ${x.issue ? `<div class="r-iss"><select data-gt="${esc(l.id)}"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}"></div>` : ''}`; }).join('')}
-          ${(S.extras || []).filter((e) => String(e.colour || '').toUpperCase() === String(g.colour || '').toUpperCase()).map((e) => `<div class="exrow"><input class="exin" data-exi="${esc(e.id)}" placeholder="${L('exItem')}" value="${esc(e.item || '')}"><input class="exq" inputmode="decimal" data-exq="${esc(e.id)}" placeholder="0" value="${esc(e.qty || '')}"><button class="exx" data-exx="${esc(e.id)}" aria-label="${L('rm')}">✕</button></div>`).join('')}
-          <button class="additem" data-exadd="${esc(g.colour)}">${L('addEx')} <small style="font-weight:400;opacity:.75">${L('exHint')}</small></button>
-        </div>`).join('');
-      })()}
-      <div id="ganlive" style="margin-top:2px">${(() => { const anyQ = Object.values(S.lines).some((x) => String(x.qty == null ? '' : x.qty).trim() !== ''); if (!anyQ) return ''; try { const a = grnAnalysis(lines, S.lines, S.date, S.po, showPrice); return a.designs.length ? analysisHtml(a) + `<button type="button" id="ganp" class="big noprint" style="width:100%;margin-top:6px">${L('anPrint')}</button>` : ''; } catch (e) { return ''; } })()}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><span><label class="label">${L('note')}</label><input id="gnote" maxlength="200" value="${esc(S.note)}"></span>
+          ${g.rows.map(itemHtml).join('')}
+          ${(S.extras || []).filter((e) => (e.po || po) === po && String(e.colour || '').toUpperCase() === String(g.colour || '').toUpperCase()).map(exHtml).join('')}
+          <button class="additem" data-exadd="${esc(g.colour)}" data-expo="${esc(po)}">${L('addEx')} <small style="font-weight:400;opacity:.75">${L('exHint')}</small></button>
+        </div>`).join('')}</div>`; };
+    body = `<style>${GRN_ORD_CSS}</style>
+      ${S.done && S.done.length ? `<div class="rdone">✓ ${L('savedSome')} ${S.done.map((r) => esc(r.grn || r.po)).join(', ')}</div>` : ''}
+      <div class="card blk rblk"><div class="rblkh"><span class="rttl">${L('supChallan')}</span><button class="chip" id="gchg2">${L('change')}</button></div>
+        <div class="rsum"><div><small>${L('supplier')}</small><b>${esc(sups.map((x) => fmtName(x)).join(', ') || '—')}</b></div><div><small>${L('challan')}</small><b>${esc(S.challan || '—')}</b></div>
+          <div><small>${L('challanDate')}</small><b>${S.challanDate ? dmy(S.challanDate) : '—'}</b></div><div><small>${L('date')}</small><b>${S.date ? dmy(S.date) : '—'}</b></div></div></div>
+      <div class="rhelp">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
+      ${pos.map(poHtml).join('')}
+      <div id="ganlive">${anaLive(pos, lines, showPrice)}</div>
+      <div class="card blk rblk"><div class="rblkh"><span class="rttl">${L('notePhoto')}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px"><span><label class="label">${L('note')}</label><input id="gnote" maxlength="200" value="${esc(S.note)}"></span>
       <span><label class="label">${L('photo')}</label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${S.photo ? `<img id="gph" src="${S.photo}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:zoom-in">` : ''}
-        <button class="chip" id="gcam">${L('cam')}</button><button class="chip" id="ggal">${L('gal')}</button>${S.photo ? `<button class="chip" id="grm">${L('rm')}</button>` : ''}</div></span></div>
+        <button class="chip" id="gcam">${L('cam')}</button><button class="chip" id="ggal">${L('gal')}</button>${S.photo ? `<button class="chip" id="grm">${L('rm')}</button>` : ''}</div></span></div></div>
       ${S.dup ? `<div class="card"><b>${L('dup')}</b><ul>${S.dup.map((r) => `<li>${esc(r)}</li>`).join('')}</ul><button id="ga" class="btn-main big" style="width:100%">${L('saveAnyway')}</button></div>` : ''}
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       <div data-postick style="display:grid;grid-template-columns:1fr 2fr;gap:8px;position:sticky;bottom:0;z-index:4;background:var(--ivory,#FAF6F0);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -10px rgba(34,27,24,.18)"><button id="gchg" class="big">${L('change')}</button>
@@ -294,7 +328,11 @@ function draw() {
   root.querySelectorAll('[data-gsup]').forEach((b) => b.onclick = () => { const v = b.dataset.gsup; S.q = S.q.trim().toLowerCase() === v.toLowerCase() ? '' : v; draw(); });
   const gq = $('#gq'); if (gq) { gq.oninput = () => { const c = gq.selectionStart; S.q = gq.value; draw(); const n = $('#gq'); n.focus(); n.setSelectionRange(c, c); }; }
   const gsup = $('#gsup'); if (gsup) { gsup.oninput = () => { const c = gsup.selectionStart; S.sup = gsup.value; draw(); const n = $('#gsup'); if (n) { n.focus(); n.setSelectionRange(c, c); } }; }
-  root.querySelectorAll('[data-po]').forEach((b) => b.onclick = () => { S.po = b.dataset.po; draw(); });
+  const tick = (po) => { S.sel = S.sel.includes(po) ? S.sel.filter((x) => x !== po) : [...S.sel, po]; draw(); };
+  // tap a row = open that PO straight away; tap its box = tick it (then rows tick too) and "Receive together" opens them all
+  root.querySelectorAll('[data-po]').forEach((b) => b.onclick = () => { const po = b.dataset.po; if (S.sel.length) return tick(po); S.po = po; S.pos = [po]; draw(); });
+  root.querySelectorAll('[data-pick]').forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); tick(b.dataset.pick); });
+  on('#gnext', 'onclick', () => { if (!S.sel.length) return; S.pos = S.sel.slice(); S.po = S.pos[0]; draw(); });
   // challan date starts as the "goods came on" date and follows it until it is changed by hand (Chrome test 23:55)
   on('#gd', 'onchange', (e) => { const follow = !S.challanDate || S.challanDate === S.date; S.date = e.target.value;
     if (follow) { S.challanDate = S.date; const c = root.querySelector('#gcd'); if (c) c.value = S.date; } });
@@ -302,13 +340,12 @@ function draw() {
   on('#gc', 'oninput', (e) => { S.challan = e.target.value.toUpperCase(); S.dup = null; });
   const L1 = (id) => (S.lines[id] = S.lines[id] || {});
   // live receipt analysis — recompute from the pending lines + what's been typed so far (Ankit 31 Dec: show it while entering, not only after Save)
-  const liveAna = () => grnAnalysis((data.lines || []).filter((l) => l.po === S.po && l.pend > 0), S.lines, S.date, S.po, data.rates !== false);
-  const refreshAna = () => { const box = root.querySelector('#ganlive'); if (!box) return;
-    const anyQ = Object.values(S.lines).some((x) => String(x.qty == null ? '' : x.qty).trim() !== '');
-    if (!anyQ) { box.innerHTML = ''; return; }
-    try { const a = liveAna(); box.innerHTML = a.designs.length ? analysisHtml(a) + `<button type="button" id="ganp" class="big noprint" style="width:100%;margin-top:6px">${L('anPrint')}</button>` : '';
-      const p = box.querySelector('#ganp'); if (p) p.onclick = () => { try { printAnalysis(liveAna()); } catch (e) {} }; } catch (e) {} };
-  on('#ganp', 'onclick', () => { try { printAnalysis(liveAna()); } catch (e) {} });
+  const curPos = () => (S.pos && S.pos.length ? S.pos : [S.po]);
+  const curLines = () => (data.lines || []).filter((l) => curPos().includes(l.po) && l.pend > 0);
+  const liveAna = () => anaList(curPos(), curLines(), data.rates !== false);
+  const wireAna = () => { const p = root.querySelector('#ganp'); if (p) p.onclick = () => { try { printAnalysis(liveAna()); } catch (e) {} }; };
+  const refreshAna = () => { const box = root.querySelector('#ganlive'); if (!box) return; box.innerHTML = anaLive(curPos(), curLines(), data.rates !== false); wireAna(); };
+  wireAna();
   root.querySelectorAll('[data-gq]').forEach((e) => e.oninput = () => { e.value = numClean(e.value); L1(e.dataset.gq).qty = e.value; refreshAna(); });
   root.querySelectorAll('[data-gp]').forEach((e) => e.oninput = () => { e.value = numClean(e.value); const id = e.dataset.gp; L1(id).rate = e.value;
     const box = e.parentElement.querySelector('[data-gpd]'), l = (data.lines || []).find((x) => x.id === id); if (box && l) box.innerHTML = priceCmp(l, e.value); refreshAna(); });
@@ -319,28 +356,30 @@ function draw() {
   root.querySelectorAll('[data-gw]').forEach((e) => e.oninput = () => { L1(e.dataset.gw).what = e.value; });
   // extras (Ankit 31 Dec): an item that came but was not on the PO — added per colour, saved via ruh_po_grn's extras path
   const EX = (id) => (S.extras || []).find((e) => e.id === id);
-  root.querySelectorAll('[data-exadd]').forEach((b) => b.onclick = () => { const col = b.dataset.exadd; const dl = (data.lines || []).find((l) => l.po === S.po && String(l.colour || '').toUpperCase() === String(col || '').toUpperCase()); S.extras.push({ id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), colour: col, design: dl ? dl.design : '', item: '', qty: '', uom: 'PCS' }); draw(); });
+  root.querySelectorAll('[data-exadd]').forEach((b) => b.onclick = () => { const col = b.dataset.exadd, po = b.dataset.expo || S.po; const dl = (data.lines || []).find((l) => l.po === po && String(l.colour || '').toUpperCase() === String(col || '').toUpperCase()); S.extras.push({ id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), po, colour: col, design: dl ? dl.design : '', item: '', qty: '', rate: '', uom: 'PCS' }); draw(); });
   root.querySelectorAll('[data-exi]').forEach((e) => e.oninput = () => { const x = EX(e.dataset.exi); if (x) x.item = e.value; });
   root.querySelectorAll('[data-exq]').forEach((e) => e.oninput = () => { e.value = numClean(e.value); const x = EX(e.dataset.exq); if (x) x.qty = e.value; });
+  root.querySelectorAll('[data-exr]').forEach((e) => e.oninput = () => { e.value = numClean(e.value); const x = EX(e.dataset.exr); if (x) x.rate = e.value; });
   root.querySelectorAll('[data-exx]').forEach((b) => b.onclick = () => { S.extras = (S.extras || []).filter((e) => e.id !== b.dataset.exx); draw(); });
   on('#gs', 'onclick', () => save(false));
   on('#gnopo', 'onclick', noPo);
   on('#gchg', 'onclick', () => { S = { ...fresh(), q: '' }; draw(); });
-  on('#gchg2', 'onclick', () => { S.po = ''; draw(); });   // edit challan: back to step 1, keep challan + entered qty
-  on('#gall', 'onclick', () => { (data.lines || []).filter((l) => l.po === S.po && l.pend > 0).forEach((l) => { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; }); draw(); });
+  on('#gchg2', 'onclick', () => { S.sel = S.pos.length > 1 ? S.pos.slice() : []; S.po = ''; S.pos = []; draw(); });   // edit challan: back to step 1, keep challan + entered qty
+  on('#gall', 'onclick', () => { curLines().forEach((l) => { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; }); draw(); });
   root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
   on('#ga', 'onclick', () => save(true));
   on('#gp', 'onclick', () => window.print());
-  on('#gan', 'onclick', () => printAnalysis(S.saved && S.saved.analysis));
   on('#gn', 'onclick', () => { S = fresh(); draw(); });
-  on('#gprod', 'onclick', () => { const b1 = b1From(S.saved, data.lines); if (!b1 || !setB1(b1)) return toast(L('err'), true); location.href = '/production'; });
   on('#gnote', 'oninput', (e) => { S.note = e.target.value; });
   on('#gph', 'onclick', () => lightbox(S.photo));
   on('#grm', 'onclick', () => { S.photo = ''; draw(); });
   on('#gcam', 'onclick', () => addPhoto(true));
   on('#ggal', 'onclick', () => addPhoto(false));
-  on('#gpdf', 'onclick', async () => { if (S.pdfBusy) return; S.pdfBusy = true; draw();
-    try { const f = await grnPdf(S.saved); saveBlob(f.blob, f.name); } catch { toast(L('err'), true); } S.pdfBusy = false; draw(); });
+if (S.saved) (S.done && S.done.length ? S.done : [S.saved]).forEach((r, i) => { const x = i ? String(i) : '';
+    on('#gan' + x, 'onclick', () => printAnalysis(r.analysis));
+    on('#gprod' + x, 'onclick', () => { const b1 = b1From(r, data.lines); if (!b1 || !setB1(b1)) return toast(L('err'), true); location.href = '/production'; });
+    on('#gpdf' + x, 'onclick', async () => { if (S.pdfBusy) return; S.pdfBusy = true; draw();
+      try { const f = await grnPdf(r); saveBlob(f.blob, f.name); } catch { toast(L('err'), true); } S.pdfBusy = false; draw(); }); });
   if (S.po && !S.saved) photoMarks(root, S);   // PO phase 3
 }
 async function addPhoto(camera) {
@@ -362,22 +401,35 @@ function noPo() {
 async function save(confirmDup) {
   if (S.saving) return;
   if (!S.challan.trim() || !S.challanDate) { S.err = L('needCh'); draw(); return; }   // live: challan no. and date are required on a GRN
+  // several POs on one challan: ONE GRN per PO through the same save door, one after the other. A PO that saved leaves the screen at once,
+  // so a retry after a problem can never send it twice; from the second PO on the same challan is expected, so it is not asked again.
+  const pos = S.pos && S.pos.length ? S.pos.slice() : [S.po];
+  const idsOf = (po) => new Set((data.lines || []).filter((l) => l.po === po).map((l) => l.id));
+  const packs = pos.map((po) => { const ids = idsOf(po); return { po, ids, p: grnPayload({ ...S, po, confirmDup }, ids) }; });
+  let todo = packs.filter((t) => t.p.lines.length || t.p.extras.length);
+  if (!todo.length) todo = [packs[0]];   // nothing typed: the server says what is missing
   S.saving = true; S.err = ''; draw();
+  const refresh = () => { if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); };
   try {
-    const r = await saveOnce('ruh_po_grn', { p: grnPayload({ ...S, confirmDup }) });
-    S.saving = false;
-    if (r.ok) {
+    for (const t of todo) {
+      const r = await saveOnce('ruh_po_grn', { p: { ...t.p, confirmDup: !!confirmDup || S.done.length > 0 } });
+      if (!r.ok) { S.saving = false;
+        if (r.dupChallan && !S.done.length) S.dup = r.refs || []; else S.err = (pos.length > 1 ? t.po + ': ' : '') + (r.msg || L('err'));
+        draw(); if (S.done.length) refresh(); return; }
+      const mine = Object.entries(S.lines).filter(([id]) => t.ids.has(id));
       // stamp the received price per line on the side table — best-effort, AFTER the receipt saved, so it can never block a GRN
-      try { const rl = Object.entries(S.lines).filter(([, x]) => String(x.rate == null ? '' : x.rate).trim() !== '').map(([id, x]) => ({ lineId: id, rate: x.rate }));
+      try { const rl = mine.filter(([, x]) => String(x.rate == null ? '' : x.rate).trim() !== '').map(([id, x]) => ({ lineId: id, rate: x.rate }));
         if (rl.length) rpc('ruh_po_recv_rate_set', { p: { challan: S.challan, lines: rl } }).catch(() => { }); } catch (e) { }
       // vendor code typed at receive (fill if unknown at PO time): stamp into po_lines.extra, best-effort
-      try { const vl = Object.entries(S.lines).filter(([, x]) => x.vcode != null && String(x.vcode).trim() !== '').map(([id, x]) => ({ lineId: id, code: String(x.vcode).trim() }));
+      try { const vl = mine.filter(([, x]) => x.vcode != null && String(x.vcode).trim() !== '').map(([id, x]) => ({ lineId: id, code: String(x.vcode).trim() }));
         if (vl.length) rpc('ruh_po_vendor_code_set', { p: { lines: vl } }).catch(() => { }); } catch (e) { }
-      try { r.analysis = grnAnalysis(data.lines, S.lines, S.date, r.po, data.rates !== false); } catch (e) { r.analysis = null; }   // built now: data.lines rec = received BEFORE this challan
-      S.saved = r; S.dup = null; draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return;
+      try { r.analysis = grnAnalysis(data.lines, S.lines, S.date, r.po || t.po, data.rates !== false); } catch (e) { r.analysis = null; }   // built now: data.lines rec = received BEFORE this challan
+      S.done.push(r);
+      mine.forEach(([id]) => { delete S.lines[id]; }); S.extras = (S.extras || []).filter((e) => (e.po || t.po) !== t.po);
+      if (S.pos.length > 1) { S.pos = S.pos.filter((x) => x !== t.po); S.po = S.pos[0]; }
     }
-    if (r.dupChallan) S.dup = r.refs || []; else S.err = r.msg || L('err');
+    S.saving = false; S.saved = S.done[0]; S.dup = null; draw(); refresh(); return;
   } catch (e) { S.saving = false; S.err = String(e.message) === 'signed-out' ? L('signin') : L('err'); }
   draw();
 }
-export function openGrn(el, d, goBack, saved, po) { root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); if (po) S.po = po; draw(); }   // po: Home → Overdue → Receive opens that PO
+export function openGrn(el, d, goBack, saved, po) { root = el; data = d; onBack = goBack; onSaved = saved || null; S = fresh(); if (po) { S.po = po; S.pos = [po]; } draw(); }   // po: Home → Overdue → Receive opens that PO

@@ -313,7 +313,7 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   min-height:48px;padding:6px 10px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:15px;border-radius:0}
   .tsc{min-width:38px;color:#8a7a6e;font-weight:700;font-size:12px}.tso.nd{color:var(--maroon);font-weight:700}.tsn{width:44px;height:54px;border-radius:6px;background:#f6f3ee;display:flex;align-items:center;
   justify-content:center;font-size:11px;font-weight:700;color:var(--maroon)}.blk{border-left:4px solid var(--maroon)}.cblk{background:#fbf9f5;border:1px solid var(--sand);
-  border-radius:10px;padding:10px;display:grid;gap:8px}.cblk+.cblk{margin-top:10px}.card.blk .cblk{background:#fbf9f5;border:1px solid var(--sand);border-radius:12px;padding:12px;margin-top:12px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+  border-radius:10px;padding:10px;display:grid;gap:8px}.cblk+.cblk{margin-top:10px}.card.blk .cblk{background:#fbf9f5;border:1px solid var(--sand);border-radius:12px;padding:12px;margin-top:12px}.card.blk.po-open{background:transparent;box-shadow:none;border-left:0;padding:0;gap:12px!important}.card.blk.po-open>.po-det,.card.blk.po-open>.cblk{background:#fff;border:1px solid #e3d6c3;border-radius:14px;padding:14px;margin-top:0;box-shadow:0 3px 12px rgba(60,40,20,.09)}.card.blk.po-open>.po-det{border-left:5px solid var(--maroon)}.po-bt{font-weight:800;color:var(--maroon);font-size:13px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
   .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}
   .po-cl{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:end}.po-ca{display:flex;gap:6px;align-items:center;flex:none}.po-ca .chip{white-space:nowrap}.po-rx{color:#A3342D;border-color:#ECC9C5}
   .po-ir{display:grid;grid-template-columns:minmax(0,1.6fr) 72px 64px 84px minmax(70px,auto) 36px 36px;gap:6px;align-items:center}.po-ir.po-long .po-in{grid-column:1/-1}
@@ -413,21 +413,24 @@ function designHtml(d, di) {
   const headOpen = `<div class="hd po-dh" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<div class="po-dr">${box(`d:${di}`, L('design'), true)}<small>${head.slice(head.indexOf('<span><b data-lsum'), head.lastIndexOf('</div>'))}</small></div></div>`;
   const obs = orderByList(data), g2 = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
   // 31 Dec (Ankit, mock): design 0 is a "Details" block — Design + Supplier side by side, dates, Vendor no. + Order by side by side. Photo / Camera / History stay below.
-  const detBlock = `<div class="po-det" style="display:grid;gap:8px;background:#fbf9f5;border:1px solid var(--sand);border-radius:12px;padding:12px">
-    <small class="label" style="font-weight:800;color:var(--maroon)">${L('details')}</small>
+  // 31 Dec night (Ankit): Design and Supplier are TWO separate blocks, each a white box of its own; every colour below is its own box too.
+  const detBlock = `<div class="po-det" style="display:grid;gap:8px">
+    <small class="label po-bt">${L('design')}</small>
     <div style="display:flex;gap:10px;align-items:flex-start">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}
       <div style="flex:1;min-width:0;display:grid;gap:8px"><div style="${g2}">
         <div style="min-width:0"><small class="label">${L('design')}</small>${box(`d:${di}`, L('design'), true)}</div>
-        <div style="min-width:0"><small class="label">${L('sup')}</small>${S.isNew ? `<div class="muted" style="font-size:13px;padding:11px 2px">＋ ${L('newSup')}</div>` : box('sup', L('sup'))}</div></div>
-        <small data-fd="${di}" style="cursor:pointer"><b data-lsum="${di}">${dLot(d) ? fmtQty(dLot(d), 'pcs') + ' · ' : ''}</b>${nCol(d)} ${L(nCol(d) === 1 ? 'colour' : 'colours').toLowerCase()}<span class="tot" data-tot="d:${di}">${lotTxt(0, allItems(d)) ? ' · ' + lotTxt(0, allItems(d)) : ''}</span> ${d.open ? '▾' : '▸'}</small></div></div>
+        <span style="min-width:0"><label class="label">${L('vendorNo')}</label><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></span></div>
+        <small data-fd="${di}" style="cursor:pointer"><b data-lsum="${di}">${dLot(d) ? fmtQty(dLot(d), 'pcs') + ' · ' : ''}</b>${nCol(d)} ${L(nCol(d) === 1 ? 'colour' : 'colours').toLowerCase()}<span class="tot" data-tot="d:${di}">${lotTxt(0, allItems(d)) ? ' · ' + lotTxt(0, allItems(d)) : ''}</span> ${d.open ? '▾' : '▸'}</small></div></div></div>
+  <div class="po-det" style="display:grid;gap:8px">
+    <small class="label po-bt">${L('sup')}</small>
+    <div style="${g2}"><div style="min-width:0"><small class="label">${L('sup')}</small>${S.isNew ? `<div class="muted" style="font-size:13px;padding:11px 2px">＋ ${L('newSup')}</div>` : box('sup', L('sup'))}</div>
+      <span style="min-width:0"><label class="label">${L('orderBy')}</label>${obs.length ? `<select id="no" style="width:100%"><option value="">—</option>${obs.map((n) => `<option value="${esc(n)}" ${S.orderBy === n ? 'selected' : ''}>${esc(fmtName(n))}</option>`).join('')}</select>` : `<input disabled value="—" style="width:100%">`}</span></div>
     ${supHintHtml()}
     ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}"><div class="muted" data-nsprev style="font-size:13px">${nsPrevHtml()}</div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
     ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
     <div style="${g2}"><span style="min-width:0"><label class="label">${L('poDate')}</label><input id="nd" type="date" style="min-width:0;width:100%" value="${esc(S.poDate)}"></span>
-      <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" value="${esc(S.exp)}"></span></div>
-    <div style="${g2}"><span style="min-width:0"><label class="label">${L('vendorNo')}</label><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></span>
-      <span style="min-width:0"><label class="label">${L('orderBy')}</label>${obs.length ? `<select id="no" style="width:100%"><option value="">—</option>${obs.map((n) => `<option value="${esc(n)}" ${S.orderBy === n ? 'selected' : ''}>${esc(fmtName(n))}</option>`).join('')}</select>` : `<input disabled value="—" style="width:100%">`}</span></div></div>`;
-  return `<div class="card blk" style="display:grid;gap:8px">${di === 0 ? detBlock : headOpen}
+      <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" value="${esc(S.exp)}"></span></div></div>`;
+  return `<div class="card blk po-open" style="display:grid;gap:8px">${di === 0 ? detBlock : headOpen}
     ${di !== 0 && d.design && !d.nd ? `<div class="po-vno"><small class="label">${L('vendorNo')}</small><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></div>` : ''}
     ${d.made ? `<small style="color:var(--green)">✓ ${L('made')} ${esc(d.design)}${d.made === 'Waiting' ? ' – ' + L('waitOk') : ''}</small>` : ''}
     ${d.nd ? newDesignHtml(d, di) : ''}
