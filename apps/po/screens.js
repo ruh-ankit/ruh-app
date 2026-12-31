@@ -17,7 +17,7 @@ import { openLabels } from '../../shared/labels.js';
 import { lang, pick } from '../../shared/words.js';
 import { openGrn } from './grn_screen.js';
 import { openLine } from './line_screen.js';
-import { openNewPO } from './new_screen.js';
+import { openNewPO, printPoDoc } from './new_screen.js';
 import { cards as allCards, counts as allCounts, srcLines, tabCount, VIEWS, csv as allCsv, emptyFilter, SORTS, STATUSES, PAGE_STEP } from './allpos.js';
 import { detailHtml } from './detail.js';
 import { lightbox } from '../../shared/photo.js';
@@ -314,7 +314,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
     root.innerHTML = docView();
     const on = (id, fn) => { const e = root.querySelector(id); if (e) e.onclick = fn; };
     on('#db', () => { state.doc = ''; state.mail = null; state.msg = ''; state.ok = ''; draw(); });
-    on('#dp', () => window.print());
+    on('#dp', () => printPoDoc(state.doc));   // clean print → saved-PDF name is "Ruh PO <no>" (same as the New PO just-saved print), not the app page title
     on('#vrc', () => { stop(); const po = state.doc; state.doc = ''; openGrn(root, state.d, () => openPO(root, onHome), () => load(true), po); });
     root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
     wireDash(root, () => {}); wireActs(); wireMenus(root, draw); promWire();

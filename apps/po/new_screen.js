@@ -76,7 +76,7 @@ const todayIST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0
 // "Ruh - PO - New PO" header/footer is gone, the Save-as-PDF name is "Ruh PO <no>", and a small
 // PO prints on half an A4 sheet (A5 landscape, same width) while a big PO takes a full A4.
 let _poPrinting = false;
-function printPoDoc(poNo) {
+export function printPoDoc(poNo) {
   const doc = document.querySelector('.slip .po-doc') || document.querySelector('.po-doc');
   if (!doc) { try { window.print(); } catch (_) {} return; }
   if (_poPrinting) return;
