@@ -402,9 +402,24 @@ function designHtml(d, di) {
   if (!d.open) return `<div class="card blk">${head}</div>`;
   // 30 Dec (Ankit, mock approved): open card — the design number is written once, beside the photo; camera and New PO / History share the next line
   const headOpen = `<div class="hd po-dh" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<div class="po-dr">${box(`d:${di}`, L('design'), true)}<small>${head.slice(head.indexOf('<span><b data-lsum'), head.lastIndexOf('</div>'))}</small></div></div>`;
-  return `<div class="card blk" style="display:grid;gap:8px">${headOpen}
-    ${d.design && !d.nd ? `<div class="po-vno"><small class="label">${L('vendorNo')}</small><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></div>` : ''}
-    ${di === 0 ? `<div class="po-det"><small class="label" style="font-weight:800;color:var(--maroon)">${L('details')}</small>${detailsHtml()}</div>` : ''}
+  const obs = orderByList(data), g2 = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
+  // 31 Dec (Ankit, mock): design 0 is a "Details" block — Design + Supplier side by side, dates, Vendor no. + Order by side by side. Photo / Camera / History stay below.
+  const detBlock = `<div class="po-det" style="display:grid;gap:8px">
+    <small class="label" style="font-weight:800;color:var(--maroon)">${L('details')}</small>
+    <div style="display:flex;gap:10px;align-items:flex-start">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}
+      <div style="flex:1;min-width:0;display:grid;gap:8px"><div style="${g2}">
+        <div style="min-width:0"><small class="label">${L('design')}</small>${box(`d:${di}`, L('design'), true)}</div>
+        <div style="min-width:0"><small class="label">${L('sup')}</small>${S.isNew ? `<div class="muted" style="font-size:13px;padding:11px 2px">＋ ${L('newSup')}</div>` : box('sup', L('sup'))}</div></div>
+        <small data-fd="${di}" style="cursor:pointer"><b data-lsum="${di}">${dLot(d) ? fmtQty(dLot(d), 'pcs') + ' · ' : ''}</b>${nCol(d)} ${L(nCol(d) === 1 ? 'colour' : 'colours').toLowerCase()}<span class="tot" data-tot="d:${di}">${lotTxt(0, allItems(d)) ? ' · ' + lotTxt(0, allItems(d)) : ''}</span> ${d.open ? '▾' : '▸'}</small></div></div>
+    ${supHintHtml()}
+    ${S.isNew ? `<div class="card" style="display:grid;gap:6px"><b>＋ ${L('newSup')}</b><input id="nsn" placeholder="${L('supName')}" autocapitalize="characters" value="${esc(S.ns.name)}"><div class="muted" data-nsprev style="font-size:13px">${nsPrevHtml()}</div><button class="chip" id="nsx">${L('back')}</button></div>` : ''}
+    ${S.next ? `<div class="card"><span class="label">${L('next')}</span> <b style="font-size:16px">${esc(S.next)}</b></div>` : ''}
+    <div style="${g2}"><span style="min-width:0"><label class="label">${L('poDate')}</label><input id="nd" type="date" style="min-width:0;width:100%" value="${esc(S.poDate)}"></span>
+      <span style="min-width:0"><label class="label">${L('exp')}</label><input id="ne" type="date" style="min-width:0;width:100%" value="${esc(S.exp)}"></span></div>
+    <div style="${g2}"><span style="min-width:0"><label class="label">${L('vendorNo')}</label><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></span>
+      <span style="min-width:0"><label class="label">${L('orderBy')}</label>${obs.length ? `<select id="no" style="width:100%"><option value="">—</option>${obs.map((n) => `<option value="${esc(n)}" ${S.orderBy === n ? 'selected' : ''}>${esc(fmtName(n))}</option>`).join('')}</select>` : `<input disabled value="—" style="width:100%">`}</span></div></div>`;
+  return `<div class="card blk" style="display:grid;gap:8px">${di === 0 ? detBlock : headOpen}
+    ${di !== 0 && d.design && !d.nd ? `<div class="po-vno"><small class="label">${L('vendorNo')}</small><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></div>` : ''}
     ${d.made ? `<small style="color:var(--green)">✓ ${L('made')} ${esc(d.design)}${d.made === 'Waiting' ? ' – ' + L('waitOk') : ''}</small>` : ''}
     ${d.nd ? newDesignHtml(d, di) : ''}
     ${d.design && !d.nd ? `<div class="po-d2"><button class="chip" data-gal="${di}" aria-label="${L('camera')} / ${L('gallery')}" title="${L('camera')} / ${L('gallery')}">${L('camera')}</button>${tabsHtml(`${di}`, d.design, d.tab)}</div>` : ''}
