@@ -245,7 +245,10 @@ const colSet = (c) => { if (!(data.rates && curPMode(c) === 'set')) return 0; co
 // is ever hidden mid-typing; a copied PO that is already a set is marked set in fromPO (below). Never auto-flip during entry.
 // 31 Dec night (Ankit): a set may also hold fabric in metres (front in pcs + digital back in mtr = one rate per garment), so the choice shows
 // as soon as a colour has a pcs item and one more item. The set rate still lives on the first in-set PCS item (its qty = garments).
-const canSet = (c) => pcsItems(c).length >= 1 && c.items.length >= 2;
+// A colour with only fabric lines can be a set too (Ankit 31 Dec night, choice 1): choosing Set price adds one "Garment Set" pcs line
+// (qty = lot pcs, rate = set rate) that carries the money; the fabric lines sit in the set with no rate of their own.
+const SET_ITEM = 'Garment Set';
+const canSet = (c) => c.items.length >= 2;   // Ankit 31 Dec night: as soon as a colour has two items, in any units, Set price is offered
 const curPMode = (c) => (canSet(c) ? (c.pmode === 'set' ? 'set' : 'item') : 'item');
 const inSetM = (c, it) => curPMode(c) === 'set' && !isPcsU(it.uom) && !!it.inm;   // a fabric line marked "in set": no rate of its own
 function colTxt(c) {   // the colour line: garments · (set rate /garment, when it is a set) · ₹ total
@@ -661,6 +664,8 @@ function bind() {
   all('[data-vno]', (e) => e.oninput = () => { S.designs[Number(e.dataset.vno)].vendorNo = e.value; });   // vendor's design no. per design
   // Set price / Per item (Ankit 19 Dec): switch a colour between one rate for the garment set and a rate on each print.
   all('[data-pmode]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.pc), col = S.designs[a].colours[c], m = b.dataset.pmode;
+    if (m === 'set' && !pcsItems(col).length) { col.items.unshift({ ...item('PCS'), item: SET_ITEM, qty: String(col.lotPcs || ''), auto: true }); col.items.forEach((x) => { if (!isPcsU(x.uom)) { x.inm = true; x.rate = ''; } }); }   // fabric-only colour: the set line carries the rate
+    if (m === 'item' && col.items.some((x) => x.auto)) { col.items = col.items.filter((x) => !x.auto); col.items.forEach((x) => { x.inm = false; }); if (!col.items.length) col.items.push(item()); }
     if (m === 'set') { const ins = col.items.filter((x) => isPcsU(x.uom) && !x.own), r = (ins.find((x) => Number(x.rate) > 0) || {}).rate || ''; ins.forEach((x, i) => { x.rate = i === 0 ? r : ''; }); }   // keep one rate as the garment set rate for the in-set prints, clear the rest
     col.pmode = m; draw(); });
   all('[data-setrate]', (e) => e.oninput = () => { e.value = num(e.value); const [a, c] = ix(e.dataset.setrate), ins = S.designs[a].colours[c].items.filter((x) => isPcsU(x.uom) && !x.own); ins.forEach((x, i) => { x.rate = i === 0 ? e.value : ''; }); updTotals(); });
@@ -674,7 +679,8 @@ function bind() {
     draw(); });
   all('[data-lot]', (e) => { e.onblur = () => { if (!e.dataset.calcing && /\./.test(e.value)) { e.value = lotWhole(e.value); e.oninput(); } };
     e.oninput = () => { e.value = lotTyping(e.value); const [a, b] = ix(e.dataset.lot), c = S.designs[a].colours[b]; c.lotPcs = lotWhole(e.value);
-    let ch = scaleColour(c); c.items.forEach((x) => { if ((!ch || !(x.base > 0)) && lotQty(c, x)) ch = true; });   // audit #29: items added after Repeat follow the lot pieces too
+    c.items.forEach((x) => { if (x.auto) x.qty = String(c.lotPcs || ''); });   // the Garment Set line always equals the lot pieces
+    let ch = scaleColour(c) || c.items.some((x) => x.auto); c.items.forEach((x) => { if ((!ch || !(x.base > 0)) && lotQty(c, x)) ch = true; });   // audit #29: items added after Repeat follow the lot pieces too
     if (ch) c.items.forEach((x, ii) => { const q = root.querySelector(`[data-n="qty"][data-k="${a}:${b}:${ii}"]`); if (q) q.value = x.qty; });
     updTotals(); }; });
   all('[data-lb]', (e) => e.onclick = () => lightbox(e.src));
