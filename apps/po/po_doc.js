@@ -73,17 +73,22 @@ export function poDocHtml(d, po) {
       const colLot = lotField > 0 ? lotField : (pcsQ.length ? Math.max(...pcsQ) : 0);
       c.rows.forEach((l) => { const q = Number(l.qty) || 0; if (!isPcs(l.uom)) { add(sub, l.uom, q); add(all, l.uom, q); add(dq, l.uom, q); } cAmt += Math.round(q * (Number(l.rate) || 0) * 100) / 100; }); amt += cAmt; dAmt += cAmt;   // audit #13: the total is the sum of the printed line amounts (each rounded to paise); pieces counted as the garment lot
       if (colLot > 0) { add(sub, 'PCS', colLot); add(all, 'PCS', colLot); add(dq, 'PCS', colLot); }
-      // A "garment set": 2+ print positions on the same garment with the price on ONE line (others ₹0) → one rate per garment.
-      // (Each print rated on its own → per-item, shown as normal rows.) No stored field: it reads the pattern Ankit types.
+      // A "garment set": print positions on the same garment sharing ONE rate per garment (others "in set", ₹0). Some prints may
+      // be marked "own rate" and sit outside the set. If the saved rows carry the in_set flag, read it per row; otherwise (old POs)
+      // fall back to the pattern Ankit typed (2+ PCS prints, rate on one). Each print rated on its own → per-item, shown as rows.
       const pcsRows = c.rows.filter((l) => isPcs(l.uom)), ratedPcs = pcsRows.filter((l) => Number(l.rate) > 0);
-      const isSet = rates && pcsRows.length >= 2 && ratedPcs.length <= 1;
-      const setRate = (isSet && colLot > 0) ? Math.round(cAmt / colLot * 100) / 100 : null;
+      const hasFlag = c.rows.some((l) => l.inSet === true || l.inSet === false);
+      const patternSet = rates && pcsRows.length >= 2 && ratedPcs.length <= 1;
+      const rowInSet = (l) => isPcs(l.uom) && (hasFlag ? l.inSet === true : patternSet);   // this row is an in-set print (no own rate)
+      const inSetRows = c.rows.filter(rowInSet);
+      const isSet = rates && (hasFlag ? inSetRows.length >= 1 : patternSet);
+      const setRate = !isSet ? null : (hasFlag ? (Number((inSetRows.find((l) => Number(l.rate) > 0) || {}).rate) || null) : (colLot > 0 ? Math.round(cAmt / colLot * 100) / 100 : null));
       const pic = c.rows.map((l) => photoFor(l)).find(Boolean) || PHOTOS[String(g.design).toUpperCase()] || '';
       // the colour's own total is written only when it says something the rows do not: 2+ items under one of several colours, or a garment set
       const subTxt = (c.rows.length > 1 && nCols > 1) || isSet ? [qtyTxt(sub), isSet && setRate ? money(setRate) + '/garment' : '', rates && cAmt && c.rows.length > 1 && nCols > 1 ? money(cAmt) : ''].filter(Boolean).map((x) => `<span>${x}</span>`).join('') : '';
       return c.rows.map((l, i) => { const q = Number(l.qty) || 0;
         return `<tr class="${i ? '' : 'pd-c1'}">${i ? '' : `<td class="pd-col" rowspan="${c.rows.length}"><div class="pd-ch"><i class="pd-dot" style="background:${dotOf(c.colour)}"></i><b class="pd-cn">${esc(fmtName(c.colour))}</b></div>${pic ? `<div class="pd-pic"><img src="${esc(pic)}" alt=""></div>` : ''}${subTxt ? `<div class="pd-sub">${subTxt}</div>` : ''}</td>`}
-          <td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${l.vendorCode ? ` <span class="pd-vc">[${esc(l.vendorCode)}]</span>` : ''}${noCalc(l.remark) ? `<div class="pd-rm">${esc(noCalc(l.remark))}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>${rates ? `<td class="r">${isSet && isPcs(l.uom) ? '' : (l.rate == null ? '—' : money(l.rate))}</td><td class="r">${isSet && isPcs(l.uom) ? '<span class="pd-inset">in set</span>' : (l.rate == null ? '—' : money(q * (Number(l.rate) || 0)))}</td>` : ''}</tr>`; }).join(''); }).join('');
+          <td class="c">${++n}</td><td class="pd-it">${esc(fmtName(l.item))}${l.vendorCode ? ` <span class="pd-vc">[${esc(l.vendorCode)}]</span>` : ''}${noCalc(l.remark) ? `<div class="pd-rm">${esc(noCalc(l.remark))}</div>` : ''}</td><td class="r"><b>${q3(q)}</b></td><td>${esc(unitText(l.uom || ''))}</td>${rates ? `<td class="r">${rowInSet(l) ? '' : (l.rate == null ? '—' : money(l.rate))}</td><td class="r">${rowInSet(l) ? '<span class="pd-inset">in set</span>' : (l.rate == null ? '—' : money(q * (Number(l.rate) || 0)))}</td>` : ''}</tr>`; }).join(''); }).join('');
     const vno = g.cols.map((c) => (c.rows.find((l) => l.vendorNo) || {}).vendorNo).find(Boolean);
     return `<tbody class="pd-g"><tr class="pd-d"><td colspan="${span}"><span class="pd-lb">Design</span> <b class="pd-dn">${esc(fmtName(g.design))}</b>${vno ? ` <span class="pd-vn">· Vendor ${esc(vno)}</span>` : ''}${designs.length > 1 ? `<span class="pd-ds">${qtyTxt(dq)}${rates && dAmt ? ' · ' + money(dAmt) : ''}</span>` : ''}</td></tr>${cols}</tbody>`; }).join('');
   const si = (d.supplierInfo || []).find((x) => String(x.name || '').toUpperCase() === String(h.sup || '').toUpperCase()) || {};   // printed only when it is saved on the supplier's card
