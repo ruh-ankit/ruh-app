@@ -79,7 +79,7 @@ export function poDocHtml(d, po) {
       const pcsRows = c.rows.filter((l) => isPcs(l.uom)), ratedPcs = pcsRows.filter((l) => Number(l.rate) > 0);
       const hasFlag = c.rows.some((l) => l.inSet === true || l.inSet === false);
       const patternSet = rates && pcsRows.length >= 2 && ratedPcs.length <= 1;
-      const rowInSet = (l) => isPcs(l.uom) && (hasFlag ? l.inSet === true : patternSet);   // this row is an in-set print (no own rate)
+      const rowInSet = (l) => (hasFlag ? l.inSet === true : isPcs(l.uom) && patternSet);   // with the saved flag a fabric line (mtr) can be in the set too   // this row is an in-set print (no own rate)
       const inSetRows = c.rows.filter(rowInSet);
       const isSet = rates && (hasFlag ? inSetRows.length >= 1 : patternSet);
       const setRate = !isSet ? null : (hasFlag ? (Number((inSetRows.find((l) => Number(l.rate) > 0) || {}).rate) || null) : (colLot > 0 ? Math.round(cAmt / colLot * 100) / 100 : null));

@@ -67,7 +67,7 @@ const priceCmp = (l, entered) => { if (!l || l.rate == null) return ''; const e 
   return `${L('ordered')} ₹${n2(l.rate)} → ₹${n2(e)} <b style="color:${c}">(${d === 0 ? L('same') : (d > 0 ? '+' : '−') + '₹' + n2(Math.abs(d))})</b>`; };
 
 let S = null, root = null, data = null, onBack = null, onSaved = null;
-const fresh = () => ({ po: '', pos: [], sel: [], done: [], q: '', sup: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, extras: [], note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
+const fresh = () => ({ po: '', pos: [], sel: [], done: [], supOpen: false, q: '', sup: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, extras: [], note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
 
 /** POs that still have pending goods, newest first (one button each) */
 export function openPos(d, q = '', sup = '') {
@@ -261,9 +261,14 @@ function draw() {
     const supF = (S.sup || '').trim().toLowerCase(), qF = (S.q || '').trim().toLowerCase(), sel = S.sel || [];
     const every = openPos(data, '', ''), showList = !!(supF || qF) || every.length <= 8;   // a long list never opens by itself: type first
     const match = showList ? openPos(data, qF, supF).slice(0, 40) : [];
-    const rows = [...every.filter((p) => sel.includes(p.po) && !match.some((m) => m.po === p.po)), ...match];   // ticked POs stay on top while searching for the next one
+    const rows = [...every.filter((p) => sel.includes(p.po) && !match.some((m) => m.po === p.po)), ...match];
+    // supplier drop list (Ankit 31 Dec night): suppliers that have goods pending, with how many POs; tap one to choose it
+    const supCnt = {}; every.forEach((p) => { if (p.sup) supCnt[p.sup] = (supCnt[p.sup] || 0) + 1; });
+    const supAll = Object.keys(supCnt).sort((a, b) => a.localeCompare(b)), supExact = supAll.some((n) => n.toLowerCase() === supF);
+    const supOpts = supExact ? [] : (supF ? supAll.filter((n) => n.toLowerCase().includes(supF)) : (S.supOpen ? supAll : []));   // ticked POs stay on top while searching for the next one
     body = `<style>${PICK_CSS}</style>
-      ${card('g-s1', 'inbox', L('supChallan'), `<span><label class="label">${L('supplier')}</label><input id="gsup" autocapitalize="characters" placeholder="${L('supPh')}" value="${esc(S.sup)}"></span>
+      ${card('g-s1', 'inbox', L('supChallan'), `<span><label class="label">${L('supplier')}</label><input id="gsup" autocapitalize="characters" autocomplete="off" placeholder="${L('supPh')}" value="${esc(S.sup)}"></span>
+        ${supOpts.length ? `<div class="polist" style="max-height:250px">${supOpts.map((n) => `<button class="porow" data-supick="${esc(n)}"><span class="pometa"><b>${esc(fmtName(n))}</b><br><small>${supCnt[n]} ${L('po')}</small></span></button>`).join('')}</div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px">
           <span><label class="label">${L('challan')} <span style="color:var(--red)">*</span></label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
           <span><label class="label">${L('challanDate')} <span style="color:var(--red)">*</span></label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span>
@@ -290,7 +295,7 @@ function draw() {
         <div class="rbtns2"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
         ${x.issue ? `<div class="r-iss"><select data-gt="${esc(l.id)}"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}"></div>` : ''}</div>`; };
     const exHtml = (e) => `<div class="exbox"><div class="exh"><span>${L('exTitle')}</span><button class="exx" data-exx="${esc(e.id)}" aria-label="${L('rm')}">✕</button></div>
-        <label class="exf"><span>${L('item')}</span><input data-exi="${esc(e.id)}" placeholder="${L('exItem')}" value="${esc(e.item || '')}"></label>
+        <label class="exf"><span>${L('item')}</span><input data-exi="${esc(e.id)}" list="gexitems" autocomplete="off" placeholder="${L('exItem')}" value="${esc(e.item || '')}"></label>
         <div class="ex2"><label class="exf"><span>${L('qtyL')}</span><input inputmode="decimal" data-exq="${esc(e.id)}" placeholder="0" value="${esc(e.qty || '')}"></label>${showPrice ? `<label class="exf"><span>${L('rateL')}</span><input inputmode="decimal" data-exr="${esc(e.id)}" placeholder="0" value="${esc(e.rate || '')}"></label>` : ''}</div></div>`;
     // one block per PO (like New PO), one box per colour inside it, one white panel per item (Ankit 31 Dec night: nothing may merge)
     const poHtml = (po) => { const pl = lines.filter((l) => l.po === po), h = pl[0] || {}, byCol = {};
@@ -302,7 +307,9 @@ function draw() {
           ${(S.extras || []).filter((e) => (e.po || po) === po && String(e.colour || '').toUpperCase() === String(g.colour || '').toUpperCase()).map(exHtml).join('')}
           <button class="additem" data-exadd="${esc(g.colour)}" data-expo="${esc(po)}">${L('addEx')} <small style="font-weight:400;opacity:.75">${L('exHint')}</small></button>
         </div>`).join('')}</div>`; };
-    body = `<style>${GRN_ORD_CSS}</style>
+    // the item list for an extra item (Ankit 31 Dec night): the same items as New PO, offered as a drop list while typing
+    const exItems = (S.extras || []).length ? `<datalist id="gexitems">${[...new Set(((data.form || {}).items || []).map((x) => fmtName(x)).filter(Boolean))].map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>` : '';
+    body = `<style>${GRN_ORD_CSS}</style>${exItems}
       ${S.done && S.done.length ? `<div class="rdone">✓ ${L('savedSome')} ${S.done.map((r) => esc(r.grn || r.po)).join(', ')}</div>` : ''}
       <div class="card blk rblk"><div class="rblkh"><span class="rttl">${L('supChallan')}</span><button class="chip" id="gchg2">${L('change')}</button></div>
         <div class="rsum"><div><small>${L('supplier')}</small><b>${esc(sups.map((x) => fmtName(x)).join(', ') || '—')}</b></div><div><small>${L('challan')}</small><b>${esc(S.challan || '—')}</b></div>
@@ -327,6 +334,8 @@ function draw() {
   on('#gb', 'onclick', async () => { if (S.po && !S.saved) { const dirty = !!(S.challan || S.note || S.photo || Object.values(S.lines).some((x) => x.qty || x.issue || x.rest)); if (!(await sureLeave(dirty))) return; S = fresh(); draw(); } else onBack(); });
   root.querySelectorAll('[data-gsup]').forEach((b) => b.onclick = () => { const v = b.dataset.gsup; S.q = S.q.trim().toLowerCase() === v.toLowerCase() ? '' : v; draw(); });
   const gq = $('#gq'); if (gq) { gq.oninput = () => { const c = gq.selectionStart; S.q = gq.value; draw(); const n = $('#gq'); n.focus(); n.setSelectionRange(c, c); }; }
+  root.querySelectorAll('[data-supick]').forEach((b) => b.onclick = () => { S.sup = b.dataset.supick; S.supOpen = false; draw(); });
+  const gsup0 = $('#gsup'); if (gsup0) gsup0.onfocus = () => { if (S.supOpen) return; S.supOpen = true; draw(); const n = $('#gsup'); if (n) n.focus(); };
   const gsup = $('#gsup'); if (gsup) { gsup.oninput = () => { const c = gsup.selectionStart; S.sup = gsup.value; draw(); const n = $('#gsup'); if (n) { n.focus(); n.setSelectionRange(c, c); } }; }
   const tick = (po) => { S.sel = S.sel.includes(po) ? S.sel.filter((x) => x !== po) : [...S.sel, po]; draw(); };
   // tap a row = open that PO straight away; tap its box = tick it (then rows tick too) and "Receive together" opens them all

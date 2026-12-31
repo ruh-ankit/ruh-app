@@ -146,7 +146,7 @@ export function poPayload(st) {
     design: d.design, colour: c.colour, item: it.item,
     qty: it.qty, uom: it.uom, rate: it.rate, remark: withCalc(it.remark, it.calc), main: false, lotPcs: c.lotPcs || '',
     vcode: (it.vcode || '').trim(), vendorNo: (d.vendorNo || '').trim(),
-    inSet: !!(setC && isPcsU(it.uom) && !it.own) })); }));
+    inSet: !!(setC && (isPcsU(it.uom) ? !it.own : !!it.inm)) })); }));
   return { poDate: st.poDate, expectedDelivery: st.exp || '', orderBy: st.orderBy || '',
     supplier: st.isNew ? '' : st.supplier, newSupplier: st.isNew ? { name: st.ns.name, code: '', start: '400' } : null, lines };
 }
@@ -192,7 +192,7 @@ export function fromPO(st, po, rows, supNames) {
     // a copied PO whose colour was priced as a set opens in Set mode. If the saved rows carry the in_set flag (mixed set),
     // mark the "own rate" prints from it; otherwise fall back to the old pattern (2+ PCS prints, rate on one).
     st.designs.forEach((d) => d.colours.forEach((c) => { const pcs = c.items.filter((x) => /^pcs$/i.test(String(x.uom || '').trim())); const anyInSet = c.items.some((x) => x._inSet);
-      if (anyInSet || (pcs.length >= 2 && pcs.filter((x) => Number(x.rate) > 0).length <= 1)) { c.pmode = 'set'; if (anyInSet) pcs.forEach((x) => { x.own = !x._inSet; }); }
+      if (anyInSet || (pcs.length >= 2 && pcs.filter((x) => Number(x.rate) > 0).length <= 1)) { c.pmode = 'set'; if (anyInSet) { pcs.forEach((x) => { x.own = !x._inSet; }); c.items.forEach((x) => { if (!/^pcs$/i.test(String(x.uom || '').trim())) x.inm = !!x._inSet; }); } }
       c.items.forEach((x) => { delete x._inSet; }); }));
     if (st.designs[0]) { st.designs[0].open = true; st.designs[0].colours[0].open = true; }
   } else {
@@ -243,7 +243,11 @@ const insetItems = (c) => pcsItems(c).filter((x) => !x.own);
 const colSet = (c) => { if (!(data.rates && curPMode(c) === 'set')) return 0; const ins = insetItems(c); const r = Number((ins[0] || {}).rate) || 0; return r > 0 ? r : 0; };
 // which pricing a colour shows: the user's explicit Set / Per-item choice (c.pmode). Fresh entry starts Per item so no rate box
 // is ever hidden mid-typing; a copied PO that is already a set is marked set in fromPO (below). Never auto-flip during entry.
-const curPMode = (c) => (pcsItems(c).length >= 2 ? (c.pmode === 'set' ? 'set' : 'item') : 'item');
+// 31 Dec night (Ankit): a set may also hold fabric in metres (front in pcs + digital back in mtr = one rate per garment), so the choice shows
+// as soon as a colour has a pcs item and one more item. The set rate still lives on the first in-set PCS item (its qty = garments).
+const canSet = (c) => pcsItems(c).length >= 1 && c.items.length >= 2;
+const curPMode = (c) => (canSet(c) ? (c.pmode === 'set' ? 'set' : 'item') : 'item');
+const inSetM = (c, it) => curPMode(c) === 'set' && !isPcsU(it.uom) && !!it.inm;   // a fabric line marked "in set": no rate of its own
 function colTxt(c) {   // the colour line: garments · (set rate /garment, when it is a set) · ₹ total
   const { q, a } = sums(c.items), lot = colLot(c), sr = colSet(c), qty = [];
   if (lot > 0) qty.push(fmtQty(lot, 'pcs'));
@@ -375,8 +379,8 @@ function colourHtml(d, di, c, ci) {
       <div><small class="label">${L('lotShort')}</small><input inputmode="numeric" placeholder="${L('lotShort')}" aria-label="${L('lotPcs')}" data-lot="${di}:${ci}" value="${esc(c.lotPcs)}" style="width:100%"></div>
       <div class="po-ca"><button class="chip" data-fc="${di}:${ci}">${L('fold')} ▾</button>${rx}</div></div>
     ${d.design && !d.nd ? warnHtml(`${di}:${ci}`, d.design, c.colour, c.keep, CODES && CODES.codes) : ''}
-    ${pcs0.length >= 2 ? `<div class="po-pm">${['set', 'item'].map((m) => `<button class="chip ${pm === m ? 'btn-main' : ''}" data-pmode="${m}" data-pc="${di}:${ci}">${L(m === 'set' ? 'setMode' : 'itemMode')}</button>`).join('')}${set && data.rates ? `<span class="po-setr2"><span>₹ / ${L('garmentU')}</span><input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('setRate')}" data-setrate="${di}:${ci}" value="${esc(setR)}"></span>` : ''}</div>` : ''}
-    ${c.items.map((it, ii) => { const pcsU = isPcsU(it.uom), inset = set && pcsU && !it.own;   // in-set print position: no separate rate, counted once in the garment set
+    ${canSet(c) ? `<div class="po-pm">${['set', 'item'].map((m) => `<button class="chip ${pm === m ? 'btn-main' : ''}" data-pmode="${m}" data-pc="${di}:${ci}">${L(m === 'set' ? 'setMode' : 'itemMode')}</button>`).join('')}${set && data.rates ? `<span class="po-setr2"><span>₹ / ${L('garmentU')}</span><input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('setRate')}" data-setrate="${di}:${ci}" value="${esc(setR)}"></span>` : ''}</div>` : ''}
+    ${c.items.map((it, ii) => { const pcsU = isPcsU(it.uom), inset = set && (pcsU ? !it.own : !!it.inm);   // in-set print position: no separate rate, counted once in the garment set
       return `<div class="it">${it.extra ? `<small class="label">${L('extraTag')}</small>` : ''}
       <div class="po-ir${String(it.item || '').length > 28 ? ' po-long' : ''}"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
         <input inputmode="decimal" placeholder="${L('qty')}" aria-label="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
@@ -386,7 +390,7 @@ function colourHtml(d, di, c, ci) {
         <span class="po-x po-nb" aria-hidden="true"></span>
         ${c.items.length > 1 ? `<button class="chip po-x po-xd" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span class="po-xd"></span>'}</div>
       ${String(it.item || '').length > 40 ? `<small class="po-full">${esc(fmtName(it.item))}</small>` : ''}
-      <div class="po-row4">${set && pcsU && pcs0.length >= 2 ? `<button class="chip ${it.own ? '' : 'btn-main'}" data-own="${di}:${ci}:${ii}:set">${L('inSet')}</button><button class="chip ${it.own ? 'btn-main' : ''}" data-own="${di}:${ci}:${ii}:own">${L('ownRate')}</button>` : ''}<button class="chip po-optb${(it.vcOpen || it.vcode) ? ' on' : ''}" data-vctog="${di}:${ci}:${ii}">${L('vcode')}</button><button class="chip po-optb${(it.noteOpen || it.remark) ? ' on' : ''}" data-nt="${di}:${ci}:${ii}">${L('remark')}</button></div>
+      <div class="po-row4">${set && (pcsU ? pcs0.length >= 2 : true) ? `<button class="chip ${inset ? 'btn-main' : ''}" data-own="${di}:${ci}:${ii}:set">${L('inSet')}</button><button class="chip ${inset ? '' : 'btn-main'}" data-own="${di}:${ci}:${ii}:own">${L('ownRate')}</button>` : ''}<button class="chip po-optb${(it.vcOpen || it.vcode) ? ' on' : ''}" data-vctog="${di}:${ci}:${ii}">${L('vcode')}</button><button class="chip po-optb${(it.noteOpen || it.remark) ? ' on' : ''}" data-nt="${di}:${ci}:${ii}">${L('remark')}</button></div>
       ${(it.vcOpen || it.vcode) ? `<div class="po-vc"><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-vc="${di}:${ci}:${ii}" value="${esc(it.vcode)}" autocapitalize="characters"></div>` : ''}
       ${it.remark || it.noteOpen ? `<div class="po-nl"><input placeholder="${L('remark')}" aria-label="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}"><button class="chip po-x" data-ntx="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button></div>` : ''}
       <small class="noprint" data-calc="${di}:${ci}:${ii}" style="display:block;color:var(--mute,#8a7f78);font-size:12px">${esc(it.calc || '')}</small>
@@ -592,7 +596,8 @@ const rateGaps = () => {
     const set = curPMode(c) === 'set'; let firstInset = true;
     c.items.filter((it) => it.item || it.qty || it.rate || it.remark).forEach((it) => {
       i += 1;
-      if (set && isPcsU(it.uom) && !it.own) { if (firstInset) { firstInset = false; if (!(Number(it.rate) > 0)) gaps.push(i); } }   // only the set-rate line (first in-set print) counts; the rest are in set
+      if (set && !isPcsU(it.uom) && it.inm) { /* fabric in set: priced inside the garment set rate */ }
+      else if (set && isPcsU(it.uom) && !it.own) { if (firstInset) { firstInset = false; if (!(Number(it.rate) > 0)) gaps.push(i); } }   // only the set-rate line (first in-set print) counts; the rest are in set
       else if (!(Number(it.rate) > 0)) gaps.push(i);   // non-pcs, per-item colours, and "own rate" prints each need their own rate
     });
   }));
@@ -649,7 +654,7 @@ function bind() {
   });
   all('[data-n]', (e) => e.oninput = () => { e.value = num(e.value); const [a, b, c] = ix(e.dataset.k); const it = S.designs[a].colours[b].items[c]; it[e.dataset.n] = e.value; if (e.dataset.n === 'qty') { it.qtyHand = !!e.value; if (e.dataset.settling && e.dataset.formula) it.calc = calcTxt(e.dataset.formula, e.value); else { delete it.calc; delete e.dataset.formula; } const cr = root.querySelector(`[data-calc="${e.dataset.k}"]`); if (cr) cr.textContent = it.calc || ''; } updTotals();
     if (e.dataset.n === 'rate') { const ph = root.querySelector(`[data-phint="${e.dataset.k}"]`); if (ph) ph.innerHTML = priceHintInner(S.designs[a], it); } });
-  all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
+  all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); const col = S.designs[a].colours[b], was = canSet(col); col.items[c].uom = e.value; if (was !== canSet(col) || curPMode(col) === 'set') draw(); else updTotals(); });   // the Set / Per item choice follows the units
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
   all('[data-vc]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.vc); S.designs[a].colours[b].items[c].vcode = e.value; });   // vendor code per part
   all('[data-vctog]', (b) => b.onclick = () => { const [a, c, i] = ix(b.dataset.vctog), it = S.designs[a].colours[c].items[i]; it.vcOpen = !it.vcOpen; draw(); const f = root.querySelector(`[data-vc="${b.dataset.vctog}"]`); if (f) f.focus(); });   // Vendor code chip: show/hide the code box
@@ -661,6 +666,7 @@ function bind() {
   all('[data-setrate]', (e) => e.oninput = () => { e.value = num(e.value); const [a, c] = ix(e.dataset.setrate), ins = S.designs[a].colours[c].items.filter((x) => isPcsU(x.uom) && !x.own); ins.forEach((x, i) => { x.rate = i === 0 ? e.value : ''; }); updTotals(); });
   // "in set" / "own rate" per pcs item (Ankit 31 Dec): mark a print as its own rate inside a Set-price colour, or put it back in the garment set.
   all('[data-own]', (b) => b.onclick = () => { const p = b.dataset.own.split(':'), a = +p[0], ci = +p[1], ii = +p[2], toOwn = p[3] === 'own', col = S.designs[a].colours[ci], it = col.items[ii];
+    if (it && !isPcsU(it.uom)) { if (!!it.inm === !toOwn) return; it.inm = !toOwn; if (it.inm) it.rate = ''; draw(); return; }   // fabric line: in set = no own rate
     if (!it || it.own === toOwn) return;
     const r0 = (col.items.filter((x) => isPcsU(x.uom) && !x.own).find((x) => Number(x.rate) > 0) || {}).rate || '';   // current garment set rate, before the change
     it.own = toOwn; if (toOwn) it.rate = '';   // breaking out: start its own rate blank
@@ -931,7 +937,7 @@ async function save() {
       try { const used = [], vlines = [];
         (data.lines || []).filter((l) => l.po === r.poNo).forEach((l) => {
           const i = body.lines.findIndex((x, ix) => !used[ix] && key(x.design) === key(l.design) && key(x.colour) === key(l.colour) && key(x.item) === key(l.item));
-          if (i >= 0) { used[i] = 1; const x = body.lines[i]; if ((x.vcode || '').trim() || (x.vendorNo || '').trim()) vlines.push({ lineId: l.id, code: (x.vcode || '').trim(), designNo: (x.vendorNo || '').trim() }); }
+          if (i >= 0) { used[i] = 1; const x = body.lines[i]; if ((x.vcode || '').trim() || (x.vendorNo || '').trim() || x.inSet) vlines.push({ lineId: l.id, code: (x.vcode || '').trim(), designNo: (x.vendorNo || '').trim(), ...(x.inSet ? { inSet: true } : {}) }); }
         });
         if (vlines.length) rpc('ruh_po_vendor_code_set', { p: { lines: vlines } }).catch(() => { });
       } catch (e) { /* vendor codes are best-effort */ }
