@@ -82,6 +82,7 @@ export function printPoDoc(poNo) {
   if (_poPrinting) return;
   _poPrinting = true;
   const title = 'Ruh PO ' + String(poNo || '').replace(/[\\/:*?"<>|]+/g, '-').trim();
+  const topTitle = document.title;   // Chrome names the saved PDF from the TOP page title (not the iframe's), so set it for the print and restore after
   const fr = document.createElement('iframe');
   fr.setAttribute('aria-hidden', 'true');
   fr.style.cssText = 'position:fixed;right:0;bottom:0;width:210mm;height:10mm;border:0;visibility:hidden';
@@ -100,8 +101,9 @@ export function printPoDoc(poNo) {
     const st = idoc.createElement('style');
     st.textContent = '@page{size:' + (small ? 'A5 landscape' : 'A4') + ';margin:0}';
     idoc.head.appendChild(st);
+    try { document.title = title; } catch (_) {}
     try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (_) {}
-    setTimeout(() => { fr.remove(); _poPrinting = false; }, 1500);
+    setTimeout(() => { fr.remove(); _poPrinting = false; try { document.title = topTitle; } catch (_) {} }, 1500);
   };
   const imgs = Array.from(idoc.images || []);
   let pend = imgs.length;
@@ -553,7 +555,22 @@ function commitPending() {
   return bad;
 }
 /** a missing rate never stops the PO (Ankit 13 Dec 20:43): it is saved as 0 and shown as a red flag, here and in Run check */
-const rateGaps = () => poPayload(S).lines.map((l, i) => (Number(l.rate) > 0 ? 0 : i + 1)).filter(Boolean);
+// Rate-missing flag. In a garment set, only the FIRST pcs line carries the set rate — the other pcs lines are "in set"
+// (rate blank on purpose), so they must NOT be flagged (Ankit 31 Dec). Non-pcs items and per-item colours still need their own rate.
+const rateGaps = () => {
+  if (data.rates === false) return [];
+  if (S.mode === 'simple') return poPayload(S).lines.map((l, i) => (Number(l.rate) > 0 ? 0 : i + 1)).filter(Boolean);
+  const gaps = []; let i = 0;
+  S.designs.forEach((d) => d.colours.forEach((c) => {
+    const set = curPMode(c) === 'set'; let firstPcs = true;
+    c.items.filter((it) => it.item || it.qty || it.rate || it.remark).forEach((it) => {
+      i += 1;
+      if (set && isPcsU(it.uom)) { if (firstPcs) { firstPcs = false; if (!(Number(it.rate) > 0)) gaps.push(i); } }   // only the set-rate line counts; rest are in set
+      else if (!(Number(it.rate) > 0)) gaps.push(i);
+    });
+  }));
+  return gaps;
+};
 function flagBad(bad) {
   const [t, a, b] = bad.k.split(':');
   const d = (t === 'd' || t === 'c' || t === 'i') && S.designs[Number(a)];
