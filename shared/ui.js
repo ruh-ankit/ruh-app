@@ -121,14 +121,41 @@ export function paperFileName(title, fileBase) {
   const d = new Date(Date.now() + 5.5 * 3600e3), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return `Ruh ${clean(title)} - ${d.getUTCDate()} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
-/** Print the open paper: every page carries print date and time, who printed it, the paper's name and the page number. */
+/** Print the open paper from a clean isolated iframe (30 Dec common point: no browser URL/title/date line on ANY document).
+ *  Same proven method as the PO print (printPoDoc): a hidden frame with @page margin:0 so Chrome adds no header/footer line,
+ *  the page's own styles copied in (with a <base> so ./shared/ruh.css resolves), body padding so nothing clips. The in-paper
+ *  stamp (date + who) is shown as the footer instead of a page-margin footer (page margins are what carry Chrome's own line). */
 function paperPrint(title, fileBase, stamp, who) {
-  const q = (x) => String(x || '').replace(/[\\"\n\r]/g, ' ').slice(0, 70);
-  let st = document.getElementById('rhPaperFoot'); if (!st) { st = document.createElement('style'); st.id = 'rhPaperFoot'; document.head.appendChild(st); }
-  st.textContent = `@media print{@page{margin-bottom:14mm;@bottom-left{content:"${q(stamp)}${who ? ' · ' + q(who) : ''}";font-size:8pt;color:#666}@bottom-right{content:"${q(title)} · " counter(page) " / " counter(pages);font-size:8pt;color:#666}}.paper-stamp{display:none}}`;
-  const old = document.title, back = () => { document.title = old; window.removeEventListener('afterprint', back); };
-  document.title = paperFileName(title, fileBase); window.addEventListener('afterprint', back);
-  window.print();
+  const name = paperFileName(title, fileBase);
+  const paper = document.querySelector('.rh-paper .paper');
+  if (!paper) {   // fallback: no isolated paper on screen — keep the old behaviour so a print never fails outright
+    const old = document.title, back = () => { document.title = old; window.removeEventListener('afterprint', back); };
+    document.title = name; window.addEventListener('afterprint', back); window.print(); return;
+  }
+  const topTitle = document.title;   // Chrome names the saved PDF from the TOP page title (not the iframe's)
+  const base = '<base href="' + String(document.baseURI).replace(/"/g, '&quot;') + '">';   // so ./shared/ruh.css and relative images resolve in the frame
+  const headCss = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).map((n) => n.outerHTML).join('');
+  const fr = document.createElement('iframe');
+  fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:210mm;height:10mm;border:0;visibility:hidden';
+  document.body.appendChild(fr);
+  const idoc = fr.contentDocument; idoc.open();
+  idoc.write('<!doctype html><html><head><meta charset="utf-8"><title>' + String(name).replace(/[<>&]/g, '') + '</title>' + base + headCss +
+    '<style>html,body{margin:0;background:#fff}@page{margin:0}#pw{box-sizing:border-box;padding:12mm}.noprint{display:none!important}.paper-stamp{display:block!important;margin-top:10mm;color:#666;font-size:8pt}</style></head><body><div id="pw">' +
+    paper.outerHTML + '</div></body></html>');
+  idoc.close();
+  let fired = false;
+  const go = () => {
+    if (fired) return; fired = true;
+    try { document.title = name; } catch (_) {}
+    try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (_) {}
+    setTimeout(() => { try { fr.remove(); } catch (_) {} try { document.title = topTitle; } catch (_) {} }, 1500);
+  };
+  const imgs = Array.from(idoc.images || []); let pending = imgs.length;
+  if (!pending) return go();
+  const fin = () => { if (--pending <= 0) go(); };
+  imgs.forEach((im) => { if (im.complete) fin(); else { im.onload = fin; im.onerror = fin; } });
+  setTimeout(go, 1500);   // safety: print even if an image never loads
 }
 /** Print / save as PDF: the page shows only this paper, with the Ruh logo on top. */
 /** fileBase (optional): the shared file's name in English, e.g. 'Ruh JC-26-27-0145 job card' */
