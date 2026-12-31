@@ -17,7 +17,7 @@ import { setB1 } from '../../shared/b1handoff.js';
 import { readChallan, photoMarks } from './challan_read.js';   // PO phase 3: the challan photo reads itself
 
 const W = {
-  en: { noPo: 'Came with no PO', noPoH: 'No order was made for these goods? Tap here.', noPoNote: 'Came with no PO', poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type challan no. and date', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Search PO, supplier, design', date: 'Goods came on', challan: 'Challan / bill no.',
+  en: { noPo: 'Came with no PO', noPoH: 'No order was made for these goods? Tap here.', noPoNote: 'Came with no PO', poDate: 'PO date', challanT: 'Challan', howHelp: 'Enter how many came for each item. Leave blank if it did not come.', everything: 'Everything came', remark: 'Remark', already: 'Already came', waiting: 'Waiting', howMany: 'How many came?', all: 'All', change: 'Change PO', needCh: 'Type challan no. and date', title: 'Receive goods (GRN)', pickPo: 'Which PO?', search: 'Type design no., PO, or supplier', date: 'Goods came on', challan: 'Challan / bill no.',
     challanDate: 'Challan date', pend: 'pending', got: 'Came now', problem: 'Problem?', what: 'What problem', came: 'What came', rest: 'Rest will not come', price: 'Price ₹ (came at)', same: 'same',
     save: 'Save GRN', saving: 'Saving…', back: 'Back', dup: 'This challan is already entered:', saveAnyway: 'Save anyway', saved: 'Saved',
     print: 'Print / PDF', another: 'Another GRN', err: 'Could not save. Please try again.',
@@ -25,8 +25,9 @@ const W = {
     left: 'Still pending', ok: 'OK', onHold: 'On hold – waiting for approval', shortClosed: 'Short closed', item: 'Item', none: 'No PO with pending goods.',
     held: 'kept on hold for approval', shortReq: 'request(s) sent to the Super Admin',
     note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…',
-    toProd: 'Send to Production', toProdTip: 'Opens a pre-filled Give slip for staff to check and save.' },
-  hi: { noPo: 'बिना PO आया', noPoH: 'इस माल का ऑर्डर नहीं बना था? यहाँ दबाएँ।', noPoNote: 'Came with no PO', poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'PO, सप्लायर, डिज़ाइन खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
+    toProd: 'Send to Production', toProdTip: 'Opens a pre-filled Give slip for staff to check and save.',
+    anTitle: 'Receipt analysis', anRecd: 'Received now', anDiff: 'Diff', anLate: 'Late', anExtra: 'Extra ₹', anExcess: 'Excess', anShort: 'Short', anDone: 'Complete', anWhole: 'Whole challan', anPrint: '🖨 Print analysis', anColItem: 'colour · item', anDays: 'd', vcode: 'Vendor code' },
+  hi: { noPo: 'बिना PO आया', noPoH: 'इस माल का ऑर्डर नहीं बना था? यहाँ दबाएँ।', noPoNote: 'Came with no PO', poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'डिज़ाइन नं., PO या सप्लायर खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
     challanDate: 'चालान की तारीख', pend: 'बाकी', got: 'अभी आया', problem: 'खराबी?', what: 'क्या खराबी', came: 'क्या आया', rest: 'बाकी माल नहीं आएगा', price: 'भाव ₹ (जिस पर आया)', same: 'वही',
     save: 'GRN सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', dup: 'यह चालान पहले से भरा है:', saveAnyway: 'फिर भी सेव करें', saved: 'सेव हो गया',
     print: 'प्रिंट / PDF', another: 'एक और GRN', err: 'सेव नहीं हुआ। फिर कोशिश करें।',
@@ -34,8 +35,9 @@ const W = {
     left: 'अभी बाकी', ok: 'ठीक', onHold: 'रोका – मंज़ूरी बाकी', shortClosed: 'बाकी बंद', item: 'आइटम', none: 'किसी PO में माल बाकी नहीं।',
     held: 'मंज़ूरी के लिए रोका', shortReq: 'अनुरोध सुपर एडमिन को गया',
     note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…',
-    toProd: 'प्रोडक्शन भेजें', toProdTip: 'भरी हुई देने की स्लिप खुलेगी (डिज़ाइन, रंग, यह कपड़ा, लॉट पीस)। प्रोडक्शन स्टाफ जाँच कर सेव करें — लॉट शुरू।' },
-  bn: { noPo: 'PO ছাড়া এসেছে', noPoH: 'এই মালের অর্ডার করা হয়নি? এখানে চাপুন।', noPoNote: 'Came with no PO', poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'PO, সাপ্লায়ার, ডিজাইন খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
+    toProd: 'प्रोडक्शन भेजें', toProdTip: 'भरी हुई देने की स्लिप खुलेगी (डिज़ाइन, रंग, यह कपड़ा, लॉट पीस)। प्रोडक्शन स्टाफ जाँच कर सेव करें — लॉट शुरू।',
+    anTitle: 'रसीद एनालिसिस', anRecd: 'अभी आया', anDiff: 'फ़र्क', anLate: 'देरी', anExtra: 'एक्स्ट्रा ₹', anExcess: 'ज़्यादा', anShort: 'कम', anDone: 'पूरा', anWhole: 'पूरा चालान', anPrint: '🖨 एनालिसिस प्रिंट', anColItem: 'रंग · आइटम', anDays: 'दिन', vcode: 'वेंडर कोड' },
+  bn: { noPo: 'PO ছাড়া এসেছে', noPoH: 'এই মালের অর্ডার করা হয়নি? এখানে চাপুন।', noPoNote: 'Came with no PO', poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'ডিজাইন নং, PO বা সাপ্লায়ার খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
     challanDate: 'চালানের তারিখ', pend: 'বাকি', got: 'এখন এল', problem: 'সমস্যা?', what: 'কী সমস্যা', came: 'কী এসেছে', rest: 'বাকি মাল আসবে না', price: 'দাম ₹ (যে দামে এল)', same: 'একই',
     save: 'GRN সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', dup: 'এই চালান আগেই লেখা আছে:', saveAnyway: 'তবুও সেভ করুন', saved: 'সেভ হয়েছে',
     print: 'প্রিন্ট / PDF', another: 'আরেকটা GRN', err: 'সেভ হয়নি। আবার চেষ্টা করুন।',
@@ -43,7 +45,8 @@ const W = {
     left: 'এখনও বাকি', ok: 'ঠিক', onHold: 'আটকে – অনুমোদন বাকি', shortClosed: 'বাকি বন্ধ', item: 'আইটেম', none: 'কোনো PO-তে মাল বাকি নেই।',
     held: 'অনুমোদনের জন্য আটকে', shortReq: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে',
     note: 'নোট (ইচ্ছে হলে)', photo: 'চালানের ছবি (ইচ্ছে হলে)', cam: '📷 ক্যামেরা', gal: '🖼 গ্যালারি', rm: 'সরান', pdf: 'PDF ডাউনলোড', making: 'PDF তৈরি হচ্ছে…',
-    toProd: 'প্রোডাকশনে পাঠান', toProdTip: 'ভরা Give স্লিপ খুলবে (ডিজাইন, রং, এই কাপড়, লট পিস)। প্রোডাকশন স্টাফ দেখে সেভ করলে লট শুরু।' },
+    toProd: 'প্রোডাকশনে পাঠান', toProdTip: 'ভরা Give স্লিপ খুলবে (ডিজাইন, রং, এই কাপড়, লট পিস)। প্রোডাকশন স্টাফ দেখে সেভ করলে লট শুরু।',
+    anTitle: 'রসিদ বিশ্লেষণ', anRecd: 'এখন এল', anDiff: 'পার্থক্য', anLate: 'দেরি', anExtra: 'অতিরিক্ত ₹', anExcess: 'বেশি', anShort: 'কম', anDone: 'সম্পূর্ণ', anWhole: 'পুরো চালান', anPrint: '🖨 বিশ্লেষণ প্রিন্ট', anColItem: 'রং · আইটেম', anDays: 'দিন', vcode: 'ভেন্ডর কোড' },
 };
 // issue types for "Received with Issue" (value in English, shown in the person's language)
 // 10 Dec: saved with the same six words as the line screen (ISSUE_TYPES); shown in the person's language
@@ -106,6 +109,85 @@ export function b1From(r, lines) {
   const designs = Object.values(byDesign).map((d) => ({ design: d.design, colours: Object.values(d.colours) })).filter((d) => d.colours.length);
   return designs.length ? { src: 'b1', po: r.po, designs } : null;
 }
+
+// ── Receipt analysis (Ankit 31 Dec 2026): grouped Design → Colour → item; ordered vs received (qty & rate), difference, late, extra.
+// Computed at SAVE time from the PO lines (pre-refresh rec = received before this challan) + what was typed now. Printable to hand the supplier.
+const dayDiff = (a, b) => { try { const n = Math.round((new Date(b) - new Date(a)) / 86400000); return isFinite(n) ? n : null; } catch { return null; } };
+const dotColour = (name) => { const s = String(name || ''); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return `hsl(${h % 360} 52% 55%)`; };
+export function grnAnalysis(lines, entered, cameDate, po, rates) {
+  const designs = [], di = {}; let tRec = 0, tExtra = 0, tShort = 0, tExcess = 0, maxLate = 0;
+  (lines || []).filter((l) => l.po === po && Number((entered[l.id] || {}).qty) > 0).forEach((l) => {
+    const now = Number(entered[l.id].qty) || 0, nowRate = Number(entered[l.id].rate) || Number(l.rate) || 0;
+    const ordered = Number(l.qty) || 0, ordRate = Number(l.rate) || 0, prev = Number(l.rec) || 0, total = prev + now;
+    const qDiff = total - ordered, rDiff = rates ? nowRate - ordRate : 0, extra = rates ? now * Math.max(0, rDiff) : 0;
+    const late = l.exp ? dayDiff(l.exp, cameDate) : null;
+    tRec += now; tExtra += extra; if (qDiff > 0) tExcess += qDiff; if (qDiff < 0) tShort += -qDiff; if (late != null && late > maxLate) maxLate = late;
+    const dk = String(l.design || '').toUpperCase();
+    if (!(dk in di)) { di[dk] = designs.length; designs.push({ design: l.design, late, cols: [], ci: {} }); }
+    const g = designs[di[dk]], ck = String(l.colour || '').toUpperCase();
+    if (late != null && (g.late == null || late > g.late)) g.late = late;
+    if (!(ck in g.ci)) { g.ci[ck] = g.cols.length; g.cols.push({ colour: l.colour, items: [] }); }
+    g.cols[g.ci[ck]].items.push({ item: l.item, ordered, ordRate, prev, now, nowRate, qDiff, rDiff, extra });
+  });
+  return { designs, tRec, tExtra, tShort, tExcess, maxLate, rates: !!rates };
+}
+const GAN_CSS = `.gan{font-family:var(--sans,sans-serif);color:#241c1a;background:#fff;border:1px solid #ece2d4;border-radius:12px;overflow:hidden;margin-top:10px}
+.gan-top{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid #ece2d4}
+.gan-logo{height:26px}.gan-ttl{font-weight:800;font-size:14px;color:#8d2f3f}
+.gan-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;padding:11px 13px}
+.gan-tiles>div{border:1px solid #ece2d4;border-radius:10px;padding:8px 6px;text-align:center}
+.gan-tiles b{font-size:16px;font-weight:800;color:#8d2f3f;display:block}.gan-tiles small{font-size:9px;color:#9a8f82}
+.gan-up{color:#c0533b;font-weight:700}.gan-dn{color:#2f7d4f;font-weight:700}
+.gan-d{border:1px solid #ece2d4;border-radius:10px;margin:0 13px 10px}
+.gan-dh{display:flex;align-items:center;gap:8px;background:#faf4ee;border-bottom:1px solid #ece2d4;padding:7px 11px;font-size:13px}
+.gan-late{margin-left:auto;font-size:9.5px;font-weight:800;color:#c0533b;background:#fdeee9;border-radius:999px;padding:2px 8px}
+.gan-c{padding:7px 11px;border-bottom:1px dashed #efe6da}.gan-c:last-child{border-bottom:0}
+.gan-ch{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:4px}
+.gan-dot{width:11px;height:11px;border-radius:50%}
+.gan-t{width:100%;border-collapse:collapse;font-size:11px}
+.gan-t th{font-size:9px;color:#9a8f82;text-align:right;padding:4px 5px;border-bottom:1px solid #ece2d4;font-weight:800}
+.gan-t th:first-child{text-align:left}
+.gan-t td{text-align:right;padding:6px 5px;border-bottom:1px solid #f4efe7}.gan-t td:first-child{text-align:left;font-weight:600}
+.gan-ex{font-size:10px;font-weight:800;color:#c0533b;background:#fdeee9;border-radius:999px;padding:1px 7px}
+.gan-sh{font-size:10px;font-weight:800;color:#3a63a8;background:#eaf0fb;border-radius:999px;padding:1px 7px}
+.gan-ok{font-size:10px;font-weight:800;color:#2f7d4f;background:#eaf4ef;border-radius:999px;padding:1px 7px}
+.gan-whole{margin:0 13px 12px;padding:10px 12px;background:#8d2f3f;color:#fff;border-radius:10px;font-size:12px}`;
+export function analysisHtml(a) {
+  if (!a || !a.designs || !a.designs.length) return '';
+  const money = (v) => '₹' + n2(Math.round(v));
+  const qchip = (q) => q > 0 ? `<span class="gan-ex">${L('anExcess')} +${q}</span>` : q < 0 ? `<span class="gan-sh">${L('anShort')} ${-q}</span>` : `<span class="gan-ok">${L('anDone')}</span>`;
+  const lateTxt = (v) => v == null ? '' : v > 0 ? `${v} ${L('anDays')} ${L('anLate').toLowerCase()}` : L('anDone');
+  const designs = a.designs.map((g) => `<div class="gan-d">
+    <div class="gan-dh"><b>${esc(g.design)}</b>${g.late != null && g.late > 0 ? `<span class="gan-late">${lateTxt(g.late)}</span>` : ''}</div>
+    ${g.cols.map((c) => `<div class="gan-c"><div class="gan-ch"><i class="gan-dot" style="background:${dotColour(c.colour)}"></i><b>${esc(fmtName(c.colour))}</b></div>
+      <table class="gan-t"><tr><th>${L('item')}</th><th>${L('ordered')}</th><th>${L('anRecd')}</th><th>${L('anDiff')}</th>${a.rates ? `<th>${L('anExtra')}</th>` : ''}</tr>
+      ${c.items.map((it) => `<tr><td>${esc(fmtName(it.item))}</td>
+        <td>${it.ordered}${a.rates && it.ordRate ? ' · ₹' + n2(it.ordRate) : ''}</td>
+        <td>${it.now}${a.rates && it.nowRate ? ' · ₹' + n2(it.nowRate) : ''}</td>
+        <td>${qchip(it.qDiff)}${a.rates && it.rDiff ? ` <span class="${it.rDiff > 0 ? 'gan-up' : 'gan-dn'}">${it.rDiff > 0 ? '▲₹' + n2(it.rDiff) : '▼₹' + n2(-it.rDiff)}</span>` : ''}</td>
+        ${a.rates ? `<td>${it.extra ? '<span class="gan-up">+' + money(it.extra) + '</span>' : '—'}</td>` : ''}</tr>`).join('')}
+      </table></div>`).join('')}
+  </div>`).join('');
+  return `<div class="gan"><style>${GAN_CSS}</style>
+    <div class="gan-top"><img src="./ruh-logo.png" alt="Ruh" class="gan-logo"><div class="gan-ttl">${L('anTitle')}</div></div>
+    <div class="gan-tiles"><div><b>${a.tRec}</b><small>${L('anRecd')}</small></div>${a.rates ? `<div><b class="gan-up">+${money(a.tExtra)}</b><small>${L('anExtra')}</small></div>` : ''}<div><b>${a.tShort}</b><small>${L('anShort')}</small></div><div><b>${a.tExcess}</b><small>${L('anExcess')}</small></div></div>
+    ${designs}
+    <div class="gan-whole"><b>${L('anWhole')}:</b> ${L('anRecd')} ${a.tRec} · ${L('anShort')} ${a.tShort} · ${L('anExcess')} ${a.tExcess}${a.rates ? ' · ' + L('anExtra') + ' +' + money(a.tExtra) : ''}${a.maxLate ? ' · ' + a.maxLate + ' ' + L('anDays') + ' ' + L('anLate').toLowerCase() : ''}</div>
+  </div>`;
+}
+function printAnalysis(a) {
+  const html = analysisHtml(a); if (!html) return;
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f); const d = f.contentDocument;
+  d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><base href="${location.origin}/"><style>@page{size:A4;margin:12mm}body{margin:0;font-family:sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.gan{border:0;margin:0}</style></head><body>${html}</body></html>`); d.close();
+  const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { } setTimeout(() => f.remove(), 1200); };
+  f.onload = go; setTimeout(go, 400);
+}
+// Challan card (challan no. + date first, goods-came below). Ankit 31 Dec: filled FIRST, before the PO is chosen.
+const challanCard = () => card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+    <span><label class="label">${L('challan')} <span style="color:var(--red)">*</span></label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
+    <span><label class="label">${L('challanDate')} <span style="color:var(--red)">*</span></label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span>
+    <span><label class="label">${L('date')} <span style="color:var(--red)">*</span></label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span></div>`).html;
 function draw() {
   setTitle('PO', 'Receive goods');
   let body;
@@ -113,6 +195,7 @@ function draw() {
     const r = S.saved;
     const b1 = b1From(r, data.lines);
     body = `<div class="noprint" style="color:var(--green);font-weight:600">✓ ${L('saved')}${r.held ? ` · ${r.held} ${L('held')}` : ''}${r.shortRequests ? ` · ${r.shortRequests} ${L('shortReq')}` : ''}</div>${grnSlip(r)}
+      ${r.analysis && r.analysis.designs.length ? analysisHtml(r.analysis) + `<button id="gan" class="big noprint" style="width:100%">${L('anPrint')}</button>` : ''}
       ${S.photo ? `<img class="noprint" id="gph" src="${S.photo}" alt="" style="max-width:120px;max-height:120px;border-radius:8px;cursor:zoom-in">` : ''}
       ${b1 ? `<button id="gprod" class="btn-main big noprint" style="width:100%">${L('toProd')}</button><p class="muted noprint" style="margin:-4px 0 6px;font-size:12px">${esc(L('toProdTip'))}</p>` : ''}
       <button id="gpdf" class="${b1 ? '' : 'btn-main '}big noprint" style="width:100%" ${S.pdfBusy ? 'disabled' : ''}>${S.pdfBusy ? L('making') : L('pdf')}</button>
@@ -122,7 +205,8 @@ function draw() {
     // smart (18 Dec): receive by supplier — one chip per supplier with goods pending, tap = only that supplier's POs
     const sups = {}; if (data.vendors !== false) (data.lines || []).forEach((l) => { if (l.pend > 0 && l.sup && l.sup !== '—') { sups[l.sup] = sups[l.sup] || new Set(); sups[l.sup].add(l.po); } });
     const supChips = Object.keys(sups).length > 1 ? `<div class="chips" data-gsups style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(sups).sort((a, b) => sups[b].size - sups[a].size).map((x) => `<button class="chip${S.q.trim().toLowerCase() === x.toLowerCase() ? ' on' : ''}" data-gsup="${esc(x)}">${esc(fmtName(x))} · ${sups[x].size}</button>`).join('')}</div>` : '';
-    body = `<label class="label">${L('pickPo')}</label>${supChips}<input id="gq" placeholder="${L('search')}" value="${esc(S.q)}">
+    body = `${challanCard()}
+      <label class="label" style="margin-top:2px">${L('pickPo')}</label>${supChips}<input id="gq" placeholder="${L('search')}" value="${esc(S.q)}">
       ${list.length ? list.map((p) => `<button class="big" data-po="${esc(p.po)}" style="width:100%;text-align:left;height:auto;min-height:56px;padding:8px 14px">
         <b>${esc(p.po)}</b> · ${esc(fmtName(p.sup))}<br><small>${dmy(p.date)} · ${p.n} ${L('pend')}</small></button>`).join('') : `<p>${L('none')}</p>`}
       <button class="big" id="gnopo" style="width:100%;height:auto;min-height:56px;padding:8px 14px;text-align:left"><b>${L('noPo')}</b><br><small class="muted">${L('noPoH')}</small></button>`;
@@ -137,15 +221,13 @@ function draw() {
     // live Receive goods window, in cards: the PO, the challan, one card per item, then note + photo (Ankit 30 Nov: cards everywhere)
     body = `${card('g-po', 'file', L('po'), `<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span class="label">${L('po')}</span><b style="font-size:16px">${esc(S.po)}</b></div>
         <div class="kpi"><span class="label">${L('supplier')}</span><b style="font-size:15px;font-family:var(--sans)">${esc(h.sup || '')}</b></div><div class="kpi"><span class="label">${L('poDate')}</span><b style="font-size:15px;font-family:var(--sans)">${dmy(h.date)}</b></div></div>`).html}
-      ${card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
-        <span><label class="label">${L('date')}${rq}</label><input id="gd" type="date" max="${todayIST()}" value="${esc(S.date)}"></span>
-        <span><label class="label">${L('challan')}${rq}</label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
-        <span><label class="label">${L('challanDate')}${rq}</label><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></span></div>`).html}
+      ${card('g-ch', 'inbox', L('challanT'), `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px"><b>${esc(S.challan || '—')}</b> · ${S.challanDate ? dmy(S.challanDate) : '—'} · <span class="muted">${L('date')}:</span> ${S.date ? dmy(S.date) : '—'} <button class="chip" id="gchg2" style="margin-left:auto">${L('change')}</button></div>`).html}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
       ${lines.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
         return `<section class="dcard" style="display:grid;gap:10px">
           <div style="display:flex;gap:12px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:64px;height:80px">` : ''}
             <span style="flex:1;min-width:0;display:grid;gap:2px"><b>${esc(l.design)} · ${esc(fmtName(l.colour))}</b><span>${esc(fmtName(l.item))}</span>
+              <small class="muted" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${L('vcode')} <input data-gvc="${esc(l.id)}" maxlength="40" autocapitalize="characters" placeholder="${esc(l.vendorCode || '—')}" value="${esc(x.vcode != null ? x.vcode : (l.vendorCode || ''))}" style="width:120px;padding:5px 7px"></small>
               ${l.remark ? `<small><span class="label">${L('remark')}</span> ${esc(l.remark)}</small>` : ''}
               <small class="muted">${L('ordered')} ${n2(l.qty)} · ${L('already')} ${n2(l.rec || 0)} · <b style="color:var(--ink)">${L('waiting')} ${n2(l.pend)} ${esc(unitText(l.uom))}</b></small></span>
 </div>
@@ -186,6 +268,7 @@ function draw() {
   root.querySelectorAll('[data-gq]').forEach((e) => e.oninput = () => { e.value = numClean(e.value); L1(e.dataset.gq).qty = e.value; });
   root.querySelectorAll('[data-gp]').forEach((e) => e.oninput = () => { e.value = numClean(e.value); const id = e.dataset.gp; L1(id).rate = e.value;
     const box = e.parentElement.querySelector('[data-gpd]'), l = (data.lines || []).find((x) => x.id === id); if (box && l) box.innerHTML = priceCmp(l, e.value); });
+  root.querySelectorAll('[data-gvc]').forEach((e) => e.oninput = () => { L1(e.dataset.gvc).vcode = e.value; });   // vendor code at receive (fill if unknown at PO)
   root.querySelectorAll('[data-gi]').forEach((b) => b.onclick = () => { const x = L1(b.dataset.gi); x.issue = !x.issue; draw(); });
   root.querySelectorAll('[data-gr]').forEach((b) => b.onclick = () => { const x = L1(b.dataset.gr); x.rest = !x.rest; draw(); });
   root.querySelectorAll('[data-gt]').forEach((e) => e.onchange = () => { L1(e.dataset.gt).itype = e.value; });
@@ -193,11 +276,13 @@ function draw() {
   on('#gs', 'onclick', () => save(false));
   on('#gnopo', 'onclick', noPo);
   on('#gchg', 'onclick', () => { S = { ...fresh(), q: '' }; draw(); });
+  on('#gchg2', 'onclick', () => { S.po = ''; draw(); });   // edit challan: back to step 1, keep challan + entered qty
   on('#gall', 'onclick', () => { (data.lines || []).filter((l) => l.po === S.po && l.pend > 0).forEach((l) => { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; }); draw(); });
   root.querySelectorAll('[data-gfull]').forEach((b) => b.onclick = () => { const l = (data.lines || []).find((x) => x.id === b.dataset.gfull); if (l) { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; draw(); } });
   root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
   on('#ga', 'onclick', () => save(true));
   on('#gp', 'onclick', () => window.print());
+  on('#gan', 'onclick', () => printAnalysis(S.saved && S.saved.analysis));
   on('#gn', 'onclick', () => { S = fresh(); draw(); });
   on('#gprod', 'onclick', () => { const b1 = b1From(S.saved, data.lines); if (!b1 || !setB1(b1)) return toast(L('err'), true); location.href = '/production'; });
   on('#gnote', 'oninput', (e) => { S.note = e.target.value; });
@@ -236,6 +321,10 @@ async function save(confirmDup) {
       // stamp the received price per line on the side table — best-effort, AFTER the receipt saved, so it can never block a GRN
       try { const rl = Object.entries(S.lines).filter(([, x]) => String(x.rate == null ? '' : x.rate).trim() !== '').map(([id, x]) => ({ lineId: id, rate: x.rate }));
         if (rl.length) rpc('ruh_po_recv_rate_set', { p: { challan: S.challan, lines: rl } }).catch(() => { }); } catch (e) { }
+      // vendor code typed at receive (fill if unknown at PO time): stamp into po_lines.extra, best-effort
+      try { const vl = Object.entries(S.lines).filter(([, x]) => x.vcode != null && String(x.vcode).trim() !== '').map(([id, x]) => ({ lineId: id, code: String(x.vcode).trim() }));
+        if (vl.length) rpc('ruh_po_vendor_code_set', { p: { lines: vl } }).catch(() => { }); } catch (e) { }
+      try { r.analysis = grnAnalysis(data.lines, S.lines, S.date, r.po, data.rates !== false); } catch (e) { r.analysis = null; }   // built now: data.lines rec = received BEFORE this challan
       S.saved = r; S.dup = null; draw(); if (onSaved) onSaved().then((d) => { if (d) data = d; }).catch(() => { }); return;
     }
     if (r.dupChallan) S.dup = r.refs || []; else S.err = r.msg || L('err');

@@ -32,7 +32,7 @@ import { lastItemsOf, coloursFromPO, isNewColour } from './design_hist_calc.js';
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
     next: 'PO number will be', poDate: 'PO date', exp: 'Expected delivery', orderBy: 'Order by',
-    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs', garmentU: 'garment',
+    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs', garmentU: 'garment', vendorNo: "Vendor's design no. (optional)", vcode: 'Vendor code',
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
@@ -44,7 +44,7 @@ const W = {
     modeLot: 'Lot order (by colour)', modeOne: 'Single items', oneHelp: 'One line for each colour or item. ⧉ repeats a line. Main = the line that counts as the lot.', line: 'Line', main: 'Main', copyLine: '⧉ Copy line', addLine: '+ Add another line', lot: 'Lot', amt: 'Amount', copied: 'Copied from', copiedNote: 'change what you need. A new PO number is made when you save.', noSup: 'supplier not found – please pick one' },
   hi: { title: 'नया PO', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
     next: 'PO नंबर होगा', poDate: 'PO की तारीख', exp: 'माल आने की तारीख', orderBy: 'किसने ऑर्डर दिया',
-    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', garmentU: 'पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)',
+    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', garmentU: 'पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)', vendorNo: 'वेंडर का डिज़ाइन नंबर (चाहें तो)', vcode: 'वेंडर कोड',
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
@@ -56,7 +56,7 @@ const W = {
     modeLot: 'लॉट ऑर्डर (रंग अनुसार)', modeOne: 'अलग आइटम', oneHelp: 'हर रंग या आइटम की एक लाइन। ⧉ लाइन दोहराता है। मेन = जो लाइन लॉट गिनी जाए।', line: 'लाइन', main: 'मेन', copyLine: '⧉ लाइन कॉपी', addLine: '+ एक और लाइन', lot: 'लॉट', amt: 'रकम', copied: 'कॉपी किया', copiedNote: 'जो बदलना है बदलें। सेव करने पर नया PO नंबर बनेगा।', noSup: 'सप्लायर नहीं मिला – चुनें' },
   bn: { title: 'নতুন PO', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
     next: 'PO নম্বর হবে', poDate: 'PO-র তারিখ', exp: 'মাল আসার তারিখ', orderBy: 'কে অর্ডার দিল',
-    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', garmentU: 'পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)',
+    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', garmentU: 'পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)', vendorNo: 'ভেন্ডরের ডিজাইন নম্বর (ইচ্ছে হলে)', vcode: 'ভেন্ডর কোড',
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
@@ -116,10 +116,10 @@ const clean = (vals) => [...new Set((vals || []).map((x) => String(x ?? '').trim
 const calcTxt = (f, v) => String(f || '').replace(/\s+/g, '').replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ') + ' = ' + v;   // "120 × 1.5 = 180" (Ankit 19 Dec: keep the record of the calculation)
 const withCalc = (remark, calc) => (calc ? `${String(remark || '').trim()} [${calc}]`.trim() : remark);
 export const noCalc = (remark) => String(remark || '').replace(/\s*\[[^\]]*=[^\]]*\]\s*$/, '');   // a copied line starts without the old calculation note
-const item = (u) => ({ item: '', qty: '', uom: u || 'MTR', rate: '', remark: '' });
+const item = (u) => ({ item: '', qty: '', uom: u || 'MTR', rate: '', remark: '', vcode: '' });   // vcode: vendor's code for this part (optional, additive)
 const colour = (u) => ({ colour: '', lotPcs: '', open: true, items: [item(u)] });
-const design = () => ({ design: '', open: true, nd: null, colours: [colour()] });
-const line = (x) => ({ design: '', colour: '', item: '', qty: '', uom: 'PCS', rate: '', remark: '', main: false, nd: null, ...(x || {}) });
+const design = () => ({ design: '', open: true, nd: null, vendorNo: '', colours: [colour()] });   // vendorNo: vendor's design no. (optional)
+const line = (x) => ({ design: '', colour: '', item: '', qty: '', uom: 'PCS', rate: '', remark: '', main: false, nd: null, vcode: '', vendorNo: '', ...(x || {}) });   // vcode/vendorNo: vendor's code + design no. (optional, additive)
 const LSM = 'ruh.po.mode';
 const savedMode = () => { try { return localStorage.getItem(LSM) === 'simple' ? 'simple' : 'lot'; } catch { return 'lot'; } };
 const fresh = () => ({ supplier: '', isNew: false, ns: { name: '', code: '', start: '400' }, next: '', poDate: todayIST(), exp: '', orderBy: '',
@@ -138,10 +138,12 @@ export function photoOf(d, c, ph = PH, des = DES) {
 export function poPayload(st) {
   let lines = [];
   if (st.mode === 'simple') lines = st.lines.filter((l) => l.design || l.colour || l.item || l.qty || l.rate || l.remark)
-    .map((l) => ({ design: l.design, colour: l.colour, item: l.item, qty: l.qty, uom: l.uom, rate: l.rate, remark: withCalc(l.remark, l.calc), main: !!l.main, lotPcs: '' }));
+    .map((l) => ({ design: l.design, colour: l.colour, item: l.item, qty: l.qty, uom: l.uom, rate: l.rate, remark: withCalc(l.remark, l.calc), main: !!l.main, lotPcs: '',
+      vcode: (l.vcode || '').trim(), vendorNo: (l.vendorNo || '').trim() }));
   else st.designs.forEach((d) => d.colours.forEach((c) => c.items.filter((it) => it.item || it.qty || it.rate || it.remark).forEach((it) => lines.push({   // audit #8: an untouched empty item box is not sent
     design: d.design, colour: c.colour, item: it.item,
-    qty: it.qty, uom: it.uom, rate: it.rate, remark: withCalc(it.remark, it.calc), main: false, lotPcs: c.lotPcs || '' }))));
+    qty: it.qty, uom: it.uom, rate: it.rate, remark: withCalc(it.remark, it.calc), main: false, lotPcs: c.lotPcs || '',
+    vcode: (it.vcode || '').trim(), vendorNo: (d.vendorNo || '').trim() }))));
   return { poDate: st.poDate, expectedDelivery: st.exp || '', orderBy: st.orderBy || '',
     supplier: st.isNew ? '' : st.supplier, newSupplier: st.isNew ? { name: st.ns.name, code: '', start: '400' } : null, lines };
 }
@@ -374,6 +376,7 @@ function colourHtml(d, di, c, ci) {
         <button class="chip po-x po-nb${it.remark ? ' on' : ''}" data-nt="${di}:${ci}:${ii}" aria-label="${L('remark')}" title="${L('remark')}">✎</button>
         ${c.items.length > 1 ? `<button class="chip po-x po-xd" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span class="po-xd"></span>'}</div>
       ${String(it.item || '').length > 40 ? `<small class="po-full">${esc(fmtName(it.item))}</small>` : ''}
+      ${it.item ? `<div class="po-vc"><small class="label">${L('vcode')}</small><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-vc="${di}:${ci}:${ii}" value="${esc(it.vcode)}" autocapitalize="characters" style="width:100%"></div>` : ''}
       ${it.remark || it.noteOpen ? `<div class="po-nl"><input placeholder="${L('remark')}" aria-label="${L('remark')}" data-rm="${di}:${ci}:${ii}" value="${esc(it.remark)}"><button class="chip po-x" data-ntx="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button></div>` : ''}
       <small class="noprint" data-calc="${di}:${ci}:${ii}" style="display:block;color:var(--mute,#8a7f78);font-size:12px">${esc(it.calc || '')}</small>
       <small class="po-ph" data-phint="${di}:${ci}:${ii}" style="display:block;font-size:12px;margin-top:3px;line-height:1.4">${inset ? '' : priceHintInner(d, it)}</small></div>`; }).join('')}
@@ -398,6 +401,7 @@ function designHtml(d, di) {
   // 30 Dec (Ankit, mock approved): open card — the design number is written once, beside the photo; camera and New PO / History share the next line
   const headOpen = `<div class="hd po-dh" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<div class="po-dr">${box(`d:${di}`, L('design'), true)}<small>${head.slice(head.indexOf('<span><b data-lsum'), head.lastIndexOf('</div>'))}</small></div></div>`;
   return `<div class="card blk" style="display:grid;gap:8px">${headOpen}
+    ${d.design && !d.nd ? `<div class="po-vno"><small class="label">${L('vendorNo')}</small><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></div>` : ''}
     ${d.made ? `<small style="color:var(--green)">✓ ${L('made')} ${esc(d.design)}${d.made === 'Waiting' ? ' – ' + L('waitOk') : ''}</small>` : ''}
     ${d.nd ? newDesignHtml(d, di) : ''}
     ${d.design && !d.nd ? `<div class="po-d2"><button class="chip" data-gal="${di}" aria-label="${L('camera')} / ${L('gallery')}" title="${L('camera')} / ${L('gallery')}">${L('camera')}</button>${tabsHtml(`${di}`, d.design, d.tab)}</div>` : ''}
@@ -425,6 +429,7 @@ function lineHtml(l, i) {
       <input inputmode="decimal" placeholder="${L('rate')}" data-ln="rate" data-li="${i}" value="${esc(l.rate)}"></div>
     <div style="display:flex;gap:8px;align-items:center"><input placeholder="${L('remark')}" data-lr="${i}" value="${esc(l.remark)}" style="flex:1">
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" data-lm="${i}" ${l.main ? 'checked' : ''} style="width:24px;height:24px"> ${L('main')}</label></div>
+    ${l.design || l.item ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input placeholder="${L('vendorNo')}" aria-label="${L('vendorNo')}" data-lvn="${i}" value="${esc(l.vendorNo || '')}" autocapitalize="characters"><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-lvc="${i}" value="${esc(l.vcode || '')}" autocapitalize="characters"></div>` : ''}
     ${data.rates ? `<div class="tot" data-tot="sa:${i}">${L('amt')} ${fmtMoney((Number(l.qty) || 0) * (Number(l.rate) || 0))}</div>` : ''}</div>`;
 }
 const modeHtml = () => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['lot', 'simple'].map((m) => `<button class="big ${S.mode === m ? 'btn-main' : ''}" data-mode="${m}" style="padding:6px 8px;line-height:1.2;font-size:13.5px">${L(m === 'lot' ? 'modeLot' : 'modeOne')}</button>`).join('')}</div>`;
@@ -602,6 +607,8 @@ function bind() {
     if (e.dataset.n === 'rate') { const ph = root.querySelector(`[data-phint="${e.dataset.k}"]`); if (ph) ph.innerHTML = priceHintInner(S.designs[a], it); } });
   all('[data-u]', (e) => e.onchange = () => { const [a, b, c] = ix(e.dataset.u); S.designs[a].colours[b].items[c].uom = e.value; updTotals(); });
   all('[data-rm]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.rm); S.designs[a].colours[b].items[c].remark = e.value; });
+  all('[data-vc]', (e) => e.oninput = () => { const [a, b, c] = ix(e.dataset.vc); S.designs[a].colours[b].items[c].vcode = e.value; });   // vendor code per part
+  all('[data-vno]', (e) => e.oninput = () => { S.designs[Number(e.dataset.vno)].vendorNo = e.value; });   // vendor's design no. per design
   // Set price / Per item (Ankit 19 Dec): switch a colour between one rate for the garment set and a rate on each print.
   all('[data-pmode]', (b) => b.onclick = () => { const [a, c] = ix(b.dataset.pc), col = S.designs[a].colours[c], m = b.dataset.pmode;
     if (m === 'set') { const pcs = col.items.filter((x) => isPcsU(x.uom)), r = (pcs.find((x) => Number(x.rate) > 0) || {}).rate || ''; pcs.forEach((x, i) => { x.rate = i === 0 ? r : ''; }); }   // keep one rate as the set rate, clear the rest
@@ -647,6 +654,8 @@ function bind() {
   all('[data-ln]', (e) => e.oninput = () => { e.value = num(e.value); const l = S.lines[Number(e.dataset.li)]; l[e.dataset.ln] = e.value; if (e.dataset.ln === 'qty') { if (e.dataset.settling && e.dataset.formula) l.calc = calcTxt(e.dataset.formula, e.value); else { delete l.calc; delete e.dataset.formula; } } updTotals(); });
   all('[data-lu]', (e) => e.onchange = () => { S.lines[Number(e.dataset.lu)].uom = e.value; autoMain(S); syncMain(); updTotals(); });
   all('[data-lr]', (e) => e.oninput = () => { S.lines[Number(e.dataset.lr)].remark = e.value; });
+  all('[data-lvn]', (e) => e.oninput = () => { S.lines[Number(e.dataset.lvn)].vendorNo = e.value; });   // simple mode: vendor's design no.
+  all('[data-lvc]', (e) => e.oninput = () => { S.lines[Number(e.dataset.lvc)].vcode = e.value; });   // simple mode: vendor code
   all('[data-lm]', (e) => e.onchange = () => { S.mainManual = true; S.lines[Number(e.dataset.lm)].main = e.checked; updTotals(); });
   all('[data-lc]', (b) => b.onclick = () => { const n = copyLine(S, Number(b.dataset.lc)); S.focus = `sc:${n}`; draw(); });
   all('[data-lx]', (b) => b.onclick = () => { S.lines.splice(Number(b.dataset.lx), 1); if (!S.lines.length) S.lines.push(line()); autoMain(S); draw(); });
@@ -866,6 +875,14 @@ async function save() {
     const r = await saveOnce('ruh_po_new', { p: body });
     S.saving = false;
     if (r.ok) { body.lines.forEach((l) => dropHist(l.design)); S.saved = r; S.review = false; if (onSaved) { let d = await onSaved().catch(() => null); if (!d || !(d.lines || []).some((l) => l.po === r.poNo)) d = (await new Promise((ok) => setTimeout(ok, 1500)).then(onSaved).catch(() => null)) || d; if (d) data = d; }
+      // vendor codes (additive, best-effort): stamp the vendor design no. + per-part code onto the just-saved lines, matched by design·colour·item. Never blocks the PO.
+      try { const used = [], vlines = [];
+        (data.lines || []).filter((l) => l.po === r.poNo).forEach((l) => {
+          const i = body.lines.findIndex((x, ix) => !used[ix] && key(x.design) === key(l.design) && key(x.colour) === key(l.colour) && key(x.item) === key(l.item));
+          if (i >= 0) { used[i] = 1; const x = body.lines[i]; if ((x.vcode || '').trim() || (x.vendorNo || '').trim()) vlines.push({ lineId: l.id, code: (x.vcode || '').trim(), designNo: (x.vendorNo || '').trim() }); }
+        });
+        if (vlines.length) rpc('ruh_po_vendor_code_set', { p: { lines: vlines } }).catch(() => { });
+      } catch (e) { /* vendor codes are best-effort */ }
       if (S.noPo && S.then && (data.lines || []).some((l) => l.po === r.poNo)) { const go = S.then; S.then = null; go(r.poNo, data); return; }
       draw(); return; }   // audit #9: one more try on a slow network
     S.err = r.msg || L('err');
