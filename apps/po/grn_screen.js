@@ -26,7 +26,7 @@ const W = {
     held: 'kept on hold for approval', shortReq: 'request(s) sent to the Super Admin',
     note: 'Note (optional)', photo: 'Photo of challan (optional)', cam: '📷 Camera', gal: '🖼 Gallery', rm: 'Remove', pdf: 'Download PDF', making: 'Making PDF…',
     toProd: 'Send to Production', toProdTip: 'Opens a pre-filled Give slip for staff to check and save.',
-    anTitle: 'Receipt analysis', anRecd: 'Received now', anDiff: 'Diff', anLate: 'Late', anExtra: 'Extra ₹', anExcess: 'Excess', anShort: 'Short', anDone: 'Complete', anWhole: 'Whole challan', anPrint: '🖨 Print analysis', anColItem: 'colour · item', anDays: 'd', vcode: 'Vendor code', supChallan: 'Supplier & challan', supPh: 'Supplier – type to search', whichPo: 'Which design / PO?', designNo: 'Design no.', suggested: 'POs for design' },
+    anTitle: 'Receipt analysis', anRecd: 'Received now', anDiff: 'Diff', anLate: 'Late', anExtra: 'Extra ₹', anExcess: 'Excess', anShort: 'Short', anDone: 'Complete', anWhole: 'Whole challan', anPrint: '🖨 Print analysis', anColItem: 'colour · item', anDays: 'd', vcode: 'Vendor code', supChallan: 'Supplier & challan', supPh: 'Supplier – type to search', whichPo: 'Which design / PO?', designNo: 'Design no.', suggested: 'POs for design', addEx: '＋ Add item', exHint: 'came, not on the PO', exItem: 'Item that came' },
   hi: { noPo: 'बिना PO आया', noPoH: 'इस माल का ऑर्डर नहीं बना था? यहाँ दबाएँ।', noPoNote: 'Came with no PO', poDate: 'PO तारीख', challanT: 'चालान', howHelp: 'हर आइटम में कितना आया लिखें। नहीं आया तो खाली छोड़ें।', everything: 'सब आ गया', remark: 'नोट', already: 'पहले आया', waiting: 'बाकी', howMany: 'कितना आया?', all: 'सब', change: 'PO बदलें', needCh: 'चालान नंबर और तारीख लिखें', title: 'माल आया (GRN)', pickPo: 'कौन सा PO?', search: 'डिज़ाइन नं., PO या सप्लायर खोजें', date: 'माल किस दिन आया', challan: 'चालान / बिल नं.',
     challanDate: 'चालान की तारीख', pend: 'बाकी', got: 'अभी आया', problem: 'खराबी?', what: 'क्या खराबी', came: 'क्या आया', rest: 'बाकी माल नहीं आएगा', price: 'भाव ₹ (जिस पर आया)', same: 'वही',
     save: 'GRN सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', dup: 'यह चालान पहले से भरा है:', saveAnyway: 'फिर भी सेव करें', saved: 'सेव हो गया',
@@ -36,7 +36,7 @@ const W = {
     held: 'मंज़ूरी के लिए रोका', shortReq: 'अनुरोध सुपर एडमिन को गया',
     note: 'नोट (चाहें तो)', photo: 'चालान की फोटो (चाहें तो)', cam: '📷 कैमरा', gal: '🖼 गैलरी', rm: 'हटाएँ', pdf: 'PDF डाउनलोड', making: 'PDF बन रहा है…',
     toProd: 'प्रोडक्शन भेजें', toProdTip: 'भरी हुई देने की स्लिप खुलेगी (डिज़ाइन, रंग, यह कपड़ा, लॉट पीस)। प्रोडक्शन स्टाफ जाँच कर सेव करें — लॉट शुरू।',
-    anTitle: 'रसीद एनालिसिस', anRecd: 'अभी आया', anDiff: 'फ़र्क', anLate: 'देरी', anExtra: 'एक्स्ट्रा ₹', anExcess: 'ज़्यादा', anShort: 'कम', anDone: 'पूरा', anWhole: 'पूरा चालान', anPrint: '🖨 एनालिसिस प्रिंट', anColItem: 'रंग · आइटम', anDays: 'दिन', vcode: 'वेंडर कोड', supChallan: 'सप्लायर और चालान', supPh: 'सप्लायर – खोजें', whichPo: 'कौन सा डिज़ाइन / PO?', designNo: 'डिज़ाइन नं.', suggested: 'इस डिज़ाइन के PO' },
+    anTitle: 'रसीद एनालिसिस', anRecd: 'अभी आया', anDiff: 'फ़र्क', anLate: 'देरी', anExtra: 'एक्स्ट्रा ₹', anExcess: 'ज़्यादा', anShort: 'कम', anDone: 'पूरा', anWhole: 'पूरा चालान', anPrint: '🖨 एनालिसिस प्रिंट', anColItem: 'रंग · आइटम', anDays: 'दिन', vcode: 'वेंडर कोड', supChallan: 'सप्लायर और चालान', supPh: 'सप्लायर – खोजें', whichPo: 'कौन सा डिज़ाइन / PO?', designNo: 'डिज़ाइन नं.', suggested: 'इस डिज़ाइन के PO', addEx: '＋ आइटम जोड़ें', exHint: 'आया, पर PO में नहीं', exItem: 'जो आइटम आया' },
   bn: { noPo: 'PO ছাড়া এসেছে', noPoH: 'এই মালের অর্ডার করা হয়নি? এখানে চাপুন।', noPoNote: 'Came with no PO', poDate: 'PO তারিখ', challanT: 'চালান', howHelp: 'প্রতিটি আইটেমে কত এল লিখুন। না এলে খালি রাখুন।', everything: 'সব এসেছে', remark: 'নোট', already: 'আগে এসেছে', waiting: 'বাকি', howMany: 'কত এল?', all: 'সব', change: 'PO বদলান', needCh: 'চালান নম্বর ও তারিখ লিখুন', title: 'মাল এসেছে (GRN)', pickPo: 'কোন PO?', search: 'ডিজাইন নং, PO বা সাপ্লায়ার খুঁজুন', date: 'মাল কবে এল', challan: 'চালান / বিল নং',
     challanDate: 'চালানের তারিখ', pend: 'বাকি', got: 'এখন এল', problem: 'সমস্যা?', what: 'কী সমস্যা', came: 'কী এসেছে', rest: 'বাকি মাল আসবে না', price: 'দাম ₹ (যে দামে এল)', same: 'একই',
     save: 'GRN সেভ করুন', saving: 'সেভ হচ্ছে…', back: 'ফিরে যান', dup: 'এই চালান আগেই লেখা আছে:', saveAnyway: 'তবুও সেভ করুন', saved: 'সেভ হয়েছে',
@@ -46,7 +46,7 @@ const W = {
     held: 'অনুমোদনের জন্য আটকে', shortReq: 'অনুরোধ সুপার অ্যাডমিনের কাছে গেছে',
     note: 'নোট (ইচ্ছে হলে)', photo: 'চালানের ছবি (ইচ্ছে হলে)', cam: '📷 ক্যামেরা', gal: '🖼 গ্যালারি', rm: 'সরান', pdf: 'PDF ডাউনলোড', making: 'PDF তৈরি হচ্ছে…',
     toProd: 'প্রোডাকশনে পাঠান', toProdTip: 'ভরা Give স্লিপ খুলবে (ডিজাইন, রং, এই কাপড়, লট পিস)। প্রোডাকশন স্টাফ দেখে সেভ করলে লট শুরু।',
-    anTitle: 'রসিদ বিশ্লেষণ', anRecd: 'এখন এল', anDiff: 'পার্থক্য', anLate: 'দেরি', anExtra: 'অতিরিক্ত ₹', anExcess: 'বেশি', anShort: 'কম', anDone: 'সম্পূর্ণ', anWhole: 'পুরো চালান', anPrint: '🖨 বিশ্লেষণ প্রিন্ট', anColItem: 'রং · আইটেম', anDays: 'দিন', vcode: 'ভেন্ডর কোড', supChallan: 'সাপ্লায়ার ও চালান', supPh: 'সাপ্লায়ার – খুঁজুন', whichPo: 'কোন ডিজাইন / PO?', designNo: 'ডিজাইন নং', suggested: 'এই ডিজাইনের PO' },
+    anTitle: 'রসিদ বিশ্লেষণ', anRecd: 'এখন এল', anDiff: 'পার্থক্য', anLate: 'দেরি', anExtra: 'অতিরিক্ত ₹', anExcess: 'বেশি', anShort: 'কম', anDone: 'সম্পূর্ণ', anWhole: 'পুরো চালান', anPrint: '🖨 বিশ্লেষণ প্রিন্ট', anColItem: 'রং · আইটেম', anDays: 'দিন', vcode: 'ভেন্ডর কোড', supChallan: 'সাপ্লায়ার ও চালান', supPh: 'সাপ্লায়ার – খুঁজুন', whichPo: 'কোন ডিজাইন / PO?', designNo: 'ডিজাইন নং', suggested: 'এই ডিজাইনের PO', addEx: '＋ আইটেম যোগ করুন', exHint: 'এসেছে, PO-তে নেই', exItem: 'যে আইটেম এল' },
 };
 // issue types for "Received with Issue" (value in English, shown in the person's language)
 // 10 Dec: saved with the same six words as the line screen (ISSUE_TYPES); shown in the person's language
@@ -67,7 +67,7 @@ const priceCmp = (l, entered) => { if (!l || l.rate == null) return ''; const e 
   return `${L('ordered')} ₹${n2(l.rate)} → ₹${n2(e)} <b style="color:${c}">(${d === 0 ? L('same') : (d > 0 ? '+' : '−') + '₹' + n2(Math.abs(d))})</b>`; };
 
 let S = null, root = null, data = null, onBack = null, onSaved = null;
-const fresh = () => ({ po: '', q: '', sup: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
+const fresh = () => ({ po: '', q: '', sup: '', date: todayIST(), challan: '', challanDate: todayIST(), lines: {}, extras: [], note: '', photo: '', dup: null, saving: false, saved: null, err: '', pdfBusy: false });
 
 /** POs that still have pending goods, newest first (one button each) */
 export function openPos(d, q = '', sup = '') {
@@ -84,7 +84,8 @@ export function grnPayload(st) {
   return { po: st.po, date: st.date, challan: st.challan, challanDate: st.challanDate, confirmDup: !!st.confirmDup, remark: st.note || '', photo: st.photo || '',
     lines: Object.keys(st.lines).map((id) => { const x = st.lines[id];
       return { lineId: id, qty: x.qty || '0', rate: (String(x.rate == null ? '' : x.rate).trim() || null), issue: !!x.issue, issueType: x.issue ? x.itype || '' : '', what: x.issue ? (x.what || '').trim() : '', closeShort: !!x.rest }; })
-      .filter((x) => Number(x.qty) > 0 || x.closeShort) };
+      .filter((x) => Number(x.qty) > 0 || x.closeShort),
+    extras: (st.extras || []).filter((e) => String(e.item || '').trim() && Number(e.qty) > 0).map((e) => ({ design: (e.design || '').trim(), colour: (e.colour || '').trim(), item: (e.item || '').trim(), uom: e.uom || 'PCS', qty: String(e.qty) })) };
 }
 /** the GRN page (live buildGRNHtml_) with its own look; shown on the screen, printed, or made into a PDF */
 export function grnSlip(r) { return `<div class="slip" style="padding:0;overflow-x:auto"><style>${GRN_DOC_CSS}</style>${grnDocHtml(r)}</div>`; }
@@ -201,7 +202,12 @@ const GRN_ORD_CSS = `.rcol{border-left:4px solid var(--line,#ece1d2);padding:3px
 .rc.now .nowin{width:100%;border:1.6px solid var(--maroon,#5c1f2a);background:#fffdf7;border-radius:8px;padding:7px;font-size:15px;text-align:center;font-weight:700;margin-bottom:4px;font-family:inherit}
 .rc.now .ratein{width:100%;border:1.4px solid var(--line,#ece1d2);border-radius:7px;padding:5px;font-size:12px;text-align:center;font-family:inherit}
 .rbtns2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rbtns2 .chip{padding:5px 11px;font-size:11px}
-.r-iss{display:grid;gap:6px;margin-top:6px}.r-iss select,.r-iss input{font-size:12px;padding:6px}`;
+.r-iss{display:grid;gap:6px;margin-top:6px}.r-iss select,.r-iss input{font-size:12px;padding:6px}
+.additem{margin-top:9px;font-size:12.5px;color:var(--maroon,#5c1f2a);font-weight:700;border:1px dashed var(--maroon,#5c1f2a);border-radius:10px;padding:8px 10px;text-align:center;background:#fdf7f3;width:100%;font-family:inherit;cursor:pointer}
+.exrow{display:grid;grid-template-columns:1fr 70px 30px;gap:6px;align-items:center;margin-top:7px}
+.exrow .exin,.exrow .exq{border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:9px;padding:8px;font-size:13px;font-family:inherit}
+.exrow .exq{text-align:center}
+.exrow .exx{width:28px;height:28px;border-radius:50%;border:none;background:var(--beige,#ece0cb);color:#6b5e4a;font-size:12px;cursor:pointer}`;
 // Block 2 pick list (Ankit 31 Dec, mock): Design no. → the POs for that design as tap rows, plus a dashed "No PO" row.
 const PICK_CSS = `.polist{margin-top:4px}
 .porow{display:flex;align-items:center;gap:10px;border:1.4px solid var(--line,#ece1d2);border-radius:12px;padding:11px;margin:7px 0;cursor:pointer;background:#fff;width:100%;text-align:left;font-family:inherit}
@@ -266,6 +272,8 @@ function draw() {
             </div>
             <div class="rbtns2"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
             ${x.issue ? `<div class="r-iss"><select data-gt="${esc(l.id)}"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}"></div>` : ''}`; }).join('')}
+          ${(S.extras || []).filter((e) => String(e.colour || '').toUpperCase() === String(g.colour || '').toUpperCase()).map((e) => `<div class="exrow"><input class="exin" data-exi="${esc(e.id)}" placeholder="${L('exItem')}" value="${esc(e.item || '')}"><input class="exq" inputmode="decimal" data-exq="${esc(e.id)}" placeholder="0" value="${esc(e.qty || '')}"><button class="exx" data-exx="${esc(e.id)}" aria-label="${L('rm')}">✕</button></div>`).join('')}
+          <button class="additem" data-exadd="${esc(g.colour)}">${L('addEx')} <small style="font-weight:400;opacity:.75">${L('exHint')}</small></button>
         </div>`).join('');
       })()}
       <div id="ganlive" style="margin-top:2px">${(() => { const anyQ = Object.values(S.lines).some((x) => String(x.qty == null ? '' : x.qty).trim() !== ''); if (!anyQ) return ''; try { const a = grnAnalysis(lines, S.lines, S.date, S.po, showPrice); return a.designs.length ? analysisHtml(a) + `<button type="button" id="ganp" class="big noprint" style="width:100%;margin-top:6px">${L('anPrint')}</button>` : ''; } catch (e) { return ''; } })()}</div>
@@ -309,6 +317,12 @@ function draw() {
   root.querySelectorAll('[data-gr]').forEach((b) => b.onclick = () => { const x = L1(b.dataset.gr); x.rest = !x.rest; draw(); });
   root.querySelectorAll('[data-gt]').forEach((e) => e.onchange = () => { L1(e.dataset.gt).itype = e.value; });
   root.querySelectorAll('[data-gw]').forEach((e) => e.oninput = () => { L1(e.dataset.gw).what = e.value; });
+  // extras (Ankit 31 Dec): an item that came but was not on the PO — added per colour, saved via ruh_po_grn's extras path
+  const EX = (id) => (S.extras || []).find((e) => e.id === id);
+  root.querySelectorAll('[data-exadd]').forEach((b) => b.onclick = () => { const col = b.dataset.exadd; const dl = (data.lines || []).find((l) => l.po === S.po && String(l.colour || '').toUpperCase() === String(col || '').toUpperCase()); S.extras.push({ id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), colour: col, design: dl ? dl.design : '', item: '', qty: '', uom: 'PCS' }); draw(); });
+  root.querySelectorAll('[data-exi]').forEach((e) => e.oninput = () => { const x = EX(e.dataset.exi); if (x) x.item = e.value; });
+  root.querySelectorAll('[data-exq]').forEach((e) => e.oninput = () => { e.value = numClean(e.value); const x = EX(e.dataset.exq); if (x) x.qty = e.value; });
+  root.querySelectorAll('[data-exx]').forEach((b) => b.onclick = () => { S.extras = (S.extras || []).filter((e) => e.id !== b.dataset.exx); draw(); });
   on('#gs', 'onclick', () => save(false));
   on('#gnopo', 'onclick', noPo);
   on('#gchg', 'onclick', () => { S = { ...fresh(), q: '' }; draw(); });
