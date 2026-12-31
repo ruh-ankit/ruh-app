@@ -32,7 +32,7 @@ import { lastItemsOf, coloursFromPO, isNewColour } from './design_hist_calc.js';
 const W = {
   en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
     next: 'PO number will be', poDate: 'PO date', exp: 'Expected delivery', orderBy: 'Order by',
-    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs', garmentU: 'garment', vendorNo: "Vendor's design no. (optional)", vcode: 'Vendor code',
+    design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs', garmentU: 'garment', vendorNo: "Vendor's design no. (optional)", vcode: 'Vendor code', details: 'Details',
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
     colours: 'colours', item1: 'item', items: 'items', open: 'Open', fold: 'Fold', poTotal: 'PO total', newDesign: '+ New design', newNo: 'New design number',
     dName: 'Name (optional)', photo: 'Photo (optional)', make: 'Make this design', making: 'Making…', waitOk: 'Waiting for Super Admin OK',
@@ -44,7 +44,7 @@ const W = {
     modeLot: 'Lot order (by colour)', modeOne: 'Single items', oneHelp: 'One line for each colour or item. ⧉ repeats a line. Main = the line that counts as the lot.', line: 'Line', main: 'Main', copyLine: '⧉ Copy line', addLine: '+ Add another line', lot: 'Lot', amt: 'Amount', copied: 'Copied from', copiedNote: 'change what you need. A new PO number is made when you save.', noSup: 'supplier not found – please pick one' },
   hi: { title: 'नया PO', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
     next: 'PO नंबर होगा', poDate: 'PO की तारीख', exp: 'माल आने की तारीख', orderBy: 'किसने ऑर्डर दिया',
-    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', garmentU: 'पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)', vendorNo: 'वेंडर का डिज़ाइन नंबर (चाहें तो)', vcode: 'वेंडर कोड',
+    design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', garmentU: 'पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)', vendorNo: 'वेंडर का डिज़ाइन नंबर (चाहें तो)', vcode: 'वेंडर कोड', details: 'विवरण',
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
     colours: 'रंग', item1: 'आइटम', items: 'आइटम', open: 'खोलें', fold: 'बंद करें', poTotal: 'PO कुल', newDesign: '+ नया डिज़ाइन', newNo: 'नया डिज़ाइन नंबर',
     dName: 'नाम (चाहें तो)', photo: 'फोटो (चाहें तो)', make: 'यह डिज़ाइन बनाएँ', making: 'बन रहा है…', waitOk: 'सुपर एडमिन की मंज़ूरी बाकी',
@@ -56,7 +56,7 @@ const W = {
     modeLot: 'लॉट ऑर्डर (रंग अनुसार)', modeOne: 'अलग आइटम', oneHelp: 'हर रंग या आइटम की एक लाइन। ⧉ लाइन दोहराता है। मेन = जो लाइन लॉट गिनी जाए।', line: 'लाइन', main: 'मेन', copyLine: '⧉ लाइन कॉपी', addLine: '+ एक और लाइन', lot: 'लॉट', amt: 'रकम', copied: 'कॉपी किया', copiedNote: 'जो बदलना है बदलें। सेव करने पर नया PO नंबर बनेगा।', noSup: 'सप्लायर नहीं मिला – चुनें' },
   bn: { title: 'নতুন PO', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
     next: 'PO নম্বর হবে', poDate: 'PO-র তারিখ', exp: 'মাল আসার তারিখ', orderBy: 'কে অর্ডার দিল',
-    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', garmentU: 'পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)', vendorNo: 'ভেন্ডরের ডিজাইন নম্বর (ইচ্ছে হলে)', vcode: 'ভেন্ডর কোড',
+    design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', garmentU: 'পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)', vendorNo: 'ভেন্ডরের ডিজাইন নম্বর (ইচ্ছে হলে)', vcode: 'ভেন্ডর কোড', details: 'বিবরণ',
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
     colours: 'রং', item1: 'আইটেম', items: 'আইটেম', open: 'খুলুন', fold: 'বন্ধ', poTotal: 'PO মোট', newDesign: '+ নতুন ডিজাইন', newNo: 'নতুন ডিজাইন নম্বর',
     dName: 'নাম (ইচ্ছে হলে)', photo: 'ছবি (ইচ্ছে হলে)', make: 'এই ডিজাইন বানান', making: 'হচ্ছে…', waitOk: 'সুপার অ্যাডমিনের অনুমতি বাকি',
@@ -371,8 +371,8 @@ function colourHtml(d, di, c, ci) {
       <div class="po-ir${String(it.item || '').length > 28 ? ' po-long' : ''}"><div class="po-in">${box(`i:${di}:${ci}:${ii}`, L('item') + ' ' + (ii + 1))}</div>
         <input inputmode="decimal" placeholder="${L('qty')}" aria-label="${L('qty')}" data-n="qty" data-k="${di}:${ci}:${ii}" value="${esc(it.qty)}">
         <select class="po-un" aria-label="${L('uom')}" data-u="${di}:${ci}:${ii}">${uoms(it.uom).map((u) => `<option value="${esc(u)}" ${it.uom === u || String(it.uom || '').toUpperCase() === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
-        ${inset ? `<small class="po-inset">${L('inSet')}</small><span></span>` : `<input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}">
-        <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>`}
+        ${inset ? `<small class="po-inset">${L('inSet')}</small><span></span>` : (data.rates ? `<input inputmode="decimal" placeholder="${L('rate')}" aria-label="${L('rate')}" data-n="rate" data-k="${di}:${ci}:${ii}" value="${esc(it.rate)}">
+        <b class="po-am" data-amt="${di}:${ci}:${ii}">${fmtMoney((Number(it.qty) || 0) * (Number(it.rate) || 0))}</b>` : '<span></span><span></span>')}
         <button class="chip po-x po-nb${it.remark ? ' on' : ''}" data-nt="${di}:${ci}:${ii}" aria-label="${L('remark')}" title="${L('remark')}">✎</button>
         ${c.items.length > 1 ? `<button class="chip po-x po-xd" data-xi="${di}:${ci}:${ii}" aria-label="${L('del')}">✕</button>` : '<span class="po-xd"></span>'}</div>
       ${String(it.item || '').length > 40 ? `<small class="po-full">${esc(fmtName(it.item))}</small>` : ''}
@@ -402,12 +402,12 @@ function designHtml(d, di) {
   const headOpen = `<div class="hd po-dh" data-fd="${di}">${d.design ? thumb({ d: d.design, img: photoOf(d.design) || info.img }) : ''}<div class="po-dr">${box(`d:${di}`, L('design'), true)}<small>${head.slice(head.indexOf('<span><b data-lsum'), head.lastIndexOf('</div>'))}</small></div></div>`;
   return `<div class="card blk" style="display:grid;gap:8px">${headOpen}
     ${d.design && !d.nd ? `<div class="po-vno"><small class="label">${L('vendorNo')}</small><input data-vno="${di}" value="${esc(d.vendorNo)}" placeholder="${L('vendorNo')}" autocapitalize="characters" style="width:100%"></div>` : ''}
+    ${di === 0 ? `<div class="po-det"><small class="label" style="font-weight:800;color:var(--maroon)">${L('details')}</small>${detailsHtml()}</div>` : ''}
     ${d.made ? `<small style="color:var(--green)">✓ ${L('made')} ${esc(d.design)}${d.made === 'Waiting' ? ' – ' + L('waitOk') : ''}</small>` : ''}
     ${d.nd ? newDesignHtml(d, di) : ''}
     ${d.design && !d.nd ? `<div class="po-d2"><button class="chip" data-gal="${di}" aria-label="${L('camera')} / ${L('gallery')}" title="${L('camera')} / ${L('gallery')}">${L('camera')}</button>${tabsHtml(`${di}`, d.design, d.tab)}</div>` : ''}
     ${d.photoMsg ? `<small style="color:var(--green)">✓ ${esc(d.photoMsg)}</small>` : ''}
-    ${d.tab === 'hist' && d.design && !d.nd ? panelHtml(`${di}`, d.design, d.hpo, todayIST()) : `${di === 0 ? detailsHtml() : ''}
-    ${d.design && !d.nd ? prevHtml(`${di}`, d.design, d.colours.map((c) => c.colour), di === 0 && !S.supplier && !S.isNew) : ''}
+    ${d.tab === 'hist' && d.design && !d.nd ? panelHtml(`${di}`, d.design, d.hpo, todayIST()) : `${d.design && !d.nd ? prevHtml(`${di}`, d.design, d.colours.map((c) => c.colour), di === 0 && !S.supplier && !S.isNew) : ''}
     ${d.colours.map((c, ci) => colourHtml(d, di, c, ci)).join('')}
     <button class="chip po-act" data-ac="${di}" style="justify-self:start">${L('addColour')}</button>`}
     ${S.designs.length > 1 ? `<button class="big" data-xd="${di}" style="justify-self:start">${L('delDesign')}</button>` : ''}</div>`;
@@ -423,10 +423,10 @@ function lineHtml(l, i) {
     ${l.tab === 'hist' && l.design && !l.nd ? panelHtml('L' + i, l.design, l.hpo, todayIST()) : ''}
     ${l.design && !l.nd && l.tab !== 'hist' && !l.colour ? prevHtml('L' + i, l.design, [], false) : ''}
     ${box(`sc:${i}`, L('colour'))}${l.design && !l.nd ? warnHtml('L' + i, l.design, l.colour, l.keep, CODES && CODES.codes) : ''}${box(`si:${i}`, L('item'))}
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+    <div style="display:grid;grid-template-columns:${data.rates ? '1fr 1fr 1fr' : '1fr 1fr'};gap:6px">
       <input inputmode="decimal" placeholder="${L('qty')}" data-ln="qty" data-li="${i}" value="${esc(l.qty)}">
       <select data-lu="${i}">${uoms(l.uom).map((u) => `<option value="${esc(u)}" ${l.uom === u || String(l.uom || '').toUpperCase() === u ? 'selected' : ''}>${esc(unitText(u))}</option>`).join('')}</select>
-      <input inputmode="decimal" placeholder="${L('rate')}" data-ln="rate" data-li="${i}" value="${esc(l.rate)}"></div>
+      ${data.rates ? `<input inputmode="decimal" placeholder="${L('rate')}" data-ln="rate" data-li="${i}" value="${esc(l.rate)}">` : ''}</div>
     <div style="display:flex;gap:8px;align-items:center"><input placeholder="${L('remark')}" data-lr="${i}" value="${esc(l.remark)}" style="flex:1">
       <label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" data-lm="${i}" ${l.main ? 'checked' : ''} style="width:24px;height:24px"> ${L('main')}</label></div>
     ${l.design || l.item ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input placeholder="${L('vendorNo')}" aria-label="${L('vendorNo')}" data-lvn="${i}" value="${esc(l.vendorNo || '')}" autocapitalize="characters"><input placeholder="${L('vcode')}" aria-label="${L('vcode')}" data-lvc="${i}" value="${esc(l.vcode || '')}" autocapitalize="characters"></div>` : ''}
