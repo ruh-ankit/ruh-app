@@ -183,23 +183,24 @@ function printAnalysis(a) {
   const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { } setTimeout(() => f.remove(), 1200); };
   f.onload = go; setTimeout(go, 400);
 }
-// Receive entry table (Ankit 31 Dec, mock match): Item | Ordered | Already | How many came — keeps vendor code, All-N, Problem?/Rest, photo.
-const GRN_ORD_CSS = `.grn-ord{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
-.grn-ord th{font-size:10px;color:var(--mut,#a89c8c);text-transform:none;letter-spacing:.2px;text-align:center;padding:7px 6px;border-bottom:1.5px solid var(--line,#ece1d2);font-weight:800;white-space:nowrap}
-.grn-ord th:first-child{text-align:left}
-.grn-ord td{padding:9px 6px;border-bottom:1px solid #f1ebe3;vertical-align:top;text-align:center}
-.grn-ord td:first-child{text-align:left}
-.grn-ord .oq{font-weight:700;font-size:14px}
-.grn-ord .orr{font-size:11px;color:var(--mut,#a89c8c);display:block;margin-top:1px}
-.grn-ord .gsub{font-size:12px;color:#6f6459}
-.grn-ord .gnm{display:flex;flex-direction:column;gap:5px;align-items:stretch;min-width:118px}
-.grn-ord .nowin{width:100%;border:1.6px solid var(--maroon,#5c1f2a);background:#fffdf7;border-radius:9px;padding:9px;font-size:16px;text-align:center;font-weight:700;font-family:inherit}
-.grn-ord .ratein{width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:9px;padding:7px;font-size:13px;text-align:center;font-family:inherit}
-.grn-ord .gvc{width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:8px;padding:6px 8px;font-size:12px;margin-top:4px;font-family:inherit}
-.grn-col{border:1px solid var(--line,#ece1d2);border-radius:12px;margin-bottom:10px;overflow:hidden;min-width:520px}
-.grn-colh{display:flex;align-items:center;gap:7px;padding:8px 11px;background:#faf4ee;border-bottom:1px solid var(--line,#ece1d2);font-size:13px}
-.grn-dot{width:12px;height:12px;border-radius:50%;flex:none}
-.grn-col .grn-ord{min-width:0}`;
+// Receive entry (Ankit 31 Dec, mock match): colour-wise, each item showing Ordered · Already came · Now (qty + rate) as three tiles.
+const GRN_ORD_CSS = `.rcol{border-left:4px solid var(--line,#ece1d2);padding:3px 0 7px 11px;margin-top:12px}
+.rcolh{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.rcol .cdot{width:13px;height:13px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.12)}
+.rcol .cname{font-weight:800;font-size:13px}
+.ritem{display:flex;gap:9px;align-items:flex-start;margin-top:9px}
+.ritem .rthumb{width:38px;height:48px;border-radius:7px;flex:none;object-fit:cover}
+.ritem b{font-size:12.5px}.ritem .gsub{color:var(--mut,#a89c8c);display:block;font-size:11px}
+.ritem .gvc{max-width:200px;width:100%;border:1.4px solid var(--line,#ece1d2);background:#fff;border-radius:9px;padding:6px 9px;font-size:12px;margin-top:5px;font-family:inherit}
+.r3{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px;margin-top:9px;align-items:stretch}
+.rc{background:#faf6ef;border:1px solid var(--line,#ece1d2);border-radius:10px;padding:8px 6px;text-align:center}
+.rc.now{background:#fff;border-color:#efd9c6}
+.rcl{display:block;font-size:9px;color:var(--mut,#a89c8c);text-transform:none;font-weight:800;letter-spacing:.2px;margin-bottom:4px}
+.rc b{font-size:15px;display:block;line-height:1.1}.rc small{font-size:10.5px;color:var(--mut,#a89c8c)}
+.rc.now .nowin{width:100%;border:1.6px solid var(--maroon,#5c1f2a);background:#fffdf7;border-radius:8px;padding:7px;font-size:15px;text-align:center;font-weight:700;margin-bottom:4px;font-family:inherit}
+.rc.now .ratein{width:100%;border:1.4px solid var(--line,#ece1d2);border-radius:7px;padding:5px;font-size:12px;text-align:center;font-family:inherit}
+.rbtns2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rbtns2 .chip{padding:5px 11px;font-size:11px}
+.r-iss{display:grid;gap:6px;margin-top:6px}.r-iss select,.r-iss input{font-size:12px;padding:6px}`;
 // Challan card (challan no. + date first, goods-came below). Ankit 31 Dec: filled FIRST, before the PO is chosen.
 const challanCard = () => card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
     <span><label class="label">${L('challan')} <span style="color:var(--red)">*</span></label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>
@@ -241,28 +242,22 @@ function draw() {
       ${card('g-ch', 'inbox', L('challanT'), `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px"><b>${esc(S.challan || '—')}</b> · ${S.challanDate ? dmy(S.challanDate) : '—'} · <span class="muted">${L('date')}:</span> ${S.date ? dmy(S.date) : '—'} <button class="chip" id="gchg2" style="margin-left:auto">${L('change')}</button></div>`).html}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
       <style>${GRN_ORD_CSS}</style>
-      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px">
-      ${(() => { const byCol = {}; lines.forEach((l) => { const ck = String(l.colour || '').toUpperCase(); (byCol[ck] = byCol[ck] || { colour: l.colour, rows: [] }).rows.push(l); });
-        return Object.values(byCol).map((g) => `<div class="grn-col"><div class="grn-colh"><i class="grn-dot" style="background:${dotColour(g.colour)}"></i><b>${esc(fmtName(g.colour) || '—')}</b></div>
-        <table class="grn-ord"><thead><tr><th>${L('item')}</th><th>${L('ordered')}</th><th>${L('already')}</th><th>${L('howMany')}</th></tr></thead><tbody>
-        ${g.rows.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
-          return `<tr>
-            <td><div style="display:flex;gap:8px;align-items:flex-start">${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1" style="width:40px;height:52px;flex:none">` : ''}
-              <div style="min-width:0"><b>${esc(l.design)}</b><div class="gsub">${esc(fmtName(l.item))}</div>
+      ${(() => { const byCol = {}; lines.forEach((l) => { const ck = String(l.colour || '').toUpperCase(); (byCol[ck] = byCol[ck] || { colour: l.colour, rows: [], lot: 0 }); byCol[ck].rows.push(l); byCol[ck].lot = Math.max(byCol[ck].lot, Number(l.lotPcs) || 0); });
+        return Object.values(byCol).map((g) => `<div class="rcol" style="border-left-color:${dotColour(g.colour)}">
+          <div class="rcolh"><span class="cdot" style="background:${dotColour(g.colour)}"></span><span class="cname">${esc(fmtName(g.colour) || '—')}${g.lot > 0 ? ' · ' + n2(g.lot) + ' pcs' : ''}</span></div>
+          ${g.rows.map((l) => { const x = S.lines[l.id] || {}, ph = photoFor(l);
+            return `<div class="ritem">${ph ? `<img class="rthumb" src="${esc(ph)}" alt="" loading="lazy" data-lb="1">` : ''}<div style="min-width:0"><b>${esc(l.design)} · ${esc(fmtName(l.item))}</b>
                 <input class="gvc" data-gvc="${esc(l.id)}" maxlength="40" autocapitalize="characters" placeholder="${esc(l.vendorCode ? l.vendorCode : L('vcode'))}" value="${esc(x.vcode != null ? x.vcode : (l.vendorCode || ''))}">
-                ${l.remark ? `<div class="gsub" style="margin-top:3px">${L('remark')}: ${esc(l.remark)}</div>` : ''}</div></div></td>
-            <td><span class="oq">${n2(l.qty)}</span>${showPrice && l.rate != null ? `<span class="orr">₹${n2(l.rate)}</span>` : ''}<span class="orr">${esc(unitText(l.uom))}</span></td>
-            <td>${l.rec ? `<span class="oq">${n2(l.rec)}</span>` : '<span class="muted">—</span>'}<span class="orr">${L('waiting')} ${n2(l.pend)}</span></td>
-            <td><div class="gnm">
-              <input class="nowin" inputmode="decimal" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">
-              ${showPrice ? `<input class="ratein" inputmode="decimal" placeholder="${l.rate != null ? n2(l.rate) : '₹'}" data-gp="${esc(l.id)}" value="${esc(x.rate || '')}"><small data-gpd="${esc(l.id)}" style="font-size:10.5px">${priceCmp(l, x.rate)}</small>` : ''}
-              <div class="chips" style="justify-content:center;gap:4px"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}" style="padding:5px 8px;font-size:11px">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}" style="padding:5px 8px;font-size:11px">${L('rest')}</button></div>
-              ${x.issue ? `<select data-gt="${esc(l.id)}" style="font-size:12px;padding:6px"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}" style="font-size:12px;padding:6px">` : ''}
-            </div></td>
-          </tr>`; }).join('')}
-        </tbody></table></div>`).join('');
+                ${l.remark ? `<div class="gsub" style="margin-top:3px">${L('remark')}: ${esc(l.remark)}</div>` : ''}</div></div>
+            <div class="r3">
+              <div class="rc"><span class="rcl">${L('ordered')}</span><b>${n2(l.qty)}</b><small>${showPrice && l.rate != null ? '₹' + n2(l.rate) : esc(unitText(l.uom))}</small></div>
+              <div class="rc"><span class="rcl">${L('already')}</span><b>${l.rec ? n2(l.rec) : '—'}</b><small>${L('waiting')} ${n2(l.pend)}</small></div>
+              <div class="rc now"><span class="rcl">${L('got')}</span><input class="nowin" inputmode="decimal" placeholder="0" data-gq="${esc(l.id)}" value="${esc(x.qty || '')}">${showPrice ? `<input class="ratein" inputmode="decimal" placeholder="${l.rate != null ? n2(l.rate) : '₹'}" data-gp="${esc(l.id)}" value="${esc(x.rate || '')}">` : ''}</div>
+            </div>
+            <div class="rbtns2"><button class="chip ${x.issue ? 'on' : ''}" data-gi="${esc(l.id)}">${L('problem')}</button><button class="chip ${x.rest ? 'on' : ''}" data-gr="${esc(l.id)}">${L('rest')}</button></div>
+            ${x.issue ? `<div class="r-iss"><select data-gt="${esc(l.id)}"><option value="">${esc(L('what'))}…</option>${ISSUE_SAVE.map((v, j) => `<option value="${esc(v)}" ${x.itype === v ? 'selected' : ''}>${esc(iss[j])}</option>`).join('')}</select><input maxlength="120" data-gw="${esc(l.id)}" placeholder="${esc(L('came'))}" value="${esc(x.what || '')}"></div>` : ''}`; }).join('')}
+        </div>`).join('');
       })()}
-      </div>
       <div id="ganlive" style="margin-top:2px">${(() => { const anyQ = Object.values(S.lines).some((x) => String(x.qty == null ? '' : x.qty).trim() !== ''); if (!anyQ) return ''; try { const a = grnAnalysis(lines, S.lines, S.date, S.po, showPrice); return a.designs.length ? analysisHtml(a) + `<button type="button" id="ganp" class="big noprint" style="width:100%;margin-top:6px">${L('anPrint')}</button>` : ''; } catch (e) { return ''; } })()}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"><span><label class="label">${L('note')}</label><input id="gnote" maxlength="200" value="${esc(S.note)}"></span>
       <span><label class="label">${L('photo')}</label>
