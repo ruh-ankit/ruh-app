@@ -27,8 +27,9 @@ export const REPORTS = {
   creditors: { tab: 'outstanding', side: 'Creditor', fields: [F('party', 1, /^customer$|party|supplier|vendor|ledger|account name|^name$|creditor/), F('bill', 0, /^invoiceno$|^doc number$|bill|invoice|ref|vch|voucher|^no\.?$/), F('billDate', 0, /^secondcolumn$|^voucher date$|bill.?date|invoice.?date|^date|ref.?date/),
     F('dueDate', 0, /^docduedate$|due/), F('amount', 1, /^payable$|^receivable$|sub.?total|pending|balance|outstanding|due.?amount|amount|^cr$|credit/), F('asOn', 0, /as.?on|report.?date/)] },
   bank: { tab: 'bank', fields: [F('date', 1, /^(txn |tran |transaction |value |posting )?date|date$/), F('narration', 0, /narration|description|particular|remark|details/), F('party', 0, /party|ledger|account name|marked|^name$|paid to|received from/),
-    F('head', 0, /head|category|group|type of/), F('debit', 0, /debit|withdrawal|^dr|paid|payment/), F('credit', 0, /credit|deposit|^cr|receipt|received/), F('amount', 0, /^amount$|^amt$|txn.?amount/),
-    F('drcr', 0, /dr.?\/.?cr|^type$|cr.?\/.?dr/), F('ref', 0, /chq|cheque|ref|utr|txn.?id/)] },
+    F('head', 0, /head|category|group|type of/), F('drcr', 0, /^dr ?cr|^cr ?dr|^type$|^txn type$|^transaction type$/),   // heads are compared with the slash already turned into a space; looked for BEFORE debit: a "Dr / Cr" head must not be taken for the debit column (2 Jan 2027)
+    F('debit', 0, /debit|withdrawal|^dr|paid|payment/), F('credit', 0, /credit|deposit|^cr|receipt|received/), F('amount', 0, /^amount$|^amt$|txn.?amount/),
+    F('ref', 0, /chq|cheque|ref|utr|txn.?id/)] },
   debtorsLedger: { tab: 'settlements', side: 'Debtor', ledger: true, fields: [] },
   creditorsLedger: { tab: 'settlements', side: 'Creditor', ledger: true, fields: [] },
   books: { tab: 'books', ledger: true, books: true, fields: [] },
@@ -137,7 +138,7 @@ export function parseReport(report, grid, opts = {}) {
     } else if (rep.tab === 'expense') { const d = ymd(g('date')), head2 = str(g('head')), a = amt(g('amount')); if (!d || !head2 || !a) { out.skipped++; return; } const party = str(g('party'));
       o = { date: d, head: tidy(head2, 'title'), party: tidy(party, 'upper'), party_key: party ? nameKey(party) : '', amount: a, narration: str(g('narration')).slice(0, 300), key: key([d, head2, party, str(g('narration')).slice(0, 40)]) };
     } else if (rep.tab === 'bank') { const d = ymd(g('date')); let dr = Math.abs(amt(g('debit'))), cr = Math.abs(amt(g('credit')));
-      if (!dr && !cr && map.amount > -1) { const a = amt(g('amount')), t = str(g('drcr')).toLowerCase(); if (/^d|withdraw|paid/.test(t) || (!t && a < 0)) dr = Math.abs(a); else cr = Math.abs(a); }
+      if (!dr && !cr && map.amount > -1) { const a = amt(g('amount')), t = str(g('drcr')).toLowerCase(); if (/^(dr|d|debit|paid|payment)\b|withdraw/.test(t) || (!t && a < 0)) dr = Math.abs(a); else cr = Math.abs(a); }   // "deposit" starts with d but is money in
       if (!d || (!dr && !cr)) { out.skipped++; return; } const nar = str(g('narration')), party = str(g('party'));
       o = { date: d, narration: nar.slice(0, 300), party: tidy(party, 'upper'), party_key: party ? nameKey(party) : '', head: tidy(g('head'), 'title'), debit: dr, credit: cr, ref: str(g('ref')), key: key([d, str(g('ref')), nar.slice(0, 60), dr, cr]) };
     } else if (rep.tab === 'outstanding') { let party = str(g('party')); const a = amt(g('amount'));
