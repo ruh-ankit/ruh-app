@@ -13,19 +13,19 @@ import { fmtMoney, fmtDate, fmtNum } from '../../shared/format.js';
 import { toast, printPaper } from '../../shared/ui.js';
 
 const W = {
-  en: { title: 'Office cash', inHand: 'Cash in hand', today: 'Spent today', add: 'Add expense', cashIn: 'Cash received', all: 'All expenses', items: 'Items', count: 'Count cash', settle: 'Settle & approve', report: 'Report',
+  en: { title: 'Office cash', bill: 'Paid a supplier bill', inHand: 'Cash in hand', today: 'Spent today', add: 'Add expense', cashIn: 'Cash received', all: 'All expenses', items: 'Items', count: 'Count cash', settle: 'Settle & approve', report: 'Report',
     back: 'Back', save: 'Save', saveAll: 'Save all', item: 'Item', category: 'Category', amount: 'Amount', addLine: '+ one more', remove: 'Remove', total: 'Total', forWhom: 'For (optional)',
     date: 'Date', givenBy: 'Given by', note: 'Note (optional)', addItem: 'Add', newItem: "Add '{x}' as new", pick: 'Pick', search: 'Type to search', none: 'Nothing yet', addCat: 'Add category', addGiver: 'Add person', newCat: "Add '{x}'", archive: 'Archive', restore: 'Restore', archived: 'Archived', seeAll: 'All items', pending: 'Waiting', approved: 'Approved',
     lowCash: 'Cash is low', topUp: 'Maybe top up about {x}', byCat: 'By category', byGiver: 'Who gave cash', thisPeriod: 'This period', spent: 'Spent', cashAdded: 'Cash in', closing: 'Closing', openSince: 'Open since',
     counted: 'Cash counted now', expected: 'Should be', diff: 'Difference', short: 'short', over: 'over', ok: 'matches', countSave: 'Save count', typeAmt: 'Type amount', remove1: 'Remove this?', removed: 'Removed', usualHigh: 'Usually about {x} — is {y} right?', dup: 'Just added the same a moment ago',
     settleQ: 'Settle this period? Everything below is approved and a new period starts.', settleGo: 'Settle now', closed: 'Settled', nothingOpen: 'Nothing to settle', cap: 'cap', nearCap: 'near cap', onlyKeeper: 'Only the office cash keeper uses this.', repeat: '↻ Repeat yesterday' },
-  hi: { title: 'ऑफिस कैश', inHand: 'हाथ में कैश', today: 'आज खर्च', add: 'खर्च जोड़ें', cashIn: 'कैश मिला', all: 'सभी खर्च', items: 'चीज़ें', count: 'कैश गिनें', settle: 'सेटल और मंज़ूरी', report: 'रिपोर्ट',
+  hi: { title: 'ऑफिस कैश', bill: 'सप्लायर का बिल चुकाया', inHand: 'हाथ में कैश', today: 'आज खर्च', add: 'खर्च जोड़ें', cashIn: 'कैश मिला', all: 'सभी खर्च', items: 'चीज़ें', count: 'कैश गिनें', settle: 'सेटल और मंज़ूरी', report: 'रिपोर्ट',
     back: 'वापस', save: 'सेव', saveAll: 'सब सेव करें', item: 'चीज़', category: 'श्रेणी', amount: 'रकम', addLine: '+ एक और', remove: 'हटाएँ', total: 'कुल', forWhom: 'किसके लिए (वैकल्पिक)',
     date: 'तारीख', givenBy: 'किसने दिया', note: 'नोट (वैकल्पिक)', addItem: 'जोड़ें', newItem: "'{x}' नई जोड़ें", pick: 'चुनें', search: 'लिखकर खोजें', none: 'अभी कुछ नहीं', addCat: 'श्रेणी जोड़ें', addGiver: 'व्यक्ति जोड़ें', newCat: "'{x}' जोड़ें", archive: 'आर्काइव', restore: 'वापस लाएँ', archived: 'आर्काइव्ड', seeAll: 'सभी चीज़ें', pending: 'बाकी', approved: 'मंज़ूर',
     lowCash: 'कैश कम है', topUp: 'लगभग {x} डालें', byCat: 'श्रेणी अनुसार', byGiver: 'किसने कैश दिया', thisPeriod: 'इस अवधि', spent: 'खर्च', cashAdded: 'कैश आया', closing: 'बचा', openSince: 'से खुला',
     counted: 'अभी गिना कैश', expected: 'होना चाहिए', diff: 'फ़र्क़', short: 'कम', over: 'ज़्यादा', ok: 'मिल गया', countSave: 'गिनती सेव करें', typeAmt: 'रकम लिखें', remove1: 'यह हटाएँ?', removed: 'हटा दिया', usualHigh: 'आम तौर पर ~{x} — {y} सही है?', dup: 'अभी-अभी यही जोड़ा था',
     settleQ: 'यह अवधि सेटल करें? नीचे सब मंज़ूर होगा और नई अवधि शुरू होगी।', settleGo: 'अभी सेटल करें', closed: 'सेटल हो गया', nothingOpen: 'सेटल को कुछ नहीं', cap: 'सीमा', nearCap: 'सीमा के पास', onlyKeeper: 'सिर्फ़ ऑफिस कैश कीपर इसे चलाता है।', repeat: '↻ कल जैसा' },
-  bn: { title: 'অফিস ক্যাশ', inHand: 'হাতে ক্যাশ', today: 'আজ খরচ', add: 'খরচ যোগ করুন', cashIn: 'ক্যাশ পেলাম', all: 'সব খরচ', items: 'জিনিস', count: 'ক্যাশ গুনুন', settle: 'সেটল ও অনুমোদন', report: 'রিপোর্ট',
+  bn: { title: 'অফিস ক্যাশ', bill: 'সাপ্লায়ারের বিল মেটানো হল', inHand: 'হাতে ক্যাশ', today: 'আজ খরচ', add: 'খরচ যোগ করুন', cashIn: 'ক্যাশ পেলাম', all: 'সব খরচ', items: 'জিনিস', count: 'ক্যাশ গুনুন', settle: 'সেটল ও অনুমোদন', report: 'রিপোর্ট',
     back: 'ফিরে যান', save: 'সেভ', saveAll: 'সব সেভ করুন', item: 'জিনিস', category: 'শ্রেণি', amount: 'টাকা', addLine: '+ আরেকটি', remove: 'সরান', total: 'মোট', forWhom: 'কার জন্য (ঐচ্ছিক)',
     date: 'তারিখ', givenBy: 'কে দিয়েছে', note: 'নোট (ঐচ্ছিক)', addItem: 'যোগ', newItem: "'{x}' নতুন যোগ করুন", pick: 'বাছুন', search: 'লিখে খুঁজুন', none: 'এখনও কিছু নেই', addCat: 'শ্রেণি যোগ', addGiver: 'ব্যক্তি যোগ', newCat: "'{x}' যোগ করুন", archive: 'আর্কাইভ', restore: 'ফেরত', archived: 'আর্কাইভড', seeAll: 'সব জিনিস', pending: 'বাকি', approved: 'অনুমোদিত',
     lowCash: 'ক্যাশ কম', topUp: 'প্রায় {x} দিন', byCat: 'শ্রেণি অনুযায়ী', byGiver: 'কে ক্যাশ দিয়েছে', thisPeriod: 'এই সময়', spent: 'খরচ', cashAdded: 'ক্যাশ এলো', closing: 'বাকি', openSince: 'থেকে খোলা',
@@ -99,6 +99,7 @@ export function openPettyCash(root, goHome, me) {
         <button class="pc-big" data-go="all"><span class="pc-ic">📄</span>${esc(L('all'))}</button>
         <button class="pc-big" data-go="count"><span class="pc-ic">🧮</span>${esc(L('count'))}</button>
       </div>
+      <button class="pc-big" data-go="bill" style="width:100%;min-height:56px;flex-direction:row;gap:10px"><span class="pc-ic">🏷️</span>${esc(L('bill'))}</button>
       ${(d.by_cat || []).length ? `<div class="pc-card"><b>${esc(L('byCat'))}</b><div style="margin-top:6px">${d.by_cat.map((c) => `<div class="pc-row"><span>${esc(c.cat)}</span><b>${money(c.amt)}</b></div>`).join('')}</div></div>` : ''}
       ${(d.by_giver || []).length ? `<div class="pc-card"><b>${esc(L('byGiver'))}</b><div style="margin-top:6px">${d.by_giver.map((g) => `<div class="pc-row"><span>${esc(g.who)}</span><b>${money(g.amt)}</b></div>`).join('')}</div></div>` : ''}
       ${recentCard(d.recent)}
@@ -205,8 +206,8 @@ export function openPettyCash(root, goHome, me) {
 
   const skelHome = () => `<div class="pc-wrap"><div class="pc-float"><small>${esc(L('inHand'))}</small><b>…</b></div><div class="pc-card">…</div></div>`;
 
-  const titleFor = { home: 'title', add: 'add', cash: 'cashIn', all: 'all', items: 'seeAll', count: 'count', settle: 'settle' };
-  const bodyFor = () => ({ home: homeHtml, add: addHtml, cash: cashHtml, all: allHtml, items: itemsHtml, count: countHtml, settle: settleHtml }[S.view] || homeHtml)();
+  const titleFor = { home: 'title', add: 'add', cash: 'cashIn', all: 'all', items: 'seeAll', count: 'count', settle: 'settle', bill: 'bill' };
+  const bodyFor = () => ({ home: homeHtml, add: addHtml, cash: cashHtml, all: allHtml, items: itemsHtml, count: countHtml, settle: settleHtml, bill: () => CSS + '<div class="pc-wrap" id="pc-bill"></div>' }[S.view] || homeHtml)();
 
   // ---------- draw + wire ----------
   const draw = () => {
@@ -224,6 +225,7 @@ export function openPettyCash(root, goHome, me) {
     on('[data-go]', (e) => { S.view = e.currentTarget.dataset.go; S.msg = ''; if (S.view === 'add') { S.lines = [{ item_id: '', item_name: '', category: '', amount_expr: '' }]; S.expDate = istDay(); } draw(); });
 
     if (S.view === 'add') wireAdd(on, inp);
+    if (S.view === 'bill') import('../../shared/bill_pay.js').then((m) => { const el = root.querySelector('#pc-bill'); if (el) m.mountBillPay(el, { door: 'ruh_billpay_cash', onDone: () => load(false) }); });
     if (S.view === 'cash') wireCash(on, inp);
     if (S.view === 'all') { inp('#pc-allq', (e) => { S.allq = e.value; softly('#pc-allq', draw); focusEnd('#pc-allq'); });
       on('[data-cancel]', (e) => cancelEntry(e.currentTarget.dataset.cancel, 'exp')); }
