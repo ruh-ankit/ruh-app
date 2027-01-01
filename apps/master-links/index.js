@@ -105,9 +105,6 @@ function wireRoute() {
   addEventListener('ruh:route', (e) => {
     if (!root || !e.detail || e.detail.app !== 'links') return;
     const item = e.detail.item || [], it = item[0];
-    // 2 Jan 2027: an old address of a screen that now sits under "People and access" (/central/apps/people, /central/apps/v/directory …) is rewritten to its new address, so the menu and the address agree
-    if (e.detail.tab !== 'people' && (it === 'people' || (it === 'v' && ['directory', 'vendors', 'staff'].includes(item[1])) || (it === 'setup' && ['depts', 'kpi'].includes(item[1])))) {
-      history.replaceState(null, '', '/central/people/' + item.map(encodeURIComponent).join('/')); return void dispatchEvent(new PopStateEvent('popstate')); }
     if (e.detail.tab === 'reports') { const want = { purchase: true, production: 'prod', cards: 'cards' }[it] || false; if (RS.premium !== want || S.tab !== 'reports') { RS.premium = want; S.tab = 'reports'; draw(); } return; }   // /central/reports/purchase opens the Purchase reports page
     if (it === 'v' && OWN_LINK.includes(item[1])) { if (S.tab !== item[1] || (item[1] === 'help' && (S.hsub === 'train') !== (item[2] === 'train'))) { S.tab = item[1]; S.rej = null; S.all = false; S.newTab = false; if (item[1] === 'help') S.hsub = item[2] === 'train' ? 'train' : 'help'; draw(); if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); } return; }   // /central/more/v/help, /central/apps/v/directory …
     if (!it && OWN_LINK.includes(S.tab)) { S.tab = e.detail.tab && e.detail.tab !== '-' ? e.detail.tab : 'more'; draw(); return; }   // Back from such a screen

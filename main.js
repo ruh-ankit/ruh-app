@@ -124,7 +124,9 @@ function subPick() {
 }
 let routeTap = 0, routeWrote = 0;   // a screen change right after the person's own tap = a new Back step; the app moving by itself (data arrived) = same step
 addEventListener('click', (e) => { if (!e.isTrusted) return; routeTap = Date.now(); { const sb = e.target.closest && e.target.closest('main button'), rp = routeParts(); if (sb && rp[1]) Object.keys(sb.dataset).forEach((x) => { subTouch[rp[0] + '/' + rp[1] + '/' + x] = 1; }); } if (e.target.closest && e.target.closest('.rh-nav, [data-tab], [data-open], button')) routePend = null; }, true);   // the person's own tap wins
-const routeRestore = () => { const p = routeParts(); routePend = p[1] ? { tab: p[1], item: p.slice(2), t0: Date.now(), until: Date.now() + 8000 } : null;  routeKick(); };
+// Ruh Central regrouping (2 Jan 2027): an old address of a screen that now sits under "People and access" is read as its new address
+const oldCentral = (p) => (p[0] === 'links' && p[1] === 'apps' && (p[2] === 'people' || (p[2] === 'v' && ['directory', 'vendors', 'staff'].includes(p[3])) || (p[2] === 'setup' && ['depts', 'kpi'].includes(p[3]))) ? [p[0], 'people', ...p.slice(2)] : p);
+const routeRestore = () => { const p = oldCentral(routeParts()); routePend = p[1] ? { tab: p[1], item: p.slice(2), t0: Date.now(), until: Date.now() + 8000 } : null;  routeKick(); };
 // a link to an inner part is tapped once its screen is drawn; a screen that is already still gives no further change to wake the check, so a short timer does (27 Dec)
 let routeTick = 0;
 const routeKick = () => { if (routeTick) return; routeTick = setInterval(() => { if (!routePend) { clearInterval(routeTick); routeTick = 0; return; } if ((routePend.sent && routePend.item && routePend.item.indexOf('s') > -1) || (!routePend.sent && !app.querySelector('.rh-nav')) || app.querySelector('[data-route-bare]')) routeSync();   /* an app with no menu (Collections) waits 2.5 s for one, then opens its item */ }, 300); };
