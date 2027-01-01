@@ -43,6 +43,7 @@ import { jobSummary, jobsHtml, jobsCsv, jobCardHtml, jobPageHtml, printJob, toda
 import { JP_CSS } from './jc_page.js';
 import { qcHtml, bindQc, loadQc, qcFormOpen, qcHomeCounts } from './qc.js';
 import { fabricHtml, bindFabric, loadFabric, fabricFormOpen } from './fabric.js';
+import { loadNoEntry } from './no_entry.js';
 import { pickNames } from './sheets.js';
 import { teamHtml, bindTeam, loadTeam, teamFormOpen, slipCheckHtml, lateOf } from './team.js';
 import { karigarReportHtml, wireKarigarReport } from './karigar_report.js';
@@ -237,7 +238,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   root.querySelectorAll('[data-hg]').forEach((b) => b.onclick = () => { const g = b.dataset.hg; state.more = false; state.open = ''; state.q = '';
     if (g === 'late') { state.tab = 'due'; state.late = true; if (b.dataset.hk) state.q = b.dataset.hk.toLowerCase(); }
     else { state.tab = g; if (g === 'due') state.late = false; }
-    if (g === 'qcc') loadQc(draw); if (g === 'tdy') loadTeam(draw); draw(); });
+    if (g === 'qcc') loadQc(draw); if (g === 'tdy') loadTeam(draw); if (g === 'fab') loadFabric(draw); draw(); });
   if (state.tab === 'hom' && !qcHomeCounts(bundles()) && !homeQcAsked) { homeQcAsked = true; loadQc(draw); }
   root.querySelectorAll('.kz').forEach((b) => b.onclick = () => { if (b.classList.contains('kg-bar')) state.kf = ''; state.open = state.open === 'K|' + b.dataset.k ? '' : 'K|' + b.dataset.k; draw(); });
   root.querySelectorAll('img.pz').forEach((i) => i.onclick = (e) => { e.stopPropagation(); lightbox(i.src.replace(/=w\d+$/, '=w1200')); });
@@ -269,6 +270,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
   root.querySelectorAll('[data-dfag]').forEach((b) => b.onclick = () => { stop(); openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true),
     { type: 'I', designs: [{ design: b.dataset.dfag, sample: false, qty: {}, hold: {}, lot: '', colLots: {}, nw: [] }] }); });
   if (isMgr() && state.tab === 'hom') loadAgain(() => { if (state.tab === 'hom' && root.querySelector('.pr-main')) draw(); });
+  if (isMgr() && state.tab === 'hom') loadNoEntry(() => { if (state.tab === 'hom' && root.querySelector('.pr-main')) draw(); });   // 1 Jan 2027: the Home card "Fabric given without entry"
   const pg2 = root.querySelector('[data-pg2]'); if (pg2) pg2.onclick = () => root.querySelector('#pg') && root.querySelector('#pg').click();
   const pg = root.querySelector('#pg');
   if (pg) pg.onclick = () => { stop(); openSlip(root, state.d, { ...(me || {}), level: state.d.level }, () => openProduction(root, onHome, me), () => load(true)); };

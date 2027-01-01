@@ -5,6 +5,7 @@
 // 1 Today (given / received today, QC waiting, rework out) · 2 Late (late lots, most late karigars) · 3 In hand (pcs / mtr with karigars)
 // 4 Stages (lots and pieces at each stage, a bar each) · 5 Needs action (corrections, quality holds, lots with no receive-by date).
 // Every number is a button that opens its list (data-hg = the screen to open). The main button (Give / Receive) is the page's own.
+import { noEntryN, noEntryHome } from './no_entry.js';
 import { pick } from '../../shared/words.js';
 import { fmtNum, fmtQty, fmtName, plural } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
@@ -71,6 +72,7 @@ export function homeHtml(h, canMgr) {
   const line = !h.lateN ? L('noneToday') : say(h.lateN === 1 ? 'late1' : 'lateN', { n: fmtNum(h.lateN) }) + (top && h.top.length > 1 ? ' ' + say('alone', { k: fmtName(top.k), n: fmtNum(top.n) }) : '');
   const sub = [`${L('inHand')}: ${qtys(h.hand)}`, busy && h.stages.length > 1 ? say('mostIn', { s: stageName(busy.stage) }) : ''].filter(Boolean).join(' · ');
   const todo = [
+    canMgr && noEntryN() ? card('fab', '', 'amber', noEntryN(), noEntryHome().title, noEntryHome().why, L('open1')) : '',   // 1 Jan 2027: fabric given without an entry in Purchase
     top ? card('late', top.k, 'red', top.n, say('chase', { k: fmtName(top.k) }), L('chaseWhy'), L('openList')) : '',
     h.holds ? card('qc', '', 'amber', h.holds, L('holds'), L('holdWhy'), L('openQ')) : '',
     h.qcw ? card('qcc', '', 'amber', h.qcw, L('qcw'), L('qcwWhy'), L('openQ')) : '',

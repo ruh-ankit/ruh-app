@@ -9,6 +9,7 @@ import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { computeAll, dueList, partsFor, stageCountsParts } from './data.js';
 import { ENG } from './engine.js';
 import { G, fabOf, poAvail, poLot, lotSummary, cells, GIVE_CSS } from './give_cols.js';
+import { gapTag, gapTagRow } from './no_entry.js';   // 1 Jan 2027: a fabric with no entry in Purchase is marked (nothing is blocked)
 import { lotScale } from './fifo.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
@@ -211,7 +212,7 @@ function newBlock(i, x, rows, names) {
         ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id)], [G('due'), dueHtml(`data-nd="${id}"`, tg ? r3(tg - q) : '–')]])}${bkHint('n' + id, r.bkr || '', r.uom)}<div data-nwas="${id}">${wasHtml(r)}</div>
         <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:var(--red-soft,#F8E6E3);border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
-        <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > 0 && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div>
+        <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > 0 && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div>${gapTag(fab, n.colour, r.fabric || r.part, r.uom)}
         ${noteHtml('data-nnote', id, r.note, r.noteOpen)}</div>`; }).join('') : ''}
       ${(() => { if (!n.colour) return '';   // Ankit 2 Dec 19:49: ONE searchable list — Part + PO fabric + From common stock — one search box filters all of it
         const wc = (raw, disp) => { const c = codeOf(raw); return c ? `${c} · ${disp}` : disp; };   // Ankit 14 Dec: show the item code before the fabric/item name, so typing the code also finds it (the search matches the shown text)
@@ -327,7 +328,7 @@ function lineHtml(i, x, r) {
     ${S.type === 'R' && !x.sample && (r.split || []).length > 1 ? `<small class="muted" data-lsp="${k}" style="display:${Number(v) > 0 ? 'block' : 'none'}">${esc(splitTxt(r.split, v))}</small>` : ''}
     ${give ? `<div data-fx="${k}" style="display:${over ? 'flex' : 'none'};gap:8px;align-items:center;background:var(--red-soft,#F8E6E3);border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${over}</span> ${L('over')}</b>
       <select style="flex:1" data-fl="${k}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, j) => `<option value="${esc(w)}" ${(x.flag || {})[key] === w ? 'selected' : ''}>${esc(fl[j])}</option>`).join('')}</select></div>
-      <div class="gs-amb" data-am="${k}" style="display:${amber ? 'block' : 'none'}">⚠ ${G('short')}</div>` : ''}
+      <div class="gs-amb" data-am="${k}" style="display:${amber ? 'block' : 'none'}">⚠ ${G('short')}</div>${gapTagRow(data, x.design, r, S.stage, fabOf, draw)}` : ''}
     ${holdBox(i, key, x, r)}</div>`;
 }
 /** Ankit 15 Dec: the M–5XL size breakup shows as an OPTIONAL header of the colour group (not inside the finished-piece product line, where it looked like a duplicate). Same data-sz / data-szo / data-szx keys and the same state, so saving, the readonly box and the live total are unchanged. */

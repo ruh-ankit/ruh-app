@@ -8,6 +8,7 @@ import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { fmtNum, fmtName, fmtQty, fmtDay } from '../../shared/format.js';
 import { dots, listCard, statusChip } from '../../shared/clean.js';
+import { loadNoEntry, noEntryHtml, bindNoEntry } from './no_entry.js';   // 1 Jan 2027: fabric given without an entry in Purchase (list on top)
 
 const W = {
   en: { per: 'Fabric per piece', po: 'Fabric from PO', set: 'Set per piece', design: 'Design', colour: 'Colour (if needed)', fabric: 'Fabric', amount: 'One piece needs', save: 'Save', back: 'Back',
@@ -27,7 +28,7 @@ const dk = (d) => String(d || '').trim().toUpperCase().replace(/^RUH\s*/, '').re
 const up = (s) => String(s || '').trim().toUpperCase().replace(/\s+/g, ' ');
 
 let F = null, Fm = null, msg = '', err = '', busy = false;   // F = server answer; Fm = open form
-export async function loadFabric(redraw) { try { F = await rpc('ruh_prod_fabric'); } catch { F = { err: true }; } redraw(); }
+export async function loadFabric(redraw) { loadNoEntry(redraw, true); try { F = await rpc('ruh_prod_fabric'); } catch { F = { err: true }; } redraw(); }
 export const fabricFormOpen = () => !!Fm;
 
 /** what Production gave out (MTR at the first stage of each part) and, on finished lots, used vs need, per design | colour | fabric */
@@ -85,13 +86,14 @@ export function fabricHtml(bundles, names, q) {
       status: rec > 0 && left < 0 ? statusChip(`${fmtNum(left)} mtr`, 'red') : '',
       sub: dots(inPo ? `${L('ordered')} ${fmtNum(r.ordered)}` : L('noPo'), inPo ? (rec > 0 ? `${L('received')} ${fmtNum(rec)}` : L('noGrn')) : '',
         `${L('given')} ${fmtNum(u.given || 0)}`, rec > 0 ? `${L('left')} ${fmtNum(left)} mtr` : '') }); }).join('');
-  return `${msg ? `<div class="msg ok" style="color:var(--green)">✓ ${esc(msg)}</div>` : ''}
+  return `${msg ? `<div class="msg ok" style="color:var(--green)">✓ ${esc(msg)}</div>` : ''}${noEntryHtml(q)}
     <div class="bar"><b style="flex:1">${L('per')}</b>${F.can ? `<button class="pr-sub" id="ffn">${L('set')}</button>` : ''}</div>
     ${perRows || `<p>${L('none')}</p>`}
     <b>${L('po')}</b>${poRows || `<p>${L('none')}</p>`}`;
 }
 
 export function bindFabric(root, redraw) {
+  bindNoEntry(root, redraw);
   const n = root.querySelector('#ffn'); if (n) n.onclick = () => { Fm = { design: '', colour: '', fabric: '', per: '' }; msg = ''; err = ''; redraw(); };
   root.querySelectorAll('[data-fe]').forEach((b) => b.onclick = () => { const p = (F.per || []).find((x) => x.id === b.dataset.fe); if (!p) return;
     Fm = { design: dk(p.design), colour: p.colour || '', fabric: p.fabric, per: String(p.per) }; msg = ''; err = ''; redraw(); });
