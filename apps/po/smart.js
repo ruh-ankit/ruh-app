@@ -232,7 +232,7 @@ export function timelineHtml(d, po, lg, today, prom) {
   { const pe = promEvent(prom, pend, today, lg); if (pe) ev.push(pe); }   // phase 2: the supplier's promised date
   if (pend) ev.push({ d: today, k: 'now', txt: t('tlNow') + (Object.keys(days_).length ? '' : ' · ' + t('tlNo')) });
   ev.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k === 'now' ? 1 : -1));
-  const dot = { made: '#6E1E33', got: '#1F6B35', can: '#8A8A8A', exp: '#B7791F', now: '#2B1B1F', prom: '#2A4D8F', pmiss: '#8E1B1B' };
+  const dot = { made: 'var(--maroon)', got: '#1F6B35', can: '#8A8A8A', exp: '#B7791F', now: '#2B1B1F', prom: '#2A4D8F', pmiss: '#8E1B1B' };
   const lateExp = exp && pend && exp < today;
   return `<section class="card" data-tl style="padding:12px 16px"><b style="font-size:14px">${esc(t('tl'))}</b><div style="display:grid;gap:0;margin-top:8px">${ev.map((e, i) => `<div style="display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:start;min-height:30px">
     <span style="display:grid;justify-items:center"><i style="width:10px;height:10px;border-radius:5px;background:${e.k === 'exp' && lateExp ? '#8E1B1B' : dot[e.k]};margin-top:4px"></i>${i < ev.length - 1 ? '<i style="width:2px;height:20px;background:var(--edge)"></i>' : ''}</span>

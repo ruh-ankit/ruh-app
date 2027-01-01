@@ -4,7 +4,7 @@
   "start_url": "/v/",
   "display": "standalone",
   "background_color": "#FAF7F2",
-  "theme_color": "#6B1E2E",
+  "theme_color": "#0F3B33",
   "icons": [
     {
       "src": "/ruh-logo.png",

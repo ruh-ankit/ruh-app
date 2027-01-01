@@ -104,7 +104,7 @@ export const HOME_CSS = `
 .ph-hero{background:var(--maroon-deep);border-radius:18px;padding:22px;color:var(--on-brand);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .ph-hero>div:first-child{flex:1 1 280px;min-width:0}
 .ph-hero small{color:#E3C792;font-weight:600;font-size:13px;display:block;margin-bottom:8px}
-.ph-hero h2,body.ruh-newlook .ph-hero h2{margin:0;font-size:24px;line-height:1.25;font-weight:600;color:var(--on-brand)}
+.ph-hero h2{margin:0;font-size:24px;line-height:1.25;font-weight:600;color:var(--on-brand)}
 .ph-hero p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--edge)}
 .ph-hb{display:flex;flex-wrap:wrap;gap:8px}
 .ph-hbtn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--faint);background:transparent;color:var(--on-brand);font:inherit;font-weight:600;cursor:pointer}

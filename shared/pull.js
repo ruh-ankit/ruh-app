@@ -7,7 +7,7 @@ const NEED = 78;   // px to pull before it refreshes
 export function installPull() {
   if (typeof window === 'undefined' || window.__ruhPull) return; window.__ruhPull = 1;
   const st = document.createElement('style');
-  st.textContent = 'html,body{overscroll-behavior-y:contain}.rh-pull{position:fixed;left:50%;top:0;z-index:9999;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;color:#6B1E2E;display:grid;place-items:center;font-size:22px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.18);transform:translateY(-52px);pointer-events:none;transition:transform .18s}.rh-pull.go{animation:rhpull .7s linear infinite}@keyframes rhpull{to{rotate:360deg}}';
+  st.textContent = 'html,body{overscroll-behavior-y:contain}.rh-pull{position:fixed;left:50%;top:0;z-index:9999;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#fff;color:var(--maroon);display:grid;place-items:center;font-size:22px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.18);transform:translateY(-52px);pointer-events:none;transition:transform .18s}.rh-pull.go{animation:rhpull .7s linear infinite}@keyframes rhpull{to{rotate:360deg}}';
   document.head.appendChild(st);
   // every screen already checks the server by itself every 15–30 seconds (smart refresh). Pull-down runs those same checks NOW:
   // we remember each such timer when a screen starts it, and call them once on a pull. No reload, so the page stays as it is.

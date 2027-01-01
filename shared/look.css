@@ -4,36 +4,40 @@
    Layer 4 is paper (prints and labels), which stays black on white whatever the look. (Ankit 1 Jan 2027, common point 51.) */
 :root {
   /* page and surfaces */
-  --ivory: #FAF6F0;          /* the page */
+  --ivory: #F6F2E8;          /* the page */
   --card: #FFFFFF;           /* cards, sheets, boxes */
-  --card-soft: #FDFBF8;      /* a box on the sign-in page */
-  --tint: #F6F1EA;           /* a quiet band or empty picture */
-  --sand: #EDE6DC;           /* hairlines only */
-  --line: rgba(34, 27, 24, .07);
-  --edge: #E3D9CC;           /* a drawn border */
-  --edge-soft: #EEE4D8;      /* a row divider */
+  --card-soft: #FBF9F3;      /* a box on the sign-in page */
+  --tint: #F1EDE2;           /* a quiet band or empty picture */
+  --sand: #E2E0D2;           /* hairlines only */
+  --line: rgba(20, 33, 30, .07);
+  --edge: #D9D6C6;           /* a drawn border */
+  --edge-soft: #E7E4D8;      /* a row divider */
   /* brand */
-  --maroon: #6B1E2E;         /* the main action */
-  --maroon-2: #84283B;
-  --maroon-deep: #5C1F2A;    /* the top bar band */
-  --maroon-soft: #F4E9EC;    /* a soft brand fill */
-  --on-brand: #FFFFFF;       /* words on a brand fill */
+  --maroon: #0F3B33;         /* the main action (look 8B: deep green) */
+  --maroon-2: #12443A;
+  --maroon-deep: #0A2A24;    /* the top bar band */
+  --maroon-soft: #E6EFE9;    /* a soft brand fill */
+  --on-brand: #F6EBD2;       /* words on a brand fill */
+  --on-brand-2: #CFDCD3;     /* second-line words on a brand fill */
+  --brand-glow: rgba(226, 192, 131, .28);   /* the soft gold circle in the top band, the glow behind the logo */
+  --count: #E2C083;          /* the fill of a count (row count, bell count) */
+  --on-count: #14211E;       /* the digits on a count */
   /* accent */
-  --gold: #B08D57;
-  --gold-2: #C9A45C;         /* a bright accent ring or dot */
+  --gold: #A5803F;
+  --gold-2: #D3B674;         /* a bright accent ring or dot */
   --gold-soft: #F3EADB;
   --gold-tint: #F6EEDD;      /* a soft accent fill */
   --gold-ink: #7A5A1A;       /* words on an accent fill */
   /* words */
-  --ink: #221B18;
-  --ink-2: #5B514B;          /* second line, labels */
-  --mute: #8A7F76;
-  --faint: #B5AAA0;          /* hints, zero values */
+  --ink: #14211E;
+  --ink-2: #56645F;          /* second line, labels */
+  --mute: #626E69;
+  --faint: #A9B2AD;          /* hints, zero values */
   /* status */
   --red: #A8322A;
   --red-2: #B3261E;          /* strong alert */
   --red-soft: #F6E9EA;
-  --amber: #A8741A;
+  --amber: #8A5A06;
   --green: #2F6B3A;
   --green-2: #1F7A4D;
   --green-soft: #EBF0E7;
@@ -46,13 +50,23 @@
   --paper-ink: #222;
   --paper-mute: #666;
   --paper-line: #EEE;
+  --paper-brand: #5C1F2A;     /* the top rule, title and heading row of a paper: stays as printed until 1 Jan 2027, whatever the look */
+  --paper-on-brand: #FFFFFF;  /* words on that heading row */
   /* letters, sizes, corners, shadow, movement */
   --sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fs: 14px;                /* Ankit 30 Nov 13:02: text a little smaller, easier on the eyes */
   --h: 42px;                 /* PC; phone keeps 48 px touch areas */
   --gap: 12px;               /* ONE gap size everywhere (clean-screen rule 9) */
-  --r: 16px;
-  --shadow: 0 1px 2px rgba(60, 30, 20, .04), 0 10px 30px rgba(60, 30, 20, .06);
+  --r: 20px;
+  --shadow: 0 1px 2px rgba(10, 42, 36, .04), 0 10px 22px -16px rgba(10, 42, 36, .45);
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 @media (max-width: 760px) { :root { --fs: 14px; --h: 46px; } }   /* phones: taller touch areas */
+/* PAPER keeps the values it was printed with until 1 Jan 2027, whatever the look on the screen (layer 4): anything sent to a printer
+   or saved as a PDF reads these, so a printed report, ledger, statement or slip does not change when the look changes. */
+@media print { :root {
+  --ivory: #FAF6F0; --card-soft: #FDFBF8; --tint: #F6F1EA; --sand: #EDE6DC; --line: rgba(34, 27, 24, .07); --edge: #E3D9CC; --edge-soft: #EEE4D8;
+  --maroon: #6B1E2E; --maroon-2: #84283B; --maroon-deep: #5C1F2A; --maroon-soft: #F4E9EC; --on-brand: #FFFFFF;
+  --gold: #B08D57; --gold-2: #C9A45C; --ink: #221B18; --ink-2: #5B514B; --mute: #8A7F76; --faint: #B5AAA0; --amber: #A8741A;
+  --r: 16px; --shadow: 0 1px 2px rgba(60, 30, 20, .04), 0 10px 30px rgba(60, 30, 20, .06);
+} }

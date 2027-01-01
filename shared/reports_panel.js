@@ -19,15 +19,15 @@ const pw = (k) => (PW[lang()] || PW.en)[k] || PW.en[k];
 const nm = (r) => (r.name && (r.name[lang()] || r.name.en)) || r.id;
 
 const seg = (id, mode) => `<span style="display:inline-flex;border:1px solid #eadfe0;border-radius:8px;overflow:hidden;margin-right:6px">
-  <button data-rmode="${id}:con" style="border:0;background:${mode === 'det' ? '#fff' : '#f1e4e0'};color:${mode === 'det' ? '#8a7d80' : '#7a1f2b'};padding:5px 9px;font-size:11px;font-weight:600">${esc(pw('con'))}</button>
-  <button data-rmode="${id}:det" style="border:0;background:${mode === 'det' ? '#f1e4e0' : '#fff'};color:${mode === 'det' ? '#7a1f2b' : '#8a7d80'};padding:5px 9px;font-size:11px;font-weight:600">${esc(pw('det'))}</button></span>`;
+  <button data-rmode="${id}:con" style="border:0;background:${mode === 'det' ? '#fff' : '#f1e4e0'};color:${mode === 'det' ? '#8a7d80' : 'var(--maroon)'};padding:5px 9px;font-size:11px;font-weight:600">${esc(pw('con'))}</button>
+  <button data-rmode="${id}:det" style="border:0;background:${mode === 'det' ? '#f1e4e0' : '#fff'};color:${mode === 'det' ? 'var(--maroon)' : '#8a7d80'};padding:5px 9px;font-size:11px;font-weight:600">${esc(pw('det'))}</button></span>`;
 
 const ACT = 'border:1px solid #eadfe0;border-radius:8px;background:#fff;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer';
 
 // On-screen viewer: see the report (Summary / Detailed) without downloading; PDF / Excel only if wanted (Ankit 21 Dec).
 const vseg = (id, mode) => `<span style="display:inline-flex;border:1px solid #ddd;border-radius:8px;overflow:hidden">
-  <button data-rvm="${id}:con" style="border:0;background:${mode === 'det' ? '#fff' : '#f1e4e0'};color:${mode === 'det' ? '#8a7d80' : '#7a1f2b'};padding:6px 12px;font-size:12px;font-weight:600">${esc(pw('con'))}</button>
-  <button data-rvm="${id}:det" style="border:0;background:${mode === 'det' ? '#f1e4e0' : '#fff'};color:${mode === 'det' ? '#7a1f2b' : '#8a7d80'};padding:6px 12px;font-size:12px;font-weight:600">${esc(pw('det'))}</button></span>`;
+  <button data-rvm="${id}:con" style="border:0;background:${mode === 'det' ? '#fff' : '#f1e4e0'};color:${mode === 'det' ? '#8a7d80' : 'var(--maroon)'};padding:6px 12px;font-size:12px;font-weight:600">${esc(pw('con'))}</button>
+  <button data-rvm="${id}:det" style="border:0;background:${mode === 'det' ? '#f1e4e0' : '#fff'};color:${mode === 'det' ? 'var(--maroon)' : '#8a7d80'};padding:6px 12px;font-size:12px;font-weight:600">${esc(pw('det'))}</button></span>`;
 
 async function showViewer(r, RS, rpc) {
   const ov = document.createElement('div'); ov.className = 'rh-rv-ov';
@@ -42,7 +42,7 @@ async function showViewer(r, RS, rpc) {
     card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fbf8f6;border-bottom:1px solid #eadfe0">
         ${r.modes ? vseg(r.id, mode) : '<span></span>'}<button data-rvx style="border:0;background:#efe6e2;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px">✕</button></div>
       <div style="padding:22px 22px 24px;max-height:68vh;overflow:auto">
-        <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #7a1f2b;padding-bottom:12px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--maroon);padding-bottom:12px;margin-bottom:12px">
           <img src="./ruh-logo.png" alt="Ruh" style="width:40px;height:40px;border-radius:9px">
           <div style="font-size:18px;font-weight:700;color:#241a1c">${esc(spec.title)}<div style="font-size:11px;color:#8a7d80;font-weight:500">${esc(groupName(r.group))} · ${esc(mode === 'det' ? pw('det') : pw('con'))}</div></div></div>
         ${reportBodyHtml(spec)}</div>
@@ -60,8 +60,8 @@ async function showViewer(r, RS, rpc) {
 function rowHtml(r, RS) {
   const mode = RS.mode[r.id] || 'con';
   const acts = r.app
-    ? `<button data-rapp="${esc(r.id)}" style="${ACT};color:#7a1f2b">${esc(rw('openApp'))}</button>`
-    : `${r.modes ? seg(r.id, mode) : ''}<button data-rv="${esc(r.id)}" style="${ACT};background:#7a1f2b;color:#fff;border-color:#7a1f2b">${esc(rw('view'))}</button>
+    ? `<button data-rapp="${esc(r.id)}" style="${ACT};color:var(--maroon)">${esc(rw('openApp'))}</button>`
+    : `${r.modes ? seg(r.id, mode) : ''}<button data-rv="${esc(r.id)}" style="${ACT};background:var(--maroon);color:#fff;border-color:var(--maroon)">${esc(rw('view'))}</button>
        <button data-rpdf="${esc(r.id)}" style="${ACT};color:#b3261e">${esc(rw('pdf'))}</button>
        <button data-rxls="${esc(r.id)}" style="${ACT};color:#137333">${esc(rw('excel'))}</button>`;
   return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 12px;border:1px solid #eef2f2;border-radius:11px;margin-bottom:8px;background:#fff">
@@ -77,10 +77,10 @@ export function reportsPanelHtml(RS) {
   let list = SHOWN.filter((r) => (only ? r.group === only : (group === 'All' || r.group === group)));
   if (q) list = list.filter((r) => (nm(r) + ' ' + r.group).toLowerCase().includes(q));
   const chips = only ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 4px">${[['All', pw('all')]].concat(GROUPS.filter((g) => SHOWN.some((r) => r.group === g)).map((g) => [g, groupName(g)]))
-    .map(([k, lab]) => `<button data-rgrp="${esc(k)}" style="border:1px solid ${group === k ? '#7a1f2b' : '#eadfe0'};background:${group === k ? '#7a1f2b' : '#fff'};color:${group === k ? '#fff' : '#8a7d80'};border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">${esc(lab)}</button>`).join('')}</div>`;
+    .map(([k, lab]) => `<button data-rgrp="${esc(k)}" style="border:1px solid ${group === k ? 'var(--maroon)' : '#eadfe0'};background:${group === k ? 'var(--maroon)' : '#fff'};color:${group === k ? '#fff' : '#8a7d80'};border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">${esc(lab)}</button>`).join('')}</div>`;
   const groups = only ? [only] : (group === 'All' ? GROUPS : [group]);
   const body = groups.map((g) => { const rs = list.filter((r) => r.group === g); if (!rs.length) return '';
-    return `<div style="margin-top:14px"><div style="font-size:12px;color:#7a1f2b;font-weight:700;margin-bottom:7px">${esc(groupName(g))}</div>${rs.map((r) => rowHtml(r, RS)).join('')}</div>`;
+    return `<div style="margin-top:14px"><div style="font-size:12px;color:var(--maroon);font-weight:700;margin-bottom:7px">${esc(groupName(g))}</div>${rs.map((r) => rowHtml(r, RS)).join('')}</div>`;
   }).join('') || `<p style="color:#8a7d80;padding:12px">${esc(pw('none'))}</p>`;
   return `<div class="rh-reports">
     <div style="display:flex;align-items:center;gap:8px;border:1px solid #eadfe0;background:#fbf8f6;border-radius:10px;padding:9px 11px">

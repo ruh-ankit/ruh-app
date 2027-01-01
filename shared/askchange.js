@@ -47,4 +47,4 @@ if (typeof document !== 'undefined' && !window.__ruhAsk) {
   }, true);
 }
 // a ready-made button for any staff screen
-export const askBtn = (app) => `<button data-askchange="${app}" style="display:block;margin:14px auto 0;border:1px solid #EADFCF;background:#fff;color:#6B1E2E;font-weight:700;font-size:13px;border-radius:999px;padding:9px 18px;cursor:pointer">⚑ ${askChangeLabel()}</button>`;
+export const askBtn = (app) => `<button data-askchange="${app}" style="display:block;margin:14px auto 0;border:1px solid #EADFCF;background:#fff;color:var(--maroon);font-weight:700;font-size:13px;border-radius:999px;padding:9px 18px;cursor:pointer">⚑ ${askChangeLabel()}</button>`;

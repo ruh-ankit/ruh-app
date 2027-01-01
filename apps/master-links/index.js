@@ -355,7 +355,7 @@ const tick = (a, boss, ticks) => (ticks && tickable(a, boss) ? `<label style="di
 function waitCard(a, sup, boss, ticks) {   // the row, with its purpose on top and the effect of Approve under it
   const card = waitCard0(a, sup, boss, ticks), p = purposeOf(a);
   if (!p) return card;
-  const top = purBox(pw('why'), p.why, '#F6ECDD', '#8A6A3B', '#6B1E2E');
+  const top = purBox(pw('why'), p.why, '#F6ECDD', '#8A6A3B', 'var(--maroon)');
   const end = hoursDetail(a) + (p.warn ? purBox(pw('chk'), p.warn, '#FBE9E7', '#A33A2C', '#7A241A') : purBox(pw('then'), p.then, '#E9F3E4', '#4B7A32', '#2F5A1B'));
   return card.replace(/^<div class="lc"([^>]*)>/, (m) => m + top).replace(/<\/div>\s*$/, `<div class="apv-e" style="margin-top:8px">${end}</div></div>`);
 }

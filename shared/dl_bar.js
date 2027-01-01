@@ -36,7 +36,7 @@ export function wireDl(root, getData, id = 'm') {
     const tbl = (rows) => `<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>${d.head.map((h) => `<th style="text-align:left;padding:4px 6px;border-bottom:1px solid #EDE6DC;color:#8A7F76">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table>`;
     // grouped PDF when getData returns groups:[{title, rows}]; otherwise one flat table
     const body = Array.isArray(d.groups) && d.groups.length
-      ? d.groups.map((g) => `<h3 style="margin:16px 0 4px;font-size:13px;color:#6E1F2B;font-weight:700">${esc(g.title)} · ${g.rows.length}</h3>${tbl(g.rows)}`).join('')
+      ? d.groups.map((g) => `<h3 style="margin:16px 0 4px;font-size:13px;color:var(--maroon);font-weight:700">${esc(g.title)} · ${g.rows.length}</h3>${tbl(g.rows)}`).join('')
       : tbl(d.rows);
     try {
       printPaper(d.title || 'Ruh list',

@@ -15,8 +15,8 @@ const CSS = `.rh-cs{display:grid;gap:12px;max-width:520px;margin:0 auto}.rh-cs .
 .rh-cs video,.rh-cs .cs-cam img{width:100%;height:100%;object-fit:cover;display:block}.rh-cs .cs-box{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.28)}
 .rh-cs .cs-ph{position:absolute;inset:0;display:grid;place-content:center;color:#EDE6DC;font-size:14px;text-align:center;padding:16px}
 .rh-cs .cs-row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #EDE6DC;border-radius:14px;padding:10px 12px}.rh-cs .cs-sw{width:56px;height:56px;border-radius:12px;border:1px solid #D8CFC3;flex:none}
-.rh-cs .cs-row b{font-size:17px}.rh-cs .cs-row .cs-code{margin-left:auto;font-size:22px;font-weight:700;color:#6B1E2E}.rh-cs .cs-row small{display:block;color:#8A7F76;font-size:12px}.rh-cs .cs-row.first{border-color:#6B1E2E;border-width:2px}
-.rh-cs h3{margin:4px 0 0;font-size:14px;color:#6B1E2E}.rh-cs input[type=file]{display:none}`;
+.rh-cs .cs-row b{font-size:17px}.rh-cs .cs-row .cs-code{margin-left:auto;font-size:22px;font-weight:700;color:var(--maroon)}.rh-cs .cs-row small{display:block;color:#8A7F76;font-size:12px}.rh-cs .cs-row.first{border-color:var(--maroon);border-width:2px}
+.rh-cs h3{margin:4px 0 0;font-size:14px;color:var(--maroon)}.rh-cs input[type=file]{display:none}`;
 
 // ---- colour maths: sRGB → CIE Lab, and the distance the eye sees (CIE76 is enough to rank near shades) ----
 const lin = (v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };

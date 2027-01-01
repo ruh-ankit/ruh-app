@@ -510,7 +510,7 @@ export function openProduction(el, goHome, person) {
   const p = load();       // then the server copy
   if (b1) p.then(() => openB1Slip(b1)).catch(() => { /* if the data could not load, the slip stays closed */ });
   if (goReq) p.then(() => { try { const q = (window.CSS && CSS.escape) ? CSS.escape(String(goReq)) : String(goReq).replace(/"/g, '\\"');
-    const el2 = root.querySelector(`[data-rq="${q}"]`); if (el2) { el2.scrollIntoView({ block: 'center' }); el2.style.boxShadow = '0 0 0 2px #6B1E2E'; el2.style.borderRadius = '10px'; setTimeout(() => { try { el2.style.boxShadow = ''; } catch (_) { /* gone */ } }, 3000); } } catch (_) { /* the Requests tab is still shown */ } }).catch(() => {});
+    const el2 = root.querySelector(`[data-rq="${q}"]`); if (el2) { el2.scrollIntoView({ block: 'center' }); el2.style.boxShadow = '0 0 0 2px var(--maroon)'; el2.style.borderRadius = '10px'; setTimeout(() => { try { el2.style.boxShadow = ''; } catch (_) { /* gone */ } }, 3000); } } catch (_) { /* the Requests tab is still shown */ } }).catch(() => {});
   rpc('ruh_prod_photos').then((x) => { if (x && typeof x === 'object' && !Array.isArray(x)) { PH = x; try { localStorage.setItem('ruh.prod.ph', JSON.stringify(x)); } catch { /* full */ } if (root.querySelector('[data-tab]')) draw(); } }).catch(() => {});
   stop(); timer = setInterval(poll, 20000);
 }
