@@ -126,12 +126,3 @@ export const skel = (n = 3) => `<div class="sl-list">${'<div class="sl-skel"></d
 export const filter = (label, body) => `<details class="sl-flt"><summary>${icon('search', 16)}${esc(label)}</summary><div>${body}</div></details>`;
 /** small numbers: [{ label, v (html), bad }] */
 export const nums = (list) => `<div class="sl-stats">${list.filter(Boolean).map((x) => `<div><span>${esc(x.label)}</span><b class="${x.bad ? 'bad' : ''}">${x.v}</b></div>`).join('')}</div>`;
-/** app navigation like the shared one (same classes, so the shared rail / bottom bar look applies), but the phone shows
- *  at most 4 tabs + "More" (spec: max 5 in the bottom bar); the PC rail shows them all. */
-export const nav = (items, current, moreName, moreOpen) => {
-  const list = items.filter(Boolean), many = list.length > 5, onMore = many && list.slice(4).some((x) => x.key === current);
-  const b = (x, cls = '') => `<button data-tab="${esc(x.key)}" class="${x.key === current ? 'on' : ''}${cls}" title="${esc(x.name)}">${icon(x.ic, 22)}<span>${esc(x.name)}</span>${x.n ? `<i>${x.n > 99 ? '99+' : x.n}</i>` : ''}</button>`;
-  return `<nav class="rh-nav noprint" aria-label="Menu">${list.map((x, i) => (many && i === 4 ? '<hr class="sl-div" aria-hidden="true">' : '') + b(x, many && i >= 4 ? ' sl-pc' : '')).join('')}
-    ${many ? `<button class="sl-more${onMore ? ' on' : ''}" data-slmore title="${esc(moreName)}">${icon('more', 22)}<span>${esc(moreName)}</span></button>` : ''}</nav>
-    ${many && moreOpen ? `<div class="sl-moremenu noprint">${list.slice(4).map((x) => `<button data-tab="${esc(x.key)}">${icon(x.ic, 20)}<span>${esc(x.name)}</span>${x.n ? ` <small class="muted">${x.n}</small>` : ''}</button>`).join('')}</div>` : ''}`;
-};

@@ -2,7 +2,7 @@
 // Both apps keep their own screens, data and server rules; this file only gives them ONE bottom bar and lets one open the other.
 // The customer's own app (shop, PIN login) is not part of this.
 import { pmCss } from './premium.js';
-import { nav } from './list_look.js';
+import { navHtml } from './dash.js';
 import { lang, pick } from './words.js';
 import { toast } from './ui.js';
 
@@ -42,7 +42,7 @@ export function openSalesOne(root, goHome, me, apps) {
     nav: (k, current) => { if (k !== cur) return '';
       const items = allItems(), both = (key) => PAIR[key] && PAIR[key].every((x) => items.find((y) => y.key === x));
       const second = SECOND.includes(current) && both(current);   /* EVERY SCREEN HAS ITS OWN LINK (27 Dec): the second of a pair sits under the first one's button, so it adds its own mark to the address */
-      return nav(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean).filter((x) => !(SECOND.includes(x.key) && both(x.key))), second ? PAIR[current][0] : current, w('more'), more) + (second ? `<i hidden data-route="p/${current}" data-route-sub></i>` : ''); },
+      return navHtml(ORDER.map((key) => items.find((x) => x.key === key)).filter(Boolean).filter((x) => !(SECOND.includes(x.key) && both(x.key))), second ? PAIR[current][0] : current, w('more'), more) + (second ? `<i hidden data-route="p/${current}" data-route-sub></i>` : ''); },
     /** the switch on top of a paired screen (Customers | Balances, Logins | Agents); '' when this person has only one of the two */
     pair: (key) => { const items = allItems(), p = (PAIR[key] || []).map((x) => items.find((y) => y.key === x));
       return p.length === 2 && p.every(Boolean) ? `<div class="sl-chips one-pair" data-pair>${p.map((x) => `<button class="chip${x.key === key ? ' on' : ''}" data-tab="${x.key}">${String(x.name).replace(/[<>&"]/g, '')}</button>`).join('')}</div>` : ''; },

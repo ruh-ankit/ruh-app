@@ -15,7 +15,8 @@ import { esc, LS } from '../../shared/core.js';
 import { viewRealOf } from '../../shared/config.js';
 import { pmHero, pmAv, pmGrade, pmGradeBig, PW } from '../../shared/premium.js';
 const viewReal = () => viewRealOf('sales');   // this side's own PRACTICE / LIVE switch (5 Dec)
-import { useLook, head, row, empty, skel, filter, nums, nav } from '../../shared/list_look.js';
+import { useLook, head, row, empty, skel, filter, nums } from '../../shared/list_look.js';
+import { navHtml } from '../../shared/dash.js';
 
 const OUT = ['Talked', 'No answer', 'Busy', 'Switched off', 'Call later', 'Wrong number'];
 const CHIPS = ['Wants photos', 'Wants rates', 'Check stock', 'Will order', 'Complaint', 'Visit planned', 'Not now'];
@@ -365,7 +366,7 @@ export function openSales(root, goHome, me, how = {}) {
     const d = D(), late = (d.tasks || []).filter((t) => t.late).length + (Number(d.requests) || 0);
     useLook();
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
-      (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : nav(navItems(), S.tab, L('moreT'), S.more)) +
+      (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : navHtml(navItems(), S.tab, L('moreT'), S.more)) +
       `<main class="rh-enter ag sl">${(!host || host.cur() === 'sl') && S.open && !S.call && !S.form ? `<i hidden data-route="client/${esc(encodeURIComponent(S.open))}"></i>` : ''}${!S.d ? head({ title: esc(L('today')) }) + skel(4)
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'cat' ? catHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
         : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'act' ? actHtml() : todayHtml()}</main>`;

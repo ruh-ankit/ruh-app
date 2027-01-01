@@ -50,7 +50,13 @@ export function wireDash(root, onGo) {
   root.querySelectorAll('.dash [data-go]').forEach((b) => b.onclick = () => onGo(b.dataset.go));
 }
 
-/** app navigation: slim icon sidebar on PC (name shows on hover), bottom bar on phone — same tabs on both.
- *  items = [{ key, name, ic, n }]; buttons carry data-tab=key so the app's own click handlers work. */
-export const navHtml = (items, current) => `<nav class="rh-nav noprint" aria-label="Menu">${items.map((x) => `<button data-tab="${esc(x.key)}" class="${x.key === current ? 'on' : ''}" title="${esc(x.name)}">
-  ${icon(x.ic, 22)}<span>${esc(x.name)}</span>${x.n ? `<i>${x.n > 99 ? '99+' : x.n}</i>` : ''}</button>`).join('')}</nav>`;
+/** THE ONE MENU of every app (common point 53, Ankit 1 Jan 2027): down the left side on a computer, a bar at the bottom on a phone.
+ *  items = [{ key, name, ic, n }]; buttons carry data-tab=key so the app's own click handlers work.
+ *  With moreName given and more than five places, the phone shows the first four and "More" (button [data-slmore]; the app keeps
+ *  moreOpen and redraws); the computer shows them all, the later ones after a thin line. */
+export const navHtml = (items, current, moreName, moreOpen) => {
+  const list = items.filter(Boolean), many = !!moreName && list.length > 5, onMore = many && list.slice(4).some((x) => x.key === current);
+  const b = (x, cls = '') => `<button data-tab="${esc(x.key)}" class="${x.key === current ? 'on' : ''}${cls}" title="${esc(x.name)}">
+  ${icon(x.ic, 22)}<span>${esc(x.name)}</span>${x.n ? `<i>${x.n > 99 ? '99+' : x.n}</i>` : ''}</button>`;
+  return `<nav class="rh-nav noprint" aria-label="Menu">${list.map((x, i) => (many && i === 4 ? '<hr class="sl-div" aria-hidden="true">' : '') + b(x, many && i >= 4 ? ' sl-pc' : '')).join('')}${many ? `<button class="sl-more${onMore ? ' on' : ''}" data-slmore title="${esc(moreName)}">${icon('more', 22)}<span>${esc(moreName)}</span></button>` : ''}</nav>${many && moreOpen ? `<div class="sl-moremenu noprint">${list.slice(4).map((x) => `<button data-tab="${esc(x.key)}">${icon(x.ic, 20)}<span>${esc(x.name)}</span>${x.n ? ` <small class="muted">${x.n}</small>` : ''}</button>`).join('')}</div>` : ''}`;
+};

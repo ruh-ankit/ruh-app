@@ -8,7 +8,8 @@ import { save } from '../../shared/save.js';
 import { pick, lang, setLang } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
 import { askBtn } from '../../shared/askchange.js';
-import { useLook, head, empty, skel, nav } from '../../shared/list_look.js';
+import { useLook, head, empty, skel } from '../../shared/list_look.js';
+import { navHtml } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
 import { liveData } from '../../shared/live.js';
 import { toast } from '../../shared/ui.js';
@@ -99,7 +100,7 @@ export function openVendor(root, goHome, me) {
     if (real() && !TABS().some((x) => x.key === S.tab)) S.tab = 'vendors';
     const PV = P && real() ? (S.pr && S.pr.src === P ? S.pr.v : (S.pr = { src: P, v: realOnly(P) }).v) : P;   // one copy, so the ledger dates stay
     softSet(root).innerHTML = topBar({ title: L('app'), me: me && me.name, homeId: 'vnh', live: S.live, bell: P || real() ? '' : `data-bell="${wq ? 'queries' : 'uploads'}"`, n: P || real() ? 0 : wq + wu })
-      + nav(P ? vTabs() : TABS(), P ? S.ptab : S.tab, P ? L('moreT') : A('moreT'), S.more)
+      + navHtml(P ? vTabs() : TABS(), P ? S.ptab : S.tab, P ? L('moreT') : A('moreT'), S.more)
       + `<main class="rh-enter sl">${P ? `<i hidden data-route="v/${esc(encodeURIComponent(P.me.key))}"></i>` : ''}`
       + (P ? `<div class="lc-1"><button data-back>← ${esc(L('back'))}</button><span style="flex:1"></span>${[['en', 'EN'], ['hi', 'हिं'], ['bn', 'বা'], ['gu', 'ગુ']]
           .map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-vlang="${k}">${n}</button>`).join('')}</div>${S.pg && S.pg.g && S.pg.key === P.me.key ? `<div class="pm-grline" data-vgrade>${pmGradeBig(S.pg.g, ({ en: 'Grade', hi: 'ग्रेड', bn: 'গ্রেড' })[lang()] || 'Grade')}<span>${esc(fmtName(P.me.name || ''))}${S.pg.score != null ? ` · ${esc(({ en: 'Score', hi: 'अंक', bn: 'নম্বর' })[lang()] || 'Score')} ${fmtNum(S.pg.score)}` : ''}</span></div>` : ''}${real() ? vendorBody(PV, S.ptab, false, false) : vendorBody(P, S.ptab, sa(), rank() >= 2)}`
@@ -218,7 +219,7 @@ export function openVendorSelf(root, onOut) {
   const V = { d: null, tab: 'pend', live: true, more: false }; useLook();
   const load = () => rpc('ruh_vendor_me').then((d) => { V.d = d; V.live = true; draw(); }).catch(() => { V.live = false; draw(); });
   function draw() {
-    root.innerHTML = topBar({ title: L('app'), me: V.d ? V.d.me.name : '', homeId: 'vout', live: V.live }) + nav(vTabs(), V.tab, L('moreT'), V.more)
+    root.innerHTML = topBar({ title: L('app'), me: V.d ? V.d.me.name : '', homeId: 'vout', live: V.live }) + navHtml(vTabs(), V.tab, L('moreT'), V.more)
       + `<main class="rh-enter sl">${V.d ? vendorBody(V.d, V.tab, true, false) : skel(3)}</main>`;
     setTitle('Vendor App', V.tab); wireMenus(root, draw);
     root.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { V.tab = b.dataset.tab; V.more = false; draw(); window.scrollTo(0, 0); }; });
