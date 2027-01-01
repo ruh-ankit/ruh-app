@@ -133,6 +133,19 @@ function paperPrint(title, fileBase, stamp, who) {
     document.title = name; window.addEventListener('afterprint', back); window.print(); return;
   }
   const topTitle = document.title;   // Chrome names the saved PDF from the TOP page title (not the iframe's)
+  // PRINT RULES (Ankit 1 Jan 2027, common points 14–17): always A4; no web address; the footer of EVERY page says who printed it and
+  // when (left) and "Page 1 of 3" (right corner). The footer sits in the page margin (margin boxes); naming the top boxes too keeps the
+  // browser's own title / address line off the sheet. A browser that cannot draw margin boxes (old Chrome, iPhone) keeps the earlier
+  // way: no margin, and the "Printed …" line once at the end of the paper.
+  const q = (x) => String(x || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ');
+  const PF = { en: ['Printed by', 'Printed', 'Page', 'of'], hi: ['प्रिंट किया', 'प्रिंट', 'पेज', '/'], bn: ['প্রিন্ট করেছেন', 'প্রিন্ট', 'পাতা', '/'] }[lang()] || ['Printed by', 'Printed', 'Page', 'of'];
+  const boxes = (() => { try { const m = /Chrome\/(\d+)/.exec(navigator.userAgent); return !!m && Number(m[1]) >= 131 && !/iPhone|iPad/.test(navigator.userAgent); } catch (_) { return false; } })();
+  const foot = 'font:8pt Inter,sans-serif;color:#666';
+  const pageRule = boxes
+    ? '@page{size:A4;margin:12mm 12mm 15mm 12mm;@top-left{content:" "}@top-center{content:" "}@top-right{content:" "}@bottom-center{content:" "}'
+      + '@bottom-left{content:"' + q(who ? PF[0] + ' ' + who + ' · ' + stamp : PF[1] + ' ' + stamp) + '";' + foot + '}'
+      + '@bottom-right{content:"' + q(PF[2]) + ' " counter(page) " ' + q(PF[3]) + ' " counter(pages);' + foot + '}}#pw{box-sizing:border-box}.paper-stamp{display:none!important}'
+    : '@page{size:A4;margin:0}#pw{box-sizing:border-box;padding:12mm}.paper-stamp{display:block!important;margin-top:10mm;color:#666;font-size:8pt}';
   const base = '<base href="' + String(document.baseURI).replace(/"/g, '&quot;') + '">';   // so ./shared/ruh.css and relative images resolve in the frame
   const headCss = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).map((n) => n.outerHTML).join('');
   const fr = document.createElement('iframe');
@@ -141,7 +154,7 @@ function paperPrint(title, fileBase, stamp, who) {
   document.body.appendChild(fr);
   const idoc = fr.contentDocument; idoc.open();
   idoc.write('<!doctype html><html><head><meta charset="utf-8"><title>' + String(name).replace(/[<>&]/g, '') + '</title>' + base + headCss +
-    '<style>html,body{margin:0;background:#fff}@page{margin:0}#pw{box-sizing:border-box;padding:12mm}.noprint{display:none!important}.paper-stamp{display:block!important;margin-top:10mm;color:#666;font-size:8pt}</style></head><body><div id="pw">' +
+    '<style>html,body{margin:0;background:#fff}' + pageRule + '.noprint{display:none!important}</style></head><body><div id="pw">' +
     paper.outerHTML + '</div></body></html>');
   idoc.close();
   let fired = false;
