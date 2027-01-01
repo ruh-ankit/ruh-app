@@ -196,7 +196,7 @@ export function adminView() {
   if (S.sub === 'levels' || !SETUP_HOME[S.sub]) S.sub = 'sheet';
   const all = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', { en: 'App links', hi: 'ऐप लिंक', bn: 'অ্যাপ লিংক' }[lang()] || 'App links'], ['appcol', { en: 'App colours', hi: 'ऐप के रंग', bn: 'অ্যাপের রং' }[lang()] || 'App colours'], ['depts', L('depts')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
   const home = SETUP_HOME[S.sub], subs = all.filter(([k]) => SETUP_HOME[k] === home);
-  const chips = home === 'masters' ? '' : seg('asub', subs, S.sub);   // a Masters list is opened by its own tile, so it shows no tab row
+  const chips = home === 'masters' ? '' : home === 'more' ? (['check', 'arch'].includes(S.sub) ? seg('asub', subs.filter(([k]) => ['check', 'arch'].includes(k)), S.sub) : '') : seg('asub', subs, S.sub);   // App settings has its own tab row above (index.js); only Nightly check / Archive keep a small row   // a Masters list is opened by its own tile, so it shows no tab row
   if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
   if (S.sub === 'appcol') return chips + appColoursView();   // App settings › App colours: the one list of colours, view only
   if (S.sub === 'check') return chips + howTo(esc(L('howCheck'))) + checkView();
