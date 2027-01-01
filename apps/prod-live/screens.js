@@ -164,7 +164,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
     ${navHtmlP()}
     <main class="pr-main" data-calc-show>
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
-      <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${tab === 'kar' && isSA() ? `<button class="pr-addk" data-addkar style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;border:1px solid #d8cfc4;border-radius:10px;background:var(--card);color:#3a2a1a;font:600 14px/1 var(--sans,inherit);cursor:pointer">${icon('plus', 18)}<span>${esc(akL('add'))}</span></button>` : ''}${tab === 'hom' ? `<button id="pfind" class="pr-find" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;white-space:nowrap;border:0;border-radius:999px;background:var(--card);color:var(--maroon,var(--maroon));box-shadow:inset 0 0 0 1.5px var(--maroon,var(--maroon));font:600 14px var(--sans,inherit);cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>${L('find')}</span></button>` : ''}${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
+      <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${tab === 'kar' && isSA() ? `<button class="pr-addk" data-addkar style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;border:1px solid var(--edge);border-radius:10px;background:var(--card);color:var(--ink);font:600 14px/1 var(--sans,inherit);cursor:pointer">${icon('plus', 18)}<span>${esc(akL('add'))}</span></button>` : ''}${tab === 'hom' ? `<button id="pfind" class="pr-find" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;white-space:nowrap;border:0;border-radius:999px;background:var(--card);color:var(--maroon,var(--maroon));box-shadow:inset 0 0 0 1.5px var(--maroon,var(--maroon));font:600 14px var(--sans,inherit);cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>${L('find')}</span></button>` : ''}${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
       ${searchable ? `<div class="pr-find"><span class="pr-s">${icon('search', 18)}<input id="pq" type="search" placeholder="${L('search')}" value="${esc(state.q)}"></span>
         ${filterable ? `<button class="pr-fb${state.late || state.fo || (tab === 'des' && state.df) || (tab === 'kar' && state.kf) ? ' on' : ''}" data-fo="1">${icon('list', 18)}<span>${L('filter')}</span>${state.late || (tab === 'des' && state.df) ? '<i></i>' : ''}</button>` : ''}</div>` : ''}
       ${filterable && tab === 'due' && (state.fo || state.late) ? `<div class="chips pr-fr"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
@@ -366,7 +366,7 @@ function karigarHtml(q) {
   // T1 P26 (Google "Workload chart"): pieces with each karigar, most first, one bar each; a tap opens that karigar
   if (kf === 'load') { const w = base.filter((k) => k.pcs > 0).sort((a, c) => c.pcs - a.pcs).slice(0, 20), max = Math.max(1, ...w.map((k) => k.pcs));
     return chips + (w.length ? `<div class="card kg-load">${w.map((k) => `<button class="kz kg-bar" data-k="${esc(k.n)}"><span>${esc(fmtName(k.n))}</span>
-      <i style="width:${Math.max(3, Math.round(100 * k.pcs / max))}%;${k.late ? 'background:var(--red,#B00020)' : ''}"></i><b>${fmtNum(k.pcs)}</b></button>`).join('')}</div>` : emptyHtml()); }
+      <i style="width:${Math.max(3, Math.round(100 * k.pcs / max))}%;${k.late ? 'background:var(--red,var(--red-2))' : ''}"></i><b>${fmtNum(k.pcs)}</b></button>`).join('')}</div>` : emptyHtml()); }
   const list = base.filter((k) => kOk(k, kf));
   if (!list.length) return chips + emptyHtml();
   const ini = (n) => esc(String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
@@ -393,8 +393,8 @@ const akL = (k) => (AK_W[document.documentElement.lang] || AK_W.en)[k] || AK_W.e
 function addKarSheet() {
   const stages = ((state.d && state.d.stages) || []).slice().sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
   const sel = (state.ak && state.ak.stages) || [];
-  const inSty = 'min-height:44px;padding:0 12px;border:1px solid #d8cfc4;border-radius:10px;font:500 15px/1 var(--sans,inherit);width:100%;box-sizing:border-box';
-  const lbl = 'display:grid;gap:6px;font:600 14px/1.3 var(--sans,inherit);color:#3a2a1a';
+  const inSty = 'min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;font:500 15px/1 var(--sans,inherit);width:100%;box-sizing:border-box';
+  const lbl = 'display:grid;gap:6px;font:600 14px/1.3 var(--sans,inherit);color:var(--ink)';
   return `<div class="pr-shade" data-akx></div><div class="pr-sheet pr-aksheet" role="dialog" aria-label="${esc(akL('title'))}">
     <div class="pr-sh"><b>${esc(akL('title'))}</b><button data-akx aria-label="${esc(akL('cancel'))}">${icon('x', 20)}</button></div>
     <div style="display:grid;gap:14px;padding:2px">
@@ -406,10 +406,10 @@ function addKarSheet() {
       <button class="btn-main big" data-aksave>${esc(akL('save'))}</button>
     </div></div>`;
 }
-const KG_CSS = CN_CSS + PF_CSS + KS_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
+const KG_CSS = CN_CSS + PF_CSS + KS_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--brand,var(--maroon));display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
 .kg-load{display:grid;gap:6px}.kg-bar{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;background:none;border:0;padding:4px 0;min-height:40px;text-align:left}
 .kg-bar i{display:block;height:14px;border-radius:7px;background:var(--gold,var(--gold))}.kg-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kg-av i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--red,#B00020);border:2px solid var(--card)}
+.kg-av i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--red,var(--red-2));border:2px solid var(--card)}
 @media (min-width:900px){.kg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}.kg-grid>.lc.open{grid-column:1/-1}}`;
 /** T1 P28 (Google More → "Problems & red flags"): every problem the engine finds on open lots, newest lot first — excess / short /
  *  rejected / extra fabric given / on hold / stock short; chips per kind with counts; a tap opens the job card */

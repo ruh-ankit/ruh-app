@@ -93,4 +93,4 @@ const n0 = (v) => fmtNum(Math.round(Number(v) || 0));
 
 export const PF_CSS = `.pf-s{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--sand,var(--edge))}.pf-s>b{font-size:14px}
 .pf-t{display:grid;gap:4px}.pf-r{display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:flex-start}.pf-r .n{text-align:right;font-variant-numeric:tabular-nums}
-.pf-flagw{background:var(--red-soft);color:#8a1c1c;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:600;margin:2px 0}.pf-flagok{background:var(--green-soft);color:#1E4D2B;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:600;margin:2px 0}`;
+.pf-flagw{background:var(--red-soft);color:var(--red);border-radius:8px;padding:5px 8px;font-size:13px;font-weight:600;margin:2px 0}.pf-flagok{background:var(--green-soft);color:var(--green);border-radius:8px;padding:5px 8px;font-size:13px;font-weight:600;margin:2px 0}`;

@@ -195,7 +195,7 @@ export function requestsHtml(d, isSA) {
         <div style="display:flex;gap:8px"><button class="mvb" style="flex:1;height:52px">${L('close')}</button>
           <button class="btn-main rqs" style="flex:2;height:52px" ${F.busy ? 'disabled' : ''}>${L('save')} – ${L('reject')}</button></div></div>`
     : `${F.id === r.id && F.msg ? `<div class="msg">${esc(F.msg)}</div>` : ''}<div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn-main rqa" style="flex:1;height:52px;background:#2E7D32;border-color:#2E7D32" ${F.busy ? 'disabled' : ''}>${L('approve')}</button>
+        <button class="btn-main rqa" style="flex:1;height:52px;background:var(--green);border-color:var(--green)" ${F.busy ? 'disabled' : ''}>${L('approve')}</button>
         <button class="rqr" style="flex:1;height:52px;color:var(--red);border-color:var(--red)">${L('reject')}</button></div>`}</div>`).join('');
 }
 

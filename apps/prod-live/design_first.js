@@ -145,12 +145,12 @@ export function againHtml(bundles) {
     ${list.length ? list.slice(0, 12).map((r) => `<button type="button" class="df-ag" data-dfag="${esc(r.design)}"><span><b>${esc(r.design)}</b><br><small class="muted">${fmtNum(r.rate)} ${esc(DL('wk'))} · ${fmtNum(r.stock)} ${esc(DL('inStock'))}${r.making ? ` · ${fmtNum(r.making)} ${esc(DL('making'))}` : ''}</small></span><b>${fmtNum(r.need)} ${esc(DL('pcs'))}</b></button>`).join('') : `<small class="muted">${esc(DL('againNone'))}</small>`}</div>`;
 }
 
-export const DF_CSS = `.df-tabs{display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:var(--card);justify-self:start}
+export const DF_CSS = `.df-tabs{display:inline-flex;border:1px solid var(--sand,var(--edge));border-radius:999px;overflow:hidden;background:var(--card);justify-self:start}
 .df-tabs button{border:0;background:none;min-height:40px;padding:6px 16px;font-weight:600;color:var(--muted,var(--mute))}.df-tabs button.on{background:var(--brand,var(--maroon));color:var(--on-brand)}.df-tabs b{font-weight:700}
 .df-hist{display:grid;gap:8px}.df-h{margin-top:6px}.df-lot{border:1px solid var(--edge-soft);border-radius:12px;padding:10px;display:grid;gap:6px;background:var(--card)}
 .df-lh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.df-cols{display:flex;flex-wrap:wrap;gap:6px}.df-cols span{background:var(--ivory);border-radius:999px;padding:2px 10px;font-size:13px}
 .df-w{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}.df-w small{color:var(--muted,var(--mute))}.df-ft{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;border-top:1px solid var(--gold-soft);padding-top:6px}
 .df-po{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--edge-soft);border-radius:12px;padding:8px 10px;background:var(--card)}.df-po small:last-child{text-align:right}
 .df-offers{display:grid;gap:6px}.df-o{display:grid;gap:4px;background:var(--ivory);border-radius:10px;padding:8px 10px}.df-o.amb{background:var(--gold-tint)}.df-chips{display:flex;flex-wrap:wrap;gap:6px}
-.df-o .chip{justify-self:start}.df-like{font-weight:600}.df-new .df-chips{margin-top:6px}.df-hist i,.df-o i{font-style:normal}.df-hist .red,.df-o .red{color:var(--red,var(--red-2))}.df-hist .grn{color:var(--green,#2e7d32)}.df-hist .amb{color:#9a6700}
+.df-o .chip{justify-self:start}.df-like{font-weight:600}.df-new .df-chips{margin-top:6px}.df-hist i,.df-o i{font-style:normal}.df-hist .red,.df-o .red{color:var(--red,var(--red-2))}.df-hist .grn{color:var(--green,var(--green))}.df-hist .amb{color:var(--amber)}
 .df-again{display:grid;gap:6px}.df-ag{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border:1px solid var(--edge-soft);border-radius:12px;padding:8px 10px;background:var(--card);min-height:48px}`;

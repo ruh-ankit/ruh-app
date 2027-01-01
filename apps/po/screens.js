@@ -413,7 +413,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
     body = (w.requests.map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}<br><small>${esc(fmtName(r.by))}</small>
         <div class="langs" style="justify-content:flex-start;margin-top:6px"><button class="chip on" data-ap="${esc(r.id)}">${L('approve')}</button><button class="chip" data-rj="${esc(r.id)}">${L('reject')}</button></div></div>`).join('')
       + w.held.map((h) => `<div class="card"><b>${esc(h.l.po || '')}</b> · ${esc(h.l.design || '')} · ${esc(fmtName(h.l.colour || ''))} · <b>${esc(fmtName(h.l.item || ''))}</b><br>
-        <b>${fmtQty(h.qty, h.l.uom || '')}</b> · <span style="color:#9a5b00">${esc(h.issue || '')}</span>${h.what ? ' · ' + esc(h.what) : ''}<br><small class="muted">${esc(fmtName(h.by))} · ${dm(h.date)}${h.grn ? ' · ' + esc(h.grn) : ''}</small>
+        <b>${fmtQty(h.qty, h.l.uom || '')}</b> · <span style="color:var(--amber)">${esc(h.issue || '')}</span>${h.what ? ' · ' + esc(h.what) : ''}<br><small class="muted">${esc(fmtName(h.by))} · ${dm(h.date)}${h.grn ? ' · ' + esc(h.grn) : ''}</small>
         <div class="langs" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="chip on" data-is="${esc(h.id)}" data-a="Accepted">${L('accept')}</button>
           <button class="chip" data-is="${esc(h.id)}" data-a="Returned">${L('ret')}</button><button class="chip" data-is="${esc(h.id)}" data-a="Cancelled">${L('cancelE')}</button></div></div>`).join(''))
       || `<p class="muted">${L('none')}</p>`;

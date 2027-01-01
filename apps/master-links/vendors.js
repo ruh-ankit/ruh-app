@@ -31,8 +31,8 @@ const PEOPLE_OF = { agent: 'astaff', arath: 'rstaff', transport: 'tstaff' };
 const V = { data: null, err: false, kind: 'supplier', q: '', loading: false };
 
 const CSS = `<style>.vt-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,var(--info-soft))}
-.vt-row>span{flex:1 1 auto;min-width:0}.vt-row b{display:block;overflow-wrap:anywhere}.vt-row small{color:var(--muted,#777)}
-.vt-code{flex:0 0 auto;text-align:right;border:1px solid var(--line,#ddd);border-radius:10px;padding:6px 10px;background:var(--card);min-height:44px}
+.vt-row>span{flex:1 1 auto;min-width:0}.vt-row b{display:block;overflow-wrap:anywhere}.vt-row small{color:var(--muted,var(--mute))}
+.vt-code{flex:0 0 auto;text-align:right;border:1px solid var(--line,var(--sand));border-radius:10px;padding:6px 10px;background:var(--card);min-height:44px}
 .vt-code b{font-weight:700;letter-spacing:.3px}.vt-code small{display:block}.vt-find{width:100%;min-height:46px;margin:10px 0}
 .vt-link{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--violet-soft);color:#334;border:0;min-height:36px}
 .vt-note{padding:12px;border:1px solid var(--line,var(--info-soft));border-radius:12px;background:var(--ivory);margin-bottom:8px}</style>`;

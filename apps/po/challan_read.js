@@ -41,7 +41,7 @@ export async function readChallan(S, data, root) {
   if (root && root.isConnected) photoMarks(root, S);
 }
 
-const MARK = 'outline:2px solid #B7791F;outline-offset:1px;background:var(--ivory)';
+const MARK = 'outline:2px solid var(--amber);outline-offset:1px;background:var(--ivory)';
 /** call after every draw of the Receive screen: puts the filled values in the boxes and marks them until staff change them */
 export function photoMarks(root, S) {
   if (!root || !S) return;
@@ -49,7 +49,7 @@ export function photoMarks(root, S) {
   const tag = (el, on, clear) => { if (!el) return; const box = el.parentElement, old = box && box.querySelector(':scope > .ph-mk');
     if (!on) { el.style.cssText = el.style.cssText.replace(MARK, ''); if (old) old.remove(); return; }
     el.setAttribute('data-fromphoto', '1'); if (!el.style.cssText.includes('outline:2px')) el.style.cssText += ';' + MARK;
-    if (box && !old) { const s = document.createElement('small'); s.className = 'ph-mk'; s.style.cssText = 'color:#7A4F00;font-weight:600;flex:1 1 100%'; s.textContent = L('mark'); box.appendChild(s); }
+    if (box && !old) { const s = document.createElement('small'); s.className = 'ph-mk'; s.style.cssText = 'color:var(--gold-ink);font-weight:600;flex:1 1 100%'; s.textContent = L('mark'); box.appendChild(s); }
     el.addEventListener('input', () => { clear(); tag(el, false); el.removeAttribute('data-fromphoto'); }, { once: true });
     el.addEventListener('change', () => { clear(); tag(el, false); el.removeAttribute('data-fromphoto'); }, { once: true }); };
   const gc = root.querySelector('#gc'), gcd = root.querySelector('#gcd');
@@ -62,6 +62,6 @@ export function photoMarks(root, S) {
   const ph = root.querySelector('#gcam'), wrap = ph && ph.parentElement; if (!wrap) return;
   let n = root.querySelector('[data-phread]'); const txt = S.reading ? L('reading') : S.readOk ? L('done') : '';
   if (!txt) { if (n) n.remove(); return; }
-  if (!n) { n = document.createElement('small'); n.setAttribute('data-phread', '1'); n.style.cssText = 'flex:1 1 100%;color:#7A4F00;font-weight:600'; wrap.appendChild(n); }
+  if (!n) { n = document.createElement('small'); n.setAttribute('data-phread', '1'); n.style.cssText = 'flex:1 1 100%;color:var(--gold-ink);font-weight:600'; wrap.appendChild(n); }
   n.textContent = txt;
 }

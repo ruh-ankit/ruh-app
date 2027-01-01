@@ -149,7 +149,7 @@ function cmpHtml(b, q) {
         ${same ? `<span class="muted">${fmtMoney(cheap.rate)}${r.uom ? '/' + esc(unitText(r.uom)) : ''}</span>`
           : `<span><span style="color:var(--green);font-weight:600">${fmtMoney(cheap.rate)}</span> – <span style="color:var(--red);font-weight:600">${fmtMoney(dear.rate)}</span> <small class="muted">(${L('gap')} ${fmtMoney(r.spread)})</small></span>`}
       </div>
-      <div style="font-size:12px;margin-top:5px;color:#6b5d52">${r.sups.map((s) => `<span style="margin-right:12px;white-space:nowrap">${esc(fmtName(s.sup) || '—')} <b>${fmtMoney(s.rate)}</b>${s.kind === 'received' ? ` <small>(${L('recv')})</small>` : ''}</span>`).join('')}</div>
+      <div style="font-size:12px;margin-top:5px;color:var(--ink-2)">${r.sups.map((s) => `<span style="margin-right:12px;white-space:nowrap">${esc(fmtName(s.sup) || '—')} <b>${fmtMoney(s.rate)}</b>${s.kind === 'received' ? ` <small>(${L('recv')})</small>` : ''}</span>`).join('')}</div>
     </div>`;
   }).join('');
 }

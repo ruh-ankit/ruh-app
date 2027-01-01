@@ -387,7 +387,7 @@ function statTiles(d) {
   const sa = can().super, t = [d.stock && tile(L('sf_active'), n('active'), 'active'), sa && d.stock && tile(L('stArch'), n('archived'), 'archived'),
     sa && d.prices ? tile(L('sf_noprice'), n('noprice'), 'noprice') : d.stock && tile(L('stPcs'), fmtNum(live.reduce((a, c) => a + st(c).q, 0))),
     can().add ? tile(L('wait'), fmtNum(d.waiting || 0)) : d.stock && up && `<span>${esc(L('stAsOn'))} <b>${esc(up.asOn ? fmtDate(up.asOn) : up.at ? fmtDate(String(up.at).slice(0, 10)) : '–')}</b></span>`].filter(Boolean);
-  const hb = can().super && state.health > 0 ? `<button class="card" data-health style="text-align:left;padding:8px 10px;color:#8A4B0F">⚠ ${L('chkN')}: ${fmtNum(state.health)} ›</button>` : '';
+  const hb = can().super && state.health > 0 ? `<button class="card" data-health style="text-align:left;padding:8px 10px;color:var(--gold-ink)">⚠ ${L('chkN')}: ${fmtNum(state.health)} ›</button>` : '';
   return t.length || hb ? `<h1 style="font-size:20px;font-weight:600;margin:0">${esc(L('list'))}</h1>${hb}<div class="label" style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center">${t.join('<span aria-hidden="true">·</span>')}</div>` : '';
 }
 /* Google chgBadge, New, pin */
@@ -455,7 +455,7 @@ function stockView() {
 }
 function pipeLine(c) {
   const p = state.pipe[designKey(c.d)]; if (!p) return '';
-  return `<div>${p.st ? `<span class="chip">${p.st === 'production' ? L('inProd') : L('coming')}</span> ${p.lot ? fmtNum(p.lot) + ' ' + PCS(p.lot) : ''}${p.colours && p.colours.length ? ' · ' + esc(p.colours.join(', ')) : ''}${p.exp ? (String(p.exp).slice(0, 10) < new Date(Date.now() + 19800000).toISOString().slice(0, 10) ? ` <span class="chip" style="background:var(--red-soft);color:#b00020">${({ hi: 'देर', bn: 'দেরি' })[document.documentElement.lang] || 'Late'} · ${fmtDate(p.exp)}</span>` : ` · ${L('exp')} ${fmtDate(p.exp)}`) : ''}` : ''}${p.fin ? ` <span class="chip">${fmtNum(p.fin)} ${PCS(p.fin)} ${L('ready')}</span>` : ''}</div>`;
+  return `<div>${p.st ? `<span class="chip">${p.st === 'production' ? L('inProd') : L('coming')}</span> ${p.lot ? fmtNum(p.lot) + ' ' + PCS(p.lot) : ''}${p.colours && p.colours.length ? ' · ' + esc(p.colours.join(', ')) : ''}${p.exp ? (String(p.exp).slice(0, 10) < new Date(Date.now() + 19800000).toISOString().slice(0, 10) ? ` <span class="chip" style="background:var(--red-soft);color:var(--red-2)">${({ hi: 'देर', bn: 'দেরি' })[document.documentElement.lang] || 'Late'} · ${fmtDate(p.exp)}</span>` : ` · ${L('exp')} ${fmtDate(p.exp)}`) : ''}` : ''}${p.fin ? ` <span class="chip">${fmtNum(p.fin)} ${PCS(p.fin)} ${L('ready')}</span>` : ''}</div>`;
 }
 function cardOf(id, design) {
   const cs = state.d.cards || [];

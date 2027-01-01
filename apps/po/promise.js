@@ -56,7 +56,7 @@ export function keptBySup(list, d, today) {
 export function promTag(p, pending, today, lg) {
   if (!p) return '';
   const t = pw(lg);
-  return isMissed(p, pending, today) ? `<span data-prom="missed" style="color:#8E1B1B;font-weight:600">${esc(t('missed'))} · ${esc(fmtDay(p.date))}</span>`
+  return isMissed(p, pending, today) ? `<span data-prom="missed" style="color:var(--red);font-weight:600">${esc(t('missed'))} · ${esc(fmtDay(p.date))}</span>`
     : `<span data-prom="ok">${esc(t('prom', { d: fmtDay(p.date) }))}</span>`;
 }
 /** timeline event for smart.js timelineHtml */
@@ -75,7 +75,7 @@ export function openPromise({ pos, sup, lg, today }) {
     const quick = [3, 7, 15, 30];
     const draw = (msg) => {
       el.innerHTML = `<div class="card" style="display:grid;gap:12px;max-width:520px;margin:12px auto;width:calc(100% - 24px);box-sizing:border-box">
-        <b style="font-size:18px">${esc(t('title'))}</b>${sup ? `<small style="color:var(--muted,#6B5B5F)">${esc(fmtName(sup))}</small>` : ''}
+        <b style="font-size:18px">${esc(t('title'))}</b>${sup ? `<small style="color:var(--muted,var(--ink-2))">${esc(fmtName(sup))}</small>` : ''}
         ${list.length > 1 ? `<span class="label">${esc(t('which'))}</span><div class="chips" style="flex-wrap:wrap">${list.map((po) => `<button class="chip${on.has(po) ? ' on' : ''}" data-ppo="${esc(po)}">${on.has(po) ? '✓ ' : ''}${esc(po)}</button>`).join('')}</div>` : `<b>${esc(list[0] || '')}</b>`}
         <span class="label">${esc(t('pick'))}</span>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${quick.map((n) => { const v = addDays(today, n); return `<button class="big${date === v ? ' btn-main' : ''}" data-pq="${v}">${esc(t('d' + n))}<small style="display:block;font-weight:400">${esc(fmtDay(v))}</small></button>`; }).join('')}</div>

@@ -60,7 +60,7 @@ export function openPettyCash(root, goHome, me) {
     .pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
     .pc-big{min-height:72px;border-radius:14px;border:1px solid var(--sand,var(--sand));background:var(--card);font-size:16px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
     .pc-big .pc-ic{font-size:22px}
-    .pc-big.pri{background:var(--gold,var(--gold-soft));border-color:#e4d6bd}
+    .pc-big.pri{background:var(--gold,var(--gold-soft));border-color:var(--edge)}
     .pc-card{background:var(--card);border:1px solid var(--sand,var(--sand));border-radius:14px;padding:12px;margin:10px 0}
     .pc-line{border:1px solid var(--sand,var(--sand));border-radius:12px;padding:10px;margin:8px 0;position:relative}
     .pc-l-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -74,8 +74,8 @@ export function openPettyCash(root, goHome, me) {
     .pc-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--green-soft)}
     .pc-row:first-child{border-top:0}
     .pc-tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700;padding:10px 2px;border-top:2px solid var(--sand,var(--sand));margin-top:4px}
-    .pc-warn{background:var(--tint);border:1px solid #e9d8b5;border-radius:10px;padding:8px 10px;font-size:13px;color:#8a5a0a;margin:6px 0}
-    .pc-low{background:var(--tint);border:1px solid #f0cfc9;color:#9a2b1f}
+    .pc-warn{background:var(--tint);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--gold-ink);margin:6px 0}
+    .pc-low{background:var(--tint);border:1px solid var(--red-soft);color:var(--red)}
     .pc-x{border:0;background:transparent;color:var(--red,var(--red));font-size:14px;min-height:36px}
     .pc-del{font-size:13px}
     .pc-mut{color:var(--mute,var(--mute))}

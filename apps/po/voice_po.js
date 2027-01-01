@@ -138,7 +138,7 @@ export function voiceHtml() {
     <b>${esc(L('title'))}</b>${howTo(esc(L('help')))}
     <div style="display:flex;gap:8px;align-items:flex-start"><textarea id="vpt" rows="3" maxlength="600" style="flex:1;min-width:0;font-size:16px">${esc(V.text)}</textarea>${micBtn('#vpt')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button id="vpx" class="big">${esc(L('close'))}</button><button id="vpgo" class="btn-main big">${esc(L('fill'))}</button></div>
-    ${V.note ? `<div class="${V.bad ? 'msg' : ''}" data-vnote style="${V.bad ? '' : 'color:var(--green,#1F6B35);font-weight:600'}">${V.bad ? '' : '✓ '}${esc(V.note)}</div>` : ''}${unk}</section>`;
+    ${V.note ? `<div class="${V.bad ? 'msg' : ''}" data-vnote style="${V.bad ? '' : 'color:var(--green,var(--green));font-weight:600'}">${V.bad ? '' : '✓ '}${esc(V.note)}</div>` : ''}${unk}</section>`;
 }
 
 /** api = { lists() → {sup, design, colour, item}, filled() → true when the form already has lines, apply(parsed), snap() → text of the form, redraw(), sure(msg) } */

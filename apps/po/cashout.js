@@ -44,7 +44,7 @@ export function cashHtml(d, today) {
   const back = `<button class="chip" data-cash="back">‹ ${esc(L('back'))}</button>`;
   if (d.rates === false) return `${back}<p class="muted">${esc(L('only'))}</p>`;
   const p = cashPlan(d, today), mx = Math.max(0, ...p.months.map((x) => x.v)), sx = Math.max(0, ...p.sups.map((x) => x.v)), vendors = d.vendors !== false;
-  const nr = p.noRate.n ? `<div class="card" data-cashnr style="border-left:4px solid #B7791F"><b>${esc(L('noRate').replace('{n}', fmtNum(p.noRate.n)))}</b><br><small class="muted">${esc(L('noRateQ'))}: ${esc(fmtQtys(p.noRate.q))}</small></div>` : '';
+  const nr = p.noRate.n ? `<div class="card" data-cashnr style="border-left:4px solid var(--amber)"><b>${esc(L('noRate').replace('{n}', fmtNum(p.noRate.n)))}</b><br><small class="muted">${esc(L('noRateQ'))}: ${esc(fmtQtys(p.noRate.q))}</small></div>` : '';
   const months = p.months.map((x) => `<div class="sm-r" data-cm="${esc(x.m || 'none')}"><span class="m"><b>${esc(x.m ? fmtMonth(x.m) + ' ' + x.m.slice(0, 4) : L('noDate'))}</b>
       <small>${fmtNum(x.n)} ${esc(L('lines'))}${x.past ? ' · ' + esc(L('late')) : ''}</small>${bar(x.v, mx)}</span><b style="white-space:nowrap">${esc(fmtMoney(x.v))}</b></div>`).join('');
   const sups = vendors ? p.sups.slice(0, 40).map((x) => `<div class="sm-r" data-cs="${esc(x.sup)}"><span class="m"><b>${esc(fmtName(x.sup))}</b><small>${fmtNum(x.pos)} PO · ${fmtNum(x.n)} ${esc(L('lines'))}</small>${bar(x.v, sx)}</span>

@@ -42,14 +42,14 @@ export const hw = (k) => T(k);
 
 export const HCSS = `<style>.ph-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--sand);border-radius:12px;overflow:hidden}
 .ph-tabs button{border:0;border-radius:0;min-height:44px;font-weight:600;background:var(--card);color:var(--ink,var(--ink))}.ph-tabs button.on{background:var(--maroon);color:var(--on-brand)}
-.ph-n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--gold-soft,#F1E3C4);color:var(--maroon);font-size:12px;line-height:20px}
+.ph-n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--gold-soft,var(--edge));color:var(--maroon);font-size:12px;line-height:20px}
 .ph-tabs button.on .ph-n{background:var(--card)}.ph-po{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--sand);border-radius:12px;background:var(--card);text-align:left;width:100%;min-height:56px}
-.ph-po b{font-size:15px}.ph-st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}.ph-full{background:var(--green-soft);color:#22543A}
-.ph-part{background:var(--gold-tint);color:var(--gold-ink)}.ph-short,.ph-none{background:var(--gold-soft);color:#8A2A1E}.ph-closed{background:var(--info-soft);color:var(--ink-2)}
-.ph-chips{display:flex;flex-wrap:wrap;gap:6px}.ph-box{background:var(--gold-tint);color:#5E4514;border-radius:10px;padding:8px 12px;font-size:13px;display:grid;gap:6px}
-.ph-an{background:var(--ivory);border:1px solid var(--sand);border-left:4px solid var(--gold,#B8924A);border-radius:10px;padding:10px 12px;display:grid;gap:4px;font-size:14px}
+.ph-po b{font-size:15px}.ph-st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}.ph-full{background:var(--green-soft);color:var(--green)}
+.ph-part{background:var(--gold-tint);color:var(--gold-ink)}.ph-short,.ph-none{background:var(--gold-soft);color:var(--red)}.ph-closed{background:var(--info-soft);color:var(--ink-2)}
+.ph-chips{display:flex;flex-wrap:wrap;gap:6px}.ph-box{background:var(--gold-tint);color:var(--gold-ink);border-radius:10px;padding:8px 12px;font-size:13px;display:grid;gap:6px}
+.ph-an{background:var(--ivory);border:1px solid var(--sand);border-left:4px solid var(--gold,var(--gold));border-radius:10px;padding:10px 12px;display:grid;gap:4px;font-size:14px}
 .ph-tb{width:100%;border-collapse:collapse;font-size:13.5px}.ph-tb td{padding:5px 4px;border-top:1px solid var(--sand);vertical-align:top}.ph-tb td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ph-rc{color:var(--ink-2);font-size:12.5px}.ph-bad{color:var(--red,var(--red-2));font-weight:600}.ph-good{color:var(--green,#22543A);font-weight:600}</style>`;
+.ph-rc{color:var(--ink-2);font-size:12.5px}.ph-bad{color:var(--red,var(--red-2));font-weight:600}.ph-good{color:var(--green,var(--green));font-weight:600}</style>`;
 
 // ---- data: one read per design, kept for this session ------------------------------------------------------------
 const H = {};   // K(design) → { state: 'load' | 'ok' | 'err', pos: […] }

@@ -1,6 +1,6 @@
 // Production — screen look only (Ruh Look Spec, 1 Dec 2026). No data, no saves: just how the screens sit.
 // Uses the shared colours / cards / rail from web/shared/ruh.css (L1 owns those); everything here is scoped to .pr-* so no other app changes.
-export const PR_CSS = `.testband.pr-tl{background:#B00020;color:var(--on-brand);font-weight:600;text-align:center;padding:6px 10px;border-radius:0}
+export const PR_CSS = `.testband.pr-tl{background:var(--red-2);color:var(--on-brand);font-weight:600;text-align:center;padding:6px 10px;border-radius:0}
 
 .pr-main{max-width:1100px;margin:0 auto;padding:20px 24px 32px;display:grid;gap:14px;align-content:start;min-width:0}
 .pr-head{display:flex;align-items:center;gap:12px;min-height:44px}

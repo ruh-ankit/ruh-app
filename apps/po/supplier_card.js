@@ -21,7 +21,7 @@ const cw = (lg) => { const w = CW[lg] || CW.en; return (k, o = {}) => String(w[k
 const CSS = `<style>.sc{display:grid;gap:14px;min-width:0}.sc-h{display:flex;align-items:center;gap:12px;min-width:0}.sc-h h2{margin:0;font-size:22px;flex:1;min-width:0;overflow-wrap:anywhere}
 .sc-h .sm-g{width:48px;height:48px;font-size:22px;border-radius:14px}.sc-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .sc-k div{background:var(--surface,var(--card));border:1px solid var(--line,var(--sand));border-radius:14px;padding:12px;display:grid;gap:2px;min-width:0}
-.sc-k b{font-size:22px;line-height:1.1}.sc-k small{color:var(--muted,#6B5B5F);font-size:12px}
+.sc-k b{font-size:22px;line-height:1.1}.sc-k small{color:var(--muted,var(--ink-2));font-size:12px}
 .sc-c{display:flex;gap:10px;flex-wrap:wrap}.sc-c a{flex:1;min-width:130px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;font-weight:600}
 .sc .sm-r{cursor:default}.sc [data-smopen]{cursor:pointer}@media (max-width:640px){.sc-k{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>`;
 
@@ -37,18 +37,18 @@ export function supCardHtml(d, s, sup, lg, px, plist) {
   const contact = `<section class="card" data-scc style="display:grid;gap:10px"><b>${esc(t('contact'))}</b>
     <span>${esc(fmtName(info.contact || ''))}${info.phone ? ` · <span data-scphone>${esc(info.phone)}</span>` : ''}</span>
     ${ph ? `<div class="sc-c"><a class="btn-main" data-scwa href="${esc(waLink(ph, t('hi', { s: fmtName(sup) })))}" target="_blank" rel="noopener">${esc(t('wa'))}</a><a class="chip" data-sccall href="tel:+${esc(ph)}">${esc(t('call'))}</a></div>`
-      : `<small style="color:var(--muted,#6B5B5F)">${esc(t('noPhone'))}</small>`}</section>`;
+      : `<small style="color:var(--muted,var(--ink-2))">${esc(t('noPhone'))}</small>`}</section>`;
   // open POs: one row per PO, tap opens it
   const by = {};
   (d.lines || []).forEach((l) => { if (l.arc || canon(l.sup) !== k || !(l.pend > 0 || (l.hold || 0) > 0)) return; (by[l.po] = by[l.po] || []).push(l); });
   const pos = Object.keys(by).sort((a, b) => String(by[a][0].date).localeCompare(String(by[b][0].date)));
   const openRows = pos.map((po) => { const ls = by[po], due = ls.map((l) => l.exp).filter(Boolean).sort()[0], late = due && due < today && ls.some((l) => l.pend > 0);
     const pr = px ? px.of(po) : null;
-    return `<div class="sm-r" data-smopen="${esc(po)}" role="button" tabindex="0"><span class="m"><b>${esc(po)}</b><small>PO ${esc(fmtDate(ls[0].date))} · ${ls.length} ${esc(swt(lg)('lines'))}${due ? ` · <span style="${late ? 'color:#8E1B1B;font-weight:600' : ''}">${esc(t('due'))} ${esc(fmtDate(due))}</span>` : ''}${pr ? ' · ' + promTag(pr, ls.some((l) => l.pend > 0), today, lg) : ''}</small></span><span class="chip">›</span></div>`; }).join('');
+    return `<div class="sm-r" data-smopen="${esc(po)}" role="button" tabindex="0"><span class="m"><b>${esc(po)}</b><small>PO ${esc(fmtDate(ls[0].date))} · ${ls.length} ${esc(swt(lg)('lines'))}${due ? ` · <span style="${late ? 'color:var(--red);font-weight:600' : ''}">${esc(t('due'))} ${esc(fmtDate(due))}</span>` : ''}${pr ? ' · ' + promTag(pr, ls.some((l) => l.pend > 0), today, lg) : ''}</small></span><span class="chip">›</span></div>`; }).join('');
   // late lines
   const lateL = (s.late || []).filter((l) => canon(l.sup) === k).sort((a, b) => String(a.exp).localeCompare(String(b.exp)));
   const lateRows = lateL.slice(0, 30).map((l) => `<div class="sm-r" data-smopen="${esc(l.po)}" role="button" tabindex="0"><span class="m"><b>${esc(l.po)} · ${esc(l.design)} · ${esc(fmtName(l.colour))} · ${esc(fmtName(l.item))}</b>
-    <small>${esc(fmtQty(l.pend, l.uom))} ${esc(t('pend'))} · <span style="color:#8E1B1B">${esc(t('lateBy', { n: Math.round((Date.parse(today) - Date.parse(l.exp)) / 864e5) }))}</span></small></span></div>`).join('');
+    <small>${esc(fmtQty(l.pend, l.uom))} ${esc(t('pend'))} · <span style="color:var(--red)">${esc(t('lateBy', { n: Math.round((Date.parse(today) - Date.parse(l.exp)) / 864e5) }))}</span></small></span></div>`).join('');
   // last rates per item (rates tick only)
   const rates = d.rates !== false && s.lr ? Object.keys(s.lr.by).filter((x) => x.split('|')[0] === k).map((x) => ({ item: x.split('|').slice(1).join('|'), ...s.lr.by[x] }))
     .sort((a, b) => a.item.localeCompare(b.item)) : null;

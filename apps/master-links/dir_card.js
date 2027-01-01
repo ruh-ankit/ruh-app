@@ -43,7 +43,7 @@ const mono = (s) => esc(String(s || '?').trim().slice(0, 1).toUpperCase());
 const pc = (v) => (v == null || v === '' ? '—' : (typeof v === 'number' ? v : esc(v)) + '%');
 
 export const DIR_CARD_CSS = `<style>
-.drc{--mr:var(--maroon-deep);--gd:#B4863F;--gs:var(--edge-soft);--ln:var(--edge-soft);--mu:#9C8E7F;--grn:#4E7A57;--amb:#9C6B22;--sf:'Fraunces',Georgia,serif}
+.drc{--mr:var(--maroon-deep);--gd:var(--gold);--gs:var(--edge-soft);--ln:var(--edge-soft);--mu:var(--mute);--grn:#4E7A57;--amb:var(--amber);--sf:'Fraunces',Georgia,serif}
 .drc{background:linear-gradient(180deg,var(--card),var(--ivory));border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin-top:8px}
 .drc-bk{background:none;border:0;color:var(--mr);font-weight:600;min-height:40px;padding:4px 2px;font-size:13.5px;cursor:pointer}
 .drc-hero{position:relative;padding:16px 18px;background:radial-gradient(130% 150% at 94% -40%,rgba(216,184,119,.28),transparent 52%),linear-gradient(145deg,var(--card),var(--edge-soft));border-bottom:1px solid var(--ln)}
@@ -65,13 +65,13 @@ export const DIR_CARD_CSS = `<style>
 .drc-gt{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px}
 .drc-gp{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:9px}
 .drc-bl{border:1px solid var(--ln);border-radius:13px;background:var(--card);padding:3px 12px 8px}
-.drc-bl.empty{display:flex;align-items:center;justify-content:center;color:#C9BCAA;font-size:12px;border-style:dashed;padding:14px}
+.drc-bl.empty{display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12px;border-style:dashed;padding:14px}
 .drc-sub{margin:1px 0 1px 17px;padding-left:14px;border-left:1.5px solid var(--gs)}
 .drc-rw{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid var(--gold-soft)}.drc-rw:first-child{border-top:0}
 .drc-sub .drc-rw{padding:6px 0}
-.drc-av{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,var(--maroon),#3A1019);color:#EBD3A6;display:flex;align-items:center;justify-content:center;font-family:var(--sf);font-size:14px;flex:none}
+.drc-av{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,var(--maroon),var(--ink));color:var(--edge);display:flex;align-items:center;justify-content:center;font-family:var(--sf);font-size:14px;flex:none}
 .drc-av.sm{width:27px;height:27px;border-radius:8px;font-size:11px;background:linear-gradient(150deg,var(--gold-tint),var(--edge-soft));color:var(--mr)}
-.drc-av.na{background:var(--gold-soft);color:#C9BCAA}
+.drc-av.na{background:var(--gold-soft);color:var(--faint)}
 .drc-m{flex:1;min-width:0}.drc-n{font-size:13.5px}.drc-n b{font-weight:500}.drc-p{font-size:10.5px;color:var(--mu)}
 .drc-code{font-family:var(--sf);font-size:9.5px;color:var(--mr);background:var(--gs);border-radius:5px;padding:1px 6px;margin-left:5px}
 .drc-type{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gd);font-weight:600;margin-left:auto}
@@ -84,7 +84,7 @@ export const DIR_CARD_CSS = `<style>
 .drc-pt .drc-pp small{font-family:inherit;font-size:9px;color:var(--mu);display:block;text-align:right}
 .drc-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
 .drc-ab{font-size:11.5px;color:var(--mr);font-weight:500;background:rgba(255,253,248,.7);border:1px dashed var(--gd);border-radius:999px;padding:6px 12px;cursor:pointer}
-.drc-auto{font-size:11px;color:var(--grn);background:var(--info-soft);border:1px solid #dce9dd;border-radius:9px;padding:8px 11px;margin-top:9px}
+.drc-auto{font-size:11px;color:var(--grn);background:var(--info-soft);border:1px solid var(--sand);border-radius:9px;padding:8px 11px;margin-top:9px}
 .drc-note{font-size:11px;color:var(--mu);margin-top:8px}
 .drc-x{flex:none;width:30px;height:30px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--mu);font-size:13px;cursor:pointer;line-height:1}
 .drc-ed{margin-left:auto;font-size:11px;color:var(--mr);font-weight:600;background:rgba(255,253,248,.7);border:1px solid var(--gs);border-radius:999px;padding:5px 12px;min-height:32px;cursor:pointer}
@@ -95,7 +95,7 @@ export const DIR_CARD_CSS = `<style>
 .drc-edit input,.drc-sel{width:100%;min-height:46px;font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:8px 11px;background:var(--card);font-family:inherit}
 .drc-eb{display:flex;gap:9px}.drc-eb button{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--ln);background:var(--card);font:inherit;cursor:pointer}
 .drc-eb .btn-main{background:var(--mr);color:var(--on-brand);border-color:var(--mr);font-weight:600}
-.drc-defb{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#4E7A57;background:var(--info-soft);border:1px solid #dce9dd;border-radius:999px;padding:2px 8px;font-weight:600;flex:none}
+.drc-defb{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#4E7A57;background:var(--info-soft);border:1px solid var(--sand);border-radius:999px;padding:2px 8px;font-weight:600;flex:none}
 </style>`;
 
 // serve_kind -> the directory list that holds its firms / its staff (keys of ruh_dir_data)

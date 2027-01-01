@@ -250,7 +250,7 @@ const ordWhat = (a) => (isOrd(a) ? dots(String(a.what || '').split(' · ')[0], a
   Number(a.opn) > 0 ? `${pw('openOrd')} ${fmtNum(Number(a.opn))} ${pw('pcs')}` : '', a.onote || '', Number(a.amt) > 0 ? saRs(a.amt) : '') : '');
 export function hoursDetail(a) {   // actual in / out next to what is counted, and the pay sum when the person's rule explains it exactly
   if (!(a.sa && a.k === 'hours' && a.ch != null && sa12(a.tf) && sa12(a.tt))) return '';
-  const mins = Math.round((Number(a.h) || 0) * 60), ch = Number(a.ch), r = a.rule || {}, row = (l, x, y) => `<tr><td style="padding:3px 8px 3px 0;color:#7A6A5E">${esc(l)}</td><td style="padding:3px 8px 3px 0">${esc(x)}</td><td style="padding:3px 0;font-weight:600">${esc(y)}</td></tr>`;
+  const mins = Math.round((Number(a.h) || 0) * 60), ch = Number(a.ch), r = a.rule || {}, row = (l, x, y) => `<tr><td style="padding:3px 8px 3px 0;color:var(--mute)">${esc(l)}</td><td style="padding:3px 8px 3px 0">${esc(x)}</td><td style="padding:3px 0;font-weight:600">${esc(y)}</td></tr>`;
   let sum = '';
   if (r.basis === 'day' && a.p != null && Number(r.h) > 0) {
     const b = Number(r.b) || 0, h = Number(r.h), x = Number(r.x) || 0;
@@ -260,7 +260,7 @@ export function hoursDetail(a) {   // actual in / out next to what is counted, a
   return `<details class="apv-d" style="margin:0 0 8px;border:1px solid var(--edge);border-radius:10px;padding:8px 10px"><summary style="cursor:pointer;color:var(--maroon);font-size:13px">${esc(pw('how'))}</summary>
     <table style="font-size:13px;margin-top:6px;border-collapse:collapse">${row(pw('in'), sa12(a.tf), `${pw('cnt')} ${sa12(a.cf)}`)}${row(pw('out'), sa12(a.tt), `${pw('cnt')} ${sa12(a.ct)}`)}
     ${row(pw('hrs'), `${fmtNum(Math.floor(mins / 60))} ${saL('hShort')} ${String(mins % 60).padStart(2, '0')} ${saL('mShort')}`, `${fmtNum(ch)} ${pw('hours')}`)}${a.p != null ? row(pw('pay'), sum, saRs(a.p)) : ''}</table>
-    <div style="font-size:12px;color:#7A6A5E;margin-top:4px">${esc(pw('rule'))}</div></details>`;
+    <div style="font-size:12px;color:var(--mute);margin-top:4px">${esc(pw('rule'))}</div></details>`;
 }
 export function purposeOf(a) {   // { why, then, warn } for one waiting row
   if (a.sa === 's') return { why: pw('wSet'), then: pw('tSet') };
@@ -452,7 +452,7 @@ function apprView(d) {
       const apps = {}; g.rows.forEach((a) => { const n = appName(a.app); apps[n] = (apps[n] || 0) + 1; });
       const can = g.rows.filter((a) => tickable(a, boss)).map((a) => a.id), emp = byEmp ? who(g.person || '') : '';
       return `<section data-wgbox style="border:1px solid var(--sand);border-radius:14px;background:var(--card);padding:10px;margin:12px 0;display:grid;gap:8px">
-        <div style="display:flex;align-items:center;gap:10px;padding:2px 4px">${byEmp ? `<i style="flex:none;width:36px;height:36px;border-radius:50%;background:#7a1f2b;color:var(--on-brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-style:normal">${esc((emp || '?').slice(0, 1))}</i>` : ''}
+        <div style="display:flex;align-items:center;gap:10px;padding:2px 4px">${byEmp ? `<i style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--maroon);color:var(--on-brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-style:normal">${esc((emp || '?').slice(0, 1))}</i>` : ''}
           <div style="min-width:0"><h3 data-wgh style="margin:0;font-size:15px">${esc(name)} · ${g.rows.length}</h3><p data-wgsum style="margin:2px 0 0;font-size:12px;color:var(--mute)">${esc(Object.keys(apps).sort().map((n) => `${n} ${fmtNum(apps[n])}`).join(' · '))}</p></div></div>
         ${cards}${byEmp && can.length > 1 ? `<button class="btn-main" data-grpall="${esc(can.join('|'))}">${esc(gw('allOf').replace('%n', fmtNum(can.length)).replace('%w', emp))}</button>` : ''}</section>`; }).join('')
     : S.sub === 'info' ? (d.info || []).map((a) => { const t = td(a); return listCard({ title: head(a),
@@ -632,7 +632,7 @@ const cw = (k) => (CW[lang()] || CW.en)[k] || CW.en[k];
 const teamWord = () => ({ en: 'Ruh Team', hi: 'रूह टीम', bn: 'রুহ টিম' }[lang()] || 'Ruh Team');
 const RC_CSS = `<style>.rc-g{margin:14px 2px 8px;font-size:12.5px;font-weight:600;color:var(--gold,var(--gold))}.rc-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .rc-t button{position:relative;display:grid;justify-items:start;align-content:center;gap:6px;min-height:84px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--sand);box-shadow:0 2px 10px rgba(70,30,25,.04);color:var(--ink);font-weight:600;font-size:15px;text-align:left}
-.rc-t button .ic{color:var(--maroon)}.rc-t button:hover{background:var(--card);border-color:#E9D9BC}.rc-t button i{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:700;background:var(--maroon);color:var(--on-brand);border-radius:999px;padding:0 7px;line-height:1.7}</style>`;
+.rc-t button .ic{color:var(--maroon)}.rc-t button:hover{background:var(--card);border-color:var(--edge)}.rc-t button i{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:700;background:var(--maroon);color:var(--on-brand);border-radius:999px;padding:0 7px;line-height:1.7}</style>`;
 // waiting party accounts (asked by staff): shown in Approvals and as a badge on Masters
 let PW8 = null, pwAt = 0;
 function loadPartyWait(force) { if (!force && Date.now() - pwAt < 30000) return; pwAt = Date.now();

@@ -45,11 +45,11 @@ const G = { sub: 'staff', q: '', staff: null, ag: null, vn: null, err: {}, loadi
 export const loginsBusy = () => !!G.edit || !!G.show;
 
 const CSS = `<style>.lg-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,var(--info-soft))}
-.lg-row>span{flex:1 1 auto;min-width:0}.lg-row b{display:block;overflow-wrap:anywhere}.lg-row small{color:var(--muted,#777)}
+.lg-row>span{flex:1 1 auto;min-width:0}.lg-row b{display:block;overflow-wrap:anywhere}.lg-row small{color:var(--muted,var(--mute))}
 .lg-act{flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.lg-act button{min-height:40px}
 .lg-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px}
-.lg-on{background:var(--green-soft);color:var(--green-2)}.lg-off{background:var(--red-soft);color:var(--red)}.lg-lock{background:var(--tint);color:#B45309}
-.lg-side{background:var(--info-soft);color:var(--ink-2);font-weight:600}.lg-edit{display:grid;gap:10px;margin:8px 0;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card)}
+.lg-on{background:var(--green-soft);color:var(--green-2)}.lg-off{background:var(--red-soft);color:var(--red)}.lg-lock{background:var(--tint);color:var(--amber)}
+.lg-side{background:var(--info-soft);color:var(--ink-2);font-weight:600}.lg-edit{display:grid;gap:10px;margin:8px 0;padding:12px;border:1px solid var(--line,var(--sand));border-radius:12px;background:var(--card)}
 .lg-edit input{min-height:48px;font-size:18px;width:100%}.lg-b{display:flex;gap:8px}.lg-b button{flex:1;min-height:46px}
 .lg-find{width:100%;min-height:46px;margin:10px 0}.lg-note{padding:12px;border:1px solid var(--line,var(--info-soft));border-radius:12px;background:var(--ivory)}</style>`;
 

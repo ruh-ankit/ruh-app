@@ -63,7 +63,7 @@ export function qualityHtml(d, q) {
             <button class="btn-main qs" style="flex:2;height:52px" ${Q.busy ? 'disabled' : ''}>${L('save')} – ${Q.dec === 'Rework' ? L('rework') : L('reject')}</button></div></div>`
       : `${Q.id === c.id && Q.msg ? `<div class="msg">${esc(Q.msg)}</div>` : ''}
         <div style="display:flex;gap:8px;margin-top:8px">
-          <button class="qd btn-main" data-dec="Accepted" style="flex:1;height:52px;background:#2E7D32;border-color:#2E7D32" ${Q.busy ? 'disabled' : ''}>${L('accept')}</button>
+          <button class="qd btn-main" data-dec="Accepted" style="flex:1;height:52px;background:var(--green);border-color:var(--green)" ${Q.busy ? 'disabled' : ''}>${L('accept')}</button>
           <button class="qd" data-dec="Rework" style="flex:1;height:52px">${L('rework')}</button>
           <button class="qd" data-dec="Rejected" style="flex:1;height:52px;color:var(--red);border-color:var(--red)">${L('reject')}</button></div>`}
     </div>`).join('');

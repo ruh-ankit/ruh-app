@@ -47,7 +47,7 @@ const CSS = `.hb-mic{display:block;width:100%;min-height:76px;border-radius:16px
 @keyframes hbmic{0%,100%{opacity:1}50%{opacity:.6}}
 .hb-it.off{opacity:.5}.hb-it .hb-need{box-shadow:inset 0 0 0 1.5px var(--red)}.hb-top{display:flex;align-items:center;gap:10px}.hb-top input{flex:1;min-width:0}
 .hb-why{display:block;margin:-6px 4px 0;color:var(--red);font-size:13px;overflow-wrap:anywhere}.hb-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.hb-stuck{box-shadow:inset 0 0 0 1.5px #E9C9C7!important}`;
+.hb-stuck{box-shadow:inset 0 0 0 1.5px var(--red-soft)!important}`;
 let rec = null, want = false;
 const stopRec = () => { want = false; try { if (rec) rec.stop(); } catch { /* already stopped */ } rec = null; };
 

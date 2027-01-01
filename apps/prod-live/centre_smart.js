@@ -35,4 +35,4 @@ export function smartHtml(b, all, today, canWrite = false) {
 
 export const SMART_CSS = `.sm-s{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,var(--edge))}.sm-s>b{font-size:14px}
 .sm-r{display:grid;gap:1px;border-radius:8px;padding:6px 9px;font-size:14px}.sm-r small{font-size:12.5px;opacity:.85}
-.sm-r.red{background:var(--red-soft);color:#8a1c1c}.sm-r.amber{background:var(--gold-tint);color:#7a5200}.sm-again{justify-self:start}`;
+.sm-r.red{background:var(--red-soft);color:var(--red)}.sm-r.amber{background:var(--gold-tint);color:var(--gold-ink)}.sm-again{justify-self:start}`;
