@@ -150,7 +150,7 @@ main { max-width: 1080px; }
 main.hm { max-width: 1100px; margin: 0 auto; padding: 36px 20px 110px; display: grid; gap: 34px; }
 main.hm > * { min-width: 0; }
 .hm-band { display: grid; gap: 6px; }
-.hm-date { font-size: 13px; color: var(--gold); font-weight: 500; }
+.hm-date { font-size: 13px; color: var(--mute); font-weight: 500; }   /* small words are read in grey (gold on cream is too faint to read: 3.3 to 1); gold stays for counts, lines and marks */
 .hm-hi { font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--ink); }
 .hm-lbl { font-size: 13px; font-weight: 500; color: var(--mute); margin: 0 0 12px; }
 .hm-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
@@ -234,7 +234,7 @@ main.hm > * { min-width: 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; width: 100%; }
 .tile { height: auto; padding: 18px 8px; display: grid; gap: 6px; justify-items: center; background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); color: var(--ink); }
 .tile .face { width: 56px; height: 56px; border-radius: 50%; background: var(--gold-soft); display: grid; place-items: center; font: 600 22px var(--sans); color: var(--maroon); }
-.tile small { color: var(--gold); }
+.tile small { color: var(--mute); }
 
 /* messages, sheets, toast */
 .testband { background: var(--gold-soft); color: var(--gold-ink); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 500; text-align: center; }
@@ -384,7 +384,7 @@ main.hm > * { min-width: 0; }
 }
 .rh-moved { display: block; position: sticky; top: 0; z-index: 9; background: var(--maroon); color: var(--on-brand); text-align: center; padding: 12px 16px; font-weight: 600; text-decoration: none; }
 .howto { font-size: 12px; color: var(--mute); }
-.howto > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--gold); }
+.howto > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--mute); }
 .howto > summary::-webkit-details-marker { display: none; }
 .howto .help { padding: 6px 0 2px; line-height: 1.5; }
 /* Report problem (shared/problem.js) */
