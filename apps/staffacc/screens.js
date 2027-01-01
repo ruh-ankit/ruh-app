@@ -10,6 +10,7 @@ import { lang } from '../../shared/words.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { fmtMoney, fmtNum, fmtDay, fmtName } from '../../shared/format.js';
 import { esc, LS } from '../../shared/core.js';
+import { topBar } from '../../shared/clean.js';
 import { pickPhoto, lightbox } from '../../shared/photo.js';
 import { putFile, dataUrlBlob, signedUrl } from '../../shared/storage.js';
 import { openReportViewer } from '../../shared/reports_panel.js';
@@ -85,8 +86,7 @@ const L = (k) => (W[lang()] || W.en)[k] || W.en[k] || k;
 const M = (v) => (v == null || v === '' ? '–' : fmtMoney(Math.round(Number(v) || 0)));
 const N = (v) => (v == null ? '–' : fmtNum(Math.round(Number(v) * 100) / 100));
 const msgOf = (r) => ({ en: r.msg, hi: r.msg_hi, bn: r.msg_bn }[lang()] || r.msg || '');
-const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 12px 90px}.sa-hd{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.sa-hd b{font-size:19px;flex:1;min-width:0;overflow-wrap:anywhere}
-.sa-hd button{min-width:48px;height:44px;border-radius:14px;border:1px solid var(--edge);background:var(--card);font-size:20px}
+const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 12px 90px}
 .sa-card{background:var(--card);border:1px solid var(--sand);border-radius:18px;padding:14px;margin-bottom:10px}.sa-card h3{margin:0 0 8px;font-size:15px}
 .sa-ln{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}.sa-ln b{white-space:nowrap}.sa-ln.t{border-top:1px solid var(--sand);margin-top:4px;padding-top:9px;font-size:17px;font-weight:700}
 .sa-mu{color:var(--mute);font-size:12.5px}.sa-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
@@ -97,8 +97,7 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sa-gh{border:1px solid var(--edge);background:var(--card);color:var(--ink)}.sa-chip{display:inline-block;font-size:11.5px;border-radius:99px;padding:2px 9px;margin-left:6px;background:var(--tint);color:var(--gold-ink);white-space:nowrap}
 .sa-chip.g{background:var(--green-soft);color:var(--green)}.sa-chip.r{background:var(--red-soft);color:var(--red)}.sa-ent{border-top:1px solid var(--gold-soft);padding:9px 0}.sa-ent:first-of-type{border-top:0}
 .sa-seg{display:flex;gap:6px;margin-top:4px}.sa-seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--card);font-size:14px}.sa-seg button.on{background:var(--ink);color:var(--on-brand);border-color:var(--ink)}
-.sb{max-width:520px;margin:0 auto;padding:14px 16px 96px}.sb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sb-top img{height:26px}
-.sb-top button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--sand);background:var(--card);font-size:19px;color:var(--maroon)}
+.sb{max-width:520px;margin:0 auto;padding:14px 16px 96px}
 .sb-h{font-weight:700;font-size:26px;letter-spacing:-.01em;line-height:1.12;color:var(--maroon);margin:0}.sb-sub{font-size:13.5px;color:var(--mute);margin:4px 0 0}
 .sb-card{background:var(--card);border:1px solid var(--sand);border-radius:22px;padding:18px;margin-top:16px}.sb-lb{font-size:12.5px;font-weight:600;color:var(--mute);margin:18px 0 8px}.sb-lb:first-child{margin-top:0}
 .sb-in{border:1px solid var(--sand);border-radius:14px;height:50px;padding:0 16px;font-size:17px;background:var(--card);width:100%;min-width:0;color:var(--ink)}
@@ -522,8 +521,11 @@ export function openStaffAcc(root, goHome, me) {
   function draw() {
     if (!document.getElementById('sa-css')) document.head.insertAdjacentHTML('beforeend', CSS);
     const d = S.d;
-    root.innerHTML = `<div class="sa" data-sa><i hidden data-route-bare data-route="${esc(routeNow())}"></i>${S.err ? `<div class="sa-hd"><button data-sab="app">←</button><b>${esc(L('title'))}</b></div><p class="sa-neg">${esc(S.err)}</p>` : !d ? `<p class="sa-mu">${esc(L('wait'))}</p>`
+    // the common top bar (1 Jan 2027): each view still says its own title and where its Back goes (data-sab); the bar draws them
+    const view = `<div class="sa" data-sa><i hidden data-route-bare data-route="${esc(routeNow())}"></i>${S.err ? `<div class="sa-hd"><button data-sab="app">←</button><b>${esc(L('title'))}</b></div><p class="sa-neg">${esc(S.err)}</p>` : !d ? `<p class="sa-mu">${esc(L('wait'))}</p>`
       : d.ok === false ? head(L('title'), 'people') + `<p class="sa-neg">${esc(msgOf(d))}</p>` : S.v === 'ask' ? askHtml() : S.v === 'buy' ? buyHtml() : S.v === 'buyf' ? buyFormHtml() : S.v === 'park' ? parkHtml() : S.v === 'parkf' ? parkFormHtml() : S.v === 'places' ? placesHtml() : S.v === 'car' ? carHtml() : S.v === 'care' ? carEditHtml() : S.v === 'hours' ? hoursHtml() : S.v === 'add' ? addHtml() : S.v === 'rule' ? ruleHtml() : S.v === 'settle' ? settleHtml() : S.v === 'rep' ? repHtml() : homeHtml()}</div>`;
+    const hd = /<div class="sa-hd"><button data-sab="([^"]*)"[^>]*>←<\/button><b>([\s\S]*?)<\/b><\/div>/.exec(view), sb = hd ? null : /<div class="sb-top"><button data-sab="([^"]*)"[^>]*>←<\/button><img[^>]*><\/div>/.exec(view), m = hd || sb;
+    root.innerHTML = topBar({ titleHtml: hd ? hd[2] : esc(L('title')), back: `data-sab="${m ? m[1] : 'app'}"`, backLabel: L('back') }) + (m ? view.replace(m[0], '') : view);
     wire();
   }
   function wire() {
