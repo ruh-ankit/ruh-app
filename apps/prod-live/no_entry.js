@@ -24,12 +24,17 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const nk = (v) => ENG.nameKey(v || '');
 
 let N = null, at = 0, busy = false, open = false;
+// 2 Jan 2027: fabric received on a PO that was later closed and archived, as "DESIGN|colour|fabric" (common stock "COMMONSTOCK||fabric");
+// null until the list has been read. The Give screen's own fabric read leaves closed POs out, so the mark asks here before it warns.
+let CL = null;
+const aKey = (v) => String(v || '').replace(/[^A-Za-z0-9]/g, '');
+const dKey = (v) => aKey(String(v || '').trim().replace(/^RUH\s*/i, '')).toUpperCase();
 /** can this person enter a challan? (Purchase access that is not view-only, or the Super Admin) — without it the button would land on a page they cannot use */
 const canPurchase = () => { try { const m = JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}, a = (m.apps || {})['Purchase Order']; return m.level === 'Super Admin' || (!!a && a !== 'None' && a !== 'Viewer'); } catch { return false; } };
 /** read the list (once a minute at most unless forced) */
 export async function loadNoEntry(redraw, force) {
   if (busy || (!force && Date.now() - at < 60e3)) return; busy = true;
-  try { const r = await rpc('ruh_prod_no_entry'); N = r && r.ok ? r : (N || { err: true }); } catch { N = N || { err: true }; }
+  try { const r = await rpc('ruh_prod_no_entry'); N = r && r.ok ? r : (N || { err: true }); if (r && r.ok) CL = new Set(r.closed || []); } catch { N = N || { err: true }; }
   busy = false; at = Date.now(); if (redraw) redraw();
 }
 /** how many fabric gives have no entry (0 until the list has been read) */
@@ -40,7 +45,10 @@ export const noEntryN = () => (N && !N.err ? Number(N.n) || 0 : 0);
 export function gapOf(fab, colour, fabric) {
   if (!fab || fab.ok === false || !fabric) return '';
   const m = (fab.lines || []).filter((l) => nk(l.colour) === nk(colour) && nk(l.fabric) === nk(fabric)).concat((fab.common || []).filter((l) => nk(l.fabric) === nk(fabric)));
-  return !m.length ? 'nopo' : m.some((l) => Number(l.received) > 0) ? '' : 'nogrn';
+  const g = !m.length ? 'nopo' : m.some((l) => Number(l.received) > 0) ? '' : 'nogrn';
+  if (!g || !CL) return '';   // not yet known whether a closed PO carried this fabric: no warning until the list has been read
+  const f = aKey(fabric).toLowerCase();
+  return CL.has(`${dKey(fab.from || fab.design)}|${aKey(colour).toLowerCase()}|${f}`) || CL.has(`COMMONSTOCK||${f}`) ? '' : g;
 }
 /** the amber line under a fabric row of the Give slip (metres only); '' when the fabric has an entry */
 export const gapTag = (fab, colour, fabric, uom) => (/^MTRS?$/i.test(String(uom || '').trim()) && gapOf(fab, colour, fabric)

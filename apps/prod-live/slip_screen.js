@@ -9,7 +9,7 @@ import { save as saveOnce, saveDoor } from '../../shared/save.js';
 import { computeAll, dueList, partsFor, stageCountsParts } from './data.js';
 import { ENG } from './engine.js';
 import { G, fabOf, poAvail, poLot, lotSummary, cells, GIVE_CSS } from './give_cols.js';
-import { gapTag, gapTagRow } from './no_entry.js';   // 1 Jan 2027: a fabric with no entry in Purchase is marked (nothing is blocked)
+import { gapTag, gapTagRow, loadNoEntry } from './no_entry.js';   // 1 Jan 2027: a fabric with no entry in Purchase is marked (nothing is blocked)
 import { lotScale } from './fifo.js';
 import { liveRunner, namesFrom, pickNames } from './sheets.js';
 import { lang, pick } from '../../shared/words.js';
@@ -1250,7 +1250,7 @@ export function payload(state) {
 let warmAt = 0;
 export function warmSlip() { if (Date.now() - warmAt < 60e3) return; warmAt = Date.now(); try { fetch(SUPA_URL + '/functions/v1/production?do=warm').catch(() => {}); } catch (_) { /* best effort */ } }
 export function openSlip(el, d, person, goBack, saved, preset) {
-  warmSlip(); loadAlt(true);
+  warmSlip(); loadAlt(true); loadNoEntry();   // 2 Jan 2027: the no-entry mark reads which fabric came on closed POs (once a minute at most; no redraw)
   root = el; data = d; me = person; onBack = goBack; onSaved = saved || null;
   if (preset && preset.find) { S = { ...fresh(), find: { karigar: preset.find.karigar || '', design: preset.find.design || '', q: '', list: null, ext: true } }; draw(); findRun(true); return; }
   const dr = draftGet();   // a half-filled slip always wins over a shortcut (never lose typed work)

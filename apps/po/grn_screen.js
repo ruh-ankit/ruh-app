@@ -197,6 +197,7 @@ const GRN_ORD_CSS = `.rblk{display:grid;gap:0;padding:14px}
 .rsum>div{background:var(--ivory);border:1px solid var(--sand,var(--edge-soft));border-radius:10px;padding:8px 10px;min-width:0}
 .rsum small{display:block;font-size:10px;font-weight:700;color:var(--faint);margin-bottom:2px}
 .rsum b{font-size:13.5px;font-family:var(--sans);overflow-wrap:anywhere}
+.rsum input{width:100%;box-sizing:border-box;min-height:40px;margin-top:2px;font-size:14px}
 .rhelp{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .rdone{background:var(--info-soft);color:var(--green-2);border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px}
 .rcol{background:var(--ivory);border:1px solid var(--sand,var(--edge-soft));border-left:5px solid var(--cc,var(--edge-soft));border-radius:12px;padding:12px;margin-top:12px}
@@ -328,11 +329,16 @@ function draw() {
         </div>`).join('')}</div>`; };
     // the item list for an extra item (Ankit 31 Dec night): the same items as New PO, offered as a drop list while typing
     const exItems = (S.extras || []).length ? `<datalist id="gexitems">${[...new Set(((data.form || {}).items || []).map((x) => fmtName(x)).filter(Boolean))].map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>` : '';
+    // 2 Jan 2027: no challan number typed on the first step (opened straight on a PO, "Came with no PO") → the boxes sit here, so staff need not tap "Change";
+    // once shown they stay for this receipt
+    const chHere = (S.chHere = !!S.chHere || !String(S.challan || '').trim());
     body = `<style>${GRN_ORD_CSS}</style>${exItems}
       ${S.done && S.done.length ? `<div class="rdone">✓ ${L('savedSome')} ${S.done.map((r) => esc(r.grn || r.po)).join(', ')}</div>` : ''}
       <div class="card blk rblk"><div class="rblkh"><span class="rttl">${L('supChallan')}</span><button class="chip" id="gchg2">${L('change')}</button></div>
-        <div class="rsum"><div><small>${L('supplier')}</small><b>${esc(sups.map((x) => fmtName(x)).join(', ') || '—')}</b></div><div><small>${L('challan')}</small><b data-sumch>${esc(S.challan || '—')}</b></div>
-          <div><small>${L('challanDate')}</small><b data-sumcd>${S.challanDate ? dmy(S.challanDate) : '—'}</b></div><div><small>${L('date')}</small><b>${S.date ? dmy(S.date) : '—'}</b></div></div></div>
+        <div class="rsum"><div><small>${L('supplier')}</small><b>${esc(sups.map((x) => fmtName(x)).join(', ') || '—')}</b></div>${chHere ? `<div><small>${L('challan')} <span style="color:var(--red)">*</span></small><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></div>
+          <div><small>${L('challanDate')} <span style="color:var(--red)">*</span></small><input id="gcd" type="date" max="${todayIST()}" value="${esc(S.challanDate)}"></div>`
+          : `<div><small>${L('challan')}</small><b data-sumch>${esc(S.challan || '—')}</b></div>
+          <div><small>${L('challanDate')}</small><b data-sumcd>${S.challanDate ? dmy(S.challanDate) : '—'}</b></div>`}<div><small>${L('date')}</small><b>${S.date ? dmy(S.date) : '—'}</b></div></div></div>
       <div class="rhelp">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
       ${pos.map(poHtml).join('')}
       <div id="ganlive">${anaLive(pos, lines, showPrice)}</div>
