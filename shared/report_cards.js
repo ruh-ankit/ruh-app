@@ -3,6 +3,7 @@
 // READ-ONLY. Owner-gated server functions: ruh_report_card_lists, ruh_report_cust_card(key),
 // ruh_report_company_card(), ruh_report_agent_card(agent_id). No money/floor change.
 // Plain-look: every number/date through web/shared/format.js. Scoped under .rcx.
+import { printPage } from './ui.js';
 import { lang } from './words.js';
 import { htmlCanvas, canvasPdf, shareFile, fileName } from './share.js';
 import { fmtNum, fmtMoney, fmtDate } from './format.js';
@@ -341,7 +342,7 @@ export async function openReportCards(root, opts) {
     const one = inner.split('rcx-card').length === 2;
     body.innerHTML = `<div class="bar"><button class="bk" id="rcback">${L(T.back)}</button><span class="sp"></span>${xl ? `<button class="btn" id="rcxl">Excel</button> ` : ''}${one ? `<button class="btn" id="rcwa">WhatsApp</button> ` : ''}<button class="btn p" id="rcpdf">${L(T.pdf)}</button></div><div id="rcwabox"></div><div class="rcx keepcase" id="rcdoc">${inner}</div>`;
     body.querySelector('#rcback').onclick = back || (() => { S.card = false; drawPick(); });
-    body.querySelector('#rcpdf').onclick = () => window.print();
+    body.querySelector('#rcpdf').onclick = () => printPage({ margin: '11mm 11mm 14mm' });
     const xb = body.querySelector('#rcxl'); if (xb) xb.onclick = () => {
       const csv = []; body.querySelectorAll('table[data-xl]').forEach((tb) => { const h = tb.closest('.card') && tb.closest('.card').querySelector('h1'); if (h) csv.push('"' + h.textContent.trim() + '"'); tb.querySelectorAll('tr').forEach((tr) => csv.push([...tr.children].map((c) => '"' + c.textContent.replace(/"/g, '""').trim() + '"').join(','))); csv.push(''); });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'Ruh agent report ' + (S.asOn || todayIso()) + '.csv'; a.click();

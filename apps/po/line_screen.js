@@ -3,7 +3,7 @@
 // what came and a photo), or "Cancel item" (the cancel screen: Super Admin direct, others a request), and the History table
 // (date, type, qty, challan + date, GRN → View GRN / PDF, reason / issue + photo + decision, by). Staff type only numbers.
 // Server: public.ruh_po_receive_line (TEST rows only during the pilot). A Viewer sees the numbers and the history only.
-import { toast, sureLeave } from '../../shared/ui.js';
+import { toast, sureLeave, printPage } from '../../shared/ui.js';
 import { howTo, topBar } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
@@ -111,7 +111,7 @@ function grnView() {
   const pdf = root.querySelector('#vpdf');
   if (pdf) pdf.onclick = async () => { if (S.pdfBusy) return; S.pdfBusy = true; grnView();
     try { const f = await grnPdf(r); saveBlob(f.blob, f.name); } catch { toast(L('err'), true); } S.pdfBusy = false; grnView(); };
-  const pr = root.querySelector('#vpr'); if (pr) pr.onclick = () => window.print();
+  const pr = root.querySelector('#vpr'); if (pr) pr.onclick = () => printPage();
   const vph = root.querySelector('#vph'); if (vph) vph.onclick = () => showPhoto(r.photoId);
 }
 async function showPhoto(id) {

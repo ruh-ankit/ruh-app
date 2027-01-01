@@ -19,7 +19,7 @@ import { chipRow, bindChips, CHIPS_CSS } from '../../shared/chips.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
-import { sureLeave } from '../../shared/ui.js';
+import { sureLeave, printPage } from '../../shared/ui.js';
 import { jcShow, lotNoOf, planOf } from './jobcard.js';
 import { repeatPreset } from './centre_calc.js';
 import { evalCalc } from '../../shared/calc.js';
@@ -1120,7 +1120,7 @@ function draw() {
   });
   lotIn('lp', 'po'); lotIn('le', 'exp'); lotIn('lw', 'why');
   on('#sa', 'onclick', () => save(true));
-  on('#pr', 'onclick', () => window.print());
+  on('#pr', 'onclick', () => printPage());
   on('#fs', 'onclick', () => { S.find = { karigar: '', design: '', q: '', list: null }; draw(); findRun(true); });
   on('#fk', 'onchange', (e) => { S.find.karigar = e.target.value; findRun(true); });
   on('#fd', 'oninput', (e) => { S.find.design = e.target.value; findRun(); });

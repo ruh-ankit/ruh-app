@@ -5,6 +5,7 @@
 // Localisation follows the app: labels through t() (DICT keyed by the English string);
 // dynamic sentences through sent({en,hi,bn}). Missing hi/bn fall back to English.
 
+import { printFoot } from './ui.js';
 import { lang } from './words.js';
 import { fmtNum, fmtMoney, fmtDate, fmtTime } from './format.js';   // plain-look rule: numbers/dates formatted only here
 
@@ -62,7 +63,7 @@ section{display:none;animation:f .25s ease} .rpf section.on{display:block}
 .rpf .nu{display:none}
 @media (max-width:640px){.rpf .duea.prt .dp-t{font-size:12px} .rpf .duea.prt .dp-t td,.rpf .duea.prt .dp-t th{padding:5px 3px} .rpf .duea.prt .dp-t .d{font-size:13px} .rpf .duea .dp-t{min-width:0;table-layout:auto} .rpf .duea .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea .dp-t th{white-space:nowrap;font-size:10px} .rpf .duea .dp-p{white-space:nowrap;padding:2px 5px} .rpf .duea .nu{display:inline-block!important} .rpf .duea .x-u,.rpf .duea .x-o,.rpf .duea .x-l,.rpf .duea .x-e,.rpf .duea .x-h,.rpf .duea tr.tt{display:none} .rpf .duea .dp-t td,.rpf .duea .dp-t th{padding:6px 4px}}
 @media print{.rpf .duea:not(.prt){display:none} .rpf .duea.prt .controls{display:none} .rpf .duea.prt .dpa{break-inside:auto;border:0;margin-top:8px} .rpf .duea.prt .dp-v{background:#fff;color:#000;border-top:1.5px solid #6D1B2E;padding:4px 0;min-height:0} .rpf .duea.prt .dp-t{min-width:0;font-size:9.5px;table-layout:auto} .rpf .duea.prt .dp-t td{overflow-wrap:break-word;word-break:normal} .rpf .duea.prt .dp-p{white-space:nowrap} .rpf .duea.prt .x-h{display:table-cell} .rpf .duea.prt .dp-t td,.rpf .duea.prt .dp-t th{padding:2px 4px}}
-@page rpfdue{size:A4;margin:9mm 9mm 12mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#777}}
+@page rpfdue{size:A4;margin:9mm 9mm 14mm}
 @media print{
   @page{size:A4;margin:11mm}
   .rpf .xp{display:none!important}
@@ -863,19 +864,16 @@ export function rpfFileName(app, report, filter, ext) {
   const d = fmtDate(new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), 'en');
   return ['Ruh ' + clean(app), clean(report), clean(filter), d].filter(Boolean).join(' - ') + (ext ? '.' + ext : '');
 }
-// Print the report on screen. Every page carries: print date and time, who printed it, the report name, the page number.
+// Print the report on screen with the one print footer: printed by + time (left), report name (middle), Page 1 of 3 (right corner).
 export function rpfPrint(app, report, user, filter, shown) {
-  const q = x => String(x || '').replace(/[\\"\n\r]/g, ' ');
-  const left = `${fmtDate(new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10))}, ${fmtTime()}${user ? ' · ' + q(user) : ''}`;
-  const right = `${q(app)} — ${q(shown || report)} · `;
+  const pf = printFoot({ who: user || undefined, mid: `${app} — ${shown || report}`, margin: '11mm 11mm 14mm' });
   let st = document.getElementById('rpfFootCss'); if (!st) { st = document.createElement('style'); st.id = 'rpfFootCss'; document.head.appendChild(st); }
-  const box = `@bottom-left{content:"${left}";font-size:8pt;color:#666}@bottom-right{content:"${right}" counter(page) " / " counter(pages);font-size:8pt;color:#666}`;
-  st.textContent = `@media print{@page{margin-bottom:14mm;${box}}@page rpfdue{${box}}}`;
+  st.textContent = `@media print{${pf.page}@page rpfdue{${pf.boxes}}}`;   // a browser that cannot draw the footer just leaves it out
   const old = document.title, back = () => { document.title = old; window.removeEventListener('afterprint', back); };
   document.title = rpfFileName(app, report, filter, '');
   window.addEventListener('afterprint', back);
   window.print();
-  return { left, right, title: document.title };
+  return { foot: pf.page, title: document.title };
 }   // shared look for the Production reports screen
 
 // 24 Dec 2026: the printed Due list (one compact table per vendor, every item on its own line with its unit)

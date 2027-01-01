@@ -4,6 +4,7 @@
 // Detailed: PO by PO, every item with unit / lot / ordered / received / pending / extra / short / days, and under each item
 //   every receipt (date, quantity, GRN, challan, who, issue), returns, short close, rates and remark.
 // Bill rate is not shown yet (source to be decided). Rates and value only when the server sends them (rates tick).
+import { printFoot } from '../../shared/ui.js';
 import { rpc } from '../../shared/auth.js';
 import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { saveBlob } from './po_view.js';
@@ -21,7 +22,7 @@ const W = {
     vsLast: 'This period against the last', last: 'Last period', now: 'This period', change: 'Change', better: 'Better', worse: 'Worse', same: 'Same', shortSup: 'Short supply', lateD: 'Days late',
     vsOthers: 'Against other vendors', rank: 'Rank', prep: 'Prepared by', chk: 'Checked by', appr: 'Approved by',
     orderedOn: 'Ordered', due: 'Due', by: 'By', items: 'items', dayCol: 'Days', late: 'late', early: 'early', left: 'left', onDay: 'On day', recOn: 'Received', challan: 'Challan', of: 'of', issue: 'Issue',
-    noRec: 'Nothing received yet', retOn: 'Returned', closedOn: 'Short closed', rate: 'Rate', poRate: 'PO', lastRate: 'Last PO', remark: 'Remark', poTotal: 'PO total', page: 'Page', printed: 'Printed',
+    noRec: 'Nothing received yet', retOn: 'Returned', closedOn: 'Short closed', rate: 'Rate', poRate: 'PO', lastRate: 'Last PO', remark: 'Remark', poTotal: 'PO total',
     lead: '%p still pending. %n lines are over 15 days late.', leadOk: 'Nothing is pending.', leadOn: 'Goods received so far came %o% on time.',
     xPo: 'PO No', xDate: 'PO date', xRec: 'Receipts', xRet: 'Returns', xClosed: 'Short close',
     itemW: 'Item wise', byItem: 'Orders by item', posN: 'POs', itemOne: 'Order by order',
@@ -35,7 +36,7 @@ const W = {
     vsLast: 'यह समय और पिछला समय', last: 'पिछला', now: 'अभी', change: 'बदलाव', better: 'बेहतर', worse: 'ख़राब', same: 'वही', shortSup: 'कम सप्लाई', lateD: 'देर के दिन',
     vsOthers: 'दूसरे वेंडरों के सामने', rank: 'नंबर', prep: 'बनाने वाला', chk: 'जाँचने वाला', appr: 'मंज़ूर करने वाला',
     orderedOn: 'ऑर्डर', due: 'देना था', by: 'किसने', items: 'आइटम', dayCol: 'दिन', late: 'देर', early: 'पहले', left: 'बचे', onDay: 'उसी दिन', recOn: 'मिला', challan: 'चालान', of: 'का', issue: 'गड़बड़ी',
-    noRec: 'अभी कुछ नहीं मिला', retOn: 'वापस', closedOn: 'कम में बंद', rate: 'रेट', poRate: 'PO', lastRate: 'पिछला PO', remark: 'नोट', poTotal: 'PO कुल', page: 'पेज', printed: 'प्रिंट',
+    noRec: 'अभी कुछ नहीं मिला', retOn: 'वापस', closedOn: 'कम में बंद', rate: 'रेट', poRate: 'PO', lastRate: 'पिछला PO', remark: 'नोट', poTotal: 'PO कुल',
     lead: '%p अभी बाकी है। %n लाइनें 15 दिन से ज़्यादा देर हैं।', leadOk: 'कुछ बाकी नहीं।', leadOn: 'अब तक आया माल %o% समय पर आया।',
     xPo: 'PO नं', xDate: 'PO तारीख़', xRec: 'रसीदें', xRet: 'वापसी', xClosed: 'कम में बंद',
     itemW: 'आइटम के हिसाब से', byItem: 'आइटम के हिसाब से ऑर्डर', posN: 'PO', itemOne: 'ऑर्डर दर ऑर्डर',
@@ -49,7 +50,7 @@ const W = {
     vsLast: 'এই সময় আর আগের সময়', last: 'আগের', now: 'এখন', change: 'বদল', better: 'ভালো', worse: 'খারাপ', same: 'একই', shortSup: 'কম সাপ্লাই', lateD: 'দেরির দিন',
     vsOthers: 'অন্য ভেন্ডরদের তুলনায়', rank: 'স্থান', prep: 'তৈরি করেছেন', chk: 'যাচাই করেছেন', appr: 'অনুমোদন',
     orderedOn: 'অর্ডার', due: 'দেওয়ার কথা', by: 'কে', items: 'আইটেম', dayCol: 'দিন', late: 'দেরি', early: 'আগে', left: 'বাকি', onDay: 'সেই দিনে', recOn: 'এসেছে', challan: 'চালান', of: 'এর', issue: 'সমস্যা',
-    noRec: 'এখনও কিছু আসেনি', retOn: 'ফেরত', closedOn: 'কমে বন্ধ', rate: 'রেট', poRate: 'PO', lastRate: 'আগের PO', remark: 'নোট', poTotal: 'PO মোট', page: 'পাতা', printed: 'প্রিন্ট',
+    noRec: 'এখনও কিছু আসেনি', retOn: 'ফেরত', closedOn: 'কমে বন্ধ', rate: 'রেট', poRate: 'PO', lastRate: 'আগের PO', remark: 'নোট', poTotal: 'PO মোট',
     lead: '%p এখনও বাকি। %n লাইন ১৫ দিনের বেশি দেরি।', leadOk: 'কিছু বাকি নেই।', leadOn: 'এ পর্যন্ত আসা মাল %o% সময়ে এসেছে।',
     xPo: 'PO নং', xDate: 'PO তারিখ', xRec: 'রসিদ', xRet: 'ফেরত', xClosed: 'কমে বন্ধ',
     itemW: 'আইটেম অনুযায়ী', byItem: 'আইটেম অনুযায়ী অর্ডার', posN: 'PO', itemOne: 'অর্ডার ধরে',
@@ -323,9 +324,7 @@ function downloadExcel() {
 function printReport() {
   const d = rstate.d; if (!d) return;
   const who = (d.is_all ? L('allV') : fmtName(d.vendor)).replace(/["\\\n]/g, ' ');
-  const page = `@page{size:A4 portrait;margin:14mm 12mm 16mm;
-    @bottom-left{content:"Ruh · Shree Balaji · ${L('vr').replace(/["\\]/g, '')} · ${who}";font:7pt Arial,sans-serif;color:#8c7a5e}
-    @bottom-right{content:"${L('printed').replace(/["\\]/g, '')} ${dmy(d.today)} · ${L('page').replace(/["\\]/g, '')} " counter(page) " / " counter(pages);font:7pt Arial,sans-serif;color:#8c7a5e}}`;
+  const page = printFoot({ margin: '14mm 12mm 16mm', mid: 'Ruh · ' + L('vr') + ' · ' + who }).page;   // the one print footer: printed by + time, report name, Page 1 of 3
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(fileName(d, 'pdf').replace(/\.pdf$/, ''))}</title><style>${page}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}${DOC_CSS}</style></head><body>${docHtml(d)}</body></html>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(f);

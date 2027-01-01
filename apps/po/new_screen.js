@@ -21,7 +21,7 @@ import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
 import { orderByList } from './allpos.js';
-import { sure, sureLeave } from '../../shared/ui.js';
+import { sure, sureLeave, printFoot } from '../../shared/ui.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 import { supStats, lastRates, cheaper, addDays, swt, SX } from './smart.js';
 import { voiceHtml, wireVoice, resetVoice } from './voice_po.js';   // PO phase 3: speak a PO
@@ -97,9 +97,11 @@ export function printPoDoc(poNo) {
   const go = () => {
     if (fired) return; fired = true;
     let small = false;
-    try { const h = idoc.getElementById('pw').scrollHeight; small = h <= Math.round(150 / 25.4 * 96); } catch (_) {}   // fits half an A4 (≈148mm)
+    const pf = printFoot();   // the one print footer; on a browser that cannot draw it the PO prints as before (no margin, own padding)
+    try { const h = idoc.getElementById('pw').scrollHeight; small = h <= Math.round((pf.ok ? 146 : 150) / 25.4 * 96); } catch (_) {}   // fits half an A4 (≈148mm), measured with the 10mm padding; 4mm less when the footer takes its line
     const st = idoc.createElement('style');
-    st.textContent = '@page{size:' + (small ? 'A5 landscape' : 'A4') + ';margin:0}';
+    st.textContent = pf.ok ? printFoot({ size: small ? 'A5 landscape' : 'A4', margin: '9mm 10mm 12mm' }).page + '#pw{padding:0;width:auto}'
+      : '@page{size:' + (small ? 'A5 landscape' : 'A4') + ';margin:0}';
     idoc.head.appendChild(st);
     try { document.title = title; } catch (_) {}
     try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (_) {}

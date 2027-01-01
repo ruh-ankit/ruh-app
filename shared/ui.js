@@ -125,6 +125,33 @@ export function paperFileName(title, fileBase) {
  *  Same proven method as the PO print (printPoDoc): a hidden frame with @page margin:0 so Chrome adds no header/footer line,
  *  the page's own styles copied in (with a <base> so ./shared/ruh.css resolves), body padding so nothing clips. The in-paper
  *  stamp (date + who) is shown as the footer instead of a page-margin footer (page margins are what carry Chrome's own line). */
+/** ONE print footer for every print in the app (common points 14–17, Ankit 1 Jan 2027): bottom left "Printed by name · date, time",
+ *  bottom right corner "Page 1 of 3", on every page, in the page margin; the top boxes are named so the browser adds no title or
+ *  web-address line. o: who, stamp (both worked out here when not given), size ('A4'), margin, mid (small text in the middle of the
+ *  footer, e.g. the report's name), name (a named page). Returns { ok, page, boxes, who, stamp }: page = the whole @page rule,
+ *  boxes = only the footer part (to put inside a page rule of your own). ok is false on a browser that cannot draw the page
+ *  margin (Chrome below 131, iPhone) — there, keep the paper's own way. */
+export function printFoot(o = {}) {
+  let who = o.who; if (who == null) { try { const m = JSON.parse(localStorage.getItem('ruh.me') || 'null'); who = m ? fmtName(m.name || m.username || '') : ''; } catch { who = ''; } }
+  const stamp = o.stamp || `${dayMonth(todayIST())} ${todayIST().slice(0, 4)}, ${fmtTime()}`;
+  const q = (x) => String(x || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ');
+  const PF = { en: ['Printed by', 'Printed', 'Page', 'of'], hi: ['प्रिंट किया', 'प्रिंट', 'पेज', '/'], bn: ['প্রিন্ট করেছেন', 'প্রিন্ট', 'পাতা', '/'] }[lang()] || ['Printed by', 'Printed', 'Page', 'of'];
+  let ok = false; try { const m = /Chrome\/(\d+)/.exec(navigator.userAgent); ok = !!m && Number(m[1]) >= 131 && !/iPhone|iPad/.test(navigator.userAgent); } catch (_) { ok = false; }
+  const foot = 'font:8pt Inter,Arial,sans-serif;color:#666';
+  const boxes = '@top-left{content:" "}@top-center{content:" "}@top-right{content:" "}'
+    + '@bottom-left{content:"' + q(who ? PF[0] + ' ' + who + ' · ' + stamp : PF[1] + ' ' + stamp) + '";' + foot + '}'
+    + '@bottom-center{content:"' + (q(o.mid) || ' ') + '";' + foot + '}'
+    + '@bottom-right{content:"' + q(PF[2]) + ' " counter(page) " ' + q(PF[3]) + ' " counter(pages);' + foot + '}';
+  return { ok, who, stamp, boxes, page: '@page' + (o.name ? ' ' + o.name : '') + '{size:' + (o.size || 'A4') + ';margin:' + (o.margin || '12mm 12mm 15mm 12mm') + ';' + boxes + '}' };
+}
+/** Print the page that is on screen (a screen with its own print styles) with the one print footer. o as in printFoot. */
+export function printPage(o = {}) {
+  const pf = printFoot(o);
+  let st = document.getElementById('rh-printfoot'); if (!st) { st = document.createElement('style'); st.id = 'rh-printfoot'; document.head.appendChild(st); }
+  st.textContent = '@media print{' + pf.page + '}';   // a browser that cannot draw the footer just leaves it out
+  window.print();
+  return pf;
+}
 function paperPrint(title, fileBase, stamp, who) {
   const name = paperFileName(title, fileBase);
   const paper = document.querySelector('.rh-paper .paper');
@@ -133,18 +160,10 @@ function paperPrint(title, fileBase, stamp, who) {
     document.title = name; window.addEventListener('afterprint', back); window.print(); return;
   }
   const topTitle = document.title;   // Chrome names the saved PDF from the TOP page title (not the iframe's)
-  // PRINT RULES (Ankit 1 Jan 2027, common points 14–17): always A4; no web address; the footer of EVERY page says who printed it and
-  // when (left) and "Page 1 of 3" (right corner). The footer sits in the page margin (margin boxes); naming the top boxes too keeps the
-  // browser's own title / address line off the sheet. A browser that cannot draw margin boxes (old Chrome, iPhone) keeps the earlier
-  // way: no margin, and the "Printed …" line once at the end of the paper.
-  const q = (x) => String(x || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ');
-  const PF = { en: ['Printed by', 'Printed', 'Page', 'of'], hi: ['प्रिंट किया', 'प्रिंट', 'पेज', '/'], bn: ['প্রিন্ট করেছেন', 'প্রিন্ট', 'পাতা', '/'] }[lang()] || ['Printed by', 'Printed', 'Page', 'of'];
-  const boxes = (() => { try { const m = /Chrome\/(\d+)/.exec(navigator.userAgent); return !!m && Number(m[1]) >= 131 && !/iPhone|iPad/.test(navigator.userAgent); } catch (_) { return false; } })();
-  const foot = 'font:8pt Inter,sans-serif;color:#666';
-  const pageRule = boxes
-    ? '@page{size:A4;margin:12mm 12mm 15mm 12mm;@top-left{content:" "}@top-center{content:" "}@top-right{content:" "}@bottom-center{content:" "}'
-      + '@bottom-left{content:"' + q(who ? PF[0] + ' ' + who + ' · ' + stamp : PF[1] + ' ' + stamp) + '";' + foot + '}'
-      + '@bottom-right{content:"' + q(PF[2]) + ' " counter(page) " ' + q(PF[3]) + ' " counter(pages);' + foot + '}}#pw{box-sizing:border-box}.paper-stamp{display:none!important}'
+  // the one print footer (printFoot); a browser that cannot draw it keeps the earlier way: no margin, the "Printed …" line once at the end
+  const pf = printFoot({ who, stamp });
+  const pageRule = pf.ok
+    ? pf.page + '#pw{box-sizing:border-box}.paper-stamp{display:none!important}'
     : '@page{size:A4;margin:0}#pw{box-sizing:border-box;padding:12mm}.paper-stamp{display:block!important;margin-top:10mm;color:#666;font-size:8pt}';
   const base = '<base href="' + String(document.baseURI).replace(/"/g, '&quot;') + '">';   // so ./shared/ruh.css and relative images resolve in the frame
   const headCss = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).map((n) => n.outerHTML).join('');

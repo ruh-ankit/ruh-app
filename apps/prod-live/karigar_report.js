@@ -1,6 +1,7 @@
 // Production → Karigar report. By design (approved mock 10 Dec 2026): Given = Received + With karigar; Due = lot left.
 // Reads the live engine's per-karigar rollup (karigarCards → kgBuild), grouped by design. A4 portrait print + Excel, 3 languages.
 // Payable is a placeholder — karigar rates are owner-only and not on the server yet (parked). Reject-per-design + SKC repairs: a later pass (Balance BKC).
+import { printFoot } from '../../shared/ui.js';
 import { karigarCards } from './sheets.js';
 import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { fmtNum, fmtDate, fmtName } from '../../shared/format.js';
@@ -15,21 +16,21 @@ const W = {
     vsOthers: 'Against other karigars', rank: 'Rank', done: 'Done', late: 'Late', days: 'days', job: 'Job', byK: 'All karigars', prep: 'Checker', chk: 'Production Head', appr: 'Super Admin',
     lead1: "%k's work by design: given, received, with karigar, and due.",
     leadAll: 'Every karigar now: pieces with each, late lots, on-time, reject.', krNote: 'Payable needs karigar rates (owner only, not on the server yet). Reject-per-design and SKC repairs come from Balance BKC in a later pass.',
-    xDesign: 'Design', xStage: 'Stage', xLots: 'Lots', printed: 'Printed', page: 'Page' },
+    xDesign: 'Design', xStage: 'Stage', xLots: 'Lots' },
   hi: { rtype: 'रिपोर्ट', consol: 'संक्षिप्त', detail: 'विस्तृत', karigar: 'कारीगर', allK: 'सभी कारीगर', print: 'प्रिंट / PDF', excel: 'एक्सेल', none2: 'कुछ नहीं', tapZoom: 'बड़ा या छोटा करने के लिए रिपोर्ट पर दबाएँ',
     kr: 'कारीगर रिपोर्ट', byDesign: 'डिज़ाइन के हिसाब से काम', design: 'डिज़ाइन', colour: 'रंग', stage: 'स्टेज', lots: 'लॉट', given: 'दिया', received: 'मिला', withK: 'कारीगर के पास', due: 'बाकी', reject: 'रिजेक्ट', rejectPct: 'रिजेक्ट %',
     total: 'कुल', pieces: 'पीस', quality: 'क्वालिटी', ontime: 'समय पर', workload: 'काम का भार', inHand: 'हाथ में लॉट', pcsHand: 'उसके पास पीस', avgDays: 'औसत दिन', payable: 'देय', rateNo: 'रेट नहीं (सिर्फ़ ओनर)',
     vsOthers: 'दूसरे कारीगरों के सामने', rank: 'नंबर', done: 'पूरे', late: 'देर', days: 'दिन', job: 'जॉब', byK: 'सभी कारीगर', prep: 'जाँचकर्ता', chk: 'प्रोडक्शन हेड', appr: 'सुपर एडमिन',
     lead1: '%k का काम डिज़ाइन के हिसाब से — दिया, मिला, कारीगर के पास क्या है और कितना बाकी।',
     leadAll: 'अभी हर कारीगर — किसके पास कितने पीस, देर वाले लॉट, समय पर और रिजेक्ट।', krNote: 'देय के लिए कारीगर रेट चाहिए (सिर्फ़ ओनर, अभी सर्वर पर नहीं)। डिज़ाइन-वार रिजेक्ट और SKC मरम्मत आगे Balance BKC से आएँगे।',
-    xDesign: 'डिज़ाइन', xStage: 'स्टेज', xLots: 'लॉट', printed: 'प्रिंट', page: 'पेज' },
+    xDesign: 'डिज़ाइन', xStage: 'स्टेज', xLots: 'लॉट' },
   bn: { rtype: 'রিপোর্ট', consol: 'সংক্ষিপ্ত', detail: 'বিস্তারিত', karigar: 'কারিগর', allK: 'সব কারিগর', print: 'প্রিন্ট / PDF', excel: 'এক্সেল', none2: 'কিছু নেই', tapZoom: 'বড় বা ছোট করতে রিপোর্টে চাপুন',
     kr: 'কারিগর রিপোর্ট', byDesign: 'ডিজাইন অনুযায়ী কাজ', design: 'ডিজাইন', colour: 'রং', stage: 'স্টেজ', lots: 'লট', given: 'দেওয়া', received: 'এসেছে', withK: 'কারিগরের কাছে', due: 'বাকি', reject: 'বাতিল', rejectPct: 'বাতিল %',
     total: 'মোট', pieces: 'পিস', quality: 'কোয়ালিটি', ontime: 'সময়ে', workload: 'কাজের চাপ', inHand: 'হাতে লট', pcsHand: 'তার কাছে পিস', avgDays: 'গড় দিন', payable: 'প্রদেয়', rateNo: 'রেট নেই (শুধু ওনার)',
     vsOthers: 'অন্য কারিগরদের তুলনায়', rank: 'স্থান', done: 'শেষ', late: 'দেরি', days: 'দিন', job: 'জব', byK: 'সব কারিগর', prep: 'যাচাইকারী', chk: 'প্রোডাকশন হেড', appr: 'সুপার অ্যাডমিন',
     lead1: '%k-এর কাজ ডিজাইন অনুযায়ী — দেওয়া, এসেছে, কারিগরের কাছে কী আছে ও কত বাকি।',
     leadAll: 'এখন প্রতি কারিগর — কার কাছে কত পিস, দেরি লট, সময়ে ও বাতিল।', krNote: 'প্রদেয়ের জন্য কারিগর রেট দরকার (শুধু ওনার, এখনো সার্ভারে নেই)। ডিজাইন-ভিত্তিক বাতিল ও SKC মেরামত পরে Balance BKC থেকে আসবে।',
-    xDesign: 'ডিজাইন', xStage: 'স্টেজ', xLots: 'লট', printed: 'প্রিন্ট', page: 'পাতা' },
+    xDesign: 'ডিজাইন', xStage: 'স্টেজ', xLots: 'লট' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -160,10 +161,7 @@ function downloadExcel() { saveBlob(xlsxBlob(xlRows(), krstate.karigar === 'ALL'
 // ---------- Print / PDF: A4 portrait ----------
 function printReport() {
   const who = (krstate.karigar === 'ALL' ? L('allK') : fmtName(krstate.karigar)).replace(/["\\\n]/g, ' ');
-  const today = fmtDate(new Date().toISOString().slice(0, 10));
-  const page = `@page{size:A4 portrait;margin:14mm 12mm 16mm;
-    @bottom-left{content:"Ruh · Shree Balaji · ${L('kr').replace(/["\\]/g, '')} · ${who}";font:7pt Arial,sans-serif;color:#8c7a5e}
-    @bottom-right{content:"${L('printed').replace(/["\\]/g, '')} ${today} · ${L('page').replace(/["\\]/g, '')} " counter(page) " / " counter(pages);font:7pt Arial,sans-serif;color:#8c7a5e}}`;
+  const page = printFoot({ margin: '14mm 12mm 16mm', mid: 'Ruh · ' + L('kr') + ' · ' + who }).page;   // the one print footer: printed by + time, report name, Page 1 of 3
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(fileName('pdf').replace(/\.pdf$/, ''))}</title><style>${page}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}${DOC_CSS}</style></head><body>${docHtml()}</body></html>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(f);

@@ -1,6 +1,7 @@
 // Production → Design report (by design number). Same live-engine data as the Karigar report, pivoted by design:
 // per design — which karigars hold it, given / received / with-karigar / due, colours and stages. A4 PDF + Excel, 3 languages.
 // Figures come from the live engine (open work per karigar), same source as the Karigars screen. Reject-per-design + SKC: a later Balance-BKC pass.
+import { printFoot } from '../../shared/ui.js';
 import { karigarCards } from './sheets.js';
 import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { fmtNum, fmtDate, fmtName } from '../../shared/format.js';
@@ -14,19 +15,19 @@ const W = {
     total: 'Total', pieces: 'Pieces', late: 'Late', days: 'days', prep: 'Checker', chk: 'Production Head', appr: 'Super Admin',
     lead1: 'Design %d: given, received, with karigars and due, by karigar.', leadAll: 'Every design now: pieces given, received, with karigars and due.',
     drNote: 'Figures are live open work (same as the Karigars screen). Reject-per-design and SKC repairs come from Balance BKC in a later pass.',
-    xDesign: 'Design', xKarigar: 'Karigar', printed: 'Printed', page: 'Page' },
+    xDesign: 'Design', xKarigar: 'Karigar' },
   hi: { rtype: 'रिपोर्ट', consol: 'संक्षिप्त', detail: 'विस्तृत', design: 'डिज़ाइन', allD: 'सभी डिज़ाइन', print: 'प्रिंट / PDF', excel: 'एक्सेल', none2: 'कुछ नहीं', tapZoom: 'बड़ा या छोटा करने के लिए रिपोर्ट पर दबाएँ',
     dr: 'डिज़ाइन रिपोर्ट', byK: 'कारीगर के हिसाब से काम', karigar: 'कारीगर', karigars: 'कारीगर', colour: 'रंग', stage: 'स्टेज', stages: 'स्टेज', lots: 'लॉट', given: 'दिया', received: 'मिला', withK: 'कारीगर के पास', due: 'बाकी', rejectPct: 'रिजेक्ट %',
     total: 'कुल', pieces: 'पीस', late: 'देर', days: 'दिन', prep: 'जाँचकर्ता', chk: 'प्रोडक्शन हेड', appr: 'सुपर एडमिन',
     lead1: 'डिज़ाइन %d: दिया, मिला, कारीगरों के पास और बाकी, कारीगर के हिसाब से।', leadAll: 'अभी हर डिज़ाइन: दिया, मिला, कारीगरों के पास और बाकी पीस।',
     drNote: 'आँकड़े अभी के खुले काम के हैं (कारीगर स्क्रीन जैसे)। डिज़ाइन-वार रिजेक्ट और SKC मरम्मत आगे Balance BKC से आएँगे।',
-    xDesign: 'डिज़ाइन', xKarigar: 'कारीगर', printed: 'प्रिंट', page: 'पेज' },
+    xDesign: 'डिज़ाइन', xKarigar: 'कारीगर' },
   bn: { rtype: 'রিপোর্ট', consol: 'সংক্ষিপ্ত', detail: 'বিস্তারিত', design: 'ডিজাইন', allD: 'সব ডিজাইন', print: 'প্রিন্ট / PDF', excel: 'এক্সেল', none2: 'কিছু নেই', tapZoom: 'বড় বা ছোট করতে রিপোর্টে চাপুন',
     dr: 'ডিজাইন রিপোর্ট', byK: 'কারিগর অনুযায়ী কাজ', karigar: 'কারিগর', karigars: 'কারিগর', colour: 'রং', stage: 'স্টেজ', stages: 'স্টেজ', lots: 'লট', given: 'দেওয়া', received: 'এসেছে', withK: 'কারিগরের কাছে', due: 'বাকি', rejectPct: 'বাতিল %',
     total: 'মোট', pieces: 'পিস', late: 'দেরি', days: 'দিন', prep: 'যাচাইকারী', chk: 'প্রোডাকশন হেড', appr: 'সুপার অ্যাডমিন',
     lead1: 'ডিজাইন %d: দেওয়া, এসেছে, কারিগরদের কাছে ও বাকি, কারিগর অনুযায়ী।', leadAll: 'এখন প্রতি ডিজাইন: দেওয়া, এসেছে, কারিগরদের কাছে ও বাকি পিস।',
     drNote: 'হিসাব এখনকার খোলা কাজের (কারিগর স্ক্রিনের মতো)। ডিজাইন-ভিত্তিক বাতিল ও SKC মেরামত পরে Balance BKC থেকে আসবে।',
-    xDesign: 'ডিজাইন', xKarigar: 'কারিগর', printed: 'প্রিন্ট', page: 'পাতা' },
+    xDesign: 'ডিজাইন', xKarigar: 'কারিগর' },
 };
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -130,10 +131,7 @@ function downloadExcel() { saveBlob(xlsxBlob(xlRows(), drstate.design === 'ALL' 
 
 function printReport() {
   const who = (drstate.design === 'ALL' ? L('allD') : L('design') + ' ' + drstate.design).replace(/["\\\n]/g, ' ');
-  const today = fmtDate(new Date().toISOString().slice(0, 10));
-  const page = `@page{size:A4 portrait;margin:14mm 12mm 16mm;
-    @bottom-left{content:"Ruh · Shree Balaji · ${L('dr').replace(/["\\]/g, '')} · ${who}";font:7pt Arial,sans-serif;color:#8c7a5e}
-    @bottom-right{content:"${L('printed').replace(/["\\]/g, '')} ${today} · ${L('page').replace(/["\\]/g, '')} " counter(page) " / " counter(pages);font:7pt Arial,sans-serif;color:#8c7a5e}}`;
+  const page = printFoot({ margin: '14mm 12mm 16mm', mid: 'Ruh · ' + L('dr') + ' · ' + who }).page;   // the one print footer: printed by + time, report name, Page 1 of 3
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(fileName('pdf').replace(/\.pdf$/, ''))}</title><style>${page}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0}${DOC_CSS}</style></head><body>${docHtml()}</body></html>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(f);

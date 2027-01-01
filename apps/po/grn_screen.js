@@ -1,7 +1,7 @@
 // Purchase Order — Receive goods (GRN): several lines of one PO (or of several POs on one challan — one GRN each) in one go. Staff pick the PO and type only numbers.
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
-import { toast, sureLeave } from '../../shared/ui.js';
+import { toast, sureLeave, printFoot, printPage } from '../../shared/ui.js';
 import { howTo, topBar } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
@@ -182,7 +182,7 @@ function printAnalysis(a) {
   const html = [].concat(a || []).map(analysisHtml).join(''); if (!html) return;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(f); const d = f.contentDocument;
-  d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><base href="${location.origin}/"><style>@page{size:A4;margin:12mm}body{margin:0;font-family:sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.gan{border:0;margin:0}</style></head><body>${html}</body></html>`); d.close();
+  d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><base href="${location.origin}/"><style>${printFoot().page}body{margin:0;font-family:sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.gan{border:0;margin:0}</style></head><body>${html}</body></html>`); d.close();
   const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { } setTimeout(() => f.remove(), 1200); };
   f.onload = go; setTimeout(go, 400);
 }
@@ -377,7 +377,7 @@ function draw() {
   on('#gall', 'onclick', () => { curLines().forEach((l) => { S.lines[l.id] = { ...(S.lines[l.id] || {}), qty: String(l.pend) }; }); draw(); });
   root.querySelectorAll('[data-lb]').forEach((i) => i.onclick = () => lightbox(i.src));
   on('#ga', 'onclick', () => save(true));
-  on('#gp', 'onclick', () => window.print());
+  on('#gp', 'onclick', () => printPage());
   on('#gn', 'onclick', () => { S = fresh(); draw(); });
   on('#gnote', 'oninput', (e) => { S.note = e.target.value; });
   on('#gph', 'onclick', () => lightbox(S.photo));
