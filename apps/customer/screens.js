@@ -16,11 +16,8 @@ import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtMonth, fmtTime, fmtStamp } from '../../shared/format.js';
 import { toast, sure, printPaper, paperWord } from '../../shared/ui.js';
 import { askBilling, billingLines } from './billing.js';
-import { openMyDetails } from './mydetails.js';
 const BLW = () => ({ hi: 'बिलिंग', bn: 'বিলিং' }[lang()] || 'Billing');
 const BLT = (i) => ({ en: ['Order through', 'Bill to', 'Send goods to', 'Transport'], hi: ['ऑर्डर किसके ज़रिए', 'बिल किसके नाम', 'माल कहाँ भेजें', 'ट्रांसपोर्ट'], bn: ['অর্ডার কার মাধ্যমে', 'বিল কার নামে', 'মাল কোথায় যাবে', 'ট্রান্সপোর্ট'] }[lang()] || [])[i] || ['Order through', 'Bill to', 'Send goods to', 'Transport'][i];
-import { openStatement } from '../../shared/statement.js';
-import { openCard } from './card.js';
 import { openScan } from '../../shared/scan.js';
 import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { saveBlob, fileName } from '../../shared/share.js';
@@ -30,7 +27,14 @@ import { pmHero, pmAv, pmThumbs, pmSteps, pmGradeBig, PW } from '../../shared/pr
 import { openMyPeople, myPeopleWord } from '../../shared/cust_people.js';
 const viewReal = () => viewRealOf('customer');   // this side's own PRACTICE / LIVE switch (5 Dec)
 import { DESIGN_CARD_CSS, designTile, fixPics, colourName, naTile, retryPic } from '../../shared/design_card.js';
-import { readAny, bestRead } from '../../shared/smart_read.js';
+// LIGHT OPEN (2 Jan 2027): four helpers that are used only after a tap (customer card, My details, statement, file reader:
+// about a quarter of what this screen used to fetch) are fetched on their first use. They are also fetched quietly once the
+// first screen is up, so the phone keeps them for a later open with no connection. No connection on the very first tap = a plain message.
+const NONET = () => ({ hi: 'कनेक्शन नहीं। फिर से दबाएँ।', bn: 'সংযোগ নেই। আবার চাপুন।' }[lang()] || 'No connection. Tap again.');
+const LATER = { card: () => import('./card.js'), det: () => import('./mydetails.js'), stmt: () => import('../../shared/statement.js'), read: () => import('../../shared/smart_read.js') };
+const later = (k) => LATER[k]().catch(() => { toast(NONET(), true); return null; });
+let warmed = false;
+const warm = () => { if (warmed) return; warmed = true; setTimeout(() => Object.values(LATER).forEach((f) => f().catch(() => { warmed = false; })), 2500); };
 export { customerSignIn } from './signin.js';   // the customer's sign-in screen (main.js opens it when customer logins are on)
 
 const W = {
@@ -209,6 +213,7 @@ const BIG = /^(3XL|4XL|5XL|46|48|50)$/i;
 export const openCustomerSelf = (root, signOut) => openCustomer(root, signOut, null, { self: true });
 
 export function openCustomer(root, goHome, me, opt = {}) {
+  warm();
   const self = !!opt.self, host = (!opt.self && opt.host) || null;   // host = Sales and this app run as one app (sales/one.js)
   const lvl = self ? 'Customer' : (me && me.apps && me.apps['Customer App']) || (me && me.level) || '';
   const rank = RANK[lvl] || 1, sa = rank === 5, va = rank >= 4 /* View as customer: Admin and above (Ankit 6 Dec) */, canAcct = self || rank >= 3, canBook = !self && rank >= 2;
@@ -748,7 +753,7 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(r)) { S.cart = []; S.ol = []; S.onote = ''; if (r.no) toast(`${L('sent')} · ${r.no} · ${L('confirmSoon')}`); if (S.as) { S.tab = 'custs'; S.sub = 'orders'; } else { S.tab = 'orders'; S.st = 'open'; S.oq = ''; } if (r.id) S.open = r.id; ping(); await Promise.all([loadOrders(), loadShop()]); draw();
         if (r.id && canBook && !self) askBilling(r.id, async () => { await loadOrders(); draw(); }); }
     });
-    on('[data-mydet]', () => { if (self) openMyDetails(); });
+    on('[data-mydet]', async () => { if (!self) return; const m = await later('det'); if (m) m.openMyDetails(); });
     on('[data-mypeople]', () => { if (self) openMyPeople({ name: (S.set.me && S.set.me.n) || '', mobile: '' }); });
     on('[data-st]', (b) => { S.st = b.dataset.st; if (S.st === 'asks') loadAsks(); draw(); });
     on('[data-cat]', (b) => { S.cat = b.dataset.cat; draw(); });
@@ -767,7 +772,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
       if (await after(await save('ruh_cust_request', { p: { ref: b.dataset.ask, field: r.field, new: r.text, reason: r.text } }))) { S.st = 'asks'; await loadAsks(); if (S.tab === 'orders') draw(); } });
     on('[data-chpin]', () => pinSheet());
     root.querySelectorAll('[data-counter]').forEach((inp) => inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return;
-      inp.value = ''; toast(L('reading')); let rd; try { rd = await readAny(f); } catch { rd = { ok: false, need: 'empty' }; }
+      inp.value = ''; const sr = await later('read'); if (!sr) return; const { readAny, bestRead } = sr;
+      toast(L('reading')); let rd; try { rd = await readAny(f); } catch { rd = { ok: false, need: 'empty' }; }
       if (!rd.ok) return toast(L(rd.need === 'photo' ? 'needPhoto' : rd.need === 'xls' ? 'needXls' : 'noRows'), true);
       const b = bestRead(rd.tables); if (!b.ok) return toast(L('noRows'), true);
       S.file = { name: f.name, type: rd.type, ...b }; S.fileDone = null; draw(); });   // shown first: the person sees what was found, then Save
@@ -810,8 +816,8 @@ export function openCustomer(root, goHome, me, opt = {}) {
       const f = await scanFind(code); if (f.bad) return { text: f.bad, bad: true };
       const n = await scanSheet(f.d, f.c, f.s); if (n === null) return { text: `${f.d} — ${L('back')}` };
       cartSave(); draw(); return { text: `✓ ${f.d} · ${fmtNum(cartQty(f.d))} ${L('inCart')}` }; } }));
-    on('[data-card]', () => { const c = byId(S.see) || {}; if (c.key) openCard({ key: c.key, name: c.n || '' }); });
-    on('[data-stmt]', () => { const c = byId(S.see) || {}; openStatement({ side: 'customer', name: c.n || '', load: (f, t) => rpc('ruh_cust_statement', { p_key: c.key || null, p_from: f, p_to: t }) }); });
+    on('[data-card]', async () => { const c = byId(S.see) || {}; if (!c.key) return; const m = await later('card'); if (m) m.openCard({ key: c.key, name: c.n || '' }); });
+    on('[data-stmt]', async () => { const c = byId(S.see) || {}; const m = await later('stmt'); if (m) m.openStatement({ side: 'customer', name: c.n || '', load: (f, t) => rpc('ruh_cust_statement', { p_key: c.key || null, p_from: f, p_to: t }) }); });
     // Downloads (6 Dec): every paper carries the company name, address and GSTIN with the Ruh logo
     const coHead = `<div style="margin:0 0 8px"><b>SHREE BALAJI</b><br><small>12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007 · GSTIN 19AFWPA1706Q1ZW</small></div>`;
     on('[data-stmt2]', () => { const b = root.querySelector('[data-stmt]'); if (b) b.click(); });
