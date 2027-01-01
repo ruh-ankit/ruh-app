@@ -75,7 +75,7 @@ export function openPromise({ pos, sup, lg, today }) {
     const quick = [3, 7, 15, 30];
     const draw = (msg) => {
       el.innerHTML = `<div class="card" style="display:grid;gap:12px;max-width:520px;margin:12px auto;width:calc(100% - 24px);box-sizing:border-box">
-        <b style="font-size:18px">${esc(t('title'))}</b>${sup ? `<small style="color:var(--muted,var(--ink-2))">${esc(fmtName(sup))}</small>` : ''}
+        <b style="font-size:18px">${esc(t('title'))}</b>${sup ? `<small style="color:var(--mute)">${esc(fmtName(sup))}</small>` : ''}
         ${list.length > 1 ? `<span class="label">${esc(t('which'))}</span><div class="chips" style="flex-wrap:wrap">${list.map((po) => `<button class="chip${on.has(po) ? ' on' : ''}" data-ppo="${esc(po)}">${on.has(po) ? '✓ ' : ''}${esc(po)}</button>`).join('')}</div>` : `<b>${esc(list[0] || '')}</b>`}
         <span class="label">${esc(t('pick'))}</span>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${quick.map((n) => { const v = addDays(today, n); return `<button class="big${date === v ? ' btn-main' : ''}" data-pq="${v}">${esc(t('d' + n))}<small style="display:block;font-weight:400">${esc(fmtDay(v))}</small></button>`; }).join('')}</div>

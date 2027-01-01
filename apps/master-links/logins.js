@@ -45,7 +45,7 @@ const G = { sub: 'staff', q: '', staff: null, ag: null, vn: null, err: {}, loadi
 export const loginsBusy = () => !!G.edit || !!G.show;
 
 const CSS = `<style>.lg-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,var(--info-soft))}
-.lg-row>span{flex:1 1 auto;min-width:0}.lg-row b{display:block;overflow-wrap:anywhere}.lg-row small{color:var(--muted,var(--mute))}
+.lg-row>span{flex:1 1 auto;min-width:0}.lg-row b{display:block;overflow-wrap:anywhere}.lg-row small{color:var(--mute)}
 .lg-act{flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.lg-act button{min-height:40px}
 .lg-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px}
 .lg-on{background:var(--green-soft);color:var(--green-2)}.lg-off{background:var(--red-soft);color:var(--red)}.lg-lock{background:var(--tint);color:var(--amber)}

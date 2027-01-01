@@ -170,7 +170,7 @@ function detScreen(n, kind) {
     ${!n && JOIN[k] ? `<label style="display:grid;gap:4px"><span class="label">${X('kindOf')}</span><select name="kind">${JOIN[k].filter((q) => q !== 'categories').map((q) => `<option value="${q}">${esc(tagName(q))}</option>`).join('')}</select></label>` : ''}
     ${f('code', L('code'), x.code)}
     ${k === 'karigars' ? stagePick(x.type) : f('type', typeWord(k), x.type, k === 'sizes' ? ' inputmode="numeric"' : '')}
-    ${k === 'colours' ? `<label style="display:grid;gap:4px"><span class="label">${L('dot')}</span><input name="hex" type="color" value="${esc(x.hex || '#8C837B')}"></label>` : ''}
+    ${k === 'colours' ? `<label style="display:grid;gap:4px"><span class="label">${L('dot')}</span><input name="hex" type="color" value="${esc(x.hex || '#56645F')}"></label>` : ''}
     ${f('notes', L('notes'), x.notes && !/^From /.test(x.notes) ? x.notes : '')}
     <button class="btn-main big" data-ldsave>${L('save')}</button></section>`;
 }
@@ -222,7 +222,7 @@ export function wireLists(root, redraw) {
   if (ds) ds.onclick = async () => {
     const fm = root.querySelector('[data-lform]'), g = (k) => { const e = fm.querySelector(`[name="${k}"]`); return e ? e.value : ''; };
     const n = S.screen.k ? find(S.screen.k) : null, hex = fm.querySelector('[name="hex"]');
-    const args = { kind: n ? n.kind : (g('kind') || S.kind), name: n ? n.v : g('name'), old: n ? n.v : '', code: g('code'), type: g('type'), notes: g('notes'), hex: hex && hex.value !== '#8c837b' ? hex.value : '' };
+    const args = { kind: n ? n.kind : (g('kind') || S.kind), name: n ? n.v : g('name'), old: n ? n.v : '', code: g('code'), type: g('type'), notes: g('notes'), hex: hex && hex.value !== '#56645F' ? hex.value : '' };
     try { const r = await save('ruh_ml_list_add', { p: args }, ds); if (!r || r.ok === false) return toast((r && r.msg) || 'Error', true);
       toast(L('saved')); S.screen = null; await loadLists(); redraw(); } catch (e) { toast(String(e.message || e), true); }
   };

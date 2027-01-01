@@ -11,7 +11,7 @@ import { rpc } from '../../shared/auth.js';
 import { colourHex } from '../../shared/colour_dot.js';   // 30 Dec: a distinct colour on each entry block's left spine (demarcation)
 // 30 Dec: every colour name gets a distinct stable shade for its spine — known names from colourHex, the rest from a name hash (so no two colours look the same)
 const hashCol = (name) => { const s = String(name || ''); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return `hsl(${h % 360} 52% 58%)`; };
-const spineCol = (name) => name ? (colourHex(name) || hashCol(name)) : '#d9cfbd';
+const spineCol = (name) => name ? (colourHex(name) || hashCol(name)) : '#DCD9CA';
 import { lang, pick } from '../../shared/words.js';
 import { poDocHtml, PO_DOC_CSS } from './po_doc.js';
 import { askKind, shareWhatsApp, swWords } from './po_view.js';
@@ -327,7 +327,7 @@ const CSS = `<style>.po-act{width:100%;min-height:44px;justify-content:center;te
   .tot{color:var(--gold);font-weight:700}.it{display:grid;gap:6px;border-top:1px dashed var(--sand);padding-top:8px}
   .po-cl{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:end}.po-ca{display:flex;gap:6px;align-items:center;flex:none}.po-ca .chip{white-space:nowrap}.po-rx{color:var(--red);border-color:var(--red-soft)}
   .po-ir{display:grid;grid-template-columns:minmax(0,1.6fr) 72px 64px 84px minmax(70px,auto) 36px 36px;gap:6px;align-items:center}.po-ir.po-long .po-in{grid-column:1/-1}
-  .po-nb.on{background:var(--gold-tint);border-color:#E6CF8F;color:var(--gold-ink)}.po-nl{display:flex;gap:6px;align-items:center;background:var(--gold-tint);border-radius:10px;padding:4px 6px}.po-nl input{flex:1;min-width:0;border:0;background:transparent}
+  .po-nb.on{background:var(--gold-tint);border-color:#F3EADB;color:var(--gold-ink)}.po-nl{display:flex;gap:6px;align-items:center;background:var(--gold-tint);border-radius:10px;padding:4px 6px}.po-nl input{flex:1;min-width:0;border:0;background:transparent}
   .po-full{display:block;color:var(--mute);font-size:12px;line-height:1.35}.po-ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--maroon)}.po-ask span{flex:1 1 160px}.po-ask .po-rm{background:var(--red);color:var(--on-brand);border-color:var(--red)}
   .po-dh{align-items:flex-start}.po-dr{flex:1;min-width:0;display:grid;gap:4px}.po-dr small{color:var(--mute);font-size:13px}.po-d2{display:flex;gap:8px;align-items:center;justify-content:space-between}.po-d2 .ph-tabs{display:flex}.po-d2 .ph-tabs button{min-height:34px;padding:4px 12px;font-size:13px}
   .po-ir input,.po-ir select{min-width:0;width:100%}.po-un{padding:0 4px;border-radius:999px;background:var(--gold-soft);color:var(--maroon);font-weight:600}.po-am{text-align:right;font-variant-numeric:tabular-nums}
@@ -374,7 +374,7 @@ const RMW = { en: ['Remove this colour and its items?', 'Keep'], hi: ['यह �
 function colourHtml(d, di, c, ci) {
   const hxc = spineCol(c.colour);   // 30 Dec: a distinct colour per block spine, so colours are told apart at a glance
   const many = d.colours.length > 1, rmw = RMW[lang()] || RMW.en, rx = many ? `<button class="chip po-x po-rx" data-xc="${di}:${ci}" aria-label="${L('del')}">✕</button>` : '';
-  if (c.ask && many) return `<div class="cblk" style="border-left:5px solid #D9534A;background:var(--ivory)"><div class="po-ask"><span><b>${esc(fmtName(c.colour) || '—')}</b> · ${plural(c.items.length, L('item1'), L('items'))}<br>${rmw[0]}</span>
+  if (c.ask && many) return `<div class="cblk" style="border-left:5px solid #A8322A;background:var(--ivory)"><div class="po-ask"><span><b>${esc(fmtName(c.colour) || '—')}</b> · ${plural(c.items.length, L('item1'), L('items'))}<br>${rmw[0]}</span>
     <button class="chip" data-xk="${di}:${ci}">${rmw[1]}</button><button class="chip po-rm" data-xy="${di}:${ci}">${L('del')}</button></div></div>`;
   if (!c.open) return `<div class="cblk" style="border-left:5px solid ${hxc}"><div class="hd" data-fc="${di}:${ci}"><span><b>${esc(fmtName(c.colour) || '—')}</b><br>
     <small style="color:var(--mute)">${colLot(c) ? fmtQty(colLot(c), 'pcs') + ' · ' : ''}${plural(c.items.length, L('item1'), L('items'))} · <span class="tot" data-tot="c:${di}:${ci}">${colTxt(c)}</span></small></span>

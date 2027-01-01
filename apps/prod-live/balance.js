@@ -66,7 +66,7 @@ export function loadBalSoft(redraw) { if (Date.now() - softAt < 20e3) return; so
 export function balDueHtml(name) {
   if (!D) return ''; const ls = D.lines.filter((l) => l.due > 0 && lk(l.karigar) === lk(name)); if (!ls.length) return '';
   const nos = [...new Set(ls.map((l) => (D.bkcs.find((b) => b.id === l.bkc) || {}).no).filter(Boolean))], late = ls.some((l) => l.late);
-  return `<div class="kg-bal" data-balk="${esc(name)}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 8px;padding:8px 10px;border-radius:10px;cursor:pointer;background:${late ? '#FDECEE' : '#FFF4D6'};color:${late ? '#B00020' : '#6B4400'};font-weight:600;font-size:14px"><span>${esc(L('balDue'))} · BKC ${esc(nos.join(', '))}</span><b>${fmtNum(ls.reduce((t, l) => t + n0(l.due), 0))}</b></div>`;
+  return `<div class="kg-bal" data-balk="${esc(name)}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 8px;padding:8px 10px;border-radius:10px;cursor:pointer;background:${late ? 'var(--red-soft)' : 'var(--amber-soft)'};color:${late ? 'var(--red)' : 'var(--amber)'};font-weight:600;font-size:14px"><span>${esc(L('balDue'))} · BKC ${esc(nos.join(', '))}</span><b>${fmtNum(ls.reduce((t, l) => t + n0(l.due), 0))}</b></div>`;
 }
 /** open the Balance BKC screen on one karigar (from his card) */
 export function balOpenFor(name) { B.v = 'k'; B.k = name; B.act = null; B.carry = null; B.c = null; B.msg = ''; }
@@ -283,7 +283,7 @@ export const BAL_CSS = `
 .bl-none{color:var(--ink-2);text-align:center;padding:18px 0}.bl-hint{color:var(--ink-2);font-size:13px;margin:0}.bl-t{margin:0;font-size:17px}
 .bl-back{justify-self:start;min-height:44px;background:none;border:none;color:var(--maroon,var(--maroon));font-weight:700;font-size:15px;padding:0 4px}
 .bl-bh{display:flex;justify-content:space-between;align-items:center;gap:10px}.bl-bh div{display:grid;gap:1px}.bl-bh b{font-size:20px}.bl-bh small{color:var(--ink-2);font-size:13px}
-.bl-stamp{font-size:12px;font-weight:700;letter-spacing:0.02em;background:var(--gold-tint);color:var(--gold-ink);padding:5px 10px;border-radius:6px;border:2px solid #C98A00;white-space:nowrap}
+.bl-stamp{font-size:12px;font-weight:700;letter-spacing:0.02em;background:var(--gold-tint);color:var(--gold-ink);padding:5px 10px;border-radius:6px;border:2px solid #9A4D08;white-space:nowrap}
 .bl-card{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.bl-card.late{border:2px solid var(--red-2)}.bl-card.done{opacity:.85}
 .bl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bl-h b{font-size:16px}.bl-h span{font-size:13px;color:var(--ink-2)}
 .bl-n4,.bl-n3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.bl-n3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -298,7 +298,7 @@ export const BAL_CSS = `
 .bl-fin summary{min-height:44px;display:flex;align-items:center;color:var(--ink-2);font-weight:600;cursor:pointer}.bl-fin{display:grid;gap:8px}.bl-fin .bl-card{margin-top:8px}.bl-hr{border:none;border-top:1px solid var(--edge);margin:6px 0}
 .bl-col{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:end;background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:10px 12px}.bl-col span{display:grid}.bl-col small{font-size:12px;color:var(--ink-2)}
 .bl-col label,.bl-two label{display:grid;gap:4px}.bl-col input{text-align:center;font-weight:700;font-size:20px;padding:0 4px}.bl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bl-two small{font-size:12px;color:var(--ink-2)}
-.bl-bno{border:2px solid #C98A00 !important;font-weight:700;text-align:center;font-size:20px !important}
+.bl-bno{border:2px solid #9A4D08 !important;font-weight:700;text-align:center;font-size:20px !important}
 .bl-box{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.bl-sum{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.bl-sum b{font-size:17px}
 .bl-pr{display:grid;grid-template-columns:1fr 76px 44px;gap:8px}.bl-pr input{text-align:center;font-weight:700}.bl-pr button{border:1px solid var(--edge);border-radius:10px;background:var(--card)}
 .bl-add{min-height:44px;border:1px dashed var(--gold-ink);border-radius:10px;background:var(--card);color:var(--gold-ink);font-weight:700}`;

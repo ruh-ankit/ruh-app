@@ -76,9 +76,9 @@ function figsOne(o, rows) {
     <tbody><tr><th>${esc(L('pieces'))}</th><td>${n0(t.given)}</td><td>${n0(t.received)}</td><td class="hi">${n0(t.out)}</td><td>${n0(t.due)}</td><td>${pct(o.rejPct)}</td><td>${pct(o.on)}</td><td>${fmtNum(o.inHand || 0)}</td></tr></tbody></table>`;
 }
 function cardsOne(o) {
-  const quality = `<div class="card"><h3>${esc(L('quality'))}</h3><div style="font-size:15pt;font-weight:700;color:${num(o.rejPct) > 4 ? '#a3302b' : '#2b2421'}">${pct(o.rejPct)} <span style="font-size:8pt;color:#6f655d;font-weight:400">${esc(L('reject'))}</span></div><div class="bar"><i style="width:${Math.min(100, num(o.rejPct) * 5)}%"></i></div><dl style="margin-top:4px"><dt>${esc(L('ontime'))}</dt><dd>${pct(o.on)}</dd><dt>${esc(L('avgDays'))}</dt><dd>${o.avg == null ? '–' : fmtNum(o.avg)}</dd></dl></div>`;
+  const quality = `<div class="card"><h3>${esc(L('quality'))}</h3><div style="font-size:15pt;font-weight:700;color:${num(o.rejPct) > 4 ? '#A8322A' : '#14211E'}">${pct(o.rejPct)} <span style="font-size:8pt;color:var(--mute,#56645F);font-weight:400">${esc(L('reject'))}</span></div><div class="bar"><i style="width:${Math.min(100, num(o.rejPct) * 5)}%"></i></div><dl style="margin-top:4px"><dt>${esc(L('ontime'))}</dt><dd>${pct(o.on)}</dd><dt>${esc(L('avgDays'))}</dt><dd>${o.avg == null ? '–' : fmtNum(o.avg)}</dd></dl></div>`;
   const work = `<div class="card"><h3>${esc(L('workload'))}</h3><dl><dt>${esc(L('inHand'))}</dt><dd>${fmtNum(o.inHand || 0)}</dd><dt>${esc(L('pcsHand'))}</dt><dd>${n0(o.pcs)}</dd><dt>${esc(L('late'))}</dt><dd class="${o.late ? 'down' : ''}">${fmtNum(o.late || 0)}</dd><dt>${esc(L('done'))}</dt><dd>${fmtNum(o.done || 0)}</dd></dl></div>`;
-  const pay = `<div class="card"><h3>${esc(L('payable'))}</h3><div style="font-size:12pt;font-weight:600;color:#6f655d">${esc(L('rateNo'))}</div></div>`;
+  const pay = `<div class="card"><h3>${esc(L('payable'))}</h3><div style="font-size:12pt;font-weight:600;color:var(--mute,#56645F)">${esc(L('rateNo'))}</div></div>`;
   return `<div class="three">${quality}${work}${pay}</div>`;
 }
 function designTableOne(rows) {
@@ -182,14 +182,14 @@ export function wireKarigarReport(root, redraw) {
 }
 
 const SCREEN_CSS = `<style>
-.kr-tip{font-size:11px;color:var(--mute,#8a7e74);text-align:center;margin:0 0 8px}
+.kr-tip{font-size:11px;color:var(--mute,#56645F);text-align:center;margin:0 0 8px}
 .kr-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card,#fff);border-radius:12px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 6px rgba(43,36,33,.06);min-width:0;max-width:100%}
-.kr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kr-sl{font-size:11px;color:var(--mute,#8a7e74);font-weight:600}
-.kr-pill{border:1px solid var(--line,#ede6dd);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#8a7e74);font-weight:600;cursor:pointer;min-height:36px}
-.kr-pill.on{background:var(--maroon,#6b1e32);color:#fff;border-color:var(--maroon,#6b1e32)}
-.kr-in{border:1px solid var(--line,#ede6dd);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px;max-width:220px}
-.kr-dl{margin-left:auto;display:flex;gap:8px}.kr-dl button{min-height:40px;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;border:1px solid var(--maroon,#6b1e32);color:var(--maroon,#6b1e32);background:#fff}
+.kr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kr-sl{font-size:11px;color:var(--mute,#56645F);font-weight:600}
+.kr-pill{border:1px solid var(--line,#DCD9CA);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#56645F);font-weight:600;cursor:pointer;min-height:36px}
+.kr-pill.on{background:var(--maroon,#0F3B33);color:#fff;border-color:var(--maroon,#0F3B33)}
+.kr-in{border:1px solid var(--line,#DCD9CA);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px;max-width:220px}
+.kr-dl{margin-left:auto;display:flex;gap:8px}.kr-dl button{min-height:40px;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;border:1px solid var(--maroon,#0F3B33);color:var(--maroon,#0F3B33);background:#fff}
 .kr-sheet{background:#fff;border-radius:12px;padding:18px 16px;box-shadow:0 1px 6px rgba(43,36,33,.06);min-width:0;max-width:100%}.kr-scroll{overflow-x:auto;min-width:0}.kr-scroll .vd{min-width:680px}
-.kr-sheet .mut{color:var(--mute,#8a7e74);text-align:center;padding:20px}
+.kr-sheet .mut{color:var(--mute,#56645F);text-align:center;padding:20px}
 @media(max-width:760px){.kr-dl{margin-left:0}}
 </style>`;

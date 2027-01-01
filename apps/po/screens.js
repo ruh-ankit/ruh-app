@@ -344,7 +344,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
       + (cs.length ? `<div class="po-list">${cs.map((c) => poCardHtml(d, c, pins, today)).join('')}</div>` : `<p class="muted">${q ? L('noneSearch') : L('none')}</p>`)
       + (all.length > cs.length ? `<button id="omp" class="big" style="width:100%">${A('showMore')} (${all.length - cs.length})</button>` : '');
   } else if (state.tab === 'mine') {
-    const col = { Pending: '#9a5b00', Approved: 'var(--green)', Rejected: 'var(--red)' };
+    const col = { Pending: 'var(--amber)', Approved: 'var(--green)', Rejected: 'var(--red)' };
     if (!state.fresh) { state.fresh = new Set(unseen(d).map(seenKey)); markSeen(d); }
     body = (d.mine || []).map((r) => `<div class="card"><b>${esc(r.po)}</b> · ${esc(r.summary)}${state.fresh.has(seenKey(r)) ? ` <span class="chip on">${L('newR')}</span>` : ''}<br>
         <b style="color:${col[r.status] || 'inherit'}">${esc((L('stR') || {})[r.status] || r.status)}</b>${r.by ? ' · ' + esc(fmtName(r.by)) : ''}${r.note ? ' · ' + esc(r.note) : ''} <small class="label">${dm(String(r.at || '').slice(0, 10))}</small></div>`).join('') || `<p class="muted">${L('none')}</p>`;

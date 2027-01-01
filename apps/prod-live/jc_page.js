@@ -192,10 +192,10 @@ export function jcPageHtml(b, o = {}) {
     ${o.print ? '' : `<small class="jp-m2">${L('readOnly')}</small><button class="big noprint" data-jp="${esc(b.job.no)}">${L('print')}</button>`}</div>`;
 }
 
-export const JP_CSS = `.jp-sz{display:grid;gap:6px;margin-top:6px}.jp-sz>div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.jp-sz span{border:1px solid var(--line,var(--sand));border-radius:8px;padding:2px 8px}.jp-sz i{font-style:normal;color:var(--muted,var(--mute))}.jp-sz small{color:var(--muted,var(--mute))}
-.jp{display:grid;gap:10px;border-top:1px solid var(--sand);padding-top:10px}.jp .n{text-align:right}.jp small{color:var(--muted,var(--ink-2))}
+export const JP_CSS = `.jp-sz{display:grid;gap:6px;margin-top:6px}.jp-sz>div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.jp-sz span{border:1px solid var(--line,var(--sand));border-radius:8px;padding:2px 8px}.jp-sz i{font-style:normal;color:var(--mute)}.jp-sz small{color:var(--mute)}
+.jp{display:grid;gap:10px;border-top:1px solid var(--sand);padding-top:10px}.jp .n{text-align:right}.jp small{color:var(--mute)}
 .jp-c{display:grid;gap:6px;background:var(--card,var(--card));border:1px solid var(--sand,var(--edge));border-radius:14px;padding:12px 14px}.jp-c.jp-red{border:2px solid var(--red,var(--red-2))}.jp-c.jp-own{border-style:dashed}
-.jp-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jp-no{font-size:28px;color:var(--maroon,var(--maroon-deep))}.jp-t{font-size:16px}.jp-m{font-size:14px;color:var(--ink2,var(--ink-2))}.jp-m2{font-size:12.5px}
+.jp-r{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jp-no{font-size:28px;color:var(--maroon,var(--maroon-deep))}.jp-t{font-size:16px}.jp-m{font-size:14px;color:var(--mute)}.jp-m2{font-size:12.5px}
 .jp-chip{font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--red-soft);color:var(--ink-2);white-space:nowrap}.jp-chip.red{background:var(--gold-soft);color:var(--red-2)}.jp-chip.amber{background:var(--gold-tint);color:var(--gold-ink)}.jp-chip.green{background:var(--green-soft);color:var(--green)}
 .jp-now{display:grid;gap:4px;background:var(--maroon,var(--maroon-deep));color:var(--on-brand);border-radius:14px;padding:12px 14px}.jp-now small{color:var(--edge)}.jp-now b{font-size:18px}.jp-now span{font-size:14.5px}.jp-now .jp-also{color:var(--edge)}
 .jp-steps{display:flex;gap:4px}.jp-steps span{flex:1;display:grid;gap:5px;justify-items:center;min-width:0}.jp-steps i{width:100%;height:6px;border-radius:3px;background:var(--edge)}.jp-steps i.green{background:var(--green)}.jp-steps i.amber{background:var(--amber)}.jp-steps i.red{background:var(--red-2)}.jp-steps i.grey{background:var(--faint)}

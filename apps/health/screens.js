@@ -120,7 +120,7 @@ const CSS = `<style>
 .hc-h h2{font-size:20px;font-weight:600;flex:1;min-width:0;margin:0}
 .hc-h h2::after{content:'';display:block;width:28px;height:2px;border-radius:2px;background:var(--gold);margin-top:8px}
 .hc-ic{width:34px;height:34px;border-radius:10px;background:var(--maroon-soft);color:var(--maroon);display:inline-grid;place-items:center;flex:none;font:600 14px var(--sans)}
-.hc-ic .ic{color:inherit}.hc-ic.rd{background:var(--red-soft);color:var(--red)}.hc-ic.am{background:var(--gold-tint);color:var(--amber)}.hc-ic.gr{background:var(--green-soft);color:var(--green)}
+.hc-ic .ic{color:inherit}.hc-ic.rd{background:var(--red-soft);color:var(--red)}.hc-ic.am{background:var(--amber-soft);color:var(--amber)}.hc-ic.gr{background:var(--green-soft);color:var(--green)}
 .hc-lead{display:flex;align-items:center;gap:12px;min-width:0}
 .hc-main .lc-1>.hc-tt{display:flex;align-items:center;gap:12px}
 .hc-h .rmenu>summary{min-height:40px}

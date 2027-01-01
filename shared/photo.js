@@ -42,7 +42,7 @@ export function cropPhoto(src) {
       .ruh-crop .st{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
       .ruh-crop canvas{max-width:100%;max-height:100%;display:block}.ruh-crop .bx{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.45);touch-action:none}
       .ruh-crop .cn{position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;border-radius:50%;background:#fff}
-      .ruh-crop .rw{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.ruh-crop button{min-height:44px}.ruh-crop .rw:last-child{background:#fff;border-radius:12px;padding:8px}.ruh-crop .rw:last-child button:not(.btn-main){background:#fff;color:#222;border:1.5px solid #999}.ruh-crop .howto summary{min-width:40px;min-height:40px;justify-content:center;color:#fff;font-size:18px}</style>
+      .ruh-crop .rw{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.ruh-crop button{min-height:44px}.ruh-crop .rw:last-child{background:#fff;border-radius:12px;padding:8px}.ruh-crop .rw:last-child button:not(.btn-main){background:#fff;color:#14211E;border:1.5px solid #56645F}.ruh-crop .howto summary{min-width:40px;min-height:40px;justify-content:center;color:#fff;font-size:18px}</style>
       <b>${L('crop')}</b><div class="rw"><button class="chip on" data-r="0.8">${L('portrait')}</button><button class="chip" data-r="1">${L('square')}</button>
       <button class="chip" data-r="0">${L('free')}</button><button class="chip" data-rot>${L('rotate')}</button></div>
       <div class="st"><canvas></canvas><div class="bx"><i class="cn"></i></div></div><details class="howto"><summary>?</summary><div class="help">${L('hint')}</div></details>
@@ -96,7 +96,7 @@ export function lightbox(src) {
   if (!src) return;
   const o = document.createElement('div');
   o.style.cssText = 'position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px';
-  o.innerHTML = `<img src="${String(src).replace(/"/g, '&quot;')}" alt="" style="max-width:96vw;max-height:88vh;object-fit:contain"><small style="color:#ddd">${L('close')}</small>`;
+  o.innerHTML = `<img src="${String(src).replace(/"/g, '&quot;')}" alt="" style="max-width:96vw;max-height:88vh;object-fit:contain"><small style="color:#A9B2AD">${L('close')}</small>`;
   o.onclick = () => o.remove(); document.body.appendChild(o);
 }
 /** small copy for lists (longest side 240 px) and a 64-bit fingerprint (8×8 average hash, 16 hex) made from the photo

@@ -15,7 +15,7 @@ async function inlineImages(box) {
       const r = await fetch(new URL(src, document.baseURI).href, { mode: 'cors', credentials: 'omit' }); if (!r.ok) throw 0;
       const b = await r.blob();
       i.setAttribute('src', await new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }));
-    } catch { i.removeAttribute('src'); i.style.background = '#f1ede6'; }
+    } catch { i.removeAttribute('src'); i.style.background = '#F1EDE2'; }
   }));
 }
 /** any page (html + its own css) as a canvas: 820 px wide, drawn at 2× (like the live app); sel = the element that must be there */

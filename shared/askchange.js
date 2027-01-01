@@ -16,8 +16,8 @@ export function askChange(fn) {
   const w = W[lang()] || W.en;
   const el = document.createElement('div'); el.className = 'rh-sheet'; el.dataset.acask = '1';
   el.innerHTML = `<div class="card"><p style="margin:0 0 4px"><b>${w.ask}</b></p>
-    <input id="ac-what" placeholder="${w.what}" style="width:100%;margin:8px 0 0;padding:11px;border:1px solid #D9C9B2;border-radius:10px;font-size:15px">
-    <textarea id="ac-why" placeholder="${w.why}" rows="3" style="width:100%;margin:8px 0 0;padding:11px;border:1px solid #D9C9B2;border-radius:10px;font-size:15px"></textarea>
+    <input id="ac-what" placeholder="${w.what}" style="width:100%;margin:8px 0 0;padding:11px;border:1px solid #F3EADB;border-radius:10px;font-size:15px">
+    <textarea id="ac-why" placeholder="${w.why}" rows="3" style="width:100%;margin:8px 0 0;padding:11px;border:1px solid #F3EADB;border-radius:10px;font-size:15px"></textarea>
     <div class="row2" style="margin-top:10px"><button class="big" data-n>${w.cancel}</button><button class="big btn-main" data-y>${w.send}</button></div></div>`;
   document.body.appendChild(el);
   el.onclick = async (e) => {
@@ -47,4 +47,4 @@ if (typeof document !== 'undefined' && !window.__ruhAsk) {
   }, true);
 }
 // a ready-made button for any staff screen
-export const askBtn = (app) => `<button data-askchange="${app}" style="display:block;margin:14px auto 0;border:1px solid #EADFCF;background:#fff;color:var(--maroon);font-weight:700;font-size:13px;border-radius:999px;padding:9px 18px;cursor:pointer">⚑ ${askChangeLabel()}</button>`;
+export const askBtn = (app) => `<button data-askchange="${app}" style="display:block;margin:14px auto 0;border:1px solid #DCD9CA;background:#fff;color:var(--maroon);font-weight:700;font-size:13px;border-radius:999px;padding:9px 18px;cursor:pointer">⚑ ${askChangeLabel()}</button>`;

@@ -27,9 +27,9 @@ const W = {
 export const rw = (k) => (W[lang()] || W.en)[k] || W.en[k];
 
 const isNum = (c) => c.num || c.money || c.pct;
-const THB = 'text-align:left;padding:7px 9px;border-bottom:1px solid #eadfe0;font-weight:700;color:#5c4a4d;white-space:nowrap';
-const TDB = 'padding:7px 9px;border-bottom:1px solid #f3edec;vertical-align:top';
-const TOTB = 'padding:8px 9px;font-weight:700;border-top:2px solid #7a1f2b;background:#faf5f5';
+const THB = 'text-align:left;padding:7px 9px;border-bottom:1px solid var(--edge, #DCD9CA);font-weight:700;color:var(--mute, #56645F);white-space:nowrap';
+const TDB = 'padding:7px 9px;border-bottom:1px solid var(--edge, #DCD9CA);vertical-align:top';
+const TOTB = 'padding:8px 9px;font-weight:700;border-top:2px solid var(--maroon, #0F3B33);background:var(--tint, #F1EDE2)';
 
 /** one cell → display text (uses the shared formatters only) */
 function cellText(c, v) {
@@ -54,9 +54,9 @@ function cellRaw(c, v) {
 //   { kind:'table',   heading?, meta?, columns, rows, totals? }
 //   { kind:'cards',   heading?, meta?, cards:[{ vendor?, title?, sub?, badges?:[{label,tone?}], columns, rows, totals? }] }
 //   { kind:'heatmap', heading?, meta?, colLabels:[…], rows:[{ label, cells:[{v}] }], max? }
-const BLKH = 'font-size:13px;font-weight:700;color:#7a1f2b;margin:18px 0 8px';
+const BLKH = 'font-size:13px;font-weight:700;color:var(--maroon, #0F3B33);margin:18px 0 8px';
 function blkMeta(m) {
-  return (m && m.length) ? `<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:#8a7d80;margin:0 0 8px">${m.map((x) => `<span>${esc(x.k)}: <b style="color:#241a1c">${esc(x.v)}</b></span>`).join('')}</div>` : '';
+  return (m && m.length) ? `<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--mute, #56645F);margin:0 0 8px">${m.map((x) => `<span>${esc(x.k)}: <b style="color:var(--ink, #14211E)">${esc(x.v)}</b></span>`).join('')}</div>` : '';
 }
 /** a block's table (same look as the single-table report) */
 function tableHtml(b) {
@@ -65,32 +65,32 @@ function tableHtml(b) {
   const thead = `<tr>${cols.map((c) => `<th style="${THB};${align(c)}">${esc(c.label)}</th>`).join('')}</tr>`;
   const bodyR = rows.length
     ? rows.map((r) => `<tr>${cols.map((c) => `<td style="${TDB};${align(c)}">${esc(cellText(c, r[c.key]))}</td>`).join('')}</tr>`).join('')
-    : `<tr><td style="${TDB};color:#8a7d80" colspan="${cols.length}">${esc(rw('noData'))}</td></tr>`;
+    : `<tr><td style="${TDB};color:var(--mute, #56645F)" colspan="${cols.length}">${esc(rw('noData'))}</td></tr>`;
   const totR = b.totals
     ? `<tr>${cols.map((c, i) => `<td style="${TOTB};${align(c)}">${i === 0 ? esc(rw('total')) : (Object.prototype.hasOwnProperty.call(b.totals, c.key) ? esc(cellText(c, b.totals[c.key])) : '')}</td>`).join('')}</tr>`
     : '';
-  return `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#241a1c"><thead>${thead}</thead><tbody>${bodyR}${totR}</tbody></table></div>`;
+  return `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:var(--ink, #14211E)"><thead>${thead}</thead><tbody>${bodyR}${totR}</tbody></table></div>`;
 }
 /** one nested card: a header (vendor bold + big title + sub + badges) over a sub-table */
 function cardHtml(c) {
-  const badges = (c.badges || []).map((b) => { const t = b.tone === 'warn' ? ['#fdeceb', '#b3261e'] : b.tone === 'ok' ? ['#eaf5ec', '#137333'] : ['#f1e4e0', '#7a1f2b']; return `<span style="background:${t[0]};color:${t[1]};border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;margin-left:6px;white-space:nowrap">${esc(b.label)}</span>`; }).join('');
-  const head = `<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:2px;padding:9px 12px;background:#faf5f5;border-bottom:1px solid #eadfe0">${c.vendor ? `<span style="font-weight:700;color:#241a1c;font-size:13px">${esc(c.vendor)}</span>` : ''}${c.title ? `<span style="font-weight:800;color:#7a1f2b;font-size:17px;margin:0 8px">${esc(c.title)}</span>` : ''}${c.sub ? `<span style="color:#8a7d80;font-size:11px">${esc(c.sub)}</span>` : ''}<span style="flex:1"></span>${badges}</div>`;
-  return `<div style="border:1px solid #eadfe0;border-radius:11px;overflow:hidden;margin-bottom:10px">${head}<div style="padding:6px 10px 9px">${tableHtml(c)}</div></div>`;
+  const badges = (c.badges || []).map((b) => { const t = b.tone === 'warn' ? ['var(--red-soft, #F8E6E3)', 'var(--red, #A8322A)'] : b.tone === 'ok' ? ['var(--green-soft, #E2F1E8)', 'var(--green, #1B6E45)'] : ['var(--maroon-soft, #E6EFE9)', 'var(--maroon, #0F3B33)']; return `<span style="background:${t[0]};color:${t[1]};border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;margin-left:6px;white-space:nowrap">${esc(b.label)}</span>`; }).join('');
+  const head = `<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:2px;padding:9px 12px;background:var(--tint, #F1EDE2);border-bottom:1px solid var(--edge, #DCD9CA)">${c.vendor ? `<span style="font-weight:700;color:var(--ink, #14211E);font-size:13px">${esc(c.vendor)}</span>` : ''}${c.title ? `<span style="font-weight:800;color:var(--maroon, #0F3B33);font-size:17px;margin:0 8px">${esc(c.title)}</span>` : ''}${c.sub ? `<span style="color:var(--mute, #56645F);font-size:11px">${esc(c.sub)}</span>` : ''}<span style="flex:1"></span>${badges}</div>`;
+  return `<div style="border:1px solid var(--edge, #DCD9CA);border-radius:11px;overflow:hidden;margin-bottom:10px">${head}<div style="padding:6px 10px 9px">${tableHtml(c)}</div></div>`;
 }
 /** a matrix with colour by value (rows × colLabels) */
 function heatHtml(b) {
   const cols = b.colLabels || [], rows = b.rows || [];
   const max = b.max || Math.max(1, ...rows.map((r) => Math.max(0, ...(r.cells || []).map((c) => Number(c && c.v) || 0))));
-  const cell = (v) => { const n = Number(v) || 0; if (!n) return `<td style="${TDB};text-align:right;color:#cbbfc1">·</td>`; const t = Math.max(0, Math.min(1, n / max)); return `<td style="${TDB};text-align:right;background:rgba(122,31,43,${(0.07 + 0.73 * t).toFixed(3)});color:${t > 0.5 ? '#fff' : '#241a1c'};font-weight:600">${esc(fmtNum(n))}</td>`; };
+  const cell = (v) => { const n = Number(v) || 0; if (!n) return `<td style="${TDB};text-align:right;color:var(--faint, #A9B2AD)">·</td>`; const t = Math.max(0, Math.min(1, n / max)); return `<td style="${TDB};text-align:right;background:rgba(var(--brand-rgb, 15, 59, 51),${(0.07 + 0.73 * t).toFixed(3)});color:${t > 0.5 ? 'var(--on-brand, #F6F2E8)' : 'var(--ink, #14211E)'};font-weight:600">${esc(fmtNum(n))}</td>`; };
   const thead = `<tr><th style="${THB}"></th>${cols.map((c) => `<th style="${THB};text-align:right">${esc(c)}</th>`).join('')}</tr>`;
   const body = rows.length
     ? rows.map((r) => `<tr><td style="${TDB};font-weight:600;white-space:nowrap">${esc(r.label)}</td>${(r.cells || []).map((c) => cell(c && c.v)).join('')}</tr>`).join('')
-    : `<tr><td style="${TDB};color:#8a7d80" colspan="${cols.length + 1}">${esc(rw('noData'))}</td></tr>`;
-  return `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#241a1c"><thead>${thead}</thead><tbody>${body}</tbody></table></div>`;
+    : `<tr><td style="${TDB};color:var(--mute, #56645F)" colspan="${cols.length + 1}">${esc(rw('noData'))}</td></tr>`;
+  return `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:var(--ink, #14211E)"><thead>${thead}</thead><tbody>${body}</tbody></table></div>`;
 }
 function renderBlock(b) {
   const head = b.heading ? `<div style="${BLKH}">${esc(b.heading)}</div>` : '';
-  if (b.kind === 'cards') return `${head}${blkMeta(b.meta)}${(b.cards || []).length ? b.cards.map(cardHtml).join('') : `<p style="color:#8a7d80;font-size:12px;padding:4px 2px">${esc(rw('noData'))}</p>`}`;
+  if (b.kind === 'cards') return `${head}${blkMeta(b.meta)}${(b.cards || []).length ? b.cards.map(cardHtml).join('') : `<p style="color:var(--mute, #56645F);font-size:12px;padding:4px 2px">${esc(rw('noData'))}</p>`}`;
   if (b.kind === 'heatmap') return `${head}${blkMeta(b.meta)}${heatHtml(b)}`;
   return `${head}${blkMeta(b.meta)}${tableHtml(b)}`;
 }
@@ -125,17 +125,17 @@ function blocksToSheet(blocks) {
 export function reportBodyHtml(spec) {
   const cols = spec.columns || [], rows = spec.rows || [];
   const meta = (spec.meta || []).length
-    ? `<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:#8a7d80;margin:2px 0 12px">${spec.meta.map((m) => `<span>${esc(m.k)}: <b style="color:#241a1c">${esc(m.v)}</b></span>`).join('')}</div>` : '';
+    ? `<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:var(--mute, #56645F);margin:2px 0 12px">${spec.meta.map((m) => `<span>${esc(m.k)}: <b style="color:var(--ink, #14211E)">${esc(m.v)}</b></span>`).join('')}</div>` : '';
   if (spec.blocks && spec.blocks.length) return `${meta}${spec.blocks.map(renderBlock).join('')}`;
   const align = (c) => isNum(c) || c.right ? 'text-align:right;' : '';   // right: text that is already formatted, set to the right
   const thead = `<tr>${cols.map((c) => `<th style="${THB};${align(c)}">${esc(c.label)}</th>`).join('')}</tr>`;
   const bodyR = rows.length
     ? rows.map((r) => `<tr>${cols.map((c) => `<td style="${TDB};${align(c)}">${esc(cellText(c, r[c.key]))}</td>`).join('')}</tr>`).join('')
-    : `<tr><td style="${TDB};color:#8a7d80" colspan="${cols.length}">${esc(rw('noData'))}</td></tr>`;
+    : `<tr><td style="${TDB};color:var(--mute, #56645F)" colspan="${cols.length}">${esc(rw('noData'))}</td></tr>`;
   const totR = spec.totals
     ? `<tr>${cols.map((c, i) => `<td style="${TOTB};${align(c)}">${i === 0 ? esc(rw('total')) : (Object.prototype.hasOwnProperty.call(spec.totals, c.key) ? esc(cellText(c, spec.totals[c.key])) : '')}</td>`).join('')}</tr>`
     : '';
-  return `${meta}<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:#241a1c">
+  return `${meta}<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;color:var(--ink, #14211E)">
     <thead>${thead}</thead><tbody>${bodyR}${totR}</tbody></table></div>`;
 }
 

@@ -28,16 +28,16 @@ const W = {
     note: 'ডেবিট = বিল। ক্রেডিট = পেমেন্ট, ফেরত ও ক্রেডিট নোট।', wait: 'ফাইল তৈরি হচ্ছে…', fail: 'ফাইল তৈরি হল না। আবার চেষ্টা করুন।', period: 'সময়', loading: 'খুলছে…' } };
 const L = pick(W);
 const M = (v) => fmtMoney(v);
-const CSS = `.st-wrap{position:fixed;inset:0;z-index:60;background:#f6f1ea;overflow-y:auto;overflow-x:hidden;padding:12px}.st-paper,.st-bar{box-sizing:border-box;min-width:0}.st-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 auto 10px;max-width:760px}
-.st-bar button{min-height:44px;flex:1}.st-paper{background:#fff;max-width:760px;margin:0 auto;padding:18px;border-radius:12px;color:#2B2421;font-variant-numeric:tabular-nums}
-.st-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #6b1d2f;padding-bottom:10px}.st-head img{height:44px}.st-head b{font-size:16px}
-.st-t{color:#6b1d2f;font-size:24px;margin:12px 0 2px}.st-p{font-size:20px;margin:0}
-.st-hero{display:flex;gap:12px;flex-wrap:wrap;background:#6b1d2f;color:#fff;border-radius:12px;padding:14px;margin:12px 0}.st-hero>div{flex:1;min-width:0}.st-hero big{display:block;font-size:26px;font-weight:700;white-space:nowrap}.st-hero .st-f{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.st-hero .st-f span{white-space:nowrap}
-.st-hero small{opacity:.85}.st-b4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.st-b4>div{border:1px solid #e7ddd0;border-radius:10px;padding:8px;text-align:center}
-.st-b4 small{display:block;color:#8c837b}.st-sec{margin:18px 0 6px;padding:7px 10px;background:#f5efe8;border-left:4px solid #6b1d2f;border-radius:6px;color:#6b1d2f;font-size:14px}.st-tot{background:#fbf6ee;border-top:2px solid #6b1d2f}.st-age{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eee}.st-age i{display:block}
-.st-paper table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.st-paper th,.st-paper td{padding:6px 4px;border-bottom:1px solid #eee4d8;text-align:left}
-.st-paper .r{text-align:right}.st-paper .g{color:#1f7a4d}.st-mon td{background:#f6f1ea;font-weight:600}.st-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;color:#fff;background:#6b1d2f}
-.st-pill.Payment,.st-pill.TDS{background:#1f7a4d}.st-pill.Return{background:#b7791f}.st-pill.Credit{background:#6d4aa8}.st-note{color:#8c837b;font-size:12px;margin-top:10px}
+const CSS = `.st-wrap{position:fixed;inset:0;z-index:60;background:var(--ivory,#F6F2E8);overflow-y:auto;overflow-x:hidden;padding:12px}.st-paper,.st-bar{box-sizing:border-box;min-width:0}.st-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 auto 10px;max-width:760px}
+.st-bar button{min-height:44px;flex:1}.st-paper{background:#fff;max-width:760px;margin:0 auto;padding:18px;border-radius:12px;color:var(--ink,#14211E);font-variant-numeric:tabular-nums}
+.st-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--maroon,#0F3B33);padding-bottom:10px}.st-head img{height:44px}.st-head b{font-size:16px}
+.st-t{color:var(--maroon,#0F3B33);font-size:24px;margin:12px 0 2px}.st-p{font-size:20px;margin:0}
+.st-hero{display:flex;gap:12px;flex-wrap:wrap;background:var(--maroon,#0F3B33);color:#fff;border-radius:12px;padding:14px;margin:12px 0}.st-hero>div{flex:1;min-width:0}.st-hero big{display:block;font-size:26px;font-weight:700;white-space:nowrap}.st-hero .st-f{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.st-hero .st-f span{white-space:nowrap}
+.st-hero small{opacity:.85}.st-b4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.st-b4>div{border:1px solid var(--edge,#DCD9CA);border-radius:10px;padding:8px;text-align:center}
+.st-b4 small{display:block;color:var(--mute,#56645F)}.st-sec{margin:18px 0 6px;padding:7px 10px;background:var(--ivory,#F6F2E8);border-left:4px solid var(--maroon,#0F3B33);border-radius:6px;color:var(--maroon,#0F3B33);font-size:14px}.st-tot{background:var(--ivory,#F6F2E8);border-top:2px solid var(--maroon,#0F3B33)}.st-age{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--tint,#F1EDE2)}.st-age i{display:block}
+.st-paper table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.st-paper th,.st-paper td{padding:6px 4px;border-bottom:1px solid var(--tint,#F1EDE2);text-align:left}
+.st-paper .r{text-align:right}.st-paper .g{color:var(--green,#1B6E45)}.st-mon td{background:var(--ivory,#F6F2E8);font-weight:600}.st-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;color:#fff;background:var(--maroon,#0F3B33)}
+.st-pill.Payment,.st-pill.TDS{background:var(--green,#1B6E45)}.st-pill.Return{background:var(--amber,#9A4D08)}.st-pill.Credit{background:var(--violet,#5A3D91)}.st-note{color:var(--mute,#56645F);font-size:12px;margin-top:10px}
 @media(max-width:480px){.st-b4{grid-template-columns:repeat(2,1fr)}.st-paper{padding:12px}.st-hero{display:grid;gap:8px;padding:12px}.st-wrap{padding:8px}.st-bar button{padding-left:8px;padding-right:8px}}`;
 
 /** the paper for one choice: 'full' | 'led' | 'out' (also used by tests) */
@@ -47,7 +47,7 @@ export function statementHtml(s, mode = 'full', name = '') {
   const head = `<div class="st-head"><img src="./ruh-logo.png" alt="Ruh"><div><b>Shree Balaji · Ruh</b><br><small>12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007 · GSTIN 19AFWPA1706Q1ZW</small></div></div>
     <h2 class="st-t">${esc(L('title'))}</h2><p class="st-p">${esc(fmtName(s.party || name || ''))}</p>
     <small>${esc(L('asOn'))} ${esc(fmtDate(s.as_on))}${mode !== 'out' ? ` · ${esc(L('period'))} ${esc(fmtDate(s.from))} – ${esc(fmtDate(s.to))}` : ''}</small>`;
-  const seg = [['d0_30', '0–30', '#1f7a4d'], ['d31_60', '31–60', '#b7791f'], ['d61_90', '61–90', '#c2410c'], ['d90', '90+', '#6b1d2f']];
+  const seg = [['d0_30', '0–30', '#1B6E45'], ['d31_60', '31–60', '#9A4D08'], ['d61_90', '61–90', '#A8322A'], ['d90', '90+', '#0F3B33']];
   const out = `<div class="st-hero"><div><small>${esc(L(vend ? 'weOwe' : 'toPay'))}</small><big>${M(s.closing || 0)}</big></div>
       <div class="st-f"><span>${esc(L('bills'))} <b>${fmtNum(ob.length)}</b></span><span>${esc(L('oldest'))} <b>${fmtNum(old)} ${esc(L('days'))}</b></span><span>${esc(L('over60'))} <b>${M(o60)}</b></span></div></div>
     <b>${esc(L('how'))}</b><div class="st-age">${seg.map(([k, , c]) => `<i style="width:${Math.max(0, Math.min(100, 100 * Number(b[k] || 0) / tot)).toFixed(1)}%;background:${c}"></i>`).join('')}</div>

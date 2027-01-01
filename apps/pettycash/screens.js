@@ -187,7 +187,7 @@ export function openPettyCash(root, goHome, me) {
     return CSS + `<div class="pc-wrap">
       <div class="pc-card"><div class="pc-row"><span>${esc(L('expected'))}</span><b>${money(exp)}</b></div>
         <label style="display:block;margin-top:10px"><small class="pc-mut">${esc(L('counted'))}</small><input class="pc-in" id="pc-count" inputmode="text" placeholder="0" value="${esc(S.count)}" autocomplete="off"></label>
-        ${S.count ? `<div class="pc-row"><span>${esc(L('diff'))}</span><b class="${diff === 0 ? '' : ''}" style="color:${diff === 0 ? 'var(--green,#2F6B3A)' : 'var(--red,#A8322A)'}">${diff === 0 ? esc(L('ok')) : money(Math.abs(diff)) + ' ' + esc(diff < 0 ? L('short') : L('over'))}</b></div>` : ''}</div>
+        ${S.count ? `<div class="pc-row"><span>${esc(L('diff'))}</span><b class="${diff === 0 ? '' : ''}" style="color:${diff === 0 ? 'var(--green,#1B6E45)' : 'var(--red,#A8322A)'}">${diff === 0 ? esc(L('ok')) : money(Math.abs(diff)) + ' ' + esc(diff < 0 ? L('short') : L('over'))}</b></div>` : ''}</div>
       <button class="btn-main big" data-savecount style="width:100%;min-height:54px">${esc(L('countSave'))}</button></div>`;
   };
 

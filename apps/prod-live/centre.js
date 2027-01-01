@@ -279,7 +279,7 @@ export const CX_CSS = `.cx-sz{display:flex;flex-wrap:wrap;gap:4px 12px;margin-to
 .cx-b .cx-rows{padding:0}.cx-go{cursor:pointer}.cx-sp{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,var(--edge));font-size:14px}.cx-sp input{max-width:140px}
 .cx-spo{display:flex;flex-wrap:wrap;gap:6px 14px}.cx-spo .red{color:var(--red);font-weight:600}.cx-dh .red{color:var(--red);font-weight:600}
 .cx-d{padding:12px 14px}.cx-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.cx-dh b{font-weight:600;font-size:18px;color:var(--maroon,var(--maroon))}
-.cx-tw{overflow-x:auto}.cx-t{width:100%;border-collapse:collapse;font-size:14px}.cx-t th{font-size:12px;font-weight:600;color:var(--muted,var(--mute));text-align:left;padding:4px 6px;border-bottom:1px solid var(--sand,var(--edge))}
+.cx-tw{overflow-x:auto}.cx-t{width:100%;border-collapse:collapse;font-size:14px}.cx-t th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:4px 6px;border-bottom:1px solid var(--sand,var(--edge))}
 .cx-t td{padding:7px 6px;border-bottom:1px solid var(--sand,var(--edge));vertical-align:top}.cx-t .n{text-align:right;font-variant-numeric:tabular-nums}.cx-t tr:last-child td{border-bottom:0}.cx-f{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .cx-home{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;width:100%;margin:0 0 12px;padding:12px 14px;background:var(--card);border:1px solid var(--sand,var(--edge));border-radius:12px;font:inherit;text-align:left;cursor:pointer}
 .cx-rt{display:grid;gap:4px;padding:0 0 10px}.cx-rt>span{display:flex;gap:8px;align-items:center}.cx-rt input{max-width:130px}.cx-src{padding:0 0 10px}.cx-ck{width:20px;height:20px;vertical-align:middle}

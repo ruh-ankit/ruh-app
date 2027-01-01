@@ -195,21 +195,21 @@ function newBlock(i, x, rows, names) {
     if (n.colour && !used.has(ck) && nw.findIndex((m) => ENG.nameKey(m.colour || '') === ck) === j) x.colLots[ck] = { ...cl, colour: n.colour, po: exp ? String(exp) : cl.po || '', exp: act ? String(act) : cl.exp || '' };
     const poRows = n.colour ? ((fab && fab.lines) || []).filter((l) => ENG.nameKey(l.colour) === ck && !have.has(ENG.nameKey(l.fabric))) : [];
     const comRows = n.colour ? ((fab && fab.common) || []).filter((l) => !have.has(ENG.nameKey(l.fabric))) : [];
-    return `<div data-ncb="${i}|${j}" style="display:grid;gap:0;border:1px solid #eadfd4;border-radius:14px;overflow:hidden;background:#fff">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:#FAF5EC"><span style="flex:1 1 120px;min-width:0;display:grid;gap:2px"><select style="width:100%;font-weight:600" data-ncs="${i}|${j}" ${n.addTo ? 'disabled' : ''}>${opt(list, n.colour)}</select>
+    return `<div data-ncb="${i}|${j}" style="display:grid;gap:0;border:1px solid var(--edge,#DCD9CA);border-radius:14px;overflow:hidden;background:#fff">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--ivory,#F6F2E8)"><span style="flex:1 1 120px;min-width:0;display:grid;gap:2px"><select style="width:100%;font-weight:600" data-ncs="${i}|${j}" ${n.addTo ? 'disabled' : ''}>${opt(list, n.colour)}</select>
           ${n.colour ? `<small class="muted" style="padding-left:4px">${(n.rows || []).length} ${P('prod')}${exp ? ` · ${G('expLot')} ${exp}` : ''}</small>` : ''}</span>
-        ${n.colour && !n.addTo ? `<label style="display:grid;gap:2px;flex:none"><small style="font-size:11px;color:var(--muted,#8c7f76)">${G('actLot')}</small><input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}" style="width:72px;min-height:34px;height:34px;text-align:right"></label>` : ''}
+        ${n.colour && !n.addTo ? `<label style="display:grid;gap:2px;flex:none"><small style="font-size:11px;color:var(--mute,#56645F)">${G('actLot')}</small><input inputmode="numeric" data-nl="${i}|${j}" value="${esc(n.lot || '')}" style="width:72px;min-height:34px;height:34px;text-align:right"></label>` : ''}
         ${n.colour && (n.rows || []).length && !isSkc() ? `<button type="button" class="chip" data-ncp="${i}|${j}" style="flex:none">${({ en: 'Copy to another colour', hi: 'दूसरे रंग में कॉपी', bn: 'অন্য রঙে কপি' })[lang()] || 'Copy to another colour'}</button>` : ''}${xBtn(`data-nx="${i}|${j}"`, `nx|${i}|${j}`)}</div>
       ${dfColourNote(i, j, x, n, allOf(data, S.date))}${n.colour && exp && act && exp !== act ? `<div class="gs-amb" style="margin:8px 10px 0">${act > exp ? '+' : '−'}${Math.abs(act - exp)} · ${G('why')}
         <select data-lw="${i}|${esc(n.colour)}"><option value="">${L('pick')}</option>${WHY.en.map((w, q) => `<option value="${esc(w)}" ${cl.why === w ? 'selected' : ''}>${esc(why[q])}</option>`).join('')}</select></div>` : ''}
       ${n.colour && n.lotWas && String(n.lotWas) !== String(n.lot || '') ? `<div class="gs-amb" style="margin:8px 10px 0;display:block">${esc(lw('lot').replace('{a}', n.lotWas).replace('{b}', n.lot || ''))}</div>` : ''}
       ${n.colour ? (n.rows || []).map((r, k) => { const id = `${i}|${j}|${k}`, av = poAvail(fab, n.colour, r.fabric || r.part), tg = newTg(n, r), q = Number(r.qty) || 0;
-        return `<div data-nrow="${id}" style="display:grid;gap:6px;border-top:1px solid #f1e9df;padding:10px"><div style="display:flex;gap:8px;align-items:center">
-        <span style="flex:none;width:22px;height:22px;border-radius:50%;background:#f6e8eb;color:var(--brand,#6a1b2d);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${k + 1}</span>
+        return `<div data-nrow="${id}" style="display:grid;gap:6px;border-top:1px solid var(--tint,#F1EDE2);padding:10px"><div style="display:flex;gap:8px;align-items:center">
+        <span style="flex:none;width:22px;height:22px;border-radius:50%;background:var(--maroon-soft,#E6EFE9);color:var(--maroon,#0F3B33);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${k + 1}</span>
         <span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${r.part ? esc(fmtName(r.part)) : L('pieces')}</b>${r.fabric && ENG.nameKey(r.fabric) !== ENG.nameKey(r.part) ? ` <small class="muted">${esc(r.fabric)}</small>` : ''}</span>
         ${r.part ? `<select style="width:auto;min-height:30px;padding:2px 8px;border-radius:999px;font-size:13px" data-nu="${id}">${UOMS.map((u) => `<option ${u === r.uom ? 'selected' : ''}>${u}</option>`).join('')}</select>` : ''}${xBtn(`data-nrx="${id}"`, 'nrx|' + id)}</div>
         ${cells4([[G('avl'), `<b>${av == null ? '–' : av}</b>`], [G('tg'), `<input inputmode="decimal" data-ntg="${id}" value="${tg || ''}">`], [G('gnow'), bkBox(`<input inputmode="decimal" data-nq="${id}" value="${esc(r.bkr || r.qty || '')}">`, 'n' + id)], [G('due'), dueHtml(`data-nd="${id}"`, tg ? r3(tg - q) : '–')]])}${bkHint('n' + id, r.bkr || '', r.uom)}<div data-nwas="${id}">${wasHtml(r)}</div>
-        <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
+        <div data-nfx="${id}" style="display:${tg && q > tg ? 'flex' : 'none'};gap:8px;align-items:center;background:var(--red-soft,#F8E6E3);border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${r3(q - tg)}</span> ${L('over')}</b>
           <select style="flex:1" data-nfl="${id}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, q2) => `<option value="${esc(w)}" ${r.flag === w ? 'selected' : ''}>${esc(fl[q2])}</option>`).join('')}</select></div>
         <div class="gs-amb" data-nam="${id}" data-av="${av == null ? '' : av}" style="display:${!(tg && q > tg) && av != null && q > 0 && q > av ? 'block' : 'none'}">⚠ ${G('short')}</div>
         ${noteHtml('data-nnote', id, r.note, r.noteOpen)}</div>`; }).join('') : ''}
@@ -220,7 +220,7 @@ function newBlock(i, x, rows, names) {
           .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom'), 'COMMON']));
         // Ankit 3 Dec 11:07: no list of suggestions on the screen — it opens only when something is typed, or the arrow is tapped
         // mock approved 3 Dec 18:32: one clear dashed button "+ Add product to <colour>"; a tap opens the search box with the full list under it
-        return it.length ? `<div class="fs-box" style="padding:10px;border-top:1px solid #f1e9df"><button type="button" data-fst="${i}|${j}" style="width:100%;min-height:40px;border:1px dashed var(--gold,#B08D57);border-radius:10px;background:#fff;color:var(--brand,#6a1b2d);font-weight:600">+ ${P('addP')} ${esc(fmtName(n.colour))}</button>
+        return it.length ? `<div class="fs-box" style="padding:10px;border-top:1px solid var(--tint,#F1EDE2)"><button type="button" data-fst="${i}|${j}" style="width:100%;min-height:40px;border:1px dashed var(--gold,#A5803F);border-radius:10px;background:#fff;color:var(--maroon,#0F3B33);font-weight:600">+ ${P('addP')} ${esc(fmtName(n.colour))}</button>
           <input class="ds-q" data-fsq="${i}|${j}" placeholder="${esc(L('fsFind'))}" autocomplete="off" style="width:100%;margin-top:6px" hidden>
           <div class="fs-list" data-fsl="${i}|${j}" hidden>${it.map(([k, v, t, w, src]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"${src ? ` data-fpo="${esc(src)}"` : ''}><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
       <div style="padding:0 10px 8px">${howTo(esc(L('newColNote')))}</div>
@@ -234,7 +234,7 @@ function oldBlock(i, x, names) {
   if (x.sample || !x.design || !S.stage || !canOld() || (S.type !== 'R' && S.type !== 'I')) return '';   // Ankit 15 Dec: old stock can now also be GIVEN out (type I), not only received
   const byParts = stageCountsParts(data, S.stage), old = x.old || [];
   return `${old.map((o, j) => { const id = `${i}|${j}`;
-    return `<div style="display:grid;gap:6px;background:#F7F1E6;border-radius:8px;padding:8px"><b>${S.type === 'I' ? G('oldTg') : G('oldT')}</b>
+    return `<div style="display:grid;gap:6px;background:var(--ivory,#F6F2E8);border-radius:8px;padding:8px"><b>${S.type === 'I' ? G('oldTg') : G('oldT')}</b>
       <div style="display:flex;gap:8px;align-items:center"><select style="flex:1" data-olc="${id}">${opt(names['Colour'] || [], o.colour)}</select><button class="chip" data-olx="${id}">${L('remove')}</button></div>
       ${byParts ? `<div style="display:flex;gap:8px"><select style="flex:1" data-olp="${id}">${opt(names['Part'] || [], o.part)}</select>
         <select style="width:84px" data-olu="${id}">${UOMS.map((u) => `<option ${u === (o.uom || 'PCS') ? 'selected' : ''}>${u}</option>`).join('')}</select></div>` : ''}
@@ -316,16 +316,16 @@ function lineHtml(i, x, r) {
         <span><small>${G('due')}</small>${dueHtml(`data-bl="${k}"`, left == null ? '–' : r3(left - (Number(v) || 0)))}</span>
         <span><small>${G('gnow')}</small>${box}</span></div>`
       : S.type === 'R' && !x.sample ? (ra ? `<div data-rub="${k}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted">${RL('given')} ${r.given} ${u}${ra.lot ? ` · ${RL('lot')} ${ra.lot} ${esc(unitText('PCS'))}` : ''}</small>
-          <span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[['PCS', unitText('PCS')], ['NAT', unitText(r.uom)]].map(([m, t]) => `<button type="button" data-ru="${k}|${m}" style="border:0;border-radius:0;min-height:30px;padding:2px 14px;font-size:13px;font-weight:600;${(ra.pcs ? 'PCS' : 'NAT') === m ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${esc(t)}</button>`).join('')}</span></div>
+          <span style="display:inline-flex;border:1px solid var(--sand,#DCD9CA);border-radius:999px;overflow:hidden;background:#fff">${[['PCS', unitText('PCS')], ['NAT', unitText(r.uom)]].map(([m, t]) => `<button type="button" data-ru="${k}|${m}" style="border:0;border-radius:0;min-height:30px;padding:2px 14px;font-size:13px;font-weight:600;${(ra.pcs ? 'PCS' : 'NAT') === m ? 'background:var(--maroon,#0F3B33);color:#fff' : 'background:#fff;color:inherit'}">${esc(t)}</button>`).join('')}</span></div>
           ${pm && ra.ask ? `<label style="display:flex;gap:8px;align-items:center"><small style="flex:1">${RL('lotPcs')}</small><input inputmode="numeric" data-rl="${k}" value="${esc((x.rl || {})[key] || '')}" style="width:96px;text-align:right"></label>` : ''}` : '')
         + cells([[G('withK'), `<b>${pm ? `${ra.havePcs || '–'} ${esc(unitText('PCS'))}` : r.have}</b>`], [G('recNow'), box], [G('still'), `<b data-bl="${k}">${pm ? (ra.havePcs ? Math.max(0, ra.havePcs - pcsNow) : '–') : balOf(r.have, v)}</b>`]])
       : cells([[S.type === 'I' ? G('avl') : G('withK'), `<b>${r.have}</b>`], [G('gnow'), box], ['', `<b data-bl="${k}"></b>`]])}${bkHint(k, pm ? (x.rq || {})[key] || '' : bkRaw, pm ? 'PCS' : r.uom)}
     ${noteHtml('data-lnote', k, (x.notes || {})[key], (x.noteOpen || {})[key])}
     ${use > 0 ? `<div style="display:flex;justify-content:flex-end"><button type="button" class="gs-lnk" data-ua="${k}|${use}">${G('useAll')} ${use}</button></div>` : ''}
     ${/* size breakup (M–5XL) moved OUT of the product line to a colour-group header — see sizeHeader(); same data-sz / data-szo / data-szx keys, so saving and live totals are unchanged */ ''}
-    ${S.type === 'R' && !x.sample ? `<div data-rx="${k}" style="display:${Number(v) > r.have ? 'block' : 'none'};background:#FDECEC;border-radius:8px;padding:6px 8px;color:var(--red)"><b>${esc(onlyHas(r.have, r.uom))}</b></div>` : ''}
+    ${S.type === 'R' && !x.sample ? `<div data-rx="${k}" style="display:${Number(v) > r.have ? 'block' : 'none'};background:var(--red-soft,#F8E6E3);border-radius:8px;padding:6px 8px;color:var(--red)"><b>${esc(onlyHas(r.have, r.uom))}</b></div>` : ''}
     ${S.type === 'R' && !x.sample && (r.split || []).length > 1 ? `<small class="muted" data-lsp="${k}" style="display:${Number(v) > 0 ? 'block' : 'none'}">${esc(splitTxt(r.split, v))}</small>` : ''}
-    ${give ? `<div data-fx="${k}" style="display:${over ? 'flex' : 'none'};gap:8px;align-items:center;background:#FDECEC;border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${over}</span> ${L('over')}</b>
+    ${give ? `<div data-fx="${k}" style="display:${over ? 'flex' : 'none'};gap:8px;align-items:center;background:var(--red-soft,#F8E6E3);border-radius:8px;padding:6px 8px"><b style="color:var(--red)">+<span>${over}</span> ${L('over')}</b>
       <select style="flex:1" data-fl="${k}"><option value="">${L('whyExtra')}</option>${FLAGS.en.map((w, j) => `<option value="${esc(w)}" ${(x.flag || {})[key] === w ? 'selected' : ''}>${esc(fl[j])}</option>`).join('')}</select></div>
       <div class="gs-amb" data-am="${k}" style="display:${amber ? 'block' : 'none'}">⚠ ${G('short')}</div>` : ''}
     ${holdBox(i, key, x, r)}</div>`;
@@ -420,7 +420,7 @@ function holdBox(i, key, x, r) {
   // four-gate flow (Ankit 20 Dec 2026): a count that is not agreed and a wrong item are problems too — held the same way, so the line waits for the owner's decision
   const list0 = (data.lists && data.lists['Quality Issue Type']) || ISSUES, list = list0.concat(FLOW_ISSUES.filter((v) => !list0.some((y) => String(y).toUpperCase() === v)));
   const hra = (x.ra || {})[key], hUom = hra && hra.pcs ? 'PCS' : (r && r.uom ? r.uom : 'PCS');
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FFF6E5;border-radius:8px;padding:8px">
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--amber-soft,#FBE8D3);border-radius:8px;padding:8px">
     <span><small>${L('holdQty')} · ${esc(unitText(hUom))}</small><input inputmode="decimal" data-hq="${i}|${esc(key)}" value="${esc(h.qty || '')}"></span>
     <span><small>${L('itype')}</small><select data-hi="${i}|${esc(key)}">${opt(list, h.itype)}</select></span>
     <span style="grid-column:1/3"><small>${L('note')}</small><input data-hw="${i}|${esc(key)}" maxlength="120" value="${esc(h.what || '')}"></span></div>`;
@@ -453,45 +453,45 @@ function extraOf(sent, l) {
 /** the printed slip (Ankit 2 Dec 19:08, approved mockup): a coloured band says the ACTION (Give / Receive) in big letters and the SLIP TYPE (BKC / SKC) beside it —
  *  BKC·Give maroon, SKC·Give brown, Receive green, each with its own edge so a black-and-white print still differs. Lines are grouped by design with a
  *  design-wise subtotal and a grand total; sample pieces are shown on their own and never added to the lot total. window.print() makes the PDF. */
-export const SLIP_CSS = `.ps{background:#fff;border:1px solid #eadfd4;border-radius:14px;overflow:hidden;color:#2a2320;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ps-band{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;color:#fff;background:#6a1b2d;border-bottom:6px solid #3d0f1a}
-.ps.skc-give .ps-band{background:#8a5a10;border-bottom:6px double #fff}.ps.recv .ps-band{background:#1e5438;border-bottom:6px dashed #fff}
+export const SLIP_CSS = `.ps{background:#fff;border:1px solid var(--edge,#DCD9CA);border-radius:14px;overflow:hidden;color:var(--ink,#14211E);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ps-band{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;color:var(--on-brand,#F6F2E8);background:var(--slip-bkc-give,#0F3B33);border-bottom:6px solid var(--gold,#A5803F)}
+.ps.skc-give .ps-band{background:var(--slip-skc-give,#1D4E9E);border-bottom:6px double var(--gold,#A5803F)}.ps.recv .ps-band{background:var(--slip-skc-recv,#8F2A63);border-bottom:6px dashed var(--gold,#A5803F)}
 .ps-logo{height:34px;background:#fff;border-radius:8px;padding:3px}.ps-act{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
-.ps-big{font-size:24px;font-weight:800;line-height:1}.ps-chip{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:#fff;color:#2a2320}
+.ps-big{font-size:24px;font-weight:800;line-height:1}.ps-chip{font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:#fff;color:var(--ink,#14211E)}
 .ps-r{text-align:right;min-width:0;max-width:58%}.ps-r b{font-size:14px}.ps-r small{display:block;margin-top:3px;opacity:.95}
-.ps-dup{padding:5px 14px;font-size:12px;font-weight:800;background:#FFF6E5;color:#8a5a10;border-bottom:1px dashed #d9c08a}
+.ps-dup{padding:5px 14px;font-size:12px;font-weight:800;background:var(--amber-soft,#FBE8D3);color:var(--amber,#9A4D08);border-bottom:1px dashed var(--gold-soft,#F3EADB)}
 .ps-r .ps-kg{display:block;margin-top:8px;font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
-.ps-meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 14px;font-size:12.5px;color:#5f554e;border-bottom:1px solid #eadfd4}.ps-meta b{color:#2a2320}
-.ps-body{padding:4px 14px}.ps-d{padding:9px 0;border-bottom:1px solid #eadfd4}.ps-d:last-child{border-bottom:0}
-.ps-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.ps-dh b{font-size:15px}.ps-dh small{color:#8c7f76;text-align:right}
-.ps-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(96px,auto);gap:8px;font-size:13.5px;padding:6px 0 4px;border-top:1px solid #f3ece3;align-items:baseline}
-.ps-bk{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 6px;padding:0 0 6px;font-size:11px;color:#8c7f76;font-variant-numeric:tabular-nums}.ps-bk i{font-style:normal;border:1px solid #dccdb8;border-radius:999px;padding:0 8px;color:#5f554e;background:#fbf7f1}
-.ps-dh b small{font-weight:500;color:#8c7f76;font-size:12px}.ps-nt{font-size:12px;color:#5f554e;padding:0 0 5px;overflow-wrap:anywhere}
-.ps-row.h{font-size:11px;color:#8c7f76;border-top:0;padding:2px 0}.ps-q{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ps-row.smp{color:#8a6a2f}.ps-row.alt{color:#7a3b63}.ps-sec{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;font-weight:800;font-size:13px;border-top:1px solid #eadfd4}.ps-sec .n{font-variant-numeric:tabular-nums}.ps-sec.prod{background:#f6f0ea;color:#2a2320}.ps-sec.smp{background:#fbf3e3;color:#8a6a2f}.ps-sec.alt{background:#f4e9f0;color:#7a3b63}.ps-tag{display:block;width:max-content;max-width:100%;font-size:10px;font-weight:700;border:1px dashed #d9c08a;border-radius:6px;padding:0 6px;margin-top:2px}
-.ps-dt{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:12.5px}.ps-dt span{color:#8c7f76}.ps-dt b{font-variant-numeric:tabular-nums}
-.ps-grand{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;background:#f5e7ea}.ps.recv .ps-grand{background:#e6efe9}.ps.skc-give .ps-grand{background:#f7edd9}
-.ps-grand b{font-size:15px;font-weight:800}.ps-grand.lot b{font-size:17px}.ps-grand small{color:#8a6a2f;font-weight:600}.ps-foot{display:flex;justify-content:space-between;padding:8px 14px;font-size:11.5px;color:#8c7f76}
-.ps-dh2{font-size:13px;font-weight:800;color:#2a2320;margin-bottom:3px}
-.ps-prow{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(34px,.7fr));gap:6px;font-size:13px;padding:4px 0 3px;border-top:1px solid #f3ece3;align-items:baseline}
-.ps-prow.h{font-size:11px;color:#8c7f76;border-top:0;padding:2px 0}
-.ps-prow.p2{grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(70px,.8fr))}.ps-due{color:#b3261e;font-weight:700}.ps-bk span{margin-right:2px}
-.ps-pend{margin:10px 14px;padding:9px 12px;border:1.5px solid #e7b4b0;border-radius:10px;background:#fdeeee;font-size:13px}.ps-pend b{color:#b3261e;display:block;margin-bottom:3px}.ps-pend div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
-.ps-sign{display:flex;justify-content:space-between;gap:20px;padding:22px 14px 4px;font-size:11.5px;color:#5f554e}.ps-sign span{flex:1;border-top:1px solid #8c7f76;padding-top:4px}
+.ps-meta{display:flex;flex-wrap:wrap;gap:4px 14px;padding:9px 14px;font-size:12.5px;color:var(--mute,#56645F);border-bottom:1px solid var(--edge,#DCD9CA)}.ps-meta b{color:var(--ink,#14211E)}
+.ps-body{padding:4px 14px}.ps-d{padding:9px 0;border-bottom:1px solid var(--edge,#DCD9CA)}.ps-d:last-child{border-bottom:0}
+.ps-dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.ps-dh b{font-size:15px}.ps-dh small{color:var(--mute,#56645F);text-align:right}
+.ps-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(96px,auto);gap:8px;font-size:13.5px;padding:6px 0 4px;border-top:1px solid var(--tint,#F1EDE2);align-items:baseline}
+.ps-bk{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 6px;padding:0 0 6px;font-size:11px;color:var(--mute,#56645F);font-variant-numeric:tabular-nums}.ps-bk i{font-style:normal;border:1px solid var(--gold-soft,#F3EADB);border-radius:999px;padding:0 8px;color:var(--mute,#56645F);background:var(--ivory,#F6F2E8)}
+.ps-dh b small{font-weight:500;color:var(--mute,#56645F);font-size:12px}.ps-nt{font-size:12px;color:var(--mute,#56645F);padding:0 0 5px;overflow-wrap:anywhere}
+.ps-row.h{font-size:11px;color:var(--mute,#56645F);border-top:0;padding:2px 0}.ps-q{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ps-row.smp{color:var(--mute,#56645F)}.ps-row.alt{color:var(--violet,#5A3D91)}.ps-sec{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;font-weight:800;font-size:13px;border-top:1px solid var(--edge,#DCD9CA)}.ps-sec .n{font-variant-numeric:tabular-nums}.ps-sec.prod{background:var(--ivory,#F6F2E8);color:var(--ink,#14211E)}.ps-sec.smp{background:var(--ivory,#F6F2E8);color:var(--mute,#56645F)}.ps-sec.alt{background:var(--violet-soft,#ECE6F6);color:var(--violet,#5A3D91)}.ps-tag{display:block;width:max-content;max-width:100%;font-size:10px;font-weight:700;border:1px dashed var(--gold-soft,#F3EADB);border-radius:6px;padding:0 6px;margin-top:2px}
+.ps-dt{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:12.5px}.ps-dt span{color:var(--mute,#56645F)}.ps-dt b{font-variant-numeric:tabular-nums}
+.ps-grand{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;background:var(--maroon-soft,#E6EFE9)}.ps.recv .ps-grand{background:var(--slip-skc-recv-soft,#F6E8F0)}.ps.skc-give .ps-grand{background:var(--slip-skc-give-soft,#E7EDF7)}
+.ps-grand b{font-size:15px;font-weight:800}.ps-grand.lot b{font-size:17px}.ps-grand small{color:var(--mute,#56645F);font-weight:600}.ps-foot{display:flex;justify-content:space-between;padding:8px 14px;font-size:11.5px;color:var(--mute,#56645F)}
+.ps-dh2{font-size:13px;font-weight:800;color:var(--ink,#14211E);margin-bottom:3px}
+.ps-prow{display:grid;grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(34px,.7fr));gap:6px;font-size:13px;padding:4px 0 3px;border-top:1px solid var(--tint,#F1EDE2);align-items:baseline}
+.ps-prow.h{font-size:11px;color:var(--mute,#56645F);border-top:0;padding:2px 0}
+.ps-prow.p2{grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(70px,.8fr))}.ps-due{color:var(--red,#A8322A);font-weight:700}.ps-bk span{margin-right:2px}
+.ps-pend{margin:10px 14px;padding:9px 12px;border:1.5px solid var(--maroon-soft,#E6EFE9);border-radius:10px;background:var(--red-soft,#F8E6E3);font-size:13px}.ps-pend b{color:var(--red,#A8322A);display:block;margin-bottom:3px}.ps-pend div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
+.ps-sign{display:flex;justify-content:space-between;gap:20px;padding:22px 14px 4px;font-size:11.5px;color:var(--mute,#56645F)}.ps-sign span{flex:1;border-top:1px solid var(--mute,#56645F);padding-top:4px}
 .ps-prow .ps-q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}.ps-prow .ps-q b{font-weight:700}
-.ps-cbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding:3px 8px;border-radius:6px;background:#f6eef0}
-.ps.skc-give .ps-cbar{background:#f7f0df}.ps.recv .ps-cbar{background:#e9f1ec}
-.ps-col{font-size:13px;font-weight:800;color:#2a2320}.ps-lotsz{margin-left:auto;display:flex;align-items:baseline;gap:3px;line-height:1}.ps-lotsz b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}.ps-lotsz small{font-size:7.5px;font-weight:700;letter-spacing:.3px;color:#8c7f76}
-.ps-lotp{font-size:10px;font-weight:700;background:#fff;border:1px solid #e0d2c2;border-radius:999px;padding:0 7px;color:#5f554e}
-.ps-psz{display:grid;grid-template-columns:repeat(8,1fr);gap:1px 2px;padding:1px 8px 4px;border-radius:0 0 6px 6px;background:#f6eef0}.ps.skc-give .ps-psz{background:#f7f0df}.ps.recv .ps-psz{background:#e9f1ec}
-.ps-psz-l{grid-column:1/-1;font-size:9.5px;font-weight:700;color:#5f554e}.ps-psz-c{display:flex;flex-direction:column;align-items:center;line-height:1.05}.ps-psz-c small{font-size:8px;color:#8c7f76}.ps-psz-c b{font-size:11px;font-weight:800;color:#2a2320;font-variant-numeric:tabular-nums}
+.ps-cbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;padding:3px 8px;border-radius:6px;background:var(--maroon-soft,#E6EFE9)}
+.ps.skc-give .ps-cbar{background:var(--slip-skc-give-soft,#E7EDF7)}.ps.recv .ps-cbar{background:var(--slip-skc-recv-soft,#F6E8F0)}
+.ps-col{font-size:13px;font-weight:800;color:var(--ink,#14211E)}.ps-lotsz{margin-left:auto;display:flex;align-items:baseline;gap:3px;line-height:1}.ps-lotsz b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}.ps-lotsz small{font-size:7.5px;font-weight:700;letter-spacing:.3px;color:var(--mute,#56645F)}
+.ps-lotp{font-size:10px;font-weight:700;background:#fff;border:1px solid var(--gold-soft,#F3EADB);border-radius:999px;padding:0 7px;color:var(--mute,#56645F)}
+.ps-psz{display:grid;grid-template-columns:repeat(8,1fr);gap:1px 2px;padding:1px 8px 4px;border-radius:0 0 6px 6px;background:var(--maroon-soft,#E6EFE9)}.ps.skc-give .ps-psz{background:var(--slip-skc-give-soft,#E7EDF7)}.ps.recv .ps-psz{background:var(--slip-skc-recv-soft,#F6E8F0)}
+.ps-psz-l{grid-column:1/-1;font-size:9.5px;font-weight:700;color:var(--mute,#56645F)}.ps-psz-c{display:flex;flex-direction:column;align-items:center;line-height:1.05}.ps-psz-c small{font-size:8px;color:var(--mute,#56645F)}.ps-psz-c b{font-size:11px;font-weight:800;color:var(--ink,#14211E);font-variant-numeric:tabular-nums}
 .ps-cbar:has(+ .ps-psz){margin-bottom:0;border-radius:6px 6px 0 0}
-.ps-sz{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;padding:2px 2px 4px;font-size:11px;color:#8c7f76;font-variant-numeric:tabular-nums}.ps-sz b{color:#2a2320}.ps-sz .ps-szt-t{margin-left:auto;color:#5f554e}
-.ps-sz.hdr{margin:0 0 4px;padding:5px 9px 6px;border-radius:0 0 7px 7px;background:#f6eef0;color:#5f554e;font-size:13.5px;gap:4px 12px}.ps.skc-give .ps-sz.hdr{background:#f7f0df}.ps.recv .ps-sz.hdr{background:#e9f1ec}.ps-sz.hdr>small{font-weight:700;color:#2a2320;margin-right:2px;font-size:11px}
-.ps-sz.hdr span{color:#2a2320}.ps-sz.hdr b{font-size:16px;font-weight:800;color:#2a2320;margin-left:1px}.ps-sz.hdr .ps-szt-t{font-size:11.5px;color:#5f554e}.ps-sz.hdr .ps-szt-t b{font-size:15px}
-.ps-sz-no{font-size:10.5px;color:#9a8d83}
+.ps-sz{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;padding:2px 2px 4px;font-size:11px;color:var(--mute,#56645F);font-variant-numeric:tabular-nums}.ps-sz b{color:var(--ink,#14211E)}.ps-sz .ps-szt-t{margin-left:auto;color:var(--mute,#56645F)}
+.ps-sz.hdr{margin:0 0 4px;padding:5px 9px 6px;border-radius:0 0 7px 7px;background:var(--maroon-soft,#E6EFE9);color:var(--mute,#56645F);font-size:13.5px;gap:4px 12px}.ps.skc-give .ps-sz.hdr{background:var(--slip-skc-give-soft,#E7EDF7)}.ps.recv .ps-sz.hdr{background:var(--slip-skc-recv-soft,#F6E8F0)}.ps-sz.hdr>small{font-weight:700;color:var(--ink,#14211E);margin-right:2px;font-size:11px}
+.ps-sz.hdr span{color:var(--ink,#14211E)}.ps-sz.hdr b{font-size:16px;font-weight:800;color:var(--ink,#14211E);margin-left:1px}.ps-sz.hdr .ps-szt-t{font-size:11.5px;color:var(--mute,#56645F)}.ps-sz.hdr .ps-szt-t b{font-size:15px}
+.ps-sz-no{font-size:10.5px;color:var(--mute,#56645F)}
 .ps-cbar:has(+ .ps-sz.hdr){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-.ps-szt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;padding:6px 10px;background:#faf5ec;border-radius:8px;font-size:11.5px;color:#5f554e}.ps-szt>small{font-weight:700;color:#2a2320}.ps-szt .ps-sz{padding:0;flex:1}`;
+.ps-szt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 2px;padding:6px 10px;background:var(--ivory,#F6F2E8);border-radius:8px;font-size:11.5px;color:var(--mute,#56645F)}.ps-szt>small{font-weight:700;color:var(--ink,#14211E)}.ps-szt .ps-sz{padding:0;flex:1}`;
 const sumTxt = (m) => { const k = Object.keys(m).filter((u) => m[u]); return k.length ? k.sort((a, b) => (a === 'PCS' ? -1 : b === 'PCS' ? 1 : a.localeCompare(b))).map((u) => fmtQty(r3(m[u]), u)).join(' & ') : fmtQty(0, 'PCS'); };
 // words of the simple slip (29 Dec 2026)
 const SLW = { en: { due: 'Still due', dueNote: 'Not given now. Saved as due:', still: 'Still to give to {k}', givBy: 'Given by', recBy: 'Received by' },
@@ -614,11 +614,11 @@ const PW = { en: { note: 'Add note', noteP: 'Note', addP: 'Add product to', prod
   hi: { note: 'नोट जोड़ें', noteP: 'नोट', addP: 'प्रोडक्ट जोड़ें ·', prod: 'प्रोडक्ट', sure: 'हटाएं?', dz: 'डिज़ाइन' },
   bn: { note: 'নোট যোগ করুন', noteP: 'নোট', addP: 'প্রোডাক্ট যোগ করুন ·', prod: 'প্রোডাক্ট', sure: 'সরাবেন?', dz: 'ডিজাইন' } };
 const P = (k) => (PW[lang()] || PW.en)[k];
-const XB = 'flex:none;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid var(--sand,#e6dccf);background:#fff;color:var(--muted,#8c7f76);font-size:15px;line-height:1';
+const XB = 'flex:none;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid var(--sand,#DCD9CA);background:#fff;color:var(--mute,#56645F);font-size:15px;line-height:1';
 /** the round cross; armed (second tap needed) it turns red and says "Remove?" */
-const xBtn = (attr, armKey) => (S.arm === armKey ? `<button type="button" ${attr} class="chip" style="flex:none;background:#FDECEC;color:var(--red);font-weight:700;min-height:30px;padding:2px 10px">${P('sure')}</button>` : `<button type="button" ${attr} aria-label="${esc(L('remove'))}" style="${XB}">✕</button>`);
+const xBtn = (attr, armKey) => (S.arm === armKey ? `<button type="button" ${attr} class="chip" style="flex:none;background:var(--red-soft,#F8E6E3);color:var(--red);font-weight:700;min-height:30px;padding:2px 10px">${P('sure')}</button>` : `<button type="button" ${attr} aria-label="${esc(L('remove'))}" style="${XB}">✕</button>`);
 /** an optional note under a line: a small link, which opens one slim box */
-const noteHtml = (attr, id, v, open) => (open || v ? `<span data-note-box style="display:flex;align-items:center;gap:6px"><input ${attr}="${id}" maxlength="120" placeholder="${esc(P('noteP'))}" value="${esc(v || '')}" autocomplete="off" style="flex:1;min-width:0;min-height:34px;height:34px;font-size:14px;background:#FFFDF8"></span>`
+const noteHtml = (attr, id, v, open) => (open || v ? `<span data-note-box style="display:flex;align-items:center;gap:6px"><input ${attr}="${id}" maxlength="120" placeholder="${esc(P('noteP'))}" value="${esc(v || '')}" autocomplete="off" style="flex:1;min-width:0;min-height:34px;height:34px;font-size:14px;background:var(--ivory,#F6F2E8)"></span>`
   : `<button type="button" class="gs-lnk" data-nopen="${attr}|${id}" style="justify-self:start">✎ ${P('note')}</button>`);
 
 /** Break-up (Ankit 3 Dec 10:34): "Given now" / "Received now" takes one total, or lumps typed as 31+21+31 (a space also makes a +).
@@ -646,14 +646,14 @@ export function bkRead(v) {
   return { raw, qty: String(r3(parts.reduce((a, x) => a + (Number(x) || 0), 0))), text: parts.length > 1 && parts.every((x) => /^\d+(\.\d+)?$/.test(x)) ? parts.join(' + ') : '' };
 }
 const LW = { en: 'lumps', hi: 'लंप', bn: 'লাম্প' }, lumpW = () => LW[lang()] || LW.en;
-const bkLine = (b, uom) => (b.calc && !b.text ? (b.qty !== '' ? `= <b style="color:var(--ink,#2a2320)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '') : b.text ? `${b.text.split(' + ').length} ${lumpW()} · ${L('sTot')} <b style="color:var(--ink,#2a2320)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '');
+const bkLine = (b, uom) => (b.calc && !b.text ? (b.qty !== '' ? `= <b style="color:var(--ink,#14211E)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '') : b.text ? `${b.text.split(' + ').length} ${lumpW()} · ${L('sTot')} <b style="color:var(--ink,#14211E)">${b.qty} ${esc(unitText(uom || 'PCS'))}</b>` : '');
 /** the quantity box: the "+" button is joined to its right side (phone number pads have no plus key) */
 // data-nocalc (19 Dec): these boxes have their OWN sum (31+21+31 kept as lumps and printed on the slip), so the app-wide calculator must leave them alone
 // 29 Dec 2026: phone number pads have no − × ÷ ( ) keys either — a small key row shows above the box while it is in use
 const BK_KEYS = [['-', '−'], ['*', '×'], ['/', '÷'], ['(', '('], [')', ')']];
 const bkKeys = (id) => `<span class="bk-keys noprint">${BK_KEYS.map(([c, t]) => `<button type="button" data-bkk="${c}" data-bki="${id}" tabindex="-1">${t}</button>`).join('')}</span>`;
 // the key row floats ABOVE the box (no room is taken or given back), so nothing on the screen moves when a box is entered or left — a tap elsewhere always lands
-const BK_CSS = `.gs-1l>span,.bk-at{position:relative}.bk-keys{display:none;gap:3px;position:absolute;right:0;bottom:calc(100% - 14px);z-index:6;background:#fff;border:1px solid var(--sand,#dccdb8);border-radius:10px;padding:3px;box-shadow:0 4px 12px rgba(0,0,0,.12);width:max-content}.bk-keys:has(+ .bk-g:focus-within),.bk-keys:active{display:flex}.bk-keys button{flex:none;width:34px;min-height:32px;padding:0;border:1px solid var(--sand,#dccdb8);border-radius:8px;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:16px;font-weight:700;line-height:1}`;
+const BK_CSS = `.gs-1l>span,.bk-at{position:relative}.bk-keys{display:none;gap:3px;position:absolute;right:0;bottom:calc(100% - 14px);z-index:6;background:#fff;border:1px solid var(--sand,#DCD9CA);border-radius:10px;padding:3px;box-shadow:0 4px 12px rgba(0,0,0,.12);width:max-content}.bk-keys:has(+ .bk-g:focus-within),.bk-keys:active{display:flex}.bk-keys button{flex:none;width:34px;min-height:32px;padding:0;border:1px solid var(--sand,#DCD9CA);border-radius:8px;background:var(--ivory,#F6F2E8);color:var(--maroon,#0F3B33);font-size:16px;font-weight:700;line-height:1}`;
 // Ankit 29 Dec 2026 (approved mock "SKC final"): on Give, a running lot is shown ONCE — a one-line heading for the lot and one for each colour
 // (the second table Lot size · Given before · Giving now · Balance said the same thing again), and "+ Add product" under every colour.
 // A product added that way goes on the same lot (the server picks the lot, oldest first); it has no lot box — the lot was set on the first slip.
@@ -670,15 +670,15 @@ export function bkcOf(d, lots, stage, karigar) { const lk = (v) => ENG.nameKey(v
     if (best) return String(best.slip_no).trim(); }
   return ''; }
 const againstHtml = (x, rows) => { if (!isSkc() || x.sample) return ''; const n = bkcOf(data, [...new Set(rows.flatMap((r) => r.lots || []))], S.stage, S.karigar); x.against = n;
-  return n ? `<div data-skc-of class="keepcase" style="justify-self:start;background:#FFF6E5;color:#8a5a10;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600">${esc(NEAT('ag').replace('{n}', n))}</div>` : ''; };
+  return n ? `<div data-skc-of class="keepcase" style="justify-self:start;background:var(--amber-soft,#FBE8D3);color:var(--amber,#9A4D08);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600">${esc(NEAT('ag').replace('{n}', n))}</div>` : ''; };
 const NEAT = (k) => (NEATW[lang()] || NEATW.en)[k];
 const lotHead = (x, rows) => { const nos = [...new Set(rows.flatMap((r) => r.lots || []))], cl = {}; rows.forEach((r) => { const k = ENG.nameKey(r.colour); cl[k] = Math.max(cl[k] || 0, Number(r.lot) || 0); });
   const pcs = Object.values(cl).reduce((a, v) => a + v, 0);
-  return `<div data-lot-head style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">${nos.map((no) => esc(jcShow(no, x.design))).join(' · ') || esc(x.design)}</b>${pcs ? `<small style="color:var(--muted,#8c7f76)">${NEAT('lot')} ${fmtNum(pcs)} ${esc(unitText('PCS'))}</small>` : ''}</div>`; };
+  return `<div data-lot-head style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:16px">${nos.map((no) => esc(jcShow(no, x.design))).join(' · ') || esc(x.design)}</b>${pcs ? `<small style="color:var(--mute,#56645F)">${NEAT('lot')} ${fmtNum(pcs)} ${esc(unitText('PCS'))}</small>` : ''}</div>`; };
 const colHead = (c, rs) => { const lot = rs.reduce((a, r) => Math.max(a, Number(r.lot) || 0), 0);
-  return `<div data-col-head style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:#FBF7F1;border-radius:10px;padding:6px 10px;margin-top:4px"><b>${esc(fmtName(c))}</b>${lot ? `<small style="color:var(--muted,#8c7f76)">${NEAT('lot')} ${fmtNum(lot)} ${esc(unitText('PCS'))}</small>` : ''}</div>`; };
+  return `<div data-col-head style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--ivory,#F6F2E8);border-radius:10px;padding:6px 10px;margin-top:4px"><b>${esc(fmtName(c))}</b>${lot ? `<small style="color:var(--mute,#56645F)">${NEAT('lot')} ${fmtNum(lot)} ${esc(unitText('PCS'))}</small>` : ''}</div>`; };
 // Ankit 29 Dec 2026 23:42: no key row of − × ÷ ( ) on the screen — it looked busy. The box still works out a sum that is typed (8*14, (106+61)-4.5); only the + key stays.
-const bkBox = (input, id) => `<span class="bk-g" data-nocalc style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#dccdb8);border-left:0;border-radius:0 10px 10px 0;background:#FBF7F1;color:var(--brand,#6a1b2d);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
+const bkBox = (input, id) => `<span class="bk-g" data-nocalc style="display:flex;align-items:stretch;min-width:0">${input.replace(' style="width:100%"', '').replace('<input ', '<input style="flex:1;min-width:0;width:100%;border-top-right-radius:0;border-bottom-right-radius:0" ')}<button type="button" class="noprint" data-bp="${id}" aria-label="+" style="flex:none;width:34px;padding:0;border:1px solid var(--sand,#DCD9CA);border-left:0;border-radius:0 10px 10px 0;background:var(--ivory,#F6F2E8);color:var(--maroon,#0F3B33);font-size:18px;font-weight:700;line-height:1">+</button></span>`;
 /** one quiet line under the numbers: "4 lumps · Total 163 pcs" */
 const bkHint = (id, raw, uom) => { const b = bkRead(raw); return `<small class="muted" data-bt="${id}" data-u="${esc(uom || '')}" style="display:${b.text || (b.calc && b.qty !== '') ? 'block' : 'none'}">${bkLine(b, uom)}</small>`; };
 const bkShow = (id, b) => { const h = root.querySelector(`[data-bt="${CSS.escape(id)}"]`); if (h) { h.style.display = b.text || (b.calc && b.qty !== '') ? 'block' : 'none'; h.innerHTML = bkLine(b, h.dataset.u); } };
@@ -697,7 +697,7 @@ function findRun(now) { clearTimeout(findT); findT = setTimeout(() => { const f 
 export function findRowsHtml(list) {
   return list.map((x, i) => { const pcs = {}, dz = [...new Set((x.lines || []).map((l) => l.design).filter(Boolean))];
     (x.lines || []).forEach((l) => { const u = String(l.uom || 'PCS').toUpperCase(); pcs[u] = (pcs[u] || 0) + (Number(l.qty) || 0); });
-    return `<button type="button" class="card fs-row" data-fo="${i}" style="display:grid;gap:2px;text-align:left;width:100%;border-left:5px solid ${x.type === 'R' ? '#1e5438' : /^skc$/i.test(x.slipType || '') ? '#8a5a10' : '#6a1b2d'}">
+    return `<button type="button" class="card fs-row" data-fo="${i}" style="display:grid;gap:2px;text-align:left;width:100%;border-left:5px solid ${x.type === 'R' ? 'var(--slip-skc-recv,#8F2A63)' : /^skc$/i.test(x.slipType || '') ? 'var(--slip-skc-give,#1D4E9E)' : 'var(--slip-bkc-give,#0F3B33)'}">
       <span style="display:flex;justify-content:space-between;gap:8px"><b>${x.type === 'R' ? L('sRecv') : L('sGive')}${x.slipType ? ' · ' + esc(x.slipType) : ''}${x.slipNo ? ' ' + esc(x.slipNo) : ''}</b><span>${dmy(x.date)}</span></span>
       <span style="min-width:0;overflow-wrap:anywhere"><b>${esc(fmtName(x.karigar))}</b> · ${esc(stageName(x.stage))}</span>
       <span style="display:flex;justify-content:space-between;gap:8px"><small style="min-width:0;overflow-wrap:anywhere">${dz.map(esc).join(', ')}</small><b style="white-space:nowrap">${sumTxt(pcs)}</b></span>
@@ -751,7 +751,7 @@ export function alterHtml(state, names, list) {
   return `<div class="card" data-alt="R" style="display:grid;gap:8px">${refs.length ? `<div class="gs-amb" data-ref-due style="display:block">⚠ ${FR('due')}: ${refs.map((a) => `<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))} · ${fmtNum(a.out)}`).join(', ')}</div>` : ''}
     <b>${A('withK')} ${esc(fmtName(state.karigar))}</b><small>${A('note')}</small>
     ${mine.map((a) => { const k = altKey(a), v = (state.altBack || {})[k] || '';
-      return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;align-items:center"><span style="min-width:0">${a.kind === 'ref' ? `<span class="chip" style="padding:0 8px;min-height:0;font-size:11px;background:#FFF6E5;color:#8a5a10">${FR('ref')}${a.for ? ' → ' + esc(a.for) : ''}</span> ` : ''}<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}
+      return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;align-items:center"><span style="min-width:0">${a.kind === 'ref' ? `<span class="chip" style="padding:0 8px;min-height:0;font-size:11px;background:var(--amber-soft,#FBE8D3);color:var(--amber,#9A4D08)">${FR('ref')}${a.for ? ' → ' + esc(a.for) : ''}</span> ` : ''}<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}
         <br><small>${A('has')} <b>${fmtNum(a.out)}</b></small></span><input data-ar="${esc(k)}" inputmode="numeric" placeholder="0" value="${esc(v)}" style="width:100%;min-width:0"></div>`; }).join('')}</div>`;
 }
 /** the alter lines a slip sends: Give = the typed rows; Receive = what came back, never more than is out */
@@ -792,7 +792,7 @@ function dsCards(i, q, C, allD) {
   if (!k) return '';   // Ankit 2 Dec 19:49: no suggested design numbers — only what staff type
   // Ankit 3 Dec 10:10: a design number that is nowhere yet can still be given — one tap makes it (its design card is made on Save)
   const typed = ENG.tidyDesign(String(q || '').trim()), isNew = S.type === 'I' && typed && !pool.some((d) => ENG.nameKey(d) === ENG.nameKey(typed));
-  const newBtn = isNew ? `<button type="button" class="ds-p" data-dsp="${i}|${esc(typed)}" data-dsn style="border:1px dashed var(--gold,#B08D57);border-radius:10px;padding:8px 10px;width:100%;text-align:left"><b>+ ${esc(({ en: 'New design', hi: 'नया डिज़ाइन', bn: 'নতুন ডিজাইন' })[lang()] || 'New design')} ${esc(typed)}</b></button>` : '';
+  const newBtn = isNew ? `<button type="button" class="ds-p" data-dsp="${i}|${esc(typed)}" data-dsn style="border:1px dashed var(--gold,#A5803F);border-radius:10px;padding:8px 10px;width:100%;text-align:left"><b>+ ${esc(({ en: 'New design', hi: 'नया डिज़ाइन', bn: 'নতুন ডিজাইন' })[lang()] || 'New design')} ${esc(typed)}</b></button>` : '';
   if (!list.length) return newBtn || `<small class="muted">${esc(L('none'))}</small>`;
   const lots = openLots(data, S.date);
   return `<div class="ds-list">${list.map((d) => { const rows = slipRows(data, d, S.stage, S.type, S.karigar, S.date).filter((r) => r.have > 0), ph = photoOf(d);
@@ -868,7 +868,7 @@ function draw() {
           <div data-ffl="${i}">${ffSelect(i, x, dsAll, x.ffq || '')}</div></div>` : '';
       // design 0 of a Give sits on top of the slip (head0), before the stage; its card keeps everything else
       const top0 = giveFirst && i === 0;
-      const smRow = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:inline-flex;border:1px solid var(--sand,#dccdb8);border-radius:999px;overflow:hidden;background:#fff">${[[0, S.type === 'R' ? L('recLot') : L('lot')], [1, S.type === 'R' ? L('recSample') : L('sample')]].map(([v, t]) => `<button type="button" class="${(x.sample ? 1 : 0) === v ? 'on' : ''}" data-sm="${i}|${v}" style="border:0;border-radius:0;min-height:32px;padding:2px 16px;font-size:13px;font-weight:600;${(x.sample ? 1 : 0) === v ? 'background:var(--brand,#6a1b2d);color:#fff' : 'background:#fff;color:inherit'}">${t}</button>`).join('')}</span>
+      const smRow = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="display:inline-flex;border:1px solid var(--sand,#DCD9CA);border-radius:999px;overflow:hidden;background:#fff">${[[0, S.type === 'R' ? L('recLot') : L('lot')], [1, S.type === 'R' ? L('recSample') : L('sample')]].map(([v, t]) => `<button type="button" class="${(x.sample ? 1 : 0) === v ? 'on' : ''}" data-sm="${i}|${v}" style="border:0;border-radius:0;min-height:32px;padding:2px 16px;font-size:13px;font-weight:600;${(x.sample ? 1 : 0) === v ? 'background:var(--maroon,#0F3B33);color:#fff' : 'background:#fff;color:inherit'}">${t}</button>`).join('')}</span>
           ${x.design || S.designs.length > 1 ? xBtn(`data-dx="${i}"`, 'dx|' + i) : ''}</div>`;
       // 19 Dec (Ankit's saved page): on top the first design keeps its own Lot / Sample and remove button — no empty box further down
       const pickRow = `<div style="display:grid;grid-template-columns:${ffOn && !hist ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)'};gap:8px;align-items:start">${pickHtml}${hist ? '' : ffHtml}</div>${top0 && !hist ? smRow : ''}${tabsHtml}`;

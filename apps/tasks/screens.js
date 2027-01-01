@@ -92,7 +92,7 @@ const W2 = {
 for (const k of Object.keys(W2)) Object.assign(W[k], W2[k]);
 const L = pick(W);
 // Colour labels (10 Dec): a small set of colours staff can put on a task or meeting
-const COLS = { '': '', red: '#C0392B', amber: '#B45309', green: '#1A7F37', blue: '#1F6FEB', purple: '#7C3AED', grey: '#6B7280' };
+const COLS = { '': '', red: 'var(--red)', amber: 'var(--amber)', green: 'var(--green)', blue: '#1F6FEB', purple: '#7C3AED', grey: '#6B7280' };
 const CWL = { en: { colour: 'Colour', cNone: 'None', red: 'Red', amber: 'Amber', green: 'Green', blue: 'Blue', purple: 'Purple', grey: 'Grey' },
   hi: { colour: 'रंग', cNone: 'कोई नहीं', red: 'लाल', amber: 'भूरा', green: 'हरा', blue: 'नीला', purple: 'बैंगनी', grey: 'स्लेटी' },
   bn: { colour: 'রং', cNone: 'কিছু না', red: 'লাল', amber: 'বাদামি', green: 'সবুজ', blue: 'নীল', purple: 'বেগুনি', grey: 'ধূসর' } };
@@ -194,7 +194,7 @@ body:has(.lk-h .btn-main) main.lk{padding-bottom:calc(190px + env(safe-area-inse
 .ins-flag{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.4}
 .ins-flag:first-of-type{border-top:0}
 .ins-flag .fi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
-.ins-fi-red{background:var(--red-soft);color:var(--red)}.ins-fi-amber{background:var(--gold-soft);color:var(--amber)}.ins-fi-green{background:var(--green-soft);color:var(--green)}
+.ins-fi-red{background:var(--red-soft);color:var(--red)}.ins-fi-amber{background:var(--amber-soft);color:var(--amber)}.ins-fi-green{background:var(--green-soft);color:var(--green)}
 .ins-p{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 .ins-p:first-of-type{border-top:0}
 .ins-rank{width:20px;text-align:center;font-weight:700;color:var(--mute);flex:none;font-variant-numeric:tabular-nums}

@@ -80,30 +80,30 @@ export function pagesHtml(labels, kind, start, cal) {
 const CSS = `.stk-ov{position:fixed;inset:0;z-index:9998;background:rgba(20,10,10,.45);display:flex;align-items:flex-end;justify-content:center}
 .stk-box{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px;display:grid;gap:12px}
 @media(min-width:700px){.stk-ov{align-items:center}.stk-box{border-radius:16px}}
-.stk-hd{display:flex;align-items:center;gap:8px}.stk-hd b{flex:1;font-size:17px;color:var(--maroon,#6D1B2E)}.stk-hd button{min-width:44px;min-height:44px}
-.stk-kind{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.stk-kind button{min-height:48px;font-size:14px;padding:0 4px}.stk-kind button.on{border:2px solid var(--maroon,#6D1B2E);color:var(--maroon,#6D1B2E);font-weight:700}
-.stk-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f6f3ee;padding:6px;border-radius:10px}
-.stk-mini button{border:1px solid #d8cfc4;border-radius:4px;background:#fff;font-size:13px;padding:0;min-height:34px;color:#8a7f76}
-.stk-mini.a8 button{min-height:64px}.stk-mini.a24{grid-template-columns:1fr 1fr 1fr}.stk-mini.a24 button{min-height:30px}.stk-mini button.u{background:repeating-linear-gradient(45deg,#eee 0 4px,#f7f7f7 4px 8px)}
-.stk-mini button.s{border:2px solid var(--maroon,#6D1B2E);color:var(--maroon,#6D1B2E);font-weight:700}
-.stk-note{font-size:13px;color:#8a7f76}.stk-warn{font-size:13px;color:#7A5A1E;background:#FBF1DD;border-radius:10px;padding:8px 10px}
+.stk-hd{display:flex;align-items:center;gap:8px}.stk-hd b{flex:1;font-size:17px;color:var(--maroon,#0F3B33)}.stk-hd button{min-width:44px;min-height:44px}
+.stk-kind{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.stk-kind button{min-height:48px;font-size:14px;padding:0 4px}.stk-kind button.on{border:2px solid var(--maroon,#0F3B33);color:var(--maroon,#0F3B33);font-weight:700}
+.stk-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ivory,#F6F2E8);padding:6px;border-radius:10px}
+.stk-mini button{border:1px solid var(--edge,#DCD9CA);border-radius:4px;background:#fff;font-size:13px;padding:0;min-height:34px;color:var(--mute,#56645F)}
+.stk-mini.a8 button{min-height:64px}.stk-mini.a24{grid-template-columns:1fr 1fr 1fr}.stk-mini.a24 button{min-height:30px}.stk-mini button.u{background:repeating-linear-gradient(45deg,var(--tint,#F1EDE2) 0 4px,var(--tint,#F1EDE2) 4px 8px)}
+.stk-mini button.s{border:2px solid var(--maroon,#0F3B33);color:var(--maroon,#0F3B33);font-weight:700}
+.stk-note{font-size:13px;color:var(--mute,#56645F)}.stk-warn{font-size:13px;color:var(--amber,#9A4D08);background:var(--amber-soft,#FBE8D3);border-radius:10px;padding:8px 10px}
 .stk-go{min-height:52px;font-size:17px}
-.stk-cp{display:flex;align-items:center;gap:8px;font-size:15px}.stk-cp span{flex:1}.stk-cp button{min-width:48px;min-height:48px;font-size:22px;padding:0}.stk-cp input{width:64px;min-height:48px;text-align:center;font-size:18px}.stk-cp small{color:#8a7f76;min-width:70px}
+.stk-cp{display:flex;align-items:center;gap:8px;font-size:15px}.stk-cp span{flex:1}.stk-cp button{min-width:48px;min-height:48px;font-size:22px;padding:0}.stk-cp input{width:64px;min-height:48px;text-align:center;font-size:18px}.stk-cp small{color:var(--mute,#56645F);min-width:70px}
 .rh-stkprint{display:none}
 @media print{@page{size:A4;margin:0}body.stickering>*:not(.rh-stkprint){display:none !important}body.stickering{margin:0 !important;background:#fff !important}
 body.stickering .rh-stkprint{display:block}
 .stk-page{position:relative;width:210mm;height:297mm;overflow:hidden;page-break-after:always;break-after:page}.stk-page:last-child{page-break-after:auto;break-after:auto}
 .stk-cal{position:absolute;left:0;top:0;width:210mm;height:297mm}
 .stk{position:absolute;box-sizing:border-box;padding:3mm 5mm;color:#111;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
-.stk-h{display:flex;align-items:center;justify-content:space-between;border-bottom:0.2mm solid #999;padding-bottom:0.8mm;margin-bottom:1mm}
+.stk-h{display:flex;align-items:center;justify-content:space-between;border-bottom:0.2mm solid var(--mute,#56645F);padding-bottom:0.8mm;margin-bottom:1mm}
 .stk-h b{font-weight:400}
 .stk-ctr{padding:4mm 2.5mm 2.5mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.stk-ctr img{position:absolute;left:3mm;top:3mm;height:5.5mm}
 .stk-d{font-weight:700;line-height:1.1;letter-spacing:0.2mm;white-space:nowrap}
 .stk-ctr .stk-c{display:flex;flex-wrap:wrap;justify-content:center;column-gap:3mm;row-gap:0.8mm;margin-top:2mm;white-space:nowrap}.stk-ctr .stk-c i{flex-basis:100%;height:0}.stk-c{display:grid;column-gap:3mm;row-gap:0.6mm;line-height:1.25;letter-spacing:0.1mm}}
-.stk-cal-ui>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;color:var(--maroon,#6D1B2E);font-weight:600;font-size:14px}
+.stk-cal-ui>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;color:var(--maroon,#0F3B33);font-weight:600;font-size:14px}
 .stk-cal-ui>summary::-webkit-details-marker{display:none}
 .stk-nudge{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:44px 44px;justify-content:center;gap:4px;margin:6px 0}
-.stk-nudge button{min-height:44px;border:1px solid #d8cfc4;border-radius:8px;background:#fff;font-size:18px;padding:0}
+.stk-nudge button{min-height:44px;border:1px solid var(--edge,#DCD9CA);border-radius:8px;background:#fff;font-size:18px;padding:0}
 .stk-nudge .up{grid-column:2;grid-row:1}.stk-nudge .lf{grid-column:1;grid-row:2}.stk-nudge .dn{grid-column:2;grid-row:2}.stk-nudge .rt{grid-column:3;grid-row:2}`;
 function css() { if (document.getElementById('stk-css')) return; const s = document.createElement('style'); s.id = 'stk-css'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -125,7 +125,7 @@ export function openSkuSticker(blocks, need = 0, meta = {}) {
       <div class="stk-cp"><span>${esc(w('copies'))}</span><button type="button" data-sc="-1" aria-label="-">−</button><input data-scn inputmode="numeric" value="${Z.copies}" aria-label="${esc(w('copies'))}"><button type="button" data-sc="1" aria-label="+">+</button><small>= ${labels.length} ${esc(w('labels'))}</small></div>
       <div class="stk-note">${esc(w('tap'))} · ${esc(w('start'))} <b>${Z.start}</b>${extra ? ` · +${extra} ${esc(w('more'))}` : ''}</div>
       <div class="stk-mini ${Z.kind}">${Array.from({ length: s.n }, (_, i) => `<button type="button" data-ss="${i + 1}" class="${i + 1 < Z.start ? 'u' : onFirst.has(i) ? 's' : ''}">${i + 1 < Z.start ? esc(w('used')) : onFirst.has(i) ? esc(onFirst.get(i)) : i + 1}</button>`).join('')}</div>
-      <details class="stk-cal-ui"${Z.calOpen ? ' open' : ''}><summary>${esc(w('align'))} <span style="font-weight:400;color:#8a7f76">X ${Z.cal.dx} · Y ${Z.cal.dy} mm · ${Z.cal.s}%</span></summary>
+      <details class="stk-cal-ui"${Z.calOpen ? ' open' : ''}><summary>${esc(w('align'))} <span style="font-weight:400;color:var(--mute,#56645F)">X ${Z.cal.dx} · Y ${Z.cal.dy} mm · ${Z.cal.s}%</span></summary>
       <div class="stk-nudge"><button type="button" class="up" data-cn="dy:-0.5" aria-label="up">↑</button><button type="button" class="lf" data-cn="dx:-0.5" aria-label="left">←</button><button type="button" class="dn" data-cn="dy:0.5" aria-label="down">↓</button><button type="button" class="rt" data-cn="dx:0.5" aria-label="right">→</button></div>
       <div class="stk-cp"><span>${esc(w('size'))}</span><button type="button" data-cn="s:-0.2" aria-label="smaller">−</button><input value="${Z.cal.s}%" readonly aria-label="${esc(w('size'))}"><button type="button" data-cn="s:0.2" aria-label="bigger">+</button><button type="button" data-creset style="min-width:auto;min-height:48px;padding:0 12px">${esc(w('reset'))}</button></div>
       <div class="stk-note">${esc(w('calTip'))}</div></details>

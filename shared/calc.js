@@ -80,7 +80,7 @@ const keyOf = (el) => (el.id ? '#' + el.id : [...el.attributes].filter((a) => a.
 function paint(el, f) {
   let tag = el.nextElementSibling && el.nextElementSibling.classList.contains('ruh-calc-rec') ? el.nextElementSibling : null;
   if (!tag) { tag = document.createElement('small'); tag.className = 'ruh-calc-rec noprint';
-    tag.style.cssText = 'display:block;color:var(--mute,#8a7f78);font-size:11px;margin-top:2px;line-height:1.2;overflow-wrap:anywhere';
+    tag.style.cssText = 'display:block;color:var(--mute,#56645F);font-size:11px;margin-top:2px;line-height:1.2;overflow-wrap:anywhere';
     el.insertAdjacentElement('afterend', tag); }
   const t = PRETTY(f) + ' = ' + el.value; if (tag.textContent !== t) tag.textContent = t;
 }

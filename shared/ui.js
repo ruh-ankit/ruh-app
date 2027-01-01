@@ -135,7 +135,7 @@ export function printFoot(o = {}) {
   const q = (x) => String(x || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ');
   const PF = { en: ['Printed by', 'Printed', 'Page', 'of'], hi: ['प्रिंट किया', 'प्रिंट', 'पेज', '/'], bn: ['প্রিন্ট করেছেন', 'প্রিন্ট', 'পাতা', '/'] }[lang()] || ['Printed by', 'Printed', 'Page', 'of'];
   let ok = false; try { const m = /Chrome\/(\d+)/.exec(navigator.userAgent); ok = !!m && Number(m[1]) >= 131 && !/iPhone|iPad/.test(navigator.userAgent); } catch (_) { ok = false; }
-  const foot = 'font:8pt Inter,Arial,sans-serif;color:#666';
+  const foot = 'font:8pt Inter,Arial,sans-serif;color:var(--mute, #56645F)';
   const boxes = '@top-left{content:" "}@top-center{content:" "}@top-right{content:" "}'
     + '@bottom-left{content:"' + q(who ? PF[0] + ' ' + who + ' · ' + stamp : PF[1] + ' ' + stamp) + '";' + foot + '}'
     + '@bottom-center{content:"' + (q(o.mid) || ' ') + '";' + foot + '}'
@@ -162,7 +162,7 @@ function paperPrint(title, fileBase, stamp, who) {
   const pf = printFoot({ who, stamp });
   const pageRule = pf.ok
     ? pf.page + '#pw{box-sizing:border-box}.paper-stamp{display:none!important}'
-    : '@page{size:A4;margin:0}#pw{box-sizing:border-box;padding:12mm}.paper-stamp{display:block!important;margin-top:10mm;color:#666;font-size:8pt}';
+    : '@page{size:A4;margin:0}#pw{box-sizing:border-box;padding:12mm}.paper-stamp{display:block!important;margin-top:10mm;color:var(--mute, #56645F);font-size:8pt}';
   const base = '<base href="' + String(document.baseURI).replace(/"/g, '&quot;') + '">';   // so ./shared/ruh.css and relative images resolve in the frame
   const headCss = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).map((n) => n.outerHTML).join('');
   const fr = document.createElement('iframe');

@@ -357,7 +357,7 @@ function cardTile(c) {
       ${c.arch ? `<span class="label">${L('archived')}</span>` : ''}</span></span></button>`;
 }
 const empty = (t) => `<div class="card" style="text-align:center;padding:24px 12px;display:grid;gap:8px;justify-items:center"><img src="./ruh-logo.png" alt="" style="height:28px;opacity:.4"><span class="label">${t}</span></div>`;
-const sub = (on, attr, t) => `<button ${attr}${on ? ' class="on"' : ''} style="border:0;background:none;padding:6px 2px;min-height:0;font:inherit;color:${on ? 'inherit' : '#8A8178'};font-weight:${on ? 600 : 400};border-bottom:2px solid ${on ? 'currentColor' : 'transparent'}">${t}</button>`;
+const sub = (on, attr, t) => `<button ${attr}${on ? ' class="on"' : ''} style="border:0;background:none;padding:6px 2px;min-height:0;font:inherit;color:${on ? 'inherit' : '#56645F'};font-weight:${on ? 600 : 400};border-bottom:2px solid ${on ? 'currentColor' : 'transparent'}">${t}</button>`;
 const grid = (list) => `<div class="pl-grid">${list}</div>`;
 function listView() {
   const d = state.d, cats0 = categories(d), liveN = (d.cards || []).filter((c) => !c.arch).length, cats = cats0.length >= 2 && cats0.reduce((t, c) => t + c.count, 0) >= liveN * 0.05 ? cats0 : [];
@@ -394,7 +394,7 @@ function statTiles(d) {
 function badges(c) {
   const t = (state.times[c.id] || [])[1], nw = t && Date.now() - new Date(t).getTime() < 7 * 864e5;
   const v = c.prev != null && c.cur != null && c.orig && c.cur !== c.orig ? (c.cur - c.orig) / c.orig * 100 : 0;
-  return `${v ? ` <span class="label" style="color:${v > 0 ? '#2F6B4F' : '#A3302B'}">${v > 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(1)}%</span>` : ''}${nw ? ` <span class="label">${L('newB')}</span>` : ''}${state.pins.includes(c.id) ? ' ★' : ''}`;
+  return `${v ? ` <span class="label" style="color:${v > 0 ? 'var(--green)' : 'var(--red)'}">${v > 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(1)}%</span>` : ''}${nw ? ` <span class="label">${L('newB')}</span>` : ''}${state.pins.includes(c.id) ? ' ★' : ''}`;
 }
 function cardRow(c) {
   const st = state.d.stock ? totals(state.d).pos[c.d] : 0, pic = cardPic(c, 120);

@@ -45,7 +45,7 @@ export const HCSS = `<style>.ph-tabs{display:grid;grid-template-columns:1fr 1fr;
 .ph-n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--gold-soft,var(--edge));color:var(--maroon);font-size:12px;line-height:20px}
 .ph-tabs button.on .ph-n{background:var(--card)}.ph-po{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--sand);border-radius:12px;background:var(--card);text-align:left;width:100%;min-height:56px}
 .ph-po b{font-size:15px}.ph-st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}.ph-full{background:var(--green-soft);color:var(--green)}
-.ph-part{background:var(--gold-tint);color:var(--gold-ink)}.ph-short,.ph-none{background:var(--gold-soft);color:var(--red)}.ph-closed{background:var(--info-soft);color:var(--ink-2)}
+.ph-part{background:var(--amber-soft);color:var(--amber)}.ph-short,.ph-none{background:var(--red-soft);color:var(--red)}.ph-closed{background:var(--info-soft);color:var(--ink-2)}
 .ph-chips{display:flex;flex-wrap:wrap;gap:6px}.ph-box{background:var(--gold-tint);color:var(--gold-ink);border-radius:10px;padding:8px 12px;font-size:13px;display:grid;gap:6px}
 .ph-an{background:var(--ivory);border:1px solid var(--sand);border-left:4px solid var(--gold,var(--gold));border-radius:10px;padding:10px 12px;display:grid;gap:4px;font-size:14px}
 .ph-tb{width:100%;border-collapse:collapse;font-size:13.5px}.ph-tb td{padding:5px 4px;border-top:1px solid var(--sand);vertical-align:top}.ph-tb td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}

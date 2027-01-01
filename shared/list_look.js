@@ -27,9 +27,9 @@ const CSS = `
 .sl-row .rmenu { flex: none; }
 .sl-soft, a.sl-soft { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--gold-soft); color: var(--maroon); font-weight: 600; font-size: 14px;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; white-space: nowrap; flex: none; }
-.sl-soft:hover { background: #EBDCC4; }
+.sl-soft:hover { background: #DCD9CA; }
 .sl-empty { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 22px 16px; display: grid; gap: 12px; justify-items: center; text-align: center; color: var(--mute); }
-.sl-skel { height: 64px; border-radius: 12px; background: linear-gradient(90deg, #F3EEE7 25%, #FAF6F0 50%, #F3EEE7 75%); background-size: 200% 100%; animation: sl-sh 1.2s linear infinite; }
+.sl-skel { height: 64px; border-radius: 12px; background: linear-gradient(90deg, #F1EDE2 25%, #F6F2E8 50%, #F1EDE2 75%); background-size: 200% 100%; animation: sl-sh 1.2s linear infinite; }
 @keyframes sl-sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .sl-card { background: #fff; border-radius: 12px; box-shadow: var(--shadow); padding: 18px; display: grid; gap: 12px; min-width: 0; }
 .sl-card h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
@@ -58,7 +58,7 @@ const CSS = `
 .sl-form label, .sl-card > label { display: grid; gap: 4px; font-size: 13px; color: var(--mute); min-width: 0; }
 .sl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .sl-chips .chip { min-height: 40px; }
-.sl-warn { background: #FBE9E9; color: #A3302B; border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+.sl-warn { background: #F8E6E3; color: #A8322A; border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
 .sl-seg { display: inline-flex; background: var(--gold-soft); border-radius: 999px; padding: 3px; gap: 2px; }
 .sl-seg button { min-height: 34px; padding: 0 14px; font-size: 13px; color: var(--ink); }
 .sl-seg button.on { background: #fff; color: var(--maroon); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

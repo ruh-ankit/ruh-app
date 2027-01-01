@@ -152,14 +152,14 @@ export function wireDesignReport(root, redraw) {
 }
 
 const SCREEN_CSS = `<style>
-.kr-tip{font-size:11px;color:var(--mute,#8a7e74);text-align:center;margin:0 0 8px}
+.kr-tip{font-size:11px;color:var(--mute,#56645F);text-align:center;margin:0 0 8px}
 .kr-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card,#fff);border-radius:12px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 6px rgba(43,36,33,.06);min-width:0;max-width:100%}
-.kr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kr-sl{font-size:11px;color:var(--mute,#8a7e74);font-weight:600}
-.kr-pill{border:1px solid var(--line,#ede6dd);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#8a7e74);font-weight:600;cursor:pointer;min-height:36px}
-.kr-pill.on{background:var(--maroon,#6b1e32);color:#fff;border-color:var(--maroon,#6b1e32)}
-.kr-in{border:1px solid var(--line,#ede6dd);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px;max-width:220px}
-.kr-dl{margin-left:auto;display:flex;gap:8px}.kr-dl button{min-height:40px;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;border:1px solid var(--maroon,#6b1e32);color:var(--maroon,#6b1e32);background:#fff}
+.kr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kr-sl{font-size:11px;color:var(--mute,#56645F);font-weight:600}
+.kr-pill{border:1px solid var(--line,#DCD9CA);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#56645F);font-weight:600;cursor:pointer;min-height:36px}
+.kr-pill.on{background:var(--maroon,#0F3B33);color:#fff;border-color:var(--maroon,#0F3B33)}
+.kr-in{border:1px solid var(--line,#DCD9CA);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px;max-width:220px}
+.kr-dl{margin-left:auto;display:flex;gap:8px}.kr-dl button{min-height:40px;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;border:1px solid var(--maroon,#0F3B33);color:var(--maroon,#0F3B33);background:#fff}
 .kr-sheet{background:#fff;border-radius:12px;padding:18px 16px;box-shadow:0 1px 6px rgba(43,36,33,.06);min-width:0;max-width:100%}.kr-scroll{overflow-x:auto;min-width:0}.kr-scroll .vd{min-width:680px}
-.kr-sheet .mut{color:var(--mute,#8a7e74);text-align:center;padding:20px}
+.kr-sheet .mut{color:var(--mute,#56645F);text-align:center;padding:20px}
 @media(max-width:760px){.kr-dl{margin-left:0}}
 </style>`;

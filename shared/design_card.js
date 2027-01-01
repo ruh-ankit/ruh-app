@@ -11,8 +11,8 @@ export const DESIGN_CARD_CSS = `.pl-grid{display:grid;grid-template-columns:repe
 button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
 .pl-ph{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--gold-soft) url(./ruh-logo.png) center/36px no-repeat;display:block}
 .pl-ph.none{background-size:40px;opacity:.6}
-.pl-ph.none:not(.na){background:#F1EADF;opacity:1;display:grid;place-items:center}.pl-ph.none:not(.na)::after{content:'NA';font:600 15px var(--sans);color:#8A7F76}
-.pl-ph.na{background:color-mix(in srgb,var(--na,#CBBFB2) 26%,#FAF6F0);opacity:1;display:grid;place-items:center}.pl-ph.na b{font:600 15px var(--sans);color:color-mix(in srgb,var(--na,#8A7F76) 50%,#5B5048)}
+.pl-ph.none:not(.na){background:var(--tint,#F1EDE2);opacity:1;display:grid;place-items:center}.pl-ph.none:not(.na)::after{content:'NA';font:600 15px var(--sans);color:var(--mute,#56645F)}
+.pl-ph.na{background:color-mix(in srgb,var(--na,#DCD9CA) 26%,#F6F2E8);opacity:1;display:grid;place-items:center}.pl-ph.na b{font:600 15px var(--sans);color:color-mix(in srgb,var(--na,#56645F) 50%,#56645F)}
 .pl-tx{padding:10px 12px 12px;display:grid;gap:3px;min-width:0}
 .pl-d{font-size:15px;font-weight:600}
 .pl-s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -30,7 +30,7 @@ export const designTile = (o) => `<button class="pl-card pl" ${o.attr || ''}>
       ${o.tags ? `<span class="pl-tags">${o.tags}</span>` : ''}</span></button>`;
 
 /** no photo: a calm "NA" tile in a light shade of the design's colour (Ankit 5 Dec) — pink design, pinkish tile */
-export const naTile = (tint, cls = '') => `<span class="pl-ph none na${cls ? ' ' + cls : ''}" style="--na:${esc(tint || '#CBBFB2')}"><b>NA</b></span>`;
+export const naTile = (tint, cls = '') => `<span class="pl-ph none na${cls ? ' ' + cls : ''}" style="--na:${esc(tint || '#DCD9CA')}"><b>NA</b></span>`;
 /** Google sometimes refuses a photo when many are asked for at once (the photo is there, it just did not open). Ask again, slower:
  *  after 1.5 s, then through Google's other address after 3 s, then once more after 6 s — only then call fail(). */
 export function retryPic(i, fail) {
@@ -49,7 +49,7 @@ export function retryPic(i, fail) {
 const OWN = 'https://zswiiyhdjgjqjmpvhlxt.supabase.co/storage/v1/object/public/pics/';
 /** our own copy of a Google Drive photo (small for cards, full for the big view) */
 export const ownPic = (id, full) => `${OWN}${full ? 'f' : 't'}/${encodeURIComponent(id)}.jpg`;
-const naSvg = (tint) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120" preserveAspectRatio="xMidYMid slice"><rect width="90" height="120" fill="#F1EADF"/><rect width="90" height="120" fill="${/^#[0-9a-f]{3,8}$/i.test(tint || '') ? tint : '#CBBFB2'}" opacity=".22"/><text x="45" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600" fill="#8A7F76">NA</text></svg>`);
+const naSvg = (tint) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120" preserveAspectRatio="xMidYMid slice"><rect width="90" height="120" fill="#F1EDE2"/><rect width="90" height="120" fill="${/^#[0-9a-f]{3,8}$/i.test(tint || '') ? tint : '#DCD9CA'}" opacity=".22"/><text x="45" y="65" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600" fill="#56645F">NA</text></svg>`);
 const idOf = (u) => ((/googleusercontent\.com\/d\/([A-Za-z0-9_-]{20,})/.exec(u) || /drive\.google\.com\/(?:thumbnail|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]{20,})/.exec(u) || /\/pics\/[tf]\/([A-Za-z0-9_-]{20,})\.jpg/.exec(u) || [])[1]) || '';
 const skip = (i, src) => !i || i.tagName !== 'IMG' || !i.isConnected || i.dataset.na || i.hasAttribute('data-rawimg') || !src || /ruh-logo|\/icons?\/|\.svg(\?|$)/.test(src);
 function giveUp(i) {

@@ -31,7 +31,7 @@ export function installGuard() {
   if (document.getElementById('rh-guard')) return;
   let mark = 'Ruh'; try { mark = localStorage.getItem(MK) || 'Ruh'; } catch { /* keep */ }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="190"><text x="150" y="95" text-anchor="middle" transform="rotate(-24 150 95)" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="600" fill="#6B1E2E" fill-opacity="0.11">${esc(mark)}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="190"><text x="150" y="95" text-anchor="middle" transform="rotate(-24 150 95)" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="600" fill="#0F3B33" fill-opacity="0.11">${esc(mark)}</text></svg>`;
   const st = document.createElement('style'); st.id = 'rh-guard';
   st.textContent = `#rh-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background-image:url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}");background-repeat:repeat}
 img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}@media print{#rh-wm{position:fixed}}`;

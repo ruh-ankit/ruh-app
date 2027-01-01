@@ -64,7 +64,7 @@ const n2 = fmtNum;
 // ordered vs received price on a GRN line: blank box = "Ordered ₹X" (no change); a typed price shows the gap, red if higher, green if lower
 const priceCmp = (l, entered) => { if (!l || l.rate == null) return ''; const e = String(entered == null ? '' : entered).trim();
   if (!e) return `<span class="muted">${L('ordered')} ₹${n2(l.rate)}</span>`;
-  const d = Number(e) - Number(l.rate), c = d > 0 ? 'var(--red)' : d < 0 ? 'var(--green)' : 'var(--muted)';
+  const d = Number(e) - Number(l.rate), c = d > 0 ? 'var(--red)' : d < 0 ? 'var(--green)' : 'var(--mute)';
   return `${L('ordered')} ₹${n2(l.rate)} → ₹${n2(e)} <b style="color:${c}">(${d === 0 ? L('same') : (d > 0 ? '+' : '−') + '₹' + n2(Math.abs(d))})</b>`; };
 
 let S = null, root = null, data = null, onBack = null, onSaved = null;
@@ -135,27 +135,27 @@ export function grnAnalysis(lines, entered, cameDate, po, rates) {
   });
   return { designs, tRec, tExtra, tShort, tExcess, maxLate, rates: !!rates };
 }
-const GAN_CSS = `.gan{font-family:var(--sans,sans-serif);color:#241c1a;background:#fff;border:1px solid #ece2d4;border-radius:12px;overflow:hidden;margin-top:10px}
-.gan-top{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid #ece2d4}
-.gan-logo{height:26px}.gan-ttl{font-weight:800;font-size:14px;color:#8d2f3f}
+const GAN_CSS = `.gan{font-family:var(--sans,sans-serif);color:var(--ink,#14211E);background:#fff;border:1px solid var(--edge,#DCD9CA);border-radius:12px;overflow:hidden;margin-top:10px}
+.gan-top{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--edge,#DCD9CA)}
+.gan-logo{height:26px}.gan-ttl{font-weight:800;font-size:14px;color:var(--red,#A8322A)}
 .gan-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;padding:11px 13px}
-.gan-tiles>div{border:1px solid #ece2d4;border-radius:10px;padding:8px 6px;text-align:center}
-.gan-tiles b{font-size:16px;font-weight:800;color:#8d2f3f;display:block}.gan-tiles small{font-size:9px;color:#9a8f82}
-.gan-up{color:#c0533b;font-weight:700}.gan-dn{color:#2f7d4f;font-weight:700}
-.gan-d{border:1px solid #ece2d4;border-radius:10px;margin:0 13px 10px}
-.gan-dh{display:flex;align-items:center;gap:8px;background:#faf4ee;border-bottom:1px solid #ece2d4;padding:7px 11px;font-size:13px}
-.gan-late{margin-left:auto;font-size:9.5px;font-weight:800;color:#c0533b;background:#fdeee9;border-radius:999px;padding:2px 8px}
-.gan-c{padding:7px 11px;border-bottom:1px dashed #efe6da}.gan-c:last-child{border-bottom:0}
+.gan-tiles>div{border:1px solid var(--edge,#DCD9CA);border-radius:10px;padding:8px 6px;text-align:center}
+.gan-tiles b{font-size:16px;font-weight:800;color:var(--red,#A8322A);display:block}.gan-tiles small{font-size:9px;color:var(--mute,#56645F)}
+.gan-up{color:var(--red,#A8322A);font-weight:700}.gan-dn{color:var(--green,#1B6E45);font-weight:700}
+.gan-d{border:1px solid var(--edge,#DCD9CA);border-radius:10px;margin:0 13px 10px}
+.gan-dh{display:flex;align-items:center;gap:8px;background:var(--ivory,#F6F2E8);border-bottom:1px solid var(--edge,#DCD9CA);padding:7px 11px;font-size:13px}
+.gan-late{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--red,#A8322A);background:var(--red-soft,#F8E6E3);border-radius:999px;padding:2px 8px}
+.gan-c{padding:7px 11px;border-bottom:1px dashed var(--tint,#F1EDE2)}.gan-c:last-child{border-bottom:0}
 .gan-ch{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:4px}
 .gan-dot{width:11px;height:11px;border-radius:50%}
 .gan-t{width:100%;border-collapse:collapse;font-size:11px}
-.gan-t th{font-size:9px;color:#9a8f82;text-align:right;padding:4px 5px;border-bottom:1px solid #ece2d4;font-weight:800}
+.gan-t th{font-size:9px;color:var(--mute,#56645F);text-align:right;padding:4px 5px;border-bottom:1px solid var(--edge,#DCD9CA);font-weight:800}
 .gan-t th:first-child{text-align:left}
-.gan-t td{text-align:right;padding:6px 5px;border-bottom:1px solid #f4efe7}.gan-t td:first-child{text-align:left;font-weight:600}
-.gan-ex{font-size:10px;font-weight:800;color:#c0533b;background:#fdeee9;border-radius:999px;padding:1px 7px}
-.gan-sh{font-size:10px;font-weight:800;color:#3a63a8;background:#eaf0fb;border-radius:999px;padding:1px 7px}
-.gan-ok{font-size:10px;font-weight:800;color:#2f7d4f;background:#eaf4ef;border-radius:999px;padding:1px 7px}
-.gan-whole{margin:0 13px 12px;padding:10px 12px;background:#8d2f3f;color:#fff;border-radius:10px;font-size:12px}`;
+.gan-t td{text-align:right;padding:6px 5px;border-bottom:1px solid var(--ivory,#F6F2E8)}.gan-t td:first-child{text-align:left;font-weight:600}
+.gan-ex{font-size:10px;font-weight:800;color:var(--red,#A8322A);background:var(--red-soft,#F8E6E3);border-radius:999px;padding:1px 7px}
+.gan-sh{font-size:10px;font-weight:800;color:var(--info,#3F5566);background:var(--info-soft,#ECEFF2);border-radius:999px;padding:1px 7px}
+.gan-ok{font-size:10px;font-weight:800;color:var(--green,#1B6E45);background:var(--green-soft,#E2F1E8);border-radius:999px;padding:1px 7px}
+.gan-whole{margin:0 13px 12px;padding:10px 12px;background:var(--red,#A8322A);color:#fff;border-radius:10px;font-size:12px}`;
 export function analysisHtml(a) {
   if (!a || !a.designs || !a.designs.length) return '';
   const money = (v) => '₹' + n2(Math.round(v));
@@ -191,11 +191,11 @@ function printAnalysis(a) {
 const GRN_ORD_CSS = `.rblk{display:grid;gap:0;padding:14px}
 .rblkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rblkh .rttl{font-weight:800;font-size:13px;color:var(--maroon,var(--maroon-deep))}
-.rblkh .rpo{font-weight:800;font-size:16px}.rblkh .rmeta{color:var(--mut,var(--faint));font-size:12px}
+.rblkh .rpo{font-weight:800;font-size:16px}.rblkh .rmeta{color:var(--faint);font-size:12px}
 .rblkh .chip{margin-left:auto}
 .rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
 .rsum>div{background:var(--ivory);border:1px solid var(--sand,var(--edge-soft));border-radius:10px;padding:8px 10px;min-width:0}
-.rsum small{display:block;font-size:10px;font-weight:700;color:var(--mut,var(--faint));margin-bottom:2px}
+.rsum small{display:block;font-size:10px;font-weight:700;color:var(--faint);margin-bottom:2px}
 .rsum b{font-size:13.5px;font-family:var(--sans);overflow-wrap:anywhere}
 .rhelp{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .rdone{background:var(--info-soft);color:var(--green-2);border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px}
@@ -206,14 +206,14 @@ const GRN_ORD_CSS = `.rblk{display:grid;gap:0;padding:14px}
 .ritemb{background:var(--card);border:1px solid var(--line,var(--edge-soft));border-radius:11px;padding:10px;margin-top:9px}
 .ritem{display:flex;gap:9px;align-items:flex-start}
 .ritem .rthumb{width:38px;height:48px;border-radius:7px;flex:none;object-fit:cover}
-.ritem b{font-size:13px}.ritem .gsub{color:var(--mut,var(--faint));display:block;font-size:11px}
+.ritem b{font-size:13px}.ritem .gsub{color:var(--faint);display:block;font-size:11px}
 .ritem .gvc{max-width:200px;width:100%;border:1.4px solid var(--line,var(--edge-soft));background:var(--card);border-radius:9px;padding:6px 9px;font-size:12px;margin-top:5px;font-family:inherit}
 .r3{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:7px;margin-top:9px;align-items:stretch}
 .rc{background:var(--ivory);border:1px solid var(--line,var(--edge-soft));border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
 .rc.now{background:var(--card);border-color:var(--maroon,var(--maroon-deep));text-align:left;padding:8px}
-.rcl{display:block;font-size:9.5px;color:var(--mut,var(--faint));font-weight:800;letter-spacing:.2px;margin-bottom:4px}
+.rcl{display:block;font-size:9.5px;color:var(--faint);font-weight:800;letter-spacing:.2px;margin-bottom:4px}
 .rc.now .rcl{color:var(--maroon,var(--maroon-deep));text-align:center}
-.rc b{font-size:15px;display:block;line-height:1.1}.rc small{font-size:10.5px;color:var(--mut,var(--faint))}
+.rc b{font-size:15px;display:block;line-height:1.1}.rc small{font-size:10.5px;color:var(--faint)}
 .nf{display:block;margin-top:5px}.nf>span{display:block;font-size:10px;font-weight:700;color:var(--ink-2);margin-bottom:2px}
 .rc.now .nowin{width:100%;border:1.6px solid var(--maroon,var(--maroon-deep));background:var(--card);border-radius:8px;padding:7px 4px;font-size:15px;text-align:center;font-weight:700;font-family:inherit}
 .rc.now .ratein{width:100%;border:1.4px solid var(--line,var(--edge-soft));background:var(--card);border-radius:8px;padding:6px 4px;font-size:13px;text-align:center;font-family:inherit}
@@ -225,9 +225,9 @@ const GRN_ORD_CSS = `.rblk{display:grid;gap:0;padding:14px}
 .exf{display:block;margin-top:6px;min-width:0}.exf>span{display:block;font-size:10px;font-weight:700;color:var(--ink-2);margin-bottom:2px}
 .exf input{width:100%;border:1.4px solid var(--line,var(--edge-soft));background:var(--card);border-radius:9px;padding:8px;font-size:13px;font-family:inherit}
 .ex2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ex2 input{text-align:center}
-.exx{width:28px;height:28px;border-radius:50%;border:none;background:var(--beige,var(--edge));color:var(--ink-2);font-size:12px;cursor:pointer}`;
+.exx{width:28px;height:28px;border-radius:50%;border:none;background:var(--edge);color:var(--ink-2);font-size:12px;cursor:pointer}`;
 // Block 2 pick list (Ankit 31 Dec night): nothing listed until a design / PO / supplier is typed; then its POs drop down, tick one or more.
-const PICK_CSS = `.pickhint{color:var(--mut,var(--faint));font-size:12.5px;margin:8px 0 0}
+const PICK_CSS = `.pickhint{color:var(--faint);font-size:12.5px;margin:8px 0 0}
 .polist{margin-top:6px;border:1.4px solid var(--line,var(--edge-soft));border-radius:12px;background:var(--card);max-height:330px;overflow:auto;box-shadow:0 8px 18px -12px rgba(34,27,24,.35)}
 .porow{display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line,var(--edge-soft));padding:11px;cursor:pointer;background:var(--card);width:100%;text-align:left;font-family:inherit}
 .polist .porow:last-child{border-bottom:0}
@@ -235,8 +235,8 @@ const PICK_CSS = `.pickhint{color:var(--mut,var(--faint));font-size:12.5px;margi
 .porow .pbox{width:22px;height:22px;border-radius:6px;border:2px solid var(--faint);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--on-brand)}
 .porow.on .pbox{background:var(--maroon,var(--maroon-deep));border-color:var(--maroon,var(--maroon-deep))}
 .porow.nopo{border:1.4px dashed var(--maroon,var(--maroon-deep));border-radius:12px;margin-top:10px;background:var(--ivory)}
-.porow .pometa{flex:1;min-width:0}.porow .pometa b{font-size:14px}.porow .pometa small{color:var(--mut,var(--faint))}
-.poor{display:flex;align-items:center;gap:8px;color:var(--mut,var(--faint));font-size:11px;margin-top:12px}.poor:before,.poor:after{content:"";flex:1;border-top:1px solid var(--line,var(--edge-soft))}`;
+.porow .pometa{flex:1;min-width:0}.porow .pometa b{font-size:14px}.porow .pometa small{color:var(--faint)}
+.poor{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:11px;margin-top:12px}.poor:before,.poor:after{content:"";flex:1;border-top:1px solid var(--line,var(--edge-soft))}`;
 // Challan card (challan no. + date first, goods-came below). Ankit 31 Dec: filled FIRST, before the PO is chosen.
 const challanCard = () => card('g-ch', 'inbox', L('challanT'), `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
     <span><label class="label">${L('challan')} <span style="color:var(--red)">*</span></label><input id="gc" maxlength="40" autocapitalize="characters" placeholder="SB/245" value="${esc(S.challan)}"></span>

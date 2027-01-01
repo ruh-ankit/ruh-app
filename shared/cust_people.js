@@ -39,7 +39,7 @@ const copyText = (t) => { try { navigator.clipboard.writeText(t); } catch { cons
 // the message the admin sends to the new person: shop, name, role, phone, PIN and where to sign in
 const accessMsg = (row, pin, k) => [`${fmtName(row.shop || row.account || '')} — Ruh`, `${fmtName(row.name || '')} · ${L(row.role) || row.role || ''}`,
   `${L('phone')}: ${row.mobile || ''}`, `PIN: ${pin}`, L('useMsg').replace('%U', k === 'a' ? 'app.ruh.org.in/a' : 'app.ruh.org.in/c')].join('\n');
-const CSS = `.cp-wrap{position:fixed;inset:0;z-index:60;background:var(--bg,#FAF7F2);overflow:auto;padding:14px 14px 40px}.cp-in{max-width:520px;margin:0 auto;display:grid;gap:12px}
+const CSS = `.cp-wrap{position:fixed;inset:0;z-index:60;background:var(--ivory,#F6F2E8);overflow:auto;padding:14px 14px 40px}.cp-in{max-width:520px;margin:0 auto;display:grid;gap:12px}
 .cp-h{display:flex;align-items:center;gap:10px}.cp-h b{font-size:20px}.cp-back{min-width:44px;min-height:44px;font-size:22px;background:none}
 .cp-note{padding:12px 14px;border-radius:14px;background:#FBF6EC;font-size:13.5px;color:#6F655D;line-height:1.5}
 .cp-card{background:#fff;border:1px solid #F0E7DA;border-radius:18px;padding:14px;display:grid;gap:8px}.cp-p{display:flex;align-items:center;gap:12px;min-width:0}.cp-a{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none;background:#F3E6EA;color:var(--maroon)}

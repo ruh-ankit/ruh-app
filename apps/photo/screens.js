@@ -291,7 +291,7 @@ export function openPhotos(root, goHome, me) {
   // Google AI photo: portrait 4:5 on soft off-white, Ruh logo top left, "RUH <design>" and the colour bottom left (made on the phone)
   const aiFrame = (src, d, c) => new Promise((ok) => { const i = new Image(); i.onerror = () => ok(src); i.onload = () => {
     const W2 = 1600, H = 2000, cv = document.createElement('canvas'); cv.width = W2; cv.height = H; const g = cv.getContext('2d');
-    g.fillStyle = '#F7F4EF'; g.fillRect(0, 0, W2, H); const r = i.naturalWidth / i.naturalHeight;
+    g.fillStyle = '#F6F2E8'; g.fillRect(0, 0, W2, H); const r = i.naturalWidth / i.naturalHeight;
     const k = Math.abs(r - 0.8) < 0.04 ? Math.max(W2 / i.naturalWidth, H / i.naturalHeight) : Math.min(W2 / i.naturalWidth, H / i.naturalHeight);
     const dw = i.naturalWidth * k, dh = i.naturalHeight * k; g.drawImage(i, (W2 - dw) / 2, (H - dh) / 2, dw, dh);
     const m = W2 * 0.045, txt = () => { g.fillStyle = 'rgba(31,26,23,0.86)'; g.font = `300 ${Math.round(H * 0.03)}px Inter, Arial, sans-serif`; g.fillText('RUH ' + d, m, H - m - H * 0.034);

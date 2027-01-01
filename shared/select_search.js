@@ -18,13 +18,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const STYLE = `.ss-bg{position:fixed;inset:0;z-index:9999;background:rgba(20,10,10,.45);display:flex;align-items:flex-end;justify-content:center}
 .ss-box{background:#fff;width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
 @media(min-width:700px){.ss-bg{align-items:center}.ss-box{border-radius:16px}}
-.ss-hd{display:flex;gap:8px;align-items:center;padding:12px 12px 8px}.ss-hd b{flex:1;font-size:16px;color:var(--maroon,#6D1B2E)}
-.ss-x{min-width:44px;min-height:44px;border:0;background:#f4efe8;border-radius:12px;font-size:18px}
-.ss-q{margin:0 12px 8px;min-height:48px;font-size:17px;padding:0 14px;border:2px solid var(--maroon,#6D1B2E);border-radius:12px}
+.ss-hd{display:flex;gap:8px;align-items:center;padding:12px 12px 8px}.ss-hd b{flex:1;font-size:16px;color:var(--maroon,#0F3B33)}
+.ss-x{min-width:44px;min-height:44px;border:0;background:#F6F2E8;border-radius:12px;font-size:18px}
+.ss-q{margin:0 12px 8px;min-height:48px;font-size:17px;padding:0 14px;border:2px solid var(--maroon,#0F3B33);border-radius:12px}
 .ss-l{overflow:auto;padding:0 6px 12px;-webkit-overflow-scrolling:touch}
-.ss-o{display:block;width:100%;text-align:left;min-height:50px;padding:10px 12px;border:0;border-bottom:1px solid #eee;background:#fff;font-size:16px;border-radius:0}
-.ss-o.on{background:#F6ECEE;font-weight:700;color:var(--maroon,#6D1B2E)}.ss-o[disabled]{color:#aaa}
-.ss-g{padding:10px 12px 4px;font-size:13px;font-weight:700;color:#8a7a6e}.ss-n{padding:16px;color:#8a7a6e}`;
+.ss-o{display:block;width:100%;text-align:left;min-height:50px;padding:10px 12px;border:0;border-bottom:1px solid #F1EDE2;background:#fff;font-size:16px;border-radius:0}
+.ss-o.on{background:#E6EFE9;font-weight:700;color:var(--maroon,#0F3B33)}.ss-o[disabled]{color:#A9B2AD}
+.ss-g{padding:10px 12px 4px;font-size:13px;font-weight:700;color:#56645F}.ss-n{padding:16px;color:#56645F}`;
 
 let open = null, lastOpen = 0, lastSel = null;
 
@@ -85,7 +85,7 @@ function show(sel) {
       if (k && !key(t).includes(k) && !key(o.value).includes(k) && !key(c).includes(k)) return;
       if (pendingG !== null) { h += `<div class="ss-g">${esc(pendingG)}</div>`; pendingG = null; }
       any = true;
-      h += `<button type="button" class="ss-o${o.index === sel.selectedIndex ? ' on' : ''}" role="option" data-i="${o.index}"${o.disabled ? ' disabled' : ''}>${c ? `<small style="color:#8a7a6e;font-weight:700">${esc(c)}</small> · ` : ''}${esc(t || '—')}</button>`;
+      h += `<button type="button" class="ss-o${o.index === sel.selectedIndex ? ' on' : ''}" role="option" data-i="${o.index}"${o.disabled ? ' disabled' : ''}>${c ? `<small style="color:#56645F;font-weight:700">${esc(c)}</small> · ` : ''}${esc(t || '—')}</button>`;
     });
     list.innerHTML = any ? h : `<div class="ss-n">${esc(L('none'))}</div>`;
   };

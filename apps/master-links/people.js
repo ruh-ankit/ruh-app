@@ -132,7 +132,7 @@ function viewAs() {
 /** Ankit 2 Dec 08:36: Level (above) + Scope + 'Can manage people'. Each tap saves at once; the server checks ladder + scope. */
 function manageBox(d, p) {
   const sc = p.scope || [], all = sc.includes('*'), allOk = !!d.super || (d.my_scope || []).includes('*');
-  return `<div class="card" data-mg style="display:grid;gap:8px;background:var(--cream, var(--ivory))"><b>${L('mgTitle')}</b>${p.job ? `<small class="muted">${L('mgJob')}: <b>${esc(p.job)}</b></small>` : ''}
+  return `<div class="card" data-mg style="display:grid;gap:8px;background:var(--ivory)"><b>${L('mgTitle')}</b>${p.job ? `<small class="muted">${L('mgJob')}: <b>${esc(p.job)}</b></small>` : ''}
     <label style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600"><input type="checkbox" data-mgcan ${p.can_manage ? 'checked' : ''} style="width:26px;height:26px"> ${L('mgCan')}</label>
     <small class="muted">${L('mgHow')}</small><span class="label">${L('mgScope')}</span>
     <div class="chips">${allOk || all ? `<button type="button" class="chip${all ? ' on' : ''}" data-mgsc="*" ${allOk ? '' : 'disabled'}>${L('mgAll')}</button>` : ''}

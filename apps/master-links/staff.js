@@ -69,7 +69,7 @@ async function loadTimes(draw) {
 }
 
 const ini = (n) => String(fmtName(n || '?')).trim().charAt(0).toUpperCase() || '?';
-const ST = { active: ['active', '#2E7D32', '#E7F3EC'], idle: ['idle', '#9A5B00', '#FBF3E3'], offline: ['offline', '#6F655D', '#EEEAE4'] };
+const ST = { active: ['active', 'var(--green)', 'var(--green-soft)'], idle: ['idle', 'var(--amber)', 'var(--amber-soft)'], offline: ['offline', '#56645F', '#F1EDE2'] };
 const chip = (st) => { const s = ST[st] || ST.offline; return `<span class="sf-chip" style="color:${s[1]};background:${s[2]}">${esc(L(s[0]))}</span>`; };
 const mins = (a, b) => Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000);
 
@@ -213,7 +213,7 @@ const SF_CSS = `<style>
 .sf-dot{width:12px;height:12px;border-radius:50%;margin-top:12px;background:var(--card);box-shadow:0 0 0 1.5px var(--edge);z-index:1}
 .sf-dot.work{background:var(--maroon);box-shadow:0 0 0 1.5px var(--maroon)}.sf-dot.in{background:var(--green);box-shadow:0 0 0 1.5px var(--green)}
 .sf-line{flex:1;width:2px;background:var(--edge);min-height:12px}
-.sf-line.idle{background:repeating-linear-gradient(#E6CE9A 0 5px,transparent 5px 10px)}
+.sf-line.idle{background:repeating-linear-gradient(#F3EADB 0 5px,transparent 5px 10px)}
 .sf-card{margin:7px 0;background:var(--card);border:1px solid var(--edge);border-radius:11px;padding:8px 11px}
 .sf-card.in{background:var(--ivory);border-color:var(--sand)}
 .sf-card b{font-size:13px}.sf-card small{color:var(--mute);font-size:11.5px;display:block;margin-top:1px}

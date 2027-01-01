@@ -406,7 +406,7 @@ function addKarSheet() {
       <button class="btn-main big" data-aksave>${esc(akL('save'))}</button>
     </div></div>`;
 }
-const KG_CSS = CN_CSS + PF_CSS + KS_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--brand,var(--maroon));display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
+const KG_CSS = CN_CSS + PF_CSS + KS_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--maroon);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
 .kg-load{display:grid;gap:6px}.kg-bar{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;background:none;border:0;padding:4px 0;min-height:40px;text-align:left}
 .kg-bar i{display:block;height:14px;border-radius:7px;background:var(--gold,var(--gold))}.kg-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kg-av i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--red,var(--red-2));border:2px solid var(--card)}

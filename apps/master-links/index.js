@@ -52,7 +52,7 @@ const W = {
     back: 'Back', test: 'TEST', saved: 'Saved · TEST', typeReason: 'Type the reason', serverApps: 'Ruh apps', googleApps: 'Google apps', serverHealth: 'Server health', hcGreen: 'Everything running', hcAmber: 'Needs a look', hcRed: 'Problem — open', hcCheck: 'Checking…',
     bell: 'Notifications', answered: 'Answered', news: 'New', sureAll: 'Approve these requests?', howAppr: 'Decisions here are TEST. Decide in the Google app too.',
     po: 'Purchase Order', production: 'Production', pricelist: 'Price List', photo: 'Photo Upload', accounts: 'Accounts', tasks: 'Tasks', parcels: 'Parcels',
-    sales: 'Sales', ba: 'Business Analysis', customer: 'Customer App', vendor: 'Vendor App', setup: 'Setup', ownerUndo: 'Undo change',
+    sales: 'Sales', ba: 'Business Analysis', customer: 'Customer App', vendor: 'Vendor App', setup: 'App settings', ownerUndo: 'Undo change',
     pinned: 'Pinned', notShared: 'Not shared', hiddenC: 'Hidden', pin: 'Pin', unpin: 'Unpin', hide: 'Hide', show: 'Show', up: 'Move up', down: 'Move down',
     sortSheet: 'Sheet order', sortNew: 'Newest first', most: 'Used most', some: 'Used sometimes', rare: 'Used rarely', newTab: 'New tab', tabName: 'Tab name',
     toTab: 'Add to tab', delTab: 'Remove tab', save: 'Save', takeBack: 'Take back', hold: 'Hold', sendBack: 'Send back', backWhat: 'What should they re-check?', sentBack: 'Sent back' },
@@ -64,7 +64,7 @@ const W = {
     back: 'वापस', test: 'टेस्ट', saved: 'सेव · टेस्ट', typeReason: 'कारण लिखें', serverApps: 'रूह ऐप', googleApps: 'Google ऐप', serverHealth: 'सर्वर हेल्थ', hcGreen: 'सब ठीक चल रहा है', hcAmber: 'एक नज़र चाहिए', hcRed: 'समस्या — खोलें', hcCheck: 'देख रहे हैं…',
     bell: 'सूचनाएँ', answered: 'जवाब आया', news: 'नया', sureAll: 'ये रिक्वेस्ट मंज़ूर करें?', howAppr: 'यहाँ फ़ैसले टेस्ट हैं। Google ऐप में भी करें।',
     po: 'परचेज़ ऑर्डर', production: 'प्रोडक्शन', pricelist: 'प्राइस लिस्ट', photo: 'फोटो अपलोड', accounts: 'अकाउंट्स', tasks: 'काम', parcels: 'पार्सल',
-    sales: 'सेल्स', ba: 'बिज़नेस एनालिसिस', customer: 'कस्टमर ऐप', vendor: 'वेंडर ऐप', setup: 'सेटअप', ownerUndo: 'बदलाव वापस',
+    sales: 'सेल्स', ba: 'बिज़नेस एनालिसिस', customer: 'कस्टमर ऐप', vendor: 'वेंडर ऐप', setup: 'ऐप सेटिंग', ownerUndo: 'बदलाव वापस',
     pinned: 'पिन', notShared: 'किसी को नहीं', hiddenC: 'छिपे', pin: 'पिन करें', unpin: 'पिन हटाएँ', hide: 'छिपाएँ', show: 'दिखाएँ', up: 'ऊपर', down: 'नीचे',
     sortSheet: 'शीट क्रम', sortNew: 'नए पहले', most: 'ज़्यादा इस्तेमाल', some: 'कभी-कभी', rare: 'कम इस्तेमाल', newTab: 'नया टैब', tabName: 'टैब का नाम',
     toTab: 'टैब में डालें', delTab: 'टैब हटाएँ', save: 'सेव', takeBack: 'वापस लें', hold: 'होल्ड', sendBack: 'वापस भेजें', backWhat: 'वे क्या दोबारा देखें?', sentBack: 'वापस भेजा' },
@@ -76,7 +76,7 @@ const W = {
     back: 'ফিরে যান', test: 'টেস্ট', saved: 'সেভ · টেস্ট', typeReason: 'কারণ লিখুন', serverApps: 'রুহ অ্যাপ', googleApps: 'Google অ্যাপ', serverHealth: 'সার্ভার হেলথ', hcGreen: 'সব ঠিক চলছে', hcAmber: 'একবার দেখা দরকার', hcRed: 'সমস্যা — খুলুন', hcCheck: 'দেখছি…',
     bell: 'নোটিফিকেশন', answered: 'উত্তর এসেছে', news: 'নতুন', sureAll: 'এই অনুরোধগুলো অনুমোদন করবেন?', howAppr: 'এখানের সিদ্ধান্ত টেস্ট। Google অ্যাপেও করুন।',
     po: 'পারচেজ অর্ডার', production: 'প্রোডাকশন', pricelist: 'প্রাইস লিস্ট', photo: 'ছবি আপলোড', accounts: 'অ্যাকাউন্টস', tasks: 'কাজ', parcels: 'পার্সেল',
-    sales: 'সেলস', ba: 'ব্যবসা বিশ্লেষণ', customer: 'কাস্টমার অ্যাপ', vendor: 'ভেন্ডর অ্যাপ', setup: 'সেটআপ', ownerUndo: 'বদল ফেরান',
+    sales: 'সেলস', ba: 'ব্যবসা বিশ্লেষণ', customer: 'কাস্টমার অ্যাপ', vendor: 'ভেন্ডর অ্যাপ', setup: 'অ্যাপ সেটিংস', ownerUndo: 'বদল ফেরান',
     pinned: 'পিন', notShared: 'কাউকে নয়', hiddenC: 'লুকানো', pin: 'পিন করুন', unpin: 'পিন সরান', hide: 'লুকান', show: 'দেখান', up: 'উপরে', down: 'নিচে',
     sortSheet: 'শিটের ক্রম', sortNew: 'নতুন আগে', most: 'বেশি ব্যবহার', some: 'মাঝে মাঝে', rare: 'কম ব্যবহার', newTab: 'নতুন ট্যাব', tabName: 'ট্যাবের নাম',
     toTab: 'ট্যাবে দিন', delTab: 'ট্যাব সরান', save: 'সেভ', takeBack: 'ফিরিয়ে নিন', hold: 'হোল্ড', sendBack: 'ফেরত পাঠান', backWhat: 'তারা কী আবার দেখবেন?', sentBack: 'ফেরত পাঠানো' },
@@ -297,10 +297,11 @@ function loadHc(force) {
 function hcCard() {
   if (!canHc()) return null;
   const b = S.hc, lv = (b && b.level) || '';
-  const col = lv === 'red' ? '#B00020' : lv === 'amber' ? '#B45309' : lv === 'green' ? '#1A7F37' : '#B8A99A';
+  const col = lv === 'red' ? 'var(--red)' : lv === 'amber' ? 'var(--amber)' : lv === 'green' ? 'var(--green)' : '#A9B2AD';
+  const halo = lv === 'red' ? 'var(--red-soft)' : lv === 'amber' ? 'var(--amber-soft)' : lv === 'green' ? 'var(--green-soft)' : '#B8A99A22';
   const word = !b ? L('hcCheck') : lv === 'red' ? L('hcRed') : lv === 'amber' ? L('hcAmber') : L('hcGreen');
   const body = `<div class="dquick"><button class="dq" data-app="Health Check" style="align-items:center">`
-    + `<i style="flex:none;width:14px;height:14px;border-radius:50%;background:${col};box-shadow:0 0 0 3px ${col}22"></i>`
+    + `<i style="flex:none;width:14px;height:14px;border-radius:50%;background:${col};box-shadow:0 0 0 3px ${halo}"></i>`
     + `<span>${esc(word)}</span></button></div>`;
   return card('hc', 'alert', L('serverHealth'), body);
 }
@@ -355,8 +356,8 @@ const tick = (a, boss, ticks) => (ticks && tickable(a, boss) ? `<label style="di
 function waitCard(a, sup, boss, ticks) {   // the row, with its purpose on top and the effect of Approve under it
   const card = waitCard0(a, sup, boss, ticks), p = purposeOf(a);
   if (!p) return card;
-  const top = purBox(pw('why'), p.why, '#F6ECDD', '#8A6A3B', 'var(--maroon)');
-  const end = hoursDetail(a) + (p.warn ? purBox(pw('chk'), p.warn, '#FBE9E7', '#A33A2C', '#7A241A') : purBox(pw('then'), p.then, '#E9F3E4', '#4B7A32', '#2F5A1B'));
+  const top = purBox(pw('why'), p.why, '#F1EDE2', '#A5803F', 'var(--maroon)');
+  const end = hoursDetail(a) + (p.warn ? purBox(pw('chk'), p.warn, 'var(--red-soft)', 'var(--red)', 'var(--red)') : purBox(pw('then'), p.then, 'var(--green-soft)', 'var(--green)', 'var(--green)'));
   return card.replace(/^<div class="lc"([^>]*)>/, (m) => m + top).replace(/<\/div>\s*$/, `<div class="apv-e" style="margin-top:8px">${end}</div></div>`);
 }
 function waitCard0(a, sup, boss, ticks) {
@@ -621,11 +622,11 @@ function wireApps() {
 // Apps, Setup and Help sit under More.
 const CW = {
   en: { masters: 'Masters', more: 'More', parties: 'Parties', products: 'Products', other: 'Other lists', missing: 'Missing details', customers: 'Customers', agents: 'Agents', araths: 'Araths', transports: 'Transports', suppliers: 'Suppliers', karigars: 'Karigars',
-    designs: 'Designs', colours: 'Colours', items: 'Fabrics & items', sizes: 'Sizes', units: 'Units, stages, slips', skus: 'SKUs', pWait: 'New accounts waiting', cAsk: 'Customers asked to change', apv: 'Approve', rej: 'Reject', open: 'Open', askedBy: 'asked by', apps: 'Apps', setup: 'Setup', help: 'Help' },
+    designs: 'Designs', colours: 'Colours', items: 'Fabrics & items', sizes: 'Sizes', units: 'Units, stages, slips', skus: 'SKUs', pWait: 'New accounts waiting', cAsk: 'Customers asked to change', apv: 'Approve', rej: 'Reject', open: 'Open', askedBy: 'asked by', apps: 'Apps', setup: 'App settings', help: 'Help' },
   hi: { masters: 'मास्टर', more: 'और', parties: 'पार्टियाँ', products: 'माल', other: 'बाक़ी सूचियाँ', missing: 'अधूरी जानकारी', customers: 'ग्राहक', agents: 'एजेंट', araths: 'आढ़त', transports: 'ट्रांसपोर्ट', suppliers: 'सप्लायर', karigars: 'कारीगर',
-    designs: 'डिज़ाइन', colours: 'रंग', items: 'कपड़ा और आइटम', sizes: 'साइज़', units: 'यूनिट, स्टेज, स्लिप', skus: 'SKU', pWait: 'नए खाते रुके हैं', cAsk: 'ग्राहकों ने बदलने को कहा', apv: 'मंज़ूर करें', rej: 'नामंज़ूर', open: 'खोलें', askedBy: 'किसने कहा', apps: 'ऐप', setup: 'सेटअप', help: 'मदद' },
+    designs: 'डिज़ाइन', colours: 'रंग', items: 'कपड़ा और आइटम', sizes: 'साइज़', units: 'यूनिट, स्टेज, स्लिप', skus: 'SKU', pWait: 'नए खाते रुके हैं', cAsk: 'ग्राहकों ने बदलने को कहा', apv: 'मंज़ूर करें', rej: 'नामंज़ूर', open: 'खोलें', askedBy: 'किसने कहा', apps: 'ऐप', setup: 'ऐप सेटिंग', help: 'मदद' },
   bn: { masters: 'মাস্টার', more: 'আরও', parties: 'পার্টি', products: 'মাল', other: 'বাকি তালিকা', missing: 'অসম্পূর্ণ তথ্য', customers: 'কাস্টমার', agents: 'এজেন্ট', araths: 'আড়ত', transports: 'ট্রান্সপোর্ট', suppliers: 'সাপ্লায়ার', karigars: 'কারিগর',
-    designs: 'ডিজাইন', colours: 'রং', items: 'কাপড় ও আইটেম', sizes: 'সাইজ', units: 'ইউনিট, স্টেজ, স্লিপ', skus: 'SKU', pWait: 'নতুন অ্যাকাউন্ট অপেক্ষায়', cAsk: 'কাস্টমার বদলাতে বলেছেন', apv: 'অনুমোদন', rej: 'বাতিল করুন', open: 'খুলুন', askedBy: 'কে বলেছে', apps: 'অ্যাপ', setup: 'সেটআপ', help: 'সাহায্য' },
+    designs: 'ডিজাইন', colours: 'রং', items: 'কাপড় ও আইটেম', sizes: 'সাইজ', units: 'ইউনিট, স্টেজ, স্লিপ', skus: 'SKU', pWait: 'নতুন অ্যাকাউন্ট অপেক্ষায়', cAsk: 'কাস্টমার বদলাতে বলেছেন', apv: 'অনুমোদন', rej: 'বাতিল করুন', open: 'খুলুন', askedBy: 'কে বলেছে', apps: 'অ্যাপ', setup: 'অ্যাপ সেটিংস', help: 'সাহায্য' },
 };
 const cw = (k) => (CW[lang()] || CW.en)[k] || CW.en[k];
 // Ruh Team (Ankit 22 Dec 2026): the People area is shown as "Ruh Team" — all internal people + all app access + logins + powers
@@ -671,7 +672,7 @@ function draw() {
   if (!root || S.old) return;
   const d = S.d, sup = !!(d && d.me.super);
   const boss = sup || !!(d && ['Owner', 'General Manager'].includes(d.me.level));   // business approver: sees the Info count too
-  setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'Ruh Team', lists: 'Lists', setup: 'Setup', help: 'Help', staff: 'Staff', bell: 'Notifications', directory: 'Directory', vendors: 'Vendors Team', reports: 'Reports' }[S.tab]);
+  setTitle('Ruh Central', { masters: 'Masters', more: 'More', home: 'Home', apps: 'Apps', appr: 'Approvals', train: 'Training', people: 'Ruh Team', lists: 'Lists', setup: 'App settings', help: 'Help', staff: 'Staff', bell: 'Notifications', directory: 'Directory', vendors: 'Vendors Team', reports: 'Reports' }[S.tab]);
   // Ankit 09:25: below Super Admin / Owner / General Manager only Approvals + notifications (from the bell / My requests); Home = Ruh home
   // Ankit 2 Dec 08:36: a senior with 'Can manage people' ON also gets People (the server shows only people below, inside the scope)
   const mgr = sup || (() => { try { return !!(JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).can_manage; } catch { return false; } })();

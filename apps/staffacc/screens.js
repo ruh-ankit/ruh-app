@@ -563,7 +563,7 @@ export function openStaffAcc(root, goHome, me) {
     on('[data-sbit]', (b) => { const i = $('[data-b="item"]'); if (i) { i.value = b.dataset.sbit; i.focus(); } });
     const pick = (k) => { const b = $(`[data-sbg="${k}"] button.on`); return b ? b.dataset.v : ''; };
     // a purchase needs its item (Ankit 24 Dec 2026): the box turns red with the message under it, until something is typed
-    const sbBad = (k) => { if (k === 'bNeedItem') { const i = $('[data-b="item"]'); if (i) { i.style.border = '2px solid #B3261E'; i.style.background = '#FFF5F4';
+    const sbBad = (k) => { if (k === 'bNeedItem') { const i = $('[data-b="item"]'); if (i) { i.style.border = '2px solid var(--red)'; i.style.background = 'var(--red-soft)';
         if (!$('[data-itemerr]')) i.insertAdjacentHTML('afterend', `<p class="sa-neg" data-itemerr style="font-weight:600;margin:6px 0 0">${esc(L('bNeedItem'))}</p>`);
         i.oninput = () => { i.style.border = ''; i.style.background = ''; const e = $('[data-itemerr]'); if (e) e.remove(); }; i.focus(); } } toast(L(k), true); };
     // one item read from the form: { ok, p } or a message; empty = nothing typed at all

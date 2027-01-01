@@ -146,10 +146,10 @@ export function againHtml(bundles) {
 }
 
 export const DF_CSS = `.df-tabs{display:inline-flex;border:1px solid var(--sand,var(--edge));border-radius:999px;overflow:hidden;background:var(--card);justify-self:start}
-.df-tabs button{border:0;background:none;min-height:40px;padding:6px 16px;font-weight:600;color:var(--muted,var(--mute))}.df-tabs button.on{background:var(--brand,var(--maroon));color:var(--on-brand)}.df-tabs b{font-weight:700}
+.df-tabs button{border:0;background:none;min-height:40px;padding:6px 16px;font-weight:600;color:var(--mute)}.df-tabs button.on{background:var(--maroon);color:var(--on-brand)}.df-tabs b{font-weight:700}
 .df-hist{display:grid;gap:8px}.df-h{margin-top:6px}.df-lot{border:1px solid var(--edge-soft);border-radius:12px;padding:10px;display:grid;gap:6px;background:var(--card)}
 .df-lh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.df-cols{display:flex;flex-wrap:wrap;gap:6px}.df-cols span{background:var(--ivory);border-radius:999px;padding:2px 10px;font-size:13px}
-.df-w{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}.df-w small{color:var(--muted,var(--mute))}.df-ft{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;border-top:1px solid var(--gold-soft);padding-top:6px}
+.df-w{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}.df-w small{color:var(--mute)}.df-ft{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;border-top:1px solid var(--gold-soft);padding-top:6px}
 .df-po{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--edge-soft);border-radius:12px;padding:8px 10px;background:var(--card)}.df-po small:last-child{text-align:right}
 .df-offers{display:grid;gap:6px}.df-o{display:grid;gap:4px;background:var(--ivory);border-radius:10px;padding:8px 10px}.df-o.amb{background:var(--gold-tint)}.df-chips{display:flex;flex-wrap:wrap;gap:6px}
 .df-o .chip{justify-self:start}.df-like{font-weight:600}.df-new .df-chips{margin-top:6px}.df-hist i,.df-o i{font-style:normal}.df-hist .red,.df-o .red{color:var(--red,var(--red-2))}.df-hist .grn{color:var(--green,var(--green))}.df-hist .amb{color:var(--amber)}

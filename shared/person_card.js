@@ -52,12 +52,12 @@ export const bestCall = (p) => { const i = Number(p.call_def) || 0; return i ? p
 export const bestWa = (p) => { const i = Number(p.wa_def) || 0; if (i) return p[KEYS[i - 1][0]] || ''; const k = KEYS.find((x) => p[x[0]] && p[x[2]]); return k ? p[k[0]] : ''; };
 export const personMsg = (r) => L(r.msg).replace('{n}', r.n || '');
 
-const CSS = `<style>.pc{display:grid;gap:9px}.pc label.pc-f{display:grid;gap:3px;font-size:12px;color:var(--mute,#777)}.pc input[type=text],.pc input[type=tel],.pc select{min-height:42px;width:100%;font-size:16px}
-.pc-n{border:1px solid var(--line,#ddd);border-radius:11px;padding:8px 10px;display:grid;gap:6px;background:#fff}.pc-n>b{font-size:12px;color:var(--mute,#777);font-weight:600}
+const CSS = `<style>.pc{display:grid;gap:9px}.pc label.pc-f{display:grid;gap:3px;font-size:12px;color:var(--mute,#56645F)}.pc input[type=text],.pc input[type=tel],.pc select{min-height:42px;width:100%;font-size:16px}
+.pc-n{border:1px solid var(--line,#DCD9CA);border-radius:11px;padding:8px 10px;display:grid;gap:6px;background:#fff}.pc-n>b{font-size:12px;color:var(--mute,#56645F);font-weight:600}
 .pc-t{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.pc-t label{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px}
-.pc-t input{width:20px;height:20px;flex:none}.pc-t .d{color:var(--maroon,#7a1f2b)}
+.pc-t input{width:20px;height:20px;flex:none}.pc-t .d{color:var(--maroon,#0F3B33)}
 .pc-more{display:none}.pc-extra{display:none}.pc-more:checked~.pc-extra{display:grid}
-.pc-addlbl{display:inline-flex;align-items:center;min-height:36px;color:var(--gold,#80612A);font-size:13px;font-weight:600;cursor:pointer;width:max-content}.pc-more:checked~.pc-addlbl{display:none}</style>`;
+.pc-addlbl{display:inline-flex;align-items:center;min-height:36px;color:var(--gold,#A5803F);font-size:13px;font-weight:600;cursor:pointer;width:max-content}.pc-more:checked~.pc-addlbl{display:none}</style>`;
 /** the form. q = a saved person or {}; posts = extra posts already used (shown after the standard ones) */
 const numBlocks = (q, grp) => { const cd = Number(q.call_def) || 0, wd = Number(q.wa_def) || 0;
   const more = !!(q.phone2 || q.phone3);   // numbers 2/3 shown only when they already have a value, or on tapping "Add another number"

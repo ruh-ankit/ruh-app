@@ -66,7 +66,7 @@ const nice = (k) => { const n = PN[String(k || '').trim().toLowerCase()]; if (n)
 
 export const ACCESS_CSS = `.ac-wrap{overflow-x:auto;background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin:8px 0 6px}.ac-t{border-collapse:collapse;min-width:100%;font-size:13px}
 .ac-t th,.ac-t td{padding:8px 6px;border-bottom:1px solid var(--sand);text-align:center;white-space:nowrap}.ac-t thead th{font-size:12.5px;font-weight:600}
-.ac-t .who{position:sticky;left:0;background:var(--card);text-align:left;padding-left:12px;min-width:132px;z-index:1}.ac-t .who b{display:block;font-size:14px}.ac-t .who small{color:var(--muted,var(--mute));font-size:11.5px;white-space:normal}
+.ac-t .who{position:sticky;left:0;background:var(--card);text-align:left;padding-left:12px;min-width:132px;z-index:1}.ac-t .who b{display:block;font-size:14px}.ac-t .who small{color:var(--mute);font-size:11.5px;white-space:normal}
 .ac-ah{background:none;border:0;border-bottom:1px dashed var(--gold);border-radius:0;padding:2px 0;font:inherit;color:var(--maroon);font-weight:600;min-height:0;box-shadow:none}.ac-ah.on{border-bottom:2px solid var(--maroon)}
 .ac-s{appearance:none;-webkit-appearance:none;border-radius:99px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;text-align:center;text-align-last:center;min-width:104px;min-height:34px;border:1px solid transparent;cursor:pointer}
 .ac-s.sa{background:var(--maroon);color:var(--on-brand)}.ac-s.ad{background:var(--edge);color:var(--maroon-deep)}.ac-s.st{background:var(--gold-soft);color:var(--maroon)}.ac-s.vw{background:var(--card);color:var(--ink-2);border-color:var(--edge)}.ac-s.no{background:transparent;color:var(--faint);font-weight:400}

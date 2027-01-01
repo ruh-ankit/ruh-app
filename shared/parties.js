@@ -32,7 +32,7 @@ const L = pick(W);
 const KINDS = ['Agent', 'Arat', 'Transport'], ROLES = ['Owner', 'Sales staff', 'Accountant', 'Manager', 'Other'];
 const CSS = `.pt-wrap{position:fixed;inset:0;z-index:64;background:#f6f1ea;overflow:auto;padding:12px}.pt-in{max-width:760px;margin:0 auto;display:grid;gap:10px}
 .pt-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}.pt-bar b{font-size:16px}.pt-wrap button{min-height:44px}
-.pt-seg{display:flex;background:var(--gold-soft,#F3ECE0);border-radius:999px;padding:3px}.pt-seg button{flex:1;min-height:38px;padding:0 8px;font-size:13.5px;color:var(--ink)}.pt-seg button.on{background:#fff;color:var(--maroon);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pt-seg{display:flex;background:var(--gold-soft,#F3EADB);border-radius:999px;padding:3px}.pt-seg button{flex:1;min-height:38px;padding:0 8px;font-size:13.5px;color:var(--ink)}.pt-seg button.on{background:#fff;color:var(--maroon);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .pt-tools{display:flex;gap:8px}.pt-tools input{flex:1;min-width:0;min-height:44px}.pt-tools button{white-space:nowrap}
 .pt-card{background:#fff;border-radius:14px;padding:4px 14px;display:grid}.pt-card h3{margin:10px 0 2px;font-size:13px;color:var(--maroon)}
 .pt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee4d8;width:100%;background:none;border-radius:0;text-align:left;color:var(--ink);font:inherit;min-height:0}

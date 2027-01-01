@@ -157,7 +157,7 @@ export function entriesHtml(b, isSA, plain) {
       return `<div data-mv="${esc(m.id)}" style="border-top:1px solid var(--sand);padding:6px 0;${gone ? 'opacity:.5' : ''}">
         <div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${m.type === 'I' ? '→ ' + L('give') : '← ' + L('back')}</b> · ${esc(stageName(m.stage))} · ${esc(fmtName(m.k))}<br>
           <small>${esc(m.doc)} · ${dm(m.date)} · ${esc(col[m.cid] || '')}${ln ? ' ' + esc(fmtName(ln.part)) : ''} · ${gone ? `<b>${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b> (${r3(m.cq || m.q0)} ${esc(unitText(u))})` : `<b>${r3(m.qty)} ${esc(unitText(u))}</b>${m.cq ? ` (${r3(m.cq)} ${L('cancelled')})` : ''}`}</small></div>
-          ${gone ? `<b style="color:var(--muted)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : `<button class="mve" style="height:44px">${E('edit')}</button>` + (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`) + `<button class="mvcd" style="height:44px${isSA ? ';color:var(--red);border-color:var(--red)' : ''}">${L('cancelCh')}</button>`}</div>
+          ${gone ? `<b style="color:var(--mute)">${esc((L('hst') || {}).Cancelled || 'Cancelled')}</b>` : F.id === m.id ? '' : `<button class="mve" style="height:44px">${E('edit')}</button>` + (isSA ? `<button class="mvc" style="height:44px;color:var(--red);border-color:var(--red)">${L('cancel')}</button>` : `<button class="mvc" style="height:44px">${L('askFix')}</button>`) + `<button class="mvcd" style="height:44px${isSA ? ';color:var(--red);border-color:var(--red)' : ''}">${L('cancelCh')}</button>`}</div>
         ${F.id === m.id && F.kind === 'cancel' ? formHtml(m, isSA) : F.id === m.id && F.kind === 'edit' ? editFormHtml(m, isSA) : F.id === m.id && F.kind === 'canceldoc' ? docFormHtml(m.doc, isSA) : ''}
       </div>`; }).join('')}${holdsHtml(b, col, line)}</div>`;
 }
@@ -183,7 +183,7 @@ export function requestsHtml(d, isSA) {
     if (!list.length) return '';
     const S = L('st');
     return `<div class="card"><b>${L('mine')}</b>${list.slice().reverse().slice(0, 5).map((r) => `<div style="border-top:1px solid var(--sand);padding:6px 0">
-      <small>${dm(r.at)} · ${esc(r.text)}</small><br><b style="color:${r.status === 'Rejected' ? 'var(--red)' : r.status === 'Approved' ? '#2E7D32' : 'inherit'}">${esc(S[r.status] || r.status)}</b>${r.note ? ' · ' + esc(r.note) : ''}</div>`).join('')}</div>`;
+      <small>${dm(r.at)} · ${esc(r.text)}</small><br><b style="color:${r.status === 'Rejected' ? 'var(--red)' : r.status === 'Approved' ? 'var(--green)' : 'inherit'}">${esc(S[r.status] || r.status)}</b>${r.note ? ' · ' + esc(r.note) : ''}</div>`).join('')}</div>`;
   }
   if (!list.length) return `<p>${L('noReqs')}</p>`;
   const R = L('why_');

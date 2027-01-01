@@ -10,6 +10,7 @@ import { save } from '../../shared/save.js';
 import { toast, sure, printPaper } from '../../shared/ui.js';
 import { xlsxBlob } from '../../shared/xlsx_write.js';
 import { saveBlob, fileName } from '../../shared/share.js';
+import { appColoursView } from './app_colours.js';
 import { viewReal } from '../../shared/config.js';
 import { fmtName, fmtDate, fmtNum } from '../../shared/format.js';
 import { esc } from '../../shared/core.js';
@@ -189,14 +190,15 @@ export const adminBusy = () => !!S.form || !!S.lvEdit || !!S.cedit || !!S.kedit 
 export const adminGo = (sub) => { S.sub = sub; S.form = null; };
 /** which part of Setup is open, and where it belongs in Ruh Central: the lists sit under Masters, departments and KPIs under People, the rest under More › Setup (Ankit 19 Dec 2026) */
 export const adminSub = () => S.sub;
-export const SETUP_HOME = { lists: 'masters', designs: 'masters', colours: 'masters', skus: 'masters', depts: 'people', kpi: 'people', sheet: 'more', check: 'more', arch: 'more', levels: 'more' };
+export const SETUP_HOME = { lists: 'masters', designs: 'masters', colours: 'masters', skus: 'masters', depts: 'people', kpi: 'people', sheet: 'more', appcol: 'more', check: 'more', arch: 'more', levels: 'more' };
 export function adminView() {
   S.only = false;
   if (S.sub === 'levels' || !SETUP_HOME[S.sub]) S.sub = 'sheet';
-  const all = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', { en: 'App links', hi: 'ऐप लिंक', bn: 'অ্যাপ লিংক' }[lang()] || 'App links'], ['depts', L('depts')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
+  const all = [['lists', L('lists')], ['designs', L('designs')], ['colours', cw(0)], ['skus', kw(0)], ['sheet', { en: 'App links', hi: 'ऐप लिंक', bn: 'অ্যাপ লিংক' }[lang()] || 'App links'], ['appcol', { en: 'App colours', hi: 'ऐप के रंग', bn: 'অ্যাপের রং' }[lang()] || 'App colours'], ['depts', L('depts')], ['kpi', L('kpi')], ['check', L('check')], ['arch', L('arch')]];
   const home = SETUP_HOME[S.sub], subs = all.filter(([k]) => SETUP_HOME[k] === home);
   const chips = home === 'masters' ? '' : seg('asub', subs, S.sub);   // a Masters list is opened by its own tile, so it shows no tab row
   if (S.sub === 'levels') return chips + seg('lvsub', [['work', L('lvWork')], ['powers', L('powers')]], S.lvSub || 'powers') + (S.lvSub === 'work' ? howTo(esc(L('howSetup'))) + levelsView() : howTo(esc(L('pwHow'))) + (S.lv ? powersGrid() : skel()));
+  if (S.sub === 'appcol') return chips + appColoursView();   // App settings › App colours: the one list of colours, view only
   if (S.sub === 'check') return chips + howTo(esc(L('howCheck'))) + checkView();
   if (S.sub === 'lists') return chips + listsView();
   if (S.sub === 'designs') return chips + howTo(esc(L('howDesigns'))) + designList();

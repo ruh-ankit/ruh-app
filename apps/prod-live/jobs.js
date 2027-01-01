@@ -170,7 +170,7 @@ export function lotStripHtml(b) {
     Object.keys(u.K || {}).forEach((n) => { const p = Math.max(0, Number(u.K[n].P) || 0); if (p > 0) s.kg[fmtName(n)] = 1; }); });
   const stages = (b.job.stages && b.job.stages.length ? b.job.stages : Object.keys(st)).filter((x) => st[x]);
   const late = (b.res.late || 0) > 0;
-  const dot = (s) => !s.I ? '#D9D2C7' : s.done ? 'var(--green)' : late ? 'var(--red)' : 'var(--gold)';
+  const dot = (s) => !s.I ? '#DCD9CA' : s.done ? 'var(--green)' : late ? 'var(--red)' : 'var(--gold)';
   const sizes = {}; b.moves.filter((m) => m.type === 'R' && m.sizes && m.status !== 'Cancelled').forEach((m) => String(m.sizes).split(',').forEach((x) => {
     const [z, n] = x.split(':').map((y) => y.trim()); if (z && Number(n)) sizes[z] = (sizes[z] || 0) + Number(n); }));
   const SZ = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'], zs = Object.keys(sizes).sort((a, c) => (SZ.indexOf(a) + 1 || 99) - (SZ.indexOf(c) + 1 || 99));

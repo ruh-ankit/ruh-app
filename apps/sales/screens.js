@@ -137,7 +137,7 @@ export function openSales(root, goHome, me, how = {}) {
       lead: (S.sel ? `<input type="checkbox" class="sl-ck" data-pick="${esc(c.id)}"${S.sel.has(c.id) ? ' checked' : ''}>` : '') + (host ? pmAv(fmtName(c.n), c.grade) : ''),
       amt: host && !main && (c.o90 || c.s12) ? (c.o90 ? `<span class="bad">${M(c.o90)}<small class="bad">${esc(L('o90'))}</small></span>` : `${M(c.s12)}<small>${esc(PW('y12'))}</small>`) : '',
       open: S.sel || main ? '' : `data-open="${esc(c.id)}"`, name: esc(fmtName(c.n)),
-      chip: (host && !main ? pmGrade(c.grade) : '') + (c.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '') + (main || S.sel ? '' : `<span class="st"><button class="sl-pin${on(c.id) ? ' on' : ''}" data-pin="${esc(c.id)}" aria-label="${esc(L('pinned'))}" style="flex:none;border:0;background:none;font-size:20px;line-height:1;padding:6px;color:${on(c.id) ? '#B08D57' : '#B8AFA6'}">${on(c.id) ? '★' : '☆'}</button></span>`), act: main ? main(c) : !S.sel && D().me.calls && c.phone && S.cf !== 'ARCH' ? callBtn(c.id, c.phone) : '',
+      chip: (host && !main ? pmGrade(c.grade) : '') + (c.hold ? statusChip(L('hold'), 'amber') : c.test ? statusChip(L('test'), 'amber') : '') + (main || S.sel ? '' : `<span class="st"><button class="sl-pin${on(c.id) ? ' on' : ''}" data-pin="${esc(c.id)}" aria-label="${esc(L('pinned'))}" style="flex:none;border:0;background:none;font-size:20px;line-height:1;padding:6px;color:${on(c.id) ? '#A5803F' : '#A9B2AD'}">${on(c.id) ? '★' : '☆'}</button></span>`), act: main ? main(c) : !S.sel && D().me.calls && c.phone && S.cf !== 'ARCH' ? callBtn(c.id, c.phone) : '',
       sub: dots(c.grade && !(host && !main) ? esc(c.grade) : '', esc(fmtName(c.city || '')), c.agent ? `${esc(L('agent'))} ${esc(fmtName(c.agent))}` : '', c.to ? esc(fmtName(c.to)) : '', c.s12 && !(host && !main) ? M(c.s12) : '',
         c.o90 && !(host && !main) ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '', main || S.cf === 'ARCH' ? '' : esc(talkTxt(c.last_talk))) }));
     return rows.length ? `${main ? '' : `<div class="sl-sub" style="margin:4px 2px">${fmtNum(list.length)} / ${fmtNum((S.clients || []).length)}</div>`}<div class="sl-list">${rows.join('')}</div>`
@@ -146,7 +146,7 @@ export function openSales(root, goHome, me, how = {}) {
   // ---------- Today ----------
   // target brain on the salesman's home (from ruh_sell_today): my target, done, pace, who to push on target
   const SELLR = { slow: 'amber', noorder: 'amber', dead: 'grey', returns: 'red', new: 'blue' };
-  const dotFor = (t) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:${t === 'g' ? '#2E7D32' : t === 'a' ? '#C8921E' : '#A3302B'}"></span>`;
+  const dotFor = (t) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:${t === 'g' ? '#1B6E45' : t === 'a' ? '#9A4D08' : '#A8322A'}"></span>`;
   const sellCard = () => {
     const s = S.sell; if (!s || !s.ok || !s.n) return '';
     const my = s.my || 0, done = s.done || 0, proj = s.proj || 0;

@@ -285,7 +285,7 @@ const CSS = `<style>
 .ba-tile i{font-style:normal;font-size:11px;color:var(--mute);margin-top:1px}
 .ba-tile.rose b{color:var(--red)}.ba-tile.rose span::before{background:var(--red)}
 .ba-tile.sage b{color:var(--green)}.ba-tile.sage span::before{background:var(--green)}
-.ba-tile.sand span::before{background:#C8921E}.ba-tile.mist span::before{background:var(--info)}
+.ba-tile.sand span::before{background:#9A4D08}.ba-tile.mist span::before{background:var(--info)}
 .ba-tile.gold{background:linear-gradient(160deg,var(--maroon),var(--maroon-deep));border-color:var(--maroon)}
 .ba-tile.gold b{color:var(--edge)}.ba-tile.gold span{color:var(--red-soft)}.ba-tile.gold span::before{background:var(--gold-2)}.ba-tile.gold i{color:var(--red-soft)}
 /* premium hero + lever */
@@ -418,7 +418,7 @@ button.ba-kpi:hover{box-shadow:0 0 0 1px var(--sand),var(--shadow)}
 .ba-newlook .ba-lever{background:linear-gradient(135deg,var(--maroon-deep),var(--ink));border:none;border-radius:20px;color:var(--gold-soft)}
 .ba-newlook .ba-lever .lic{color:var(--gold-2)}
 .ba-newlook .ba-lever b{color:var(--on-brand)}
-.ba-newlook .ba-lever p{color:var(--gold-soft)}   /* body line light on the dark maroon lever (was dark #5c4a3d, unreadable) */
+.ba-newlook .ba-lever p{color:var(--gold-soft)}   /* body line light on the dark maroon lever (was dark #56645F, unreadable) */
 .ba-newlook .ba-card{background:var(--card);border:1px solid var(--edge-soft);border-radius:20px;box-shadow:0 2px 14px rgba(90,27,46,.05)}
 .ba-newlook .ba-tile{border-radius:14px}
 .ba-newlook .ba-tile b,.ba-newlook .ba-row b{font-family:'Fraunces',Lora,serif;font-weight:600}
@@ -478,7 +478,7 @@ export function openBA(root, goHome, me, deep) {
   const homeHtml = () => {
     const d = D(), n = d.nums || {}, k = d.dash;
     const hs = d.health6 && d.health6_score != null ? d.health6_score : d.health;   // the total always matches the parts shown under it
-    const ring = `<div class="ba-ring" style="background:conic-gradient(var(--maroon) ${Math.max(0, Math.min(100, Number(hs) || 0))}%,#F1ECE5 0)"><div><b>${fmtNum(hs)}</b><small>/100</small></div></div>`;
+    const ring = `<div class="ba-ring" style="background:conic-gradient(var(--maroon) ${Math.max(0, Math.min(100, Number(hs) || 0))}%,#F1EDE2 0)"><div><b>${fmtNum(hs)}</b><small>/100</small></div></div>`;
     const parts = d.health6 ? d.health6.map((x) => hbar(`${esc(L('h_' + x.k))}${x.v == null ? '' : ` <small>· ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + esc(L('days'))}</small>`}`,
       `${x.got == null ? '–' : fmtNum(Math.round(x.got))}<small> / ${fmtNum(x.max)}</small>`, x.got, x.max, { go: HGO[x.k] }))
       : [['growth', 'sal'], ['dues', 'money'], ['returns', 'sal'], ['speed', 'gr']].map(([p, go]) => hbar(esc(L(p)), `${fmtNum(d.parts[p])}<small> / 25</small>`, d.parts[p], 25, { go }));

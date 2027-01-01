@@ -350,16 +350,16 @@ export function wireReport(root, redraw) {
 
 const PAGE_W = 680;   // the paper's width on the screen; a phone shows the whole page small, a tap makes it full size
 const SCREEN_CSS = `<style>
-.vr-tip{font-size:11px;color:var(--mute,#8a7e74);text-align:center;margin:0 0 8px}
+.vr-tip{font-size:11px;color:var(--mute,#56645F);text-align:center;margin:0 0 8px}
 .vr-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card,#fff);border-radius:12px;padding:12px 14px;margin:0 0 12px;box-shadow:0 1px 6px rgba(43,36,33,.06)}
-.vr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vr-sl{font-size:11px;color:var(--mute,#8a7e74);font-weight:600}
-.vr-pill{border:1px solid var(--line,#ede6dd);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#8a7e74);font-weight:600;cursor:pointer;min-height:36px}
-.vr-pill.on{background:var(--maroon,#6b1e32);color:#fff;border-color:var(--maroon,#6b1e32)}
-.vr-in{border:1px solid var(--line,#ede6dd);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px;max-width:220px}
+.vr-seg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vr-sl{font-size:11px;color:var(--mute,#56645F);font-weight:600}
+.vr-pill{border:1px solid var(--line,#DCD9CA);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--mute,#56645F);font-weight:600;cursor:pointer;min-height:36px}
+.vr-pill.on{background:var(--maroon,#0F3B33);color:#fff;border-color:var(--maroon,#0F3B33)}
+.vr-in{border:1px solid var(--line,#DCD9CA);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;min-height:38px;max-width:220px}
 .vr-dl{margin-left:auto;display:flex;gap:8px}.vr-dl button{min-height:40px;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600}
-.vr-dl .btn{border:1px solid var(--maroon,#6b1e32);color:var(--maroon,#6b1e32);background:#fff}
+.vr-dl .btn{border:1px solid var(--maroon,#0F3B33);color:var(--maroon,#0F3B33);background:#fff}
 .vr-dl button:disabled{opacity:.45}.vr-go.need{box-shadow:0 0 0 3px rgba(176,141,87,.55)}.vr-sheet.old{opacity:.45}
 .vr-sheet{background:#fff;border-radius:12px;padding:18px 16px;box-shadow:0 1px 6px rgba(43,36,33,.06)}.vr-scroll{overflow-x:auto}.vr-scroll .vd{min-width:680px}
-.vr-sheet .mut{color:var(--mute,#8a7e74);text-align:center;padding:20px}
+.vr-sheet .mut{color:var(--mute,#56645F);text-align:center;padding:20px}
 @media(max-width:760px){.vr-dl{margin-left:0}}
 </style>`;

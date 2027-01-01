@@ -43,7 +43,7 @@ const mono = (s) => esc(String(s || '?').trim().slice(0, 1).toUpperCase());
 const pc = (v) => (v == null || v === '' ? '—' : (typeof v === 'number' ? v : esc(v)) + '%');
 
 export const DIR_CARD_CSS = `<style>
-.drc{--mr:var(--maroon-deep);--gd:var(--gold);--gs:var(--edge-soft);--ln:var(--edge-soft);--mu:var(--mute);--grn:#4E7A57;--amb:var(--amber);--sf:'Fraunces',Georgia,serif}
+.drc{--mr:var(--maroon-deep);--gd:var(--gold);--gs:var(--edge-soft);--ln:var(--edge-soft);--mu:var(--mute);--grn:#1B6E45;--amb:var(--amber);--sf:'Fraunces',Georgia,serif}
 .drc{background:linear-gradient(180deg,var(--card),var(--ivory));border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin-top:8px}
 .drc-bk{background:none;border:0;color:var(--mr);font-weight:600;min-height:40px;padding:4px 2px;font-size:13.5px;cursor:pointer}
 .drc-hero{position:relative;padding:16px 18px;background:radial-gradient(130% 150% at 94% -40%,rgba(216,184,119,.28),transparent 52%),linear-gradient(145deg,var(--card),var(--edge-soft));border-bottom:1px solid var(--ln)}
@@ -95,7 +95,7 @@ export const DIR_CARD_CSS = `<style>
 .drc-edit input,.drc-sel{width:100%;min-height:46px;font-size:16px;border:1px solid var(--ln);border-radius:10px;padding:8px 11px;background:var(--card);font-family:inherit}
 .drc-eb{display:flex;gap:9px}.drc-eb button{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--ln);background:var(--card);font:inherit;cursor:pointer}
 .drc-eb .btn-main{background:var(--mr);color:var(--on-brand);border-color:var(--mr);font-weight:600}
-.drc-defb{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#4E7A57;background:var(--info-soft);border:1px solid var(--sand);border-radius:999px;padding:2px 8px;font-weight:600;flex:none}
+.drc-defb{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#1B6E45;background:var(--info-soft);border:1px solid var(--sand);border-radius:999px;padding:2px 8px;font-weight:600;flex:none}
 </style>`;
 
 // serve_kind -> the directory list that holds its firms / its staff (keys of ruh_dir_data)

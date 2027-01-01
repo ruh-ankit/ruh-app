@@ -1,72 +1,83 @@
 /* RUH LOOK BOOK — layer 1: the values. Every colour, letter, size, corner and shadow of the app is named here and nowhere else.
    Change a value here and every screen that uses the name changes. A new look = a new set of values for these same names.
    Layer 2 (ruh.css) gives the shape of the shared pieces and uses these names only. Layer 3 is each screen's own arrangement.
-   Layer 4 is paper (prints and labels), which stays black on white whatever the look. (Ankit 1 Jan 2027, common point 51.) */
+   Layer 4 is paper (prints and labels): it follows the same colour card (Ankit 1 Jan 2027 20:47). */
 :root {
-  /* page and surfaces */
-  --ivory: #F6F2E8;          /* the page */
-  --card: #FFFFFF;           /* cards, sheets, boxes */
-  --card-soft: #FBF9F3;      /* a box on the sign-in page */
-  --tint: #F1EDE2;           /* a quiet band or empty picture */
-  --sand: #E2E0D2;           /* hairlines only */
-  --line: rgba(20, 33, 30, .07);
-  --edge: #D9D6C6;           /* a drawn border */
-  --edge-soft: #E7E4D8;      /* a row divider */
-  /* brand */
-  --maroon: #0F3B33;         /* the main action (look 8B: deep green) */
-  --maroon-2: #12443A;
-  --maroon-deep: #0A2A24;    /* the top bar band */
-  --maroon-soft: #E6EFE9;    /* a soft brand fill */
-  --on-brand: #F6EBD2;       /* words on a brand fill */
-  --on-brand-2: #CFDCD3;     /* second-line words on a brand fill */
-  --brand-glow: rgba(226, 192, 131, .28);   /* the soft gold circle in the top band, the glow behind the logo */
-  --count: #E2C083;          /* the fill of a count (row count, bell count) */
-  --on-count: #14211E;       /* the digits on a count */
-  /* accent */
+  /* THE COLOUR CARD (Ankit 1 Jan 2027 20:09): every colour has ONE shade, plus one soft fill where a chip or band needs it.
+     Names that follow another name exist only so old screens keep working: change the first line of a colour and every screen follows. */
+  /* cream, white, sand, line */
+  --ivory-rgb: 246, 242, 232;
+  --ivory: #F6F2E8;          /* cream: the page, and words on Ruh green */
+  --card: #FFFFFF;           /* white: cards, sheets, boxes */
+  --tint: #F1EDE2;           /* sand: a quiet band or empty picture */
+  --card-soft: var(--tint);
+  --edge: #DCD9CA;           /* line: every border, divider and hairline */
+  --sand: var(--edge);
+  --edge-soft: var(--edge);
+  --line: var(--edge);
+  /* Ruh green (the names say maroon from the older look) */
+  --brand-rgb: 15, 59, 51;
+  --maroon: #0F3B33;         /* Ruh green: top bar, main button, headings */
+  --maroon-2: var(--maroon);
+  --maroon-deep: var(--maroon);
+  --maroon-soft: #E6EFE9;    /* soft Ruh green fill */
+  --on-brand: var(--ivory);  /* words on Ruh green */
+  --on-brand-2: var(--ivory);
+  /* gold: drawn, never a signal — lines, rings, counts */
+  --gold-rgb: 165, 128, 63;
   --gold: #A5803F;
-  --gold-2: #D3B674;         /* a bright accent ring or dot */
-  --gold-soft: #F3EADB;
-  --gold-tint: #F6EEDD;      /* a soft accent fill */
-  --gold-ink: #7A5A1A;       /* words on an accent fill */
+  --gold-2: var(--gold);
+  --gold-soft: #F3EADB;      /* soft gold fill */
+  --gold-tint: var(--gold-soft);
+  --gold-ink: var(--ink);    /* words on a soft gold fill are ink, so they can be read */
+  --brand-glow: rgba(var(--gold-rgb), .34);   /* the soft gold circle in the top band */
+  --count: var(--gold);      /* the fill of a count (row count, bell count) */
+  --on-count: var(--ink);    /* the digits on a count */
   /* words */
+  --ink-rgb: 20, 33, 30;
   --ink: #14211E;
-  --ink-2: #56645F;          /* second line, labels */
-  --mute: #626E69;
-  --faint: #A9B2AD;          /* hints, zero values */
-  /* status */
-  --red: #A8322A;
-  --red-2: #B3261E;          /* strong alert */
-  --red-soft: #F6E9EA;
-  --amber: #8A5A06;
-  --green: #2F6B3A;
-  --green-2: #1F7A4D;
-  --green-soft: #EBF0E7;
-  --live: #2E9E5B;           /* the Live dot beside the clock */
-  --info: #3F5566;
+  --mute: #56645F;           /* grey: second lines, labels */
+  --ink-2: var(--mute);
+  --faint: #A9B2AD;          /* faint grey: hints, zero values */
+  /* signals: one red, one amber, one green (Ankit 1 Jan 2027 19:28) */
+  --red: #A8322A;            /* late, wrong, delete */
+  --red-2: var(--red);
+  --red-soft: #F8E6E3;
+  --amber: #9A4D08;          /* waiting, on hold, needs you */
+  --amber-soft: #FBE8D3;
+  --green: #1B6E45;          /* done, received, all well */
+  --green-2: var(--green);
+  --green-soft: #E2F1E8;
+  --live: var(--green);      /* the Live dot beside the clock */
+  /* slips and goods papers: each kind has its OWN colour, and give and receive are always two colours
+     (Ankit 1 Jan 2027 21:05, 21:08; set A picked 21:20). Never one of the three signal colours. */
+  --slip-bkc-give: #0F3B33;       /* BKC give — Ruh green */
+  --slip-skc-give: #1D4E9E;       /* SKC give — sapphire */
+  --slip-skc-give-soft: #E7EDF7;
+  --slip-skc-recv: #8F2A63;       /* SKC receive — mulberry */
+  --slip-skc-recv-soft: #F6E8F0;
+  --slip-grn: #0F7A86;            /* goods received (GRN / GIN) — peacock */
+  --slip-grn-soft: #E3F1F3;
+  /* two tag colours */
+  --info: #3F5566;           /* blue-grey tag */
   --info-soft: #ECEFF2;
-  --violet: #5A3D91;
+  --violet: #5A3D91;         /* violet tag */
   --violet-soft: #ECE6F6;
-  /* paper (prints): never follows the look */
-  --paper-ink: #222;
-  --paper-mute: #666;
-  --paper-line: #EEE;
-  --paper-brand: #5C1F2A;     /* the top rule, title and heading row of a paper: stays as printed until 1 Jan 2027, whatever the look */
-  --paper-on-brand: #FFFFFF;  /* words on that heading row */
+  /* paper (prints): the same colour card as the screen */
+  --paper-ink: var(--ink);
+  --paper-mute: var(--mute);
+  --paper-line: var(--edge);
+  --paper-brand: var(--maroon);      /* the top rule, title and heading row of a paper */
+  --paper-on-brand: var(--on-brand); /* words on that heading row */
   /* letters, sizes, corners, shadow, movement */
   --sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fs: 14px;                /* Ankit 30 Nov 13:02: text a little smaller, easier on the eyes */
   --h: 42px;                 /* PC; phone keeps 48 px touch areas */
   --gap: 12px;               /* ONE gap size everywhere (clean-screen rule 9) */
   --r: 20px;
-  --shadow: 0 1px 2px rgba(10, 42, 36, .04), 0 10px 22px -16px rgba(10, 42, 36, .45);
+  --shadow: 0 1px 2px rgba(var(--brand-rgb), .04), 0 10px 22px -16px rgba(var(--brand-rgb), .45);
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 @media (max-width: 760px) { :root { --fs: 14px; --h: 46px; } }   /* phones: taller touch areas */
-/* PAPER keeps the values it was printed with until 1 Jan 2027, whatever the look on the screen (layer 4): anything sent to a printer
-   or saved as a PDF reads these, so a printed report, ledger, statement or slip does not change when the look changes. */
-@media print { :root {
-  --ivory: #FAF6F0; --card-soft: #FDFBF8; --tint: #F6F1EA; --sand: #EDE6DC; --line: rgba(34, 27, 24, .07); --edge: #E3D9CC; --edge-soft: #EEE4D8;
-  --maroon: #6B1E2E; --maroon-2: #84283B; --maroon-deep: #5C1F2A; --maroon-soft: #F4E9EC; --on-brand: #FFFFFF;
-  --gold: #B08D57; --gold-2: #C9A45C; --ink: #221B18; --ink-2: #5B514B; --mute: #8A7F76; --faint: #B5AAA0; --amber: #A8741A;
-  --r: 16px; --shadow: 0 1px 2px rgba(60, 30, 20, .04), 0 10px 30px rgba(60, 30, 20, .06);
-} }
+/* PAPER follows the colour card too (Ankit 1 Jan 2027 20:47 "Papers also go to the new look"; 21:31 "the entire look is based in one
+   layer from the face of the app to the print"). Nothing is changed for print: a paper reads the same names as a screen. */
