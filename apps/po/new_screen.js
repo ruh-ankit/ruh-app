@@ -529,9 +529,14 @@ function reviewHtml() {
     ${newColourNotes().length ? `<div data-newcolflag="${newColourNotes().length}" style="color:var(--gold-ink);background:var(--gold-tint);border-radius:10px;padding:8px 10px;font-size:13px">⚑ ${newColourNotes().map((x) => esc(x) + ' ' + esc(hw('newCol'))).join('<br>')}</div>` : ''}
     ${S.exp && S.poDate && S.exp < S.poDate ? `<div data-dateflag="exp" style="color:var(--red);font-weight:600">⚑ ${L('expEarly')}</div>` : ''}${S.poDate && S.poDate > todayIST() ? `<div data-dateflag="future" style="color:var(--red);font-weight:600">⚑ ${L('poFuture')}</div>` : ''}
     ${gaps.length ? `<div data-rateflag="${gaps.length}" style="color:var(--red);font-weight:600">⚑ ${L('noRate')} ${gaps.join(', ')}</div>` : ''}
-    <div>${esc(fmtName(S.isNew ? S.ns.name : S.supplier))} · ${esc(S.next || '')} · ${esc(fmtDate(S.poDate))}${S.exp ? ' → ' + esc(fmtDate(S.exp)) : ''}</div>
-    <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l) => `<tr style="border-top:1px solid var(--sand)"><td>${esc(l.design)}</td><td>${esc(fmtName(l.colour))}</td>
-      <td>${esc(fmtName(l.item))}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}</td><td style="text-align:right"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right">${esc(fmtMoney(l.rate))}</td>` : ''}</tr>`).join('')}</table>
+    <div data-rvhead>${[fmtName(S.isNew ? S.ns.name : S.supplier), S.next || '', fmtDate(S.poDate) + (S.exp ? ' → ' + fmtDate(S.exp) : '')].filter((x) => String(x || '').trim()).map(esc).join(' · ')}</div>
+    ${S.orderBy ? `<small class="muted" data-rvob>${L('orderBy')}: ${esc(fmtName(S.orderBy))}</small>` : ''}
+    <table style="width:100%;font-size:14px;border-collapse:collapse">${rows.map((l, i) => { const p0 = rows[i - 1], first = !p0 || p0.design !== l.design || p0.colour !== l.colour, amt = (Number(l.qty) || 0) * (Number(l.rate) || 0), sm = 'style="color:var(--mute);font-size:12px"';
+      // 2 Jan 2027 (Nancy's photo, 31 Dec): the check box shows what will print — item code, vendor's design no. and code, lot pieces, line amount
+      return `<tr style="border-top:1px solid var(--sand);vertical-align:top"><td>${esc(l.design)}${first && l.vendorNo ? `<br><small ${sm} data-rvvn>${esc(l.vendorNo)}</small>` : ''}</td>
+      <td>${esc(fmtName(l.colour))}${first && Number(l.lotPcs) > 0 ? `<br><small ${sm} data-rvlot>${L('lotShort')} ${esc(l.lotPcs)}</small>` : ''}</td>
+      <td>${codeOf(l.item) ? `<small class="tsc" data-rvcode>${esc(codeOf(l.item))}</small> ` : ''}${esc(fmtName(l.item))}${l.main ? ` <small class="label">(${L('main')})</small>` : ''}${l.vcode ? `<br><small ${sm} data-rvvc>${esc(l.vcode)}</small>` : ''}</td>
+      <td style="text-align:right;white-space:nowrap"><b>${esc(l.qty)}</b> ${esc(unitText(l.uom))}</td>${data.rates ? `<td style="text-align:right;white-space:nowrap">${l.inSet ? `<small ${sm}>${L('inSet')}</small>` : esc(fmtMoney(l.rate))}${amt > 0 ? `<br><small ${sm} data-rvamt>${esc(fmtMoney(amt))}</small>` : ''}</td>` : ''}</tr>`; }).join('')}</table>
     <div class="tot">${S.mode === 'simple' ? L('lot') + ' ' + mainTxt(S.lines) + ' · ' + totTxt(S.lines) : totTxt(S.designs.flatMap(allItems))}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:6px"><button class="big" id="rb">${L('edit')}</button>
       <button id="nv" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('create')}</button></div></div>`;
