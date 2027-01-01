@@ -65,7 +65,10 @@ export function smart(d, today, x) {
   // 1 · wrong due date (due before the PO date) — they look late but are typing slips
   const bad = all.filter((l) => l.pend > 0 && badDate(l));
   // 2 · really late, per supplier (chase list), oldest first inside
-  const late = all.filter((l) => isOverdue(l, today) && !badDate(l)), chase = {};
+  // D11 (Ankit 30 Dec 2026): ONE "Late lines" count everywhere = every pending line past its expected date (lateAll, the Home tile's rule).
+  // A line whose expected date is before its PO date is counted in it and also kept apart as a wrong-date check (lateBad); only the rest is chased (late).
+  const lateAll = all.filter((l) => isOverdue(l, today)), lateBad = lateAll.filter(badDate);
+  const late = lateAll.filter((l) => !badDate(l)), chase = {};
   late.forEach((l) => { const c = (chase[l.sup] = chase[l.sup] || { sup: l.sup, lines: [], oldest: 0 }); c.lines.push({ ...l, lateBy: days(l.exp, today) }); c.oldest = Math.max(c.oldest, days(l.exp, today)); });
   const chaseList = Object.values(chase).filter((c) => c.sup && c.sup !== '—').map((c) => ({ ...c, lines: c.lines.sort((a, b) => b.lateBy - a.lateBy) })).sort((a, b) => b.lines.length - a.lines.length || b.oldest - a.oldest);
   // 3 · likely late: nothing in yet, and this supplier usually needs more days than the PO gave
@@ -86,7 +89,7 @@ export function smart(d, today, x) {
       : ls.some((l) => likelyIds.has(l.id)) ? 'likely' : ls.some((l) => l.pend > 0) ? 'wait' : ''; });
   late.forEach((l) => { stats[l.sup] && stats[l.sup].late++; });
   const sups = Object.values(stats).filter((s) => s.open || s.got).sort((a, b) => (b.late - a.late) || (b.open - a.open));
-  return { today, late, chase: chaseList, bad, badPos: [...new Set(bad.map((l) => l.po))], likely, noRate, noRateSug: noRate.filter((l) => l.sug), noExp, check, next, sups, stats, lr };
+  return { today, late, lateAll, lateBad, chase: chaseList, bad, badPos: [...new Set(bad.map((l) => l.po))], likely, noRate, noRateSug: noRate.filter((l) => l.sug), noExp, check, next, sups, stats, lr };
 }
 
 // ---------- words (EN / HI / BN) ----------
@@ -98,7 +101,7 @@ const W = {
     sups: 'Suppliers', supsS: 'Real record from the app: days to deliver and on time', avg: 'usually {n} days', onTime: '{n}% on time', newS: 'new — not enough record', lines: 'lines', late: 'late', openN: 'open', got: 'received',
     grade: 'Grade', gradeS: 'A ≥ 80% on time · B 50–79% · C below 50%', showAll: 'Show all {n}', more: '+{n} more', allClear: 'All clear — nothing to do here.', dueBy: 'due {d}', lateBy: '{n} days late', exp: 'expected', by: 'by',
     nx: { date: 'Fix date', review: 'Check issue', chase: 'Chase', rate: 'Add rate', likely: 'May be late', wait: 'Waiting' },
-    brief0: 'Nothing is late today.', brief1: '{n} lines are late.', brief2: '{s} alone has {n}.', briefS: '{a} suppliers to chase · {b} wrong dates · {c} missing rates', go: 'Open ready list',
+    brief0: 'Nothing is late today.', brief1: '{n} lines are late.', brief2: '{s} alone has {n}.', brief3: '{n} with a wrong date.', briefS: '{a} suppliers to chase · {b} wrong dates · {c} missing rates', go: 'Open ready list',
     msgHi: 'Namaste {s} ji,', msgL: 'These items for Ruh are pending:', msgEnd: 'Please tell us the ready date.', checkMsg: 'Please check — did these come? Tick what has already come:' },
   hi: { tl: 'समय-रेखा', tlMade: 'PO बना', tlGot: 'माल आया', tlCan: 'कैंसल / बंद', tlExp: 'माल की तारीख', tlNow: 'आज', tlNo: 'अभी कुछ नहीं आया', usual: 'ग्रेड {g} · आम तौर पर {n} दिन · {p}% समय पर', usualNew: 'नया सप्लायर — रिकॉर्ड अभी कम है', expAuto: 'तारीख इस सप्लायर के आम दिनों से भरी — चाहें तो बदलें', dupW: 'पहले से खुले PO में है', cheapW: 'पहले सस्ता मिला', badExp: 'माल की तारीख PO की तारीख से पहले नहीं हो सकती।', ready: 'आपके लिए तैयार', readyS: 'ऐप ने हर खुला PO देख लिया। काम के लिए दबाएँ — सेव करने तक कुछ नहीं बदलता।', chase: 'देर वाले सप्लायर को याद दिलाएँ', chaseS: '{n} लाइन देर से', wa: 'WhatsApp', likely: 'देर हो सकती है', likelyS: 'यह सप्लायर PO में दिए दिनों से ज़्यादा लेता है',
     bad: 'गलत तारीख', badS: 'माल की तारीख PO की तारीख से पहले है — देर दिखती है पर लिखने की गलती है', fix: 'ठीक करें', rate: 'रेट नहीं है', rateS: '{n} खुली लाइन में रेट नहीं · {m} में पिछला रेट लग सकता है', last: 'पिछला रेट', noLast: 'पिछला रेट नहीं',
@@ -107,7 +110,7 @@ const W = {
     sups: 'सप्लायर', supsS: 'ऐप से असली रिकॉर्ड: कितने दिन में और समय पर', avg: 'आम तौर पर {n} दिन', onTime: '{n}% समय पर', newS: 'नया — रिकॉर्ड कम', lines: 'लाइन', late: 'देर', openN: 'खुली', got: 'आई',
     grade: 'ग्रेड', gradeS: 'A ≥ 80% समय पर · B 50–79% · C 50% से कम', showAll: 'सभी {n} देखें', more: '+{n} और', allClear: 'सब ठीक — यहाँ कुछ नहीं करना।', dueBy: '{d} तक', lateBy: '{n} दिन देर', exp: 'माल की तारीख', by: 'तक',
     nx: { date: 'तारीख ठीक करें', review: 'समस्या देखें', chase: 'याद दिलाएँ', rate: 'रेट डालें', likely: 'देर हो सकती है', wait: 'इंतज़ार' },
-    brief0: 'आज कुछ भी देर से नहीं है।', brief1: '{n} लाइन देर से हैं।', brief2: 'अकेले {s} की {n} हैं।', briefS: '{a} सप्लायर को याद दिलाना · {b} गलत तारीख · {c} रेट नहीं', go: 'तैयार लिस्ट खोलें',
+    brief0: 'आज कुछ भी देर से नहीं है।', brief1: '{n} लाइन देर से हैं।', brief2: 'अकेले {s} की {n} हैं।', brief3: '{n} की तारीख गलत है।', briefS: '{a} सप्लायर को याद दिलाना · {b} गलत तारीख · {c} रेट नहीं', go: 'तैयार लिस्ट खोलें',
     msgHi: 'नमस्ते {s} जी,', msgL: 'Ruh का यह माल बाकी है:', msgEnd: 'कृपया माल तैयार होने की तारीख बताएं।', checkMsg: 'कृपया देखें — क्या यह माल आ गया? जो आ गया उस पर टिक करें:' },
   bn: { tl: 'সময়রেখা', tlMade: 'PO তৈরি', tlGot: 'মাল এসেছে', tlCan: 'বাতিল / বন্ধ', tlExp: 'আসার তারিখ', tlNow: 'আজ', tlNo: 'এখনও কিছু আসেনি', usual: 'গ্রেড {g} · সাধারণত {n} দিন · {p}% সময়মতো', usualNew: 'নতুন সাপ্লায়ার — রেকর্ড এখনও কম', expAuto: 'তারিখ এই সাপ্লায়ারের সাধারণ দিন থেকে বসানো — দরকারে বদলান', dupW: 'আগেই খোলা PO-তে আছে', cheapW: 'আগে সস্তা ছিল', badExp: 'মাল আসার তারিখ PO-র তারিখের আগে হতে পারে না।', ready: 'আপনার জন্য তৈরি', readyS: 'অ্যাপ প্রতিটি খোলা PO দেখেছে। কাজের জন্য চাপুন — সেভ না করা পর্যন্ত কিছু বদলায় না।', chase: 'দেরি করা সাপ্লায়ারকে মনে করান', chaseS: '{n} লাইন দেরি', wa: 'WhatsApp', likely: 'দেরি হতে পারে', likelyS: 'এই সাপ্লায়ার PO-র দিনের চেয়ে বেশি নেয়',
     bad: 'ভুল তারিখ', badS: 'মাল আসার তারিখ PO-র তারিখের আগে — দেরি দেখায় কিন্তু লেখার ভুল', fix: 'ঠিক করুন', rate: 'রেট নেই', rateS: '{n} খোলা লাইনে রেট নেই · {m} লাইনে আগের রেট বসতে পারে', last: 'আগের রেট', noLast: 'আগের রেট নেই',
@@ -116,7 +119,7 @@ const W = {
     sups: 'সাপ্লায়ার', supsS: 'অ্যাপের আসল রেকর্ড: কত দিনে ও সময়মতো', avg: 'সাধারণত {n} দিন', onTime: '{n}% সময়মতো', newS: 'নতুন — রেকর্ড কম', lines: 'লাইন', late: 'দেরি', openN: 'খোলা', got: 'এসেছে',
     grade: 'গ্রেড', gradeS: 'A ≥ 80% সময়মতো · B 50–79% · C 50%-এর কম', showAll: 'সব {n} দেখুন', more: '+{n} আরও', allClear: 'সব ঠিক — এখানে কিছু করার নেই।', dueBy: '{d} পর্যন্ত', lateBy: '{n} দিন দেরি', exp: 'মাল আসার তারিখ', by: 'পর্যন্ত',
     nx: { date: 'তারিখ ঠিক করুন', review: 'সমস্যা দেখুন', chase: 'মনে করান', rate: 'রেট দিন', likely: 'দেরি হতে পারে', wait: 'অপেক্ষা' },
-    brief0: 'আজ কিছুই দেরি নয়।', brief1: '{n} লাইন দেরিতে।', brief2: 'শুধু {s}-এর {n}টি।', briefS: '{a} সাপ্লায়ারকে মনে করানো · {b} ভুল তারিখ · {c} রেট নেই', go: 'তৈরি লিস্ট খুলুন',
+    brief0: 'আজ কিছুই দেরি নয়।', brief1: '{n} লাইন দেরিতে।', brief2: 'শুধু {s}-এর {n}টি।', brief3: '{n}টির তারিখ ভুল।', briefS: '{a} সাপ্লায়ারকে মনে করানো · {b} ভুল তারিখ · {c} রেট নেই', go: 'তৈরি লিস্ট খুলুন',
     msgHi: 'নমস্কার {s} জি,', msgL: 'Ruh-এর এই মাল বাকি আছে:', msgEnd: 'দয়া করে মাল তৈরির তারিখ জানান।', checkMsg: 'দয়া করে দেখুন — এই মাল কি এসেছে? যা এসেছে তাতে টিক দিন:' },
 };
 export const SW = W;
@@ -162,8 +165,9 @@ export const nextChip = (k, lg) => (k ? `<span class="sm-nx ${NX_TONE[k] || ''}"
 /** Home: one sentence + the counts, one button to the ready list */
 export function briefHtml(s, lg, vendors = true, rates = true) {
   const t = tw(lg), top = s.chase[0];
-  const line = s.late.length ? t('brief1', { n: fmtNum(s.late.length) }) + (vendors && top && s.chase.length > 1 ? ' ' + t('brief2', { s: fmtName(top.sup), n: top.lines.length }) : '') : t('brief0');
-  return `<section class="sm-brief" data-card="brief"><p>${esc(line)}</p><small>${esc(t('briefS', { a: vendors ? s.chase.length : '—', b: s.bad.length, c: rates ? s.noRate.length : '—' }))}</small>
+  const nLate = (s.lateAll || s.late).length, nBad = (s.lateBad || []).length;   // the same count as the "Late lines" tile beside it
+  const line = nLate ? t('brief1', { n: fmtNum(nLate) }) + (nBad ? ' ' + t('brief3', { n: fmtNum(nBad) }) : '') + (vendors && top && s.chase.length > 1 ? ' ' + t('brief2', { s: fmtName(top.sup), n: top.lines.length }) : '') : t('brief0');
+  return `<section class="sm-brief" data-card="brief" data-late="${nLate}" data-latebad="${nBad}"><p>${esc(line)}</p><small>${esc(t('briefS', { a: vendors ? s.chase.length : '—', b: s.bad.length, c: rates ? s.noRate.length : '—' }))}</small>
     <button class="chip on" data-go="tab:smart">${esc(t('go'))} ›</button></section>`;
 }
 

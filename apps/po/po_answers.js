@@ -52,7 +52,7 @@ export function askNumbers(q, ctx, lg = 'en') {
     if (rates && (all || want.pend || want.money)) { let v = 0, nr = 0; pend.forEach((l) => { const r = Number(l.rate); if (r > 0) v += Number(l.pend) * r; else nr++; });
       out.push(t('val', { v: fmtMoney(Math.round(v)) })); if (nr) out.push(t('noRate', { n: fmtNum(nr) })); }
     const held = open.filter((l) => Number(l.hold) > 0).length; if (all && held) out.push(t('hold', { n: fmtNum(held) }));
-    if (all || want.late) { const late = (s.late || []).filter((l) => !sup || l.sup === sup);
+    if (all || want.late) { const late = (s.lateAll || s.late || []).filter((l) => !sup || l.sup === sup);   // D11: the one late count (wrong-date lines included)
       const oldest = late.reduce((m, l) => Math.max(m, Math.round((Date.parse(ctx.today) - Date.parse(l.exp)) / 864e5) || 0), 0);
       out.push(late.length ? t('late', { n: fmtNum(late.length), d: fmtNum(oldest) }) : t('noLate')); }
     return out.join('\n');
