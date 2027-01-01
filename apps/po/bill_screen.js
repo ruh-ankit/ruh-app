@@ -291,7 +291,7 @@ function wire() {
   on('#eowe', () => { const el = root, d0 = data, bk = onBack, sv = onSaved; import('./owe_screen.js').then((m) => m.openOwe(el, d0, bk, sv, up(S.v))).catch(() => toast(L('err'), true)); });
   // ── pop-ups
   const P = S.pop; if (!P) return;
-  all('[data-px]', (b) => b.onclick = () => { if (P.t === 'flag') { const n = $('#pfn'); if (n) S.flagNote = n.value; } S.pop = null; draw(); });
+  all('[data-px]', (b) => b.onclick = () => { if (P.t === 'flag') { const n = $('#pfn'); if (n) S.flagNote = n.value; } S.pop = null; if (S.cardOnly && P.t === 'vendor') return onBack && onBack(); draw(); });
   const bg = $('.be-pop'); if (bg) bg.onclick = (e) => { if (e.target === bg && P.t !== 'vendor') { S.pop = null; draw(); } };
   if (P.t === 'vendor') {
     const g = $('#pvg'); if (g) g.oninput = () => { const c = gstinClean(g.value); if (c !== g.value) g.value = c; P.gstin = c; if (P.err) { P.err = ''; const m = root.querySelector('.be-pop .msg'); if (m) m.remove(); } const st = stateOf(c); $('#pvs').innerHTML = st ? L('state') + ': <b>' + esc(stateName(st) || st) + '</b>' : ''; };
@@ -302,6 +302,7 @@ function wire() {
         if (!r || !r.ok) { P.err = (r && r.msg) || L('err'); return draw(); }
         const c = r.card, i = (B.vendorList || []).findIndex((x) => up(x.name) === up(c.name)), row = { po: false, owed: 0, wait: 0, ...(i >= 0 ? B.vendorList[i] : {}), ...c };
         if (i >= 0) B.vendorList[i] = row; else (B.vendorList = B.vendorList || []).push(row);
+        if (S.cardOnly) { S.pop = null; toast(L('saved')); return onBack && onBack(); }   // opened from Suppliers: back to the list, which reads the cards again
         const isNew = !S.v; S.v = row.name; S.vq = ''; S.vOpen = false; S.pop = null; if (isNew && !S.mode) S.mode = B.rates && B.canWork ? 'expense' : 'challan'; if (S.mode === 'expense' && !S.ex.length) S.ex = [newEx()]; draw();
       } catch { P.err = L('err'); draw(); } });
   } else if (P.t === 'hsn') {
@@ -352,6 +353,8 @@ async function save() {
 async function load(quiet) {
   try { const r = await rpc('ruh_po_bill2_data', { p_test: poTest() }); if (r && r.ok) { B = r; if (S.tick) { S.tick.forEach((g) => { S.grns[g] = true; }); S.tick = null; } } else if (!B) B = { vendors: false }; }
   catch { if (!B) B = { vendors: false }; }
+  // 2 Jan 2027: opened from Purchase › Suppliers for one supplier's card only — the card opens at once (no tick for vendor names: the screen's own message shows)
+  if (S.cardOnly && !S.cardShown && B && B.vendors) { S.cardShown = true; return openVendorPop(S.v, true); }
   if (!quiet || !S.saved) { if (!S.pop && !(quiet && root.querySelector('.be input:focus'))) draw(); }
 }
 

@@ -31,6 +31,7 @@ import { openPoReportsFull } from '../../shared/po_reports_full.js';   // premiu
 import { navHtml, wireDash, icon } from '../../shared/dash.js';
 import { overview, homeHtml } from './home.js';
 import { buyHtml, wireBuy, loadBuy, B as BUY } from './purchase.js';
+import { loadCards, cardLine, cardBtn } from './vendor_cards.js';   // 2 Jan 2027: the vendor card (GST number, phone, address) opens from the Suppliers place
 import { fmtNum, fmtDay, fmtDate as dmy, fmtQty, fmtMoney, unitText, fmtName, plural, fmtTime, fmtStamp } from '../../shared/format.js';
 import { stats, menu, listCard, statusChip, dots, topBar, wireMenus, howTo } from '../../shared/clean.js';
 import { dupsHtml, loadDups, wireDups } from '../../shared/dups.js';
@@ -424,7 +425,8 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
     const list = (d.suppliers || []).filter((s) => !q || s.name.toLowerCase().includes(q));
     body = list.length ? `<div class="po-list">${list.map((s) => { const i = info[String(s.name).toUpperCase()] || {};
       return listCard({ title: `<span class="lc-t"><b style="color:var(--ink)">${esc(fmtName(s.name))}</b></span>`, status: s.code ? statusChip(s.code) : '',
-        sub: dots(s.start ? L('start') + ' ' + esc(s.start) : '', esc([i.contact, i.phone].filter(Boolean).join(' · ')), i.gstin ? 'GSTIN ' + esc(i.gstin) : '') }); }).join('')}</div>` : `<p class="muted">${L('none')}</p>`;
+        sub: dots(s.start ? L('start') + ' ' + esc(s.start) : '', esc([i.contact, i.phone].filter(Boolean).join(' · ')), cardLine(s.name) || (i.gstin ? 'GSTIN ' + esc(i.gstin) : '')), extra: cardBtn(s.name) }); }).join('')}</div>` : `<p class="muted">${L('none')}</p>`;
+    if (state.tab === 'sup') loadCards(poTest(), () => { if (state.tab === 'sup' && !state.out) draw(); });   // once in 30 s; the list shows each supplier's GST number from its vendor card
   }
   const sa = d && d.can && d.can.super, mineBell = !sa && d && (d.mine || []).length;
   if (state.tab !== 'mine') state.fresh = null;
@@ -452,6 +454,9 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   if (state.tab === 'dup') wireDups(root, draw);
   if (state.tab === 'rep') { const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc, me: myName() }); const g = root.querySelector('#repGo'); if (g) g.onclick = goCentralReports; }
   wireActs();
+  // Suppliers › "Vendor card": New entry's own card editor opens straight on that supplier and comes back here after Save or Cancel
+  root.querySelectorAll('[data-vcard]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const nm = b.dataset.vcard; stop(); state.out = true;
+    import('./bill_screen.js').then((m) => m.openEntry(root, state.d, () => { loadCards(poTest(), null, true); openPO(root, onHome); }, () => load(true), { v: nm, cardOnly: true })).catch(() => { state.out = false; }); });
   if (state.tab === 'pend' && d) wireBuy(root, poTest(), draw, (fn) => { stop(); state.out = true; fn(root, state.d, () => openPO(root, onHome), () => load(true)); });   // out: a late answer of the Purchase lists must not draw over Receive, New entry or We owe (Back reopens this screen and clears it)
   root.querySelectorAll('.og,.oc:not([data-po-open]),.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
   { const oh = root.querySelector('#oh'); if (oh) oh.onclick = () => { stop(); onHome && onHome(); }; }   // audit #51: no crash when the bar has no Home button
