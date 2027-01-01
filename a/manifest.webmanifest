@@ -3,14 +3,26 @@
   "short_name": "Ruh Agent",
   "start_url": "/a/",
   "display": "standalone",
-  "background_color": "#FAF7F2",
+  "background_color": "#F6F2E8",
   "theme_color": "#0F3B33",
   "icons": [
     {
-      "src": "/ruh-logo.png",
-      "sizes": "228x260",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "description": "Ruh — parties, dues and ledgers for agents",

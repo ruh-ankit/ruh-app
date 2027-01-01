@@ -513,7 +513,7 @@ function draw() {
       ${S.err ? `<div class="msg">${esc(S.err)}</div>` : ''}
       ${S.review ? reviewHtml() : `<div data-postick style="position:sticky;bottom:0;z-index:4;background:var(--ivory,var(--ivory));padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -10px rgba(34,27,24,.18)"><button id="nr" class="btn-main big" style="width:100%">${L('review')}</button></div>`}`;
   }
-  root.innerHTML = `${CSS}${HCSS}${S.noPo ? '' : '<i hidden data-route="new"></i>'}${topBar({ titleHtml: L('title'), back: 'id="nb"', backLabel: L('back') })}
+  root.innerHTML = `${CSS}${HCSS}${S.noPo ? '' : '<i hidden data-route="new"></i>'}${topBar({ titleHtml: L('title'), back: 'id="nb"', backLabel: L('back'), practice: poTest() })}
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px">${S.noPo && !S.saved ? `<div class="msg" data-nopo>${esc(L('noPoBar'))}</div>` : ''}${body}</main>`;
   bind();
   if (S.focus) { const e = root.querySelector(`[data-ts="${S.focus}"]`); S.focus = ''; if (e) { e.focus(); showList(e); } }

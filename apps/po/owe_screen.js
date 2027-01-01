@@ -56,7 +56,7 @@ function draw() {
         <span style="text-align:right">${B.rates && x.amount != null ? `<b>${fmtMoney(x.amount)}</b><br>` : ''}<span class="tg${x.status === 'Paid' ? ' g' : ''}">${x.status === 'Paid' ? L('cleared') + (x.paidOn ? ' · ' + fmtDay(x.paidOn) : '') : L('owed')}</span></span></div>`).join('') : `<div><small>${L('none')}</small></div>`}</div>
       <h4>${L('wait')}</h4><div class="lst">${v.wait.length ? v.wait.map((w) => { const d = daysBetween(w.date, today); return `<div><span><b>${esc(w.challan || w.grn)}</b> · ${esc(fmtName(w.v))}<small>${esc(w.po)} · ${fmtDay(w.date)} · ${fmtNum(w.qty)}</small></span><span class="tg${d > 7 ? ' late' : ''}">${d} ${L('days')}</span></div>`; }).join('') : `<div><small>${L('noWait')}</small></div>`}</div>
       <small class="s">${L('note')}</small>${B.canWork ? `<button class="btn-main big" id="onew">${L('entry')}</button>` : ''}`; }
-  root.innerHTML = `${STYLE}<i hidden data-route="owe"></i>${topBar({ titleHtml: L('title'), back: 'id="ob"', backLabel: L('back') })}<main class="ow">${body}</main>`;
+  root.innerHTML = `${STYLE}<i hidden data-route="owe"></i>${topBar({ titleHtml: L('title'), back: 'id="ob"', backLabel: L('back'), practice: poTest() })}<main class="ow">${body}</main>`;
   const $ = (s) => root.querySelector(s);
   if ($('#ob')) $('#ob').onclick = () => onBack();
   const q = $('#oq'); if (q) q.oninput = () => { const c = q.selectionStart; S.q = q.value; draw(); const n = $('#oq'); if (n) { n.focus(); n.setSelectionRange(c, c); } };

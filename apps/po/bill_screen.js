@@ -223,7 +223,7 @@ function draw() {
     }
     body = vbox + (S.v ? sw + part : '') + popHtml();
   }
-  root.innerHTML = `${STYLE}<i hidden data-route="entry"></i>${topBar({ titleHtml: L('title'), back: 'id="eb"', backLabel: L('back') })}<main class="be" data-entry="${esc(S.mode || 'start')}">${body}</main>`;
+  root.innerHTML = `${STYLE}<i hidden data-route="entry"></i>${topBar({ titleHtml: L('title'), back: 'id="eb"', backLabel: L('back'), practice: poTest() })}<main class="be" data-entry="${esc(S.mode || 'start')}">${body}</main>`;
   wire();
 }
 
