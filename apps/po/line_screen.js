@@ -4,7 +4,7 @@
 // (date, type, qty, challan + date, GRN → View GRN / PDF, reason / issue + photo + decision, by). Staff type only numbers.
 // Server: public.ruh_po_receive_line (TEST rows only during the pilot). A Viewer sees the numbers and the history only.
 import { toast, sureLeave } from '../../shared/ui.js';
-import { howTo } from '../../shared/clean.js';
+import { howTo, topBar } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
@@ -102,7 +102,7 @@ function histHtml(d, line) {
 function grnView() {
   const r = grnFromData(data, S.grn);
   setTitle('PO', 'GRN');
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${esc(S.grn)}</span><button id="xb">${L('back')}</button></header>
+  root.innerHTML = `${topBar({ title: S.grn, back: 'id="xb"', backLabel: L('back') })}
     <main style="padding:12px;max-width:900px;margin:0 auto;display:grid;gap:10px">${r ? grnSlip(r) : `<p>${L('err')}</p>`}
     ${r ? `<div class="langs noprint" style="justify-content:flex-start;gap:8px"><button id="vpdf" class="btn-main big" ${S.pdfBusy ? 'disabled' : ''}>${S.pdfBusy ? L('making') : L('pdf')}</button>
       <button id="vpr" class="big">${L('print')}</button>${r.photoId ? `<button id="vph" class="big">📷</button>` : ''}</div>` : ''}</main>`;
@@ -153,7 +153,7 @@ function draw() {
   } else if (!(Number(line.pend) > 0)) {
     form = `<div class="card" style="font-weight:600">${line.hold ? L('waitSA') : '✔ ' + L('none') + (line.status ? ' (' + esc(line.status) + ')' : '')}</div>`;
   }
-  root.innerHTML = `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="xb">${L('back')}</button></header>
+  root.innerHTML = `${topBar({ titleHtml: L('title'), back: 'id="xb"', backLabel: L('back') })}
     <main style="padding:12px;max-width:760px;margin:0 auto;display:grid;gap:10px">
     ${S.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(S.ok)}</div>` : ''}
     <div class="card" style="display:flex;gap:10px">${line.img ? `<img src="${esc(line.img)}" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:6px;flex:none">` : ''}

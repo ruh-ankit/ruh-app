@@ -556,7 +556,7 @@ function drawHome(me, quiet) {
   const ini = String(me.name || '?').trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
   const N0 = homeNumbers();
   app.innerHTML = `${nl ? HOME_SKIN : ''}${topBar({ title: 'Ruh', me: me.name || '', level: lv, homeId: 'hm-top', practice: false, bell: 'data-hbell="1"', n: N0.wait || 0,
-      more: [sa && { label: (nl ? '\u2713 ' : '') + hw('newLook'), attr: 'id="hm-newlook"' }, sa && { label: hw('probs'), attr: 'id="a-probs"' }, sa && { label: jw('prev'), attr: 'id="a-shome"' }, { label: t('signOut'), attr: 'id="out"' }].filter(Boolean) }).replace('class="top rh-top"', 'class="top rh-top hm-top"')}
+      more: [sa && { label: (nl ? '\u2713 ' : '') + hw('newLook'), attr: 'id="hm-newlook"' }, sa && { label: hw('probs'), attr: 'id="a-probs"' }, sa && { label: jw('prev'), attr: 'id="a-shome"' }, { label: t('signOut'), attr: 'id="out"' }].filter(Boolean) })}
     <main class="hm" data-home>${homeBody(me)}</main>`;
   app.classList.toggle('hm-newlook', !!nl);
   try { document.body.classList.remove('ruh-newlook'); } catch { /* no-op */ }

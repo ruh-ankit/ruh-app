@@ -172,9 +172,9 @@ function docView() {
   const acts = poActs(d, state.doc).filter(Boolean), onMain = (x) => /data-(edit|close|reopen|del)=/.test(x.attr || '') || (x.html && !x.attr);
   const mainActs = [...acts.filter((x) => onMain(x) && !x.bad), d.can && d.can.create ? { label: L('copyNew'), attr: `id="vcp" data-copy="${esc(state.doc)}"` } : null, ...acts.filter((x) => onMain(x) && x.bad)].filter(Boolean);
   const pend = (dd.lines || []).some((l) => l.po === state.doc && l.pend > 0), canRcv = pend && d.level !== 'Viewer' && !(d.can && d.can.receive === false) && !closedOf(d, state.doc) && (d.lines || []).some((l) => l.po === state.doc);   // audit #24 / #27: may receive, not closed with a dispute, and the PO is open (not an archive copy)
-  return `${PO_CSS}<i hidden data-route="po/${esc(encodeURIComponent(state.doc))}"></i><header class="top noprint"><img src="./ruh-logo.png" alt="Ruh" style="height:28px"><span class="ttl">${L('po')} ${esc(state.doc)}</span><span class="rh-right">${menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
+  return `${PO_CSS}<i hidden data-route="po/${esc(encodeURIComponent(state.doc))}"></i>${topBar({ title: L('po') + ' ' + state.doc, back: 'data-goback id="db"', backLabel: L('back'), tools: menu('doc:' + state.doc, [{ label: '↗ ' + A('share'), attr: 'id="vsh"' }, { label: '⬇ ' + A('image'), attr: 'id="vim"' }, { label: '⬇ ' + A('pdf'), attr: 'id="vpd"' },
         canMail ? { label: '✉ ' + A('email'), attr: 'id="vml"' } : null,
-        canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...acts.filter((x) => !onMain(x))])}<button data-goback id="db">← ${L('back')}</button></span></header>
+        canRcv ? { label: L('print'), attr: 'id="dp"' } : null, ...acts.filter((x) => !onMain(x))]) })}
     <main class="rh-enter" style="padding:16px;max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
     <div class="noprint bar po-dact" style="justify-content:flex-end"><button id="vwa" class="${canRcv ? '' : 'btn-main'}" ${state.busy ? 'disabled' : ''}>${swWords(lang())[0]}</button>${canRcv ? `<button class="btn-main" id="vrc" data-hrcv="${esc(state.doc)}">${L('grnBtn')}</button>` : `<button id="dp">${L('print')}</button>`}
 </div>
@@ -206,7 +206,7 @@ async function docAct(kind) {
 }
 function closeView() {
   const rs = L(state.del ? 'delReasons' : 'reasons');
-  return `${PO_CSS}<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L(state.del ? 'delPo' : 'closePo')}</span><button id="cb">${L('back')}</button></header>
+  return `${PO_CSS}${topBar({ titleHtml: L(state.del ? 'delPo' : 'closePo'), back: 'id="cb"', backLabel: L('back') })}
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">
     <div class="card"><b style="font-size:16px">${esc(state.closing)}</b></div><label class="label">${L(state.del ? 'whyDel' : 'why')}</label>
     <div class="card po-pick">${rs.map((r, i) => `<button class="${state.reason === i ? 'on' : ''}" data-r="${i}">${state.reason === i ? '✓ ' : ''}${esc(r)}</button>`).join('')}</div>

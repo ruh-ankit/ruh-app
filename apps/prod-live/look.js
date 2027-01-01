@@ -82,7 +82,7 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
   .pr-sheet{animation:none;left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 140px));padding:18px 20px 22px;gap:14px}
   .pr-sheet .pr-sg{grid-template-columns:repeat(5,minmax(0,1fr))}
   .pr-sgw.pr-ponly{display:none}
-  body:has(.pr-nav) header.top{padding-left:100px}
+  body:has(.pr-nav) .rh-b{padding-left:100px}
   body:has(.pr-nav) main.pr-main{padding-left:108px!important;max-width:1208px}
 }
 @media (max-width:899px){

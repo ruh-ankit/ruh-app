@@ -2,7 +2,7 @@
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
 import { toast, sureLeave } from '../../shared/ui.js';
-import { howTo } from '../../shared/clean.js';
+import { howTo, topBar } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
@@ -327,7 +327,7 @@ function draw() {
       <div data-postick style="display:grid;grid-template-columns:1fr 2fr;gap:8px;position:sticky;bottom:0;z-index:4;background:var(--ivory,#FAF6F0);padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -10px rgba(34,27,24,.18)"><button id="gchg" class="big">${L('change')}</button>
         <button id="gs" class="btn-main big" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button></div>`;
   }
-  root.innerHTML = `<i hidden data-route="receive${S.po && !S.saved ? '/' + esc(encodeURIComponent(S.po)) : ''}"></i><header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${L('title')}</span><button id="gb">${L('back')}</button></header>
+  root.innerHTML = `<i hidden data-route="receive${S.po && !S.saved ? '/' + esc(encodeURIComponent(S.po)) : ''}"></i>${topBar({ titleHtml: L('title'), back: 'id="gb"', backLabel: L('back') })}
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${body}</main>`;
   fitGrnDoc(root);
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };

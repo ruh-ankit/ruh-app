@@ -10,6 +10,7 @@ import { fmtNum, unitText, fmtName, fmtClock } from './format.js';
 import { lang, setLang } from './words.js';
 import { icon } from './dash.js';
 import { RUN_MODE, isLive, appKey } from './config.js';
+import { signOut } from './auth.js';
 
 /** { PCS: 360, MTR: 32872 } → big "360 pcs" + small "+ 32,872 mtr" (pcs first, then the biggest); a plain number stays one number */
 export function qtyBlock(q) {
@@ -64,8 +65,8 @@ export function wireMenus(root, redraw) {
       document.querySelectorAll('details.rmenu[open]').forEach((x) => { x.open = false; }); openKey = ''; });
   }
 }
-const W = { en: { live: 'Live', off: 'Offline', practice: 'Practice', report: 'Report a problem', apps: 'All apps', bell: 'Waiting for you', how: 'How to do this' }, hi: { live: 'लाइव', off: 'ऑफ़लाइन', practice: 'अभ्यास', report: 'समस्या बताएँ', apps: 'सभी ऐप', bell: 'आपके लिए बाकी', how: 'कैसे करें' },
-  bn: { live: 'লাইভ', off: 'অফলাইন', practice: 'অনুশীলন', report: 'সমস্যা জানান', apps: 'সব অ্যাপ', bell: 'আপনার জন্য বাকি', how: 'কীভাবে করবেন' } };
+const W = { en: { live: 'Live', off: 'Offline', practice: 'Practice', report: 'Report a problem', apps: 'All apps', bell: 'Waiting for you', how: 'How to do this', out: 'Log out', back: 'Back', nonet: 'No internet' }, hi: { live: 'लाइव', off: 'ऑफ़लाइन', practice: 'अभ्यास', report: 'समस्या बताएँ', apps: 'सभी ऐप', bell: 'आपके लिए बाकी', how: 'कैसे करें', out: 'लॉग आउट', back: 'वापस', nonet: 'इंटरनेट नहीं है' },
+  bn: { live: 'লাইভ', off: 'অফলাইন', practice: 'অনুশীলন', report: 'সমস্যা জানান', apps: 'সব অ্যাপ', bell: 'আপনার জন্য বাকি', how: 'কীভাবে করবেন', out: 'লগ আউট', back: 'ফিরে যান', nonet: 'ইন্টারনেট নেই' } };
 const w = (k) => (W[lang()] || W.en)[k];
 /** ONE header for every app and Home (lead 03:40): logo + app name (both go Home) | bell | avatar menu.
  *  Menu: name, All apps (homeId — the app's own way back), Report a problem, o.more items, languages. A small "Practice" chip under
@@ -73,17 +74,47 @@ const w = (k) => (W[lang()] || W.en)[k];
 // one shared bell (coordinator 05:22; L1 08:40: staff too, also where the app passed bell: ''): every staff app header shows Home's Approvals count; tap opens Master Links → Approvals
 const gbellN = () => { try { return Number((JSON.parse(localStorage.getItem('ruh.home.sum') || '{}') || {}).wait) || 0; } catch { return 0; } };
 const gbellOk = () => { try { const m = JSON.parse(localStorage.getItem('ruh.me') || 'null'); return !!(m && m.apps && Object.keys(m.apps).length); } catch { return false; } };   // staff only (never customers / vendors / agents)
-export const topBar = (o) => { const hid = esc(o.homeId || 'oh'), practice = o.practice ?? (RUN_MODE === 'test' && !isLive());
-  const ini = String(o.me || 'R').trim().split(/\s+/).map((x) => x[0] || '').slice(0, 2).join('').toUpperCase();
-  return `<header class="top rh-top"><button class="rh-home" data-gohome="${hid}" aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh"></button>
-  <span class="rh-name" data-gohome="${hid}"><span class="ttl rh-ttl">${esc(o.title)}</span>${o.live === false ? `<small class="rh-chip off">${w('off')}</small>` : practice ? `<small class="rh-chip">${w('practice')}</small>` : ''}</span>
-  <span class="rh-right"><button class="rh-rf" data-rrefresh title="${RFW()[0]}" aria-label="${RFW()[0]}">↻</button><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button>${(o = !gbellOk() || (o.bell !== undefined && ['vendor', 'customer', 'agent', 'links'].includes(appKey())) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() }).bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
-  ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(o.me || '')}</b>${o.level ? `<small>${esc(o.level)}</small>` : ''}</span>` }, { label: w('apps'), attr: `id="${hid}"` },
-    ...(o.more || []), { label: w('report'), attr: 'data-report' },
-    { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` },
+const meLS = () => { try { return JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}; } catch { return {}; } };
+const iniOf = (n) => String(n || 'R').trim().split(/\s+/).map((x) => x[0] || '').slice(0, 2).join('').toUpperCase() || 'R';
+const who2 = () => { const u = meLS().username; return u ? `<small>${esc(u)}</small>` : ''; };   // login name in the profile card
+const OUT_IC = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg>';
+const pill = (name) => `<span class="rh-pill"><span class="rh-me" style="display:grid;place-items:center">${esc(iniOf(name))}</span><b>${esc(String(name || '').trim().split(/\s+/)[0] || '')}</b><i aria-hidden="true">▾</i></span>`;
+/** THE COMMON TOP BAR — one piece for every screen of every app (Ankit 1 Jan 2027, approved mock). A screen never draws a header of
+ *  its own; it only says what is its own: title (or titleHtml), its menu items (more), its bell, and — an inner screen — its own Back
+ *  (back = that button's attributes, so the screen's handler keeps working) and tools for the light band.
+ *  Maroon band: logo (first page with all apps) · screen name · bell · profile button (card: name, level, login name, All apps, the
+ *  screen's items, Report a problem, Log out, languages, version) · Log out. Light band: date + time + refresh · tools · Back under Log out. */
+export const topBar = (o) => { const inner = !!o.back, hid = esc(o.homeId || 'oh'), practice = o.practice ?? (RUN_MODE === 'test' && !isLive());
+  const me = inner ? meLS() : { name: o.me, level: o.level }, homeAttr = inner ? 'data-rhome' : `data-gohome="${hid}"`, first = hid === 'hm-top' && !inner;
+  o = inner || !gbellOk() || (o.bell !== undefined && ['vendor', 'customer', 'agent', 'links'].includes(appKey())) ? o : { ...o, bell: 'data-gbell="1"', n: gbellN() };
+  const items = inner ? [{ label: w('apps'), attr: 'data-rhome' }, { label: w('out'), attr: 'data-rlogout' }]
+    : [{ label: w('apps'), attr: `id="${hid}"` }, ...(o.more || []), { label: w('report'), attr: 'data-report' }, !(o.more || []).some((x) => x && /id="out"/.test(x.attr || '')) && { label: w('out'), attr: 'data-rlogout' },
+      { html: `<span class="rh-langs">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, n]) => `<button class="chip${lang() === k ? ' on' : ''}" data-rlang="${k}">${n}</button>`).join('')}</span>` }];
+  return `<header class="top rh-top"><div class="rh-strip nonet" data-rnonet${typeof navigator !== 'undefined' && navigator.onLine === false ? '' : ' hidden'}>${w('nonet')}</div>
+  <div class="rh-a"><button class="rh-home" ${homeAttr} aria-label="${w('apps')}" title="${w('apps')}"><img src="./ruh-logo.png" alt="Ruh"></button>
+  <span class="rh-name"${inner ? '' : ` data-gohome="${hid}"`}><span class="ttl rh-ttl">${o.titleHtml || esc(o.title)}</span></span>
+  <span class="rh-right">${o.bell ? `<button class="rh-bell" ${o.bell} title="${w('bell')}" aria-label="${w('bell')}">${icon('bell', 20)}${o.n ? `<i>${o.n > 99 ? '99+' : o.n}</i>` : ''}</button>` : ''}
+  ${menu('rh-me', [{ html: `<span class="rh-who"><b>${esc(me.name || '')}</b>${me.level ? `<small>${esc(me.level)}</small>` : ''}${who2()}</span>` }, ...items,
     // which version this phone is running, so anyone can check that an update has reached them (Ankit 5 Dec: "I see no changes")
-    { html: `<span class="muted" data-ver style="font-size:12px;min-height:28px"></span>` }],
-    `<span class="rh-me" style="display:grid;place-items:center">${esc(ini || 'R')}</span>`)}</span></header>`; };
+    { html: `<span class="muted" data-ver style="font-size:12px;min-height:28px"></span>` }], pill(me.name))}<button class="rh-out" data-rlogout title="${w('out')}">${OUT_IC}<span>${w('out')}</span></button></span></div>
+  <div class="rh-b"><button class="rh-clock" data-rclock data-st="${clockState()}" aria-label="refresh"><i class="rh-dot"></i><span class="rh-ct">${fmtClock(lang())}</span></button><button class="rh-rf" data-rrefresh title="${RFW()[0]}" aria-label="${RFW()[0]}">↻</button>${o.live === false ? `<small class="rh-chip off">${w('off')}</small>` : practice && !inner ? `<small class="rh-chip">${w('practice')}</small>` : ''}<span class="rh-tools">${o.tools || ''}</span>${inner ? `<button class="rh-bk" ${o.back}>‹ ${o.backLabel || w('back')}</button>` : first ? '' : `<button class="rh-bk" data-rprev>‹ ${w('back')}</button>`}</div></header>`; };
+// Log out from any screen, and the logo of an inner screen (back.js asks the save question first when an entry is open)
+const baseHome = () => { const m = /^\/(c|a|v)(\/|$)/.exec(location.pathname); return m ? `/${m[1]}/` : '/'; };
+if (typeof document !== 'undefined' && !window.__ruhBar) { window.__ruhBar = 1;
+  const logOut = () => { signOut();
+    try { for (const s of [localStorage, sessionStorage]) Object.keys(s).filter((k) => /^ruh\./.test(k) && !/^ruh\.(lang|session|device)$/.test(k)).forEach((k) => s.removeItem(k)); } catch { /* private mode */ }
+    location.assign(baseHome()); };
+  document.addEventListener('click', (e) => { const t = e.target.closest ? e.target : null; if (!t) return;
+    const out = t.closest('[data-rlogout]'), hm = t.closest('[data-rhome]'); if (!out && !hm) return; e.preventDefault();
+    const go = out ? logOut : () => location.assign(baseHome());
+    // an inner screen with its own Back: leave it through that Back first, so its own "not saved" question is asked; carry on only once the screen has closed
+    const hd = t.closest('header.rh-top'), own = e.isTrusted && hd ? hd.querySelector('.rh-bk:not([data-rprev])') : null;
+    if (!own) return go();
+    const mark = 'rleave' + Date.now(); own.dataset.rleave = mark; own.click(); let n = 0;
+    const t0 = setInterval(() => { if (!document.querySelector(`[data-rleave="${mark}"]`)) { clearInterval(t0); go(); }
+      else if (!document.querySelector('.rh-sheet, dialog[open]') && ++n > 4) { clearInterval(t0); delete own.dataset.rleave; } else if (document.querySelector('.rh-sheet, dialog[open]')) n = 0; }, 200); });
+  const net = () => document.querySelectorAll('[data-rnonet]').forEach((x) => { x.hidden = navigator.onLine !== false; });
+  addEventListener('online', net); addEventListener('offline', net); }
 
 // Refresh button on every app's top bar (Ankit 5 Dec 15:41): one tap picks up a new version of the app if there is one, then opens the
 // page again so every list comes fresh from the server. If something is being typed it asks first, so no entry is lost by mistake.
@@ -141,10 +172,6 @@ export const howTo = (...lines) => { const l = lines.filter(Boolean); return l.l
 // one listener for every app header: [data-gohome] presses that app's own "All apps" item (main.js draws Home)
 try { document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-gohome]'); if (!b) return;
   const h = document.getElementById(b.dataset.gohome); if (h && h !== b) { e.preventDefault(); h.click(); } }); } catch { }
-// any other screen header with the Ruh logo (sub-screens with their own header): the logo still goes Home
-try { document.addEventListener('click', (e) => { const i = e.target.closest && e.target.closest('header.top > img[alt="Ruh"]'); if (!i || i.closest('[data-home]')) return;
-  location.assign(location.pathname); }); } catch { }
-
 // Date + time + status at the top right of every screen (Ankit 1 Dec 16:16). Green 'Live' = the last server check worked in the last
 // 60 s; amber 'Idle' = tab hidden or the last check is older; red 'Offline' = no network. Tap = refresh now. Updates every 15 s.
 const STW = { en: { live: 'Live', idle: 'Idle', off: 'Offline' }, hi: { live: 'चालू', idle: 'रुका', off: 'नेट नहीं' }, bn: { live: 'চালু', idle: 'থেমে', off: 'নেট নেই' } };

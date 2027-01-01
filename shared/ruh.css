@@ -67,12 +67,9 @@ input[inputmode="decimal"], input[inputmode="numeric"], .num { text-align: right
 input::placeholder { color: #B5AAA0; }
 
 /* header (one for every app): logo + small plain app name, quiet tabs, Live dot, me */
-.top, .rh { position: sticky; top: var(--tbh, 0px); z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: rgba(250, 246, 240, .92);
+.rh { position: sticky; top: var(--tbh, 0px); z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: rgba(250, 246, 240, .92);
   backdrop-filter: saturate(1.2) blur(10px); -webkit-backdrop-filter: saturate(1.2) blur(10px); border-bottom: 1px solid var(--line); }
-.top img, .rh-logo img { height: 30px; }
-.top .ttl { font-size: 14px; font-weight: 500; }
-.top > button:last-child { margin-left: auto; }
-.top .rh-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.rh-logo img { height: 30px; }
 .rh-logo { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 0; min-height: 40px; }
 .rh-logo span { font: 500 14px var(--sans); color: var(--ink); }
 .rh-tabs { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
@@ -156,11 +153,8 @@ main { max-width: 1080px; }
 @media (max-width: 760px) { .card.login { padding: 28px 20px 22px; } .signin .login { padding: 32px 22px 26px; } .login-logo { height: 80px; } }
 
 /* home = app launcher (L1 v2, 1 Dec, Ankit 02:41): tiles straight on the cream page, greeting band, Today strip, 3 quiet groups */
-.hm-top { padding-left: max(20px, calc((100% - 1100px) / 2)); padding-right: max(20px, calc((100% - 1100px) / 2)); min-height: 64px;
-  border-bottom: 1px solid rgba(176, 141, 87, .35); background: rgba(250, 246, 240, .94); }
 .hm-logo { padding: 0; min-height: 44px; background: none !important; display: flex; align-items: center; }
 .hm-logo img { height: 34px; }
-.hm-top .rh-right { gap: 10px; }
 .hm-flag { position: relative; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; color: var(--mute); display: grid; place-items: center; }
 .hm-flag:hover { color: var(--maroon); }
 .hm-flag i { position: absolute; top: 2px; right: 0; font-style: normal; font-size: 10px; font-weight: 600; min-width: 17px; height: 17px; line-height: 17px; border-radius: 9px; background: var(--maroon); color: #fff; padding: 0 4px; }
@@ -252,7 +246,7 @@ main.hm > * { min-width: 0; }
   .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .hm-tile { min-height: 124px; padding: 14px 14px 14px; } .hm-ic { width: 40px; height: 40px; margin-bottom: 10px; } .hm-nm { font-size: 15px; }
   .hm-badge { top: 12px; right: 12px; }
-  .hm-who, .hm-out span { display: none; } .hm-top { min-height: 58px; }
+  .hm-who, .hm-out span { display: none; }
 }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; width: 100%; }
 .tile { height: auto; padding: 18px 8px; display: grid; gap: 6px; justify-items: center; background: #fff; border-radius: var(--r); box-shadow: var(--shadow); color: var(--ink); }
@@ -292,7 +286,7 @@ main.hm > * { min-width: 0; }
 @media (max-width: 760px) {
   :root { --fs: 14px; --h: 46px; }
   input, select, textarea { font-size: 16px; }   /* phones zoom into smaller boxes */
-  .rh-when { display: none; } .rh-view { padding: 12px; } .top, .rh { padding: 8px 12px; }
+  .rh-when { display: none; } .rh-view { padding: 12px; } .rh { padding: 8px 12px; }
   .card { padding: 14px; } h1 { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -346,7 +340,7 @@ main.hm > * { min-width: 0; }
   .rh-nav { left: 0; top: var(--tbh, 0px); bottom: 0; width: 76px; flex-direction: column; gap: 4px; padding: 74px 8px 12px; box-shadow: 1px 0 0 var(--line); }
   .rh-nav button span { position: absolute; left: 66px; top: 50%; transform: translateY(-50%); background: var(--ink); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
   .rh-nav button:hover span { opacity: 1; }
-  body:has(.rh-nav) header.top { z-index: 7; padding-left: 92px; }
+  body:has(.rh-nav) .rh-top { z-index: 7; } body:has(.rh-nav) .rh-b { padding-left: 88px; } body:has(.rh-top) .rh-nav { padding-top: 112px; }
   body:has(.rh-nav) main { padding-left: 96px !important; }
 }
 @media (max-width: 899px) {
@@ -399,8 +393,6 @@ main.hm > * { min-width: 0; }
 .rh-bell { position: relative; min-width: 38px; min-height: 38px; padding: 0; border-radius: 50%; color: var(--mute); }
 .rh-bell i { position: absolute; top: 2px; right: 0; font-style: normal; font-size: 10px; min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px; background: var(--maroon); color: #fff; padding: 0 4px; }
 .rh-live { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--mute); }
-.top .rmenu > div { min-width: 200px; }
-.top .rh-me { width: 34px; height: 34px; min-height: 34px; min-width: 34px; }
 .ovm2 { display: block; font: 500 12px var(--sans); font-style: normal; color: var(--mute); }
 @media (max-width: 640px) {
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -448,11 +440,8 @@ main.hm > * { min-width: 0; }
 /* the floating ⚑ never covers the last list rows or chips: pages leave room under the content */
 body:has(.rp-btn.rp-float) main { padding-bottom: 72px; }
 /* app header (clean.js topBar): logo button goes Home; apps-grid button next to the bell (L1, Ankit 02:36) */
-.rh-home { padding: 0; min-height: 40px; background: none !important; display: flex; align-items: center; }
 .rh-grid { min-width: 38px; min-height: 38px; padding: 0; border-radius: 50%; color: var(--mute); display: grid; place-items: center; }
 .rh-grid:hover { color: var(--maroon); }
-.rh-ttl { cursor: pointer; }
-header.top > img[alt="Ruh"] { cursor: pointer; }
 /* Report a problem: a small flag in the header (never floating over content) */
 .rp-btn.rp-hdr { width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; background: transparent; color: var(--mute); display: inline-grid; place-items: center; }
 .rp-btn.rp-hdr:hover { color: var(--maroon); background: var(--gold-soft); }
@@ -461,20 +450,45 @@ header.top > img[alt="Ruh"] { cursor: pointer; }
 .hm-req > span:first-child { font-weight: 600; } .hm-req-n { color: var(--mute); font-size: 13px; } .hm-req-n b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .hm-req:hover { background: #fff; box-shadow: inset 3px 0 0 var(--maroon), inset 0 0 0 1px var(--sand); }
 
-/* ONE shared header (lead 03:40): logo 32 px + name (both go Home) | bell | avatar menu; small Practice / Offline chip under the name */
-.rh-top { gap: 10px; }
-.rh-top .rh-home img { height: 32px; width: auto; display: block; }
-.rh-name { display: grid; line-height: 1.15; cursor: pointer; min-width: 0; }
-.rh-name .ttl { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rh-chip { justify-self: start; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--maroon); background: #F4E9EC; border-radius: 999px; padding: 1px 8px; }
-.rh-chip.off { color: var(--mute); background: var(--sand); }
-.rh-top .rh-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.rh-top .rh-me { width: 36px; height: 36px; min-width: 36px; min-height: 36px; font-size: 13px; background: #F4E9EC; color: var(--maroon); }
-.rh-top .rmenu > div { min-width: 220px; }
+/* THE COMMON TOP BAR — one piece on every screen (Ankit 1 Jan 2027, approved mock): maroon band (logo · screen name · bell · profile ·
+   Log out) over a light band (date + time · refresh · the screen's tools · Back at the right, under Log out); No internet strip on top. */
+.rh-top { position: sticky; top: var(--tbh, 0px); z-index: 5; background: #FAF6F0; border-bottom: 1px solid var(--line); }
+.rh-a { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: #5C1F2A; color: #fff; }
+.rh-home { background: #fff; border-radius: 10px; padding: 0 8px; min-height: 36px; height: 36px; display: grid; place-items: center; flex: none; }
+.rh-home img { height: 22px; width: auto; display: block; }
+.rh-name { display: grid; line-height: 1.15; cursor: pointer; flex: 1 1 auto; min-width: 0; }
+.rh-name .ttl { color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rh-sub { font-weight: 400; opacity: .75; font-size: 12px; margin-left: 6px; }
+.rh-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.rh-a .rh-bell, .rh-a .rp-btn.rp-hdr { color: #F3E3C8; }
+.rh-a .rh-bell:hover, .rh-a .rp-btn.rp-hdr:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+.rh-a .rh-bell i { background: #C9A45C; color: #3A1118; }
+.rh-a .rmenu > summary { min-height: 36px; border-radius: 18px; background: transparent; }
+.rh-a .rmenu > div { min-width: 220px; }
+.rh-pill { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px 0 4px; border-radius: 18px; background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); color: #fff; font-size: 13px; max-width: 170px; }
+.rh-pill .rh-me { width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 50%; background: #fff; color: #5C1F2A; box-shadow: 0 0 0 2px #C9A45C; font-size: 11px; font-weight: 700; }
+.rh-pill b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rh-pill i { font-style: normal; font-size: 10px; opacity: .8; }
 .rh-top .rh-who { display: grid; padding: 6px 12px 8px; line-height: 1.25; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .rh-top .rh-who small { color: var(--mute); font-size: 12px; }
-.hm-top.rh-top { border-bottom: 1px solid rgba(176, 141, 87, .35); }
-.hm-top .rh-name .ttl { font-size: 18px; }
+.rh-out { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-height: 36px; padding: 0 13px; border-radius: 18px; background: #fff; color: #5C1F2A; font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }
+.rh-out:hover { background: #F6ECD9; }
+.rh-b { display: flex; align-items: center; gap: 4px; padding: 4px 14px 4px 8px; min-height: 42px; }
+.rh-b .rh-clock { font-size: 12.5px; color: #5A4A4E; }
+.rh-b .rh-rf { min-width: 32px; min-height: 32px; font-size: 18px; color: #8A7A7E; }
+.rh-chip { margin-left: 4px; font-size: 11px; font-weight: 500; color: var(--maroon); background: #F4E9EC; border-radius: 999px; padding: 1px 8px; }
+.rh-chip.off { color: var(--mute); background: var(--sand); }
+.rh-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.rh-bk { height: 34px; min-height: 34px; padding: 0 16px; border-radius: 17px; background: #fff; box-shadow: inset 0 0 0 1px #E3D5C2; color: #5C1F2A; font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }
+.rh-bk:hover { box-shadow: inset 0 0 0 1px #C9A45C; }
+.rh-strip { text-align: center; font-size: 12px; font-weight: 600; padding: 3px 10px; letter-spacing: .02em; }
+.rh-strip.nonet { background: #B23A2E; color: #fff; }
+.rh-strip[hidden] { display: none; }
+@media (max-width: 430px) { .rh-a { gap: 8px; padding: 8px 10px; } .rh-pill b { display: none; } .rh-pill { padding-right: 8px; } .rh-b { padding-right: 10px; }
+  .rh-a:has(.cu-cartbtn) .rh-out span { display: none; } .rh-a:has(.cu-cartbtn) .rh-out { padding: 0 10px; } }
+@media (max-width: 350px) { .rh-b .rh-wd { display: none; } .rh-b .rh-rf { min-width: 26px; } .rh-out span { display: none; } .rh-out { padding: 0 10px; } .rh-a { gap: 6px; } .rh-bk { padding: 0 12px; } }
+@media (min-width: 900px) { .rh-a { padding: 9px 20px; } .rh-b { padding: 4px 20px 4px 14px; } }
+@media print { .rh-strip { display: none !important; } }
 /* Home: PC columns per group so no single tile sits alone on a row */
 @media (min-width: 1000px) { .hm-grid[style*="--cols"] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); } }
 .hm-req { margin-top: 0; }
@@ -495,7 +509,7 @@ header.top > img[alt="Ruh"] { cursor: pointer; }
   .rh-nav button span { position: static; transform: none; background: none; color: inherit; font-size: 11px; line-height: 1.2; padding: 0; border-radius: 0;
     white-space: normal; text-align: center; opacity: 1; max-width: 72px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .rh-nav button { min-height: 60px; padding: 8px 4px; }
-  body:has(.rh-nav) header.top { padding-left: 100px; }
+  body:has(.rh-nav) .rh-b { padding-left: 100px; }
   body:has(.rh-nav) main { padding-left: 104px !important; }
 }
 
@@ -555,7 +569,6 @@ img.pic-na { object-fit: cover !important; background: #F1EADF; }
 body:has(details.rmenu[open]) .pr-go, body:has(details.lv-menu[open]) .pr-go, body:has(details.rmenu[open]) .rp-btn.rp-float { visibility: hidden; }
 
 /* phones: the full app name shows; the clock text makes way (the green dot stays) — Ankit 5 Dec */
-@media (max-width: 640px) { .rh-top .rh-ct { display: none; } }
 
 .rmenu.up > div { top: auto; bottom: 100%; }
 /* the message bubble clears a full-width bottom button too (it used to sit on top of "+ Add") */

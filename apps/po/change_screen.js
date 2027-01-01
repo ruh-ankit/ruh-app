@@ -9,6 +9,7 @@ import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
 import { setTitle } from '../../shared/title.js';
+import { topBar } from '../../shared/clean.js';
 import { fmtNum, fmtQty, unitText, fmtName } from '../../shared/format.js';
 
 const W = {
@@ -69,7 +70,7 @@ export function cancelPayload(line, f) {
 }
 
 let S = null;
-const head = (title) => `<header class="top"><img src="./ruh-logo.png" alt="Ruh" style="height:30px"><span class="ttl">${title}</span><button id="xb">${L('back')}</button></header>`;
+const head = (title) => topBar({ titleHtml: title, back: 'id="xb"', backLabel: L('back') });
 const opts = (list, cur) => [...new Set([cur, ...(list || [])].filter(Boolean))].map((v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(fmtName(v))}</option>`).join('');
 
 async function save(fn, args, el) {

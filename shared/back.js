@@ -9,9 +9,9 @@ import { esc } from './core.js';
 import { lang } from './words.js';
 
 const W = {
-  en: { q: 'This is not saved', save: 'Save', drop: 'Don’t save', stay: 'Stay here' },
-  hi: { q: 'यह सेव नहीं हुआ है', save: 'सेव करें', drop: 'सेव न करें', stay: 'यहीं रहें' },
-  bn: { q: 'এটি সেভ হয়নি', save: 'সেভ করুন', drop: 'সেভ করবেন না', stay: 'এখানেই থাকুন' },
+  en: { q: 'Do you want to save this entry?', save: 'Yes, save', drop: 'No, don’t save', stay: 'Stay here' },
+  hi: { q: 'क्या यह एंट्री सेव करनी है?', save: 'हाँ, सेव करें', drop: 'नहीं, सेव न करें', stay: 'यहीं रहें' },
+  bn: { q: 'এই এন্ট্রি সেভ করবেন?', save: 'হ্যাঁ, সেভ করুন', drop: 'না, সেভ করবেন না', stay: 'এখানেই থাকুন' },
 };
 const L = (k) => (W[lang()] || W.en)[k];
 const SAVE_RX = /^\s*(save|send|update|सेव|भेज|अपडेट|সেভ|পাঠা|আপডেট)/i;   // the button that keeps the typed work (Add / Place order are not: lists and carts keep themselves)
@@ -37,7 +37,8 @@ export function backBtn(root = document) {
 }
 const saveBtn = () => [...document.querySelectorAll('#app button.btn-main, #app button[class*="-main"]')].find((b) => vis(b) && SAVE_RX.test(b.textContent || '')) || null;
 
-let dirty = false, skip = 0, clicking = 0, chain = 0, chainAt = 0, href = '', asking = null, timer = 0;
+const stack = [];   // this page's own history steps (addresses), so the bar's Back never steps out of the app
+let backAt = 0, dirty = false, skip = 0, clicking = 0, chain = 0, chainAt = 0, href = '', asking = null, timer = 0;
 // the first Production screens keep their own full Back (every page has its own address and their Back button uses history)
 const ownBack = () => location.pathname.startsWith('/production-new');
 const busyPop = () => { try { return typeof window.__ruhPopBusy === 'function' && window.__ruhPopBusy(); } catch { return false; } };
@@ -74,21 +75,40 @@ function ask() {
 const unsaved = () => (dirty || (typeof document !== 'undefined' && document.body.dataset.saving === '1')) && !!saveBtn();   // CONC-06: a save in flight (save.js sets body.dataset.saving) counts as unsaved so Back can't destroy the form mid-save
 const press = (el) => { clicking = Date.now(); try { el.click(); } catch { /* gone */ } };
 /** leave the page through `how` (a function that presses a control) — after asking when work is unsaved */
-async function leave(how) {
+async function leave(how, then) {
   if (!unsaved()) { dirty = false; how(); return later(); }
   const a = await ask();
-  if (a === 'save') { const sb = saveBtn(); if (sb) press(sb); }   // CONC-06: do NOT clear dirty optimistically — the form closing (saveBtn gone) marks success; a rejected save keeps the form, so Back still asks   // the app saves and closes the form itself
+  if (a === 'save') { const sb = saveBtn(); if (sb) press(sb);
+    // logo / Log out: once the entry is really saved (its form has closed) carry on to where the person was going; a save that is refused keeps the form open
+    if (then) { let n = 0; const t0 = setInterval(() => { if (document.body.dataset.saving === '1') return; if (!saveBtn()) { clearInterval(t0); dirty = false; how(); } else if (++n > 20) clearInterval(t0); }, 300); } }   // CONC-06: do NOT clear dirty optimistically — the form closing (saveBtn gone) marks success; a rejected save keeps the form, so Back still asks   // the app saves and closes the form itself
   else if (a === 'drop') { dirty = false; how(); }
   later();
 }
+
+/** Back in the top bar, and hold + swipe left (Ankit 1 Jan 2027): the screen's own Back when it has one, else one step back in the
+ *  app's own history, else the first page with all apps — always after the save question when an entry is open. */
+export function goBack() {
+  const app = document.getElementById('app') || document, b = backBtn(app), own = b ? null : app.querySelector('header.rh-top .rh-bk:not([data-rprev])');
+  if (b) return leave(() => press(b));
+  if (own) { backAt = Date.now(); return press(own); }   // an inner screen's own Back (it asks its own "not saved" question)
+  leave(() => { if (stack.length > 1) { try { history.back(); return; } catch { /* first page */ } }
+    const h = app.querySelector('[data-gohome], [data-rhome]'); if (h) press(h); });
+}
+const sideScroll = (el) => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 8) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; };
 
 export function installBack() {
   if (typeof window === 'undefined' || window.__ruhBack) return; window.__ruhBack = 1;
   // other code writes the address with a null state: keep our trap mark on the step it sits on
   const rs = history.replaceState.bind(history);
-  history.replaceState = (st, t, u) => { rs(st == null && isTrap() ? { rb: 1 } : st, t, u); note(); };
+  history.replaceState = (st, t, u) => { rs(st == null && isTrap() ? { rb: 1 } : st, t, u); stack[stack.length - 1] = location.href; note(); };
   const ps = history.pushState.bind(history);
-  history.pushState = (st, t, u) => { ps(st, t, u); note(); };
+  history.pushState = (st, t, u) => {
+    // a screen's own Back that lands on the address just before this one steps back in history (it used to add a new step, so the
+    // next Back opened the screen that was just left)
+    try { if (Date.now() - backAt < 1500 && stack.length > 1 && u != null && new URL(u, location.href).href === stack[stack.length - 2] && !isTrap()) { backAt = 0; skip++; history.back(); return; } } catch { /* odd address: add the step as usual */ }
+    ps(st, t, u); stack.push(location.href); note(); };
+  stack.push(location.href);
+  addEventListener('popstate', () => { if (stack.length > 1 && stack[stack.length - 2] === location.href) stack.pop(); else if (stack[stack.length - 1] !== location.href) stack.push(location.href); }, true);
   note();
 
   addEventListener('popstate', (e) => {
@@ -112,13 +132,24 @@ export function installBack() {
   addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target : null; if (!t) return;
     if (e.isTrusted && !t.closest('[data-rbsheet]')) {
+      if (t.closest('.rh-bk:not([data-rprev])')) backAt = Date.now();
       const sb = saveBtn();
       if (sb && sb.contains(t)) { dirty = false; setTimeout(() => { if (vis(sb)) dirty = true; }, 2500); }   // still on the form after Save = it did not save
-      else if (unsaved()) { const nav = t.closest('.rh-nav [data-tab]'), b = backBtn(document.getElementById('app') || document), el = nav || (b && b.contains(t) ? b : null);
-        if (el) { e.preventDefault(); e.stopImmediatePropagation(); leave(() => { const again = el.isConnected ? el : nav ? document.querySelector(`.rh-nav [data-tab="${CSS.escape(nav.dataset.tab)}"]`) : backBtn(); if (again) press(again); }); return; } }
+      else if (t.closest('[data-rprev]')) { e.preventDefault(); e.stopImmediatePropagation(); goBack(); return; }
+      else if (unsaved()) { const nav = t.closest('.rh-nav [data-tab]'), b = backBtn(document.getElementById('app') || document), el = nav || (b && b.contains(t) ? b : null) || t.closest('[data-gohome], [data-rhome], [data-rlogout]');
+        if (el) { const far = !nav && !(b && b.contains(t)); e.preventDefault(); e.stopImmediatePropagation(); leave(() => { const again = el.isConnected ? el : nav ? document.querySelector(`.rh-nav [data-tab="${CSS.escape(nav.dataset.tab)}"]`) : far ? document.querySelector('[data-rlogout]') && el.matches('[data-rlogout]') ? document.querySelector('[data-rlogout]') : document.querySelector('[data-gohome], [data-rhome]') : backBtn(); if (again) press(again); }, far); return; } }
     }
     later(); setTimeout(sync, 900);
   }, true);
+  // hold (a quarter second, finger still) then swipe left = Back. A swipe that starts on something that itself moves sideways keeps scrolling it.
+  let sw = null;
+  addEventListener('touchstart', (e) => { const t = e.target, p = e.touches[0]; sw = null; if (e.touches.length !== 1 || !t || !t.closest || asking) return;
+    if (t.closest('input, textarea, select, [contenteditable], [data-noswipe], .rmenu[open]') || sideScroll(t)) return; sw = { x: p.clientX, y: p.clientY, t: Date.now(), held: false, dead: false }; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (!sw || sw.dead) return; const p = e.touches[0], dx = p.clientX - sw.x, dy = p.clientY - sw.y;
+    if (!sw.held) { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { if (Date.now() - sw.t >= 250) sw.held = true; } else if (Date.now() - sw.t >= 250) sw.held = true; else sw.dead = true; }
+    if (Math.abs(dy) > 60) sw.dead = true; }, { passive: true });
+  addEventListener('touchend', (e) => { const s = sw; sw = null; if (!s || s.dead || !s.held) return; const p = e.changedTouches[0];
+    if (p.clientX - s.x <= -70 && Math.abs(p.clientY - s.y) < 60 && !document.querySelector('#app .login')) goBack(); }, { passive: true });
   try { const app = document.getElementById('app'); if (app) new MutationObserver(later).observe(app, { childList: true, subtree: true }); } catch { /* old phone */ }
   later();
 }
