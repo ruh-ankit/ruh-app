@@ -9,7 +9,7 @@ import { pick } from '../../shared/words.js';
 import { esc, daysBetween, numClean } from '../../shared/core.js';
 import { settingNum } from '../../shared/settings.js';
 import { fmtNum, fmtDay, fmtMoney, unitText, fmtName } from '../../shared/format.js';
-import { card, grid, tints } from '../../shared/dash.js';
+import { card, grid, tints, icon } from '../../shared/dash.js';
 import { F as FAB, fabSwitch, fabHtml, loadFab, wireFab } from './fabric_report.js';
 import { index as pxIndex, report as pxReport } from './price_lens.js';   // price-difference report (item-to-item + design)
 
@@ -37,7 +37,7 @@ const W = {
     saved: 'সেভ হয়েছে', noQty: 'ফেরত পাঠানো পরিমাণ লিখুন', noWhy: 'কারণ বাছুন', tooMuch: 'শুধু {n} ফেরত যেতে পারে', nothing: 'এখানে কিছু নেই।', loading: 'লোড হচ্ছে…', grnList: 'যে মালের বিল আসেনি', noBillNo: 'বিল নম্বর লিখুন', noGrn: 'এই বিলের মাল টিক দিন', noAmt: 'বিলের টাকা লিখুন', badDays: 'দিন লিখুন (১ থেকে ৩৬৫)' },
 };
 const L = pick(W);
-const NE = pick({ en: { entry: 'New entry', owe: 'We owe' }, hi: { entry: 'नई एंट्री', owe: 'हमें देना है' }, bn: { entry: 'নতুন এন্ট্রি', owe: 'আমাদের দেনা' } });
+const NE = pick({ en: { entry: 'New entry', owe: 'We owe', rcv: 'Receive goods' }, hi: { entry: 'नई एंट्री', owe: 'हमें देना है', rcv: 'माल आया' }, bn: { entry: 'নতুন এন্ট্রি', owe: 'আমাদের দেনা', rcv: 'মাল এল' } });
 const q3 = (v) => fmtNum(Math.round((Number(v) || 0) * 1000) / 1000);
 const qty = (v, u) => `${q3(v)} <small>${esc(unitText(u || ''))}</small>`;
 const hit = (q, ...t) => !q || t.join(' ').toLowerCase().includes(q);
@@ -161,7 +161,9 @@ export function buyHtml(d, today, q) {
   if (B.want) { if (subs.some((s) => s[0] === B.want)) { B.sub = B.want; B.want = ''; } }   // deep link: apply the sub named in the URL once it is available (data/permission-dependent subs)
   if (!subs.some((s) => s[0] === B.sub)) B.sub = 'pend';
   // New entry / We owe (1 Jan 2027): one entry for challans, bills and expenses; shown with the vendors tick, opened full screen by screens.js
-  const ent = d && d.vendors !== false && B.take ? `<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px">${d.level !== 'Viewer' && !(d.can && d.can.receive === false) ? `<button class="btn-main big" id="bynew">＋ ${NE('entry')}</button>` : '<span></span>'}<button class="big" id="byowe">${NE('owe')}</button></div>` : '';
+  // Receive goods is the first button here (2 Jan 2027: it is no longer a place in the menu), for everyone who may receive
+  const mayR = !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false)), bills = !!(d && d.vendors !== false);
+  const ent = d && B.take && (mayR || bills) ? `<style>.by-top{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-bottom:8px}.by-top.two{grid-template-columns:1.4fr 1fr}.by-top.one{grid-template-columns:1fr}.by-top #byrcv{display:flex;align-items:center;justify-content:center;gap:8px}.by-top #byrcv,.by-top #byowe{background:var(--gold-soft);border:0;border-radius:999px;font-weight:600}@media (max-width:599px){.by-top{grid-template-columns:1.4fr 1fr}.by-top #byrcv{grid-column:1/-1}}</style><div class="by-top${mayR && bills ? '' : bills ? ' two' : ' one'}">${mayR ? `<button class="big" id="byrcv">${icon('receive', 20)} ${NE('rcv')}</button>` : ''}${bills ? `${mayR ? `<button class="btn-main big" id="bynew">＋ ${NE('entry')}</button>` : '<span></span>'}<button class="big" id="byowe">${NE('owe')}</button>` : ''}</div>` : '';
   const bar = ent + `<div class="chips" role="tablist" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${subs.map(([k, n]) => `<button class="chip${B.sub === k ? ' on' : ''}" data-bsub="${k}" style="white-space:nowrap;flex:none">${n}</button>`).join('')}</div>`
     + (B.msg ? `<div class="msg">${esc(B.msg)}</div>` : '') + (B.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(B.ok)}</div>` : '');
   if (B.sub === 'pend') return bar + pendHtml(d, today, q);
@@ -191,6 +193,7 @@ export function wireBuy(root, test, redraw, take) {
   const on = (sel, fn) => root.querySelectorAll(sel).forEach((e) => e.onclick = () => fn(e));
   // take(fn): screens.js stops its own refresh and hands the whole screen to fn(root, data, back, saved)
   if (take && !B.take) { B.take = take; redraw(); return; }
+  on('#byrcv', () => import('./grn_screen.js').then((m) => B.take((el, d, bk, sv) => m.openGrn(el, d, bk, sv))).catch(() => { }));
   on('#bynew', () => import('./bill_screen.js').then((m) => B.take((el, d, bk, sv) => m.openEntry(el, d, bk, sv))).catch(() => { }));
   on('#byowe', () => import('./owe_screen.js').then((m) => B.take((el, d, bk, sv) => m.openOwe(el, d, bk, sv))).catch(() => { }));
   wireFab(root, redraw);

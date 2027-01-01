@@ -4,6 +4,7 @@
 // If the helper is slow (9 s), off or unsure, nothing happens and staff type as today. Nothing is ever saved by this file.
 import { fn } from '../../shared/auth.js';
 import { lang, pick } from '../../shared/words.js';
+import { fmtDate } from '../../shared/format.js';
 
 const W = {
   en: { reading: 'Reading the challan photo…', mark: 'from photo — check', done: 'Filled from the photo — please check each number.', none: '' },
@@ -56,6 +57,13 @@ export function photoMarks(root, S) {
   if (gc && m.challan) gc.value = S.challan;
   if (gcd && m.challanDate) gcd.value = S.challanDate;
   tag(gc, m.challan, () => { m.challan = false; }); tag(gcd, m.challanDate, () => { m.challanDate = false; });
+  // 2 Jan 2027: on the second step the challan number and date are shown as words (Supplier & challan block), not boxes:
+  // what the photo gave is written there at once and marked the same way, so nothing read by the helper is saved unseen
+  const sum = (sel, on, val) => { const el = root.querySelector(sel); if (!el) return; const box = el.parentElement, old = box && box.querySelector(':scope > .ph-mk');
+    if (!on) { el.removeAttribute('data-fromphoto'); if (old) old.remove(); return; }
+    el.textContent = val; el.setAttribute('data-fromphoto', '1');
+    if (box && !old) { const s = document.createElement('small'); s.className = 'ph-mk'; s.style.cssText = 'display:block;color:var(--gold-ink);font-weight:600'; s.textContent = L('mark'); box.appendChild(s); } };
+  sum('[data-sumch]', m.challan, S.challan); sum('[data-sumcd]', m.challanDate, fmtDate(S.challanDate));
   Object.keys(m.lines || {}).forEach((id) => { const e = [...root.querySelectorAll('[data-gq]')].find((x) => x.dataset.gq === id); if (!e) return;
     if (m.lines[id]) e.value = (S.lines[id] || {}).qty || ''; tag(e, m.lines[id], () => { m.lines[id] = false; }); });
   // one line under the photo buttons: reading… / filled — check

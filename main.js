@@ -395,7 +395,7 @@ const JOBS = [
   { key: 'slip', ic: 'prod', tile: 'a-prod', tab: 'hom', tap: '#pg', can: (A) => writeOf(A, 'Production') },
   { key: 'duel', ic: 'prod', tile: 'a-prod', tab: 'due', can: (A) => useOf(A, 'Production') },
   { key: 'jobc', ic: 'prod', tile: 'a-prod', tab: 'job', can: (A) => useOf(A, 'Production') },
-  { key: 'rcv', ic: 'po', tile: 'a-po', tap: '.rh-nav [data-tab="rcv"]', can: (A) => writeOf(A, 'Purchase Order') },
+  { key: 'rcv', ic: 'po', tile: 'a-po', tab: 'home', tap: '#hgrn', can: (A) => writeOf(A, 'Purchase Order') },
   { key: 'newpo', ic: 'po', tile: 'a-po', tab: 'home', tap: '#on', can: (A) => writeOf(A, 'Purchase Order') },
   { key: 'book', ic: 'salesApp', tile: 'a-sales', tab: 'book', can: (A) => writeOf(A, 'Customer App') },
   { key: 'calls', ic: 'salesApp', tile: 'a-sales', tab: 'today', can: (A) => useOf(A, 'Sales') },

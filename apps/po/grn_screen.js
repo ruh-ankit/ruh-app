@@ -331,8 +331,8 @@ function draw() {
     body = `<style>${GRN_ORD_CSS}</style>${exItems}
       ${S.done && S.done.length ? `<div class="rdone">✓ ${L('savedSome')} ${S.done.map((r) => esc(r.grn || r.po)).join(', ')}</div>` : ''}
       <div class="card blk rblk"><div class="rblkh"><span class="rttl">${L('supChallan')}</span><button class="chip" id="gchg2">${L('change')}</button></div>
-        <div class="rsum"><div><small>${L('supplier')}</small><b>${esc(sups.map((x) => fmtName(x)).join(', ') || '—')}</b></div><div><small>${L('challan')}</small><b>${esc(S.challan || '—')}</b></div>
-          <div><small>${L('challanDate')}</small><b>${S.challanDate ? dmy(S.challanDate) : '—'}</b></div><div><small>${L('date')}</small><b>${S.date ? dmy(S.date) : '—'}</b></div></div></div>
+        <div class="rsum"><div><small>${L('supplier')}</small><b>${esc(sups.map((x) => fmtName(x)).join(', ') || '—')}</b></div><div><small>${L('challan')}</small><b data-sumch>${esc(S.challan || '—')}</b></div>
+          <div><small>${L('challanDate')}</small><b data-sumcd>${S.challanDate ? dmy(S.challanDate) : '—'}</b></div><div><small>${L('date')}</small><b>${S.date ? dmy(S.date) : '—'}</b></div></div></div>
       <div class="rhelp">${howTo(esc(L('howHelp')))}<button class="chip" id="gall">${L('everything')}</button></div>
       ${pos.map(poHtml).join('')}
       <div id="ganlive">${anaLive(pos, lines, showPrice)}</div>
@@ -410,7 +410,7 @@ if (S.saved) (S.done && S.done.length ? S.done : [S.saved]).forEach((r, i) => { 
     on('#gprod' + x, 'onclick', () => { const b1 = b1From(r, data.lines); if (!b1 || !setB1(b1)) return toast(L('err'), true); location.href = '/production'; });
     on('#gpdf' + x, 'onclick', async () => { if (S.pdfBusy) return; S.pdfBusy = true; draw();
       try { const f = await grnPdf(r); saveBlob(f.blob, f.name); } catch { toast(L('err'), true); } S.pdfBusy = false; draw(); }); });
-  if (S.po && !S.saved) photoMarks(root, S);   // PO phase 3
+  if ((S.po || S.marks) && !S.saved) photoMarks(root, S);   // PO phase 3 (2 Jan 2027: also on the first step, where the challan number and date are)
 }
 async function addPhoto(camera) {
   const raw = await pickPhoto(camera); if (!raw) return;
