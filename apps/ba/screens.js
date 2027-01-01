@@ -291,7 +291,7 @@ const CSS = `<style>
 /* premium hero + lever */
 .ba-hero{background:linear-gradient(145deg,var(--card),var(--tint));border:1px solid var(--edge-soft);border-radius:22px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 2px 14px rgba(70,30,25,.05)}
 .ba-hero::after{content:'';position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(201,160,80,.13),transparent 70%)}
-.ba-hero .k{font-size:11px;letter-spacing:.13em;color:var(--gold);font-weight:700;text-transform:uppercase}
+.ba-hero .k{font-size:11px;letter-spacing:.13em;color:var(--mute);font-weight:700;text-transform:uppercase}
 .ba-hero .v{font-family:Lora,serif;font-size:26px;font-weight:600;color:var(--maroon-deep);margin-top:3px;line-height:1.12}
 .ba-hero .v small{font-family:var(--sans);font-size:15px;color:var(--mute);font-weight:500}
 .ba-hero p{font-size:13px;color:var(--ink-2);margin:9px 0 0;line-height:1.45;position:relative}

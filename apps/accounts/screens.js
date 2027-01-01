@@ -217,10 +217,10 @@ const CSS = ERP_CSS + `.acc .dtabs button,.acc .dtabs button:hover{background:tr
 .acc-ck>details{flex:1;min-width:0}.acc-ck>details>summary{list-style:none;cursor:pointer;display:grid;gap:2px;min-height:0;color:var(--ink);font-size:14px}
 .acc-ck>details>summary::-webkit-details-marker{display:none}.acc-ck .sl-nm{font-size:15px}.acc-ck .sl-sub{font-size:13px;color:var(--mute)}
 .acc-ck .help{padding:8px 0 0;color:var(--mute);font-size:13px;line-height:1.5}.acc-ck .help img{max-width:100%;border-radius:8px}
-.acc-ck .where{display:inline-flex;align-items:center;gap:4px;color:var(--gold);font-size:13px}
+.acc-ck .where{display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:13px}
 .acc-ck>.st,.acc-ck>button{flex:none}
-.acc-grp{display:flex;align-items:center;gap:8px;margin:18px 2px 6px;font-size:13px;color:var(--gold);font-weight:600}.acc-grp small{margin-left:auto;color:var(--mute);font-weight:400}
-.acc-kind{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--gold-soft);color:var(--gold)}.acc-kind.books{background:var(--green-soft);color:var(--green)}.acc-kind.online{background:var(--violet-soft);color:var(--violet)}
+.acc-grp{display:flex;align-items:center;gap:8px;margin:18px 2px 6px;font-size:13px;color:var(--mute);font-weight:600}.acc-grp small{margin-left:auto;color:var(--mute);font-weight:400}
+.acc-kind{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--gold-soft);color:var(--gold-ink)}.acc-kind.books{background:var(--green-soft);color:var(--green)}.acc-kind.online{background:var(--violet-soft);color:var(--violet)}
 .acc-tbl{overflow-x:auto}.acc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.acc-tbl th,.acc-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.acc-tbl th{color:var(--mute);font-weight:500}.acc-tbl .r{text-align:right}
 .acc-ib{min-height:40px;width:40px;padding:0;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--maroon);flex:none}
 .acc-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.acc-g4 label{display:grid;gap:4px;font-size:13px;color:var(--mute);min-width:0}

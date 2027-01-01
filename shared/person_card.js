@@ -57,7 +57,7 @@ const CSS = `<style>.pc{display:grid;gap:9px}.pc label.pc-f{display:grid;gap:3px
 .pc-t{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.pc-t label{display:flex;align-items:center;gap:8px;min-height:32px;font-size:14px}
 .pc-t input{width:20px;height:20px;flex:none}.pc-t .d{color:var(--maroon,#0F3B33)}
 .pc-more{display:none}.pc-extra{display:none}.pc-more:checked~.pc-extra{display:grid}
-.pc-addlbl{display:inline-flex;align-items:center;min-height:36px;color:var(--gold,#A5803F);font-size:13px;font-weight:600;cursor:pointer;width:max-content}.pc-more:checked~.pc-addlbl{display:none}</style>`;
+.pc-addlbl{display:inline-flex;align-items:center;min-height:36px;color:var(--mute,#56645F);font-size:13px;font-weight:600;cursor:pointer;width:max-content}.pc-more:checked~.pc-addlbl{display:none}</style>`;
 /** the form. q = a saved person or {}; posts = extra posts already used (shown after the standard ones) */
 const numBlocks = (q, grp) => { const cd = Number(q.call_def) || 0, wd = Number(q.wa_def) || 0;
   const more = !!(q.phone2 || q.phone3);   // numbers 2/3 shown only when they already have a value, or on tapping "Add another number"

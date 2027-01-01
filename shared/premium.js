@@ -13,7 +13,7 @@ export const PW = pick(W);
 
 const CSS = `
 .pm-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(120deg,var(--card) 0%,var(--tint) 100%);border:1px solid var(--edge-soft);border-radius:20px;padding:16px 20px}
-.pm-hero .pm-ht{flex:1 1 200px;min-width:0}.pm-hero small{display:block;color:var(--gold);font-weight:600;font-size:12.5px}.pm-hero h2{margin:2px 0 0;font-size:26px;line-height:1.2;font-weight:700;color:var(--ink)}
+.pm-hero .pm-ht{flex:1 1 200px;min-width:0}.pm-hero small{display:block;color:var(--mute);font-weight:600;font-size:12.5px}.pm-hero h2{margin:2px 0 0;font-size:26px;line-height:1.2;font-weight:700;color:var(--ink)}
 .pm-st{background:var(--card);border:1px solid var(--edge-soft);border-radius:16px;padding:9px 16px;min-width:104px;text-align:left;min-height:0;display:block;color:inherit}
 .pm-st b{display:block;font-size:20px;line-height:1.25;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.pm-st span{font-size:12px;color:var(--mute)}
 .pm-st.gold{background:var(--maroon);border-color:var(--maroon)}.pm-st.gold b{color:var(--edge)}.pm-st.gold span{color:var(--edge)}button.pm-st:hover{background:var(--tint)}button.pm-st.gold:hover{background:var(--maroon-deep)}
