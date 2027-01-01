@@ -452,7 +452,7 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   if (state.tab === 'dup') wireDups(root, draw);
   if (state.tab === 'rep') { const host = root.querySelector('#rpfHost'); if (host) openPoReportsFull(host, { rpc, me: myName() }); const g = root.querySelector('#repGo'); if (g) g.onclick = goCentralReports; }
   wireActs();
-  if (state.tab === 'pend' && d) wireBuy(root, poTest(), draw);
+  if (state.tab === 'pend' && d) wireBuy(root, poTest(), draw, (fn) => { stop(); fn(root, state.d, () => openPO(root, onHome), () => load(true)); });
   root.querySelectorAll('.og,.oc:not([data-po-open]),.ocm').forEach((b) => b.onclick = () => { state.open = state.open === b.dataset.k ? '' : b.dataset.k; draw(); });
   { const oh = root.querySelector('#oh'); if (oh) oh.onclick = () => { stop(); onHome && onHome(); }; }   // audit #51: no crash when the bar has no Home button
   wireMenus(root, draw);
