@@ -29,14 +29,14 @@ const W = {
 };
 const L = pick(W);
 const ROLES = ['Owner', 'Purchaser', 'Accountant', 'Manager', 'Other'], WHAT = [['gst', 'gstW'], ['billing', 'billing'], ['ship_to', 'ship_to'], ['branch', 'branch'], ['transport', 'newT']];
-const CSS = `.md-wrap{position:fixed;inset:0;z-index:66;background:#FAF6F0;overflow:auto;padding:12px}.md-in{max-width:640px;margin:0 auto;display:grid;gap:12px}
+const CSS = `.md-wrap{position:fixed;inset:0;z-index:66;background:var(--ivory);overflow:auto;padding:12px}.md-in{max-width:640px;margin:0 auto;display:grid;gap:12px}
 .md-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}.md-bar b{font-size:17px;color:#3A1A20}.md-wrap button{min-height:44px}
-.md-hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}.md-st{background:#6B1E2E;border-radius:16px;padding:12px 16px;color:#E3C9CF;font-size:12.5px}.md-st b{display:block;font-size:24px;color:#F1DCA9;font-weight:700}
-.md-card{background:#fff;border:1px solid #F0E7DA;border-radius:16px;padding:4px 16px 10px;box-shadow:0 2px 10px rgba(70,30,25,.04)}.md-card h3{display:flex;justify-content:space-between;align-items:center;margin:10px 0 2px;font-size:13px;color:#B08D57;font-weight:600}
-.md-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F4EEE4}.md-row:first-of-type{border-top:0}.md-row small{color:var(--mute);font-size:12.5px;display:block}
-.md-call{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:#F7EFE2;border:1px solid #E9D9BC;color:#6B1E2E;font-weight:600;text-decoration:none;white-space:nowrap}
+.md-hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}.md-st{background:var(--maroon);border-radius:16px;padding:12px 16px;color:#E3C9CF;font-size:12.5px}.md-st b{display:block;font-size:24px;color:#F1DCA9;font-weight:700}
+.md-card{background:var(--card);border:1px solid var(--sand);border-radius:16px;padding:4px 16px 10px;box-shadow:0 2px 10px rgba(70,30,25,.04)}.md-card h3{display:flex;justify-content:space-between;align-items:center;margin:10px 0 2px;font-size:13px;color:var(--gold);font-weight:600}
+.md-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--tint)}.md-row:first-of-type{border-top:0}.md-row small{color:var(--mute);font-size:12.5px;display:block}
+.md-call{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:var(--gold-tint);border:1px solid #E9D9BC;color:var(--maroon);font-weight:600;text-decoration:none;white-space:nowrap}
 .md-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:10px 0}.md-f label{display:grid;gap:2px;font-size:12px;color:var(--mute)}.md-f input,.md-f select{min-height:46px;width:100%}
-.md-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-bottom:4px}.md-chip{font-size:11.5px;border-radius:999px;padding:2px 9px;font-weight:600;background:#FFF1D6;color:#7A5A1E}.md-chip.ok{background:#E7F3EC;color:#1F7A45}.md-chip.no{background:#F4E9EC;color:#6B1E2E}`;
+.md-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-bottom:4px}.md-chip{font-size:11.5px;border-radius:999px;padding:2px 9px;font-weight:600;background:var(--gold-tint);color:var(--gold-ink)}.md-chip.ok{background:var(--green-soft);color:var(--green-2)}.md-chip.no{background:var(--maroon-soft);color:var(--maroon)}`;
 const tel = (p) => `tel:${String(p || '').replace(/[^0-9+]/g, '')}`;
 const who = (name, sub, phone) => `<div class="md-row"><span><b>${esc(fmtName(name || ''))}</b><small>${esc([sub, phone].filter(Boolean).join(' · '))}</small></span>${callBtn(phone)}</div>`;
 const callBtn = (p) => (p ? `<a class="md-call" href="${esc(tel(p))}">${esc(L('call'))}</a>` : '');

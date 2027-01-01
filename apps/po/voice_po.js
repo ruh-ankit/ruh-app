@@ -134,7 +134,7 @@ export function voiceHtml() {
   if (!V.open) return `<button id="vpo" class="big" style="width:100%;min-height:52px">${esc(L('open'))}</button>`;
   const unk = V.unknown.length ? `<div data-vunk style="margin-top:6px"><b style="font-size:13px">${esc(L('unknown'))}</b> ${V.unknown.slice(0, 12).map((u) =>
     `<span class="chip" style="cursor:default">${esc(fmtName(u.said))} · ${esc((L('k') || {})[u.k] || u.k)}</span>`).join(' ')}</div>` : '';
-  return `<section class="card" id="vpc" style="display:grid;gap:8px;border-left:4px solid var(--maroon,#6E1E33)">
+  return `<section class="card" id="vpc" style="display:grid;gap:8px;border-left:4px solid var(--maroon,var(--maroon))">
     <b>${esc(L('title'))}</b>${howTo(esc(L('help')))}
     <div style="display:flex;gap:8px;align-items:flex-start"><textarea id="vpt" rows="3" maxlength="600" style="flex:1;min-width:0;font-size:16px">${esc(V.text)}</textarea>${micBtn('#vpt')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button id="vpx" class="big">${esc(L('close'))}</button><button id="vpgo" class="btn-main big">${esc(L('fill'))}</button></div>

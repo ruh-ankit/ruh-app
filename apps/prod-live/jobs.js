@@ -108,7 +108,7 @@ export function jobCardHtml(b) {
     <small class="muted">${dots(`${L('job')} ${esc(b.job.no)}`, fmtDay(b.job.date), Object.keys(kg).length ? `${L('karigars')}: ${esc(Object.keys(kg).join(', '))}` : '')}</small>
     ${colours}${lotStripHtml(b)}
     ${rows ? `<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:10px 4px;margin-left:-10px"><tr><th>${L('stage')}</th><th></th><th class="n">${L('given')}</th><th class="n">${L('back')}</th><th class="n">${L('out')}</th><th class="n">${L('toGive')}</th></tr>${rows}</table></div>` : ''}
-    ${flags.length ? `<div style="background:#FDECEC;border-radius:8px;padding:8px"><b>${L('flags')}</b>${flags.map((f) => `<div><small>${esc(f.msg)}</small></div>`).join('')}</div>` : ''}
+    ${flags.length ? `<div style="background:var(--red-soft);border-radius:8px;padding:8px"><b>${L('flags')}</b>${flags.map((f) => `<div><small>${esc(f.msg)}</small></div>`).join('')}</div>` : ''}
     <small class="muted">${L('readOnly')}</small>
     <button class="big noprint" data-jp="${esc(b.job.no)}">${L('print')}</button></div>`;
 }
@@ -117,7 +117,7 @@ export function jobCardHtml(b) {
 export function jobPageHtml(b, o = {}) {
   const lotNote = b.cols.filter((c) => c.poLot && c.poLot !== c.lot).map((c) => `<small class="muted">${esc(fmtName(c.name))}: ${L('poLot')} ${fmtNum(c.poLot)}</small>`).join(' ');
   const fl = (b.res.flags || []).filter((f) => PROB.includes(f.t) || f.t === 'closed');
-  const flags = fl.length ? `<div style="background:#FDECEC;border-radius:8px;padding:8px"><b>${L('flags')}</b>${fl.map((f) => `<div><small>${esc(f.msg)}</small></div>`).join('')}</div>` : '';
+  const flags = fl.length ? `<div style="background:var(--red-soft);border-radius:8px;padding:8px"><b>${L('flags')}</b>${fl.map((f) => `<div><small>${esc(f.msg)}</small></div>`).join('')}</div>` : '';
   return jcPageHtml(b, { ...o, strip: lotStripHtml(b), lotNote, flags });
 }
 /** print / PDF of one job card (shared paper: Ruh logo on top) */

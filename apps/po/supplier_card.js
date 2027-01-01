@@ -20,7 +20,7 @@ const cw = (lg) => { const w = CW[lg] || CW.en; return (k, o = {}) => String(w[k
 
 const CSS = `<style>.sc{display:grid;gap:14px;min-width:0}.sc-h{display:flex;align-items:center;gap:12px;min-width:0}.sc-h h2{margin:0;font-size:22px;flex:1;min-width:0;overflow-wrap:anywhere}
 .sc-h .sm-g{width:48px;height:48px;font-size:22px;border-radius:14px}.sc-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.sc-k div{background:var(--surface,#fff);border:1px solid var(--line,#EDE6DD);border-radius:14px;padding:12px;display:grid;gap:2px;min-width:0}
+.sc-k div{background:var(--surface,var(--card));border:1px solid var(--line,var(--sand));border-radius:14px;padding:12px;display:grid;gap:2px;min-width:0}
 .sc-k b{font-size:22px;line-height:1.1}.sc-k small{color:var(--muted,#6B5B5F);font-size:12px}
 .sc-c{display:flex;gap:10px;flex-wrap:wrap}.sc-c a{flex:1;min-width:130px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;font-weight:600}
 .sc .sm-r{cursor:default}.sc [data-smopen]{cursor:pointer}@media (max-width:640px){.sc-k{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>`;

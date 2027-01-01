@@ -1,6 +1,6 @@
 // Production — screen look only (Ruh Look Spec, 1 Dec 2026). No data, no saves: just how the screens sit.
 // Uses the shared colours / cards / rail from web/shared/ruh.css (L1 owns those); everything here is scoped to .pr-* so no other app changes.
-export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight:600;text-align:center;padding:6px 10px;border-radius:0}
+export const PR_CSS = `.testband.pr-tl{background:#B00020;color:var(--on-brand);font-weight:600;text-align:center;padding:6px 10px;border-radius:0}
 
 .pr-main{max-width:1100px;margin:0 auto;padding:20px 24px 32px;display:grid;gap:14px;align-content:start;min-width:0}
 .pr-head{display:flex;align-items:center;gap:12px;min-height:44px}
@@ -9,8 +9,8 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
 .pr-find{display:flex;gap:8px;align-items:center}
 .pr-s{position:relative;flex:1;min-width:0;display:block}
 .pr-s .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
-.pr-s input{width:100%;padding-left:42px;background:#fff}
-.pr-fb{position:relative;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--ink);border:1px solid var(--sand);border-radius:12px;padding:0 14px;flex:none}
+.pr-s input{width:100%;padding-left:42px;background:var(--card)}
+.pr-fb{position:relative;display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1px solid var(--sand);border-radius:12px;padding:0 14px;flex:none}
 .pr-fb.on{color:var(--maroon);border-color:var(--maroon)}
 .pr-fb i{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--maroon)}
 .pr-fr{margin-top:-4px}
@@ -18,8 +18,8 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
 .pr-body>b,.pr-body .pr-sec{font:600 13px var(--sans);color:var(--mute);margin:10px 2px 0}
 .pr-body>b:first-child{margin-top:0}
 .pr-body>p,.pr-body>small.muted{margin:0}
-.pr-body>p{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:22px 16px;text-align:center;color:var(--mute)}
-.pr-empty{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:28px 16px;display:grid;gap:14px;justify-items:center;text-align:center}
+.pr-body>p{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:22px 16px;text-align:center;color:var(--mute)}
+.pr-empty{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:28px 16px;display:grid;gap:14px;justify-items:center;text-align:center}
 .pr-empty p{margin:0;color:var(--mute)}
 .pr-body .lc{border-radius:12px;padding:14px 18px}
 .pr-g>.lc-1 .lc-t b:first-child{color:var(--ink)}
@@ -35,9 +35,9 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
 .pr-rt small,.pr-row1 small{color:var(--mute);font-size:12.5px}
 .pr-rq{display:grid;justify-items:end;gap:4px;text-align:right;white-space:nowrap}
 .pr-rq small{color:var(--mute);font-size:12px}
-.pr-body .lc-1 .btn-main{background:#fff;color:var(--maroon);box-shadow:inset 0 0 0 1.5px var(--maroon)}
+.pr-body .lc-1 .btn-main{background:var(--card);color:var(--maroon);box-shadow:inset 0 0 0 1.5px var(--maroon)}
 .pr-body .lc-1 .btn-main:hover{background:var(--gold-soft)}
-.pr-nav .pr-gap{display:none}.pr-sg .pr-ponly{display:none}.pr-sub{background:#fff;box-shadow:inset 0 0 0 1.5px var(--maroon);min-height:38px}
+.pr-nav .pr-gap{display:none}.pr-sg .pr-ponly{display:none}.pr-sub{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--maroon);min-height:38px}
 .pr-body .row2{display:flex;gap:8px;flex-wrap:wrap}
 .pr-body table{font-size:13px;font-variant-numeric:tabular-nums}
 .pr-body th{font:500 12px var(--sans);color:var(--mute);text-align:left}
@@ -45,32 +45,32 @@ export const PR_CSS = `.testband.pr-tl{background:#B00020;color:#fff;font-weight
 .pr-body .jv{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 .pr-body .jcard{border-top:0!important}
 .pr-body .card{border-radius:12px}
-.pr-body .msg.ok{background:#EBF0E7;color:var(--green);border-radius:12px;padding:10px 14px}
-.pr-body details.pr-flt>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;background:#fff;border:1px solid var(--sand);color:var(--ink);font-size:13px}
+.pr-body .msg.ok{background:var(--green-soft);color:var(--green);border-radius:12px;padding:10px 14px}
+.pr-body details.pr-flt>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--sand);color:var(--ink);font-size:13px}
 .pr-body details.pr-flt>summary::-webkit-details-marker{display:none}
 .pr-body details.pr-flt>summary b{color:var(--maroon)}
 .pr-body details.pr-flt[open]>summary{border-color:var(--maroon)}
 .pr-body details.pr-flt>.bar{margin-top:8px}
-.pr-sk{height:72px;border-radius:12px;background:linear-gradient(90deg,#fff 25%,#F6F1EA 50%,#fff 75%);background-size:200% 100%;animation:pr-sk 1.2s infinite linear;box-shadow:var(--shadow)}
+.pr-sk{height:72px;border-radius:12px;background:linear-gradient(90deg,var(--card) 25%,var(--tint) 50%,var(--card) 75%);background-size:200% 100%;animation:pr-sk 1.2s infinite linear;box-shadow:var(--shadow)}
 @keyframes pr-sk{from{background-position:200% 0}to{background-position:-200% 0}}
 .pr-nav hr{border:0;border-top:1px solid var(--line);margin:6px 8px;width:auto}
 .pr-shade{position:fixed;inset:0;z-index:20;background:rgba(34,27,24,.28)}
-.pr-sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:21;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px 12px 16px;display:grid;gap:8px;animation:rh-in .18s var(--ease)}
-.pr-pair{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pr-gh{margin:0 0 6px 6px;font-size:12px;font-weight:600;color:var(--gold,#B08D57)}.pr-sgw{display:block}
+.pr-sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:21;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 12px 16px;display:grid;gap:8px;animation:rh-in .18s var(--ease)}
+.pr-pair{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.pr-gh{margin:0 0 6px 6px;font-size:12px;font-weight:600;color:var(--gold,var(--gold))}.pr-sgw{display:block}
 .pr-sh{display:flex;align-items:center;justify-content:space-between;padding-left:6px}
 .pr-sh button{min-width:40px;padding:0;color:var(--mute)}
 .pr-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pr-sg button{position:relative;display:grid;place-items:center;gap:4px;min-height:76px;border-radius:12px;background:var(--ivory);color:var(--ink);font-size:12.5px;padding:8px 4px;text-align:center;line-height:1.2}
 .pr-sg button .ic{color:var(--maroon)}
 .pr-sg button.on{background:var(--gold-soft);box-shadow:inset 0 0 0 1.5px var(--maroon)}
-.pr-sg button i{position:absolute;top:6px;right:8px;font-style:normal;font-size:10px;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--maroon);color:#fff;padding:0 4px}
+.pr-sg button i{position:absolute;top:6px;right:8px;font-style:normal;font-size:10px;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--maroon);color:var(--on-brand);padding:0 4px}
 /* Give / Receive slip */
 .pr-bk{margin-left:auto}
 .pr-st{font:600 20px/1.25 var(--sans);margin:4px 0}
 .pr-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.pr-pick button{display:grid;place-items:center;gap:10px;min-height:150px;border-radius:16px;background:#fff;box-shadow:var(--shadow);color:var(--ink);font-size:17px}
-.pr-pick button .ic{width:56px;height:56px;padding:14px;border-radius:50%;background:var(--maroon);color:#fff}
-.pr-pick button:hover{background:#fff;box-shadow:var(--shadow),inset 0 0 0 1.5px var(--maroon)}
+.pr-pick button{display:grid;place-items:center;gap:10px;min-height:150px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-size:17px}
+.pr-pick button .ic{width:56px;height:56px;padding:14px;border-radius:50%;background:var(--maroon);color:var(--on-brand)}
+.pr-pick button:hover{background:var(--card);box-shadow:var(--shadow),inset 0 0 0 1.5px var(--maroon)}
 .pr-slip>.label{margin:6px 2px -4px}
 .pr-slip .card{border-radius:12px}
 .pr-slip #sv{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5}

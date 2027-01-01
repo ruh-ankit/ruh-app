@@ -41,7 +41,7 @@ export async function readChallan(S, data, root) {
   if (root && root.isConnected) photoMarks(root, S);
 }
 
-const MARK = 'outline:2px solid #B7791F;outline-offset:1px;background:#FFF8E6';
+const MARK = 'outline:2px solid #B7791F;outline-offset:1px;background:var(--ivory)';
 /** call after every draw of the Receive screen: puts the filled values in the boxes and marks them until staff change them */
 export function photoMarks(root, S) {
   if (!root || !S) return;

@@ -164,7 +164,7 @@ function draw(partial) {   // partial 'body' (A4, typing in search): only the li
     ${navHtmlP()}
     <main class="pr-main" data-calc-show>
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}
-      <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${tab === 'kar' && isSA() ? `<button class="pr-addk" data-addkar style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;border:1px solid #d8cfc4;border-radius:10px;background:#fff;color:#3a2a1a;font:600 14px/1 var(--sans,inherit);cursor:pointer">${icon('plus', 18)}<span>${esc(akL('add'))}</span></button>` : ''}${tab === 'hom' ? `<button id="pfind" class="pr-find" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;white-space:nowrap;border:0;border-radius:999px;background:#fff;color:var(--maroon,#6B1E2E);box-shadow:inset 0 0 0 1.5px var(--maroon,#6B1E2E);font:600 14px var(--sans,inherit);cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>${L('find')}</span></button>` : ''}${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
+      <div class="pr-head"><h1>${esc(tabName(tab))}</h1>${tab === 'kar' && isSA() ? `<button class="pr-addk" data-addkar style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;border:1px solid #d8cfc4;border-radius:10px;background:var(--card);color:#3a2a1a;font:600 14px/1 var(--sans,inherit);cursor:pointer">${icon('plus', 18)}<span>${esc(akL('add'))}</span></button>` : ''}${tab === 'hom' ? `<button id="pfind" class="pr-find" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;white-space:nowrap;border:0;border-radius:999px;background:var(--card);color:var(--maroon,var(--maroon));box-shadow:inset 0 0 0 1.5px var(--maroon,var(--maroon));font:600 14px var(--sans,inherit);cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>${L('find')}</span></button>` : ''}${canSlip ? `<button id="pg" class="btn-main pr-go">${icon('give', 18)}<span>${L('slip')}</span></button>` : ''}</div>
       ${searchable ? `<div class="pr-find"><span class="pr-s">${icon('search', 18)}<input id="pq" type="search" placeholder="${L('search')}" value="${esc(state.q)}"></span>
         ${filterable ? `<button class="pr-fb${state.late || state.fo || (tab === 'des' && state.df) || (tab === 'kar' && state.kf) ? ' on' : ''}" data-fo="1">${icon('list', 18)}<span>${L('filter')}</span>${state.late || (tab === 'des' && state.df) ? '<i></i>' : ''}</button>` : ''}</div>` : ''}
       ${filterable && tab === 'due' && (state.fo || state.late) ? `<div class="chips pr-fr"><button class="chip ${state.late ? '' : 'on'}" data-l="0">${L('all')}</button>
@@ -350,7 +350,7 @@ function loadAlt(force) { if (!force && Date.now() - altAt < 20e3) return; altAt
 export const altFor = (list, name) => (list || []).filter((a) => altKey(a.karigar) === altKey(name));
 export function altDueHtml(items, sa) { if (!items.length) return '';
   const sum = (l) => l.reduce((a, x) => a + (Number(x.out) || 0), 0), al = items.filter((x) => x.kind !== 'ref'), rf = items.filter((x) => x.kind === 'ref');
-  return `<div class="pr-row1" data-alt-due style="background:#FFF6E5;border-radius:8px;padding:6px 8px"><b>${[al.length ? `${esc(ALTW[lang()] || ALTW.en)}: ${fmtQty(sum(al), 'PCS')}` : '', rf.length ? `${esc(REFW[lang()] || REFW.en)}: ${fmtQty(sum(rf), 'PCS')}` : ''].filter(Boolean).join(' · ')}</b>
+  return `<div class="pr-row1" data-alt-due style="background:var(--tint);border-radius:8px;padding:6px 8px"><b>${[al.length ? `${esc(ALTW[lang()] || ALTW.en)}: ${fmtQty(sum(al), 'PCS')}` : '', rf.length ? `${esc(REFW[lang()] || REFW.en)}: ${fmtQty(sum(rf), 'PCS')}` : ''].filter(Boolean).join(' · ')}</b>
     ${items.map((a) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span style="min-width:0">${a.kind === 'ref' ? `<small>${esc(REFT[lang()] || REFT.en)}${a.for ? ' → ' + esc(a.for) : ''}</small> ` : ''}<b>${esc(a.design)}</b> · ${esc(fmtName(a.part))}${a.colour ? ' · ' + esc(fmtName(a.colour)) : ''}${a.since ? ` <small>· ${dm(a.since)}</small>` : ''}</span><b>${fmtNum(a.out)}</b>${altRowsHtml(a, sa)}</div>`).join('')}</div>`; }
 /** Karigar tab (live karigarView / kgBuild_, run word for word on the phone): busiest first, late lots in red, open a card for his lots and stages */
 function karigarHtml(q) {
@@ -402,14 +402,14 @@ function addKarSheet() {
       <div style="${lbl}"><span>${esc(akL('stage'))}</span><small class="muted" style="font-weight:400">${esc(akL('pick'))}</small>
         <div class="chips" style="display:flex;flex-wrap:wrap;gap:8px">${stages.map((x) => `<button type="button" class="chip${sel.includes(x.stage) ? ' on' : ''}" data-akst="${esc(x.stage)}">${esc(stageName(x.stage))}</button>`).join('')}</div></div>
       <label style="${lbl}">${esc(akL('code'))}<input data-akcode autocomplete="off" maxlength="12" style="${inSty}" value="${esc((state.ak && state.ak.code) || '')}"></label>
-      <div data-akerr hidden style="color:#b42318;font:500 13px/1.3 var(--sans,inherit)"></div>
+      <div data-akerr hidden style="color:var(--red-2);font:500 13px/1.3 var(--sans,inherit)"></div>
       <button class="btn-main big" data-aksave>${esc(akL('save'))}</button>
     </div></div>`;
 }
-const KG_CSS = CN_CSS + PF_CSS + KS_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#F7F1E6;color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
+const KG_CSS = CN_CSS + PF_CSS + KS_CSS + `.kg-av{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--brand,#7a1f2b);display:grid;place-items:center;font-weight:700;font-size:15px;margin-right:8px}
 .kg-load{display:grid;gap:6px}.kg-bar{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;background:none;border:0;padding:4px 0;min-height:40px;text-align:left}
-.kg-bar i{display:block;height:14px;border-radius:7px;background:var(--gold,#B08D57)}.kg-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kg-av i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--red,#B00020);border:2px solid #fff}
+.kg-bar i{display:block;height:14px;border-radius:7px;background:var(--gold,var(--gold))}.kg-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kg-av i{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--red,#B00020);border:2px solid var(--card)}
 @media (min-width:900px){.kg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}.kg-grid>.lc.open{grid-column:1/-1}}`;
 /** T1 P28 (Google More → "Problems & red flags"): every problem the engine finds on open lots, newest lot first — excess / short /
  *  rejected / extra fabric given / on hold / stock short; chips per kind with counts; a tap opens the job card */
@@ -439,7 +439,7 @@ function outputHtml() {
   const max = Math.max(...m.map((k) => outMemo.res[k])) || 1;
   const name = (k) => fmtMonth(k);
   return `<div class="card" id="pout"><small class="label">${L('made')}</small><div style="display:flex;gap:6px;align-items:flex-end;margin-top:6px">${m.map((k) => `
-    <div style="flex:1;text-align:center"><b>${fmtNum(Math.round(outMemo.res[k]))}</b><div style="height:${Math.max(4, Math.round(36 * outMemo.res[k] / max))}px;background:var(--gold,#B08D57);border-radius:4px 4px 0 0;margin:3px 4px 0"></div><small>${esc(name(k))}</small></div>`).join('')}</div></div>`;
+    <div style="flex:1;text-align:center"><b>${fmtNum(Math.round(outMemo.res[k]))}</b><div style="height:${Math.max(4, Math.round(36 * outMemo.res[k] / max))}px;background:var(--gold,var(--gold));border-radius:4px 4px 0 0;margin:3px 4px 0"></div><small>${esc(name(k))}</small></div>`).join('')}</div></div>`;
 }
 /** T1 P24 (Google Designs): filter chips with counts — All · Late · At <stage> · Waiting for fabric (open lot, nothing given yet) */
 const dfOk = (g, f) => !f || (f === 'late' ? g.late > 0 : f === 'wait' ? g.wait > 0 : f.startsWith('st:') ? g.at.has(f.slice(3)) : true);

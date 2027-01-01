@@ -270,7 +270,7 @@ function sizeBlock(b, canWrite) {
         <button class="chip" data-pzclr>${L('pzClr')}</button></div>` : '';
     return `<div class="jc-f"><div class="jc-r"><span><b>${esc(fmtName(c.name))}</b> · ${L('lot')} <b>${fmtNum(lot)}</b></span><span class="jc-chips">${!w && !open && canWrite && b.res.status !== 'Completed' ? `<button class="chip" data-jz="${esc(key)}">${L('sz')}</button>` : ''}${!popen && canPlan ? `<button class="chip" data-pz="${esc(pkey)}" data-job="${esc(b.job.no)}" data-cid="${esc(c.id)}" data-cn="${esc(c.name)}" data-lot="${lot}">${L('pz')}</button>` : ''}</span></div>
       ${planSummary}
-      ${w ? `<div class="jc-note bad" style="background:#FFF8E8;color:#6B4400">${fmtNum(w.old)} → <b>${fmtNum(w.new)}</b> · ${esc(whyT(w.why))} · ${L('wait')}${w.by ? ' · ' + esc(fmtName(w.by)) : ''}</div>${JC && JC.sa ? `<div class="jc-2"><button class="big" data-jzo="no" data-id="${esc(w.id)}">${L('noBtn')}</button><button class="big btn-main" data-jzo="ok" data-id="${esc(w.id)}">OK</button></div>` : ''}` : ''}
+      ${w ? `<div class="jc-note bad" style="background:var(--ivory);color:#6B4400">${fmtNum(w.old)} → <b>${fmtNum(w.new)}</b> · ${esc(whyT(w.why))} · ${L('wait')}${w.by ? ' · ' + esc(fmtName(w.by)) : ''}</div>${JC && JC.sa ? `<div class="jc-2"><button class="big" data-jzo="no" data-id="${esc(w.id)}">${L('noBtn')}</button><button class="big btn-main" data-jzo="ok" data-id="${esc(w.id)}">OK</button></div>` : ''}` : ''}
       ${open ? `<label class="jc-in"><small>${L('szNew')}</small><input inputmode="numeric" data-jzn value="${esc(SZ.lot)}"></label><small class="muted">${L('szWhy')}</small>
         <div class="jc-2">${WHY_SAVE.map((v, i) => `<button class="big ${SZ.why === v ? 'btn-main' : ''}" data-jzw="${esc(v)}">${esc(L('whyL')[i])}</button>`).join('')}</div>
         ${SZ.msg ? `<div class="msg">${esc(SZ.msg)}</div>` : ''}<div class="jc-2"><button class="big" data-jzx>${L('szX')}</button><button class="big btn-main" data-jzs ${SZ.busy ? 'disabled' : ''}>${SZ.busy ? L('saving') : JC && JC.sa ? L('szSave') : L('szSend')}</button></div>` : ''}
@@ -298,16 +298,16 @@ export function jobCardBlock(b, today, stages, canWrite = false) {
   return `<div class="jc">${head}${stop}${smartHtml(b, lotsOf(), today, canWrite)}${closeBlock(b, canWrite)}<details class="jc-d" data-jc="${esc(b.job.no)}"${JC_OPEN.has(b.job.no) || (SZ && SZ.key.startsWith(b.job.no + '|')) || LS.some((r) => r.job === b.job.no && r.status === 'Asked') ? ' open' : ''}><summary>${esc(label)}</summary>${sizeBlock(b, canWrite)}${partFlowHtml(b)}${poHtml}${jobs}${yld}${fab}${costHtml}</details></div>`;
 }
 
-export const JC_CSS = SMART_CSS + `.jc{display:grid;gap:6px;background:var(--card,#fff);border:1px solid var(--sand,#e7dcc8);border-radius:12px;padding:10px 12px}
-.jc-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.jc-no{font-size:18px;font-weight:700;color:var(--maroon,#6B1E32)}.jc-rb{margin-left:auto;font-size:13px}
-.jc-stop{background:#FFF8E8;border-radius:8px;padding:6px 8px;display:grid;gap:2px;font-size:14px}.jc-stop.late{background:#FDECEC}.jc-stop small{color:var(--muted,#7a6f66)}
-.jc-d>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}.jc-s{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
+export const JC_CSS = SMART_CSS + `.jc{display:grid;gap:6px;background:var(--card,var(--card));border:1px solid var(--sand,var(--edge));border-radius:12px;padding:10px 12px}
+.jc-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.jc-no{font-size:18px;font-weight:700;color:var(--maroon,var(--maroon))}.jc-rb{margin-left:auto;font-size:13px}
+.jc-stop{background:var(--ivory);border-radius:8px;padding:6px 8px;display:grid;gap:2px;font-size:14px}.jc-stop.late{background:var(--red-soft)}.jc-stop small{color:var(--muted,#7a6f66)}
+.jc-d>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}.jc-s{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--sand,var(--edge))}
 .jc-t{display:grid;gap:4px}.jc-r{display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:flex-start}.jc-r .n{text-align:right;font-variant-numeric:tabular-nums}
 .jc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#bbb}.jc-dot.green{background:#2E7D32}.jc-dot.amber{background:#E0A100}.jc-dot.red{background:#C62828}
-.jc-y{display:flex;gap:18px;flex-wrap:wrap}.jc-y span{display:grid}.jc-y small{color:var(--muted,#7a6f66)}.jc-y b{font-size:16px}.jc-own{background:#FAF6F0;border-radius:8px;padding:8px}
-.jc-cl{background:#FAF6F0;border-radius:10px;padding:10px;border-top:0}.jc-cl.done{background:#E8F3EA}.jc-cl.ask{background:#FFF8E8}.jc-f{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,#e7dcc8)}
+.jc-y{display:flex;gap:18px;flex-wrap:wrap}.jc-y span{display:grid}.jc-y small{color:var(--muted,#7a6f66)}.jc-y b{font-size:16px}.jc-own{background:var(--ivory);border-radius:8px;padding:8px}
+.jc-cl{background:var(--ivory);border-radius:10px;padding:10px;border-top:0}.jc-cl.done{background:var(--green-soft)}.jc-cl.ask{background:var(--ivory)}.jc-f{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--sand,var(--edge))}
 .jc-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jc-in{display:grid;gap:4px}.jc-in input{height:52px;font-size:20px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}
-.jc-note{border-radius:8px;padding:6px 8px;font-size:13px}.jc-note.ok{background:#E8F3EA;color:#1E4D2B}.jc-note.bad{background:#FDECEC;color:#8a1c1c}
+.jc-note{border-radius:8px;padding:6px 8px;font-size:13px}.jc-note.ok{background:var(--green-soft);color:#1E4D2B}.jc-note.bad{background:var(--red-soft);color:#8a1c1c}
 .jc-chips{display:flex;gap:6px;flex-wrap:wrap}
-.jc-pz-s{font-size:12.5px;color:#5f554e;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#FAF6F0;border-radius:8px;padding:5px 8px}.jc-pz-s b{color:#2a2320}.jc-pz-s b.off{color:#9a5b00}
+.jc-pz-s{font-size:12.5px;color:var(--ink-2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ivory);border-radius:8px;padding:5px 8px}.jc-pz-s b{color:var(--ink)}.jc-pz-s b.off{color:#9a5b00}
 .jc-pz{display:grid;gap:8px;padding:4px 0}.jc-pz-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.jc-pz-g label{display:grid;gap:2px;justify-items:center}.jc-pz-g small{font-size:11px;color:#7a6f66}.jc-pz-g input{height:46px;font-size:18px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}`;
