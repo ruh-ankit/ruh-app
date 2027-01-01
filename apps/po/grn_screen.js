@@ -1,7 +1,8 @@
 // Purchase Order — Receive goods (GRN): several lines of one PO (or of several POs on one challan — one GRN each) in one go. Staff pick the PO and type only numbers.
 // The server (public.ruh_po_grn) runs the live checks and writes everything in one go; during the pilot it writes TEST rows only
 // (TEST-GRN/26-27/0001), so the live sheet and the copied tables are never touched. Then the GRN slip shows with the Ruh logo.
-import { toast, sureLeave, printFoot, printPage } from '../../shared/ui.js';
+import { toast, printFoot, printPage } from '../../shared/ui.js';
+import { askLeave } from '../../shared/back.js';
 import { howTo, topBar } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
@@ -331,7 +332,7 @@ function draw() {
     <main style="padding:12px;max-width:640px;margin:0 auto;display:grid;gap:10px">${body}</main>`;
   fitGrnDoc(root);
   const $ = (s) => root.querySelector(s), on = (s, ev, f) => { const e = $(s); if (e) e[ev] = f; };
-  on('#gb', 'onclick', async () => { if (S.po && !S.saved) { const dirty = !!(S.challan || S.note || S.photo || Object.values(S.lines).some((x) => x.qty || x.issue || x.rest)); if (!(await sureLeave(dirty))) return; S = fresh(); draw(); } else onBack(); });
+  on('#gb', 'onclick', async () => { if (S.po && !S.saved) { const dirty = !!(S.challan || S.note || S.photo || Object.values(S.lines).some((x) => x.qty || x.issue || x.rest)); if (!(await askLeave(dirty, root.querySelector('#gs')))) return; S = fresh(); draw(); } else onBack(); });
   root.querySelectorAll('[data-gsup]').forEach((b) => b.onclick = () => { const v = b.dataset.gsup; S.q = S.q.trim().toLowerCase() === v.toLowerCase() ? '' : v; draw(); });
   const gq = $('#gq'); if (gq) { gq.oninput = () => { const c = gq.selectionStart; S.q = gq.value; draw(); const n = $('#gq'); n.focus(); n.setSelectionRange(c, c); }; }
   root.querySelectorAll('[data-supick]').forEach((b) => b.onclick = () => { S.sup = b.dataset.supick; S.supOpen = false; draw(); });

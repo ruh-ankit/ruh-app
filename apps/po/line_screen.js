@@ -3,7 +3,8 @@
 // what came and a photo), or "Cancel item" (the cancel screen: Super Admin direct, others a request), and the History table
 // (date, type, qty, challan + date, GRN → View GRN / PDF, reason / issue + photo + decision, by). Staff type only numbers.
 // Server: public.ruh_po_receive_line (TEST rows only during the pilot). A Viewer sees the numbers and the history only.
-import { toast, sureLeave, printPage } from '../../shared/ui.js';
+import { toast, printPage } from '../../shared/ui.js';
+import { askLeave } from '../../shared/back.js';
 import { howTo, topBar } from '../../shared/clean.js';
 import { save as saveOnce, saveDoor } from './po_save.js';
 import { rpc } from '../../shared/auth.js';
@@ -160,7 +161,7 @@ function draw() {
       <span style="flex:1"><b style="font-size:15px">${esc(line.po)} · ${L('design')} ${esc(line.design)}</b><br><small>${esc(fmtName(line.sup))} · ${esc(fmtName(line.colour))} · <b>${esc(fmtName(line.item))}</b></small>${nums}</span></div>
     ${form}${histHtml(data, line)}</main>`;
   const $ = (s) => root.querySelector(s), on = (s, ev, fn) => { const e = $(s); if (e) e[ev] = fn; };
-  on('#xb', 'onclick', async () => { const f = S.f || {}; if (await sureLeave(!!(f.qty || f.challan || f.remark || f.what || f.photo))) onBack(); });
+  on('#xb', 'onclick', async () => { const f = S.f || {}; if (await askLeave(!!(f.qty || f.challan || f.remark || f.what || f.photo), root.querySelector('#ls'))) onBack(); });
   root.querySelectorAll('[data-ty]').forEach((b) => b.onclick = () => { S.f.type = b.dataset.ty; S.err = ''; draw(); const q = $('#lq'); if (q) q.focus(); });
   root.querySelectorAll('[data-it]').forEach((b) => b.onclick = () => { S.f.itype = b.dataset.it; S.err = ''; draw(); });
   const lq = $('#lq'); if (lq) lq.oninput = () => { lq.value = numClean(lq.value); S.f.qty = lq.value; };

@@ -21,7 +21,8 @@ import { setTitle } from '../../shared/title.js';
 import { pickPhoto, cropPhoto, stampDesign, lightbox } from '../../shared/photo.js';
 import { setPhotos } from './po_doc.js';
 import { orderByList } from './allpos.js';
-import { sure, sureLeave, printFoot } from '../../shared/ui.js';
+import { sure, printFoot } from '../../shared/ui.js';
+import { askLeave } from '../../shared/back.js';
 import { fmtQty, fmtMoney, unitText, fmtName, fmtDate, plural } from '../../shared/format.js';
 import { supStats, lastRates, cheaper, addDays, swt, SX } from './smart.js';
 import { voiceHtml, wireVoice, resetVoice } from './voice_po.js';   // PO phase 3: speak a PO
@@ -641,7 +642,7 @@ function bind() {
   const ix = (s) => s.split(':').map(Number);
   wireVoice(root, VOICE);   // PO phase 3: speak a PO
   bindHist();
-  on('#nb', 'onclick', async () => { if (await sureLeave(!S.saved && !!(S.supplier || S.isNew || poPayload(S).lines.some((l) => l.design || l.item || l.qty)))) onBack(); });
+  on('#nb', 'onclick', async () => { if (await askLeave(!S.saved && !!(S.supplier || S.isNew || poPayload(S).lines.some((l) => l.design || l.item || l.qty)), root.querySelector('#nv') || root.querySelector('#nr'))) onBack(); });   // Yes, save = the Review step (or Create PO when already on it)
   on('#nsn', 'oninput', (e) => { S.ns.name = e.target.value.toUpperCase(); nsPreview(); });   // one supplier list (19 Dec): the code is made by itself
   on('#nsx', 'onclick', () => { S.isNew = false; draw(); });
   on('#nd', 'onchange', (e) => { S.poDate = e.target.value; if (S.expAuto && S.supHint && S.supHint.avg != null) { S.exp = addDays(S.poDate, S.supHint.avg); draw(); } });

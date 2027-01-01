@@ -19,7 +19,8 @@ import { chipRow, bindChips, CHIPS_CSS } from '../../shared/chips.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtQty, unitText, fmtName, plural, fmtNum } from '../../shared/format.js';
 import { stageName } from './stage_words.js';
-import { sureLeave, printPage } from '../../shared/ui.js';
+import { printPage } from '../../shared/ui.js';
+import { askLeave } from '../../shared/back.js';
 import { jcShow, lotNoOf, planOf } from './jobcard.js';
 import { repeatPreset } from './centre_calc.js';
 import { evalCalc } from '../../shared/calc.js';
@@ -1047,7 +1048,7 @@ function draw() {
   // "Receive first": a fresh Receive slip for that karigar, job and design (asks before dropping numbers already typed on this slip)
   root.querySelectorAll('[data-prx]').forEach((b) => b.onclick = async () => { let a; try { a = JSON.parse(b.dataset.prx); } catch { return; }
     const typed = S.designs.some((x) => Object.values(x.qty || {}).some((v) => Number(v) > 0) || (x.nw || []).length);
-    if (typed && !(await sureLeave(true))) return;
+    if (typed && !(await askLeave(true, root.querySelector('#sv')))) return;
     draftClear(); const o = fresh(); o.type = 'R'; o.stage = a[0]; o.karigar = a[1]; o.designs[0].design = a[2]; S = o; draw(); window.scrollTo(0, 0); });
   // the "Problem?" button shows / hides in place (a redraw here would swallow the tap on Check / Save)
   const hk = (e, a) => { const [i, ...k] = e.dataset[a].split('|'); const x = S.designs[+i]; x.hold = x.hold || {}; return [x.hold, k.join('|')]; };

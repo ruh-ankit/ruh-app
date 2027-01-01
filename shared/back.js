@@ -58,13 +58,13 @@ function sync() {
 const later = () => { clearTimeout(timer); timer = setTimeout(sync, 220); };
 
 /** Save · Don't save · Stay here. Resolves 'save' | 'drop' | 'stay'. */
-function ask() {
+function ask(own) {
   if (asking) return asking;
-  const sb = saveBtn(), can = sb && !sb.disabled;
+  const sb = own || saveBtn(), can = sb && vis(sb) && !sb.disabled;
   asking = new Promise((res) => {
     const el = document.createElement('div'); el.className = 'rh-sheet'; el.setAttribute('data-rbsheet', '');
     el.innerHTML = `<div class="card"><p style="font-weight:600;font-size:16px">${esc(L('q'))}</p><div style="display:grid;gap:8px">
-      ${can ? `<button class="big btn-main" data-rb="save">${esc(((sb.textContent || '').trim().length <= 22 && (sb.textContent || '').trim()) || L('save'))}</button>` : ''}<button class="big" data-rb="drop" style="color:var(--red)">${esc(L('drop'))}</button><button class="big" data-rb="stay">${esc(L('stay'))}</button></div></div>`;
+      ${can ? `<button class="big btn-main" data-rb="save">${esc(L('save'))}</button>` : ''}<button class="big" data-rb="drop" style="color:var(--red)">${esc(L('drop'))}</button><button class="big" data-rb="stay">${esc(L('stay'))}</button></div></div>`;
     document.body.appendChild(el);
     const fin = (v) => { el.remove(); asking = null; res(v); };
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-rb]'); if (b) fin(b.dataset.rb); else if (e.target === el) fin('stay'); });
@@ -85,12 +85,22 @@ async function leave(how, then) {
   later();
 }
 
+/** The same question for a screen's own Back or own "start again" (the inner screens: New PO, Receive, line, change, slip).
+ *  isDirty = an entry is open; own = that screen's Save (or next-step) button when its words are not "Save". Resolves true = leave now.
+ *  "Yes, save" presses the screen's own Save and stays: the screen checks, saves and closes the entry itself. */
+export async function askLeave(isDirty, own) {
+  if (!isDirty) return true;
+  const a = await ask(own && vis(own) ? own : null);
+  if (a === 'save') { const sb = own && vis(own) ? own : saveBtn(); if (sb) press(sb); return false; }
+  return a === 'drop';
+}
+
 /** Back in the top bar, and hold + swipe left (Ankit 1 Jan 2027): the screen's own Back when it has one, else one step back in the
  *  app's own history, else the first page with all apps — always after the save question when an entry is open. */
 export function goBack() {
   const app = document.getElementById('app') || document, b = backBtn(app), own = b ? null : app.querySelector('header.rh-top .rh-bk:not([data-rprev])');
   if (b) return leave(() => press(b));
-  if (own) { backAt = Date.now(); return press(own); }   // an inner screen's own Back (it asks its own "not saved" question)
+  if (own) { backAt = Date.now(); return press(own); }   // an inner screen's own Back (it asks the same question through askLeave)
   leave(() => { if (stack.length > 1) { try { history.back(); return; } catch { /* first page */ } }
     const h = app.querySelector('[data-gohome], [data-rhome]'); if (h) press(h); });
 }
