@@ -220,14 +220,14 @@ const CSS = ERP_CSS + `.acc .dtabs button,.acc .dtabs button:hover{background:tr
 .acc-ck .where{display:inline-flex;align-items:center;gap:4px;color:var(--gold);font-size:13px}
 .acc-ck>.st,.acc-ck>button{flex:none}
 .acc-grp{display:flex;align-items:center;gap:8px;margin:18px 2px 6px;font-size:13px;color:var(--gold);font-weight:600}.acc-grp small{margin-left:auto;color:var(--mute);font-weight:400}
-.acc-kind{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--gold-soft);color:var(--gold)}.acc-kind.books{background:#E6F0E8;color:var(--green)}.acc-kind.online{background:#EEE6F2;color:#6a3f86}
+.acc-kind{font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;background:var(--gold-soft);color:var(--gold)}.acc-kind.books{background:var(--green-soft);color:var(--green)}.acc-kind.online{background:var(--violet-soft);color:#6a3f86}
 .acc-tbl{overflow-x:auto}.acc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.acc-tbl th,.acc-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.acc-tbl th{color:var(--mute);font-weight:500}.acc-tbl .r{text-align:right}
 .acc-ib{min-height:40px;width:40px;padding:0;border-radius:12px;display:grid;place-items:center;background:var(--gold-soft);color:var(--maroon);flex:none}
 .acc-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.acc-g4 label{display:grid;gap:4px;font-size:13px;color:var(--mute);min-width:0}
 .acc-g4 input{min-height:48px;font-size:18px;min-width:0}
 .acc .sl-form input,.acc .sl-card>label input,.acc .sl-card select{min-height:48px;font-size:16px}
 .acc .sl-card .btn-main.big{min-height:52px;font-size:16px}
-.acc-ph{display:inline-flex;align-items:center;gap:8px;min-height:48px;background:#fff;box-shadow:inset 0 0 0 1px var(--sand)}.acc-ph.on{color:var(--green)}
+.acc-ph{display:inline-flex;align-items:center;gap:8px;min-height:48px;background:var(--card);box-shadow:inset 0 0 0 1px var(--sand)}.acc-ph.on{color:var(--green)}
 .acc-file{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.acc-file:first-of-type{border-top:0}
 .acc-file>span{flex:1;min-width:0;display:grid;gap:2px}.acc-file b{font-weight:500;overflow-wrap:anywhere}.acc-file small{color:var(--mute);font-size:13px}.acc-file select{max-width:55%;flex:none;min-height:44px}
 .acc .sl-main{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}.acc .sl-main .ic{flex:none}
@@ -236,11 +236,11 @@ const CSS = ERP_CSS + `.acc .dtabs button,.acc .dtabs button:hover{background:tr
 .acc .sl-row>.acc-chips{grid-area:chip;justify-self:end}.acc .sl-row>.sl-amt{grid-area:amt;justify-self:end;align-self:center}
 .acc .sl-row>a,.acc .sl-row>button:not(.sl-tx){grid-area:act}.acc .sl-row>.rmenu{grid-area:menu}}
 @media (max-width:600px){.acc-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-file{flex-wrap:wrap}.acc-file select{max-width:none;width:100%}}
-.acc-3d{border-radius:16px;padding:14px;margin:2px 0 18px;background:#E6F0E8;box-shadow:inset 0 0 0 1px #cfe3d4}
-.acc-3d.no{background:#FBE9E7;box-shadow:inset 0 0 0 1px #f3c9c3}
+.acc-3d{border-radius:16px;padding:14px;margin:2px 0 18px;background:var(--green-soft);box-shadow:inset 0 0 0 1px #cfe3d4}
+.acc-3d.no{background:var(--red-soft);box-shadow:inset 0 0 0 1px #f3c9c3}
 .acc-3h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.acc-3h>.ic{flex:none}.acc-3d.ok .acc-3h>.ic{color:var(--green)}.acc-3d.no .acc-3h>.ic{color:var(--red)}
 .acc-3h b{font-size:16px;display:block;line-height:1.25}.acc-3h small{color:var(--mute);font-size:13px}
-.acc-3b{display:grid;gap:9px;background:#fff;border-radius:12px;padding:11px 13px}
+.acc-3b{display:grid;gap:9px;background:var(--card);border-radius:12px;padding:11px 13px}
 .acc-3r{display:flex;align-items:center;gap:10px;font-size:14px;min-width:0}.acc-3r>.ic{flex:none}.acc-3r.ok>.ic{color:var(--green)}.acc-3r.no>.ic{color:var(--red)}
 .acc-3r .n{flex:1;min-width:0}.acc-3r .d{color:var(--mute);font-size:13px;white-space:nowrap}.acc-3r.no .d{color:var(--red);font-weight:600}
 .acc-3u{margin-top:12px}.acc-3w{display:block;margin-top:10px;color:var(--mute);font-size:12px;text-align:center}`;
@@ -711,7 +711,7 @@ export function openAccounts(root, goHome, me) {
     root.querySelectorAll('#lf, #lt').forEach((x) => { x.onchange = () => loadLedger(); });
     on('[data-lpdf]', () => { const g = S.lg; if (!g) return; const rows = ledgerRows();
       printPaper(`${L('ledger')} · ${fmtName(g.p || S.party.p)} · ${fmtDate(g.from)} – ${fmtDate(g.to)}`, `<table style="width:100%;border-collapse:collapse;font-size:12px">${rows.map((r, ri) =>
-        `<tr>${r.map((c, i) => `<td style="padding:3px 6px;border-bottom:1px solid #eee;${(ri === 0 || (ri > 0 && !rows[ri - 1].length)) ? 'font-weight:700;border-bottom:1.5px solid #6D1B2E;' + (i >= r.length - 3 ? 'text-align:right;' : '') : ''}${i >= r.length - 3 && typeof c === 'number' ? 'text-align:right' : ''}">${esc(typeof c === 'number' ? fmtNum(c) : String(c ?? ''))}</td>`).join('')}</tr>`).join('')}</table>
+        `<tr>${r.map((c, i) => `<td style="padding:3px 6px;border-bottom:1px solid var(--info-soft);${(ri === 0 || (ri > 0 && !rows[ri - 1].length)) ? 'font-weight:700;border-bottom:1.5px solid var(--maroon);' + (i >= r.length - 3 ? 'text-align:right;' : '') : ''}${i >= r.length - 3 && typeof c === 'number' ? 'text-align:right' : ''}">${esc(typeof c === 'number' ? fmtNum(c) : String(c ?? ''))}</td>`).join('')}</tr>`).join('')}</table>
         <p style="font-size:12px">${esc(L('closingX'))}: ${esc(bal(g.books_balance))}</p>`); });
     on('[data-lxls]', () => { const g = S.lg; if (!g) return; const csv = [['Ruh — ' + L('ledger'), g.p || S.party.p, g.from + ' to ' + g.to], [], ...ledgerRows(), [], [L('closingX'), '', '', '', Math.round(g.books_balance || 0)]]
         .map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');

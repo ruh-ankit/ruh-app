@@ -112,13 +112,13 @@ button.lk-row:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px va
 .lk-gcell img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:var(--gold-soft)}
 .lk-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .lk-chips button{min-height:48px;border-radius:12px;background:var(--gold-soft);color:var(--ink);font-size:15px;padding:0 10px}
-.lk-chips button.on{background:var(--maroon);color:#fff}
+.lk-chips button.on{background:var(--maroon);color:var(--on-brand)}
 .lk-prev{max-width:100%;max-height:50vh;border-radius:12px;justify-self:center;display:block}
 .lk-tags{display:flex;gap:6px;flex-wrap:wrap}
 .lk-field{display:grid;gap:6px;font-size:13px;color:var(--mute)}.lk-field input{text-align:left;font-size:16px;color:var(--ink)}
 .lk-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lk-pair button,.lk-pair a{min-height:48px;background:var(--card);box-shadow:0 0 0 1px var(--sand);color:var(--ink);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:14px}
-.lk-pair button.btn-main{background:var(--maroon);color:#fff;box-shadow:none}
+.lk-pair button.btn-main{background:var(--maroon);color:var(--on-brand);box-shadow:none}
 .lk-warn{color:var(--red);background:rgba(168,50,42,.08);border-radius:10px;padding:10px 12px;font-size:13px}
 .lk-kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
 .lk-kv:last-child{border-bottom:0}.lk-kv>span:first-child{color:var(--mute)}.lk-kv>span:last-child{text-align:right;overflow-wrap:anywhere}

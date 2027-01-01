@@ -42,11 +42,11 @@ const L = pick(W);
 const GW = { pay: 'pay', book: 'book', send: 'out' };
 const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 const LG = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' };
-const CSS = `.hb-mic{display:block;width:100%;min-height:76px;border-radius:16px;background:#FBF4E8;color:var(--maroon);font-size:24px;text-align:center;line-height:1.3}
-.hb-mic span{display:block;font-size:13px;font-weight:500}.hb-mic.on{background:var(--maroon);color:#fff;animation:hbmic 1s ease-in-out infinite}
+const CSS = `.hb-mic{display:block;width:100%;min-height:76px;border-radius:16px;background:var(--tint);color:var(--maroon);font-size:24px;text-align:center;line-height:1.3}
+.hb-mic span{display:block;font-size:13px;font-weight:500}.hb-mic.on{background:var(--maroon);color:var(--on-brand);animation:hbmic 1s ease-in-out infinite}
 @keyframes hbmic{0%,100%{opacity:1}50%{opacity:.6}}
-.hb-it.off{opacity:.5}.hb-it .hb-need{box-shadow:inset 0 0 0 1.5px #A3302B}.hb-top{display:flex;align-items:center;gap:10px}.hb-top input{flex:1;min-width:0}
-.hb-why{display:block;margin:-6px 4px 0;color:#A3302B;font-size:13px;overflow-wrap:anywhere}.hb-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.hb-it.off{opacity:.5}.hb-it .hb-need{box-shadow:inset 0 0 0 1.5px var(--red)}.hb-top{display:flex;align-items:center;gap:10px}.hb-top input{flex:1;min-width:0}
+.hb-why{display:block;margin:-6px 4px 0;color:var(--red);font-size:13px;overflow-wrap:anywhere}.hb-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .hb-stuck{box-shadow:inset 0 0 0 1.5px #E9C9C7!important}`;
 let rec = null, want = false;
 const stopRec = () => { want = false; try { if (rec) rec.stop(); } catch { /* already stopped */ } rec = null; };
@@ -109,7 +109,7 @@ export function hub(c) {
     const open = g.filter((t) => t.status !== 'Done' && !stuck.includes(t)), wk = D().today ? new Date(Date.parse(D().today) - 7 * 864e5).toISOString().slice(0, 10) : '';
     const done = (D().done_recent || []).filter((t) => low(t.by) === me() && low(t.to) !== me()).concat(g).filter((t) => t.status === 'Done' && String(t.done_at || '').slice(0, 10) >= wk);   // Done tasks are in the archive now
     const by = {}; open.forEach((t) => { const k = low(t.to); (by[k] = by[k] || []).push(t); });
-    const sec = (txt, n, red) => `<div class="lk-sec"${red ? ' style="color:#A3302B"' : ''}>${esc(txt)} · ${fmtNum(n)}</div>`;
+    const sec = (txt, n, red) => `<div class="lk-sec"${red ? ' style="color:var(--red)"' : ''}>${esc(txt)} · ${fmtNum(n)}</div>`;
     const any = wait.length || stuck.length || open.length || done.length || dec.length;
     return `${back()}${c.head(L('given'), '', c.viewer() ? '' : `<button class="btn-main" data-hub>\u{1F3A4} ${esc(L('speak'))}</button>`)}
       ${wait.length ? sec(L('waitOk'), wait.length, true) + wait.map(holdRow).join('') : ''}

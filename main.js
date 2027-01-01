@@ -471,7 +471,7 @@ function homeBody(me) {
       canSeeMasterLinks(me) && T('a-ml', 'ml', hw('ml'), N.wait ? hw('toApprove', N.wait) : '', N.wait),   // Ankit 09:25: SA / Owner / GM only
     ]],
   ];
-  const tile = (x) => `<button id="${x.id}" class="hm-tile"><span class="hm-ic">${svg(x.k)}</span>${x.badge ? `<i class="hm-badge">${fmtNum(x.badge)}</i>` : ''}${x.dot ? `<i class="hm-sdot" style="position:absolute;top:10px;right:10px;width:11px;height:11px;border-radius:50%;background:${x.dot === 'red' ? '#D14343' : x.dot === 'amber' ? '#E0A200' : '#2E9E5B'};box-shadow:0 0 0 2px #fff"></i>` : ''}
+  const tile = (x) => `<button id="${x.id}" class="hm-tile"><span class="hm-ic">${svg(x.k)}</span>${x.badge ? `<i class="hm-badge">${fmtNum(x.badge)}</i>` : ''}${x.dot ? `<i class="hm-sdot" style="position:absolute;top:10px;right:10px;width:11px;height:11px;border-radius:50%;background:${x.dot === 'red' ? '#D14343' : x.dot === 'amber' ? '#E0A200' : '#2E9E5B'};box-shadow:0 0 0 2px var(--card)"></i>` : ''}
       <span class="hm-nm">${esc(x.name)}</span><span class="hm-ln">${esc(x.line)}</span></button>`;
   // Today: up to 4 numbers that need someone, each opens its app
   const has = (id) => groups.some(([, l]) => l.some((x) => x && x.id === id));

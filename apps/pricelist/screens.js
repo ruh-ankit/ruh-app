@@ -286,7 +286,7 @@ const CSS = `.pl-lk{padding:16px;max-width:1100px;margin:0 auto;display:grid;gap
 .pl-card{display:grid;align-content:start;padding:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow);overflow:hidden;text-align:left;color:var(--ink);font-weight:400;min-width:0}
 button.pl-card:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--sand)}
 .pl-ph{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--gold-soft) url(./ruh-logo.png) center/36px no-repeat;display:block}
-.pl-ph.none{background:#F1EADF;opacity:1;display:grid;place-items:center}.pl-ph.none::after{content:'NA';font:600 15px var(--sans);color:#8A7F76}
+.pl-ph.none{background:var(--gold-soft);opacity:1;display:grid;place-items:center}.pl-ph.none::after{content:'NA';font:600 15px var(--sans);color:var(--mute)}
 .pl-tx{padding:10px 12px 12px;display:grid;gap:3px;min-width:0}
 .pl-d{font-size:15px;font-weight:600}
 .pl-s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -333,7 +333,7 @@ function tag(c) {
 /* Google price boxes */
 function priceBoxes(c) {
   if (c.cur == null) return `<div class="pl-pr no">${L('noPrice')}</div>`;
-  const box = (k, v, dt, cur) => `<div class="card" style="padding:8px 10px;display:grid;gap:2px${cur ? ';border-color:#6B1E2E' : ''}"><span class="label">${esc(k)}</span><b style="font-size:18px">${v}</b>${dt ? `<span class="label">${fmtDate(String(dt).slice(0, 10))}</span>` : ''}</div>`;
+  const box = (k, v, dt, cur) => `<div class="card" style="padding:8px 10px;display:grid;gap:2px${cur ? ';border-color:var(--maroon)' : ''}"><span class="label">${esc(k)}</span><b style="font-size:18px">${v}</b>${dt ? `<span class="label">${fmtDate(String(dt).slice(0, 10))}</span>` : ''}</div>`;
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${c.orig != null ? box(L('origP'), rs(c.orig), c.odate) : ''}${box(L(c.prev != null ? 'updP' : 'curP'), rs(c.cur) + badges(c), c.pdate, 1)}</div>`;
 }
 /* Google "Added" and "Last */
@@ -346,7 +346,7 @@ function priceLine(c) {
   if (!state.d.prices) return '';
   return c.cur != null ? `<span class="pl-pr">${rs(c.cur)}${c.prev != null ? `<s>${rs(c.prev)}</s>` : ''}</span>` : `<span class="pl-pr no">${L('noPrice')}</span>`;
 }
-const noPic = '<div style="width:100%;aspect-ratio:3/4;border-radius:8px;background:#f3eee6;display:grid;place-items:center"><img src="./ruh-logo.png" alt="" style="height:36px;opacity:.35"></div>';
+const noPic = '<div style="width:100%;aspect-ratio:3/4;border-radius:8px;background:var(--tint);display:grid;place-items:center"><img src="./ruh-logo.png" alt="" style="height:36px;opacity:.35"></div>';
 function cardTile(c) {
   const st = state.d.stock ? totals(state.d).pos[c.d] : 0, nm = plName(c) || c.cat || '';
   return `<button class="pl-card pl" data-open="${esc(c.d)}" data-id="${esc(c.id)}">
@@ -399,7 +399,7 @@ function badges(c) {
 function cardRow(c) {
   const st = state.d.stock ? totals(state.d).pos[c.d] : 0, pic = cardPic(c, 120);
   return `<button class="card" data-open="${esc(c.d)}" data-id="${esc(c.id)}" style="text-align:left;padding:6px 8px;display:flex;gap:10px;align-items:center">
-    ${pic ? `<img loading="lazy" src="${esc(pic)}" alt="" style="width:44px;height:58px;object-fit:cover;border-radius:6px">` : '<span style="width:44px;height:58px;border-radius:6px;background:#f3eee6"></span>'}
+    ${pic ? `<img loading="lazy" src="${esc(pic)}" alt="" style="width:44px;height:58px;object-fit:cover;border-radius:6px">` : '<span style="width:44px;height:58px;border-radius:6px;background:var(--tint)"></span>'}
     <span style="flex:1;display:grid;gap:2px"><b>${esc(c.d)}</b>${c.name ? `<span class="label">${esc(c.name)}</span>` : ''}<span>${priceLine(c)}${badges(c)}</span></span>
     ${st ? `<span class="label">${fmtNum(st)} ${PCS(st)}</span>` : ''}</button>`;
 }
@@ -413,7 +413,7 @@ function stockTable(s) {
   const all = [...new Set(s.colours.flatMap((c) => c.sizes.map(([sz]) => sizeName(sz))))].sort((a, b) => sizeRank(a) - sizeRank(b));
   s.colours.forEach((c) => all.forEach((z) => { const v = cell[c.c + '|' + z]; if (v < 0) neg.push(`${colourName(c.c)} ${z} ${fmtNum(v)}`); }));
   const sizes = all.filter((z) => s.colours.some((c) => cell[c.c + '|' + z] > 0)), rows = s.colours.filter((c) => c.total > 0);
-  const short = neg.length && can().super ? `<div class="label" style="color:#8A8178;margin-top:4px">${L('short')}: ${esc(neg.join(' · '))}</div>` : '';
+  const short = neg.length && can().super ? `<div class="label" style="color:var(--mute);margin-top:4px">${L('short')}: ${esc(neg.join(' · '))}</div>` : '';
   if (!rows.length) return plEmpty(L('noStock')) + short;
   const pos = (v) => Math.max(0, v || 0), td = (v, b) => `<td class="${pos(v) ? '' : 'z'}${b ? ' t' : ''}">${pos(v) ? fmtNum(pos(v)) : '–'}</td>`;
   const th = (z) => `<th>${esc(z)}${SIZE_NUM[z] ? `<small>${SIZE_NUM[z]}</small>` : ''}</th>`;
@@ -455,7 +455,7 @@ function stockView() {
 }
 function pipeLine(c) {
   const p = state.pipe[designKey(c.d)]; if (!p) return '';
-  return `<div>${p.st ? `<span class="chip">${p.st === 'production' ? L('inProd') : L('coming')}</span> ${p.lot ? fmtNum(p.lot) + ' ' + PCS(p.lot) : ''}${p.colours && p.colours.length ? ' · ' + esc(p.colours.join(', ')) : ''}${p.exp ? (String(p.exp).slice(0, 10) < new Date(Date.now() + 19800000).toISOString().slice(0, 10) ? ` <span class="chip" style="background:#FDECEC;color:#b00020">${({ hi: 'देर', bn: 'দেরি' })[document.documentElement.lang] || 'Late'} · ${fmtDate(p.exp)}</span>` : ` · ${L('exp')} ${fmtDate(p.exp)}`) : ''}` : ''}${p.fin ? ` <span class="chip">${fmtNum(p.fin)} ${PCS(p.fin)} ${L('ready')}</span>` : ''}</div>`;
+  return `<div>${p.st ? `<span class="chip">${p.st === 'production' ? L('inProd') : L('coming')}</span> ${p.lot ? fmtNum(p.lot) + ' ' + PCS(p.lot) : ''}${p.colours && p.colours.length ? ' · ' + esc(p.colours.join(', ')) : ''}${p.exp ? (String(p.exp).slice(0, 10) < new Date(Date.now() + 19800000).toISOString().slice(0, 10) ? ` <span class="chip" style="background:var(--red-soft);color:#b00020">${({ hi: 'देर', bn: 'দেরি' })[document.documentElement.lang] || 'Late'} · ${fmtDate(p.exp)}</span>` : ` · ${L('exp')} ${fmtDate(p.exp)}`) : ''}` : ''}${p.fin ? ` <span class="chip">${fmtNum(p.fin)} ${PCS(p.fin)} ${L('ready')}</span>` : ''}</div>`;
 }
 function cardOf(id, design) {
   const cs = state.d.cards || [];
@@ -648,7 +648,7 @@ function moreView() {
       <button class="big" data-same="${i}" data-keep="b">${L('keep')} “${esc(x.b)}” (${fmtNum(x.bn)})</button><button class="big" data-diff="${i}">${L('diffN')}</button></div>`}</div>`).join('') || plEmpty(L('eSim'));
   if (v !== undefined && state.mt === 'chk') { const bad = (v || []).filter((x) => x.count > 0);
     body = bad.length ? bad.map((x) => `<div class="card" style="padding:10px"><b>${esc(L('c_' + x.check))}</b> · ${fmtNum(x.count)}<div class="label">${esc((x.list || []).join(', '))}</div></div>`).join('') : `<p>${L('allOk')}</p>`; }
-  if (v !== undefined && state.mt === 'act') body = `<div class="card">${(v || []).map((x) => `<div style="padding:4px 0;border-bottom:1px solid var(--sand,#ECE5DB)">
+  if (v !== undefined && state.mt === 'act') body = `<div class="card">${(v || []).map((x) => `<div style="padding:4px 0;border-bottom:1px solid var(--sand,var(--sand))">
       <span class="label">${fmtDate(String(x.at).slice(0, 10))} ${fmtTime(x.at)}</span> · ${esc(who(x.who || ''))} · ${esc(L('w_' + x.what) || x.what)}
       ${x.d ? ` · <b>${esc(x.d)}</b>` : ''}${x.type ? ' · ' + esc(L('t_' + x.type)) : ''}${x.st ? ' · ' + esc(L('st_' + x.st) || x.st) : ''}${x.file ? ' · ' + esc(x.file) : ''}</div>`).join('') || L('eAct')}</div>`;
   if (v !== undefined && state.mt === 'pow') body = v ? `<div class="label">${L('inML')}</div><div style="overflow-x:auto"><table class="tbl"><tr><th></th>${LEVELS.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
