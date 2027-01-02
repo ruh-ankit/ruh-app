@@ -129,8 +129,9 @@ export function dashHtml(d, lg, today) {
   const can = d.can || {}, lv = d.level || 'Viewer';
   // Home (Ankit 08:26, Look Spec): one title row with ONE main button, 4 key numbers, one "Needs attention" list (only what is not zero).
   // Every number keeps its old data-go hook; the Activity counts move into the "All figures" fold.
-  const hero = `<div class="ph-hero lk-hero">${can.create ? `<button class="btn-main" id="on" data-go="act:new">${icon('plus', 18)} ${esc(t('newPo'))}</button>` : ''}
-    ${lv !== 'Viewer' ? `<button class="${can.create ? 'ph-soft lk-soft' : 'btn-main'}" id="hgrn" data-go="act:grn">${icon('receive', 18)} ${esc(t('recv'))}</button>` : ''}</div>`;
+  // 2 Jan 2027, one door: New PO and Receive are entered from the "+ New" button only; the two buttons stay as hidden hooks for old addresses and the first page's shortcuts
+  const hero = `<div class="ph-hero lk-hero" style="display:none">${can.create ? `<button id="on" data-go="act:new" style="display:none">${esc(t('newPo'))}</button>` : ''}
+    ${lv !== 'Viewer' ? `<button id="hgrn" data-go="act:grn" style="display:none">${esc(t('recv'))}</button>` : ''}</div>`;
   const strip = tints([{ n: openPos, label: t('open'), tone: 'mist', go: 'st:Open' }, { n: due7, label: t('due7'), tone: 'sand', go: 'st:Due7' },
     { n: late.length, label: t('late'), tone: 'rose', go: 'st:Overdue' },
     sa ? { n: reqs.length + held.length, label: t('wait'), tone: 'sage', go: 'tab:wait' } : { n: mineWait, label: t('mine'), tone: 'sage', go: 'tab:mine' }]);

@@ -18,7 +18,7 @@ import { fmtNum, fmtDay, fmtMoney, fmtName, unitText } from '../../shared/format
 import { billCalc, billMatch, discOther, gstinOk, gstinClean, stateOf, stateName, hsnOk } from './bill_calc.js';
 
 const W = {
-  en: { title: 'New entry', back: 'Back', vendor: 'Vendor name — type to search', addV: 'Add new vendor', noV: 'No vendor with this name', gst: 'GST', noGst: 'No GST number', fillCard: 'Fill GST number',
+  en: { billCame: 'Bill came', title: 'New entry', back: 'Back', vendor: 'Vendor name — type to search', addV: 'Add new vendor', noV: 'No vendor with this name', gst: 'GST', noGst: 'No GST number', fillCard: 'Fill GST number',
     challan: 'Challan', bill: 'Bill', expense: 'Expense', needRates: 'Bill and Expense need the "See rates" tick.', count: 'Count the goods', countH: 'Goods came with a challan. Stock goes up; the bill is awaited.',
     waiting: 'Bill awaited', days: 'days', none: 'Nothing is waiting for a bill.', billNo: 'Bill no.', date: 'Date', photo: 'Photo', taken: 'Taken ✓', take: 'Take',
     tick: 'Challans waiting for this bill', countNow: 'Goods came with this bill — count now', item: 'Item', qty: 'Qty', rate: 'Rate', disc: 'Disc.', amount: 'Amount',
@@ -31,7 +31,7 @@ const W = {
     saved: 'Saved', owed: 'is owed to', another: 'Another entry', owe: 'We owe', err: 'Could not save. Please try again.', loading: 'Loading…', noTick: 'You need the "See vendor names" tick for this screen.',
     pickV: 'Pick the vendor first', noBillNo: 'Type the bill number', noLines: 'Tick the challan this bill is for', noHead: 'Pick the head', noHsn: 'Pick the HSN and GST rate on every line', came: 'came',
     more: 'The bill cannot be for more than came', enterBill: 'Enter the bill for these goods', hsnEmpty: 'HSN list not loaded yet. Type the code on the bill.', hsn: 'HSN', split: 'GST split', at: 'at' },
-  hi: { title: 'नई एंट्री', back: 'वापस', vendor: 'वेंडर का नाम — लिखकर खोजें', addV: 'नया वेंडर जोड़ें', noV: 'इस नाम का कोई वेंडर नहीं', gst: 'GST', noGst: 'GST नंबर नहीं है', fillCard: 'GST नंबर भरें',
+  hi: { billCame: 'बिल आया', title: 'नई एंट्री', back: 'वापस', vendor: 'वेंडर का नाम — लिखकर खोजें', addV: 'नया वेंडर जोड़ें', noV: 'इस नाम का कोई वेंडर नहीं', gst: 'GST', noGst: 'GST नंबर नहीं है', fillCard: 'GST नंबर भरें',
     challan: 'चालान', bill: 'बिल', expense: 'खर्च', needRates: 'बिल और खर्च के लिए "रेट देखें" टिक चाहिए।', count: 'माल गिनें', countH: 'माल चालान के साथ आया। स्टॉक बढ़ेगा; बिल बाकी रहेगा।',
     waiting: 'बिल बाकी', days: 'दिन', none: 'किसी माल का बिल बाकी नहीं।', billNo: 'बिल नं.', date: 'तारीख', photo: 'फोटो', taken: 'ली गई ✓', take: 'लें',
     tick: 'इस बिल के चालान', countNow: 'माल इसी बिल के साथ आया — अभी गिनें', item: 'आइटम', qty: 'मात्रा', rate: 'रेट', disc: 'छूट', amount: 'रकम',
@@ -44,7 +44,7 @@ const W = {
     saved: 'सेव हो गया', owed: 'देना है —', another: 'एक और एंट्री', owe: 'हमें देना है', err: 'सेव नहीं हुआ। फिर कोशिश करें।', loading: 'लोड हो रहा है…', noTick: 'इस स्क्रीन के लिए "वेंडर नाम देखें" टिक चाहिए।',
     pickV: 'पहले वेंडर चुनें', noBillNo: 'बिल नंबर लिखें', noLines: 'इस बिल का चालान टिक करें', noHead: 'खाता चुनें', noHsn: 'हर लाइन पर HSN और GST रेट चुनें', came: 'आया',
     more: 'बिल आए माल से ज़्यादा का नहीं हो सकता', enterBill: 'इस माल का बिल भरें', hsnEmpty: 'HSN सूची अभी नहीं है। बिल पर छपा कोड लिखें।', hsn: 'HSN', split: 'GST का बँटवारा', at: 'पर' },
-  bn: { title: 'নতুন এন্ট্রি', back: 'ফিরে যান', vendor: 'ভেন্ডরের নাম — লিখে খুঁজুন', addV: 'নতুন ভেন্ডর যোগ করুন', noV: 'এই নামে কোনো ভেন্ডর নেই', gst: 'GST', noGst: 'GST নম্বর নেই', fillCard: 'GST নম্বর লিখুন',
+  bn: { billCame: 'বিল এল', title: 'নতুন এন্ট্রি', back: 'ফিরে যান', vendor: 'ভেন্ডরের নাম — লিখে খুঁজুন', addV: 'নতুন ভেন্ডর যোগ করুন', noV: 'এই নামে কোনো ভেন্ডর নেই', gst: 'GST', noGst: 'GST নম্বর নেই', fillCard: 'GST নম্বর লিখুন',
     challan: 'চালান', bill: 'বিল', expense: 'খরচ', needRates: 'বিল ও খরচের জন্য "রেট দেখুন" টিক লাগবে।', count: 'মাল গুনুন', countH: 'মাল চালানের সাথে এসেছে। স্টক বাড়বে; বিল বাকি থাকবে।',
     waiting: 'বিল বাকি', days: 'দিন', none: 'কোনো মালের বিল বাকি নেই।', billNo: 'বিল নং', date: 'তারিখ', photo: 'ছবি', taken: 'তোলা হয়েছে ✓', take: 'তুলুন',
     tick: 'এই বিলের চালান', countNow: 'মাল এই বিলের সাথেই এসেছে — এখন গুনুন', item: 'আইটেম', qty: 'পরিমাণ', rate: 'রেট', disc: 'ছাড়', amount: 'টাকা',
@@ -221,9 +221,9 @@ function draw() {
         + `<div class="bt"><button id="ebd" class="${S.billDisc.kind && Number(S.billDisc.value) > 0 ? 'chip on' : ''}">${S.billDisc.kind && Number(S.billDisc.value) > 0 ? L('discount') + ' ' + (S.billDisc.kind === 'pct' ? esc(S.billDisc.value) + '%' : money(S.billDisc.value)) : L('billDisc')}</button>
           <button id="efl" class="${Object.values(S.flags).some(Boolean) ? 'chip on' : ''}">${L('problem')}</button><button id="esv" class="btn-main" ${S.saving ? 'disabled' : ''}>${S.saving ? L('saving') : L('save')}</button></div><small class="s">${L('owedNote')}</small>`;
     }
-    body = vbox + (S.v ? sw + part : '') + popHtml();
+    body = vbox + (S.v ? (S.only ? (canBill ? '' : `<small class="s">${L('needRates')}</small>`) : sw) + part : '') + popHtml();   // only: opened from "+ New" as Bill came or Expense — no switch
   }
-  root.innerHTML = `${STYLE}<i hidden data-route="entry"></i>${topBar({ titleHtml: L('title'), back: 'id="eb"', backLabel: L('back'), practice: poTest() })}<main class="be" data-entry="${esc(S.mode || 'start')}">${body}</main>`;
+  root.innerHTML = `${STYLE}<i hidden data-route="entry"></i>${topBar({ titleHtml: S.only ? L(S.mode === 'expense' ? 'expense' : 'billCame') : L('title'), back: 'id="eb"', backLabel: L('back'), practice: poTest() })}<main class="be" data-entry="${esc(S.mode || 'start')}">${body}</main>`;
   wire();
 }
 
@@ -265,8 +265,8 @@ function wire() {
   // Challan = today's Receive goods for this vendor; "count now" from a bill comes back here with that challan ticked
   const toGrn = (forBill) => { const keep = { ...S, pop: null }, el = root, d0 = data, bk = onBack, sv = onSaved;
     const again = (o) => openEntry(el, d0, bk, sv, o);
-    import('./grn_screen.js').then((m) => m.openGrn(el, d0, () => again({ v: keep.v, mode: keep.mode, no: keep.no, date: keep.date, photo: keep.photo }), sv, undefined,
-      { compact: true, sup: keep.v, challan: forBill ? keep.no : '', billBtn: B.rates && B.canWork ? { label: L('enterBill'), go: (done) => again({ v: keep.v, mode: 'bill', no: forBill ? keep.no : '', date: keep.date, photo: keep.photo, tick: (done || []).map((r) => r.grn).filter(Boolean) }) } : null }))
+    import('./grn_screen.js').then((m) => m.openGrn(el, d0, () => again({ v: keep.v, mode: keep.mode, only: keep.only, no: keep.no, date: keep.date, photo: keep.photo }), sv, undefined,
+      { compact: true, sup: keep.v, challan: forBill ? keep.no : '', billBtn: B.rates && B.canWork ? { label: L('enterBill'), go: (done) => again({ v: keep.v, mode: 'bill', only: keep.only, no: forBill ? keep.no : '', date: keep.date, photo: keep.photo, tick: (done || []).map((r) => r.grn).filter(Boolean) }) } : null }))
       .catch(() => toast(L('err'), true)); };
   on('#ecnt', () => toGrn(false)); on('#ecn2', () => toGrn(true));
   all('[data-tk]', (b) => b.onclick = () => { const g = b.dataset.tk; S.grns[g] = !S.grns[g]; S.err = ''; draw(); });
