@@ -6,7 +6,7 @@
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { softly, softSet } from '../../shared/soft.js';
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as bookWord } from '../../shared/words.js';
 import { topBar, wireMenus } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum } from '../../shared/format.js';
@@ -15,19 +15,19 @@ import { esc, todayIST } from '../../shared/core.js';
 
 const W = {
   en: { title: 'Office cash', bill: 'Paid a supplier bill', inHand: 'Cash in hand', today: 'Spent today', add: 'Add expense', cashIn: 'Cash received', all: 'All expenses', items: 'Items', count: 'Count cash', settle: 'Settle & approve', report: 'Report',
-    back: 'Back', save: 'Save', saveAll: 'Save all', item: 'Item', category: 'Category', amount: 'Amount', addLine: '+ one more', remove: 'Remove', total: 'Total', forWhom: 'For (optional)',
+    save: 'Save', saveAll: 'Save all', item: 'Item', category: 'Category', amount: 'Amount', addLine: '+ one more', remove: 'Remove', total: 'Total', forWhom: 'For (optional)',
     date: 'Date', givenBy: 'Given by', note: 'Note (optional)', addItem: 'Add', newItem: "Add '{x}' as new", pick: 'Pick', search: 'Type to search', none: 'Nothing yet', addCat: 'Add category', addGiver: 'Add person', newCat: "Add '{x}'", archive: 'Archive', restore: 'Restore', archived: 'Archived', seeAll: 'All items', pending: 'Waiting', approved: 'Approved',
     lowCash: 'Cash is low', topUp: 'Maybe top up about {x}', byCat: 'By category', byGiver: 'Who gave cash', thisPeriod: 'This period', spent: 'Spent', cashAdded: 'Cash in', closing: 'Closing', openSince: 'Open since',
     counted: 'Cash counted now', expected: 'Should be', diff: 'Difference', short: 'short', over: 'over', ok: 'matches', countSave: 'Save count', typeAmt: 'Type amount', remove1: 'Remove this?', removed: 'Removed', usualHigh: 'Usually about {x} — is {y} right?', dup: 'Just added the same a moment ago',
     settleQ: 'Settle this period? Everything below is approved and a new period starts.', settleGo: 'Settle now', closed: 'Settled', nothingOpen: 'Nothing to settle', cap: 'cap', nearCap: 'near cap', onlyKeeper: 'Only the office cash keeper uses this.', repeat: '↻ Repeat yesterday' },
   hi: { title: 'ऑफिस कैश', bill: 'सप्लायर का बिल चुकाया', inHand: 'हाथ में कैश', today: 'आज खर्च', add: 'खर्च जोड़ें', cashIn: 'कैश मिला', all: 'सभी खर्च', items: 'चीज़ें', count: 'कैश गिनें', settle: 'सेटल और मंज़ूरी', report: 'रिपोर्ट',
-    back: 'वापस', save: 'सेव', saveAll: 'सब सेव करें', item: 'चीज़', category: 'श्रेणी', amount: 'रकम', addLine: '+ एक और', remove: 'हटाएँ', total: 'कुल', forWhom: 'किसके लिए (वैकल्पिक)',
+    save: 'सेव', saveAll: 'सब सेव करें', item: 'चीज़', category: 'श्रेणी', amount: 'रकम', addLine: '+ एक और', remove: 'हटाएँ', total: 'कुल', forWhom: 'किसके लिए (वैकल्पिक)',
     date: 'तारीख', givenBy: 'किसने दिया', note: 'नोट (वैकल्पिक)', addItem: 'जोड़ें', newItem: "'{x}' नई जोड़ें", pick: 'चुनें', search: 'लिखकर खोजें', none: 'अभी कुछ नहीं', addCat: 'श्रेणी जोड़ें', addGiver: 'व्यक्ति जोड़ें', newCat: "'{x}' जोड़ें", archive: 'आर्काइव', restore: 'वापस लाएँ', archived: 'आर्काइव्ड', seeAll: 'सभी चीज़ें', pending: 'बाकी', approved: 'मंज़ूर',
     lowCash: 'कैश कम है', topUp: 'लगभग {x} डालें', byCat: 'श्रेणी अनुसार', byGiver: 'किसने कैश दिया', thisPeriod: 'इस अवधि', spent: 'खर्च', cashAdded: 'कैश आया', closing: 'बचा', openSince: 'से खुला',
     counted: 'अभी गिना कैश', expected: 'होना चाहिए', diff: 'फ़र्क़', short: 'कम', over: 'ज़्यादा', ok: 'मिल गया', countSave: 'गिनती सेव करें', typeAmt: 'रकम लिखें', remove1: 'यह हटाएँ?', removed: 'हटा दिया', usualHigh: 'आम तौर पर ~{x} — {y} सही है?', dup: 'अभी-अभी यही जोड़ा था',
     settleQ: 'यह अवधि सेटल करें? नीचे सब मंज़ूर होगा और नई अवधि शुरू होगी।', settleGo: 'अभी सेटल करें', closed: 'सेटल हो गया', nothingOpen: 'सेटल को कुछ नहीं', cap: 'सीमा', nearCap: 'सीमा के पास', onlyKeeper: 'सिर्फ़ ऑफिस कैश कीपर इसे चलाता है।', repeat: '↻ कल जैसा' },
   bn: { title: 'অফিস ক্যাশ', bill: 'সাপ্লায়ারের বিল মেটানো হল', inHand: 'হাতে ক্যাশ', today: 'আজ খরচ', add: 'খরচ যোগ করুন', cashIn: 'ক্যাশ পেলাম', all: 'সব খরচ', items: 'জিনিস', count: 'ক্যাশ গুনুন', settle: 'সেটল ও অনুমোদন', report: 'রিপোর্ট',
-    back: 'ফিরে যান', save: 'সেভ', saveAll: 'সব সেভ করুন', item: 'জিনিস', category: 'শ্রেণি', amount: 'টাকা', addLine: '+ আরেকটি', remove: 'সরান', total: 'মোট', forWhom: 'কার জন্য (ঐচ্ছিক)',
+    save: 'সেভ', saveAll: 'সব সেভ করুন', item: 'জিনিস', category: 'শ্রেণি', amount: 'টাকা', addLine: '+ আরেকটি', remove: 'সরান', total: 'মোট', forWhom: 'কার জন্য (ঐচ্ছিক)',
     date: 'তারিখ', givenBy: 'কে দিয়েছে', note: 'নোট (ঐচ্ছিক)', addItem: 'যোগ', newItem: "'{x}' নতুন যোগ করুন", pick: 'বাছুন', search: 'লিখে খুঁজুন', none: 'এখনও কিছু নেই', addCat: 'শ্রেণি যোগ', addGiver: 'ব্যক্তি যোগ', newCat: "'{x}' যোগ করুন", archive: 'আর্কাইভ', restore: 'ফেরত', archived: 'আর্কাইভড', seeAll: 'সব জিনিস', pending: 'বাকি', approved: 'অনুমোদিত',
     lowCash: 'ক্যাশ কম', topUp: 'প্রায় {x} দিন', byCat: 'শ্রেণি অনুযায়ী', byGiver: 'কে ক্যাশ দিয়েছে', thisPeriod: 'এই সময়', spent: 'খরচ', cashAdded: 'ক্যাশ এলো', closing: 'বাকি', openSince: 'থেকে খোলা',
     counted: 'এখন গোনা ক্যাশ', expected: 'থাকার কথা', diff: 'পার্থক্য', short: 'কম', over: 'বেশি', ok: 'মিলে গেছে', countSave: 'গোনা সেভ করুন', typeAmt: 'টাকা লিখুন', remove1: 'এটি সরাবেন?', removed: 'সরানো হলো', usualHigh: 'সাধারণত ~{x} — {y} ঠিক?', dup: 'একটু আগেই একই যোগ হয়েছে',
@@ -211,7 +211,7 @@ export function openPettyCash(root, goHome, me) {
   // ---------- draw + wire ----------
   const draw = () => {
     const onHome = S.view === 'home';
-    const backBar = onHome ? '' : `<button class="pc-chip" data-pcback style="margin:8px 2px 0;min-height:44px">← ${esc(L('back'))}</button>`;
+    const backBar = onHome ? '' : `<button class="pc-chip" data-pcback style="margin:8px 2px 0;min-height:44px">← ${esc(bookWord('back'))}</button>`;
     softSet(root).innerHTML = topBar({ title: L(titleFor[S.view] || 'title'), me: me && me.name, homeId: 'pch' })
       + `<main class="rh-enter" data-route-bare data-route="pc/${S.view}">${backBar}${bodyFor()}</main>`;
     setTitle('Office cash', onHome ? '' : L(titleFor[S.view] || ''));

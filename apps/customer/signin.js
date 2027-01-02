@@ -5,20 +5,20 @@
 // The login door ({do:'customer'}) is added by the lead in supabase/functions/login (request H10 in docs/TEAM.md).
 import { SUPA_URL, SUPA_KEY, APP_VER } from '../../shared/config.js';
 import { forceUpgrade } from '../../shared/upgrade.js';   // E1: the outside sign-in door also tells an old page to update
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as bookWord } from '../../shared/words.js';
 import { devFields, putMark, guardWord } from '../../shared/guard.js';
 import { esc } from '../../shared/core.js';
 import { LOGO, toast } from '../../shared/ui.js';
 
 const W = {
-  en: { mobile: 'Mobile number', pin: 'PIN (4 digits)', keep: 'Keep me signed in', go: 'Sign in', newShop: 'New shop?', shop: 'Shop name', city: 'City', person: 'Your name',
-    myPin: 'Make a 4-digit PIN', send: 'Send', back: 'Back', nouser: 'Mobile not found', wrong: 'Wrong PIN', left: 'tries left', locked: 'Locked for 15 min',
+  en: { mobile: 'Mobile number', pin: 'PIN (4 digits)', keep: 'Keep me signed in', newShop: 'New shop?', shop: 'Shop name', city: 'City', person: 'Your name',
+    myPin: 'Make a 4-digit PIN', send: 'Send', nouser: 'Mobile not found', wrong: 'Wrong PIN', left: 'tries left', locked: 'Locked for 15 min',
     closed: 'Not open yet', off: 'Not open yet', server: 'Try again', fill: 'Fill mobile and PIN', wait: '…' },
-  hi: { mobile: 'मोबाइल नंबर', pin: 'PIN (4 अंक)', keep: 'साइन इन रहने दें', go: 'साइन इन', newShop: 'नई दुकान?', shop: 'दुकान का नाम', city: 'शहर', person: 'आपका नाम',
-    myPin: '4 अंक का PIN बनाएँ', send: 'भेजें', back: 'वापस', nouser: 'मोबाइल नहीं मिला', wrong: 'गलत PIN', left: 'बार बाकी', locked: '15 मिनट के लिए बंद',
+  hi: { mobile: 'मोबाइल नंबर', pin: 'PIN (4 अंक)', keep: 'साइन इन रहने दें', newShop: 'नई दुकान?', shop: 'दुकान का नाम', city: 'शहर', person: 'आपका नाम',
+    myPin: '4 अंक का PIN बनाएँ', send: 'भेजें', nouser: 'मोबाइल नहीं मिला', wrong: 'गलत PIN', left: 'बार बाकी', locked: '15 मिनट के लिए बंद',
     closed: 'अभी चालू नहीं', off: 'अभी चालू नहीं', server: 'फिर कोशिश करें', fill: 'मोबाइल और PIN भरें', wait: '…' },
-  bn: { mobile: 'মোবাইল নম্বর', pin: 'PIN (৪ সংখ্যা)', keep: 'সাইন ইন থাকুক', go: 'সাইন ইন', newShop: 'নতুন দোকান?', shop: 'দোকানের নাম', city: 'শহর', person: 'আপনার নাম',
-    myPin: '৪ সংখ্যার PIN বানান', send: 'পাঠান', back: 'ফিরে যান', nouser: 'মোবাইল পাওয়া যায়নি', wrong: 'ভুল PIN', left: 'বার বাকি', locked: '১৫ মিনিট বন্ধ',
+  bn: { mobile: 'মোবাইল নম্বর', pin: 'PIN (৪ সংখ্যা)', keep: 'সাইন ইন থাকুক', newShop: 'নতুন দোকান?', shop: 'দোকানের নাম', city: 'শহর', person: 'আপনার নাম',
+    myPin: '৪ সংখ্যার PIN বানান', send: 'পাঠান', nouser: 'মোবাইল পাওয়া যায়নি', wrong: 'ভুল PIN', left: 'বার বাকি', locked: '১৫ মিনিট বন্ধ',
     closed: 'এখনও চালু নয়', off: 'এখনও চালু নয়', server: 'আবার চেষ্টা করুন', fill: 'মোবাইল ও PIN দিন', wait: '…' },
 };
 const L = pick(W);
@@ -34,14 +34,14 @@ export function customerSignIn(root, onIn) {
         <input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="${esc(L('mobile'))}">
         <input name="pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="${esc(L('pin'))}">
         <label class="rp-row"><input name="keep" type="checkbox"> ${esc(L('keep'))}</label>
-        <button class="btn-main big" data-go>${esc(L('go'))}</button></section>
+        <button class="btn-main big" data-go>${esc(bookWord('signIn'))}</button></section>
         <button data-mode="up">${esc(L('newShop'))}</button>`
       : `<section class="card" data-up style="display:grid;gap:10px">
         <input name="shop" placeholder="${esc(L('shop'))}"><input name="city" placeholder="${esc(L('city'))}">
         <input name="mobile" type="tel" inputmode="numeric" maxlength="14" placeholder="${esc(L('mobile'))}"><input name="person" placeholder="${esc(L('person'))}">
         <input name="pin" type="password" inputmode="numeric" maxlength="4" placeholder="${esc(L('myPin'))}">
         <button class="btn-main big" data-send>${esc(L('send'))}</button></section>
-        <button data-goback data-mode="in">← ${esc(L('back'))}</button>`}</main>`;
+        <button data-goback data-mode="in">← ${esc(bookWord('back'))}</button>`}</main>`;
     const v = (box, n) => { const el = root.querySelector(`[data-${box}] [name="${n}"]`); return el.type === 'checkbox' ? el.checked : el.value.trim(); };
     root.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => { mode = b.dataset.mode; draw(); });
     const go = root.querySelector('[data-go]');
@@ -51,7 +51,7 @@ export function customerSignIn(root, onIn) {
       busy = true; go.textContent = L('wait');
       let j = {}; try { j = await (await fetch(SUPA_URL + '/functions/v1/login-ext', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY, 'x-ruh-ver': String(APP_VER) },
         body: JSON.stringify({ do: 'customer', mobile, pin, keep, ...devFields() }) })).json(); } catch { j = { ok: false, code: 'server' }; }
-      busy = false; go.textContent = L('go');
+      busy = false; go.textContent = bookWord('signIn');
       if (j && j.code === 'upgrade') return forceUpgrade();
       if (!j.ok || !j.session) return toast(guardWord(j.code, lang()) || (j.code === 'wrong' ? `${L('wrong')} · ${j.left} ${L('left')}` : L(j.code) || L('closed')), true);
       putMark(j.mark);

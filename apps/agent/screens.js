@@ -6,7 +6,7 @@
 import { rpc } from '../../shared/auth.js';
 import { softly, softSet } from '../../shared/soft.js';
 import { save } from '../../shared/save.js';
-import { lang, pick } from '../../shared/words.js';
+import { lang, pick, t as bookWord } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName, fmtMonth, fmtTime } from '../../shared/format.js';
@@ -18,38 +18,38 @@ import { esc } from '../../shared/core.js';
 
 const W = {
   en: { bColl: 'Collections', bSales: 'Sales', bRet: 'Returns', bAll: 'Whole business', dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
-    todo: 'Do this', score: 'Score', parties: 'Parties', updated: 'Updated', none: 'Nothing here', back: 'Back',
+    todo: 'Do this', score: 'Score', parties: 'Parties', none: 'Nothing here', 
     collect: 'Collect from {p} – {a} due {d} days', call: 'Call {p} – no order in {d} days', push: 'Push {p} – down {x}%',
     returns: 'Check returns at {p} – {x}% returned', late: 'Push {p} – {n} late deliveries', pending: 'Follow up {p} – {n} pcs pending',
     Growing: 'Growing', Steady: 'Steady', Dropping: 'Dropping', Idle: 'No order 60 days', ontime: 'On time', overdue: 'Overdue',
     lateN: 'Late', retN: 'Returns', ledger: 'Ledger', pdf: 'Download PDF', bills: 'Bills', deliveries: 'Deliveries', trend: '12 months',
     from: 'From', to: 'To', show: 'Show', bill: 'Bill', pay: 'Payment', ret: 'Return', po: 'PO', rec: 'Received', cancel: 'Cancelled',
-    pendingK: 'Pending', note: 'Note', debit: 'Debit', credit: 'Credit', bal: 'Balance', days: 'days', ordered: 'Ordered', got: 'Received',
+    pendingK: 'Pending', note: 'Note', debit: 'Debit', credit: 'Credit', bal: 'Balance', ordered: 'Ordered', got: 'Received',
     prepared: 'Prepared for {a} on {d}', viewAs: 'View as', confirm: 'Confirm', remove: 'Remove', suggested: 'To confirm', confirmed: 'Confirmed',
     ledgerOk: 'Ledger', money: 'Show vendor payments', log: 'Views and downloads', add: 'Add party', draft: 'Draft', active: 'Active',
-    test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', pcs: 'pcs', noLedger: 'Ledger not open for this party', mine: 'My account', groups: 'Groups', lOn: 'Login on', lOff: 'Login off', swOn: 'Switch on', swOff: 'Switch off', lockd: 'Agent logins are off', logins: 'Logins', makePin: 'Make PIN', resetPin: 'Reset PIN', turnOff: 'Turn off', turnOn: 'Turn on', mobile: 'Mobile', pinOnce: 'Hand over in person. Shown once.', pilot: 'Pilot', noLogin: 'No login', locked: 'Locked', lastIn: 'Last sign-in', d90: '90 days', more: 'More', total: 'Total', ownDue: 'Clear dues – {a}, {d} days', ownIdle: 'No order in {d} days', ownDown: 'Business down {x}%', ownRet: '{x}% returned' },
+    test: 'TEST', unmatched: 'Not matched', shop: 'One shop', accounts: 'accounts', together: 'together (12 months)', cust: 'Customer side', vend: 'Vendor side', noLedger: 'Ledger not open for this party', mine: 'My account', groups: 'Groups', lOn: 'Login on', lOff: 'Login off', swOn: 'Switch on', swOff: 'Switch off', lockd: 'Agent logins are off', logins: 'Logins', makePin: 'Make PIN', resetPin: 'Reset PIN', turnOff: 'Turn off', turnOn: 'Turn on', mobile: 'Mobile', pinOnce: 'Hand over in person. Shown once.', pilot: 'Pilot', noLogin: 'No login', locked: 'Locked', lastIn: 'Last sign-in', d90: '90 days', total: 'Total', ownDue: 'Clear dues – {a}, {d} days', ownIdle: 'No order in {d} days', ownDown: 'Business down {x}%', ownRet: '{x}% returned' },
   hi: { bColl: 'वसूली', bSales: 'बिक्री', bRet: 'रिटर्न', bAll: 'पूरा कारोबार', dues: 'वसूली बाकी', o90: '90 दिन से ऊपर', broken: 'वादा टूटा', hold: 'रुका है', collected: 'इस महीने आया', title: 'मेरी पार्टियाँ', agents: 'एजेंट', tm: 'इस महीने', lm: 'पिछले महीने', ly: 'पिछले साल यही महीना', ty: 'इस साल',
-    todo: 'यह करें', score: 'स्कोर', parties: 'पार्टियाँ', updated: 'अपडेट', none: 'कुछ नहीं', back: 'वापस',
+    todo: 'यह करें', score: 'स्कोर', parties: 'पार्टियाँ', none: 'कुछ नहीं', 
     collect: '{p} से वसूली – {a}, {d} दिन से बाकी', call: '{p} को फ़ोन – {d} दिन से ऑर्डर नहीं', push: '{p} पर ज़ोर – {x}% कम',
     returns: '{p} के रिटर्न देखें – {x}% वापस', late: '{p} पर ज़ोर – {n} डिलीवरी लेट', pending: '{p} से पूछें – {n} पीस बाकी',
     Growing: 'बढ़ रहा', Steady: 'स्थिर', Dropping: 'घट रहा', Idle: '60 दिन से ऑर्डर नहीं', ontime: 'समय पर', overdue: 'बकाया',
     lateN: 'लेट', retN: 'रिटर्न', ledger: 'खाता', pdf: 'PDF लें', bills: 'बिल', deliveries: 'डिलीवरी', trend: '12 महीने',
     from: 'से', to: 'तक', show: 'दिखाएँ', bill: 'बिल', pay: 'भुगतान', ret: 'रिटर्न', po: 'PO', rec: 'आया', cancel: 'रद्द',
-    pendingK: 'बाकी', note: 'नोट', debit: 'नाम', credit: 'जमा', bal: 'बाकी', days: 'दिन', ordered: 'ऑर्डर', got: 'आया',
+    pendingK: 'बाकी', note: 'नोट', debit: 'नाम', credit: 'जमा', bal: 'बाकी', ordered: 'ऑर्डर', got: 'आया',
     prepared: '{a} के लिए, {d}', viewAs: 'उनकी नज़र से देखें', confirm: 'पक्का करें', remove: 'हटाएँ', suggested: 'पक्का करना है', confirmed: 'पक्का',
     ledgerOk: 'खाता', money: 'वेंडर भुगतान दिखाएँ', log: 'देखा और डाउनलोड', add: 'पार्टी जोड़ें', draft: 'ड्राफ़्ट', active: 'चालू',
-    test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', pcs: 'पीस', noLedger: 'इस पार्टी का खाता खुला नहीं', mine: 'मेरा खाता', groups: 'ग्रुप', lOn: 'लॉगिन चालू', lOff: 'लॉगिन बंद', swOn: 'चालू करें', swOff: 'बंद करें', lockd: 'एजेंट लॉगिन बंद हैं', logins: 'लॉगिन', makePin: 'पिन बनाएँ', resetPin: 'नया पिन', turnOff: 'बंद करें', turnOn: 'चालू करें', mobile: 'मोबाइल', pinOnce: 'खुद जाकर दें। एक बार दिखेगा।', pilot: 'पायलट', noLogin: 'लॉगिन नहीं', locked: 'लॉक', lastIn: 'आखिरी साइन इन', d90: '90 दिन', more: 'और', total: 'कुल', ownDue: 'बकाया चुकाएँ – {a}, {d} दिन', ownIdle: '{d} दिन से ऑर्डर नहीं', ownDown: 'कारोबार {x}% कम', ownRet: '{x}% वापस' },
+    test: 'टेस्ट', unmatched: 'मेल नहीं मिला', shop: 'एक दुकान', accounts: 'खाते', together: 'कुल (12 महीने)', cust: 'ग्राहक तरफ़', vend: 'वेंडर तरफ़', noLedger: 'इस पार्टी का खाता खुला नहीं', mine: 'मेरा खाता', groups: 'ग्रुप', lOn: 'लॉगिन चालू', lOff: 'लॉगिन बंद', swOn: 'चालू करें', swOff: 'बंद करें', lockd: 'एजेंट लॉगिन बंद हैं', logins: 'लॉगिन', makePin: 'पिन बनाएँ', resetPin: 'नया पिन', turnOff: 'बंद करें', turnOn: 'चालू करें', mobile: 'मोबाइल', pinOnce: 'खुद जाकर दें। एक बार दिखेगा।', pilot: 'पायलट', noLogin: 'लॉगिन नहीं', locked: 'लॉक', lastIn: 'आखिरी साइन इन', d90: '90 दिन', total: 'कुल', ownDue: 'बकाया चुकाएँ – {a}, {d} दिन', ownIdle: '{d} दिन से ऑर्डर नहीं', ownDown: 'कारोबार {x}% कम', ownRet: '{x}% वापस' },
   bn: { bColl: 'আদায়', bSales: 'বিক্রি', bRet: 'রিটার্ন', bAll: 'পুরো ব্যবসা', dues: 'আদায় বাকি', o90: '৯০ দিনের বেশি', broken: 'কথা রাখেনি', hold: 'আটকে', collected: 'এই মাসে এসেছে', title: 'আমার পার্টি', agents: 'এজেন্ট', tm: 'এই মাসে', lm: 'গত মাসে', ly: 'গত বছর এই মাস', ty: 'এই বছর',
-    todo: 'এটা করুন', score: 'স্কোর', parties: 'পার্টি', updated: 'আপডেট', none: 'কিছু নেই', back: 'ফিরে যান',
+    todo: 'এটা করুন', score: 'স্কোর', parties: 'পার্টি', none: 'কিছু নেই', 
     collect: '{p} থেকে আদায় – {a}, {d} দিন বাকি', call: '{p} কে ফোন – {d} দিন অর্ডার নেই', push: '{p} তে জোর – {x}% কম',
     returns: '{p} এর রিটার্ন দেখুন – {x}% ফেরত', late: '{p} তে জোর – {n} ডেলিভারি দেরি', pending: '{p} কে জিজ্ঞেস – {n} পিস বাকি',
     Growing: 'বাড়ছে', Steady: 'স্থির', Dropping: 'কমছে', Idle: '৬০ দিন অর্ডার নেই', ontime: 'সময়ে', overdue: 'বকেয়া',
     lateN: 'দেরি', retN: 'রিটার্ন', ledger: 'খাতা', pdf: 'PDF নিন', bills: 'বিল', deliveries: 'ডেলিভারি', trend: '১২ মাস',
     from: 'থেকে', to: 'পর্যন্ত', show: 'দেখান', bill: 'বিল', pay: 'পেমেন্ট', ret: 'রিটার্ন', po: 'PO', rec: 'এসেছে', cancel: 'বাতিল',
-    pendingK: 'বাকি', note: 'নোট', debit: 'ডেবিট', credit: 'ক্রেডিট', bal: 'বাকি', days: 'দিন', ordered: 'অর্ডার', got: 'এসেছে',
+    pendingK: 'বাকি', note: 'নোট', debit: 'ডেবিট', credit: 'ক্রেডিট', bal: 'বাকি', ordered: 'অর্ডার', got: 'এসেছে',
     prepared: '{a} এর জন্য, {d}', viewAs: 'ওঁর চোখে দেখুন', confirm: 'পাকা করুন', remove: 'সরান', suggested: 'পাকা করতে হবে', confirmed: 'পাকা',
     ledgerOk: 'খাতা', money: 'ভেন্ডর পেমেন্ট দেখান', log: 'দেখা ও ডাউনলোড', add: 'পার্টি যোগ', draft: 'খসড়া', active: 'চালু',
-    test: 'টেস্ট', unmatched: 'মেলেনি', shop: 'এক দোকান', accounts: 'খাতা', together: 'মোট (১২ মাস)', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', pcs: 'পিস', noLedger: 'এই পার্টির খাতা খোলা নেই', mine: 'আমার খাতা', groups: 'গ্রুপ', lOn: 'লগইন চালু', lOff: 'লগইন বন্ধ', swOn: 'চালু করুন', swOff: 'বন্ধ করুন', lockd: 'এজেন্ট লগইন বন্ধ', logins: 'লগইন', makePin: 'পিন তৈরি', resetPin: 'নতুন পিন', turnOff: 'বন্ধ করুন', turnOn: 'চালু করুন', mobile: 'মোবাইল', pinOnce: 'নিজে হাতে দিন। একবারই দেখাবে।', pilot: 'পাইলট', noLogin: 'লগইন নেই', locked: 'লক', lastIn: 'শেষ সাইন ইন', d90: '৯০ দিন', more: 'আরও', total: 'মোট', ownDue: 'বকেয়া মেটান – {a}, {d} দিন', ownIdle: '{d} দিন অর্ডার নেই', ownDown: 'ব্যবসা {x}% কম', ownRet: '{x}% ফেরত' },
+    test: 'টেস্ট', unmatched: 'মেলেনি', shop: 'এক দোকান', accounts: 'খাতা', together: 'মোট (১২ মাস)', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', noLedger: 'এই পার্টির খাতা খোলা নেই', mine: 'আমার খাতা', groups: 'গ্রুপ', lOn: 'লগইন চালু', lOff: 'লগইন বন্ধ', swOn: 'চালু করুন', swOff: 'বন্ধ করুন', lockd: 'এজেন্ট লগইন বন্ধ', logins: 'লগইন', makePin: 'পিন তৈরি', resetPin: 'নতুন পিন', turnOff: 'বন্ধ করুন', turnOn: 'চালু করুন', mobile: 'মোবাইল', pinOnce: 'নিজে হাতে দিন। একবারই দেখাবে।', pilot: 'পাইলট', noLogin: 'লগইন নেই', locked: 'লক', lastIn: 'শেষ সাইন ইন', d90: '৯০ দিন', total: 'মোট', ownDue: 'বকেয়া মেটান – {a}, {d} দিন', ownIdle: '{d} দিন অর্ডার নেই', ownDown: 'ব্যবসা {x}% কম', ownRet: '{x}% ফেরত' },
 };
 const L = pick(W);
 const LS = { get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
@@ -59,7 +59,7 @@ const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 1
 
 let root, onHome, S = {};
 // value of one card / party: ₹ for customers (and vendors when money is shown), pcs otherwise
-const val = (v) => S.h && S.h.agent.money ? fmtMoney(v, { short: true }) : fmtNum(v) + ' ' + L('pcs');
+const val = (v) => S.h && S.h.agent.money ? fmtMoney(v, { short: true }) : fmtNum(v) + ' ' + bookWord('pcs');
 
 /** 12-month line (no library) */
 function trendSvg(tr) {
@@ -104,7 +104,7 @@ function homeHtml(h0) {
     extra: p.shop ? `<div class="lc-2 muted">${esc(L('shop'))} · ${fmtNum(p.shop.accounts.length)} ${esc(L('accounts'))} · <b>${fmtMoney(p.shop.accounts.reduce((t, a) => t + Number(a.total12 || 0), 0), { short: true })}</b> ${esc(L('together'))}</div>
       ${p.shop.accounts.map((a) => `<div class="lc-2 muted">${esc(fmtName(a.name))} · ${esc(L('bal'))} ${fmtMoney(a.balance)}</div>`).join('')}` : '' })).join('');
   return `<div class="ag-head"><div><b>${esc(h.agent.name)}</b> ${h.agent.test ? statusChip(L('test'), 'red') : ''}
-      <div class="muted">${esc(L(h.agent.side === 'Customer' ? 'cust' : 'vend'))} · ${esc(L('updated'))} ${esc(fmtDate(String(h.updated).slice(0, 10)))}, ${esc(fmtTime(h.updated))}</div></div>
+      <div class="muted">${esc(L(h.agent.side === 'Customer' ? 'cust' : 'vend'))} · ${esc(bookWord('updated'))} ${esc(fmtDate(String(h.updated).slice(0, 10)))}, ${esc(fmtTime(h.updated))}</div></div>
       ${S.as ? `<div class="ag-score s-${esc(h.score)}" title="${esc(L('score'))}"><small>${esc(L('score'))}</small>${esc(h.score)}</div>` : ''}</div>
     ${okBlocks(h.blocks) ? blocksHtml(h.blocks) : `<div class="stats ag-cards">${cards}</div>`}
     <section class="card"><h3>${esc(L('todo'))}</h3>${todo}</section>
@@ -120,7 +120,7 @@ function duesHtml(h) {
   const tot = rows.reduce((t, r) => t + Number(r.over90 || 0), 0);
   return `<section class="card"><h3>${esc(L('dues'))} · <span class="bad">${fmtMoney(tot, { short: true })}</span>${got ? ` <small class="muted">${esc(L('collected'))} ${fmtMoney(got, { short: true })}</small>` : ''}</h3>${rows.map((r) =>
     `<div class="ag-todo"><button class="lc-t" data-party="${esc(r.party_key)}"><b>${esc(fmtName(r.party))}</b></button>
-      <div class="lc-2">${dots(`<span class="bad">${esc(L('o90'))} ${fmtMoney(r.over90, { short: true })}</span>`, `${fmtNum(r.oldest_days)} ${esc(L('days'))}`,
+      <div class="lc-2">${dots(`<span class="bad">${esc(L('o90'))} ${fmtMoney(r.over90, { short: true })}</span>`, `${fmtNum(r.oldest_days)} ${esc(bookWord('days'))}`,
         r.broken_promise ? statusChip(L('broken'), 'red') : '', r.hold ? statusChip(L('hold'), 'amber') : '')}</div></div>`).join('')}</section>`;
 }
 
@@ -129,22 +129,22 @@ function partyHtml(p) {
   const all = p.rows, show = all.slice(0, S.n || 30);
   const row = (d, m, v) => `<div class="cr"><span class="cr-d">${esc(fmtDate(d))}</span><span class="cr-m">${m}</span><span class="cr-a">${v}</span></div>`;
   const rows = show.map((r) => cust
-    ? row(r.date, `${r.kind === 'Return' ? `<span class="cr-t Return">${esc(L('ret'))}</span>` : ''}${esc(r.no || '')} <small>${fmtNum(r.pcs)} ${esc(L('pcs'))}</small>`, fmtMoney(r.amt))
+    ? row(r.date, `${r.kind === 'Return' ? `<span class="cr-t Return">${esc(L('ret'))}</span>` : ''}${esc(r.no || '')} <small>${fmtNum(r.pcs)} ${esc(bookWord('pcs'))}</small>`, fmtMoney(r.amt))
     : row(r.date, `<span class="cr-t${r.kind === 'Pending' ? ' Return' : ''}">${esc(r.kind === 'Pending' ? L('pendingK') : r.kind === 'Cancel' || /close/i.test(r.kind) ? L('cancel') : L('rec'))}</span>${esc(dots(r.no, r.design))}`,
-      `${fmtNum(r.pcs)} <small>${esc(L('pcs'))}</small>`)).join('');
+      `${fmtNum(r.pcs)} <small>${esc(bookWord('pcs'))}</small>`)).join('');
   const ok = (S.h.parties.find((x) => x.party_key === S.party) || {}).ledger_ok;
-  return `<button data-back>← ${esc(L('back'))}</button>
+  return `<button data-back>← ${esc(bookWord('back'))}</button>
     <section class="card"><h3>${esc(fmtName(p.party))}</h3><div class="muted">${esc(L('trend'))}</div>${trendSvg(p.trend)}
       ${ok ? `<button class="btn-main big" data-ledger>${esc(L('ledger'))}</button>` : `<div class="muted">${esc(L('noLedger'))}</div>`}</section>
     <section class="card"><h3>${esc(L(cust ? 'bills' : 'deliveries'))}</h3>
       <div class="ag-rows">${rows || `<div class="muted">${esc(L('none'))}</div>`}</div>
-      ${all.length > show.length ? `<button data-more>${esc(L('more'))} · ${fmtNum(all.length - show.length)}</button>` : ''}</section>`;
+      ${all.length > show.length ? `<button data-more>${esc(bookWord('more'))} · ${fmtNum(all.length - show.length)}</button>` : ''}</section>`;
 }
 
 // foot: a <tfoot> row (Ruh logo + "Prepared for"), which the browser repeats at the bottom of every printed page
 function ledgerTable(g, foot = '') {
   if (g.side === 'Customer') return `<table class="ag-led"><thead><tr><th>${esc(paperWord('date'))}</th><th>${esc(paperWord('entry'))}</th><th class="n">${esc(L('debit'))}</th><th class="n">${esc(L('credit'))}</th><th class="n">${esc(L('bal'))}</th></tr></thead>${foot}<tbody>
-    ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ Bill: L('bill'), Payment: L('pay'), Return: L('ret') }[r.kind])} ${esc(r.no)}${r.od > 0 ? ` <span class="bad">${fmtNum(r.od)} ${esc(L('days'))}</span>` : ''}</td>
+    ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ Bill: L('bill'), Payment: L('pay'), Return: L('ret') }[r.kind])} ${esc(r.no)}${r.od > 0 ? ` <span class="bad">${fmtNum(r.od)} ${esc(bookWord('days'))}</span>` : ''}</td>
       <td class="n">${r.dr ? fmtMoney(r.dr) : ''}</td><td class="n">${r.cr ? fmtMoney(r.cr) : ''}</td><td class="n">${fmtMoney(r.bal)}</td></tr>`).join('')}</tbody></table>`;
   return `<table class="ag-led"><thead><tr><th>${esc(paperWord('date'))}</th><th>${esc(paperWord('entry'))}</th><th>${esc(paperWord('design'))}</th><th class="n">${esc(L('ordered'))}</th><th class="n">${esc(L('got'))}</th>${g.money ? `<th class="n">₹</th>` : ''}</tr></thead>${foot}<tbody>
     ${g.rows.map((r) => `<tr><td>${esc(fmtDate(r.d))}</td><td>${esc({ PO: L('po'), Received: L('rec'), Cancel: L('cancel'), Payment: L('pay'), Note: L('note') }[r.kind])} ${esc(r.no)}</td><td>${esc(r.design || '')}</td>
@@ -152,7 +152,7 @@ function ledgerTable(g, foot = '') {
     <tr><td></td><td><b>${esc(L('pendingK'))}</b></td><td></td><td></td><td class="n"><b>${fmtNum(g.pending)}</b></td>${g.money ? '<td></td>' : ''}</tr></tbody></table>`;
 }
 function ledgerHtml(g) {
-  return `<button data-back>← ${esc(L('back'))}</button>
+  return `<button data-back>← ${esc(bookWord('back'))}</button>
     <section class="card"><h3>${esc(L('ledger'))} · ${esc(fmtName(g.party))}</h3>
       <div class="frow"><label>${esc(L('from'))}<input type="date" id="lf" value="${esc(g.from)}"></label><label>${esc(L('to'))}<input type="date" id="lt" value="${esc(g.to)}"></label>
         <button data-lshow>${esc(L('show'))}</button><button class="btn-main" data-pdf>${esc(L('pdf'))}</button></div>
@@ -244,7 +244,7 @@ export async function openAgents(el, goHome, me, opts) {
     const a = list.find((x) => x.id === open);
     let body;
     if (!d) body = '<div class="card">…</div>';
-    else if (a) body = `<button data-back>← ${esc(L('back'))}</button>
+    else if (a) body = `<button data-back>← ${esc(bookWord('back'))}</button>
       <section class="card"><h3>${esc(a.name)} ${a.test ? statusChip(L('test'), 'red') : ''}</h3>
         <div class="muted">${esc(dots(L(a.side === 'Customer' ? 'cust' : 'vend'), L(a.status === 'Active' ? 'active' : 'draft'), a.username || ''))}</div>
         <button class="btn-main big" data-viewas="${a.id}">${esc(L('viewAs'))}</button>
@@ -266,7 +266,7 @@ export async function openAgents(el, goHome, me, opts) {
       + list.map((x) => listCard({ attr: ` data-ag="${x.id}"`, title: `<button class="lc-t" data-ag="${x.id}"><b>${esc(x.name)}</b></button>`,
         status: (x.test ? statusChip(L('test'), 'red') : '') + statusChip(L(x.status === 'Active' ? 'active' : 'draft'), x.status === 'Active' ? 'green' : ''),
         sub: dots(L(x.side === 'Customer' ? 'cust' : 'vend'), `${x.links.filter((l) => l.status === 'Confirmed').length}/${x.links.length} ${L('confirmed')}`,
-          x.year ? `${L('ty')} ${x.side === 'Customer' || x.money ? fmtMoney(x.year.v, { short: true }) : fmtNum(x.year.v) + ' ' + L('pcs')}` : '', x.score ? `${L('score')} ${x.score}` : '') })).join('')
+          x.year ? `${L('ty')} ${x.side === 'Customer' || x.money ? fmtMoney(x.year.v, { short: true }) : fmtNum(x.year.v) + ' ' + bookWord('pcs')}` : '', x.score ? `${L('score')} ${x.score}` : '') })).join('')
       + (um && um.length ? `<details class="card"><summary><b>${esc(L('unmatched'))} · ${fmtNum(um.length)}</b></summary><div class="tbl"><table><tbody>${um.map((u) =>
           `<tr><td>${fmtNum(u.row)}</td><td>${esc(u.agent)}</td><td>${esc(u.party)}</td><td>${esc(u.city || '')}</td><td>${esc(u.portal || '')}</td></tr>`).join('')}</tbody></table></div></details>` : '')
       + (gr && gr.length ? `<section class="card"><h3>${esc(L('groups'))}</h3>${gr.map((g) => `<div class="lc-2">${esc(g.name)} · <span class="muted">${esc(L(g.side === 'Customer' ? 'cust' : 'vend'))} · ${fmtNum(g.parties)} ${esc(L('parties'))}</span></div>`).join('')}</section>` : '')

@@ -5,25 +5,25 @@
 // GST, billing, delivery address, a new branch or a new transport are "Sent to Ruh" and wait for approval.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as bookWord } from '../../shared/words.js';
 import { esc } from '../../shared/core.js';
 import { fmtName, fmtNum, fmtDate } from '../../shared/format.js';
 import { toast } from '../../shared/ui.js';
 
 const W = {
-  en: { ruhAcc: 'Ruh Accounts', addT: '+ New transport', tNote: 'Not in the list? Send it. Ruh will add it after checking.', title: 'My details', close: 'Close', loading: 'Loading…', err: 'Could not open. Please try again.', soon: 'Ruh is setting up your details.', terms: 'My terms', disc: 'Discount', credit: 'Credit days', days: 'days',
+  en: { ruhAcc: 'Ruh Accounts', addT: '+ New transport', tNote: 'Not in the list? Send it. Ruh will add it after checking.', title: 'My details', loading: 'Loading…', err: 'Could not open. Please try again.', soon: 'Ruh is setting up your details.', terms: 'My terms', disc: 'Discount', credit: 'Credit days', days: 'days',
     contact: 'Who to call', agent: 'Agent', arat: 'Arath', direct: 'Direct with Ruh', ruhP: 'Ruh sales person', call: 'Call', people: 'My people', add: '+ Add', name: 'Name', role: 'Role', phone: 'Phone', bday: 'Birthday', anniv: 'Anniversary',
-    save: 'Save', cancel: 'Cancel', remove: 'Remove', edit: 'Edit', transport: 'My transport', pickT: 'Pick transport', pref: 'Preferred', shop: 'Shop details', gst: 'GST number', shipTo: 'Send goods to', ask: 'Ask Ruh to change', sent: 'Sent to Ruh',
+    cancel: 'Cancel', remove: 'Remove', edit: 'Edit', transport: 'My transport', pickT: 'Pick transport', pref: 'Preferred', shop: 'Shop details', gst: 'GST number', shipTo: 'Send goods to', ask: 'Ask Ruh to change', sent: 'Sent to Ruh',
     what: 'What to change', gstW: 'GST number', billing: 'Billing name / address', ship_to: 'Delivery address', branch: 'New branch', newT: 'New transport', address: 'Address', city: 'City', note: 'Note', send: 'Send to Ruh',
     asks: 'My requests', Waiting: 'Waiting', Approved: 'Approved', Rejected: 'Not accepted', none: 'Nothing yet.', needName: 'Type the name first.', Owner: 'Owner', Purchaser: 'Purchaser', Accountant: 'Accountant', Manager: 'Manager', Other: 'Other', contactP: 'Contact person' },
-  hi: { ruhAcc: 'Ruh अकाउंट्स', addT: '+ नया ट्रांसपोर्ट', tNote: 'सूची में नहीं है? भेज दें। Ruh जाँचकर जोड़ देगा।', title: 'मेरी जानकारी', close: 'बंद करें', loading: 'खुल रहा है…', err: 'खुल नहीं पाया। फिर कोशिश करें।', soon: 'Ruh आपकी जानकारी बना रहा है।', terms: 'मेरी शर्तें', disc: 'छूट', credit: 'उधार के दिन', days: 'दिन',
+  hi: { ruhAcc: 'Ruh अकाउंट्स', addT: '+ नया ट्रांसपोर्ट', tNote: 'सूची में नहीं है? भेज दें। Ruh जाँचकर जोड़ देगा।', title: 'मेरी जानकारी', loading: 'खुल रहा है…', err: 'खुल नहीं पाया। फिर कोशिश करें।', soon: 'Ruh आपकी जानकारी बना रहा है।', terms: 'मेरी शर्तें', disc: 'छूट', credit: 'उधार के दिन', days: 'दिन',
     contact: 'किसे कॉल करें', agent: 'एजेंट', arat: 'आढ़त', direct: 'सीधे Ruh से', ruhP: 'Ruh सेल्स पर्सन', call: 'कॉल', people: 'मेरे लोग', add: '+ जोड़ें', name: 'नाम', role: 'काम', phone: 'फ़ोन', bday: 'जन्मदिन', anniv: 'सालगिरह',
-    save: 'सेव करें', cancel: 'रद्द करें', remove: 'हटाएँ', edit: 'बदलें', transport: 'मेरा ट्रांसपोर्ट', pickT: 'ट्रांसपोर्ट चुनें', pref: 'पसंदीदा', shop: 'दुकान की जानकारी', gst: 'GST नंबर', shipTo: 'माल कहाँ भेजें', ask: 'Ruh से बदलने को कहें', sent: 'Ruh को भेजा गया',
+    cancel: 'रद्द करें', remove: 'हटाएँ', edit: 'बदलें', transport: 'मेरा ट्रांसपोर्ट', pickT: 'ट्रांसपोर्ट चुनें', pref: 'पसंदीदा', shop: 'दुकान की जानकारी', gst: 'GST नंबर', shipTo: 'माल कहाँ भेजें', ask: 'Ruh से बदलने को कहें', sent: 'Ruh को भेजा गया',
     what: 'क्या बदलना है', gstW: 'GST नंबर', billing: 'बिल का नाम / पता', ship_to: 'डिलीवरी का पता', branch: 'नई शाखा', newT: 'नया ट्रांसपोर्ट', address: 'पता', city: 'शहर', note: 'नोट', send: 'Ruh को भेजें',
     asks: 'मेरी माँगें', Waiting: 'रुका है', Approved: 'मंज़ूर', Rejected: 'नहीं माना गया', none: 'अभी कुछ नहीं।', needName: 'पहले नाम लिखें।', Owner: 'मालिक', Purchaser: 'ख़रीदार', Accountant: 'अकाउंटेंट', Manager: 'मैनेजर', Other: 'अन्य', contactP: 'संपर्क व्यक्ति' },
-  bn: { ruhAcc: 'Ruh অ্যাকাউন্টস', addT: '+ নতুন ট্রান্সপোর্ট', tNote: 'তালিকায় নেই? পাঠিয়ে দিন। Ruh দেখে যোগ করবে।', title: 'আমার তথ্য', close: 'বন্ধ করুন', loading: 'খুলছে…', err: 'খোলা গেল না। আবার চেষ্টা করুন।', soon: 'Ruh আপনার তথ্য তৈরি করছে।', terms: 'আমার শর্ত', disc: 'ছাড়', credit: 'ধারের দিন', days: 'দিন',
+  bn: { ruhAcc: 'Ruh অ্যাকাউন্টস', addT: '+ নতুন ট্রান্সপোর্ট', tNote: 'তালিকায় নেই? পাঠিয়ে দিন। Ruh দেখে যোগ করবে।', title: 'আমার তথ্য', loading: 'খুলছে…', err: 'খোলা গেল না। আবার চেষ্টা করুন।', soon: 'Ruh আপনার তথ্য তৈরি করছে।', terms: 'আমার শর্ত', disc: 'ছাড়', credit: 'ধারের দিন', days: 'দিন',
     contact: 'কাকে কল করবেন', agent: 'এজেন্ট', arat: 'আড়ত', direct: 'সরাসরি Ruh', ruhP: 'Ruh সেলস পার্সন', call: 'কল', people: 'আমার লোক', add: '+ যোগ', name: 'নাম', role: 'কাজ', phone: 'ফোন', bday: 'জন্মদিন', anniv: 'বিবাহবার্ষিকী',
-    save: 'সেভ করুন', cancel: 'বাতিল', remove: 'সরান', edit: 'বদলান', transport: 'আমার ট্রান্সপোর্ট', pickT: 'ট্রান্সপোর্ট বাছুন', pref: 'পছন্দের', shop: 'দোকানের তথ্য', gst: 'GST নম্বর', shipTo: 'মাল কোথায় যাবে', ask: 'Ruh-কে বদলাতে বলুন', sent: 'Ruh-কে পাঠানো হল',
+    cancel: 'বাতিল', remove: 'সরান', edit: 'বদলান', transport: 'আমার ট্রান্সপোর্ট', pickT: 'ট্রান্সপোর্ট বাছুন', pref: 'পছন্দের', shop: 'দোকানের তথ্য', gst: 'GST নম্বর', shipTo: 'মাল কোথায় যাবে', ask: 'Ruh-কে বদলাতে বলুন', sent: 'Ruh-কে পাঠানো হল',
     what: 'কী বদলাবেন', gstW: 'GST নম্বর', billing: 'বিলের নাম / ঠিকানা', ship_to: 'ডেলিভারির ঠিকানা', branch: 'নতুন শাখা', newT: 'নতুন ট্রান্সপোর্ট', address: 'ঠিকানা', city: 'শহর', note: 'নোট', send: 'Ruh-কে পাঠান',
     asks: 'আমার অনুরোধ', Waiting: 'অপেক্ষায়', Approved: 'অনুমোদিত', Rejected: 'গ্রহণ হয়নি', none: 'এখনো কিছু নেই।', needName: 'আগে নাম লিখুন।', Owner: 'মালিক', Purchaser: 'ক্রেতা', Accountant: 'অ্যাকাউন্ট্যান্ট', Manager: 'ম্যানেজার', Other: 'অন্য', contactP: 'যোগাযোগের লোক' },
 };
@@ -49,13 +49,13 @@ export async function openMyDetails() {
   if (!document.getElementById('md-css')) { const st = document.createElement('style'); st.id = 'md-css'; st.textContent = CSS; document.head.appendChild(st); }
   const el = document.createElement('div'); el.className = 'md-wrap'; let d = null, msg = L('loading'), form = '', what = 'gst';
   const load = async () => { try { const r = await rpc('ruh_cust_my_details'); d = r && typeof r === 'object' && 'shop' in r ? r : null; msg = d ? '' : L('err'); } catch (_) { d = null; msg = L('err'); } draw(); };
-  const send = async (p) => { try { const r = await save('ruh_cust_my_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return false; } toast(msgOf(r, L('save'))); form = ''; await load(); return true; } catch (_) { toast(L('err'), true); return false; } };
+  const send = async (p) => { try { const r = await save('ruh_cust_my_save', { p }); if (!r || r.ok === false) { toast(msgOf(r, L('err')), true); return false; } toast(msgOf(r, bookWord('save'))); form = ''; await load(); return true; } catch (_) { toast(L('err'), true); return false; } };
   const read = (box) => { const p = {}; el.querySelectorAll(`[data-box="${box}"] [data-f]`).forEach((i) => { p[i.dataset.f] = i.value.trim(); }); return p; };
   const pform = (q) => `<div class="md-f" data-box="${q ? 'p:' + esc(q.id) : 'p:new'}">${inp('name', L('name'), q ? q.name : '')}<label>${esc(L('role'))}<select data-f="role">${ROLES.map((r) => `<option value="${r}"${(q ? q.role : 'Purchaser') === r ? ' selected' : ''}>${esc(L(r))}</option>`).join('')}</select></label>
     ${inp('phone', L('phone'), q ? q.phone : '', 'tel')}${inp('birthday', L('bday'), q ? q.birthday : '', 'date')}${inp('anniversary', L('anniv'), q ? q.anniversary : '', 'date')}</div>
-    <div class="md-acts">${q ? `<button data-prem="${esc(q.id)}">${esc(L('remove'))}</button>` : ''}<button data-cancel>${esc(L('cancel'))}</button><button class="btn-main" data-psave="${q ? esc(q.id) : ''}">${esc(L('save'))}</button></div>`;
+    <div class="md-acts">${q ? `<button data-prem="${esc(q.id)}">${esc(L('remove'))}</button>` : ''}<button data-cancel>${esc(L('cancel'))}</button><button class="btn-main" data-psave="${q ? esc(q.id) : ''}">${esc(bookWord('save'))}</button></div>`;
   function draw() {
-    const bar = `<div class="md-bar"><button data-close>← ${esc(L('close'))}</button><b>${esc(L('title'))}</b></div>`;
+    const bar = `<div class="md-bar"><button data-close>← ${esc(bookWord('close'))}</button><b>${esc(L('title'))}</b></div>`;
     if (!d) { el.innerHTML = `<div class="md-in">${bar}<div class="md-card"><div class="md-row"><small>${esc(msg)}</small></div></div></div>`; return; }
     const r = d.route, dl = d.deal, br = d.branch || {}, pe = d.people || [], tr = d.transports || [], asks = d.asks || [];
     el.innerHTML = `<div class="md-in">${bar}<b style="font-size:20px">${esc(fmtName(d.shop || ''))}</b>

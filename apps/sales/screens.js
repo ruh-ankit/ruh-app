@@ -6,7 +6,7 @@
 import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as bookWord } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, dots, howTo, menu } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtDate, fmtNum, fmtMoney, fmtName, fmtTime } from '../../shared/format.js';
@@ -28,8 +28,8 @@ const W = {
     Talked: 'Talked', 'No answer': 'No answer', Busy: 'Busy', 'Switched off': 'Switched off', 'Call later': 'Call later', 'Wrong number': 'Wrong number',
     'Wants photos': 'Wants photos', 'Wants rates': 'Wants rates', 'Check stock': 'Check stock', 'Will order': 'Will order', Complaint: 'Complaint', 'Visit planned': 'Visit planned', 'Not now': 'Not now',
     Tomorrow: 'Tomorrow', '2 days': '2 days', '1 week': '1 week', '2 weeks': '2 weeks', '1 month': '1 month',
-    save: 'Save', cancel: 'Cancel', back: 'Back', search: 'Search', none: 'Nothing here', noPhone: 'No phone', test: 'TEST', more: 'more due', met: 'Target met', called: 'Clients called today', calls: 'Calls today', inc: 'Incoming call', min: 'min',
-    contact: 'Contact', agent: 'Agent', type: 'Type', to: 'Given to', free: 'Free', every: 'Call every', days: 'days', callsH: 'Calls', bills: 'Bills', app: 'App orders',
+    save: 'Save', cancel: 'Cancel', search: 'Search', none: 'Nothing here', noPhone: 'No phone', test: 'TEST', more: 'more due', met: 'Target met', called: 'Clients called today', calls: 'Calls today', inc: 'Incoming call', min: 'min',
+    contact: 'Contact', agent: 'Agent', type: 'Type', to: 'Given to', free: 'Free', every: 'Call every', callsH: 'Calls', bills: 'Bills', app: 'App orders',
     addFu: 'Add follow-up', fix: 'Report mistake', edit: 'Edit', archive: 'Archive', restore: 'Bring back', add: 'Add client', name: 'Name', city: 'City', phone1: 'Phone', phone2: 'Phone 2', phone3: 'Phone 3',
     accounts: 'Accounts name', grade: 'Grade', note: 'Note', auto: 'Auto', anyway: 'Save anyway', looks: 'Looks like', right: 'Right value', reason: 'Reason',
     inDays: 'In days', owner: 'For', mine: 'Mine', all: 'All', late: 'Late', ok: 'Done', give: 'Give to', select: 'Select', approve: 'Approve', reject: 'Reject', withdraw: 'Withdraw',
@@ -38,15 +38,15 @@ const W = {
     Retailer: 'Retailer', Wholesaler: 'Wholesaler', Boutique: 'Boutique', Online: 'Online', archived: 'Archived', sure: 'Archive this client?',
     o90: 'Over 90 days', s12: '12 months', hold: 'On hold', lastOrder: 'Last order', bought: 'bought before', share: 'Share on WhatsApp', sent: 'Sent', ordered: 'Ordered', rate: 'Rate', bis: 'Back in stock',
     book: 'Book pre-order', dsg: 'Design', col: 'Colour', siz: 'Size', pcs: 'Pcs', noOpen: 'No design open for pre-order', tg: 'Targets', perDay: 'Calls a day', month: 'Month target', sold: 'Sold this month', set: 'Set', tried: 'Tried', talked: 'Talked', real: 'Real talks', connect: 'Connect',
-    p_today: 'Today', p_week: '7 days', p_month: 'This month', avg: 'Avg talk', conv: 'Orders after talk', lateA: 'A clients late', given: 'Clients', h1: 'Tap Call. After the call, tap what happened.', moreT: 'More', flt: 'Filter',
+    p_today: 'Today', p_week: '7 days', p_month: 'This month', avg: 'Avg talk', conv: 'Orders after talk', lateA: 'A clients late', given: 'Clients', h1: 'Tap Call. After the call, tap what happened.', flt: 'Filter',
     cat: 'Designs', catIn: 'In stock', catProd: 'In production', catOut: 'Out of stock', byPlace: 'By place', states: 'States', cities: 'Cities', noCat: 'No design found', catSearch: 'Search design number' },
   hi: { otherC: '+ दूसरी कॉल', sort: 'क्रम', az: 'A–Z', za: 'Z–A', dueF: 'पहले बाकी', talkF: 'आख़िरी बात', gradeS: 'ग्रेड', pinned: 'पिन किए', showMore: 'और दिखाएँ', lateD: 'दिन देर', never: 'कभी बात नहीं', ago: 'दिन पहले', outC: 'की हुई कॉल', next: 'अगली कॉल', feed: 'हाल की कॉल', hot: 'पक्के ग्राहक', compl: 'शिकायतें', digest: 'रोज़ की रिपोर्ट', needs: 'ज़रूरत', promised: 'वादा', coaching: 'सुधार', score: 'स्कोर', convd: 'ऑर्डर आया', checks: 'जाँच', act: 'गतिविधि', rules: 'कॉल नियम', ruleNote: 'अभी Google ऐप में बदलें', coming: 'आगे', todayG: 'आज', note2: 'नोट', catalogue: 'Ruh – नए डिज़ाइन: ', Hot: 'पक्का', Warm: 'शायद', Cold: 'ठंडा', title: 'सेल्स', today: 'आज', clients: 'क्लाइंट', tasks: 'फ़ॉलो-अप', team: 'टीम', req: 'सुधार', call: 'कॉल', wa: 'व्हाट्सऐप', myMonth: 'मेरा महीना', myTgt: 'मेरा टारगेट', doneW: 'हुआ', onPace: 'इस रफ़्तार से', pushTgt: 'टारगेट पर ज़ोर दें', behindW: 'पीछे', r_slow: 'पीछे', r_noorder: 'ऑर्डर नहीं', r_dead: 'चुप', r_returns: 'वापसी', r_new: 'नया',
     callback: 'वापस कॉल', retry: 'फिर कोशिश', waTry: 'व्हाट्सऐप करें', due: 'बाकी', done: 'आज हो गए', what: 'क्या हुआ?', said: 'उन्होंने क्या कहा?', when: 'कब कॉल करें?',
     Talked: 'बात हुई', 'No answer': 'नहीं उठाया', Busy: 'बिज़ी', 'Switched off': 'बंद', 'Call later': 'बाद में', 'Wrong number': 'गलत नंबर',
     'Wants photos': 'फोटो चाहिए', 'Wants rates': 'रेट चाहिए', 'Check stock': 'स्टॉक देखें', 'Will order': 'ऑर्डर देगा', Complaint: 'शिकायत', 'Visit planned': 'मिलने जाना', 'Not now': 'अभी नहीं',
     Tomorrow: 'कल', '2 days': '2 दिन', '1 week': '1 हफ़्ता', '2 weeks': '2 हफ़्ते', '1 month': '1 महीना',
-    save: 'सेव', cancel: 'रद्द', back: 'वापस', search: 'खोजें', none: 'कुछ नहीं', noPhone: 'फ़ोन नहीं', test: 'TEST', more: 'और बाकी', met: 'लक्ष्य पूरा', called: 'आज कॉल किए क्लाइंट', calls: 'आज की कॉल', inc: 'आई कॉल', min: 'मिनट',
-    contact: 'संपर्क', agent: 'एजेंट', type: 'किस्म', to: 'किसको दिया', free: 'खाली', every: 'हर', days: 'दिन', callsH: 'कॉल', bills: 'बिल', app: 'ऐप ऑर्डर',
+    save: 'सेव', cancel: 'रद्द', search: 'खोजें', none: 'कुछ नहीं', noPhone: 'फ़ोन नहीं', test: 'TEST', more: 'और बाकी', met: 'लक्ष्य पूरा', called: 'आज कॉल किए क्लाइंट', calls: 'आज की कॉल', inc: 'आई कॉल', min: 'मिनट',
+    contact: 'संपर्क', agent: 'एजेंट', type: 'किस्म', to: 'किसको दिया', free: 'खाली', every: 'हर', callsH: 'कॉल', bills: 'बिल', app: 'ऐप ऑर्डर',
     addFu: 'फ़ॉलो-अप जोड़ें', fix: 'गलती बताएँ', edit: 'बदलें', archive: 'आर्काइव', restore: 'वापस लाएँ', add: 'क्लाइंट जोड़ें', name: 'नाम', city: 'शहर', phone1: 'फ़ोन', phone2: 'फ़ोन 2', phone3: 'फ़ोन 3',
     accounts: 'खाते का नाम', grade: 'ग्रेड', note: 'नोट', auto: 'अपने आप', anyway: 'फिर भी सेव', looks: 'जैसा है', right: 'सही जानकारी', reason: 'कारण',
     inDays: 'कितने दिन में', owner: 'किसके लिए', mine: 'मेरे', all: 'सब', late: 'देर', ok: 'हो गया', give: 'दें', select: 'चुनें', approve: 'हाँ', reject: 'ना', withdraw: 'वापस लें',
@@ -55,15 +55,15 @@ const W = {
     Retailer: 'रिटेलर', Wholesaler: 'होलसेलर', Boutique: 'बुटीक', Online: 'ऑनलाइन', archived: 'आर्काइव', sure: 'क्लाइंट आर्काइव करें?',
     o90: '90 दिन से ऊपर', s12: '12 महीने', hold: 'रुका है', lastOrder: 'आख़िरी ऑर्डर', bought: 'पहले खरीदा', share: 'व्हाट्सऐप पर भेजें', sent: 'भेजा', ordered: 'ऑर्डर आया', rate: 'रेट', bis: 'फिर स्टॉक में',
     book: 'प्री-ऑर्डर बुक करें', dsg: 'डिज़ाइन', col: 'रंग', siz: 'साइज़', pcs: 'पीस', noOpen: 'अभी कोई डिज़ाइन प्री-ऑर्डर के लिए नहीं', tg: 'लक्ष्य', perDay: 'रोज़ कॉल', month: 'महीने का लक्ष्य', sold: 'इस महीने बिका', set: 'बदलें', tried: 'कोशिश', talked: 'बात', real: 'असली बात', connect: 'जुड़े',
-    p_today: 'आज', p_week: '7 दिन', p_month: 'इस महीने', avg: 'औसत बात', conv: 'बात के बाद ऑर्डर', lateA: 'A क्लाइंट देर से', given: 'क्लाइंट', h1: 'कॉल दबाएँ। कॉल के बाद बताएँ क्या हुआ।', moreT: 'और', flt: 'फ़िल्टर',
+    p_today: 'आज', p_week: '7 दिन', p_month: 'इस महीने', avg: 'औसत बात', conv: 'बात के बाद ऑर्डर', lateA: 'A क्लाइंट देर से', given: 'क्लाइंट', h1: 'कॉल दबाएँ। कॉल के बाद बताएँ क्या हुआ।', flt: 'फ़िल्टर',
     cat: 'डिज़ाइन', catIn: 'स्टॉक में', catProd: 'बन रहा है', catOut: 'स्टॉक नहीं', byPlace: 'जगह से', states: 'राज्य', cities: 'शहर', noCat: 'डिज़ाइन नहीं मिला', catSearch: 'डिज़ाइन नंबर खोजें' },
   bn: { otherC: '+ অন্য কল', sort: 'ক্রম', az: 'A–Z', za: 'Z–A', dueF: 'আগে বাকি', talkF: 'শেষ কথা', gradeS: 'গ্রেড', pinned: 'পিন করা', showMore: 'আরও দেখান', lateD: 'দিন দেরি', never: 'কখনও কথা হয়নি', ago: 'দিন আগে', outC: 'করা কল', next: 'পরের কল', feed: 'সাম্প্রতিক কল', hot: 'গরম খদ্দের', compl: 'অভিযোগ', digest: 'রোজকার রিপোর্ট', needs: 'প্রয়োজন', promised: 'কথা দেওয়া', coaching: 'উন্নতি', score: 'স্কোর', convd: 'অর্ডার এসেছে', checks: 'চেক', act: 'কার্যকলাপ', rules: 'কলের নিয়ম', ruleNote: 'এখন Google অ্যাপে বদলান', coming: 'আসছে', todayG: 'আজ', note2: 'নোট', catalogue: 'Ruh – নতুন ডিজাইন: ', Hot: 'গরম', Warm: 'হয়তো', Cold: 'ঠান্ডা', title: 'সেলস', today: 'আজ', clients: 'ক্লায়েন্ট', tasks: 'ফলো-আপ', team: 'টিম', req: 'সংশোধন', call: 'কল', wa: 'হোয়াটসঅ্যাপ', myMonth: 'আমার মাস', myTgt: 'আমার টার্গেট', doneW: 'হয়েছে', onPace: 'এই গতিতে', pushTgt: 'টার্গেটে জোর দিন', behindW: 'পিছিয়ে', r_slow: 'পিছিয়ে', r_noorder: 'অর্ডার নেই', r_dead: 'চুপ', r_returns: 'ফেরত', r_new: 'নতুন',
     callback: 'আবার কল', retry: 'আবার চেষ্টা', waTry: 'হোয়াটসঅ্যাপ করুন', due: 'বাকি', done: 'আজ হয়ে গেছে', what: 'কী হল?', said: 'ওঁরা কী বললেন?', when: 'কবে কল করবেন?',
     Talked: 'কথা হয়েছে', 'No answer': 'ধরেনি', Busy: 'ব্যস্ত', 'Switched off': 'বন্ধ', 'Call later': 'পরে', 'Wrong number': 'ভুল নম্বর',
     'Wants photos': 'ছবি চায়', 'Wants rates': 'রেট চায়', 'Check stock': 'স্টক দেখুন', 'Will order': 'অর্ডার দেবে', Complaint: 'অভিযোগ', 'Visit planned': 'দেখা করতে যাবে', 'Not now': 'এখন নয়',
     Tomorrow: 'কাল', '2 days': '২ দিন', '1 week': '১ সপ্তাহ', '2 weeks': '২ সপ্তাহ', '1 month': '১ মাস',
-    save: 'সেভ', cancel: 'বাতিল', back: 'ফিরে যান', search: 'খুঁজুন', none: 'কিছু নেই', noPhone: 'ফোন নেই', test: 'TEST', more: 'আরও বাকি', met: 'লক্ষ্য পূরণ', called: 'আজ কল করা ক্লায়েন্ট', calls: 'আজকের কল', inc: 'আসা কল', min: 'মিনিট',
-    contact: 'যোগাযোগ', agent: 'এজেন্ট', type: 'ধরন', to: 'কাকে দেওয়া', free: 'খালি', every: 'প্রতি', days: 'দিন', callsH: 'কল', bills: 'বিল', app: 'অ্যাপ অর্ডার',
+    save: 'সেভ', cancel: 'বাতিল', search: 'খুঁজুন', none: 'কিছু নেই', noPhone: 'ফোন নেই', test: 'TEST', more: 'আরও বাকি', met: 'লক্ষ্য পূরণ', called: 'আজ কল করা ক্লায়েন্ট', calls: 'আজকের কল', inc: 'আসা কল', min: 'মিনিট',
+    contact: 'যোগাযোগ', agent: 'এজেন্ট', type: 'ধরন', to: 'কাকে দেওয়া', free: 'খালি', every: 'প্রতি', callsH: 'কল', bills: 'বিল', app: 'অ্যাপ অর্ডার',
     addFu: 'ফলো-আপ যোগ', fix: 'ভুল জানান', edit: 'বদলান', archive: 'আর্কাইভ', restore: 'ফিরিয়ে আনুন', add: 'ক্লায়েন্ট যোগ', name: 'নাম', city: 'শহর', phone1: 'ফোন', phone2: 'ফোন ২', phone3: 'ফোন ৩',
     accounts: 'হিসাবের নাম', grade: 'গ্রেড', note: 'নোট', auto: 'নিজে থেকে', anyway: 'তবুও সেভ', looks: 'এর মতো', right: 'সঠিক তথ্য', reason: 'কারণ',
     inDays: 'কত দিনে', owner: 'কার জন্য', mine: 'আমার', all: 'সব', late: 'দেরি', ok: 'হয়ে গেছে', give: 'দিন', select: 'বাছুন', approve: 'হ্যাঁ', reject: 'না', withdraw: 'ফেরত নিন',
@@ -72,7 +72,7 @@ const W = {
     Retailer: 'রিটেলার', Wholesaler: 'হোলসেলার', Boutique: 'বুটিক', Online: 'অনলাইন', archived: 'আর্কাইভ', sure: 'ক্লায়েন্ট আর্কাইভ করবেন?',
     o90: '৯০ দিনের বেশি', s12: '১২ মাস', hold: 'আটকে', lastOrder: 'শেষ অর্ডার', bought: 'আগে কিনেছে', share: 'হোয়াটসঅ্যাপে পাঠান', sent: 'পাঠানো', ordered: 'অর্ডার এসেছে', rate: 'রেট', bis: 'আবার স্টকে',
     book: 'প্রি-অর্ডার বুক করুন', dsg: 'ডিজাইন', col: 'রং', siz: 'সাইজ', pcs: 'পিস', noOpen: 'এখন কোনো ডিজাইন প্রি-অর্ডারের জন্য নেই', tg: 'লক্ষ্য', perDay: 'দিনে কল', month: 'মাসের লক্ষ্য', sold: 'এই মাসে বিক্রি', set: 'বদলান', tried: 'চেষ্টা', talked: 'কথা', real: 'আসল কথা', connect: 'সংযোগ',
-    p_today: 'আজ', p_week: '৭ দিন', p_month: 'এই মাসে', avg: 'গড় কথা', conv: 'কথার পরে অর্ডার', lateA: 'A ক্লায়েন্ট দেরি', given: 'ক্লায়েন্ট', h1: 'কল চাপুন। কলের পরে কী হল চাপুন।', moreT: 'আরও', flt: 'ফিল্টার',
+    p_today: 'আজ', p_week: '৭ দিন', p_month: 'এই মাসে', avg: 'গড় কথা', conv: 'কথার পরে অর্ডার', lateA: 'A ক্লায়েন্ট দেরি', given: 'ক্লায়েন্ট', h1: 'কল চাপুন। কলের পরে কী হল চাপুন।', flt: 'ফিল্টার',
     cat: 'ডিজাইন', catIn: 'স্টকে আছে', catProd: 'তৈরি হচ্ছে', catOut: 'স্টকে নেই', byPlace: 'জায়গা অনুযায়ী', states: 'রাজ্য', cities: 'শহর', noCat: 'ডিজাইন পাওয়া যায়নি', catSearch: 'ডিজাইন নম্বর খুঁজুন' },
 };
 const L = pick(W);
@@ -108,7 +108,7 @@ export function openSales(root, goHome, me, how = {}) {
   const callBtn = (id, p, main = true) => (p ? `<a class="${main === 'main' ? 'btn btn-main' : main ? 'sl-soft' : 'btn'}" style="${LB}" href="${esc(tel(p))}" data-dial="${esc(id)}|${esc(p)}">${esc(main ? L('call') : p)}</a>` : statusChip(L('noPhone'), 'red'));
   const waBtn = (id, p, n, main) => (p ? `<a class="${main ? 'sl-soft' : 'btn'}" style="${LB}" target="_blank" rel="noopener" href="${esc(waLink(p, hello(n)))}" data-wa="${esc(id)}|${esc(p)}">${esc(L('wa'))}</a>` : '');
   const none = (btn) => empty(L('none'), btn);
-  const back = (attr = 'data-back') => ({ back: attr, backText: L('back') });
+  const back = (attr = 'data-back') => ({ back: attr, backText: bookWord('back') });
 
   // ---------- call outcome (after the dialer) ----------
   const callHtml = () => {
@@ -205,9 +205,9 @@ export function openSales(root, goHome, me, how = {}) {
         ...ph.slice(1).map((p) => ({ html: `<a class="btn" style="${LB}" target="_blank" rel="noopener" href="${esc(waLink(p, hello(c.n)))}">${esc(L('wa'))} ${esc(p)}</a>` })),
         k && k.can_edit ? { label: L('edit'), attr: 'data-cedit' } : null, k && k.can_edit ? { label: c.status === 'Archived' ? L('restore') : L('archive'), attr: 'data-carch', bad: c.status !== 'Archived' } : null]) })
       + `<section class="sl-card${host ? ' pm-cu' : ''}" data-pmcu>${host ? `<div class="pm-cu1">${pmAv(c.n, r0.grade)}<div class="pm-cu-t"><b>${esc(dots(fmtName(c.city || ''), c.type ? L(c.type) : '') || fmtName(c.n || ''))}</b>
-          <small>${esc(dots(c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '', `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</small></div>${pmGradeBig(r0.grade, L('grade'))}</div>`
+          <small>${esc(dots(c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '', `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${bookWord('days')}` : ''))}</small></div>${pmGradeBig(r0.grade, L('grade'))}</div>`
         : `<div class="sl-sub">${esc(dots(r0.grade || '', fmtName(c.city || ''), c.type ? L(c.type) : '', c.contact ? `${L('contact')} ${fmtName(c.contact)}` : '', c.agent ? `${L('agent')} ${fmtName(c.agent)}` : '',
-        `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${L('days')}` : ''))}</div>`}${c.note ? `<div class="sl-sub">${esc(c.note)}</div>` : ''}
+        `${L('to')} ${c.to ? fmtName(c.to) : L('free')}`, c.every ? `${L('every')} ${c.every} ${bookWord('days')}` : ''))}</div>`}${c.note ? `<div class="sl-sub">${esc(c.note)}</div>` : ''}
         ${host ? `<div class="pm-cu-st">${[{ label: L('s12'), v: M(r0.s12 || 0) }, r0.o90 ? { label: L('o90'), v: M(r0.o90), bad: true } : null, r0.last_order ? { label: L('lastOrder'), v: esc(fmtDate(r0.last_order)) } : null, r0.due ? { label: L('next'), v: esc(fmtDate(r0.due)) } : null]
           .filter(Boolean).map((x) => `<div class="pm-st${x.bad ? ' bad' : ''}"><span>${esc(x.label)}</span><b>${x.v}</b></div>`).join('')}</div>` : nums([{ label: L('s12'), v: M(r0.s12 || 0) }, r0.o90 ? { label: L('o90'), v: M(r0.o90), bad: true } : null, r0.last_order ? { label: L('lastOrder'), v: esc(fmtDate(r0.last_order)) } : null, r0.due ? { label: L('next'), v: esc(fmtDate(r0.due)) } : null])}
         ${ph.length ? `<div class="sl-acts">${ph.map((p, i) => (i === 0 ? callBtn(c.id, p, 'main') : `<a class="sl-soft" style="${LB}" href="${esc(tel(p))}" data-dial="${esc(c.id)}|${esc(p)}">${esc(p)}</a>`)).join('')}${ph[0] ? waBtn(c.id, ph[0], c.n, true) : ''}${host && r0.key ? `<button class="sl-soft" data-one="book">${esc(host.w('bookOrder'))}</button>` : ''}</div>` : statusChip(L('noPhone'), 'red') + (host && r0.key ? `<div class="sl-acts"><button class="sl-soft" data-one="book">${esc(host.w('bookOrder'))}</button></div>` : '')}</section>
@@ -238,7 +238,7 @@ export function openSales(root, goHome, me, how = {}) {
   // ---------- forms ----------
   const formHtml = () => {
     const f = S.form, v = f.v || {}, d = D();
-    if (f.kind === 'client') return head({ back: 'data-fback', backText: L('back'), title: esc(v.id ? L('edit') : L('add')),
+    if (f.kind === 'client') return head({ back: 'data-fback', backText: bookWord('back'), title: esc(v.id ? L('edit') : L('add')),
         main: f.similar ? '' : `<button class="btn-main sl-main" data-csave="">${esc(L('save'))}</button>` })
       + `<section class="sl-card"><div class="sl-form">
       ${box('f_name', L('name'), v.n)}${box('f_p1', L('phone1'), (v.phones || [])[0], 'tel', ' inputmode="numeric"')}${box('f_city', L('city'), v.city, 'text', ' list="slcity"')}<datalist id="slcity">${((S.x && S.x.cities) || []).map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
@@ -247,22 +247,22 @@ export function openSales(root, goHome, me, how = {}) {
       ${box('f_agent', L('agent'), v.agent)}
       ${d.me.assign ? `<label>${esc(L('to'))}<select id="f_to">${opt('', L('free'), v.to)}${(d.people || []).map((p) => opt(p.u, fmtName(p.n), v.to)).join('')}</select></label>` : ''}
       ${d.me.super ? `${box('f_acc', L('accounts'), v.accounts)}<label>${esc(L('grade'))}<select id="f_grade">${opt('', L('auto'), v.grade_override)}${['A', 'B', 'C', 'New', 'Dormant'].map((g) => opt(g, g, v.grade_override)).join('')}</select></label>
-        ${box('f_every', `${L('every')} (${L('days')})`, v.every, 'text', ' inputmode="numeric"')}${box('f_note', L('note'), v.note)}` : ''}</div>
+        ${box('f_every', `${L('every')} (${bookWord('days')})`, v.every, 'text', ' inputmode="numeric"')}${box('f_note', L('note'), v.note)}` : ''}</div>
       ${f.similar ? `<div class="sl-warn"><b>${esc(L('looks'))}: ${esc(fmtName(f.similar))}</b><div class="sl-acts"><button class="sl-soft" data-open="${esc(f.similar_id)}">${esc(fmtName(f.similar))}</button><button class="btn-main" data-csave="1">${esc(L('anyway'))}</button></div></div>` : ''}</section>`;
     if (f.kind === 'po') { const ds = (S.pre && S.pre.designs) || [], cur = ds.find((x) => x.design === f.design) || {};
-      return head({ back: 'data-fback', backText: L('back'), title: esc(L('book')), note: esc(fmtName(nameOf(f.client))),
+      return head({ back: 'data-fback', backText: bookWord('back'), title: esc(L('book')), note: esc(fmtName(nameOf(f.client))),
         main: `<button class="btn-main sl-main" data-posave${f.design && f.colour && f.size ? '' : ' disabled'}>${esc(L('save'))}</button>` })
       + `<section class="sl-card">${!S.pre ? skel(2) : !ds.length ? `<div class="sl-sub">${esc(L('noOpen'))}</div>` : `<div class="sl-form">
         <label>${esc(L('dsg'))}<select id="po_d">${opt('', '–', f.design)}${ds.map((x) => opt(x.design, `${x.design}${x.due ? ' · ' + fmtDate(x.due) : ''}`, f.design)).join('')}</select></label></div>
         ${f.design ? `<div class="sl-sub">${esc(L('col'))}</div><div class="sl-chips">${(cur.colours || []).map((c) => `<button class="chip${f.colour === c ? ' on' : ''}" data-pocol="${esc(c)}">${esc(fmtName(c))}</button>`).join('')}</div>` : ''}
         <div class="sl-sub">${esc(L('siz'))}</div><div class="sl-chips">${['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'].map((z) => `<button class="chip${f.size === z ? ' on' : ''}" data-posize="${z}">${z}</button>`).join('')}</div>
         <div class="sl-form">${box('po_pcs', L('pcs'), f.pcs || '', 'number', ' inputmode="numeric" min="1" max="9999"')}</div>`}</section>`; }
-    if (f.kind === 'fu') return head({ back: 'data-fback', backText: L('back'), title: esc(L('addFu')), note: esc(fmtName(nameOf(f.client))),
+    if (f.kind === 'fu') return head({ back: 'data-fback', backText: bookWord('back'), title: esc(L('addFu')), note: esc(fmtName(nameOf(f.client))),
         main: `<button class="btn-main sl-main" data-fsave${f.type ? '' : ' disabled'}>${esc(L('save'))}</button>` })
       + `<section class="sl-card"><div class="sl-chips">${(d.task_types || []).map((t) => `<button class="chip${f.type === t ? ' on' : ''}" data-ftype="${esc(t)}">${esc(L(t) || t)}</button>`).join('')}</div>
       <div class="sl-form"><label>${esc(L('inDays'))}<select id="f_days">${[0, 1, 2, 3, 7, 14, 30].map((n) => opt(n, String(n), f.days || 0)).join('')}</select></label>
       ${d.me.assign ? `<label>${esc(L('owner'))}<select id="f_owner">${opt('', L('mine'))}${(d.people || []).map((p) => opt(p.u, fmtName(p.n))).join('')}</select></label>` : ''}</div></section>`;
-    return head({ back: 'data-fback', backText: L('back'), title: esc(L('fix')), note: esc(fmtName(nameOf(f.client))),
+    return head({ back: 'data-fback', backText: bookWord('back'), title: esc(L('fix')), note: esc(fmtName(nameOf(f.client))),
         main: `<button class="btn-main sl-main" data-xsave${f.field ? '' : ' disabled'}>${esc(L('save'))}</button>` })
       + `<section class="sl-card"><div class="sl-chips">${FIX.map((x) => `<button class="chip${f.field === x ? ' on' : ''}" data-xfield="${esc(x)}">${esc(L(x))}</button>`).join('')}</div>
       <div class="sl-form">${box('x_val', L('right'), '')}${box('x_why', L('reason'), '')}</div></section>`;
@@ -290,7 +290,7 @@ export function openSales(root, goHome, me, how = {}) {
   const tgHtml = () => `<section class="sl-card"><h3><span>${esc(L('tg'))}</span></h3>${!S.tg ? skel(1) : S.tg.map((r) => S.setU === r.u
       ? `<div class="sl-li" style="display:grid;gap:10px"><b>${esc(fmtName(r.name))}</b><div class="sl-form"><label>${esc(L('perDay'))}<input id="tgd" type="number" inputmode="numeric" min="1" max="200" value="${esc(String(r.day || ''))}"></label>
          <label>${esc(L('month'))}<input id="tgm" type="number" inputmode="numeric" min="0" value="${esc(r.month == null ? '' : String(r.month))}"></label></div>
-         <div class="sl-acts"><button data-goback data-tgx>${esc(L('back'))}</button><button class="btn-main" data-tgsave="${esc(r.u)}">${esc(L('save'))}</button></div></div>`
+         <div class="sl-acts"><button data-goback data-tgx>${esc(bookWord('back'))}</button><button class="btn-main" data-tgsave="${esc(r.u)}">${esc(L('save'))}</button></div></div>`
       : `<div class="sl-li"><span>${esc(fmtName(r.name))}<br><small>${esc(L('perDay'))} ${fmtNum(r.calls)} / ${fmtNum(r.day)} · ${esc(L('sold'))} ${M(r.sold)}${r.month ? ` / ${M(r.month)}` : ''}</small></span>${D().me.super ? `<button class="sl-soft" data-tgset="${esc(r.u)}">${esc(L('set'))}</button>` : ''}</div>`).join('') || `<span class="muted">${esc(L('none'))}</span>`}</section>`;
   const teamHtml = () => { const T = S.team && !Array.isArray(S.team) ? S.team : null, g = (T && T.totals.grades) || {};
     const mmss = (v) => `${Math.floor((v || 0) / 60)}:${String((v || 0) % 60).padStart(2, '0')}`;
@@ -301,7 +301,7 @@ export function openSales(root, goHome, me, how = {}) {
         ${nums([{ label: L('due'), v: fmtNum(r.due) }, { label: L('called'), v: fmtNum(r.done_today) }, { label: L('given'), v: fmtNum(r.clients) }, { label: L('tried'), v: fmtNum(r.tried) },
           { label: L('talked'), v: fmtNum(r.talked) }, { label: L('real'), v: fmtNum(r.real) }, { label: L('connect'), v: `${fmtNum(r.connect)}<small>%</small>` }, r.real ? { label: L('avg'), v: `${mmss(r.avg_sec)}<small>${esc(L('min'))}</small>` } : null,
           { label: L('conv'), v: `${fmtNum(r.converted)}<small>${fmtNum(r.ratio)}%</small>` }, r.value ? { label: L('sold'), v: M(r.value) } : null, { label: L('tasks'), v: fmtNum(r.tasks_open) }])}</section>`).join('') || none()}
-      ${T.late_a.length ? `<section class="sl-card"><h3><span>${esc(L('lateA'))}</span><small>${fmtNum(T.late_a.length)}</small></h3>${T.late_a.map((x) => `<div class="sl-li"><span><button class="sl-link" data-open="${esc(x.id)}">${esc(fmtName(x.n))}</button> <small>${esc(x.to ? fmtName(x.to) : L('free'))}</small></span><span class="n">${fmtNum(x.days)} ${esc(L('days'))}</span></div>`).join('')}</section>` : ''}`)
+      ${T.late_a.length ? `<section class="sl-card"><h3><span>${esc(L('lateA'))}</span><small>${fmtNum(T.late_a.length)}</small></h3>${T.late_a.map((x) => `<div class="sl-li"><span><button class="sl-link" data-open="${esc(x.id)}">${esc(fmtName(x.n))}</button> <small>${esc(x.to ? fmtName(x.to) : L('free'))}</small></span><span class="n">${fmtNum(x.days)} ${esc(bookWord('days'))}</span></div>`).join('')}</section>` : ''}`)
       + (() => { const f = Array.isArray(S.feed) ? S.feed : [], x = S.x || {}, hot = f.filter((k) => k.chance === 'Hot'), cp = f.filter((k) => k.complaint);
         const secC = (t, l) => (l.length ? `<section class="sl-card"><h3><span>${esc(t)}</span><small>${fmtNum(l.length)}</small></h3>${l.slice(0, 30).map((k) => callLi(k, true)).join('')}</section>` : '');
         return secC(L('hot'), hot) + secC(L('compl'), cp) + secC(L('feed'), f)
@@ -366,7 +366,7 @@ export function openSales(root, goHome, me, how = {}) {
     const d = D(), late = (d.tasks || []).filter((t) => t.late).length + (Number(d.requests) || 0);
     useLook();
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'slh', bell: `data-tab="${d.requests && d.me.super ? 'req' : 'tasks'}"`, n: late }) +
-      (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : navHtml(navItems(), S.tab, L('moreT'), S.more)) +
+      (host ? host.nav('sl', S.open && !S.call && !S.form ? 'clients' : S.tab) : navHtml(navItems(), S.tab, bookWord('more'), S.more)) +
       `<main class="rh-enter ag sl">${(!host || host.cur() === 'sl') && S.open && !S.call && !S.form ? `<i hidden data-route="client/${esc(encodeURIComponent(S.open))}"></i>` : ''}${!S.d ? head({ title: esc(L('today')) }) + skel(4)
         : S.call ? callHtml() : S.form ? formHtml() : S.open ? cardHtml() : S.tab === 'clients' ? clientsHtml() : S.tab === 'cat' ? catHtml() : S.tab === 'tasks' ? tasksHtml() : S.tab === 'team' ? teamHtml()
         : S.tab === 'bis' ? bisHtml() : S.tab === 'req' ? reqHtml() : S.tab === 'act' ? actHtml() : todayHtml()}</main>`;

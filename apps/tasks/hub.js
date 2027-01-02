@@ -6,7 +6,7 @@
 // Saves: ruh_task_bulk / ruh_task_hold / ruh_task_stuck (through the shared save door). Reads: ruh_task_hub + the task list.
 import { rpc, fn } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as bookWord } from '../../shared/words.js';
 import { statusChip, dots, howTo } from '../../shared/clean.js';
 import { icon } from '../../shared/dash.js';
 import { fmtDate, fmtNum } from '../../shared/format.js';
@@ -18,21 +18,21 @@ import { parseTasks, matchName, dueOf, gateOf } from './hub_parse.js';
 const W = {
   en: { speak: 'Speak tasks', given: 'Given by me', hubT: 'Speak your tasks', micGo: 'Tap and speak', micOn: 'Listening… tap to stop', micLang: 'I will speak in',
     noMic: 'Type here, or use the keyboard mic', mkList: 'Make the list', chk: 'Check and send', send: 'Send', forW: 'For', pickP: 'Pick the person',
-    pay: 'Payment', book: 'Booking', out: 'Outside send', needOk: 'Waits for owner OK', waitOk: 'Waiting for OK', ok: 'OK', no: 'No', stuck: 'Stuck',
+    pay: 'Payment', book: 'Booking', out: 'Outside send', needOk: 'Waits for owner OK', waitOk: 'Waiting for OK', ok: 'OK', stuck: 'Stuck',
     notStuck: 'Not stuck now', stuckWhy: 'Write what is stuck', doneWk: 'Done this week', sentN: 'sent', heldN: 'wait for OK', more: 'Speak more',
     nothing: 'Say or write a task first', whyNo: 'Reason', add: 'Task', noneGiven: 'Nothing given yet', noP: 'No person', decided: 'Decided', notSent: 'not sent',
     hHub: 'Say one task, stop a moment, then the next. Start with the name: “Nupur ko bolo …”. For someone with no login say “Naina via Nupur …”. Nothing is sent until you check the list.',
     hChk: 'Fix any word, person or day. Untick a task to leave it out. Payment, booking and outside-send tasks made by staff wait for an owner’s OK.' },
   hi: { speak: 'काम बोलें', given: 'मैंने दिए', hubT: 'अपने काम बोलें', micGo: 'छुएँ और बोलें', micOn: 'सुन रहा है… रोकने को छुएँ', micLang: 'मैं बोलूँगा',
     noMic: 'यहाँ लिखें, या कीबोर्ड का माइक लें', mkList: 'सूची बनाएँ', chk: 'देखें और भेजें', send: 'भेजें', forW: 'किसके लिए', pickP: 'व्यक्ति चुनें',
-    pay: 'पेमेंट', book: 'बुकिंग', out: 'बाहर भेजना', needOk: 'ओनर की OK तक रुकेगा', waitOk: 'OK का इंतज़ार', ok: 'OK', no: 'नहीं', stuck: 'अटका',
+    pay: 'पेमेंट', book: 'बुकिंग', out: 'बाहर भेजना', needOk: 'ओनर की OK तक रुकेगा', waitOk: 'OK का इंतज़ार', ok: 'OK', stuck: 'अटका',
     notStuck: 'अब नहीं अटका', stuckWhy: 'क्या अटका है लिखें', doneWk: 'इस हफ़्ते पूरे', sentN: 'भेजे', heldN: 'OK के लिए रुके', more: 'और बोलें',
     nothing: 'पहले काम बोलें या लिखें', whyNo: 'कारण', add: 'काम', noneGiven: 'अभी कुछ नहीं दिया', noP: 'कोई व्यक्ति नहीं', decided: 'तय हुए', notSent: 'नहीं भेजे',
     hHub: 'एक काम बोलें, ज़रा रुकें, फिर अगला। पहले नाम लें: “नूपुर को बोलो …”। जिनका लॉगिन नहीं: “नैना via नूपुर …”। सूची देखने तक कुछ नहीं जाता।',
     hChk: 'शब्द, व्यक्ति या दिन ठीक करें। जो काम नहीं भेजना, उसका टिक हटाएँ। स्टाफ़ के पेमेंट, बुकिंग और बाहर भेजने वाले काम ओनर की OK तक रुकते हैं।' },
   bn: { speak: 'কাজ বলুন', given: 'আমি দিয়েছি', hubT: 'আপনার কাজ বলুন', micGo: 'ছুঁয়ে বলুন', micOn: 'শুনছে… থামাতে ছুঁয়ে দিন', micLang: 'আমি বলব',
     noMic: 'এখানে লিখুন, বা কিবোর্ডের মাইক নিন', mkList: 'তালিকা বানান', chk: 'দেখে পাঠান', send: 'পাঠান', forW: 'কার জন্য', pickP: 'ব্যক্তি বাছুন',
-    pay: 'পেমেন্ট', book: 'বুকিং', out: 'বাইরে পাঠানো', needOk: 'ওনারের OK পর্যন্ত থাকবে', waitOk: 'OK-র অপেক্ষা', ok: 'OK', no: 'না', stuck: 'আটকে',
+    pay: 'পেমেন্ট', book: 'বুকিং', out: 'বাইরে পাঠানো', needOk: 'ওনারের OK পর্যন্ত থাকবে', waitOk: 'OK-র অপেক্ষা', ok: 'OK', stuck: 'আটকে',
     notStuck: 'এখন আটকে নেই', stuckWhy: 'কী আটকে আছে লিখুন', doneWk: 'এই সপ্তাহে শেষ', sentN: 'পাঠানো', heldN: 'OK-র জন্য আটকে', more: 'আরও বলুন',
     nothing: 'আগে কাজ বলুন বা লিখুন', whyNo: 'কারণ', add: 'কাজ', noneGiven: 'এখনও কিছু দেননি', noP: 'কোনো ব্যক্তি নেই', decided: 'ঠিক হয়েছে', notSent: 'পাঠানো হয়নি',
     hHub: 'একটা কাজ বলুন, একটু থামুন, তারপর পরেরটা। আগে নাম বলুন: “নূপুরকে বলো …”। যার লগইন নেই: “নয়না via নূপুর …”। তালিকা দেখার আগে কিছু যায় না।',
@@ -104,7 +104,7 @@ export function hub(c) {
     return `<section class="card"><div class="lk-row" style="border:0;padding:0;align-items:flex-start">${c.tile('flag', h.status === 'Rejected' ? 'red' : h.status === 'Approved' ? 'green' : '')}
       <span><b style="font-weight:500">${esc(h.title)}</b><br><small>${esc(dots(c.person(h.to) + (h.via ? ' → ' + h.via : ''), gateName(h.gate), h.due ? fmtDate(h.due) : '', low(h.by) !== me() ? c.person(h.by) : '', h.test ? c.L('test') : ''))}</small>
       ${h.note ? `<br><small>“${esc(h.note)}”</small>` : ''}</span>${st}</div>
-      ${h.status !== 'Waiting' ? '' : `<div class="hb-act">${own() ? `<button class="lk-q" data-hno="${esc(h.id)}">${esc(L('no'))}</button><button class="lk-q" data-hok="${esc(h.id)}">${esc(L('ok'))}</button>` : `<button class="lk-q" data-hwd="${esc(h.id)}">${esc(c.L('withdraw'))}</button>`}</div>`}</section>`; };
+      ${h.status !== 'Waiting' ? '' : `<div class="hb-act">${own() ? `<button class="lk-q" data-hno="${esc(h.id)}">${esc(bookWord('no'))}</button><button class="lk-q" data-hok="${esc(h.id)}">${esc(L('ok'))}</button>` : `<button class="lk-q" data-hwd="${esc(h.id)}">${esc(c.L('withdraw'))}</button>`}</div>`}</section>`; };
   const rollHtml = () => { const g = given(), wait = waiting(), dec = holds().filter((h) => h.status !== 'Waiting'), stuck = stuckList().filter((t) => low(t.by) === me() || own());
     const open = g.filter((t) => t.status !== 'Done' && !stuck.includes(t)), wk = D().today ? new Date(Date.parse(D().today) - 7 * 864e5).toISOString().slice(0, 10) : '';
     const done = (D().done_recent || []).filter((t) => low(t.by) === me() && low(t.to) !== me()).concat(g).filter((t) => t.status === 'Done' && String(t.done_at || '').slice(0, 10) >= wk);   // Done tasks are in the archive now

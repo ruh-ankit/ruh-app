@@ -7,7 +7,7 @@
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { viewReal } from '../../shared/config.js';
-import { pick, lang } from '../../shared/words.js';
+import { pick, lang, t as bookWord } from '../../shared/words.js';
 import { stats, statusChip, howTo } from '../../shared/clean.js';
 import { fmtMoney, fmtDate, fmtNum, fmtMonth } from '../../shared/format.js';
 import { toast, sure } from '../../shared/ui.js';
@@ -26,7 +26,7 @@ const W = {
     cancelled: 'Cancelled', heads: 'Spent, head by head', hCash: 'Cash', hBill: 'Billed', total: 'Total', all: 'All', owing: 'Owed', cleared: 'Cleared',
     month: 'Month', up2b: 'Upload the 2B file', src_bills: 'App bills', src_expand: 'Expand register', in2b: 'GST in 2B', matched: 'Matched', only2b: 'In 2B only', notes: 'Credit notes in 2B', notesLess: 'Credit notes in 2B take away', notesW: 'credit notes', debitNote: 'Debit note', amendNo: 'amended lines are not read', onlyOurs: 'In our bills only', differs: 'Amount differs', numDiff: 'Bill number differs', ourNoW: 'Our number',
     no2b: 'No 2B file is loaded yet.', noItc: 'No credit', ours: 'Ours', theirs: '2B', read: 'Read', bills2: 'bills', loadQ: 'Load this file for', notSaved: 'Practice: the file was read, nothing was saved.', not2b: 'This is not a GSTR-2B file.',
-    pickMonth: 'Pick the month of this file', load: 'Load', none: 'Nothing here.', beforeGst: 'before GST', tax: 'GST',
+    pickMonth: 'Pick the month of this file', load: 'Load', beforeGst: 'before GST', tax: 'GST',
     howBank: 'The app only suggests. A bill is cleared when you press Confirm.', how2b: 'Download GSTR-2B as Excel from gst.gov.in and upload it here.' },
   hi: { bank: 'बैंक', dlT: 'GST 2B मिलान', cList: 'सूची', cSup: 'सप्लायर', cGstin: 'GST नंबर', cNo: 'बिल नं.', cDate: 'बिल की तारीख', c2bBase: '2B GST से पहले', c2bTax: '2B GST', cOurBase: 'हमारा GST से पहले', cOurTax: 'हमारा GST', cItc: '2B में क्रेडिट', yes: 'हाँ', no: 'नहीं', upBank: 'बैंक स्टेटमेंट अपलोड करें', keepAdv: 'एडवांस रखें', advChip: 'एडवांस', advs: 'सप्लायरों के पास एडवांस', notAdv: 'एडवांस नहीं', notAdvSure: 'इस भुगतान से एडवांस का निशान हटाएँ?', noOut: 'इस फ़ाइल में कोई भुगतान नहीं मिला। जाँच के लिए भेजें।', notBank: 'यह बैंक स्टेटमेंट नहीं है।', outN: 'भुगतान', inN: 'जमा', whichAcc: 'यह कौन सा बैंक खाता है?', newAcc: 'या नए खाते का नाम लिखें', allAcc: 'सब खाते', bills: 'बिल', gst: 'GST', wait: 'खुल रहा है…', fail: 'नहीं खुला। फिर कोशिश करें।', noBank: 'ऐप में अभी कोई बैंक स्टेटमेंट नहीं है।', bankDone: 'हर बैंक भुगतान मिल गया है।',
     paidTo: 'किसे दिया', pickSup: 'सप्लायर चुनें', noSup: 'सप्लायर नहीं मिला', left: 'अभी नहीं मिला', why_same: 'इस बिल जितनी ही रकम', why_all: 'उसके सब बिलों का जोड़', why_old: 'सबसे पुराने बिल पहले',
@@ -35,7 +35,7 @@ const W = {
     cancelled: 'रद्द', heads: 'खर्च, मद के हिसाब से', hCash: 'कैश', hBill: 'बिल से', total: 'कुल', all: 'सब', owing: 'बाकी', cleared: 'चुकता',
     month: 'महीना', up2b: '2B फ़ाइल अपलोड करें', src_bills: 'ऐप के बिल', src_expand: 'Expand रजिस्टर', in2b: '2B में GST', matched: 'मिल गए', only2b: 'सिर्फ़ 2B में', notes: '2B के क्रेडिट नोट', notesLess: '2B के क्रेडिट नोट से घटा', notesW: 'क्रेडिट नोट', debitNote: 'डेबिट नोट', amendNo: 'बदली हुई पंक्तियाँ नहीं पढ़ी गईं', onlyOurs: 'सिर्फ़ हमारे बिलों में', differs: 'रकम अलग', numDiff: 'बिल नंबर अलग', ourNoW: 'हमारा नंबर',
     no2b: 'अभी कोई 2B फ़ाइल लोड नहीं है।', noItc: 'क्रेडिट नहीं', ours: 'हमारा', theirs: '2B', read: 'पढ़े', bills2: 'बिल', loadQ: 'यह फ़ाइल लोड करें, महीना', notSaved: 'अभ्यास: फ़ाइल पढ़ी गई, कुछ सेव नहीं हुआ।', not2b: 'यह GSTR-2B फ़ाइल नहीं है।',
-    pickMonth: 'इस फ़ाइल का महीना चुनें', load: 'लोड करें', none: 'यहाँ कुछ नहीं।', beforeGst: 'GST से पहले', tax: 'GST',
+    pickMonth: 'इस फ़ाइल का महीना चुनें', load: 'लोड करें', beforeGst: 'GST से पहले', tax: 'GST',
     howBank: 'ऐप सिर्फ़ सुझाव देता है। पक्का करें दबाने पर ही बिल चुकता है।', how2b: 'gst.gov.in से GSTR-2B Excel में डाउनलोड करें और यहाँ अपलोड करें।' },
   bn: { bank: 'ব্যাংক', dlT: 'GST 2B মিল', cList: 'তালিকা', cSup: 'সাপ্লায়ার', cGstin: 'GST নম্বর', cNo: 'বিল নং', cDate: 'বিলের তারিখ', c2bBase: '2B GST-র আগে', c2bTax: '2B GST', cOurBase: 'আমাদের GST-র আগে', cOurTax: 'আমাদের GST', cItc: '2B-তে ক্রেডিট', yes: 'হ্যাঁ', no: 'না', upBank: 'ব্যাংক স্টেটমেন্ট আপলোড করুন', keepAdv: 'অগ্রিম হিসেবে রাখুন', advChip: 'অগ্রিম', advs: 'সাপ্লায়ারদের কাছে অগ্রিম', notAdv: 'অগ্রিম নয়', notAdvSure: 'এই পেমেন্ট থেকে অগ্রিমের চিহ্ন সরাবেন?', noOut: 'এই ফাইলে কোনো পেমেন্ট পাওয়া যায়নি। দেখার জন্য পাঠান।', notBank: 'এটা ব্যাংক স্টেটমেন্ট নয়।', outN: 'পেমেন্ট', inN: 'জমা', whichAcc: 'এটা কোন ব্যাংক অ্যাকাউন্ট?', newAcc: 'অথবা নতুন অ্যাকাউন্টের নাম লিখুন', allAcc: 'সব অ্যাকাউন্ট', bills: 'বিল', gst: 'GST', wait: 'খুলছে…', fail: 'খোলা গেল না। আবার চেষ্টা করুন।', noBank: 'অ্যাপে এখনও কোনো ব্যাংক স্টেটমেন্ট নেই।', bankDone: 'সব ব্যাংক পেমেন্ট মিলে গেছে।',
     paidTo: 'কাকে দেওয়া', pickSup: 'সাপ্লায়ার বাছুন', noSup: 'সাপ্লায়ার পাওয়া যায়নি', left: 'এখনও মেলেনি', why_same: 'এই বিলের সমান টাকা', why_all: 'তার সব বিলের যোগফল', why_old: 'সবচেয়ে পুরনো বিল আগে',
@@ -44,7 +44,7 @@ const W = {
     cancelled: 'বাতিল', heads: 'খরচ, খাত ধরে', hCash: 'ক্যাশ', hBill: 'বিলে', total: 'মোট', all: 'সব', owing: 'বাকি', cleared: 'মিটে গেছে',
     month: 'মাস', up2b: '2B ফাইল আপলোড করুন', src_bills: 'অ্যাপের বিল', src_expand: 'Expand রেজিস্টার', in2b: '2B-তে GST', matched: 'মিলেছে', only2b: 'শুধু 2B-তে', notes: '2B-র ক্রেডিট নোট', notesLess: '2B-র ক্রেডিট নোটে কমল', notesW: 'ক্রেডিট নোট', debitNote: 'ডেবিট নোট', amendNo: 'সংশোধিত লাইন পড়া হয়নি', onlyOurs: 'শুধু আমাদের বিলে', differs: 'টাকা আলাদা', numDiff: 'বিল নম্বর আলাদা', ourNoW: 'আমাদের নম্বর',
     no2b: 'এখনও কোনো 2B ফাইল লোড হয়নি।', noItc: 'ক্রেডিট নেই', ours: 'আমাদের', theirs: '2B', read: 'পড়া হল', bills2: 'বিল', loadQ: 'এই ফাইল লোড করুন, মাস', notSaved: 'অনুশীলন: ফাইল পড়া হল, কিছু সেভ হয়নি।', not2b: 'এটা GSTR-2B ফাইল নয়।',
-    pickMonth: 'এই ফাইলের মাস বাছুন', load: 'লোড করুন', none: 'এখানে কিছু নেই।', beforeGst: 'GST-র আগে', tax: 'GST',
+    pickMonth: 'এই ফাইলের মাস বাছুন', load: 'লোড করুন', beforeGst: 'GST-র আগে', tax: 'GST',
     howBank: 'অ্যাপ শুধু প্রস্তাব দেয়। নিশ্চিত করুন চাপলে তবেই বিল মেটে।', how2b: 'gst.gov.in থেকে GSTR-2B Excel-এ নামিয়ে এখানে আপলোড করুন।' },
 };
 const L = pick(W);
@@ -167,7 +167,7 @@ export function mountBillsGst(el, { superAdmin = false } = {}) {
           + (f.credit_note_tax ? `<div class="bg-mut" data-bg-notesum>${esc(L('notesLess'))}: <b class="bg-bad">− ${M(f.credit_note_tax)}</b></div>` : '')
           + `<div class="bg-chips">${['only2b', 'onlyOurs', 'numDiff', 'differs', 'matched', 'notes'].map((k) => `<button type="button" class="bg-chip ${S.glist === k ? 'on' : ''}" data-bg-gl="${k}">${esc(L(k))} ${fmtNum(lists[k].length)}</button>`).join('')}</div>`
           + `<div class="bg-btns" data-bg-dl>${dlBar('gx')}</div>`
-          + `<div class="bg-card" data-bg-glist="${S.glist}">${lists[S.glist].length ? lists[S.glist].map((x) => gRow(x, S.glist)).join('') : `<span class="bg-mut">${esc(L('none'))}</span>`}</div>`); };
+          + `<div class="bg-card" data-bg-glist="${S.glist}">${lists[S.glist].length ? lists[S.glist].map((x) => gRow(x, S.glist)).join('') : `<span class="bg-mut">${esc(bookWord('none'))}</span>`}</div>`); };
 
   // all four lists in one sheet (Excel) or one paper with a block for each list (PDF); only what the screen already holds
   const gstExport = () => { const d = S.gst; if (!d || !d.period) return { rows: [] };

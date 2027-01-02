@@ -4,7 +4,7 @@
 // Real photos stay in the Google folders; photos taken here are TEST and stay on the server.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { pick } from '../../shared/words.js';
+import { pick, t as bookWord } from '../../shared/words.js';
 import { topBar, wireMenus, statusChip, dots, howTo, menu } from '../../shared/clean.js';
 import { navHtml, wireDash, icon } from '../../shared/dash.js';
 import { setTitle } from '../../shared/title.js';
@@ -18,8 +18,8 @@ import { putFile, dataUrlBlob, signedUrl, safeName } from '../../shared/storage.
 const W = {
   en: { title: 'Photo Upload', todo: 'No photo yet', todoNav: 'No photo', up: 'Upload', photos: 'Photos', req: 'Requests', fg: 'Finish Goods', prod: 'Production',
     design: 'Design no.', colour: 'Colour', all: 'All colours', stage: 'Stage', camera: 'Camera', gallery: 'Gallery', save: 'Save', next: 'Next',
-    back: 'Back', mine: 'Mine', everyone: 'Everyone', download: 'Download', share: 'Share', remove: 'Remove', approve: 'Approve', reject: 'Reject',
-    up2: 'Send to Super Admin', waiting: 'Waiting', none: 'Nothing here', eFind: 'No design matches. Try another number.', eTodo: 'Every design in stock has a photo.', ePh: 'No photos yet. Tap Upload to add one.', eReq: 'No requests waiting. All done.', eAct: 'No activity yet.', eArch: 'Nothing archived.', pcs: 'pcs', search: 'Search design', same: 'Same photo already on', saveAnyway: 'Save anyway',
+    mine: 'Mine', everyone: 'Everyone', download: 'Download', share: 'Share', remove: 'Remove', approve: 'Approve', reject: 'Reject',
+    up2: 'Send to Super Admin', waiting: 'Waiting', none: 'Nothing here', eFind: 'No design matches. Try another number.', eTodo: 'Every design in stock has a photo.', ePh: 'No photos yet. Tap Upload to add one.', eReq: 'No requests waiting. All done.', eAct: 'No activity yet.', eArch: 'Nothing archived.', search: 'Search design', same: 'Same photo already on', saveAnyway: 'Save anyway',
     test: 'Test', removeAsk: 'Remove request', step: 'Step', inStock: 'In stock', ai: 'AI Photo', clean: 'Clean', model: 'Model', copy: 'Copy instruction', copied: 'Copied', gemini: 'Open Gemini', aiUp: 'Upload result',
     edit: 'Edit', redo: 'Redo', secret: 'Hidden from sales', needD: 'Type the design no.', noD: 'Design not found', upFail: 'Photo did not upload. Try again.', arch: 'Archive', restore: 'Restore', pairs: 'Same photo on two designs', old: 'Now', neu: 'New',
     noEdit: 'Cannot open this photo. Take a new one.', more: 'More', drv: 'Google Drive copy', drvAsk: 'Google script asks to connect', drvOn: 'Connected', approve2: 'Approve', off: 'Turn off', waitingN: 'Waiting', copiedN: 'Copied', failedN: 'Failed', retry: 'Try again', inDrive: 'Drive ✓', notDrive: 'Not in Drive yet', drvNone: 'No Google script has asked yet.', act: 'Activity', set: 'Settings', lists: 'Lists', powers: 'Roles & powers', people: 'People', g: 'Change these in Google during the parallel run.', yes: 'Yes', no: 'No',
@@ -32,8 +32,8 @@ const W = {
     h2: 'Search the design no. Tap a photo to see it big. ⋯ = download, share, pin, edit or remove.', h3: 'Approve or reject. Your own request: Withdraw.' },
   hi: { title: 'फोटो अपलोड', todo: 'अभी फोटो नहीं', todoNav: 'फोटो नहीं', up: 'अपलोड', photos: 'फोटो', req: 'रिक्वेस्ट', fg: 'फ़िनिश गुड्स', prod: 'प्रोडक्शन',
     design: 'डिज़ाइन नं.', colour: 'रंग', all: 'सभी रंग', stage: 'स्टेज', camera: 'कैमरा', gallery: 'गैलरी', save: 'सेव', next: 'आगे',
-    back: 'वापस', mine: 'मेरी', everyone: 'सबकी', download: 'डाउनलोड', share: 'शेयर', remove: 'हटाएँ', approve: 'मंज़ूर', reject: 'मना',
-    up2: 'सुपर एडमिन को भेजें', waiting: 'रुका', none: 'कुछ नहीं', eFind: 'कोई डिज़ाइन नहीं मिला। दूसरा नंबर डालें।', eTodo: 'स्टॉक के हर डिज़ाइन की फोटो है।', ePh: 'अभी कोई फोटो नहीं। अपलोड दबाएँ।', eReq: 'कोई रिक्वेस्ट बाकी नहीं। सब पूरा।', eAct: 'अभी कोई काम नहीं।', eArch: 'कुछ आर्काइव नहीं।', pcs: 'पीस', search: 'डिज़ाइन खोजें', same: 'यही फोटो पहले से', saveAnyway: 'फिर भी सेव',
+    mine: 'मेरी', everyone: 'सबकी', download: 'डाउनलोड', share: 'शेयर', remove: 'हटाएँ', approve: 'मंज़ूर', reject: 'मना',
+    up2: 'सुपर एडमिन को भेजें', waiting: 'रुका', none: 'कुछ नहीं', eFind: 'कोई डिज़ाइन नहीं मिला। दूसरा नंबर डालें।', eTodo: 'स्टॉक के हर डिज़ाइन की फोटो है।', ePh: 'अभी कोई फोटो नहीं। अपलोड दबाएँ।', eReq: 'कोई रिक्वेस्ट बाकी नहीं। सब पूरा।', eAct: 'अभी कोई काम नहीं।', eArch: 'कुछ आर्काइव नहीं।', search: 'डिज़ाइन खोजें', same: 'यही फोटो पहले से', saveAnyway: 'फिर भी सेव',
     test: 'टेस्ट', removeAsk: 'हटाने की रिक्वेस्ट', step: 'कदम', inStock: 'स्टॉक में', ai: 'AI फोटो', clean: 'साफ़', model: 'मॉडल', copy: 'निर्देश कॉपी', copied: 'कॉपी हुआ', gemini: 'Gemini खोलें', aiUp: 'नतीजा अपलोड',
     edit: 'बदलें', redo: 'फिर से', secret: 'सेल्स से छुपा', needD: 'डिज़ाइन नंबर लिखें', noD: 'डिज़ाइन नहीं मिला', upFail: 'फोटो अपलोड नहीं हुई। फिर से करें।', arch: 'पुरानी', restore: 'वापस लाएँ', pairs: 'दो डिज़ाइन पर एक फोटो', old: 'अभी', neu: 'नई',
     noEdit: 'यह फोटो नहीं खुली। नई फोटो लें।', more: 'और', drv: 'Google Drive कॉपी', drvAsk: 'Google स्क्रिप्ट जुड़ना चाहती है', drvOn: 'जुड़ा है', approve2: 'मंज़ूर', off: 'बंद करें', waitingN: 'बाकी', copiedN: 'कॉपी हुई', failedN: 'नहीं हुई', retry: 'फिर कोशिश', inDrive: 'Drive ✓', notDrive: 'अभी Drive में नहीं', drvNone: 'अभी कोई Google स्क्रिप्ट नहीं जुड़ी।', act: 'काम का हिसाब', set: 'सेटिंग', lists: 'लिस्ट', powers: 'अधिकार', people: 'लोग', g: 'साथ-साथ चलने के समय ये Google में बदलें।', yes: 'हाँ', no: 'नहीं',
@@ -46,8 +46,8 @@ const W = {
     h2: 'डिज़ाइन नं. खोजें। बड़ा देखने के लिए फोटो दबाएँ। ⋯ = डाउनलोड, शेयर, पिन, बदलें या हटाएँ।', h3: 'मंज़ूर या मना करें। अपनी रिक्वेस्ट: वापस लें।' },
   bn: { title: 'ছবি আপলোড', todo: 'এখনও ছবি নেই', todoNav: 'ছবি নেই', up: 'আপলোড', photos: 'ছবি', req: 'অনুরোধ', fg: 'ফিনিশ গুডস', prod: 'প্রোডাকশন',
     design: 'ডিজাইন নং', colour: 'রং', all: 'সব রং', stage: 'ধাপ', camera: 'ক্যামেরা', gallery: 'গ্যালারি', save: 'সেভ', next: 'পরের',
-    back: 'ফিরে যান', mine: 'আমার', everyone: 'সবার', download: 'ডাউনলোড', share: 'শেয়ার', remove: 'সরান', approve: 'মঞ্জুর', reject: 'না',
-    up2: 'সুপার অ্যাডমিনকে পাঠান', waiting: 'অপেক্ষা', none: 'কিছু নেই', eFind: 'কোনো ডিজাইন মেলেনি। অন্য নম্বর দিন।', eTodo: 'স্টকের সব ডিজাইনের ছবি আছে।', ePh: 'এখনও কোনো ছবি নেই। আপলোড চাপুন।', eReq: 'কোনো রিকোয়েস্ট বাকি নেই। সব শেষ।', eAct: 'এখনও কোনো কাজ নেই।', eArch: 'কিছু আর্কাইভ নেই।', pcs: 'পিস', search: 'ডিজাইন খুঁজুন', same: 'একই ছবি আগে থেকে', saveAnyway: 'তবুও সেভ',
+    mine: 'আমার', everyone: 'সবার', download: 'ডাউনলোড', share: 'শেয়ার', remove: 'সরান', approve: 'মঞ্জুর', reject: 'না',
+    up2: 'সুপার অ্যাডমিনকে পাঠান', waiting: 'অপেক্ষা', none: 'কিছু নেই', eFind: 'কোনো ডিজাইন মেলেনি। অন্য নম্বর দিন।', eTodo: 'স্টকের সব ডিজাইনের ছবি আছে।', ePh: 'এখনও কোনো ছবি নেই। আপলোড চাপুন।', eReq: 'কোনো রিকোয়েস্ট বাকি নেই। সব শেষ।', eAct: 'এখনও কোনো কাজ নেই।', eArch: 'কিছু আর্কাইভ নেই।', search: 'ডিজাইন খুঁজুন', same: 'একই ছবি আগে থেকে', saveAnyway: 'তবুও সেভ',
     test: 'টেস্ট', removeAsk: 'সরানোর অনুরোধ', step: 'ধাপ', inStock: 'স্টকে', ai: 'AI ছবি', clean: 'পরিষ্কার', model: 'মডেল', copy: 'নির্দেশ কপি', copied: 'কপি হয়েছে', gemini: 'Gemini খুলুন', aiUp: 'ফল আপলোড',
     edit: 'বদলান', redo: 'আবার', secret: 'সেলস থেকে লুকানো', needD: 'ডিজাইন নম্বর লিখুন', noD: 'ডিজাইন পাওয়া যায়নি', upFail: 'ছবি আপলোড হয়নি। আবার করুন।', arch: 'পুরনো', restore: 'ফেরান', pairs: 'দুই ডিজাইনে একই ছবি', old: 'এখন', neu: 'নতুন',
     noEdit: 'ছবিটা খোলা গেল না। নতুন ছবি তুলুন।', more: 'আরও', drv: 'Google Drive কপি', drvAsk: 'Google স্ক্রিপ্ট যুক্ত হতে চায়', drvOn: 'যুক্ত আছে', approve2: 'মঞ্জুর', off: 'বন্ধ করুন', waitingN: 'বাকি', copiedN: 'কপি হয়েছে', failedN: 'হয়নি', retry: 'আবার চেষ্টা', inDrive: 'Drive ✓', notDrive: 'এখনও Drive-এ নেই', drvNone: 'এখনও কোনো Google স্ক্রিপ্ট যুক্ত হয়নি।', act: 'কাজের হিসাব', set: 'সেটিং', lists: 'তালিকা', powers: 'অধিকার', people: 'লোক', g: 'একসাথে চলার সময় এগুলো Google-এ বদলান।', yes: 'হ্যাঁ', no: 'না',
@@ -202,7 +202,7 @@ export function openPhotos(root, goHome, me) {
       ${head(L('todo'), t.length, t.length ? upBtn('lk-cta lk-mid') : '')}
       ${t.length ? search('pq', S.q, L('search'), true) : ''}
       <div class="lk-list" data-plist>${list.map((x) => row({ btn: D().me.can_up ? `data-snap="${esc(x.d)}"` : '', pic: `<span class="lk-pic">${icon('camera', 20)}</span>`, t: esc(x.d),
-        s: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(Number(x.qty) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : L('pcs'))}`, esc((x.cols || []).join(', ')), x.last ? esc(fmtDate(x.last)) : ''),
+        s: dots(`${esc(L('inStock'))} ${fmtNum(x.qty)} ${esc(Number(x.qty) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : bookWord('pcs'))}`, esc((x.cols || []).join(', ')), x.last ? esc(fmtDate(x.last)) : ''),
         act: D().me.can_up ? `<span class="lk-pill">${icon('camera', 16)}<span>${esc(L('up'))}</span></span>` : '' })).join('')
         || (t.length ? empty(L('eFind')) : empty(L('eTodo')))}</div>${howTo(esc(L('h1')))}`;
   };
@@ -264,7 +264,7 @@ export function openPhotos(root, goHome, me) {
     const tags = [w.kind ? kindName(w.kind) : '', w.d || '', step === 4 && mid ? (w.c || w.stage || L('all')) : ''].filter(Boolean);
     const tn = step === 1 ? todayN() : null, has = (c) => !!live1(w.d, 'Finish Goods', c);
     const rec = recent();
-    return `<button class="lk-back" data-back>← ${esc(L('back'))}</button>
+    return `<button class="lk-back" data-back>← ${esc(bookWord('back'))}</button>
       <div class="lk-head"><h1>${esc(L('up'))}<small>${esc(L('step'))} ${shown}/${tot}</small></h1></div>
       <div class="lk-steps">${Array.from({ length: tot }, (_, i) => `<i class="${i < shown ? 'on' : ''}"></i>`).join('')}</div>
       <section class="lk-card">${tags.length ? `<div class="lk-tags">${tags.map((t) => statusChip(t)).join('')}</div>` : ''}
@@ -315,7 +315,7 @@ export function openPhotos(root, goHome, me) {
           s: dots(esc(kindName(x.kind)), esc(x.c || ''), esc(x.note || '')) })).join('')}</div></section>` : ''; })()}
       ${D().me.sa ? `<details class="lk-card"><summary>${esc(L('prompts'))}</summary>${[['clean', 'AI Prompt Clean'], ['model', 'AI Prompt Model']].map(([k, key]) => `<label class="lk-field">${esc(L(k))}<textarea id="aip-${k}" rows="5">${esc((D().prompts || {})[key] || '')}</textarea></label><button class="lk-pill" data-aip="${k}">${esc(L('save'))}</button>`).join('')}</details>` : ''}`; };
   const editHtml = () => { const w = S.w, cols = (D().colours[w.d] || []).filter(Boolean);
-    return `<button class="lk-back" data-back>← ${esc(L('back'))}</button>${head(L('edit'))}<section class="lk-card">
+    return `<button class="lk-back" data-back>← ${esc(bookWord('back'))}</button>${head(L('edit'))}<section class="lk-card">
       ${seg([['Finish Goods', 'fg', 'up_fg'], ['Production', 'prod', 'up_pr']].filter((k) => D().me[k[2]] !== false).map((k) => [`data-ek="${k[0]}"`, L(k[1]), w.kind === k[0]]))}
       <label class="lk-field">${esc(L('design'))}<input id="ed" data-nocalc inputmode="numeric" maxlength="10" value="${esc(w.d)}"></label>
       ${w.kind === 'Finish Goods' ? `<div class="lk-chips"><button class="${!w.c ? 'on' : ''}" data-ec="">${esc(L('all'))}</button>${cols.map((c) => `<button class="${w.c === c ? 'on' : ''}" data-ec="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}

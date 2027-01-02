@@ -3,7 +3,7 @@
 import { softDraw } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
-import { lang, pick } from '../../shared/words.js';
+import { lang, pick, t as bookWord } from '../../shared/words.js';
 import { topBar, wireMenus, menu, howTo } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { toast } from '../../shared/ui.js';
@@ -19,9 +19,9 @@ const W = {
   en: { sfL: 'List', soL: 'Sort', sf_active: 'In stock', sf_pinned: 'Pinned', sf_archived: 'Archived (stock below 1)', sf_coming: 'Coming / in production', sf_all: 'All designs', sf_noprice: 'Price not set', sf_photo: 'With photo', sf_nophoto: 'No photo',
     so_best: 'Ready first', searchS: 'Design no.', so_updated: 'Recently updated', so_added: 'Recently added', so_dno: 'Design no.', so_plow: 'Price: low to high', so_phigh: 'Price: high to low', so_stock: 'Most stock', so_change: 'Biggest price change',
     dlClean: 'Download without label', noClean: 'No copy without label — the labelled photo is downloaded.', origP: 'Original price', updP: 'Updated price', curP: 'Current price', addedW: 'Added', lastCh: 'Last change', stIn: 'Designs in stock', stArch: 'Archived', stPcs: 'Pcs in stock', stAsOn: 'Stock as on', newB: 'New', pin: 'Pin', unpin: 'Unpin', vList: 'List view', vGrid: 'Photo view',
-    title: 'Price List', list: 'Price list', stock: 'Stock', upload: 'Upload', wait: 'Waiting', search: 'Design no., name, category', all: 'All',
-    back: 'Back', loading: 'Loading…', offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', none: 'Nothing here.',
-    noPrice: 'Price not set', since: 'since', hist: 'Price history', pcs: 'pcs', noStock: 'No stock in the latest file', found: 'Found in other lists',
+    list: 'Price list', stock: 'Stock', upload: 'Upload', wait: 'Waiting', search: 'Design no., name, category', all: 'All',
+    offline: 'Showing saved data. No connection.', noAccess: 'You do not have Price List. Ask Ankit.', 
+    noPrice: 'Price not set', since: 'since', hist: 'Price history', noStock: 'No stock in the latest file', found: 'Found in other lists',
     archived: 'Archived', fabric: 'Fabric', notes: 'Notes', asOn: 'Stock as on', designs: 'designs', more: 'more – type to search', colour: 'Colour',
     ready: 'ready', inStockN: 'In stock', total: 'Total', short: 'Shortage / to check', inStock: 'In stock', neg: 'Negative', zero: 'Zero', coming: 'Coming', inProd: 'In production', exp: 'expected', test: 'Test', eList: 'No design matches. Try another search.', eNoD: 'No designs yet.', eStock: 'No stock for this search.', eWait: 'No requests waiting. All done.', eUps: 'No stock file uploaded yet.', eAct: 'No activity yet.', eSim: 'No similar names. All clean.', waiting: 'Waiting',
     add: '+ Add', edit: 'Edit', archive: 'Archive', bring: 'Bring back', dl: 'Download photo', share: 'Share', exportX: 'Export to Excel',
@@ -34,7 +34,7 @@ const W = {
     t_RESTORE: 'Bring back', st_Approved: 'Approved', st_Rejected: 'Rejected', st_Withdrawn: 'Withdrawn', st_Pending: 'Pending', newPhoto: 'New photo',
     samePh: 'Same photo as', checks: 'Checks', myTab: '+ My tab', tabName: 'Tab name', rmTab: 'Remove this tab', allOk: 'All checks passed',
     c_two: 'Design on two cards', c_sku: 'SKU twice', c_nocard: 'Stock design without a card', c_price: 'Price without first price', c_old: 'Waiting over 7 days', c_count: 'Stock count vs last upload',
-    more2: 'More', similar: 'Similar names', activity: 'Activity', powers: 'Roles & powers', sameN: 'Same', diffN: 'Different', keep: 'Keep',
+    similar: 'Similar names', activity: 'Activity', powers: 'Roles & powers', sameN: 'Same', diffN: 'Different', keep: 'Keep',
     inML: 'Changed in Master Links', w_INSERT: 'Added', w_UPDATE: 'Changed', w_ARCHIVE: 'Archived', w_export_list: 'Exported price list', w_export_stock: 'Exported stock', w_share: 'Shared photo', w_download: 'Downloaded photo', c_nophoto: 'Designs with no photo', chkN: 'Checks: items to look at',
     noXls: 'Could not read this file.', sure: 'Sure?', yes: 'Yes', no: 'No', saved: 'Saved',
     how_edit: 'Empty boxes are saved at once. Changing a filled box goes to the Super Admin for approval.',
@@ -42,9 +42,9 @@ const W = {
   hi: { sfL: 'लिस्ट', soL: 'क्रम', sf_active: 'स्टॉक में', sf_pinned: 'पिन किए', sf_archived: 'पुराने (स्टॉक 1 से कम)', sf_coming: 'आने वाले / बन रहे', sf_all: 'सभी डिज़ाइन', sf_noprice: 'दाम नहीं', sf_photo: 'फ़ोटो वाले', sf_nophoto: 'फ़ोटो नहीं',
     so_best: 'तैयार पहले', searchS: 'डिज़ाइन नंबर', so_updated: 'हाल में बदले', so_added: 'हाल में जुड़े', so_dno: 'डिज़ाइन नंबर', so_plow: 'दाम: कम से ज़्यादा', so_phigh: 'दाम: ज़्यादा से कम', so_stock: 'सबसे ज़्यादा स्टॉक', so_change: 'सबसे ज़्यादा दाम बदला',
     dlClean: 'बिना लेबल डाउनलोड', noClean: 'बिना लेबल की कॉपी नहीं — लेबल वाली फ़ोटो डाउनलोड हुई।', origP: 'पहला दाम', updP: 'नया दाम', curP: 'अभी का दाम', addedW: 'जोड़ा', lastCh: 'आख़िरी बदलाव', stIn: 'स्टॉक वाले डिज़ाइन', stArch: 'पुराने', stPcs: 'स्टॉक पीस', stAsOn: 'स्टॉक की तारीख', newB: 'नया', pin: 'पिन करें', unpin: 'पिन हटाएँ', vList: 'लिस्ट', vGrid: 'फ़ोटो',
-    title: 'प्राइस लिस्ट', list: 'प्राइस लिस्ट', stock: 'स्टॉक', upload: 'अपलोड', wait: 'रुके हुए', search: 'डिज़ाइन नंबर, नाम, कैटेगरी', all: 'सब',
-    back: 'वापस', loading: 'लोड हो रहा है…', offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', none: 'यहाँ कुछ नहीं।',
-    noPrice: 'दाम नहीं लिखा', since: 'से', hist: 'दाम का इतिहास', pcs: 'पीस', noStock: 'नई फ़ाइल में स्टॉक नहीं', found: 'दूसरी लिस्ट में मिला',
+    list: 'प्राइस लिस्ट', stock: 'स्टॉक', upload: 'अपलोड', wait: 'रुके हुए', search: 'डिज़ाइन नंबर, नाम, कैटेगरी', all: 'सब',
+    offline: 'सेव डेटा दिख रहा है। कनेक्शन नहीं।', noAccess: 'आपके पास प्राइस लिस्ट नहीं है। अंकित से पूछें।', 
+    noPrice: 'दाम नहीं लिखा', since: 'से', hist: 'दाम का इतिहास', noStock: 'नई फ़ाइल में स्टॉक नहीं', found: 'दूसरी लिस्ट में मिला',
     archived: 'पुराना', fabric: 'कपड़ा', notes: 'नोट', asOn: 'स्टॉक की तारीख', designs: 'डिज़ाइन', more: 'और – खोजने के लिए लिखें', colour: 'रंग',
     ready: 'तैयार', inStockN: 'स्टॉक में', total: 'कुल', short: 'कमी / जाँचें', inStock: 'स्टॉक में', neg: 'माइनस', zero: 'शून्य', coming: 'आने वाला', inProd: 'बन रहा है', exp: 'उम्मीद', test: 'टेस्ट', eList: 'कोई डिज़ाइन नहीं मिला। दूसरा खोजें।', eNoD: 'अभी कोई डिज़ाइन नहीं।', eStock: 'इस खोज में स्टॉक नहीं।', eWait: 'कोई रिक्वेस्ट बाकी नहीं। सब पूरा।', eUps: 'अभी कोई स्टॉक फ़ाइल अपलोड नहीं हुई।', eAct: 'अभी कोई काम नहीं।', eSim: 'कोई मिलते-जुलते नाम नहीं।', waiting: 'रुका',
     add: '+ नया', edit: 'बदलें', archive: 'पुराने में डालें', bring: 'वापस लाएँ', dl: 'फ़ोटो डाउनलोड', share: 'शेयर', exportX: 'Excel में निकालें',
@@ -57,7 +57,7 @@ const W = {
     t_RESTORE: 'वापस लाना', st_Approved: 'मंज़ूर', st_Rejected: 'नामंज़ूर', st_Withdrawn: 'वापस लिया', st_Pending: 'रुका', newPhoto: 'नई फ़ोटो',
     samePh: 'यही फ़ोटो इसमें भी', checks: 'जाँच', myTab: '+ मेरा टैब', tabName: 'टैब का नाम', rmTab: 'यह टैब हटाएँ', allOk: 'सब ठीक',
     c_two: 'एक डिज़ाइन दो कार्ड पर', c_sku: 'SKU दो बार', c_nocard: 'स्टॉक है, कार्ड नहीं', c_price: 'पहला दाम नहीं', c_old: '7 दिन से रुका', c_count: 'स्टॉक गिनती बनाम अपलोड',
-    more2: 'और', similar: 'मिलते-जुलते नाम', activity: 'गतिविधि', powers: 'लेवल और अधिकार', sameN: 'एक ही', diffN: 'अलग', keep: 'रखें',
+    similar: 'मिलते-जुलते नाम', activity: 'गतिविधि', powers: 'लेवल और अधिकार', sameN: 'एक ही', diffN: 'अलग', keep: 'रखें',
     inML: 'मास्टर लिंक्स में बदलें', w_INSERT: 'जोड़ा', w_UPDATE: 'बदला', w_ARCHIVE: 'पुराने में', w_export_list: 'प्राइस लिस्ट निकाली', w_export_stock: 'स्टॉक निकाला', w_share: 'फ़ोटो भेजी', w_download: 'फ़ोटो डाउनलोड', c_nophoto: 'बिना फ़ोटो के डिज़ाइन', chkN: 'जाँच: देखने वाली बातें',
     noXls: 'यह फ़ाइल नहीं पढ़ी जा सकी।', sure: 'पक्का?', yes: 'हाँ', no: 'नहीं', saved: 'सेव हुआ',
     how_edit: 'खाली डिब्बे तुरंत सेव होते हैं। भरा हुआ बदलने पर सुपर एडमिन की मंज़ूरी चाहिए।',
@@ -65,9 +65,9 @@ const W = {
   bn: { sfL: 'তালিকা', soL: 'ক্রম', sf_active: 'স্টকে আছে', sf_pinned: 'পিন করা', sf_archived: 'পুরনো (স্টক ১-এর কম)', sf_coming: 'আসছে / তৈরি হচ্ছে', sf_all: 'সব ডিজাইন', sf_noprice: 'দাম নেই', sf_photo: 'ছবি আছে', sf_nophoto: 'ছবি নেই',
     so_best: 'তৈরি আগে', searchS: 'ডিজাইন নম্বর', so_updated: 'সম্প্রতি বদলানো', so_added: 'সম্প্রতি যোগ', so_dno: 'ডিজাইন নম্বর', so_plow: 'দাম: কম থেকে বেশি', so_phigh: 'দাম: বেশি থেকে কম', so_stock: 'সবচেয়ে বেশি স্টক', so_change: 'সবচেয়ে বেশি দাম বদল',
     dlClean: 'লেবেল ছাড়া ডাউনলোড', noClean: 'লেবেল ছাড়া কপি নেই — লেবেল সহ ছবি ডাউনলোড হলো।', origP: 'প্রথম দাম', updP: 'নতুন দাম', curP: 'এখনকার দাম', addedW: 'যোগ', lastCh: 'শেষ বদল', stIn: 'স্টকে থাকা ডিজাইন', stArch: 'পুরনো', stPcs: 'স্টক পিস', stAsOn: 'স্টকের তারিখ', newB: 'নতুন', pin: 'পিন করুন', unpin: 'পিন সরান', vList: 'তালিকা', vGrid: 'ছবি',
-    title: 'প্রাইস লিস্ট', list: 'প্রাইস লিস্ট', stock: 'স্টক', upload: 'আপলোড', wait: 'অপেক্ষায়', search: 'ডিজাইন নম্বর, নাম, ক্যাটাগরি', all: 'সব',
-    back: 'ফিরে যান', loading: 'লোড হচ্ছে…', offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', none: 'এখানে কিছু নেই।',
-    noPrice: 'দাম লেখা নেই', since: 'থেকে', hist: 'দামের ইতিহাস', pcs: 'পিস', noStock: 'নতুন ফাইলে স্টক নেই', found: 'অন্য লিস্টে পাওয়া গেছে',
+    list: 'প্রাইস লিস্ট', stock: 'স্টক', upload: 'আপলোড', wait: 'অপেক্ষায়', search: 'ডিজাইন নম্বর, নাম, ক্যাটাগরি', all: 'সব',
+    offline: 'সেভ করা ডেটা দেখাচ্ছে। সংযোগ নেই।', noAccess: 'আপনার প্রাইস লিস্ট নেই। অঙ্কিতকে জিজ্ঞেস করুন।', 
+    noPrice: 'দাম লেখা নেই', since: 'থেকে', hist: 'দামের ইতিহাস', noStock: 'নতুন ফাইলে স্টক নেই', found: 'অন্য লিস্টে পাওয়া গেছে',
     archived: 'পুরনো', fabric: 'কাপড়', notes: 'নোট', asOn: 'স্টকের তারিখ', designs: 'ডিজাইন', more: 'আরও – খুঁজতে লিখুন', colour: 'রং',
     ready: 'তৈরি', inStockN: 'স্টকে আছে', total: 'মোট', short: 'ঘাটতি / দেখুন', inStock: 'স্টকে আছে', neg: 'মাইনাস', zero: 'শূন্য', coming: 'আসছে', inProd: 'তৈরি হচ্ছে', exp: 'আশা', test: 'টেস্ট', eList: 'কোনো ডিজাইন মেলেনি। অন্যভাবে খুঁজুন।', eNoD: 'এখনও কোনো ডিজাইন নেই।', eStock: 'এই খোঁজে স্টক নেই।', eWait: 'কোনো রিকোয়েস্ট বাকি নেই। সব শেষ।', eUps: 'এখনও কোনো স্টক ফাইল আপলোড হয়নি।', eAct: 'এখনও কোনো কাজ নেই।', eSim: 'কোনো মিল থাকা নাম নেই।', waiting: 'অপেক্ষায়',
     add: '+ নতুন', edit: 'বদলান', archive: 'পুরনোতে রাখুন', bring: 'ফিরিয়ে আনুন', dl: 'ছবি ডাউনলোড', share: 'শেয়ার', exportX: 'Excel-এ নিন',
@@ -80,13 +80,13 @@ const W = {
     t_RESTORE: 'ফিরিয়ে আনা', st_Approved: 'অনুমোদিত', st_Rejected: 'বাতিল', st_Withdrawn: 'ফেরত নেওয়া', st_Pending: 'অপেক্ষায়', newPhoto: 'নতুন ছবি',
     samePh: 'একই ছবি এতেও', checks: 'পরীক্ষা', myTab: '+ আমার ট্যাব', tabName: 'ট্যাবের নাম', rmTab: 'এই ট্যাব সরান', allOk: 'সব ঠিক আছে',
     c_two: 'এক ডিজাইন দুই কার্ডে', c_sku: 'SKU দুবার', c_nocard: 'স্টক আছে, কার্ড নেই', c_price: 'প্রথম দাম নেই', c_old: '৭ দিনের বেশি অপেক্ষায়', c_count: 'স্টক গণনা বনাম আপলোড',
-    more2: 'আরও', similar: 'একই রকম নাম', activity: 'কাজের তালিকা', powers: 'লেভেল ও অধিকার', sameN: 'একই', diffN: 'আলাদা', keep: 'রাখুন',
+    similar: 'একই রকম নাম', activity: 'কাজের তালিকা', powers: 'লেভেল ও অধিকার', sameN: 'একই', diffN: 'আলাদা', keep: 'রাখুন',
     inML: 'মাস্টার লিংকসে বদলান', w_INSERT: 'যোগ', w_UPDATE: 'বদল', w_ARCHIVE: 'পুরনোতে', w_export_list: 'প্রাইস লিস্ট বের করা', w_export_stock: 'স্টক বের করা', w_share: 'ছবি পাঠানো', w_download: 'ছবি ডাউনলোড', c_nophoto: 'ছবি ছাড়া ডিজাইন', chkN: 'চেক: দেখার মতো বিষয়',
     noXls: 'এই ফাইল পড়া গেল না।', sure: 'নিশ্চিত?', yes: 'হ্যাঁ', no: 'না', saved: 'সেভ হয়েছে',
     how_edit: 'খালি ঘর সঙ্গে সঙ্গে সেভ হয়। ভরা ঘর বদলালে সুপার অ্যাডমিনের অনুমোদন লাগে।',
     how_up: 'Expand-এর স্টক ভ্যালুয়েশন Excel বেছে নিন। শুধু RUH SKU আর ক্লোজিং পড়া হয়। সংখ্যা দেখে সেভ করুন।' },
 };
-const PCS = (n) => (Number(n) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : L('pcs'));   // '1 pc' (coordinator 05:08)
+const PCS = (n) => (Number(n) === 1 && (document.documentElement.lang || 'en') === 'en' ? 'pc' : bookWord('pcs'));   // '1 pc' (coordinator 05:08)
 const L = pick(W);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
@@ -431,7 +431,7 @@ function stockView() {
   if (state.smode === 'neg' && !can().super) state.smode = 'pos';
   let rows;
   if (state.smode === 'zero') {
-    if (!state.zero) { loadZero(); rows = `<p class="label">${L('loading')}</p>`; }
+    if (!state.zero) { loadZero(); rows = `<p class="label">${bookWord('loading')}</p>`; }
     else { const z = {}; state.zero.forEach(([dn, c, s]) => { if (!q || dn.toUpperCase().includes(q)) (z[dn] = z[dn] || []).push(`${c} ${sizeName(s)}`); });
       const ks = Object.keys(z).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
       rows = ks.length ? `<div class="pl-list">${ks.slice(0, SHOW).map((dn) => `<button class="pl-row" data-open="${esc(dn)}"><span class="pl-tx"><span class="pl-d">${esc(dn)}</span><span class="pl-s">${esc(z[dn].join(', '))}</span></span></button>`).join('')}</div>` : plEmpty(L('eStock')); }
@@ -579,7 +579,7 @@ function upView() {
     <h3>${L('uploads')}</h3>${(ups || []).map((x) => `<button class="card" data-up="${esc(x.id)}" style="text-align:left;padding:8px;display:grid;gap:2px">
       <span><b>${fmtDate(String(x.asOn || '').slice(0, 10))}</b> · ${esc(x.file || '')}${x.test ? ` <span class="chip">${L('test')}</span>` : ''}</span>
       <span class="label">${fmtNum(x.total)} ${L('skus')} · ${L('newSku')} ${fmtNum(x.added)} · ${L('changed')} ${fmtNum(x.changed)} · ${L('newDes')} ${fmtNum(x.newDesigns)} · ${esc(who(x.by || ''))}</span>
-      ${state.upOpen === x.id ? `<span>${state.upCh ? state.upCh.slice(0, 300).map(([sku, ch, o, n]) => `<div>${esc(sku)} · ${o == null ? esc(ch) : fmtNum(o) + ' → '}<b>${fmtNum(n)}</b></div>`).join('') || L('none') : L('loading')}</span>` : ''}</button>`).join('') || (ups ? plEmpty(L('eUps')) : '')}`;
+      ${state.upOpen === x.id ? `<span>${state.upCh ? state.upCh.slice(0, 300).map(([sku, ch, o, n]) => `<div>${esc(sku)} · ${o == null ? esc(ch) : fmtNum(o) + ' → '}<b>${fmtNum(n)}</b></div>`).join('') || bookWord('none') : bookWord('loading')}</span>` : ''}</button>`).join('') || (ups ? plEmpty(L('eUps')) : '')}`;
 }
 async function onFile(file) {
   state.up = { busy: true }; draw();
@@ -607,7 +607,7 @@ async function loadUploads() {
 // Waiting tab (requests)
 const FIELD = { designNo: 'design', name: 'name', category: 'category', fabric: 'fabric', notes: 'notes', price: 'pr' };
 function reqView() {
-  if (!state.reqs) { loadReqs(); return `<p>${L('loading')}</p>`; }
+  if (!state.reqs) { loadReqs(); return `<p>${bookWord('loading')}</p>`; }
   const me = state.d.me, sup = can().super;
   const sts = ['Pending', 'All'];
   return `<div class="langs" style="justify-content:flex-start;gap:16px">${sts.map((s) => sub(state.rst === s, `data-rst="${s}"`, s === 'All' ? L('all') : L('pending'))).join('')}</div>
@@ -642,7 +642,7 @@ function moreView() {
   if (!subs.some(([k]) => k === state.mt)) state.mt = subs.length ? subs[0][0] : '';
   const v = state.more[state.mt];
   if (state.mt && v === undefined) loadMore(state.mt);
-  let body = v === undefined ? `<p>${L('loading')}</p>` : '';
+  let body = v === undefined ? `<p>${bookWord('loading')}</p>` : '';
   if (v !== undefined && state.mt === 'sim') body = (v || []).map((x, i) => `<div class="card" style="padding:10px;display:grid;gap:6px"><span class="label">${esc(x.field === 'Fabric' ? L('fabric') : L('category'))}</span>
       ${!TEST() ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="big" data-same="${i}" data-keep="a">${L('keep')} “${esc(x.a)}” (${fmtNum(x.an)})</button>
       <button class="big" data-same="${i}" data-keep="b">${L('keep')} “${esc(x.b)}” (${fmtNum(x.bn)})</button><button class="big" data-diff="${i}">${L('diffN')}</button></div>`}</div>`).join('') || plEmpty(L('eSim'));
@@ -653,7 +653,7 @@ function moreView() {
       ${x.d ? ` · <b>${esc(x.d)}</b>` : ''}${x.type ? ' · ' + esc(L('t_' + x.type)) : ''}${x.st ? ' · ' + esc(L('st_' + x.st) || x.st) : ''}${x.file ? ' · ' + esc(x.file) : ''}</div>`).join('') || L('eAct')}</div>`;
   if (v !== undefined && state.mt === 'pow') body = v ? `<div class="label">${L('inML')}</div><div style="overflow-x:auto"><table class="tbl"><tr><th></th>${LEVELS.map((l) => `<th>${esc(l)}</th>`).join('')}</tr>
       ${(v.powers || []).map((x) => `<tr><td>${esc(x.power.replace(/_/g, ' ').toLowerCase().replace(/^./, (m) => m.toUpperCase()))}</td>${LEVELS.map((l) => `<td style="text-align:center">${x.levels[l] ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}</table></div>
-      ${v.work ? `<div class="card">${LEVELS.filter((l) => v.work[l]).map((l) => `<div><b>${esc(l)}</b>: ${esc(v.work[l])}</div>`).join('')}</div>` : ''}` : `<p>${L('none')}</p>`;
+      ${v.work ? `<div class="card">${LEVELS.filter((l) => v.work[l]).map((l) => `<div><b>${esc(l)}</b>: ${esc(v.work[l])}</div>`).join('')}</div>` : ''}` : `<p>${bookWord('none')}</p>`;
   return `<div class="langs" style="justify-content:flex-start;gap:16px">${subs.map(([k, n]) => sub(state.mt === k, `data-mt="${k}"`, n)).join('')}</div>${body}`;
 }
 async function loadMore(k) {
@@ -677,17 +677,17 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   const d = state.d;
   setTitle('Price List', state.form ? 'Form' : state.open ? 'Design' : { stock: 'Stock', up: 'Upload', wait: 'Waiting', more: 'More' }[state.tab] || '');
   const me = (() => { try { return (JSON.parse(localStorage.getItem('ruh.me') || 'null') || {}).name || ''; } catch { return ''; } })();
-  const head = topBar({ title: L('title'), me, live: !state.off, homeId: 'h' });
-  if (!d) { root.innerHTML = `${head}<main class="card" style="margin:16px">${esc(state.msg || L('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; wireMenus(root, draw); return; }
+  const head = topBar({ title: bookWord('app_pl'), me, live: !state.off, homeId: 'h' });
+  if (!d) { root.innerHTML = `${head}<main class="card" style="margin:16px">${esc(state.msg || bookWord('loading'))}</main>`; root.querySelector('#h').onclick = () => { stop(); onHome(); }; wireMenus(root, draw); return; }
   const c = can(), waitN = d.waiting || 0;
   const tabs = [['list', L('list'), 'rupee']].concat(d.stock ? [['stock', L('stock'), 'box']] : [], c.upload ? [['up', L('upload'), 'inbox']] : [],
-    c.ask || c.details || c.all || c.super ? [['wait', L('wait'), 'clock', waitN]] : [], c.super || c.act ? [['more', L('more2'), 'more']] : []);
+    c.ask || c.details || c.all || c.super ? [['wait', L('wait'), 'clock', waitN]] : [], c.super || c.act ? [['more', bookWord('more'), 'more']] : []);
   if (!tabs.some(([k]) => k === state.tab)) state.tab = 'list';
   const body = state.form ? formView() : state.open ? detailView()
     : `${state.tab === 'stock' ? stockView() : state.tab === 'up' ? upView() : state.tab === 'wait' ? reqView() : state.tab === 'more' ? moreView() : listView()}`;
   const H = `${head}${tabs.length > 1 && !state.form ? navHtml(tabs.map(([key, name, ic, n]) => ({ key, name, ic, n })), state.open || state.form ? '' : state.tab) : ''}<style>${CSS}</style>
     <main class="pl-lk">${state.open && !state.form ? `<i hidden data-route="design/${esc(encodeURIComponent(state.open))}"></i>` : ''}
-      ${state.open || state.form ? `<button data-goback id="pb" style="justify-self:start;min-height:36px;padding:0 10px;color:var(--mute)">← ${L('back')}</button>` : ''}
+      ${state.open || state.form ? `<button data-goback id="pb" style="justify-self:start;min-height:36px;padding:0 10px;color:var(--mute)">← ${bookWord('back')}</button>` : ''}
       ${state.msg ? `<div class="msg">${esc(state.msg)}</div>` : ''}${body}</main>`;
   if (!(partial === 'q' && softDraw(root, H, '#q'))) root.innerHTML = H;
   wire();

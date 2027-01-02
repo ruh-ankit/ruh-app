@@ -4,7 +4,7 @@
 // Grades (customer / vendor suggestions A+ / A / B / C, Super Admin approves — TEST saves), Buying (vendors, late PO lines,
 // karigars), Agents, Marketplace, Money, Uploads. Money screens only for "Full View Only For" (Settings).
 import { rpc } from '../../shared/auth.js';
-import { pick } from '../../shared/words.js';
+import { pick, t as bookWord } from '../../shared/words.js';
 import { save } from '../../shared/save.js';
 import { toast, sure } from '../../shared/ui.js';
 import { topBar, wireMenus, statusChip, listCard, dots, howTo, menu } from '../../shared/clean.js';
@@ -40,7 +40,7 @@ const W = {
     ibAdd: 'Add to the books', ibKeep: 'Keep the file', ibCancel: 'Cancel', ibWhich: 'Which report is this?', ibNotThis: 'Not this report? Pick:', ibOnlyKept: 'This file is only kept for now. It changes no number.',
     ibAdding: 'Adding… %n%', ibDone: 'Added to the books', ibNew: 'new', ibChg: 'changed', ibSame: 'already there', ibLeft: 'lines left out (totals, blanks)', ibSoon: 'The numbers update in about a minute.', ibAdded: 'Added', ibHalf: 'Not finished · give the file again',
     ibKeptOnly: 'Kept · not added to the books', ibAsOn: 'as on',
-    drAsk: 'A Google Drive reader wants to send reports from "Ruh Reports"', drAllow: 'Allow', drNo: 'No', drOn: 'The Drive folder "Ruh Reports" is read every hour. Last check', drFrom: 'from Drive', drUnsure: 'Not sure which report · upload it here and pick', drNotRead: 'Could not be read',
+    drAsk: 'A Google Drive reader wants to send reports from "Ruh Reports"', drAllow: 'Allow', drOn: 'The Drive folder "Ruh Reports" is read every hour. Last check', drFrom: 'from Drive', drUnsure: 'Not sure which report · upload it here and pick', drNotRead: 'Could not be read',
     pToday: 'Today', pBuyT: 'Buy', pStock: 'Stock', pCash: 'Cash', pProfit: 'Profit', pKar: 'Karigars', pGrow: 'Grow', pCheck: 'Self-check',
     gDo: 'Do today', gSell: 'Sell', gMake: 'Make & buy', gStk: 'Stock', gMon: 'Money', gChk: 'Check',
     do_collect: 'Collect', do_call: 'Call', do_make: 'Start making', do_buy: 'Order fabric', do_clear: 'Clear dead stock', do_ret: 'Cut returns', do_cash: 'Cash will be short', do_season: 'Push for',
@@ -66,7 +66,7 @@ const W = {
       + 'Season: festivals, wedding seasons and slow seasons are counted state by state (state = the customer\'s GST number), at the time shops buy, which is before the festival. '
       + 'The numbers used are in Uploads › Settings.',
     health: 'Business health', today: 'Do this today', growth: 'Growth', dues: 'Dues', returns: 'Returns', speed: 'Payment speed',
-    collect: 'Collect', call: 'Call', make: 'Make again', clear: 'Clear stock', days: 'days', sales: 'Sales 90 days', prev: 'Before',
+    collect: 'Collect', call: 'Call', make: 'Make again', clear: 'Clear stock', sales: 'Sales 90 days', prev: 'Before',
     o90: 'Over 90 days', payDays: 'Bill paid in (avg)', in30: 'Coming in · 30 days', out30: 'Going out · 30 days', forecast: 'Next month (forecast)',
     months: 'Sales by month', orders: 'Orders', ret: 'Returns', rto: 'RTO', stock: 'Stock', sold: 'Sold 90 days', last: 'Last order',
     Active: 'Active', Quiet: 'Quiet', Lost: 'Lost', search: 'Search', none: 'Nothing here', upto: 'Data up to', rows: 'rows', all: 'All',
@@ -108,7 +108,7 @@ const W = {
     ibAdd: 'खातों में जोड़ें', ibKeep: 'फ़ाइल रख लें', ibCancel: 'रद्द', ibWhich: 'यह कौन सी रिपोर्ट है?', ibNotThis: 'यह रिपोर्ट नहीं? चुनें:', ibOnlyKept: 'इस तरह की फ़ाइल अभी सिर्फ़ रखी जाती है। इससे कोई आँकड़ा नहीं बदलता।',
     ibAdding: 'जोड़ रहे हैं… %n%', ibDone: 'खातों में जुड़ गई', ibNew: 'नई', ibChg: 'बदली', ibSame: 'पहले से थीं', ibLeft: 'लाइन छोड़ी (टोटल, ख़ाली)', ibSoon: 'आँकड़े लगभग एक मिनट में बदलेंगे।', ibAdded: 'जुड़ गई', ibHalf: 'अधूरी · फ़ाइल दोबारा दें',
     ibKeptOnly: 'रखी है · खातों में नहीं जुड़ी', ibAsOn: 'तारीख',
-    drAsk: 'एक Google Drive रीडर "Ruh Reports" फोल्डर से रिपोर्ट भेजना चाहता है', drAllow: 'अनुमति दें', drNo: 'नहीं', drOn: 'Drive फोल्डर "Ruh Reports" हर घंटे पढ़ा जाता है। पिछली जाँच', drFrom: 'Drive से', drUnsure: 'पता नहीं कौन सी रिपोर्ट · यहाँ डालकर चुनें', drNotRead: 'पढ़ी नहीं जा सकी',
+    drAsk: 'एक Google Drive रीडर "Ruh Reports" फोल्डर से रिपोर्ट भेजना चाहता है', drAllow: 'अनुमति दें', drOn: 'Drive फोल्डर "Ruh Reports" हर घंटे पढ़ा जाता है। पिछली जाँच', drFrom: 'Drive से', drUnsure: 'पता नहीं कौन सी रिपोर्ट · यहाँ डालकर चुनें', drNotRead: 'पढ़ी नहीं जा सकी',
     pToday: 'आज', pBuyT: 'ख़रीद', pStock: 'स्टॉक', pCash: 'कैश', pProfit: 'मुनाफ़ा', pKar: 'कारीगर', pGrow: 'बढ़ोतरी', pCheck: 'ख़ुद की जाँच',
     gDo: 'आज करें', gSell: 'बेचें', gMake: 'बनाएँ-ख़रीदें', gStk: 'स्टॉक', gMon: 'पैसा', gChk: 'जाँच',
     do_collect: 'वसूली', do_call: 'फ़ोन', do_make: 'बनाना शुरू करें', do_buy: 'कपड़ा ऑर्डर करें', do_clear: 'डेड स्टॉक निकालें', do_ret: 'रिटर्न घटाएँ', do_cash: 'कैश कम पड़ेगा', do_season: 'ज़ोर लगाएँ:',
@@ -134,7 +134,7 @@ const W = {
       + 'सीज़न: त्योहार, लगन और मंदा सीज़न हर राज्य के हिसाब से गिने जाते हैं (राज्य = ग्राहक का GST नंबर), उस समय जब दुकानें ख़रीदती हैं, यानी त्योहार से पहले। '
       + 'इस्तेमाल हुए नंबर अपलोड › सेटिंग में हैं।',
     health: 'बिज़नेस हेल्थ', today: 'आज यह करें', growth: 'बढ़त', dues: 'बकाया', returns: 'रिटर्न', speed: 'भुगतान गति',
-    collect: 'वसूली', call: 'फ़ोन', make: 'फिर बनाएँ', clear: 'स्टॉक निकालें', days: 'दिन', sales: 'बिक्री 90 दिन', prev: 'पहले',
+    collect: 'वसूली', call: 'फ़ोन', make: 'फिर बनाएँ', clear: 'स्टॉक निकालें', sales: 'बिक्री 90 दिन', prev: 'पहले',
     o90: '90 दिन से ऊपर', payDays: 'बिल भुगतान (औसत)', in30: 'आएगा · 30 दिन', out30: 'जाएगा · 30 दिन', forecast: 'अगला महीना (अनुमान)',
     months: 'महीने की बिक्री', orders: 'ऑर्डर', ret: 'रिटर्न', rto: 'RTO', stock: 'स्टॉक', sold: 'बिका 90 दिन', last: 'आख़िरी ऑर्डर',
     Active: 'चालू', Quiet: 'शांत', Lost: 'खोया', search: 'खोजें', none: 'कुछ नहीं', upto: 'डेटा तक', rows: 'लाइन', all: 'सभी',
@@ -176,7 +176,7 @@ const W = {
     ibAdd: 'খাতায় যোগ করুন', ibKeep: 'ফাইল রেখে দিন', ibCancel: 'বাতিল', ibWhich: 'এটা কোন রিপোর্ট?', ibNotThis: 'এই রিপোর্ট নয়? বাছুন:', ibOnlyKept: 'এই ধরনের ফাইল এখন শুধু রাখা হয়। এতে কোনো সংখ্যা বদলায় না।',
     ibAdding: 'যোগ হচ্ছে… %n%', ibDone: 'খাতায় যোগ হয়েছে', ibNew: 'নতুন', ibChg: 'বদলেছে', ibSame: 'আগেই ছিল', ibLeft: 'লাইন বাদ (টোটাল, ফাঁকা)', ibSoon: 'সংখ্যা প্রায় এক মিনিটে বদলাবে।', ibAdded: 'যোগ হয়েছে', ibHalf: 'অসম্পূর্ণ · ফাইল আবার দিন',
     ibKeptOnly: 'রাখা আছে · খাতায় যোগ হয়নি', ibAsOn: 'তারিখ',
-    drAsk: 'একটি Google Drive রিডার "Ruh Reports" ফোল্ডার থেকে রিপোর্ট পাঠাতে চায়', drAllow: 'অনুমতি দিন', drNo: 'না', drOn: 'Drive ফোল্ডার "Ruh Reports" প্রতি ঘণ্টায় পড়া হয়। শেষ দেখা', drFrom: 'Drive থেকে', drUnsure: 'কোন রিপোর্ট বোঝা যায়নি · এখানে দিয়ে বাছুন', drNotRead: 'পড়া যায়নি',
+    drAsk: 'একটি Google Drive রিডার "Ruh Reports" ফোল্ডার থেকে রিপোর্ট পাঠাতে চায়', drAllow: 'অনুমতি দিন', drOn: 'Drive ফোল্ডার "Ruh Reports" প্রতি ঘণ্টায় পড়া হয়। শেষ দেখা', drFrom: 'Drive থেকে', drUnsure: 'কোন রিপোর্ট বোঝা যায়নি · এখানে দিয়ে বাছুন', drNotRead: 'পড়া যায়নি',
     pToday: 'আজ', pBuyT: 'কেনা', pStock: 'স্টক', pCash: 'ক্যাশ', pProfit: 'লাভ', pKar: 'কারিগর', pGrow: 'বৃদ্ধি', pCheck: 'নিজের যাচাই',
     gDo: 'আজ করুন', gSell: 'বিক্রি', gMake: 'বানান-কিনুন', gStk: 'স্টক', gMon: 'টাকা', gChk: 'যাচাই',
     do_collect: 'আদায়', do_call: 'ফোন', do_make: 'বানানো শুরু করুন', do_buy: 'কাপড় অর্ডার করুন', do_clear: 'অচল স্টক ছাড়ুন', do_ret: 'রিটার্ন কমান', do_cash: 'ক্যাশ কম পড়বে', do_season: 'জোর দিন:',
@@ -202,7 +202,7 @@ const W = {
       + 'সিজন: উৎসব, বিয়ের মরসুম ও মন্দা সিজন রাজ্য ধরে গোনা হয় (রাজ্য = গ্রাহকের GST নম্বর), দোকান যখন কেনে তখন, অর্থাৎ উৎসবের আগে। '
       + 'ব্যবহৃত সংখ্যা আপলোড › সেটিংস-এ আছে।',
     health: 'ব্যবসার হেলথ', today: 'আজ এটা করুন', growth: 'বৃদ্ধি', dues: 'বকেয়া', returns: 'রিটার্ন', speed: 'পেমেন্টের গতি',
-    collect: 'আদায়', call: 'ফোন', make: 'আবার বানান', clear: 'স্টক বের করুন', days: 'দিন', sales: 'বিক্রি ৯০ দিন', prev: 'আগে',
+    collect: 'আদায়', call: 'ফোন', make: 'আবার বানান', clear: 'স্টক বের করুন', sales: 'বিক্রি ৯০ দিন', prev: 'আগে',
     o90: '৯০ দিনের বেশি', payDays: 'বিল শোধ (গড়)', in30: 'আসবে · ৩০ দিন', out30: 'যাবে · ৩০ দিন', forecast: 'পরের মাস (অনুমান)',
     months: 'মাসের বিক্রি', orders: 'অর্ডার', ret: 'রিটার্ন', rto: 'RTO', stock: 'স্টক', sold: 'বিক্রি ৯০ দিন', last: 'শেষ অর্ডার',
     Active: 'চালু', Quiet: 'চুপ', Lost: 'হারানো', search: 'খুঁজুন', none: 'কিছু নেই', upto: 'ডেটা পর্যন্ত', rows: 'লাইন', all: 'সব',
@@ -479,7 +479,7 @@ export function openBA(root, goHome, me, deep) {
     const d = D(), n = d.nums || {}, k = d.dash;
     const hs = d.health6 && d.health6_score != null ? d.health6_score : d.health;   // the total always matches the parts shown under it
     const ring = `<div class="ba-ring" style="background:conic-gradient(var(--maroon) ${Math.max(0, Math.min(100, Number(hs) || 0))}%,#F1EDE2 0)"><div><b>${fmtNum(hs)}</b><small>/100</small></div></div>`;
-    const parts = d.health6 ? d.health6.map((x) => hbar(`${esc(L('h_' + x.k))}${x.v == null ? '' : ` <small>· ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + esc(L('days'))}</small>`}`,
+    const parts = d.health6 ? d.health6.map((x) => hbar(`${esc(L('h_' + x.k))}${x.v == null ? '' : ` <small>· ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + esc(bookWord('days'))}</small>`}`,
       `${x.got == null ? '–' : fmtNum(Math.round(x.got))}<small> / ${fmtNum(x.max)}</small>`, x.got, x.max, { go: HGO[x.k] }))
       : [['growth', 'sal'], ['dues', 'money'], ['returns', 'sal'], ['speed', 'gr']].map(([p, go]) => hbar(esc(L(p)), `${fmtNum(d.parts[p])}<small> / 25</small>`, d.parts[p], 25, { go }));
     const health = box('chart', L('health'), `<div class="ba-hl">${ring}<div class="ba-bars">${parts.join('')}</div></div>`, d.me.money ? 's7' : '');
@@ -490,7 +490,7 @@ export function openBA(root, goHome, me, deep) {
       ${kpi(L('pay'), M(k.payable), { go: 'buy', ic: 'give', i: `${esc(L('paid'))} ${M(k.payments_month)}` })}</div>` : '';
     const s90 = box('rupee', L('sales'), `<div class="ba-tiles">${tile(L('amt'), M(n.sales), 'mist', { i: `${esc(L('prev'))} ${M(n.sales_prev)}`, go: 'sal' })}
       ${tile(L('o90'), M(n.over90), 'rose', { go: 'money' })}${tile(L('returns'), `${fmtNum(n.returns_pct)}%`, 'sand', { go: 'sal' })}
-      ${tile(L('h_paid'), `${fmtNum(n.pay_days)} ${esc(L('days'))}`, 'sage', { go: 'money' })}</div>`, 's5');
+      ${tile(L('h_paid'), `${fmtNum(n.pay_days)} ${esc(bookWord('days'))}`, 'sage', { go: 'money' })}</div>`, 's5');
     const year = k ? box('archive', L('dash'), `<div class="ba-tiles">${tile(L('rcpt'), M(k.receipts_month), 'sage')}${tile(L('paid'), M(k.payments_month), 'sand')}
       ${tile(L('stock'), `${fmtNum(k.stock_pcs)} <small style="font-size:12px;font-weight:500">${esc(L('pcs'))}</small>`, 'mist', { go: 'des' })}${tile(L('returns'), `${fmtNum(pct(k.ret_fy, k.gross_fy))}%`, 'rose')}</div>`, 's4') : '';
     const tc = (k && k.top_cust) || [], mc = Math.max(1, ...tc.map((c) => c.amt));
@@ -499,7 +499,7 @@ export function openBA(root, goHome, me, deep) {
     const topD = k ? box('box', L('topDes'), td.length ? `<div class="ba-bars">${td.map((x) => `<div class="ba-lead">${x.d ? pic(x.d) : ibox('box')}${hbar(`${esc(x.d || '–')} <small>· ${fmtNum(x.qty)} ${esc(L('pcs'))}</small>`, M(x.amt), x.amt, md)}</div>`).join('')}</div>` : empty(), 's6') : '';
     const todo = oneEach(d.today), TI = { collect: 'rupee', call: 'user', make: 'scissors', clear: 'archive' }, TT = { collect: 'red', make: 'green', clear: 'amber' };
     const today = box('check', L('today'), todo.length ? `<div class="ba-rows">${todo.map((t) => `<div class="ba-row"><div class="ba-lead">${t.k === 'make' || t.k === 'clear' ? pic(t.p) : ibox(TI[t.k] || 'list')}
-        <span style="min-width:0"><b>${esc(t.k === 'make' || t.k === 'clear' ? t.p : fmtName(t.p))}</b><br><span class="ba-note">${statusChip(L(t.k), TT[t.k] || '')} ${esc(dots(t.days ? `${fmtNum(t.days)} ${L('days')}` : '', t.k === 'make' ? `${L('stock')} ${fmtNum(t.stock)}` : '', t.k === 'make' && t.cover != null ? L('cover').replace('%n', fmtNum(t.cover)) : ''))}</span></span></div>
+        <span style="min-width:0"><b>${esc(t.k === 'make' || t.k === 'clear' ? t.p : fmtName(t.p))}</b><br><span class="ba-note">${statusChip(L(t.k), TT[t.k] || '')} ${esc(dots(t.days ? `${fmtNum(t.days)} ${bookWord('days')}` : '', t.k === 'make' ? `${L('stock')} ${fmtNum(t.stock)}` : '', t.k === 'make' && t.cover != null ? L('cover').replace('%n', fmtNum(t.cover)) : ''))}</span></span></div>
         <b>${M(t.amt)}</b></div>`).join('')}</div>` : empty(), 's7');
     let heroEl = head(L('home'), upto()), leverEl = '';
     const comps = d.health6 || [];
@@ -508,7 +508,7 @@ export function openBA(root, goHome, me, deep) {
       const best = named.slice().sort((a, b) => (b.got || 0) - (a.got || 0))[0];
       const weak = named.filter((x) => x.max > 0).sort((a, b) => a.r - b.r)[0];
       const band = hs >= 70 ? L('bStrong') : hs >= 45 ? L('bSteady') : L('bWeak');
-      const vtxt = (x) => (x.v == null ? '' : ` ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + L('days')}`);
+      const vtxt = (x) => (x.v == null ? '' : ` ${fmtNum(x.v)}${x.u === '%' ? '%' : ' ' + bookWord('days')}`);
       const insight = `<b>${esc(best.name)}</b> ${esc(L('hiCarry'))} — ${esc(L('hiWeak'))} <b>${esc(weak.name)}${esc(vtxt(weak))}</b>.`;
       heroEl = hero(L('home'), `${fmtNum(hs)}<small>/100 · ${esc(band)}</small>`, insight, D().last ? `${L('upto')} ${fmtDate(D().last)}` : '');
       const gap = Math.round((weak.max || 0) - (weak.got || 0));
@@ -574,7 +574,7 @@ export function openBA(root, goHome, me, deep) {
         return listCard({ title: tt(`${av(c.p)}<b>${esc(fmtName(c.p))}</b>`), attr: ` data-cust="${esc(c.key)}" style="cursor:pointer"`,
           status: amt(M(c.s12)) + statusChip(L(c.state), c.state === 'Active' ? 'green' : c.state === 'Lost' ? 'red' : 'amber'),
           sub: dots(g ? `<b>${esc(g)}</b>` : '', esc(fmtName(c.city || '')), esc(c.agent || ''), c.o90 ? `<span class="bad">${esc(L('o90'))} ${M(c.o90)}</span>` : '',
-            `${esc(L('last'))} ${esc(fmtDate(c.last))}`, c.gap ? esc(L('every').replace('%n', fmtNum(c.gap))) : '', c.credit ? esc(c.credit + ' ' + L('days')) : '') }); }).join(''))}</div>`;
+            `${esc(L('last'))} ${esc(fmtDate(c.last))}`, c.gap ? esc(L('every').replace('%n', fmtNum(c.gap))) : '', c.credit ? esc(c.credit + ' ' + bookWord('days')) : '') }); }).join(''))}</div>`;
   };
   const desHtml = () => {
     const k = S.q.trim().toUpperCase();
@@ -616,7 +616,7 @@ export function openBA(root, goHome, me, deep) {
           main: can && !d && GRADES.includes(x.g) ? `<button class="ba-ok" data-ok="${esc(x.key)}">${esc(L('approve'))}</button>` : '',
           menu: can ? menu('g:' + x.key, GRADES.map((g) => ({ label: `${L('setTo')} ${g}`, attr: `data-set="${esc(g)}" data-key="${esc(x.key)}"` }))) : '',
           sub: dots(d && d.g !== x.g ? esc(gName(x.g)) : '', `${esc(L('score'))} <b>${fmtNum(x.score)}</b>/100`, cust ? `<b>${M(x.net)}</b>` : `${esc(L('bills'))} <b>${M(x.bills)}</b>`,
-            x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', cust && x.days != null ? `${esc(L('payDays'))} ${fmtNum(x.days)} ${esc(L('days'))}` : '',
+            x.ret ? `${esc(L('ret'))} ${fmtNum(x.ret)}%` : '', cust && x.days != null ? `${esc(L('payDays'))} ${fmtNum(x.days)} ${esc(bookWord('days'))}` : '',
             cust && x.late > 0 ? `<span class="bad">${esc(L('lateBy').replace('%n', fmtNum(x.late)))}</span>` : '', !cust && x.facts > 0 && x.facts < 5 ? esc(L('factsW').replace('%n', fmtNum(x.facts))) : '',
             cust && x.o90 ? `<span class="bad">${esc(L('o90'))} ${M(x.o90)}</span>` : '', !cust && x.to_pay ? `${esc(L('toPay'))} ${M(x.to_pay)}` : '',
             esc(fmtName(x.city || '')), esc(x.agent || ''), esc(why), d ? esc(`${d.by || ''} ${fmtDate(String(d.at || '').slice(0, 10))} · ${L('testOnly')}`) : '') });
@@ -628,12 +628,12 @@ export function openBA(root, goHome, me, deep) {
     const d = D(), sub = S.sub || 'v';
     const top = head(L('buy'), upto()) + seg([['v', L('ven')], ['p', L('latePo')], ['k', L('kar')], ['l', L('lateLots')]], sub);
     if (sub === 'l') return top + tbl([[L('job')], [L('design')], [L('stage')], [L('kar')], [L('pend'), 1], [L('late'), 1]],
-      (d.late_lots || []).map((x) => [esc(x.job), x.design ? `<span class="ba-lead">${pic(x.design)}<span>${esc(x.design)}</span></span>` : '', esc(fmtName(x.stage || '')), esc(fmtName(x.k || '')), z(x.pend), `<span class="bad">${fmtNum(x.late)} ${esc(L('days'))}</span>`]), L('lateLots'), 'clock');
+      (d.late_lots || []).map((x) => [esc(x.job), x.design ? `<span class="ba-lead">${pic(x.design)}<span>${esc(x.design)}</span></span>` : '', esc(fmtName(x.stage || '')), esc(fmtName(x.k || '')), z(x.pend), `<span class="bad">${fmtNum(x.late)} ${esc(bookWord('days'))}</span>`]), L('lateLots'), 'clock');
     if (sub === 'p') return top + tbl([[L('ven')], [L('lines'), 1], [L('pend'), 1], [L('late'), 1]],
-      (d.po_late || []).map((x) => [esc(fmtName(x.v)), z(x.lines), z(x.pend), x.days ? `${fmtNum(x.days)} ${esc(L('days'))}` : '–']), L('latePo'), 'alert');
+      (d.po_late || []).map((x) => [esc(fmtName(x.v)), z(x.lines), z(x.pend), x.days ? `${fmtNum(x.days)} ${esc(bookWord('days'))}` : '–']), L('latePo'), 'alert');
     if (sub === 'k') return top + `<div style="display:grid;gap:10px">${listOrEmpty((d.karigars || []).map((x) => listCard({ title: tt(`${ibox('scissors')}<b>${esc(fmtName(x.k))}</b>`),
       status: amt(`${fmtNum(x.pend)} <small class="muted" style="font-weight:400">${esc(L('withThem'))}</small>`) + (x.late ? statusChip(`${L('late')} ${fmtNum(x.late)}`, 'red') : ''),
-      sub: dots(`${esc(L('given'))} ${fmtNum(x.given)}`, `${esc(L('back'))} ${fmtNum(x.back)}`, x.late_days ? `${fmtNum(x.late_days)} ${esc(L('days'))}` : '',
+      sub: dots(`${esc(L('given'))} ${fmtNum(x.given)}`, `${esc(L('back'))} ${fmtNum(x.back)}`, x.late_days ? `${fmtNum(x.late_days)} ${esc(bookWord('days'))}` : '',
         x.holds ? `${esc(L('holds'))} ${fmtNum(x.holds)}` : '', esc(fmtName(x.stages || '')), x.last ? esc(fmtDate(x.last)) : '') })).join(''))}</div>`;
     const v = ((d.grades || {}).vend || []).slice().sort((a, b) => b.bills - a.bills);
     return top + tbl([[L('ven')], [L('bills'), 1], [L('ret'), 1], [L('retPct'), 1], [L('toPay'), 1], [L('gr')]],
@@ -734,7 +734,7 @@ export function openBA(root, goHome, me, deep) {
            ${others.length ? '' : `<div class="rp-row" style="margin-top:8px"><button class="btn-main" data-ibkeep ${S.ibBusy ? 'disabled' : ''}>${esc(L('ibKeep'))}</button><button data-ibcancel>${esc(L('ibCancel'))}</button></div>`}`)
       + (others.length ? `${pr ? `<p class="ba-note" style="margin-top:10px">${esc(L('ibNotThis'))}</p>` : ''}<div class="rp-row" style="flex-wrap:wrap;margin-top:6px">${others.map((c) => `<button class="chip" data-ibpick="${esc(c.report)}">${esc(rN(c.report))}</button>`).join('')}${pr ? '' : `<button data-ibcancel>${esc(L('ibCancel'))}</button>`}</div>` : ''), '', '').replace('<section class="ba-card ', '<section data-ibpend class="ba-card ');
     const DR = S.drive || {}, drive = (DR.ask || []).map((k) => box('file', L('drAsk'), `<p class="ba-note">${esc(dots(k.label || '', fmtDate(k.at)))}</p>
-        <div class="rp-row" style="margin-top:8px"><button class="btn-main" data-drok="${esc(k.id)}">${esc(L('drAllow'))}</button><button data-drno="${esc(k.id)}">${esc(L('drNo'))}</button></div>`).replace('<section class="ba-card ', '<section data-drask class="ba-card ')).join('')
+        <div class="rp-row" style="margin-top:8px"><button class="btn-main" data-drok="${esc(k.id)}">${esc(L('drAllow'))}</button><button data-drno="${esc(k.id)}">${esc(bookWord('no'))}</button></div>`).replace('<section class="ba-card ', '<section data-drask class="ba-card ')).join('')
       + (DR.on ? `<p class="ba-note" data-dron style="margin:8px 2px">${esc(L('drOn'))}: ${esc(DR.seen ? fmtStamp(DR.seen) : '–')}</p>` : '');
     const inbox = !d.me.approve ? '' : drive + (P ? pend : box('file', L('ibUp'), `<p class="ba-note">${esc(L('ibHelp'))}</p><label class="btn-main" style="display:inline-flex;cursor:pointer;margin-top:8px" data-iblabel>${icon('plus', 20)}<span>${esc(S.ibBusy ? (S.ibMany ? `${L('ibMany').replace('%a', S.ibMany.i).replace('%b', S.ibMany.n)} · ${S.ibPct || 0}%` : L('ibRead')) : L('ibUp'))}</span>
         <input type="file" data-ibfile multiple accept=".xlsx,.xls,.csv,.txt,.tsv,.pdf,.htm,.html,image/*" hidden ${S.ibBusy ? 'disabled' : ''}></label><p class="ba-note">${esc(S.ibBusy && S.ibMany ? S.ibMany.name : L('ibManyHelp'))}</p>`))
@@ -818,7 +818,7 @@ export function openBA(root, goHome, me, deep) {
     const arrow = (t) => (t === 'up' ? '<span style="color:var(--green)">▲</span>' : t === 'down' ? '<span class="bad">▼</span>' : '');
     if (sub === 'f') return top + tbl([[L('design')], [L('pD30'), 1], [L('pD60'), 1], [L('d90'), 1], [L('stock'), 1], [L('pLasts'), 1]],
       (pl.demand || []).map((x) => [`<span class="ba-lead">${pic(x.d)}<span>${esc(x.d)} ${arrow(x.trend)}</span></span>`, z(x.f30), z(x.f60), z(x.f90),
-        z(x.stock) + (x.wip ? ` <small class="muted">+${fmtNum(x.wip)}</small>` : ''), x.cover == null ? '–' : `<span class="${x.cover < 30 ? 'bad' : ''}">${fmtNum(x.cover)} ${esc(L('days'))}</span>`]), L('pFc'), 'chart')
+        z(x.stock) + (x.wip ? ` <small class="muted">+${fmtNum(x.wip)}</small>` : ''), x.cover == null ? '–' : `<span class="${x.cover < 30 ? 'bad' : ''}">${fmtNum(x.cover)} ${esc(bookWord('days'))}</span>`]), L('pFc'), 'chart')
       + howTo(esc(L('hPlan')));
     if (sub === 'm') { const a = pl.make_all || {};
       const pairs = (list) => (list || []).map(([k, v]) => `${esc(sz(k))} <b>${fmtNum(v)}</b>`).join(' · ');
@@ -836,7 +836,7 @@ export function openBA(root, goHome, me, deep) {
         : on ? `<p><b style="color:var(--green)">● ${esc(L('pAlIsOn'))}</b></p><div class="ba-set"><button class="btn-main" data-ptest>${esc(L('pAlTest'))}</button><button class="ba-ok" data-poff>${esc(L('pAlOff'))}</button></div>`
           : `<div class="ba-set"><button class="btn-main" data-pon style="flex:1">${esc(L('pAlOn'))}</button></div><p class="ba-note">${esc(L('pAlIphone'))}</p>`));
       return top + alerts + Object.keys(SETS).filter((k) => k in cur).map((k) => `<section class="ba-card"><label for="set-${esc(k)}"><b>${esc(SETS[k][LGI()] || SETS[k][0])}</b></label>
-        <div class="ba-set"><input id="set-${esc(k)}" type="text" inputmode="decimal" autocomplete="off" data-setin="${esc(k)}" value="${esc(cur[k] ?? '')}"><small>${esc(SETS[k][3] === 'd' ? L('days') : SETS[k][3] === 'pcs' ? L('pcs') : SETS[k][3])}</small>
+        <div class="ba-set"><input id="set-${esc(k)}" type="text" inputmode="decimal" autocomplete="off" data-setin="${esc(k)}" value="${esc(cur[k] ?? '')}"><small>${esc(SETS[k][3] === 'd' ? bookWord('days') : SETS[k][3] === 'pcs' ? L('pcs') : SETS[k][3])}</small>
         <button class="btn-main" data-setsave="${esc(k)}">${esc(L('pSaveW'))}</button></div></section>`).join(''); }
     // ---- Today: the biggest actions from every planner, in rupees ----
     if (sub === 't') { const evN = (t) => [t.n, t.n_hi, t.n_bn][LGI()] || t.n || '';
@@ -847,7 +847,7 @@ export function openBA(root, goHome, me, deep) {
         title: tt(`${t.d ? pic(t.d) : ibox(IC[t.k] || 'check')}<b>${esc(L('do_' + t.k))}${t.k === 'cash' ? '' : ' · ' + esc(t.d || (t.k === 'season' ? evN(t) : fmtName(t.p || '')))}</b>`),
         attr: t.key && (t.k === 'collect' || t.k === 'call' || t.k === 'ret') ? ` data-cust="${esc(t.key)}" style="cursor:pointer"` : ` data-sub="${GO[t.k] || 'tg'}" style="cursor:pointer"`,
         status: amt(M(t.amt)),
-        sub: dots(t.k === 'collect' && t.days ? `${fmtNum(t.days)} ${esc(L('days'))}` : '', t.k === 'call' && t.g ? `<b>${esc(gName(t.g))}</b>` : '', (t.k === 'make' || t.k === 'clear') && t.qty ? `${fmtNum(t.qty)} ${esc(L('pcs'))}` : '',
+        sub: dots(t.k === 'collect' && t.days ? `${fmtNum(t.days)} ${esc(bookWord('days'))}` : '', t.k === 'call' && t.g ? `<b>${esc(gName(t.g))}</b>` : '', (t.k === 'make' || t.k === 'clear') && t.qty ? `${fmtNum(t.qty)} ${esc(L('pcs'))}` : '',
           t.k === 'ret' && t.pct ? `${esc(L('pRet'))} ${fmtNum(t.pct)}%` : '', t.k === 'cash' && t.w ? esc(L('pShort').replace('%d', fmtDay(t.w))) : '',
           t.k === 'season' ? `${esc(fmtDay(t.day))} · ${fmtNum(t.cust)} ${esc(L('partiesW'))}` : '') })).join(''))}</div>` + howTo(esc(L('hPlan'))); }
     // ---- Buy: fabric and items for the make plan ----
@@ -862,7 +862,7 @@ export function openBA(root, goHome, me, deep) {
       const tl = `<div class="ba-tiles">${ord.map((k) => (st.sum || []).find((x) => x.k === k)).filter(Boolean).map((x) => tile(`${L('sk_' + x.k)} · ${fmtNum(x.n)}`, M(x.val), T[x.k], { i: `${fmtNum(x.pcs)} ${esc(L('pcs'))} · ${esc(L('pAtCost'))}` })).join('')}</div>`;
       return top + tl + `<div style="display:grid;gap:10px">${listOrEmpty((st.list || []).map((x) => listCard({ title: tt(`${pic(x.d)}<b>${esc(x.d)}</b>`),
         status: amt(M(x.val)) + statusChip(L('sk_' + x.k), x.k === 'dead' ? 'red' : 'amber'),
-        sub: dots(`${esc(L('stock'))} <b>${fmtNum(x.stock)}</b>`, x.sold ? `${esc(L('sold'))} ${fmtNum(x.sold)}` : '', x.cover != null ? `${esc(L('pLasts'))} ${fmtNum(x.cover)} ${esc(L('days'))}` : '',
+        sub: dots(`${esc(L('stock'))} <b>${fmtNum(x.stock)}</b>`, x.sold ? `${esc(L('sold'))} ${fmtNum(x.sold)}` : '', x.cover != null ? `${esc(L('pLasts'))} ${fmtNum(x.cover)} ${esc(bookWord('days'))}` : '',
           x.age != null ? esc(L('pAge').replace('%n', fmtNum(x.age))) : '') + ((x.offer || []).length ? `<br>${esc(L('pOffer'))}: ${x.offer.map((o) => esc(fmtName(o))).join(', ')}` : '') })).join(''))}</div>` + howTo(esc(L('hPlan'))); }
     // ---- Cash: next 8 weeks ----
     if (sub === 'c') { const c = pl.cash || {};
