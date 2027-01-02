@@ -37,13 +37,13 @@ const W = {
     saved: 'সেভ হয়েছে', noQty: 'ফেরত পাঠানো পরিমাণ লিখুন', noWhy: 'কারণ বাছুন', tooMuch: 'শুধু {n} ফেরত যেতে পারে', nothing: 'এখানে কিছু নেই।', loading: 'লোড হচ্ছে…', grnList: 'যে মালের বিল আসেনি', noBillNo: 'বিল নম্বর লিখুন', noGrn: 'এই বিলের মাল টিক দিন', noAmt: 'বিলের টাকা লিখুন', badDays: 'দিন লিখুন (১ থেকে ৩৬৫)' },
 };
 const L = pick(W);
-const NE = pick({ en: { entry: 'New entry', owe: 'We owe', rcv: 'Receive goods' }, hi: { entry: 'नई एंट्री', owe: 'हमें देना है', rcv: 'माल आया' }, bn: { entry: 'নতুন এন্ট্রি', owe: 'আমাদের দেনা', rcv: 'মাল এল' } });
+const NE = pick({ en: { entry: 'New entry', owe: 'We owe', rcv: 'Goods came' }, hi: { entry: 'नई एंट्री', owe: 'हमें देना है', rcv: 'माल आया' }, bn: { entry: 'নতুন এন্ট্রি', owe: 'আমাদের দেনা', rcv: 'মাল এল' } });
 const q3 = (v) => fmtNum(Math.round((Number(v) || 0) * 1000) / 1000);
 const qty = (v, u) => `${q3(v)} <small>${esc(unitText(u || ''))}</small>`;
 const hit = (q, ...t) => !q || t.join(' ').toLowerCase().includes(q);
 
 /** buy state, kept while the app is open */
-export const B = { sub: 'pend', only: '', d: null, at: 0, err: '', busy: false, ret: null, bill: { v: '', grns: {}, gst: 5 }, msg: '', ok: '', want: '' };
+export const B = { place: 'goods', sub: 'pend', only: '', d: null, at: 0, err: '', busy: false, ret: null, bill: { v: '', grns: {}, gst: 5 }, msg: '', ok: '', want: '' };
 
 /** pending by vendor (live buyData part 1): open lines with something pending, oldest PO first; red after N days from the PO date,
  *  late when the expected date has passed; without the vendors tick one group per PO. Sent-back rows (still owed) join their group. */
@@ -61,7 +61,9 @@ export function pendingByVendor(d, today, red, q = '', back = []) {
     .sort((a, b) => (a.oldest < b.oldest ? -1 : a.oldest > b.oldest ? 1 : a.k < b.k ? -1 : 1));
 }
 
-const subTabs = (b) => [['pend', L('pend')], ['stock', L('stock')], ['ret', L('ret')]].concat(b && b.rates ? [['rate', L('rates')], ['cmp', L('cmp')]] : [], b && b.vendors ? [['bill', L('bills')]] : []);
+// one door, five places (2 Jan 2027): the Bills place shows only the Bills screen; Goods in shows the rest
+const subTabsAll = (b) => [['pend', L('pend')], ['stock', L('stock')], ['ret', L('ret')]].concat(b && b.rates ? [['rate', L('rates')], ['cmp', L('cmp')]] : [], b && b.vendors ? [['bill', L('bills')]] : []);
+const subTabs = (b) => subTabsAll(b).filter(([k]) => (B.place === 'bills') === (k === 'bill'));
 
 function pendHtml(d, today, q) {
   const red = (B.d && B.d.red) || settingNum('Pending Red Days', 15), gs = pendingByVendor(d, today, red, q, (B.d && B.d.back) || []);
@@ -159,11 +161,12 @@ function cmpHtml(b, q) {
 export function buyHtml(d, today, q) {
   const b = B.d, subs = subTabs(b);
   if (B.want) { if (subs.some((s) => s[0] === B.want)) { B.sub = B.want; B.want = ''; } }   // deep link: apply the sub named in the URL once it is available (data/permission-dependent subs)
-  if (!subs.some((s) => s[0] === B.sub)) B.sub = 'pend';
+  if (!subs.some((s) => s[0] === B.sub)) B.sub = B.place === 'bills' && subs.length ? 'bill' : 'pend';
+  const inBills = B.place === 'bills';
   // New entry / We owe (1 Jan 2027): one entry for challans, bills and expenses; shown with the vendors tick, opened full screen by screens.js
   // Receive goods is the first button here (2 Jan 2027: it is no longer a place in the menu), for everyone who may receive
-  const mayR = !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false)), bills = !!(d && d.vendors !== false);
-  const ent = d && B.take && (mayR || bills) ? `<style>.by-top{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-bottom:8px}.by-top.two{grid-template-columns:1.4fr 1fr}.by-top.one{grid-template-columns:1fr}.by-top #byrcv{display:flex;align-items:center;justify-content:center;gap:8px}.by-top #byrcv,.by-top #byowe{background:var(--gold-soft);border:0;border-radius:999px;font-weight:600}@media (max-width:599px){.by-top{grid-template-columns:1.4fr 1fr}.by-top #byrcv{grid-column:1/-1}}</style><div class="by-top${mayR && bills ? '' : bills ? ' two' : ' one'}">${mayR ? `<button class="big" id="byrcv">${icon('receive', 20)} ${NE('rcv')}</button>` : ''}${bills ? `${mayR ? `<button class="btn-main big" id="bynew">＋ ${NE('entry')}</button>` : '<span></span>'}<button class="big" id="byowe">${NE('owe')}</button>` : ''}</div>` : '';
+  const mayR = !inBills && !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false)), bills = inBills && !!(d && d.vendors !== false), mayE = !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false));
+  const ent = d && B.take && (mayR || bills) ? `<style>.by-top{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-bottom:8px}.by-top.two{grid-template-columns:1.4fr 1fr}.by-top.one{grid-template-columns:1fr}.by-top #byrcv{display:flex;align-items:center;justify-content:center;gap:8px}.by-top #byrcv,.by-top #byowe{background:var(--gold-soft);border:0;border-radius:999px;font-weight:600}@media (max-width:599px){.by-top{grid-template-columns:1.4fr 1fr}.by-top #byrcv{grid-column:1/-1}}</style><div class="by-top${mayR && bills ? '' : bills ? ' two' : ' one'}">${mayR ? `<button class="big" id="byrcv">${icon('receive', 20)} ${NE('rcv')}</button>` : ''}${bills ? `${mayE ? `<button class="btn-main big" id="bynew">＋ ${NE('entry')}</button>` : '<span></span>'}<button class="big" id="byowe">${NE('owe')}</button>` : ''}</div>` : '';
   const bar = ent + `<div class="chips" role="tablist" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${subs.map(([k, n]) => `<button class="chip${B.sub === k ? ' on' : ''}" data-bsub="${k}" style="white-space:nowrap;flex:none">${n}</button>`).join('')}</div>`
     + (B.msg ? `<div class="msg">${esc(B.msg)}</div>` : '') + (B.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(B.ok)}</div>` : '');
   if (B.sub === 'pend') return bar + pendHtml(d, today, q);
