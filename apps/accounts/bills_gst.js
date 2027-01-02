@@ -2,6 +2,7 @@
 //   Bank  — each payment line of the uploaded bank statement with the bills the app suggests; the accounts person confirms.
 //   Bills — every supplier bill with its payments (cash, staff, bank) and what is still owed; one total per expense head.
 //   GST   — the month's GSTR-2B against our bills: matched, in 2B only, in our bills only, amounts differ.
+//   Return — the month's GST working from the uploaded GST registers (gst_month.js): tax on sales less input credit.
 // Nothing is worked out here that matters: the server checks and adds everything up again. Mounts inside the element given.
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
@@ -14,6 +15,7 @@ import { readAny } from '../../shared/smart_read.js';
 import { parse2b } from './gst_2b.js';
 import { parseReport } from '../../shared/expand_read.js';
 import { dlBar, wireDl } from '../../shared/dl_bar.js';
+import { gstMonthHtml, gstMonthExport, gmWord } from './gst_month.js';
 
 const W = {
   en: { bank: 'Bank', dlT: 'GST 2B match', cList: 'List', cSup: 'Supplier', cGstin: 'GST number', cNo: 'Bill no.', cDate: 'Bill date', c2bBase: '2B before GST', c2bTax: '2B GST', cOurBase: 'Ours before GST', cOurTax: 'Ours GST', cItc: 'Credit in 2B', yes: 'Yes', no: 'No', upBank: 'Upload a bank statement', keepAdv: 'Keep as advance', advChip: 'Advance', advs: 'Advances with suppliers', notAdv: 'Not an advance', notAdvSure: 'Take the advance mark off this payment?', noOut: 'No payment found in this file. Send it to be checked.', notBank: 'This is not a bank statement.', outN: 'payments out', inN: 'money in', whichAcc: 'Which bank account is this?', newAcc: 'Or type a new account name', allAcc: 'All accounts', bills: 'Bills', gst: 'GST', wait: 'Opening…', fail: 'Could not open. Try again.', noBank: 'No bank statement is in the app yet.', bankDone: 'Every bank payment is matched.',
@@ -77,6 +79,7 @@ const CSS = `<style>
   .bg-line > span{min-width:0}
   .bg-line b{white-space:nowrap}
   .bg-bad{color:var(--red);font-weight:600}
+  .bg-good{color:var(--green);font-weight:600}
   .bg-pay{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);padding:4px 0}
   .bg-link{border:0;background:none;color:var(--info);text-decoration:underline;font-size:13px;padding:4px}
 </style>`;
@@ -173,10 +176,13 @@ export function mountBillsGst(el, { superAdmin = false } = {}) {
     const groups = ['only2b', 'onlyOurs', 'numDiff', 'differs', 'matched'].map((k) => ({ title: L(k), rows: (d[k] || []).map((x) => row(k, x)) })).filter((g) => g.rows.length);
     return { title: `${L('dlT')} ${d.period} ${L('src_' + d.src)}`, head, rows: groups.flatMap((g) => g.rows), groups }; };
 
+  // the month's GST working (all the sums and words are in gst_month.js)
+  const retHtml = () => (S.ret ? gstMonthHtml(S.ret, { lang: lang(), money: M, date: fmtDate, month: monthName, numFmt: fmtNum, dl: dlBar('gm'), howTo }) : `<p class="bg-mut">${esc(L(S.err ? 'fail' : 'wait'))}</p>`);
+
   // ---------- draw + wire ----------
   const draw = () => {
-    el.innerHTML = CSS + `<div data-bg="${S.tab}"><div class="bg-tabs">${['bank', 'bills', 'gst'].map((k) => `<button type="button" class="bg-tab ${S.tab === k ? 'on' : ''}" data-bg-tab="${k}">${esc(L(k))}</button>`).join('')}</div>
-      ${S.tab === 'bank' ? bankHtml() : S.tab === 'bills' ? billsHtml() : gstHtml()}</div>`;
+    el.innerHTML = CSS + `<div data-bg="${S.tab}"><div class="bg-tabs">${['bank', 'bills', 'gst', 'ret'].map((k) => `<button type="button" class="bg-tab ${S.tab === k ? 'on' : ''}" data-bg-tab="${k}">${esc(k === 'ret' ? gmWord(lang(), 'ret') : L(k))}</button>`).join('')}</div>
+      ${S.tab === 'bank' ? bankHtml() : S.tab === 'bills' ? billsHtml() : S.tab === 'ret' ? retHtml() : gstHtml()}</div>`;
     const on = (sel, f) => el.querySelectorAll(sel).forEach((b) => b.onclick = (e) => f(e.currentTarget));
     const lineOf = (id) => S.bank.lines.find((l) => l.id === id);
     on('[data-bg-tab]', (b) => { S.tab = b.dataset.bgTab; S.msg = ''; draw(); load(); });
@@ -220,6 +226,7 @@ export function mountBillsGst(el, { superAdmin = false } = {}) {
     on('[data-bg-per]', (b) => { S.per = b.dataset.bgPer; load(); });
     on('[data-bg-gl]', (b) => { S.glist = b.dataset.bgGl; draw(); });
     wireDl(el, gstExport, 'gx');
+    on('[data-gm-per]', (b) => { S.rper = b.dataset.gmPer; load(); }); wireDl(el, () => gstMonthExport(S.ret, lang()), 'gm');
     const file = el.querySelector('[data-bg-file]');
     if (file) file.onchange = async () => { const f = file.files && file.files[0]; if (!f) return; S.msg = ''; S.up = null;
       let g = null; try { const rd = await readAny(f); g = rd && rd.ok ? parse2b(rd.tables, f.name) : null; } catch { g = null; }
@@ -237,6 +244,7 @@ export function mountBillsGst(el, { superAdmin = false } = {}) {
     try {
       if (S.tab === 'bank') { const d = await rpc('ruh_billpay_bank_data', { p_test: test }); if (d && d.ok) S.bank = d; else S.err = '1'; }
       else if (S.tab === 'bills') { const d = await rpc('ruh_billpay_ledger', { p: { test } }); if (d && d.ok) S.led = d; else S.err = '1'; }
+      else if (S.tab === 'ret') { const d = await rpc('ruh_gst_month', { p: { period: S.rper || '' } }); if (d && d.ok) { S.ret = d; S.rper = d.period || ''; } else S.err = '1'; }
       else { const d = await rpc('ruh_gst_match', { p: { test, src: S.src, period: S.per } }); if (d && d.ok) { S.gst = d; S.per = d.period || ''; } else S.err = '1'; }
     } catch { S.err = '1'; }
     draw(); };
