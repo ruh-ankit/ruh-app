@@ -335,10 +335,10 @@ function draw(partial) {   // partial 'q' (A4, typing in search): the search box
   if (!d) body = state.msg ? '' : SKEL;
   else if (state.tab === 'home') body = homeHtml(overview(d, state.hf, today), d, state.hf, lang(), stName, myName(), SMART_CSS + briefHtml(smartOf(), lang(), d.vendors !== false, d.rates !== false));
   else if (state.tab === 'smart' && state.supCard) body = SMART_CSS + supCardHtml(d, smartOf(), state.supCard, lang(), state.px, state.plist);   // phase 2: supplier card
-  else if (state.tab === 'smart') body = cashBtn(d) + readyHtml(d, smartOf(), lang(), state.px);
+  else if (state.tab === 'smart') body = (d.vendors ? '' : cashBtn(d)) + readyHtml(d, smartOf(), lang(), state.px);   // Money to pay sits with Bills; a login with no Bills place keeps it here
   else if (state.tab === 'cash') body = SMART_CSS + cashHtml(d, today);   // PO phase 3
   else if (inBuy()) { BUY.place = state.tab === 'bills' ? 'bills' : 'goods'; if (!BUY.d && !BUY.busy) loadBuy(poTest(), false, draw);   // opened by a typed address: ask for the lists at once
-    body = cashBtn(d) + buyHtml(d, today, q); }   // Purchase tab (live): Pending · Fabric stock · Send back · Rates · Bills
+    body = (state.tab === 'bills' ? cashBtn(d) : '') + buyHtml(d, today, q); }   // Money to pay (the plan) sits with Bills only (one door, step 5)   // Purchase tab (live): Pending · Fabric stock · Send back · Rates · Bills
   else if (state.tab === 'dup') body = dupsHtml();
   else if (state.tab === 'all') {
     const fl = state.f || (state.f = emptyFilter()), pins = getPins(), vb = viewBase(), all = allCards(d, fl, q, today, pins, vb, state.arcx || []), cs = all.slice(0, state.page || PAGE_STEP);

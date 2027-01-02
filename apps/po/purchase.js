@@ -14,21 +14,21 @@ import { F as FAB, fabSwitch, fabHtml, loadFab, wireFab } from './fabric_report.
 import { index as pxIndex, report as pxReport } from './price_lens.js';   // price-difference report (item-to-item + design)
 
 const W = {
-  en: { came: 'Came', noCame: 'Nothing has come yet.', more1: 'more lines', challanW: 'Challan', pend: 'Still to come', stock: 'Fabric stock', ret: 'Send back', rates: 'Rates', bills: 'Bills', cmp: 'Compare', cmpIntro: "Same item, each supplier's price — cheapest first. Received prices marked.", gap: 'gap', recv: 'received', noCmp: 'No prices recorded yet.', days: 'days', late: 'Late', back: 'Sent back',
+  en: { toEnter: 'Bills to enter', paidT: 'Paid', oweT: 'We owe', noWait: 'No goods are waiting for a bill.', noOwe: 'Nothing is owed.', noPaid: 'No bill is marked paid yet.', billCame: 'Bill came', owedW: 'Owed', clearedW: 'Paid', checkNew: 'New — please check', seenW: 'Seen ✓', paidNote: 'Paid is marked by bank, cash or staff entry. Not here.', expW: 'Expense', came: 'Came', noCame: 'Nothing has come yet.', more1: 'more lines', challanW: 'Challan', pend: 'Still to come', stock: 'Fabric stock', ret: 'Send back', rates: 'Rates', bills: 'Bills', cmp: 'Compare', cmpIntro: "Same item, each supplier's price — cheapest first. Received prices marked.", gap: 'gap', recv: 'received', noCmp: 'No prices recorded yet.', days: 'days', late: 'Late', back: 'Sent back',
     rec: 'Received', given: 'Given to karigar', inStock: 'In stock', open: 'Open stock', pickItem: 'Pick the item', why: 'Why?', howMuch: 'How much?', save: 'Save',
     reasons: { Damage: 'Damage', 'Wrong colour': 'Wrong colour', 'Short width': 'Short width', Other: 'Other' }, vendor: 'Vendor', billNo: 'Bill no.', billDate: 'Bill date',
     amount: 'Bill amount', tick: 'Tick the goods on this bill', st: { 'Ready to pay': 'Ready to pay', 'Not matching': 'Not matching', 'On hold': 'On hold', Paid: 'Paid' },
     accept: 'Accept', hold: 'Hold', redAfter: 'Red after', none: 'Nothing pending', lastBack: 'Last sent back', expected: 'Expected', diff: 'Difference', newBill: 'New bill',
     max: 'can go back', openPos: 'open POs', redL: 'red lines', lateL: 'late lines', setup: 'Coming soon. Pending works now.',
     saved: 'Saved', noQty: 'Type the quantity sent back', noWhy: 'Pick the reason', tooMuch: 'Only {n} can be sent back', nothing: 'Nothing here.', loading: 'Loading…', grnList: 'Goods not billed yet', noBillNo: 'Type the bill number', noGrn: 'Tick the goods on this bill', noAmt: 'Type the bill amount', badDays: 'Type the days (1 to 365)' },
-  hi: { came: 'आ गया', noCame: 'अभी कुछ नहीं आया।', more1: 'और लाइनें', challanW: 'चालान', pend: 'आना बाकी', stock: 'कपड़ा स्टॉक', ret: 'वापस भेजें', rates: 'रेट', bills: 'बिल', cmp: 'तुलना', cmpIntro: 'एक ही आइटम, हर सप्लायर का रेट — सबसे सस्ता पहले। मिला हुआ रेट अलग दिखाया।', gap: 'अंतर', recv: 'मिला', noCmp: 'अभी कोई रेट नहीं।', days: 'दिन', late: 'देर', back: 'वापस भेजा',
+  hi: { toEnter: 'बिल चढ़ाने हैं', paidT: 'चुका दिया', oweT: 'हमें देना है', noWait: 'किसी माल का बिल बाकी नहीं।', noOwe: 'कुछ देना बाकी नहीं।', noPaid: 'अभी कोई बिल चुका नहीं।', billCame: 'बिल आया', owedW: 'देना है', clearedW: 'चुका', checkNew: 'नया — देख लें', seenW: 'देख लिया ✓', paidNote: 'बिल सिर्फ़ बैंक, कैश या स्टाफ़ एंट्री से चुकता होता है। यहाँ कुछ नहीं चुकता।', expW: 'खर्च', came: 'आ गया', noCame: 'अभी कुछ नहीं आया।', more1: 'और लाइनें', challanW: 'चालान', pend: 'आना बाकी', stock: 'कपड़ा स्टॉक', ret: 'वापस भेजें', rates: 'रेट', bills: 'बिल', cmp: 'तुलना', cmpIntro: 'एक ही आइटम, हर सप्लायर का रेट — सबसे सस्ता पहले। मिला हुआ रेट अलग दिखाया।', gap: 'अंतर', recv: 'मिला', noCmp: 'अभी कोई रेट नहीं।', days: 'दिन', late: 'देर', back: 'वापस भेजा',
     rec: 'आया', given: 'कारीगर को दिया', inStock: 'स्टॉक में', open: 'खुला स्टॉक', pickItem: 'आइटम चुनें', why: 'क्यों?', howMuch: 'कितना?', save: 'सेव करें',
     reasons: { Damage: 'ख़राब', 'Wrong colour': 'गलत रंग', 'Short width': 'कम चौड़ाई', Other: 'अन्य' }, vendor: 'वेंडर', billNo: 'बिल नंबर', billDate: 'बिल की तारीख',
     amount: 'बिल की रकम', tick: 'इस बिल का माल टिक करें', st: { 'Ready to pay': 'भुगतान के लिए तैयार', 'Not matching': 'मेल नहीं खाता', 'On hold': 'रोका गया', Paid: 'भुगतान हुआ' },
     accept: 'मंज़ूर', hold: 'रोकें', redAfter: 'लाल होगा', none: 'कुछ बाकी नहीं', lastBack: 'पिछली वापसी', expected: 'होना चाहिए', diff: 'अंतर', newBill: 'नया बिल',
     max: 'वापस जा सकता है', openPos: 'खुले PO', redL: 'लाल लाइन', lateL: 'देर वाली लाइन', setup: 'जल्द आएगा। बाकी अभी चलता है।',
     saved: 'सेव हुआ', noQty: 'वापस भेजी मात्रा लिखें', noWhy: 'कारण चुनें', tooMuch: 'सिर्फ़ {n} वापस जा सकता है', nothing: 'यहाँ कुछ नहीं।', loading: 'लोड हो रहा है…', grnList: 'जिस माल का बिल नहीं आया', noBillNo: 'बिल नंबर लिखें', noGrn: 'इस बिल का माल टिक करें', noAmt: 'बिल की रकम लिखें', badDays: 'दिन लिखें (1 से 365)' },
-  bn: { came: 'এসেছে', noCame: 'এখনও কিছু আসেনি।', more1: 'আরও লাইন', challanW: 'চালান', pend: 'আসা বাকি', stock: 'কাপড় স্টক', ret: 'ফেরত পাঠান', rates: 'রেট', bills: 'বিল', cmp: 'তুলনা', cmpIntro: 'একই আইটেম, প্রতি সাপ্লায়ারের দাম — সবচেয়ে সস্তা আগে। পাওয়া দাম চিহ্নিত।', gap: 'ফারাক', recv: 'পাওয়া', noCmp: 'এখনো কোনো দাম নেই।', days: 'দিন', late: 'দেরি', back: 'ফেরত পাঠানো',
+  bn: { toEnter: 'বিল তুলতে হবে', paidT: 'শোধ হয়েছে', oweT: 'দিতে হবে', noWait: 'কোনো মালের বিল বাকি নেই।', noOwe: 'কিছু দেনা নেই।', noPaid: 'এখনও কোনো বিল শোধ হয়নি।', billCame: 'বিল এল', owedW: 'দিতে হবে', clearedW: 'শোধ', checkNew: 'নতুন — দেখে নিন', seenW: 'দেখেছি ✓', paidNote: 'বিল শুধু ব্যাংক, ক্যাশ বা স্টাফ এন্ট্রিতে শোধ হয়। এখানে কিছু শোধ হয় না।', expW: 'খরচ', came: 'এসেছে', noCame: 'এখনও কিছু আসেনি।', more1: 'আরও লাইন', challanW: 'চালান', pend: 'আসা বাকি', stock: 'কাপড় স্টক', ret: 'ফেরত পাঠান', rates: 'রেট', bills: 'বিল', cmp: 'তুলনা', cmpIntro: 'একই আইটেম, প্রতি সাপ্লায়ারের দাম — সবচেয়ে সস্তা আগে। পাওয়া দাম চিহ্নিত।', gap: 'ফারাক', recv: 'পাওয়া', noCmp: 'এখনো কোনো দাম নেই।', days: 'দিন', late: 'দেরি', back: 'ফেরত পাঠানো',
     rec: 'এসেছে', given: 'কারিগরকে দেওয়া', inStock: 'স্টকে', open: 'খোলা স্টক', pickItem: 'আইটেম বাছুন', why: 'কেন?', howMuch: 'কত?', save: 'সেভ করুন',
     reasons: { Damage: 'খারাপ', 'Wrong colour': 'ভুল রং', 'Short width': 'কম চওড়া', Other: 'অন্য' }, vendor: 'ভেন্ডর', billNo: 'বিল নম্বর', billDate: 'বিলের তারিখ',
     amount: 'বিলের টাকা', tick: 'এই বিলের মাল টিক দিন', st: { 'Ready to pay': 'পেমেন্টের জন্য তৈরি', 'Not matching': 'মিলছে না', 'On hold': 'আটকে রাখা', Paid: 'পেমেন্ট হয়েছে' },
@@ -63,7 +63,9 @@ export function pendingByVendor(d, today, red, q = '', back = []) {
 
 // one door, five places (2 Jan 2027): the Bills place shows only the Bills screen; Goods in shows the rest
 const subTabsAll = (b) => [['pend', L('pend')], ['came', L('came')], ['stock', L('stock')], ['ret', L('ret')]].concat(b && b.rates ? [['rate', L('rates')], ['cmp', L('cmp')]] : [], b && b.vendors ? [['bill', L('bills')]] : []);
-const subTabs = (b) => subTabsAll(b).filter(([k]) => (B.place === 'bills') === (k === 'bill'));
+/** Bills (one door, step 5): Bills to enter · We owe · Paid — three views of the bill figures the We owe screen reads (ruh_po_bill2_data); nothing is saved or paid here */
+const BILL_SUBS = () => [['enter', L('toEnter')], ['owe', L('oweT')], ['paid', L('paidT')]];
+const subTabs = (b) => (B.place === 'bills' ? (b && b.vendors ? BILL_SUBS() : []) : subTabsAll(b).filter(([k]) => k !== 'bill'));
 
 function pendHtml(d, today, q) {
   const red = (B.d && B.d.red) || settingNum('Pending Red Days', 15), gs = pendingByVendor(d, today, red, q, (B.d && B.d.back) || []);
@@ -176,23 +178,54 @@ function cmpHtml(b, q) {
   }).join('');
 }
 
+let B2 = null, b2At = 0, b2Busy = false;
+export async function loadBills(test, force, redraw) { if (b2Busy || (!force && Date.now() - b2At < 29000)) return; b2Busy = true;
+  try { const r = await rpc('ruh_po_bill2_data', { p_test: !!test }); if (r && r.ok) B2 = r; } catch { /* keep the last answer */ }
+  b2At = Date.now(); b2Busy = false; if (redraw) redraw(); }
+const upv = (v) => String(v ?? '').trim().toUpperCase();
+function bills2Html(b, d, today, q, mayE) {
+  const x2 = B2; if (!x2) return '<div class="card" data-wait="bills" style="text-align:center">…</div>';
+  const day = x2.today || today, rates = !!x2.rates;
+  if (B.sub === 'enter') {
+    const by = {}; (x2.wait || []).filter((w) => hit(q, w.v, w.po, w.challan, w.grn)).forEach((w) => { (by[upv(w.v)] = by[upv(w.v)] || { v: w.v, rows: [] }).rows.push(w); });
+    const vs = Object.values(by).sort((a, c) => (a.rows[0].date > c.rows[0].date ? 1 : -1));
+    if (!vs.length) return grid([card('b-none', 'check', L('toEnter'), `<p class="muted">${L('noWait')}</p>`)]);
+    return grid(vs.map((g) => card('b-w-' + upv(g.v), 'file', fmtName(g.v), g.rows.map((w) => { const n = daysBetween(w.date, day); return `<div class="line"><span style="min-width:0"><b>${esc(w.challan || w.grn)}</b> · ${fmtDay(w.date)}<br><small class="muted">${esc(w.po)}${w.challan && w.grn ? ' · ' + esc(w.grn) : ''}</small></span>
+        <span class="num" style="white-space:nowrap;text-align:right"><b>${q3(w.qty)}</b><br><small class="${n > 7 ? 'red' : 'muted'}">${n} ${L('days')}</small></span></div>`; }).join('')
+      + (mayE && x2.canWork ? `<button class="btn-main big" data-bc="${esc(g.v)}" style="width:100%;margin-top:8px">${L('billCame')} ›</button>` : ''))));
+  }
+  const all = (x2.bills || []).filter((x) => hit(q, x.v, x.no, x.grns)), paid = B.sub === 'paid', list = all.filter((x) => (x.status === 'Paid') === paid);
+  const row = (x) => `<div class="line"><span style="min-width:0"><b>${esc(x.no)}</b> · ${fmtDay(x.date)}<br><small class="muted">${esc(fmtName(x.v))}${x.kind === 'expense' ? ' · ' + L('expW') + (x.head ? ' · ' + esc(x.head) : '') : x.grns ? ' · ' + esc(x.grns) : ''}</small></span>
+      <span class="num" style="white-space:nowrap;text-align:right">${rates && x.amount != null ? `<b>${fmtMoney(x.amount)}</b><br>` : ''}<small class="${paid ? 'green' : 'amber'}" style="font-weight:600">${paid ? L('clearedW') + (x.paidOn ? ' · ' + fmtDay(x.paidOn) : '') : L('owedW')}</small></span></div>`;
+  if (paid) return grid([card('b-paid', 'check', L('paidT'), (list.length ? list.slice(0, 80).map(row).join('') : `<p class="muted">${L('noPaid')}</p>`) + `<p class="muted" style="margin-top:8px"><small>${L('paidNote')}</small></p>`)]);
+  const owed = Math.round(list.reduce((a, x) => a + (Number(x.amount) || 0), 0) * 100) / 100;
+  const notes = (x2.notices || []).length ? card('b-chk', 'alert', L('checkNew'), x2.notices.map((n) => `<div class="line"><span style="min-width:0"><b>${esc(n.what)}</b><br><small class="muted">${esc(fmtName(n.by || ''))} · ${fmtDay(n.at)}</small></span><button class="chip" data-seen2="${esc(n.id)}">${L('seenW')}</button></div>`).join('')) : null;
+  const old = (b.bills || []).filter((x) => x.status === 'Not matching' && hit(q, x.v, x.no, x.grns)), sup = b.superAdmin;   // a bill of the old form that did not match: the Super Admin still decides it here
+  const oldCard = old.length ? card('b-bl', 'list', (L('st') || {})['Not matching'] || 'Not matching', old.map((x) => `<div class="line" style="flex-wrap:wrap"><span style="min-width:0"><b>${esc(x.v)}</b> · ${esc(x.no)} · ${fmtDay(x.date)}<br><small class="muted">${esc(x.grns)}</small></span>
+      <span class="num">${b.rates && x.amount ? `<small>${fmtMoney(x.amount)}${x.diff ? ` · ${L('diff')} ${fmtMoney(x.diff)}` : ''}</small>` : ''}</span>
+      ${sup ? `<div class="chips" style="width:100%"><button class="chip on" data-bok="${esc(x.id)}">${L('accept')}</button><button class="chip" data-bhold="${esc(x.id)}">${L('hold')}</button></div>` : ''}</div>`).join('')) : null;
+  return grid([card('b-owe', 'file', L('oweT'), (rates ? `<div class="kpi"><span class="label">${L('owedW')}</span><b data-owed>${fmtMoney(owed)}</b></div>` : '') + (list.length ? list.slice(0, 80).map(row).join('') : `<p class="muted">${L('noOwe')}</p>`)
+    + `<p class="muted" style="margin-top:8px"><small>${L('paidNote')}</small></p>`), notes, oldCard].filter(Boolean));
+}
+
 /** the tab body: small tabs on top, then the cards of that part */
 export function buyHtml(d, today, q) {
   const b = B.d, subs = subTabs(b);
+  if (B.place === 'bills' && B.want === 'bill') B.want = '';   // the old Bills small tab: the Bills place opens on Bills to enter
   if (B.want) { if (subs.some((s) => s[0] === B.want)) { B.sub = B.want; B.want = ''; } }   // deep link: apply the sub named in the URL once it is available (data/permission-dependent subs)
-  if (!subs.some((s) => s[0] === B.sub)) B.sub = B.place === 'bills' && subs.length ? 'bill' : 'pend';
+  if (!subs.some((s) => s[0] === B.sub)) B.sub = B.place === 'bills' && subs.length ? (B.want === 'owe' || B.want === 'paid' ? B.want : 'enter') : 'pend';
   const inBills = B.place === 'bills';
   if (inBills && !b) return '<div class="card" data-wait="bills" style="text-align:center">…</div>';   // the Bills lists are not here yet: never show the Goods in list in their place
   // New entry / We owe (1 Jan 2027): one entry for challans, bills and expenses; shown with the vendors tick, opened full screen by screens.js
   // Receive goods is the first button here (2 Jan 2027: it is no longer a place in the menu), for everyone who may receive
   const mayR = !inBills && !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false)), bills = inBills && !!(d && d.vendors !== false), mayE = !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false));
-  const ent = d && B.take && (mayR || bills) ? `<style>.by-top{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-bottom:8px}.by-top.two{grid-template-columns:1.4fr 1fr}.by-top.one{grid-template-columns:1fr}.by-top #byrcv{display:flex;align-items:center;justify-content:center;gap:8px}.by-top #byrcv,.by-top #byowe{background:var(--gold-soft);border:0;border-radius:999px;font-weight:600}@media (max-width:599px){.by-top{grid-template-columns:1.4fr 1fr}.by-top #byrcv{grid-column:1/-1}}</style><div class="by-top one"${bills ? '' : ' style="display:none"'}>${mayR ? `<button id="byrcv" style="display:none">${NE('rcv')}</button>` : ''}${bills ? `${mayE ? `<button id="bynew" style="display:none">${NE('entry')}</button>` : ''}<button class="big" id="byowe">${NE('owe')}</button>` : ''}</div>` : '';
+  const ent = d && B.take && (mayR || bills) ? `<style>.by-top{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-bottom:8px}.by-top.two{grid-template-columns:1.4fr 1fr}.by-top.one{grid-template-columns:1fr}.by-top #byrcv{display:flex;align-items:center;justify-content:center;gap:8px}.by-top #byrcv,.by-top #byowe{background:var(--gold-soft);border:0;border-radius:999px;font-weight:600}@media (max-width:599px){.by-top{grid-template-columns:1.4fr 1fr}.by-top #byrcv{grid-column:1/-1}}</style><div class="by-top one" style="display:none">${mayR ? `<button id="byrcv" style="display:none">${NE('rcv')}</button>` : ''}${bills ? `${mayE ? `<button id="bynew" style="display:none">${NE('entry')}</button>` : ''}<button id="byowe" style="display:none">${NE('owe')}</button>` : ''}</div>` : '';
   const bar = ent + `<div class="chips" role="tablist" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${subs.map(([k, n]) => `<button class="chip${B.sub === k ? ' on' : ''}" data-bsub="${k}" style="white-space:nowrap;flex:none">${n}</button>`).join('')}</div>`
     + (B.msg ? `<div class="msg">${esc(B.msg)}</div>` : '') + (B.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(B.ok)}</div>` : '');
   if (B.sub === 'pend') return bar + pendHtml(d, today, q);
   if (B.sub === 'came') return bar + cameHtml(d, q);
   if (!b) return bar + `<p class="muted">${B.err ? L('setup') : L('loading')}</p>`;
-  return bar + (B.sub === 'stock' ? fabSwitch() + (FAB.on ? fabHtml(q) : stockHtml(b, q)) : B.sub === 'ret' ? retHtml(b, q) : B.sub === 'rate' ? rateHtml(b, q) : B.sub === 'cmp' ? cmpHtml(b, q) : billHtml(b, today, q));
+  return bar + (B.sub === 'stock' ? fabSwitch() + (FAB.on ? fabHtml(q) : stockHtml(b, q)) : B.sub === 'ret' ? retHtml(b, q) : B.sub === 'rate' ? rateHtml(b, q) : B.sub === 'cmp' ? cmpHtml(b, q) : inBills ? bills2Html(b, d, today, q, mayE) : billHtml(b, today, q));
 }
 
 /** read the Purchase data (every 30 s at most unless forced) */
@@ -220,6 +253,9 @@ export function wireBuy(root, test, redraw, take) {
   on('#byrcv', () => import('./grn_screen.js').then((m) => B.take((el, d, bk, sv) => m.openGrn(el, d, bk, sv))).catch(() => { }));
   on('#bynew', () => import('./bill_screen.js').then((m) => B.take((el, d, bk, sv) => m.openEntry(el, d, bk, sv))).catch(() => { }));
   on('#byowe', () => import('./owe_screen.js').then((m) => B.take((el, d, bk, sv) => m.openOwe(el, d, bk, sv))).catch(() => { }));
+  if (B.place === 'bills') loadBills(test, false, redraw);
+  on('[data-bc]', (e) => import('./bill_screen.js').then((m) => B.take((el, d, bk, sv) => m.openEntry(el, d, bk, sv, { mode: 'bill', only: true, v: e.dataset.bc }))).catch(() => { }));
+  on('[data-seen2]', async (e) => { try { const r = await saveOnce('ruh_po_bill_notice_seen', { p_id: e.dataset.seen2 }); if (r && r.ok && B2) { B2.notices = (B2.notices || []).filter((n) => n.id !== e.dataset.seen2); redraw(); } } catch { /* stays listed */ } });
   wireFab(root, redraw);
   const keepBill = () => { const v = (id) => (root.querySelector(id) || {}).value; if (root.querySelector('#bybn')) Object.assign(B.bill, { no: v('#bybn'), date: v('#bybd'), amount: v('#byba') }); };
   if (B.sub === 'cmp' && !CMP) loadCmp(redraw);   // Compare opened from its own link
