@@ -564,7 +564,9 @@ function showList(inp) {
   { const [t, ix] = k.split(':'), ref = t === 'sd' ? 'L' + ix : t === 'd' ? ix : null, o = ref != null ? tgt(ref) : null;
     if (o && o.nd && !o.nd.busy && String(inp.value) !== String(o.nd.q || '')) { o.nd = null; const f = root.querySelector(`[data-ndno="${ref}"]`); if (f && f.closest('.cblk')) f.closest('.cblk').remove(); } }
   l.innerHTML = listHtml(k, inp.value); l.hidden = false;
-  l.querySelectorAll('[data-pick]').forEach((b) => b.onmousedown = (ev) => { ev.preventDefault(); slot(k).set(b.dataset.v); afterPick(k); draw(); });
+  l.querySelectorAll('[data-pick]').forEach((b) => b.onmousedown = (ev) => { ev.preventDefault(); const v = b.dataset.v; slot(k).set(v); afterPick(k); draw();
+    // 2 Jan 2027: an item with no code (just added in Masters while this PO is open) — read the codes once more; redraw only if it now has one
+    if (/^s?i:/.test(k) && v && !codeOf(v)) loadCodes(true).then(() => { if (codeOf(v) && root && root.isConnected && !S.review) draw(); }); });
   const ns = l.querySelector('[data-newsup]'); if (ns) ns.onmousedown = (ev) => { ev.preventDefault(); S.isNew = true; S.supplier = ''; S.next = ''; draw(); };
   const nd = l.querySelector('[data-nd]'); if (nd) nd.onmousedown = (ev) => { ev.preventDefault(); startNewDesign(nd.dataset.nd, nd.dataset.q); };
 }
