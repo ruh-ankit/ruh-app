@@ -196,6 +196,9 @@ function newBlock(i, x, rows, names) {
     if (n.colour && !used.has(ck) && nw.findIndex((m) => ENG.nameKey(m.colour || '') === ck) === j) x.colLots[ck] = { ...cl, colour: n.colour, po: exp ? String(exp) : cl.po || '', exp: act ? String(act) : cl.exp || '' };
     const poRows = n.colour ? ((fab && fab.lines) || []).filter((l) => ENG.nameKey(l.colour) === ck && !have.has(ENG.nameKey(l.fabric))) : [];
     const comRows = n.colour ? ((fab && fab.common) || []).filter((l) => !have.has(ENG.nameKey(l.fabric))) : [];
+    // 2 Jan 2027 ("SKC final" mock, item 8): "+ Add product" opens the product list at once, this design's products first. Where a stage has
+    // no list to pick from (it counts pieces and no fabric is on a PO), it opens one blank line as before.
+    if (n.addTo && !(n.rows || []).length && !((byParts && (names['Part'] || []).length) || poRows.length || comRows.length)) n.rows = [{ part: '', uom: 'MTR', qty: '' }];
     return `<div data-ncb="${i}|${j}" style="display:grid;gap:0;border:1px solid var(--edge,#DCD9CA);border-radius:14px;overflow:hidden;background:#fff">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:var(--ivory,#F6F2E8)"><span style="flex:1 1 120px;min-width:0;display:grid;gap:2px"><select style="width:100%;font-weight:600" data-ncs="${i}|${j}" ${n.addTo ? 'disabled' : ''}>${opt(list, n.colour)}</select>
           ${n.colour ? `<small class="muted" style="padding-left:4px">${(n.rows || []).length} ${P('prod')}${exp ? ` · ${G('expLot')} ${exp}` : ''}</small>` : ''}</span>
@@ -219,11 +222,14 @@ function newBlock(i, x, rows, names) {
         const it = (byParts ? (names['Part'] || []).filter((p) => !have.has(ENG.nameKey(p))).map((p) => ['P', p, wc(p, fmtName(p)), L('fsPart')]) : [])
           .concat(poRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${l.po} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsPo'), l.po || '']))
           .concat(comRows.map((l) => ['F', `${l.fabric}|${l.uom}`, `${wc(l.fabric, l.fabric)} · ${G('avl')} ${l.avail} ${l.uom}`, L('fsCom'), 'COMMON']));
+        const inD = new Set(rows.map((r) => ENG.nameKey(r.part || '')).filter(Boolean)), isIn = (e) => inD.has(ENG.nameKey(String(e[1]).split('|')[0]));
+        if (n.addTo) { it.forEach((e) => { if (isIn(e)) { e[3] = NEAT('inD'); e[5] = 1; } }); it.sort((a, b) => (b[5] || 0) - (a[5] || 0)); }   // this design's products first (the sort keeps the rest in their order)
+        const openNow = n.addTo && !(n.rows || []).length;
         // Ankit 3 Dec 11:07: no list of suggestions on the screen — it opens only when something is typed, or the arrow is tapped
         // mock approved 3 Dec 18:32: one clear dashed button "+ Add product to <colour>"; a tap opens the search box with the full list under it
         return it.length ? `<div class="fs-box" style="padding:10px;border-top:1px solid var(--tint,#F1EDE2)"><button type="button" data-fst="${i}|${j}" style="width:100%;min-height:40px;border:1px dashed var(--gold,#A5803F);border-radius:10px;background:#fff;color:var(--maroon,#0F3B33);font-weight:600">+ ${P('addP')} ${esc(fmtName(n.colour))}</button>
-          <input class="ds-q" data-fsq="${i}|${j}" placeholder="${esc(L('fsFind'))}" autocomplete="off" style="width:100%;margin-top:6px" hidden>
-          <div class="fs-list" data-fsl="${i}|${j}" hidden>${it.map(([k, v, t, w, src]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"${src ? ` data-fpo="${esc(src)}"` : ''}><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
+          <input class="ds-q" data-fsq="${i}|${j}" placeholder="${esc(L('fsFind'))}" autocomplete="off" style="width:100%;margin-top:6px" ${openNow ? '' : 'hidden'}>
+          <div class="fs-list" data-fsl="${i}|${j}" ${openNow ? '' : 'hidden'}>${it.map(([k, v, t, w, src, ind]) => `<button type="button" class="fs-it" data-fsp="${i}|${j}|${k}|${esc(v)}"${src ? ` data-fpo="${esc(src)}"` : ''}${ind ? ' data-ind' : ''}><span>${esc(t)}</span><small>${esc(w)}</small></button>`).join('')}</div></div>` : ''; })()}
       <div style="padding:0 10px 8px">${howTo(esc(L('newColNote')))}</div>
     </div>`; }).join('')}
     ${isSkc() && !x.sample ? `<small class="muted keepcase" data-need-bkc>${esc(NEAT('needBkc'))}</small>` : cols.length > nw.length ? `<button class="chip" style="justify-self:start" data-nc="${i}">${L('newCol')}</button>` : ''}`;
@@ -596,7 +602,11 @@ export function slipView(r) {
   const grand = (giveTotal && totalLot)
     ? `<div class="ps-grand lot"><b data-ps-total>${L('sTotLot')} — ${totalLot}</b>${nCol ? `<small>${nCol} ${nCol === 1 ? L('sColour') : L('sColours')}</small>` : ''}${extras}</div>`
     : `<div class="ps-grand"><b data-ps-total>${L('sTot')} — ${sumTxt(all)}</b>${extras}</div>`;
-  const metaBits = [x.stage ? `<span>${L('stage')} <b>${esc(stageName(x.stage))}</b></span>` : '', !recv && x.dueBack ? `<span>${L('recvBy')} <b>${dmy(x.dueBack)}</b></span>` : '', ...(skc && r.sent ? [...new Set((r.sent.designs || []).map((dz) => dz && dz.against).filter(Boolean))].map((n) => `<span data-ps-against class="keepcase"><b>${esc(NEAT('ag').replace('{n}', n))}</b></span>`) : [])].filter(Boolean).join('');
+  // "Against BKC n" on an SKC give: a fresh slip carries it from the screen; a REPRINT (2 Jan 2027) works it out the same way the screen does —
+  // the first BKC give of that lot to this karigar at this stage — so nothing new has to be stored.
+  const agNos = !skc || recv ? [] : r.sent ? [...new Set((r.sent.designs || []).map((dz) => dz && dz.against).filter(Boolean))]
+    : [bkcOf(data, [...new Set(lines.filter((l) => !l.sample && !l.alter && !l.ref && l.lot).map((l) => l.lot))], x.stage, x.karigar)].filter(Boolean);
+  const metaBits = [x.stage ? `<span>${L('stage')} <b>${esc(stageName(x.stage))}</b></span>` : '', !recv && x.dueBack ? `<span>${L('recvBy')} <b>${dmy(x.dueBack)}</b></span>` : '', ...agNos.map((n) => `<span data-ps-against class="keepcase"><b>${esc(NEAT('ag').replace('{n}', n))}</b></span>`)].filter(Boolean).join('');
   return `<div class="slip ps ${recv ? 'recv' : skc ? 'skc-give' : 'give'}" data-ps="${recv ? 'R' : 'I'}|${esc(x.slipType || '')}">
     <div class="ps-band"><div><img class="ps-logo" src="./ruh-logo.png" alt="Ruh">
         <div class="ps-act"><span class="ps-big">${recv ? L('sRecv') : L('sGive')}</span>${x.slipType || x.slipNo ? `<span class="ps-chip" data-ps-no>${esc([x.slipType, x.slipNo].filter(Boolean).join(' '))}</span>` : ''}</div></div>
@@ -658,9 +668,9 @@ const BK_CSS = `.gs-1l>span,.bk-at{position:relative}.bk-keys{display:none;gap:3
 // Ankit 29 Dec 2026 (approved mock "SKC final"): on Give, a running lot is shown ONCE — a one-line heading for the lot and one for each colour
 // (the second table Lot size · Given before · Giving now · Balance said the same thing again), and "+ Add product" under every colour.
 // A product added that way goes on the same lot (the server picks the lot, oldest first); it has no lot box — the lot was set on the first slip.
-const NEATW = { en: { addP: 'Add product', lot: 'lot', full: '{n} products fully given', needBkc: 'A new colour needs a fresh BKC.', ag: 'Against BKC {n}' },
-  hi: { addP: 'प्रोडक्ट जोड़ें', lot: 'लॉट', full: '{n} प्रोडक्ट पूरे दिए जा चुके', needBkc: 'नए रंग के लिए नई BKC चाहिए।', ag: 'BKC {n} के सामने' },
-  bn: { addP: 'প্রোডাক্ট যোগ করুন', lot: 'লট', full: '{n}টি প্রোডাক্ট পুরো দেওয়া হয়েছে', needBkc: 'নতুন রঙের জন্য নতুন BKC লাগবে।', ag: 'BKC {n}-এর বিপরীতে' } };
+const NEATW = { en: { addP: 'Add product', lot: 'lot', full: '{n} products fully given', needBkc: 'A new colour needs a fresh BKC.', ag: 'Against BKC {n}', chg: 'Change', info: 'About this design', inD: 'In this design' },
+  hi: { addP: 'प्रोडक्ट जोड़ें', lot: 'लॉट', full: '{n} प्रोडक्ट पूरे दिए जा चुके', needBkc: 'नए रंग के लिए नई BKC चाहिए।', ag: 'BKC {n} के सामने', chg: 'बदलें', info: 'इस डिज़ाइन के बारे में', inD: 'इस डिज़ाइन में' },
+  bn: { addP: 'প্রোডাক্ট যোগ করুন', lot: 'লট', full: '{n}টি প্রোডাক্ট পুরো দেওয়া হয়েছে', needBkc: 'নতুন রঙের জন্য নতুন BKC লাগবে।', ag: 'BKC {n}-এর বিপরীতে', chg: 'বদলান', info: 'এই ডিজাইন সম্পর্কে', inD: 'এই ডিজাইনে' } };
 // Ankit 29–30 Dec 2026: an SKC is given AGAINST the BKC of the running lot — the lot pieces line is not shown again (size split only on the BKC), a new colour needs a fresh BKC,
 // and the BKC is picked by itself: this design + this karigar + the open lot, oldest lot first.
 const isSkc = (st = S) => st.type === 'I' && /^skc$/i.test(String(st.slipType || '').trim());
@@ -875,6 +885,11 @@ function draw() {
       const pickRow = `<div style="display:grid;grid-template-columns:${ffOn && !hist ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)'};gap:8px;align-items:start">${pickHtml}${hist ? '' : ffHtml}</div>${top0 && !hist ? smRow : ''}${tabsHtml}`;
       if (top0) head0 = `<div class="card" data-dhead style="display:grid;gap:8px;border-radius:16px">${pickRow}</div>`;
       if (hist) return top0 ? '' : `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">${pickRow}</div>`;
+      // 2 Jan 2027 ("SKC final" mock, item 7): on an SKC of a RUNNING lot the info lines (colours made before, who did it last, holding now, unsold, sizes …)
+      // sit behind one tap, so the products to give come first. A fresh lot keeps them open — its colours are picked from there.
+      const offers = S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm, canPlan: canOld() && !data.test }) : '';
+      const nInfo = (offers.match(/class="df-o(?: amb)?"/g) || []).length, tuck = !!offers && rows.length > 0 && !x.sample && isSkc();   // only on an SKC: on a BKC the same lines start a new lot (colours made before, fill like the last lot)
+      const infoHtml = tuck ? `<button type="button" class="gs-lnk" data-inf="${i}" data-infn="${nInfo}" style="justify-self:start${/class="df-o amb"/.test(offers) ? ';color:var(--amber,#9A4D08)' : ''}">${NEAT('info')} · ${nInfo} ${x.infOpen ? '▴' : '▾'}</button>${x.infOpen ? offers : ''}` : offers;
       const inner = `${x.sample ? `<small>${L('sampleNote')}</small>` : ''}
         ${x.design && S.stage && !x.sample && rows.length ? (S.type === 'I' ? lotHead(x, rows) + againstHtml(x, rows) : lotSummary(rows, x.qty)) + giveAllHtml(i, rows) : ''}
         ${x.design && S.stage ? (rows.length ? colGroups(shownRows(x, rows)).map(([c, rs]) => (colGroups(rows).length > 1 && rs.some((r) => r.have > 0)
@@ -883,7 +898,7 @@ function draw() {
           + (rs.find((r) => !r.part && r.sets) ? sizeHeader(i, x, rs.find((r) => !r.part && r.sets)) : '')
           + rs.map((r) => lineHtml(i, x, r)).join('')
           + (S.type === 'I' && !x.sample ? `<button type="button" class="gs-lnk" style="justify-self:start" data-ncc="${i}|${esc(c)}">+ ${NEAT('addP')}</button>` : '')).join('') + hiddenNote(i, x, rows) : (S.type === 'I' ? '' : `<small>${L('none')}</small>`)) : ''}
-        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${S.type === 'I' && S.stage ? dfOffers(i, x, { bundles: allOf(data, S.date), today: S.date, stage: S.stage, karigar: S.karigar, redraw: draw, planOf, availOf: dfAvail(x), armed: S.arm, canPlan: canOld() && !data.test }) : ''}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}`;
+        ${S.type === 'I' && x.design && S.stage && !x.sample ? prevWarnHtml(i, x) : ''}${infoHtml}${newBlock(i, x, rows, names)}${oldBlock(i, x, names)}${refHtml(i, x, names)}`;
       if (top0) return inner.trim() ? `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px"><b data-dname style="font-size:15px">${L('design')} ${esc(x.design)}</b>${inner}</div>` : '';
       return `<div class="card" data-dcard="${i}" style="display:grid;gap:10px;border-radius:16px">
         ${pickRow}
@@ -892,8 +907,13 @@ function draw() {
       </div>`;
     }).join('');
     const res = S.res, d0 = S.designs[0], histOnly = giveFirst && d0 && d0.design && !d0.sample && d0.tab === 'hist';
+    // 2 Jan 2027 ("SKC final" mock, item 4): once karigar, stage, design and the slip number are filled, the top of a Give folds into one card of chips
+    // with "Change"; the boxes stay on the page (hidden), so nothing typed is lost. The design box with its New / History tabs stays open above it.
+    const topFold = giveFirst && !S.topOpen && !histOnly && !!(S.stage && S.karigar && d0 && d0.design && S.slipType && String(S.slip || '').trim());
     body = `${S.fromDraft ? `<div class="gs-amb" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${G('unsaved')} — ${S.type === 'I' ? L('give') : L('back')} · ${S.designs.filter((x) => x.design).length} ${G('designs')}</b>
-        <button type="button" class="chip" id="dk">${G('cont')}</button><button type="button" class="chip" id="dd">${G('discard')}</button></div>` : ''}<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>${head0}`;
+        <button type="button" class="chip" id="dk">${G('cont')}</button><button type="button" class="chip" id="dd">${G('discard')}</button></div>` : ''}<h1 class="pr-st">${S.type === 'I' ? L('give') : L('back')}</h1>${head0}${topFold ? `<div class="card" data-topcard style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-radius:16px;padding:10px">
+        ${[fmtName(S.karigar), stageName(S.stage), dmy(S.date), S.dueBack ? L('recvBy') + ' ' + dmy(S.dueBack) : '', [S.slipType, S.slip].filter(Boolean).join(' ')].filter(Boolean).map((t, k) => `<span data-tc="${k}" class="keepcase" style="background:var(--ivory,#F6F2E8);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;overflow-wrap:anywhere">${esc(t)}</span>`).join('')}
+        <button type="button" class="chip" data-topchg style="margin-left:auto">${NEAT('chg')}</button></div>` : ''}${topFold ? '<div data-topbox hidden>' : ''}`;
     if (!histOnly) body += `<label class="label">${L('stage')}</label><select id="st">${S.type === 'R' ? stageOpts(stages) : `<option value="">${L('pick')}</option>` + stages.map((x) => `<option value="${esc(x)}" ${x === S.stage ? 'selected' : ''}>${esc(stageName(x))}</option>`).join('')}</select>${chipRow('#st', stages.map((x) => { const c = chipCounts(data, S.date)[S.type === 'R' ? 'pend' : 'ready'][kn(x)]; return { v: x, t: stageName(x) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.stage, { max: 12 })}
       <label class="label">${L('karigar')}</label><select id="kg">${kgOpts}</select>${S.stage ? chipRow('#kg', (S.type === 'R' ? C.kgs : (stageKarigars(KT, S.stage, kgList).length ? stageKarigars(KT, S.stage, kgList) : topKgs(data, S.stage, S.date, me && me.username))).map((k) => { const c = S.type === 'R' ? (chipCounts(data, S.date).kg[kn(S.stage) + '|' + kn(k)] || 0) : 0; return { v: k, t: fmtName(k) + (c ? ' ' + fmtNum(Math.round(c)) : '') }; }), S.karigar, { max: 40 }) : ''}
       ${hisHtml()}
@@ -901,7 +921,7 @@ function draw() {
         <span style="min-width:0"><label class="label">${S.type === 'R' ? L('oneD') : L('date')}</label><input id="dt" type="date" max="${todayIST()}" value="${esc(S.date)}" style="width:100%"></span>
         ${S.type === 'I' ? `<span style="min-width:0"><label class="label">${L('recvBy')}</label><input id="db" type="date" min="${esc(S.date)}" value="${esc(S.dueBack)}" style="width:100%"></span>` : ''}
         <span style="min-width:0"><label class="label">${L('stype')}</label><select id="sty" style="width:100%">${opt(names['Slip Type'], S.slipType, true)}</select>${chipRow('#sty', cleanList(names['Slip Type']), S.slipType, { max: 10 })}</span>
-        <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" value="${esc(S.slip)}" style="width:100%"></span></div>
+        <span style="min-width:0"><label class="label">${L('slip')}</label><input id="sl" value="${esc(S.slip)}" style="width:100%"></span></div>${topFold ? '</div>' : ''}
       ${blocks}<button id="ad">${L('addDesign')}</button>
       ${alterHtml(S, names, ALT)}
       <label class="label">${G('remark')}</label><input id="rm" maxlength="300" value="${esc(S.remark || '')}">
@@ -1058,8 +1078,10 @@ function draw() {
   root.querySelectorAll('[data-hi]').forEach((e) => e.onchange = () => { const [H, k] = hk(e, 'hi'); H[k].itype = e.value; S.res = null; });
   root.querySelectorAll('[data-hw]').forEach((e) => e.oninput = () => { const [H, k] = hk(e, 'hw'); H[k].what = e.value; S.res = null; });
   const nk = (e, a) => e.dataset[a].split('|').map(Number);
+  root.querySelectorAll('[data-inf]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.inf]; if (x) { x.infOpen = !x.infOpen; draw(); } });
+  on('[data-topchg]', 'onclick', () => { S.topOpen = true; draw(); const f = root.querySelector('#kg'); if (f) f.scrollIntoView({ block: 'center' }); });
   root.querySelectorAll('[data-ncc]').forEach((b) => b.onclick = () => { const cut = b.dataset.ncc.indexOf('|'), x = S.designs[+b.dataset.ncc.slice(0, cut)];
-    x.nw = [...(x.nw || []), { colour: b.dataset.ncc.slice(cut + 1), addTo: true, rows: [{ part: '', uom: 'MTR', qty: '' }] }]; S.res = null; draw(); });
+    x.nw = [...(x.nw || []), { colour: b.dataset.ncc.slice(cut + 1), addTo: true, rows: [] }]; S.res = null; draw(); });
   root.querySelectorAll('[data-nc]').forEach((b) => b.onclick = () => { const x = S.designs[+b.dataset.nc]; x.nw = [...(x.nw || []), { colour: '', rows: [] }]; draw(); });
   // a cross removes at once when the block is empty; when numbers are already typed in it, the first tap asks ("Remove?") and the second removes
   const armed = (key, hasData, go) => { if (!hasData || S.arm === key) { S.arm = ''; go(); S.res = null; S.err = ''; draftPut(); draw(); } else { S.arm = key; draw(); } };
