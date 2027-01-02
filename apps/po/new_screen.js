@@ -31,7 +31,7 @@ import { HCSS, ensureHist, histOf, dropHist, tabsHtml, panelHtml, prevHtml, warn
 import { lastItemsOf, coloursFromPO, isNewColour } from './design_hist_calc.js';   // price intelligence: cheaper-before (item + design)
 
 const W = {
-  en: { title: 'New PO', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
+  en: { title: 'New PO', wasName: 'was', sup: 'Supplier', type: 'Type to search…', newSup: 'New supplier', supName: 'Supplier name', code: 'Code (e.g. AG)', start: 'First PO no.',
     next: 'PO number will be', poDate: 'PO date', exp: 'Expected delivery', orderBy: 'Order by',
     design: 'Design', colour: 'Colour', item: 'Item', qty: 'Qty', uom: 'Unit', rate: 'Rate ₹', remark: 'Note', lotPcs: 'Lot pieces (for Production, not printed)', lotShort: 'Lot pcs', garmentU: 'garment', vendorNo: "Vendor's design no. (optional)", vcode: 'Vendor code', details: 'Details',
     addItem: '+ Add item', repeat: 'Repeat for another colour', addColour: '+ Add colour', addDesign: '+ Add another design', del: 'Remove', delDesign: 'Remove design',
@@ -43,7 +43,7 @@ const W = {
     noPoBar: 'Goods that came with no PO. Fill what came, then save.', save: 'Save PO', saving: 'Saving…', back: 'Back', saved: 'PO saved', print: 'Print / PDF', another: 'Another PO',
     err: 'Could not save. Please try again.', signin: 'Please sign in again.',
     modeLot: 'Lot order (by colour)', modeOne: 'Single items', oneHelp: 'One line for each colour or item. ⧉ repeats a line. Main = the line that counts as the lot.', line: 'Line', main: 'Main', copyLine: '⧉ Copy line', addLine: '+ Add another line', lot: 'Lot', amt: 'Amount', copied: 'Copied from', copiedNote: 'change what you need. A new PO number is made when you save.', noSup: 'supplier not found – please pick one' },
-  hi: { title: 'नया PO', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
+  hi: { title: 'नया PO', wasName: 'पुराना नाम:', sup: 'सप्लायर', type: 'लिखकर खोजें…', newSup: 'नया सप्लायर', supName: 'सप्लायर का नाम', code: 'कोड (जैसे AG)', start: 'पहला PO नंबर',
     next: 'PO नंबर होगा', poDate: 'PO की तारीख', exp: 'माल आने की तारीख', orderBy: 'किसने ऑर्डर दिया',
     design: 'डिज़ाइन', colour: 'रंग', item: 'आइटम', qty: 'मात्रा', uom: 'यूनिट', rate: 'रेट ₹', remark: 'नोट', lotShort: 'लॉट पीस', garmentU: 'पीस', lotPcs: 'लॉट पीस (प्रोडक्शन के लिए, प्रिंट नहीं होगा)', vendorNo: 'वेंडर का डिज़ाइन नंबर (चाहें तो)', vcode: 'वेंडर कोड', details: 'विवरण',
     addItem: '+ आइटम जोड़ें', repeat: 'दूसरे रंग के लिए दोहराएँ', addColour: '+ रंग जोड़ें', addDesign: '+ एक और डिज़ाइन', del: 'हटाएँ', delDesign: 'डिज़ाइन हटाएँ',
@@ -55,7 +55,7 @@ const W = {
     noPoBar: 'बिना PO आया माल। जो आया वह भरें, फिर सेव करें।', save: 'PO सेव करें', saving: 'सेव हो रहा है…', back: 'वापस', saved: 'PO सेव हो गया', print: 'प्रिंट / PDF', another: 'एक और PO',
     err: 'सेव नहीं हुआ। फिर कोशिश करें।', signin: 'फिर से साइन इन करें।',
     modeLot: 'लॉट ऑर्डर (रंग अनुसार)', modeOne: 'अलग आइटम', oneHelp: 'हर रंग या आइटम की एक लाइन। ⧉ लाइन दोहराता है। मेन = जो लाइन लॉट गिनी जाए।', line: 'लाइन', main: 'मेन', copyLine: '⧉ लाइन कॉपी', addLine: '+ एक और लाइन', lot: 'लॉट', amt: 'रकम', copied: 'कॉपी किया', copiedNote: 'जो बदलना है बदलें। सेव करने पर नया PO नंबर बनेगा।', noSup: 'सप्लायर नहीं मिला – चुनें' },
-  bn: { title: 'নতুন PO', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
+  bn: { title: 'নতুন PO', wasName: 'পুরোনো নাম:', sup: 'সাপ্লায়ার', type: 'লিখে খুঁজুন…', newSup: 'নতুন সাপ্লায়ার', supName: 'সাপ্লায়ারের নাম', code: 'কোড (যেমন AG)', start: 'প্রথম PO নম্বর',
     next: 'PO নম্বর হবে', poDate: 'PO-র তারিখ', exp: 'মাল আসার তারিখ', orderBy: 'কে অর্ডার দিল',
     design: 'ডিজাইন', colour: 'রং', item: 'আইটেম', qty: 'পরিমাণ', uom: 'ইউনিট', rate: 'রেট ₹', remark: 'নোট', lotShort: 'লট পিস', garmentU: 'পিস', lotPcs: 'লট পিস (প্রোডাকশনের জন্য, প্রিন্ট হবে না)', vendorNo: 'ভেন্ডরের ডিজাইন নম্বর (ইচ্ছে হলে)', vcode: 'ভেন্ডর কোড', details: 'বিবরণ',
     addItem: '+ আইটেম যোগ', repeat: 'অন্য রঙের জন্য একই', addColour: '+ রং যোগ', addDesign: '+ আরেকটা ডিজাইন', del: 'বাদ দিন', delDesign: 'ডিজাইন বাদ দিন',
@@ -269,6 +269,8 @@ const lists = () => {
   const f = data.form || {};
   return { sup: (data.suppliers || []).map((s) => s.name), colour: clean(f.colours), item: clean(f.items) };
 };
+/** the name a supplier had before it was renamed ('' if none) */
+const oldOf = (name) => { const r = (data.suppliers || []).find((x) => x.name === name); return (r && r.old) || ''; };
 function designList() {
   const have = new Set(DES.map((x) => x.d));
   return DES.concat(clean((data.form || {}).designs).filter((d) => !have.has(d)).map((d) => ({ d })));
@@ -292,7 +294,7 @@ function matches(k, q) {
   if (t === 'sc') return all(Ls.colour);
   if (t === 'c') { const [, a, b] = k.split(':').map(Number), used = S.designs[a].colours.filter((_, i) => i !== b).map((c) => key(c.colour));
     return all(Ls.colour.filter((c) => !used.includes(key(c)))); }
-  if (t === 'sup') return all(Ls.sup);
+  if (t === 'sup') return all(Ls.sup, (x) => x + ' ' + (oldOf(x) || ''));   // a renamed supplier is found by its old name too
   // Ankit 11 Dec 23:39: the item box shows the WHOLE master list (in code order) until you type; typing narrows it (a code like DY01 works too)
   if (!String(q || '').trim()) return byCode(Ls.item);
   return find(Ls.item, q, 60, (x) => x + ' ' + codeOf(x));
@@ -304,7 +306,7 @@ function listHtml(k, q) {
   const isD = t === 'd' || t === 'sd';
   let h = m.map((x) => isD
     ? `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x.d)}">${thumb(x)}<b>${esc(x.d)}</b> <small>${esc(x.n || '')}</small></button>`
-    : `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x)}">${codeOf(x) ? `<small class="tsc">${esc(codeOf(x))}</small>` : ''}<b>${esc(fmtName(x))}</b></button>`).join('');
+    : `<button type="button" class="tso" data-pick="${esc(k)}" data-v="${esc(x)}">${codeOf(x) ? `<small class="tsc">${esc(codeOf(x))}</small>` : ''}<b>${esc(fmtName(x))}</b>${k === 'sup' && oldOf(x) ? ` <small>${esc(L('wasName'))} ${esc(fmtName(oldOf(x)))}</small>` : ''}</button>`).join('');
   const typed = String(q || '').trim().toUpperCase();
   // Ankit 11 Dec 20:01: colour and item come ONLY from the master list (Master Links → Lists) — no "Use … (new)" here; a new design is still allowed
   if (t === 'sup') h += `<button type="button" class="tso" data-newsup="1">＋ ${L('newSup')}</button>`;
