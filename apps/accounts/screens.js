@@ -74,7 +74,7 @@ async function accLoadGst(rd, name) {
   for (let c = 0; c < n; c++) { r = null;
     for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('ruh_gst_load', { p: { id, kind: g.kind, file: name, from: g.from, to: g.to, rows: g.rows.slice(c * 2000, c * 2000 + 2000), last: c === n - 1 } }); } catch (e) { } if (!r) await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); }
     if (!r || r.ok === false) return { loaded: false, why: 'gst', partial: c > 0 }; }
-  return { loaded: true, report: `${L('gst_' + g.kind)} · ${fmtDate(g.from)} – ${fmtDate(g.to)}`, new: r.new || 0, changed: r.changed || 0, archived: r.archived || 0 };
+  return { loaded: true, report: `${L('gst_' + g.kind)} · ${fmtDate(g.from)} – ${fmtDate(g.to)}`, new: r.new || 0, again: r.changed || 0, archived: r.archived || 0 };
 }
 async function accLoadToBooks(file, name) {
   if (file && file.size > 60 * 1048576) return { loaded: false, why: 'big' };   // a 284 MB stock file with photos would freeze the phone
@@ -570,7 +570,7 @@ export function openAccounts(root, goHome, me) {
       draw(); }; });
     root.querySelectorAll('[data-fr]').forEach((s) => s.onchange = () => { S.files[+s.dataset.fr].rid = s.value; draw(); });
     on('[data-fsave]', async (b) => { b.disabled = true; let ok = 0, loaded = 0, stockN = 0; const bad = [], res = [];
-      const resOf = (f, lr) => ({ name: f.name, ok: !!lr.loaded, why: lr.why, expand: lr.expand, label: lr.report, n: lr.new, changed: lr.changed, gone: lr.gone != null ? lr.gone : lr.archived }); const user = D().me.user || (me && me.username);
+      const resOf = (f, lr) => ({ name: f.name, ok: !!lr.loaded, why: lr.why, expand: lr.expand, label: lr.report, n: lr.new, changed: lr.changed, again: lr.again, gone: lr.gone != null ? lr.gone : lr.archived }); const user = D().me.user || (me && me.username);
       const files = S.files.slice();   // snapshot the whole batch: a re-render / refresh / reload cannot shrink it mid-save
       const willReplace = (f) => { const rr = D().reports.find((x) => x.id === f.rid) || {}; return !!((rr.test_last && rr.test_last.period === f.period) || (rr.last && rr.last.period === f.period)); };
       // Ask about replacing earlier files ONCE for the whole batch — a per-file prompt stalled the save when many files shared a slot (the ledger upload stopped after 2).

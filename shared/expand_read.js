@@ -14,12 +14,12 @@ export const REPORTS = {
     F('gross', 0, /value.?before.?disc|before.?disc|gross.?value|gross.?amount/), F('discount', 0, /disc.?amt|disc.?amount|^proddisc$|^discount$|^disc$|disc/), F('tax', 0, /gst|tax|igst|cgst|sgst|vat/),
     F('amount', 1, /^value$|taxable|assessable|net.?value|^amount|net.?amount|bill.?amount|invoice.?value|total.?amount|^total$|^net$/)] },
   returns: { tab: 'returns', fields: [F('date', 1, /date/), F('bill', 0, /credit.?note|return.?no|cn.?no|^bill.?no$|^bill.?num|bill.?no$|vch.?no|voucher.?no|doc.?no|^no\.?$/), F('against', 0, /against|original|ref.?bill|sale.?bill|ref.?no/),
-    F('party', 1, /^party|contact.?name|customer.?name|^customer$|buyer|client|ledger|account name|^name$|customer(?!.?code)/), F('channel', 0, /platform|sale.?type|channel/),
+    F('party', 1, /^party|contact.?name|^contact$|customer.?name|^customer$|buyer|client|ledger|account name|^name$|^(?!rtn |return ).*customer(?!.?code)/), F('channel', 0, /platform|sale.?type|channel/),
     F('sku', 0, /sku|barcode|item code|product code|products? ?no|prod.?num/), F('item', 0, /item.?name|products?.?name|prod.?name|^item$|^product$|description|particular/),
     F('design', 0, /design.?no|^design|d\.?\s?no|style.?no|art.?no|design/), F('qty', 0, /^qty$|qty|quantity|pcs|nos/), F('amount', 1, /prod.?doc.?value|^value$|taxable|assessable|net.?amount|^amount|amount|value|total/), F('reason', 0, /reason|remark|why|cause/)] },
   purchase: { tab: 'purchase', fields: [F('date', 1, /date/), F('bill', 0, /bill.?no|invoice.?no|inv.?no|vch.?no|voucher.?no|supplier.?inv|ref.?no|^no\.?$/), F('party', 1, /supplier|vendor|party|ledger|account name|contact.?name|^name$/),
     F('item', 0, /item|product|description|particular|material|fabric/), F('design', 0, /design|d\.?\s?no/), F('qty', 0, /qty|quantity|pcs|mtr|meter/), F('uom', 0, /uom|unit/), F('rate', 0, /rate|price/),
-    F('tax', 0, /gst|tax|igst|cgst|sgst/), F('amount', 1, /net.?amount|amount|value|total/)] },
+    F('tax', 0, /gst|tax|igst|cgst|sgst/), F('amount', 1, /^product.?value$|net.?amount|amount|value|total/)] },
   expense: { tab: 'expense', fields: [F('date', 1, /date/), F('head', 1, /expense.?head|^head|ledger|account|particular|category|group/), F('party', 0, /paid to|party|payee|vendor|supplier|name/),
     F('amount', 1, /amount|debit|^dr$|value|total/), F('narration', 0, /narration|remark|description|detail|note/)] },
   debtors: { tab: 'outstanding', side: 'Debtor', fields: [F('party', 1, /party|customer|ledger|account name|^name$|debtor/), F('bill', 0, /^doc number$|^invoiceno$|bill|invoice|ref|vch|voucher|^no\.?$/), F('billDate', 0, /^voucher date$|^secondcolumn$|bill.?date|invoice.?date|^date|ref.?date/),
@@ -285,7 +285,17 @@ const EXPAND = [[15, 'sales', 'Domestic Sales', ['billnum', 'billdatetime', 'pro
   [399, '', 'Store Wise Stock Value', ['prodnum', 'openingqty', 'inpurchesqty', 'closingqty', 'avgrate']], [68, '', 'Purchase Order Register', ['docnum', 'docstatusname', 'supplier', 'docqty', 'totalvalueininr']],
   [278, '', 'Purchase Goods Receipt Note', ['po num', 'vendor name', 'gin num', 'accepted qty']], [17, '', 'Audit Trail', ['date', 'document voucher no', 'deleted by user', 'metaname']],
   [13, '', 'BackDateEntry', ['docnum', 'doccreateddate', 'vouchercreateddate', 'voucherapprovedby']]];
+// Report 101 (Domestic Sale Return) can come out of Expand with DISPLAY heads ("Bill No.", "Contact" …) instead of its field names
+// (BILLNUM, CONTACTNAME …): found 2 Jan 2027, same columns. Read by the display heads, the customer was taken from the wrong column.
+// So the head row is put back to the field names, IN PLACE, before anything reads the sheet: every reader after this sees one form.
+const CAP101 = new Map('bill no>BILLNUM,bill date>BILLDATE,ref no>DOCREFNUM,ref date>DOCREFDATE,rtn from customer>RTNFROMCUST,rtn from customer date>RTNFROMCUSTDT,contact>CONTACTNAME,amount>DOCAMOUNT,gross amount>DOCGROSSAMOUNT,other charge>DOCOTHERCHARGETOTAL,designer name>DESIGNERNAME,prod no>PRODNUM,prod name>PRODNAME,hsn>PRODHSNCODE,uom>UOMNAME,prod contact qty>PRODCONTACTQTY,prod contact rate>PRODCONTACTRATE,prod discount %>PRODDISCPERCENTAGE,discount>PRODDISC,prod doc value>PRODDOCVALUE,igst %>OTHERCHARGEPERCENTAGE,igst>IGSTAMOUNT,cgst %>OTHERCHARGEPERCENTAGE1,cgst>CGSTAMOUNT,sgst %>OTHERCHARGEPERCENTAGE2,sgst>SGSTAMOUNT,prod assessable value>PRODASSESSABLEVALUE,assign to>ASSIGNTO,country>COUNTRYNAME,prod group name>PRODGROUPNAME,prod brand name>PRODBRANDNAME,month order>MONTHORDER,month>MMONTHNAME,channel>CHANNELNAME,city>BILLCITY,state>BILLSTATE,address>BILLADDRESS,notes>BILLNOTES,ship address>SHIPADDRESS,ship state>SHIPSTATE,ship city>SHIPCITY,lr no>LRNO,transporter>TRANSPORTERNAME,transporter gstn>TRANSPORTERGSTN,transporter address>TRANSPORTERADDRESS,transporter sate code>TRANSPORTERSTATECODE,transporter pin code>TRANSPORTERPINCODE,employee code>EMPLOYEECODE,employee>EMPLOYEENAME,customer code>CUSTOMERCODE,representative ph no>REPRESENTATIVEMOBILENUMBER,awb no>AWBNO,irn>DOCIRN,ack no>DOCACKNO,ack date>DOCACKDATE'.split(',').map((p) => p.split('>')));
+const CAP101_SURE = ['bill no', 'rtn from customer', 'rtn from customer date', 'contact', 'prod doc value', 'prod assessable value', 'reason'];
+function fieldHeads(tables) {
+  for (const t of (tables || [])) for (let i = 0; i < Math.min(6, (t.rows || []).length); i++) { const row = t.rows[i] || [], k = row.map(headKey);
+    if (CAP101_SURE.every((h) => k.includes(h)) && !k.includes('billnum')) { t.rows[i] = row.map((c, j) => CAP101.get(k[j]) || c); return; } }
+}
 export function expandKind(tables) {
+  fieldHeads(tables);
   for (const t of (tables || [])) for (let i = 0; i < Math.min(6, (t.rows || []).length); i++) { const k = new Set((t.rows[i] || []).map(headKey)); if (k.size < 4) continue;
     const hit = EXPAND.find((e) => e[3].every((h) => k.has(h))); if (hit) return { index: hit[0], kind: hit[1], name: hit[2] }; }
   return null;
