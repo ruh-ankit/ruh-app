@@ -8,21 +8,21 @@ const WORDS = {
     kSales: 'Sales', kRet: 'Sales returns', kPur: 'Purchases', kDn: 'Debit notes', bills: 'bills', base: 'Before GST',
     b2b: 'Buyers with GST number', b2c: 'Buyers without GST number', rate: 'Rate', total: 'Total', credit: 'Input credit',
     books: 'As per our registers', portal: 'As per 2B', no2b: '2B of this month is not loaded.', gap: 'Ours more than 2B', gapLess: '2B more than ours', same: 'Same as 2B',
-    noItc: 'Purchases with no credit', noItc2b: 'In 2B with no credit', pay: 'Tax to pay', onSales: 'On sales, less returns', lessCredit: 'Less input credit', toPay: 'To pay', left: 'Credit left',
+    noItc: 'Purchases with no credit', noItc2b: 'In 2B with no credit', cn2b: 'Credit notes in 2B', ourDn: 'our debit notes', pay: 'Tax to pay', onSales: 'On sales, less returns', lessCredit: 'Less input credit', toPay: 'To pay', left: 'Credit left',
     note: 'A working from the Expand GST registers. Not the filed return.', note2: 'Credit between heads, old credit, reverse charge and interest are not applied.',
     title: 'GST month working', cPart: 'Part', cLine: 'Line', cBills: 'Bills', cIgst: 'Integrated GST', cCgst: 'Central GST', cSgst: 'State GST', cTax: 'GST total' },
   hi: { ret: 'रिटर्न', none: 'अभी कोई GST रजिस्टर अपलोड नहीं हुआ।', running: 'यह महीना अभी पूरा नहीं हुआ।', short: 'इस महीने का अपलोड जाँचें',
     kSales: 'बिक्री', kRet: 'बिक्री वापसी', kPur: 'खरीद', kDn: 'डेबिट नोट', bills: 'बिल', base: 'GST से पहले',
     b2b: 'GST नंबर वाले ग्राहक', b2c: 'बिना GST नंबर के ग्राहक', rate: 'दर', total: 'कुल', credit: 'इनपुट क्रेडिट',
     books: 'हमारे रजिस्टर के अनुसार', portal: '2B के अनुसार', no2b: 'इस महीने का 2B लोड नहीं है।', gap: 'हमारा 2B से ज़्यादा', gapLess: '2B हमारे से ज़्यादा', same: '2B के बराबर',
-    noItc: 'बिना क्रेडिट की खरीद', noItc2b: '2B में बिना क्रेडिट', pay: 'देय टैक्स', onSales: 'बिक्री पर, वापसी घटाकर', lessCredit: 'इनपुट क्रेडिट घटाकर', toPay: 'देना है', left: 'क्रेडिट बचा',
+    noItc: 'बिना क्रेडिट की खरीद', noItc2b: '2B में बिना क्रेडिट', cn2b: '2B के क्रेडिट नोट', ourDn: 'हमारे डेबिट नोट', pay: 'देय टैक्स', onSales: 'बिक्री पर, वापसी घटाकर', lessCredit: 'इनपुट क्रेडिट घटाकर', toPay: 'देना है', left: 'क्रेडिट बचा',
     note: 'Expand के GST रजिस्टर से बना हिसाब। यह भरा हुआ रिटर्न नहीं है।', note2: 'हेड के बीच क्रेडिट, पिछला क्रेडिट, रिवर्स चार्ज और ब्याज इसमें नहीं हैं।',
     title: 'GST महीने का हिसाब', cPart: 'भाग', cLine: 'पंक्ति', cBills: 'बिल', cIgst: 'इंटीग्रेटेड GST', cCgst: 'सेंट्रल GST', cSgst: 'स्टेट GST', cTax: 'कुल GST' },
   bn: { ret: 'রিটার্ন', none: 'এখনও কোনো GST রেজিস্টার আপলোড হয়নি।', running: 'এই মাস এখনও শেষ হয়নি।', short: 'এই মাসের আপলোড দেখে নিন',
     kSales: 'বিক্রি', kRet: 'বিক্রি ফেরত', kPur: 'কেনা', kDn: 'ডেবিট নোট', bills: 'বিল', base: 'GST-র আগে',
     b2b: 'GST নম্বর আছে এমন ক্রেতা', b2c: 'GST নম্বর ছাড়া ক্রেতা', rate: 'হার', total: 'মোট', credit: 'ইনপুট ক্রেডিট',
     books: 'আমাদের রেজিস্টার অনুযায়ী', portal: '2B অনুযায়ী', no2b: 'এই মাসের 2B লোড করা নেই।', gap: 'আমাদের 2B-র চেয়ে বেশি', gapLess: '2B আমাদের চেয়ে বেশি', same: '2B-র সমান',
-    noItc: 'ক্রেডিট ছাড়া কেনা', noItc2b: '2B-তে ক্রেডিট ছাড়া', pay: 'দেয় কর', onSales: 'বিক্রিতে, ফেরত বাদে', lessCredit: 'ইনপুট ক্রেডিট বাদে', toPay: 'দিতে হবে', left: 'ক্রেডিট বাকি',
+    noItc: 'ক্রেডিট ছাড়া কেনা', noItc2b: '2B-তে ক্রেডিট ছাড়া', cn2b: '2B-র ক্রেডিট নোট', ourDn: 'আমাদের ডেবিট নোট', pay: 'দেয় কর', onSales: 'বিক্রিতে, ফেরত বাদে', lessCredit: 'ইনপুট ক্রেডিট বাদে', toPay: 'দিতে হবে', left: 'ক্রেডিট বাকি',
     note: 'Expand-এর GST রেজিস্টার থেকে তৈরি হিসাব। এটি জমা দেওয়া রিটার্ন নয়।', note2: 'হেডের মধ্যে ক্রেডিট, আগের ক্রেডিট, রিভার্স চার্জ ও সুদ এতে নেই।',
     title: 'GST মাসের হিসাব', cPart: 'অংশ', cLine: 'লাইন', cBills: 'বিল', cIgst: 'ইন্টিগ্রেটেড GST', cCgst: 'সেন্ট্রাল GST', cSgst: 'স্টেট GST', cTax: 'মোট GST' },
 };
@@ -41,6 +41,7 @@ export function gstMonthCalc(d) {
   for (const k of ['out', 'itc', 'pay']) o[k].total = r2(HEADS.reduce((a, h) => a + o[k][h], 0));
   o.purTax = r2(taxOf(d.pur) - taxOf(d.no_itc));   // what the 2B is compared with: credit on purchases, before debit notes
   if (d.b2) { o.b2 = { tax: taxOf(d.b2), bills: num(d.b2, 'bills'), noCredit: num(d.b2, 'no_credit') }; o.b2.gap = r2(o.purTax - o.b2.tax); }
+  if (d.b2_notes) o.b2.notes = { n: num(d.b2_notes, 'n'), credit: num(d.b2_notes, 'credit'), debit: num(d.b2_notes, 'debit'), ours: taxOf(d.dn) };   // suppliers' credit notes, beside our own debit notes
   return o;
 }
 
@@ -66,7 +67,8 @@ export function gstMonthHtml(d, f) {
       ${(d.rates || []).map((r) => line(`${L('rate')} ${r.rate}%`, M(r.tax), `${L('base')} ${M(r.taxable)}`)).join('')}</div>`;
   const ret = `<div class="bg-card" data-gm="ret"><div class="bg-top"><b>${esc(L('kRet'))}</b><b>${esc(M(taxOf(d.ret)))}</b></div><div class="bg-mut">${esc(blk(d.ret))}</div></div>`;
   const b2 = c.b2 ? line(L('portal'), M(c.b2.tax), `${f.numFmt(c.b2.bills)} ${L('bills')}`) + line(L(Math.abs(c.b2.gap) < 1 ? 'same' : c.b2.gap > 0 ? 'gap' : 'gapLess'), Math.abs(c.b2.gap) < 1 ? '' : M(Math.abs(c.b2.gap)), '', Math.abs(c.b2.gap) < 1 ? '' : 'bg-bad')
-      + (c.b2.noCredit ? line(L('noItc2b'), M(c.b2.noCredit)) : '') : `<div class="bg-line bg-mut" data-gm-no2b>${esc(L('no2b'))}</div>`;
+      + (c.b2.noCredit ? line(L('noItc2b'), M(c.b2.noCredit)) : '')
+      + (c.b2.notes && c.b2.notes.credit ? line(L('cn2b'), '− ' + M(c.b2.notes.credit), `${L('ourDn')} ${M(c.b2.notes.ours)}`) : '') : `<div class="bg-line bg-mut" data-gm-no2b>${esc(L('no2b'))}</div>`;
   const pur = `<div class="bg-card" data-gm="pur"><div class="bg-top"><b>${esc(L('credit'))}</b><b>${esc(M(c.itc.total))}</b></div>
       ${line(L('kPur'), M(taxOf(d.pur)), blk(d.pur))}${num(d.no_itc, 'docs') ? line(L('noItc'), '− ' + M(taxOf(d.no_itc)), blk(d.no_itc)) : ''}${line(L('kDn'), '− ' + M(taxOf(d.dn)), blk(d.dn))}
       ${line(L('books'), M(c.purTax))}${b2}</div>`;
@@ -86,6 +88,7 @@ export function gstMonthExport(d, lang) {
     ...(d.rates || []).map((r) => [L('kSales'), `${L('rate')} ${r.rate}%`, '', r.taxable, '', '', '', r.tax]),
     row(L('kRet'), L('total'), d.ret), row(L('kPur'), L('total'), d.pur), ...(num(d.no_itc, 'docs') ? [row(L('kPur'), L('noItc'), d.no_itc)] : []), row(L('kDn'), L('total'), d.dn),
     ...(d.b2 ? [[L('credit'), L('portal'), num(d.b2, 'bills'), num(d.b2, 'taxable'), num(d.b2, 'igst'), num(d.b2, 'cgst'), num(d.b2, 'sgst'), taxOf(d.b2)]] : []),
+    ...(d.b2 && d.b2_notes && num(d.b2_notes, 'credit') ? [[L('credit'), L('cn2b'), num(d.b2_notes, 'n'), '', '', '', '', -num(d.b2_notes, 'credit')]] : []),
     calc(L('onSales'), c.out), calc(L('lessCredit'), c.itc), calc(L('toPay'), c.pay)];
   return { title: `${L('title')} ${d.period}`, head: [L('cPart'), L('cLine'), L('cBills'), L('base'), L('cIgst'), L('cCgst'), L('cSgst'), L('cTax')], rows, note: L('note') + ' ' + L('note2') };
 }

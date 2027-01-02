@@ -23,7 +23,7 @@ const W = {
     confirm: 'Confirm', notBill: 'Not a supplier bill', owed: 'Owed', noOwed: 'Nothing is owed to this supplier.', set: 'Set against bills', more: 'More than this payment.', saved: 'Saved', many: 'More than one supplier fits. Check.',
     weOwe: 'We owe', paid: 'Paid', waiting: 'Waiting for approval', noBills: 'No supplier bill is entered yet.', cash: 'Cash', staff: 'Staff', bankV: 'Bank', undo: 'Undo', undoSure: 'Undo this bank match? The bill will be owed again.',
     cancelled: 'Cancelled', heads: 'Spent, head by head', hCash: 'Cash', hBill: 'Billed', total: 'Total', all: 'All', owing: 'Owed', cleared: 'Cleared',
-    month: 'Month', up2b: 'Upload the 2B file', src_bills: 'App bills', src_expand: 'Expand register', in2b: 'GST in 2B', matched: 'Matched', only2b: 'In 2B only', onlyOurs: 'In our bills only', differs: 'Amount differs', numDiff: 'Bill number differs', ourNoW: 'Our number',
+    month: 'Month', up2b: 'Upload the 2B file', src_bills: 'App bills', src_expand: 'Expand register', in2b: 'GST in 2B', matched: 'Matched', only2b: 'In 2B only', notes: 'Credit notes in 2B', notesLess: 'Credit notes in 2B take away', notesW: 'credit notes', debitNote: 'Debit note', amendNo: 'amended lines are not read', onlyOurs: 'In our bills only', differs: 'Amount differs', numDiff: 'Bill number differs', ourNoW: 'Our number',
     no2b: 'No 2B file is loaded yet.', noItc: 'No credit', ours: 'Ours', theirs: '2B', read: 'Read', bills2: 'bills', loadQ: 'Load this file for', notSaved: 'Practice: the file was read, nothing was saved.', not2b: 'This is not a GSTR-2B file.',
     pickMonth: 'Pick the month of this file', load: 'Load', none: 'Nothing here.', beforeGst: 'before GST', tax: 'GST',
     howBank: 'The app only suggests. A bill is cleared when you press Confirm.', how2b: 'Download GSTR-2B as Excel from gst.gov.in and upload it here.' },
@@ -32,7 +32,7 @@ const W = {
     confirm: 'पक्का करें', notBill: 'सप्लायर बिल नहीं', owed: 'बाकी', noOwed: 'इस सप्लायर का कुछ बाकी नहीं।', set: 'बिलों में लगाया', more: 'इस भुगतान से ज़्यादा है।', saved: 'सेव हुआ', many: 'एक से ज़्यादा सप्लायर मिलते हैं। जाँचें।',
     weOwe: 'देना है', paid: 'दिया', waiting: 'मंज़ूरी बाकी', noBills: 'अभी कोई सप्लायर बिल दर्ज नहीं है।', cash: 'कैश', staff: 'स्टाफ़', bankV: 'बैंक', undo: 'वापस लें', undoSure: 'यह बैंक मिलान वापस लें? बिल फिर बाकी हो जाएगा।',
     cancelled: 'रद्द', heads: 'खर्च, मद के हिसाब से', hCash: 'कैश', hBill: 'बिल से', total: 'कुल', all: 'सब', owing: 'बाकी', cleared: 'चुकता',
-    month: 'महीना', up2b: '2B फ़ाइल अपलोड करें', src_bills: 'ऐप के बिल', src_expand: 'Expand रजिस्टर', in2b: '2B में GST', matched: 'मिल गए', only2b: 'सिर्फ़ 2B में', onlyOurs: 'सिर्फ़ हमारे बिलों में', differs: 'रकम अलग', numDiff: 'बिल नंबर अलग', ourNoW: 'हमारा नंबर',
+    month: 'महीना', up2b: '2B फ़ाइल अपलोड करें', src_bills: 'ऐप के बिल', src_expand: 'Expand रजिस्टर', in2b: '2B में GST', matched: 'मिल गए', only2b: 'सिर्फ़ 2B में', notes: '2B के क्रेडिट नोट', notesLess: '2B के क्रेडिट नोट से घटा', notesW: 'क्रेडिट नोट', debitNote: 'डेबिट नोट', amendNo: 'बदली हुई पंक्तियाँ नहीं पढ़ी गईं', onlyOurs: 'सिर्फ़ हमारे बिलों में', differs: 'रकम अलग', numDiff: 'बिल नंबर अलग', ourNoW: 'हमारा नंबर',
     no2b: 'अभी कोई 2B फ़ाइल लोड नहीं है।', noItc: 'क्रेडिट नहीं', ours: 'हमारा', theirs: '2B', read: 'पढ़े', bills2: 'बिल', loadQ: 'यह फ़ाइल लोड करें, महीना', notSaved: 'अभ्यास: फ़ाइल पढ़ी गई, कुछ सेव नहीं हुआ।', not2b: 'यह GSTR-2B फ़ाइल नहीं है।',
     pickMonth: 'इस फ़ाइल का महीना चुनें', load: 'लोड करें', none: 'यहाँ कुछ नहीं।', beforeGst: 'GST से पहले', tax: 'GST',
     howBank: 'ऐप सिर्फ़ सुझाव देता है। पक्का करें दबाने पर ही बिल चुकता है।', how2b: 'gst.gov.in से GSTR-2B Excel में डाउनलोड करें और यहाँ अपलोड करें।' },
@@ -41,7 +41,7 @@ const W = {
     confirm: 'নিশ্চিত করুন', notBill: 'সাপ্লায়ার বিল নয়', owed: 'বাকি', noOwed: 'এই সাপ্লায়ারের কিছু বাকি নেই।', set: 'বিলে বসানো', more: 'এই পেমেন্টের চেয়ে বেশি।', saved: 'সেভ হয়েছে', many: 'একাধিক সাপ্লায়ার মিলছে। দেখে নিন।',
     weOwe: 'দিতে হবে', paid: 'দেওয়া', waiting: 'অনুমোদন বাকি', noBills: 'এখনও কোনো সাপ্লায়ার বিল তোলা হয়নি।', cash: 'ক্যাশ', staff: 'স্টাফ', bankV: 'ব্যাংক', undo: 'ফিরিয়ে নিন', undoSure: 'এই ব্যাংক মিল ফিরিয়ে নেবেন? বিল আবার বাকি হবে।',
     cancelled: 'বাতিল', heads: 'খরচ, খাত ধরে', hCash: 'ক্যাশ', hBill: 'বিলে', total: 'মোট', all: 'সব', owing: 'বাকি', cleared: 'মিটে গেছে',
-    month: 'মাস', up2b: '2B ফাইল আপলোড করুন', src_bills: 'অ্যাপের বিল', src_expand: 'Expand রেজিস্টার', in2b: '2B-তে GST', matched: 'মিলেছে', only2b: 'শুধু 2B-তে', onlyOurs: 'শুধু আমাদের বিলে', differs: 'টাকা আলাদা', numDiff: 'বিল নম্বর আলাদা', ourNoW: 'আমাদের নম্বর',
+    month: 'মাস', up2b: '2B ফাইল আপলোড করুন', src_bills: 'অ্যাপের বিল', src_expand: 'Expand রেজিস্টার', in2b: '2B-তে GST', matched: 'মিলেছে', only2b: 'শুধু 2B-তে', notes: '2B-র ক্রেডিট নোট', notesLess: '2B-র ক্রেডিট নোটে কমল', notesW: 'ক্রেডিট নোট', debitNote: 'ডেবিট নোট', amendNo: 'সংশোধিত লাইন পড়া হয়নি', onlyOurs: 'শুধু আমাদের বিলে', differs: 'টাকা আলাদা', numDiff: 'বিল নম্বর আলাদা', ourNoW: 'আমাদের নম্বর',
     no2b: 'এখনও কোনো 2B ফাইল লোড হয়নি।', noItc: 'ক্রেডিট নেই', ours: 'আমাদের', theirs: '2B', read: 'পড়া হল', bills2: 'বিল', loadQ: 'এই ফাইল লোড করুন, মাস', notSaved: 'অনুশীলন: ফাইল পড়া হল, কিছু সেভ হয়নি।', not2b: 'এটা GSTR-2B ফাইল নয়।',
     pickMonth: 'এই ফাইলের মাস বাছুন', load: 'লোড করুন', none: 'এখানে কিছু নেই।', beforeGst: 'GST-র আগে', tax: 'GST',
     howBank: 'অ্যাপ শুধু প্রস্তাব দেয়। নিশ্চিত করুন চাপলে তবেই বিল মেটে।', how2b: 'gst.gov.in থেকে GSTR-2B Excel-এ নামিয়ে এখানে আপলোড করুন।' },
@@ -149,11 +149,12 @@ export function mountBillsGst(el, { superAdmin = false } = {}) {
   // ---------- GST ----------
   const gRow = (x, kind) => `<div class="bg-line"><span><b>${esc(x.v || x.gstin)}</b><br><small class="bg-mut">${esc(x.no)} · ${esc(fmtDate(x.date))} · ${esc(x.gstin)}${x.noItc ? ` · <span class="bg-bad">${esc(L('noItc'))}</span>` : ''}</small>
       ${kind === 'numDiff' ? `<br><small class="bg-mut">${esc(L('ourNoW'))}: <b>${esc(x.ourNo)}</b> · ${esc(fmtDate(x.ourDate))}</small>` : ''}
+      ${kind === 'notes' && x.kind === 'debit' ? `<br><small class="bg-mut">${esc(L('debitNote'))}</small>` : ''}
       ${kind === 'differs' ? `<br><small class="bg-mut">${esc(L('ours'))}: ${M(x.ourTaxable)} + ${M(x.ourTax)} · ${esc(L('theirs'))}: ${M(x.taxable)} + ${M(x.tax)}</small>` : ''}</span>
-      <b>${M(x.tax)}<br><small class="bg-mut">${M(x.taxable)} ${esc(L('beforeGst'))}</small></b></div>`;
+      <b>${kind === 'notes' && x.kind !== 'debit' ? '− ' : ''}${M(x.tax)}<br><small class="bg-mut">${M(x.taxable)} ${esc(L('beforeGst'))}</small></b></div>`;
   const gstHtml = () => { const d = S.gst; if (!d) return `<p class="bg-mut">${esc(L(S.err ? 'fail' : 'wait'))}</p>`;
-    const f = d.fig || {}, lists = { only2b: d.only2b || [], onlyOurs: d.onlyOurs || [], numDiff: d.numDiff || [], differs: d.differs || [], matched: d.matched || [] };
-    const upBox = S.up ? `<div class="bg-card" data-bg-up><b>${esc(S.up.name)}</b><div class="bg-mut">${esc(L('read'))}: ${fmtNum(S.up.g.rows.length)} ${esc(L('bills2'))}</div>
+    const f = d.fig || {}, lists = { only2b: d.only2b || [], onlyOurs: d.onlyOurs || [], numDiff: d.numDiff || [], differs: d.differs || [], matched: d.matched || [], notes: d.notes || [] };
+    const upBox = S.up ? `<div class="bg-card" data-bg-up><b>${esc(S.up.name)}</b><div class="bg-mut">${esc(L('read'))}: ${fmtNum(S.up.g.rows.length - (S.up.g.notes || 0))} ${esc(L('bills2'))}${S.up.g.notes ? ` · ${fmtNum(S.up.g.notes)} ${esc(L('notesW'))}` : ''}</div>${S.up.g.amended ? `<div class="bg-bad" data-bg-amend>${fmtNum(S.up.g.amended)} ${esc(L('amendNo'))}</div>` : ''}
         <label class="bg-mut" style="display:block;margin-top:8px">${esc(L('pickMonth'))}<input class="bg-in" type="month" data-bg-upm value="${esc(S.up.period)}"></label>
         ${S.msg ? `<div class="bg-bad">${esc(S.msg)}</div>` : ''}
         <div class="bg-btns"><button type="button" class="bg-btn" data-bg-upx>✕</button><button type="button" class="bg-btn main" data-bg-upgo ${S.up.period ? '' : 'disabled'}>${esc(L('load'))}</button></div></div>` : '';
@@ -163,7 +164,8 @@ export function mountBillsGst(el, { superAdmin = false } = {}) {
       + (!(d.periods || []).length ? `<div class="bg-card bg-mut" data-bg-no2b>${esc(L('no2b'))}</div>`
         : `<div class="bg-chips">${d.periods.map((p) => `<button type="button" class="bg-chip ${d.period === p ? 'on' : ''}" data-bg-per="${esc(p)}">${esc(monthName(p))}</button>`).join('')}</div>`
           + stats([{ label: L('in2b'), q: M(f.their_tax) }, { label: L('matched'), q: M(f.matched_tax), tone: 'good' }, { label: L('only2b'), q: M(f.only_2b_tax), tone: f.only_2b_n ? 'bad' : '' }, { label: L('onlyOurs'), q: M(f.only_ours_tax), tone: f.only_ours_n ? 'bad' : '' }])
-          + `<div class="bg-chips">${['only2b', 'onlyOurs', 'numDiff', 'differs', 'matched'].map((k) => `<button type="button" class="bg-chip ${S.glist === k ? 'on' : ''}" data-bg-gl="${k}">${esc(L(k))} ${fmtNum(lists[k].length)}</button>`).join('')}</div>`
+          + (f.credit_note_tax ? `<div class="bg-mut" data-bg-notesum>${esc(L('notesLess'))}: <b class="bg-bad">− ${M(f.credit_note_tax)}</b></div>` : '')
+          + `<div class="bg-chips">${['only2b', 'onlyOurs', 'numDiff', 'differs', 'matched', 'notes'].map((k) => `<button type="button" class="bg-chip ${S.glist === k ? 'on' : ''}" data-bg-gl="${k}">${esc(L(k))} ${fmtNum(lists[k].length)}</button>`).join('')}</div>`
           + `<div class="bg-btns" data-bg-dl>${dlBar('gx')}</div>`
           + `<div class="bg-card" data-bg-glist="${S.glist}">${lists[S.glist].length ? lists[S.glist].map((x) => gRow(x, S.glist)).join('') : `<span class="bg-mut">${esc(L('none'))}</span>`}</div>`); };
 
@@ -173,7 +175,8 @@ export function mountBillsGst(el, { superAdmin = false } = {}) {
     const both = (k) => k === 'matched' || k === 'numDiff';
     const row = (k, x) => [L(k), x.v || '', x.gstin || '', x.no || '', k === 'numDiff' ? x.ourNo || '' : '', x.date || '', k === 'onlyOurs' ? '' : x.taxable, k === 'onlyOurs' ? '' : x.tax,
       k === 'onlyOurs' ? x.taxable : k === 'differs' ? x.ourTaxable : both(k) ? x.taxable : '', k === 'onlyOurs' ? x.tax : k === 'differs' ? x.ourTax : both(k) ? x.tax : '', k === 'onlyOurs' ? '' : L(x.noItc ? 'no' : 'yes')];
-    const groups = ['only2b', 'onlyOurs', 'numDiff', 'differs', 'matched'].map((k) => ({ title: L(k), rows: (d[k] || []).map((x) => row(k, x)) })).filter((g) => g.rows.length);
+    const note = (x) => [L(x.kind === 'debit' ? 'debitNote' : 'notes'), x.v || '', x.gstin || '', x.no || '', '', x.date || '', x.kind === 'debit' ? x.taxable : -x.taxable, x.kind === 'debit' ? x.tax : -x.tax, '', '', L(x.noItc ? 'no' : 'yes')];
+    const groups = ['only2b', 'onlyOurs', 'numDiff', 'differs', 'matched'].map((k) => ({ title: L(k), rows: (d[k] || []).map((x) => row(k, x)) })).concat([{ title: L('notes'), rows: (d.notes || []).map(note) }]).filter((g) => g.rows.length);
     return { title: `${L('dlT')} ${d.period} ${L('src_' + d.src)}`, head, rows: groups.flatMap((g) => g.rows), groups }; };
 
   // the month's GST working (all the sums and words are in gst_month.js)
