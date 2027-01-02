@@ -8,6 +8,7 @@ import { topBar, wireMenus, statusChip, listCard, dots } from '../../shared/clea
 import { setTitle } from '../../shared/title.js';
 import { pickList, numBox, wireNumbers, toast } from '../../shared/ui.js';
 import { fmtMoney, fmtDate, fmtNum, fmtName } from '../../shared/format.js';
+import { esc } from '../../shared/core.js';
 
 const W = {
   en: { title: 'Pre-orders', pre: 'Pre-ordered', prod: 'In production', short: 'Short', due: 'Due', none: 'No pre-orders yet', grade: 'Grade',
@@ -18,7 +19,6 @@ const W = {
     noGrade: 'গ্রেড দিন', adv: 'অ্যাডভান্স বাকি', advOk: 'অ্যাডভান্স এসেছে', up: '↑', down: '↓', pcs: 'পিস', filled: 'ভরা', off: 'অ্যাডভান্স: বন্ধ', add: 'নতুন প্রি-অর্ডার', party: 'গ্রাহক', design: 'ডিজাইন', colour: 'রং', size: 'সাইজ', save: 'সেভ', cancel: 'বাতিল', noOpen: 'প্রি-অর্ডারের জন্য কোনো ডিজাইন নেই', qty: 'পিস', anyway: 'তবুও বুক করুন', sizes: 'সাইজ', cxl: 'বাতিল' },
 };
 const L = pick(W);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const SIZES = ['M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];   // Ruh size chart (M–5XL = 38–50)
 

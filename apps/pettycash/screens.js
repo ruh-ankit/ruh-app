@@ -11,6 +11,7 @@ import { topBar, wireMenus } from '../../shared/clean.js';
 import { setTitle } from '../../shared/title.js';
 import { fmtMoney, fmtDate, fmtNum } from '../../shared/format.js';
 import { toast, printPaper } from '../../shared/ui.js';
+import { esc, todayIST } from '../../shared/core.js';
 
 const W = {
   en: { title: 'Office cash', bill: 'Paid a supplier bill', inHand: 'Cash in hand', today: 'Spent today', add: 'Add expense', cashIn: 'Cash received', all: 'All expenses', items: 'Items', count: 'Count cash', settle: 'Settle & approve', report: 'Report',
@@ -33,9 +34,7 @@ const W = {
     settleQ: 'এই সময় সেটল করবেন? নিচের সব অনুমোদিত হবে ও নতুন সময় শুরু হবে।', settleGo: 'এখন সেটল', closed: 'সেটল হলো', nothingOpen: 'সেটল করার কিছু নেই', cap: 'সীমা', nearCap: 'সীমার কাছে', onlyKeeper: 'শুধু অফিস ক্যাশ কিপার এটি চালান।', repeat: '↻ কালকের মতো' },
 };
 const L = pick(W);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const money = (v) => fmtMoney(v, { short: false });
-const istDay = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 // mirror of the server amount parser, for the live preview only (the server re-parses on save)
 const calcExpr = (x) => { const s = String(x || '').replace(/[^0-9.+\-]/g, ''); if (!s) return 0;
   let tot = 0, sign = 1, cur = ''; for (const ch of s + '+') { if (ch === '+' || ch === '-') { if (cur && cur !== '.') tot += sign * parseFloat(cur); cur = ''; sign = ch === '-' ? -1 : 1; } else cur += ch; }
@@ -43,7 +42,7 @@ const calcExpr = (x) => { const s = String(x || '').replace(/[^0-9.+\-]/g, ''); 
 const cleanAmt = (v) => String(v || '').replace(/[^0-9.+\-]/g, '');
 
 export function openPettyCash(root, goHome, me) {
-  const S = { view: 'home', d: null, lines: [{ item_id: '', item_name: '', category: '', amount_expr: '' }], pick: -1, q: '', cash: { amount: '', date: istDay(), given_by: '', note: '' }, count: '', allq: '', itemq: '', msg: '' };
+  const S = { view: 'home', d: null, lines: [{ item_id: '', item_name: '', category: '', amount_expr: '' }], pick: -1, q: '', cash: { amount: '', date: todayIST(), given_by: '', note: '' }, count: '', allq: '', itemq: '', msg: '' };
 
   // ---------- small shared bits ----------
   const items = () => (S.d && S.d.items) || [];
@@ -143,7 +142,7 @@ export function openPettyCash(root, goHome, me) {
   const addHtml = () => CSS + `<div class="pc-wrap">
     ${S.lines.map(lineHtml).join('')}
     <button class="pc-chip" data-addln style="min-height:44px">${esc(L('addLine'))}</button>
-    <div class="pc-card"><label><small class="pc-mut">${esc(L('date'))}</small><input class="pc-in" id="pc-exp-date" type="date" max="${istDay()}" value="${esc(S.expDate || istDay())}"></label></div>
+    <div class="pc-card"><label><small class="pc-mut">${esc(L('date'))}</small><input class="pc-in" id="pc-exp-date" type="date" max="${todayIST()}" value="${esc(S.expDate || todayIST())}"></label></div>
     <div class="pc-tot"><span>${esc(L('total'))}</span><span>${money(lineTotal())}</span></div>
     ${S.msg ? `<div class="pc-card pc-warn">${esc(S.msg)}</div>` : ''}
     <button class="btn-main big" data-saveadd style="width:100%;min-height:54px">${esc(L('saveAll'))} · ${money(lineTotal())}</button></div>`;
@@ -158,7 +157,7 @@ export function openPettyCash(root, goHome, me) {
       <div style="margin-top:10px"><small class="pc-mut">${esc(L('givenBy'))}</small>
         <div class="pc-chips">${givers().map((g) => `<button type="button" class="pc-chip ${c.given_by === g.name ? 'on' : ''}" data-giver="${esc(g.name)}">${esc(g.name)}</button>`).join('')}
           <button type="button" class="pc-chip" data-addgiver>+ ${esc(L('addGiver'))}</button></div></div>
-      <label style="display:block;margin-top:10px"><small class="pc-mut">${esc(L('date'))}</small><input class="pc-in" id="pc-cash-date" type="date" max="${istDay()}" value="${esc(c.date)}"></label>
+      <label style="display:block;margin-top:10px"><small class="pc-mut">${esc(L('date'))}</small><input class="pc-in" id="pc-cash-date" type="date" max="${todayIST()}" value="${esc(c.date)}"></label>
       <label style="display:block;margin-top:10px"><small class="pc-mut">${esc(L('note'))}</small><input class="pc-in" id="pc-cash-note" value="${esc(c.note)}" autocomplete="off"></label>
     </div>
     ${S.msg ? `<div class="pc-card pc-warn">${esc(S.msg)}</div>` : ''}
@@ -222,7 +221,7 @@ export function openPettyCash(root, goHome, me) {
     // logo/name: from a sub-screen go back to the app home; from home exit to the Ruh hub
     on('#pch', () => { if (S.view !== 'home') { S.view = 'home'; S.msg = ''; S.pick = -1; draw(); } else goHome(); });
     on('[data-pcback]', () => { S.view = 'home'; S.msg = ''; S.pick = -1; draw(); });
-    on('[data-go]', (e) => { S.view = e.currentTarget.dataset.go; S.msg = ''; if (S.view === 'add') { S.lines = [{ item_id: '', item_name: '', category: '', amount_expr: '' }]; S.expDate = istDay(); } draw(); });
+    on('[data-go]', (e) => { S.view = e.currentTarget.dataset.go; S.msg = ''; if (S.view === 'add') { S.lines = [{ item_id: '', item_name: '', category: '', amount_expr: '' }]; S.expDate = todayIST(); } draw(); });
 
     if (S.view === 'add') wireAdd(on, inp);
     if (S.view === 'bill') import('../../shared/bill_pay.js').then((m) => { const el = root.querySelector('#pc-bill'); if (el) m.mountBillPay(el, { door: 'ruh_billpay_cash', onDone: () => load(false) }); });
@@ -259,7 +258,7 @@ export function openPettyCash(root, goHome, me) {
     on('[data-saveadd]', async (e) => {
       const lines = S.lines.map((l) => ({ item_id: l.item_id, item_name: l.item_name, category: l.category, amount_expr: l.amount_expr })).filter((l) => (l.item_name || l.item_id) && calcExpr(l.amount_expr) > 0);
       if (!lines.length) { S.msg = L('typeAmt'); return draw(); }
-      const r = await save('ruh_pc_add', { p: { lines, date: S.expDate || istDay() } }, e.currentTarget).catch(() => null);
+      const r = await save('ruh_pc_add', { p: { lines, date: S.expDate || todayIST() } }, e.currentTarget).catch(() => null);
       if (r && r.ok) { toast(msg(r) || L('save')); S.lines = [{ item_id: '', item_name: '', category: '', amount_expr: '' }]; S.view = 'home'; S.msg = ''; await load(true); }
       else { S.msg = msg(r) || L('typeAmt'); draw(); }
     });
@@ -273,7 +272,7 @@ export function openPettyCash(root, goHome, me) {
     const nt = root.querySelector('#pc-cash-note'); if (nt) nt.oninput = () => { S.cash.note = nt.value; };
     on('[data-savecash]', async (e) => {
       const r = await save('ruh_pc_cash_in', { p: { amount: S.cash.amount, date: S.cash.date, given_by: S.cash.given_by, note: S.cash.note } }, e.currentTarget).catch(() => null);
-      if (r && r.ok) { toast(msg(r) || L('save')); S.cash = { amount: '', date: istDay(), given_by: '', note: '' }; S.view = 'home'; S.msg = ''; await load(true); }
+      if (r && r.ok) { toast(msg(r) || L('save')); S.cash = { amount: '', date: todayIST(), given_by: '', note: '' }; S.view = 'home'; S.msg = ''; await load(true); }
       else { S.msg = msg(r) || L('typeAmt'); draw(); }
     });
   }
@@ -289,7 +288,7 @@ export function openPettyCash(root, goHome, me) {
   // EVERY SCREEN HAS ITS OWN LINK (Ankit 27 Dec 2026): the address already named the screen (/pettycash/-/pc/all); now opening that address, or Back, shows it
   const onRoute = (e) => { const q = e.detail || {}, it = q.item || []; if (q.app !== 'pettycash' || !root.isConnected) return;
     const v = it[0] === 'pc' && titleFor[it[1]] ? it[1] : 'home'; if (v === S.view) return;
-    S.view = v; S.msg = ''; S.pick = -1; if (v === 'add' && !S.expDate) S.expDate = istDay(); draw(); };
+    S.view = v; S.msg = ''; S.pick = -1; if (v === 'add' && !S.expDate) S.expDate = todayIST(); draw(); };
   try { if (window.__ruhPtRoute) removeEventListener('ruh:route', window.__ruhPtRoute); window.__ruhPtRoute = onRoute; } catch { }
   addEventListener('ruh:route', onRoute);
   draw(); load(true);

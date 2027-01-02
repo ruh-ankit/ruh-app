@@ -10,8 +10,8 @@
 // the Super Admin's "View as"). The agent never sees his commission or his grade here.
 import { pick } from '../../shared/words.js';
 import { fmtMoney, fmtNum, fmtName, fmtDate } from '../../shared/format.js';
+import { esc } from '../../shared/core.js';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const COMPANY = { name: 'SHREE BALAJI', address: '12, Sir Hariram Goenka Street, 3rd Floor, Kolkata - 700 007', gstin: '19AFWPA1706Q1ZW' };
 const W = {
   en: { home: 'Home', clients: 'Clients', ana: 'Analysis', dl: 'Downloads', hello: 'Welcome', sales: 'Sales this month', overdue: 'Overdue', toCall: 'To call today', search: 'Search shop or city', call: 'Call today', none: 'Nothing here',

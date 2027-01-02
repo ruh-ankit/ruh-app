@@ -16,6 +16,7 @@ import { parse2b } from './gst_2b.js';
 import { parseReport } from '../../shared/expand_read.js';
 import { dlBar, wireDl } from '../../shared/dl_bar.js';
 import { gstMonthHtml, gstMonthExport, gmWord } from './gst_month.js';
+import { esc } from '../../shared/core.js';
 
 const W = {
   en: { bank: 'Bank', dlT: 'GST 2B match', cList: 'List', cSup: 'Supplier', cGstin: 'GST number', cNo: 'Bill no.', cDate: 'Bill date', c2bBase: '2B before GST', c2bTax: '2B GST', cOurBase: 'Ours before GST', cOurTax: 'Ours GST', cItc: 'Credit in 2B', yes: 'Yes', no: 'No', upBank: 'Upload a bank statement', keepAdv: 'Keep as advance', advChip: 'Advance', advs: 'Advances with suppliers', notAdv: 'Not an advance', notAdvSure: 'Take the advance mark off this payment?', noOut: 'No payment found in this file. Send it to be checked.', notBank: 'This is not a bank statement.', outN: 'payments out', inN: 'money in', whichAcc: 'Which bank account is this?', newAcc: 'Or type a new account name', allAcc: 'All accounts', bills: 'Bills', gst: 'GST', wait: 'Opening…', fail: 'Could not open. Try again.', noBank: 'No bank statement is in the app yet.', bankDone: 'Every bank payment is matched.',
@@ -47,7 +48,6 @@ const W = {
     howBank: 'অ্যাপ শুধু প্রস্তাব দেয়। নিশ্চিত করুন চাপলে তবেই বিল মেটে।', how2b: 'gst.gov.in থেকে GSTR-2B Excel-এ নামিয়ে এখানে আপলোড করুন।' },
 };
 const L = pick(W);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const M = (v) => fmtMoney(v, { short: false });
 const r2 = (x) => Math.round((+x || 0) * 100) / 100;
 const cleanAmt = (v) => { const t = String(v || '').replace(/[^0-9.]/g, ''); const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '').slice(0, 2); };

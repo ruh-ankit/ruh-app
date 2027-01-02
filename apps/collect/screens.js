@@ -14,6 +14,7 @@ import { viewReal } from '../../shared/config.js';
 import { printPaper, toast, paperWord } from '../../shared/ui.js';
 import { useLook, head, row, empty, skel, nums } from '../../shared/list_look.js';
 import { openStatement, statementHtml, statementLook } from '../../shared/statement.js';
+import { esc } from '../../shared/core.js';
 
 const W = {
   en: { find: 'Search client name', stmt: 'Statement', due: 'Due', lateB: 'Late', hist: 'Bills, returns, payments', Bill: 'Bill', Return: 'Return', Payment: 'Payment', TDS: 'TDS', oldList: 'Old list — upload new debtors file', decs: 'Decisions', toPay: 'To pay', title: 'Collections', card: 'Cash to collect', total: 'Total due', o90: 'Over 90 days', o180: 'Over 180', week: 'Collected this week',
@@ -36,7 +37,6 @@ const W = {
     fn: 'শেষ নোটিস', settle: 'মীমাংসা', legal: 'আইনি', wo: 'ছেড়ে দেওয়ার প্রস্তাব', asOn: 'পর্যন্ত', agent: 'এজেন্ট', salesman: 'সেলসম্যান', noPhone: 'ফোন নেই', addPhone: 'ফোন যোগ করুন', notIn: 'সেলস তালিকায় নেই — সেলসে ক্লায়েন্ট যোগ করুন', sentSA: 'সুপার অ্যাডমিনকে পাঠানো হয়েছে', test: 'TEST' },
 };
 const L = pick(W);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 const money = (v) => fmtMoney(v, { short: true });
 const istDay = (v) => { const t = new Date(v); return isNaN(t) ? String(v || '').slice(0, 10) : new Date(t.getTime() + 5.5 * 3600e3).toISOString().slice(0, 10); };   // India date

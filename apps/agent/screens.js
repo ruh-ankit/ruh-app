@@ -14,6 +14,7 @@ import { printPaper, LOGO, pickList, toast, paperWord } from '../../shared/ui.js
 import * as PV from './premium_view.js';
 import { openMyPeople, myPeopleWord } from '../../shared/cust_people.js';
 import { askBtn } from '../../shared/askchange.js';
+import { esc } from '../../shared/core.js';
 
 const W = {
   en: { bColl: 'Collections', bSales: 'Sales', bRet: 'Returns', bAll: 'Whole business', dues: 'Dues to collect', o90: 'Over 90 days', broken: 'Promise broken', hold: 'On hold', collected: 'Collected this month', title: 'My parties', agents: 'Agents', tm: 'This month', lm: 'Last month', ly: 'Same month last year', ty: 'This year',
@@ -51,7 +52,6 @@ const W = {
     test: 'টেস্ট', unmatched: 'মেলেনি', shop: 'এক দোকান', accounts: 'খাতা', together: 'মোট (১২ মাস)', cust: 'কাস্টমার দিক', vend: 'ভেন্ডর দিক', pcs: 'পিস', noLedger: 'এই পার্টির খাতা খোলা নেই', mine: 'আমার খাতা', groups: 'গ্রুপ', lOn: 'লগইন চালু', lOff: 'লগইন বন্ধ', swOn: 'চালু করুন', swOff: 'বন্ধ করুন', lockd: 'এজেন্ট লগইন বন্ধ', logins: 'লগইন', makePin: 'পিন তৈরি', resetPin: 'নতুন পিন', turnOff: 'বন্ধ করুন', turnOn: 'চালু করুন', mobile: 'মোবাইল', pinOnce: 'নিজে হাতে দিন। একবারই দেখাবে।', pilot: 'পাইলট', noLogin: 'লগইন নেই', locked: 'লক', lastIn: 'শেষ সাইন ইন', d90: '৯০ দিন', more: 'আরও', total: 'মোট', ownDue: 'বকেয়া মেটান – {a}, {d} দিন', ownIdle: '{d} দিন অর্ডার নেই', ownDown: 'ব্যবসা {x}% কম', ownRet: '{x}% ফেরত' },
 };
 const L = pick(W);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LS = { get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k] ?? '');
 const pct = (x) => x == null ? '' : `<span class="ag-pct ${x >= 0 ? 'up' : 'down'}">${x >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(x))}%</span>`;
