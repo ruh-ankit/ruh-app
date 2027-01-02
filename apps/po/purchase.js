@@ -14,21 +14,21 @@ import { F as FAB, fabSwitch, fabHtml, loadFab, wireFab } from './fabric_report.
 import { index as pxIndex, report as pxReport } from './price_lens.js';   // price-difference report (item-to-item + design)
 
 const W = {
-  en: { pend: 'Pending', stock: 'Fabric stock', ret: 'Send back', rates: 'Rates', bills: 'Bills', cmp: 'Compare', cmpIntro: "Same item, each supplier's price — cheapest first. Received prices marked.", gap: 'gap', recv: 'received', noCmp: 'No prices recorded yet.', days: 'days', late: 'Late', back: 'Sent back',
+  en: { came: 'Came', noCame: 'Nothing has come yet.', more1: 'more lines', challanW: 'Challan', pend: 'Still to come', stock: 'Fabric stock', ret: 'Send back', rates: 'Rates', bills: 'Bills', cmp: 'Compare', cmpIntro: "Same item, each supplier's price — cheapest first. Received prices marked.", gap: 'gap', recv: 'received', noCmp: 'No prices recorded yet.', days: 'days', late: 'Late', back: 'Sent back',
     rec: 'Received', given: 'Given to karigar', inStock: 'In stock', open: 'Open stock', pickItem: 'Pick the item', why: 'Why?', howMuch: 'How much?', save: 'Save',
     reasons: { Damage: 'Damage', 'Wrong colour': 'Wrong colour', 'Short width': 'Short width', Other: 'Other' }, vendor: 'Vendor', billNo: 'Bill no.', billDate: 'Bill date',
     amount: 'Bill amount', tick: 'Tick the goods on this bill', st: { 'Ready to pay': 'Ready to pay', 'Not matching': 'Not matching', 'On hold': 'On hold', Paid: 'Paid' },
     accept: 'Accept', hold: 'Hold', redAfter: 'Red after', none: 'Nothing pending', lastBack: 'Last sent back', expected: 'Expected', diff: 'Difference', newBill: 'New bill',
     max: 'can go back', openPos: 'open POs', redL: 'red lines', lateL: 'late lines', setup: 'Coming soon. Pending works now.',
     saved: 'Saved', noQty: 'Type the quantity sent back', noWhy: 'Pick the reason', tooMuch: 'Only {n} can be sent back', nothing: 'Nothing here.', loading: 'Loading…', grnList: 'Goods not billed yet', noBillNo: 'Type the bill number', noGrn: 'Tick the goods on this bill', noAmt: 'Type the bill amount', badDays: 'Type the days (1 to 365)' },
-  hi: { pend: 'बाकी', stock: 'कपड़ा स्टॉक', ret: 'वापस भेजें', rates: 'रेट', bills: 'बिल', cmp: 'तुलना', cmpIntro: 'एक ही आइटम, हर सप्लायर का रेट — सबसे सस्ता पहले। मिला हुआ रेट अलग दिखाया।', gap: 'अंतर', recv: 'मिला', noCmp: 'अभी कोई रेट नहीं।', days: 'दिन', late: 'देर', back: 'वापस भेजा',
+  hi: { came: 'आ गया', noCame: 'अभी कुछ नहीं आया।', more1: 'और लाइनें', challanW: 'चालान', pend: 'आना बाकी', stock: 'कपड़ा स्टॉक', ret: 'वापस भेजें', rates: 'रेट', bills: 'बिल', cmp: 'तुलना', cmpIntro: 'एक ही आइटम, हर सप्लायर का रेट — सबसे सस्ता पहले। मिला हुआ रेट अलग दिखाया।', gap: 'अंतर', recv: 'मिला', noCmp: 'अभी कोई रेट नहीं।', days: 'दिन', late: 'देर', back: 'वापस भेजा',
     rec: 'आया', given: 'कारीगर को दिया', inStock: 'स्टॉक में', open: 'खुला स्टॉक', pickItem: 'आइटम चुनें', why: 'क्यों?', howMuch: 'कितना?', save: 'सेव करें',
     reasons: { Damage: 'ख़राब', 'Wrong colour': 'गलत रंग', 'Short width': 'कम चौड़ाई', Other: 'अन्य' }, vendor: 'वेंडर', billNo: 'बिल नंबर', billDate: 'बिल की तारीख',
     amount: 'बिल की रकम', tick: 'इस बिल का माल टिक करें', st: { 'Ready to pay': 'भुगतान के लिए तैयार', 'Not matching': 'मेल नहीं खाता', 'On hold': 'रोका गया', Paid: 'भुगतान हुआ' },
     accept: 'मंज़ूर', hold: 'रोकें', redAfter: 'लाल होगा', none: 'कुछ बाकी नहीं', lastBack: 'पिछली वापसी', expected: 'होना चाहिए', diff: 'अंतर', newBill: 'नया बिल',
     max: 'वापस जा सकता है', openPos: 'खुले PO', redL: 'लाल लाइन', lateL: 'देर वाली लाइन', setup: 'जल्द आएगा। बाकी अभी चलता है।',
     saved: 'सेव हुआ', noQty: 'वापस भेजी मात्रा लिखें', noWhy: 'कारण चुनें', tooMuch: 'सिर्फ़ {n} वापस जा सकता है', nothing: 'यहाँ कुछ नहीं।', loading: 'लोड हो रहा है…', grnList: 'जिस माल का बिल नहीं आया', noBillNo: 'बिल नंबर लिखें', noGrn: 'इस बिल का माल टिक करें', noAmt: 'बिल की रकम लिखें', badDays: 'दिन लिखें (1 से 365)' },
-  bn: { pend: 'বাকি', stock: 'কাপড় স্টক', ret: 'ফেরত পাঠান', rates: 'রেট', bills: 'বিল', cmp: 'তুলনা', cmpIntro: 'একই আইটেম, প্রতি সাপ্লায়ারের দাম — সবচেয়ে সস্তা আগে। পাওয়া দাম চিহ্নিত।', gap: 'ফারাক', recv: 'পাওয়া', noCmp: 'এখনো কোনো দাম নেই।', days: 'দিন', late: 'দেরি', back: 'ফেরত পাঠানো',
+  bn: { came: 'এসেছে', noCame: 'এখনও কিছু আসেনি।', more1: 'আরও লাইন', challanW: 'চালান', pend: 'আসা বাকি', stock: 'কাপড় স্টক', ret: 'ফেরত পাঠান', rates: 'রেট', bills: 'বিল', cmp: 'তুলনা', cmpIntro: 'একই আইটেম, প্রতি সাপ্লায়ারের দাম — সবচেয়ে সস্তা আগে। পাওয়া দাম চিহ্নিত।', gap: 'ফারাক', recv: 'পাওয়া', noCmp: 'এখনো কোনো দাম নেই।', days: 'দিন', late: 'দেরি', back: 'ফেরত পাঠানো',
     rec: 'এসেছে', given: 'কারিগরকে দেওয়া', inStock: 'স্টকে', open: 'খোলা স্টক', pickItem: 'আইটেম বাছুন', why: 'কেন?', howMuch: 'কত?', save: 'সেভ করুন',
     reasons: { Damage: 'খারাপ', 'Wrong colour': 'ভুল রং', 'Short width': 'কম চওড়া', Other: 'অন্য' }, vendor: 'ভেন্ডর', billNo: 'বিল নম্বর', billDate: 'বিলের তারিখ',
     amount: 'বিলের টাকা', tick: 'এই বিলের মাল টিক দিন', st: { 'Ready to pay': 'পেমেন্টের জন্য তৈরি', 'Not matching': 'মিলছে না', 'On hold': 'আটকে রাখা', Paid: 'পেমেন্ট হয়েছে' },
@@ -62,7 +62,7 @@ export function pendingByVendor(d, today, red, q = '', back = []) {
 }
 
 // one door, five places (2 Jan 2027): the Bills place shows only the Bills screen; Goods in shows the rest
-const subTabsAll = (b) => [['pend', L('pend')], ['stock', L('stock')], ['ret', L('ret')]].concat(b && b.rates ? [['rate', L('rates')], ['cmp', L('cmp')]] : [], b && b.vendors ? [['bill', L('bills')]] : []);
+const subTabsAll = (b) => [['pend', L('pend')], ['came', L('came')], ['stock', L('stock')], ['ret', L('ret')]].concat(b && b.rates ? [['rate', L('rates')], ['cmp', L('cmp')]] : [], b && b.vendors ? [['bill', L('bills')]] : []);
 const subTabs = (b) => subTabsAll(b).filter(([k]) => (B.place === 'bills') === (k === 'bill'));
 
 function pendHtml(d, today, q) {
@@ -80,6 +80,25 @@ function pendHtml(d, today, q) {
       + g.back.map((r) => `<div class="line"><span><small class="amber">${L('back')}</small> · <b>${esc(r.po)}</b> · ${fmtDay(r.date)}<br><small class="muted">${esc(fmtName(r.item))} · ${esc(fmtName(r.colour))} · ${esc((L('reasons') || {})[r.reason] || r.reason)}</small></span>
         <span class="num"><b>${qty(r.qty, r.uom)}</b></span></div>`).join('')); });
   return grid([head].concat(cards.length ? cards : [card('b-none', 'check', L('pend'), `<p class="muted">${L('none')}</p>`)]));
+}
+
+/** Goods in > Came (one door, step 4): what has come, newest first, one row per receipt slip. Read from the receipts the app already holds; a row opens that PO line (its history and slip). */
+const CAME = /^(Full|Partial|Received)/;
+export function cameRows(d, q) {
+  const Lb = {}; (d.lines || []).forEach((l) => { Lb[l.id] = l; });
+  const by = {}, out = [];
+  (d.receipts || []).forEach((r, i) => { const l = Lb[r.line]; if (!l || !CAME.test(r.type || '') || !(Number(r.qty) > 0)) return;
+    const k = r.grn || 'x' + i; let g = by[k];
+    if (!g) { g = by[k] = { k, grn: r.grn || '', line: l.id, po: l.po, sup: l.sup || '', date: String(r.date || '').slice(0, 10), at: r.at || r.date || '', challan: r.challan || '', design: l.design || '', item: l.item || '', colour: l.colour || '', uom: l.uom, qty: 0, n: 0, mixed: false, i }; out.push(g); }
+    g.qty += Number(r.qty) || 0; g.n += 1; if (l.uom !== g.uom) g.mixed = true; });
+  return out.filter((g) => hit(q, g.po, g.sup, g.grn, g.challan, g.design, g.item)).sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.i - a.i));
+}
+function cameHtml(d, q) {
+  const all = cameRows(d, q), rows = all.slice(0, 80);
+  if (!rows.length) return grid([card('b-none', 'check', L('came'), `<p class="muted">${L('noCame')}</p>`)]);
+  return grid([card('b-came', 'receive', L('came'), rows.map((g) => `<div class="line" data-line="${esc(g.line)}" data-came="${esc(g.k)}"><span style="min-width:0"><b>${esc(g.po)}</b> · ${fmtDay(g.date)}${g.sup ? ' · ' + esc(fmtName(g.sup)) : ''}<br>
+      <small class="muted">${esc(g.design || fmtName(g.item))}${g.colour ? ' · ' + esc(fmtName(g.colour)) : ''}${g.n > 1 ? ` · +${g.n - 1} ${L('more1')}` : ''}</small><br><small class="muted">${g.grn ? esc(g.grn) : ''}${g.challan ? `${g.grn ? ' · ' : ''}${L('challanW')} ${esc(g.challan)}` : ''}</small></span>
+      <span class="num" style="white-space:nowrap"><b>${g.mixed ? g.n : qty(Math.round(g.qty * 1000) / 1000, g.uom)}</b></span></div>`).join('') + (all.length > rows.length ? `<p class="muted">+${all.length - rows.length}</p>` : ''))]);
 }
 
 function stockHtml(b, q) {
@@ -171,6 +190,7 @@ export function buyHtml(d, today, q) {
   const bar = ent + `<div class="chips" role="tablist" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${subs.map(([k, n]) => `<button class="chip${B.sub === k ? ' on' : ''}" data-bsub="${k}" style="white-space:nowrap;flex:none">${n}</button>`).join('')}</div>`
     + (B.msg ? `<div class="msg">${esc(B.msg)}</div>` : '') + (B.ok ? `<div style="color:var(--green);font-weight:600">✓ ${esc(B.ok)}</div>` : '');
   if (B.sub === 'pend') return bar + pendHtml(d, today, q);
+  if (B.sub === 'came') return bar + cameHtml(d, q);
   if (!b) return bar + `<p class="muted">${B.err ? L('setup') : L('loading')}</p>`;
   return bar + (B.sub === 'stock' ? fabSwitch() + (FAB.on ? fabHtml(q) : stockHtml(b, q)) : B.sub === 'ret' ? retHtml(b, q) : B.sub === 'rate' ? rateHtml(b, q) : B.sub === 'cmp' ? cmpHtml(b, q) : billHtml(b, today, q));
 }

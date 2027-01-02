@@ -3,7 +3,7 @@
 export const PO_WORDS = {
   brand: { short: 'Ruh', company: 'SHREE BALAJI', footer: 'Ruh · Shree Balaji' },
   dash: {
-  en: { attn: 'Needs attention', allClear: 'All clear — nothing waiting', moreFig: 'All figures and charts', overTop: 'Late lines', quick: 'Quick access', newPo: 'New PO', recv: 'Receive', pend: 'Pending', all: 'All POs', arc: 'Archive', sups: 'Suppliers',
+  en: { attn: 'Needs attention', allClear: 'All clear — nothing waiting', moreFig: 'All figures and charts', overTop: 'Late lines', quick: 'Quick access', newPo: 'New PO', recv: 'Goods came', pend: 'Pending', all: 'All POs', arc: 'Archive', sups: 'Suppliers',
     over: 'Overview', open: 'Open POs', due7: 'Due this week', late: 'Late lines', wait: 'Waiting approval', mine: 'My requests waiting',
     appr: 'Pending approvals', edits: 'Edits', cancels: 'Cancels', closes: 'Close / dispute', issues: 'Goods with a problem', other: 'Other',
     act: 'Activity', toRecv: 'Lines to receive', partial: 'POs partly received', review: 'Lines under review', recvWeek: 'Receipts this week',
@@ -26,7 +26,7 @@ export const PO_WORDS = {
     need: 'নজর দিন', lateN: '{n} দিনের বেশি দেরি', noExp: 'আসার তারিখ ছাড়া লাইন', holdN: 'আটকে রাখা মাল', noneHere: 'কিছু নেই' },
 },
   home: {
-  en: { hello: 'Good day', create: 'Create new PO', createS: 'Order from a supplier', recv: 'Receive goods', waiting: 'items waiting', overT: 'Overdue', overS: 'lines late',
+  en: { hello: 'Good day', create: 'Create new PO', createS: 'Order from a supplier', recv: 'Goods came', waiting: 'items waiting', overT: 'Overdue', overS: 'lines late',
     flagT: 'Red flags', flagS: 'items need attention', summary: 'Summary', sup: 'Supplier', allSup: 'All suppliers', from: 'From date', to: 'To date', clear: 'Clear', reload: 'Reload latest data', filter: 'Filter',
     tPo: 'Total POs', tVal: 'PO Value', tLot: 'Lot Qty', tFul: 'Fulfilment', tRec: 'Lot Received', tPen: 'Lot Pending', tOpen: 'Open POs', tOver: 'Overdue Lines',
     open: 'open', archived: 'archived', lines: 'lines', suppliers: 'suppliers', openVal: 'Open POs', recVal: 'Received value', allLines: 'All lines', onHold: 'on hold',
@@ -50,7 +50,7 @@ export const PO_WORDS = {
     hPo: 'PO नं.', hSup: 'सप्लायर', hDes: 'डिज़ाइन', hCol: 'रंग', hPen: 'बाकी', hExp: 'आने की तारीख', hLate: 'देर', hDate: 'तारीख', hType: 'किस्म', hQty: 'मात्रा', hBy: 'किसने', rcvBtn: 'माल आया', d: 'दिन',
     noRates: 'रेट आपके लिए छिपे हैं', ty: { Full: 'पूरा', Partial: 'कुछ', Cancel: 'कैंसल', 'Part Cancel': 'कुछ कैंसल', 'Short Close': '⚑ कम आकर बंद', 'Force Close': '⚑ विवाद से बंद', 'Force Close (Reopened)': 'फिर खुला', 'Received with Issue': 'गड़बड़' },
     ap: { Pending: 'रोका', Accepted: 'ले लिया', Returned: 'वापस', Cancelled: 'कैंसल' }, excess: 'ज़्यादा' },
-  bn: { hello: 'নমস্কার', create: 'নতুন PO বানান', createS: 'সাপ্লায়ারকে অর্ডার', recv: 'মাল এসেছে', waiting: 'আইটেম বাকি', overT: 'দেরি', overS: 'লাইন দেরিতে',
+  bn: { hello: 'নমস্কার', create: 'নতুন PO বানান', createS: 'সাপ্লায়ারকে অর্ডার', recv: 'মাল এল', waiting: 'আইটেম বাকি', overT: 'দেরি', overS: 'লাইন দেরিতে',
     flagT: 'গোলমাল (⚑)', flagS: 'আইটেম দেখতে হবে', summary: 'সারাংশ', sup: 'সাপ্লায়ার', allSup: 'সব সাপ্লায়ার', from: 'এই তারিখ থেকে', to: 'এই তারিখ পর্যন্ত', clear: 'মুছুন', reload: 'নতুন ডেটা আনুন', filter: 'ফিল্টার',
     tPo: 'মোট PO', tVal: 'PO টাকা', tLot: 'লট', tFul: 'পূর্ণ হয়েছে', tRec: 'লট এসেছে', tPen: 'লট বাকি', tOpen: 'খোলা PO', tOver: 'দেরির লাইন',
     open: 'খোলা', archived: 'পুরনো', lines: 'লাইন', suppliers: 'সাপ্লায়ার', openVal: 'খোলা PO', recVal: 'আসা মালের টাকা', allLines: 'সব লাইন', onHold: 'আটকে',
