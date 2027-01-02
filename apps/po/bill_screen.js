@@ -20,7 +20,7 @@ import { billCalc, billMatch, discOther, gstinOk, gstinClean, stateOf, stateName
 const W = {
   en: { billCame: 'Bill came', title: 'New entry', back: 'Back', vendor: 'Vendor name — type to search', addV: 'Add new vendor', noV: 'No vendor with this name', gst: 'GST', noGst: 'No GST number', fillCard: 'Fill GST number',
     challan: 'Challan', bill: 'Bill', expense: 'Expense', needRates: 'Bill and Expense need the "See rates" tick.', count: 'Count the goods', countH: 'Goods came with a challan. Stock goes up; the bill is awaited.',
-    waiting: 'Bill awaited', days: 'days', none: 'Nothing is waiting for a bill.', billNo: 'Bill no.', date: 'Date', photo: 'Photo', taken: 'Taken ✓', take: 'Take',
+    waiting: 'Bill awaited', fromSis: 'Goods received from', days: 'days', none: 'Nothing is waiting for a bill.', billNo: 'Bill no.', date: 'Date', photo: 'Photo', taken: 'Taken ✓', take: 'Take',
     tick: 'Challans waiting for this bill', countNow: 'Goods came with this bill — count now', item: 'Item', qty: 'Qty', rate: 'Rate', disc: 'Disc.', amount: 'Amount',
     before: 'Before GST', qr: 'Quantity × rate', discount: 'Discount', gstAll: 'GST', igst: 'IGST', cs: 'CGST + SGST', total: 'Bill total', printed: 'Total printed on the bill ₹',
     match: 'Matches the bill', diff: 'Differs from the bill by', typeP: 'Type the total printed on the bill', billDisc: '＋ Bill discount', problem: 'Problem?', save: 'Save', saving: 'Saving…',
@@ -33,7 +33,7 @@ const W = {
     more: 'The bill cannot be for more than came', enterBill: 'Enter the bill for these goods', hsnEmpty: 'HSN list not loaded yet. Type the code on the bill.', hsn: 'HSN', split: 'GST split', at: 'at' },
   hi: { billCame: 'बिल आया', title: 'नई एंट्री', back: 'वापस', vendor: 'वेंडर का नाम — लिखकर खोजें', addV: 'नया वेंडर जोड़ें', noV: 'इस नाम का कोई वेंडर नहीं', gst: 'GST', noGst: 'GST नंबर नहीं है', fillCard: 'GST नंबर भरें',
     challan: 'चालान', bill: 'बिल', expense: 'खर्च', needRates: 'बिल और खर्च के लिए "रेट देखें" टिक चाहिए।', count: 'माल गिनें', countH: 'माल चालान के साथ आया। स्टॉक बढ़ेगा; बिल बाकी रहेगा।',
-    waiting: 'बिल बाकी', days: 'दिन', none: 'किसी माल का बिल बाकी नहीं।', billNo: 'बिल नं.', date: 'तारीख', photo: 'फोटो', taken: 'ली गई ✓', take: 'लें',
+    waiting: 'बिल बाकी', fromSis: 'माल इनके नाम से आया:', days: 'दिन', none: 'किसी माल का बिल बाकी नहीं।', billNo: 'बिल नं.', date: 'तारीख', photo: 'फोटो', taken: 'ली गई ✓', take: 'लें',
     tick: 'इस बिल के चालान', countNow: 'माल इसी बिल के साथ आया — अभी गिनें', item: 'आइटम', qty: 'मात्रा', rate: 'रेट', disc: 'छूट', amount: 'रकम',
     before: 'GST से पहले', qr: 'मात्रा × रेट', discount: 'छूट', gstAll: 'GST', igst: 'IGST', cs: 'CGST + SGST', total: 'बिल का कुल', printed: 'बिल पर छपा कुल ₹',
     match: 'बिल से मिलता है', diff: 'बिल से फ़र्क', typeP: 'बिल पर छपा कुल लिखें', billDisc: '＋ पूरे बिल पर छूट', problem: 'दिक्कत?', save: 'सेव करें', saving: 'सेव हो रहा है…',
@@ -46,7 +46,7 @@ const W = {
     more: 'बिल आए माल से ज़्यादा का नहीं हो सकता', enterBill: 'इस माल का बिल भरें', hsnEmpty: 'HSN सूची अभी नहीं है। बिल पर छपा कोड लिखें।', hsn: 'HSN', split: 'GST का बँटवारा', at: 'पर' },
   bn: { billCame: 'বিল এল', title: 'নতুন এন্ট্রি', back: 'ফিরে যান', vendor: 'ভেন্ডরের নাম — লিখে খুঁজুন', addV: 'নতুন ভেন্ডর যোগ করুন', noV: 'এই নামে কোনো ভেন্ডর নেই', gst: 'GST', noGst: 'GST নম্বর নেই', fillCard: 'GST নম্বর লিখুন',
     challan: 'চালান', bill: 'বিল', expense: 'খরচ', needRates: 'বিল ও খরচের জন্য "রেট দেখুন" টিক লাগবে।', count: 'মাল গুনুন', countH: 'মাল চালানের সাথে এসেছে। স্টক বাড়বে; বিল বাকি থাকবে।',
-    waiting: 'বিল বাকি', days: 'দিন', none: 'কোনো মালের বিল বাকি নেই।', billNo: 'বিল নং', date: 'তারিখ', photo: 'ছবি', taken: 'তোলা হয়েছে ✓', take: 'তুলুন',
+    waiting: 'বিল বাকি', fromSis: 'মাল এসেছে এই নামে:', days: 'দিন', none: 'কোনো মালের বিল বাকি নেই।', billNo: 'বিল নং', date: 'তারিখ', photo: 'ছবি', taken: 'তোলা হয়েছে ✓', take: 'তুলুন',
     tick: 'এই বিলের চালান', countNow: 'মাল এই বিলের সাথেই এসেছে — এখন গুনুন', item: 'আইটেম', qty: 'পরিমাণ', rate: 'রেট', disc: 'ছাড়', amount: 'টাকা',
     before: 'GST-র আগে', qr: 'পরিমাণ × রেট', discount: 'ছাড়', gstAll: 'GST', igst: 'IGST', cs: 'CGST + SGST', total: 'বিলের মোট', printed: 'বিলে ছাপা মোট ₹',
     match: 'বিলের সাথে মিলছে', diff: 'বিলের সাথে ফারাক', typeP: 'বিলে ছাপা মোট লিখুন', billDisc: '＋ পুরো বিলে ছাড়', problem: 'সমস্যা?', save: 'সেভ করুন', saving: 'সেভ হচ্ছে…',
@@ -100,7 +100,11 @@ const card = () => (B && B.vendorList || []).find((x) => up(x.name) === up(S.v))
 const cardDone = (c) => !!c && (!!c.gstin || c.unreg);
 const reg = () => { const c = card(); return !!(c && c.gstin); };
 const intra = () => { const c = card(); return !!(c && c.gstin && c.state === B.ourState); };
-const waitOf = () => (B && B.wait || []).filter((w) => up(w.v) === up(S.v));
+// sister firms: the order went to one firm, the bill may come from the other — its waiting challans are offered too, under its name
+const sisOf = () => ((B && B.sisters) || {})[up(S.v)] || [];
+const waitOf = () => { const ss = sisOf().map(up); return (B && B.wait || []).filter((w) => up(w.v) === up(S.v) || ss.includes(up(w.v))); };
+const waitList = (ws, row) => { const own = ws.filter((w) => up(w.v) === up(S.v));
+  return own.map(row).join('') + sisOf().map((n) => { const r = ws.filter((w) => up(w.v) === up(n)); return r.length ? `<div class="sis"><small><b>${L('fromSis')} ${esc(fmtName(n))}</b></small></div>` + r.map(row).join('') : ''; }).join(''); };
 const xid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const newEx = () => ({ id: xid(), item: '', uom: '', qty: '', rate: '', dk: '', dv: '', hsn: '', gst: '' });
 
@@ -207,7 +211,7 @@ function draw() {
     let part = '';
     if (S.v && S.mode === 'challan') {
       part = `<button class="btn-main big" id="ecnt">${L('count')} ›</button><small class="s">${L('countH')}</small>
-        <small class="s" style="margin-top:6px"><b>${L('waiting')}</b></small><div class="lst">${ws.length ? ws.map((w) => waitRow(w, false)).join('') : `<div><small>${L('none')}</small></div>`}</div>`;
+        <small class="s" style="margin-top:6px"><b>${L('waiting')}</b></small><div class="lst">${ws.length ? waitList(ws, (w) => waitRow(w, false)) : `<div><small>${L('none')}</small></div>`}</div>`;
     } else if (S.v && (S.mode === 'bill' || S.mode === 'expense')) {
       const { ls, c } = calcNow(), exp = S.mode === 'expense';
       const top = `<div class="g3"><label class="in"><small>${L('billNo')}</small><input id="eno" maxlength="40" autocapitalize="characters" value="${esc(S.no)}"></label>
@@ -215,7 +219,7 @@ function draw() {
         <button class="in" id="eph" style="text-align:left"><small>${L('photo')}</small>${S.photo ? L('taken') : '📷 ' + L('take')}</button></div>`;
       const pick2 = exp ? `<small class="s"><b>${L('head')}</b></small><div class="chips" style="display:flex;gap:6px;flex-wrap:wrap">${(B.heads || []).map((h) => `<button class="chip${up(S.head) === up(h) && !S.newHead ? ' on' : ''}" data-hd="${esc(h)}">${esc(h)}</button>`).join('')}<button class="chip${S.newHead ? ' on' : ''}" id="ehn">${L('newHead')}</button></div>
           ${S.newHead ? `<input id="ehi" maxlength="40" placeholder="${esc(L('headPh'))}" value="${esc(S.head)}">` : ''}`
-        : `<small class="s"><b>${L('tick')}</b></small><div class="lst">${ws.map((w) => waitRow(w, true)).join('')}<button class="alt" id="ecn2"><span>${L('countNow')}</span><span>›</span></button></div>`;
+        : `<small class="s"><b>${L('tick')}</b></small><div class="lst">${waitList(ws, (w) => waitRow(w, true))}<button class="alt" id="ecn2"><span>${L('countNow')}</span><span>›</span></button></div>`;
       part = top + pick2 + (ls.length ? linesTable(ls, c) + (exp ? `<button class="lnk" id="eadd">${L('addLine')}</button>` : '') + `<div class="tot" id="etot">${totalsHtml(c)}</div>` : '')
         + (S.err ? `<div class="msg">${esc(S.err)}</div>` : '')
         + `<div class="bt"><button id="ebd" class="${S.billDisc.kind && Number(S.billDisc.value) > 0 ? 'chip on' : ''}">${S.billDisc.kind && Number(S.billDisc.value) > 0 ? L('discount') + ' ' + (S.billDisc.kind === 'pct' ? esc(S.billDisc.value) + '%' : money(S.billDisc.value)) : L('billDisc')}</button>
