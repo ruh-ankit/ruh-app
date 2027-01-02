@@ -4,6 +4,7 @@
 // Departments, KPI, Archive — Super Admin); Help with Training.
 // One read call (public.ruh_ml_data): only what this person may see. Saved data first, then every 20 s "anything new?".
 // Parallel run: every decision / change made here is a TEST row (schema masterlinks); the Google Master Links stays the real one.
+import { hsnCard, wireHsn } from './hsn_load.js';
 import { rpc } from '../../shared/auth.js';
 import { softSet } from '../../shared/soft.js';
 import { pick, lang, t as w } from '../../shared/words.js';
@@ -655,9 +656,10 @@ const rcTile = (go, name, ic, n) => `<button data-rc="${go}">${icon(ic, 22)}<spa
 function mastersView(d) { const sup = !!d.me.super, full = canSeeMasterLinks();
   return `${RC_CSS}
     ${sup || d.me.designs || d.me.colours ? `<div class="rc-g">${esc(cw('products'))}</div><div class="rc-t" data-rcproducts>${sup || d.me.designs ? rcTile(sup ? 'setup:designs' : 'tab:designs', cw('designs'), 'scissors') : ''}${sup || d.me.colours ? rcTile(sup ? 'setup:colours' : 'tab:designs', cw('colours'), 'search') : ''}${sup ? rcTile('list:items', cw('items'), 'box') + rcTile('list:sizes', cw('sizes'), 'list') + rcTile('setup:skus', cw('skus'), 'file') : ''}</div>` : ''}
-    ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>` : ''}${full ? '' : ''}`; }
+    ${sup ? `<div class="rc-g">${esc(cw('other'))}</div><div class="rc-t" data-rcother>${rcTile('list:units', cw('units'), 'list')}</div>${hsnCard()}` : ''}${full ? '' : ''}`; }
 const partyWaitCard = () => { const l = partyWait(); return l.length ? `<section class="card" data-pwait style="display:grid;gap:6px;margin-bottom:10px"><b>${esc(cw('pWait'))} · ${l.length}</b>${l.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>${esc(fmtName(x.name))}</b> <small class="muted">${esc([cw(x.kind === 'Agent' ? 'agents' : x.kind === 'Arat' ? 'araths' : 'transports'), x.city, x.asked_by ? `${cw('askedBy')} ${fmtName(x.asked_by)}` : ''].filter(Boolean).join(' · '))}</small></span><button class="btn-main" data-rc="party:${x.kind}" style="min-height:40px">${esc(cw('open'))}</button></div>`).join('')}</section>` : ''; };
 function wireCentral() {
+  wireHsn(root, draw);
   bindPeopleWait(root, () => { if (root && S.tab === 'appr') draw(); });
   root.querySelectorAll('[data-cadec]').forEach((b) => b.onclick = async () => { try { const r = plain(await save('ruh_cust_self_decide', { p: { id: b.dataset.cadec, decision: b.dataset.do } }, b)); toast((r && (r['msg_' + lang()] || r.msg)) || '', !r || r.ok === false); } catch (_) { toast('Error', true); } loadCustAsks(true); });
   root.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { const [how, arg] = b.dataset.rc.split(':');
