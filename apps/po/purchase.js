@@ -87,22 +87,30 @@ function pendHtml(d, today, q) {
 }
 
 /** Goods in > Came (one door, step 4): what has come, newest first, one row per receipt slip. Read from the receipts the app already holds; a row opens that PO line (its history and slip). */
-const CAME = /^(Full|Partial|Received)/;
+const CAME_RE = /^(Full|Partial|Received)/;
 export function cameRows(d, q) {
   const Lb = {}; (d.lines || []).forEach((l) => { Lb[l.id] = l; });
   const by = {}, out = [];
-  (d.receipts || []).forEach((r, i) => { const l = Lb[r.line]; if (!l || !CAME.test(r.type || '') || !(Number(r.qty) > 0)) return;
+  (d.receipts || []).forEach((r, i) => { const l = Lb[r.line]; if (!l || !CAME_RE.test(r.type || '') || !(Number(r.qty) > 0)) return;
     const k = r.grn || 'x' + i; let g = by[k];
     if (!g) { g = by[k] = { k, grn: r.grn || '', line: l.id, po: l.po, sup: l.sup || '', date: String(r.date || '').slice(0, 10), at: r.at || r.date || '', challan: r.challan || '', design: l.design || '', item: l.item || '', colour: l.colour || '', uom: l.uom, qty: 0, n: 0, mixed: false, i }; out.push(g); }
     g.qty += Number(r.qty) || 0; g.n += 1; if (l.uom !== g.uom) g.mixed = true; });
   return out.filter((g) => hit(q, g.po, g.sup, g.grn, g.challan, g.design, g.item)).sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.i - a.i));
 }
+// Every slip comes from its own read (ruh_po_came): the receipts the app holds only cover the lines of open orders. Until that read answers
+// (or if it is not there), the list is drawn from what the app holds, as before.
+let CAME = null, cameAt = 0, cameBusy = false, cameTest = null;
+export async function loadCame(test, force, redraw) { if (cameTest !== !!test) { CAME = null; cameAt = 0; cameTest = !!test; }
+  if (cameBusy || (!force && Date.now() - cameAt < 29000)) return; cameBusy = true;
+  try { const r = await rpc('ruh_po_came', { p_test: !!test }); if (r && r.ok && Array.isArray(r.rows)) CAME = r; } catch { /* the list stays as it was */ }
+  cameAt = Date.now(); cameBusy = false; if (redraw) redraw(); }
 function cameHtml(d, q) {
-  const all = cameRows(d, q), rows = all.slice(0, 80);
+  const open = {}; (d.lines || []).forEach((l) => { open[l.id] = 1; });
+  const all = CAME ? CAME.rows.map((g) => ({ ...g, sup: g.v || '', date: String(g.date || '').slice(0, 10), shut: !open[g.line] })).filter((g) => hit(q, g.po, g.sup, g.grn, g.challan, g.design, g.item)) : cameRows(d, q), rows = all.slice(0, 150);
   if (!rows.length) return grid([card('b-none', 'check', L('came'), `<p class="muted">${L('noCame')}</p>`)]);
-  return grid([card('b-came', 'receive', L('came'), rows.map((g) => `<div class="line" data-line="${esc(g.line)}" data-came="${esc(g.k)}"><span style="min-width:0"><b>${esc(g.po)}</b> · ${fmtDay(g.date)}${g.sup ? ' · ' + esc(fmtName(g.sup)) : ''}<br>
+  return grid([card('b-came', 'receive', L('came'), rows.map((g) => `<div class="line"${g.shut ? '' : ` data-line="${esc(g.line)}"`} data-came="${esc(g.k)}"><span style="min-width:0"><b>${esc(g.po)}</b> · ${fmtDay(g.date)}${g.sup ? ' · ' + esc(fmtName(g.sup)) : ''}<br>
       <small class="muted">${esc(g.design || fmtName(g.item))}${g.colour ? ' · ' + esc(fmtName(g.colour)) : ''}${g.n > 1 ? ` · +${g.n - 1} ${L('more1')}` : ''}</small><br><small class="muted">${g.grn ? esc(g.grn) : ''}${g.challan ? `${g.grn ? ' · ' : ''}${L('challanW')} ${esc(g.challan)}` : ''}</small></span>
-      <span class="num" style="white-space:nowrap"><b>${g.mixed ? g.n : qty(Math.round(g.qty * 1000) / 1000, g.uom)}</b></span></div>`).join('') + (all.length > rows.length ? `<p class="muted">+${all.length - rows.length}</p>` : ''))]);
+      <span class="num" style="white-space:nowrap"><b>${g.mixed ? g.n : g.uom ? qty(Math.round(g.qty * 1000) / 1000, g.uom) : q3(Math.round(g.qty * 1000) / 1000)}</b></span></div>`).join('') + (all.length > rows.length ? `<p class="muted">+${all.length - rows.length}</p>` : ''))]);
 }
 
 function stockHtml(b, q) {
@@ -264,7 +272,8 @@ export function wireBuy(root, test, redraw, take) {
   wireFab(root, redraw);
   const keepBill = () => { const v = (id) => (root.querySelector(id) || {}).value; if (root.querySelector('#bybn')) Object.assign(B.bill, { no: v('#bybn'), date: v('#bybd'), amount: v('#byba') }); };
   if (B.sub === 'cmp' && !CMP) loadCmp(redraw);   // Compare opened from its own link
-  on('[data-bsub]', (e) => { B.sub = e.dataset.bsub; B.ret = null; B.msg = ''; B.ok = ''; redraw(); if (B.sub === 'cmp') loadCmp(redraw); else if (B.sub !== 'pend' && B.sub !== 'list' && B.sub !== 'nogst') loadBuy(test, false, redraw); });
+  on('[data-bsub]', (e) => { B.sub = e.dataset.bsub; B.ret = null; B.msg = ''; B.ok = ''; redraw(); if (B.sub === 'cmp') loadCmp(redraw); else if (B.sub !== 'pend' && B.sub !== 'list' && B.sub !== 'nogst') loadBuy(test, false, redraw); if (B.sub === 'came') loadCame(test, false, redraw); });
+  if (B.place === 'goods' && B.sub === 'came') loadCame(test, false, redraw);   // Came opened by its address, and kept fresh (once in 30 s)
   // audit #2 / #35: what is being typed is kept in B as it is typed, so the 30-second refresh never wipes it; numbers take one dot and no commas
   const typed = (sel, dec, put) => { const e = root.querySelector(sel); if (e) e.oninput = () => { if (dec !== null) { const c = numClean(e.value, dec); if (c !== e.value) e.value = c; } put(e.value); }; };
   typed('#bybn', null, (v) => { B.bill.no = v; }); typed('#bybd', null, (v) => { B.bill.date = v; }); typed('#byba', true, (v) => { B.bill.amount = v; });
