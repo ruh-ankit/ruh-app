@@ -42,6 +42,9 @@ export const sortU = (o) => Object.values(o).filter((x) => r3(x.q)).map((x) => (
   .sort((a, b) => (a.u.toLowerCase() === 'pcs' ? -1 : b.u.toLowerCase() === 'pcs' ? 1 : b.q - a.q));
 
 /** every figure of the Home screen. f = { sup, from, to }; today = 'YYYY-MM-DD' (IST) */
+let billsN = null;
+/** how many challans wait for a bill (null = not known, or this login has no Bills place) */
+export const setBillsN = (n) => { billsN = n; };
 export function overview(d, f = {}, today) {
   const all = withLot(enrich(d)), closed = {};
   (d.closures || []).forEach((c) => { closed[c.po] = c; });
@@ -132,8 +135,11 @@ export function dashHtml(d, lg, today) {
   // 2 Jan 2027, one door: New PO and Receive are entered from the "+ New" button only; the two buttons stay as hidden hooks for old addresses and the first page's shortcuts
   const hero = `<div class="ph-hero lk-hero" style="display:none">${can.create ? `<button id="on" data-go="act:new" style="display:none">${esc(t('newPo'))}</button>` : ''}
     ${lv !== 'Viewer' ? `<button id="hgrn" data-go="act:grn" style="display:none">${esc(t('recv'))}</button>` : ''}</div>`;
-  const strip = tints([{ n: openPos, label: t('open'), tone: 'mist', go: 'st:Open' }, { n: due7, label: t('due7'), tone: 'sand', go: 'st:Due7' },
-    { n: late.length, label: t('late'), tone: 'rose', go: 'st:Overdue' },
+  // Home tiles as in the one-door mock (step 7): Late lines · Due this week · Bills to enter · Waiting approval. Bills to enter shows once its count is known
+  // (a login with the vendor-names tick); until then, and for everyone else, the Open POs tile stays in its place.
+  const BT = { hi: 'बिल चढ़ाने हैं', bn: 'বিল তুলতে হবে' }[lg] || 'Bills to enter';
+  const strip = tints([{ n: late.length, label: t('late'), tone: 'rose', go: 'st:Overdue' }, { n: due7, label: t('due7'), tone: 'sand', go: 'st:Due7' },
+    billsN == null ? { n: openPos, label: t('open'), tone: 'mist', go: 'st:Open' } : { n: billsN, label: BT, tone: 'mist', go: 'tab:bills' },
     sa ? { n: reqs.length + held.length, label: t('wait'), tone: 'sage', go: 'tab:wait' } : { n: mineWait, label: t('mine'), tone: 'sage', go: 'tab:mine' }]);
   const attnRows = [
     ...(sa ? [{ n: kindN(/edit/i), label: t('edits'), go: 'tab:wait' }, { n: kindN(/cancel|short/i), label: t('cancels'), go: 'tab:wait' },
