@@ -77,8 +77,8 @@ const LOOK = `main.lk{max-width:1100px!important;padding:16px!important}
 .lk-sk{height:62px;border-radius:var(--r);background:linear-gradient(90deg,var(--card) 0,var(--ivory) 50%,var(--card) 100%);background-size:200% 100%;animation:lk-sk 1.2s linear infinite;box-shadow:var(--shadow)}
 @keyframes lk-sk{from{background-position:200% 0}to{background-position:-200% 0}}
 .lk-ic{width:36px;height:36px;border-radius:12px;background:var(--maroon-soft);color:var(--maroon);display:grid;place-items:center;flex:none}.lk-ic .ic{color:var(--maroon)!important}
-.lk-ic.s{width:28px;height:28px;border-radius:9px}.lk-ic.red{background:var(--red-soft);color:var(--red)}.lk-ic.green{background:var(--green-soft);color:var(--green)}.lk-ic.red .ic{color:var(--red)!important}.lk-ic.green .ic{color:var(--green)!important}
-.lk-hd{display:flex;align-items:center;gap:10px}
+.lk-ic.s{width:28px;height:28px;border-radius:9px}.lk-ic.red .ic{color:var(--red)!important}.lk-ic.green .ic{color:var(--green)!important}
+
 .lk-back{justify-self:start;min-height:36px;padding:0 8px;color:var(--mute)}
 .lk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.lk-row:last-child{border-bottom:0}
 .lk-row>span:not(.lk-ic){flex:1;min-width:0;overflow-wrap:anywhere}.lk-row small{color:var(--mute);font-size:13px}.lk-row .ic{color:var(--gold);flex:none}
@@ -92,7 +92,7 @@ button.lk-q{background:var(--card);color:var(--maroon);box-shadow:inset 0 0 0 1p
 .lk-kv{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:8px 16px}.lk-kv span{color:var(--mute)}.lk-kv b{font-weight:500;overflow-wrap:anywhere}
 .lc[data-pc] .lc-1>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0}.lk-l2{display:flex;align-items:center;gap:8px;min-width:0}.lk-l2>.lc-2{flex:1;min-width:0}.lk-l2>button{flex:none}
 .lk-thumb{width:40px;height:50px;object-fit:cover;border-radius:8px;flex:none;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}
-.lk-wrap{display:flex;flex-wrap:wrap;gap:6px}.lk-wrap .chip{min-height:38px}
+.lk-wrap .chip{min-height:38px}
 .lk-alert{display:inline-flex;align-items:center;gap:6px;color:var(--amber)!important;background:var(--gold-tint)!important}
 @media (max-width:899px){.lk-h .btn-main{position:fixed;left:16px;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;min-height:48px;font-size:15px}
 body:has(.lk-h .btn-main) main.lk{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}body:has(.lk-h .btn-main) .rp-btn.rp-float{bottom:calc(128px + env(safe-area-inset-bottom))}
@@ -100,9 +100,9 @@ body:has(.lk-h .btn-main) main.lk{padding-bottom:calc(190px + env(safe-area-inse
 const lookOn = () => { if (typeof document === 'undefined' || document.getElementById('lk-parcels')) return;
   const s = document.createElement('style'); s.id = 'lk-parcels'; s.textContent = LOOK; document.head.appendChild(s); };
 /** page head: title (+ one grey line) left, the one main button right */
-const tile = (ic, tone = '', s = 18) => `<span class="lk-ic${tone ? ' ' + tone : ''}${s < 18 ? ' s' : ''}">${icon(ic, s)}</span>`;
+const tile = (ic, tone = '', s = 18) => `<span class="lk-ic${tone ? ' ' + tone + (tone === 'red' || tone === 'green' ? ' tone-' + tone : '') : ''}${s < 18 ? ' s' : ''}">${icon(ic, s)}</span>`;
 /** card heading with a small tinted icon */
-const hd = (ic, txt) => `<h3 class="lk-hd">${tile(ic, '', 16)}${esc(txt)}</h3>`;
+const hd = (ic, txt) => `<h3 class="row-mid lk-hd">${tile(ic, '', 16)}${esc(txt)}</h3>`;
 const head = (title, sub, btn) => `<div class="lk-h"><div><h2>${esc(title)}</h2>${sub ? `<small>${sub}</small>` : ''}</div>${btn || ''}</div>`;
 const empty = (txt) => `<div class="card lk-empty">${esc(txt)}</div>`;
 const skel = () => '<div class="lk-sk"></div><div class="lk-sk"></div><div class="lk-sk"></div>';
@@ -213,7 +213,7 @@ export function openParcels(root, goHome, me) {
     const url = trackUrl(C(p.courier), p), on = open(p) && canAct(p);
     const vmenu = menu('v' + p.id, [...(on ? [...(p.dir === 'Send' ? ['Returned'] : []), 'Lost'].map((s) => ({ label: L(s), attr: `data-a="markwhy" data-id="${esc(p.id)}" data-s="${s}"` })) : []),
       ...(p.test || D().me.live ? adminItems(p) : [])]);
-    return `${back()}<div class="lk-h"><div class="lk-hd">${tile(p.dir === 'Receive' ? 'receive' : 'give', late(p) ? 'red' : '')}<div><h2>${esc(fmtName(p.party))}</h2><small>${esc(dots(L(p.dir), p.test ? L('test') : ''))}</small></div></div>
+    return `${back()}<div class="lk-h"><div class="row-mid lk-hd">${tile(p.dir === 'Receive' ? 'receive' : 'give', late(p) ? 'red' : '')}<div><h2>${esc(fmtName(p.party))}</h2><small>${esc(dots(L(p.dir), p.test ? L('test') : ''))}</small></div></div>
       <span style="display:flex;align-items:center;gap:6px;flex:none">${statusChip(late(p) ? L('late') : L(p.status), late(p) ? 'red' : open(p) ? '' : p.status === doneWord(p) ? 'green' : 'amber')}${vmenu}</span></div>
       <section class="card">${p.slip ? `<button data-a="slip" data-id="${esc(p.id)}" style="justify-self:start;padding:0;min-height:0;border-radius:8px">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" style="max-width:140px;max-height:180px;border-radius:8px;display:block">` : esc(L('slip'))}</button>` : ''}
       <div class="lk-kv">${kv(L('type'), esc(L(p.pt || 'Other')))}${kv(L('city'), esc(fmtName(p.city || '')))}${kv(L('courier'), cour(p.courier))}${kv(L('no'), esc(p.no || ''))}
@@ -225,7 +225,7 @@ export function openParcels(root, goHome, me) {
       ${log ? `<section class="card">${hd('clock', L('hist'))}<div>${log}</div></section>` : ''}`; };
   const markHtml = () => { const p = P(S.m.id);
     return `${back()}<section class="card">${hd('alert', `${fmtName(p ? p.party : '')} · ${L(S.m.s)}`)}<div class="label">${esc(L('why'))}</div>
-      <div class="lk-wrap">${WHY[S.m.s].map((r) => `<button class="chip big${S.m.why === r ? ' on' : ''}" data-a="why" data-r="${esc(r)}">${esc(L(r))}</button>`).join('')}</div>
+      <div class="row-wrap lk-wrap">${WHY[S.m.s].map((r) => `<button class="chip big${S.m.why === r ? ' on' : ''}" data-a="why" data-r="${esc(r)}">${esc(L(r))}</button>`).join('')}</div>
       <div class="lk-foot"><button class="btn-main big" data-a="markwhysave"${S.m.why ? '' : ' disabled'}>${esc(L('save'))}</button></div></section>`; };
 
   // ---------- add parcel ----------
@@ -240,14 +240,14 @@ export function openParcels(root, goHome, me) {
       <div class="lk-seg">${['Send', 'Receive'].map((v) => `<button class="chip${f.dir === v ? ' on' : ''}" data-a="fdir" data-v="${v}">${icon(v === 'Send' ? 'give' : 'receive', 14)} ${esc(L(v))}</button>`).join('')}</div>
       ${hd('camera', L('slip'))}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${f.thumb ? `<img src="${esc(f.thumb)}" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:8px">` : ''}
         <button class="lk-q" data-a="cam" data-c="1">${icon('camera', 16)} ${esc(L('camera'))}</button><button class="lk-q" data-a="cam" data-c="0">${icon('file', 16)} ${esc(L('gallery'))}</button></div>
-      ${hd('truck', L('courier'))}<div class="lk-wrap">${cs.map((c) => chip(cour(c.c), f.courier === c.c, `data-a="fc" data-v="${esc(c.c)}"`)).join('')}
+      ${hd('truck', L('courier'))}<div class="row-wrap lk-wrap">${cs.map((c) => chip(cour(c.c), f.courier === c.c, `data-a="fc" data-v="${esc(c.c)}"`)).join('')}
         ${all ? '' : chip(esc(L('more')) + ' ▾', false, 'data-a="allc"')}${chip('+ ' + esc(L('addc')), false, 'data-a="newc"')}</div>
       ${field(L('no'), `<input id="fn" maxlength="30" value="${esc(f.no || '')}" autocapitalize="characters" autocomplete="off">`)}
       ${f.slip ? `<div class="muted">${f.read ? '✓ ' + esc(L('read')) : esc(L('noread'))}</div>` : ''}
       ${hd('user', L('party'))}<div class="lk-seg">${['Customer', 'Supplier', 'Other'].map((t) => chip(esc(L(t)), f.ptype === t, `data-a="pt" data-v="${t}"`)).join('')}</div>
       <input id="fp" list="pl" maxlength="80" value="${esc(f.party || '')}" autocomplete="off"><datalist id="pl">${parties.map((p) => `<option value="${esc(p.n)}">${p.city ? esc(fmtName(p.city)) : ''}</option>`).join('')}</datalist>
-      ${ords.length ? `<div class="label">${esc(L('order'))}</div><div class="lk-wrap">${chip(esc(L('none')), !f.order, 'data-a="ord" data-v=""')}${ords.map((o) => chip(`${esc(L('orderS'))} ${esc(ordNo(o.id))}`, f.order === o.id, `data-a="ord" data-v="${esc(o.id)}"`)).join('')}</div>` : ''}
-      ${pos.length ? `<div class="label">${esc(L('po'))}</div><div class="lk-wrap">${chip(esc(L('none')), !f.po, 'data-a="po" data-v=""')}${pos.map((n) => chip(esc(n), f.po === n, `data-a="po" data-v="${esc(n)}"`)).join('')}</div>` : ''}
+      ${ords.length ? `<div class="label">${esc(L('order'))}</div><div class="row-wrap lk-wrap">${chip(esc(L('none')), !f.order, 'data-a="ord" data-v=""')}${ords.map((o) => chip(`${esc(L('orderS'))} ${esc(ordNo(o.id))}`, f.order === o.id, `data-a="ord" data-v="${esc(o.id)}"`)).join('')}</div>` : ''}
+      ${pos.length ? `<div class="label">${esc(L('po'))}</div><div class="row-wrap lk-wrap">${chip(esc(L('none')), !f.po, 'data-a="po" data-v=""')}${pos.map((n) => chip(esc(n), f.po === n, `data-a="po" data-v="${esc(n)}"`)).join('')}</div>` : ''}
       ${field(L('city'), `<input id="fci" maxlength="40" value="${esc(f.city || '')}">`)}
       <details data-k="fmore"${more ? ' open' : ''}><summary class="label" style="min-height:36px;display:flex;align-items:center;cursor:pointer">${esc(dots(L('boxes'), L('date'), L('ref'), L('note')))} ▾</summary><div style="display:grid;gap:10px;padding-top:6px">
       ${field(L('ref'), `<input id="fr" maxlength="40" value="${esc(f.ref || '')}">`)}
@@ -270,7 +270,7 @@ export function openParcels(root, goHome, me) {
   const fixHtml = () => { const p = P(S.fx.id), f = S.fx.field;
     const cur = p && f ? { Party: p.party, Courier: p.courier, TrackingNo: p.no, Ref: p.ref, Boxes: p.boxes, SentDate: p.sent, Status: p.status }[f] : '';
     return `${back()}<section class="card">${hd('edit', `${L('fix')} · ${fmtName(p ? p.party : '')}`)}<div class="label">${esc(L('what'))}</div>
-      <div class="lk-wrap">${FIX.map((x) => chip(esc(L(x)), f === x, `data-a="fxf" data-v="${x}"`)).join('')}</div>
+      <div class="row-wrap lk-wrap">${FIX.map((x) => chip(esc(L(x)), f === x, `data-a="fxf" data-v="${x}"`)).join('')}</div>
       ${f && f !== 'Archive' ? field(L('value'), valueBox(f, p, cur)) : ''}${f ? field(L('why'), '<input id="xw" maxlength="200">') + `<div class="lk-foot"><button class="btn-main big" data-a="fxsave">${esc(L('save'))}</button></div>` : ''}</section>`; };
   const editHtml = () => { const p = P(S.e);
     if (!p) return back();

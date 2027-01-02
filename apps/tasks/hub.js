@@ -45,7 +45,7 @@ const LG = { en: 'en-IN', hi: 'hi-IN', bn: 'bn-IN' };
 const CSS = `.hb-mic{display:block;width:100%;min-height:76px;border-radius:16px;background:var(--tint);color:var(--maroon);font-size:24px;text-align:center;line-height:1.3}
 .hb-mic span{display:block;font-size:13px;font-weight:500}.hb-mic.on{background:var(--maroon);color:var(--on-brand);animation:hbmic 1s ease-in-out infinite}
 @keyframes hbmic{0%,100%{opacity:1}50%{opacity:.6}}
-.hb-it.off{opacity:.5}.hb-it .hb-need{box-shadow:inset 0 0 0 1.5px var(--red)}.hb-top{display:flex;align-items:center;gap:10px}.hb-top input{flex:1;min-width:0}
+.hb-it.off{opacity:.5}.hb-it .hb-need{box-shadow:inset 0 0 0 1.5px var(--red)}.hb-top input{flex:1;min-width:0}
 .hb-why{display:block;margin:-6px 4px 0;color:var(--red);font-size:13px;overflow-wrap:anywhere}.hb-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .hb-stuck{box-shadow:inset 0 0 0 1.5px var(--red-soft)!important}`;
 let rec = null, want = false;
@@ -68,8 +68,8 @@ export function hub(c) {
   // ---- pieces shown inside the normal task screens ----
   const stuckChip = () => statusChip(L('stuck'), 'red');
   const dayBar = () => { if (c.viewer()) return ''; const n = waiting().length + stuckList().filter((t) => low(t.by) === me() || own()).length;
-    return `<div class="lk-wrap"><button class="chip on" data-hub>\u{1F3A4} ${esc(L('speak'))}</button><button class="chip" data-roll>${esc(L('given'))}${n ? ` · <b class="bad">${fmtNum(n)}</b>` : ''}</button></div>`; };
-  const openBits = (t, can) => `${t.via || t.gate ? `<div class="lk-wrap">${t.via ? statusChip(`${L('forW')}: ${t.via}`) : ''}${t.gate ? statusChip(gateName(t.gate), 'amber') : ''}</div>` : ''}
+    return `<div class="row-wrap lk-wrap"><button class="chip on" data-hub>\u{1F3A4} ${esc(L('speak'))}</button><button class="chip" data-roll>${esc(L('given'))}${n ? ` · <b class="bad">${fmtNum(n)}</b>` : ''}</button></div>`; };
+  const openBits = (t, can) => `${t.via || t.gate ? `<div class="row-wrap lk-wrap">${t.via ? statusChip(`${L('forW')}: ${t.via}`) : ''}${t.gate ? statusChip(gateName(t.gate), 'amber') : ''}</div>` : ''}
     ${t.stuck && t.status !== 'Done' ? `<section class="card hb-stuck"><div class="lk-row" style="border:0;padding:0;align-items:flex-start">${c.tile('alert', 'red')}<span><b style="font-weight:500">${esc(L('stuck'))}</b><br>${esc(t.stuck.msg || '')}<br><small>${esc(dots(c.person(t.stuck.by), t.stuck.at ? fmtDate(String(t.stuck.at).slice(0, 10)) : ''))}</small></span></div>
       ${can ? `<div class="hb-act"><button class="lk-q" data-unstuck>${esc(L('notStuck'))}</button></div>` : ''}</section>` : ''}`;
   const stuckBtn = (t) => (t.stuck || t.status === 'Done' ? '' : `<button class="chip" data-stuck>${esc(L('stuck'))}</button>`);
@@ -84,19 +84,19 @@ export function hub(c) {
 
   // ---- 2. check and send ----
   const itHtml = (it, i) => `<section class="card hb-it${it.off ? ' off' : ''}">
-      <div class="hb-top"><button type="button" class="lk-box${it.off ? '' : ' on'}" data-hbt="${i}" aria-pressed="${!it.off}" aria-label="${esc(L('send'))}">${it.off ? '' : icon('check', 14)}</button>
+      <div class="row-mid hb-top"><button type="button" class="lk-box${it.off ? '' : ' on'}" data-hbt="${i}" aria-pressed="${!it.off}" aria-label="${esc(L('send'))}">${it.off ? '' : icon('check', 14)}</button>
         <input data-hbf="title" data-i="${i}" maxlength="120" value="${esc(it.title)}" aria-label="${esc(c.L('what'))}"></div>
       <div class="frow"><label>${esc(c.L('who'))}<select data-hbf="to" data-i="${i}"${it.to ? '' : ' class="hb-need"'}><option value="">${esc(L('pickP'))}</option>${c.ppl(it.to, !D().me.sa)}</select></label>
         <label>${esc(c.L('due'))}<input type="date" data-hbf="due" data-i="${i}" value="${esc(it.due || '')}" min="${esc(D().today || '')}"></label></div>
       ${it.via || it.showVia ? `<label>${esc(L('forW'))}<input data-hbf="via" data-i="${i}" maxlength="60" value="${esc(it.via || '')}"></label>` : ''}
-      <div class="lk-wrap"><button type="button" class="chip${it.pri === 'Urgent' ? ' on' : ''}" data-hbu="${i}" aria-pressed="${it.pri === 'Urgent'}">${esc(c.L('urgent'))}</button>
+      <div class="row-wrap lk-wrap"><button type="button" class="chip${it.pri === 'Urgent' ? ' on' : ''}" data-hbu="${i}" aria-pressed="${it.pri === 'Urgent'}">${esc(c.L('urgent'))}</button>
         ${it.gate ? `<button type="button" class="chip on" data-hbg="${esc(it.gate)}" data-i="${i}" aria-pressed="true">${esc(gateName(it.gate))}</button>` : ''}
         ${it.via || it.showVia ? '' : `<button type="button" class="chip" data-hbv="${i}">+ ${esc(L('forW'))}</button>`}</div>
       ${it.gate && !own() ? `<small class="muted">${esc(L('needOk'))}</small>` : ''}${it.err ? `<small class="bad">${esc(it.err)}</small>` : ''}</section>`;
   const live = () => (H().items || []).filter((x) => !x.off && String(x.title || '').trim());
   const chkHtml = () => { const h = H(), its = h.items || [];
     return `${back()}${c.head(L('chk'), '', '')}${its.map(itHtml).join('')}
-      <div class="lk-wrap"><button class="chip" data-hbadd>+ ${esc(L('add'))}</button><button class="chip" data-hbmore>\u{1F3A4} ${esc(L('more'))}</button></div>
+      <div class="row-wrap lk-wrap"><button class="chip" data-hbadd>+ ${esc(L('add'))}</button><button class="chip" data-hbmore>\u{1F3A4} ${esc(L('more'))}</button></div>
       ${howTo(esc(L('hChk')))}<div class="lk-foot"><button class="btn-main big" data-hbsend>${esc(L('send'))} · <span data-hbn>${fmtNum(live().length)}</span></button></div>`; };
 
   // ---- 3. given by me ----
