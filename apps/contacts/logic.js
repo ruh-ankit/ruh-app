@@ -32,7 +32,7 @@ export function filterRows(d, pm, g, q) {
   if (!s) return rows;
   const dig = isNumber(s) ? tenDigits(s) : '';
   const hitNum = (r) => tenDigits(r.ph).includes(dig) || (r.nums || []).some((x) => tenDigits(x.n).includes(dig))
-    || (pm.get(keyOf(r)) || []).some((p) => [p.p1, p.p2, p.p3].some((x) => x && tenDigits(x).includes(dig)));
+    || (pm.get(keyOf(r)) || []).some((p) => [p.p1, p.p2, p.p3].concat((p.more || []).map((x) => x.n)).some((x) => x && tenDigits(x).includes(dig)));
   const words = s.split(/\s+/).filter(Boolean);
   const hitWords = (r) => { const hay = low([r.n, r.c, r.ag, r.fm, r.wk].concat((pm.get(keyOf(r)) || []).map((p) => p.n)).join(' ')); return words.every((w) => hay.includes(w)); };
   return rows.filter(dig ? hitNum : hitWords);
@@ -53,7 +53,7 @@ export function numbersOf(row, people) {
   // a general contact carries its own numbers, the first one is the main number
   if (row && Array.isArray(row.nums)) return row.nums.filter((x) => x && x.n).map((x, i) => ({ num: x.n, ten: tenDigits(x.n), person: '', post: '', wa: !!x.wa, first: i === 0 }));
   for (const p of people || []) {
-    const nums = [[p.p1, p.w1, 1], [p.p2, p.w2, 2], [p.p3, p.w3, 3]].filter((x) => x[0]);
+    const nums = [[p.p1, p.w1, 1], [p.p2, p.w2, 2], [p.p3, p.w3, 3]].concat((p.more || []).map((x, i) => [x.n, x.wa, 4 + i])).filter((x) => x[0]);   // a 4th number onward sits in `more`
     nums.sort((a, b) => (b[2] === (p.cd || 1)) - (a[2] === (p.cd || 1)));
     for (const [num, wa, i] of nums) { const ten = tenDigits(num); if (!ten || seen.has(ten)) continue; seen.add(ten);
       out.push({ num, ten, person: p.n || '', post: p.r || '', wa: !!wa, first: i === (p.cd || 1) }); }
@@ -95,3 +95,18 @@ export function tidyGeneral(f) {
 /** a saved general contact, ready for the Change form */
 export const formOf = (r) => ({ id: r.ref, name: r.n || '', firm: r.fm || '', work: r.wk || '', city: r.c || '', email: r.em || '', note: r.nt || '',
   nums: (r.nums || []).map((x) => ({ n: x.n, wa: !!x.wa })) });
+
+// ---- a person under a firm ----
+/** may a person be added to this firm from Contacts? Not to Ruh staff, not to a general contact, not to a supplier that is only a name in the list */
+export const canHoldPeople = (r) => !!r && !['staff', 'general'].includes(r.k) && !String(r.ref).startsWith('L:');
+/** a saved person, ready for the Change form: numbers in their saved order */
+export const formOfPerson = (p) => ({ id: p.id, src: p.src, name: p.n || '', role: p.r || '', email: p.em || '',
+  nums: [[p.p1, p.w1], [p.p2, p.w2], [p.p3, p.w3]].filter((x) => x[0]).map(([n, wa]) => ({ n, wa: !!wa })).concat((p.more || []).map((x) => ({ n: x.n, wa: !!x.wa }))) });
+/** checks the person form. firm = the row he goes under. Returns {ok, msg, p}. */
+export function tidyPerson(f, firm) {
+  const t = tidyGeneral(f);
+  if (!t.ok) return t;
+  const role = String(f.role || '').trim();
+  if (!role) return { ok: false, msg: 'eRole' };
+  return { ok: true, p: { k: firm.k, ref: firm.ref, ...(f.id ? { id: f.id, src: f.src } : {}), name: t.p.name, role, phones: t.p.phones, email: t.p.email } };
+}

@@ -7,13 +7,16 @@ import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
 import { toast } from '../../shared/ui.js';
 import { fmtName } from '../../shared/format.js';
-import { tenDigits } from '../../shared/person_card.js';
+import { tenDigits, postName } from '../../shared/person_card.js';
+import { lang } from '../../shared/words.js';
 import { head } from '../../shared/list_look.js';
-import { tidyGeneral, worksOf, placesOf, isMobile, showNum, keyOf } from './logic.js';
+import { tidyGeneral, tidyPerson, worksOf, placesOf, isMobile, showNum, keyOf } from './logic.js';
 
-/** o: { L, d (list data), f (a saved contact as a form, or null for new), real, onDone(id), onOpen(key), onBack() } */
+/** o: { L, d (list data), f (a saved contact as a form, or null for new), real, onDone(id), onOpen(key), onBack(),
+ *       firm (set = the form is for a PERSON under this firm: name, designation, numbers, email; door ruh_contacts_person_save) } */
 export function openGeneralForm(box, o) {
-  const L = o.L, f = o.f ? { ...o.f, nums: o.f.nums.map((x) => ({ ...x })) } : { name: '', firm: '', work: '', city: '', email: '', note: '', nums: [{ n: '', wa: true }] };
+  const L = o.L, person = !!o.firm, f = o.f ? { ...o.f, nums: o.f.nums.map((x) => ({ ...x })) } : { name: '', role: '', firm: '', work: '', city: '', email: '', note: '', nums: [{ n: '', wa: true }] };
+  const own = new Set((o.f ? o.f.nums : []).map((x) => tenDigits(x.n)));   // his own saved numbers are not "already saved"
   if (!f.nums.length) f.nums.push({ n: '', wa: true });
   const chk = {}; let timer = 0;
   const kind = (x) => esc(L(x.k) || x.k);
@@ -21,7 +24,7 @@ export function openGeneralForm(box, o) {
     ? `<button type="button" class="ct-hit" data-fopen="${esc(keyOf(x))}"><b>${esc(fmtName(x.n))}</b><small>${[kind(x), esc(fmtName(x.c || '')), x.person ? esc(fmtName(x.person)) : ''].filter(Boolean).join(' · ')}${x.num ? ' · ' + esc(showNum(x.num)) : ''}</small></button>`
     : `<div class="ct-hit no">${esc(L('chkHid'))}${x.num ? ' · ' + esc(showNum(x.num)) : ''}</div>`)).join('');
   const lineHtml = (i) => { const ten = tenDigits(f.nums[i].n), c = chk[ten];
-    if (!isMobile(f.nums[i].n) || !c) return '';
+    if (!isMobile(f.nums[i].n) || !c || own.has(ten)) return '';
     if (c === 'wait') return `<span class="ct-mut">${esc(L('chkWait'))}</span>`;
     const list = (c.found || []).concat(c.hidden ? [{ k: '' }] : []);
     return list.length ? `<span class="no">${esc(L('chkYes'))}</span>${foundHtml(list)}` : `<span class="ok">✓ ${esc(L('chkFree'))}</span>`; };
@@ -32,20 +35,22 @@ export function openGeneralForm(box, o) {
   const list = (id, items) => `<datalist id="${id}">${items.map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>`;
 
   const draw = () => {
-    box.innerHTML = head({ back: 'data-fback', backText: L('back'), title: esc(L(f.id ? 'chgT' : 'newT')), note: esc(L('general')) }) +
+    const posts = (o.d && o.d.posts) || [], roleSel = `<div class="ct-f"><label for="ctf-role">${esc(L('fRole'))}</label><select id="ctf-role" data-f="role"><option value="">${esc(L('pickW'))}</option>${
+      posts.concat(f.role && !posts.includes(f.role) ? [f.role] : []).map((x) => `<option value="${esc(x)}"${x === f.role ? ' selected' : ''}>${esc(postName(x, lang()) || x)}</option>`).join('')}</select></div>`;
+    box.innerHTML = head({ back: 'data-fback', backText: L('back'), title: esc(L(person ? (f.id ? 'chgP' : 'newP') : f.id ? 'chgT' : 'newT')), note: esc(person ? fmtName(o.firm.n) : L('general')) }) +
       `<form class="ct-form" data-gform novalidate><div data-nums>${f.nums.map(numHtml).join('')}</div>
         <button type="button" class="ct-addn" data-addn>${esc(L('fAddN'))}</button>
-        ${field('name', L('fName'), 'maxlength="80"')}${field('firm', L('fFirm'), 'maxlength="80"')}
+        ${field('name', L('fName'), 'maxlength="80"')}${person ? roleSel : `${field('firm', L('fFirm'), 'maxlength="80"')}
         ${field('work', L('fWork'), 'maxlength="40" list="ct-works"')}${list('ct-works', worksOf(o.d))}
-        ${field('city', L('fCity'), 'maxlength="40" list="ct-places"')}${list('ct-places', placesOf(o.d))}
-        ${field('email', L('fMail'), 'type="email" inputmode="email" maxlength="80"')}${field('note', L('fNote'), 'maxlength="300"')}
+        ${field('city', L('fCity'), 'maxlength="40" list="ct-places"')}${list('ct-places', placesOf(o.d))}`}
+        ${field('email', L('fMail'), 'type="email" inputmode="email" maxlength="80"')}${person ? '' : field('note', L('fNote'), 'maxlength="300"')}
         <div data-dup></div><div class="ct-err" data-err role="alert"></div>
         <button type="submit" class="btn-main ct-saveb" data-gsave>${esc(L('saveB'))}</button></form>`;
     const q = (s) => box.querySelector(s), all = (s) => box.querySelectorAll(s);
     q('[data-fback]').onclick = () => o.onBack();
     const bindOpen = () => all('[data-fopen]').forEach((b) => { b.onclick = () => o.onOpen(b.dataset.fopen); });
     const check = (i) => { const ten = tenDigits(f.nums[i].n), line = q(`[data-line="${i}"]`);
-      if (!isMobile(f.nums[i].n)) { if (line) line.innerHTML = ''; return; }
+      if (!isMobile(f.nums[i].n) || own.has(ten)) { if (line) line.innerHTML = ''; return; }
       if (chk[ten] && chk[ten] !== 'wait') { if (line) { line.innerHTML = lineHtml(i); bindOpen(); } return; }
       chk[ten] = 'wait'; if (line) line.innerHTML = lineHtml(i);
       clearTimeout(timer);
@@ -53,13 +58,13 @@ export function openGeneralForm(box, o) {
         f.nums.forEach((x, j) => { if (tenDigits(x.n) === ten) { const l = q(`[data-line="${j}"]`); if (l) { l.innerHTML = lineHtml(j); bindOpen(); } } }); }, 350); };
     all('[data-n]').forEach((inp) => { inp.oninput = () => { const i = +inp.dataset.n; f.nums[i].n = inp.value; check(i); }; });
     all('[data-w]').forEach((c) => { c.onchange = () => { f.nums[+c.dataset.w].wa = c.checked; }; });
-    all('[data-f]').forEach((inp) => { inp.oninput = () => { f[inp.dataset.f] = inp.value; }; });
+    all('[data-f]').forEach((inp) => { inp.oninput = inp.onchange = () => { f[inp.dataset.f] = inp.value; }; });
     q('[data-addn]').onclick = () => { f.nums.push({ n: '', wa: false }); draw(); const n = q(`#ctn${f.nums.length - 1}`); if (n) n.focus(); };
     bindOpen();
     const send = async (btn, sureIt) => {
-      const t = tidyGeneral(f), err = q('[data-err]'); err.textContent = '';
+      const t = person ? tidyPerson(f, o.firm) : tidyGeneral(f), err = q('[data-err]'); err.textContent = '';
       if (!t.ok) { err.textContent = L(t.msg) + (t.bad ? ': ' + t.bad : ''); return; }
-      let r; try { r = await save('ruh_contacts_general_save', { p: { ...t.p, ...(sureIt ? { sure: true } : {}) } }, btn); } catch { r = { ok: false, msg: L('fail') }; }
+      let r; try { r = await save(person ? 'ruh_contacts_person_save' : 'ruh_contacts_general_save', { p: { ...t.p, ...(sureIt ? { sure: true } : {}) } }, btn); } catch { r = { ok: false, msg: L('fail') }; }
       if (r && r.ok) { toast(r.msg || L('saveB')); o.onDone(r.id); return; }
       if (r && r.code === 'saved_elsewhere') {   // not saved: show where the number sits, and one button to save all the same
         q('[data-dup]').innerHTML = `<div class="ct-chk" data-dupcard><span class="no">${esc(r.msg || L('chkYes'))}</span>${foundHtml(r.found || [])}

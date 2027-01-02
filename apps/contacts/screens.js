@@ -5,7 +5,8 @@
 // (door ruh_contacts_number): saved or not, and under whom.
 // GENERAL CONTACTS (Ankit 16:56): people who are not a customer, vendor, agent or supplier — every Ruh person sees them and can add
 // one with + (general_form.js). A change keeps the old row on the server; Archive never deletes; a lead can bring one back.
-// Firms (customers, agents, vendors …) are still read-only here.
+// A PERSON UNDER A FIRM: on a customer, agent, arath, transport or vendor card a person can be added, changed and archived (same form,
+// door ruh_contacts_person_save) — only when the server says Contacts is live; in practice the buttons are not shown. Firms themselves are read-only.
 import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
@@ -19,21 +20,21 @@ import { esc, LS } from '../../shared/core.js';
 import { useLook, head, empty, skel } from '../../shared/list_look.js';
 import { icon } from '../../shared/dash.js';
 import { postName, tenDigits } from '../../shared/person_card.js';
-import { chipsOf, peopleMap, filterRows, isNumber, letterOf, initials, shade, numbersOf, telHref, waHref, showNum, keyOf, formOf } from './logic.js';
+import { chipsOf, peopleMap, filterRows, isNumber, letterOf, initials, shade, numbersOf, telHref, waHref, showNum, keyOf, formOf, formOfPerson, canHoldPeople } from './logic.js';
 import { openGeneralForm } from './general_form.js';
 
 const W = {
-  en: { title: 'Contacts', newT: 'New contact', chgT: 'Change contact', general: 'General', g_general: 'General', fNum: 'Number', fMain: 'main', fAddN: '+ Add another number', fName: 'Name', fFirm: 'Firm (if any)', fWork: 'What they do', fCity: 'Place', fMail: 'Email (if any)', fNote: 'Note', saveB: 'Save', chkFree: 'Not saved under anyone else', anyway: 'Save anyway', eNum: 'Check the number', eNoNum: 'Write at least one number', eName: 'Write the name', eMail: 'Check the email', edit: 'Change', arch: 'Archive', archSure: 'Archive this contact? It can be brought back.', restore: 'Bring back', archList: 'Archived', test: 'Test', mail: 'Email', noteW: 'Note', addC: 'Add a contact', by: 'Saved by', find: 'Search name, place or number', all: 'All', customer: 'Customer', agent: 'Agent', arath: 'Arath', transport: 'Transport', vendor: 'Vendor', vagent: 'Vendor agent', staff: 'Ruh team',
+  en: { title: 'Contacts', newT: 'New contact', chgT: 'Change contact', general: 'General', g_general: 'General', fNum: 'Number', fMain: 'main', fAddN: '+ Add another number', fName: 'Name', fFirm: 'Firm (if any)', fWork: 'What they do', fCity: 'Place', fMail: 'Email (if any)', fNote: 'Note', saveB: 'Save', chkFree: 'Not saved under anyone else', anyway: 'Save anyway', eNum: 'Check the number', eNoNum: 'Write at least one number', eName: 'Write the name', eMail: 'Check the email', edit: 'Change', arch: 'Archive', archSure: 'Archive this contact? It can be brought back.', restore: 'Bring back', archList: 'Archived', test: 'Test', mail: 'Email', noteW: 'Note', addC: 'Add a contact', by: 'Saved by', addP: '+ Add a person or number', newP: 'New person', chgP: 'Change person', fRole: 'Designation', pickW: 'Pick', people: 'People', eRole: 'Pick the designation', archPSure: 'Archive this person? He stays in the records.', practiceP: 'People can be added when Contacts is live.', find: 'Search name, place or number', all: 'All', customer: 'Customer', agent: 'Agent', arath: 'Arath', transport: 'Transport', vendor: 'Vendor', vagent: 'Vendor agent', staff: 'Ruh team',
     g_customer: 'Customers', g_agent: 'Agents', g_arath: 'Araths', g_transport: 'Transports', g_vendor: 'Vendors', g_vagent: 'Vendor agents', g_staff: 'Ruh team',
     none: 'No contact found', more: 'Show more', back: 'Contacts', call: 'Call', wa: 'WhatsApp', nums: 'Numbers', noNum: 'No number saved yet', firmNo: 'Firm number', via: 'Agent', withW: 'Salesperson',
     waiting: 'Waiting for approval', noCard: 'No vendor card yet', chkT: 'This number', chkYes: 'Already saved under', chkNo: 'Not saved anywhere', chkHid: 'Saved under a contact of another team',
     chkBooks: 'Also in the party list from the books', chkSales: 'Sales list', chkFirm: 'Firm number', chkWait: 'Checking…', fail: 'Could not load. Check the internet and try again.', retry: 'Try again', count: 'contacts' },
-  hi: { title: 'कॉन्टैक्ट', newT: 'नया कॉन्टैक्ट', chgT: 'कॉन्टैक्ट बदलें', general: 'सामान्य', g_general: 'सामान्य', fNum: 'नंबर', fMain: 'मुख्य', fAddN: '+ एक और नंबर जोड़ें', fName: 'नाम', fFirm: 'फर्म (अगर है)', fWork: 'क्या काम करते हैं', fCity: 'जगह', fMail: 'ईमेल (अगर है)', fNote: 'नोट', saveB: 'सेव', chkFree: 'किसी और के नाम सेव नहीं है', anyway: 'फिर भी सेव करें', eNum: 'नंबर जाँचें', eNoNum: 'कम से कम एक नंबर लिखें', eName: 'नाम लिखें', eMail: 'ईमेल जाँचें', edit: 'बदलें', arch: 'आर्काइव', archSure: 'यह कॉन्टैक्ट आर्काइव करें? इसे वापस लाया जा सकता है।', restore: 'वापस लाएँ', archList: 'आर्काइव', test: 'टेस्ट', mail: 'ईमेल', noteW: 'नोट', addC: 'कॉन्टैक्ट जोड़ें', by: 'सेव किया', find: 'नाम, जगह या नंबर खोजें', all: 'सब', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', vendor: 'वेंडर', vagent: 'वेंडर एजेंट', staff: 'रूह टीम',
+  hi: { title: 'कॉन्टैक्ट', newT: 'नया कॉन्टैक्ट', chgT: 'कॉन्टैक्ट बदलें', general: 'सामान्य', g_general: 'सामान्य', fNum: 'नंबर', fMain: 'मुख्य', fAddN: '+ एक और नंबर जोड़ें', fName: 'नाम', fFirm: 'फर्म (अगर है)', fWork: 'क्या काम करते हैं', fCity: 'जगह', fMail: 'ईमेल (अगर है)', fNote: 'नोट', saveB: 'सेव', chkFree: 'किसी और के नाम सेव नहीं है', anyway: 'फिर भी सेव करें', eNum: 'नंबर जाँचें', eNoNum: 'कम से कम एक नंबर लिखें', eName: 'नाम लिखें', eMail: 'ईमेल जाँचें', edit: 'बदलें', arch: 'आर्काइव', archSure: 'यह कॉन्टैक्ट आर्काइव करें? इसे वापस लाया जा सकता है।', restore: 'वापस लाएँ', archList: 'आर्काइव', test: 'टेस्ट', mail: 'ईमेल', noteW: 'नोट', addC: 'कॉन्टैक्ट जोड़ें', by: 'सेव किया', addP: '+ व्यक्ति या नंबर जोड़ें', newP: 'नया व्यक्ति', chgP: 'व्यक्ति बदलें', fRole: 'पद', pickW: 'चुनें', people: 'लोग', eRole: 'पद चुनें', archPSure: 'इस व्यक्ति को आर्काइव करें? वह रिकॉर्ड में रहेगा।', practiceP: 'कॉन्टैक्ट लाइव होने पर लोग जोड़े जा सकेंगे।', find: 'नाम, जगह या नंबर खोजें', all: 'सब', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', vendor: 'वेंडर', vagent: 'वेंडर एजेंट', staff: 'रूह टीम',
     g_customer: 'ग्राहक', g_agent: 'एजेंट', g_arath: 'आढ़त', g_transport: 'ट्रांसपोर्ट', g_vendor: 'वेंडर', g_vagent: 'वेंडर एजेंट', g_staff: 'रूह टीम',
     none: 'कोई कॉन्टैक्ट नहीं मिला', more: 'और दिखाएँ', back: 'कॉन्टैक्ट', call: 'कॉल', wa: 'व्हाट्सऐप', nums: 'नंबर', noNum: 'अभी कोई नंबर सेव नहीं', firmNo: 'फर्म का नंबर', via: 'एजेंट', withW: 'सेल्स',
     waiting: 'मंज़ूरी बाकी', noCard: 'वेंडर कार्ड अभी नहीं', chkT: 'यह नंबर', chkYes: 'पहले से सेव है', chkNo: 'कहीं सेव नहीं है', chkHid: 'दूसरी टीम के कॉन्टैक्ट में सेव है',
     chkBooks: 'बही की पार्टी सूची में भी है', chkSales: 'सेल्स सूची', chkFirm: 'फर्म का नंबर', chkWait: 'जाँच हो रही है…', fail: 'लोड नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।', retry: 'फिर कोशिश करें', count: 'कॉन्टैक्ट' },
-  bn: { title: 'কন্টাক্ট', newT: 'নতুন কন্টাক্ট', chgT: 'কন্টাক্ট বদলান', general: 'সাধারণ', g_general: 'সাধারণ', fNum: 'নম্বর', fMain: 'প্রধান', fAddN: '+ আরও একটি নম্বর যোগ করুন', fName: 'নাম', fFirm: 'ফার্ম (যদি থাকে)', fWork: 'কী কাজ করেন', fCity: 'জায়গা', fMail: 'ইমেল (যদি থাকে)', fNote: 'নোট', saveB: 'সেভ', chkFree: 'অন্য কারও নামে সেভ নেই', anyway: 'তবুও সেভ করুন', eNum: 'নম্বর দেখুন', eNoNum: 'অন্তত একটি নম্বর লিখুন', eName: 'নাম লিখুন', eMail: 'ইমেল দেখুন', edit: 'বদলান', arch: 'আর্কাইভ', archSure: 'এই কন্টাক্ট আর্কাইভ করবেন? এটি ফিরিয়ে আনা যাবে।', restore: 'ফিরিয়ে আনুন', archList: 'আর্কাইভ', test: 'টেস্ট', mail: 'ইমেল', noteW: 'নোট', addC: 'কন্টাক্ট যোগ করুন', by: 'সেভ করেছেন', find: 'নাম, জায়গা বা নম্বর খুঁজুন', all: 'সব', customer: 'গ্রাহক', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', vendor: 'ভেন্ডর', vagent: 'ভেন্ডর এজেন্ট', staff: 'রুহ টিম',
+  bn: { title: 'কন্টাক্ট', newT: 'নতুন কন্টাক্ট', chgT: 'কন্টাক্ট বদলান', general: 'সাধারণ', g_general: 'সাধারণ', fNum: 'নম্বর', fMain: 'প্রধান', fAddN: '+ আরও একটি নম্বর যোগ করুন', fName: 'নাম', fFirm: 'ফার্ম (যদি থাকে)', fWork: 'কী কাজ করেন', fCity: 'জায়গা', fMail: 'ইমেল (যদি থাকে)', fNote: 'নোট', saveB: 'সেভ', chkFree: 'অন্য কারও নামে সেভ নেই', anyway: 'তবুও সেভ করুন', eNum: 'নম্বর দেখুন', eNoNum: 'অন্তত একটি নম্বর লিখুন', eName: 'নাম লিখুন', eMail: 'ইমেল দেখুন', edit: 'বদলান', arch: 'আর্কাইভ', archSure: 'এই কন্টাক্ট আর্কাইভ করবেন? এটি ফিরিয়ে আনা যাবে।', restore: 'ফিরিয়ে আনুন', archList: 'আর্কাইভ', test: 'টেস্ট', mail: 'ইমেল', noteW: 'নোট', addC: 'কন্টাক্ট যোগ করুন', by: 'সেভ করেছেন', addP: '+ লোক বা নম্বর যোগ করুন', newP: 'নতুন লোক', chgP: 'লোক বদলান', fRole: 'পদ', pickW: 'বাছুন', people: 'লোকজন', eRole: 'পদ বাছুন', archPSure: 'এই লোককে আর্কাইভ করবেন? তিনি রেকর্ডে থাকবেন।', practiceP: 'কন্টাক্ট লাইভ হলে লোক যোগ করা যাবে।', find: 'নাম, জায়গা বা নম্বর খুঁজুন', all: 'সব', customer: 'গ্রাহক', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', vendor: 'ভেন্ডর', vagent: 'ভেন্ডর এজেন্ট', staff: 'রুহ টিম',
     g_customer: 'গ্রাহক', g_agent: 'এজেন্ট', g_arath: 'আড়ত', g_transport: 'ট্রান্সপোর্ট', g_vendor: 'ভেন্ডর', g_vagent: 'ভেন্ডর এজেন্ট', g_staff: 'রুহ টিম',
     none: 'কোনো কন্টাক্ট পাওয়া যায়নি', more: 'আরও দেখান', back: 'কন্টাক্ট', call: 'কল', wa: 'হোয়াটসঅ্যাপ', nums: 'নম্বর', noNum: 'এখনও কোনো নম্বর সেভ নেই', firmNo: 'ফার্মের নম্বর', via: 'এজেন্ট', withW: 'সেলস',
     waiting: 'অনুমোদন বাকি', noCard: 'ভেন্ডর কার্ড এখনও নেই', chkT: 'এই নম্বর', chkYes: 'আগে থেকেই সেভ আছে', chkNo: 'কোথাও সেভ নেই', chkHid: 'অন্য টিমের কন্টাক্টে সেভ আছে',
@@ -79,7 +80,11 @@ const CSS = `.ct-find{display:flex;align-items:center;gap:10px;min-height:50px;b
 .ct-err{color:var(--red);font-weight:600;min-height:18px}.ct-saveb{min-height:52px;border-radius:26px;font-size:16px;font-weight:700;width:100%}
 .ct-anyway{margin-top:6px;min-height:44px;border-radius:22px;border:1.5px solid var(--amber);background:var(--amber-soft);color:var(--amber);font:inherit;font-weight:600;padding:0 16px;cursor:pointer;width:auto!important}
 .ct-btns{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}.ct-btns button{min-height:44px;border-radius:22px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:0 18px;cursor:pointer}
-.ct-kv{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--edge)}.ct-kv:first-of-type{border-top:0}.ct-kv small{color:var(--mute);font-size:12.5px}.ct-kv a{color:var(--maroon)}`;
+.ct-kv{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--edge)}.ct-kv:first-of-type{border-top:0}.ct-kv small{color:var(--mute);font-size:12.5px}.ct-kv a{color:var(--maroon)}
+.ct-f select{min-height:48px;border-radius:12px;border:1.5px solid var(--edge);background:var(--card);padding:0 12px;font:inherit;font-size:16px;color:var(--ink);width:100%}
+.ct-per{display:flex;align-items:center;gap:8px;min-height:56px;border-top:1px solid var(--edge)}.ct-per:first-of-type{border-top:0}.ct-per span{flex:1;min-width:0;display:flex;flex-direction:column}.ct-per span small{color:var(--mute);font-size:12.5px}
+.ct-per button{min-height:40px;border-radius:20px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:0 12px;cursor:pointer;flex:none}
+.ct-addp{border:0;background:transparent;color:var(--maroon);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer}`;
 const look = () => { useLook(); if (typeof document === 'undefined' || document.getElementById('ct-css')) return; const s = document.createElement('style'); s.id = 'ct-css'; s.textContent = CSS; document.head.appendChild(s); };
 
 export function openContacts(root, goHome, me) {
@@ -133,6 +138,11 @@ export function openContacts(root, goHome, me) {
     const nums = r.k === 'staff' ? [] : numbersOf(r, pm.get(keyOf(r)) || []), best = nums.find((x) => x.first) || nums[0], bestWa = nums.find((x) => x.wa && waHref(x.num)) || nums.find((x) => waHref(x.num));
     const gen = r.k === 'general', mine = gen && String(r.by || '').toLowerCase() === String((S.d && S.d.me) || '').toLowerCase();
     const sub = gen ? subOf(r) : dots(esc(L(r.k)), esc(fmtName(r.c || '')), r.ag ? esc(L('via')) + ': ' + esc(fmtName(r.ag)) : '', r.sp ? esc(L('withW')) + ': ' + esc(fmtName(staffName(r.sp))) : '');
+    const ppl = pm.get(keyOf(r)) || [], live = !!(S.d && S.d.live), me0 = String((S.d && S.d.me) || '').toLowerCase();
+    const peopleHtml = !canHoldPeople(r) ? '' : `<div class="ct-card" data-people><h3>${esc(L('people'))}</h3>${ppl.map((q) => `<div class="ct-per" data-per="${esc(q.id)}"><span><b>${esc(fmtName(q.n))}</b>
+        <small>${dots(q.r ? esc(postName(q.r, lang()) || q.r) : '', q.em ? esc(q.em) : '')}</small></span>${live ? `<button data-editp="${esc(q.id)}">${esc(L('edit'))}</button>${
+        S.d.lead || String(q.by || '').toLowerCase() === me0 ? `<button data-archp="${esc(q.id)}">${esc(L('arch'))}</button>` : ''}` : ''}</div>`).join('')}
+      ${live ? `<button class="ct-addp" data-addp>${esc(L('addP'))}</button>` : `<div class="ct-mut" data-practicep>${esc(L('practiceP'))}</div>`}</div>`;
     const kv = (k, v) => (v ? `<div class="ct-kv"><small>${esc(k)}</small>${v}</div>` : '');
     const genHtml = !gen ? '' : `${r.em || r.nt || r.by ? `<div class="ct-card" data-more-info>${kv(L('mail'), r.em ? `<a href="mailto:${esc(r.em)}">${esc(r.em)}</a>` : '')}${kv(L('noteW'), r.nt ? `<span>${esc(r.nt)}</span>` : '')}${kv(L('by'), r.by ? `<span>${esc(fmtName(staffName(r.by)))}</span>` : '')}</div>` : ''}
       <div class="ct-btns">${r.arch ? (S.d.lead ? `<button data-restore>${esc(L('restore'))}</button>` : '') : `<button data-edit>${esc(L('edit'))}</button>${S.d.lead || mine ? `<button data-arch>${esc(L('arch'))}</button>` : ''}`}</div>`;
@@ -143,7 +153,7 @@ export function openContacts(root, goHome, me) {
       <div class="ct-card" data-nums><h3>${esc(L('nums'))}</h3>${nums.length ? nums.map((x) => `<div class="ct-num" data-num="${esc(x.ten)}"><span><b>${esc(showNum(x.num))}</b>
           <small>${dots(x.firm ? esc(L('firmNo')) : esc(fmtName(x.person)), x.post ? esc(postName(x.post, lang()) || x.post) : '', x.wa ? esc(L('wa')) : '')}</small></span>
           <a href="${esc(telHref(x.num))}" aria-label="${esc(L('call'))} ${esc(showNum(x.num))}">${IC_CALL}</a>${waHref(x.num) ? `<a href="${esc(waHref(x.num))}" target="_blank" rel="noopener" aria-label="${esc(L('wa'))} ${esc(showNum(x.num))}">${IC_WA}</a>` : ''}</div>`).join('')
-        : `<div class="ct-mut" data-nonum>${esc(L('noNum'))}</div>`}</div>`}${genHtml}`;
+        : `<div class="ct-mut" data-nonum>${esc(L('noNum'))}</div>`}</div>`}${genHtml}${peopleHtml}`;
   };
 
   const draw = () => {
@@ -158,9 +168,9 @@ export function openContacts(root, goHome, me) {
     on('[data-more]', () => { S.n += PAGE * 2; draw(); });
     on('[data-open]', (e) => { S.open = e.currentTarget.dataset.open; draw(); try { scrollTo(0, 0); } catch { } });
     on('[data-back]', () => { S.open = ''; draw(); });
-    if (S.form) openGeneralForm(root.querySelector('[data-formbox]'), { L, d: S.d, f: S.form.f, real: R(),
+    if (S.form) openGeneralForm(root.querySelector('[data-formbox]'), { L, d: S.d, f: S.form.f, firm: S.form.firm, real: R(),
       onBack: () => { S.form = null; draw(); }, onOpen: (k) => { S.form = null; S.arch = false; S.open = k; draw(); },
-      onDone: async (id) => { S.form = null; S.open = 'general|' + id; await load(true); draw(); } });
+      onDone: async (id) => { const firm = S.form.firm; S.form = null; S.open = firm ? keyOf(firm) : 'general|' + id; await load(true); draw(); } });
     on('[data-add]', () => { S.form = { f: null }; draw(); try { scrollTo(0, 0); } catch { } });
     on('[data-archl]', () => { S.arch = true; draw(); });
     on('[data-archback]', () => { S.arch = false; draw(); });
@@ -169,6 +179,11 @@ export function openContacts(root, goHome, me) {
     const arch = async (btn, back) => { const r = cur(); if (!r) return; if (!back && !(await sure(L('archSure')))) return;
       let a; try { a = await save('ruh_contacts_general_archive', { p: { id: r.ref, ...(back ? { restore: true } : {}) } }, btn); } catch { a = { ok: false, msg: L('fail') }; }
       toast((a && a.msg) || L('fail'), !(a && a.ok)); if (a && a.ok) { if (!back) { S.open = ''; } S.arch = false; await load(true); draw(); } };
+    on('[data-addp]', () => { const r = cur(); if (r) { S.form = { f: null, firm: r }; draw(); try { scrollTo(0, 0); } catch { } } });
+    on('[data-editp]', (e) => { const r = cur(), q = r && (pm.get(keyOf(r)) || []).find((x) => x.id === e.currentTarget.dataset.editp); if (q) { S.form = { f: formOfPerson(q), firm: r }; draw(); try { scrollTo(0, 0); } catch { } } });
+    on('[data-archp]', async (e) => { const r = cur(), btn = e.currentTarget; if (!r || !(await sure(L('archPSure')))) return;
+      let a; try { a = await save('ruh_contacts_person_archive', { p: { k: r.k, ref: r.ref, id: btn.dataset.archp } }, btn); } catch { a = { ok: false, msg: L('fail') }; }
+      toast((a && a.msg) || L('fail'), !(a && a.ok)); if (a && a.ok) { await load(true); draw(); } });
     on('[data-arch]', (e) => arch(e.currentTarget, false));
     on('[data-restore]', (e) => arch(e.currentTarget, true));
     on('[data-retry]', () => { S.err = false; draw(); load(); });
