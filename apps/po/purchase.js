@@ -8,27 +8,27 @@ import { rpc } from '../../shared/auth.js';
 import { pick } from '../../shared/words.js';
 import { esc, daysBetween, numClean } from '../../shared/core.js';
 import { settingNum } from '../../shared/settings.js';
-import { fmtNum, fmtDay, fmtMoney, unitText, fmtName } from '../../shared/format.js';
+import { fmtNum, fmtDay, fmtMoney, fmtMonth, unitText, fmtName } from '../../shared/format.js';
 import { card, grid, tints, icon } from '../../shared/dash.js';
 import { F as FAB, fabSwitch, fabHtml, loadFab, wireFab } from './fabric_report.js';
 import { index as pxIndex, report as pxReport } from './price_lens.js';   // price-difference report (item-to-item + design)
 
 const W = {
-  en: { supAll: 'All', noGst: 'GST number missing', toEnter: 'Bills to enter', paidT: 'Paid', oweT: 'We owe', noWait: 'No goods are waiting for a bill.', noOwe: 'Nothing is owed.', noPaid: 'No bill is marked paid yet.', billCame: 'Bill came', owedW: 'Owed', clearedW: 'Paid', checkNew: 'New — please check', seenW: 'Seen ✓', paidNote: 'Paid is marked by bank, cash or staff entry. Not here.', expW: 'Expense', came: 'Came', noCame: 'Nothing has come yet.', more1: 'more lines', challanW: 'Challan', pend: 'Still to come', stock: 'Fabric stock', ret: 'Send back', rates: 'Rates', bills: 'Bills', cmp: 'Compare', cmpIntro: "Same item, each supplier's price — cheapest first. Received prices marked.", gap: 'gap', recv: 'received', noCmp: 'No prices recorded yet.', days: 'days', late: 'Late', back: 'Sent back',
+  en: { supAll: 'All', abT: 'All bills', abSort: 'Sort', abSup: 'Supplier', abSt: 'Status', abMon: 'Month', abClr: 'Clear', abN: '{n} bills', abNone: 'No bill matches.', ab300: 'Only the latest 300 bills are listed here.', abS: { new: 'Newest first', old: 'Oldest first', hi: 'Amount: high first', lo: 'Amount: low first', az: 'Supplier A–Z' }, noGst: 'GST number missing', toEnter: 'Bills to enter', paidT: 'Paid', oweT: 'We owe', noWait: 'No goods are waiting for a bill.', noOwe: 'Nothing is owed.', noPaid: 'No bill is marked paid yet.', billCame: 'Bill came', owedW: 'Owed', clearedW: 'Paid', checkNew: 'New — please check', seenW: 'Seen ✓', paidNote: 'Paid is marked by bank, cash or staff entry. Not here.', expW: 'Expense', came: 'Came', noCame: 'Nothing has come yet.', more1: 'more lines', challanW: 'Challan', pend: 'Still to come', stock: 'Fabric stock', ret: 'Send back', rates: 'Rates', bills: 'Bills', cmp: 'Compare', cmpIntro: "Same item, each supplier's price — cheapest first. Received prices marked.", gap: 'gap', recv: 'received', noCmp: 'No prices recorded yet.', days: 'days', late: 'Late', back: 'Sent back',
     rec: 'Received', given: 'Given to karigar', inStock: 'In stock', open: 'Open stock', pickItem: 'Pick the item', why: 'Why?', howMuch: 'How much?', save: 'Save',
     reasons: { Damage: 'Damage', 'Wrong colour': 'Wrong colour', 'Short width': 'Short width', Other: 'Other' }, vendor: 'Vendor', billNo: 'Bill no.', billDate: 'Bill date',
     amount: 'Bill amount', tick: 'Tick the goods on this bill', st: { 'Ready to pay': 'Ready to pay', 'Not matching': 'Not matching', 'On hold': 'On hold', Paid: 'Paid' },
     accept: 'Accept', hold: 'Hold', redAfter: 'Red after', none: 'Nothing pending', lastBack: 'Last sent back', expected: 'Expected', diff: 'Difference', newBill: 'New bill',
     max: 'can go back', openPos: 'open POs', redL: 'red lines', lateL: 'late lines', setup: 'Coming soon. Pending works now.',
     saved: 'Saved', noQty: 'Type the quantity sent back', noWhy: 'Pick the reason', tooMuch: 'Only {n} can be sent back', nothing: 'Nothing here.', loading: 'Loading…', grnList: 'Goods not billed yet', noBillNo: 'Type the bill number', noGrn: 'Tick the goods on this bill', noAmt: 'Type the bill amount', badDays: 'Type the days (1 to 365)' },
-  hi: { supAll: 'सब', noGst: 'GST नंबर नहीं', toEnter: 'बिल चढ़ाने हैं', paidT: 'चुका दिया', oweT: 'हमें देना है', noWait: 'किसी माल का बिल बाकी नहीं।', noOwe: 'कुछ देना बाकी नहीं।', noPaid: 'अभी कोई बिल चुका नहीं।', billCame: 'बिल आया', owedW: 'देना है', clearedW: 'चुका', checkNew: 'नया — देख लें', seenW: 'देख लिया ✓', paidNote: 'बिल सिर्फ़ बैंक, कैश या स्टाफ़ एंट्री से चुकता होता है। यहाँ कुछ नहीं चुकता।', expW: 'खर्च', came: 'आ गया', noCame: 'अभी कुछ नहीं आया।', more1: 'और लाइनें', challanW: 'चालान', pend: 'आना बाकी', stock: 'कपड़ा स्टॉक', ret: 'वापस भेजें', rates: 'रेट', bills: 'बिल', cmp: 'तुलना', cmpIntro: 'एक ही आइटम, हर सप्लायर का रेट — सबसे सस्ता पहले। मिला हुआ रेट अलग दिखाया।', gap: 'अंतर', recv: 'मिला', noCmp: 'अभी कोई रेट नहीं।', days: 'दिन', late: 'देर', back: 'वापस भेजा',
+  hi: { supAll: 'सब', abT: 'सब बिल', abSort: 'क्रम', abSup: 'सप्लायर', abSt: 'स्थिति', abMon: 'महीना', abClr: 'हटाएँ', abN: '{n} बिल', abNone: 'कोई बिल नहीं मिला।', ab300: 'यहाँ सिर्फ़ सबसे नए 300 बिल हैं।', abS: { new: 'नया पहले', old: 'पुराना पहले', hi: 'रकम: ज़्यादा पहले', lo: 'रकम: कम पहले', az: 'सप्लायर A–Z' }, noGst: 'GST नंबर नहीं', toEnter: 'बिल चढ़ाने हैं', paidT: 'चुका दिया', oweT: 'हमें देना है', noWait: 'किसी माल का बिल बाकी नहीं।', noOwe: 'कुछ देना बाकी नहीं।', noPaid: 'अभी कोई बिल चुका नहीं।', billCame: 'बिल आया', owedW: 'देना है', clearedW: 'चुका', checkNew: 'नया — देख लें', seenW: 'देख लिया ✓', paidNote: 'बिल सिर्फ़ बैंक, कैश या स्टाफ़ एंट्री से चुकता होता है। यहाँ कुछ नहीं चुकता।', expW: 'खर्च', came: 'आ गया', noCame: 'अभी कुछ नहीं आया।', more1: 'और लाइनें', challanW: 'चालान', pend: 'आना बाकी', stock: 'कपड़ा स्टॉक', ret: 'वापस भेजें', rates: 'रेट', bills: 'बिल', cmp: 'तुलना', cmpIntro: 'एक ही आइटम, हर सप्लायर का रेट — सबसे सस्ता पहले। मिला हुआ रेट अलग दिखाया।', gap: 'अंतर', recv: 'मिला', noCmp: 'अभी कोई रेट नहीं।', days: 'दिन', late: 'देर', back: 'वापस भेजा',
     rec: 'आया', given: 'कारीगर को दिया', inStock: 'स्टॉक में', open: 'खुला स्टॉक', pickItem: 'आइटम चुनें', why: 'क्यों?', howMuch: 'कितना?', save: 'सेव करें',
     reasons: { Damage: 'ख़राब', 'Wrong colour': 'गलत रंग', 'Short width': 'कम चौड़ाई', Other: 'अन्य' }, vendor: 'वेंडर', billNo: 'बिल नंबर', billDate: 'बिल की तारीख',
     amount: 'बिल की रकम', tick: 'इस बिल का माल टिक करें', st: { 'Ready to pay': 'भुगतान के लिए तैयार', 'Not matching': 'मेल नहीं खाता', 'On hold': 'रोका गया', Paid: 'भुगतान हुआ' },
     accept: 'मंज़ूर', hold: 'रोकें', redAfter: 'लाल होगा', none: 'कुछ बाकी नहीं', lastBack: 'पिछली वापसी', expected: 'होना चाहिए', diff: 'अंतर', newBill: 'नया बिल',
     max: 'वापस जा सकता है', openPos: 'खुले PO', redL: 'लाल लाइन', lateL: 'देर वाली लाइन', setup: 'जल्द आएगा। बाकी अभी चलता है।',
     saved: 'सेव हुआ', noQty: 'वापस भेजी मात्रा लिखें', noWhy: 'कारण चुनें', tooMuch: 'सिर्फ़ {n} वापस जा सकता है', nothing: 'यहाँ कुछ नहीं।', loading: 'लोड हो रहा है…', grnList: 'जिस माल का बिल नहीं आया', noBillNo: 'बिल नंबर लिखें', noGrn: 'इस बिल का माल टिक करें', noAmt: 'बिल की रकम लिखें', badDays: 'दिन लिखें (1 से 365)' },
-  bn: { supAll: 'সব', noGst: 'GST নম্বর নেই', toEnter: 'বিল তুলতে হবে', paidT: 'শোধ হয়েছে', oweT: 'দিতে হবে', noWait: 'কোনো মালের বিল বাকি নেই।', noOwe: 'কিছু দেনা নেই।', noPaid: 'এখনও কোনো বিল শোধ হয়নি।', billCame: 'বিল এল', owedW: 'দিতে হবে', clearedW: 'শোধ', checkNew: 'নতুন — দেখে নিন', seenW: 'দেখেছি ✓', paidNote: 'বিল শুধু ব্যাংক, ক্যাশ বা স্টাফ এন্ট্রিতে শোধ হয়। এখানে কিছু শোধ হয় না।', expW: 'খরচ', came: 'এসেছে', noCame: 'এখনও কিছু আসেনি।', more1: 'আরও লাইন', challanW: 'চালান', pend: 'আসা বাকি', stock: 'কাপড় স্টক', ret: 'ফেরত পাঠান', rates: 'রেট', bills: 'বিল', cmp: 'তুলনা', cmpIntro: 'একই আইটেম, প্রতি সাপ্লায়ারের দাম — সবচেয়ে সস্তা আগে। পাওয়া দাম চিহ্নিত।', gap: 'ফারাক', recv: 'পাওয়া', noCmp: 'এখনো কোনো দাম নেই।', days: 'দিন', late: 'দেরি', back: 'ফেরত পাঠানো',
+  bn: { supAll: 'সব', abT: 'সব বিল', abSort: 'ক্রম', abSup: 'সাপ্লায়ার', abSt: 'অবস্থা', abMon: 'মাস', abClr: 'মুছুন', abN: '{n}টি বিল', abNone: 'কোনো বিল মেলেনি।', ab300: 'এখানে শুধু সবচেয়ে নতুন 300টি বিল আছে।', abS: { new: 'নতুন আগে', old: 'পুরনো আগে', hi: 'টাকা: বেশি আগে', lo: 'টাকা: কম আগে', az: 'সাপ্লায়ার A–Z' }, noGst: 'GST নম্বর নেই', toEnter: 'বিল তুলতে হবে', paidT: 'শোধ হয়েছে', oweT: 'দিতে হবে', noWait: 'কোনো মালের বিল বাকি নেই।', noOwe: 'কিছু দেনা নেই।', noPaid: 'এখনও কোনো বিল শোধ হয়নি।', billCame: 'বিল এল', owedW: 'দিতে হবে', clearedW: 'শোধ', checkNew: 'নতুন — দেখে নিন', seenW: 'দেখেছি ✓', paidNote: 'বিল শুধু ব্যাংক, ক্যাশ বা স্টাফ এন্ট্রিতে শোধ হয়। এখানে কিছু শোধ হয় না।', expW: 'খরচ', came: 'এসেছে', noCame: 'এখনও কিছু আসেনি।', more1: 'আরও লাইন', challanW: 'চালান', pend: 'আসা বাকি', stock: 'কাপড় স্টক', ret: 'ফেরত পাঠান', rates: 'রেট', bills: 'বিল', cmp: 'তুলনা', cmpIntro: 'একই আইটেম, প্রতি সাপ্লায়ারের দাম — সবচেয়ে সস্তা আগে। পাওয়া দাম চিহ্নিত।', gap: 'ফারাক', recv: 'পাওয়া', noCmp: 'এখনো কোনো দাম নেই।', days: 'দিন', late: 'দেরি', back: 'ফেরত পাঠানো',
     rec: 'এসেছে', given: 'কারিগরকে দেওয়া', inStock: 'স্টকে', open: 'খোলা স্টক', pickItem: 'আইটেম বাছুন', why: 'কেন?', howMuch: 'কত?', save: 'সেভ করুন',
     reasons: { Damage: 'খারাপ', 'Wrong colour': 'ভুল রং', 'Short width': 'কম চওড়া', Other: 'অন্য' }, vendor: 'ভেন্ডর', billNo: 'বিল নম্বর', billDate: 'বিলের তারিখ',
     amount: 'বিলের টাকা', tick: 'এই বিলের মাল টিক দিন', st: { 'Ready to pay': 'পেমেন্টের জন্য তৈরি', 'Not matching': 'মিলছে না', 'On hold': 'আটকে রাখা', Paid: 'পেমেন্ট হয়েছে' },
@@ -66,7 +66,7 @@ export function pendingByVendor(d, today, red, q = '', back = []) {
 const subTabsAll = (b) => [['pend', L('pend')], ['came', L('came')], ['stock', L('stock')], ['ret', L('ret')]].concat(b && b.rates && !b.vendors ? [['rate', L('rates')], ['cmp', L('cmp')]] : []);
 const SUP_SUBS = (b) => [['list', L('supAll')], ['nogst', L('noGst')]].concat(b && b.rates ? [['rate', L('rates')], ['cmp', L('cmp')]] : []);
 /** Bills (one door, step 5): Bills to enter · We owe · Paid — three views of the bill figures the We owe screen reads (ruh_po_bill2_data); nothing is saved or paid here */
-const BILL_SUBS = () => [['enter', L('toEnter')], ['owe', L('oweT')], ['paid', L('paidT')]];
+const BILL_SUBS = () => [['enter', L('toEnter')], ['owe', L('oweT')], ['paid', L('paidT')], ['all', L('supAll')]];
 const subTabs = (b) => (B.place === 'bills' ? (b && b.vendors ? BILL_SUBS() : []) : B.place === 'sup' ? SUP_SUBS(b) : subTabsAll(b));
 
 function pendHtml(d, today, q) {
@@ -193,6 +193,35 @@ export async function loadBills(test, force, redraw) { if (b2Busy || (!force && 
   try { const r = await rpc('ruh_po_bill2_data', { p_test: !!test }); if (r && r.ok) B2 = r; } catch { /* keep the last answer */ }
   b2At = Date.now(); b2Busy = false; if (redraw) redraw(); }
 const upv = (v) => String(v ?? '').trim().toUpperCase();
+// ---- Bills › All (Ankit 3 Jan 2027): every purchase bill, owed and paid, in one list with sort and filter — as All POs is for orders ----
+export const AB = { sort: 'new', v: '', st: '', m: '' };
+const AB_SORTS = ['new', 'old', 'hi', 'lo', 'az'];
+const abMonth = (ym) => fmtMonth(ym, 'year');
+function allBillsHtml(x2, q, rates) {
+  const src = (x2.bills || []).filter((x) => hit(q, x.v, x.no, x.grns)), isPaid = (x) => x.status === 'Paid', mon = (x) => String(x.date || '').slice(0, 7);
+  const keep = (x, skip) => (skip === 'v' || !AB.v || upv(x.v) === AB.v) && (skip === 'st' || !AB.st || (AB.st === 'paid') === isPaid(x)) && (skip === 'm' || !AB.m || mon(x) === AB.m);
+  const cnt = (skip, key) => { const n = {}; src.filter((x) => keep(x, skip)).forEach((x) => { const k = key(x); n[k] = (n[k] || 0) + 1; }); return n; };   // each list counts what the OTHER filters leave
+  const nv = cnt('v', (x) => upv(x.v)), ns = cnt('st', (x) => (isPaid(x) ? 'paid' : 'owe')), nm = cnt('m', mon);
+  const opt = (v, cur, text, n) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(text)}${n == null ? '' : ` (${n})`}</option>`;
+  const list = src.filter((x) => keep(x));
+  const num = (x) => Number(x.amount) || 0, dt = (x) => String(x.date || '');
+  list.sort(AB.sort === 'old' ? (a, c) => (dt(a) > dt(c) ? 1 : dt(a) < dt(c) ? -1 : 0) : AB.sort === 'hi' ? (a, c) => num(c) - num(a) : AB.sort === 'lo' ? (a, c) => num(a) - num(c)
+    : AB.sort === 'az' ? (a, c) => upv(a.v).localeCompare(upv(c.v)) || (dt(a) < dt(c) ? 1 : -1) : (a, c) => (dt(a) < dt(c) ? 1 : dt(a) > dt(c) ? -1 : 0));
+  const sorts = rates ? AB_SORTS : AB_SORTS.filter((k) => k !== 'hi' && k !== 'lo');   // no amounts without the rates tick
+  const total = Math.round(list.reduce((a, x) => a + num(x), 0) * 100) / 100, any = AB.v || AB.st || AB.m || AB.sort !== 'new';
+  const row = (x) => { const paid = isPaid(x); return `<div class="line" data-abrow="${esc(x.id)}"><span style="min-width:0"><b>${esc(x.no)}</b> · ${fmtDay(x.date)}<br><small class="muted">${esc(fmtName(x.v))}${x.kind === 'expense' ? ' · ' + L('expW') + (x.head ? ' · ' + esc(x.head) : '') : x.grns ? ' · ' + esc(x.grns) : ''}</small></span>
+      <span class="num" style="white-space:nowrap;text-align:right">${rates && x.amount != null ? `<b>${fmtMoney(x.amount)}</b><br>` : ''}<small class="${paid ? 'green' : 'amber'}" style="font-weight:600">${paid ? L('clearedW') + (x.paidOn ? ' · ' + fmtDay(x.paidOn) : '') : L('owedW')}</small></span></div>`; };
+  const filt = `<div class="frow" style="margin-bottom:8px">
+      <label><span class="label">${L('abSort')}</span><select data-ab="sort">${sorts.map((k) => opt(k, AB.sort, L('abS')[k])).join('')}</select></label>
+      <label><span class="label">${L('abSup')}</span><select data-ab="v"><option value="">${L('supAll')}</option>${Object.keys(nv).concat(AB.v && !nv[AB.v] ? [AB.v] : []).sort((a, c) => a.localeCompare(c)).map((k) => opt(k, AB.v, fmtName(k), nv[k] || 0)).join('')}</select></label>
+      <label><span class="label">${L('abSt')}</span><select data-ab="st"><option value="">${L('supAll')}</option>${opt('owe', AB.st, L('oweT'), ns.owe || 0)}${opt('paid', AB.st, L('paidT'), ns.paid || 0)}</select></label>
+      <label><span class="label">${L('abMon')}</span><select data-ab="m"><option value="">${L('supAll')}</option>${Object.keys(nm).concat(AB.m && !nm[AB.m] ? [AB.m] : []).filter(Boolean).sort().reverse().map((k) => opt(k, AB.m, abMonth(k), nm[k] || 0)).join('')}</select></label>
+      ${any ? `<button class="chip" data-abclr style="flex:none">${L('abClr')}</button>` : ''}</div>`;
+  return grid([card('b-all', 'list', L('abT'), filt
+    + `<div class="kpi"><span class="label">${L('abN').replace('{n}', fmtNum(list.length))}</span>${rates ? `<b data-abtotal>${fmtMoney(total)}</b>` : ''}</div>`
+    + (list.length ? list.slice(0, 300).map(row).join('') : `<p class="muted">${L('abNone')}</p>`)
+    + ((x2.bills || []).length >= 300 ? `<p class="muted" style="margin-top:8px"><small>${L('ab300')}</small></p>` : ''))]);
+}
 function bills2Html(b, d, today, q, mayE) {
   const x2 = B2; if (!x2) return '<div class="card" data-wait="bills" style="text-align:center">…</div>';
   const day = x2.today || today, rates = !!x2.rates;
@@ -204,6 +233,7 @@ function bills2Html(b, d, today, q, mayE) {
         <span class="num" style="white-space:nowrap;text-align:right"><b>${q3(w.qty)}</b><br><small class="${n > 7 ? 'red' : 'muted'}">${n} ${L('days')}</small></span></div>`; }).join('')
       + (mayE && x2.canWork ? `<button class="btn-main big" data-bc="${esc(g.v)}" style="width:100%;margin-top:8px">${L('billCame')} ›</button>` : ''))));
   }
+  if (B.sub === 'all') return allBillsHtml(x2, q, rates);
   const all = (x2.bills || []).filter((x) => hit(q, x.v, x.no, x.grns)), paid = B.sub === 'paid', list = all.filter((x) => (x.status === 'Paid') === paid);
   const row = (x) => `<div class="line"><span style="min-width:0"><b>${esc(x.no)}</b> · ${fmtDay(x.date)}<br><small class="muted">${esc(fmtName(x.v))}${x.kind === 'expense' ? ' · ' + L('expW') + (x.head ? ' · ' + esc(x.head) : '') : x.grns ? ' · ' + esc(x.grns) : ''}</small></span>
       <span class="num" style="white-space:nowrap;text-align:right">${rates && x.amount != null ? `<b>${fmtMoney(x.amount)}</b><br>` : ''}<small class="${paid ? 'green' : 'amber'}" style="font-weight:600">${paid ? L('clearedW') + (x.paidOn ? ' · ' + fmtDay(x.paidOn) : '') : L('owedW')}</small></span></div>`;
@@ -267,6 +297,8 @@ export function wireBuy(root, test, redraw, take) {
   on('#bynew', () => import('./bill_screen.js').then((m) => B.take((el, d, bk, sv) => m.openEntry(el, d, bk, sv))).catch(() => { }));
   on('#byowe', () => import('./owe_screen.js').then((m) => B.take((el, d, bk, sv) => m.openOwe(el, d, bk, sv))).catch(() => { }));
   if (B.place === 'bills') loadBills(test, false, redraw);
+  root.querySelectorAll('[data-ab]').forEach((e) => { e.onchange = () => { AB[e.dataset.ab] = e.value; redraw(); }; });   // Bills › All: sort and filters
+  on('[data-abclr]', () => { AB.sort = 'new'; AB.v = ''; AB.st = ''; AB.m = ''; redraw(); });
   on('[data-bc]', (e) => import('./bill_screen.js').then((m) => B.take((el, d, bk, sv) => m.openEntry(el, d, bk, sv, { mode: 'bill', only: true, v: e.dataset.bc }))).catch(() => { }));
   on('[data-seen2]', async (e) => { try { const r = await saveOnce('ruh_po_bill_notice_seen', { p_id: e.dataset.seen2 }); if (r && r.ok && B2) { B2.notices = (B2.notices || []).filter((n) => n.id !== e.dataset.seen2); redraw(); } } catch { /* stays listed */ } });
   wireFab(root, redraw);
