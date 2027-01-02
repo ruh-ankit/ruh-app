@@ -163,6 +163,7 @@ export function buyHtml(d, today, q) {
   if (B.want) { if (subs.some((s) => s[0] === B.want)) { B.sub = B.want; B.want = ''; } }   // deep link: apply the sub named in the URL once it is available (data/permission-dependent subs)
   if (!subs.some((s) => s[0] === B.sub)) B.sub = B.place === 'bills' && subs.length ? 'bill' : 'pend';
   const inBills = B.place === 'bills';
+  if (inBills && !b) return '<div class="card" data-wait="bills" style="text-align:center">…</div>';   // the Bills lists are not here yet: never show the Goods in list in their place
   // New entry / We owe (1 Jan 2027): one entry for challans, bills and expenses; shown with the vendors tick, opened full screen by screens.js
   // Receive goods is the first button here (2 Jan 2027: it is no longer a place in the menu), for everyone who may receive
   const mayR = !inBills && !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false)), bills = inBills && !!(d && d.vendors !== false), mayE = !!(d && d.level !== 'Viewer' && !(d.can && d.can.receive === false));
