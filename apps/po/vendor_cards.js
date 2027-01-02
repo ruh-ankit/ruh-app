@@ -38,3 +38,5 @@ export const cardBtn = (name) => (cardsOn() && C.canWork !== false
   ? `<div style="margin-top:8px"><button class="chip" data-vcard="${esc(name)}">${esc(L('btn'))}</button></div>` : '');
 /** how many suppliers of the list still have no GST number and are not marked "not registered" */
 export const cardsLeft = (names) => (cardsOn() ? (names || []).filter((n) => { const c = cardOf(n); return !(c && (c.gstin || c.unreg)); }).length : 0);
+/** is this supplier's GST number still missing (no number and not marked "not registered")? false until the cards are read */
+export const cardMissing = (name) => { if (!cardsOn()) return false; const c = cardOf(name); return !(c && (c.gstin || c.unreg)); };
