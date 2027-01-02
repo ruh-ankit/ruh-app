@@ -1,0 +1,148 @@
+// Ruh Contacts (Ankit 2 Jan 2027; brief claude/RUH-CONTACTS-BRIEF-2027-01-02.md) — step 1, first part: READ ONLY.
+// One list of every firm the signed-in person may see (customers, agents, araths, transports, vendors, Ruh team), straight from
+// the lists Ruh Central keeps (door ruh_contacts_data — no second copy). Search by name, place, person or number. One firm opens
+// with its people and numbers; Call and WhatsApp only open the phone's own apps. A typed number is checked against every list
+// (door ruh_contacts_number): saved or not, and under whom. Nothing is saved from this screen yet.
+import { softly, softSet } from '../../shared/soft.js';
+import { rpc } from '../../shared/auth.js';
+import { pick, lang } from '../../shared/words.js';
+import { topBar, wireMenus, dots } from '../../shared/clean.js';
+import { setTitle } from '../../shared/title.js';
+import { fmtName, fmtNum } from '../../shared/format.js';
+import { esc, LS } from '../../shared/core.js';
+import { useLook, head, empty, skel } from '../../shared/list_look.js';
+import { icon } from '../../shared/dash.js';
+import { postName, tenDigits } from '../../shared/person_card.js';
+import { chipsOf, peopleMap, filterRows, isNumber, letterOf, initials, shade, numbersOf, telHref, waHref, showNum, keyOf } from './logic.js';
+
+const W = {
+  en: { title: 'Contacts', find: 'Search name, place or number', all: 'All', customer: 'Customer', agent: 'Agent', arath: 'Arath', transport: 'Transport', vendor: 'Vendor', vagent: 'Vendor agent', staff: 'Ruh team',
+    g_customer: 'Customers', g_agent: 'Agents', g_arath: 'Araths', g_transport: 'Transports', g_vendor: 'Vendors', g_vagent: 'Vendor agents', g_staff: 'Ruh team',
+    none: 'No contact found', more: 'Show more', back: 'Contacts', call: 'Call', wa: 'WhatsApp', nums: 'Numbers', noNum: 'No number saved yet', firmNo: 'Firm number', via: 'Agent', withW: 'Salesperson',
+    waiting: 'Waiting for approval', noCard: 'No vendor card yet', chkT: 'This number', chkYes: 'Already saved under', chkNo: 'Not saved anywhere', chkHid: 'Saved under a contact of another team',
+    chkBooks: 'Also in the party list from the books', chkSales: 'Sales list', chkFirm: 'Firm number', chkWait: 'Checking…', fail: 'Could not load. Check the internet and try again.', retry: 'Try again', count: 'contacts' },
+  hi: { title: 'कॉन्टैक्ट', find: 'नाम, जगह या नंबर खोजें', all: 'सब', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', vendor: 'वेंडर', vagent: 'वेंडर एजेंट', staff: 'रूह टीम',
+    g_customer: 'ग्राहक', g_agent: 'एजेंट', g_arath: 'आढ़त', g_transport: 'ट्रांसपोर्ट', g_vendor: 'वेंडर', g_vagent: 'वेंडर एजेंट', g_staff: 'रूह टीम',
+    none: 'कोई कॉन्टैक्ट नहीं मिला', more: 'और दिखाएँ', back: 'कॉन्टैक्ट', call: 'कॉल', wa: 'व्हाट्सऐप', nums: 'नंबर', noNum: 'अभी कोई नंबर सेव नहीं', firmNo: 'फर्म का नंबर', via: 'एजेंट', withW: 'सेल्स',
+    waiting: 'मंज़ूरी बाकी', noCard: 'वेंडर कार्ड अभी नहीं', chkT: 'यह नंबर', chkYes: 'पहले से सेव है', chkNo: 'कहीं सेव नहीं है', chkHid: 'दूसरी टीम के कॉन्टैक्ट में सेव है',
+    chkBooks: 'बही की पार्टी सूची में भी है', chkSales: 'सेल्स सूची', chkFirm: 'फर्म का नंबर', chkWait: 'जाँच हो रही है…', fail: 'लोड नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।', retry: 'फिर कोशिश करें', count: 'कॉन्टैक्ट' },
+  bn: { title: 'কন্টাক্ট', find: 'নাম, জায়গা বা নম্বর খুঁজুন', all: 'সব', customer: 'গ্রাহক', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', vendor: 'ভেন্ডর', vagent: 'ভেন্ডর এজেন্ট', staff: 'রুহ টিম',
+    g_customer: 'গ্রাহক', g_agent: 'এজেন্ট', g_arath: 'আড়ত', g_transport: 'ট্রান্সপোর্ট', g_vendor: 'ভেন্ডর', g_vagent: 'ভেন্ডর এজেন্ট', g_staff: 'রুহ টিম',
+    none: 'কোনো কন্টাক্ট পাওয়া যায়নি', more: 'আরও দেখান', back: 'কন্টাক্ট', call: 'কল', wa: 'হোয়াটসঅ্যাপ', nums: 'নম্বর', noNum: 'এখনও কোনো নম্বর সেভ নেই', firmNo: 'ফার্মের নম্বর', via: 'এজেন্ট', withW: 'সেলস',
+    waiting: 'অনুমোদন বাকি', noCard: 'ভেন্ডর কার্ড এখনও নেই', chkT: 'এই নম্বর', chkYes: 'আগে থেকেই সেভ আছে', chkNo: 'কোথাও সেভ নেই', chkHid: 'অন্য টিমের কন্টাক্টে সেভ আছে',
+    chkBooks: 'খাতার পার্টি তালিকাতেও আছে', chkSales: 'সেলস তালিকা', chkFirm: 'ফার্মের নম্বর', chkWait: 'দেখা হচ্ছে…', fail: 'লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', retry: 'আবার চেষ্টা করুন', count: 'কন্টাক্ট' },
+};
+const L = pick(W);
+const PAGE = 80;   // rows drawn at a time; "Show more" brings the next lot
+const IC_CALL = '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+const IC_WA = '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>';
+const CSS = `.ct-find{display:flex;align-items:center;gap:10px;min-height:50px;border-radius:25px;background:var(--tint);padding:0 16px;color:var(--mute);margin:4px 0 10px}
+.ct-find input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);min-height:48px;padding:0}
+.ct-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.ct-chips .chip{min-height:40px;font-weight:600}.ct-chips .chip small{font-weight:500;opacity:.8;margin-left:4px}
+.ct-cnt,.ct-mut{color:var(--mute);font-size:12.5px;margin:0 0 6px}.ct-mut{margin:0}
+.ct-list{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--edge)}
+.ct-row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 0;border:0;border-top:1px solid var(--edge);background:transparent;text-align:left;color:var(--ink);font:inherit;width:100%;cursor:pointer}
+.ct-row:first-child{border-top:0}.ct-let{width:34px;text-align:center;font-weight:700;color:var(--maroon);flex:none;font-size:14px}
+.ct-av{width:42px;height:42px;border-radius:21px;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;background:var(--maroon-soft);color:var(--maroon)}
+.ct-av.s1{background:var(--gold-soft);color:var(--ink)}.ct-av.s2{background:var(--info-soft);color:var(--info)}.ct-av.s3{background:var(--violet-soft);color:var(--violet)}
+.ct-av.big{width:84px;height:84px;border-radius:42px;font-size:28px}
+.ct-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.ct-tx b{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-tx small{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-more{margin:12px auto 0;display:block}
+.ct-hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 14px;text-align:center}.ct-hero h2{margin:0;font-size:22px;font-weight:600}
+.ct-hero small{color:var(--mute);font-size:13px}.ct-hero .st{margin-top:2px}
+.ct-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.ct-act{min-height:64px;border-radius:16px;border:0;background:var(--maroon-soft);color:var(--maroon);font-weight:600;font-size:13.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-decoration:none}
+.ct-act[aria-disabled=true]{background:var(--tint);color:var(--faint);pointer-events:none}
+.ct-card{background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:10px 14px;margin:0 0 12px}.ct-card h3{margin:0 0 2px;font-size:13px;font-weight:700}
+.ct-num{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid var(--edge)}.ct-num:first-of-type{border-top:0}
+.ct-num span{flex:1;min-width:0;display:flex;flex-direction:column}.ct-num span b{font-weight:500;font-size:16px}.ct-num span small{color:var(--mute);font-size:12.5px}
+.ct-num a{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--maroon);background:var(--maroon-soft);flex:none}
+.ct-chk{background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:12px 14px;margin:0 0 10px}.ct-chk h3{margin:0 0 4px;font-size:13px;font-weight:700}
+.ct-chk .ok{color:var(--green);font-weight:600}.ct-chk .no{color:var(--amber);font-weight:600}.ct-chk button{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;color:var(--ink);min-height:44px;padding:4px 0;cursor:pointer}
+.ct-chk button small{display:block;color:var(--mute);font-size:12.5px}`;
+const look = () => { useLook(); if (typeof document === 'undefined' || document.getElementById('ct-css')) return; const s = document.createElement('style'); s.id = 'ct-css'; s.textContent = CSS; document.head.appendChild(s); };
+
+export function openContacts(root, goHome, me) {
+  const S = { d: LS.json('ruh.contacts.list'), g: '', q: '', open: '', n: PAGE, err: false, chk: null, chkFor: '' };
+  let pm = peopleMap(S.d), chkT = 0;
+  const staffName = (u) => { const r = ((S.d && S.d.rows) || []).find((x) => x.k === 'staff' && String(x.ref).toLowerCase() === String(u || '').toLowerCase()); return r ? r.n : u; };
+  const av = (r, big) => `<span class="ct-av s${shade(r.n)}${big ? ' big' : ''}" aria-hidden="true">${esc(initials(r.n))}</span>`;
+  const subOf = (r) => dots(esc(L(r.k)), esc(fmtName(r.c || '')), r.wait ? esc(L('waiting')) : '');
+  const rowHtml = (r, lt) => `<button class="ct-row" data-open="${esc(keyOf(r))}"><span class="ct-let">${esc(lt)}</span>${av(r)}<span class="ct-tx"><b>${esc(fmtName(r.n))}</b><small>${subOf(r)}</small></span></button>`;
+
+  // the number typed in the search box, checked on the server against every list (people, firm numbers, Sales list)
+  const chkHtml = () => {
+    const ten = isNumber(S.q) ? tenDigits(S.q) : '';
+    if (ten.length !== 10) return '';
+    const c = S.chkFor === ten ? S.chk : null;
+    if (!c) return `<div class="ct-chk" data-chk="wait"><h3>${esc(L('chkT'))} ${esc(showNum(ten))}</h3><span class="ct-mut">${esc(L('chkWait'))}</span></div>`;
+    const f = c.found || [], src = (x) => (x.src === 'sales' ? L('chkSales') : x.src === 'firm' ? L('chkFirm') : '');
+    const who = (x) => dots(esc(L(x.k)), esc(fmtName(x.c || '')), x.person ? esc(fmtName(x.person)) + (x.post ? ' (' + esc(postName(x.post, lang()) || x.post) + ')' : '') : '', esc(src(x)));
+    return `<div class="ct-chk" data-chk="${f.length ? 'yes' : c.hidden ? 'hidden' : 'no'}"><h3>${esc(L('chkT'))} ${esc(showNum(ten))}</h3>
+      ${f.length ? `<span class="no">${esc(L('chkYes'))}</span>${f.map((x) => `<button data-open="${esc(keyOf(x))}"><b>${esc(fmtName(x.n))}</b><small>${who(x)}</small></button>`).join('')}` : ''}
+      ${!f.length && !c.hidden ? `<span class="ok">${esc(L('chkNo'))}</span>` : ''}${c.hidden ? `<div class="no">${esc(L('chkHid'))}</div>` : ''}${c.books ? `<div class="ct-mut">${esc(L('chkBooks'))}</div>` : ''}</div>`;
+  };
+  const check = () => {
+    const ten = isNumber(S.q) ? tenDigits(S.q) : '';
+    if (ten.length !== 10 || S.chkFor === ten) return;
+    clearTimeout(chkT);
+    chkT = setTimeout(async () => { try { const r = await rpc('ruh_contacts_number', { p: { phone: ten } }); if (isNumber(S.q) && tenDigits(S.q) === ten) { S.chk = r; S.chkFor = ten; softly('#ctq', draw); } } catch { } }, 350);
+  };
+
+  const listHtml = () => {
+    if (!S.d) return head({ title: esc(L('title')) }) + (S.err ? empty(L('fail'), `<button class="btn-main" data-retry>${esc(L('retry'))}</button>`) : skel(6));
+    const chips = chipsOf(S.d), rows = filterRows(S.d, pm, S.g, S.q), show = rows.slice(0, S.n); let last = '';
+    return `<label class="ct-find">${icon('search', 20)}<input id="ctq" type="search" inputmode="search" autocomplete="off" placeholder="${esc(L('find'))}" value="${esc(S.q)}" aria-label="${esc(L('find'))}"></label>
+      ${chips.length > 1 ? `<div class="ct-chips">${chips.map((c) => `<button class="chip${S.g === c.g ? ' on' : ''}" data-g="${esc(c.g)}">${esc(c.g ? L('g_' + c.g) : L('all'))}<small>${fmtNum(c.n)}</small></button>`).join('')}</div>` : ''}
+      ${chkHtml()}
+      ${rows.length ? `<div class="ct-cnt" data-cnt>${fmtNum(rows.length)} ${esc(L('count'))}</div><div class="ct-list">${show.map((r) => { const l = letterOf(r.n), h = rowHtml(r, l === last ? '' : l); last = l; return h; }).join('')}</div>
+        ${rows.length > show.length ? `<button class="ct-more" data-more>${esc(L('more'))}</button>` : ''}` : empty(L('none'))}`;
+  };
+
+  const oneHtml = () => {
+    const r = ((S.d && S.d.rows) || []).find((x) => keyOf(x) === S.open);
+    if (!r) return head({ back: 'data-back', backText: L('back'), title: '' }) + empty(L('none'));
+    const nums = r.k === 'staff' ? [] : numbersOf(r, pm.get(keyOf(r)) || []), best = nums.find((x) => x.first) || nums[0], bestWa = nums.find((x) => x.wa && waHref(x.num)) || nums.find((x) => waHref(x.num));
+    const sub = dots(esc(L(r.k)), esc(fmtName(r.c || '')), r.ag ? esc(L('via')) + ': ' + esc(fmtName(r.ag)) : '', r.sp ? esc(L('withW')) + ': ' + esc(fmtName(staffName(r.sp))) : '');
+    const act = (href, ic, label, attr) => `<a class="ct-act" ${attr} ${href ? `href="${esc(href)}"${attr === 'data-wa' ? ' target="_blank" rel="noopener"' : ''}` : 'aria-disabled="true"'}>${ic}${esc(label)}</a>`;
+    return head({ back: 'data-back', backText: L('back'), title: '' }) +
+      `<div class="ct-hero">${av(r, true)}<h2>${esc(fmtName(r.n))}</h2><small>${sub}</small>${r.wait ? `<span class="st amber">${esc(L('waiting'))}</span>` : ''}${String(r.ref).startsWith('L:') ? `<span class="st">${esc(L('noCard'))}</span>` : ''}</div>
+      ${r.k === 'staff' ? '' : `<div class="ct-acts">${act(best && telHref(best.num), IC_CALL, L('call'), 'data-call')}${act(bestWa && waHref(bestWa.num), IC_WA, L('wa'), 'data-wa')}</div>
+      <div class="ct-card" data-nums><h3>${esc(L('nums'))}</h3>${nums.length ? nums.map((x) => `<div class="ct-num" data-num="${esc(x.ten)}"><span><b>${esc(showNum(x.num))}</b>
+          <small>${dots(x.firm ? esc(L('firmNo')) : esc(fmtName(x.person)), x.post ? esc(postName(x.post, lang()) || x.post) : '', x.wa ? esc(L('wa')) : '')}</small></span>
+          <a href="${esc(telHref(x.num))}" aria-label="${esc(L('call'))} ${esc(showNum(x.num))}">${IC_CALL}</a>${waHref(x.num) ? `<a href="${esc(waHref(x.num))}" target="_blank" rel="noopener" aria-label="${esc(L('wa'))} ${esc(showNum(x.num))}">${IC_WA}</a>` : ''}</div>`).join('')
+        : `<div class="ct-mut" data-nonum>${esc(L('noNum'))}</div>`}</div>`}`;
+  };
+
+  const draw = () => {
+    look();
+    // practice: false — read-only: the lists shown are the real ones and nothing is saved here, so no Practice mark
+    softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'cth', practice: false }) +
+      `<main class="rh-enter ct sl"><i hidden data-route-bare data-route="${S.open ? 'f/' + esc(encodeURIComponent(S.open)) : ''}"></i>${S.open ? oneHtml() : listHtml()}</main>`;
+    setTitle('Contacts', S.open ? 'Contact' : 'List');
+    wireMenus(root, draw);
+    const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = f; });
+    on('#cth', () => goHome());
+    on('[data-g]', (e) => { S.g = e.currentTarget.dataset.g; S.n = PAGE; draw(); });
+    on('[data-more]', () => { S.n += PAGE * 2; draw(); });
+    on('[data-open]', (e) => { S.open = e.currentTarget.dataset.open; draw(); try { scrollTo(0, 0); } catch { } });
+    on('[data-back]', () => { S.open = ''; draw(); });
+    on('[data-retry]', () => { S.err = false; draw(); load(); });
+    const q = root.querySelector('#ctq');
+    if (q) q.oninput = () => { S.q = q.value; S.n = PAGE; softly('#ctq', draw); const n = root.querySelector('#ctq'); if (n && n !== q) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } check(); };
+  };
+  const load = async () => {
+    try { const d = await rpc('ruh_contacts_data', { p: {} }); if (d && d.ok) { const same = JSON.stringify(d) === JSON.stringify(S.d); S.d = d; pm = peopleMap(d); S.err = false; LS.put('ruh.contacts.list', d); if (same) return; } else S.err = !S.d; }
+    catch { S.err = !S.d; }
+    if (root.isConnected) softly('#ctq', draw);
+  };
+  // every screen has its own link: /contacts/-/f/<group|ref> opens that firm; the plain address is the list
+  const onRoute = (e) => { const r = e.detail || {}, it = r.item || []; if (r.app !== 'contacts' || !root.isConnected) return;
+    const want = it[0] === 'f' && it[1] ? it[1] : ''; if (want === S.open) return; S.open = want; draw(); };
+  try { if (window.__ruhCtRoute) removeEventListener('ruh:route', window.__ruhCtRoute); window.__ruhCtRoute = onRoute; if (window.__ruhCtTick) clearInterval(window.__ruhCtTick); } catch { }
+  addEventListener('ruh:route', onRoute);
+  // smart refresh: the saved list shows at once; a fresh copy is read on open and every 30 seconds while the screen is in view
+  try { window.__ruhCtTick = setInterval(() => { if (!root.isConnected || !root.querySelector('.ct')) return clearInterval(window.__ruhCtTick); if (!document.hidden) load(); }, 30000); } catch { }
+  draw(); load();
+}

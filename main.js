@@ -250,29 +250,29 @@ function showPin(person, msg = '') {
 // (ruh_ml_data for approvals, ruh_collect_card for dues). Nothing is saved. Button ids (#a-…) unchanged.
 const HW = {
   en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', today: 'Today', daily: 'Daily work', sales: 'Sales & customers', office: 'Office',
-    acc: 'Accounts', sacc: 'Staff account', d_sacc: 'Hours, expenses, advances', pc: 'Office cash', d_pc: 'Cash expenses', photo: 'Photo Upload', tasks: 'Tasks', parcels: 'Parcels', ba: 'Business Analysis', salesApp: 'Sales', cust: 'Customer App', vend: 'Vendor App',
+    acc: 'Accounts', sacc: 'Staff account', d_sacc: 'Hours, expenses, advances', pc: 'Office cash', d_pc: 'Cash expenses', photo: 'Photo Upload', tasks: 'Tasks', parcels: 'Parcels', contacts: 'Contacts', ba: 'Business Analysis', salesApp: 'Sales', cust: 'Customer App', vend: 'Vendor App',
     hc: 'Health Check', hcOk: 'All OK', hcLook: '{n} to look at', agent: 'My parties', agents: 'Agents', collect: 'Collections', pre: 'Pre-orders', ml: 'Ruh Central', probs: 'Problems', newLook: 'New look',
     d_prod: 'Lots, slips and karigars', d_po: 'Orders and goods in', d_photo: 'Design photos', d_acc: 'Bills, expenses and pay', d_pl: 'Prices and stock',
     d_salesApp: 'Calls and follow-ups', d_collect: 'Customer dues', d_pre: 'Advance orders', d_cust: 'Shops and orders', d_agents: 'Agents and parties',
-    d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_ba: 'Reports and trends', d_hc: 'App and data checks',
+    d_agent: 'Your parties', d_tasks: 'Work and calendar', d_parcels: 'Send and receive', d_contacts: 'Firms, people, numbers', d_ba: 'Reports and trends', d_hc: 'App and data checks',
     d_ml: 'Lists, people and approvals', d_vend: 'Supplier view',
     openPos: '{n} open POs', late: 'Late PO lines', due7: 'PO lines due this week', wait: 'Waiting approval', toApprove: '{n} to approve', photoWait: 'Photos to approve',
     dues: 'Dues to collect', netFy: 'Net sales (no GST)', mineReq: 'My requests', mPend: 'waiting', mOk: 'approved', mNo: 'rejected', over90: '{n} over 90 days', due: '{n} due', onWay: '{n} on the way', parcelsWay: 'Parcels on the way', lateN: '{n} late', custChoose: '{n} to choose', custAsk: '{n} asks', custSee: '{n} edited', bkBad: 'Backup missed', bkSetup: 'Backup copy not set up', apprWait: 'approvals waiting', review: 'Review' },
   hi: { morning: 'सुप्रभात', afternoon: 'नमस्ते', evening: 'शुभ संध्या', today: 'आज', daily: 'रोज़ का काम', sales: 'सेल्स और ग्राहक', office: 'ऑफ़िस',
-    acc: 'अकाउंट्स', sacc: 'स्टाफ खाता', d_sacc: 'घंटे, खर्च, एडवांस', pc: 'ऑफिस कैश', d_pc: 'कैश खर्च', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
+    acc: 'अकाउंट्स', sacc: 'स्टाफ खाता', d_sacc: 'घंटे, खर्च, एडवांस', pc: 'ऑफिस कैश', d_pc: 'कैश खर्च', photo: 'फोटो अपलोड', tasks: 'काम', parcels: 'पार्सल', contacts: 'कॉन्टैक्ट', ba: 'बिज़नेस एनालिसिस', salesApp: 'सेल्स', cust: 'कस्टमर ऐप', vend: 'वेंडर ऐप',
     hc: 'हेल्थ चेक', hcOk: 'सब ठीक', hcLook: '{n} देखने हैं', agent: 'मेरी पार्टियाँ', agents: 'एजेंट', collect: 'वसूली', pre: 'प्री-ऑर्डर', ml: 'रूह सेंट्रल', probs: 'समस्याएँ', newLook: 'नया रूप',
     d_prod: 'लॉट, स्लिप और कारीगर', d_po: 'ऑर्डर और आया माल', d_photo: 'डिज़ाइन फोटो', d_acc: 'बिल, खर्च और भुगतान', d_pl: 'दाम और स्टॉक',
     d_salesApp: 'कॉल और फॉलो-अप', d_collect: 'ग्राहकों का बकाया', d_pre: 'एडवांस ऑर्डर', d_cust: 'दुकानें और ऑर्डर', d_agents: 'एजेंट और पार्टियाँ',
-    d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
+    d_agent: 'आपकी पार्टियाँ', d_tasks: 'काम और कैलेंडर', d_parcels: 'भेजना और पाना', d_contacts: 'फर्म, लोग, नंबर', d_ba: 'रिपोर्ट और रुझान', d_hc: 'ऐप और डेटा जाँच',
     d_ml: 'सूचियाँ, लोग और मंज़ूरी', d_vend: 'सप्लायर व्यू',
     openPos: '{n} खुले PO', late: 'देर वाली PO लाइनें', due7: 'इस हफ़्ते आने वाली लाइनें', wait: 'मंज़ूरी बाकी', toApprove: '{n} मंज़ूरी बाकी', photoWait: 'फोटो मंज़ूरी बाकी',
     dues: 'वसूली बाकी', netFy: 'शुद्ध बिक्री (बिना GST)', mineReq: 'मेरी अर्ज़ियाँ', mPend: 'बाकी', mOk: 'मंज़ूर', mNo: 'नामंज़ूर', over90: '{n} 90 दिन से ज़्यादा', due: '{n} बाकी', onWay: '{n} रास्ते में', parcelsWay: 'पार्सल रास्ते में', lateN: '{n} देर से', custChoose: '{n} चुनने हैं', custAsk: '{n} सवाल', custSee: '{n} बदले', bkBad: 'बैकअप नहीं हुआ', bkSetup: 'बैकअप कॉपी चालू नहीं', apprWait: 'मंज़ूरी बाकी', review: 'देखें' },
   bn: { morning: 'সুপ্রভাত', afternoon: 'নমস্কার', evening: 'শুভ সন্ধ্যা', today: 'আজ', daily: 'রোজের কাজ', sales: 'সেলস ও গ্রাহক', office: 'অফিস',
-    acc: 'অ্যাকাউন্টস', sacc: 'স্টাফ খাতা', d_sacc: 'ঘণ্টা, খরচ, অগ্রিম', pc: 'অফিস ক্যাশ', d_pc: 'ক্যাশ খরচ', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
+    acc: 'অ্যাকাউন্টস', sacc: 'স্টাফ খাতা', d_sacc: 'ঘণ্টা, খরচ, অগ্রিম', pc: 'অফিস ক্যাশ', d_pc: 'ক্যাশ খরচ', photo: 'ছবি আপলোড', tasks: 'কাজ', parcels: 'পার্সেল', contacts: 'কন্টাক্ট', ba: 'ব্যবসা বিশ্লেষণ', salesApp: 'সেলস', cust: 'কাস্টমার অ্যাপ', vend: 'ভেন্ডর অ্যাপ',
     hc: 'হেলথ চেক', hcOk: 'সব ঠিক', hcLook: '{n} দেখতে হবে', agent: 'আমার পার্টি', agents: 'এজেন্ট', collect: 'আদায়', pre: 'প্রি-অর্ডার', ml: 'রুহ সেন্ট্রাল', probs: 'সমস্যা', newLook: 'নতুন রূপ',
     d_prod: 'লট, স্লিপ ও কারিগর', d_po: 'অর্ডার ও আসা মাল', d_photo: 'ডিজাইনের ছবি', d_acc: 'বিল, খরচ ও পেমেন্ট', d_pl: 'দাম ও স্টক',
     d_salesApp: 'কল ও ফলো-আপ', d_collect: 'গ্রাহকের বকেয়া', d_pre: 'অগ্রিম অর্ডার', d_cust: 'দোকান ও অর্ডার', d_agents: 'এজেন্ট ও পার্টি',
-    d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
+    d_agent: 'আপনার পার্টি', d_tasks: 'কাজ ও ক্যালেন্ডার', d_parcels: 'পাঠানো ও পাওয়া', d_contacts: 'ফার্ম, লোক, নম্বর', d_ba: 'রিপোর্ট ও প্রবণতা', d_hc: 'অ্যাপ ও ডেটা যাচাই',
     d_ml: 'তালিকা, লোক ও অনুমোদন', d_vend: 'সাপ্লায়ার ভিউ',
     openPos: '{n} খোলা PO', late: 'দেরির PO লাইন', due7: 'এই সপ্তাহে আসার লাইন', wait: 'অনুমোদন বাকি', toApprove: '{n} অনুমোদন বাকি', photoWait: 'ছবি অনুমোদন বাকি',
     dues: 'আদায় বাকি', netFy: 'নেট বিক্রি (GST ছাড়া)', mineReq: 'আমার অনুরোধ', mPend: 'বাকি', mOk: 'মঞ্জুর', mNo: 'নামঞ্জুর', over90: '{n} ৯০ দিনের বেশি', due: '{n} বাকি', onWay: '{n} পথে', parcelsWay: 'পার্সেল পথে', lateN: '{n} দেরি', custChoose: '{n} বাছতে হবে', custAsk: '{n} প্রশ্ন', custSee: '{n} বদলানো', bkBad: 'ব্যাকআপ হয়নি', bkSetup: 'ব্যাকআপ কপি চালু নেই', apprWait: 'অনুমোদন বাকি', review: 'দেখুন' },
@@ -298,6 +298,7 @@ const IC = Object.fromEntries([   // [key, svg inside] (pairs, so the word-count
   ['agent', '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
   ['tasks', '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>'],
   ['parcels', '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>'],
+  ['contacts', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
   ['ba', '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>'],
   ['hc', '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>'],
   ['ml', '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'],
@@ -462,6 +463,7 @@ function homeBody(me) {
     ['office', [
       A.Tasks && T('a-tasks', 'tasks', hw('tasks')),
       A.Parcels && T('a-parcels', 'parcels', hw('parcels'), N.parcelsWay ? hw('onWay', N.parcelsWay) : ''),
+      sa && T('a-contacts', 'contacts', hw('contacts')),   // Ruh Contacts (2 Jan 2027): Super Admin only until Ankit opens it to staff
       A['Business Analysis'] && T('a-ba', 'ba', hw('ba')),
       sa && T('a-hc', 'hc', hw('hc'), N.hc ? (N.hc.dot === 'green' ? hw('hcOk') : hw('hcLook', (N.hc.red || 0) + (N.hc.amber || 0))) : '', 0, N.hc && N.hc.dot),
       (sa || (J('ruh.home.sum') || {}).pc) && T('a-pc', 'pc', hw('pc')),   // Office Petty Cash (16 Dec): the Super Admin + the office cash keeper (Abhijit)
@@ -628,10 +630,11 @@ function drawHome(me, quiet) {
   const scb = $('#a-sacc'); if (scb) scb.onclick = go('staffacc', () => import('./apps/staffacc/screens.js').then((m) => m.openStaffAcc(app, back, me)));
   const pccb = $('#a-pc'); if (pccb) pccb.onclick = go('pettycash', () => import('./apps/pettycash/screens.js').then((m) => m.openPettyCash(app, back, me)));
   const pcb = $('#a-parcels'); if (pcb) pcb.onclick = go('parcels', () => import('./apps/parcels/screens.js').then((m) => m.openParcels(app, back, me)));
+  const ctb = $('#a-contacts'); if (ctb) ctb.onclick = go('contacts', () => import('./apps/contacts/screens.js').then((m) => m.openContacts(app, back, me)));
   const rb = $('#a-pre'); if (rb) rb.onclick = go('preorders', () => import('./apps/preorder/screens.js').then((m) => m.openPreorders(app, back, me)));
   const nb = $('#a-prodnew'); if (nb) nb.onclick = () => (setTitle('Production'), import('./apps/production/index.js').then((m) => m.openProductionNew(app, me, back, () => { signOut(); wipeBiz(); showSignIn(); })));
   $('#out').onclick = () => { signOut(); wipeBiz(); LS.get('ruh.device') === 'team' ? showTiles() : showSignIn(); };   // set before an app opens itself below (a refresh on #po opened PO first and this line then failed)
-  const want = appKey() === 'production-new' ? nb : { production: pb, po: ob, pricelist: lb, problems: qb, links: mb, agent: gb, agents: sb, collect: cb, preorders: rb, tasks: tb, photos: hb, ba: ab, health: kb, customer: lsb, vendor: vb, sales: lsb, accounts: acb, staffacc: scb, pettycash: pccb, parcels: pcb }[appKey()];
+  const want = appKey() === 'production-new' ? nb : { production: pb, po: ob, pricelist: lb, problems: qb, links: mb, agent: gb, agents: sb, collect: cb, preorders: rb, tasks: tb, photos: hb, ba: ab, health: kb, customer: lsb, vendor: vb, sales: lsb, accounts: acb, staffacc: scb, pettycash: pccb, parcels: pcb, contacts: ctb }[appKey()];
   if (want) { routeRestore(); want.click(); }
   else if (appKey() && appKey() !== 'production-new') history.replaceState(null, '', '/');   // an app this person cannot open (e.g. /central below GM): stay on Home, never another app
   else if (me.apps && Object.keys(me.apps).length === 1 && !sessionStorage.getItem('ruh.homeSeen')) {   // one app only → straight into it (Master Links rule)
