@@ -16,7 +16,7 @@ const W = {
     onTag: 'On', offTag: 'Off', lockedTag: 'Locked', last: 'Last sign-in', never: 'Never signed in', mobile: 'Mobile number',
     mob10: 'Type the 10-digit mobile', save: 'Save', cancel: 'Cancel', pinMade: 'PIN made', pinOnce: 'Shown once — hand it over in person',
     done: 'Done', signinOff: 'Sign-in for this app is not switched on yet.', notPilot: 'Not in the pilot yet',
-    custNote: "A customer's login is set on that customer's card (there are hundreds, so they are not listed here).", openCust: 'Open customers',
+    custNote: "A customer's login is set on that customer's card (there are hundreds, so they are not listed here).", openCust: 'Open customers', cLive: 'Who is signed in now', cSign: 'New sign-ups to approve', cShop: 'New test shop', cChk: 'Login checks', cWork: 'Customer login work',
     sells: 'Sells', buys: 'Buys', none: 'Nothing here yet.', err: 'Could not load. Try again.', retry: '↻',
     sureOff: 'Switch this login off?', sureOn: 'Switch this login on?', sureReset: 'Make a new PIN for this login?' },
   hi: { title: 'लॉगिन', staff: 'रूह स्टाफ़', agents: 'एजेंट', vendors: 'वेंडर', customers: 'ग्राहक', find: 'नाम खोजें',
@@ -24,7 +24,7 @@ const W = {
     onTag: 'चालू', offTag: 'बंद', lockedTag: 'लॉक', last: 'आख़िरी लॉगिन', never: 'कभी लॉगिन नहीं', mobile: 'मोबाइल नंबर',
     mob10: '10 अंक का मोबाइल लिखें', save: 'सेव', cancel: 'रद्द करें', pinMade: 'पिन बना', pinOnce: 'एक बार दिखेगा — खुद जाकर दें',
     done: 'हो गया', signinOff: 'इस ऐप का साइन-इन अभी चालू नहीं है।', notPilot: 'अभी पायलट में नहीं',
-    custNote: 'ग्राहक का लॉगिन उसके कार्ड पर बनता है (सैकड़ों हैं, इसलिए यहाँ सूची नहीं)।', openCust: 'ग्राहक खोलें',
+    custNote: 'ग्राहक का लॉगिन उसके कार्ड पर बनता है (सैकड़ों हैं, इसलिए यहाँ सूची नहीं)।', openCust: 'ग्राहक खोलें', cLive: 'अभी कौन लॉगिन है', cSign: 'नए खाते मंज़ूर करें', cShop: 'नई टेस्ट दुकान', cChk: 'लॉगिन जाँच', cWork: 'ग्राहक लॉगिन का काम',
     sells: 'बेचता है', buys: 'ख़रीदता है', none: 'अभी कुछ नहीं है।', err: 'खुल नहीं पाया। फिर कोशिश करें।', retry: '↻',
     sureOff: 'यह लॉगिन बंद करें?', sureOn: 'यह लॉगिन चालू करें?', sureReset: 'इस लॉगिन का नया पिन बनाएँ?' },
   bn: { title: 'লগইন', staff: 'রুহ স্টাফ', agents: 'এজেন্ট', vendors: 'ভেন্ডর', customers: 'কাস্টমার', find: 'নাম খুঁজুন',
@@ -32,7 +32,7 @@ const W = {
     onTag: 'চালু', offTag: 'বন্ধ', lockedTag: 'লক', last: 'শেষ লগইন', never: 'কখনও লগইন হয়নি', mobile: 'মোবাইল নম্বর',
     mob10: '১০ সংখ্যার মোবাইল লিখুন', save: 'সেভ', cancel: 'বাতিল', pinMade: 'পিন তৈরি', pinOnce: 'একবার দেখাবে — নিজে হাতে দিন',
     done: 'হয়ে গেছে', signinOff: 'এই অ্যাপের সাইন-ইন এখনও চালু হয়নি।', notPilot: 'এখনও পাইলটে নেই',
-    custNote: 'কাস্টমারের লগইন তার কার্ডে তৈরি হয় (শত শত আছে, তাই এখানে তালিকা নেই)।', openCust: 'কাস্টমার খুলুন',
+    custNote: 'কাস্টমারের লগইন তার কার্ডে তৈরি হয় (শত শত আছে, তাই এখানে তালিকা নেই)।', openCust: 'কাস্টমার খুলুন', cLive: 'এখন কে লগইন আছে', cSign: 'নতুন খাতা মঞ্জুর করুন', cShop: 'নতুন টেস্ট দোকান', cChk: 'লগইন চেক', cWork: 'কাস্টমার লগইনের কাজ',
     sells: 'বিক্রি করে', buys: 'কেনে', none: 'এখনও কিছু নেই।', err: 'খোলা গেল না। আবার চেষ্টা করুন।', retry: '↻',
     sureOff: 'এই লগইন বন্ধ করবেন?', sureOn: 'এই লগইন চালু করবেন?', sureReset: 'এই লগইনের নতুন পিন বানাবেন?' },
 };
@@ -100,7 +100,9 @@ function staffView() {
 }
 
 function custView() {
-  return `<div class="lg-note">${esc(L('custNote'))}</div><button class="btn-main" data-lgcust style="width:100%;min-height:48px;margin-top:10px">${esc(L('openCust'))}</button>`;
+  const b = (to, k, main) => `<button${main ? ' class="btn-main"' : ''} data-lgcust="${to}" style="width:100%;min-height:48px;margin-top:8px;text-align:left;padding:0 14px">${esc(L(k))} ›</button>`;
+  return `<b>${esc(L('cWork'))}</b>${b('/sales/logins/s/sup.signups', 'cSign', 1)}${b('/sales/logins', 'cLive')}${b('/sales/logins/s/sup.checks', 'cChk')}${b('/sales/logins/s/sup.newShop', 'cShop')}
+    <div class="lg-note" style="margin-top:14px">${esc(L('custNote'))}</div>${b('/sales/clients', 'openCust')}`;
 }
 
 export function loginsView() {
@@ -141,7 +143,7 @@ export function wireLogins(root, redraw) {
   const q = one('[data-lgq]');
   if (q) q.oninput = () => { G.q = q.value; redraw(); const n = root.querySelector('[data-lgq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
   const px = one('[data-lgpinx]'); if (px) px.onclick = () => { G.show = null; redraw(); };
-  const cst = one('[data-lgcust]'); if (cst) cst.onclick = () => { history.pushState(null, '', '/sales/clients'); dispatchEvent(new PopStateEvent('popstate')); };
+  all('[data-lgcust]').forEach((b) => b.onclick = () => { history.pushState(null, '', b.dataset.lgcust || '/sales/clients'); dispatchEvent(new PopStateEvent('popstate')); });
   // agents / vendors: make (asks mobile), reset, off / on
   all('[data-lgnew]').forEach((b) => b.onclick = () => { const [k, ref] = b.dataset.lgnew.split(':'); G.edit = { key: b.dataset.lgnew, kind: k, ref }; redraw(); });
   all('[data-lgcancel]').forEach((b) => b.onclick = () => { G.edit = null; redraw(); });
