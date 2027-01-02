@@ -104,7 +104,7 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sb-hint{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sb-hint button{font-size:12.5px;color:var(--mute);border:1px solid var(--sand);border-radius:999px;padding:0 11px;min-height:30px;height:30px;background:var(--card);font-weight:400}
 .sb-seg{display:flex;background:var(--gold-tint);border-radius:14px;padding:4px;gap:2px;flex:1;min-width:0}.sb-seg button{flex:1;min-width:0;min-height:42px;height:42px;padding:0 2px;border-radius:11px;font-size:14px;color:var(--ink-2);background:transparent;border:0;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-seg button.on{background:var(--card);color:var(--maroon);font-weight:600;box-shadow:0 1px 3px rgba(60,30,20,.12)}.sb-q{display:flex;gap:10px;flex-wrap:wrap}.sb-q .sb-seg{flex:1 1 230px}.sb-q .sb-in{width:88px;flex:none;text-align:center;font-weight:600;padding:0 6px}
-.sb-pills{display:flex;flex-wrap:wrap;gap:8px}.sb-pills button{font-size:14px;padding:0 15px;min-height:42px;height:42px;border-radius:999px;border:1px solid var(--sand);color:var(--ink-2);background:var(--card);font-weight:400}
+.sb-pills button{font-size:14px;padding:0 15px;min-height:42px;height:42px;border-radius:999px;border:1px solid var(--sand);color:var(--ink-2);background:var(--card);font-weight:400}
 .sb-pills button.on{background:var(--maroon);border-color:var(--maroon);color:var(--on-brand);font-weight:500}.sb-amt{display:flex;align-items:baseline;gap:8px;border-bottom:1.5px solid var(--maroon);padding:2px 2px 6px}
 .sb-amt i{font-style:normal;font-size:22px;color:var(--gold)}.sb-amt input{border:0;outline:0;background:transparent;font-size:36px;font-weight:700;width:100%;min-width:0;height:48px;padding:0;color:var(--ink);text-align:left;box-shadow:none;border-radius:0}
 .sb-save{margin-top:20px;width:100%;min-height:56px;border-radius:999px;font-size:16.5px}.sb-note{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 0 0}
@@ -321,8 +321,8 @@ export function openStaffAcc(root, goHome, me) {
       <div class="sb-card">${e ? '' : `<p class="sb-lb" data-sbn>${esc(L('bItemN').replace('%n', fmtNum(bill.length + 1)))}</p>`}<p class="sb-lb">${esc(L('bItem'))}</p><input class="sb-in" data-b="item" autocomplete="off" maxlength="60" placeholder="${esc(L('bItemPh'))}" value="${esc(f0.item)}">
         ${(d.items || []).length ? `<div class="sb-hint">${d.items.slice(0, 6).map((x) => `<button type="button" data-sbit="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
         <p class="sb-lb">${esc(L('bQty'))}</p><div class="sb-q"><input class="sb-in" data-b="qty" inputmode="decimal" autocomplete="off" value="${esc(f0.qty)}">${seg('unit', li.unit, f0.unit)}</div>
-        <p class="sb-lb">${esc(L('bCat'))}</p><div class="sb-pills" data-sbg="cat">${li.cat.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.c, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
-        <p class="sb-lb">${esc(L('bWhom'))}</p><div class="sb-pills" data-sbg="whom">${li.whom.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.w, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
+        <p class="sb-lb">${esc(L('bCat'))}</p><div class="chips sb-pills" data-sbg="cat">${li.cat.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.c, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
+        <p class="sb-lb">${esc(L('bWhom'))}</p><div class="chips sb-pills" data-sbg="whom">${li.whom.map((x) => `<button type="button" data-v="${esc(x)}" class="${has(k.w, x) ? 'on' : ''}">${esc(T(x))}</button>`).join('')}</div>
         <p class="sb-lb">${esc(L('bAmt'))}</p><div class="sb-amt"><i>₹</i><input data-b="amount" inputmode="decimal" autocomplete="off" aria-label="${esc(L('bAmt'))}" value="${esc(f0.amount)}"></div><p class="sb-note sa-neg" data-sbbig hidden style="text-align:left;margin-top:6px"></p>
         ${e ? '' : `<p class="sb-lb">${esc(L('date'))}</p><input class="sb-in" type="date" data-b="date" value="${esc(S.bdate || d.today)}" max="${esc(d.today)}">${rcPick()}`}</div>
       ${e ? '' : `<button class="sb-plus" type="button" data-sbmore>+ ${esc(L('bMore'))}</button>`}
@@ -366,7 +366,7 @@ export function openStaffAcc(root, goHome, me) {
   // ---- Parking (13 Dec 2026): I have parked / I have left, a visit I forgot, and (owner) the places with their rates ----
   const parks = () => ((S.d && S.d.open) || []).filter((e) => e.k === 'parking');
   const places = () => ((S.d && S.d.places) || []);
-  const placePills = (cur) => `<div class="sb-pills" data-sbg="place">${places().filter((x) => x.on).map((x) => `<button type="button" data-v="${x.id}" class="${String(cur) === String(x.id) ? 'on' : ''}">${esc(x.n)}${rateTxt(x) ? ` · ${esc(rateTxt(x))}` : ''}</button>`).join('')}</div>`;
+  const placePills = (cur) => `<div class="chips sb-pills" data-sbg="place">${places().filter((x) => x.on).map((x) => `<button type="button" data-v="${x.id}" class="${String(cur) === String(x.id) ? 'on' : ''}">${esc(x.n)}${rateTxt(x) ? ` · ${esc(rateTxt(x))}` : ''}</button>`).join('')}</div>`;
   // Parking screen (13 Dec, Ankit: neat, easy to read): one status card with ONE big button, then the visits grouped by day and
   // place — one amount for the day, each visit one short line, a visit already covered by the day rate says so instead of ₹0
   const CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';

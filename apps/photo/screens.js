@@ -105,7 +105,6 @@ button.lk-row:hover{background:var(--card);box-shadow:var(--shadow),0 0 0 1px va
 @keyframes lk-sk{to{background-position:-200% 0}}
 .lk-back{justify-self:start;padding:0 10px;min-height:36px;color:var(--mute)}
 .lk-steps{display:flex;gap:6px}.lk-steps i{height:4px;flex:1;border-radius:2px;background:var(--sand)}.lk-steps i.on{background:var(--maroon)}
-.lk-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lk-choice button{min-height:128px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--sand);display:grid;justify-items:center;align-content:center;gap:10px;color:var(--ink);font-size:15px;font-weight:600;padding:12px}
 .lk-choice button svg{color:var(--maroon)}
 .lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.lk-gcell{display:grid;gap:4px;justify-items:center;padding:6px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--sand);color:var(--ink);font-size:14px;font-weight:600}
@@ -268,7 +267,7 @@ export function openPhotos(root, goHome, me) {
       <div class="lk-head"><h1>${esc(L('up'))}<small>${esc(L('step'))} ${shown}/${tot}</small></h1></div>
       <div class="lk-steps">${Array.from({ length: tot }, (_, i) => `<i class="${i < shown ? 'on' : ''}"></i>`).join('')}</div>
       <section class="lk-card">${tags.length ? `<div class="lk-tags">${tags.map((t) => statusChip(t)).join('')}</div>` : ''}
-      ${step === 1 ? `<div class="lk-choice">${D().me.up_fg !== false ? `<button data-kind="Finish Goods">${icon('box', 30)}<span>${esc(L('fg'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine['Finish Goods'])}</small></button>` : ''}${D().me.up_pr !== false ? `<button data-kind="Production">${icon('scissors', 30)}<span>${esc(L('prod'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine.Production)}</small></button>` : ''}</div>
+      ${step === 1 ? `<div class="row2 lk-choice">${D().me.up_fg !== false ? `<button data-kind="Finish Goods">${icon('box', 30)}<span>${esc(L('fg'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine['Finish Goods'])}</small></button>` : ''}${D().me.up_pr !== false ? `<button data-kind="Production">${icon('scissors', 30)}<span>${esc(L('prod'))}</span><small class="muted">${esc(L('today'))}: ${fmtNum(tn.mine.Production)}</small></button>` : ''}</div>
         ${D().me.admin && Object.keys(tn.who).length ? `<div class="muted">${esc(L('today'))}: ${Object.keys(tn.who).map((k) => `${esc(k)} ${fmtNum(tn.who[k])}`).join(' · ')}</div>` : ''}` : ''}
       ${step === 2 ? `<label class="lk-field">${esc(L('design'))}<input id="wd" data-nocalc inputmode="numeric" maxlength="10" autofocus value="${esc(w.dv || '')}"></label>
         <div class="lk-tags">${['A', 'B', 'C', 'D', 'E', 'R'].map((c) => `<button class="lk-pill" data-key="${c}">${c}</button>`).join('')}</div>
