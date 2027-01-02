@@ -26,7 +26,7 @@ import { esc, LS } from '../../shared/core.js';
 import { useLook, head, empty, skel } from '../../shared/list_look.js';
 import { icon } from '../../shared/dash.js';
 import { postName, tenDigits } from '../../shared/person_card.js';
-import { chipsOf, peopleMap, filterRows, isNumber, letterOf, initials, shade, numbersOf, telHref, waHref, showNum, keyOf, formOf, formOfPerson, canHoldPeople, newKinds, formOfTodo, todoRows, daysOld, doneChoices, activityOf, hasStrip, padClean, padMatches, padCanCall, isMobile } from './logic.js';
+import { chipsOf, peopleMap, filterRows, isNumber, letterOf, initials, shade, numbersOf, telHref, waHref, showNum, keyOf, formOf, formOfPerson, canHoldPeople, newKinds, formOfTodo, todoRows, daysOld, doneChoices, activityOf, hasStrip, padClean, padMatches, padCanCall, isMobile, CALL_RESULTS, resKey, callNeedsDay, dayAfter, callArgs, callTarget, againDue } from './logic.js';
 import { openGeneralForm } from './general_form.js';
 
 const W = {
@@ -34,17 +34,20 @@ const W = {
     g_customer: 'Customers', g_agent: 'Agents', g_arath: 'Araths', g_transport: 'Transports', g_vendor: 'Vendors', g_vagent: 'Vendor agents', g_staff: 'Ruh team',
     none: 'No contact found', more: 'Show more', back: 'Contacts', call: 'Call', wa: 'WhatsApp', nums: 'Numbers', noNum: 'No number saved yet', firmNo: 'Firm number', via: 'Agent', withW: 'Salesperson',
     waiting: 'Waiting for approval', dueW: 'Due', noDue: 'No dues', over90: 'over 90 days', lastOrd: 'Last order', openOrd: 'Open orders', lastPay: 'Last payment', asOn: 'Dues as on', actT: 'Recent activity', showAll: 'Show all', noAct: 'Nothing yet', k_bill: 'Bill', k_ret: 'Return', k_pay: 'Payment', k_tds: 'TDS', k_order: 'Order', k_call: 'Call', k_follow: 'Follow-up', pickT: 'New contact', pk_customer: 'New customer', pk_vendor: 'New vendor', pk_general: 'General contact', pickHint: 'Firm already here? Open it, then add the person.', newF_customer: 'New customer', newF_vendor: 'New vendor', chgF: 'Change firm', todo: 'To complete', fComp: 'Company name', fPerson: 'Person\'s name', fAgent: 'Agent', noAgent: 'No agent', fAgp: 'Agent\'s person', ownW: 'Owner\'s', likeT: 'Already here. Open it?', eComp: 'Write the company name', ePerson: 'Write the person\'s name', todoList: 'Cards to complete', todoHint: 'Make the card first: customer in Expand, supplier in Purchase. Then pick.', doneB: 'Complete this card', doneT: 'Complete card', doneHint_customer: 'Pick the customer card this firm has become.', doneHint_vendor: 'Pick the supplier card this firm has become.', doneNone: 'No card found. Make the card first, then pick it here.', doneSure: 'Complete into this card? The person moves there.', findCard: 'Find the card', daysW: 'days old', dayW: 'day old', todayW: 'today', ownN: 'Owner\'s number', archFSure: 'Archive this firm? It stays in the records.', backSure: 'Bring this back into the list?', noCard: 'No vendor card yet', chkT: 'This number', chkYes: 'Already saved under', chkNo: 'Not saved anywhere', chkHid: 'Saved under a contact of another team',
-    chkBooks: 'Also in the party list from the books', chkSales: 'Sales list', chkFirm: 'Firm number', chkWait: 'Checking…', fail: 'Could not load. Check the internet and try again.', retry: 'Try again', count: 'contacts' },
+    chkBooks: 'Also in the party list from the books', chkSales: 'Sales list', chkFirm: 'Firm number', chkWait: 'Checking…', fail: 'Could not load. Check the internet and try again.', retry: 'Try again', count: 'contacts', callsT: 'Calls', whatT: 'What happened on the call?', r0: 'Order', r1: 'Payment', r2: 'Enquiry', r3: 'Complaint', r4: 'Asked for WhatsApp', r5: 'Asked to call later',
+    r6: 'Did not pick up', r7: 'Wrong number', rT: 'Talked', againW: 'Call again on', notCalled: 'I did not call', callsNone: 'No calls yet', mineW: 'Mine', everyW: 'Everyone' },
   hi: { title: 'कॉन्टैक्ट', padT: 'डायल पैड', padPh: 'नंबर लिखें', padSave: 'यह नंबर सेव करें', padDel: 'मिटाएँ', newT: 'नया कॉन्टैक्ट', chgT: 'कॉन्टैक्ट बदलें', general: 'सामान्य', g_general: 'सामान्य', fNum: 'नंबर', fMain: 'मुख्य', fAddN: '+ एक और नंबर जोड़ें', fName: 'नाम', fFirm: 'फर्म (अगर है)', fWork: 'क्या काम करते हैं', fCity: 'जगह', fMail: 'ईमेल (अगर है)', fNote: 'नोट', saveB: 'सेव', chkFree: 'किसी और के नाम सेव नहीं है', anyway: 'फिर भी सेव करें', eNum: 'नंबर जाँचें', eNoNum: 'कम से कम एक नंबर लिखें', eName: 'नाम लिखें', eMail: 'ईमेल जाँचें', edit: 'बदलें', arch: 'आर्काइव', archSure: 'यह कॉन्टैक्ट आर्काइव करें? इसे वापस लाया जा सकता है।', restore: 'वापस लाएँ', archList: 'आर्काइव', test: 'टेस्ट', mail: 'ईमेल', noteW: 'नोट', addC: 'कॉन्टैक्ट जोड़ें', by: 'सेव किया', addP: '+ व्यक्ति या नंबर जोड़ें', newP: 'नया व्यक्ति', chgP: 'व्यक्ति बदलें', fRole: 'पद', pickW: 'चुनें', people: 'लोग', eRole: 'पद चुनें', archPSure: 'इस व्यक्ति को आर्काइव करें? वह रिकॉर्ड में रहेगा।', practiceP: 'कॉन्टैक्ट लाइव होने पर लोग जोड़े जा सकेंगे।', find: 'नाम, जगह या नंबर खोजें', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', vendor: 'वेंडर', vagent: 'वेंडर एजेंट', staff: 'रूह टीम',
     g_customer: 'ग्राहक', g_agent: 'एजेंट', g_arath: 'आढ़त', g_transport: 'ट्रांसपोर्ट', g_vendor: 'वेंडर', g_vagent: 'वेंडर एजेंट', g_staff: 'रूह टीम',
     none: 'कोई कॉन्टैक्ट नहीं मिला', more: 'और दिखाएँ', back: 'कॉन्टैक्ट', call: 'कॉल', wa: 'व्हाट्सऐप', nums: 'नंबर', noNum: 'अभी कोई नंबर सेव नहीं', firmNo: 'फर्म का नंबर', via: 'एजेंट', withW: 'सेल्स',
     waiting: 'मंज़ूरी बाकी', dueW: 'बकाया', noDue: 'कोई बकाया नहीं', over90: '90 दिन से ऊपर', lastOrd: 'आख़िरी ऑर्डर', openOrd: 'खुले ऑर्डर', lastPay: 'आख़िरी भुगतान', asOn: 'बकाया इस दिन तक', actT: 'हाल की गतिविधि', showAll: 'सब दिखाएँ', noAct: 'अभी कुछ नहीं', k_bill: 'बिल', k_ret: 'वापसी', k_pay: 'भुगतान', k_tds: 'TDS', k_order: 'ऑर्डर', k_call: 'कॉल', k_follow: 'फ़ॉलो-अप', pickT: 'नया कॉन्टैक्ट', pk_customer: 'नया ग्राहक', pk_vendor: 'नया वेंडर', pk_general: 'सामान्य कॉन्टैक्ट', pickHint: 'जो फर्म यहाँ पहले से है: उसे खोलें, फिर व्यक्ति जोड़ें।', newF_customer: 'नया ग्राहक', newF_vendor: 'नया वेंडर', chgF: 'फर्म बदलें', todo: 'पूरा करना बाकी', fComp: 'कंपनी का नाम', fPerson: 'व्यक्ति का नाम', fAgent: 'एजेंट', noAgent: 'कोई एजेंट नहीं', fAgp: 'एजेंट का व्यक्ति', ownW: 'मालिक का', likeT: 'पहले से यहाँ है। खोलें?', eComp: 'कंपनी का नाम लिखें', ePerson: 'व्यक्ति का नाम लिखें', todoList: 'पूरे करने वाले कार्ड', todoHint: 'पहले कार्ड बनाएँ: ग्राहक Expand में, सप्लायर Purchase में। फिर यहाँ चुनें।', doneB: 'यह कार्ड पूरा करें', doneT: 'कार्ड पूरा करें', doneHint_customer: 'वह ग्राहक कार्ड चुनें जो यह फर्म बन गई है।', doneHint_vendor: 'वह सप्लायर कार्ड चुनें जो यह फर्म बन गई है।', doneNone: 'कार्ड नहीं मिला। पहले कार्ड बनाएँ, फिर यहाँ चुनें।', doneSure: 'इस कार्ड में पूरा करें? व्यक्ति वहाँ चला जाएगा।', findCard: 'कार्ड खोजें', daysW: 'दिन पुराना', dayW: 'दिन पुराना', todayW: 'आज', ownN: 'मालिक का नंबर', archFSure: 'इस फर्म को आर्काइव करें? यह रिकॉर्ड में रहेगी।', backSure: 'इसे सूची में वापस लाएँ?', noCard: 'वेंडर कार्ड अभी नहीं', chkT: 'यह नंबर', chkYes: 'पहले से सेव है', chkNo: 'कहीं सेव नहीं है', chkHid: 'दूसरी टीम के कॉन्टैक्ट में सेव है',
-    chkBooks: 'बही की पार्टी सूची में भी है', chkSales: 'सेल्स सूची', chkFirm: 'फर्म का नंबर', chkWait: 'जाँच हो रही है…', fail: 'लोड नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।', retry: 'फिर कोशिश करें', count: 'कॉन्टैक्ट' },
+    chkBooks: 'बही की पार्टी सूची में भी है', chkSales: 'सेल्स सूची', chkFirm: 'फर्म का नंबर', chkWait: 'जाँच हो रही है…', fail: 'लोड नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।', retry: 'फिर कोशिश करें', count: 'कॉन्टैक्ट', callsT: 'कॉल', whatT: 'कॉल पर क्या हुआ?', r0: 'ऑर्डर', r1: 'पेमेंट', r2: 'पूछताछ', r3: 'शिकायत', r4: 'व्हाट्सऐप माँगा', r5: 'बाद में कॉल को कहा',
+    r6: 'फ़ोन नहीं उठाया', r7: 'गलत नंबर', rT: 'बात हुई', againW: 'फिर कॉल कब', notCalled: 'मैंने कॉल नहीं किया', callsNone: 'अभी कोई कॉल नहीं', mineW: 'मेरे', everyW: 'सबके' },
   bn: { title: 'কন্টাক্ট', padT: 'ডায়াল প্যাড', padPh: 'নম্বর লিখুন', padSave: 'এই নম্বর সেভ করুন', padDel: 'মুছুন', newT: 'নতুন কন্টাক্ট', chgT: 'কন্টাক্ট বদলান', general: 'সাধারণ', g_general: 'সাধারণ', fNum: 'নম্বর', fMain: 'প্রধান', fAddN: '+ আরও একটি নম্বর যোগ করুন', fName: 'নাম', fFirm: 'ফার্ম (যদি থাকে)', fWork: 'কী কাজ করেন', fCity: 'জায়গা', fMail: 'ইমেল (যদি থাকে)', fNote: 'নোট', saveB: 'সেভ', chkFree: 'অন্য কারও নামে সেভ নেই', anyway: 'তবুও সেভ করুন', eNum: 'নম্বর দেখুন', eNoNum: 'অন্তত একটি নম্বর লিখুন', eName: 'নাম লিখুন', eMail: 'ইমেল দেখুন', edit: 'বদলান', arch: 'আর্কাইভ', archSure: 'এই কন্টাক্ট আর্কাইভ করবেন? এটি ফিরিয়ে আনা যাবে।', restore: 'ফিরিয়ে আনুন', archList: 'আর্কাইভ', test: 'টেস্ট', mail: 'ইমেল', noteW: 'নোট', addC: 'কন্টাক্ট যোগ করুন', by: 'সেভ করেছেন', addP: '+ লোক বা নম্বর যোগ করুন', newP: 'নতুন লোক', chgP: 'লোক বদলান', fRole: 'পদ', pickW: 'বাছুন', people: 'লোকজন', eRole: 'পদ বাছুন', archPSure: 'এই লোককে আর্কাইভ করবেন? তিনি রেকর্ডে থাকবেন।', practiceP: 'কন্টাক্ট লাইভ হলে লোক যোগ করা যাবে।', find: 'নাম, জায়গা বা নম্বর খুঁজুন', customer: 'গ্রাহক', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', vendor: 'ভেন্ডর', vagent: 'ভেন্ডর এজেন্ট', staff: 'রুহ টিম',
     g_customer: 'গ্রাহক', g_agent: 'এজেন্ট', g_arath: 'আড়ত', g_transport: 'ট্রান্সপোর্ট', g_vendor: 'ভেন্ডর', g_vagent: 'ভেন্ডর এজেন্ট', g_staff: 'রুহ টিম',
     none: 'কোনো কন্টাক্ট পাওয়া যায়নি', more: 'আরও দেখান', back: 'কন্টাক্ট', call: 'কল', wa: 'হোয়াটসঅ্যাপ', nums: 'নম্বর', noNum: 'এখনও কোনো নম্বর সেভ নেই', firmNo: 'ফার্মের নম্বর', via: 'এজেন্ট', withW: 'সেলস',
     waiting: 'অনুমোদন বাকি', dueW: 'বাকি', noDue: 'কোনো বাকি নেই', over90: '৯০ দিনের বেশি', lastOrd: 'শেষ অর্ডার', openOrd: 'খোলা অর্ডার', lastPay: 'শেষ পেমেন্ট', asOn: 'বাকি এই দিন পর্যন্ত', actT: 'সাম্প্রতিক কাজ', showAll: 'সব দেখান', noAct: 'এখনও কিছু নেই', k_bill: 'বিল', k_ret: 'ফেরত', k_pay: 'পেমেন্ট', k_tds: 'TDS', k_order: 'অর্ডার', k_call: 'কল', k_follow: 'ফলো-আপ', pickT: 'নতুন কন্টাক্ট', pk_customer: 'নতুন ক্রেতা', pk_vendor: 'নতুন ভেন্ডর', pk_general: 'সাধারণ কন্টাক্ট', pickHint: 'যে ফার্ম এখানে আগে থেকেই আছে: সেটি খুলুন, তারপর লোক যোগ করুন।', newF_customer: 'নতুন ক্রেতা', newF_vendor: 'নতুন ভেন্ডর', chgF: 'ফার্ম বদলান', todo: 'সম্পূর্ণ করা বাকি', fComp: 'কোম্পানির নাম', fPerson: 'ব্যক্তির নাম', fAgent: 'এজেন্ট', noAgent: 'কোনো এজেন্ট নেই', fAgp: 'এজেন্টের লোক', ownW: 'মালিকের', likeT: 'আগে থেকেই এখানে আছে। খুলবেন?', eComp: 'কোম্পানির নাম লিখুন', ePerson: 'ব্যক্তির নাম লিখুন', todoList: 'যে কার্ড সম্পূর্ণ করতে হবে', todoHint: 'আগে কার্ড বানান: ক্রেতা Expand-এ, সাপ্লায়ার Purchase-এ। তারপর এখানে বাছুন।', doneB: 'এই কার্ড সম্পূর্ণ করুন', doneT: 'কার্ড সম্পূর্ণ করুন', doneHint_customer: 'এই ফার্ম যে ক্রেতা কার্ড হয়েছে সেটি বাছুন।', doneHint_vendor: 'এই ফার্ম যে সাপ্লায়ার কার্ড হয়েছে সেটি বাছুন।', doneNone: 'কার্ড পাওয়া যায়নি। আগে কার্ড বানান, তারপর এখানে বাছুন।', doneSure: 'এই কার্ডে সম্পূর্ণ করবেন? লোকটি সেখানে চলে যাবে।', findCard: 'কার্ড খুঁজুন', daysW: 'দিন পুরোনো', dayW: 'দিন পুরোনো', todayW: 'আজ', ownN: 'মালিকের নম্বর', archFSure: 'এই ফার্ম আর্কাইভ করবেন? এটি রেকর্ডে থাকবে।', backSure: 'এটি তালিকায় ফিরিয়ে আনবেন?', noCard: 'ভেন্ডর কার্ড এখনও নেই', chkT: 'এই নম্বর', chkYes: 'আগে থেকেই সেভ আছে', chkNo: 'কোথাও সেভ নেই', chkHid: 'অন্য টিমের কন্টাক্টে সেভ আছে',
-    chkBooks: 'খাতার পার্টি তালিকাতেও আছে', chkSales: 'সেলস তালিকা', chkFirm: 'ফার্মের নম্বর', chkWait: 'দেখা হচ্ছে…', fail: 'লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', retry: 'আবার চেষ্টা করুন', count: 'কন্টাক্ট' },
+    chkBooks: 'খাতার পার্টি তালিকাতেও আছে', chkSales: 'সেলস তালিকা', chkFirm: 'ফার্মের নম্বর', chkWait: 'দেখা হচ্ছে…', fail: 'লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', retry: 'আবার চেষ্টা করুন', count: 'কন্টাক্ট', callsT: 'কল', whatT: 'কলে কী হল?', r0: 'অর্ডার', r1: 'পেমেন্ট', r2: 'খোঁজখবর', r3: 'অভিযোগ', r4: 'হোয়াটসঅ্যাপ চাইলেন', r5: 'পরে কল করতে বললেন',
+    r6: 'ফোন ধরেননি', r7: 'ভুল নম্বর', rT: 'কথা হয়েছে', againW: 'আবার কল কবে', notCalled: 'আমি কল করিনি', callsNone: 'এখনও কোনো কল নেই', mineW: 'আমার', everyW: 'সবার' },
 };
 const L = pick(W);
 const PAGE = 80;   // rows drawn at a time; "Show more" brings the next lot
@@ -103,12 +106,22 @@ const CSS = `.ct-find{display:flex;align-items:center;gap:10px;min-height:50px;b
 .ct-strip small{display:block;color:var(--mute);font-size:12px}.ct-strip b{display:block;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.ct-strip i{display:block;font-style:normal;color:var(--amber);font-size:12px}
 .ct-act-row{display:flex;gap:10px;align-items:baseline;min-height:44px;padding:6px 0;border-top:1px solid var(--edge)}.ct-act-row:first-of-type{border-top:0}.ct-act-row time{flex:none;width:86px;color:var(--mute);font-size:12.5px}
 .ct-act-row span{flex:1;min-width:0}.ct-act-row span small{display:block;color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}.ct-act-row em{flex:none;font-style:normal;font-variant-numeric:tabular-nums;text-align:right}.ct-act-row em.ct-in{color:var(--green)}
-.ct-addp{border:0;background:transparent;color:var(--maroon);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer}`;
+.ct-addp{border:0;background:transparent;color:var(--maroon);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer}
+.ct-callsl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin:0 0 10px;padding:0 14px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.ct-callsl span{display:flex;align-items:center;gap:8px}
+.ct-sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:color-mix(in srgb,var(--ink) 40%,transparent)}
+.ct-sheet-in{width:100%;max-width:520px;max-height:100%;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px 20px;box-shadow:var(--shadow)}.ct-sheet-in h3{margin:0 0 2px;font-size:18px}
+.ct-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ct-res button{min-height:60px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:4px 8px;cursor:pointer}
+.ct-res button.on{border-color:var(--maroon);background:var(--maroon-soft);color:var(--maroon)}
+.ct-again{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}.ct-again input{min-height:44px;border-radius:12px;border:1.5px solid var(--edge);background:var(--card);padding:0 10px;font:inherit;font-size:16px;color:var(--ink)}
+.ct-ressave{height:60px;display:flex;align-items:center}.ct-ressave .btn-main{width:100%}
+.ct-call{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--edge);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.ct-call:first-child{border-top:0}
+.ct-call time{flex:none;width:86px;color:var(--mute);font-size:12.5px}.ct-call>span:not(.st){flex:1;min-width:0}.ct-call small{display:block;color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}.ct-call small.ct-due{color:var(--amber);font-weight:600}`;
 const look = () => { useLook(); if (typeof document === 'undefined' || document.getElementById('ct-css')) return; const s = document.createElement('style'); s.id = 'ct-css'; s.textContent = CSS; document.head.appendChild(s); };
 
 export function openContacts(root, goHome, me) {
   const R = () => viewRealOf('contacts');   // "Real only" view: TEST rows are left out
-  const S = { d: LS.json('ruh.contacts.list'), g: '', q: '', open: '', n: PAGE, err: false, chk: null, chkFor: '', form: null, arch: false, pick: false, todoL: false, done: '', dq: '', fx: {}, fxAt: {}, hall: false, ax: null, pad: null, padNum: '' };   // pad: the number on the dial pad (null = pad closed); padNum: a number carried from the pad into New contact
+  const S = { d: LS.json('ruh.contacts.list'), g: '', q: '', open: '', n: PAGE, err: false, chk: null, chkFor: '', form: null, arch: false, pick: false, todoL: false, done: '', dq: '', fx: {}, fxAt: {}, hall: false, ax: null, pad: null, padNum: '', call: LS.json('ruh.contacts.calling'), res: '', again: '', callsOpen: false, callsAll: false, calls: null, cx: {}, cxAt: {} };   // pad: the number on the dial pad (null = pad closed); padNum: a number carried from the pad into New contact
   let pm = peopleMap(S.d), chkT = 0;
   const staffName = (u) => { const r = ((S.d && S.d.rows) || []).find((x) => x.k === 'staff' && String(x.ref).toLowerCase() === String(u || '').toLowerCase()); return r ? r.n : u; };
   const av = (r, big) => `<span class="ct-av s${shade(r.n)}${big ? ' big' : ''}" aria-hidden="true">${esc(initials(r.n))}</span>`;
@@ -137,6 +150,28 @@ export function openContacts(root, goHome, me) {
     clearTimeout(chkT);
     chkT = setTimeout(async () => { try { const r = await rpc('ruh_contacts_number', { p: { phone: ten, real: R() } }); if (isNumber(get()) && tenDigits(get()) === ten) { S.chk = r; S.chkFor = ten; after(); } } catch { } }, 350);
   };
+
+  // A CALL AND ITS RESULT: a tap on Call remembers who was called and opens the phone; when the person is back, eight big buttons are waiting.
+  // One tap saves ("Asked to call later" asks the day first). The call is kept in the browser, so closing the app does not lose the question.
+  const endCall = () => { S.call = null; S.res = ''; S.again = ''; LS.put('ruh.contacts.calling', null); };
+  if (S.call && !(Date.now() - (S.call.at || 0) < 12 * 3600e3)) endCall();   // a question left open for over half a day is dropped
+  const startCall = (t) => { if (!t || !t.num) return; S.call = { ...t, at: Date.now() }; S.res = ''; S.again = ''; LS.put('ruh.contacts.calling', S.call); };
+  const sheetHtml = () => { const c = S.call; if (!c || S.form || S.done) return '';
+    return `<div class="ct-sheet" data-sheet role="dialog" aria-label="${esc(L('whatT'))}"><div class="ct-sheet-in"><h3>${esc(L('whatT'))}</h3>
+      <div class="ct-mut" data-sheetwho>${dots(c.n ? esc(fmtName(c.n)) : '', c.person ? esc(fmtName(c.person)) : '', esc(showNum(c.num)))}</div>
+      <div class="ct-res">${CALL_RESULTS.map((r, i) => `<button type="button" data-res="${i}"${S.res === r ? ' class="on"' : ''}>${esc(L(resKey(r)))}</button>`).join('')}</div>
+      <label class="ct-again"><span>${esc(L('againW'))}</span><input id="ctagain" type="date" data-nocalc min="${esc(dayAfter(today()))}" value="${esc(S.again)}" aria-label="${esc(L('againW'))}"></label>
+      <div class="ct-ressave">${S.res ? `<button type="button" class="btn-main" data-ressave>${esc(bookWord('save'))}</button>` : ''}</div>
+      <button type="button" class="ct-addp" data-nocall>${esc(L('notCalled'))}</button></div></div>`; };
+  // THE CALLS LIST: mine, newest first; a lead may switch to everyone's. No amount of any kind is shown here.
+  const callsHtml = () => { const d = S.calls && S.calls.ok ? S.calls : null, rows = d ? d.rows || [] : [], t0 = today();
+    const line = (c) => { const key = c.k && c.ref ? c.k + '|' + c.ref : '', has = key && ((S.d && S.d.rows) || []).some((x) => keyOf(x) === key), rk = resKey(c.res);
+      return `<button type="button" class="ct-call" ${has ? `data-open="${esc(key)}"` : ''} data-callrow="${esc(c.id || '')}"><time>${esc(fmtDate(String(c.at || '').slice(0, 10)))}<br>${esc(String(c.at || '').slice(11, 16))}</time>
+        <span><b>${esc(c.n ? fmtName(c.n) : c.ph ? showNum(c.ph) : '–')}</b><small>${dots(esc(rk ? L(rk) : c.res || ''), c.person ? esc(fmtName(c.person)) : '', c.n && c.ph ? esc(showNum(c.ph)) : '', S.callsAll ? esc(fmtName(staffName(c.by))) : '')}</small>
+        ${c.again ? `<small${againDue(c.again, t0) ? ' class="ct-due"' : ''} data-again>${esc(L('againW'))}: ${esc(fmtDate(c.again))}</small>` : ''}</span>${c.t ? `<span class="st amber" data-test>${esc(L('test'))}</span>` : ''}</button>`; };
+    return head({ back: 'data-callsback', backText: L('back'), title: esc(L('callsT')) })
+      + (S.d && S.d.lead ? `<div class="ct-chips" data-callswho><button class="chip${S.callsAll ? '' : ' on'}" data-callsall="0">${esc(L('mineW'))}</button><button class="chip${S.callsAll ? ' on' : ''}" data-callsall="1">${esc(L('everyW'))}</button></div>` : '')
+      + (!d ? (S.calls === 'err' ? empty(L('fail'), `<button class="btn-main" data-callsretry>${esc(L('retry'))}</button>`) : skel(4)) : rows.length ? `<div class="ct-card" data-calls>${rows.map(line).join('')}</div>` : empty(L('callsNone'))); };
 
   // the dial pad: the number in large figures, names from Ruh as it is typed, then Call, WhatsApp, and Save for a number that is new
   const canAddNow = () => !!S.d && ((S.d.groups || []).includes('general') || newKinds(S.d).length > 0);
@@ -172,6 +207,7 @@ export function openContacts(root, goHome, me) {
     return `<label class="ct-find">${icon('search', 20)}<input id="ctq" type="search" inputmode="search" autocomplete="off" placeholder="${esc(L('find'))}" value="${esc(S.q)}" aria-label="${esc(L('find'))}"></label>
       ${chips.length > 1 ? `<div class="ct-chips">${chips.map((c) => `<button class="chip${S.g === c.g ? ' on' : ''}" data-g="${esc(c.g)}">${esc(c.g ? L('g_' + c.g) : bookWord('all'))}<small>${fmtNum(c.n)}</small></button>`).join('')}</div>` : ''}
       ${chkHtml()}
+      <button class="ct-callsl" data-callsl><span>${IC_CALL}${esc(L('callsT'))}</span><span aria-hidden="true">›</span></button>
       ${S.d.lead && todos.length ? `<button class="ct-todol" data-todol><span>${esc(L('todoList'))}</span><b>${fmtNum(todos.length)}</b></button>` : ''}
       ${rows.length ? `<div class="ct-cnt" data-cnt>${fmtNum(rows.length)} ${esc(L('count'))}</div><div class="ct-list">${show.map((r) => { const l = letterOf(r.n), h = rowHtml(r, l === last ? '' : l); last = l; return h; }).join('')}</div>
         ${rows.length > show.length ? `<button class="ct-more" data-more>${esc(L('more'))}</button>` : ''}` : empty(L('none'))}
@@ -198,10 +234,14 @@ export function openContacts(root, goHome, me) {
         Number(due.over90) > 0 ? `<i>${esc(fmtMoney(due.over90))} ${esc(L('over90'))}</i>` : ''}</div>` : ''}<div data-lastord><small>${esc(L('lastOrd'))}</small><b>${esc(fx.last_order ? fmtDate(fx.last_order) : '–')}</b></div>
         <div data-openord><small>${esc(L('openOrd'))}</small><b>${fmtNum(fx.open_orders || 0)}</b></div></div>${due && (due.last_paid || due.as_on) ? `<div class="ct-mut" data-dueline>${dots(due.last_paid ? esc(L('lastPay')) + ': ' + esc(fmtDate(due.last_paid)) + (due.last_paid_amt ? ' · ' + esc(fmtMoney(due.last_paid_amt)) : '') : '', due.as_on ? esc(L('asOn')) + ' ' + esc(fmtDate(due.as_on)) : '')}</div>` : ''}`;
     const acts = fxOk ? activityOf(fx) : [], actShow = S.hall ? acts : acts.slice(0, 8);
-    const actLine = (a) => dots(a.no ? esc(a.no) : '', a.pcs ? esc(fmtQty(a.pcs, 'pcs')) : '', a.st ? esc(a.st) : '', a.by ? esc(fmtName(staffName(a.by))) : '', a.pd ? esc(fmtDate(a.pd)) : '');
+    const actLine = (a) => dots(a.no ? esc(a.no) : '', a.pcs ? esc(fmtQty(a.pcs, 'pcs')) : '', a.st ? esc(a.kind === 'call' && resKey(a.st) ? L(resKey(a.st)) : a.st) : '', a.by ? esc(fmtName(staffName(a.by))) : '', a.pd ? esc(fmtDate(a.pd)) : '');
     const histHtml = !fxOk ? '' : `<div class="ct-card" data-acts><h3>${esc(L('actT'))}</h3>${acts.length ? actShow.map((a) => `<div class="ct-act-row" data-act="${a.kind}"><time>${esc(fmtDate(a.d))}</time><span><b>${esc(L('k_' + a.kind))}</b>
         <small>${actLine(a)}${a.note ? (actLine(a) ? ' · ' : '') + esc(a.note) : ''}</small></span>${a.amt != null && a.amt !== 0 ? `<em${a.cr ? ' class="ct-in"' : ''}>${esc(fmtMoney(a.amt))}</em>` : ''}</div>`).join('')
         + (acts.length > actShow.length ? `<button class="ct-addp" data-hall>${esc(L('showAll'))} (${fmtNum(acts.length)})</button>` : '') : `<div class="ct-mut" data-noact>${esc(L('noAct'))}</div>`}</div>`;
+    // the calls made to a firm that has no strip (a vendor, agent, arath, transport, general contact, a firm with no card yet)
+    const cx = !hasStrip(r) && r.k !== 'staff' ? S.cx[keyOf(r)] : null, cxRows = cx && cx.ok ? cx.rows || [] : [];
+    const fcallsHtml = !cxRows.length ? '' : `<div class="ct-card" data-fcalls><h3>${esc(L('callsT'))}</h3>${cxRows.slice(0, 20).map((c) => `<div class="ct-act-row" data-fcall><time>${esc(fmtDate(String(c.at || '').slice(0, 10)))}</time>
+        <span><b>${esc(resKey(c.res) ? L(resKey(c.res)) : c.res || '')}</b><small>${dots(esc(fmtName(staffName(c.by))), c.person ? esc(fmtName(c.person)) : '', c.again ? esc(L('againW')) + ': ' + esc(fmtDate(c.again)) : '')}</small></span></div>`).join('')}</div>`;
     const mineT = r.todo && String(r.by || '').toLowerCase() === me0;
     const todoHtml = !r.todo ? '' : `<div class="ct-card" data-todo-info>${kv(L('fAgent'), r.ag ? `<span>${esc(fmtName(r.ag))}${r.agp ? ' · ' + esc(fmtName(r.agp)) : ''}</span>` : '')}${kv(L('by'), `<span>${esc(fmtName(staffName(r.by)))} · ${esc(ageOf(r))}</span>`)}</div>
       <div class="ct-btns">${S.d.lead && live && !r.t ? `<button class="btn-main" data-donego>${esc(L('doneB'))}</button>` : ''}${S.d.lead || mineT ? `<button data-editf>${esc(L('edit'))}</button><button data-archf>${esc(L('arch'))}</button>` : ''}</div>`;
@@ -210,11 +250,11 @@ export function openContacts(root, goHome, me) {
     const act = (href, ic, label, attr) => `<a class="ct-act" ${attr} ${href ? `href="${esc(href)}"${attr === 'data-wa' ? ' target="_blank" rel="noopener"' : ''}` : 'aria-disabled="true"'}>${ic}${esc(label)}</a>`;
     return head({ back: 'data-back', backText: L('back'), title: '' }) +
       `<div class="ct-hero">${av(r, true)}<h2>${esc(fmtName(r.n))}</h2><small>${sub}</small>${testChip(r)}${r.arch ? `<span class="st">${esc(L('archList'))}</span>` : ''}${r.wait ? `<span class="st amber">${esc(L('waiting'))}</span>` : ''}${r.todo ? `<span class="st amber" data-todo>${esc(L('todo'))}</span>` : ''}${String(r.ref).startsWith('L:') ? `<span class="st">${esc(L('noCard'))}</span>` : ''}</div>
-      ${stripHtml}${r.k === 'staff' ? '' : `<div class="ct-acts">${act(best && telHref(best.num), IC_CALL, L('call'), 'data-call')}${act(bestWa && waHref(bestWa.num), IC_WA, L('wa'), 'data-wa')}</div>
+      ${stripHtml}${r.k === 'staff' ? '' : `<div class="ct-acts">${act(best && telHref(best.num), IC_CALL, L('call'), `data-call data-callnum="${esc(best ? best.ten : '')}"`)}${act(bestWa && waHref(bestWa.num), IC_WA, L('wa'), 'data-wa')}</div>
       <div class="ct-card" data-nums><h3>${esc(L('nums'))}</h3>${nums.length ? nums.map((x) => `<div class="ct-num" data-num="${esc(x.ten)}"><span><b>${esc(showNum(x.num))}</b>
           <small>${dots(x.firm ? esc(L('firmNo')) : esc(fmtName(x.person)), x.post ? esc(postName(x.post, lang()) || x.post) : '', x.own ? esc(L('ownN')) : '', x.wa ? esc(L('wa')) : '')}</small></span>
-          <a href="${esc(telHref(x.num))}" aria-label="${esc(L('call'))} ${esc(showNum(x.num))}">${IC_CALL}</a>${waHref(x.num) ? `<a href="${esc(waHref(x.num))}" target="_blank" rel="noopener" aria-label="${esc(L('wa'))} ${esc(showNum(x.num))}">${IC_WA}</a>` : ''}</div>`).join('')
-        : `<div class="ct-mut" data-nonum>${esc(L('noNum'))}</div>`}</div>`}${genHtml}${todoHtml}${peopleHtml}${histHtml}`;
+          <a href="${esc(telHref(x.num))}" data-callnum="${esc(x.ten)}" aria-label="${esc(L('call'))} ${esc(showNum(x.num))}">${IC_CALL}</a>${waHref(x.num) ? `<a href="${esc(waHref(x.num))}" target="_blank" rel="noopener" aria-label="${esc(L('wa'))} ${esc(showNum(x.num))}">${IC_WA}</a>` : ''}</div>`).join('')
+        : `<div class="ct-mut" data-nonum>${esc(L('noNum'))}</div>`}</div>`}${genHtml}${todoHtml}${peopleHtml}${histHtml}${fcallsHtml}`;
   };
 
   // COMPLETE A CARD: a lead picks the real card this firm has become
@@ -228,7 +268,7 @@ export function openContacts(root, goHome, me) {
   const draw = () => {
     look();
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'cth' }) +
-      `<main class="rh-enter ct sl"><i hidden data-route-bare data-route="${S.form ? 'new' : S.done ? 'done' : S.open ? 'f/' + esc(encodeURIComponent(S.open)) : S.pad !== null ? 'pad' : S.arch ? 'archived' : S.pick ? 'pick' : S.todoL ? 'todo' : ''}"></i>${S.form ? '<div data-formbox></div>' : S.done ? doneHtml() : S.open ? oneHtml() : S.pad !== null && S.d ? padHtml() : listHtml()}</main>`;
+      `<main class="rh-enter ct sl"><i hidden data-route-bare data-route="${S.form ? 'new' : S.done ? 'done' : S.open ? 'f/' + esc(encodeURIComponent(S.open)) : S.pad !== null ? 'pad' : S.callsOpen ? 'calls' : S.arch ? 'archived' : S.pick ? 'pick' : S.todoL ? 'todo' : ''}"></i>${S.form ? '<div data-formbox></div>' : S.done ? doneHtml() : S.open ? oneHtml() : S.pad !== null && S.d ? padHtml() : S.callsOpen && S.d ? callsHtml() : listHtml()}</main>${sheetHtml()}`;
     setTitle('Contacts', S.form ? 'New' : S.open ? 'Contact' : 'List');
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = f; });
@@ -242,7 +282,32 @@ export function openContacts(root, goHome, me) {
       if (r0 && hasStrip(r0) && S.fx[key] !== 'wait' && (!S.fx[key] || Date.now() - (S.fxAt[key] || 0) > 60000)) { const had = S.fx[key]; if (!had || had === 'err') S.fx[key] = 'wait'; S.fxAt[key] = Date.now();
         rpc('ruh_contacts_firm', { p: { k: r0.k, ref: r0.ref } }).then((d) => { S.fx[key] = d && d.ok ? d : had && had.ok ? had : 'err'; }, () => { S.fx[key] = had && had.ok ? had : 'err'; })
           .then(() => { if (root.isConnected && S.open === key && !S.form && !S.done) draw(); }); } }
+    // the calls of a firm with no strip: read when it is opened, again if that was over a minute ago or a call was just saved
+    { const r1 = S.open && !S.form && !S.done ? ((S.d && S.d.rows) || []).find((x) => keyOf(x) === S.open) : null, key = r1 && keyOf(r1);
+      if (r1 && !hasStrip(r1) && r1.k !== 'staff' && S.cx[key] !== 'wait' && (!S.cx[key] || Date.now() - (S.cxAt[key] || 0) > 60000)) { const had = S.cx[key]; if (!had) S.cx[key] = 'wait'; S.cxAt[key] = Date.now();
+        rpc('ruh_contacts_calls', { p: { k: r1.k, ref: r1.ref, real: R() } }).then((d) => { S.cx[key] = d && d.ok ? d : had && had.ok ? had : 'err'; }, () => { S.cx[key] = had && had.ok ? had : 'err'; })
+          .then(() => { if (root.isConnected && S.open === key && !S.form && !S.done) draw(); }); } }
     on('[data-back]', () => { S.open = ''; draw(); });
+    // Call: the phone's own calling app opens from the link itself; the app only remembers who was called
+    on('[data-callnum]', (e) => { const r = cur(), ten = e.currentTarget.dataset.callnum, x = r && numbersOf(r, pm.get(keyOf(r)) || []).find((q) => q.ten === ten); if (r && x) { startCall(callTarget(r, x, null)); setTimeout(() => { if (root.isConnected) draw(); }, 400); } });
+    on('[data-callsl]', () => { S.callsOpen = true; S.calls = null; draw(); top(); });
+    on('[data-callsback]', () => { S.callsOpen = false; draw(); });
+    on('[data-callsall]', (e) => { S.callsAll = e.currentTarget.dataset.callsall === '1'; S.calls = null; draw(); });
+    on('[data-callsretry]', () => { S.calls = null; draw(); });
+    if (S.callsOpen && !S.open && !S.form && S.pad === null && S.calls === null) { S.calls = 'wait';
+      rpc('ruh_contacts_calls', { p: { real: R(), ...(S.callsAll ? { all: true } : {}) } }).then((d) => { S.calls = d && d.ok ? d : 'err'; }, () => { S.calls = 'err'; }).then(() => { if (root.isConnected && S.callsOpen && !S.open && !S.form) draw(); }); }
+    const saveCall = async (btn) => { const c = S.call; if (!c || !S.res) return;
+      let a; try { a = await save('ruh_contacts_call_save', { p: callArgs(c, S.res, S.again, Date.now()) }, btn); } catch { a = { ok: false, msg: L('fail') }; }
+      toast((a && a.msg) || L('fail'), !(a && a.ok));
+      if (a && a.ok) { const key = c.k && c.ref ? c.k + '|' + c.ref : ''; endCall(); if (key) { S.fxAt[key] = 0; S.cxAt[key] = 0; } S.calls = null; if (root.isConnected) draw(); } };
+    // the question sits outside the page body and is redrawn by itself, so its buttons never move
+    const wireSheet = () => { const agBox = root.querySelector('#ctagain'), day = () => { if (agBox) S.again = agBox.value || ''; }; if (agBox) agBox.onchange = day;
+      on('[data-res]', (e) => { day(); S.res = CALL_RESULTS[+e.currentTarget.dataset.res];
+        if (callNeedsDay(S.res) && !S.again) { S.again = dayAfter(today()); const el = root.querySelector('[data-sheet]'); if (el) { el.outerHTML = sheetHtml(); wireSheet(); } return; }   // the day is asked first: tomorrow is offered, Save keeps it
+        saveCall(e.currentTarget); });
+      on('[data-ressave]', (e) => { day(); saveCall(e.currentTarget); });
+      on('[data-nocall]', () => { endCall(); draw(); }); };
+    wireSheet();
     if (S.form) openGeneralForm(root.querySelector('[data-formbox]'), { L, d: S.d, f: S.form.f, firm: S.form.firm, todo: S.form.todo, num: S.form.num || '', real: R(),
       onBack: () => { S.form = null; draw(); }, onOpen: (k) => { S.form = null; S.arch = false; S.pick = false; S.open = k; draw(); },
       onDone: async (id) => { const firm = S.form.firm, td = S.form.todo; S.form = null; S.pick = false; S.open = td ? td.k + '|T:' + id : firm ? keyOf(firm) : 'general|' + id; await load(true); draw(); } });
@@ -257,13 +322,15 @@ export function openContacts(root, goHome, me) {
     if (padBox) {
       const openHit = () => root.querySelectorAll('[data-padhits] [data-open]').forEach((b) => { b.onclick = (e) => { S.open = e.currentTarget.dataset.open; S.hall = false; draw(); top(); }; });
       const saveHit = () => root.querySelectorAll('[data-padsave]').forEach((b) => { b.onclick = () => { const num = S.pad || ''; S.pad = null; if (newKinds(S.d).length) { S.padNum = num; S.pick = true; } else S.form = { f: null, num }; draw(); top(); }; });
+      const callHit = () => root.querySelectorAll('[data-padcall][href]').forEach((b) => { b.onclick = () => { const v = S.pad || '';
+        startCall(callTarget(null, { num: v }, isNumber(v) && S.chkFor === tenDigits(v) ? S.chk : null)); setTimeout(() => { if (root.isConnected) draw(); }, 400); }; });
       const fresh = () => { const h = root.querySelector('[data-padhits]'), a = root.querySelector('[data-padbox]'); if (!h || !a || S.pad === null) return;
-        h.innerHTML = padHitsHtml(); a.innerHTML = padActHtml(); openHit(); saveHit(); check(() => S.pad || '', fresh); };
+        h.innerHTML = padHitsHtml(); a.innerHTML = padActHtml(); openHit(); saveHit(); callHit(); check(() => S.pad || '', fresh); };
       const put = (v) => { S.pad = padClean(v); if (padBox.value !== S.pad) padBox.value = S.pad; fresh(); };
       root.querySelectorAll('[data-key]').forEach((b) => { b.onclick = () => put((S.pad || '') + b.dataset.key); });
       on('[data-del]', () => put((S.pad || '').slice(0, -1)));
       padBox.oninput = () => put(padBox.value);
-      saveHit(); check(() => S.pad || '', fresh);
+      saveHit(); callHit(); check(() => S.pad || '', fresh);
     }
     on('[data-todol]', () => { S.todoL = true; draw(); top(); });
     on('[data-todoback]', () => { S.todoL = false; draw(); });
@@ -312,11 +379,14 @@ export function openContacts(root, goHome, me) {
   // every screen has its own link: /contacts/-/f/<group|ref> opens that firm; the plain address is the list
   const onRoute = (e) => { const r = e.detail || {}, it = r.item || [], st = it[0] || ''; if (r.app !== 'contacts' || !root.isConnected) return;
     if ((S.form && st === 'new') || (S.done && st === 'done')) return;
-    const want = st === 'f' && it[1] ? it[1] : '', arch = st === 'archived', pick = st === 'pick', todoL = st === 'todo', pad = st === 'pad';
-    if (!S.form && !S.done && want === S.open && (want || (arch === S.arch && pick === S.pick && todoL === S.todoL && pad === (S.pad !== null)))) return;
-    S.form = null; S.done = ''; S.arch = arch; S.pick = pick; S.todoL = todoL; S.open = want; if (!want) S.pad = pad ? (S.pad || '') : null; draw(); };
+    const want = st === 'f' && it[1] ? it[1] : '', arch = st === 'archived', pick = st === 'pick', todoL = st === 'todo', pad = st === 'pad', calls = st === 'calls';
+    if (!S.form && !S.done && want === S.open && (want || (arch === S.arch && pick === S.pick && todoL === S.todoL && pad === (S.pad !== null) && calls === S.callsOpen))) return;
+    S.form = null; S.done = ''; S.arch = arch; S.pick = pick; S.todoL = todoL; S.open = want; if (!want) { S.pad = pad ? (S.pad || '') : null; if (calls && !S.callsOpen) S.calls = null; S.callsOpen = calls; } draw(); };
   try { if (window.__ruhCtRoute) removeEventListener('ruh:route', window.__ruhCtRoute); window.__ruhCtRoute = onRoute; if (window.__ruhCtTick) clearInterval(window.__ruhCtTick); } catch { }
   addEventListener('ruh:route', onRoute);
+  // back from the phone's calling app: the moment is kept (the talk time is counted up to it) and the result buttons show
+  const onVis = () => { if (document.hidden || !root.isConnected || !S.call || S.call.back) return; S.call.back = Date.now(); LS.put('ruh.contacts.calling', S.call); if (!S.form && !S.done) draw(); };
+  try { if (window.__ruhCtVis) document.removeEventListener('visibilitychange', window.__ruhCtVis); window.__ruhCtVis = onVis; document.addEventListener('visibilitychange', onVis); } catch { }
   // smart refresh: the saved list shows at once; a fresh copy is read on open and every 30 seconds while the screen is in view
   try { window.__ruhCtTick = setInterval(() => { if (!root.isConnected || !root.querySelector('.ct')) return clearInterval(window.__ruhCtTick); if (!document.hidden) load(); }, 30000); } catch { }
   draw(); load();

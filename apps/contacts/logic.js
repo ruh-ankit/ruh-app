@@ -186,3 +186,26 @@ export function padMatches(d, pm, typed, max = 6) {
 }
 /** can the pad's number be dialled: three digits or more (a short service number counts) */
 export const padCanCall = (v) => String(v ?? '').replace(/[^0-9]/g, '').length >= 3;
+
+// ---- calls: the result of a call, and the Calls list ----
+/** the eight results of a call (Ankit's brief), as the server keeps them */
+export const CALL_RESULTS = ['Order', 'Payment', 'Enquiry', 'Complaint', 'Asked for WhatsApp', 'Asked to call later', 'Did not pick up', 'Wrong number'];
+/** the word key of a result: r0 … r7 for the eight, rT for "Talked" (a call made from the Sales app), '' for anything else */
+export const resKey = (res) => { const i = CALL_RESULTS.indexOf(res); return i >= 0 ? 'r' + i : res === 'Talked' ? 'rT' : ''; };
+/** only "Asked to call later" cannot be saved without a day */
+export const callNeedsDay = (res) => res === 'Asked to call later';
+/** the day after a day written YYYY-MM-DD */
+export const dayAfter = (day) => { const d = new Date(String(day).slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? '' : new Date(d.getTime() + 864e5).toISOString().slice(0, 10); };
+/** talk time the way the Sales app counts it: the time away from the app less 15 seconds, never under 0 */
+export const callSecs = (call, now) => Math.max(0, Math.round((((call && call.back) || now) - ((call && call.at) || now)) / 1000) - 15);
+/** what is sent to save the result of a call. call: {k, ref, num, person, at, back} */
+export const callArgs = (call, res, again, now) => ({ ...(call.k && call.ref ? { k: call.k, ref: call.ref } : {}), phone: String(call.num || ''), ...(call.person ? { person: call.person } : {}),
+  res, ...(again ? { again } : {}), sec: callSecs(call, now) });
+/** who a call is to: the firm that is open, or the first firm the number check found that this person may open, or only the number */
+export function callTarget(row, x, chk) {
+  if (row) return { k: row.k, ref: row.ref, n: row.n, person: (x && !x.firm && x.person) || '', num: (x && x.num) || '' };
+  const f = ((chk && chk.found) || []).find((h) => h.k && h.ref && h.k !== 'staff');
+  return f ? { k: f.k, ref: f.ref, n: f.n || '', person: f.person || '', num: (x && x.num) || '' } : { num: (x && x.num) || '' };
+}
+/** a "call again" day that has come (today or before) */
+export const againDue = (again, today) => /^\d{4}-\d\d-\d\d$/.test(String(again || '')) && String(again) <= String(today);
