@@ -17,7 +17,7 @@ import { tidyGeneral, tidyPerson, tidyTodo, worksOf, placesOf, isMobile, showNum
  *       todo ({k} = the form is for a NEW FIRM WITH NO CARD: numbers with the owner's mark, company, place, person, designation,
  *             agent and agent's person from the lists; door ruh_contacts_todo_save) } */
 export function openGeneralForm(box, o) {
-  const L = o.L, person = !!o.firm, todo = o.todo || null, f = o.f ? { ...o.f, nums: o.f.nums.map((x) => ({ ...x })) } : { name: '', role: '', firm: '', work: '', city: '', email: '', note: '', agent: '', agp: '', nums: [{ n: '', wa: true, own: !!o.todo }] };
+  const L = o.L, person = !!o.firm, todo = o.todo || null, f = o.f ? { ...o.f, nums: o.f.nums.map((x) => ({ ...x })) } : { name: '', role: '', firm: '', work: '', city: '', email: '', note: '', agent: '', agp: '', nums: [{ n: o.num || '', wa: true, own: !!o.todo }] };   // o.num: a number brought from the dial pad
   const pm = todo ? peopleMap(o.d) : null, selfKey = todo && f.id ? todo.k + '|T:' + f.id : '';
   const own = new Set((o.f ? o.f.nums : []).map((x) => tenDigits(x.n)));   // his own saved numbers are not "already saved"
   if (!f.nums.length) f.nums.push({ n: '', wa: true });

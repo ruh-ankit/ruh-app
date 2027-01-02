@@ -166,3 +166,23 @@ export function activityOf(fx) {
 }
 /** only a real customer card has a strip: not a to-complete firm */
 export const hasStrip = (r) => !!r && r.k === 'customer' && !r.todo;
+
+// ---- the dial pad ----
+/** what a dial pad may hold: digits and a leading +; at most 15 keys */
+export const padClean = (v) => { const x = String(v ?? '').replace(/[^0-9+]/g, ''); return (x.startsWith('+') ? '+' : '') + x.replace(/\+/g, '').slice(0, 15); };
+/** names from Ruh as a number is typed: every saved number this person may see that holds the typed digits (three or more).
+ *  Numbers that START with the digits come first, then by name. Ruh staff carry no number and are left out. */
+export function padMatches(d, pm, typed, max = 6) {
+  const raw = String(typed ?? '').trim(), all = raw.replace(/[^0-9]/g, '');
+  // +91 and a leading 0 are how a number is dialled, not how it is saved
+  const t = raw.startsWith('+91') ? all.slice(2) : all.length > 10 ? all.slice(-10) : all.length > 3 && all[0] === '0' ? all.slice(1) : all;
+  if (t.length < 3) return [];
+  const out = [];
+  for (const r of (d && d.rows) || []) { if (r.k === 'staff') continue;
+    for (const x of numbersOf(r, (pm && pm.get(keyOf(r))) || [])) { const at = String(x.ten || '').indexOf(t); if (at < 0) continue;
+      out.push({ key: keyOf(r), k: r.k, n: r.n, c: r.c || '', person: x.person || '', num: x.num, ten: x.ten, at }); } }
+  out.sort((a, b) => (a.at > 0) - (b.at > 0) || String(a.n).localeCompare(String(b.n)) || String(a.ten).localeCompare(String(b.ten)));
+  return out.slice(0, max);
+}
+/** can the pad's number be dialled: three digits or more (a short service number counts) */
+export const padCanCall = (v) => String(v ?? '').replace(/[^0-9]/g, '').length >= 3;
