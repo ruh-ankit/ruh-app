@@ -143,7 +143,7 @@ export function wireLogins(root, redraw) {
   const q = one('[data-lgq]');
   if (q) q.oninput = () => { G.q = q.value; redraw(); const n = root.querySelector('[data-lgq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
   const px = one('[data-lgpinx]'); if (px) px.onclick = () => { G.show = null; redraw(); };
-  all('[data-lgcust]').forEach((b) => b.onclick = () => { history.pushState(null, '', b.dataset.lgcust || '/sales/clients'); dispatchEvent(new PopStateEvent('popstate')); });
+  all('[data-lgcust]').forEach((b) => b.onclick = () => { location.assign(b.dataset.lgcust || '/sales/clients');   /* a whole address is opened afresh: the shared Back reads a made-up address step as a Back press */ });
   // agents / vendors: make (asks mobile), reset, off / on
   all('[data-lgnew]').forEach((b) => b.onclick = () => { const [k, ref] = b.dataset.lgnew.split(':'); G.edit = { key: b.dataset.lgnew, kind: k, ref }; redraw(); });
   all('[data-lgcancel]').forEach((b) => b.onclick = () => { G.edit = null; redraw(); });

@@ -663,7 +663,7 @@ function wireCentral() {
   root.querySelectorAll('[data-rc]').forEach((b) => b.onclick = () => { const [how, arg] = b.dataset.rc.split(':');
     if (how === 'missing') return void openMissing();
     if (how === 'party') return void openParties({ kind: arg, onChange: () => loadPartyWait(true) });
-    if (how === 'go') { history.pushState(null, '', '/' + arg); return void dispatchEvent(new PopStateEvent('popstate')); }
+    if (how === 'go') { return void location.assign('/' + arg); }
     if (how === 'who') { peopleGo(arg); S.tab = 'people'; } else if (how === 'list') { listsGo(arg); adminGo('lists'); S.tab = 'setup'; } else if (how === 'setup') { adminGo(arg); S.tab = 'setup'; } else S.tab = arg;
     S.rej = null; S.all = false; S.newTab = false; draw(); if (['people', 'help'].includes(S.tab) && !S.m) loadMore(); });
 }

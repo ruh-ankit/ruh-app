@@ -66,7 +66,7 @@ export function vendorsView() {
   const isPeople = V.kind === 'people';
   const row = (r) => {
     if (r.kind === 'supplier') return `<div class="vt-row"><span><b>${esc(fmtName(r.name))}</b><small>${esc(L('sSupplier'))}</small></span>
-      <button class="vt-link" data-vtmasters>${esc(L('editMasters'))}</button>
+      <button class="vt-link" data-vtmasters data-rc="list:suppliers">${esc(L('editMasters'))}</button>
       <div class="vt-code"><b class="keepcase">${esc(r.code || '—')}</b><small>${esc(L('code'))}</small></div></div>`;
     if (isPeople) return `<div class="vt-row"><span><b>${esc(fmtName(r.name))}</b><small>${esc([L(r.pk === 'astaff' ? 'sAgent' : r.pk === 'rstaff' ? 'sArath' : 'sTransport'), [r.firm, r.place].filter(Boolean).map(fmtName).join(', '), r.sub || ''].filter(Boolean).join(' · '))}</small></span></div>`;
     const n = staffCount(r.kind, r.ref);
@@ -86,6 +86,5 @@ export function wireVendors(root, redraw) {
   all('[data-vtk]').forEach((b) => b.onclick = () => { V.kind = b.dataset.vtk; V.q = ''; redraw(); });
   const q = one('[data-vtq]');
   if (q) q.oninput = () => { V.q = q.value; redraw(); const n = root.querySelector('[data-vtq]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
-  all('[data-vtmasters]').forEach((b) => b.onclick = () => { history.pushState(null, '', '/master-links'); dispatchEvent(new PopStateEvent('popstate')); });
 }
 export const vendorsReset = () => { V.data = null; V.err = false; V.kind = 'supplier'; V.q = ''; };
