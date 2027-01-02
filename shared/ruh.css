@@ -571,3 +571,25 @@ body:has(details.rmenu[open]) .pr-go, body:has(details.lv-menu[open]) .pr-go, bo
   .lc-1 > details.rmenu { position: absolute; top: 8px; right: 8px; margin: 0; }
   .lc-1:has(> .st):has(> .btn-main) > .lc-t, .lc-1:has(> .st):has(> b:not(.lc-t)) > .lc-t { flex-basis: 100%; }
 }
+
+/* GENERAL LOOK NAMES (layering step 2b, 3 Jan 2027 — proposed by BUILDER REST, SUPERVISOR's word 00:13). Seven plain names that any
+   screen may use instead of writing the same rule again under its own name. Each body is taken, letter for letter, from the rule the
+   apps use most today. They belong to no screen: a screen must never borrow another screen's class to get one of these looks.
+   The state and colour names are written twice (.is-on.is-on) so they win over a screen's own base rule, as its own ".x.on" did. */
+/* 1 · a small grey second line, in 13 and in 12 */
+.sub13 { color: var(--mute); font-size: 13px; }
+.sub12 { color: var(--mute); font-size: 12px; }
+/* 2 · a status mark that stands alone: the soft fill and the ink of one signal colour (the shape stays the screen's) */
+.tone-green.tone-green { background: var(--green-soft); color: var(--green); }
+.tone-amber.tone-amber { background: var(--amber-soft); color: var(--amber); }
+.tone-red.tone-red { background: var(--red-soft); color: var(--red); }
+/* 3 · the chosen state of a chip, a tab or a switch button */
+.is-on.is-on { background: var(--maroon); border-color: var(--maroon); color: var(--on-brand); }
+/* 4 · a head row: things side by side, centred on one line */
+.row-mid { display: flex; align-items: center; gap: 10px; }
+/* 5 · a row that wraps to the next line when it is full */
+.row-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 6 · a bar with its two ends apart (a name on the left, a figure on the right) */
+.row-ends { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+/* 7 · a grid of two equal boxes */
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
