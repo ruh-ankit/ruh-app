@@ -150,3 +150,19 @@ export function doneChoices(d, r, q) {
   const mine = flat(r.n).split(' ').filter((w) => w.length > 2);
   return all.map((x) => [mine.filter((w) => flat(x.n).includes(w)).length, x]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]).slice(0, 8);
 }
+
+// ---- one customer's strip and history (read-only; every figure comes as the server's existing functions give it) ----
+const HK = { Bill: 'bill', Return: 'ret', Payment: 'pay', TDS: 'tds' }, RANK = { pay: 1, tds: 2, ret: 3, bill: 4, order: 5, follow: 6, call: 7 };
+/** one date-by-date list out of what the firm door sent: bills, returns, payments (only when the person may see money), orders, calls, follow-ups.
+ *  amt = the amount to show (undefined = none); cr = money that came in or reduced the due. Newest first. */
+export function activityOf(fx) {
+  const out = [], push = (d, kind, o) => { if (/^\d{4}-\d\d-\d\d/.test(String(d || ''))) out.push({ d: String(d).slice(0, 10), kind, ...o }); };
+  for (const h of (fx && fx.history) || []) { const kind = HK[h.kind]; if (!kind) continue; const cr = kind !== 'bill';
+    push(h.date, kind, { no: h.no || '', pcs: h.pcs || 0, amt: Number(cr ? h.cr : h.dr) || 0, cr }); }
+  for (const o of (fx && fx.orders) || []) push(o.at, 'order', { no: o.no || '', pcs: o.pcs || 0, st: o.st || '', ...(o.amt != null ? { amt: Number(o.amt) || 0 } : {}) });
+  for (const c of (fx && fx.calls) || []) push(c.at, 'call', { by: c.by || '', st: c.out || '', note: c.note || '' });
+  for (const f of (fx && fx.follow) || []) push(f.at, 'follow', { by: f.by || '', st: f.kind || '', note: f.note || '', ...(f.pa != null ? { amt: Number(f.pa) || 0, pd: f.pd || '' } : {}) });
+  return out.sort((a, b) => b.d.localeCompare(a.d) || RANK[a.kind] - RANK[b.kind]);
+}
+/** only a real customer card has a strip: not a to-complete firm */
+export const hasStrip = (r) => !!r && r.k === 'customer' && !r.todo;
