@@ -95,7 +95,7 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sa-f{display:block;font-size:13px;color:var(--ink-2);margin-bottom:10px}.sa-btn{width:100%;min-height:50px;border-radius:14px;font-weight:700;font-size:16px;margin-top:6px}
 .sa-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.sa-row>*{flex:1;min-width:0;min-height:44px;border-radius:12px;font-weight:700;font-size:14px}
 .sa-gh{border:1px solid var(--edge);background:var(--card);color:var(--ink)}.sa-chip{display:inline-block;font-size:11.5px;border-radius:99px;padding:2px 9px;margin-left:6px;background:var(--tint);color:var(--gold-ink);white-space:nowrap}
-.sa-chip.g{background:var(--green-soft);color:var(--green)}.sa-chip.r{background:var(--red-soft);color:var(--red)}.sa-ent{border-top:1px solid var(--gold-soft);padding:9px 0}.sa-ent:first-of-type{border-top:0}
+.sa-ent{border-top:1px solid var(--gold-soft);padding:9px 0}.sa-ent:first-of-type{border-top:0}
 .sa-seg{display:flex;gap:6px;margin-top:4px}.sa-seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--edge);background:var(--card);font-size:14px}.sa-seg button.on{background:var(--ink);color:var(--on-brand);border-color:var(--ink)}
 .sb{max-width:520px;margin:0 auto;padding:14px 16px 96px}
 .sb-h{font-weight:700;font-size:26px;letter-spacing:-.01em;line-height:1.12;color:var(--maroon);margin:0}.sb-sub{font-size:13.5px;color:var(--mute);margin:4px 0 0}
@@ -110,7 +110,7 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sb-save{margin-top:20px;width:100%;min-height:56px;border-radius:999px;font-size:16.5px}.sb-note{font-size:12.5px;color:var(--mute);text-align:center;margin:10px 0 0}
 .sb-tot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:16px;padding:16px 18px;border-radius:22px;background:var(--maroon);color:var(--on-brand)}.sb-tot small{font-size:12.5px;opacity:.8;display:block;margin-bottom:4px}
 .sb-tot b{font-size:28px;font-weight:700;line-height:1}.sb-tot span{font-size:12.5px;opacity:.85;text-align:right}
-.sb-it{padding:16px 0;border-top:1px solid var(--sand)}.sb-it:first-child{border-top:0;padding-top:2px}.sb-it:last-child{padding-bottom:2px}.sb-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sb-it{padding:16px 0;border-top:1px solid var(--sand)}.sb-it:first-child{border-top:0;padding-top:2px}.sb-it:last-child{padding-bottom:2px}
 .sb-nm{font-size:16.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}.sb-nm em{font-style:normal;font-weight:400;color:var(--mute);font-size:14px}.sb-rs{font-size:19px;font-weight:700;white-space:nowrap}
 .sb-mt{font-size:13px;color:var(--mute);margin:3px 0 0}.sb-st{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:9px;color:var(--ink-2)}.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}.sb-dot.g{background:var(--live)}.sb-dot.r{background:var(--red)}
 .sb-ac{display:flex;gap:6px;margin-top:6px}.sb-ac button{min-height:40px;height:40px;padding:0 12px 0 0;font-size:13.5px;color:var(--maroon);font-weight:500;background:transparent;border:0}.sb-ac button.bad{color:var(--red)}
@@ -126,7 +126,7 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sah-card{background:var(--card);border:1px solid var(--sand);border-radius:22px;overflow:hidden}.sah-row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:14px 16px;background:var(--card);border:0;border-radius:0;text-align:left;color:var(--ink);font-weight:400}
 .sah-row+.sah-row,.sah-open+.sah-row{border-top:1px solid var(--gold-soft)}.sah-ic{width:38px;height:38px;border-radius:12px;background:var(--gold-tint);display:grid;place-items:center;flex:none}.sah-ic svg{width:20px;height:20px;stroke:var(--maroon);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sah-n{flex:1;min-width:0}.sah-n b{display:block;font-size:15.5px;font-weight:600}.sah-n small{font-size:12.5px;color:var(--mute);display:block}.sah-v{font-size:16.5px;font-weight:700;white-space:nowrap}.sah-ch{color:var(--faint);font-size:18px;width:14px;text-align:center}
-.sah-open{background:var(--ivory);border-top:1px solid var(--gold-soft);padding:6px 16px 12px}.sah-e{padding:11px 0}.sah-e+.sah-e{border-top:1px dashed var(--sand)}.sah-er{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.sah-er b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.sah-er b+b{font-weight:700;white-space:nowrap}
+.sah-open{background:var(--ivory);border-top:1px solid var(--gold-soft);padding:6px 16px 12px}.sah-e{padding:11px 0}.sah-e+.sah-e{border-top:1px dashed var(--sand)}.sah-er b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.sah-er b+b{font-weight:700;white-space:nowrap}
 .sah-es{font-size:12.5px;color:var(--mute);margin:3px 0 0;line-height:1.45}.sah-es .sb-dot{display:inline-block;margin-right:6px;vertical-align:middle}.sah-ea{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sah-ea button{flex:0 1 auto;min-width:120px;min-height:44px;border-radius:999px;font-size:13.5px;font-weight:600;padding:0 14px}
 .sap-now{background:var(--card);border:1px solid var(--sand);border-radius:24px;padding:18px;margin-top:16px}.sap-st{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-weight:600;margin:0}.sap-st i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}.sap-st.on{color:var(--green)}.sap-st.on i{background:var(--live)}
 .sap-big{font-size:20px;font-weight:700;margin:8px 0 0;overflow-wrap:anywhere}.sap-ds{font-size:12.5px;color:var(--mute);margin:2px 0 0}
@@ -140,12 +140,12 @@ const CSS = `<style id="sa-css">.sa{max-width:640px;margin:0 auto;padding:12px 1
 .sac-mil{background:var(--maroon);color:var(--on-brand);border-radius:22px;padding:18px;margin-top:16px}.sac-mil small{font-size:12.5px;opacity:.8;display:block}.sac-mil b{display:block;font-size:30px;font-weight:700;margin-top:2px;line-height:1.15}.sac-mil p{font-size:13px;opacity:.88;margin:6px 0 0}
 .sac-r2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute)}.sac-warn{background:var(--tint);color:var(--gold-ink);border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:500;margin-top:10px}
 .sap-lb{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;color:var(--mute);margin:24px 4px 10px}.sap-lb b{color:var(--ink);font-size:13.5px;text-align:right}
-.sap-day{padding:16px}.sap-day+.sap-day{border-top:1px solid var(--gold-soft)}.sap-dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sap-dh b{font-size:16px;font-weight:600;overflow-wrap:anywhere}.sap-dh span{font-size:18px;font-weight:700;white-space:nowrap}
-.sap-vis{margin-top:12px;background:var(--ivory);border-radius:14px;padding:2px 12px}.sap-v{padding:8px 0}.sap-v+.sap-v{border-top:1px dashed var(--sand)}.sap-vr{display:flex;align-items:center;gap:10px}
+.sap-day{padding:16px}.sap-day+.sap-day{border-top:1px solid var(--gold-soft)}.sap-dh b{font-size:16px;font-weight:600;overflow-wrap:anywhere}.sap-dh span{font-size:18px;font-weight:700;white-space:nowrap}
+.sap-vis{margin-top:12px;background:var(--ivory);border-radius:14px;padding:2px 12px}.sap-v{padding:8px 0}.sap-v+.sap-v{border-top:1px dashed var(--sand)}
 .sap-t{flex:1;min-width:0;font-size:14px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}.sap-t b{font-weight:600;white-space:nowrap}.sap-t small{color:var(--mute);font-size:12.5px;white-space:nowrap}.sap-a{font-weight:700;font-size:14px;white-space:nowrap}.sap-a.z{font-weight:500;color:var(--mute);font-size:12.5px}
 .sap-ic{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--sand);background:var(--card);display:grid;place-items:center;flex:none}.sap-ic svg{width:18px;height:18px;stroke:var(--maroon);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sap-ic.has{background:var(--gold-tint);border-color:var(--edge)}
 .sap-vs{font-size:12.5px;color:var(--mute);margin:2px 0 0}.sap-vs .sb-dot{display:inline-block;margin-right:6px;vertical-align:middle}.sap-va{display:flex;gap:8px;margin-top:6px}.sap-va button{min-height:40px;height:40px;border-radius:999px;font-size:13px;font-weight:600;padding:0 14px}
-.sap-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.sap-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--tint);color:var(--gold-ink)}.sap-chip.g{background:var(--green-soft);color:var(--green)}.sap-chip.r{background:var(--red-soft);color:var(--red)}
+.sap-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.sap-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--tint);color:var(--gold-ink)}
 .sap-tb{min-height:40px;height:40px;padding:0 4px;background:transparent;border:0;color:var(--maroon);font-size:13px;font-weight:600}
 .sbd-card{margin-top:0;padding:4px 18px}.sbd-card .sb-it{padding:16px 0}.sbd-no{color:var(--mute);font-weight:500}.sbd-h{font-size:12.5px;color:var(--mute);margin:2px 0 0}
 .sbd-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;background:var(--ivory);border-radius:14px;padding:11px 12px}.sbd-f small{display:block;font-size:11.5px;color:var(--mute)}.sbd-f b{display:block;font-size:14px;font-weight:600;margin-top:1px;overflow-wrap:anywhere}.sbd-f b.z{color:var(--faint)}
@@ -225,7 +225,7 @@ export function openStaffAcc(root, goHome, me) {
   function homeHtml() {
     const d = S.d;
     if (d.people) return `<div class="sa-hd"><button data-sab="app" aria-label="${esc(L('back'))}">←</button><b>${esc(L('title'))}</b></div>
-      ${(d.people || []).length ? d.people.map((p) => `<button class="sa-card" data-sap="${esc(p.u)}" style="display:block;width:100%;text-align:left"><div class="sa-ln" style="padding:0"><span><b>${esc(fmtName(p.n))}</b>${p.pending ? `<span class="sa-chip r">${esc(L('pendN').replace('%n', fmtNum(p.pending)))}</span>` : ''}</span><b>${M(p.calc.balance)}</b></div>
+      ${(d.people || []).length ? d.people.map((p) => `<button class="sa-card" data-sap="${esc(p.u)}" style="display:block;width:100%;text-align:left"><div class="sa-ln" style="padding:0"><span><b>${esc(fmtName(p.n))}</b>${p.pending ? `<span class="sa-chip r tone-red">${esc(L('pendN').replace('%n', fmtNum(p.pending)))}</span>` : ''}</span><b>${M(p.calc.balance)}</b></div>
         <div class="sa-mu">${esc(L('bal'))} · ${esc(L('loan'))} ${M(p.calc.loan_before)}</div></button>`).join('') : `<p class="sa-mu">${esc(L('none'))}</p>`}
       ${admin() ? `<button class="sb-plus" data-sarep>${esc(L('rep'))}</button>` : ''}
       <div class="sa-card"><h3>${esc(L('addP'))}</h3><select class="sa-in" data-sanew><option value="">${esc(L('pickP'))}</option>${(d.logins || []).map((q) => `<option value="${esc(q.u)}">${esc(fmtName(q.n))}</option>`).join('')}</select>
@@ -240,7 +240,7 @@ export function openStaffAcc(root, goHome, me) {
       const sub = [fmtDay(e.d), e.k === 'purchase' && e.q != null ? `${N(e.q)} ${T(e.un)}` : '', e.k === 'purchase' && e.w ? L('bFor').replace('%w', T(e.w)) : '', e.k === 'parking' ? [e.tf && e.tt ? `${e.tf} – ${e.tt}` : '', e.mn ? dur(e.mn) : ''].filter(Boolean).join(' · ') : '',
         e.k === 'hours' && e.tf ? `${N(e.h)} ${L('hrs')}` : '', e.k === 'fuel' ? `${N(e.km)} km` : '', e.k === 'fuel' && e.self === false ? L('paidBy').replace('%w', e.w ? T(e.w) : L('owner')) : '', e.k !== 'advance' && e.k !== 'personal' && e.k !== 'purchase' ? e.note : '',
         e.req ? (e.req.k === 'delete' ? L('bDelSent') : L('bChg')) : '', e.s === 'rejected' ? e.why : ''].filter(Boolean).join(' · ');
-      return `<div class="sah-e"><div class="sah-er"><b>${esc(ttl)}</b><b>${esc(e.k === 'hours' ? '' : M(e.a))}</b></div><p class="sah-es"><i class="sb-dot ${dot}"></i>${esc(L(e.s))} · ${esc(sub)}</p>
+      return `<div class="sah-e"><div class="row-ends sah-er"><b>${esc(ttl)}</b><b>${esc(e.k === 'hours' ? '' : M(e.a))}</b></div><p class="sah-es"><i class="sb-dot ${dot}"></i>${esc(L(e.s))} · ${esc(sub)}</p>
         ${e.s === 'pending' ? `<div class="sah-ea">${admin() ? `<button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button><button class="sa-gh" data-sano="${e.id}">${esc(L('no'))}</button>` : `<button class="sa-gh" data-saback="${e.id}">${esc(L('takeBack'))}</button>`}</div>` : ''}
         ${['purchase', 'fuel', 'parking'].includes(e.k) && rcOf(e) ? `<div class="sb-rc" style="margin-top:8px">${rcOf(e)}</div>` : ''}</div>`; };
     const line = (k, title, sub, val, body, cls = '') => { const o = isOpen(k, k === 'car' ? of('fuel') : k === 'loan' ? of('personal') : k === 'rule' || k === 'past' ? [] : of(k));
@@ -248,13 +248,13 @@ export function openStaffAcc(root, goHome, me) {
     const list = (k) => (of(k).length ? of(k).map(eRow).join('') : `<p class="sah-es">${esc(L('noEnt'))}</p>`), nEnt = (k) => L('nEnt').replace('%n', fmtNum(of(k).length));
     const fuelSelf = of('fuel').filter((e) => e.s === 'approved' && e.self !== false).reduce((a, e) => a + (Number(e.a) || 0), 0), car = (d.car || []), lastKm = car.length ? Math.max(...car.map((x) => Number(x.km) || 0)) : null, fills = car.filter((x) => x.k === 'fuel').length;
     const loanSub = Number(c.add) > 0 ? L('addN').replace('%v', M(c.add)) : Number(c.cut) > 0 ? L('cutN').replace('%v', M(c.cut)) : L('noCut');
-    const loanBody = `<div class="sah-er"><span class="sah-es" style="margin:0">${esc(L('afterS'))}</span><b>${M(c.loan_after)}</b></div>${of('personal').map(eRow).join('')}
+    const loanBody = `<div class="row-ends sah-er"><span class="sah-es" style="margin:0">${esc(L('afterS'))}</span><b>${M(c.loan_after)}</b></div>${of('personal').map(eRow).join('')}
       ${Number(c.short) > 0 ? `<p class="sah-es sa-neg">${esc(L('shortN').replace('%v', M(c.short)))}</p>` : ''}
       ${Number(c.loan_before) > 0 ? `<label class="sa-f" style="margin-top:10px">${esc(L('cutAsk'))} ₹<input class="sa-in" inputmode="numeric" autocomplete="off" data-sacut value="${c.proposed_cut != null ? esc(String(c.proposed_cut)) : ''}"></label>` : ''}
       <label class="sa-f" style="margin-top:10px">${esc(L('addAsk'))} ₹<input class="sa-in" inputmode="numeric" autocomplete="off" data-saaddp2 value="${c.proposed_add != null ? esc(String(c.proposed_add)) : ''}"></label>
       <div class="sah-ea"><button class="sa-gh" data-sacutsave>${esc(L('saveW'))}</button><button class="sa-gh" data-saadd="personal">+ ${esc(L('takeP'))}</button></div>`;
     const ruleSub = !r.hours_on || r.base_hours == null || r.base_amount == null ? L('notSet') : L('ruleSum').replace('%x', N(r.base_hours)).replace('%a', M(r.base_amount)).replace('%r', M(r.extra_rate || 0));
-    const past = d.past || [], pastBody = past.map((s) => `<div class="sah-e"><div class="sah-er"><b>${esc(L('fromTo').replace('%a', s.d_from ? fmtDay(s.d_from) : '–').replace('%b', fmtDay(s.d_to)))}</b><b>${M(s.balance)}</b></div>
+    const past = d.past || [], pastBody = past.map((s) => `<div class="sah-e"><div class="row-ends sah-er"><b>${esc(L('fromTo').replace('%a', s.d_from ? fmtDay(s.d_from) : '–').replace('%b', fmtDay(s.d_to)))}</b><b>${M(s.balance)}</b></div>
         <p class="sah-es">${esc(L('pay'))} ${M(s.pay)} · ${esc(L('bought'))} ${M(s.purchases)} · ${esc(L('adv'))} ${M(s.advances)} · ${Number(s.loan_add) > 0 ? `${esc(L('addL'))} ${M(s.loan_add)}` : `${esc(L('cut'))} ${M(s.loan_cut)}`} · ${esc(L('loan'))} ${M(s.loan_after)}</p>
         <div class="sah-ea"><button class="sa-gh" data-saslip="${s.id}">${esc(L('slip'))}</button></div></div>`).join('');
     return `<div class="sb">${sbTop(admin() ? 'people' : 'app')}<h1 class="sb-h">${esc(L('title'))}</h1><p class="sb-sub">${esc(fmtName(d.n))}${c.from ? ' · ' + esc(L('fromTo').replace('%a', fmtDay(c.from)).replace('%b', fmtDay(c.to))) : ''}</p>
@@ -285,10 +285,10 @@ export function openStaffAcc(root, goHome, me) {
   const qtyTxt = (q, un) => (q != null && q !== '' ? `${N(q)} ${T(un).toLowerCase()}` : '');
   const sbTop = (backTo) => `<div class="sb-top"><button data-sab="${backTo}" aria-label="${esc(L('back'))}">←</button><img src="./ruh-logo.png" alt="Ruh"></div>`;
   function buyRow(e) {
-    const q = qtyTxt(e.q, e.un), rq = e.req, nw = rq && rq.now, cls = e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : '';
+    const q = qtyTxt(e.q, e.un), rq = e.req, nw = rq && rq.now, cls = e.s === 'approved' ? 'g tone-green' : e.s === 'rejected' ? 'r tone-red' : '';
     const diff = nw ? [[e.item, nw.item], [qtyTxt(e.q, e.un), qtyTxt(nw.qty, nw.unit)], [T(e.c), T(nw.category)], [T(e.w), T(nw.whom)], [M(e.a), M(nw.amount)]].filter(([a, b]) => String(a || '') !== String(b || '')).map(([a, b]) => `<s>${esc(a || '–')}</s> → <b>${esc(b || '–')}</b>`).join(' · ') : '';
     const fact = (lab, v) => `<div><small>${esc(lab)}</small><b class="${v ? '' : 'z'}">${esc(v || '–')}</b></div>`, canFix = !rq && e.s !== 'rejected';
-    return `<div class="sb-it" data-sbrow="${e.id}"><div class="sb-r"><span class="sb-nm ${e.item ? '' : 'sbd-no'}">${esc(e.item || L('bNoItem'))}</span><span class="sb-rs">${M(e.a)}</span></div>
+    return `<div class="sb-it" data-sbrow="${e.id}"><div class="row-ends sb-r"><span class="sb-nm ${e.item ? '' : 'sbd-no'}">${esc(e.item || L('bNoItem'))}</span><span class="sb-rs">${M(e.a)}</span></div>
       ${!e.item && canFix ? `<p class="sbd-h">${esc(L('bNoItemH'))}</p>` : ''}
       <div class="sbd-f">${fact(L('bQty'), q)}${fact(L('bCat'), T(e.c))}${fact(L('bWhom'), T(e.w))}</div>
       <div class="sbd-ft"><span class="sap-chip ${cls}">${esc(e.s === 'approved' ? L('bOk') : e.s === 'rejected' ? L('bNo') + (e.why ? ' · ' + e.why : '') : L('bWait'))}</span>
@@ -347,7 +347,7 @@ export function openStaffAcc(root, goHome, me) {
     const d = S.d, ck = d.clock, all = ((d.open || []).filter((e) => e.k === 'hours')), c = d.calc || {};
     const hRow = (e) => { const dot = e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : '';
       const ttl = e.tf && e.tt ? `${e.tf} – ${e.tt}` : `${N(e.h)} ${L('hrs')}`, sub = [fmtDay(e.d), e.tf ? `${N(e.h)} ${L('hrs')}` : '', e.s === 'rejected' ? e.why : ''].filter(Boolean).join(' · ');
-      return `<div class="sah-e"><div class="sah-er"><b>${esc(ttl)}</b></div><p class="sah-es"><i class="sb-dot ${dot}"></i>${esc(L(e.s))} · ${esc(sub)}</p>
+      return `<div class="sah-e"><div class="row-ends sah-er"><b>${esc(ttl)}</b></div><p class="sah-es"><i class="sb-dot ${dot}"></i>${esc(L(e.s))} · ${esc(sub)}</p>
         ${e.s === 'pending' ? `<div class="sah-ea">${admin() ? `<button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button><button class="sa-gh" data-sano="${e.id}">${esc(L('no'))}</button>` : `<button class="sa-gh" data-saback="${e.id}">${esc(L('takeBack'))}</button>`}</div>` : ''}</div>`; };
     const card = ck
       ? `<div class="sap-now" data-hnow><p class="sap-st on"><i></i>${esc(L('hOnLb'))}</p>
@@ -375,15 +375,15 @@ export function openStaffAcc(root, goHome, me) {
   function parkDay(g) {
     const pl = places().find((x) => x.n === g.pl) || {}, live = g.l.filter((e) => e.s !== 'rejected'), amt = live.reduce((a, e) => a + (Number(e.a) || 0), 0), same = g.l.every((e) => e.s === g.l[0].s), pend = g.l.filter((e) => e.s === 'pending');
     const act = (e) => (e.s !== 'pending' ? '' : admin() ? `<div class="sap-va"><button class="sa-gh" data-sano="${e.id}">${esc(L('no'))}</button><button class="btn-main" data-saok="${e.id}">${esc(L('ok'))}</button></div>` : `<div class="sap-va"><button data-saback="${e.id}">${esc(L('bBack'))}</button></div>`);
-    const visit = (e) => `<div class="sap-v" data-pkv="${e.id}"><div class="sap-vr"><span class="sap-t"><b>${esc(e.tf && e.tt ? `${e.tf} – ${e.tt}` : '')}</b>${e.mn ? `<small>${esc(dur(e.mn))}</small>` : ''}</span>
+    const visit = (e) => `<div class="sap-v" data-pkv="${e.id}"><div class="row-mid sap-vr"><span class="sap-t"><b>${esc(e.tf && e.tt ? `${e.tf} – ${e.tt}` : '')}</b>${e.mn ? `<small>${esc(dur(e.mn))}</small>` : ''}</span>
         <span class="sap-a ${Number(e.a) > 0 ? '' : 'z'}">${esc(Number(e.a) > 0 ? M(e.a) : pl.pd != null ? L('pkInDay') : M(0))}</span>
         ${e.rc ? `<button class="sap-ic has" type="button" data-rc="${esc(e.rc)}" aria-label="${esc(L('rcSee'))}">${TICK}</button>` : e.s !== 'rejected' ? `<button class="sap-ic" type="button" data-rcadd="${e.id}" aria-label="${esc(L('rcAdd'))}">${CAM}</button>` : ''}</div>
         ${same ? '' : `<p class="sap-vs"><i class="sb-dot ${e.s === 'approved' ? 'g' : e.s === 'rejected' ? 'r' : ''}"></i>${esc(stTxt(e))}</p>${act(e)}`}</div>`;
     const ids = pend.map((e) => e.id).join(',');
-    return `<div class="sap-day" data-pkday><div class="sap-dh"><b>${esc(g.pl || L('parking'))}</b><span>${M(amt)}</span></div>
+    return `<div class="sap-day" data-pkday><div class="row-ends sap-dh"><b>${esc(g.pl || L('parking'))}</b><span>${M(amt)}</span></div>
       <p class="sap-ds">${esc([dayTxt(g.d), pl.pd != null && pl.ph == null ? L('pkDayOnce') : rateTxt(pl)].filter(Boolean).join(' · '))}</p>
       <div class="sap-vis">${g.l.map(visit).join('')}</div>
-      ${same ? `<div class="sap-ft"><span class="sap-chip ${g.l[0].s === 'approved' ? 'g' : g.l[0].s === 'rejected' ? 'r' : ''}">${esc(stTxt(g.l[0]))}</span>${pend.length ? (admin() ? `<span class="sap-va" style="margin:0"><button class="sa-gh" data-pkno="${ids}">${esc(L('no'))}</button><button class="btn-main" data-pkok="${ids}">${esc(L('ok'))}</button></span>` : `<button class="sap-tb" data-pkback="${ids}">${esc(L('bBack'))}</button>`) : ''}</div>` : ''}</div>`;
+      ${same ? `<div class="sap-ft"><span class="sap-chip ${g.l[0].s === 'approved' ? 'g tone-green' : g.l[0].s === 'rejected' ? 'r tone-red' : ''}">${esc(stTxt(g.l[0]))}</span>${pend.length ? (admin() ? `<span class="sap-va" style="margin:0"><button class="sa-gh" data-pkno="${ids}">${esc(L('no'))}</button><button class="btn-main" data-pkok="${ids}">${esc(L('ok'))}</button></span>` : `<button class="sap-tb" data-pkback="${ids}">${esc(L('bBack'))}</button>`) : ''}</div>` : ''}</div>`;
   }
   function parkHtml() {
     const d = S.d, l = parks(), pk = d.parked, act = places().filter((x) => x.on), sum = (f) => l.filter(f).reduce((a, e) => a + (Number(e.a) || 0), 0), wait = sum((e) => e.s === 'pending'), okA = sum((e) => e.s === 'approved');
@@ -412,7 +412,7 @@ export function openStaffAcc(root, goHome, me) {
   function placesHtml() {
     const e = S.pl, l = places();
     return `<div class="sb">${sbTop('park')}<h1 class="sb-h">${esc(L('pkPlaces'))}</h1><p class="sb-sub">${esc(L('pkRateHint'))}</p>
-      ${l.length ? `<div class="sb-card">${l.map((x) => `<div class="sb-it"><div class="sb-r"><span class="sb-nm">${esc(x.n)}</span><span class="sb-mt">${esc(x.on ? rateTxt(x) : L('pkOff'))}</span></div><div class="sb-ac"><button data-pledit="${x.id}">${esc(L('pkChange'))}</button></div></div>`).join('')}</div>` : ''}
+      ${l.length ? `<div class="sb-card">${l.map((x) => `<div class="sb-it"><div class="row-ends sb-r"><span class="sb-nm">${esc(x.n)}</span><span class="sb-mt">${esc(x.on ? rateTxt(x) : L('pkOff'))}</span></div><div class="sb-ac"><button data-pledit="${x.id}">${esc(L('pkChange'))}</button></div></div>`).join('')}</div>` : ''}
       <div class="sb-card" data-plform><p class="sb-lb" style="margin-top:0">${esc(e ? L('pkChange') : L('pkAddPl'))}</p><p class="sb-lb">${esc(L('pkName'))}</p><input class="sb-in" data-pl="name" autocomplete="off" maxlength="40" value="${esc(e ? e.n : '')}">
         <p class="sb-lb">${esc(L('pkPH'))}</p><input class="sb-in" data-pl="per_hour" inputmode="decimal" autocomplete="off" value="${e && e.ph != null ? esc(String(e.ph)) : ''}">
         <p class="sb-lb">${esc(L('pkPD'))}</p><input class="sb-in" data-pl="per_day" inputmode="decimal" autocomplete="off" value="${e && e.pd != null ? esc(String(e.pd)) : ''}">
@@ -435,9 +435,9 @@ export function openStaffAcc(root, goHome, me) {
   const nowHM = () => { const t = new Date(); return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); };   // the phone's clock now; the person can change it
   function carRow(x) {
     const rq = x.req, nw = rq && rq.now, add = x.add == null ? '' : x.pd && x.pd !== x.d && nextDay(x.pd) !== x.d ? L('cSince').replace('%n', N(x.add)).replace('%d', fmtDay(x.pd)) : L('cPlus').replace('%n', N(x.add));
-    return `<div class="sb-it" data-crow="${x.id}"><div class="sb-r"><span class="sb-nm">${esc(fmtDay(x.d))}${x.tm ? ' · ' + esc(x.tm) : ''} · ${esc(L(x.k === 'fuel' ? 'fuel' : 'odo'))}</span><span class="sb-rs">${esc(kmTxt(x.km))}</span></div>
+    return `<div class="sb-it" data-crow="${x.id}"><div class="row-ends sb-r"><span class="sb-nm">${esc(fmtDay(x.d))}${x.tm ? ' · ' + esc(x.tm) : ''} · ${esc(L(x.k === 'fuel' ? 'fuel' : 'odo'))}</span><span class="sb-rs">${esc(kmTxt(x.km))}</span></div>
       ${x.k === 'fuel' ? `<div class="sbd-f"><div><small>${esc(L('litres'))}</small><b>${N(x.l)} L</b></div><div><small>${esc(L('bAmt'))}</small><b>${M(x.a)}</b></div><div><small>${esc(L('cMil'))}</small><b class="${x.mil == null ? 'z' : ''}" data-cmilc>${esc(x.part ? L('cPart') : x.mil == null ? L('cFirst') : N(x.mil))}</b></div></div>` : ''}
-      <div class="sac-r2"><span>${add ? `<span class="sap-chip g">${esc(add)}</span>` : ''}${x.k === 'fuel' && x.self === false ? ` ${esc(L('paidBy').replace('%w', x.w ? T(x.w) : L('owner')))}` : ''}</span>
+      <div class="sac-r2"><span>${add ? `<span class="sap-chip g tone-green">${esc(add)}</span>` : ''}${x.k === 'fuel' && x.self === false ? ` ${esc(L('paidBy').replace('%w', x.w ? T(x.w) : L('owner')))}` : ''}</span>
         ${rq ? '' : `<span class="sbd-ac"><button data-cedit="${x.id}">${esc(L('bEdit'))}</button><button class="bad" data-cdel="${x.id}">${esc(L('bDel'))}</button></span>`}</div>
       ${rq && rq.k === 'delete' ? `<div class="sb-st" data-cdelw><i class="sb-dot r"></i>${esc(L('bDelSent'))}</div>` : rq ? `<div class="sb-chg"><span class="sap-chip">${esc(L('cWait'))}</span><div class="sac-old" style="margin-top:8px;padding:0;background:transparent"><s>${esc(kmTxt(x.km))}</s><b>→ ${esc(kmTxt(nw.km))}</b></div>${x.k === 'fuel' ? `<p class="sb-mt">${N(nw.litres)} L · ${M(nw.amount)}</p>` : ''}</div>` : ''}
       ${rq ? `${admin() ? `<div class="sb-bt"><button class="no" data-sbrno="${rq.id}">${esc(L('no'))}</button><button class="btn-main" data-sbrok="${rq.id}">${esc(L('ok'))}</button></div>` : `<div class="sb-ac"><button data-sbrback="${rq.id}">${esc(L('bBack'))}</button></div>`}` : ''}</div>`;
