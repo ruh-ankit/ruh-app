@@ -24,7 +24,7 @@ export function openGeneralForm(box, o) {
   const chk = {}; let timer = 0;
   const kind = (x) => esc(L(x.k) || x.k);
   const foundHtml = (list) => list.map((x) => (x.ref
-    ? `<button type="button" class="ct-hit" data-fopen="${esc(keyOf(x))}"><b>${esc(fmtName(x.n))}</b><small>${[kind(x), esc(fmtName(x.c || '')), x.person ? esc(fmtName(x.person)) : ''].filter(Boolean).join(' · ')}${x.num ? ' · ' + esc(showNum(x.num)) : ''}</small></button>`
+    ? `<button type="button" class="ct-hit" data-fopen="${esc(keyOf(x))}"><b>${esc(fmtName(x.n))}</b><small>${[kind(x), esc(fmtName(x.c || '')), x.person ? esc(fmtName(x.person)) : '', String(x.ref).startsWith('T:') ? esc(L('todo')) : ''].filter(Boolean).join(' · ')}${x.num ? ' · ' + esc(showNum(x.num)) : ''}</small></button>`
     : `<div class="ct-hit no">${esc(L('chkHid'))}${x.num ? ' · ' + esc(showNum(x.num)) : ''}</div>`)).join('');
   const lineHtml = (i) => { const ten = tenDigits(f.nums[i].n), c = chk[ten];
     if (!isMobile(f.nums[i].n) || !c || own.has(ten)) return '';
