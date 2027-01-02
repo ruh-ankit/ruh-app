@@ -179,14 +179,15 @@ function within(p) { let tm; return Promise.race([p, new Promise((_, no) => { tm
 /** People tab. me.super decides editor or read-only. redraw = draw the whole screen again. */
 const ACW = { en: 'Access', hi: 'ऐक्सेस', bn: 'অ্যাক্সেস' };
 const ACH = { en: 'apps and levels are set in People > Access.', hi: 'ऐप और लेवल People > Access में तय होते हैं।', bn: 'অ্যাপ ও লেভেল People > Access-এ ঠিক হয়।' };
-export function peopleView(m, isSuper, owner, extra = '') {   // extra = shortcut chips (Staff / Departments / KPI) folded into the one tab row (22 Dec) — Role cards tab renamed to People; Powers & Terms removed 22 Dec (Level powers lives inside Access)
+export const peopleWho = () => P.who, peopleGo = (k) => { P.who = k; }, accessWord = () => ACW[lang()] || ACW.en;   // Ruh Central regrouping step 2 (2 Jan 2027): Access and Logins are tabs of the top row
+export function peopleView(m, isSuper, owner, extra = '', topRow = false) {   // extra = shortcut chips (Staff / Departments / KPI) folded into the one tab row (22 Dec) — Role cards tab renamed to People; Powers & Terms removed 22 Dec (Level powers lives inside Access)
   if (isSuper && P.view !== null && P.edit) return viewAs();
   if (isSuper && P.d && P.edit) return editor(P.d);
   if (['access', 'logins'].includes(P.who) && !owner) P.who = 'people';
   const tab = (k, n) => `<button type="button" role="tab" class="keepcase${P.who === k ? ' on' : ''}" aria-selected="${P.who === k}" data-who="${esc(k)}">${esc(n)}</button>`;
-  const chips = `<div class="ml-seg" role="tablist">${tab('role', L('role'))}${tab('people', L('people'))}${tab('team', L('team'))}${extra}${owner ? tab('access', ACW[lang()] || ACW.en) : ''}${owner ? tab('logins', LOGINS_TITLE()) : ''}</div>`;
-  if (P.who === 'access') return (accessBusy() ? '' : chips) + accessView();
-  if (P.who === 'logins') return (loginsBusy() ? '' : chips) + loginsView();
+  const chips = `<div class="ml-seg" role="tablist">${tab('role', L('role'))}${tab('people', L('people'))}${tab('team', L('team'))}${extra}${owner && !topRow ? tab('access', ACW[lang()] || ACW.en) : ''}${owner && !topRow ? tab('logins', LOGINS_TITLE()) : ''}</div>`;
+  if (P.who === 'access') return (accessBusy() || topRow ? '' : chips) + accessView();
+  if (P.who === 'logins') return (loginsBusy() || topRow ? '' : chips) + loginsView();
   if (P.who === 'people' && isSuper) return chips + (P.d ? superList(P.d) : skel());
   if (!m) return chips + skel();
   return chips + { role: roleView, people: readPeople, team: teamView }[P.who](m);
