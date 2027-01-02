@@ -51,7 +51,8 @@ export const shade = (name) => { let h = 0; for (const c of String(name || '')) 
 export function numbersOf(row, people) {
   const out = [], seen = new Set();
   // a general contact carries its own numbers, the first one is the main number
-  if (row && Array.isArray(row.nums)) return row.nums.filter((x) => x && x.n).map((x, i) => ({ num: x.n, ten: tenDigits(x.n), person: '', post: '', wa: !!x.wa, first: i === 0 }));
+  // (a to-complete firm carries the numbers of its one person; the owner's number is marked)
+  if (row && Array.isArray(row.nums)) return row.nums.filter((x) => x && x.n).map((x, i) => ({ num: x.n, ten: tenDigits(x.n), person: row.pn || '', post: row.pr || '', own: !!x.own, wa: !!x.wa, first: i === 0 }));
   for (const p of people || []) {
     const nums = [[p.p1, p.w1, 1], [p.p2, p.w2, 2], [p.p3, p.w3, 3]].concat((p.more || []).map((x, i) => [x.n, x.wa, 4 + i])).filter((x) => x[0]);   // a 4th number onward sits in `more`
     nums.sort((a, b) => (b[2] === (p.cd || 1)) - (a[2] === (p.cd || 1)));
@@ -84,7 +85,7 @@ export function tidyGeneral(f) {
   const nums = [], seen = new Set();
   for (const x of f.nums || []) { const raw = String((x && x.n) || '').trim(); if (!raw) continue;
     if (!numOk(raw)) return { ok: false, msg: 'eNum', bad: raw };
-    const t = tenDigits(raw); if (seen.has(t)) continue; seen.add(t); nums.push({ n: raw, wa: !!x.wa && isMobile(raw) }); }
+    const t = tenDigits(raw); if (seen.has(t)) continue; seen.add(t); nums.push({ n: raw, wa: !!x.wa && isMobile(raw), ...(x.own ? { own: true } : {}) }); }
   if (!nums.length) return { ok: false, msg: 'eNoNum' };
   if (name.length < 2) return { ok: false, msg: 'eName' };
   const email = String(f.email || '').trim();
@@ -98,7 +99,7 @@ export const formOf = (r) => ({ id: r.ref, name: r.n || '', firm: r.fm || '', wo
 
 // ---- a person under a firm ----
 /** may a person be added to this firm from Contacts? Not to Ruh staff, not to a general contact, not to a supplier that is only a name in the list */
-export const canHoldPeople = (r) => !!r && !['staff', 'general'].includes(r.k) && !String(r.ref).startsWith('L:');
+export const canHoldPeople = (r) => !!r && !['staff', 'general'].includes(r.k) && !/^[LT]:/.test(String(r.ref));   // L: = only a name in the list · T: = a firm still to complete
 /** a saved person, ready for the Change form: numbers in their saved order */
 export const formOfPerson = (p) => ({ id: p.id, src: p.src, name: p.n || '', role: p.r || '', email: p.em || '',
   nums: [[p.p1, p.w1], [p.p2, p.w2], [p.p3, p.w3]].filter((x) => x[0]).map(([n, wa]) => ({ n, wa: !!wa })).concat((p.more || []).map((x) => ({ n: x.n, wa: !!x.wa }))) });
@@ -109,4 +110,43 @@ export function tidyPerson(f, firm) {
   const role = String(f.role || '').trim();
   if (!role) return { ok: false, msg: 'eRole' };
   return { ok: true, p: { k: firm.k, ref: firm.ref, ...(f.id ? { id: f.id, src: f.src } : {}), name: t.p.name, role, phones: t.p.phones, email: t.p.email } };
+}
+
+// ---- a firm with no card (saved at once, completed later by the back office) ----
+const flat = (v) => low(v).replace(/[^a-z0-9\u0900-\u09ff ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** which kinds of firm this person may add with no card: a customer (Sales), a vendor (Purchase) */
+export const newKinds = (d) => ['customer', 'vendor'].filter((k) => ((d && d.groups) || []).includes(k));
+/** firms of this kind whose name holds every typed word: shown under the company box so an existing card is opened instead */
+export function likeFirms(d, k, name, skip) {
+  const words = flat(name).split(' ').filter((w) => w.length > 1);
+  if (!words.length || flat(name).length < 3) return [];
+  return ((d && d.rows) || []).filter((r) => r.k === k && keyOf(r) !== skip && words.every((w) => flat(r.n).includes(w))).slice(0, 4);
+}
+/** the agents to pick from: selling agents and araths for a customer, buying agents for a vendor */
+export const agentsFor = (d, k) => ((d && d.rows) || []).filter((r) => (k === 'customer' ? ['agent', 'arath'] : ['vagent']).includes(r.k) && !r.wait);
+/** a saved to-complete firm, ready for the Change form */
+export const formOfTodo = (r) => ({ id: String(r.ref).slice(2), firm: r.n || '', city: r.c || '', name: r.pn || '', role: r.pr || '', agent: r.agr || '', agp: r.agp || '',
+  nums: (r.nums || []).map((x) => ({ n: x.n, wa: !!x.wa, own: !!x.own })) });
+/** checks the new-firm form. Returns {ok, msg, p}. */
+export function tidyTodo(f, k) {
+  const firm = String(f.firm || '').trim().replace(/\s+/g, ' ');
+  const t = tidyGeneral({ ...f, email: '' });
+  if (!t.ok && t.msg !== 'eName') return t;
+  if (firm.length < 2) return { ok: false, msg: 'eComp' };
+  if (!t.ok) return { ok: false, msg: 'ePerson' };
+  const role = String(f.role || '').trim();
+  if (!role) return { ok: false, msg: 'eRole' };
+  return { ok: true, p: { ...(f.id ? { id: f.id } : {}), k, name: firm, city: t.p.city, person: t.p.name, role, phones: t.p.phones, agent: f.agent || '', agent_person: f.agent ? String(f.agp || '').trim() : '' } };
+}
+/** how many days ago a day (YYYY-MM-DD) was, from today's India date */
+export const daysOld = (at, today) => { const a = Date.parse(String(at || '') + 'T00:00:00Z'), b = Date.parse(String(today || '') + 'T00:00:00Z'); return isNaN(a) || isNaN(b) ? 0 : Math.max(0, Math.round((b - a) / 864e5)); };
+/** the firms still to complete that this person sees, oldest first */
+export const todoRows = (d) => ((d && d.rows) || []).filter((r) => r.todo).sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')) || low(a.n).localeCompare(low(b.n)));
+/** real cards a to-complete firm may be completed into: same kind, has a card; typed words filter, else the look-alikes of its name first */
+export function doneChoices(d, r, q) {
+  const all = ((d && d.rows) || []).filter((x) => x.k === r.k && !x.todo && !String(x.ref).startsWith('L:'));
+  const words = flat(q).split(' ').filter(Boolean);
+  if (words.length) return all.filter((x) => words.every((w) => flat([x.n, x.c].join(' ')).includes(w))).slice(0, 30);
+  const mine = flat(r.n).split(' ').filter((w) => w.length > 2);
+  return all.map((x) => [mine.filter((w) => flat(x.n).includes(w)).length, x]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]).slice(0, 8);
 }

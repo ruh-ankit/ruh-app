@@ -7,6 +7,9 @@
 // one with + (general_form.js). A change keeps the old row on the server; Archive never deletes; a lead can bring one back.
 // A PERSON UNDER A FIRM: on a customer, agent, arath, transport or vendor card a person can be added, changed and archived (same form,
 // door ruh_contacts_person_save) — only when the server says Contacts is live; in practice the buttons are not shown. Firms themselves are read-only.
+// A FIRM WITH NO CARD: + asks what is new (customer, vendor, general contact). A new customer or vendor is saved at once in Contacts' own
+// list with a "To complete" mark (door ruh_contacts_todo_save) — never into the lists that orders, bills or payments read. A lead opens
+// "Cards to complete", picks the real card once it exists (ruh_contacts_todo_done) and the person moves under it.
 import { softly, softSet } from '../../shared/soft.js';
 import { rpc } from '../../shared/auth.js';
 import { save } from '../../shared/save.js';
@@ -20,24 +23,24 @@ import { esc, LS } from '../../shared/core.js';
 import { useLook, head, empty, skel } from '../../shared/list_look.js';
 import { icon } from '../../shared/dash.js';
 import { postName, tenDigits } from '../../shared/person_card.js';
-import { chipsOf, peopleMap, filterRows, isNumber, letterOf, initials, shade, numbersOf, telHref, waHref, showNum, keyOf, formOf, formOfPerson, canHoldPeople } from './logic.js';
+import { chipsOf, peopleMap, filterRows, isNumber, letterOf, initials, shade, numbersOf, telHref, waHref, showNum, keyOf, formOf, formOfPerson, canHoldPeople, newKinds, formOfTodo, todoRows, daysOld, doneChoices } from './logic.js';
 import { openGeneralForm } from './general_form.js';
 
 const W = {
   en: { title: 'Contacts', newT: 'New contact', chgT: 'Change contact', general: 'General', g_general: 'General', fNum: 'Number', fMain: 'main', fAddN: '+ Add another number', fName: 'Name', fFirm: 'Firm (if any)', fWork: 'What they do', fCity: 'Place', fMail: 'Email (if any)', fNote: 'Note', saveB: 'Save', chkFree: 'Not saved under anyone else', anyway: 'Save anyway', eNum: 'Check the number', eNoNum: 'Write at least one number', eName: 'Write the name', eMail: 'Check the email', edit: 'Change', arch: 'Archive', archSure: 'Archive this contact? It can be brought back.', restore: 'Bring back', archList: 'Archived', test: 'Test', mail: 'Email', noteW: 'Note', addC: 'Add a contact', by: 'Saved by', addP: '+ Add a person or number', newP: 'New person', chgP: 'Change person', fRole: 'Designation', pickW: 'Pick', people: 'People', eRole: 'Pick the designation', archPSure: 'Archive this person? He stays in the records.', practiceP: 'People can be added when Contacts is live.', find: 'Search name, place or number', all: 'All', customer: 'Customer', agent: 'Agent', arath: 'Arath', transport: 'Transport', vendor: 'Vendor', vagent: 'Vendor agent', staff: 'Ruh team',
     g_customer: 'Customers', g_agent: 'Agents', g_arath: 'Araths', g_transport: 'Transports', g_vendor: 'Vendors', g_vagent: 'Vendor agents', g_staff: 'Ruh team',
     none: 'No contact found', more: 'Show more', back: 'Contacts', call: 'Call', wa: 'WhatsApp', nums: 'Numbers', noNum: 'No number saved yet', firmNo: 'Firm number', via: 'Agent', withW: 'Salesperson',
-    waiting: 'Waiting for approval', noCard: 'No vendor card yet', chkT: 'This number', chkYes: 'Already saved under', chkNo: 'Not saved anywhere', chkHid: 'Saved under a contact of another team',
+    waiting: 'Waiting for approval', pickT: 'New contact', pk_customer: 'New customer', pk_vendor: 'New vendor', pk_general: 'General contact', pickHint: 'Firm already here? Open it, then add the person.', newF_customer: 'New customer', newF_vendor: 'New vendor', chgF: 'Change firm', todo: 'To complete', fComp: 'Company name', fPerson: 'Person\'s name', fAgent: 'Agent', noAgent: 'No agent', fAgp: 'Agent\'s person', ownW: 'Owner\'s', likeT: 'Already here. Open it?', eComp: 'Write the company name', ePerson: 'Write the person\'s name', todoList: 'Cards to complete', doneB: 'Complete this card', doneT: 'Complete card', doneHint_customer: 'Pick the customer card this firm has become.', doneHint_vendor: 'Pick the supplier card this firm has become.', doneNone: 'No card found. Make the card first, then pick it here.', doneSure: 'Complete into this card? The person moves there.', findCard: 'Find the card', daysW: 'days old', dayW: 'day old', todayW: 'today', ownN: 'Owner\'s number', archFSure: 'Archive this firm? It stays in the records.', noCard: 'No vendor card yet', chkT: 'This number', chkYes: 'Already saved under', chkNo: 'Not saved anywhere', chkHid: 'Saved under a contact of another team',
     chkBooks: 'Also in the party list from the books', chkSales: 'Sales list', chkFirm: 'Firm number', chkWait: 'Checking…', fail: 'Could not load. Check the internet and try again.', retry: 'Try again', count: 'contacts' },
   hi: { title: 'कॉन्टैक्ट', newT: 'नया कॉन्टैक्ट', chgT: 'कॉन्टैक्ट बदलें', general: 'सामान्य', g_general: 'सामान्य', fNum: 'नंबर', fMain: 'मुख्य', fAddN: '+ एक और नंबर जोड़ें', fName: 'नाम', fFirm: 'फर्म (अगर है)', fWork: 'क्या काम करते हैं', fCity: 'जगह', fMail: 'ईमेल (अगर है)', fNote: 'नोट', saveB: 'सेव', chkFree: 'किसी और के नाम सेव नहीं है', anyway: 'फिर भी सेव करें', eNum: 'नंबर जाँचें', eNoNum: 'कम से कम एक नंबर लिखें', eName: 'नाम लिखें', eMail: 'ईमेल जाँचें', edit: 'बदलें', arch: 'आर्काइव', archSure: 'यह कॉन्टैक्ट आर्काइव करें? इसे वापस लाया जा सकता है।', restore: 'वापस लाएँ', archList: 'आर्काइव', test: 'टेस्ट', mail: 'ईमेल', noteW: 'नोट', addC: 'कॉन्टैक्ट जोड़ें', by: 'सेव किया', addP: '+ व्यक्ति या नंबर जोड़ें', newP: 'नया व्यक्ति', chgP: 'व्यक्ति बदलें', fRole: 'पद', pickW: 'चुनें', people: 'लोग', eRole: 'पद चुनें', archPSure: 'इस व्यक्ति को आर्काइव करें? वह रिकॉर्ड में रहेगा।', practiceP: 'कॉन्टैक्ट लाइव होने पर लोग जोड़े जा सकेंगे।', find: 'नाम, जगह या नंबर खोजें', all: 'सब', customer: 'ग्राहक', agent: 'एजेंट', arath: 'आढ़त', transport: 'ट्रांसपोर्ट', vendor: 'वेंडर', vagent: 'वेंडर एजेंट', staff: 'रूह टीम',
     g_customer: 'ग्राहक', g_agent: 'एजेंट', g_arath: 'आढ़त', g_transport: 'ट्रांसपोर्ट', g_vendor: 'वेंडर', g_vagent: 'वेंडर एजेंट', g_staff: 'रूह टीम',
     none: 'कोई कॉन्टैक्ट नहीं मिला', more: 'और दिखाएँ', back: 'कॉन्टैक्ट', call: 'कॉल', wa: 'व्हाट्सऐप', nums: 'नंबर', noNum: 'अभी कोई नंबर सेव नहीं', firmNo: 'फर्म का नंबर', via: 'एजेंट', withW: 'सेल्स',
-    waiting: 'मंज़ूरी बाकी', noCard: 'वेंडर कार्ड अभी नहीं', chkT: 'यह नंबर', chkYes: 'पहले से सेव है', chkNo: 'कहीं सेव नहीं है', chkHid: 'दूसरी टीम के कॉन्टैक्ट में सेव है',
+    waiting: 'मंज़ूरी बाकी', pickT: 'नया कॉन्टैक्ट', pk_customer: 'नया ग्राहक', pk_vendor: 'नया वेंडर', pk_general: 'सामान्य कॉन्टैक्ट', pickHint: 'जो फर्म यहाँ पहले से है: उसे खोलें, फिर व्यक्ति जोड़ें।', newF_customer: 'नया ग्राहक', newF_vendor: 'नया वेंडर', chgF: 'फर्म बदलें', todo: 'पूरा करना बाकी', fComp: 'कंपनी का नाम', fPerson: 'व्यक्ति का नाम', fAgent: 'एजेंट', noAgent: 'कोई एजेंट नहीं', fAgp: 'एजेंट का व्यक्ति', ownW: 'मालिक का', likeT: 'पहले से यहाँ है। खोलें?', eComp: 'कंपनी का नाम लिखें', ePerson: 'व्यक्ति का नाम लिखें', todoList: 'पूरे करने वाले कार्ड', doneB: 'यह कार्ड पूरा करें', doneT: 'कार्ड पूरा करें', doneHint_customer: 'वह ग्राहक कार्ड चुनें जो यह फर्म बन गई है।', doneHint_vendor: 'वह सप्लायर कार्ड चुनें जो यह फर्म बन गई है।', doneNone: 'कार्ड नहीं मिला। पहले कार्ड बनाएँ, फिर यहाँ चुनें।', doneSure: 'इस कार्ड में पूरा करें? व्यक्ति वहाँ चला जाएगा।', findCard: 'कार्ड खोजें', daysW: 'दिन पुराना', dayW: 'दिन पुराना', todayW: 'आज', ownN: 'मालिक का नंबर', archFSure: 'इस फर्म को आर्काइव करें? यह रिकॉर्ड में रहेगी।', noCard: 'वेंडर कार्ड अभी नहीं', chkT: 'यह नंबर', chkYes: 'पहले से सेव है', chkNo: 'कहीं सेव नहीं है', chkHid: 'दूसरी टीम के कॉन्टैक्ट में सेव है',
     chkBooks: 'बही की पार्टी सूची में भी है', chkSales: 'सेल्स सूची', chkFirm: 'फर्म का नंबर', chkWait: 'जाँच हो रही है…', fail: 'लोड नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।', retry: 'फिर कोशिश करें', count: 'कॉन्टैक्ट' },
   bn: { title: 'কন্টাক্ট', newT: 'নতুন কন্টাক্ট', chgT: 'কন্টাক্ট বদলান', general: 'সাধারণ', g_general: 'সাধারণ', fNum: 'নম্বর', fMain: 'প্রধান', fAddN: '+ আরও একটি নম্বর যোগ করুন', fName: 'নাম', fFirm: 'ফার্ম (যদি থাকে)', fWork: 'কী কাজ করেন', fCity: 'জায়গা', fMail: 'ইমেল (যদি থাকে)', fNote: 'নোট', saveB: 'সেভ', chkFree: 'অন্য কারও নামে সেভ নেই', anyway: 'তবুও সেভ করুন', eNum: 'নম্বর দেখুন', eNoNum: 'অন্তত একটি নম্বর লিখুন', eName: 'নাম লিখুন', eMail: 'ইমেল দেখুন', edit: 'বদলান', arch: 'আর্কাইভ', archSure: 'এই কন্টাক্ট আর্কাইভ করবেন? এটি ফিরিয়ে আনা যাবে।', restore: 'ফিরিয়ে আনুন', archList: 'আর্কাইভ', test: 'টেস্ট', mail: 'ইমেল', noteW: 'নোট', addC: 'কন্টাক্ট যোগ করুন', by: 'সেভ করেছেন', addP: '+ লোক বা নম্বর যোগ করুন', newP: 'নতুন লোক', chgP: 'লোক বদলান', fRole: 'পদ', pickW: 'বাছুন', people: 'লোকজন', eRole: 'পদ বাছুন', archPSure: 'এই লোককে আর্কাইভ করবেন? তিনি রেকর্ডে থাকবেন।', practiceP: 'কন্টাক্ট লাইভ হলে লোক যোগ করা যাবে।', find: 'নাম, জায়গা বা নম্বর খুঁজুন', all: 'সব', customer: 'গ্রাহক', agent: 'এজেন্ট', arath: 'আড়ত', transport: 'ট্রান্সপোর্ট', vendor: 'ভেন্ডর', vagent: 'ভেন্ডর এজেন্ট', staff: 'রুহ টিম',
     g_customer: 'গ্রাহক', g_agent: 'এজেন্ট', g_arath: 'আড়ত', g_transport: 'ট্রান্সপোর্ট', g_vendor: 'ভেন্ডর', g_vagent: 'ভেন্ডর এজেন্ট', g_staff: 'রুহ টিম',
     none: 'কোনো কন্টাক্ট পাওয়া যায়নি', more: 'আরও দেখান', back: 'কন্টাক্ট', call: 'কল', wa: 'হোয়াটসঅ্যাপ', nums: 'নম্বর', noNum: 'এখনও কোনো নম্বর সেভ নেই', firmNo: 'ফার্মের নম্বর', via: 'এজেন্ট', withW: 'সেলস',
-    waiting: 'অনুমোদন বাকি', noCard: 'ভেন্ডর কার্ড এখনও নেই', chkT: 'এই নম্বর', chkYes: 'আগে থেকেই সেভ আছে', chkNo: 'কোথাও সেভ নেই', chkHid: 'অন্য টিমের কন্টাক্টে সেভ আছে',
+    waiting: 'অনুমোদন বাকি', pickT: 'নতুন কন্টাক্ট', pk_customer: 'নতুন ক্রেতা', pk_vendor: 'নতুন ভেন্ডর', pk_general: 'সাধারণ কন্টাক্ট', pickHint: 'যে ফার্ম এখানে আগে থেকেই আছে: সেটি খুলুন, তারপর লোক যোগ করুন।', newF_customer: 'নতুন ক্রেতা', newF_vendor: 'নতুন ভেন্ডর', chgF: 'ফার্ম বদলান', todo: 'সম্পূর্ণ করা বাকি', fComp: 'কোম্পানির নাম', fPerson: 'ব্যক্তির নাম', fAgent: 'এজেন্ট', noAgent: 'কোনো এজেন্ট নেই', fAgp: 'এজেন্টের লোক', ownW: 'মালিকের', likeT: 'আগে থেকেই এখানে আছে। খুলবেন?', eComp: 'কোম্পানির নাম লিখুন', ePerson: 'ব্যক্তির নাম লিখুন', todoList: 'যে কার্ড সম্পূর্ণ করতে হবে', doneB: 'এই কার্ড সম্পূর্ণ করুন', doneT: 'কার্ড সম্পূর্ণ করুন', doneHint_customer: 'এই ফার্ম যে ক্রেতা কার্ড হয়েছে সেটি বাছুন।', doneHint_vendor: 'এই ফার্ম যে সাপ্লায়ার কার্ড হয়েছে সেটি বাছুন।', doneNone: 'কার্ড পাওয়া যায়নি। আগে কার্ড বানান, তারপর এখানে বাছুন।', doneSure: 'এই কার্ডে সম্পূর্ণ করবেন? লোকটি সেখানে চলে যাবে।', findCard: 'কার্ড খুঁজুন', daysW: 'দিন পুরোনো', dayW: 'দিন পুরোনো', todayW: 'আজ', ownN: 'মালিকের নম্বর', archFSure: 'এই ফার্ম আর্কাইভ করবেন? এটি রেকর্ডে থাকবে।', noCard: 'ভেন্ডর কার্ড এখনও নেই', chkT: 'এই নম্বর', chkYes: 'আগে থেকেই সেভ আছে', chkNo: 'কোথাও সেভ নেই', chkHid: 'অন্য টিমের কন্টাক্টে সেভ আছে',
     chkBooks: 'খাতার পার্টি তালিকাতেও আছে', chkSales: 'সেলস তালিকা', chkFirm: 'ফার্মের নম্বর', chkWait: 'দেখা হচ্ছে…', fail: 'লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', retry: 'আবার চেষ্টা করুন', count: 'কন্টাক্ট' },
 };
 const L = pick(W);
@@ -84,17 +87,21 @@ const CSS = `.ct-find{display:flex;align-items:center;gap:10px;min-height:50px;b
 .ct-f select{min-height:48px;border-radius:12px;border:1.5px solid var(--edge);background:var(--card);padding:0 12px;font:inherit;font-size:16px;color:var(--ink);width:100%}
 .ct-per{display:flex;align-items:center;gap:8px;min-height:56px;border-top:1px solid var(--edge)}.ct-per:first-of-type{border-top:0}.ct-per span{flex:1;min-width:0;display:flex;flex-direction:column}.ct-per span small{color:var(--mute);font-size:12.5px}
 .ct-per button{min-height:40px;border-radius:20px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:0 12px;cursor:pointer;flex:none}
+.ct-pick{display:grid;gap:12px;margin:8px 0 14px}.ct-pick button{min-height:64px;border-radius:16px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:left;padding:0 18px;cursor:pointer}
+.ct-todol{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;margin:0 0 10px;padding:0 14px;border-radius:14px;border:1.5px solid var(--gold);background:var(--gold-soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .ct-addp{border:0;background:transparent;color:var(--maroon);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer}`;
 const look = () => { useLook(); if (typeof document === 'undefined' || document.getElementById('ct-css')) return; const s = document.createElement('style'); s.id = 'ct-css'; s.textContent = CSS; document.head.appendChild(s); };
 
 export function openContacts(root, goHome, me) {
   const R = () => viewRealOf('contacts');   // "Real only" view: TEST rows are left out
-  const S = { d: LS.json('ruh.contacts.list'), g: '', q: '', open: '', n: PAGE, err: false, chk: null, chkFor: '', form: null, arch: false };
+  const S = { d: LS.json('ruh.contacts.list'), g: '', q: '', open: '', n: PAGE, err: false, chk: null, chkFor: '', form: null, arch: false, pick: false, todoL: false, done: '', dq: '' };
   let pm = peopleMap(S.d), chkT = 0;
   const staffName = (u) => { const r = ((S.d && S.d.rows) || []).find((x) => x.k === 'staff' && String(x.ref).toLowerCase() === String(u || '').toLowerCase()); return r ? r.n : u; };
   const av = (r, big) => `<span class="ct-av s${shade(r.n)}${big ? ' big' : ''}" aria-hidden="true">${esc(initials(r.n))}</span>`;
+  const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const ageOf = (r) => { const n = daysOld(r.at, today()); return n ? fmtNum(n) + ' ' + L(n === 1 ? 'dayW' : 'daysW') : L('todayW'); };
   const subOf = (r) => (r.k === 'general' ? dots(esc(L('general')), esc(r.wk || ''), esc(fmtName(r.fm || '')), esc(fmtName(r.c || '')))
-    : dots(esc(L(r.k)), esc(fmtName(r.c || '')), r.wait ? esc(L('waiting')) : ''));
+    : dots(esc(L(r.k)), esc(fmtName(r.c || '')), r.wait ? esc(L('waiting')) : '', r.todo ? esc(L('todo')) : ''));
   const testChip = (r) => (r.t ? `<span class="st amber" data-test>${esc(L('test'))}</span>` : '');
   const rowHtml = (r, lt) => `<button class="ct-row" data-open="${esc(keyOf(r))}"><span class="ct-let">${esc(lt)}</span>${av(r)}<span class="ct-tx"><b>${esc(fmtName(r.n))}</b><small>${subOf(r)}</small></span>${testChip(r)}</button>`;
 
@@ -121,11 +128,17 @@ export function openContacts(root, goHome, me) {
     if (!S.d) return head({ title: esc(L('title')) }) + (S.err ? empty(L('fail'), `<button class="btn-main" data-retry>${esc(L('retry'))}</button>`) : skel(6));
     if (S.arch) { const ar = S.d.archived || [];   // archived general contacts (leads only): open one to bring it back
       return head({ back: 'data-archback', backText: L('back'), title: esc(L('archList')) }) + (ar.length ? `<div class="ct-list">${ar.map((r) => rowHtml(r, '')).join('')}</div>` : empty(L('none'))); }
+    if (S.pick) return head({ back: 'data-pickback', backText: L('back'), title: esc(L('pickT')) }) + `<div class="ct-pick" data-pick>${newKinds(S.d).map((k) => `<button data-new="${k}">${esc(L('pk_' + k))}</button>`).join('')}
+        ${(S.d.groups || []).includes('general') ? `<button data-new="general">${esc(L('pk_general'))}</button>` : ''}</div><div class="ct-mut">${esc(L('pickHint'))}</div>`;
+    const todos = todoRows(S.d);
+    if (S.todoL) return head({ back: 'data-todoback', backText: L('back'), title: esc(L('todoList')) }) + (todos.length ? `<div class="ct-list" data-todolist>${todos.map((r) =>
+        `<button class="ct-row" data-open="${esc(keyOf(r))}"><span class="ct-let"></span>${av(r)}<span class="ct-tx"><b>${esc(fmtName(r.n))}</b><small>${dots(esc(L(r.k)), esc(fmtName(r.c || '')), esc(fmtName(staffName(r.by))), esc(ageOf(r)))}</small></span>${testChip(r)}</button>`).join('')}</div>` : empty(L('none')));
     const chips = chipsOf(S.d), rows = filterRows(S.d, pm, S.g, S.q), show = rows.slice(0, S.n); let last = '';
-    const canAdd = (S.d.groups || []).includes('general');
+    const canAdd = (S.d.groups || []).includes('general') || newKinds(S.d).length > 0;
     return `<label class="ct-find">${icon('search', 20)}<input id="ctq" type="search" inputmode="search" autocomplete="off" placeholder="${esc(L('find'))}" value="${esc(S.q)}" aria-label="${esc(L('find'))}"></label>
       ${chips.length > 1 ? `<div class="ct-chips">${chips.map((c) => `<button class="chip${S.g === c.g ? ' on' : ''}" data-g="${esc(c.g)}">${esc(c.g ? L('g_' + c.g) : L('all'))}<small>${fmtNum(c.n)}</small></button>`).join('')}</div>` : ''}
       ${chkHtml()}
+      ${S.d.lead && todos.length ? `<button class="ct-todol" data-todol><span>${esc(L('todoList'))}</span><b>${fmtNum(todos.length)}</b></button>` : ''}
       ${rows.length ? `<div class="ct-cnt" data-cnt>${fmtNum(rows.length)} ${esc(L('count'))}</div><div class="ct-list">${show.map((r) => { const l = letterOf(r.n), h = rowHtml(r, l === last ? '' : l); last = l; return h; }).join('')}</div>
         ${rows.length > show.length ? `<button class="ct-more" data-more>${esc(L('more'))}</button>` : ''}` : empty(L('none'))}
       ${S.d.lead && (S.d.archived || []).length ? `<button class="ct-archl" data-archl>${esc(L('archList'))} (${fmtNum(S.d.archived.length)})</button>` : ''}
@@ -144,22 +157,33 @@ export function openContacts(root, goHome, me) {
         S.d.lead || String(q.by || '').toLowerCase() === me0 ? `<button data-archp="${esc(q.id)}">${esc(L('arch'))}</button>` : ''}` : ''}</div>`).join('')}
       ${live ? `<button class="ct-addp" data-addp>${esc(L('addP'))}</button>` : `<div class="ct-mut" data-practicep>${esc(L('practiceP'))}</div>`}</div>`;
     const kv = (k, v) => (v ? `<div class="ct-kv"><small>${esc(k)}</small>${v}</div>` : '');
+    const mineT = r.todo && String(r.by || '').toLowerCase() === me0;
+    const todoHtml = !r.todo ? '' : `<div class="ct-card" data-todo-info>${kv(L('fAgent'), r.ag ? `<span>${esc(fmtName(r.ag))}${r.agp ? ' · ' + esc(fmtName(r.agp)) : ''}</span>` : '')}${kv(L('by'), `<span>${esc(fmtName(staffName(r.by)))} · ${esc(ageOf(r))}</span>`)}</div>
+      <div class="ct-btns">${S.d.lead && live && !r.t ? `<button class="btn-main" data-donego>${esc(L('doneB'))}</button>` : ''}${S.d.lead || mineT ? `<button data-editf>${esc(L('edit'))}</button><button data-archf>${esc(L('arch'))}</button>` : ''}</div>`;
     const genHtml = !gen ? '' : `${r.em || r.nt || r.by ? `<div class="ct-card" data-more-info>${kv(L('mail'), r.em ? `<a href="mailto:${esc(r.em)}">${esc(r.em)}</a>` : '')}${kv(L('noteW'), r.nt ? `<span>${esc(r.nt)}</span>` : '')}${kv(L('by'), r.by ? `<span>${esc(fmtName(staffName(r.by)))}</span>` : '')}</div>` : ''}
       <div class="ct-btns">${r.arch ? (S.d.lead ? `<button data-restore>${esc(L('restore'))}</button>` : '') : `<button data-edit>${esc(L('edit'))}</button>${S.d.lead || mine ? `<button data-arch>${esc(L('arch'))}</button>` : ''}`}</div>`;
     const act = (href, ic, label, attr) => `<a class="ct-act" ${attr} ${href ? `href="${esc(href)}"${attr === 'data-wa' ? ' target="_blank" rel="noopener"' : ''}` : 'aria-disabled="true"'}>${ic}${esc(label)}</a>`;
     return head({ back: 'data-back', backText: L('back'), title: '' }) +
-      `<div class="ct-hero">${av(r, true)}<h2>${esc(fmtName(r.n))}</h2><small>${sub}</small>${testChip(r)}${r.arch ? `<span class="st">${esc(L('archList'))}</span>` : ''}${r.wait ? `<span class="st amber">${esc(L('waiting'))}</span>` : ''}${String(r.ref).startsWith('L:') ? `<span class="st">${esc(L('noCard'))}</span>` : ''}</div>
+      `<div class="ct-hero">${av(r, true)}<h2>${esc(fmtName(r.n))}</h2><small>${sub}</small>${testChip(r)}${r.arch ? `<span class="st">${esc(L('archList'))}</span>` : ''}${r.wait ? `<span class="st amber">${esc(L('waiting'))}</span>` : ''}${r.todo ? `<span class="st amber" data-todo>${esc(L('todo'))}</span>` : ''}${String(r.ref).startsWith('L:') ? `<span class="st">${esc(L('noCard'))}</span>` : ''}</div>
       ${r.k === 'staff' ? '' : `<div class="ct-acts">${act(best && telHref(best.num), IC_CALL, L('call'), 'data-call')}${act(bestWa && waHref(bestWa.num), IC_WA, L('wa'), 'data-wa')}</div>
       <div class="ct-card" data-nums><h3>${esc(L('nums'))}</h3>${nums.length ? nums.map((x) => `<div class="ct-num" data-num="${esc(x.ten)}"><span><b>${esc(showNum(x.num))}</b>
-          <small>${dots(x.firm ? esc(L('firmNo')) : esc(fmtName(x.person)), x.post ? esc(postName(x.post, lang()) || x.post) : '', x.wa ? esc(L('wa')) : '')}</small></span>
+          <small>${dots(x.firm ? esc(L('firmNo')) : esc(fmtName(x.person)), x.post ? esc(postName(x.post, lang()) || x.post) : '', x.own ? esc(L('ownN')) : '', x.wa ? esc(L('wa')) : '')}</small></span>
           <a href="${esc(telHref(x.num))}" aria-label="${esc(L('call'))} ${esc(showNum(x.num))}">${IC_CALL}</a>${waHref(x.num) ? `<a href="${esc(waHref(x.num))}" target="_blank" rel="noopener" aria-label="${esc(L('wa'))} ${esc(showNum(x.num))}">${IC_WA}</a>` : ''}</div>`).join('')
-        : `<div class="ct-mut" data-nonum>${esc(L('noNum'))}</div>`}</div>`}${genHtml}${peopleHtml}`;
+        : `<div class="ct-mut" data-nonum>${esc(L('noNum'))}</div>`}</div>`}${genHtml}${todoHtml}${peopleHtml}`;
   };
+
+  // COMPLETE A CARD: a lead picks the real card this firm has become
+  const doneHtml = () => { const r = ((S.d && S.d.rows) || []).find((x) => keyOf(x) === S.done);
+    if (!r) return head({ back: 'data-doneback', backText: L('back'), title: esc(L('doneT')) }) + empty(L('none'));
+    const list = doneChoices(S.d, r, S.dq);
+    return head({ back: 'data-doneback', backText: L('back'), title: esc(L('doneT')), note: esc(fmtName(r.n)) }) + `<div class="ct-mut" data-donehint>${esc(L('doneHint_' + r.k))}</div>
+      <label class="ct-find">${icon('search', 20)}<input id="ctdq" type="search" inputmode="search" autocomplete="off" placeholder="${esc(L('findCard'))}" value="${esc(S.dq)}" aria-label="${esc(L('findCard'))}"></label>
+      ${list.length ? `<div class="ct-list" data-donelist>${list.map((x) => `<button class="ct-row" data-doneref="${esc(x.ref)}"><span class="ct-let"></span>${av(x)}<span class="ct-tx"><b>${esc(fmtName(x.n))}</b><small>${subOf(x)}</small></span></button>`).join('')}</div>` : empty(L('doneNone'))}`; };
 
   const draw = () => {
     look();
     softSet(root).innerHTML = topBar({ title: L('title'), me: me && me.name, homeId: 'cth' }) +
-      `<main class="rh-enter ct sl"><i hidden data-route-bare data-route="${S.form ? 'new' : S.open ? 'f/' + esc(encodeURIComponent(S.open)) : S.arch ? 'archived' : ''}"></i>${S.form ? '<div data-formbox></div>' : S.open ? oneHtml() : listHtml()}</main>`;
+      `<main class="rh-enter ct sl"><i hidden data-route-bare data-route="${S.form ? 'new' : S.done ? 'done' : S.open ? 'f/' + esc(encodeURIComponent(S.open)) : S.arch ? 'archived' : S.pick ? 'pick' : S.todoL ? 'todo' : ''}"></i>${S.form ? '<div data-formbox></div>' : S.done ? doneHtml() : S.open ? oneHtml() : listHtml()}</main>`;
     setTitle('Contacts', S.form ? 'New' : S.open ? 'Contact' : 'List');
     wireMenus(root, draw);
     const on = (sel, f) => root.querySelectorAll(sel).forEach((b) => { b.onclick = f; });
@@ -168,14 +192,30 @@ export function openContacts(root, goHome, me) {
     on('[data-more]', () => { S.n += PAGE * 2; draw(); });
     on('[data-open]', (e) => { S.open = e.currentTarget.dataset.open; draw(); try { scrollTo(0, 0); } catch { } });
     on('[data-back]', () => { S.open = ''; draw(); });
-    if (S.form) openGeneralForm(root.querySelector('[data-formbox]'), { L, d: S.d, f: S.form.f, firm: S.form.firm, real: R(),
-      onBack: () => { S.form = null; draw(); }, onOpen: (k) => { S.form = null; S.arch = false; S.open = k; draw(); },
-      onDone: async (id) => { const firm = S.form.firm; S.form = null; S.open = firm ? keyOf(firm) : 'general|' + id; await load(true); draw(); } });
-    on('[data-add]', () => { S.form = { f: null }; draw(); try { scrollTo(0, 0); } catch { } });
+    if (S.form) openGeneralForm(root.querySelector('[data-formbox]'), { L, d: S.d, f: S.form.f, firm: S.form.firm, todo: S.form.todo, real: R(),
+      onBack: () => { S.form = null; draw(); }, onOpen: (k) => { S.form = null; S.arch = false; S.pick = false; S.open = k; draw(); },
+      onDone: async (id) => { const firm = S.form.firm, td = S.form.todo; S.form = null; S.pick = false; S.open = td ? td.k + '|T:' + id : firm ? keyOf(firm) : 'general|' + id; await load(true); draw(); } });
+    const top = () => { try { scrollTo(0, 0); } catch { } };
+    on('[data-add]', () => { if (newKinds(S.d).length) S.pick = true; else S.form = { f: null }; draw(); top(); });
+    on('[data-pickback]', () => { S.pick = false; draw(); });
+    on('[data-new]', (e) => { const k = e.currentTarget.dataset.new; S.form = k === 'general' ? { f: null } : { f: null, todo: { k } }; draw(); top(); });
+    on('[data-todol]', () => { S.todoL = true; draw(); top(); });
+    on('[data-todoback]', () => { S.todoL = false; draw(); });
+    on('[data-donego]', () => { S.done = S.open; S.dq = ''; draw(); top(); });
+    on('[data-doneback]', () => { S.done = ''; draw(); });
+    on('[data-doneref]', async (e) => { const r = ((S.d && S.d.rows) || []).find((x) => keyOf(x) === S.done), btn = e.currentTarget; if (!r || !(await sure(L('doneSure')))) return;
+      let a; try { a = await save('ruh_contacts_todo_done', { p: { id: String(r.ref).slice(2), ref: btn.dataset.doneref } }, btn); } catch { a = { ok: false, msg: L('fail') }; }
+      toast((a && a.msg) || L('fail'), !(a && a.ok)); if (a && a.ok) { S.done = ''; S.todoL = false; S.open = r.k + '|' + btn.dataset.doneref; await load(true); draw(); top(); } });
+    const dq = root.querySelector('#ctdq');
+    if (dq) dq.oninput = () => { S.dq = dq.value; softly('#ctdq', draw); const n = root.querySelector('#ctdq'); if (n && n !== dq) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { } } };
     on('[data-archl]', () => { S.arch = true; draw(); });
     on('[data-archback]', () => { S.arch = false; draw(); });
     const cur = () => ((S.d && S.d.rows) || []).concat((S.d && S.d.archived) || []).find((x) => keyOf(x) === S.open);
     on('[data-edit]', () => { const r = cur(); if (r) { S.form = { f: formOf(r) }; draw(); } });
+    on('[data-editf]', () => { const r = cur(); if (r) { S.form = { f: formOfTodo(r), todo: { k: r.k } }; draw(); top(); } });
+    on('[data-archf]', async (e) => { const r = cur(), btn = e.currentTarget; if (!r || !(await sure(L('archFSure')))) return;
+      let a; try { a = await save('ruh_contacts_todo_archive', { p: { id: String(r.ref).slice(2) } }, btn); } catch { a = { ok: false, msg: L('fail') }; }
+      toast((a && a.msg) || L('fail'), !(a && a.ok)); if (a && a.ok) { S.open = ''; await load(true); draw(); } });
     const arch = async (btn, back) => { const r = cur(); if (!r) return; if (!back && !(await sure(L('archSure')))) return;
       let a; try { a = await save('ruh_contacts_general_archive', { p: { id: r.ref, ...(back ? { restore: true } : {}) } }, btn); } catch { a = { ok: false, msg: L('fail') }; }
       toast((a && a.msg) || L('fail'), !(a && a.ok)); if (a && a.ok) { if (!back) { S.open = ''; } S.arch = false; await load(true); draw(); } };
@@ -193,11 +233,14 @@ export function openContacts(root, goHome, me) {
   const load = async (quiet) => {
     try { const d = await rpc('ruh_contacts_data', { p: { real: R() } }); if (d && d.ok) { const same = JSON.stringify(d) === JSON.stringify(S.d); S.d = d; pm = peopleMap(d); S.err = false; LS.put('ruh.contacts.list', d); if (same || quiet) return; } else S.err = !S.d; }
     catch { S.err = !S.d; }
-    if (root.isConnected && !quiet && !S.form) softly('#ctq', draw);   // never redraw under a form that is being filled
+    if (root.isConnected && !quiet && !S.form && !S.done) softly('#ctq', draw);   // never redraw under a form that is being filled, or under the card picker
   };
   // every screen has its own link: /contacts/-/f/<group|ref> opens that firm; the plain address is the list
-  const onRoute = (e) => { const r = e.detail || {}, it = r.item || []; if (r.app !== 'contacts' || !root.isConnected) return;
-    const want = it[0] === 'f' && it[1] ? it[1] : ''; if (want === S.open && !S.form) return; if (S.form && it[0] === 'new') return; S.form = null; S.arch = it[0] === 'archived'; S.open = want; draw(); };
+  const onRoute = (e) => { const r = e.detail || {}, it = r.item || [], st = it[0] || ''; if (r.app !== 'contacts' || !root.isConnected) return;
+    if ((S.form && st === 'new') || (S.done && st === 'done')) return;
+    const want = st === 'f' && it[1] ? it[1] : '', arch = st === 'archived', pick = st === 'pick', todoL = st === 'todo';
+    if (!S.form && !S.done && want === S.open && (want || (arch === S.arch && pick === S.pick && todoL === S.todoL))) return;
+    S.form = null; S.done = ''; S.arch = arch; S.pick = pick; S.todoL = todoL; S.open = want; draw(); };
   try { if (window.__ruhCtRoute) removeEventListener('ruh:route', window.__ruhCtRoute); window.__ruhCtRoute = onRoute; if (window.__ruhCtTick) clearInterval(window.__ruhCtTick); } catch { }
   addEventListener('ruh:route', onRoute);
   // smart refresh: the saved list shows at once; a fresh copy is read on open and every 30 seconds while the screen is in view
